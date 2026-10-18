@@ -191,6 +191,8 @@
 | [2026-10-18-prompt-DEPL-aScoutedSeam-1-brief-2.md](../prompts/2026-10-18-prompt-DEPL-aScoutedSeam-1-brief-2.md) | research | TOOL-aScoutedSeam-1 |
 | [2026-10-18-prompt-DEPL-aScoutedSeam-1-brief.md](../prompts/2026-10-18-prompt-DEPL-aScoutedSeam-1-brief.md) | research | KICK-aScoutedSeam-1 TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 |
 | [2026-10-19-prompt-DEPL-aScoutedSeam-1-1-session.md](../prompts/2026-10-19-prompt-DEPL-aScoutedSeam-1-1-session.md) | journal | — |
+| [2026-10-19-prompt-DEPL-aScoutedSeam-1-2-researcher.md](../prompts/2026-10-19-prompt-DEPL-aScoutedSeam-1-2-researcher.md) | journal | — |
+| [2026-10-19-prompt-DEPL-aScoutedSeam-1-3-researcher.md](../prompts/2026-10-19-prompt-DEPL-aScoutedSeam-1-3-researcher.md) | journal | — |
 
 <!-- /gen:spec-records -->
 

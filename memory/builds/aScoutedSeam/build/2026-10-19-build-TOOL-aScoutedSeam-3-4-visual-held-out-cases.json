@@ -1,0 +1,243 @@
+// **Serves:** research TOOL-aScoutedSeam-3
+[
+  {
+    "id": "incms-v-fine-print-select",
+    "repo": "incms",
+    "class": "A",
+    "point": "kickoff",
+    "sha": "8f2931ab66ef26c831d2069401770870fc8df547",
+    "sha_before": "d26c65e528877a73fa9408a9a271a4ca2d550dec",
+    "slug": "aClearedPortico",
+    "prompt": "The site owner wants the site-wide 'compounded medications are not FDA-approved' memo moved to the very bottom of the footer. Today a footer's fine print renders after the link columns and above the tagline and copyright row, and no setting moves it; add a way for the operator to choose where it sits.",
+    "reconstructed": true,
+    "ground_truth": [
+      {
+        "path": "apps/web/components/admin/ui/Select.tsx",
+        "symbol": "Select",
+        "why": "the admin kit's styled dropdown primitive for an enum setting; the menu editor already imports it"
+      },
+      {
+        "path": "apps/web/app/admin/navigation/[menuId]/page.tsx",
+        "symbol": "<Select (AppearanceForm dropdowns)",
+        "why": "convention: dropdowns in this editor use the Select primitive (8 of 8, 0 raw <select> at R^)"
+      },
+      {
+        "path": "apps/web/adminControls.test.ts",
+        "symbol": "PRIMITIVE_REL = \"components/admin/ui/Select.tsx\"",
+        "why": "the recorded rule: admin screens may not hand-write a raw <select>, they must use the primitive"
+      }
+    ],
+    "reinvention": {
+      "sha": "9152104f5184d6bbfcb9a5c95cc6981f4976ea88",
+      "paths": [
+        "apps/web/app/admin/navigation/[menuId]/page.tsx"
+      ],
+      "what": "the new two-option 'Fine print position' setting was rendered as a raw native <select> instead of the admin Select primitive"
+    },
+    "evidence": "later commit ba6c3a5b6656d2512f7a78160a211f6676284235 'the fine-print position control is the admin Select primitive' swaps <select> for <Select>; sibling count at R^: dropdown control: Select (8 of 8)",
+    "short": "v01"
+  },
+  {
+    "id": "incms-v-gateway-log-datatable",
+    "repo": "incms",
+    "class": "B",
+    "point": "kickoff",
+    "sha": "1e409fefdd9cd3fd92623040f984ab44cfdd842a",
+    "sha_before": "c52034c58a21e96239416556a1c2ba63d4fb63f4",
+    "slug": "aBridledConduit",
+    "prompt": "Give an operator one screen that shows every external connection an installed plugin makes and lets them configure it; six operator endpoints already exist but only one has a UI, so an instance is configured by API call or not at all. The gateway access log should get its first read surface there, a recent-calls section shown when its flag is on.",
+    "reconstructed": false,
+    "ground_truth": [
+      {
+        "path": "apps/web/components/admin/ui/DataTable.tsx",
+        "symbol": "DataTable",
+        "why": "the admin kit's table shape (card chrome, overflow-x-auto, tinted uppercase header row) with THead/Th/TBody/Tr/Td parts"
+      },
+      {
+        "path": "apps/web/components/admin/ui/DataTable.tsx",
+        "symbol": "THead / Th / TBody / Tr / Td",
+        "why": "the row and cell parts a list section composes instead of raw thead/th/tr/td"
+      },
+      {
+        "path": "apps/web/app/admin",
+        "symbol": "<DataTable (admin list screens)",
+        "why": "convention: admin tabular lists render through DataTable (21 files at R^; the only raw <table> elements are specimens in dev/reference/Reference.tsx)"
+      }
+    ],
+    "reinvention": {
+      "sha": "21bb02e3da5bb393246daf324cf97c3cf8f3bee2",
+      "paths": [
+        "apps/web/components/admin/plugins/PluginGatewayLogSection.tsx"
+      ],
+      "what": "the access-log section hand-built a raw <table> with its own header style, no tint row and a fixed min-w-[44rem] instead of DataTable"
+    },
+    "evidence": "review finding D6 in memory/builds/dSnideCartographer/reviews/2026-09-05-review-dSnideCartographer-6-admin-drift.md ('one hand-rolled admin table beside a kit that has DataTable'), then commit 8ffccb5df3024373e40d36c0d58429a22b2e95b1 moves it onto <DataTable flush>; sibling count at R^: admin table: DataTable (21 of 22 files, the one raw file being the dev reference specimens)",
+    "short": "v02"
+  },
+  {
+    "id": "incms-v-toned-stat-ink",
+    "repo": "incms",
+    "class": "C",
+    "point": "kickoff",
+    "sha": "6e19a07b99a403dfad329d2faac2495c43f335d2",
+    "sha_before": "5a726048982041d1b5ef300aa0f07e1e6f7a1d5c",
+    "slug": "aGildedQuiver",
+    "prompt": "The intake, medical-intake and refill-survey quizzes lack visual variety; adopt the UI elements from the alternative quiz design screenshots into the existing quiz functionality. In particular, rework steps 4 and 5 of the intake quiz to be more user-friendly and visually appealing, especially the BMI calculator, which looks very weak right now.",
+    "reconstructed": false,
+    "ground_truth": [
+      {
+        "path": "packages/blocks/src/blocks/Blog.tsx",
+        "symbol": "NOTE_TONES / BlogNoteView",
+        "why": "the site's toned-panel recipe: a semantic -tint fill with a -ring border, tone-coloured title, and body text in page-level --ink-soft"
+      },
+      {
+        "path": "packages/ui/src/components/Chip.tsx",
+        "symbol": "success/warning tone strings (lines 30-31)",
+        "why": "tinted-badge recipe pairing --*-tint with its own family's ink, never a --block-* ink"
+      },
+      {
+        "path": "packages/blocks/src/blocks/collectionCardBody.tsx",
+        "symbol": "info/success/warning/danger badge tones (lines 84-88)",
+        "why": "the same tint-plus-own-family ink pairing; across packages/blocks and packages/ui at R^, 0 of 10 semantic-tint fills ink text with --block-*"
+      }
+    ],
+    "reinvention": {
+      "sha": "4133b5730fc6a3a7314d700fe1fa442ea599e3e5",
+      "paths": [
+        "packages/blocks/src/dsl/RemoteMount.tsx"
+      ],
+      "what": "the new toned stat panel (TONE_VARS / ComputedDisplay) painted a page-level --*-tint fill but inked its value and caption with --block-fg / --block-fg-soft, which a dark section flips to near-white"
+    },
+    "evidence": "review item E in memory/builds/aGildedQuiver/reviews/2026-09-29-review-BLOCK-aGildedQuiver-1-tier2-diff.md ('the stat panel mixes the --block-* ink with a page-level tint'), then commit 4135524a581daf483528443e6fb14c790439355d moves the toned value and caption to --ink / --ink-soft, 'the tint's own token family'",
+    "short": "v03"
+  },
+  {
+    "id": "nicocares-v-quiz-notice-result-card",
+    "repo": "nicocares",
+    "class": "C",
+    "point": "kickoff",
+    "sha": "411e5c5331c4664cd07318693f6fbd422f979fd7",
+    "sha_before": "adbe0ea6ffa443cd7e9a70b02cc56f34de4a5963",
+    "slug": "aHeldBookmark",
+    "prompt": "A logged-in user who's completed their /intake quiz, /medical-intake or /refill-survey can still navigate to their URLs and have the process restarted from scratch. There should be a verifier that checks for the state of each quiz and restarts from the abandoned step or displays a notification that it's already been completed by the user.",
+    "reconstructed": false,
+    "ground_truth": [
+      {
+        "path": "package/nicocares-v3/blocks/descriptors.json",
+        "symbol": "quiz-intake result stack: Stack gap 4 > Chip{tone,dot} + Heading{level:h2,size:section} + Text{size:sm,tone:muted} + Button (\"We could not save your answers\")",
+        "why": "the quiz's own status-card recipe, 9 of 11 headed stacks in quiz-intake at R^"
+      },
+      {
+        "path": "package/nicocares-v3/site-css/site.css",
+        "symbol": "[data-part~=\"nc-quiz-content\"] [data-part~=\"nc-quiz-card\"]:has(div[role=status][tabindex]){min-height:0}",
+        "why": "the quiz card's existing treatment of a status screen, which the later fix extended to the notices"
+      }
+    ],
+    "reinvention": {
+      "sha": "1beea67a58565889835fb2caac28d2986a33cd67",
+      "paths": [
+        "package/nicocares-v3/blocks/descriptors.json"
+      ],
+      "what": "three new returning-visitor notices in quiz-intake reuse the account dashboard's nc-acct-medinvite banner (Heading h2/card + Text xs/muted + Button, no chip) instead of the quiz's result-card composition"
+    },
+    "evidence": "33cee54c2a43f76426cbec611f56711c821b6bd9 (PKG-dSpacedPlacard-2) rebuilt them 'in the result-card style' on the owner's dSpacedPlacard observation 3; sibling count at R^: status-card shape Chip(dot)+Heading h2/section+Text sm/muted (9 of 11 headed stacks in quiz-intake)",
+    "short": "v04",
+    "core_point_sha": "c0e1c96b901295e892aa01484967911456b6daef"
+  },
+  {
+    "id": "nicocares-v-drawer-cta-focus-ring",
+    "repo": "nicocares",
+    "class": "C",
+    "point": "in-build",
+    "sha": "7f458973a090cae8771285056a6881eb70e73ba7",
+    "sha_before": "7f458973a090cae8771285056a6881eb70e73ba7",
+    "slug": "dRoundedPromenade",
+    "prompt": "The drawer menu's on hover effects are unappealing ... find a more beautiful effect that does not require a color change. The drawer menu's 'Start intake' button looks boring - find a more visually interesting solution for it.",
+    "reconstructed": false,
+    "ground_truth": [
+      {
+        "path": "packages/ui/src/lib/styles.ts",
+        "symbol": "FOCUS_RING",
+        "why": "host-core focus ring every core Cta/Button carries, which the new box-shadow overrides"
+      },
+      {
+        "path": "package/nicocares-v3/site-css/site.css",
+        "symbol": "[data-part~=\"nc-acct-form\"] [data-part~=\"core-nav-next\"]:focus-visible{outline:2px solid var(--nc-green);outline-offset:2px}",
+        "why": "the site's focus recipe: 10 of 10 :focus-visible rules at R^ paint an outline"
+      }
+    ],
+    "reinvention": {
+      "sha": "aaacc585890d3ef50dafc34f8dc63f89b568c26a",
+      "paths": [
+        "package/nicocares-v3/site-css/site.css"
+      ],
+      "what": "the drawer /intake CTA's :is(:hover,:focus-visible) rule sets its own box-shadow, replacing core's ring and leaving no keyboard focus indicator"
+    },
+    "evidence": "review M4 in memory/builds/dRoundedPromenade/reviews/2026-10-02-review-PKG-dRoundedPromenade-1-tier2-diff.md; fixed by 749bd6c3d293cf5d3ff632a051e67d8d9974aab2",
+    "core_point_sha": "654f76805bbe87fcf808b952f04d194d5a61b9e8",
+    "short": "v05",
+    "point_recorded": "kickoff/1bb0b91eb08953169d2c5a5ab5fe7d7bd0d5be20"
+  },
+  {
+    "id": "nicocares-v-refill-weight-decimal-keypad",
+    "repo": "nicocares",
+    "class": "B",
+    "point": "kickoff",
+    "sha": "9684ee2ffba86064ae7394f8f6bb1d9f815bc405",
+    "sha_before": "b4f44d1b110ad2607339dc54e9c09b5130763cc0",
+    "slug": "aQuiltedBastion",
+    "prompt": "NicoCares backend serves a special 'quiz' instance to eligible users - refill survey. This has not yet been implemented on the NicoCares submodule's side and needs to be reconciled and properly designed in the user account area. The whole refill survey flow needs to be designed per the backend specification.",
+    "reconstructed": false,
+    "ground_truth": [
+      {
+        "path": "package/nicocares-v3/blocks/descriptors.json",
+        "symbol": "quiz-intake current_weight / target_weight: \"inputType\": \"number\", \"inputMode\": \"decimal\"",
+        "why": "weight fields on a number input declare inputMode decimal (2 of 2 at R^)"
+      }
+    ],
+    "reinvention": {
+      "sha": "fa1aaf5827907aabf458fab97428b7e0672dc2db",
+      "paths": [
+        "package/nicocares-v3/blocks/descriptors.json"
+      ],
+      "what": "refill-survey's weight_lb number field declares inputMode \"numeric\", a digits-only keypad for a decimal weight"
+    },
+    "evidence": "review F6 in memory/builds/aQuiltedBastion/reviews/2026-08-31-review-PKG-aQuiltedBastion-1-closing-diff.md ('an authoring slip against an established pattern'); fixed by 6d6b2f4aa612ca7c56c326446158e5777038fbb9; count at R^: inputMode on weight number fields: decimal (2 of 2)",
+    "short": "v06",
+    "core_point_sha": "767b79dfe6cf34f7a4fb41c199556d8135d277a1"
+  },
+  {
+    "id": "nicocares-v-treatments-hero-bleed",
+    "repo": "nicocares",
+    "class": "B",
+    "point": "in-build",
+    "sha": "973451e0a0e9fcc79d7880693ef52c5db1a90b3d",
+    "sha_before": "973451e0a0e9fcc79d7880693ef52c5db1a90b3d",
+    "slug": "dLacqueredShowcase",
+    "prompt": "One of the previous builds had introduced the 'NicoCares: Product Carousel (API)' dsl-block on the '/treatments' page. It is functional, but underdesigned. The block itself could use a hero image with the bottom cutoff around the middle of the right product row.",
+    "reconstructed": false,
+    "ground_truth": [
+      {
+        "path": "package/nicocares-v3/blocks/descriptors.json",
+        "symbol": "splash-hero \"boundaries\": {\"bleed\": true}",
+        "why": "the home-page hero; every descriptor painting stage-wide hero art declares it (hero-overlay, hero-band, splash-hero, carousel-hero: 4 of 4)"
+      },
+      {
+        "path": "apps/web/lib/firstSectionChrome.ts",
+        "symbol": "firstSectionBleeds",
+        "why": "host core skips the header reservation and overlays the header when the first block declares bleed"
+      }
+    ],
+    "reinvention": {
+      "sha": "625fb07fcdf480decd826b4a1394d8583ddc3b41",
+      "paths": [
+        "package/nicocares-v3/blocks/descriptors.json"
+      ],
+      "what": "product-carousel-api gains a full-viewport hero image stage (heroImage, pca-hero at 100vw) without declaring boundaries.bleed, so core reserves a white header strip above it"
+    },
+    "evidence": "owner observation in memory/builds/dDimmedProscenium/prompts/2026-10-09-prompt-PKG-dDimmedProscenium-1.md ('should look similar to the one on the main page ... logo and menu should overlay the section'); f8a3df89417b304a065665c41af85dc7e69e403a added boundaries.bleed; count at R^: boundaries.bleed on stage-art heroes: true (4 of 4)",
+    "core_point_sha": "d31a20ed8a8efa9d4732a1b5f3a5671645c4641a",
+    "short": "v07",
+    "point_recorded": "kickoff/107e36db30b49fd3d92b7409c4119e9e482c29e7"
+  }
+]
