@@ -2,7 +2,7 @@
 
 # gov-session handoff — DEPL-aScoutedSeam-1
 
-<!-- gov:handoff role=gov-session build=aScoutedSeam unit=- path=memory/builds/aScoutedSeam/prompts/2026-10-19-prompt-DEPL-aScoutedSeam-1-1-session.md role-sha=da5a2f759d12 task-sha=c2d8df22fded -->
+<!-- gov:handoff role=gov-session build=aScoutedSeam unit=- path=memory/builds/aScoutedSeam/prompts/2026-10-19-prompt-DEPL-aScoutedSeam-1-1-session.md role-sha=da5a2f759d12 task-sha=012bb3f34d5e -->
 
 ## Role
 
@@ -26,20 +26,22 @@ Not supplied, optional: `task:todo`, `card:route`.
 
 Apply the measured agent-prompt principles from build aScoutedSeam to the development flow you are building: its steps, its agent roles, and every prompt and handoff between them.
 
-Why this reaches you: aScoutedSeam measured how agents find reuse seams. The reuse check went from 4 of 23 cases to 33 of 35 across a tuned and an untuned set, with no model change. Nearly all of the gain came from how each agent's question was structured and how one step's output was handed to the next. Effort contributed little. Those findings are written as general principles for any agent step.
+Why this reaches you: aScoutedSeam measured how agents find reuse seams. The reuse check went from 4 of 23 cases to 33 of 35 across a tuned and an untuned set, with no model change. Nearly all of the gain came from how each agent's question was structured and how one step's output was handed to the next. Effort contributed little. A later pass tested two further instruments, a candidate table and a sibling-convention verdict, on three sets including a fresh held-out one. Neither beat the plain prompt. That pass found when an instrument helps and when it costs. Those findings are written as general principles for any agent step.
 
 Read, in this order (all under memory/builds/aScoutedSeam/build/):
-1. 2026-10-19-build-TOOL-aScoutedSeam-3-3-agent-prompt-principles.md: the principles P1 to P13, each marked MEASURED or TRANSFER; a prompt skeleton; a procedure for applying them to a multi-step flow; how to measure a change; and the limits.
-2. 2026-10-18-build-TOOL-aScoutedSeam-3-2-workflow-design-set.md: one worked example, the two-step reuse workflow at its measured settings.
-3. 2026-10-18-build-TOOL-aScoutedSeam-1-11-prompt-method.md: the original coverage-prompt recipe.
-4. The exact prompt texts, as code: render_question and extract_units in 2026-10-18-build-TOOL-aScoutedSeam-1-10-d1v2.py; render_orient_question, ORIENT_STEPS and WIRING in 2026-10-18-build-TOOL-aScoutedSeam-1-13-system.py.
+1. 2026-10-19-build-TOOL-aScoutedSeam-3-3-agent-prompt-principles.md: the principles P1 to P18, each marked MEASURED or TRANSFER; a prompt skeleton; a procedure for applying them to a multi-step flow; how to measure a change; and the limits. P14 to P18 are the newest. They cover surfacing versus uptake, gating an instrument by applicability, not stacking instruments, census scope, and grading from the most constrained field.
+2. 2026-10-19-build-TOOL-aScoutedSeam-3-6-candidate-tables-and-diverges.md: the evidence for P14 to P18, stated as principle findings first and case scores second.
+3. 2026-10-18-build-TOOL-aScoutedSeam-3-2-workflow-design-set.md: one worked example, the two-step reuse workflow at its measured settings, and what was tried and not adopted.
+4. 2026-10-18-build-TOOL-aScoutedSeam-1-11-prompt-method.md: the original coverage-prompt recipe.
+5. The exact prompt texts, as code: render_question and extract_units in 2026-10-18-build-TOOL-aScoutedSeam-1-10-d1v2.py; render_orient_question, ORIENT_STEPS and WIRING in 2026-10-18-build-TOOL-aScoutedSeam-1-13-system.py.
 
 What to produce, in your own build's records:
 1. An inventory of every agent call in your flow. For each: step, role, input, output, the step that reads the output, and effort.
 2. Each call's question classified as coverage, creation or single-item judgement, with the principles that apply to it.
 3. For each coverage call, the deterministic lister that can supply its population, or "none", with what you searched.
 4. For each edge between steps, what the earlier step commits to and the rows the later step must answer about it (used|bypassed|not-applicable, or your flow's equivalent). This was the largest measured gain (13 to 20 of 23), so give it priority.
-5. A ranked list of the prompt changes this implies, and a measurement plan for the top one or two before any broad rollout. Use the method in the guide's section 5: cases with objective evidence, a frozen held-out set, one variable per arm, and a blind judge.
+5. For each instrument or table you plan to hand an agent, the deterministic predicate that decides when it applies, and whether the agent receives joined rows to confirm or a menu to choose from. Prefer joined rows (P14, P15).
+6. A ranked list of the prompt changes this implies, and a measurement plan for the top one or two before any broad rollout. Use the method in the guide's section 5: cases with objective evidence, a frozen held-out set, one variable per arm, and a blind judge.
 
 Ground rules:
 - Re-verify every figure against the cited records before relying on it.

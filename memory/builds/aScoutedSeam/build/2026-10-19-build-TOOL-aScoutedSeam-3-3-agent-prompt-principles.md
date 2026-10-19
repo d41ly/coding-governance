@@ -26,6 +26,10 @@ Each principle is marked:
 | the scout also drafts code and expands every cited file | 0 of 6 misses found | `-1-9-m1d-trial.md` |
 | six more general rules added to the coverage prompt (T2) | tie, 31 vs 31 of 35, slightly noisier | `-3-1` |
 | the two-step system on 12 cases no prompt was tuned on | 12 of 12 | `-3-1` |
+| diff check plus a candidate table (controls by value type), visual held-out | 4 vs 4 of 7; the table named 4 primaries, the arm took up 2 | `-3-6-candidate-tables-and-diverges.md` |
+| diff check plus a `diverges` verdict and a sibling census, visual held-out | 3 vs 4 of 7; misleading seams 2 vs 8 | `-3-6` |
+| both instruments where neither applied (first held-out) | 9 vs 11 of 12 | `-3-6` |
+| the same replies re-judged in a second blind pass | 0 flips of `primary` in 70 cells | `-3-6` |
 
 Every row is one run, judged once per case. A gap of 6 or 7 cases is real, and a gap of 1 or 2 is noise.
 The prompt texts are reproducible from `-1-10-d1v2.py` (`render_question`) and `-1-13-system.py`
@@ -58,6 +62,8 @@ of regex over a diff:
   legs, files touched, findings handed in, endpoints, fields, pages.
 - **How:** cap the list (60 here), followed by "… and N more; cover them as you read". When the list is
   empty, say "enumerate them yourself from <source>". Never skip the step.
+- **Bound (`-3-6`):** this holds for the population the agent must cover. Listing the *candidates* the
+  agent may choose from is a different thing, and it did not help on a held-out set (P14).
 
 ### P3. A row contract: fixed fields, closed verdicts, an escape verdict, proof of search — MEASURED (bundle)
 
@@ -69,6 +75,16 @@ Each listed item gets one row, in order, with fixed fields:
   search must go by concept and synonyms across all file types, not by name.
 
 Without a contract like this, the agent can quietly drop the items it found uninteresting.
+
+**The verdict set bounds what is found, both ways (`-3-6`).**
+- **A class with no verdict goes unreported.** Adding `diverges` (a new instance departing from its
+  siblings' majority) reached the convention cases nothing else did.
+- **Each verdict added is paid for elsewhere.** The same arm lost two primaries the plain arm held. A
+  new verdict pulls the agent's budget toward its class. Run it as its own gated step (P15) when the
+  class matters, rather than widening one prompt.
+- **Give "already correct" a verdict.** Without `conforms`, an agent that notices a correct reuse
+  reports it as a seam, and judges counted these as misleading in every set. Only `duplicate`,
+  `should-extend` and `diverges` produce findings. This part is TRANSFER, from the judges' notes.
 
 ### P4. Name the failure mode in the prompt — MEASURED (bundle)
 
@@ -179,6 +195,59 @@ The parser takes the last fence. If an agent quotes three backticks inside a JSO
 falls back to decoding one JSON value from that fence (`extract_reply` in `-1-13-system.py`). Count the
 replies that failed to parse before reading any score.
 
+### P14. Surfacing is not uptake; hand over joined rows, not a menu — MEASURED
+
+A deterministic table of candidates named the primary seam in 4 of 7 visual held-out cases. The arm
+given it took up 2 of the 4, exactly as many as the arm without it.
+
+- **Every arm missed v01:** the table listed the typed control, and every arm chose a generic one.
+- **Every arm missed v04:** the recipe was listed, and the arms followed a more vivid recipe from
+  another block.
+
+A table turns lookup into a join only when the join key is computed too, here the unit's value type
+or the role a style plays. Compute the join deterministically, emit `unit → candidate` rows, and
+make the agent confirm or refute each row, which is P7's shape. Measure an instrument's recall
+without an agent (`surface` in `-3-5-candidates.py`) and its uptake with one. They fail
+separately.
+
+### P15. Gate every instrument by applicability; never send one where it cannot hold the answer — MEASURED
+
+On the first held-out set the tables named 0 of 12 primaries. The arm still carrying them scored 9
+of 12, against 11 for the plain arm, with more misleading seams. Context is not free: rows that
+cannot contain the answer only displace search.
+
+- Attach an instrument only when a deterministic predicate says the unit is its kind, for example
+  "the diff adds a field schema" or "the diff adds a new instance of a kind with 5 or more siblings".
+- Otherwise omit the block; do not send it empty.
+
+### P16. Instruments do not add inside one prompt; run them as separate steps and union — MEASURED
+
+Two instruments in one prompt were never better than the better one alone (`-3-6` F4). On tuning
+the pair even lost the case the first instrument solves alone. Give each instrument its own gated
+step, and union the findings (`§5` step 5).
+
+### P17. A deterministic census compares by key and by scope — MEASURED (instrument)
+
+A sibling census raised false departures in two lister-side classes:
+- **Comparing by position:** argv element 0, `python` against `bash`.
+- **Reporting outside the change:** a key the diff never touched.
+
+Compare named keys, and compare an argv by role. Scope rows to keys the unit itself sets. Rank
+recipes by how often the declaration set recurs, not by selector names. A name-ranked recipe missed
+25 of 30 copies.
+
+### P18. Grade from the most constrained field, through a coercing collector — MEASURED (instrument)
+
+Judges drifted from their schema:
+- `primary` written as `"MUST"` or `null`;
+- the arm's seam numbers placed where ground-truth ids belonged;
+- the rubric's score anchors overridden.
+
+The boolean `primary`, coerced on collection, held perfectly. Re-judged in a second blind pass with
+different companion arms, it flipped in 0 of 70 cells. Any step that grades another step should
+headline its most constrained field, and collect through code that coerces or refuses. Read scores
+and counts as direction, not size.
+
 ## 3. The prompt skeleton
 
 The blocks always run in this order: stakes, material, work, then contract.
@@ -191,10 +260,12 @@ The blocks always run in this order: stakes, material, work, then contract.
 3. BOUNDARIES          read-only · only these trees · no history · no other checkouts.
 4. THE POPULATION      a deterministic list of <X> (P2), capped with an overflow line; or, with no
                         lister, the needs-then-sketch steps that make the agent produce it (P8).
+                        Instrument blocks only when their applicability predicate holds, as
+                        joined rows to confirm, never a menu (P14, P15).
 5. UPSTREAM ROWS       each commitment of the previous step, to be answered used|bypassed|not-applicable,
                         with a bypassed commitment reported as a finding too (P7).
 6. ROW CONTRACT        per <X>, in order: id · evidence-of-search · verdict from a closed set with an
-                        escape · one-line why (P3).
+                        escape and a `conforms` verdict · one-line why (P3).
 7. ADDED ROWS          named hunts for what the list cannot see, marked `added: true` (P5).
 8. NO-STOP LINE        the named failure, and "incomplete" defined against the list (P4).
 9. RETURN CONTRACT     one ```json block: rows, the findings derived from the rows with strength set
@@ -269,6 +340,9 @@ Work through the flow's own steps and roles in this order.
   could not see.
 - A long-running agent's hung shell call taken as progress. One sat 42 minutes. Bound agents' wall
   time.
+- Handing an agent a menu of candidates and expecting it to pick by the right key (P14).
+- Sending an instrument to every unit, including those whose population cannot hold the answer (P15).
+- Stacking two instruments in one prompt and expecting their gains to add (P16).
 
 ## 7. What is not established
 
@@ -276,5 +350,7 @@ Work through the flow's own steps and roles in this order.
   step is TRANSFER until it is measured there.
 - **The P1 to P5 bundle has no ablation.** The lister, the rows, the no-stop line and the contract changed
   together. The upstream rows (P7) and effort (P9) are the cleanly isolated effects.
-- **One run, one judge per case,** and judges sometimes stretched the rubric (`-1-12`, `-3-1`).
-- **Visual conventions over a host core** stayed unsolved, so the principles here did not reach that class.
+- **One run per arm.** The judge's strict field is stable across passes (P18), but each arm ran once.
+- **Visual conventions over a host core** stayed at 4 of 7 under two instruments (`-3-6`). The misses
+  there are uptake failures, not recall failures, so the deterministic pre-join in P14 is the next
+  measurement, and it has not yet been run.

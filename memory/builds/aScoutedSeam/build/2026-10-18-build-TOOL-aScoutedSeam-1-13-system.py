@@ -14,17 +14,22 @@ card, on the tuning corpus and the held-out set, plus the T2 diff variant. One j
     python <this> judge-collect <corpus> <results> <key.json> <short>=<reply>...
     python <this> system     <corpus> <results> <orient-arm> <diff-arm>...   judged union per case
 
+JUDGE_PASS names the results key a judge pass reads and writes (default judge2), so a later pass
+never overwrites the verdicts an earlier record cites.
+
 Every prompt here is written for the general case. The held-out set is graded with them and is never
 read to change them.
 """
 import importlib.util
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STEM = "2026-10-11-build-TOOL-aScoutedSeam-1-"
+JUDGE_PASS = os.environ.get("JUDGE_PASS", "judge2")
 
 
 def load_module(name, filename):
@@ -291,7 +296,7 @@ def run_judge_collect(corpus, results, key_file, reports):
     key = json.loads(Path(key_file).read_text(encoding="utf-8"))
     shorts = {c["short"]: c["id"] for c in bench.read_json(corpus)}
     doc = bench.read_json(results)
-    verdicts = doc.setdefault("judge2", {})
+    verdicts = doc.setdefault(JUDGE_PASS, {})
     bad = 0
     for spec in reports:
         short, _, f = spec.partition("=")
@@ -309,12 +314,12 @@ def run_judge_collect(corpus, results, key_file, reports):
             cell["primary"] = bool(cell["primary"]) and cell["primary"] not in ("false", "none", "None")
             verdicts.setdefault(arm, {})[shorts[short]] = cell
     bench.write_json(results, doc)
-    print(f"judge2: {len(reports)} report(s), {bad} unparsed")
+    print(f"{JUDGE_PASS}: {len(reports)} report(s), {bad} unparsed")
 
 
 def run_system(corpus, results, arms):
     """Judged primary per case for each arm, then the union of the orient arm with each diff arm."""
-    judge = bench.read_json(results).get("judge2", {})
+    judge = bench.read_json(results).get(JUDGE_PASS, {})
     # A case no arm was judged on (a pre-spec case with no diff) is outside the population, not a miss.
     ids = [c["id"] for c in bench.read_json(corpus)
            if c.get("ground_truth") and any(judge.get(a, {}).get(c["id"]) for a in arms)]
@@ -325,7 +330,10 @@ def run_system(corpus, results, arms):
     for a in arms:
         cells = [judge.get(a, {}).get(i) for i in ids if judge.get(a, {}).get(i)]
         wrong = sum(len(c.get("wrong") or []) for c in cells)
-        print(f"# {a:<24} primary {sum(covered(a, i) for i in ids)}/{len(ids)} · judged {len(cells)} · wrong {wrong}")
+        # The looser figure: any ground-truth item covered, the one that alone undoes the reinvention or not.
+        loose = sum(bool((judge.get(a, {}).get(i) or {}).get("covered")) for i in ids)
+        print(f"# {a:<24} primary {sum(covered(a, i) for i in ids)}/{len(ids)} · any-item {loose}/{len(ids)}"
+              f" · judged {len(cells)} · wrong {wrong}")
     orient = arms[0]
     for a in arms[1:]:
         print(f"# system {orient} + {a}: {sum(covered(orient, i) or covered(a, i) for i in ids)}/{len(ids)}")

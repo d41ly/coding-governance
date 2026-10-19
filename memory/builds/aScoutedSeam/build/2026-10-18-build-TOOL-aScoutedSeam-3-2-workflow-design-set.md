@@ -112,6 +112,16 @@ T2 tied T1 on coverage (31 of 35), bound slightly more misleading seams (28 agai
 different cases. Run T2 as a second, independent pass when a miss is expensive, and union its MUSTs with T1's.
 Do not replace T1 with it.
 
+### Not adopted — candidate tables and a `diverges` verdict in the T1 prompt
+
+`-3-6-candidate-tables-and-diverges.md` measured two more additions to T1:
+- a per-type control table;
+- a `diverges` verdict fed by a sibling census.
+
+Neither beat T1 on a held-out set. Both together cost 2 of 12 primaries where neither instrument
+applied. T1 stays the default. If convention drift matters, run the census as its own stage, gated
+on a diff that adds a new instance of a kind with 5 or more siblings, and union its `diverges` rows.
+
 ## 3. The settings
 
 | setting | value | basis |
@@ -136,6 +146,8 @@ Do not replace T1 with it.
 - **Precision costs volume.** T1 binds about 8% misleading seams. A MUST is a reviewer's lead, not a
   verdict. The builder reads the seam, and a reviewer rejects a MUST that names no existing duplicate.
 - **One run per arm.** Every figure here is a single run. A difference of one or two cases is noise.
+- **Visual conventions over a host core** stay at 4 of 7 (`-3-6`). The misses are uptake failures: the
+  seam was in the agent's context, and the agent chose another one.
 
 ## 5. How to adopt it in another session
 
