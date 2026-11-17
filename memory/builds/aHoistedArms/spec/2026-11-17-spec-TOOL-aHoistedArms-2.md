@@ -1,6 +1,6 @@
 # TOOL-aHoistedArms-2 — `KEEPALIVE_INTERVAL` defaulted in the driver's init block
 
-**Status:** SPECCED · rev-1 · 2026-11-17 · node a · Tier-1 · base 8eda4a5a0 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-11-17 · node a · Tier-1 · base 8eda4a5a0 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
