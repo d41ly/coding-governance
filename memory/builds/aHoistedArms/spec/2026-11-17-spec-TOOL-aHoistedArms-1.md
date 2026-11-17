@@ -1,6 +1,6 @@
 # TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg
 
-**Status:** SPECCED · rev-3 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
+**Status:** INPROGRESS · rev-3 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 

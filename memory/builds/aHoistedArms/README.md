@@ -43,7 +43,7 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-11-17 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-11-17 · streams tooling
 ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
 
 <!-- gen:build-units -->
@@ -51,7 +51,7 @@ ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
 |---|---|---|---|---|---|
 | [TOOL-aHoistedArms-2 — `KEEPALIVE_INTERVAL` defaulted in the driver's init block](spec/2026-11-17-spec-TOOL-aHoistedArms-2.md) | 1 | 1 | CLOSED | rev-1 | 2026-11-17 |
 | [TOOL-aHoistedArms-3 — the hostile-value matrix drives `--record-round` and `--wake`](spec/2026-11-17-spec-TOOL-aHoistedArms-3.md) | 1 | 1 | CLOSED | rev-1 | 2026-11-17 |
-| [TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg](spec/2026-11-17-spec-TOOL-aHoistedArms-1.md) | 2 | 2 | SPECCED | rev-3 | 2026-11-17 |
+| [TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg](spec/2026-11-17-spec-TOOL-aHoistedArms-1.md) | 2 | 2 | INPROGRESS | rev-3 | 2026-11-17 |
 <!-- /gen:build-units -->
 
 Records: 5 bound to this build, across 2 record folder(s).
