@@ -1,6 +1,6 @@
 # TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg
 
-**Status:** INPROGRESS · rev-3 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
+**Status:** INPROGRESS · rev-4 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -8,8 +8,10 @@
 |---|---|---|
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-1-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-1-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md) | journal | — |
+| [2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md) | research | TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-2.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-2.md) | research | — |
+| [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-3.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-3.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -38,8 +40,9 @@ example" is `tools/unattended/.unattended.conf.example`.
 - **S3** — The checker reads the init-block population as text. Every key the example declares and
   the driver reads outside a comment must be assigned in the driver's init block, or the checker
   exits 1 naming the key. Observed by AC1 and AC4.
-- **S4** — Each population has a liveness refusal. A population read from nothing exits 2 and names
-  the population and the file it could not read. Observed by AC5.
+- **S4** — Each input a population is read from has a liveness refusal. An input read from nothing
+  exits 2 and names the population and the file it could not read. §4 "Output" lists the five
+  probes. Observed by AC5.
 - **S5** — Each exit-1 line names the population, the member and the file to edit. Observed by AC2,
   AC3 and AC4.
 - **S6** — The checker's header states what it does not check, as §4 lists it. NOT OBSERVED by a
@@ -49,12 +52,17 @@ example" is `tools/unattended/.unattended.conf.example`.
 - **S8** — The suite's three text-comparison arms are deleted: the parity verb loop, the usage-table
   probe with its `--attest` liveness line, and the init-block check with its plausible-count line.
   Every behavioural arm stays: the `PARITY_ROWS` table still executes and the matrix still drives
-  each verb in `_rf_matrix`. Observed by AC7.
+  each verb in `_rf_matrix`. The same commit lowers the three executed-count floors and the
+  suite's `printf-subst` registry row by what the deletion removes, as §4 "The suite edits" counts
+  them. Observed by AC7, AC11 and AC12.
   **Readers:** by name: `tools/unattended/unattended.test.sh`, the only file that spells the
   deleted arms' variables `_pt_v`, `_rf_usage`, `_rf_u`, `initblock`, `undefaulted` and `checked`
   (each read only inside the lines this item deletes, which §4 cites).
-  by value: NO VALUE READERS — the six are locals of the three arm bodies, and no floor or
-  count outside them reads their values.
+  by value: the suite's executed count `n`, which every deleted arm increments, is read by
+  `FLOOR_ASSERTIONS`, `FLOOR_SHARD_1` and `FLOOR_SHARD_2` in
+  `tools/unattended/unattended.test.sh`, each lowered by §4. The `printf-subst` count of
+  `memory/project/spawn-idiom-sites.txt` counts the deleted liveness line's `$(printf`, and its
+  row is lowered by §4.
 - **S9** — The driver's comments that name the suite as the reader of its init block name the
   checker instead. No code line of the driver moves. Observed by AC9.
 - **S10** — A sibling suite, `tools/unattended/check-driver-populations.test.sh`, stages each break
@@ -120,6 +128,20 @@ Read at `8eda4a5a0`: the driver blob `eb3b617a`, the suite blob `b17667af`, the 
 
   Local `main` carries aTrimmedWait past this build's base, `--check-specs` and its parity row
   included. The populations read the same there, so the landing merge changes no verdict.
+- **The executed count.** `same`, `hit` and `miss` each run `n=$((n+1))`
+  (`tools/unattended/unattended.test.sh@2e5efad1:278`), and the parity and usage loops run it
+  inline. The floor compare is `[ "$n" -ge "$FLOOR" ]`
+  (`tools/unattended/unattended.test.sh@2e5efad1:20402`), against `FLOOR_ASSERTIONS=3406`
+  unsharded (`:20111`), `FLOOR_SHARD_1=737` (`:20258`) or `FLOOR_SHARD_2=229` (`:20306`). Its last
+  raise, 734 -> 737, was counted off the parity loop's lines, so the floor carries no headroom over
+  those lines. The init-block arm sits in the region-one block opened at `:992`, the parity loop
+  in the region-one block opened at `:2438`, and the usage probe in the region-two block opened at
+  `:3666`. No row of `tools/run-gates/selftest-pooled-evidence.txt` names the driver suite, so no
+  pooled baseline reads `n`.
+- **The spawn-idiom registry.** `memory/project/spawn-idiom-sites.txt` carries
+  `tools/unattended/unattended.test.sh printf-subst 23`
+  (`memory/project/spawn-idiom-sites.txt@0080c918:298`), and the scanner holds every suite's count
+  to its row exactly (`tools/gate-lint/sh_hygiene.py#scan_spawn_tree`).
 
 ### The checker
 
@@ -137,8 +159,11 @@ It carries the three arm bodies above, with three changes:
    comment-stripped text is computed once. No process starts per member. The probe that spawned
    per member took 6.9 s to 15.4 s on node `a` (PINNED, 2026-11-17).
 
-No `while read` loop is fed by a command substitution, and no `$(printf`, `$(basename` or
-`$(dirname` is written. The shell-hygiene legs count those shapes.
+No `while read` loop is fed by a command substitution. Neither the checker nor its sibling suite
+writes a site of any class `sh_hygiene.py --spawn-idioms` counts: no `$(printf`, `$(basename`,
+`$(dirname`, `$(cat <file>)` or `$(date +FMT)`, and no `printf` or `echo` of one expansion piped
+into a one-shot filter. So `HERE` is derived by parameter expansion,
+`case $0 in */*) HERE=${0%/*} ;; *) HERE=. ;; esac`, and neither new file owes a registry row.
 
 ### Output
 
@@ -151,8 +176,19 @@ driver-populations: init block: the conf key <KEY> is read by the driver and not
 ```
 
 A dead probe is one line naming the population and the file, then exit 2:
-`driver-populations: REFUSED — <population>: <what read nothing> in <path>`. The three probes are
-the parity block or verb lines, the usage probe without `attest`, and fewer than 8 keys checked.
+`driver-populations: REFUSED — <population>: <what read nothing> in <path>`. The five probes, one
+per input:
+
+| Population | Input read from nothing | File named |
+|---|---|---|
+| parity | no `VERBS_SLUG=` or `VERBS_INLINE=` line, or no word on them | the driver |
+| parity | no `PARITY_ROWS="` line, or a block with no closing line | the suite |
+| matrix | the usage probe without `attest` | the driver |
+| matrix | no `_rf_matrix="` line, or no word on it | the suite |
+| init block | no line opening `MEMORY_ROOT=memory; `, or fewer than 8 keys checked | the driver, or the example for the key floor |
+
+Each suite assignment and each driver spelling the checker reads is a probe, so a reformat of any
+of them is an exit 2 naming it, never a run of exit-1 misses.
 
 A clean run ends on one line with counts derived at run time:
 `driver-populations: parity <n> verb(s) rowed · matrix <n> free-text verb(s) driven · init block <n> key(s) defaulted`.
@@ -193,6 +229,28 @@ Written into the checker's header:
   need.
 - Added: one comment line above `PARITY_ROWS="` and one above `_rf_matrix=`, saying the checker
   reads that assignment as text, so its opening spelling is a contract.
+- Lowered: each floor by the executed assertions the deletion removes from its population, with a
+  `LOWERED <old> -> <new> by TOOL-aHoistedArms-1` comment line naming the arms and the count, in the
+  form of the `LOWERED 2808 -> 2742` line (`tools/unattended/unattended.test.sh@2e5efad1:20006`).
+
+  | Floor | Deleted arms it pays | Count | Lowered |
+  |---|---|---|---|
+  | `FLOOR_SHARD_1` | the parity loop, one per verb on the two verb lines plus `--overlaps`: 34 + 1 = 35; the init-block arm's two `same` lines | 37 | 737 -> 700 |
+  | `FLOOR_SHARD_2` | the usage probe, one liveness line plus one per usage verb: 1 + 17 | 18 | 229 -> 211 |
+  | `FLOOR_ASSERTIONS` | all three | 55 | 3406 -> 3351 |
+
+  The counts are PINNED, measured 2026-11-17 on node `a` over the suite and driver at `d80ddc1d6`
+  by reading the two verb lines and the usage probe as the suite does. The parity and usage counts
+  move with their populations. Before the commit, the builder re-derives them from the checker's
+  own clean line over the tree it deletes from: the parity figure plus 1, and the matrix figure
+  plus 1, plus 2. A figure that differs from the table is the one written, with that line as its
+  basis.
+- Registry: the deleted liveness line's `case " $(printf '%s ' $_rf_usage)"` is the one
+  spawn-idiom site the deletion removes, so the suite's row in
+  `memory/project/spawn-idiom-sites.txt` moves `printf-subst` 23 -> 22 in the same commit. PINNED,
+  measured 2026-11-17 by running `scan_spawn_file` over the suite at `d80ddc1d6` before and after
+  the deletion: `printf-subst` 23 -> 22, and every other spawn class, every loop class, every
+  location-probe class and every temp-name class unchanged.
 
 ### The driver edits
 
@@ -224,6 +282,7 @@ in. When that revision is not in the object database, the arm prints `SKIP` and 
 | `check_has`, `check_lacks`, `check_same` | the sibling suite | `sh.function`, OK, `check` is declared |
 | the leg `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` | `tools/gate-legs.json` | no cell grades a leg name |
 | the output prefix `driver-populations:` | the checker | no cell grades an output line |
+| the runner label `driver populations` and `BUDGET_driver_populations` | `tools/unattended/run-unattended-gates.sh` | no cell grades a shell variable: `lexicon.py --suggest` declares `sh.function` only; the name is the one `run_one` derives from the label |
 
 ### What the new leg owes
 
@@ -236,7 +295,7 @@ in. When that revision is not in the object database, the arm prints `SKIP` and 
 | the dossier claim | `memory/map/features/unattended.md` | the name appended to `gate-legs` |
 | the arms floor | `.memory-tree.conf` | the checker's pair in `ARMS_FLOORS`, as `check-arms.py --emit-floors` prints it, with a comment line |
 | the budget row | `tools/run-gates/selftest-budgets.txt` | `unattended driver-populations selftest`, its first measured reading x1.5, floored at 60 |
-| the kit runner row | `tools/unattended/run-unattended-gates.sh` | one `run_one ... checks` line beside `brief-recorded` |
+| the kit runner row | `tools/unattended/run-unattended-gates.sh` | one `run_one "driver populations" checks bash "$HERE/check-driver-populations.sh"` line after the `brief-recorded` row, and `BUDGET_driver_populations=60` after `BUDGET_brief_recorded`, its basis on the line: AC10's PINNED 10 s bound x1.5 is 15, floored at 60, the floor `tools/run-gates/selftest-budgets.txt` applies and the figure `BUDGET_skill_wiring` declares. `run_one` reads `BUDGET_<label>` with spaces and dashes folded to `_` and fails a label with none (`tools/unattended/run-unattended-gates.sh@7aee59aa:546`, `:555`) |
 | the README line | `tools/unattended/README.md` | one line in "Running the kit's own checks" |
 | the manifest stamp | `memory/guides/SESSION-KICKOFF.md` | `last-audit` re-stamped, since `tools/gate-legs.json` and `.memory-tree.conf` are watched |
 
@@ -268,6 +327,7 @@ green only once units 2 and 3 have landed, which `order 2` sequences.
 - `tools/playbook/core-pending.txt`
 - `tools/run-gates/selftest-budgets.txt`
 - `memory/map/features/unattended.md`
+- `memory/project/spawn-idiom-sites.txt`
 - `.memory-tree.conf`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp
 
@@ -290,8 +350,11 @@ green only once units 2 and 3 have landed, which `order 2` sequences.
 - error / empty / loading states — AC5: each empty population is an exit-2 refusal, never a pass.
 - observability — the clean line prints each population's count, so a shrunk population is
   visible on a green run.
-- risks — the checker reads two assignment spellings in the suite as text. A reformat of either is
-  an exit 2 naming it, not a silent pass. Units 2 and 3 must land first, or the leg is red.
+- risks — the checker reads two assignment spellings in the suite and three spellings in the
+  driver as text. A reformat of any of them is an exit 2 naming it, by §4 "Output"'s five probes,
+  not a silent pass. Units 2 and 3 must land first, or the leg is red. The floors are lowered by a
+  count pinned at `d80ddc1d6`; a verb landing before this unit moves it, which the builder's
+  re-derivation in §4 "The suite edits" catches.
 - testing — S10's sibling suite, declared in §7; the main loop observes it RED then GREEN at the
   close.
 - migration — N/A: no data shape moves.
@@ -329,11 +392,13 @@ TRACKED_SUITE="$U/unattended.test.sh"
 - **AC4** — When `sed -i 's/KEEPALIVE_INTERVAL=""; //' "$D"` runs and then `bash "$C"`, the checker
   exits 1 and prints a line holding `init block`, `KEEPALIVE_INTERVAL` and the driver's file name.
   Red when: the init block is read past its first non-assignment line, or comments count as reads.
-- **AC5** — When each of three edits is applied alone to a fresh copy and `bash "$C"` runs, the
+- **AC5** — When each of five edits is applied alone to a fresh copy and `bash "$C"` runs, the
   checker exits 2 with a `driver-populations: REFUSED` line naming the population. The edits are
-  `sed -i 's/^PARITY_ROWS="/PARITY_ROWZ="/' "$T"`, `sed -i '/^#   unattended.sh --attest /d' "$D"`
-  and `sed -i '21,$d' "$E"`.
-  Red when: an empty population passes, which is the vacuous-selector class.
+  `sed -i 's/^PARITY_ROWS="/PARITY_ROWZ="/' "$T"`, `sed -i '/^#   unattended.sh --attest /d' "$D"`,
+  `sed -i '21,$d' "$E"`, `sed -i 's/^_rf_matrix=/_rf_matriz=/' "$T"` and
+  `sed -i 's/^MEMORY_ROOT=memory; /MEMORY_ROOT=memoryx; /' "$D"`.
+  Red when: an empty population passes, which is the vacuous-selector class, or a renamed
+  `_rf_matrix=` or init-block opening prints exit-1 misses instead of the refusal.
   fixture: the example's first 20 lines hold 1 key the driver reads, under the floor of 8 (PINNED,
   2026-11-17); measured at `8eda4a5a0` with the suite's own loop.
 - **AC6** — When the three inputs in the copy are replaced by `git show 78cc7c112:<path>` of each
@@ -348,8 +413,11 @@ TRACKED_SUITE="$U/unattended.test.sh"
   `tools/unattended/kit.toml`, each reads 1. The same leg name is found by `grep -F` in
   `tools/govkit/subject-pins.tsv`, `tools/playbook/core-pending.txt` and
   `memory/map/features/unattended.md`, and the checker's path in `.memory-tree.conf`'s
-  `ARMS_FLOORS`. `python tools/run-gates/pass_legs.py --check` exits 0.
-  Red when: a row is missing, or a `pass_leg` field was typed onto the new row.
+  `ARMS_FLOORS`. Over the unattended kit's runner,
+  `grep -c '^run_one "driver populations" .*check-driver-populations.sh' "$U/run-unattended-gates.sh"`
+  and `grep -cE '^BUDGET_driver_populations=60( |$)' "$U/run-unattended-gates.sh"` each read 1. `python tools/run-gates/pass_legs.py --check` exits 0.
+  Red when: a row is missing, the runner row lands without its budget, which `run_one` fails as
+  `declares no ceiling`, or a `pass_leg` field was typed onto the new row.
 - **AC9** — When `grep -n "suite's contiguous\|source-level arm greps"` runs over
   `tools/unattended/unattended.sh`, it prints nothing, and
   `grep -c 'check-driver-populations.sh' tools/unattended/unattended.sh` reads at least 1.
@@ -358,10 +426,24 @@ TRACKED_SUITE="$U/unattended.test.sh"
   10 s (PINNED).
   Red when: a process is started per member, which measured 6.9 s to 15.4 s.
   figure: 10 s is PINNED, set 2026-11-17 against that measurement.
+- **AC11** — When `grep -E '^FLOOR_(ASSERTIONS|SHARD_1|SHARD_2)='` runs over `"$TRACKED_SUITE"`,
+  it prints each floor lowered by its §4 count, 3351, 700 and 211 at `d80ddc1d6`, and each new
+  figure has a `LOWERED` comment line naming TOOL-aHoistedArms-1 above it.
+  Red when: a floor keeps its old figure, so the suite's executed count falls below
+  `FLOOR_SHARD_1`'s counted pin and reds at the close.
+  figure: PINNED at `d80ddc1d6`, 2026-11-17; the builder's re-derivation in §4 "The suite edits"
+  replaces it when a population has moved.
+- **AC12** — When `grep -P '^tools/unattended/unattended\.test\.sh\tprintf-subst\t'` runs over
+  `memory/project/spawn-idiom-sites.txt`, the row's count reads 22, and
+  `grep -cE '\$\((printf|basename|dirname|cat|date) '` over each of the two new files reads 0.
+  Red when: the row still reads 23 after its site is deleted, or a new file carries a spawn site
+  with no row, either of which the `shell hygiene (a fork spent on builtin work)` leg reds.
+  figure: 22 is PINNED, measured 2026-11-17 with `scan_spawn_file` over the suite at `d80ddc1d6`
+  with the deletion applied.
 
 ## 7. Gates
 
-`harness arms (fail branches armed or pinned)` · `lexicon naming predicates` · `shell hygiene (a loop fed by a command substitution)` · `codebase-map coverage + freshness` · `govkit selfcheck` · `core meta-check` · `kickoff-manifest ratchet` · `leg ceilings clear their evidenced maximum` · `every held leg is budgeted, every budget row resolves` · `install-prefix (shipped surface)` · `kit epoch (shipped bytes move, the version moves)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `scratch-guard self-test` · `tier2-review self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `recall floor` · `recall floor arms` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `memory hygiene (the pass checks)`
+`harness arms (fail branches armed or pinned)` · `lexicon naming predicates` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a fork spent on builtin work)` · `codebase-map coverage + freshness` · `govkit selfcheck` · `core meta-check` · `kickoff-manifest ratchet` · `leg ceilings clear their evidenced maximum` · `every held leg is budgeted, every budget row resolves` · `install-prefix (shipped surface)` · `kit epoch (shipped bytes move, the version moves)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `scratch-guard self-test` · `tier2-review self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `recall floor` · `recall floor arms` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `memory hygiene (the pass checks)`
 
 New arm: tools/unattended/check-driver-populations.test.sh · covers AC2 AC3 AC4 AC5 AC6 · each break and each refusal staged by one `sed` edit on a seeded copy, AC6 by `git show` of `78cc7c112`; RED by staging a break in the checker, a miss that leaves `status` at 0, so the arm asserting exit 1 fails · `FLOOR_ASSERTIONS`, set by the suite, and the checker's `ARMS_FLOORS` pair
 
@@ -403,6 +485,13 @@ but the spec-token checker's `--spec` over this file.
 - rev-3 · 2026-11-17 · from record `2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer`: the
   pinned-facts arm's five reds are pinned on their own lines, the parity table's rev cells and the
   AC5 and AC10 figures each carrying PINNED. No figure, criterion or design change.
+- rev-4 · 2026-11-17 · S4 · S8 · §4 · §5 · §7 · AC5 · AC8 · AC11 · AC12 · repair unit
+  TOOL-aHoistedArms-1, from its builder's divergence at `d80ddc1d6`, recorded as
+  `2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer`: S8's by-value half names the three floors
+  that read `n` and the spawn-idiom row, and §4 lowers each by a PINNED count (37, 18 and 55; 23 ->
+  22) with the builder's re-derivation; the kit runner row adds `BUDGET_driver_populations=60`
+  with its basis; §4 "Output" lists five probes, the `_rf_matrix=` line and the init-block opening
+  added, so §5's exit-2 claim holds and AC5 carries five edits; §7 adds the spawn-idiom leg.
 
 ## 10. Reuse audit
 
