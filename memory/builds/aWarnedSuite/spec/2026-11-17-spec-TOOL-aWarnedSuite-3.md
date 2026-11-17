@@ -1,12 +1,14 @@
 # TOOL-aWarnedSuite-3 — every instruction carrier says to warn that a slow suite is owed, and to run it only on the owner's typed opt-in
 
-**Status:** SPECCED · rev-1 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a · streams tooling · order 3
+**Status:** SPECCED · rev-2 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md) | research | TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-2 |
+| [2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md) | journal | — |
+| [2026-11-17-prompt-TOOL-aWarnedSuite-3-forks-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-3-forks-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -61,9 +63,12 @@ TOOL-dDerivedDocket-70.
 - **S9** — One row appended to the TOOL section of `memory/DECISIONS.md` under this unit's id records
   the owner ruling of 2026-11-17 and carries `supersedes TOOL-dDerivedDocket-70`. The row at
   `DECISIONS.md@3baaaccd:129` stays byte-identical. Observed by AC7.
-- **S10** — Under F1's recommended pick, the charter rule `repo.rule-09-gate-selftests-1-runs-the-held-kit-self`
-  in `.governance/instructions.toml` carries the opt-in wording, committed by the owner at a
-  terminal, and `AGENTS.md` is re-rendered from it. Observed by AC8.
+- **S10** — Under F1's pick (c), the `kit:unattended` block of the "Tools to rely on" one-line region
+  of `coding-governance-agents.template.md` gains one line, fixed in §4 "The charter line", inside the
+  block's markers. `AGENTS.md` is re-rendered from the template, and the render rewrites its row of
+  `.governance/instructions.lock`. `.governance/instructions.toml` and its rule
+  `repo.rule-09-gate-selftests-1-runs-the-held-kit-self` stay byte-identical, and no owner commit is
+  owed. Observed by AC8 and AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -144,6 +149,65 @@ the export with a greedy `sed` capture ending at "into this run.s one --close". 
 never repeats that phrase, so the capture still ends at the first and only occurrence. AC3 runs that
 extraction on the new line without running the suite.
 
+### The charter line
+
+`coding-governance-agents.template.md@c5657e8b:109`, the `/unattended` line, is followed inside the
+same `<!-- kit:unattended -->` block, before its close marker at line 110, by:
+
+```
+- A slow self-test suite starts under an agent only on the owner's typed `slow suites:` opt-in; without it the agent warns that the run is owed.
+```
+
+The guarded rule at `AGENTS.md@85e99b61:235`, "`GATE_SELFTESTS=1` runs the held kit self-tests on
+demand only, and no boundary sets it", stays as written. The new line says whose demand counts.
+
+Why the `unattended` block and not a `run-gates` one. The template carries no `kit:run-gates` fence
+in the region, which runs from `coding-governance-agents.template.md@c5657e8b:82` to `:126`. This
+repository's `kits` array, at `.governance/deploy.toml@61fb268b:18` to `:26`, omits `run-gates`, though
+`run-gates` is a registry entry at `tools/govkit/registry.toml@2794a713:87`. So a new `kit:run-gates`
+fence would drop the line out of gov's own `AGENTS.md`, and the renderer would not refuse it, because
+a `kit:` fence naming an entry is legal (`render_playbook.py@dd05ed6a:25` and `:39`). `unattended` is
+in the array, and its block renders at `AGENTS.md@85e99b61:171`. The unattended kit also owns the
+flagged bar an opt-in pays for: `SELFTESTS_OWED_PATHS`, the VERIFYING notice and `gate-guard.js`. A
+target without the unattended kit drops the line with its block.
+
+Size, measured CR-stripped with `wc -c` on 2026-11-17. `bash tools/check-template-size.sh` was refused
+to this spec's writer by `scratch-guard.js` row G1, so these are the figures the two size legs read,
+not a run of either. The line is 144 characters, under the one-line region's 200
+(`render_playbook.py@dd05ed6a:270`). With its newline it adds 145 bytes to each file, because the
+fences already exist and the render strips them.
+
+| file | BASE | after | row | high-water |
+|---|---|---|---|---|
+| `coding-governance-agents.template.md` | 8970 | 9115 | 49152 | 13695 |
+| `AGENTS.md` | 23230 | 23375 | 23161 | 16732 |
+
+The template's row and high-water do not move. `AGENTS.md` goes from 69 bytes over its row
+(`tools/template-size-limits.txt@c03396f8:95`) to 214 over. `budgets.enforce` is `warn` at
+`.governance/policy.toml@43fa1bb1:5`, so the `charter size` leg prints a warning, not a red
+(`check-template-size.sh@f6bcefb0:417`). A run may raise a measured-file row only when "that unit's
+own change takes the row's subject past the row" (`tools/template-size-limits.txt@c03396f8:18`).
+`AGENTS.md` is past its row at BASE, so this unit's 145 bytes do not take it past, and the 69 bytes
+already over are not this unit's. That makes the raise the owner's call: F4.
+
+Instruction units and tags. The line is template prose inside a kit fence, not a unit row. No row is
+added to any `instructions.toml`, so no tag is minted and `instructions_edit.py`'s write path is not
+used. The legs that read the edit:
+
+- `instruction render (one renderer of record)` reds a stale render, so `AGENTS.md` is re-rendered
+  in the unit commit.
+- `instruction grammar (statement types, provenance lock)` reds a lock blob the working tree no
+  longer matches (`instruction_units.py@a9460d97:56` to `:59`), so the render's rewrite of
+  `.governance/instructions.lock` rides the same commit. That lock's `AGENTS.md` row carries
+  `units = []` (`.governance/instructions.lock@e3891149:7`), so the grammar's document check does not
+  grade the line.
+- `instruction ladder (level is the one term)` reads the template as a ladder source; the line holds
+  no `priority` or `rank` term.
+- `instruction edits (manifest checks)` and `tags (the resolver's checks)` grade manifest rows and
+  tag citations. The line adds neither a row nor a `[tag]` citation, so they have nothing new to grade.
+- `playbook render selftest` guards `coding-governance-agents.template.md`, and `policy fixtures`
+  guards `AGENTS.md`. Both are on §7's leg line.
+
 ### The carriers
 
 Derived by `git grep` over the tracked tree at BASE, outside `memory/builds/`, `memory/archive/` and
@@ -173,7 +237,7 @@ Definition-of-Done lines, then read one by one. The brief's list is the seed.
 | 19 | `.githooks/gate-env.sh` | comments at lines 15 and 23 | none | as row 12 |
 | 20 | `memory/gotchas/two-answers-to-one-question.md` | the check at line 210 | none | the unit warns that the flagged bar over the feeding kits is owed; it runs on the owner's typed opt-in |
 | 21 | `memory/DECISIONS.md` | appended row | none | §4 Inventory |
-| 22 | `.governance/instructions.toml` | `repo.rule-09-gate-selftests-1-runs-the-held-kit-self` | `AGENTS.md` | F1 |
+| 22 | `coding-governance-agents.template.md` | the `kit:unattended` block of "Tools to rely on", after line 109 | `AGENTS.md`, with its row of `.governance/instructions.lock` | §4 "The charter line"; the guarded rule beside it stays |
 
 Examined and left as they are, with the reason:
 
@@ -194,7 +258,7 @@ Examined and left as they are, with the reason:
 | rows 8 and 9 | `bash tools/unattended/adopt-unattended.sh` |
 | rows 6 and 7 | `python tools/roles/render_agents.py --write` |
 | row 4 | the kit's renderer is a `.test.sh` script a role hook refuses, so the builder makes the identical edit to `tools/workflows/unattended-build.js`; lines 981 and 1092 carry no placeholder |
-| row 22 | `python tools/playbook/render_playbook.py --render-scope charter`, after the owner's commit |
+| row 22 | `python tools/playbook/render_playbook.py --render-scope charter`, in the unit commit |
 
 ### Inventory
 
@@ -211,9 +275,9 @@ Unit 3 builds after TOOL-aWarnedSuite-1 and TOOL-aWarnedSuite-2. It names their 
 it shares `tools/unattended/gate-guard.js` with unit 1, whose header comment unit 1 edits. One commit
 holds every carrier edit, its renders, the decision row and the kickoff manifest's re-stamp, because
 the manifest's staged leg refuses a commit that stages a watched path without moving the stamp.
-`memory/guides/BUILD-METHOD.md` and `.unattended.conf` are on its `watch:` line. Under F1's pick the
-owner's terminal commit of `.governance/instructions.toml` precedes the unit commit, which then
-carries the `AGENTS.md` render.
+`memory/guides/BUILD-METHOD.md`, `.unattended.conf` and `coding-governance-agents.template.md` are on
+its `watch:` line. Under F1's pick (c) no commit is the owner's: the charter line, the `AGENTS.md`
+render and its lock row ride the one unit commit.
 
 Local main has moved 86 commits past BASE. Those commits touch `gov-spec-writer.agent.md`,
 `unattended-build.template.js`, `VERBS.template.md`, `SESSION-KICKOFF.md` and `unattended.sh` beside,
@@ -237,8 +301,9 @@ and never on, the sentences this unit rewords. The landing's reconcile owns that
 - `memory/guides/MERGE-BAR.md`, `tools/run-gates/README.md`, `.githooks/gate-env.sh`
 - `memory/gotchas/two-answers-to-one-question.md`
 - `memory/DECISIONS.md`
-- under F2's pick, `tools/template-size-limits.txt`
-- under F1's pick, `AGENTS.md`; the owner commits `.governance/instructions.toml`
+- under F2's pick, and under F4's (b), `tools/template-size-limits.txt`
+- `coding-governance-agents.template.md`, `AGENTS.md`, `.governance/instructions.lock`; no other
+  `.governance/` path, and no guarded path
 
 ### Alternatives rejected
 
@@ -249,6 +314,8 @@ and never on, the sentences this unit rewords. The landing's reconcile owns that
   different reader: a role agent never opens the method, and an adopter never opens gov's charter. A
   pointer alone would leave "the main loop observes it at the close" standing in each.
 - **Editing M6 as well as M8.** M6's sentence still holds, and the method has 11 bytes of headroom.
+- **A `kit:run-gates` fence for the charter line.** It would render nothing into gov's own
+  `AGENTS.md`, as §4 "The charter line" shows.
 
 ### What this design does not check
 
@@ -256,10 +323,16 @@ AC1 proves each listed site carries the marker, and AC2 proves the listed old se
 proves the sentence around the marker is coherent, and neither finds a carrier that the grep in
 "The carriers" missed: a new wording of the same order, written after BASE, passes both.
 
+The charter line spells "owner's typed `slow suites:` opt-in", so AC1's marker does not match it, and
+AC8 greps for its own wording instead. Its `kit:unattended` fence follows the flagged bar's kit, not
+the grant hook's: `scratch-guard.js` ships in the `agent-cap` entry (`tools/hooks/kit.toml@c71e9e28:3`
+and `:63`). An adopter with `agent-cap` and without `unattended` meets the refusal with no charter line
+beside it.
+
 ## 5. Production-readiness checklist
 
-- security — N/A — no write path, input or credential moves; the charter rule's guard stays the owner's
-  terminal proof.
+- security — N/A — no write path, input or credential moves, and no path
+  `tools/policy/guarded-paths.txt` lists is edited; the guarded charter rule stays as written.
 - perf / scale — the driver notice gains one clause of text; no process or read is added.
 - error / empty / loading states — N/A — wording only; the notice's blank, unreadable and undiffable
   branches are untouched.
@@ -267,9 +340,9 @@ proves the sentence around the marker is coherent, and neither finds a carrier t
   log shows why the flagged bar did not run.
 - risks — kit work can land with its suite verdicts owed (F3). `memory/guides/BUILD-METHOD.md` passes
   its byte row only under F2. `AGENTS.md` measures 23230 bytes at BASE against its 23161 row, PINNED on
-  2026-11-17; `budgets.enforce` resolves `warn` in `.governance/policy.json`, so F1's longer rule adds to
-  a warning, not a refusal.
-- testing — AC1 to AC8 are greps and one extraction probe; no suite runs.
+  2026-11-17, and 23375 after the charter line; `budgets.enforce` resolves `warn` in
+  `.governance/policy.json`, so the line adds to a warning, not a refusal, and F4 decides the row.
+- testing — AC1 to AC9 are greps, byte counts and one extraction probe; no suite runs.
 - migration — N/A — no data or record shape changes.
 - user docs — the page is TOOL-aWarnedSuite-1's `help/slow-suites.md`; this unit points the adopter-facing
   READMEs at it.
@@ -343,17 +416,40 @@ proves the sentence around the marker is coherent, and neither finds a carrier t
 - **AC7** — When `git diff 8eda4a5a -- memory/DECISIONS.md` runs, it shows added lines only, one of them
   opening `- **TOOL-aWarnedSuite-3**` and naming `TOOL-dDerivedDocket-70` with the word `supersedes`.
   Red when: the row at line 129 is edited in place, or the new row omits the relation.
-- **AC8** — Under F1's recommended pick, when `grep -c "owner's typed opt-in"` runs on `AGENTS.md` and
-  `.governance/instructions.toml`, each prints 1, and re-running
-  `python tools/playbook/render_playbook.py --render-scope charter` leaves `git status --porcelain AGENTS.md`
-  empty.
-  Red when: the rule is edited in one file and not the other.
-  permission: the `.governance/instructions.toml` commit is the owner's, at a terminal; `tools/policy/guard.py`
-  refuses an agent's.
+- **AC8** — When the probe below runs at the unit commit, `grep` prints a count of 1 for each of
+  `coding-governance-agents.template.md` and `AGENTS.md`, `awk` prints `fenced` once, the guarded rule's
+  count in `AGENTS.md` is 1, and the `git diff` prints `.governance/instructions.lock` alone. Re-running
+  `python tools/playbook/render_playbook.py --render-scope charter` then leaves
+  `git status --porcelain AGENTS.md .governance/instructions.lock` empty.
+  Red when: the line sits outside the `kit:unattended` fence, the render or its lock row is stale, the
+  guarded rule is edited, or the commit stages any other `.governance/` path.
+
+  ```bash
+  f=coding-governance-agents.template.md; s="only on the owner's typed \`slow suites:\` opt-in"
+  grep -c -F "$s" "$f" AGENTS.md
+  awk -v s="$s" '/<!-- kit:unattended -->/{k=1} /<!-- \/kit:unattended -->/{k=0} index($0,s){print (k?"fenced":"unfenced")}' "$f"
+  grep -c -F 'runs the held kit self-tests on demand only, and no boundary sets it' AGENTS.md
+  git diff --name-only HEAD^ HEAD -- .governance/
+  ```
+
+- **AC9** — When the CR-stripped byte counts of `coding-governance-agents.template.md` and `AGENTS.md`
+  at the unit commit are compared with its parent's, as below, each prints 145. Under F4's (b), the
+  `AGENTS.md` row of `tools/template-size-limits.txt` equals that commit's `AGENTS.md` count, under a
+  `RAISED 23161 -> <count>` comment.
+  Red when: the template edit carries more than the one line, or a raised row departs from the
+  measurement.
+  figure: PINNED, 145 by `wc -c` on 2026-11-17 over a fixture copy of the template with the line
+  inserted.
+
+  ```bash
+  for f in coding-governance-agents.template.md AGENTS.md; do
+    echo $(( $(git show HEAD:$f | tr -d '\r' | wc -c) - $(git show HEAD^:$f | tr -d '\r' | wc -c) ))
+  done
+  ```
 
 ## 7. Gates
 
-`kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `lexicon naming predicates` · `build-method size` · `policy fixtures` · `scratch-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test`
+`kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `lexicon naming predicates` · `build-method size` · `policy fixtures` · `scratch-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `playbook render selftest`
 
 The leg line names every leg whose guard a §4 path trips, held self-test legs included. Those held legs
 run only on the owner's typed opt-in, so the close does not run them.
@@ -373,7 +469,14 @@ No new arm: this unit adds and moves no gate arm. The close runs the plain bar, 
     carrier every session reads, and it is the line the old ruling interpreted.
   - (b) The rule stays. The decision row of S9 and `help/slow-suites.md` define the opt-in, and an
     agent reading only the charter still sees "on demand".
+  - (c) Kit line in charter. No owner commit and no edit to `.governance/instructions.toml`. Unit 3
+    adds one line inside a `<!-- kit:… -->` block of the one-line "Tools to rely on" region of
+    `coding-governance-agents.template.md`, which agents may edit and `tools/policy/guarded-paths.txt`
+    does not list, and re-renders `AGENTS.md`. The line reads "A slow self-test suite starts under an
+    agent only on the owner's typed `slow suites:` opt-in; without it the agent warns that the run is
+    owed." The guarded "on demand only" rule stays, and the new line says whose demand counts.
   - Recommendation: (a).
+  RESOLVED (owner, 2026-11-17): (c) Kit line in charter
 - **F2 — How is M8's sentence funded, when it takes the method 133 bytes past its 30720 row?** M1
   makes every budget move an owner call.
   - (a) The owner raises the byte half to 31744, which is 31 KiB, the KiB-round convention of the rows
@@ -384,6 +487,7 @@ No new arm: this unit adds and moves no gate arm. The close runs the plain bar, 
     that keeps the rule still adds 30 bytes, so (b) also deletes words another build wrote elsewhere in
     the method.
   - Recommendation: (a).
+  RESOLVED (owner, 2026-11-17): (a) Raise the byte half to 31744
 - **F3 — When the flagged bar or a kit's suite verdict is owed and nobody opted in, is the kit work
   done?** The kit Definition-of-Done comments say the work "is not done until" a verdict is in the
   landing report. Under the owner's ruling an agent may only warn.
@@ -394,10 +498,28 @@ No new arm: this unit adds and moves no gate arm. The close runs the plain bar, 
     driver, a new mechanism this unit does not build, and an unattended run touching a kit would never
     land.
   - Recommendation: (a), which is what the owner's words "only to warn" describe.
+  RESOLVED (owner, 2026-11-17): (a) Done, the verdict named OWED
+- **F4 — Does `AGENTS.md`'s byte row move, when the charter line takes the file to 23375 against its
+  23161 row?** The file is 69 bytes over at BASE, so the four raise terms of
+  `tools/template-size-limits.txt` do not let a run raise it: this unit's 145 bytes do not take it
+  past the row. `budgets.enforce` is `warn`, so neither option reds the bar.
+  - (a) No raise. The `charter size` leg goes on printing a warning, 214 bytes over instead of 69.
+  - (b) The owner rules the raise, and the unit sets the row to the commit's measured `AGENTS.md`
+    count, 23375 if nothing else moves the file first, with no headroom, as the 23161 raise did. The
+    unit argues it in place above the row as `RAISED 23161 -> <count>` and records it in
+    `memory/DECISIONS.md`. The file stays at 71% of the 32768 bytes a Codex agent reads.
+  - (c) The unit trims 214 bytes elsewhere in the charter. That rewrites rules no unit of this build
+    owns.
+  - Recommendation: (b). A standing over-row warning on every bar is read past, and the last
+    raise of this row set it at the measured figure. Picking (b) in chat is enough, because the row's
+    file is not on `tools/policy/guarded-paths.txt`.
 
 ## 9. Revision log
 
 - rev-1 · 2026-11-17 · initial draft.
+- rev-2 · 2026-11-17 · §2 S10 · §4 "The charter line" · carrier row 22 · render row 22 · Rollout ·
+  files touched · §5 · AC8 · AC9 · §7 · F1 (c) · F4 · the owner's F1 pick (c), from
+  2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.
 
 ## 10. Reuse audit
 
