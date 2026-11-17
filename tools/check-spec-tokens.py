@@ -688,8 +688,9 @@ BAR = re.compile(
     r"|check_policy\.py\s+--fixture(?:\s+--strict-from\s+\S+)?(?=\s*$|\s*[|;&)]|\s+\d*>))(?=\s|$)"
     r"|(?:^|\s)GATE_(?:FULL|SELFTESTS)=[\"']?[^\s\"']")
 BAR_WHY = ("a bar or suite is not an acceptance observation: observe the checker on a staged break, "
-           "a --selftest flag or a fixture; name the suite under New arm:; the bar and the suites "
-           "run once, after the build is complete")
+           "a --selftest flag or a fixture; name the suite under New arm:; the bar runs once, after "
+           "the build is complete, and a slow suite only on the owner's typed opt-in, its new arm "
+           "observed RED by a direct check")
 # TOOL-aClearedLedger-5: the manifest half of the bar join. The bound is the manifest's default
 # ceiling in seconds, and the words are the three direct-check spellings; the unattended kit's
 # gate guard carries both under the same names and values, and neither file reads the other.

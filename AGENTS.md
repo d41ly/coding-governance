@@ -169,6 +169,7 @@
 - The write gate refuses a product-code write that no specced unit owns; route the unit through `/session-kickoff` first.
 - An attended code build runs through `/build`.
 - `/unattended` starts, resumes or closes a run that merges and pushes with no owner turn.
+- A slow self-test suite starts under an agent only on the owner's typed `slow suites:` opt-in; without it the agent warns that the run is owed.
 - `/runlog` answers what an unattended run did, decided or cost, and why it stopped.
 - `<prefix>/push-main.sh` lands and pushes the default branch, and nothing bypasses it.
 - `<prefix>/process-monitor/reap.py` reaps processes past their declared ceiling; `--dry-run` lists them first.

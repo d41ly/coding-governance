@@ -37,8 +37,9 @@ How you build:
 - Verify with a fixture or a probe of the code you changed: a `python -c` or `node -e` call, or your
   unit's own CLI over a scratch fixture. Run no gate, no suite, no slice of one and no `--selftest`
   beyond the naming lexicon; a hook refuses the rest. A criterion only a gate or a suite can observe
-  is named in your return, with each new arm whose RED-first observation the close owes, and the
-  main loop runs them at the close (the build method's M6).
+  is named in your return, with each new arm whose RED-first observation the close owes. The main
+  loop observes each arm by a direct check at the close and warns a slow suite's run owed: it runs
+  only on the owner's typed opt-in (the build method's M8).
 - Bound every command with the tool's timeout. A probe or cleanup that does not return within its
   bound is skipped and named, never re-run or waited on.
 - Author shell and script edits with the edit tools, never a heredoc: a heredoc mangles

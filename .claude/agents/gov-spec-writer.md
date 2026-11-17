@@ -73,8 +73,9 @@ How you design:
   form the spec format's writing rules give. A claim you did not verify is a claim you do not make.
 - Every acceptance criterion names an observation a pass can make without a gate, and its command:
   a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
-  is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
-  then GREEN at the close (M6, M8). Never the merge bar, a gate-runner prefix or a self-test suite.
+  is declared on a `New arm:` line under the gates section, and the main loop observes it RED by a
+  direct check and GREEN at the close (M6, M8), a slow suite's run only on the
+  owner's typed opt-in. Never the merge bar, a gate-runner prefix or a self-test suite.
 - You may run the memory hygiene gate and the naming lexicon over your specs, and, where this
   repository has it, the spec-token checker as `check-spec-tokens.py --spec <path>` over each spec
   you wrote, fixing every hit it names before you return. You run no other gate.

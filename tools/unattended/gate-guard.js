@@ -844,8 +844,9 @@ function renderDeny(hits, live) {
     `branch is at ${where}, which is before ${PHASES_ALLOW[0]}.\n\n` +
     lines +
     '\n\nInside a build pass a unit is observed by the direct check its spec names, in seconds. The\n' +
-    `flagged bar and the self-test suites run once, at ${PHASES_ALLOW[0]}, by the main loop. A quoted mention\n` +
-    'of the file is not a hit.\n'
+    `flagged bar and the self-test suites run at most once, at ${PHASES_ALLOW[0]}, by the main loop, and\n` +
+    "only on the owner's typed opt-in; without it, warn that the run is owed. A quoted mention of the\n" +
+    'file is not a hit.\n'
   )
 }
 

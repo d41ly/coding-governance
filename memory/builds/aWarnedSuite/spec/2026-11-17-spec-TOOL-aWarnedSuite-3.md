@@ -1,11 +1,12 @@
 # TOOL-aWarnedSuite-3 — every instruction carrier says to warn that a slow suite is owed, and to run it only on the owner's typed opt-in
 
-**Status:** INPROGRESS · rev-2 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a · streams tooling · order 3
+**Status:** CLOSED · rev-2 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-17-build-TOOL-aWarnedSuite-3-1-acceptance-ledger.md](../build/2026-11-17-build-TOOL-aWarnedSuite-3-1-acceptance-ledger.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md) | research | TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-2 |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-3-forks-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-3-forks-brief.md) | research | — |

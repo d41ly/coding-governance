@@ -12,8 +12,8 @@
 # and refuses if a file carrying a bare `GATE_SELFTESTS` assignment is among them. If someone later
 # widens push-main's include list to `**`, the bar reds instead of quietly shipping this line.
 #
-# THE SWITCH IS OFF, BY OWNER RULING 2026-08-27: self-checks run ON DEMAND ONLY, here as well as in
-# every adopter. This file previously set it, on the argument that gov is the repo that EDITS the
+# THE SWITCH IS OFF, BY OWNER RULING 2026-08-27: self-checks never run at a boundary, here as well as
+# in every adopter, and under an agent only on the owner's typed opt-in (TOOL-aWarnedSuite-3). This file previously set it, on the argument that gov is the repo that EDITS the
 # kits and so has a job for them most days. That argument was true and was outweighed: the cost lands
 # on every push, including the great majority that touch no kit source, and a bar nobody can afford
 # to run at the boundary is a bar that gets bypassed. It also completes the 2026-08-23 ruling, which
@@ -22,8 +22,9 @@
 #
 # WHAT THIS COSTS, said plainly rather than discovered later. Nothing exercises the kit self-tests
 # automatically any more, at any boundary. A change under a kit directory that guts a check lands
-# green. The compensating check is a person running them, and the DoD for work touching a kit is
-# this: `--serial --attribute` against the build's BASE reads `verdict clean` — no NEW FAIL, no DEAD
+# green. The compensating check is a person running them, or an agent on the owner's typed opt-in;
+# without that opt-in the landing report names the verdict OWED, never read as coverage. The
+# verdict work touching a kit owes is this: `--serial --attribute` against the build's BASE reads `verdict clean` — no NEW FAIL, no DEAD
 # PROBE at L and no OVER BUDGET at L — and every suite reporting an INHERITED FAIL or a DEAD PROBE at
 # R is named by a filed backlog record. Beside it, for the unattended kit, a GREEN parity verdict
 # pasted into the landing report (the pooled evidence bound, TOOL-aBatchedArm-5):
