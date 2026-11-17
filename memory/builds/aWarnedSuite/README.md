@@ -61,7 +61,7 @@ ids TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-2 TOOL-aWarnedSuite-3
 | [TOOL-aWarnedSuite-3 — every instruction carrier says to warn that a slow suite is owed, and to run it only on the owner's typed opt-in](spec/2026-11-17-spec-TOOL-aWarnedSuite-3.md) | 3 | 2 | SPECCED | rev-2 | 2026-11-17 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 3 record folder(s).
+Records: 8 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
