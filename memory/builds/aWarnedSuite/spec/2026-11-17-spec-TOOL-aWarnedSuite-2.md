@@ -1,6 +1,6 @@
 # TOOL-aWarnedSuite-2 — every slow suite and runner carries the refusal block, and a gate derives the slow set and reds a carrier that lacks it
 
-**Status:** SPECCED · rev-1 · 2026-11-17 · node a · Tier-2 · base a13fb796 · streams tooling · order 2
+**Status:** INPROGRESS · rev-1 · 2026-11-17 · node a · Tier-2 · base a13fb796 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 

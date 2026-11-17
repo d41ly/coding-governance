@@ -50,14 +50,14 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-11-17 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-11-17 · streams tooling
 ids TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-2 TOOL-aWarnedSuite-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aWarnedSuite-1 — the owner's typed phrase mints a one-session grant, and one shared refusal block refuses an agent-launched slow suite without it](spec/2026-11-17-spec-TOOL-aWarnedSuite-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-11-17 |
-| [TOOL-aWarnedSuite-2 — every slow suite and runner carries the refusal block, and a gate derives the slow set and reds a carrier that lacks it](spec/2026-11-17-spec-TOOL-aWarnedSuite-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-11-17 |
+| [TOOL-aWarnedSuite-2 — every slow suite and runner carries the refusal block, and a gate derives the slow set and reds a carrier that lacks it](spec/2026-11-17-spec-TOOL-aWarnedSuite-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-11-17 |
 | [TOOL-aWarnedSuite-3 — every instruction carrier says to warn that a slow suite is owed, and to run it only on the owner's typed opt-in](spec/2026-11-17-spec-TOOL-aWarnedSuite-3.md) | 3 | 2 | SPECCED | rev-2 | 2026-11-17 |
 <!-- /gen:build-units -->
 
