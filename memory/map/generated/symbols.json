@@ -6025,6 +6025,11 @@
     {
       "id": "check_has",
       "kind": "function",
+      "file": "tools/unattended/check-driver-populations.test.sh"
+    },
+    {
+      "id": "check_has",
+      "kind": "function",
       "file": "tools/unattended/pass-tree.test.sh"
     },
     {
@@ -6296,6 +6301,11 @@
       "id": "check_lacks",
       "kind": "function",
       "file": "tools/unattended/check-arms-groups.test.sh"
+    },
+    {
+      "id": "check_lacks",
+      "kind": "function",
+      "file": "tools/unattended/check-driver-populations.test.sh"
     },
     {
       "id": "check_lacks",
@@ -7163,6 +7173,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "check_refusal",
+      "kind": "function",
+      "file": "tools/unattended/check-driver-populations.test.sh"
+    },
+    {
       "id": "check_refusal_sites",
       "kind": "function",
       "file": "tools/memory-tree/check-arms.py"
@@ -7421,6 +7436,11 @@
       "id": "check_same",
       "kind": "function",
       "file": "tools/unattended/check-arms-groups.test.sh"
+    },
+    {
+      "id": "check_same",
+      "kind": "function",
+      "file": "tools/unattended/check-driver-populations.test.sh"
     },
     {
       "id": "check_same",
@@ -29853,6 +29873,11 @@
       "file": "tools/run-gates/check-receipt.py"
     },
     {
+      "id": "seed_kit",
+      "kind": "function",
+      "file": "tools/unattended/check-driver-populations.test.sh"
+    },
+    {
       "id": "seed_landing",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -29891,6 +29916,11 @@
       "id": "seed_mode_fixture",
       "kind": "function",
       "file": "tools/check-wiring.test.sh"
+    },
+    {
+      "id": "seed_next_kit",
+      "kind": "function",
+      "file": "tools/unattended/check-driver-populations.test.sh"
     },
     {
       "id": "seed_no_empty",
