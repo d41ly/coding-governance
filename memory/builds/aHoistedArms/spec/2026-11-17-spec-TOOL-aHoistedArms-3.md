@@ -1,6 +1,6 @@
 # TOOL-aHoistedArms-3 — the hostile-value matrix drives `--record-round` and `--wake`
 
-**Status:** SPECCED · rev-1 · 2026-11-17 · node a · Tier-1 · base 8eda4a5a0 · streams tooling · order 1 · closes TOOL-aSmoothedDispatch-10
+**Status:** INPROGRESS · rev-1 · 2026-11-17 · node a · Tier-1 · base 8eda4a5a0 · streams tooling · order 1 · closes TOOL-aSmoothedDispatch-10
 
 <!-- gen:spec-records -->
 
