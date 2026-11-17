@@ -4,7 +4,6 @@ node: a
 opened: 2026-11-17
 streams: tooling
 roster: TOOL
-status: OPEN
 ids: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
 ---
 
@@ -44,25 +43,32 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-11-17 · streams tooling
+**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-11-17 · streams tooling
 ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aHoistedArms-2 — `KEEPALIVE_INTERVAL` defaulted in the driver's init block](spec/2026-11-17-spec-TOOL-aHoistedArms-2.md) | 1 | 1 | SPECCED | rev-1 | 2026-11-17 |
+| [TOOL-aHoistedArms-3 — the hostile-value matrix drives `--record-round` and `--wake`](spec/2026-11-17-spec-TOOL-aHoistedArms-3.md) | 1 | 1 | SPECCED | rev-1 | 2026-11-17 |
+| [TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg](spec/2026-11-17-spec-TOOL-aHoistedArms-1.md) | 2 | 2 | SPECCED | rev-2 | 2026-11-17 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 3 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aHoistedArms-2`, `TOOL-aHoistedArms-3` | yes |
+| 2 | `TOOL-aHoistedArms-1` | no |
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
