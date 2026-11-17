@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-17-build-TOOL-aHoistedArms-1-2-close-observations.md](../build/2026-11-17-build-TOOL-aHoistedArms-1-2-close-observations.md) | journal | TOOL-aHoistedArms-1 |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md) | research | TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 |
 
 <!-- /gen:spec-records -->

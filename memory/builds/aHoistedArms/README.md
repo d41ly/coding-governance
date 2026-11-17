@@ -54,7 +54,7 @@ ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
 | [TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg](spec/2026-11-17-spec-TOOL-aHoistedArms-1.md) | 2 | 2 | CLOSED | rev-7 | 2026-11-17 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 3 record folder(s).
+Records: 18 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 

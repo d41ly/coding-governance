@@ -7,6 +7,10 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-17-build-TOOL-aHoistedArms-1-1-acceptance-ledger.md](../build/2026-11-17-build-TOOL-aHoistedArms-1-1-acceptance-ledger.md) | journal | — |
+| [2026-11-17-build-TOOL-aHoistedArms-1-2-close-observations.md](../build/2026-11-17-build-TOOL-aHoistedArms-1-2-close-observations.md) | journal | TOOL-aHoistedArms-3 |
+| [2026-11-17-build-TOOL-aHoistedArms-1-red-fix-1.md](../build/2026-11-17-build-TOOL-aHoistedArms-1-red-fix-1.md) | red-fix | — |
+| [2026-11-17-build-TOOL-aHoistedArms-1-red-fix-2.md](../build/2026-11-17-build-TOOL-aHoistedArms-1-red-fix-2.md) | red-fix | — |
+| [2026-11-17-build-TOOL-aHoistedArms-1-red-fix-3.md](../build/2026-11-17-build-TOOL-aHoistedArms-1-red-fix-3.md) | red-fix | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-1-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-1-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md) | journal | — |
