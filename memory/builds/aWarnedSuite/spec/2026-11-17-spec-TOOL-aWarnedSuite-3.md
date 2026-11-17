@@ -513,6 +513,7 @@ No new arm: this unit adds and moves no gate arm. The close runs the plain bar, 
   - Recommendation: (b). A standing over-row warning on every bar is read past, and the last
     raise of this row set it at the measured figure. Picking (b) in chat is enough, because the row's
     file is not on `tools/policy/guarded-paths.txt`.
+  RESOLVED (owner, 2026-11-17): (b) Raise to measured
 
 ## 9. Revision log
 
