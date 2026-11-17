@@ -7,6 +7,9 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-17-build-TOOL-aWarnedSuite-2-1-acceptance-ledger.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-1-acceptance-ledger.md) | journal | — |
+| [2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-5.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-5.md) | red-fix | — |
+| [2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-6.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-6.md) | red-fix | — |
+| [2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-7.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-7.md) | red-fix | — |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md) | research | TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-3 |
 
 <!-- /gen:spec-records -->
