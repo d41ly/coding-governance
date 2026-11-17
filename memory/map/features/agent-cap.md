@@ -22,7 +22,7 @@ gate-legs = [
 ]
 kits = ["hooks"]
 git-hooks = []
-harness-hooks = ["PreToolUse tools/hooks/agent-cap.js", "PreToolUse tools/hooks/scratch-guard.js", "SubagentStart tools/hooks/scratch-guard.js", "Stop tools/hooks/format-guard.js"]
+harness-hooks = ["PreToolUse tools/hooks/agent-cap.js", "PreToolUse tools/hooks/scratch-guard.js", "SubagentStart tools/hooks/scratch-guard.js", "UserPromptSubmit tools/hooks/scratch-guard.js", "Stop tools/hooks/format-guard.js"]
 workflow-scripts = ["check-verifier-fanout.js"]
 skill-engines = []
 rendered-skills = []

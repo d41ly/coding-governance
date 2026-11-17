@@ -67,6 +67,8 @@
  *       ahead of the direct-check word, a glued variable prefix (`${DIR}<script>`), a quoted
  *       mention, a quoted operator character before a redirection (`'&'>x.log`, `'>'>x.log`),
  *       which this row keeps as an argument, and a `bash -c` body inside another.
+ *       The backstop for a launch this row cannot see is `check_suite_grant`, the refusal block
+ *       in `suite-grant.sh` in gov's lib dir that a slow suite runs first.
  * A D2, D3 or D4 token is NOT a hit when the same simple command carries one of READ_ONLY_VERBS:
  * those forms answer in seconds and one of them is how the memory-tree kit re-renders its guides.
  * Row D6 does not consult them: a command carrying one is a longer spelling and misses.

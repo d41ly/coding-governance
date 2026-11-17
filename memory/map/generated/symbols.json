@@ -4508,6 +4508,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "checkGrantWrite",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkHandoffSpawn",
       "kind": "function",
       "file": "tools/hooks/agent-cap.js"
@@ -7788,6 +7793,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/lib/suite-grant.sh"
+    },
+    {
       "id": "check_superseded",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -9141,6 +9151,11 @@
       "id": "demand_writable_target",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "denyGrantWrite",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "deriveAddressKey",
@@ -12424,6 +12439,11 @@
     },
     {
       "id": "extractRouteUnits",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "extractSuiteGrant",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -23878,6 +23898,11 @@
       "file": "tools/unattended/gate-guard.js"
     },
     {
+      "id": "resolveSessionCommon",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "resolveSpecEntry",
       "kind": "function",
       "file": "tools/workflows/unattended-build.js"
@@ -30148,6 +30173,21 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "sgg_check",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "sgg_hook",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "sgg_tool",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
       "id": "shape",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
@@ -32941,6 +32981,11 @@
       "id": "writeStamp",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
+      "id": "writeSuiteGrant",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "write_aged_commit",

@@ -1,11 +1,12 @@
 # TOOL-aWarnedSuite-1 — the owner's typed phrase mints a one-session grant, and one shared refusal block refuses an agent-launched slow suite without it
 
-**Status:** INPROGRESS · rev-1 · 2026-11-17 · node a · Tier-2 · base a13fb796 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-11-17 · node a · Tier-2 · base a13fb796 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-17-build-TOOL-aWarnedSuite-1-1-acceptance-ledger.md](../build/2026-11-17-build-TOOL-aWarnedSuite-1-1-acceptance-ledger.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md) | research | TOOL-aWarnedSuite-2 TOOL-aWarnedSuite-3 |
 
 <!-- /gen:spec-records -->

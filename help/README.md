@@ -17,6 +17,7 @@ One task-oriented page per user-facing feature: what it is, how to use it, a sho
 - [The idle-wake's `--wake` tick](idle-wake.md) — the one-line verb an unattended run's idle-wake runs first, what `HEALTHY` and each `FULL` reason mean, and the cadence it names.
 - [The pass legs](pass-legs.md) — the gate legs the main loop runs after each unit pass's commit: how to run them, how the list is declared and budgeted, and what `pass.fast-legs` does.
 - [The red-fix lane](red-fix-lane.md) — how a leg recorded red is fixed with no spec: what opens the lane, the `Red-fix:` trailer, the four limits, the record, and what `bar.inline-red-fixes` does.
+- [Slow suites and the owner's opt-in](slow-suites.md) — the `slow suites:` line the owner types to let an agent run a slow self-test suite, what a grant covers and for how long, why your own terminal is exempt, and how to read a refusal.
 - [The charter's practices](charter.md) — what the practice catalogue is, how to read the active set, how `charter.practices` chooses it, and what stops a render.
 - [The instruction overlay](overlay.md) — how a repository adds, amends, replaces and excludes an instruction unit in `.governance/instructions.toml`, which units are fixed, and how it declares a policy key of its own under `adopter.`.
 - [Composition](composition.md) — where a repository's units render in the charter and the marked parts, how `budgets.enforce` and a harness's own limit act at render, how to read the delta report, and what the practice census moved.
