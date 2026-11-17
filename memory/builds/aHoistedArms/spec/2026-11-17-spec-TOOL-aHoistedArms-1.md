@@ -1,13 +1,15 @@
 # TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg
 
-**Status:** SPECCED · rev-2 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
+**Status:** SPECCED · rev-3 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-1-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-1-spec-writer.md) | journal | — |
+| [2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md) | research | TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 |
+| [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-2.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-2.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -111,10 +113,10 @@ Read at `8eda4a5a0`: the driver blob `eb3b617a`, the suite blob `b17667af`, the 
 
   | rev | parity | matrix | init block |
   |---|---|---|---|
-  | `8eda4a5a0` | 33 verbs, 41 rows, no miss | 17 free-text verbs, miss `record-round` `wake` | 52 checked, `KEEPALIVE_INTERVAL` |
-  | local `main` at `a13fb796f` | 34 verbs, 42 rows, no miss | as at base | as at base |
-  | `78cc7c112` | 33 verbs, 40 rows, miss `--check-specs` | 16, miss `record-round` | 51 checked, none |
-  | `92a9228b2` | 34 verbs, 42 rows, no miss | as at base | as at base |
+  | `8eda4a5a0`, PINNED | 33 verbs, 41 rows, no miss | 17 free-text verbs, miss `record-round` `wake` | 52 checked, `KEEPALIVE_INTERVAL` |
+  | local `main` at `a13fb796f`, PINNED | 34 verbs, 42 rows, no miss | as at base | as at base |
+  | `78cc7c112`, PINNED | 33 verbs, 40 rows, miss `--check-specs` | 16, miss `record-round` | 51 checked, none |
+  | `92a9228b2`, PINNED | 34 verbs, 42 rows, no miss | as at base | as at base |
 
   Local `main` carries aTrimmedWait past this build's base, `--check-specs` and its parity row
   included. The populations read the same there, so the landing merge changes no verdict.
@@ -332,8 +334,8 @@ TRACKED_SUITE="$U/unattended.test.sh"
   `sed -i 's/^PARITY_ROWS="/PARITY_ROWZ="/' "$T"`, `sed -i '/^#   unattended.sh --attest /d' "$D"`
   and `sed -i '21,$d' "$E"`.
   Red when: an empty population passes, which is the vacuous-selector class.
-  fixture: the example's first 20 lines hold 1 key the driver reads, under the floor of 8; measured
-  at `8eda4a5a0` with the suite's own loop (PINNED, 2026-11-17).
+  fixture: the example's first 20 lines hold 1 key the driver reads, under the floor of 8 (PINNED,
+  2026-11-17); measured at `8eda4a5a0` with the suite's own loop.
 - **AC6** — When the three inputs in the copy are replaced by `git show 78cc7c112:<path>` of each
   and `bash "$C"` runs, the checker exits 1 and its parity line names `--check-specs`.
   Red when: the verb lines are read from the live driver rather than the copy beside the checker.
@@ -352,7 +354,8 @@ TRACKED_SUITE="$U/unattended.test.sh"
   `tools/unattended/unattended.sh`, it prints nothing, and
   `grep -c 'check-driver-populations.sh' tools/unattended/unattended.sh` reads at least 1.
   Red when: an init-block comment still names the suite as its reader.
-- **AC10** — When `time bash "$C"` runs over an unedited copy on node `a`, real time is under 10 s.
+- **AC10** — When `time bash "$C"` runs over an unedited copy on node `a`, real time is under
+  10 s (PINNED).
   Red when: a process is started per member, which measured 6.9 s to 15.4 s.
   figure: 10 s is PINNED, set 2026-11-17 against that measurement.
 
@@ -397,6 +400,9 @@ but the spec-token checker's `--spec` over this file.
 - rev-2 · 2026-11-17 · from record `2026-11-17-prompt-TOOL-aHoistedArms-1-1-spec-writer`: S8's
   `**Readers:**` by-name half drops its blob-pinned citations, which hygiene check 25 refused, and
   names the plain suite path; §8 F1 records the owner's answer, A. No design change.
+- rev-3 · 2026-11-17 · from record `2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer`: the
+  pinned-facts arm's five reds are pinned on their own lines, the parity table's rev cells and the
+  AC5 and AC10 figures each carrying PINNED. No figure, criterion or design change.
 
 ## 10. Reuse audit
 
