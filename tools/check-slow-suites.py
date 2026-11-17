@@ -190,7 +190,7 @@ def main(argv):
         return 2
     try:
         root = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE, capture_output=True,
-                              text=True).stdout.strip()
+                              text=True, encoding="utf-8").stdout.strip()
         if not root:
             raise Refusal("this checker sits in no git work tree")
         try:
@@ -199,17 +199,17 @@ def main(argv):
         except LookupError as exc:
             raise Refusal(str(exc))
 
-        def rel(p):
+        def derive_rel(p):
             return pathlib.Path(os.path.relpath(p, root)).as_posix()
 
         canonicals = [lib / f for f in CANONICALS]
         stems = []
         for c in canonicals:
             if not c.is_file():
-                raise Refusal("the canonical %s is missing, so its stem and its carriers cannot be read" % rel(c))
+                raise Refusal("the canonical %s is missing, so its stem and its carriers cannot be read" % derive_rel(c))
             first = next((l for l in c.read_text(encoding="utf-8").splitlines() if l.startswith("# >>> ")), "")
             if not first.split()[2:]:
-                raise Refusal("the canonical %s carries no '# >>> ' marker line" % rel(c))
+                raise Refusal("the canonical %s carries no '# >>> ' marker line" % derive_rel(c))
             stems.append(first.split()[2])
         spec = importlib.util.spec_from_file_location("check_spec_tokens_bound", HERE / "check-spec-tokens.py")
         tokens = importlib.util.module_from_spec(spec)
@@ -221,12 +221,12 @@ def main(argv):
         runner = rg / "run-selftests.sh"
         bash = rb.resolve_bash(runner)
         if not bash:
-            raise Refusal("no bash can see %s" % rel(runner))
+            raise Refusal("no bash can see %s" % derive_rel(runner))
         env = dict(os.environ)
         env.pop("GATE_LEGS", None)
         listed = subprocess.run([bash, str(runner), "--list"], cwd=root, capture_output=True, env=env)
         if listed.returncode != 0:
-            raise Refusal("%s --list exited %d" % (rel(runner), listed.returncode))
+            raise Refusal("%s --list exited %d" % (derive_rel(runner), listed.returncode))
         rows, _ = read_list_rows(listed.stdout.decode("utf-8", "replace").replace("\r", ""))
         legs = json.loads((HERE / "gate-legs.json").read_text(encoding="utf-8"))
         slow = derive_slow_set(legs, rows, bound)
@@ -236,8 +236,8 @@ def main(argv):
     except (Refusal, OSError, ValueError, AttributeError) as exc:
         print("slow-suites: REFUSING — %s" % exc)
         return 2
-    runners = [rel(rg / f) for f in RUNNERS]
-    findings = check_carriers(root, slow, carriers, runners, [rel(c) for c in canonicals], stems)
+    runners = [derive_rel(rg / f) for f in RUNNERS]
+    findings = check_carriers(root, slow, carriers, runners, [derive_rel(c) for c in canonicals], stems)
     for f in findings:
         print(f)
     nrows = sum(len(v) for v in slow.values())
