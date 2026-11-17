@@ -1,6 +1,6 @@
 # TOOL-aWarnedSuite-3 — every instruction carrier says to warn that a slow suite is owed, and to run it only on the owner's typed opt-in
 
-**Status:** SPECCED · rev-2 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a · streams tooling · order 3
+**Status:** INPROGRESS · rev-2 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
