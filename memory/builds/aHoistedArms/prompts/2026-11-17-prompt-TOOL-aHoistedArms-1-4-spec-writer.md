@@ -109,7 +109,7 @@ DIVERGENCE: two things the spec asks for cannot both hold, and one figure the sp
 
 (1) §4 "What the new leg owes" vs AC8. The leg row in tools/gate-legs.json must have a `guard` listing the checker and its three inputs, and the kit row in tools/unattended/kit.toml is a `[[gate_leg]]` with `{kit}/` paths in the same form. AC8 then requires `grep -c 'check-driver-populations.sh'` to read 1 in both files. A guard that names the checker puts the file name on a second line in gate-legs.json (argv plus guard) and on a second line in kit.toml (argv plus guard). Built as §4 says, both counts read 2. The spec has to change one side: either AC8 counts the argv line only (for example `grep -c '"{prefix}/unattended/check-driver-populations.sh"$'`, or reads "at least 1"), or §4 names a guard that leaves the checker out.
 
-(2) The selftest-budgets.txt row in §4 is "its first measured reading x1.5, floored at 60". A builder pass may run no `*.test.sh` suite, so no reading can be taken. §4 has to allow an ESTIMATE basis: the checker is run 12 times at about 1 s each, so 12 s x1.5, floored at 60, with the reading owed at the close.
+(2) The selftest-budgets.txt row in §4 is "its first measured reading x1.5, floored at 60". A builder pass may run no `*.test.sh` suite, so no reading can be taken. §4 has to allow an ESTIMATE basis: the checker is run 12 times at about 1 s each, so 12 s x1.5, floored at 60, with the reading owed at the close. (Both figures DERIVED from the builder's own AC10 run at 24bb54d7f.)
 
 (3) A smaller point in AC11. `grep -E '^FLOOR_(ASSERTIONS|SHARD_1|SHARD_2)='` also prints the shadowed `FLOOR_ASSERTIONS=675` line at about line 19702, which nobody lowers. The criterion should say that line is expected, or anchor on the effective pin.
 

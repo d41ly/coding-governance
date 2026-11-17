@@ -1,6 +1,6 @@
 # TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg
 
-**Status:** INPROGRESS · rev-5 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
+**Status:** INPROGRESS · rev-6 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -10,10 +10,12 @@
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-4-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-4-spec-writer.md) | journal | — |
+| [2026-11-17-prompt-TOOL-aHoistedArms-1-5-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-5-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md) | research | TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-2.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-2.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-3.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-3.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-4.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-4.md) | research | — |
+| [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-5.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-5.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -296,7 +298,7 @@ in. When that revision is not in the object database, the arm prints `SKIP` and 
 | the pending row | `tools/playbook/core-pending.txt` | `leg`, the name, `dWitnessedBar`, which the file's header names as every leg's arming build |
 | the dossier claim | `memory/map/features/unattended.md` | the name appended to `gate-legs` |
 | the arms floor | `.memory-tree.conf` | the checker's pair in `ARMS_FLOORS`, as `check-arms.py --emit-floors` prints it, with a comment line |
-| the budget row | `tools/run-gates/selftest-budgets.txt` | `unattended driver-populations selftest`, argv `bash {prefix}/unattended/check-driver-populations.test.sh`, on an ESTIMATE basis because the pass that writes the suite may not run it: the suite's checker runs, ten by "The sibling suite"'s arms (the tracked tree, three breaks, five refusals, AC6's revision), times the builder's AC10 reading of one run, x1.5, floored at 60, so any reading of 4 s or under gives 60. The basis says ESTIMATE, not a reading, and that the main loop's GREEN run of the New arm at the close re-declares the row, in the form of the `unattended gate-guard selftest` row (`tools/run-gates/selftest-budgets.txt@6e443a63:145`). The leg itself owes no row: the file's population is self-test suites, and the `declarations` leg `brief-recorded` has none |
+| the budget row | `tools/run-gates/selftest-budgets.txt` | `unattended driver-populations selftest`, argv `bash {prefix}/unattended/check-driver-populations.test.sh`, on an ESTIMATE basis because the pass that writes the suite may not run it: the suite's checker runs, ten by "The sibling suite"'s arms (the tracked tree, three breaks, five refusals, AC6's revision), times the builder's AC10 reading of one run, x1.5, floored at 60, so any reading of 4 s or under gives 60 (DERIVED: 60 / 1.5 / ten runs). The basis says ESTIMATE, not a reading, and that the main loop's GREEN run of the New arm at the close re-declares the row, in the form of the `unattended gate-guard selftest` row (`tools/run-gates/selftest-budgets.txt@6e443a63:145`). The leg itself owes no row: the file's population is self-test suites, and the `declarations` leg `brief-recorded` has none |
 | the kit runner row | `tools/unattended/run-unattended-gates.sh` | one `run_one "driver populations" checks bash "$HERE/check-driver-populations.sh"` line after the `brief-recorded` row, and `BUDGET_driver_populations=60` after `BUDGET_brief_recorded`, its basis on the line: AC10's PINNED 10 s bound x1.5 is 15, floored at 60, the floor `tools/run-gates/selftest-budgets.txt` applies and the figure `BUDGET_skill_wiring` declares. `run_one` reads `BUDGET_<label>` with spaces and dashes folded to `_` and fails a label with none (`tools/unattended/run-unattended-gates.sh@7aee59aa:546`, `:555`) |
 | the README line | `tools/unattended/README.md` | one line in "Running the kit's own checks" |
 | the manifest stamp | `memory/guides/SESSION-KICKOFF.md` | `last-audit` re-stamped, since `tools/gate-legs.json` and `.memory-tree.conf` are watched |
@@ -527,6 +529,9 @@ but the spec-token checker's `--spec` over this file.
   red, green and red on a guard cut. §4's budget row takes an ESTIMATE basis (ten checker runs x
   AC10's reading x1.5, floored at 60, re-declared from the close's reading), because a pass may not
   run the suite. AC11 expects the shadowed `FLOOR_ASSERTIONS=675` line as its first, unchanged.
+- rev-6 · 2026-11-17 · §4 · from record `2026-11-17-prompt-TOOL-aHoistedArms-1-5-spec-writer`: the
+  budget row's `4 s` carries DERIVED on its line, the pinned-facts arm's one red. No figure,
+  criterion or design change.
 
 ## 10. Reuse audit
 
