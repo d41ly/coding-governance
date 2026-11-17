@@ -11,17 +11,18 @@ observed and that the run itself is owed to the close. The new arms are written 
 clean; running them, and their staged reds, is owed to the owner's opted-in run.
 
 **Evidences:** TOOL-aWarnedSuite-2
-- AC1 — `— OK` — `python tools/check-slow-suites.py` exited 0 with the one summary line
-  `70 slow row(s) over 56 script(s) (43 shell, 13 Python), 3 runner(s), bound 300s from <!-- PINNED -->
-  check-spec-tokens.py — OK`. A scratch probe reading `tools/gate-legs.json` and <!-- PINNED -->
-  `tools/run-gates/selftest-budgets.txt` itself derived the same 70 rows, 56 scripts, 43 shell and 13 <!-- PINNED -->
-  Python. Before any carrier was wired the checker exited 1 over the same counts with 59 findings. <!-- PINNED -->
+- AC1 — `— OK` — `python tools/check-slow-suites.py` exited 0 with one summary line ending
+  `— OK` that counted 70 slow rows over 56 scripts, 43 shell and 13 Python, and 3 runners, at <!-- PINNED -->
+  the bound read from `tools/check-spec-tokens.py`. A scratch probe reading `tools/gate-legs.json`
+  and `tools/run-gates/selftest-budgets.txt` itself derived the same 70 rows, 56 scripts, 43 shell <!-- PINNED -->
+  and 13 Python. Before any carrier was wired the checker exited 1 over the same counts with 59 <!-- PINNED -->
+  findings.
 - AC2 — `tools/run-gates/run-held-wsl.sh` — the breaks probe staged three breaks one at a time and
   restored each from a scratch backup, because the work was not yet committed for a `git checkout --`.
-  The call line deleted from the driver suite printed `carries the opt-in block and no call to
-  check_suite_grant`; the twin deleted from the govkit suite printed `carries no opt-in block`; the
-  block deleted from that runner printed `the runner tools/run-gates/run-held-wsl.sh carries no
-  opt-in block`. Each exited 1 and each restore exited 0.
+  The call line deleted from the driver suite printed `no call to check_suite_grant`; the twin
+  deleted from the govkit suite printed `carries no opt-in block`; the block deleted from that
+  runner printed `the runner tools/run-gates/run-held-wsl.sh carries no opt-in block`. Each
+  exited 1 and each restore exited 0.
 - AC3 — `outside the slow set` — the block and its call lines copied into
   `tools/hooks/format-guard.test.sh` made the checker exit 1 with that line naming the file; the
   restore exited 0.
@@ -55,8 +56,9 @@ clean; running them, and their staged reds, is owed to the owner's opted-in run.
   `GATE ok    plain`, with `skips=2 optins=2 c_ran=1 fails=0`. Arm 9w of the canary asserts the
   criterion and is `bash -n` clean.
 - AC11 — `run_one` — OWED to the close for the runner run itself. Observed instead: `run_one`,
-  extracted from `tools/unattended/run-unattended-gates.sh`, printed a `skipped kit gate ...
-  (owner opt-in absent)` line with the block's two lines indented for a command exiting 77, and set
+  extracted from `tools/unattended/run-unattended-gates.sh`, printed a `skipped` line for
+  `kit gate` ending `(owner opt-in absent)`, with the block's two lines indented, for a command
+  exiting 77, and set
   `sk=1` with `st=0`; a passing command printed `ok` and left `st=0`.
 - AC12 — `owner opt-in absent` — in a `git clone --local` fixture carrying the pass's files and one
   uncommitted file, the WSL runner under `CLAUDECODE=1` with no grant printed the refusal lines and

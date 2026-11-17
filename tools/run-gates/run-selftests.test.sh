@@ -375,10 +375,11 @@ ATTR_BASE=fb07ca25
 # closing-fix ledger carries both counts.
 # MERGED with TOOL-dDerivedDocket-1/-23's floor: base 43, +26 from that build (69), +69 from
 # TOOL-aBatchedArm (112), so 43 + 26 + 69.
-SELFTEST_FLOOR=144
+SELFTEST_FLOOR=147
 # RAISED 138 -> 139 by the dDerivedDocket closing diff review's F5: the signalled --attribute arm.
 # RAISED 139 -> 141 by TOOL-aGraftedHelix-7: the sweep's memory pause at 95 % and at 10 % used.
 # RAISED 141 -> 144 by TOOL-aOrientedCast-12: the three row-shape arms, a hand count, not a run.
+# RAISED 144 -> 147 by TOOL-aWarnedSuite-2 S13: the three WS2 AC9 opt-in arms, a hand count, not a run.
 
 # The fixture is a MINIMAL repo the runner can root itself in: two suites it can execute, a manifest
 # with one held leg, and a declaration that covers it. Every arm below starts from this green state
