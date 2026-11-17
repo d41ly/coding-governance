@@ -12,6 +12,7 @@
 | [2026-11-17-build-TOOL-aWarnedSuite-1-red-fix-3.md](../build/2026-11-17-build-TOOL-aWarnedSuite-1-red-fix-3.md) | red-fix | — |
 | [2026-11-17-build-TOOL-aWarnedSuite-1-red-fix-4.md](../build/2026-11-17-build-TOOL-aWarnedSuite-1-red-fix-4.md) | red-fix | — |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md) | research | TOOL-aWarnedSuite-2 TOOL-aWarnedSuite-3 |
+| [2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md](../reviews/2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md) | diff-review | TOOL-aWarnedSuite-2 TOOL-aWarnedSuite-3 |
 
 <!-- /gen:spec-records -->
 

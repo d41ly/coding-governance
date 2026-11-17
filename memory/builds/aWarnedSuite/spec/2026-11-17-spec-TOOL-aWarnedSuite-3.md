@@ -11,6 +11,7 @@
 | [2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md) | research | TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-2 |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-3-forks-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-3-forks-brief.md) | research | — |
+| [2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md](../reviews/2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md) | diff-review | TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-2 |
 
 <!-- /gen:spec-records -->
 
