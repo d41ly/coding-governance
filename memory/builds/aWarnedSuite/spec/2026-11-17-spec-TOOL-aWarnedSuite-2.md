@@ -637,6 +637,7 @@ the spec-format check and the spec-token checker over this file.
   - Recommendation: (a). It is the only option where the brief's "every suite in the slow set carries
     the block" holds at this unit's close, and (b) leaves a window where the gate passes a set it
     does not grade.
+  RESOLVED (owner, 2026-11-17): (a) The Python twin now
 - **F2 — Which declared rows that are no manifest leg are slow?** The brief's derivation names them,
   and they carry no ceiling.
   - (a) A row is slow when its budget is above `DIRECT_CHECK_BOUND`: 19 rows over 5 scripts at
@@ -646,6 +647,7 @@ the spec-format check and the spec-token checker over this file.
     gain the block as well.
   - Recommendation: (a). The budget is the one figure such a row declares. (b) would refuse suites
     the manifest half would admit at the same cost, which leaves "slow" meaning two things.
+  RESOLVED (owner, 2026-11-17): (a) Budget above DIRECT_CHECK_BOUND
 
 ## 9. Revision log
 
