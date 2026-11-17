@@ -21,7 +21,7 @@ RED-first observation is the close's, on the spec's `New arm:` line.
   `init block` line naming `KEEPALIVE_INTERVAL` and `<copy>/unattended.sh`.
 - AC5 — each of the five edits alone exited 2 with one `driver-populations: REFUSED` line: parity
   for the renamed `PARITY_ROWS="`, matrix for the deleted `--attest` usage line, init block for the
-  example cut to 20 lines (`1 key(s) checked, under the floor of 8`), matrix for the renamed
+  example cut to 20 lines (PINNED, the spec's AC5) (`1 key(s) checked, under the floor of 8`), matrix for the renamed
   `_rf_matrix=`, init block for the renamed `MEMORY_ROOT=memory; ` opening. Beyond the five, a copy
   whose suite ends after the `PARITY_ROWS="` line exited 2 naming the block with no closing line.
 - AC6 — the three inputs replaced by `git show 78cc7c112:<path>` exited 1, printing the parity line

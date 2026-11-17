@@ -1,6 +1,6 @@
 # TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg
 
-**Status:** CLOSED · rev-6 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
+**Status:** CLOSED · rev-7 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -12,11 +12,13 @@
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-4-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-4-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-5-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-5-spec-writer.md) | journal | — |
+| [2026-11-17-prompt-TOOL-aHoistedArms-1-6-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-6-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md) | research | TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-2.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-2.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-3.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-3.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-4.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-4.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-5.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-5.md) | research | — |
+| [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-6.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-6.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -474,12 +476,12 @@ print("ok")
 
 ## 7. Gates
 
-`harness arms (fail branches armed or pinned)` · `lexicon naming predicates` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a fork spent on builtin work)` · `codebase-map coverage + freshness` · `govkit selfcheck` · `core meta-check` · `kickoff-manifest ratchet` · `leg ceilings clear their evidenced maximum` · `every held leg is budgeted, every budget row resolves` · `install-prefix (shipped surface)` · `kit epoch (shipped bytes move, the version moves)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `scratch-guard self-test` · `tier2-review self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `recall floor` · `recall floor arms` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `memory hygiene (the pass checks)`
+`harness arms (fail branches armed or pinned)` · `lexicon naming predicates` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a fork spent on builtin work)` · `codebase-map coverage + freshness` · `govkit selfcheck` · `core meta-check` · `kickoff-manifest ratchet` · `leg ceilings clear their evidenced maximum` · `every held leg is budgeted, every budget row resolves` · `install-prefix (shipped surface)` · `kit epoch (shipped bytes move, the version moves)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `scratch-guard self-test` · `tier2-review self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `recall floor` · `recall floor arms` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `memory hygiene (the pass checks)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
 
 New arm: tools/unattended/check-driver-populations.test.sh · covers AC2 AC3 AC4 AC5 AC6 · each break and each refusal staged by one `sed` edit on a seeded copy, AC6 by `git show` of `78cc7c112`; RED by staging a break in the checker, a miss that leaves `status` at 0, so the arm asserting exit 1 fails · `FLOOR_ASSERTIONS`, set by the suite, and the checker's `ARMS_FLOORS` pair
 
 The new leg, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, is
-not on the line above because it is not in the manifest until this unit lands it. The close runs it
+on the line above since this unit landed it in the manifest at `c230dde7f`. The close runs it
 directly, the matrix region of the driver suite (`--shard 2/8`) once on
 a frozen clone, and the bar once, after the last unit is terminal. This spec's author ran no gate
 but the spec-token checker's `--spec` over this file.
@@ -533,6 +535,10 @@ but the spec-token checker's `--spec` over this file.
 - rev-6 · 2026-11-17 · §4 · from record `2026-11-17-prompt-TOOL-aHoistedArms-1-5-spec-writer`: the
   budget row's `4 s` carries DERIVED on its line, the pinned-facts arm's one red. No figure,
   criterion or design change.
+- rev-7 · 2026-11-17 · §7 · from record `2026-11-17-prompt-TOOL-aHoistedArms-1-6-spec-writer`: the
+  leg line names `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`,
+  the leg whose guard §4's Files touched trips, and the note under it says so. The name was added,
+  not restored: rev-1 (`854a330b5`) also left it off the line. No design change.
 
 ## 10. Reuse audit
 

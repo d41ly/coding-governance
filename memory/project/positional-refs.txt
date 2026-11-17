@@ -25,6 +25,7 @@
 .memory-tree.conf	tools/run-gates/run-gates.sh:2
 .memory-tree.conf	tools/runlog/adopt-runlog.sh:10
 .memory-tree.conf	tools/unattended/adopt-unattended.sh:41
+.memory-tree.conf	tools/unattended/check-driver-populations.sh:3
 .memory-tree.conf	tools/unattended/check-pass-order.sh:2
 .memory-tree.conf	tools/unattended/check-playbook.sh:23
 .memory-tree.conf	tools/unattended/check-unattended.sh:264
