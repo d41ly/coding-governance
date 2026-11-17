@@ -126,7 +126,7 @@ cited are the same at both.
   file after the liveness refusal (`tools/run-gates/run-selftests.sh@fa74eed8:1166`), and
   `--attribute` joins R's rows to L's by name and runs R's own copy of each L row.
 - The declaration is asserted against the held legs in both directions by `--check`, the bar leg
-  `every held leg is budgeted, every budget row resolves`. It holds 108 rows: the 80 held legs and 28
+  `every held leg is budgeted, every budget row resolves`. It holds 108 rows: the 80 held legs and 28 <!-- PINNED -->
   rows with their own argv, all under `tools/unattended/`. `--list` prints each row's name, budget
   and resolved argv (`tools/run-gates/run-selftests.sh@fa74eed8:1139`), and the remote CI's
   `held-plan` job parses that output with one row pattern and a count line
@@ -516,7 +516,7 @@ unit or TOOL-aWarnedSuite-1 creates: `CHECKER` is `tools/check-slow-suites.py`, 
   one summary line ending `— OK`. The row and script counts on it equal those that
   `bash "$SCRATCH/ws2-derive.sh"` prints. That probe derives them with its own reading of
   `tools/gate-legs.json` and `tools/run-gates/selftest-budgets.txt`.
-  Red when: the checker reads the manifest half alone and prints 51 rows.
+  Red when: the checker reads the manifest half alone and prints 51 rows. <!-- PINNED -->
   figure: DERIVED at observation; 70 rows over 56 scripts, 43 shell and 13 Python, at `652064ca9`.
 - **AC2** — When `bash "$SCRATCH/ws2-breaks.sh"` stages three breaks one at a time, the checker
   exits 1 for each, naming the path, and exits 0 after each `git checkout --` restore. The breaks are
@@ -640,10 +640,10 @@ the spec-format check and the spec-token checker over this file.
   RESOLVED (owner, 2026-11-17): (a) The Python twin now
 - **F2 — Which declared rows that are no manifest leg are slow?** The brief's derivation names them,
   and they carry no ceiling.
-  - (a) A row is slow when its budget is above `DIRECT_CHECK_BOUND`: 19 rows over 5 scripts at
+  - (a) A row is slow when its budget is above `DIRECT_CHECK_BOUND`: 19 rows over 5 scripts at <!-- PINNED -->
     `652064ca9`. The same bound then sorts both halves, and a fast suite in that directory stays a
     suite an agent may run.
-  - (b) Every such row is slow: 28 rows over 14 scripts. Nine suites budgeted from 60 s to 300 s
+  - (b) Every such row is slow: 28 rows over 14 scripts. Nine suites budgeted from 60 s to 300 s <!-- PINNED -->
     gain the block as well.
   - Recommendation: (a). The budget is the one figure such a row declares. (b) would refuse suites
     the manifest half would admit at the same cost, which leaves "slow" meaning two things.
@@ -668,7 +668,7 @@ CI's `held-plan` job does.
 `python tools/codebase-map/reuse_lookup.py` ranked `derive_self_rel` as the SEAM shared by 48
 installs, which is the inline-copy pattern this unit follows, and generic `leg` helpers in two
 suites, which do not fit. No existing seam fits the checker itself. `run-selftests.sh --check` is the
-nearest, and §4 records why it cannot hold the bound. The recall probe returned TOOL-aQuenchedHarness-4,
+nearest, and §4 records why it cannot hold the bound. The recall probe returned TOOL-aQuenchedHarness-4, <!-- PINNED -->
 which declared the population because a manifest derivation cannot see the driver suite. That is
 why the derivation reads the declaration, and TOOL-dDerivedDocket-1 named the self-test runner as
 the one on-demand seam. No stale hit disagreed with source.

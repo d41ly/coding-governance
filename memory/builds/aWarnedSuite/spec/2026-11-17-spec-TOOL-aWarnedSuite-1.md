@@ -134,8 +134,8 @@ owner prompt that holds a phrase line:
 ```
 
 A line is LIVE for a run when its epoch is a digit run, its session id equals
-`CLAUDE_CODE_SESSION_ID`, and the run starts no earlier than the epoch and at most 43200 seconds
-after it. 43200 seconds is 12 h, the brief's default. The block alone reads the lifetime, as the
+`CLAUDE_CODE_SESSION_ID`, and the run starts no earlier than the epoch and at most 43200 seconds <!-- PINNED -->
+after it. 43200 seconds is 12 h, the brief's default. The block alone reads the lifetime, as the <!-- PINNED -->
 constant `_csg_life` inside `check_suite_grant`, and the help page points at that constant. The file
 only grows on an owner prompt, so it is never pruned.
 
@@ -352,7 +352,7 @@ extracted from `CANON` with `sed` between its markers, and the call
   is the fixture repository, whose `session_id` is a fixed UUID, and whose prompt is `go` followed by
   the line `slow suites: alpha-suite.sh, beta-suite.sh`, it exits 0 with empty stdout. The grant file
   for that UUID under the fixture's `.git/suite-grants` then holds exactly one line with three
-  tab-separated fields: a digit run within 5 s of the probe's clock, the UUID, and
+  tab-separated fields: a digit run within 5 s of the probe's clock, the UUID, and <!-- PINNED -->
   `alpha-suite.sh beta-suite.sh`.
   Red when: the branch is absent and the file is never written, or the names are written comma-joined.
 - **AC2** — When the same probe feeds `node tools/hooks/scratch-guard.js` five more payloads, no

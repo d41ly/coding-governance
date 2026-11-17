@@ -15,7 +15,7 @@ the real hook's grant let the suite run. The new arm in `scratch-guard.test.sh` 
 **Evidences:** TOOL-aWarnedSuite-1
 - AC1 — `UserPromptSubmit` — the payload with prompt `go` and the line
   `slow suites: alpha-suite.sh, beta-suite.sh` exited 0 with empty stdout. The fixture's
-  `.git/suite-grants/<uuid>.tsv` held one line: an epoch within 5 s of the probe clock, the UUID,
+  `.git/suite-grants/<uuid>.tsv` held one line: an epoch within 5 s of the probe clock, the UUID, <!-- PINNED -->
   and `alpha-suite.sh beta-suite.sh`.
 - AC2 — `slow suites: ../x` — that payload, a prompt with no phrase line, `> slow suites: all`, the
   session id `../escape` with a valid phrase, and a `cwd` outside any repository each exited 0. The
@@ -33,7 +33,7 @@ the real hook's grant let the suite run. The new arm in `scratch-guard.test.sh` 
   refused with 77.
 - AC6 — `$EPOCHSECONDS - 43201` — a grant line with that epoch, a live line naming
   `other-suite.sh`, and a live line naming `fxsuite.sh` under another session id each exited 77
-  with no `BODY-RAN`. A live `all` line ran. So did a line 43199 s old and a last line with no
+  with no `BODY-RAN`. A live `all` line ran. So did a line 43199 s old and a last line with no <!-- PINNED -->
   newline. A future epoch and a `../x` session id were refused.
 - AC7 — `grep -c` — with a live grant, the traced run held one distinct `BASHPID`, in the main
   repository and in the linked worktree. Over the block's lines in the canonical file, `grep -c` for
@@ -46,7 +46,7 @@ the real hook's grant let the suite run. The new arm in `scratch-guard.test.sh` 
 - AC10 — `SubagentStart` — one payload with this repository as `cwd` and this session's id, fed to
   the new hook and to the `git show` copy at `a13fb796`, gave identical 886-byte stdout. That held
   with `CLAUDE_PROJECT_DIR` empty and with it set. With it set and the `cwd` pointing nowhere, the
-  output was still 886 bytes, so `CLAUDE_PROJECT_DIR` still wins.
+  output was still 886 bytes, so `CLAUDE_PROJECT_DIR` still wins. <!-- PINNED -->
 - AC11 — `UserPromptSubmit` — `settings-merge.py` wired the fragment. A second run with `--check`
   exited 0 and said `already wired`. `.claude/settings.json` holds one `UserPromptSubmit` group,
   matcher `*`, whose one command names `tools/hooks/scratch-guard.js`.

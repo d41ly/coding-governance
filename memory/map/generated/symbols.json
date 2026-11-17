@@ -5938,6 +5938,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "check_grant_suite",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
       "id": "check_guard_lines",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -9151,11 +9156,6 @@
       "id": "demand_writable_target",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
-    },
-    {
-      "id": "denyGrantWrite",
-      "kind": "function",
-      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "deriveAddressKey",
@@ -16386,6 +16386,11 @@
       "id": "present",
       "kind": "function",
       "file": "tools/unattended/adopt-unattended.test.sh"
+    },
+    {
+      "id": "printGrantDenial",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "printLensYield",
@@ -27243,6 +27248,16 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "run_grant_hook",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_grant_tool",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
       "id": "run_grep",
       "kind": "function",
       "file": "tools/memory-recall/bench.py"
@@ -30171,21 +30186,6 @@
       "id": "setup_repo",
       "kind": "function",
       "file": "tools/push-main.test.sh"
-    },
-    {
-      "id": "sgg_check",
-      "kind": "function",
-      "file": "tools/hooks/scratch-guard.test.sh"
-    },
-    {
-      "id": "sgg_hook",
-      "kind": "function",
-      "file": "tools/hooks/scratch-guard.test.sh"
-    },
-    {
-      "id": "sgg_tool",
-      "kind": "function",
-      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "shape",

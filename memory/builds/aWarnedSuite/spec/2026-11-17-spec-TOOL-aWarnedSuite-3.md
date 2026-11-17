@@ -174,7 +174,7 @@ target without the unattended kit drops the line with its block.
 Size, measured CR-stripped with `wc -c` on 2026-11-17. `bash tools/check-template-size.sh` was refused
 to this spec's writer by `scratch-guard.js` row G1, so these are the figures the two size legs read,
 not a run of either. The line is 144 characters, under the one-line region's 200
-(`render_playbook.py@dd05ed6a:270`). With its newline it adds 145 bytes to each file, because the
+(`render_playbook.py@dd05ed6a:270`). With its newline it adds 145 bytes <!-- PINNED --> to each file, because the
 fences already exist and the render strips them.
 
 | file | BASE | after | row | high-water |
@@ -182,12 +182,12 @@ fences already exist and the render strips them.
 | `coding-governance-agents.template.md` | 8970 | 9115 | 49152 | 13695 |
 | `AGENTS.md` | 23230 | 23375 | 23161 | 16732 |
 
-The template's row and high-water do not move. `AGENTS.md` goes from 69 bytes over its row
+The template's row and high-water do not move. `AGENTS.md` goes from 69 bytes over its row <!-- PINNED -->
 (`tools/template-size-limits.txt@c03396f8:95`) to 214 over. `budgets.enforce` is `warn` at
 `.governance/policy.toml@43fa1bb1:5`, so the `charter size` leg prints a warning, not a red
 (`check-template-size.sh@f6bcefb0:417`). A run may raise a measured-file row only when "that unit's
 own change takes the row's subject past the row" (`tools/template-size-limits.txt@c03396f8:18`).
-`AGENTS.md` is past its row at BASE, so this unit's 145 bytes do not take it past, and the 69 bytes
+`AGENTS.md` is past its row at BASE, so this unit's 145 bytes do not take it past, and the 69 bytes <!-- PINNED -->
 already over are not this unit's. That makes the raise the owner's call: F4.
 
 Instruction units and tags. The line is template prose inside a kit fence, not a unit row. No row is
@@ -279,7 +279,7 @@ the manifest's staged leg refuses a commit that stages a watched path without mo
 its `watch:` line. Under F1's pick (c) no commit is the owner's: the charter line, the `AGENTS.md`
 render and its lock row ride the one unit commit.
 
-Local main has moved 86 commits past BASE. Those commits touch `gov-spec-writer.agent.md`,
+Local main has moved 86 commits past BASE. Those commits touch `gov-spec-writer.agent.md`, <!-- PINNED -->
 `unattended-build.template.js`, `VERBS.template.md`, `SESSION-KICKOFF.md` and `unattended.sh` beside,
 and never on, the sentences this unit rewords. The landing's reconcile owns that merge.
 
@@ -313,7 +313,7 @@ and never on, the sentences this unit rewords. The landing's reconcile owns that
 - **Pointing every carrier at one sentence instead of rewording it.** Each carrier is read alone, by a
   different reader: a role agent never opens the method, and an adopter never opens gov's charter. A
   pointer alone would leave "the main loop observes it at the close" standing in each.
-- **Editing M6 as well as M8.** M6's sentence still holds, and the method has 11 bytes of headroom.
+- **Editing M6 as well as M8.** M6's sentence still holds, and the method has 11 bytes of headroom. <!-- PINNED -->
 - **A `kit:run-gates` fence for the charter line.** It would render nothing into gov's own
   `AGENTS.md`, as §4 "The charter line" shows.
 
@@ -477,14 +477,14 @@ No new arm: this unit adds and moves no gate arm. The close runs the plain bar, 
     owed." The guarded "on demand only" rule stays, and the new line says whose demand counts.
   - Recommendation: (a).
   RESOLVED (owner, 2026-11-17): (c) Kit line in charter
-- **F2 — How is M8's sentence funded, when it takes the method 133 bytes past its 30720 row?** M1
+- **F2 — How is M8's sentence funded, when it takes the method 133 bytes past its 30720 row?** M1 <!-- PINNED -->
   makes every budget move an owner call.
-  - (a) The owner raises the byte half to 31744, which is 31 KiB, the KiB-round convention of the rows
+  - (a) The owner raises the byte half to 31744, which is 31 KiB, the KiB-round convention of the rows <!-- PINNED -->
     beside it. The unit edits M1's budget line and its history sentence, and the row in
     `tools/template-size-limits.txt` with a `RAISED 30720 -> 31744` comment above it. That leaves about
-    840 bytes after this unit.
-  - (b) No raise. The builder shortens M8 to fit 11 bytes. The shortest wording measured on 2026-11-17
-    that keeps the rule still adds 30 bytes, so (b) also deletes words another build wrote elsewhere in
+    840 bytes after this unit. <!-- PINNED -->
+  - (b) No raise. The builder shortens M8 to fit 11 bytes. The shortest wording measured on 2026-11-17 <!-- PINNED -->
+    that keeps the rule still adds 30 bytes, so (b) also deletes words another build wrote elsewhere in <!-- PINNED -->
     the method.
   - Recommendation: (a).
   RESOLVED (owner, 2026-11-17): (a) Raise the byte half to 31744
@@ -500,15 +500,15 @@ No new arm: this unit adds and moves no gate arm. The close runs the plain bar, 
   - Recommendation: (a), which is what the owner's words "only to warn" describe.
   RESOLVED (owner, 2026-11-17): (a) Done, the verdict named OWED
 - **F4 — Does `AGENTS.md`'s byte row move, when the charter line takes the file to 23375 against its
-  23161 row?** The file is 69 bytes over at BASE, so the four raise terms of
-  `tools/template-size-limits.txt` do not let a run raise it: this unit's 145 bytes do not take it
+  23161 row?** The file is 69 bytes over at BASE, so the four raise terms of <!-- PINNED -->
+  `tools/template-size-limits.txt` do not let a run raise it: this unit's 145 bytes do not take it <!-- PINNED -->
   past the row. `budgets.enforce` is `warn`, so neither option reds the bar.
-  - (a) No raise. The `charter size` leg goes on printing a warning, 214 bytes over instead of 69.
+  - (a) No raise. The `charter size` leg goes on printing a warning, 214 bytes over instead of 69. <!-- PINNED -->
   - (b) The owner rules the raise, and the unit sets the row to the commit's measured `AGENTS.md`
     count, 23375 if nothing else moves the file first, with no headroom, as the 23161 raise did. The
     unit argues it in place above the row as `RAISED 23161 -> <count>` and records it in
-    `memory/DECISIONS.md`. The file stays at 71% of the 32768 bytes a Codex agent reads.
-  - (c) The unit trims 214 bytes elsewhere in the charter. That rewrites rules no unit of this build
+    `memory/DECISIONS.md`. The file stays at 71% of the 32768 bytes a Codex agent reads. <!-- PINNED -->
+  - (c) The unit trims 214 bytes elsewhere in the charter. That rewrites rules no unit of this build <!-- PINNED -->
     owns.
   - Recommendation: (b). A standing over-row warning on every bar is read past, and the last
     raise of this row set it at the measured figure. Picking (b) in chat is enough, because the row's

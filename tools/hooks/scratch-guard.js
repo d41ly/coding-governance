@@ -1912,7 +1912,7 @@ function main() {
   }
   // The grant-write refusal, FIRST on both write paths: a fixture repository under the temp root is a
   // sanctioned scratch root, so the scratch verdict and the write gate would each admit the write.
-  const denyGrantWrite = (targets) => {
+  const printGrantDenial = (targets) => {
     const hit = checkGrantWrite(targets)
     if (!hit) return
     process.stderr.write(`BLOCKED by scratch-guard: ${hit} is a slow-suite grant file. Only the UserPromptSubmit hook writes a grant, from the owner's typed phrase; see help/slow-suites.md.\n`)
@@ -1920,7 +1920,7 @@ function main() {
   }
   if (data && WRITE_TOOLS.includes(data.tool_name)) {
     const input = data.tool_input || {}
-    denyGrantWrite([input.file_path || input.notebook_path])
+    printGrantDenial([input.file_path || input.notebook_path])
     // FAILS CLOSED, unlike the two Bash checks below: a write gate that throws and admits is the
     // silent off D7 gives no bypass. agent-cap.js keeps the same rule for its spec-audit kind (S8).
     let gate
@@ -1945,7 +1945,7 @@ function main() {
   } catch {
     grantTargets = []
   }
-  denyGrantWrite(grantTargets)
+  printGrantDenial(grantTargets)
 
   // The predicate is wrapped because a hygiene guard that THROWS is worse than one that misses: an
   // uncaught error exits 1, which surfaces noise on a command that was probably fine. Fail open and
