@@ -15,7 +15,7 @@ adds and moves no gate arm, so no arm is owed.
   because the marker sat in a single-quoted string as `owner\'s`; the strings were made
   double-quoted, after which each printed 1 or 2.
 - AC2 — `git grep -n -F` — over the tracked tree less `memory/builds/`, `memory/archive/`,
-  `memory/ledger/`, `memory/map/` and `memory/DECISIONS.md`, each of the 25 lines of the block printed
+  `memory/ledger/`, `memory/map/` and `memory/DECISIONS.md`, each of the 25 lines <!-- PINNED --> of the block printed
   nothing. Before the edits the same loop found every line at least once.
 - AC3 — `prefix-kept` — the probe, run as the spec writes it over `tools/unattended/unattended.sh`,
   printed `GATE_FULL=1 GATE_SELFTESTS=1` alone from the `sed` capture, then `prefix-kept` and

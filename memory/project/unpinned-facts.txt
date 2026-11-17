@@ -15230,7 +15230,7 @@ memory/guides/BUILD-METHOD.md	20 KB
 memory/guides/BUILD-METHOD.md	24 KB
 memory/guides/BUILD-METHOD.md	250 lines
 memory/guides/BUILD-METHOD.md	27 KiB
-memory/guides/BUILD-METHOD.md	30720 bytes
+memory/guides/BUILD-METHOD.md	31744 bytes
 memory/guides/BUILD-METHOD.md	400 lines
 memory/guides/MERGE-BAR.md	26 KB
 memory/guides/REVIEW-PROTOCOL.md	30 KB
