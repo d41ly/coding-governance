@@ -65,6 +65,49 @@ Exit 77 means the suite did not run. No runner reads it as a pass. To run the su
 part of the second line in chat and ask again. A refusal also follows when the session id is
 missing, `$EPOCHSECONDS` is empty (bash before 5.0), or the suite is not inside a git repository.
 
+## Which suites carry the block
+
+Every slow self-test carries it: a suite the merge bar holds whose `ceiling` is above 300 seconds,
+or a declared self-test that is no bar leg and whose budget is above 300 seconds. The 300 is
+`DIRECT_CHECK_BOUND` in `tools/check-spec-tokens.py`. Nobody types the list. The bar leg
+`slow suites carry the opt-in block` derives it from the self-test runner's `--list` and reds a
+slow suite with no block, a suite that carries the block but is not slow, and a runner with no
+block.
+
+A Python suite carries the same block in Python: `check_suite_grant` in `tools/lib/suite_grant.py`,
+called as `check_suite_grant(os.path.basename(sys.argv[0]), "...")`. Its two lines are the same
+bytes and it exits 77 too. A tool whose suite is one mode of several, such as `--selftest`, calls it
+only in that mode, so its other modes run as before.
+
+## Reading a runner's skipped line
+
+Under an agent, each runner asks the block of every suite it would start before it starts any, and
+a refused suite is skipped, never green and never red. Each runner prints the block's two lines for
+it, then:
+
+- The self-test runner (`run-selftests.sh`) drops the refused rows, runs the rest, and ends its
+  summary with `· <k> skipped for want of the owner's opt-in`. It exits 77 when a row was skipped
+  and none was red. Under `--attribute` the last token is `verdict skipped`, never `verdict clean`.
+- The merge-bar runner (`run-gates.sh`), asked for the held tier with `GATE_SELFTESTS`, prints a
+  refused leg, or a leg that exited 77, as
+  `GATE skip  <leg>  (skipped — owner opt-in absent: <script>)` with the phrase line under it. It
+  writes no full-green stamp, records the run as REFUSED and exits 77, so the push hook and the
+  driver never record a partial held tier as a whole one.
+- The unattended kit's runner prints `skipped <check> ... (owner opt-in absent)` and ends
+  `unattended gates SKIPPED — ...` with exit 77.
+- The held-tier WSL runner (`run-held-wsl.sh`) asks before any mirror, clone or half, and on a
+  refusal prints `run-held-wsl: <k> held leg(s) lack the owner's opt-in, so neither half runs` and
+  exits 77.
+
+Exit 77 from any of them means some suite did not run. Type the phrase for it and run again.
+
+## Suites inside suites
+
+A suite the owner granted runs `unset CLAUDECODE` right after the block admits it, and so does each
+runner once its check is done. Everything it starts then runs as it would from your own terminal,
+so a granted suite that runs other suites, in its own tree or in a fixture repository, needs no
+grant for them. The owner's line for a suite covers what that suite runs.
+
 ## What it does not stop
 
 The block and the write refusal stop an agent forgetting the rule. They do not stop an agent

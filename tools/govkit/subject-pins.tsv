@@ -156,6 +156,7 @@ shell hygiene (a fork spent on builtin work)	repo	product
 shell hygiene (a location probe asked from a moved directory)	repo	product
 shell hygiene (a loop fed by a command substitution)	repo	product
 shell-hygiene selftest	kit	selftests
+slow suites carry the opt-in block	repo	declarations
 spawn budget (forks per hot entrypoint)	repo	product
 spec tokens (a spec's own names resolve)	repo	declarations
 spec tokens (the pass's own spec)	repo	declarations

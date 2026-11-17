@@ -149,6 +149,7 @@
       "shell hygiene (a location probe asked from a moved directory)",
       "shell hygiene (a loop fed by a command substitution)",
       "shell-hygiene selftest",
+      "slow suites carry the opt-in block",
       "spawn budget (forks per hot entrypoint)",
       "spec tokens (a spec's own names resolve)",
       "spec tokens (the pass's own spec)",

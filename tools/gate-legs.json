@@ -1869,6 +1869,16 @@
     "ceiling": 940
   },
   {
+    "name": "slow suites carry the opt-in block",
+    "argv": [
+      "python",
+      "{prefix}/check-slow-suites.py"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 300
+  },
+  {
     "name": "spec tokens (the pass's own spec)",
     "pass_leg": true,
     "argv": [

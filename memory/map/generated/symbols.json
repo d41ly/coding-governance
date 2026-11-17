@@ -345,6 +345,11 @@
     {
       "id": "Refusal",
       "kind": "class",
+      "file": "tools/check-slow-suites.py"
+    },
+    {
+      "id": "Refusal",
+      "kind": "class",
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
@@ -5218,6 +5223,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "check_carriers",
+      "kind": "function",
+      "file": "tools/check-slow-suites.py"
+    },
+    {
       "id": "check_carries_restored",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
@@ -7800,7 +7810,302 @@
     {
       "id": "check_suite_grant",
       "kind": "function",
+      "file": ".githooks/pre-push.runlog.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/chain-packet.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-agent-cap-restatement.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-dead-paths.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-hook-destinations.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-install-prefix.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-line-length.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-microformats.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-playbook-parity.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-remote-literals.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-template-size.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-testsuite-counts.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/codebase-map/adopt-codebase-map.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/hooks/agent-cap.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/lexicon/selftest.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/lib/lib-selftest.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
       "file": "tools/lib/suite-grant.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/lib/suite_grant.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/check-method-carriers.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/check-verdict-epoch.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/corpus_ids.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/process-monitor/adopt-process-monitor.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/adopt-run-gates.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/foreign-prefix.gov.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/profile_bar.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.runlog.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.turnstile.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/run-held-wsl.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/run-gates/run-selftests.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/unattended/check-brief-recorded.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/unattended/check-playbook.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/unattended/cross-component.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
     },
     {
       "id": "check_superseded",
@@ -10593,6 +10898,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "derive_leg_script",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
+    },
+    {
       "id": "derive_leg_turnstile",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -11636,6 +11946,11 @@
       "id": "derive_slot_units",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
+    },
+    {
+      "id": "derive_slow_set",
+      "kind": "function",
+      "file": "tools/check-slow-suites.py"
     },
     {
       "id": "derive_source_paths",
@@ -14191,6 +14506,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/check-kit-placeholders.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/check-slow-suites.py"
     },
     {
       "id": "main",
@@ -19363,6 +19683,11 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "read_list_rows",
+      "kind": "function",
+      "file": "tools/check-slow-suites.py"
+    },
+    {
       "id": "read_listing",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -19686,6 +20011,11 @@
       "id": "read_origin_scope",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "read_outside_block",
+      "kind": "function",
+      "file": "tools/check-slow-suites.py"
     },
     {
       "id": "read_over_cap_findings",
@@ -24540,6 +24870,11 @@
     {
       "id": "resolve_kit_dir",
       "kind": "function",
+      "file": "tools/check-slow-suites.py"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
       "file": "tools/check-spec-tokens.py"
     },
     {
@@ -28946,6 +29281,11 @@
       "id": "scan_bare_sources",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "scan_block_carriers",
+      "kind": "function",
+      "file": "tools/check-slow-suites.py"
     },
     {
       "id": "scan_candidates",
@@ -33606,6 +33946,11 @@
       "id": "write_grade_spec",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "write_grant_case",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
     },
     {
       "id": "write_gw_seal",
