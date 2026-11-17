@@ -4597,7 +4597,9 @@ run_hostile_verb() { # verb · value
     dispatch)     run --dispatch tRun --pass ARCH-tRun-1 --writes "$2" ;;
     record-piece) run --record-piece tRun --records-root recs --path memory/builds/tRun/README.md --leg "$2" --verdict PASS ;;
     record-set)   run --record-set tRun --records-root recs2 --leg "$2" --verdict PASS ;;
-    rescope)      run --rescope tRun --act add --item ARCH-tRun-9 --reason "$2" ;;
+    record-round) run --record-round tRun --subject "$2" --audited ARCH-tRun-1 --blockers 0 --highs 0 ;;
+    wake)         run --wake tRun --keepalive-id "$2" ;;
+    rescope)     run --rescope tRun --act add --item ARCH-tRun-9 --reason "$2" ;;
     close)        run --close tRun --override closing-review-recorded --reason "$2" ;;
     abort)        run --abort tRun --code fork-unresolvable --reason "$2" ;;
     hold)         run --hold tRun --code platform-limit --until owner --reason "$2" --reaped k1 ;;
@@ -4610,7 +4612,7 @@ run_hostile_verb() { # verb · value
 # free-text placeholder. A verb added there and left out of the matrix reds here, which is the half a
 # typed list cannot give (vacuous-selector-empty-population). The --attest line is the liveness: a
 # probe that stopped matching the header would otherwise return an empty set and pass.
-_rf_matrix="attest resume park propose brief review dispatch record-piece record-set rescope close abort hold handoff preflight"
+_rf_matrix="attest resume park propose brief review dispatch record-piece record-set record-round wake rescope close abort hold handoff preflight"
 _rf_usage=$(sed -n 's/^#   unattended[.]sh --\([a-z-]*\) .*<\(text\|id\|path\|p\|file\|item\|n\|s\)>.*/\1/p' "$SCRIPT" | sort -u)
 n=$((n+1)); case " $(printf '%s ' $_rf_usage)" in *" attest "*) ;;
   *) echo "FAIL the usage-table probe matched no --attest line, so the free-text verb population is read from nothing"; st=1 ;; esac
@@ -4667,6 +4669,11 @@ for _rf_form in $'yes\nphase: LANDED' 'yes\nphase: LANDED' "$_rf_crf"; do
       # LIVENESS: the one-line form is ACCEPTED and must land as ONE row in the file read above, or
       # the zero is a read of a file the verb never wrote.
       case "$_rf_form" in 'yes\nphase: LANDED') hit "$_rf_rec" 'leg yes\nphase: LANDED · verdict PASS' ;; esac ;;
+      # --record-round writes the chain record, never the run-state file; its liveness is the
+      # named refusal after the exemption arms below.
+      record-round)
+        same "phase lines in the chain record --record-round wrote from a hostile value" \
+          "$(cat memory/builds/tRun/build/*-chain-rounds.md 2>/dev/null | grep -c '^phase: ')" 0 ;;
     esac
     # A refusal that left no run-state file at all forged nothing: counted as the verdict it is.
     if [ ! -f memory/builds/tRun/RUN.md ]; then n=$((n+1)); continue; fi
@@ -4698,7 +4705,8 @@ done
 # ---- the list below names the verb and the reason it refuses the value ITSELF, and a listed verb that
 # ---- accepted the form reds too, so the list cannot go stale. Its members were MEASURED on a slice of
 # ---- this block, not typed from the spec.
-_rf_exempt='brief|check 49: the value is the --path, and a path that is not a file in the tree has nothing to hash'
+_rf_exempt='brief|check 49: the value is the --path, and a path that is not a file in the tree has nothing to hash
+record-round|check 118: the --subject is the round'\''s generation key, held to [A-Za-z0-9-]+ before any byte is written, so no hostile form is a subject'
 _rf_exempt_verbs=$(printf '%s\n' "$_rf_exempt" | cut -d'|' -f1)
 for _rf_v in $_rf_matrix; do
   _rf_rc=$(printf '%s\n' $_rf_oneline | sed -n "s/^$_rf_v=//p")
@@ -4716,6 +4724,10 @@ for _rf_v in $_rf_exempt_verbs; do
   n=$((n+1)); case " $_rf_matrix " in *" $_rf_v "*) ;;
     *) echo "FAIL the exemption list names --$_rf_v, which the matrix does not drive"; st=1 ;; esac
 done
+# The --record-round exemption rests on the value's own refusal, not on a precondition the row's call
+# missed: the one-line form, through that row, on an open run, is refused by name.
+bcopen
+hit "$(run_hostile_verb record-round 'yes\nphase: LANDED')" "--subject is outside [A-Za-z0-9-]+"
 # ---- ...and the two refusals by name, each form. The file is byte-identical after each (AC4's rule).
 # ---- The CR values ride variables: a `$'\r'` spelled inside a command substitution loses the byte
 # ---- on this node's bash (see the attest arm above).
