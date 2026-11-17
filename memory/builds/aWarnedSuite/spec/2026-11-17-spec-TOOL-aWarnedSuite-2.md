@@ -1,12 +1,14 @@
 # TOOL-aWarnedSuite-2 — every slow suite and runner carries the refusal block, and a gate derives the slow set and reds a carrier that lacks it
 
-**Status:** INPROGRESS · rev-1 · 2026-11-17 · node a · Tier-2 · base a13fb796 · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-11-17 · node a · Tier-2 · base a13fb796 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-17-build-TOOL-aWarnedSuite-2-1-acceptance-ledger.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-1-acceptance-ledger.md) | journal | — |
+| [2026-11-17-build-TOOL-aWarnedSuite-2-2-acceptance-ledger.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-2-acceptance-ledger.md) | journal | — |
+| [2026-11-17-build-TOOL-aWarnedSuite-2-deviation-21.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-deviation-21.md) | deviation | — |
 | [2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-5.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-5.md) | red-fix | — |
 | [2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-6.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-6.md) | red-fix | — |
 | [2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-7.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-7.md) | red-fix | — |

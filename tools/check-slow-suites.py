@@ -11,19 +11,25 @@ is above that bound. A row's SCRIPT is the first word of its argv carrying a `/`
 `derive_flag_suites` uses. The bound is read from check-spec-tokens.py beside this file, so no fourth
 copy of it exists; this checker is gov-only, so that import reaches nothing an adopter lacks.
 
-FOUR ARMS. Forward: a `.py` slow script carries the `suite_grant_py` block and a line calling
+SIX ARMS. Forward: a `.py` slow script carries the `suite_grant_py` block and a line calling
 `check_suite_grant(` outside it; any other slow script carries the `check_suite_grant` block and a
 column-0 call `check_suite_grant "${0##*/}" ` outside it. Reverse: every carrier is a slow script, a
 member of RUNNERS or a member of CANONICALS, because a block in a fast suite refuses a direct check
-an agent may run. Runners: each member of RUNNERS carries the shell block. Refusal: a missing
-canonical, an unparsable `--list` row, a count mismatch or an empty slow set exits 2.
+an agent may run. Runners: each member of RUNNERS carries the shell block. Parse: every shell
+carrier passes `bash -n`, because a slow suite refuses before bash reaches a broken line under an
+agent, so only the owner's run and the CI would see it red. Column: every opening marker a carrier
+holds sits at column 0 of its own marker line, because an opener pasted into a quoted range pattern
+breaks the quoting and lets the pattern match itself. Both came from one injector paste
+(TOOL-aWarnedSuite-2, the closing review's blocker). Refusal: a missing canonical, an unparsable
+`--list` row, a count mismatch or an empty slow set exits 2.
 
 WHAT IT DOES NOT CHECK. Placement: that the call comes before the suite's first work, or that a
 Python call sits in the right branch. The `unset CLAUDECODE` line. The coverage clause, which is
 prose. A suite whose real cost outgrew the bound while its ceiling or budget did not. Byte identity
 of the copies, which is the resolve-python self-test's parity table. A runner nobody added to
 RUNNERS: the reverse arm reds a carrier nobody declared, but a new runner carrying no block is
-invisible.
+invisible. A Python carrier's syntax, and anything `bash -n` cannot see: an error that only a run
+reaches, or a line that parses but means something else. A closing marker off column 0.
 """
 import importlib.util
 import json
@@ -184,6 +190,33 @@ def check_carriers(root, slow, carriers, runners, canonicals, stems):
     return findings
 
 
+def check_carrier_parse(bash, root, paths):
+    """The parse arm: each shell carrier under `bash -n`, named with bash's first error line. One
+    process per carrier: a single bash looping `bash -n` forks one each anyway, and measured slower."""
+    findings = []
+    for path in sorted(p for p in paths if not p.endswith(".py")):
+        r = subprocess.run([bash, "-n", path], cwd=root, capture_output=True, encoding="utf-8",
+                           errors="replace")
+        if r.returncode != 0:
+            first = next((l for l in r.stderr.splitlines() if l.strip()), "exit %d" % r.returncode)
+            findings.append("slow-suites: %s does not parse under bash -n: %s" % (path, first))
+    return findings
+
+
+def check_marker_columns(root, paths, stems):
+    """The column arm: an opening `# >>> <stem>` marker anywhere but column 0 of its own line."""
+    opener = re.compile(r"# >>> (%s)(?=\s|$)" % "|".join(re.escape(s) for s in stems))
+    findings = []
+    for path in sorted(paths):
+        text = pathlib.Path(root, path).read_text(encoding="utf-8", errors="replace")
+        for n, line in enumerate(text.splitlines(), 1):
+            for m in opener.finditer(line):
+                if m.start():
+                    findings.append("slow-suites: %s:%d holds the %s opening marker at column %d, off its "
+                                    "own marker line" % (path, n, m.group(1), m.start()))
+    return findings
+
+
 def main(argv):
     if argv:
         print("usage: python check-slow-suites.py", file=sys.stderr)
@@ -238,6 +271,8 @@ def main(argv):
         return 2
     runners = [derive_rel(rg / f) for f in RUNNERS]
     findings = check_carriers(root, slow, carriers, runners, [derive_rel(c) for c in canonicals], stems)
+    findings += check_carrier_parse(bash, root, carriers[stems[0]])
+    findings += check_marker_columns(root, carriers[stems[0]] | carriers[stems[1]], stems)
     for f in findings:
         print(f)
     nrows = sum(len(v) for v in slow.values())

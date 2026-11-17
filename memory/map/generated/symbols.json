@@ -5223,6 +5223,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "check_carrier_parse",
+      "kind": "function",
+      "file": "tools/check-slow-suites.py"
+    },
+    {
       "id": "check_carriers",
       "kind": "function",
       "file": "tools/check-slow-suites.py"
@@ -6426,6 +6431,11 @@
       "id": "check_map_arms",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "check_marker_columns",
+      "kind": "function",
+      "file": "tools/check-slow-suites.py"
     },
     {
       "id": "check_marker_line",
