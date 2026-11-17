@@ -1172,6 +1172,22 @@
     "doc_reads": ["memory/builds/", "memory/project/"]
   },
   {
+    "name": "driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)",
+    "argv": [
+      "bash",
+      "{prefix}/unattended/check-driver-populations.sh"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "guard": [
+      "{prefix}/unattended/check-driver-populations.sh",
+      "{prefix}/unattended/unattended.sh",
+      "{prefix}/unattended/unattended.test.sh",
+      "{prefix}/unattended/.unattended.conf.example"
+    ],
+    "ceiling": 300
+  },
+  {
     "name": "playbook validity gate",
     "argv": [
       "bash",

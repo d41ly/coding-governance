@@ -447,6 +447,7 @@ check-playbook.sh                # playbook validity, including the fixture
 check-pass-order.sh              # refuses a unit built before it was specced
 check-brief-recorded.sh          # refuses a closed unit whose build commit records no brief
                                  # both grade only the run's commits past the remote's tip, else all
+check-driver-populations.sh      # every driver verb has a parity row, every free-text verb a matrix run, every conf key a default
 run-unattended-gates.sh --serial # the kit's self-tests, ON DEMAND ONLY; the mode is declared,
                                  # --pooled withholds every cost verdict, and bare REFUSES
 run-unattended-gates.sh --pooled # the DoD for work touching this kit: parity against the calibrated evidence

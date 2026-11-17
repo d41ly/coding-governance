@@ -162,6 +162,7 @@ leg	unattended kit gate	dWitnessedBar
 leg	pass-order history	dWitnessedBar
 leg	routed commits name a specced unit	dWitnessedBar
 leg	brief-recorded	dWitnessedBar
+leg	driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)	dWitnessedBar
 leg	playbook validity gate	dWitnessedBar
 leg	unattended skill wiring	dWitnessedBar
 leg	run-gates canary	dWitnessedBar

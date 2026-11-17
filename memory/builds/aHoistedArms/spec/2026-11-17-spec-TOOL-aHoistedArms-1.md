@@ -1,11 +1,12 @@
 # TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg
 
-**Status:** INPROGRESS · rev-6 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
+**Status:** CLOSED · rev-6 · 2026-11-17 · node a · Tier-2 · base 8eda4a5a0 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-17-build-TOOL-aHoistedArms-1-1-acceptance-ledger.md](../build/2026-11-17-build-TOOL-aHoistedArms-1-1-acceptance-ledger.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-1-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-1-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-2-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-3-spec-writer.md) | journal | — |
