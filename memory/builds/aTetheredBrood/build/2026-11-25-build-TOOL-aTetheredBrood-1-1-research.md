@@ -38,8 +38,9 @@ ends only its own job.
 
 The same was then seen in the real harness, not only in the lab. A background task running
 `bash -c 'python ...'`, stopped with the harness's own stop, left bash and python. A Monitor running
-`tail -f f | grep --line-buffered x`, stopped the same way, left both members. The coordinating
-session's 911 `tail` processes were seen first hand and were gone by 18:20 local time.
+`tail -f f | grep --line-buffered x`, stopped the same way, left both members. The 911
+`tail` processes were seen first hand; the coordinating session reports it stopped them at 17:16 local
+time, none skipped.
 
 ## Why the existing tools miss them
 
@@ -136,3 +137,12 @@ launchers, read by the same attribution. Recorded forks, each the safer reversib
   repository, a shared daemon named in the conf, anything whose evidence is incomplete.
 - **A gov launcher that detaches on purpose** declares itself an owner, so a post-merge bar outlives
   the session that landed.
+
+## Spawn cost, the observation the prompt calls not proven
+
+The coordinating session reported ten `/usr/bin/true` at 3.6 s before its cleanup and 0.27 s after,
+uncontrolled. `spawncost.py`, not kept, measured the same over 0, 102, 204 and 306 idle `tail` processes of its
+own, in one kill-on-close job, twice. First run: 0.71, 0.73, 2.40, 2.25 s, then 0.49 s after. Second
+run: 2.71, 0.95, 1.04, 1.69 s, then 0.34 s after. The runs disagree, and the cost with none of its own
+processes alive ranged from 0.34 to 2.71 s while other sessions worked. NOT PROVEN either way; no unit
+rests on it.

@@ -6,7 +6,6 @@ streams: tooling
 roster: TOOL
 ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7
 authorized-by: prompt
-status: OPEN
 ---
 
 # aTetheredBrood — every process gov-launched work starts is owned, and ends when its owner ends
@@ -59,25 +58,39 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-11-25 · streams tooling
+**Build status:** SPECCED · 7 unit(s) · node a · opened 2026-11-25 · streams tooling
 ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aTetheredBrood-2 — the identity reader: every process names its owner from what it inherited, and one pure function judges it](spec/2026-11-25-spec-TOOL-aTetheredBrood-2.md) | 1 | 2 | SPECCED | rev-1 | 2026-11-25 |
+| [TOOL-aTetheredBrood-4 — the refusal and the replacement: two leaking idioms are refused before they run, and a bounded wait takes their place](spec/2026-11-25-spec-TOOL-aTetheredBrood-4.md) | 1 | 2 | SPECCED | rev-1 | 2026-11-25 |
+| [TOOL-aTetheredBrood-3 — end-of-owner cleanup: a watcher that outlives its owner ends what the owner left, through handles that cannot name another process](spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md) | 2 | 2 | SPECCED | rev-1 | 2026-11-25 |
+| [TOOL-aTetheredBrood-5 — gov's launchers own what they launch: the lander, the pre-push hook and the post-merge bar each declare themselves an owner](spec/2026-11-25-spec-TOOL-aTetheredBrood-5.md) | 3 | 2 | SPECCED | rev-1 | 2026-11-25 |
+| [TOOL-aTetheredBrood-6 — the truth a session reads: the hook starts the watcher, reports its heartbeat, and the unattributable count is the population its documents describe](spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md) | 3 | 1 | SPECCED | rev-1 | 2026-11-25 |
+| [TOOL-aTetheredBrood-1 — the leak catalogue: every leak shape as one fixture, run live under an independent oracle, on one gate leg](spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md) | 4 | 1 | SPECCED | rev-2 | 2026-11-25 |
+| [TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work](spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md) | 5 | 2 | SPECCED | rev-1 | 2026-11-25 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 2 record folder(s).
+Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aTetheredBrood-2`, `TOOL-aTetheredBrood-4` | yes |
+| 2 | `TOOL-aTetheredBrood-3` | no |
+| 3 | `TOOL-aTetheredBrood-5`, `TOOL-aTetheredBrood-6` | yes |
+| 4 | `TOOL-aTetheredBrood-1` | no |
+| 5 | `TOOL-aTetheredBrood-7` | no |
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
