@@ -2762,6 +2762,27 @@ if [ -n "$main_remote" ] && [ -n "${main_remote//0/}" ]; then
   [ "$PP_POLICY" != every-red ] && [ -n "$PP_MAX_AGE" ] && export GATE_INHERITED_RED_MAX_AGE="$PP_MAX_AGE"
 fi
 
+# >>> launcher_owner_sh — canonical copy: launcher-owner.sh in gov's lib dir (byte-identical; gated)
+# A LAUNCHER DECLARES ITSELF AN OWNER (TOOL-aTetheredBrood-5 S1): `write_launcher_owner` calls the
+# process-monitor kit's `tether.py register`, which appends `<kind>:<pid>:<start>` to the inherited chain
+# and prints it whole, and exports the answer as PROCMON_OWNERS, which every child inherits. The pid is
+# the Windows one on Git Bash. It FAILS OPEN: a refusal, an answer of another shape or a hang leaves the
+# environment as it was, prints one line and returns 0. It reads that one line of the answer, no more.
+# WHAT IT DOES NOT CHECK: that the start it was told is this process's, or that a watcher was started.
+write_launcher_owner() { # kind, python, tether.py, [--detached] -> 0 always; PROCMON_OWNERS exported when registered
+  local out pid=$$ w="" el="[a-z][a-z-]*:[0-9]+:[0-9]+"
+  local -a b=()
+  { read -r w </proc/$$/winpid; } 2>/dev/null && [ -n "$w" ] && pid=$w
+  type -P timeout >/dev/null && b=(timeout 30)
+  out=$(${b[@]+"${b[@]}"} "$2" "$3" register --root "$PWD" --launcher "$1" --pid "$pid" "${@:4}" </dev/null 2>/dev/null) || out=""
+  out=${out%$'\r'}
+  if [[ $out =~ ^$el(\;$el)*$ && $out == *"$1:$pid:"* ]]; then export PROCMON_OWNERS=$out
+  else echo "process-monitor: this $1 is not registered as an owner, so what it leaves behind is not cleaned up for it" >&2
+  fi
+  return 0
+}
+# <<< launcher_owner_sh
+
 # check_inherited_verdict <run dir> — rc 0 when THAT bar's own record reads RED on an UNMOVED tree,
 # its wall unfired, and every failed leg's attribution row reads `pass` in its ninth field, the
 # runner's `blocks` under the value this hook handed it (TOOL-dWitnessedBar-3 S5), whatever its class
@@ -2834,6 +2855,14 @@ set -o noglob                  # run as vetted: the vetting split this value wit
 # hour late, and `wait` returns the moment a trapped signal arrives. The status is the bar's, exactly
 # as before. A non-interactive shell starts an async child with INT and QUIT ignored, so the runner
 # cannot trap INT here; the handler at the top forwards TERM instead, which the runner does trap.
+# THE HOOK IS AN OWNER of the bar it is about to start (TOOL-aTetheredBrood-5 S3), so a bar whose hook was
+# killed is a leftover that can be ended. Here and nowhere above: no earlier exit starts a bar. The conf
+# test is first, a kit that does not resolve is silent, and the answer is data that decides no verdict.
+if [ -n "${_rg_py:-}" ] && [ -f "$top/.process-monitor.conf" ] \
+    && _ow_dir=$(resolve_kit_dir "$_rg_py" process-monitor tether.py "$top/${GOV_KITROOT:-.}" 2>/dev/null) \
+    && _ow_dir=${_ow_dir%$'\r'} && [ -f "$top/$_ow_dir/tether.py" ]; then
+  write_launcher_owner pre-push "$_rg_py" "$top/$_ow_dir/tether.py"
+fi
 $gate </dev/null &
 PP_BAR_PID=$!
 wait "$PP_BAR_PID"
