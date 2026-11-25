@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-5 — gov's launchers own what they launch: the lander, the pre-push hook and the post-merge bar each declare themselves an owner
 
-**Status:** SPECCED · rev-1 · 2026-11-25 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 3
+**Status:** SPECCED · rev-2 · 2026-11-25 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,7 @@
 | [2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
+| [2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md) | research | TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-6 |
 
 <!-- /gen:spec-records -->
 
@@ -215,10 +216,12 @@ is harmless there. AC3 observes it through the real verbs.
 - `tools/run-gates/post-merge.sh`
 - `tools/run-gates/run-gates.evidence.test.sh`
 - `memory/project/shell-role.txt`
+- `memory/map/generated/symbols.json`, regenerated
 
-The map's generated files are regenerated once by the main loop after the order-3 group and are in
-neither unit's write set, as unit 2 states for its own group. `memory/project/shell-role.txt` is this
-unit's alone in the group: unit 6 adds no shell line.
+The unit regenerates the map's `symbols.json` by `gen_map.py --write` in its own commit, because the
+`codebase-map coverage + freshness` leg refuses a stale one at the commit. Two concurrent passes each
+do, and the merge tool, `tools/unattended/pass-tree.sh`, re-renders it.
+`memory/project/shell-role.txt` is this unit's alone in the group: unit 6 adds no shell line.
 
 ### Alternatives rejected
 
@@ -318,6 +321,9 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · one byte changed in a
 ## 9. Revision log
 
 - rev-1 · 2026-11-25 · initial draft.
+- rev-2 · 2026-11-25 · folded `2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief`: in §4
+  the map's `symbols.json` is regenerated in the unit's own commit and joins Files touched.
+  Nothing else moved.
 
 ## 10. Reuse audit
 

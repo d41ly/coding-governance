@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-4 — the refusal and the replacement: two leaking idioms are refused before they run, and a bounded wait takes their place
 
-**Status:** SPECCED · rev-1 · 2026-11-25 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 1
+**Status:** SPECCED · rev-2 · 2026-11-25 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,8 @@
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-4-1-builder.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-1-builder.md) | journal | — |
+| [2026-11-25-prompt-TOOL-aTetheredBrood-4-2-spec-writer.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-2-spec-writer.md) | journal | — |
+| [2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md) | research | TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 |
 
 <!-- /gen:spec-records -->
 
@@ -83,21 +85,30 @@ The view is `buildCommandView(cmd)` with comments blanked by the expression `sca
 - **The following `tail`** is `checkPollWait`'s P1, asked of one simple command's text, so the option
   rule lives once. A simple command headed `coproc` or `setsid` is asked again without that word, and
   for `coproc` without a name that a `{` follows. The head decides, never a word inside the text, so
-  `echo setsid tail -f x` is not a hit.
+  `echo setsid tail -f x` is not a hit. The options of `setsid` itself are stepped with its word, so
+  `setsid --wait tail -f x` is one.
 - **`--pid`** is an argument `--pid` or one beginning `--pid=`.
 - **An enclosing `timeout`** is a segment of the view, split as `scanCommandHeads` splits, that opens
   with `timeout` past any assignment, reserved word or prefix word and contains the hit. The word
   `timeout` as an argument is not one.
 - **A process substitution** is `<(` or `>(` in the view, its body ended by the matching parenthesis.
-  R1 asks its three questions of the simple commands of that body.
+  R1 asks its three questions of the simple commands of that body. A following `tail` inside one is a
+  hit of both rows in `scanLeaks`, because S3 says anywhere in the command, and `checkLeak` answers R1.
 - **A `-c` body** is the quoted word after a shell launcher's option cluster holding `c`, found by its
   quotes in the view and read from the command. `scanCommandHeads` already reads the heads in it, so
-  the recursion adds R1 alone.
+  the recursion adds R1. It reads one level, and S4 asks two, so the R2 heads of a nested body are read
+  from the segment that holds it.
 
 `text` is the offending simple command. `instead` is the message. `yes` is not in R1: see F1.
 
 The predicate is textual. It does not see an idiom built at run time, inside `eval`, inside a script
 the command runs, or in a heredoc fed to a shell. Units 2 and 3 own what those leave.
+
+One limit comes with the shared quoted-text view. `buildCommandView` blanks quotes before comments are
+cut, so an apostrophe inside a shell comment opens a quote and shifts the view after it. Probed by this
+writer on node a on 2026-11-25, over the recorded patch of this unit, both ways: `tail -f x` on the line
+after the comment `# it's here` is missed, and after `# it's` a multi-line quoted text holding
+`tail -f x` on a line of its own is refused. The view is not edited here, by §3.
 
 ### The refusal
 
@@ -144,7 +155,8 @@ branch moves `resolveKitDir` into `scratch-guard.js`, and the reconcile then add
 `wait.py --bound <s> [--every <s>] (--exists <path> | --matches <path> <regex> | -- <command>...)`.
 
 - The clock is `time.monotonic`. The condition is tried at once, then each `--every` seconds (1 by
-  default, at least 0.1), and once more at the bound. `--bound` must be above 0.
+  default, at least 0.1), and once more at the bound. `--bound` must be above 0 and
+  finite: `inf` and `nan` are a bad call, since a bound that never passes is no bound.
 - `--exists` is met when the path exists.
 - `--matches` is met when a Python regular expression matches a line of the file, decoded with
   replacement. The file is read on from where the last try stopped, the last unended line again, and
@@ -176,8 +188,22 @@ step `setsid`. Unit 7 repeats the count over the landed file as T7.
 ### Rollout
 
 Live at landing, since a refusal that prints its replacement needs no switch and the fault path admits.
-The map's generated files are regenerated once by the main loop after the order-1 group and are in
-neither unit's write set. Kit version markers are minted at the landing.
+Kit version markers are minted at the landing.
+
+The unit regenerates `memory/map/generated/symbols.json` by `gen_map.py --write` in its own commit. The
+`codebase-map coverage + freshness` leg runs at the commit and refuses a stale one, and a new `.js` and
+a new `.py` add symbols. Two concurrent passes each do so, and the merge tool re-renders the file:
+`tools/unattended/pass-tree.sh` takes one side of a generated output in conflict and then runs
+`regen.py --write`. The generated regions of `memory/builds/aTetheredBrood/README.md` go the same way,
+rendered and staged by the pre-commit hook (`gen_build_index.py --write-staged`) and re-rendered at the
+merge.
+
+`tools/govkit/registry.toml`, `tools/gate-legs.json` and the kickoff manifest are also in unit 2's write
+set and are no generated output. `--dispatch` refuses a path an open sibling pass declared, so this
+pass is dispatched after unit 2's is merged.
+
+`memory/project/shell-role.txt` is in no pass's write set. `scratch-guard.test.sh` grows, so the main
+loop widens its row through `ratchet.py widen shell-role`, in a records commit after the pass.
 
 ### Files touched (estimate)
 
@@ -186,6 +212,12 @@ neither unit's write set. Kit version markers are minted at the landing.
 - `tools/hooks/scratch-guard.test.sh`
 - `tools/hooks/kit.toml`
 - `tools/process-monitor/wait.py`
+- `tools/govkit/registry.toml`, the guard of the `scratch-guard self-test` leg: it gains `wait.py` and
+  `census.py` of the process-monitor kit, which the new arms read
+- `tools/gate-legs.json`, rendered
+- `memory/guides/SESSION-KICKOFF.md`, whose watch line names the manifest: `last-audit` re-stamped
+- `memory/map/generated/symbols.json`, regenerated
+- `memory/builds/aTetheredBrood/README.md`, its generated regions, rendered by the hook
 
 ### Alternatives rejected
 
@@ -270,7 +302,10 @@ neither unit's write set. Kit version markers are minted at the landing.
 
 The hooks kit's suites are held, so the main loop runs the two whose subject moved directly at the close.
 
-`scratch-guard self-test` · `agent-cap self-test` · `format-guard self-test` · `hook destinations self-test` · `verifier fan-out self-test` · `review-join self-test` · `process-monitor wiring` · `govkit selfcheck` · `govkit selftest` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `kit version markers` · `policy fixtures`
+`scratch-guard self-test` · `agent-cap self-test` · `format-guard self-test` · `hook destinations self-test` · `verifier fan-out self-test` · `review-join self-test` · `process-monitor wiring` · `govkit selfcheck` · `govkit selftest` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `kit version markers` · `policy fixtures` · `portability (shell lines only shrink)` · `govkit refusal join` · `govkit acceptance matrix` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary`
+
+`portability (shell lines only shrink)` grades the `scratch-guard.test.sh` row of
+`memory/project/shell-role.txt`, which the main loop has widened by then.
 
 New arm: tools/hooks/scratch-guard.test.sh · covers AC1 AC2 AC3 · one node run over both tables, then over a copy of `leak-rows.js` per removed step · none
 New arm: tools/hooks/scratch-guard.test.sh · covers AC4 AC5 AC6 AC11 · the payloads on a copy of the hook with the call removed, and on one beside no `leak-rows.js` · none
@@ -298,6 +333,11 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC7 AC8 AC9 AC10 · a plant
 ## 9. Revision log
 
 - rev-1 · 2026-11-25 · initial draft.
+- rev-2 · 2026-11-25 · folded `2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief`: in §4
+  the map and the build README are written in the unit's own commit;
+  the shell-role row is the main loop's; the builder's two readings, the stepped `setsid` options, the
+  finite bound and the apostrophe limit are recorded; the suite leg's guard, its render and the manifest
+  stamp join Files touched. §7 names the legs those paths trip. No criterion of §6 moved.
 
 ## 10. Reuse audit
 

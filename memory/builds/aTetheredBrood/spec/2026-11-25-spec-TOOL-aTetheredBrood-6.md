@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-6 — the truth a session reads: the hook starts the watcher, reports its heartbeat, and the unattributable count is the population its documents describe
 
-**Status:** SPECCED · rev-1 · 2026-11-25 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 3
+**Status:** SPECCED · rev-2 · 2026-11-25 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,7 @@
 | [2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-7 |
+| [2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md) | research | TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 |
 
 <!-- /gen:spec-records -->
 
@@ -183,9 +184,12 @@ exports `readHeartbeat` and `renderHeartbeat`, so an arm can hand them a table.
 - `tools/process-monitor/scope.py`
 - `tools/process-monitor/reap.py`
 - `tools/process-monitor/selftest.py`
+- `memory/map/generated/symbols.json`, regenerated
 
-The map's generated files are regenerated once by the main loop after the order-3 group. The new arms
-are Python, so no shell-role row moves and the write set meets unit 5's nowhere.
+The unit regenerates the map's `symbols.json` by `gen_map.py --write` in its own commit, because the
+`codebase-map coverage + freshness` leg refuses a stale one at the commit. Two concurrent passes each
+do, and the merge tool, `tools/unattended/pass-tree.sh`, re-renders it.
+The new arms are Python, so no shell-role row moves and the write set meets unit 5's in that generated file alone.
 
 ### Alternatives rejected
 
@@ -243,7 +247,7 @@ census half is stubbed by a `reap.py` that prints nothing, beside the copied hoo
 
 The kit's own suites are held, so the main loop runs them directly at the close.
 
-`process-monitor census selftest` · `process-monitor adopter selftest` · `process-monitor wiring` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `kit version markers` · `measure-legs selftest`
+`process-monitor census selftest` · `process-monitor adopter selftest` · `process-monitor wiring` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `kit version markers` · `measure-legs selftest` · `recall floor` · `recall floor arms`
 
 New arm: tools/process-monitor/selftest.py · covers AC3 AC4 AC5 · one planted heartbeat per state, the state's branch taken out of a copy of the hook · none
 New arm: tools/process-monitor/selftest.py · covers AC2 AC6 AC7 · the owner half moved above the throttle, then its `try` taken out · none
@@ -269,6 +273,9 @@ conf of this repository, which assigns no owner key until unit 7, and unit 7 edi
 ## 8. Revision log
 
 - rev-1 · 2026-11-25 · initial draft.
+- rev-2 · 2026-11-25 · folded `2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief`: in §4
+  the map's `symbols.json` is regenerated in the unit's own commit and joins Files touched, and §6 names
+  the two legs that path trips. Nothing else moved.
 
 ## 9. Reuse audit
 
