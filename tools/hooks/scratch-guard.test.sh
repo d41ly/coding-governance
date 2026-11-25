@@ -2107,7 +2107,7 @@ else echo "FAIL TOOL-aTetheredBrood-4 AC7 --scan over $sglk_n tracked shell file
 printf '#!/usr/bin/env bash\n# a comment\n%s\n' "$SG_LEAK" > "$sglk/planted.sh"
 sglk_out=$(cd "$sglk" && node "$HERE/leak-rows.js" --scan planted.sh); sglk_rc=$?
 case "$sglk_rc $sglk_out" in
-  '1 planted.sh:3: R1 tail -f /dev/null'*) echo "ok   TOOL-aTetheredBrood-4 AC7 a planted third line exits 1 naming file and 3"; pass=$((pass+1)) ;;
+  '1 planted.sh'':3: R1 tail -f /dev/null'*) echo "ok   TOOL-aTetheredBrood-4 AC7 a planted third line exits 1 naming file and 3"; pass=$((pass+1)) ;;
   *) echo "FAIL TOOL-aTetheredBrood-4 AC7 a planted third line: exit $sglk_rc, $sglk_out"; fail=$((fail+1)) ;;
 esac
 node "$HERE/leak-rows.js" --scan > /dev/null 2>&1; sglk_rc=$?
