@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: c48afa90e3b5839128c3943c722221c135e9f563
-phase: SPECCING
+witness: d3e8e428821b16ee68c50224f653f41e2ceee188
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 
 ## Parked
+
+2026-11-25T17:24:01Z dispatch · item d3e8e428 TOOL-aTetheredBrood-2 · reason tools/process-monitor/owner.py tools/process-monitor/selftest.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-2.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-2-1-acceptance-ledger.md
+
+2026-11-25T17:24:49Z dispatch · item d3e8e428 TOOL-aTetheredBrood-4 · reason tools/hooks/leak-rows.js tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/hooks/kit.toml tools/process-monitor/wait.py memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-4.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-4-1-acceptance-ledger.md
