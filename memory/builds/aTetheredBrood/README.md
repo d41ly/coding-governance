@@ -4,7 +4,7 @@ node: a
 opened: 2026-11-25
 streams: tooling
 roster: TOOL
-ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7
+ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8
 authorized-by: prompt
 ---
 
@@ -55,11 +55,12 @@ None.
 | 5 | `TOOL-aTetheredBrood-5` | gov's launchers own what they launch: the gate runner, the lander and the unattended driver publish an owner token, so a stopped bar or lander is cleaned up like a session |
 | 6 | `TOOL-aTetheredBrood-6` | the truth a session reads: found, reaped and named unattributable counts add up, and a blind or failing monitor says so |
 | 7 | `TOOL-aTetheredBrood-7` | adoption, docs and the re-judged backlog rows: help pages, kit READMEs, adopter steps and fragments, the soak, and the open rows of aReapedSpinner and aReapedTicket about process cleanup |
+| 8 | `TOOL-aTetheredBrood-8` | repairs the builders reported: the Git Bash read survives SIGHUP, an already-ending target reads as gone, two leg guards name what their arms read (adopted at the build) |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 7 unit(s) · node a · opened 2026-11-25 · streams tooling
-ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7
+**Build status:** SPECCED · 8 unit(s) · node a · opened 2026-11-25 · streams tooling
+ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -70,16 +71,17 @@ ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTeth
 | [TOOL-aTetheredBrood-5 — gov's launchers own what they launch: the lander, the pre-push hook and the post-merge bar each declare themselves an owner](spec/2026-11-25-spec-TOOL-aTetheredBrood-5.md) | 3 | 2 | CLOSED | rev-2 | 2026-11-25 |
 | [TOOL-aTetheredBrood-6 — the truth a session reads: the hook starts the watcher, reports its heartbeat, and the unattributable count is the population its documents describe](spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md) | 3 | 1 | CLOSED | rev-2 | 2026-11-25 |
 | [TOOL-aTetheredBrood-1 — the leak catalogue: every leak shape as one fixture, run live under an independent oracle, on one gate leg](spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md) | 4 | 1 | CLOSED | rev-3 | 2026-11-26 |
+| [TOOL-aTetheredBrood-8 — four repairs the builders reported: the Git Bash read survives SIGHUP, an already-ending target reads as gone, and two leg guards name what their arms read](spec/2026-11-26-spec-TOOL-aTetheredBrood-8.md) | 4 | 1 | SPECCED | rev-1 | 2026-11-26 |
 | [TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work](spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md) | 5 | 2 | SPECCED | rev-1 | 2026-11-25 |
 <!-- /gen:build-units -->
 
-Records: 34 bound to this build, across 3 record folder(s).
+Records: 36 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7.
+Ids no `spec-audit` record has ever named: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8.
 
-Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -89,7 +91,7 @@ Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry
 | 1 | `TOOL-aTetheredBrood-2`, `TOOL-aTetheredBrood-4` | no |
 | 2 | `TOOL-aTetheredBrood-3` | no |
 | 3 | `TOOL-aTetheredBrood-5`, `TOOL-aTetheredBrood-6` | no |
-| 4 | `TOOL-aTetheredBrood-1` | no |
+| 4 | `TOOL-aTetheredBrood-1`, `TOOL-aTetheredBrood-8` | no |
 | 5 | `TOOL-aTetheredBrood-7` | no |
 <!-- /gen:build-order -->
 
