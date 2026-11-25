@@ -29428,6 +29428,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "remove_clone_conf",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "remove_dead_regions",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -37236,6 +37241,11 @@
       "id": "run_ln_rotation",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_lo_land",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "run_load",
@@ -45686,6 +45696,21 @@
       "id": "write_lane_key",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "write_launcher_owner",
+      "kind": "function",
+      "file": "tools/lib/launcher-owner.sh"
+    },
+    {
+      "id": "write_launcher_owner",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_launcher_owner",
+      "kind": "function",
+      "file": "tools/run-gates/post-merge.sh"
     },
     {
       "id": "write_layer_row",
