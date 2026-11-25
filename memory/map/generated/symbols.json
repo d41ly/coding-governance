@@ -358,6 +358,11 @@
       "file": "tools/playbook/overlay.py"
     },
     {
+      "id": "OwnerRefused",
+      "kind": "class",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "ParsedRow",
       "kind": "class",
       "file": "tools/memory-tree/row_grammar.py"
@@ -3553,6 +3558,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "build_identity",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "build_idle_fixture",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -3893,9 +3903,34 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "build_owner_edges",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "build_owner_fixture",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "build_owner_positions",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "build_owner_repo",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_owner_tree",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_owner_without",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "build_parser",
@@ -7241,6 +7276,11 @@
       "id": "check_guarded",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
+    },
+    {
+      "id": "check_gui_image",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "check_halved_install_arms",
@@ -13908,6 +13948,21 @@
       "file": "tools/loop/loop_transition.py"
     },
     {
+      "id": "derive_owner_state",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "derive_owner_tree",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "derive_ownership",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "derive_page_link",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -14403,6 +14458,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "derive_repo_common",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "derive_repo_item",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
@@ -14681,6 +14741,11 @@
       "id": "derive_scrub_set",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "derive_scrubbed_env",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "derive_section_sha",
@@ -15261,6 +15326,11 @@
       "id": "derive_targets",
       "kind": "function",
       "file": "tools/codebase-map/rank_harness.py"
+    },
+    {
+      "id": "derive_task_file",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "derive_temp_path",
@@ -18790,6 +18860,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
     },
     {
@@ -20533,6 +20608,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "parse_msys_identities",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "parse_observed",
       "kind": "function",
       "file": "tools/run-gates/derive-ceilings.py"
@@ -20546,6 +20626,16 @@
       "id": "parse_overlay_policies",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "parse_owner_chain",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "parse_owner_names",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "parse_pin",
@@ -24423,6 +24513,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_identities",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_idlist",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -25048,6 +25143,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "read_listener_pids",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_listing",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -25366,6 +25466,11 @@
       "id": "read_mp_leg",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "read_msys_identities",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "read_named_hold",
@@ -26103,6 +26208,16 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "read_posix_identities",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "read_posix_stat",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_post_claim_returns",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -26211,6 +26326,11 @@
       "id": "read_process_created",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_process_table",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "read_procs_alive",
@@ -26471,6 +26591,11 @@
       "id": "read_registry",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "read_registry",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "read_registry_at",
@@ -27483,6 +27608,11 @@
       "file": "tools/loop/loop_table.py"
     },
     {
+      "id": "read_start",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_stash",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -28326,6 +28456,16 @@
       "id": "read_widen_policy",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "read_window_pids",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "read_windows_identity",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "read_wired",
@@ -30951,6 +31091,11 @@
       "id": "render_override_line",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "render_ownership",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "render_pass_field",
@@ -34243,6 +34388,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "resolve_shell",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "resolve_shell_argv",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -37048,6 +37198,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "run_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "run_owner_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -38263,6 +38418,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "run_shell",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "run_shell_role_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -39110,6 +39270,11 @@
     {
       "id": "scan_bash",
       "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "scan_bash",
+      "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
     {
@@ -39533,6 +39698,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "scan_kin",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "scan_kit_homes",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
@@ -39621,6 +39791,11 @@
       "id": "scan_own_calls",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "scan_owner_mismatch",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "scan_owner_spellings",
@@ -39836,6 +40011,11 @@
       "id": "scan_slot_budget",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "scan_snapshot",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "scan_spawn_file",
@@ -40938,6 +41118,46 @@
       "file": "tools/memory-tree/id_grammar.py"
     },
     {
+      "id": "test_a_bad_registry_record_is_named",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_blind_source_leaves_no_leftover",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_cut_off_process_names_its_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_detached_launcher_outlives_its_session",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_failed_shell_read_is_blind",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_known_task_file_refutes_an_older_call",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_leftover_needs_whole_evidence",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_live_ancestor_protects_and_the_tree_joins",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_a_member_gone_at_the_settled_reread_is_not_a_signal_error",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -41071,6 +41291,11 @@
       "id": "test_all_miss_fixture",
       "kind": "function",
       "file": "tools/memory-recall/test_recall_floor.py"
+    },
+    {
+      "id": "test_an_owner_is_a_pid_and_a_start",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "test_app_alias",
@@ -41544,6 +41769,11 @@
     },
     {
       "id": "test_every_live_row_answers_its_own_liveness_probe",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_every_owner_rule_decides_its_row",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
@@ -42268,6 +42498,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_no_other_variable_leaves_an_environment",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_no_scan_is_not_an_empty_corpus",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
@@ -42394,6 +42629,11 @@
     },
     {
       "id": "test_posix_fixture_collapses_both_namespaces",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_posix_identities_over_a_captured_proc",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
@@ -43181,6 +43421,16 @@
       "id": "test_the_live_log_verdict_is_total_over_its_states",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_the_process_table_refuses_rather_than_answering_empty",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_the_repository_is_found_from_a_directory",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "test_the_selftest_pin_carries_an_unbroken_provenance_chain",
@@ -46696,6 +46946,11 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/process-monitor/adopt-process-monitor.test.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "wrong_shell_at",

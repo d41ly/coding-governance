@@ -1519,5 +1519,465 @@ def test_live_tree_dies_completely():
         print("  cleanup probe through %s — stray: %s" % (launcher, ", ".join(strays) or "none"))
 
 
+# ================================================================ owner (TOOL-aTetheredBrood-2)
+
+import json  # noqa: E402
+import pickle  # noqa: E402
+import re  # noqa: E402
+import types  # noqa: E402
+import uuid  # noqa: E402
+
+import owner  # noqa: E402
+
+SA, SG, SU, SC, SR = ("session-%s" % n for n in ("alive", "gone", "unknown", "rival", "resumed"))
+OWNED_REPO = {"common_dir": os.path.join(HERE, "here.git"), "keep": ("kept.exe",), "self": 900}
+
+
+def build_owner_fixture():
+    """`(rows, identities, registry, want)`: at least one row per rule row of the spec's table.
+
+    `want` maps a winpid to `(verdict, owner, the reason's first word)`. Owners: SA and SC are alive,
+    SG is gone, SU's start cannot be read, SR was resumed, so it has an archived record of a gone owner.
+    """
+    rows, idents, want = [], {}, {}
+
+    def add_row(pid, verdict, who, rule, image="x.exe", parent=0, start=5000, **keys):
+        rows.append({"winpid": pid, "win_ppid": parent, "image": image, "start": start,
+                     "msys_pid": None})
+        keys.setdefault("cwd", HERE)
+        keys.setdefault("repo", OWNED_REPO["common_dir"])
+        idents[pid] = dict(owner.build_identity("windows"), **keys)
+        want[pid] = (verdict, who, rule)
+
+    sa, sg, su = ("session", SA, 100, 1000), ("session", SG, 200, 1000), ("session", SU, 300, 1000)
+    sc = ("session", SC, 120, 1000)
+    of_a, of_g = {"session": SA, "owner_pid": 100}, {"session": SG, "owner_pid": 200}
+    of_c = {"session": SC, "owner_pid": 120}
+    merge, hook = ("post-merge", 400, 1200), ("pre-push", 410, 1200)
+    lander, spent = ("push-main", 420, 1200), ("post-merge", 430, 1200)
+    for pid in (100, 110, 120):
+        add_row(pid, "FOREIGN", None, "1", "claude.exe", start=1500 if pid == 110 else 1000)
+    add_row(300, "FOREIGN", None, "1", "claude.exe", start=None)
+    add_row(900, "FOREIGN", None, "1", "python.exe")
+    add_row(101, "FOREIGN", None, "1", "conhost.exe", parent=100, **of_a)
+    add_row(102, "FOREIGN", None, "1")
+    add_row(103, "FOREIGN", None, "1", session="somebody-else", owner_pid=104)
+    add_row(410, "FOREIGN", None, "1", "bash.exe", start=1200)
+    add_row(104, "KEPT", sa, "2", "claude.exe", **of_a)
+    add_row(106, "LIVE", sa, "3", parent=100, start=9000, **of_a)
+    add_row(400, "LIVE", sg, "4a", start=1200, **of_g)
+    add_row(107, "LIVE", ("launcher", *merge), "4b", launchers=[merge], **of_g)
+    add_row(108, "LIVE", sa, "4c", launchers=[hook], **of_a)
+    add_row(109, "UNSURE", sg, "4d", launchers=[("bar", 102, 5000)], **of_g)
+    add_row(111, "KEPT", sg, "5", gui=True, **of_g)
+    add_row(112, "KEPT", sg, "5", repo=os.path.join(HERE, "other.git"), **of_g)
+    add_row(113, "KEPT", sg, "5", "Kept.exe", **of_g)
+    add_row(114, "UNSURE", su, "6", session=SU, owner_pid=300)
+    add_row(115, "LEFTOVER", sg, "6a", **of_g)
+    add_row(116, "KEPT", sa, "6b", launchers=[lander], sighup_ignored=True, **of_a)
+    add_row(117, "LEFTOVER", ("launcher", *spent), "6c", launchers=[spent], sighup_ignored=True, **of_a)
+    add_row(118, "KEPT", sa, "7a", sighup_ignored=True, **of_a)
+    add_row(119, "LIVE", sa, "7b", sid=7, sid_alive=True, **of_a)
+    add_row(121, "LIVE", sc, "3", parent=120, start=2000, **of_c)
+    add_row(122, "UNSURE", sc, "7c", **of_c)
+    add_row(123, "LEFTOVER", ("call", *sa[1:]), "7d", **of_a)
+    add_row(124, "LEFTOVER", sg, "8", "bash.exe", source="unread", cwd="")
+    add_row(125, "LEFTOVER", sg, "6a", "python.exe", parent=124, start=5001, msys_pid=77, **of_g)
+    add_row(126, "UNSURE", None, "8a", "bash.exe", source="unread")
+    add_row(127, "UNSURE", None, "8a", session=SG, owner_pid=201)
+    add_row(128, "LEFTOVER", ("session", SR, 210, 500), "6a", session=SR, owner_pid=210)
+    add_row(129, "LIVE", ("session", SR, 110, 1500), "3", parent=110, session=SR, owner_pid=110)
+    registry = {"blind": [], "sessions": [
+        {"session": s, "owner_pid": p, "owner_start": at}
+        for s, p, at in ((SA, 100, 1000), (SG, 200, 1000), (SU, 300, 1000), (SC, 120, 1000),
+                         (SR, 210, 500), (SR, 110, 1500))],
+        "launchers": [{"kind": k, "pid": p, "start": at, "detached": k == "post-merge"}
+                      for k, p, at in (merge, hook, lander, spent)]}
+    return rows, idents, registry, want
+
+
+def scan_owner_mismatch(module, blind=()):
+    """The fixture rows whose answer is not the table's, as `[(pid, got, want)]`."""
+    rows, idents, registry, want = build_owner_fixture()
+    got = module.derive_ownership(rows, idents, registry, OWNED_REPO, blind)
+    out = []
+    for pid, (verdict, who, rule) in want.items():
+        seen = (got[pid][0], got[pid][1], got[pid][2].split()[0])
+        if seen != (verdict, who, rule):
+            out.append((pid, seen, (verdict, who, rule)))
+    return out
+
+
+def build_owner_without(tag):
+    """`owner.py` with every line tagged `# <tag>` turned into `pass`."""
+    path = os.path.join(HERE, "owner.py")
+    with open(path, encoding="utf-8") as fh:
+        source, hits = re.subn(r"(?m)^([ ]*)\S.*  # %s$" % re.escape(tag), r"\1pass", fh.read())
+    if not hits:
+        raise AssertionError("owner.py tags no line %r, so its removal shows nothing" % tag)
+    module = types.ModuleType("owner_without")
+    module.__file__ = path
+    exec(compile(source, path, "exec"), module.__dict__)
+    return module
+
+
+def test_every_owner_rule_decides_its_row():
+    """The table, then one copy of the module per rule row with that row removed, each red."""
+    with open(os.path.join(HERE, "owner.py"), encoding="utf-8") as fh:
+        tags = re.findall(r"  # (rule \w+)$", fh.read(), re.M)
+    inert = []
+    for tag in tags:
+        try:
+            if not scan_owner_mismatch(build_owner_without(tag)):
+                inert.append(tag)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            pass  # the copy could not answer at all, which is red
+    check("test_every_owner_rule_decides_its_row",
+          (scan_owner_mismatch(owner), {"rule " + w[2] for w in build_owner_fixture()[3].values()},
+           inert), ([], set(tags), []))
+
+
+def test_an_owner_is_a_pid_and_a_start():
+    """AC9: another start at the owner's pid is a gone owner, an unreadable one is not."""
+    seen = []
+    for start in (1001, 1000, None):
+        rows, idents, registry, _want = build_owner_fixture()
+        for row in rows:
+            if row["winpid"] == 100:
+                row["start"] = start
+        got = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+        seen.append((got[106][0], got[119][0], got[123][:2] if got[123][0] == "LEFTOVER" else got[123][0]))
+    sa = (SA, 100, 1000)
+    check("test_an_owner_is_a_pid_and_a_start", seen,
+          [("LEFTOVER", "LEFTOVER", ("LEFTOVER", ("session", *sa))),
+           ("LIVE", "LIVE", ("LEFTOVER", ("call", *sa))), ("UNSURE", "UNSURE", "UNSURE")])
+
+
+def build_owner_tree():
+    """A kept editor over a console child, and a leftover shell over four children."""
+    rows, idents, registry, _want = build_owner_fixture()
+    of_g = {"session": SG, "owner_pid": 200}
+    for pid, parent, image, keys in (
+            (600, 0, "editor.exe", dict(of_g, gui=True)), (601, 600, "pwsh.exe", of_g),
+            (610, 0, "bash.exe", of_g), (611, 610, "sleep.exe", {}), (612, 610, "kept.exe", {}),
+            (613, 610, "y.exe", {"source": "denied"}), (614, 610, "conhost.exe", {}),
+            (615, 610, "term.exe", {"gui": True}), (616, 615, "pwsh.exe", {})):
+        rows.append({"winpid": pid, "win_ppid": parent, "image": image, "start": 6000 + pid,
+                     "msys_pid": None})
+        idents[pid] = dict(owner.build_identity("windows"), cwd=HERE,
+                           repo=OWNED_REPO["common_dir"], **keys)
+    return rows, idents, registry
+
+
+def derive_owner_tree(module):
+    got = module.derive_ownership(*build_owner_tree(), OWNED_REPO)
+    return [got[pid][0] for pid in (601, 611, 612, 613, 614, 616)]
+
+
+def test_a_live_ancestor_protects_and_the_tree_joins():
+    """AC10, with closing step 2 and then the keep test of step 3 taken out."""
+    want = ["KEPT", "LEFTOVER", "KEPT", "UNSURE", "FOREIGN", "FOREIGN"]
+    broken = build_owner_without("step 3")
+    no_keep = types.ModuleType("owner_no_keep")
+    no_keep.__file__ = os.path.join(HERE, "owner.py")
+    with open(no_keep.__file__, encoding="utf-8") as fh:
+        source = fh.read()
+    line = "elif check_protected_row(kid) or check_elsewhere(kid):"
+    exec(compile(source.replace(line, "elif False:"), no_keep.__file__, "exec"), no_keep.__dict__)
+    check("test_a_live_ancestor_protects_and_the_tree_joins",
+          (derive_owner_tree(owner), derive_owner_tree(build_owner_without("step 2"))[0],
+           derive_owner_tree(broken)[1], source.count(line), derive_owner_tree(no_keep)[2]),
+          (want, "LEFTOVER", "FOREIGN", 1, "LEFTOVER"))
+
+
+def test_a_leftover_needs_whole_evidence():
+    """Closing step 1: no directory, no readable start, or a launcher whose start cannot be read."""
+    seen = []
+    for keys, row_keys in (({"cwd": ""}, {}), ({}, {"start": None}),
+                           ({"launchers": [("bar", 300, 1)]}, {}), ({"launchers": None}, {})):
+        rows, idents, registry, _want = build_owner_fixture()
+        idents[115].update(keys)
+        next(r for r in rows if r["winpid"] == 115).update(row_keys)
+        got = owner.derive_ownership(rows, idents, registry, OWNED_REPO)[115]
+        seen.append((got[0], got[2].split(" missing")[0]))
+    check("test_a_leftover_needs_whole_evidence", seen,
+          [("UNSURE", "step 1")] * 3 + [("LEFTOVER", "6a the owner of its session is gone; its owner "
+                                                     "chain did not parse")])
+
+
+def test_a_detached_launcher_outlives_its_session():
+    """AC11, over a child of the post-merge launcher with SIGHUP ignored and one without."""
+    seen = []
+    for chain in ([("post-merge", 400, 1200)], [("post-merge", 430, 1200)],
+                  [("post-merge", 430, 1200), ("other", 102, 5000)]):
+        for mask in (False, True):
+            rows, idents, registry, _want = build_owner_fixture()
+            idents[123].update(launchers=chain, sighup_ignored=mask)
+            got = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+            seen.append((got[123][0], got[123][1][0], got[400][0]))
+    check("test_a_detached_launcher_outlives_its_session", seen,
+          [("LIVE", "launcher", "LIVE")] * 2 + [("LEFTOVER", "launcher", "LIVE")] * 2
+          + [("UNSURE", "session", "LIVE")] * 2)
+
+
+def test_a_known_task_file_refutes_an_older_call():
+    """Rule 7c's refutation: the older call's file is its nearest descendant's, and it differs."""
+    seen = []
+    for older, mine in (("/a/1", "/a/2"), ("/a/1", "/a/1"), (None, "/a/2"), ("/a/1", None)):
+        rows, idents, registry, _want = build_owner_fixture()
+        rows.append({"winpid": 620, "win_ppid": 121, "image": "bash.exe", "start": 2500, "msys_pid": None})
+        idents[620] = dict(owner.build_identity("both"), cwd=HERE, session=SC, owner_pid=120,
+                           repo=OWNED_REPO["common_dir"], task_file=older)
+        idents[122]["task_file"] = mine
+        seen.append(owner.derive_ownership(rows, idents, registry, OWNED_REPO)[122][0])
+    check("test_a_known_task_file_refutes_an_older_call", seen,
+          ["LEFTOVER", "UNSURE", "UNSURE", "UNSURE"])
+
+
+def test_a_blind_source_leaves_no_leftover():
+    """AC12, with the same run over a copy without closing step 4."""
+    rows, idents, registry, want = build_owner_fixture()
+    plain = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+    tally = {}
+    for label, module in (("blind", owner), ("broken", build_owner_without("step 4"))):
+        got = module.derive_ownership(rows, idents, registry, OWNED_REPO, ["git-bash: staged"])
+        tally[label] = [sum(1 for v in got.values() if v[0] == k) for k in ("LEFTOVER", "UNSURE")]
+    left, unsure = [sum(1 for v in plain.values() if v[0] == k) for k in ("LEFTOVER", "UNSURE")]
+    check("test_a_blind_source_leaves_no_leftover",
+          (left > 0, tally["blind"], tally["broken"]), (True, [0, unsure + left], [left, unsure]))
+
+
+def test_the_process_table_refuses_rather_than_answering_empty():
+    """AC2: a snapshot of nothing, then one without the caller."""
+    if os.name != "nt":
+        print("  SKIP test_the_process_table_refuses_rather_than_answering_empty (Windows snapshot)")
+        return
+    saved, seen = owner.scan_snapshot, []
+    try:
+        for rows in ([], [(4, 0, "System")]):
+            owner.scan_snapshot = lambda rows=rows: rows
+            try:
+                seen.append("answered %d" % len(owner.read_process_table()))
+            except owner.OwnerRefused:
+                seen.append("refused")
+    finally:
+        owner.scan_snapshot = saved
+    check("test_the_process_table_refuses_rather_than_answering_empty", seen, ["refused", "refused"])
+
+
+def test_a_bad_registry_record_is_named():
+    """AC7: one good session record, one cut short, one launcher record lacking a field."""
+    with build_scratch_dir() as tmp:
+        for part in ("sessions", "launchers"):
+            os.makedirs(os.path.join(tmp, "procmon", part))
+        good = json.dumps({"session": SA, "owner_pid": 1, "owner_start": 2, "owner_image": "c",
+                           "root": "/r", "registered": "now"})
+        for rel, text in (("sessions/good.json", good), ("sessions/cut.json", good[:30]),
+                          ("launchers/short.json", json.dumps({"kind": "bar", "pid": 1, "start": 2,
+                                                               "registered": "now"}))):
+            with open(os.path.join(tmp, "procmon", rel), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+        got = owner.read_registry(tmp)
+        absent = owner.read_registry(os.path.join(tmp, "nowhere"))
+    check("test_a_bad_registry_record_is_named",
+          (len(got["sessions"]), got["launchers"], len(got["blind"]),
+           [any(n in line for line in got["blind"]) for n in ("cut.json", "short.json")],
+           absent["sessions"], len(absent["blind"])), (1, [], 2, [True, True], [], 1))
+
+
+def test_the_repository_is_found_from_a_directory():
+    """A `.git` directory, a worktree's `.git` file, and one that leads nowhere."""
+    with build_scratch_dir() as tmp:
+        common = os.path.join(tmp, "repo", ".git")
+        inner = os.path.join(common, "worktrees", "w")
+        tree, lost = os.path.join(tmp, "tree", "a"), os.path.join(tmp, "lost")
+        for made in (inner, tree, lost, os.path.join(tmp, "repo", "b")):
+            os.makedirs(made)
+        for path, text in ((os.path.join(inner, "commondir"), "../..\n"),
+                           (os.path.join(tmp, "tree", ".git"), "gitdir: %s\n" % inner),
+                           (os.path.join(lost, ".git"), "nonsense\n")):
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+        want = os.path.normcase(os.path.realpath(common))
+        got = [owner.derive_repo_common(p) for p in (os.path.join(tmp, "repo", "b"), tree, lost)]
+    check("test_the_repository_is_found_from_a_directory",
+          (got[:2], got[2] not in ("", want), owner.derive_repo_common("")), ([want, want], True, ""))
+
+
+def test_posix_identities_over_a_captured_proc():
+    """The POSIX half, over a planted `/proc`: no host of this kit's authors has run it live."""
+    with build_scratch_dir() as proc:
+        stat = "%d (a) b) S %d 5 %d 0 -1 0 0 0 0 0 0 0 0 0 0 0 1 0 %d 0\n"
+        for pid, ppid, sid, start, env in ((5, 1, 5, 50, b"HOME=/x\0"), (6, 5, 5, 60, (
+                "CLAUDE_PID=5\0CLAUDE_CODE_SESSION_ID=%s\0SECRET=s\0%s=bar:5:50\0"
+                % (SA, owner.OWNERS_ENV)).encode()), (7, 1, 4, 70, None)):
+            base = os.path.join(proc, str(pid))
+            os.makedirs(base)
+            for name, data in (("stat", (stat % (pid, ppid, sid, start)).encode()),
+                               ("status", b"Name:\ta\nSigIgn:\t0000000000000001\n"), ("environ", env)):
+                if data is not None:
+                    with open(os.path.join(base, name), "wb") as fh:
+                        fh.write(data)
+        rows = [{"winpid": p, "win_ppid": 1, "image": "a", "start": s, "msys_pid": p}
+                for p, s in ((5, 50), (6, 60), (7, 70))]
+        got, blind = owner.read_posix_identities(rows, proc)
+        rows[1]["start"] = 61
+        reused = owner.read_posix_identities(rows, proc)[0][6]
+    six = got[6]
+    check("test_posix_identities_over_a_captured_proc",
+          ((six["session"], six["owner_pid"], six["launchers"], six["sid"], six["sid_alive"],
+            six["sighup_ignored"], six["msys_ppid"], six["source"]), got[7]["source"],
+           got[5]["session"], reused["session"], len(blind), set(six) == set(owner.build_identity())),
+          ((SA, 5, [("bar", 5, 50)], 5, True, True, 5, "linux"), "unread", None, None, 1, True))
+
+
+def derive_scrubbed_env(**more):
+    """This environment less every name that could name a live owner or steer the reader."""
+    kept = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GOV_", "PROCMON_"))}
+    return dict(kept, **more)
+
+
+def build_owner_repo(root):
+    """An empty repository with an empty registry, so nothing but the arm's own break is blind."""
+    for part in ("sessions", "launchers"):
+        os.makedirs(os.path.join(root, ".git", "procmon", part))
+    return root
+
+
+def run_owner(cwd, env, *flags, prelude=""):
+    """`owner.py <flags>` in a process of its own, as `(exit, stdout, stderr)`."""
+    body = "import sys; sys.path.insert(0, %r); import owner; %s; sys.exit(owner.main(%r))" % (
+        HERE, prelude or "pass", list(flags))
+    done = subprocess.run([sys.executable, "-B", "-c", body], cwd=cwd, env=env, capture_output=True,
+                          stdin=subprocess.DEVNULL, timeout=120)
+    return (done.returncode, done.stdout.decode("utf-8", "replace"),
+            done.stderr.decode("utf-8", "replace"))
+
+
+def test_a_failed_shell_read_is_blind():
+    """AC5: an absent shell, no end line, a count one too high, and a shell past its bound."""
+    found, _tried, refusal = scan_bash()
+    if os.name != "nt" or not found:
+        print("  SKIP test_a_failed_shell_read_is_blind (Windows with a Git Bash only) %s" % refusal)
+        return
+    record = r"printf 'r\037%s\036' $'1\0372\0373\0374\0370\0371\037\037'"
+    with build_scratch_dir() as tmp:
+        repo = build_owner_repo(os.path.join(tmp, "r"))
+        seen = []
+        for label, gov, act in (("plain", found, ""), ("absent", os.path.join(tmp, "none.exe"), ""),
+                                ("no end", found, record), ("count", found, record + r"; printf 'end 2\n'"),
+                                ("bound", found, "/usr/bin/sleep 60")):
+            rc_file = os.path.join(tmp, "rc.sh")
+            with open(rc_file, "w", encoding="utf-8", newline="\n") as fh:
+                # Sourced by every non-interactive shell; it acts in the reader's own body alone.
+                fh.write("case $BASH_EXECUTION_STRING in *'/proc/[0-9]'*) %s; exit 0 ;; esac\n" % act
+                         if act else ":\n")
+            started = time.time()
+            rc, _out, err = run_owner(repo, derive_scrubbed_env(GOV_BASH=gov, BASH_ENV=rc_file),
+                                      "--print", prelude="owner.SHELL_BOUND_S = 3")
+            seen.append((label, rc if label != "plain" else 3 if "git-bash" in err else 0,
+                         "BLIND — git-bash" in err, time.time() - started < 45))
+    check("test_a_failed_shell_read_is_blind", seen,
+          [("plain", 0, False, True)] + [(n, 3, True, True) for n in ("absent", "no end", "count", "bound")])
+
+
+def test_no_other_variable_leaves_an_environment():
+    """AC6 and AC1: a planted value is in no output, and the start printed is the kernel's own."""
+    if os.name != "nt":
+        print("  SKIP test_no_other_variable_leaves_an_environment (Windows blocks)")
+        return
+    secret = uuid.uuid4().hex
+    child = subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"],
+                             stdin=subprocess.PIPE,
+                             env=derive_scrubbed_env(PLANTED=secret, CLAUDE_PID="999999999",
+                                                     CLAUDE_CODE_SESSION_ID=SA))
+    try:
+        with build_scratch_dir() as tmp:
+            _rc, out, err = run_owner(build_owner_repo(os.path.join(tmp, "r")), derive_scrubbed_env(),
+                                      "--print", "--all")
+        idents, _blind = owner.read_identities(owner.read_process_table())
+        blob = pickle.dumps(idents)
+        start = owner.read_start(int(child._handle))
+        line = next((ln for ln in out.splitlines() if ln.startswith("%d\t" % child.pid)), "")
+        check("test_no_other_variable_leaves_an_environment",
+              (idents[child.pid]["session"], secret.encode() in blob, secret in out + err,
+               line.split("\t")[1:2]), (SA, False, False, [str(start)]))
+    finally:
+        child.stdin.close()
+        child.wait(30)
+
+
+def test_a_cut_off_process_names_its_owner():
+    """AC3 and AC4, live: three `tail` left by process substitutions, and a native child under a Git
+    Bash stub, each read after its call ended; then each reader stubbed to answer nothing.
+
+    Everything is in one kill-on-close job of this arm's, and nothing else is ended.
+    """
+    found, _tried, refusal = scan_bash()
+    if os.name != "nt" or not found:
+        print("  SKIP test_a_cut_off_process_names_its_owner (Windows with a Git Bash only) %s" % refusal)
+        return
+    import ctypes
+    session = str(uuid.uuid4())
+    call = ("for i in 1 2 3; do read -t 1 < <(tail -f /dev/null); done; "
+            "'%s' -c 'import time; time.sleep(300)' >/dev/null 2>&1 & exit 0" % sys.executable.replace("\\", "/"))
+    body = ("import os, subprocess, sys\nsys.stdin.readline()\n"
+            "env = dict(os.environ, CLAUDE_PID=str(os.getpid()), CLAUDE_CODE_SESSION_ID=%r)\n"
+            "p = subprocess.Popen([%r, '-c', %r], env=env, stdin=subprocess.DEVNULL,\n"
+            "                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
+            "print(p.wait(), flush=True)\nsys.stdin.readline()\n" % (session, found, call))
+    job = owner.K32.CreateJobObjectW(None, None)
+    limit = (ctypes.c_ubyte * 144)()
+    ctypes.cast(ctypes.byref(limit, 16), ctypes.POINTER(ctypes.c_ulong))[0] = 0x2000
+    owner.K32.SetInformationJobObject(job, 9, limit, 144)
+    host = subprocess.Popen([sys.executable, "-c", body], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            env=derive_scrubbed_env())
+    seen = {}
+    try:
+        if not owner.K32.AssignProcessToJobObject(job, int(host._handle)):
+            raise OSError("the fixture owner could not be put in its job")
+        host.stdin.write(b"go\n")
+        host.stdin.flush()
+        ended = host.stdout.readline().strip()
+        time.sleep(1)
+        class Members(ctypes.Structure):
+            _fields_ = [("n", ctypes.c_ulong), ("c", ctypes.c_ulong), ("p", ctypes.c_size_t * 512)]
+        box = Members()
+        query = owner.K32.QueryInformationJobObject
+        query.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong, ctypes.c_void_p]
+        query(job, 3, ctypes.byref(box), ctypes.sizeof(box), None)
+        members = {int(box.p[i]) for i in range(box.c)}
+        for label, name, answer in (("live", None, None), ("no shell", "read_msys_identities", {}),
+                                    ("no block", "read_windows_identity",
+                                     ("unread", "", "", (None, None, [])))):
+            saved = getattr(owner, name) if name else None
+            if name:
+                setattr(owner, name, lambda *_a, answer=answer: answer)
+            try:
+                rows = [r for r in owner.read_process_table()]
+                idents, _blind = owner.read_identities(rows)
+            finally:
+                if name:
+                    setattr(owner, name, saved)
+            edges = owner.build_owner_edges(rows, idents)
+            mine = {r["winpid"]: r for r in rows if r["winpid"] in members}
+            tails = [idents[p] for p, r in mine.items() if r["image"] == "tail.exe"]
+            native = [p for p, r in mine.items() if r["image"].startswith("python") and p != host.pid]
+            stubs = [idents[s] for p in native for s in edges[p] if s in mine and s != host.pid]
+            pair = (session, host.pid)
+            seen[label] = (
+                len(tails), all((i["session"], i["owner_pid"]) == pair and i["cwd"] and i["sid"]
+                                and not i["sid_alive"] for i in tails),
+                len(native), all((idents[p]["session"], idents[p]["owner_pid"], idents[p]["source"])
+                                 == (*pair, "windows") for p in native),
+                len(stubs), any(i["session"] or i["owner_pid"] for i in stubs))
+    finally:
+        owner.K32.CloseHandle(job)
+        host.wait(30)
+    check("test_a_cut_off_process_names_its_owner",
+          (ended, seen["live"], seen["no shell"][1], seen["no block"][3]),
+          (b"0", (3, True, 1, True, 1, False), False, False))
+
+
 if __name__ == "__main__":
     sys.exit(main())
