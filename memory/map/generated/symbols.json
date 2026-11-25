@@ -248,6 +248,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "HookFixture",
+      "kind": "class",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "Invocation",
       "kind": "class",
       "file": "tools/runlog/runlog_lib.py"
@@ -2923,6 +2928,11 @@
       "file": "tools/workflows/tier2-review.test.sh"
     },
     {
+      "id": "build_beat",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "build_bg_fixture",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -5343,6 +5353,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "checkAlive",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "checkAsk",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
@@ -5496,6 +5511,11 @@
       "id": "checkHarnessCall",
       "kind": "function",
       "file": "tools/hooks/agent-cap.js"
+    },
+    {
+      "id": "checkHeartbeat",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "checkItemBoundary",
@@ -22043,6 +22063,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "readHeartbeat",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "readHeredocs",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
@@ -24841,6 +24866,11 @@
       "id": "read_job_accounting",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_job_total",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "read_join_state",
@@ -29353,6 +29383,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "register",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "relUnderThisRepo",
       "kind": "function",
       "file": "tools/memory-recall/recall-opened.js"
@@ -30168,6 +30203,11 @@
       "file": "tools/workflows/check-verifier-fanout.js"
     },
     {
+      "id": "renderField",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "renderFixLine",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -30186,6 +30226,11 @@
       "id": "renderHandoffDeny",
       "kind": "function",
       "file": "tools/hooks/agent-cap.js"
+    },
+    {
+      "id": "renderHeartbeat",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "renderIntent",
@@ -35193,6 +35238,11 @@
       "file": "tools/unattended/stop-guard.js"
     },
     {
+      "id": "runOwnerHalf",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "runProbe",
       "kind": "function",
       "file": "tools/lib/resolve_bash.js"
@@ -35216,6 +35266,11 @@
       "id": "runShim",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
+    },
+    {
+      "id": "runTether",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "run_ac15_witness",
@@ -39343,6 +39398,11 @@
       "file": "tools/memory-tree/hygiene-parity.test.sh"
     },
     {
+      "id": "say",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "say_fail",
       "kind": "function",
       "file": "tools/check-microformats.test.sh"
@@ -42493,9 +42553,34 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "test_hook_counts_and_silence",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hook_halves_are_independent",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hook_names_every_heartbeat_state",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_hook_test",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_hook_throttled_path_starts_nothing",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hook_undeclared_starts_nothing",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "test_hung_backend_is_bounded",
@@ -43889,6 +43974,11 @@
     },
     {
       "id": "test_unaddressable_row_is_reported_not_claimed",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_unattributable_counts_what_it_says",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },

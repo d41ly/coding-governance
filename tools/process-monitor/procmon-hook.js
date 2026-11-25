@@ -4,19 +4,36 @@
  *
  * gov:kit process-monitor@0.25
  *
- * Contract: memory/builds/aReapedSpinner/spec/2026-09-08-spec-TOOL-aReapedSpinner-5.md
+ * Contract: memory/builds/aReapedSpinner/spec/2026-09-08-spec-TOOL-aReapedSpinner-5.md, and for the
+ * owner half memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md
  *
  * WHY A HOOK AT ALL. The kit's report is a command, and a command nobody runs is the state this
  * whole fleet was in when the sweep found two spin loops 11.4 hours old. The verdict has to arrive
  * without being asked for.
  *
- * THREE DISTINGUISHABLE STATES, and keeping them apart is the point:
+ * TWO HALVES, each reporting whatever the other does. The OWNER half, first: at SessionStart it runs
+ * `tether.py register --watch`, and off the throttle it reads the heartbeat file of this session's
+ * watcher, one state of a closed set, first match wins:
+ *   undeclared  the conf assigns no PROCMON_OWNER_ key: one line at SessionStart, and nothing starts.
+ *   young       no heartbeat yet, and a session record under a minute old: SILENT.
+ *   missing     no heartbeat otherwise: one line, and registered again.
+ *   unreadable  it does not parse, or lacks a key read here: one line, and registered again.
+ *   off         its mode is off: one line.
+ *   stale       too old, or its process has ended: one line, and registered again.
+ *   blind       a source could not be read, so nothing was counted or ended: one line naming it.
+ *   fresh       found = ended + kept + unsure, each unsure process named; SILENT over zeros.
+ *
+ * The CENSUS half has THREE DISTINGUISHABLE STATES, and keeping them apart is the point:
  *   nothing flagged      -> SILENT. A "0 flagged" line on every window is the noise that gets a
  *                           hook removed, and a removed hook reports nothing at all.
  *   something flagged    -> a short list, each row with its pid, verdict and age.
  *   the monitor is broken-> ONE line naming the failure. Never silence: "nothing flagged" and
  *                           "the probe could not run" are different facts and this is the file
  *                           where they would otherwise become the same one.
+ *
+ * THE WINDOW IS SHARED by every session of the repository, the owner half's too: a busy sibling can
+ * win it again and again, and this session's lost watcher is then reported late. What it left is ended
+ * by any other live watcher either way.
  *
  * THE THROTTLE CHECK STARTS NO PROCESS. It runs on the overwhelming majority of tool calls, so the
  * early-exit path reads the conf and the `.git` pointer files, stats the stamp, and spawns neither
@@ -26,20 +43,27 @@
  * IT FAILS OPEN, ALWAYS. A monitoring fault may not block a tool call. Every path here exits 0.
  *
  * AND IT NEVER KILLS. Reporting and killing are separate authorities in this kit; the hook runs the
- * report path whatever `PROCMON_REAP_MODE` says.
+ * report path whatever `PROCMON_REAP_MODE` says. The watcher it starts may end what an ended owner
+ * left, under `PROCMON_OWNER_MODE`.
  */
 'use strict'
 
-const { execFileSync } = require('child_process')
+const { execFileSync, spawnSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 
 const DEFAULT_THROTTLE_S = 300
 const CENSUS_BOUND_MS = 90000
+const TETHER_BOUND_MS = 20000
+const YOUNG_S = 60
+const NAMED_UNSURE = 8
+const NAMED_BLIND = 3
+const FIGURES = ['found', 'ended', 'kept', 'unsure', 'ended_total']
+const SESSION_SHAPE = /^[A-Za-z0-9_-]{8,64}$/
 
 function readInput() {
   try {
-    return JSON.parse(fs.readFileSync(0, 'utf8') || '{}')
+    return JSON.parse(fs.readFileSync(0, 'utf8')) || {}
   } catch {
     return {}
   }
@@ -106,6 +130,146 @@ function checkThrottled(stamp, windowS) {
   }
 }
 
+/** Runs one verb of the tether.py beside this hook: "" or the first line of what went wrong. */
+function runTether(root, args) {
+  const tether = path.join(__dirname, 'tether.py')
+  if (!fs.existsSync(tether)) return 'there is no tether.py beside this hook'
+  const done = spawnSync(process.env.PROCMON_PYTHON || 'python', [tether, ...args, '--root', root], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: TETHER_BOUND_MS,
+    stdio: ['ignore', 'ignore', 'pipe'],
+  })
+  // The code and never the message: node spells the program it was given into it.
+  if (done.error) {
+    return done.error.code === 'ETIMEDOUT' ? `no answer within ${TETHER_BOUND_MS / 1000} s`
+      : `python did not start (${done.error.code})`
+  }
+  const said = done.stderr.split('\n').map((l) => l.trim()).filter(Boolean)
+  if (done.status !== 0) return said[0] || `exit ${done.status}`
+  // `register` exits 0 over a watcher that did not start, having written the record.
+  return said.find((l) => l.includes('watcher did not start')) || ''
+}
+
+function checkAlive(pid) {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (err) {
+    return err.code === 'EPERM'
+  }
+}
+
+/** Every key the hook reads, in its type. A figure may be null only where the watcher says why. */
+function checkHeartbeat(hb) {
+  if (!hb || !Array.isArray(hb.blind) || !Array.isArray(hb.unsure_names)) return false
+  const uncounted = hb.mode === 'off' || hb.blind.length > 0
+  return Number.isInteger(hb.pid) && hb.pid > 0 && Number.isInteger(hb.tick) && hb.tick > 0
+    && (typeof hb.mode === 'string' || hb.blind.length > 0)
+    && FIGURES.every((k) => Number.isInteger(hb[k]) || (uncounted && hb[k] === null))
+}
+
+/**
+ * `{ state, hb, age }` of the heartbeat of `session` under the registry `home`, spawning nothing.
+ * ponytail: the age is the file's modification time and the pid is tested without its start, so a
+ * reused pid reads as alive until three ticks have passed; `tether.py status` tests the start. And
+ * YOUNG_S is three of the SHIPPED tick, since with no heartbeat there is no declared one to read.
+ */
+function readHeartbeat(home, session) {
+  const beat = path.join(home, 'watch', `${session}.json`)
+  let age = null
+  let hb = null
+  try {
+    age = (Date.now() - fs.statSync(beat).mtimeMs) / 1000
+    hb = JSON.parse(fs.readFileSync(beat, 'utf8'))
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      const young = checkThrottled(path.join(home, 'sessions', `${session}.json`), YOUNG_S)
+      return { state: young ? 'young' : 'missing', hb: null, age: null }
+    }
+  }
+  let state = 'fresh'
+  if (!checkHeartbeat(hb)) state = 'unreadable'
+  else if (hb.mode === 'off') state = 'off'
+  else if (age > 3 * hb.tick || !checkAlive(hb.pid)) state = 'stale'
+  else if (hb.blind.length) state = 'blind'
+  return { state, hb, age }
+}
+
+/** One heartbeat field as one bounded line of text. */
+function renderField(value) {
+  return String(value ?? '').replace(/\s+/g, ' ').slice(0, 200)
+}
+
+/** The lines one state prints. `again` is what registering again answered, "" being that it worked. */
+function renderHeartbeat(state, hb, age, again) {
+  const say = (text) => [`process-monitor: ${text}`]
+  const tried = again ? `; starting it again failed: ${again}` : '; started again'
+  const loss = 'so what it leaves behind is not cleaned up'
+  switch (state) {
+    case 'undeclared':
+      return say('the owner cleanup is undeclared, no PROCMON_OWNER_ key is in .process-monitor.conf, '
+        + 'so nothing a session leaves behind is found or ended')
+    case 'missing':
+      return say(`no watcher for this session, ${loss}${tried}`)
+    case 'unreadable':
+      return say(`the heartbeat of this session's watcher is unreadable, so nothing is known${tried}`)
+    case 'off':
+      return say('the owner cleanup is off, by PROCMON_OWNER_MODE, so nothing is found or ended')
+    case 'stale':
+      return say(`the watcher of this session is stale, its heartbeat ${Math.round(age)} s old, ${loss}${tried}`)
+    case 'blind': {
+      const more = hb.blind.length - NAMED_BLIND
+      return say(`BLIND, so nothing was counted or ended: ${
+        hb.blind.slice(0, NAMED_BLIND).map(renderField).join(', ')}${more > 0 ? `, and ${more} more` : ''}`)
+    }
+    case 'fresh':
+      break
+    default:
+      return []
+  }
+  const { found, ended, kept, unsure, unsure_names: names } = hb
+  if (found !== ended + kept + unsure || unsure !== names.length) {
+    return say(`the watcher's counts do not add up: found ${found}, ended ${ended}, kept ${kept}, `
+      + `unsure ${unsure}, and ${names.length} named`)
+  }
+  if (!found && !hb.ended_total) return []
+  const out = say(`found ${found} = ended ${ended} + kept ${kept} + unsure ${unsure} `
+    + `(ended since the watcher started: ${hb.ended_total}, mode ${renderField(hb.mode)})`)
+  for (const one of names.slice(0, NAMED_UNSURE)) {
+    out.push(`  unsure ${renderField(one?.winpid)} ${renderField(one?.image)}: ${renderField(one?.why)}`)
+  }
+  if (names.length > NAMED_UNSURE) {
+    const tether = path.join(__dirname, 'tether.py').split(path.sep).join('/')
+    out.push(`  ${names.length - NAMED_UNSURE} more are left, all printed by: python ${tether} status`)
+  }
+  return out
+}
+
+/** The owner half: registers, reads the heartbeat, prints. It computes no count and ends nothing. */
+function runOwnerHalf(root, stamp, input, sessionStart) {
+  const say = (lines) => lines.forEach((l) => process.stdout.write(`${l}\n`))
+  // The presence of a key and never its value: `read_owner_conf` in tether.py is the one reader.
+  const conf = fs.readFileSync(path.join(root, '.process-monitor.conf'), 'utf8')
+  if (!/^\s*PROCMON_OWNER_/m.test(conf)) {
+    if (sessionStart) say(renderHeartbeat('undeclared', null, null, ''))
+    return
+  }
+  const session = String(input.session_id || process.env.CLAUDE_CODE_SESSION_ID || '')
+  if (!stamp || !SESSION_SHAPE.test(session)) {
+    say(['process-monitor: this session cannot be watched, it has no valid id or no git common dir'])
+    return
+  }
+  const register = () => runTether(root, ['register', '--watch', `--session=${session}`])
+  // Once per run: a SessionStart that then finds no live watcher has already registered again.
+  let again = sessionStart ? register() : null
+  const { state, hb, age } = readHeartbeat(path.join(path.dirname(stamp), 'procmon'), session)
+  const lost = ['missing', 'unreadable', 'stale'].includes(state)
+  if (lost && again === null) again = register()
+  if (!lost && again) say([`process-monitor: the watcher of this session could not be started: ${again}`])
+  say(renderHeartbeat(state, hb, age, again))
+}
+
 function main() {
   const input = readInput()
   const sessionStart = input.hook_event_name === 'SessionStart'
@@ -118,6 +282,13 @@ function main() {
   // SessionStart ignores the window deliberately: a fresh session inherits another session's stamp
   // and would otherwise report nothing, which is precisely how a two-day-old orphan goes unseen.
   if (!sessionStart && stamp && checkThrottled(stamp, windowS)) return 0
+
+  try {
+    runOwnerHalf(root, stamp, input, sessionStart)
+  } catch (err) {
+    const what = (err && (err.code || err.name)) || 'unknown failure'
+    process.stdout.write(`process-monitor: the owner half could NOT run — ${what}\n`)
+  }
 
   // The stamp is written AFTER the work, not before it. Written first, a crashing hook throttles
   // itself out of ever running again and the silence reads exactly like a clean tree.
@@ -173,4 +344,5 @@ function writeStamp(stamp) {
   }
 }
 
-process.exit(main())
+module.exports = { readHeartbeat, renderHeartbeat }
+if (require.main === module) process.exit(main())
