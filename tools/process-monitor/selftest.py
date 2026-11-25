@@ -1855,16 +1855,18 @@ def run_owner(cwd, env, *flags, prelude=""):
 
 
 def test_a_failed_shell_read_is_blind():
-    """AC5: an absent shell, no end line, a count one too high, and a shell past its bound."""
+    """AC5: an absent shell, no end line, a count one too high, and a shell past its bound. The
+    control is the same planted record under the count it has, which is not blind."""
     found, _tried, refusal = scan_bash()
     if os.name != "nt" or not found:
         print("  SKIP test_a_failed_shell_read_is_blind (Windows with a Git Bash only) %s" % refusal)
         return
-    record = r"printf 'r\037%s\036' $'1\0372\0373\0374\0370\0371\037\037'"
+    record = r"printf 'r\037%s\036' $'1\0372\0373\0374\0370\0371\037\037\037'"
     with build_scratch_dir() as tmp:
         repo = build_owner_repo(os.path.join(tmp, "r"))
         seen = []
-        for label, gov, act in (("plain", found, ""), ("absent", os.path.join(tmp, "none.exe"), ""),
+        for label, gov, act in (("whole", found, record + r"; printf 'end 1\n'"),
+                                ("absent", os.path.join(tmp, "none.exe"), ""),
                                 ("no end", found, record), ("count", found, record + r"; printf 'end 2\n'"),
                                 ("bound", found, "/usr/bin/sleep 60")):
             rc_file = os.path.join(tmp, "rc.sh")
@@ -1873,12 +1875,13 @@ def test_a_failed_shell_read_is_blind():
                 fh.write("case $BASH_EXECUTION_STRING in *'/proc/[0-9]'*) %s; exit 0 ;; esac\n" % act
                          if act else ":\n")
             started = time.time()
-            rc, _out, err = run_owner(repo, derive_scrubbed_env(GOV_BASH=gov, BASH_ENV=rc_file),
+            rc, out, err = run_owner(repo, derive_scrubbed_env(GOV_BASH=gov, BASH_ENV=rc_file),
                                       "--print", prelude="owner.SHELL_BOUND_S = 3")
-            seen.append((label, rc if label != "plain" else 3 if "git-bash" in err else 0,
-                         "BLIND — git-bash" in err, time.time() - started < 45))
+            seen.append((label, rc, "# owner:" in out, "BLIND — git-bash" in err,
+                         time.time() - started < 45))
     check("test_a_failed_shell_read_is_blind", seen,
-          [("plain", 0, False, True)] + [(n, 3, True, True) for n in ("absent", "no end", "count", "bound")])
+          [("whole", 0, True, False, True)]
+          + [(n, 3, True, True, True) for n in ("absent", "no end", "count", "bound")])
 
 
 def test_no_other_variable_leaves_an_environment():
