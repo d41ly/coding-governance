@@ -441,8 +441,11 @@ def read_windows_identity(pid, start):
 # One shell, builtins for every file and one `find` for the descriptors, since no builtin reads a link.
 # Each variable is emptied before each row: a row whose files vanish otherwise repeats the row before
 # it. The three names are matched to their shapes BEFORE anything is printed. `!` is a chain that did
-# not parse. The last line is `end <rows>`, and a read without it is blind.
+# not parse. The last line is `end <rows>`, and a read without it is blind. SIGHUP is ignored from the
+# first line, and so by the `find` too: reads here died of it for minutes, and what sends it is unknown.
+# A read ended by any other signal is blind still.
 MSYS_BODY = r"""
+trap '' HUP
 LC_ALL=C; n=0
 for d in /proc/[0-9]*; do
   w= p= s= g= a= b= x= e1= e2= e3=; t=()
@@ -466,9 +469,11 @@ _SHELL = []
 
 
 def resolve_shell():
-    """`(bash, refusal)`, resolved once per process."""
+    """`(bash, refusal)`. A found shell is kept; a refusal is asked again at the next call."""
     if not _SHELL:
         found, _tried, refusal = scan_bash()
+        if not found:
+            return "", refusal
         _SHELL.append((found, refusal))
     return _SHELL[0]
 

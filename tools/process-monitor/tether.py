@@ -430,7 +430,7 @@ def run_end(targets, judge):
     if not hasattr(targets, "get"):
         raise TetherRefused("run_end was handed a %s, not the mapping of winpid to (start, owner): "
                             "without the start a reused pid would be ended" % type(targets).__name__)
-    outcomes, order, pins, sent = {}, [], {}, []
+    outcomes, order, pins, sent, refused = {}, [], {}, [], []
     report = {"outcomes": outcomes, "order": order, "blind": [], "unpinned": 0}
     try:
         for pid, (start, _who) in targets.items():
@@ -470,8 +470,11 @@ def run_end(targets, judge):
             elif pin.run_terminate():
                 order.append(pid)
                 sent.append(pid)
-            else:
-                outcomes[pid] = "already gone" if pin.check_exited() else "denied"
+            elif pin.check_exited():
+                outcomes[pid] = "already gone"
+            else:  # Windows refuses the end of a process that is ending, so the verifying read judges it
+                outcomes[pid] = "denied"
+                refused.append(pid)
             return pid in sent or outcomes[pid] == "already gone"
 
         gits = [pid for pid in derive_order(live, table, edges)[0]
@@ -492,16 +495,17 @@ def run_end(targets, judge):
                 run_one(pid)
         outcomes.update((pid, "held by git") for pid in held)
         limit = time.monotonic() + reap.SETTLE_S
-        while sent:
+        while sent or refused:
             try:
                 rows = {r["winpid"]: r["start"] for r in owner.read_process_table()}
             except owner.OwnerRefused:
                 outcomes.update((pid, "unverified") for pid in sent)
                 break
             # A listed row whose start cannot be read may be the target still, so it is not gone.
-            still = {pid for pid in sent if rows.get(pid, 0) in (None, targets[pid][0])}
+            still = {pid for pid in sent + refused if rows.get(pid, 0) in (None, targets[pid][0])}
             if not still or time.monotonic() >= limit:
                 outcomes.update((pid, "survivor" if pid in still else "ended") for pid in sent)
+                outcomes.update((pid, "already gone") for pid in refused if pid not in still)
                 break
             time.sleep(0.25)
         return report

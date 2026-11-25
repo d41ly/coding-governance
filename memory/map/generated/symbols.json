@@ -41838,6 +41838,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_a_shell_read_survives_sighup",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_ab_arms_read_verdicts",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -44119,6 +44124,11 @@
     },
     {
       "id": "test_tether_order_puts_git_first",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_reads_an_ending_target_as_gone",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },

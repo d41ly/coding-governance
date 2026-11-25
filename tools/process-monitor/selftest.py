@@ -1793,6 +1793,43 @@ def test_a_failed_shell_read_is_blind():
           + [(n, 3, True, True, True) for n in ("absent", "no end", "count", "bound")])
 
 
+def test_a_shell_read_survives_sighup():
+    """Unit 8 AC1 and AC2: a HUP to the read's shell before its count and before its `find` leaves the
+    read answered, TERM being the control that the stage sends; and a probe ended by HUP is asked again."""
+    found, _tried, refusal = scan_bash()
+    if os.name != "nt" or not found:
+        print("  SKIP test_a_shell_read_survives_sighup (Windows with a Git Bash only) %s" % refusal)
+        return
+    seen, saved, kept = [], os.environ.get("BASH_ENV"), owner._SHELL[:]
+    with build_scratch_dir() as tmp:
+        os.environ["BASH_ENV"] = rc_file = os.path.join(tmp, "rc.sh")
+
+        def write_rc(text):
+            with open(rc_file, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+
+        try:
+            for sig, at in (("HUP", "n=0"), ("HUP", "/usr/bin/find*"), ("TERM", "n=0")):
+                # Sourced by every non-interactive shell; it acts in the reader's own body alone.
+                write_rc("case $BASH_EXECUTION_STRING in *'/proc/[0-9]'*) trap 'case $BASH_COMMAND in "
+                         "%s) kill -%s $$ ;; esac' DEBUG ;; esac\n" % (at, sig))
+                try:
+                    seen.append(bool(owner.read_msys_identities()))
+                except owner.OwnerRefused as exc:
+                    seen.append(str(exc).rpartition(": ")[2])
+            owner._SHELL.clear()
+            write_rc("case $BASH_EXECUTION_STRING in uname*) kill -HUP $$ ;; esac\n")
+            seen.append(bool(owner.resolve_shell()[0]))
+            write_rc(":\n")
+            seen.append(bool(owner.resolve_shell()[0]))
+        finally:
+            owner._SHELL[:] = kept
+            os.environ.pop("BASH_ENV")
+            if saved is not None:
+                os.environ["BASH_ENV"] = saved
+    check("test_a_shell_read_survives_sighup", seen, [True, True, "exit 3840", False, True])
+
+
 def test_no_other_variable_leaves_an_environment():
     """AC6 and AC1: a planted value is in no output, and the start printed is the kernel's own."""
     if os.name != "nt":
@@ -2141,7 +2178,11 @@ def test_tether_ends_through_one_handle():
             copy.PIN = type("Pin", (copy.WindowsPin,), {
                 "run_terminate": lambda self: stub.append(1) or False,
                 "read_start": (lambda self: start + shift) if shift else copy.WindowsPin.read_start})
-            run_end_once(copy, {pid: start + shift}, **keys)
+            settle, reap.SETTLE_S = reap.SETTLE_S, 0  # its refused end waits for nothing here
+            try:
+                run_end_once(copy, {pid: start + shift}, **keys)
+            finally:
+                reap.SETTLE_S = settle
             broken.append(bool(stub))
         # The last read before the end, alone: the first answers the recorded start, the next does not.
         turns = iter((start + 1, start, start))
@@ -2359,6 +2400,61 @@ def test_tether_logs_what_it_ended():
           (["denied", "ended", "ended"], {"call:%s:1:2" % SA}, {6},
            [["tether", "tree-killed", "owner call:%s:1:2 denied 1 ended 2 unpinned 0" % SA]],
            (tether.SWEEP_LOG_CAP_LINES // 2 + 1, str(tether.SWEEP_LOG_CAP_LINES // 2)), {denied: "unverified"}))
+
+
+def test_tether_reads_an_ending_target_as_gone():
+    """Unit 8 AC3 and AC4, live: a refused end whose process the verifying read shows gone is already
+    gone, and the sweep exits 0; one still listed, or a read that raises, is denied."""
+    if os.name != "nt":
+        print("  SKIP test_tether_reads_an_ending_target_as_gone (Windows handles)")
+        return
+    # The end is under way: Windows refuses a second one, and the handle is not signalled yet.
+    pin = ("import tether\nclass Pin(tether.WindowsPin):\n"
+           "    def run_terminate(self): return super().run_terminate() and False\n"
+           "    def check_exited(self, wait_s=0): return False\n"
+           "tether.PIN = Pin\n")
+    job = build_kill_job()
+    try:
+        with build_scratch_dir() as tmp:
+            repo = build_tether_repo(os.path.join(tmp, "r"))
+            host, _kid, made = build_owned_host(job, repo, SA)
+            host.kill()
+            host.wait(30)
+            body = "sys.path.insert(0, %r)\n%ssys.exit(tether.main(['sweep', '--root', %r]))" % (HERE, pin, repo)
+            swept = run_gated(job, body, cwd=repo, env=derive_scrubbed_env(), stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT)
+            swept.communicate(timeout=120)
+            log = reap.resolve_health_log(repo)
+            with open(os.path.join(os.path.dirname(log), "procmon", "sweeps.log"), encoding="utf-8") as fh:
+                words = [line.rstrip("\n").split("\t")[-1] for line in fh]
+            health = ""
+            if os.path.exists(log):
+                with open(log, encoding="utf-8") as fh:
+                    health = fh.read()
+        _proc, one = build_idle_tree(job)
+        (target, start), read, calls = next(iter(one.items())), owner.read_process_table, []
+
+        def read_once():
+            calls.append(1)
+            if len(calls) > 1:
+                raise owner.OwnerRefused("staged")
+            return read()
+
+        saved, tether.PIN = tether.PIN, type("Pin", (tether.WindowsPin,), {"run_terminate": lambda self: False})
+        settle, reap.SETTLE_S = reap.SETTLE_S, 1
+        try:
+            live = run_end_once(tether, one)
+            owner.read_process_table = read_once
+            unread = run_end_once(tether, one)
+        finally:
+            owner.read_process_table, tether.PIN, reap.SETTLE_S = read, saved, settle
+        spared = check_listed(target, start)
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_reads_an_ending_target_as_gone",
+          (made, swept.returncode, words, "tree-killed" in health, live["outcomes"], live["order"],
+           unread["outcomes"], len(calls), spared),
+          (0, 0, ["already gone"], False, {target: "denied"}, [], {target: "denied"}, 2, True))
 
 
 def test_tether_status_names_every_state():

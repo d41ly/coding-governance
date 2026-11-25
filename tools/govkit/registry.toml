@@ -1139,6 +1139,8 @@ guard = [
   "{prefix}/process-monitor/selftest.py",
   "{prefix}/process-monitor/classify.py",
   "{prefix}/process-monitor/owner.py",
+  "{prefix}/process-monitor/process-monitor.template.conf",
+  "{prefix}/process-monitor/procmon-hook.js",
   "{prefix}/process-monitor/reap.py",
   "{prefix}/process-monitor/scope.py",
   "{prefix}/process-monitor/tether.py",
@@ -1173,7 +1175,7 @@ tests = ["feature.process-monitor"]
 purpose = "runs every leak shape live and counts survivors"
 enforces = ["practice.gate"]
 argv = ["python", "{prefix}/process-monitor/leak_shapes.py", "--check"]
-guard = ["{prefix}/", "skills/", ".githooks/"]
+guard = ["{prefix}/", "skills/session-kickoff/", ".githooks/"]
 chunk = "product"
 subject = "repo"
 ceiling = 600

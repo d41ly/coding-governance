@@ -1,11 +1,13 @@
 # TOOL-aTetheredBrood-8 — four repairs the builders reported: the Git Bash read survives SIGHUP, an already-ending target reads as gone, and two leg guards name what their arms read
 
-**Status:** SPECCED · rev-1 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 4
+**Status:** CLOSED · rev-1 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-26-build-TOOL-aTetheredBrood-8-1-acceptance-ledger.md](../build/2026-11-26-build-TOOL-aTetheredBrood-8-1-acceptance-ledger.md) | journal | — |
+| [2026-11-26-build-TOOL-aTetheredBrood-8-widen-4.md](../build/2026-11-26-build-TOOL-aTetheredBrood-8-widen-4.md) | widen | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-8-1-spec-writer.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-8-1-spec-writer.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-8-2-builder.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-8-2-builder.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-8-brief.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-8-brief.md) | research | — |

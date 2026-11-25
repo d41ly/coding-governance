@@ -2988,6 +2988,8 @@
       "{prefix}/process-monitor/selftest.py",
       "{prefix}/process-monitor/classify.py",
       "{prefix}/process-monitor/owner.py",
+      "{prefix}/process-monitor/process-monitor.template.conf",
+      "{prefix}/process-monitor/procmon-hook.js",
       "{prefix}/process-monitor/reap.py",
       "{prefix}/process-monitor/scope.py",
       "{prefix}/process-monitor/tether.py"
@@ -3038,7 +3040,7 @@
     ],
     "guard": [
       "{prefix}/",
-      "skills/",
+      "skills/session-kickoff/",
       ".githooks/"
     ],
     "chunk": "product",
