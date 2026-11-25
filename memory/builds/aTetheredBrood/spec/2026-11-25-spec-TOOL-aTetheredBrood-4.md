@@ -11,6 +11,7 @@
 | [2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-4-1-builder.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-1-builder.md) | journal | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-4-2-spec-writer.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-2-spec-writer.md) | journal | — |
+| [2026-11-25-prompt-TOOL-aTetheredBrood-4-3-builder.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-3-builder.md) | journal | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md) | research | TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 |
 
 <!-- /gen:spec-records -->
