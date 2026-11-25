@@ -64,7 +64,7 @@ ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTeth
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aTetheredBrood-2 — the identity reader: every process names its owner from what it inherited, and one pure function judges it](spec/2026-11-25-spec-TOOL-aTetheredBrood-2.md) | 1 | 2 | SPECCED | rev-1 | 2026-11-25 |
+| [TOOL-aTetheredBrood-2 — the identity reader: every process names its owner from what it inherited, and one pure function judges it](spec/2026-11-25-spec-TOOL-aTetheredBrood-2.md) | 1 | 2 | CLOSED | rev-1 | 2026-11-25 |
 | [TOOL-aTetheredBrood-4 — the refusal and the replacement: two leaking idioms are refused before they run, and a bounded wait takes their place](spec/2026-11-25-spec-TOOL-aTetheredBrood-4.md) | 1 | 2 | SPECCED | rev-2 | 2026-11-25 |
 | [TOOL-aTetheredBrood-3 — end-of-owner cleanup: a watcher that outlives its owner ends what the owner left, through handles that cannot name another process](spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md) | 2 | 2 | SPECCED | rev-1 | 2026-11-25 |
 | [TOOL-aTetheredBrood-5 — gov's launchers own what they launch: the lander, the pre-push hook and the post-merge bar each declare themselves an owner](spec/2026-11-25-spec-TOOL-aTetheredBrood-5.md) | 3 | 2 | SPECCED | rev-2 | 2026-11-25 |
@@ -73,7 +73,7 @@ ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTeth
 | [TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work](spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md) | 5 | 2 | SPECCED | rev-1 | 2026-11-25 |
 <!-- /gen:build-units -->
 
-Records: 13 bound to this build, across 3 record folder(s).
+Records: 14 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
