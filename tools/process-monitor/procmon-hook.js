@@ -203,24 +203,25 @@ function renderField(value) {
 
 /** The lines one state prints. `again` is what registering again answered, "" being that it worked. */
 function renderHeartbeat(state, hb, age, again) {
-  const say = (text) => [`process-monitor: ${text}`]
+  const renderLine = (text) => [`process-monitor: ${text}`]
   const tried = again ? `; starting it again failed: ${again}` : '; started again'
   const loss = 'so what it leaves behind is not cleaned up'
   switch (state) {
     case 'undeclared':
-      return say('the owner cleanup is undeclared, no PROCMON_OWNER_ key is in .process-monitor.conf, '
+      return renderLine('the owner cleanup is undeclared, no PROCMON_OWNER_ key is in .process-monitor.conf, '
         + 'so nothing a session leaves behind is found or ended')
     case 'missing':
-      return say(`no watcher for this session, ${loss}${tried}`)
+      return renderLine(`no watcher for this session, ${loss}${tried}`)
     case 'unreadable':
-      return say(`the heartbeat of this session's watcher is unreadable, so nothing is known${tried}`)
+      return renderLine(`the heartbeat of this session's watcher is unreadable, so nothing is known${tried}`)
     case 'off':
-      return say('the owner cleanup is off, by PROCMON_OWNER_MODE, so nothing is found or ended')
+      return renderLine('the owner cleanup is off, by PROCMON_OWNER_MODE, so nothing is found or ended')
     case 'stale':
-      return say(`the watcher of this session is stale, its heartbeat ${Math.round(age)} s old, ${loss}${tried}`)
+      return renderLine(`the watcher of this session is stale, its heartbeat ${Math.round(age)} s old, `
+        + `${loss}${tried}`)
     case 'blind': {
       const more = hb.blind.length - NAMED_BLIND
-      return say(`BLIND, so nothing was counted or ended: ${
+      return renderLine(`BLIND, so nothing was counted or ended: ${
         hb.blind.slice(0, NAMED_BLIND).map(renderField).join(', ')}${more > 0 ? `, and ${more} more` : ''}`)
     }
     case 'fresh':
@@ -230,11 +231,11 @@ function renderHeartbeat(state, hb, age, again) {
   }
   const { found, ended, kept, unsure, unsure_names: names } = hb
   if (found !== ended + kept + unsure || unsure !== names.length) {
-    return say(`the watcher's counts do not add up: found ${found}, ended ${ended}, kept ${kept}, `
+    return renderLine(`the watcher's counts do not add up: found ${found}, ended ${ended}, kept ${kept}, `
       + `unsure ${unsure}, and ${names.length} named`)
   }
   if (!found && !hb.ended_total) return []
-  const out = say(`found ${found} = ended ${ended} + kept ${kept} + unsure ${unsure} `
+  const out = renderLine(`found ${found} = ended ${ended} + kept ${kept} + unsure ${unsure} `
     + `(ended since the watcher started: ${hb.ended_total}, mode ${renderField(hb.mode)})`)
   for (const one of names.slice(0, NAMED_UNSURE)) {
     out.push(`  unsure ${renderField(one?.winpid)} ${renderField(one?.image)}: ${renderField(one?.why)}`)
@@ -248,26 +249,28 @@ function renderHeartbeat(state, hb, age, again) {
 
 /** The owner half: registers, reads the heartbeat, prints. It computes no count and ends nothing. */
 function runOwnerHalf(root, stamp, input, sessionStart) {
-  const say = (lines) => lines.forEach((l) => process.stdout.write(`${l}\n`))
+  const writeLines = (lines) => lines.forEach((l) => process.stdout.write(`${l}\n`))
   // The presence of a key and never its value: `read_owner_conf` in tether.py is the one reader.
   const conf = fs.readFileSync(path.join(root, '.process-monitor.conf'), 'utf8')
   if (!/^\s*PROCMON_OWNER_/m.test(conf)) {
-    if (sessionStart) say(renderHeartbeat('undeclared', null, null, ''))
+    if (sessionStart) writeLines(renderHeartbeat('undeclared', null, null, ''))
     return
   }
   const session = String(input.session_id || process.env.CLAUDE_CODE_SESSION_ID || '')
   if (!stamp || !SESSION_SHAPE.test(session)) {
-    say(['process-monitor: this session cannot be watched, it has no valid id or no git common dir'])
+    writeLines(['process-monitor: this session cannot be watched, it has no valid id or no git common dir'])
     return
   }
-  const register = () => runTether(root, ['register', '--watch', `--session=${session}`])
+  const runRegister = () => runTether(root, ['register', '--watch', `--session=${session}`])
   // Once per run: a SessionStart that then finds no live watcher has already registered again.
-  let again = sessionStart ? register() : null
+  let again = sessionStart ? runRegister() : null
   const { state, hb, age } = readHeartbeat(path.join(path.dirname(stamp), 'procmon'), session)
   const lost = ['missing', 'unreadable', 'stale'].includes(state)
-  if (lost && again === null) again = register()
-  if (!lost && again) say([`process-monitor: the watcher of this session could not be started: ${again}`])
-  say(renderHeartbeat(state, hb, age, again))
+  if (lost && again === null) again = runRegister()
+  if (!lost && again) {
+    writeLines([`process-monitor: the watcher of this session could not be started: ${again}`])
+  }
+  writeLines(renderHeartbeat(state, hb, age, again))
 }
 
 function main() {

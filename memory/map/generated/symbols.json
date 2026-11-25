@@ -29383,11 +29383,6 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
-      "id": "register",
-      "kind": "function",
-      "file": "tools/process-monitor/procmon-hook.js"
-    },
-    {
       "id": "relUnderThisRepo",
       "kind": "function",
       "file": "tools/memory-recall/recall-opened.js"
@@ -30291,6 +30286,11 @@
       "id": "renderLexedView",
       "kind": "function",
       "file": "tools/hooks/agent-cap.js"
+    },
+    {
+      "id": "renderLine",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "renderLiteral",
@@ -35263,6 +35263,11 @@
       "file": "tools/policy/policy-mirror.js"
     },
     {
+      "id": "runRegister",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "runShim",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
@@ -39396,11 +39401,6 @@
       "id": "say",
       "kind": "function",
       "file": "tools/memory-tree/hygiene-parity.test.sh"
-    },
-    {
-      "id": "say",
-      "kind": "function",
-      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "say_fail",
@@ -44421,6 +44421,11 @@
       "id": "write",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "writeLines",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "writeRound",
