@@ -48,13 +48,13 @@ def init(s):
 
 
 L.Job.__init__ = init
-real_end = L.Job.end
-L.Job.end = lambda s: None
+real_end = L.Job.remove_job
+L.Job.remove_job = lambda s: None
 k = L.k
 k.GetProcessTimes.argtypes = [W.HANDLE] + [C.POINTER(W.FILETIME)] * 4
 
 
-def sweep(sid):
+def run_sweep(sid):
     n = 0
     out = subprocess.run([L.BASH, "-c", MSYS], capture_output=True, text=True, timeout=60).stdout
     for l in out.splitlines():
@@ -99,14 +99,14 @@ for n in L.SHAPES:
         if which == "A":
             L.subprocess.Popen = owner_popen
     j = holder["j"]
-    real = lambda: [x for x in L.names(j.members()) if x[2].lower() not in ("conhost.exe",) and x[0] in j.members()]
-    before = len([x for x in L.names(left) if x[2].lower() != "conhost.exe"])
+    real = lambda: [x for x in L.read_names(j.read_members()) if x[2].lower() not in ("conhost.exe",) and x[0] in j.read_members()]
+    before = len([x for x in L.read_names(left) if x[2].lower() != "conhost.exe"])
     if which == "B":
         t0 = time.perf_counter()
-        killed = sweep(sid)
+        killed = run_sweep(sid)
         dt = time.perf_counter() - t0
         time.sleep(1)
-        alive = [x for x in L.names([p for p in left if p in j.members()]) if x[2].lower() != "conhost.exe"]
+        alive = [x for x in L.read_names([p for p in left if p in j.read_members()]) if x[2].lower() != "conhost.exe"]
         print("%-30s left %d -> swept %d in %.2fs -> alive %d" % (n, before, killed, dt, len(alive)), flush=True)
     else:
         print("%-30s left under the job tether %d" % (n, before), flush=True)

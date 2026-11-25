@@ -83,7 +83,7 @@ writer ran on node a on 2026-11-25.
 Windows: `CreateToolhelp32Snapshot` with `Process32FirstW` and `Process32NextW` gives `winpid`,
 `win_ppid` and `image`. `OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION)` with `GetProcessTimes` gives
 `start`, the creation FILETIME as one integer. A process that refuses the open has `start` None.
-Measured: 244 rows, 58 of them refused, 7.2 ms. `msys_pid` is None in this table, because only a
+Measured: 244 rows, 58 of them refused, 7.2 ms. `msys_pid` is None in this table, because only a (PINNED)
 Git Bash shell knows it and this read starts no process; `read_identities` supplies it.
 
 Linux: `/proc/<pid>/stat` fields 4 and 22, parsed after the last `)`, and `comm`. `winpid` and
@@ -132,7 +132,7 @@ is emptied before each row, because a row whose files vanish otherwise repeats t
 (observed). The two descriptors are read by one `/usr/bin/find` with `-printf '%p\037%l\036'`, since
 no builtin reads a link; 46 links took 0.09 s. The body prints one record per row and ends with a
 line holding the word `end` and the number of rows it listed. Records use the bytes 0x1f and 0x1e,
-which none of the three names can carry once matched. The shell is bounded at 20 s and its standard
+which none of the three names can carry once matched. The shell is bounded at 20 s and its standard (PINNED)
 input is closed. Measured over 12 reads on a loaded node: 0.2 s to 2.8 s.
 
 A read that does not exit 0, or has no `end` line, or whose count differs from its records, is blind.
@@ -247,7 +247,7 @@ main loop after the order-1 group and are in neither unit's write set, so the tw
 ### Alternatives rejected
 
 - Extending `census.py`. Its Windows read starts PowerShell and one `ps`, and `run_bounded` bounds each
-  at 90 s; a watcher could not run it each tick. The gate profiler reads its rows by field.
+  at 90 s; a watcher could not run it each tick. The gate profiler reads its rows by field (PINNED).
 - `scope.py` admission by the identity. The fence answers which rows are ours by path, and its answer
   feeds an age rule. A second meaning there would change what `reap.py` may kill.
 - Asking Windows for the command line. The research's leftovers name no path, and text is never
@@ -259,7 +259,7 @@ main loop after the order-1 group and are in neither unit's write set, so the tw
   their values by shape; the rest of the block is dropped inside the reading function. The shell body
   filters before it prints. Nothing is written to disk. The read needs no right the user lacks.
 - perf / scale — 7.2 ms for the table, 28 ms for every readable block (research record), and one shell
-  bounded at 20 s. Nothing here runs on the throttled path.
+  bounded at 20 s. Nothing here runs on the throttled path (PINNED).
 - error / empty / loading states — an empty table, a missing own pid and an unsupported host raise; a
   failed source is `blind`; a row that vanished between reads loses its identity.
 - observability — `--print` is the whole surface. Its summary carries every count, `denied` and

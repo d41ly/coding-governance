@@ -23,7 +23,7 @@ today it does not: it read 68 over a machine holding 911 parentless `tail` proce
 ## 2. Scope (IN)
 
 - **S1** — `tools/process-monitor/procmon-hook.js` at SessionStart runs
-  `tether.py register --watch` for the payload's session, bounded at 20 s. A refusal, a hang and a
+  `tether.py register --watch` for the payload's session, bounded at 20 s. A refusal, a hang and a (PINNED)
   python that does not start are each one printed line. Observed by AC1 and AC6.
 - **S2** — Off the throttle the hook reads the session's heartbeat file and classifies it into the
   closed set of §4. Every state but `fresh` prints exactly one line naming it. For `missing`, `stale`
@@ -116,7 +116,7 @@ that it is absent.
 | State | When | Printed | Registers again |
 |---|---|---|---|
 | `undeclared` | no line of the conf opens `PROCMON_OWNER_` | one line, at SessionStart only | no |
-| `young` | no heartbeat, and the session record is under 60 s old | nothing | no |
+| `young` | no heartbeat, and the session record is under 60 s old | nothing | no (PINNED) |
 | `missing` | no heartbeat, and no session record or an older one | one line | yes |
 | `unreadable` | the file does not parse, or lacks a key the hook reads | one line | yes |
 | `off` | its `mode` is `off` | one line, the conf key named | no |
@@ -131,7 +131,7 @@ The age is the file's modification time. A heartbeat is one rename per tick on t
 time is the write's own, and the hook parses no timestamp. The pid is tested with `process.kill(pid, 0)`,
 where a permission refusal means alive. The start time is not tested here, because JavaScript has no
 read of it that starts no process: a reused pid reads as alive until the modification time passes three
-ticks. The 60 s of `young` is three of the shipped tick, a fixed figure, because with no heartbeat there
+ticks. The 60 s of `young` is three of the shipped tick, a fixed figure, because with no heartbeat there (PINNED)
 is no declared tick to read. A `ponytail:` comment names both ceilings.
 
 The conf is read for the presence of a key and never for its value, so `read_owner_conf` stays the one
@@ -196,7 +196,7 @@ The new arms are Python, so no shell-role row moves and the write set meets unit
 - Running `tether.py status` in every window. It is one more python start for what one file read gives,
   and it is the command the line names for the whole list.
 - Reporting at SessionEnd. Nobody reads a line printed into a session that has ended.
-- Counting every row out of scope as unattributable. 231 of 280 rows, and the figure would say nothing.
+- Counting every row out of scope as unattributable. 231 of 280 rows, and the figure would say nothing (PINNED).
 
 ## 5. Acceptance criteria
 
@@ -229,9 +229,9 @@ census half is stubbed by a `reap.py` that prints nothing, beside the copied hoo
 - **AC5** — When a fresh heartbeat with `found` 0, `ended_total` 0 and an empty `blind` is planted,
   `procmon-hook.js` prints no byte. With `found` null and `blind` empty it prints the unreadable line.
   Red when: a null figure reads as zero.
-- **AC6** — When `tether.py` beside the copied hook exits 1, sleeps 60 s, or is absent, and when `reap.py`
+- **AC6** — When `tether.py` beside the copied hook exits 1, sleeps 60 s, or is absent, and when `reap.py` (PINNED)
   raises, `procmon-hook.js` exits 0, prints one line for the half at fault, prints the other half's
-  lines, and returns within the 20 s bound plus 5 s.
+  lines, and returns within the 20 s bound plus 5 s (PINNED).
   Red when: a fault in one half silences the other, or the exit is not 0.
 - **AC7** — When the conf holds no `PROCMON_OWNER_` line, `procmon-hook.js` prints one undeclared line at
   SessionStart and nothing at a later PostToolUse, and no `procmon` directory is made.

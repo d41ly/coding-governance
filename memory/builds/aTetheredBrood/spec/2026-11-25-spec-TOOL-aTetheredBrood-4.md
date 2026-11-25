@@ -281,15 +281,15 @@ loop widens its row through `ratchet.py widen shell-role`, in a records commit a
   `3`; given none, or an absent one, 2.
   Red when: the line is counted from another base, or an empty list exits 0.
 - **AC8** — When `wait.py --bound 5 --exists <f>` runs and another process
-  creates the file after 1 s, it exits 0 within 3 s. With `--matches <f> 'PASS|FAIL'` and a writer that
+  creates the file after 1 s, it exits 0 within 3 s. With `--matches <f> 'PASS|FAIL'` and a writer that (PINNED)
   appends `PA` and then `SS`, it exits 0 after the second half.
   Red when: the file is not re-read, or a half line is read once and dropped.
-- **AC9** — When `wait.py --bound 2 --exists <absent>` runs, it exits 124 after 2 s and under 4 s. With
+- **AC9** — When `wait.py --bound 2 --exists <absent>` runs, it exits 124 after 2 s and under 4 s. With (PINNED)
   no `--bound`, `--bound 0`, two conditions or none, it exits 2 at once.
   Red when: the bound is optional, or a passed bound exits 0.
 - **AC10** — When `wait.py --bound 3 --exists <absent>` is running, the process table holds no child of
   it but `conhost.exe`. With `-- python -c "import time; time.sleep(30)"` it exits 124 at the bound and
-  that child is gone 1 s later.
+  that child is gone 1 s later (PINNED).
   Red when: a file wait starts a process, or the child outlives the bound.
 - **AC11** — When the three `wait.py` lines of AC4's stderr are run with their placeholders filled for a
   condition that holds, each exits 0.

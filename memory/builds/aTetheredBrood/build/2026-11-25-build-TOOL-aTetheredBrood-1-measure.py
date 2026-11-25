@@ -13,7 +13,7 @@ import peb
 BASH = r"C:\Program Files\Git\bin\bash.exe"
 
 
-def t(argv, n=9):
+def measure_run(argv, n=9):
     xs = []
     for _ in range(n):
         a = time.perf_counter()
@@ -32,7 +32,7 @@ k.CreateToolhelp32Snapshot.restype = W.HANDLE
 k.Process32FirstW.argtypes = k.Process32NextW.argtypes = [W.HANDLE, C.POINTER(PE)]
 
 
-def snap():
+def read_snapshot():
     h = k.CreateToolhelp32Snapshot(2, 0)
     e = PE()
     e.sz = C.sizeof(PE)
@@ -45,21 +45,21 @@ def snap():
     return out
 
 
-print("python -c pass          ", t([sys.executable, "-c", "pass"]))
-print("python -I -S -c ctypes  ", t([sys.executable, "-I", "-S", "-c", "import ctypes"]))
-print("node -e 0               ", t(["node", "-e", "0"]))
-print("git bash -c true        ", t([BASH, "-c", "true"]))
+print("python -c pass          ", measure_run([sys.executable, "-c", "pass"]))
+print("python -I -S -c ctypes  ", measure_run([sys.executable, "-I", "-S", "-c", "import ctypes"]))
+print("node -e 0               ", measure_run(["node", "-e", "0"]))
+print("git bash -c true        ", measure_run([BASH, "-c", "true"]))
 xs = []
 for _ in range(9):
     a = time.perf_counter()
-    s = snap()
+    s = read_snapshot()
     xs.append((time.perf_counter() - a) * 1e3)
 print("toolhelp snapshot       ", "%d rows, median %.1f ms" % (len(s), st.median(xs)))
 a = time.perf_counter()
 n = e2 = tok = 0
 for pid, pp, exe in s:
     try:
-        d = peb.env(pid)
+        d = peb.read_env(pid)
         n += 1
         tok += "CLAUDE_PID" in d
     except OSError:

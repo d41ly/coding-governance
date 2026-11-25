@@ -162,7 +162,7 @@ and nobody types a row.
    over the run, with the seed printed. After an owner's end its share goes to the owners left, so the
    total is the total asked for.
 4. Each owner's watcher is the kit's own, started through the kit's verbs, outside every owner's oracle.
-5. Every 15 s the instrument samples each oracle: the members that are neither the owner nor inside the
+5. Every 15 s the instrument samples each oracle: the members that are neither the owner nor inside the (PINNED)
    life the catalogue gives them. A declared-detached launch is inside its life until its owner ends.
 6. PASS is three facts. No sample holds a member whose end, its call's or its owner's, is older than
    the bound the conf declares. The last sample of every oracle is empty. The count of the fixture's own

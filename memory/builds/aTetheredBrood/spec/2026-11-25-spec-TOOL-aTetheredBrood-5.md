@@ -132,7 +132,7 @@ command substitution returns at once.
 The conf test comes first, so a repository that never adopted the kit pays no python start. A resolve
 miss is silent, because the kit is not there to register with.
 
-`--owner` hands post-merge two paths the lander has already resolved, in place of about 165 lines of
+`--owner` hands post-merge two paths the lander has already resolved, in place of about 165 lines of (PINNED)
 inlined resolvers in a script that runs no python today. It is an argument and not a variable, since
 the script's scrub exists so that the environment chooses no program. The usage line and the header
 gain the option.
@@ -238,7 +238,7 @@ do, and the merge tool, `tools/unattended/pass-tree.sh`, re-renders it.
 
 - security — the answer is one line matched against a closed grammar before it is exported; the option is an argument and not a variable; the chain holds a kind, a pid and a time, and no secret; the ungated landing of §4 is closed by an order with a live fixture
 - perf / scale — at most three python starts per landing, before a bar of minutes; a claim push, a branch push and an unadopted repository pay none
-- error / empty / loading states — every failure is one line and no change of behaviour; a hang is bounded at 30 s
+- error / empty / loading states — every failure is one line and no change of behaviour; a hang is bounded at 30 s (PINNED)
 - observability — the launcher record names the kind, pid and start; a failed registration is said on stderr
 - risks — a wrong chain name is silent, which AC1 and AC7 observe from both sides; the git order rests on unit 3, which AC3 observes
 - testing — direct fixtures per criterion; the suites' new arms run at the close
@@ -274,10 +274,10 @@ Every fixture sits under a short folder of `%TEMP%`, its environment carries nei
   started with no `--owner` writes no record.
   Red when: `run_post_merge` hands the lander's own chain down, or `--detached` is not passed.
 - **AC5** — When `tether.py` in the fixture is replaced in turn by one that exits 3, one that prints
-  `x:y`, one that prints a valid chain without this launcher, and one that sleeps 60 s, each landing
+  `x:y`, one that prints a valid chain without this launcher, and one that sleeps 60 s, each landing (PINNED)
   succeeds, prints the not-registered line once per launcher that called it, and hands the bar the
   environment it had before.
-  Red when: a failed registration refuses the push, exports its answer, or holds past the 30 s bound.
+  Red when: a failed registration refuses the push, exports its answer, or holds past the 30 s bound (PINNED).
 - **AC6** — When the fixture has no `.process-monitor.conf`, `push-main.sh` at the base and at this unit
   print the same bytes over one landing, shas and times aside, and start no python for the kit.
   Red when: an unadopted repository prints the line or resolves the kit.

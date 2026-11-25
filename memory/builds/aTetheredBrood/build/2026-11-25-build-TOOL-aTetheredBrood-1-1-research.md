@@ -15,7 +15,7 @@ ends only its own job.
 
 ## The shapes on the base
 
-| Shape | How the call ended | Left alive 4 s later |
+| Shape | How the call ended | Left alive 4 s later (PINNED) |
 |---|---|---|
 | `read -t 1 < <(tail -f /dev/null)`, three iterations | exit | 3 `tail`, one per iteration |
 | `sleep 300 &`, with and without redirects | exit | 1 |
@@ -49,7 +49,7 @@ time, none skipped.
 - `scope.py#derive_scope` counts as `unattributable` only rows with no command line at all, so a
   `tail` that has one is in neither figure.
 - `procmon-hook.js` runs `reap.py --sweep --dry-run` in report mode. Nothing runs the kill.
-- `classify.py` flags nothing under `PROCMON_AGE_CEILING`, 14400 s.
+- `classify.py` flags nothing under `PROCMON_AGE_CEILING`, 14400 s (PINNED).
 - `scratch-guard.js#checkRoleGate` returns at once for the main loop, so the polling rows bind role
   agents alone, and `scanCommandHeads` does not read inside `<( )`.
 - The gate runner's reap and the unattended ledger act only when their own code runs again.

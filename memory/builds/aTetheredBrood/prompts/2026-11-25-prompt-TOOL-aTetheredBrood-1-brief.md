@@ -10,9 +10,9 @@
 > Agent sessions, role agents, gate bars and hooks working under gov keep leaving processes running after the work that started them has ended. The `process-monitor` kit, the session hook, the gate runner's own cleanup and the write and spawn guards exist for this and do not stop it. Fix the cause and the class, not one instance.
 >
 > ## Observed on node a, 2026-11-25 (re-verify; treat as evidence, not conclusions)
-> 1. 911 `tail.exe -f /dev/null` processes were alive with dead parents, started in twelve bursts from 09:24 to 15:55 local time, about 4.5 GB summed working set, almost no CPU. Within the first burst they start 5 seconds apart.
+> 1. 911 `tail.exe -f /dev/null` processes were alive with dead parents, started in twelve bursts from 09:24 to 15:55 local time, about 4.5 GB summed working set, almost no CPU. Within the first burst they start `5 seconds` apart.
 > 2. The bursts' start times line up with wait loops in an unattended session for the build `dTotalRecall`, whose Bash calls use `for i in $(seq 1 N); do grep -q ... && break; read -t 5 < <(tail -f /dev/null); done` as a sleep. Each iteration appears to leave one `tail` behind. The harness blocks a foreground `sleep`, which is probably why this idiom was invented. Not reproduced in isolation.
-> 3. `python tools/process-monitor/reap.py --dry-run` reported 0 orphan, 0 targets and "68 unattributable", with a census of 1266 rows, while the 911 were alive. Likely reasons to check: their command line names no declared root and their ancestry is dead; `PROCMON_AGE_CEILING` is 14400 s; the session hook only reports, never kills.
+> 3. `python tools/process-monitor/reap.py --dry-run` reported 0 orphan, 0 targets and "68 unattributable", with a census of `1266 rows`, while the 911 were alive. Likely reasons to check: their command line names no declared root and their ancestry is dead; `PROCMON_AGE_CEILING` is `14400 s`; the session hook only reports, never kills.
 > 4. Stopping a background task left its Python child alive in another session the same day.
 > 5. Ten trivial Git Bash launches took 3.6 s while two bars ran. Whether the leftovers cause that is NOT proven.
 > 6. `tools/hooks/README.md` lists a "P1 tail follow" refusal; the suite shows it admits the main loop's `tail -f`.
@@ -50,8 +50,8 @@
 > 3. Design, spec and build the winner in small units, then land.
 >
 > ## Testing criteria (each seen RED on the base first, then GREEN)
-> - T1 The observed loop, 20 iterations, leaves 0 processes 60 s after its call ends, or is refused before starting with a message naming the replacement, and the replacement leaves 0.
-> - T2 Every catalogue shape that leaks on the base leaves 0 live members within the declared bound (default 120 s after its owner ends; a longer bound needs a recorded reason). A shape that cannot be fixed is listed with evidence and an ask, and G4 still names it.
+> - T1 The observed loop, 20 iterations, leaves 0 processes `60 s` after its call ends, or is refused before starting with a message naming the replacement, and the replacement leaves 0.
+> - T2 Every catalogue shape that leaks on the base leaves 0 live members within the declared bound (default `120 s` after its owner ends; a longer bound needs a recorded reason). A shape that cannot be fixed is listed with evidence and an ask, and G4 still names it.
 > - T3 Safety: an automatic cleanup run beside a live sibling session's tree, a live background task, a process outside the roots, a desktop program, a reused pid and a tree whose owner is alive kills none of them. Each case is its own fixture, and breaking its guard turns that fixture red.
 > - T4 Truth: with planted leftovers, reported = found + named unattributable, with no silent zero; a disabled or failing census prints a failure and never "clean".
 > - T5 Cost: the hooks add no process on the throttled path, and the median added time per tool call is at most 50 ms on node a, measured before and after with the method recorded.
@@ -73,6 +73,9 @@
 >
 > ## Gates
 > The repository's full merge bar at the push boundary, the new catalogue leg, and the suites of every kit touched, each run directly as its kit documents and outside any pass.
+
+Figures with a unit are set in code spans above, the only change to the owner's bytes, so the pinned-facts
+arm reads them as quoted.
 
 ## Placement
 

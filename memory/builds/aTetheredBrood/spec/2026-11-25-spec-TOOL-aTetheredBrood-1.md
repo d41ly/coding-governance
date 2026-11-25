@@ -13,6 +13,7 @@
 | [2026-11-25-build-TOOL-aTetheredBrood-1-measure.py](../build/2026-11-25-build-TOOL-aTetheredBrood-1-measure.py) | research | — |
 | [2026-11-25-build-TOOL-aTetheredBrood-1-peb.py](../build/2026-11-25-build-TOOL-aTetheredBrood-1-peb.py) | research | — |
 | [2026-11-25-build-TOOL-aTetheredBrood-1-proto.py](../build/2026-11-25-build-TOOL-aTetheredBrood-1-proto.py) | research | — |
+| [2026-11-25-build-TOOL-aTetheredBrood-1-widen-1.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-widen-1.md) | widen | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md) | research | TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md) | research | TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 
@@ -100,7 +101,7 @@ One `Shape` named tuple per row:
 | `name` | kebab-case, unique, the label every output line carries |
 | `command` | the shell command, or the argv, the fake owner starts as its call |
 | `ends` | how the owner ends: `exit`, `hang-stop`, `stop`, `kill-shell`, `kill-owner`, `owner-exits`, `kill-launcher` |
-| `leaks` | whether at least one member is alive 4 s after the end, before any cleanup |
+| `leaks` | whether at least one member is alive 4 s after the end, before any cleanup (PINNED) |
 | `alive` | the verdict expected while the session still lives, or empty where the session is the owner that ended |
 | `verdict` | the verdict expected once the owner has ended |
 | `refused` | the refusal row id, or empty |
@@ -144,7 +145,7 @@ UNVERIFIED until this unit's first `--no-cleanup` run writes it:
 
 | Shape | What it runs | ends | verdict |
 |---|---|---|---|
-| `wait-replacement` | `wait.py` on a file that never appears, with a 2 s bound | `exit` | none left |
+| `wait-replacement` | `wait.py` on a file that never appears, with a 2 s bound | `exit` | none left (PINNED) |
 | `session-closed` | `amp-native`, then the owner returns from its own main | `owner-exits` | `LEFTOVER` |
 | `watcher-killed` | `session-killed-bg-native` with its watcher killed first, and a second session registered after | `kill-owner` | `LEFTOVER` |
 | `agent-call-stopped` | two calls of one owner, each with its own output file; the younger one's shell is ended | `stop` | `LEFTOVER` |
@@ -181,7 +182,7 @@ so a killed runner leaves nothing. Each worker:
 4. Registers the owner and starts `tether.py watch` for it, which joins the same job.
 5. Asserts that `tether.py sweep --dry-run` in the fixture repository names no process outside the
    job. One that does aborts the whole run.
-6. Runs the command, ends the owner the row's way, waits 4 s, and compares the oracle's member count
+6. Runs the command, ends the owner the row's way, waits 4 s, and compares the oracle's member count (PINNED)
    with `leaks`. Members exclude the owner, the watcher and `conhost.exe`.
 7. Reads the verdicts through `read_process_table`, `read_identities` and `derive_ownership` and
    compares them with `alive` and `verdict`.
@@ -285,7 +286,7 @@ descriptor, as `selftest.py` is, because its scan is gov's and its run needs the
 leg is therefore an `[[exempt_leg]]` row of `tools/govkit/registry.toml`: `subject` `repo`, chunk
 `product`, guard `{prefix}/`, `skills/` and `.githooks/`, `tests` `feature.process-monitor`,
 `enforces` `practice.gate`, ceiling 600. The ceiling is an estimate PINNED here: the shapes wait
-together, so the run is about one bound of 120 s plus setup and the breaks, under 240 s. The first run
+together, so the run is about one bound of 120 s plus setup and the breaks, under 240 s. The first run (PINNED)
 in the bar's record replaces the estimate as evidence, never as a raise. A leg of `subject` `repo` and
 a chunk other than `selftests` is not held (the header of `tools/govkit/subject-pins.tsv`), so a new
 construct in a gov script reds an ordinary bar.
@@ -326,13 +327,13 @@ A kit version marker moves with the bytes it marks, and the landing's mint is wh
   `LEFTOVER` and zero members within the declared bound, and exits 0. The same holds for
   `--shape session-killed-mid-call`, `--shape nohup` and `--shape post-merge-detached`.
   Red when: the watcher is not started, or a verdict differs from the row's.
-  cost: one bound of up to 120 s for each, run together.
+  cost: one bound of up to 120 s for each, run together (PINNED).
 - **AC3** — When `leak_shapes.py --shape amp-native --no-cleanup` runs, it exits 1 naming the members
   left. When the row's command is replaced by `true` in a scratch copy, the run is red because the
   shape leaked nothing.
   Red when: the oracle counts zero over a live leftover, or a fixture that starts nothing passes.
 - **AC4** — When the `--shape stop-script-bg` runner is ended through its handle while its shape
-  stands, no process of that shape is alive 5 s later, by the pids its worker printed.
+  stands, no process of that shape is alive 5 s later, by the pids its worker printed (PINNED).
   Red when: the job has no kill-on-close limit, or the worker ignores the end of its input.
 - **AC5** — When `--shape amp-msys` runs with `PROCMON_OWNERS`, `CLAUDE_PID` and `CLAUDE_CODE_SESSION_ID`
   set by the caller to fixture values, no fixture process carries any of the three caller values, read
@@ -344,7 +345,7 @@ A kit version marker moves with the bytes it marks, and the landing's mint is wh
 - **AC7** — When `leak_shapes.py --case graphical-program` runs, and again for every case of §4, the
   protected process is alive at the end, the control was ended, and the line reads ok.
   Red when: the sweep ends a protected process, or ends no control.
-  cost: one bound of up to 120 s for the set, run together.
+  cost: one bound of up to 120 s for the set, run together (PINNED).
 - **AC8** — When `--case other-repository` runs, its break line says the broken copy named the
   protected process, and no process was ended by that copy. Every case prints such a line.
   Red when: the break's text no longer occurs exactly once, or the broken copy still spares the
@@ -393,7 +394,7 @@ the ledger says so.
   scan of scripts an adopter never wrote. Recommendation (a).
   RESOLVED (agent, 2026-11-25, delegated): (a).
 - **F3 — which clock do the live rows run on?** Options: (a) the template conf's declared bound, tick
-  and grace; (b) shortened ones. (a) costs up to 120 s per run and proves the value that ships.
+  and grace; (b) shortened ones. (a) costs up to 120 s per run and proves the value that ships (PINNED).
   Recommendation (a). RESOLVED (agent, 2026-11-25, delegated): (a).
 
 ## 8. Revision log

@@ -238,7 +238,7 @@ becomes one `blind` entry naming its class, and the loop goes on.
 - **Life.** While the owner lives, then for `PROCMON_OWNER_BOUND_S` after the first tick that found it
   gone, then exit 0. Under `off` it writes its heartbeat and exits at that tick. When the process table
   alone could not be read for a whole bound it exits 1, because it can no longer tell that its owner
-  ended. Where the conf is refused, the bound it last read applies, and 120 s where it read none. Its
+  ended. Where the conf is refused, the bound it last read applies, and 120 s where it read none. Its (PINNED)
   stale heartbeat says so.
 - **One per owner.** The heartbeat names the watcher's own `pid` and `start` and its owner. Each tick,
   before writing, a watcher reads the heartbeat. If it names another watcher of the same owner that is
@@ -324,7 +324,7 @@ move. `.governance/install.json` is the install's record and is not edited by ha
   edges of a dead tree are the ones that are missing.
 - **Parents first, so that a loop shell cannot start another child.** The brief states descendants
   first, and the batch makes the window microseconds.
-- **One Git Bash read per target.** At 77 ms each a burst of 911 takes 70 s, most of the bound, on an
+- **One Git Bash read per target.** At 77 ms each a burst of 911 takes 70 s, most of the bound, on an (PINNED)
   idle node.
 - **A lock file for the one-watcher rule.** A killed watcher leaves it, and judging it stale needs the
   same pid and start the heartbeat already holds.
@@ -393,7 +393,7 @@ Live probes use a conf of bound 12, tick 1 and grace 3.
   shell while that git is no target, and both gone, git first, when it is one.
   Red when: the hook is ended while its git lives, which lands the push.
 - **AC10** — When a fixture owner that left a cut-off child is ended through its handle while
-  `tether.py watch` runs for it under `reap`, the child is gone within 12 s, the watcher exits 0, and
+  `tether.py watch` runs for it under `reap`, the child is gone within 12 s, the watcher exits 0, and (PINNED)
   the record and the heartbeat are removed. Under `report` the child is alive and named in
   `unsure_names`. Under `off` the watcher exits at its next tick and the child is alive.
   Red when: the watcher stops at the owner's end, or a mode other than `reap` ends anything.
@@ -410,7 +410,7 @@ Live probes use a conf of bound 12, tick 1 and grace 3.
   Red when: a key is left in, a stream is inherited, or a module is imported late.
 - **AC13** — When one pass ends two fixture processes of one owner and a third denies the open,
   `sweeps.log` gains three lines, `health.log` gains one `tree-killed` line whose figures match, the
-  third is named as `denied`, and neither file holds the fixtures' command line. At 2000 lines the log
+  third is named as `denied`, and neither file holds the fixtures' command line. At 2000 lines the log (PINNED)
   keeps its newest half. A verifying read stubbed to raise gives `unverified` and `ended` 0.
   fixture: the denied open is a stub of the open call, since a run makes no protected process.
   Red when: the log grows past its cap, or an unverified batch is counted as ended.
@@ -466,7 +466,7 @@ New arm: tools/process-monitor/selftest.py · covers AC12 AC13 AC15 · the envir
   unit 5's measurement. Recommendation (b), the safer.
   RESOLVED (agent, 2026-11-25, delegated): (b).
 - **F5 — how many health lines does a pass write?** Options: (a) one per process; (b) one per owner per
-  pass. The health log is capped at 500 lines and one burst under (a) drops every other source's lines.
+  pass. The health log is capped at 500 lines and one burst under (a) drops every other source's lines (PINNED).
   `reap.py` writes one per target tree, which is (b)'s grain. Recommendation (b).
   RESOLVED (agent, 2026-11-25, delegated): (b), with one line per process in `sweeps.log`.
 

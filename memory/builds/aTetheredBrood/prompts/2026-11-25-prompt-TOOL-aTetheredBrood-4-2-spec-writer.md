@@ -2,7 +2,7 @@
 
 # gov-spec-writer handoff — TOOL-aTetheredBrood-4
 
-<!-- gov:handoff role=gov-spec-writer build=aTetheredBrood unit=TOOL-aTetheredBrood-4 path=memory/builds/aTetheredBrood/prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-2-spec-writer.md role-sha=91ec0ce505aa task-sha=582c80edbb51 -->
+<!-- gov:handoff role=gov-spec-writer build=aTetheredBrood unit=TOOL-aTetheredBrood-4 path=memory/builds/aTetheredBrood/prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-2-spec-writer.md role-sha=91ec0ce505aa task-sha=1209a1d082dc -->
 
 ## Role
 
@@ -117,7 +117,7 @@ The builder of unit 4 returned, verbatim: "DIVERGENCE: spec section 4 Rollout, a
 
 1. Spec 4: §4 Rollout and Files touched say the unit regenerates `memory/map/generated/symbols.json` by `gen_map.py --write` in its own commit, and that two concurrent passes each do and the merge tool re-renders it. The same for `memory/builds/aTetheredBrood/README.md`, rendered by the hook.
 2. Spec 4: `memory/project/shell-role.txt` is widened by the main loop in a records commit after the pass, since `scratch-guard.test.sh` grows; §7's leg line names the leg that grades it.
-3. Spec 4: §4 records the two readings the builder took (a nested body's R2 heads are read from the segment that holds it; a following tail inside a substitution is both an R1 and an R2 hit in the scan and `checkLeak` answers R1), that `setsid`'s own options are stepped, that `wait.py` refuses a non-finite bound, and the limit that an apostrophe inside a shell comment shifts the shared quoted-text view. The guard of the suite's leg names `wait.py` and `census.py` where the new arms read them, so `tools/govkit/registry.toml` and the rendered `tools/gate-legs.json` join Files touched.
+3. Spec 4: §4 states the two readings the builder took (a nested body's R2 heads are read from the segment that holds it; a following tail inside a substitution is both an R1 and an R2 hit in the scan and `checkLeak` answers R1), that `setsid`'s own options are stepped, that `wait.py` refuses a non-finite bound, and the limit that an apostrophe inside a shell comment shifts the shared quoted-text view. The guard of the suite's leg names `wait.py` and `census.py` where the new arms read them, so `tools/govkit/registry.toml` and the rendered `tools/gate-legs.json` join Files touched.
 4. Specs 5 and 6: the same correction of the map sentence, and Files touched gains the regenerated file where the unit adds symbols. Nothing else in either moves.
 
 ### brief:acceptance

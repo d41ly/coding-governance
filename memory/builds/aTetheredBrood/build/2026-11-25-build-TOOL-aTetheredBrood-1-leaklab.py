@@ -37,7 +37,7 @@ class Job:
             raise C.WinError(C.get_last_error())
         k.CloseHandle(h)
 
-    def members(self):
+    def read_members(self):
         class L(C.Structure):
             _fields_ = [("n", W.DWORD), ("c", W.DWORD), ("p", C.c_size_t * 4096)]
         buf = L()
@@ -45,7 +45,7 @@ class Job:
             raise C.WinError(C.get_last_error())
         return [int(buf.p[i]) for i in range(buf.c)]
 
-    def end(self):
+    def remove_job(self):
         k.TerminateJobObject(self.h, 9)
         k.CloseHandle(self.h)
 
@@ -83,7 +83,7 @@ SHAPES = {
 }
 
 
-def names(pids):
+def read_names(pids):
     out = subprocess.run(["powershell", "-NoProfile", "-Command",
                           "Get-CimInstance Win32_Process | % { \"$($_.ProcessId) $($_.ParentProcessId) $($_.Name)\" }"],
                          capture_output=True, text=True, timeout=60).stdout
@@ -120,7 +120,7 @@ def run(name, settle=4.0):
             ended = o.stdout.readline().strip()
         elif how == "bounded":
             time.sleep(5)
-            ended = "still-running" if shell in job.members() else "returned"
+            ended = "still-running" if shell in job.read_members() else "returned"
             if ended == "still-running":
                 subprocess.run(["taskkill", "/PID", str(shell), "/T", "/F"], capture_output=True, timeout=20)
         else:
@@ -135,15 +135,15 @@ def run(name, settle=4.0):
                 o.kill()
                 ended = "owner killed"
         time.sleep(settle)
-        left = [p for p in job.members() if p != o.pid]
-        info = [x for x in names(left) if x[2].lower() != "conhost.exe"]
+        left = [p for p in job.read_members() if p != o.pid]
+        info = [x for x in read_names(left) if x[2].lower() != "conhost.exe"]
         con = len(left) - len(info)
         print("%-30s %-16s left=%d (+%d conhost) %s" % (name, ended, len(info), con,
               ",".join("%s:%s" % (x[2], x[3]) for x in info)), flush=True)
         return left, sid
     finally:
         if "--keep" not in sys.argv:
-            job.end()
+            job.remove_job()
         try:
             o.kill()
             o.wait(5)
