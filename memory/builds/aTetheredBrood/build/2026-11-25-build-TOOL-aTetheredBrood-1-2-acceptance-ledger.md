@@ -19,7 +19,7 @@ meets it twice in a read reads NOT EXERCISED and exit 2, with the source named; 
 its verdict reads, and the line carries what its watcher says was blind.
 
 **Evidences:** TOOL-aTetheredBrood-1
-- AC1 — `leak_shapes.py --list` — 35 lines of 11 cells, one per row of the two tables, each with a cause; `check_catalogue` answers red for a shared name, an empty cause and a word outside the vocabulary, and those three answers were not staged.
+- AC1 — `leak_shapes.py --list` — 35 lines of 11 cells, one per row of the two tables, each with a cause; `check_catalogue` answers red for a shared name, an empty cause and a word outside the vocabulary, and those three answers were not staged (PINNED).
 - AC2 — `LEFTOVER` — `procsub-wait-loop` read it over 20 members and none was left after 49 s; `session-killed-mid-call`, `nohup` and `post-merge-detached` were at none after 54, 54 and 47 s (PINNED), and with the watcher not started a shape was red, naming its survivor past the bound.
 - AC3 — `--no-cleanup` — `amp-native` exited 1 naming two members; with the command replaced by `true` in a scratch copy it was red because the shape leaked nothing.
 - AC4 — `stop-script-bg` — its runner was ended through its handle while three members stood, twice; none of them was alive 5 s later (PINNED). Neither break of its red line was staged.
@@ -28,6 +28,6 @@ its verdict reads, and the line carries what its watcher says was blind.
 - AC7 — `--case` — in all 14 cases the protected process was alive past the bound, the control was ended and the line read ok; a kit that had lost the keep list turned `kept-name` red.
 - AC8 — `dry run` — every break line but one said the broken copy named the protected process with that reason, and `reused-target-pid`'s said the drill ended the process it was handed; with the text reworded in a scratch copy the case was red, saying it occurs 0 times.
 - AC9 — `leak_shapes.py --truth` — found 5 = ended 0 + kept 1 + unsure 4 in the sweep and in the status, three of the four named as leftovers; the blind source, the unreadable conf and the missing heartbeat each printed their failure and no figures.
-- AC10 — `leak_shapes.py --scan` — exit 0 over 409 files with the lines per construct; exit 1 naming file and line over a scratch repository running `systemd-run`, one with a substitution of a following `tail`, and one with the other three shell constructs; exit 2 over an empty population.
+- AC10 — `leak_shapes.py --scan` — exit 0 over 409 files with the lines per construct; exit 1 naming file and line over a scratch repository running `systemd-run`, one with a substitution of a following `tail`, and one with the other three shell constructs; exit 2 over an empty population (PINNED).
 - AC11 — `tools/gate-legs.json` — the row was rendered by `leg_factory.py --write` from the registry's, with `ceiling` 600, `subject` `repo` and chunk `product`, and the pin row says the same; the pin row was added by hand, because its generator is a gate.
 - AC12 — `sweeps.log` — every row of every run read it, and each process it says was ended had been a member; `--check` itself is owed to the main loop.
