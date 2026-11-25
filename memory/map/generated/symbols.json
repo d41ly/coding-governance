@@ -388,6 +388,11 @@
       "file": "tools/playbook/policy_value.py"
     },
     {
+      "id": "PosixPin",
+      "kind": "class",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "ProbeRefused",
       "kind": "class",
       "file": "tools/loop/probe.py"
@@ -693,6 +698,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "TetherRefused",
+      "kind": "class",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "ThreadEntry",
       "kind": "class",
       "file": "tools/run-gates/measure_legs.py"
@@ -741,6 +751,11 @@
       "id": "Walk",
       "kind": "class",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "WindowsPin",
+      "kind": "class",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "a2tree",
@@ -1131,6 +1146,11 @@
       "id": "add_substring_kit",
       "kind": "function",
       "file": "tools/check-playbook-parity.test.sh"
+    },
+    {
+      "id": "add_sweep_line",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "add_topology_worktree",
@@ -3573,6 +3593,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "build_idle_tree",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "build_ih_policy",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -3636,6 +3661,11 @@
       "id": "build_key_text",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "build_kill_job",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "build_killed_close_fixture",
@@ -3903,6 +3933,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "build_owned_host",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "build_owned_row",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -4096,6 +4131,11 @@
       "id": "build_reader_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "build_readers",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "build_readme_mechanism_drift",
@@ -4926,6 +4966,21 @@
       "id": "build_template_clone",
       "kind": "function",
       "file": "tools/lib/template-cache.sh"
+    },
+    {
+      "id": "build_tether_repo",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_tether_table",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_tether_with",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "build_texts_with",
@@ -6033,6 +6088,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "check_authority",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "check_authorization",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -6598,6 +6658,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "check_current",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "check_cutoff_armed",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -7148,6 +7213,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "check_fresh",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "check_frozen",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -7233,6 +7303,11 @@
       "file": "tools/run-gates/check-receipt.py"
     },
     {
+      "id": "check_git_image",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "check_git_split_parses",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -7241,6 +7316,11 @@
       "id": "check_gm_line",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "check_gone",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "check_gone_blob",
@@ -7901,6 +7981,11 @@
       "id": "check_listed",
       "kind": "function",
       "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "check_listed",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "check_live_header",
@@ -10133,6 +10218,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "check_until",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "check_untouched_r3",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -10231,6 +10321,11 @@
       "id": "check_walk_exit",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "check_watch_held",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "check_watched",
@@ -10948,6 +11043,11 @@
       "file": "tools/runlog/runlog.py"
     },
     {
+      "id": "cmd_register",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "cmd_relocate",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -11068,6 +11168,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "cmd_status",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "cmd_stragglers",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -11076,6 +11181,11 @@
       "id": "cmd_survey",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "cmd_sweep",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "cmd_up",
@@ -11126,6 +11236,11 @@
       "id": "cmd_verify",
       "kind": "function",
       "file": "tools/runlog/runlog.py"
+    },
+    {
+      "id": "cmd_watch",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "cmd_witness",
@@ -11988,6 +12103,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "derive_beat_path",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "derive_blob",
       "kind": "function",
       "file": "tools/chain-packet.py"
@@ -12401,6 +12521,11 @@
       "id": "derive_counts",
       "kind": "function",
       "file": "tools/playbook/writing_practice.py"
+    },
+    {
+      "id": "derive_counts",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "derive_coverage",
@@ -13923,6 +14048,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "derive_order",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "derive_orient_calls_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -13983,9 +14113,19 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "derive_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "derive_owner_events",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "derive_owner_key",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "derive_owner_state",
@@ -15368,6 +15508,11 @@
       "file": "tools/codebase-map/rank_harness.py"
     },
     {
+      "id": "derive_targets",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "derive_task_file",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
@@ -15431,6 +15576,11 @@
       "id": "derive_termination_composition",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "derive_tether_reads",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "derive_text_lines",
@@ -18926,6 +19076,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "main",
@@ -23173,6 +23328,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "read_conf_answer",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "read_conf_at",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -23231,6 +23391,11 @@
       "id": "read_conf_value",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
+    },
+    {
+      "id": "read_conf_value",
+      "kind": "function",
+      "file": "tools/process-monitor/scope.py"
     },
     {
       "id": "read_conf_value",
@@ -25218,6 +25383,11 @@
       "file": "tools/memory-tree/corpus_ids.py"
     },
     {
+      "id": "read_live_row",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "read_live_versions",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -25711,6 +25881,11 @@
       "id": "read_owned_nodes",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "read_owner_conf",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "read_owner_line",
@@ -26481,6 +26656,11 @@
       "id": "read_record",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "read_record",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "read_record",
@@ -29458,6 +29638,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "remove_spent",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "remove_stale_signer_temps",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
@@ -30568,6 +30753,11 @@
       "file": "tools/lexicon/subtokens.py"
     },
     {
+      "id": "render_counts",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "render_coverage",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -30736,6 +30926,11 @@
       "id": "render_family_view",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "render_fault",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "render_fenced",
@@ -31151,6 +31346,11 @@
       "id": "render_override_line",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "render_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "render_ownership",
@@ -31706,6 +31906,11 @@
       "id": "render_state_row",
       "kind": "function",
       "file": "tools/loop/adapt.py"
+    },
+    {
+      "id": "render_status",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "render_status_row",
@@ -32686,6 +32891,11 @@
       "id": "resolve_holder_worktree",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "resolve_home",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "resolve_hook_path",
@@ -35665,6 +35875,11 @@
     {
       "id": "run_detached",
       "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "run_detached",
+      "kind": "function",
       "file": "tools/unattended/resume-tick.sh"
     },
     {
@@ -35786,6 +36001,16 @@
       "id": "run_effort",
       "kind": "function",
       "file": "tools/hooks/agent-cap.test.sh"
+    },
+    {
+      "id": "run_end",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "run_end_once",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "run_engine",
@@ -36283,6 +36508,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "run_gated",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "run_gc",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
@@ -36731,6 +36961,11 @@
       "id": "run_judge",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "run_judged_end",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "run_kd44_landed",
@@ -37296,6 +37531,11 @@
       "id": "run_parse",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "run_pass",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "run_pass_lane_case",
@@ -38043,6 +38283,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "run_retried",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "run_reverse_walk",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -38743,6 +38988,16 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "run_tether",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "run_tick",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "run_tick",
       "kind": "function",
       "file": "tools/unattended/resume-tick.sh"
@@ -38901,6 +39156,11 @@
       "id": "run_warn_slice",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "run_watch",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "run_wave",
@@ -39376,11 +39636,6 @@
       "id": "scan_bash",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
-    },
-    {
-      "id": "scan_bash",
-      "kind": "function",
-      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "scan_bash",
@@ -39901,6 +40156,11 @@
       "id": "scan_owner_mismatch",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "scan_owner_sessions",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "scan_owner_spellings",
@@ -42688,6 +42948,11 @@
       "file": "tools/memory-recall/test_recall_floor.py"
     },
     {
+      "id": "test_owner_conf_is_never_defaulted",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_park_sets_match_the_driver",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -43506,6 +43771,56 @@
       "id": "test_tautological_fixture_reds",
       "kind": "function",
       "file": "tools/memory-recall/test_recall_floor.py"
+    },
+    {
+      "id": "test_tether_acts_inside_its_authority",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_counts_an_unowned_unsure_row",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_ends_through_one_handle",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_holds_a_hook_under_its_git",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_logs_what_it_ended",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_order_puts_git_first",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_starts_its_watcher_detached",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_status_names_every_state",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_targets_need_two_reads_a_grace_apart",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_watcher_outlives_its_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "test_the_control_and_the_measurement_share_a_denominator",
@@ -45198,6 +45513,11 @@
       "file": "tools/check-spec-tokens.test.sh"
     },
     {
+      "id": "write_heartbeat",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "write_held_asks",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -45638,6 +45958,11 @@
       "file": "tools/run-gates/lib-attribute.sh"
     },
     {
+      "id": "write_outcomes",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "write_overlapping_dispatch",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -46041,6 +46366,11 @@
       "id": "write_record",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "write_record",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "write_record",
@@ -47056,11 +47386,6 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
-    },
-    {
-      "id": "wrong_shell_at",
-      "kind": "function",
-      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "wrong_shell_at",

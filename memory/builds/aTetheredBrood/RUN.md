@@ -45,3 +45,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-25T18:27:04Z brief · item TOOL-aTetheredBrood-4 · reason 29df75fb6605 memory/builds/aTetheredBrood/prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-3-builder.md
 
 2026-11-25T19:07:13Z dispatch · item f36166fc TOOL-aTetheredBrood-3 · reason tools/process-monitor/tether.py tools/process-monitor/scope.py tools/process-monitor/process-monitor.template.conf tools/process-monitor/selftest.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-3-1-acceptance-ledger.md
+
+2026-11-25T19:09:58Z brief · item TOOL-aTetheredBrood-3 · reason ebf34a7ad26e memory/builds/aTetheredBrood/prompts/2026-11-25-prompt-TOOL-aTetheredBrood-3-2-builder.md

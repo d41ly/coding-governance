@@ -2989,7 +2989,8 @@
       "{prefix}/process-monitor/classify.py",
       "{prefix}/process-monitor/owner.py",
       "{prefix}/process-monitor/reap.py",
-      "{prefix}/process-monitor/scope.py"
+      "{prefix}/process-monitor/scope.py",
+      "{prefix}/process-monitor/tether.py"
     ],
     "chunk": "selftests",
     "subject": "kit",

@@ -1277,98 +1277,7 @@ def test_sweep_logs_one_tree_killed_per_target_and_none_dry():
           (True, False, [["reap", "tree-killed", "target 1 killed 4 survivors 0 unsignalable 0"]]))
 
 
-# >>> resolve_bash_py -- canonical copy: resolve_bash.py in the gov lib dir (byte-identical; gated)
-BASH_NAMES = ("bash.exe", "bash")
-
-
-def wrong_shell_at(path, wsl):
-    """True when `path` is a Windows checkout under WSL: `wsl` set and `path` under a single-letter
-    `/mnt/<drive>/`, WSL's mount of a Windows drive (TOOL-dWitnessedBar-27). The twin of the shell
-    block `refuse_wrong_shell`'s `wrong_shell_at` in `refuse-wrong-shell.sh` in the gov lib dir; a
-    WSL path on its own disk, and any path where no WSL marker is set, is green."""
-    p = str(path)
-    return bool(wsl) and len(p) > 6 and p.startswith("/mnt/") and "a" <= p[5] <= "z" and p[6] == "/"
-
-
-def scan_bash(script="", host=""):
-    r"""`(found, tried, refusal)`: the bash to run, found by RUNNING each candidate, never by its name.
-
-    GOV_BASH first, and when it is set nothing after it is tried; then Git's own `bin/bash.exe`, the
-    third parent of `git --exec-path`; then each PATH directory's BASH_NAMES, a System32 or
-    WindowsApps launcher reported and never run. A candidate passes when one run prints `uname -s` as
-    its first line and exits 0, `test -f` on `script` included when one is given; on a `windows` host
-    the answer must start MINGW or MSYS, so WSL's launcher, which answers `Linux` and drops `$1`, is
-    refused under any name (gotcha subprocess-resolves-a-different-shell). Past GOV_BASH every
-    candidate is run, `tried` holding one `<candidate>: <why>` for each and a repeat never twice;
-    `found` is the first that passed, or "" with `refusal` naming every `tried` line, and the bare name
-    `bash` is never returned. `host` is `windows` or `posix`, this host's when empty. No memo: an
-    adapter keeps its own, so this stays a function a truth table can call twice. On a `posix` host
-    the hosting file is judged first: WSL running it from a Windows checkout under `/mnt/` returns
-    no `found`, an empty `tried` and the wrong-shell refusal, before any candidate is tried."""
-    host = host or ("windows" if os.name == "nt" else "posix")
-    if host == "posix":
-        here = os.path.abspath(__file__)
-        wsl = bool(os.environ.get("WSL_DISTRO_NAME")) or os.path.exists("/proc/sys/fs/binfmt_misc/WSLInterop")
-        if wrong_shell_at(here, wsl):
-            return "", [], ("WSL is running " + here + " from a Windows checkout under /mnt/; "
-                            "run it with Git's bash (C:/Program Files/Git/bin/bash.exe)")
-    tried, seen = [], set()
-
-    def run_probe(cand):
-        try:
-            r = subprocess.run([cand, "-c", 'uname -s && { [ -z "$1" ] || test -f "$1"; }', "_", str(script)],
-                               stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
-        except (OSError, subprocess.SubprocessError):
-            return "did not run"
-        u = r.stdout.decode("utf-8", "replace").replace("\x00", "").split("\n")[0].strip()
-        if not u:
-            return "did not run"
-        if host == "windows" and not u.startswith(("MINGW", "MSYS")):
-            return "answered " + u
-        return "runs" if r.returncode == 0 else "cannot see " + str(script)
-
-    def check_candidate(cand):
-        key = cand.lower() if host == "windows" else cand
-        if key in seen:
-            return False
-        seen.add(key)
-        low = cand.lower()
-        why = "a launcher" if "/system32/" in low or "/windowsapps/" in low else run_probe(cand)
-        tried.append(cand + ": " + why)
-        return why == "runs"
-
-    gov = os.environ.get("GOV_BASH", "")
-    if gov:
-        why = run_probe(gov)
-        tried.append(gov + ": " + why)
-        if why == "runs":
-            return gov, tried, ""
-        return "", tried, ("GOV_BASH is set to '" + gov + "' and " + why + ", so nothing after it is tried: "
-                           "an override that is set and unusable is refused, never a fall-through")
-    try:
-        r = subprocess.run(["git", "--exec-path"], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
-        ex = r.stdout.decode("utf-8", "replace").strip().replace("\\", "/") if r.returncode == 0 else ""
-    except (OSError, subprocess.SubprocessError):
-        ex = ""
-    found = ""
-    if not ex:
-        tried.append("git --exec-path: did not run")
-    else:
-        cand = "/".join(ex.rstrip("/").split("/")[:-3]) + "/bin/bash.exe"
-        if not os.path.isfile(cand):
-            tried.append(cand + ": absent")
-        elif check_candidate(cand):
-            found = cand
-    for d in os.environ.get("PATH", "").split(os.pathsep):
-        for name in BASH_NAMES:
-            cand = (d.rstrip("/\\") + "/" + name).replace("\\", "/")
-            if d and os.path.isfile(cand) and check_candidate(cand):
-                found = found or cand
-    if found:
-        return found, tried, ""
-    return "", tried, ("no bash runs" + (" that can see " + str(script) if script else "") + ": "
-                       + "; ".join(tried) + "; set GOV_BASH to Git's bash")
-# <<< resolve_bash_py
+from owner import scan_bash  # noqa: E402
 
 
 def resolve_launcher():
@@ -1381,7 +1290,7 @@ def resolve_launcher():
     candidate's own answer is. This repo already records that lesson for its python launcher,
     which RUNS each candidate because a stub answers `command -v` and then exits 9009.
 
-    Returns `(launcher or None, candidates run)`, by the one `resolve_bash_py` block above, whose
+    Returns `(launcher or None, candidates run)`, by the one `resolve_bash_py` block of `owner.py`, whose
     `uname -s` test on a Windows host admits MINGW and MSYS. The second half is what the arm's skip
     names, because a skip that cannot say what it looked for reads as coverage.
     """
@@ -1833,7 +1742,7 @@ def test_posix_identities_over_a_captured_proc():
 
 def derive_scrubbed_env(**more):
     """This environment less every name that could name a live owner or steer the reader."""
-    kept = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GOV_", "PROCMON_"))}
+    kept = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GIT_", "GOV_", "PROCMON_"))}
     return dict(kept, **more)
 
 
@@ -1929,10 +1838,7 @@ def test_a_cut_off_process_names_its_owner():
             "p = subprocess.Popen([%r, '-c', %r], env=env, stdin=subprocess.DEVNULL,\n"
             "                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
             "print(p.wait(), flush=True)\nsys.stdin.readline()\n" % (session, found, call))
-    job = owner.K32.CreateJobObjectW(None, None)
-    limit = (ctypes.c_ubyte * 144)()
-    ctypes.cast(ctypes.byref(limit, 16), ctypes.POINTER(ctypes.c_ulong))[0] = 0x2000
-    owner.K32.SetInformationJobObject(job, 9, limit, 144)
+    job = build_kill_job()
     host = subprocess.Popen([sys.executable, "-c", body], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             env=derive_scrubbed_env())
     seen = {}
@@ -1980,6 +1886,502 @@ def test_a_cut_off_process_names_its_owner():
     check("test_a_cut_off_process_names_its_owner",
           (ended, seen["live"], seen["no shell"][1], seen["no block"][3]),
           (b"0", (3, True, 1, True, 1, False), False, False))
+
+
+# ================================================================ tether (TOOL-aTetheredBrood-3)
+
+import tether  # noqa: E402
+
+TETHER_CONF = ('PROCMON_OWNER_MODE="%s"\nPROCMON_OWNER_BOUND_S="%s"\nPROCMON_OWNER_TICK_S="%s"\n'
+               'PROCMON_OWNER_GRACE_S="%s"\n')
+
+
+def build_kill_job():
+    """A job whose members end when its last handle closes, so no fixture outlives its arm."""
+    import ctypes
+    job = owner.K32.CreateJobObjectW(None, None)
+    limit = (ctypes.c_ubyte * 144)()
+    ctypes.cast(ctypes.byref(limit, 16), ctypes.POINTER(ctypes.c_ulong))[0] = 0x2000
+    owner.K32.SetInformationJobObject(job, 9, limit, 144)
+    return job
+
+
+def run_gated(job, body, **keys):
+    """A python process that runs `body` only once it is a member of `job`."""
+    proc = subprocess.Popen([sys.executable, "-B", "-c", "import sys; sys.stdin.readline()\n" + body],
+                            stdin=subprocess.PIPE, **keys)
+    if not owner.K32.AssignProcessToJobObject(job, int(proc._handle)):
+        proc.kill()
+        raise OSError("the fixture could not be put in its job")
+    proc.stdin.write(b"go\n")
+    proc.stdin.flush()
+    return proc
+
+
+def run_tether(job, repo, *argv, **keys):
+    """`tether.py <argv>` as a member of `job`, its standard input closed behind the gate."""
+    body = "sys.path.insert(0, %r); import tether; sys.exit(tether.main(%r))" % (
+        HERE, [argv[0], "--root", repo, *argv[1:]])
+    keys.setdefault("env", derive_scrubbed_env())
+    return run_gated(job, body, cwd=repo, **keys)
+
+
+def check_until(test, bound_s):
+    """Whether `test()` came true inside the bound."""
+    limit = time.monotonic() + bound_s
+    while not test():
+        if time.monotonic() >= limit:
+            return False
+        time.sleep(0.2)
+    return True
+
+
+def build_tether_repo(root, mode="reap", bound=12, tick=1, grace=3):
+    """A git repository with a conf of its own and no registry yet."""
+    subprocess.run(["git", "init", "-q", root], capture_output=True, timeout=60, env=derive_scrubbed_env())
+    with open(os.path.join(root, ".process-monitor.conf"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(TETHER_CONF % (mode, bound, tick, grace))
+    return root
+
+
+def build_tether_with(old, new):
+    """`tether.py` with one line changed, compiled under its own path so that its imports resolve."""
+    path = os.path.join(HERE, "tether.py")
+    with open(path, encoding="utf-8") as fh:
+        source = fh.read()
+    if source.count(old) != 1:
+        raise AssertionError("tether.py holds %r %d times, so its removal shows nothing"
+                             % (old, source.count(old)))
+    module = types.ModuleType("tether_with")
+    module.__file__ = path
+    exec(compile(source.replace(old, new), path, "exec"), module.__dict__)
+    return module
+
+
+def read_conf_answer(text):
+    with build_scratch_dir() as tmp:
+        with open(os.path.join(tmp, ".process-monitor.conf"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        try:
+            return tether.read_owner_conf(tmp)["mode"]
+        except tether.TetherRefused as exc:
+            return "refused " + next(iter(re.findall("PROCMON_[A-Z_]+", str(exc))), "")
+
+
+def test_owner_conf_is_never_defaulted():
+    """Unit 3 AC3: each refused row names its key, equality of the bound arithmetic among them."""
+    good = TETHER_CONF % ("report", 120, 20, 40)
+    with open(os.path.join(HERE, "process-monitor.template.conf"), encoding="utf-8") as fh:
+        shipped = fh.read()
+    rows = (shipped, good, good.split("\n", 1)[1], TETHER_CONF % ("kill", 120, 20, 40),
+            TETHER_CONF % ("report", 120, 0, 40), TETHER_CONF % ("report", 120, "2x", 40),
+            good + 'PROCMON_OWNER_TICK_S="20"\n', TETHER_CONF % ("report", 120, 20, 80))
+    check("test_owner_conf_is_never_defaulted", [read_conf_answer(text) for text in rows],
+          ["report", "report", "refused PROCMON_OWNER_MODE", "refused PROCMON_OWNER_MODE",
+           "refused PROCMON_OWNER_TICK_S", "refused PROCMON_OWNER_TICK_S",
+           "refused PROCMON_OWNER_TICK_S", "refused PROCMON_OWNER_GRACE_S"])
+
+
+SOWN, SSIB, SGONE = "session-own", "session-sibling", "session-gone"
+TETHER_CALLERS = {"watch": ({"own": (100, 10), "session": None}, {1, 3, 4}),
+                  "any": ({"own": None, "session": None}, {3, 4}),
+                  "named": ({"own": None, "session": SSIB}, {2, 3, 4})}
+
+
+def build_tether_table():
+    """`(verdicts, rows, registry)`: own and sibling alive, a session and a launcher gone, and row 9,
+    which nobody owns."""
+    own, sib = ("call", SOWN, 100, 10), ("call", SSIB, 200, 10)
+    gone, bar = ("session", SGONE, 300, 10), ("launcher", "bar", 400, 10)
+    verdicts = {100: ("FOREIGN", None, "1 no"), 200: ("FOREIGN", None, "1 no"),
+                1: ("LEFTOVER", own, "7d cut off"), 2: ("LEFTOVER", sib, "7d cut off"),
+                3: ("LEFTOVER", gone, "6a gone"), 4: ("LEFTOVER", bar, "6c gone"),
+                5: ("KEPT", ("session", *own[1:]), "7a detached"),
+                6: ("UNSURE", ("session", *own[1:]), "7c a rival"),
+                7: ("KEPT", ("session", *own[1:]), "2 an owner process"),
+                8: ("KEPT", ("session", *own[1:]), "8 its native child 7: 2 an owner process"),
+                9: ("UNSURE", None, "8a unread")}
+    rows = {pid: {"winpid": pid, "image": "x.exe", "start": 10 if pid > 99 else 50} for pid in verdicts}
+    registry = {"blind": [], "launchers": [{"kind": "bar", "pid": 400, "start": 10, "detached": False}],
+                "sessions": [{"session": s, "owner_pid": p, "owner_start": 10}
+                             for s, p in ((SOWN, 100), (SSIB, 200), (SGONE, 300))]}
+    return verdicts, rows, registry
+
+
+def derive_tether_reads(*reads, authority=None, grace=3):
+    """`derive_targets` over reads a second apart: each read is a dict of changes to the table. The
+    confirmed winpids after the last, and the counts."""
+    seen, now = {}, 0
+    for now, (at, change) in enumerate(reads):
+        verdicts, rows, registry = build_tether_table()
+        verdicts.update(change.get("verdicts", {}))
+        for pid in change.get("drop", ()):
+            del verdicts[pid], rows[pid]
+        for pid, start in change.get("starts", {}).items():
+            rows[pid]["start"] = start
+        registry["blind"] = change.get("blind", [])
+        caller = authority or TETHER_CALLERS["watch"][0]
+        targets, seen = tether.derive_targets(verdicts, rows, registry, caller, seen, at, grace)
+        counts = tether.derive_counts(verdicts, rows, registry, caller, seen, at, grace, {}, "report mode")
+    return set(targets), counts
+
+
+def test_tether_targets_need_two_reads_a_grace_apart():
+    """Unit 3 AC5: what stands between two reads that agree confirms nothing."""
+    none, unsure = {}, {"verdicts": {1: ("UNSURE", ("session", SOWN, 100, 10), "7c a rival")}}
+    other = {"verdicts": {1: ("LEFTOVER", ("session", SOWN, 100, 10), "6a gone")}}
+    rows = [((0, none), (3, none)), ((0, none),), ((0, none), (2, none)),
+            ((0, none), (2, unsure), (3, none)), ((0, other), (3, none)),
+            ((0, {"starts": {1: 51}}), (3, none)), ((0, none), (2, {"blind": ["x"]}), (3, none))]
+    check("test_tether_targets_need_two_reads_a_grace_apart",
+          [1 in derive_tether_reads(*reads)[0] for reads in rows],
+          [True, False, False, False, False, False, False])
+
+
+def test_tether_acts_inside_its_authority():
+    """Unit 3 AC6: each caller's owners, the sum in every case, and null figures under a blind entry."""
+    got, want = [], []
+    for authority, targets in TETHER_CALLERS.values():
+        confirmed, counts = derive_tether_reads((0, {}), (3, {}), authority=authority)
+        own = authority["own"] is not None
+        got.append((confirmed, counts["found"],
+                    counts["found"] == counts["ended"] + counts["kept"] + counts["unsure"],
+                    counts["unsure"] == len(counts["unsure_names"]), counts["kept"]))
+        want.append((targets, len(targets) + 2 * own + 1, True, True, int(own)))
+    blind = derive_tether_reads((0, {}), (3, {"blind": ["x"]}))[1]
+    check("test_tether_acts_inside_its_authority",
+          (got, [blind[k] for k in ("found", "ended", "kept", "unsure")]), (want, [None] * 4))
+
+
+def test_tether_counts_an_unowned_unsure_row():
+    """Unit 3 AC20: counted at a read a grace later, under every caller, and never a target."""
+    got = []
+    for authority in (a for a, _targets in TETHER_CALLERS.values()):
+        for reads in (((0, {}),), ((0, {}), (3, {}))):
+            targets, counts = derive_tether_reads(*reads, authority=authority)
+            got.append((9 in targets, [(n["owner"], n["why"]) for n in counts["unsure_names"]
+                                       if n["winpid"] == 9]))
+    gone = {"drop": (9,)}
+    live = {"verdicts": {9: ("LIVE", ("session", SOWN, 100, 10), "3 live")}}
+    foreign = {"verdicts": {9: ("FOREIGN", None, "1 no")}}
+    left = {"verdicts": {9: ("LEFTOVER", ("call", SOWN, 100, 10), "7d cut off")}}
+    for reads in (((0, {}), (3, gone)), ((0, {}), (3, live)), ((0, {}), (3, foreign)),
+                  ((0, {}), (2, {"blind": ["x"]}), (3, {})), ((0, {}), (1, live), (3, {}))):
+        targets, counts = derive_tether_reads(*reads)
+        got.append((9 in targets, [n for n in counts["unsure_names"] if n["winpid"] == 9]))
+    lent = [9 in derive_tether_reads(*reads)[0]
+            for reads in (((0, {}), (2, left), (4, left)), ((0, {}), (2, left), (5, left)))]
+    check("test_tether_counts_an_unowned_unsure_row", (got, lent),
+          ([(False, []), (False, [("", "8a unread")])] * 3 + [(False, [])] * 5, [False, True]))
+
+
+def test_tether_order_puts_git_first():
+    """Unit 3 AC9, pure: the outer git, the inner one, the rest youngest first; and held under a git
+    that is no target."""
+    rows = {pid: {"winpid": pid, "image": image} for pid, image in (
+        (1, "bash.exe"), (2, "git.exe"), (3, "bash.exe"), (4, "git.exe"), (5, "sleep.exe"))}
+    edges = {1: set(), 2: {1}, 3: {2}, 4: {3}, 5: {3}}
+    targets = {pid: (pid * 10, None) for pid in rows}
+    held = {pid: t for pid, t in targets.items() if pid != 2}
+    check("test_tether_order_puts_git_first",
+          (tether.derive_order(targets, rows, edges), tether.derive_order(held, rows, edges),
+           tether.derive_order(held, {p: r for p, r in rows.items() if p != 2}, edges)),
+          (([2, 4, 5, 3, 1], set()), ([1], {3, 4, 5}), ([4, 5, 3, 1], set())))
+
+
+def build_idle_tree(job, depth=1):
+    """A chain of idle python processes, as the first one's Popen and `{winpid: start}`."""
+    body = ("import os, subprocess, sys, time; n = int(os.environ['IDLE']); print(os.getpid(), flush=True); "
+            "n > 1 and subprocess.Popen([sys.executable, '-c', os.environ['IDLE_BODY']], "
+            "env=dict(os.environ, IDLE=str(n - 1)), stdin=subprocess.DEVNULL); time.sleep(300)")
+    proc = run_gated(job, body, stdout=subprocess.PIPE,
+                     env=derive_scrubbed_env(IDLE=str(depth), IDLE_BODY=body))
+    pids = [int(proc.stdout.readline()) for _ in range(depth)]
+    rows = {r["winpid"]: r["start"] for r in owner.read_process_table()}
+    return proc, {pid: rows[pid] for pid in pids}
+
+
+def run_end_once(module, targets, verdict="LEFTOVER", blind=(), who="x"):
+    """`module.run_end` over a judgement that answers one verdict for every target."""
+    judge = lambda: ({pid: (verdict, who, "") for pid in targets}, {}, list(blind))
+    return module.run_end({pid: (start, "x") for pid, start in targets.items()}, judge)
+
+
+def check_listed(pid, start):
+    return any(r["winpid"] == pid and r["start"] == start for r in owner.read_process_table())
+
+
+def test_tether_ends_through_one_handle():
+    """Unit 3 AC7 and AC8, live: a start off by one, then each second judgement that is not the first,
+    end nothing; and each is red in a copy without its comparison."""
+    if os.name != "nt":
+        print("  SKIP test_tether_ends_through_one_handle (Windows handles)")
+        return
+    reread = "elif start is None or pin.read_start() != start:"
+    again = "if blind or got[0] != owner.LEFTOVER or got[1] != who:"
+    job, got, broken = build_kill_job(), [], []
+    try:
+        proc, one = build_idle_tree(job)
+        pid, start = next(iter(one.items()))
+        handles = []
+        import ctypes
+        count = ctypes.c_ulong()
+        for module, keys, shift in ((tether, {}, 1), (tether, {"verdict": "LIVE"}, 0),
+                                    (tether, {"verdict": "UNSURE"}, 0), (tether, {"who": "y"}, 0),
+                                    (tether, {"blind": ["x"]}, 0)):
+            owner.K32.GetProcessHandleCount(ctypes.c_void_p(-1), ctypes.byref(count))
+            handles.append(count.value)
+            got.append((run_end_once(module, {pid: start + shift}, **keys)["outcomes"][pid],
+                        check_listed(pid, start)))
+        owner.K32.GetProcessHandleCount(ctypes.c_void_p(-1), ctypes.byref(count))
+        for copy, keys, shift in (
+                (build_tether_with(again, "if False:"), {"verdict": "LIVE"}, 0),
+                (build_tether_with(reread, "elif False:"), {}, 1)):
+            stub = []
+            copy.PIN = type("Pin", (copy.WindowsPin,), {
+                "run_terminate": lambda self: stub.append(1) or False,
+                "read_start": (lambda self: start + shift) if shift else copy.WindowsPin.read_start})
+            run_end_once(copy, {pid: start + shift}, **keys)
+            broken.append(bool(stub))
+        # The last read before the end, alone: the first answers the recorded start, the next does not.
+        turns = iter((start + 1, start, start))
+        moved = type("Pin", (tether.WindowsPin,), {"read_start": lambda self: next(turns)})
+        saved, tether.PIN = tether.PIN, moved
+        try:
+            got.append((run_end_once(tether, {pid: start + 1})["outcomes"][pid], check_listed(pid, start)))
+        finally:
+            tether.PIN = saved
+        proc.kill()
+        proc.wait(30)
+        _proc, tree = build_idle_tree(job, 3)
+        pids = sorted(tree, key=tree.get)
+        saved, tether.PIN = tether.PIN, type("Pin", (tether.WindowsPin,), {"run_terminate": lambda self: True})
+        settle, reap.SETTLE_S = reap.SETTLE_S, 0
+        try:
+            lied = run_end_once(tether, tree)["outcomes"]
+        finally:
+            tether.PIN, reap.SETTLE_S = saved, settle
+        done = run_end_once(tether, tree)
+        try:
+            refused = run_end_once(tether, {}) and tether.run_end({1}, None)
+        except tether.TetherRefused:
+            refused = "refused"
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_ends_through_one_handle",
+          (got, max(handles[1:] + [count.value]) - handles[1] <= 1, broken, set(lied.values()),
+           done["outcomes"], done["order"], [check_listed(p, tree[p]) for p in pids], refused),
+          ([("reused", True)] + [("changed", True)] * 4 + [("reused", True)], True, [True, True],
+           {"survivor"}, dict.fromkeys(tree, "ended"), pids[::-1], [False] * 3, "refused"))
+
+
+def test_tether_holds_a_hook_under_its_git():
+    """Unit 3 AC9, live: the real git over an alias that sleeps. Held while git is no target; git goes
+    first when it is one."""
+    if os.name != "nt" or not shutil.which("git"):
+        print("  SKIP test_tether_holds_a_hook_under_its_git (Windows with git only)")
+        return
+    job, seen = build_kill_job(), []
+    try:
+        with build_scratch_dir() as tmp:
+            repo = build_tether_repo(os.path.join(tmp, "r"))
+            host = run_gated(job, "import subprocess\nsubprocess.run(['git', '-c', 'alias.z=!sleep 300; :', 'z'])",
+                             cwd=repo, env=derive_scrubbed_env(), stdout=subprocess.DEVNULL)
+
+            def read_tree():
+                rows = {r["winpid"]: r for r in owner.read_process_table()}
+                idents, _blind = owner.read_identities(list(rows.values()))
+                edges = owner.build_owner_edges(list(rows.values()), idents)
+                mine = {p: rows[p] for p in rows if host.pid in owner.scan_kin(p, edges)
+                        and rows[p]["image"].lower() != owner.CONSOLE_HOST}
+                return mine, edges
+
+            check_until(lambda: any(r["image"] == "sleep.exe" for r in read_tree()[0].values()), 30)
+            mine, edges = read_tree()
+            gits = {p for p, r in mine.items() if tether.check_git_image(r["image"])}
+            sleeps = {p: mine[p]["start"] for p in mine if mine[p]["image"] == "sleep.exe"}
+            for pids in (set(mine) - gits, set(mine)):
+                targets = {p: (mine[p]["start"], "x") for p in pids}
+                judge = lambda: ({p: ("LEFTOVER", "x", "") for p in mine}, edges, [])
+                report = tether.run_end(targets, judge)
+                seen.append((set(report["outcomes"].values()),
+                             [check_listed(p, s) for p, s in sleeps.items()],
+                             bool(report["order"]) and report["order"][0] in gits))
+            host.wait(30)
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_holds_a_hook_under_its_git",
+          (bool(gits), len(sleeps), seen[0], seen[1][0] <= {"ended", "already gone"}, seen[1][1:]),
+          (True, 1, ({"held by git"}, [True], False), True, ([False], True)))
+
+
+def build_owned_host(job, repo, session):
+    """A fixture owner of `session` in `job`, with one idle child that carries its names."""
+    body = ("import os, subprocess\nenv = dict(os.environ, CLAUDE_PID=str(os.getpid()), "
+            "CLAUDE_CODE_SESSION_ID=%r)\np = subprocess.Popen([sys.executable, '-c', "
+            "'import time; time.sleep(300)'], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)\n"
+            "print(p.pid, flush=True)\nsys.stdin.readline()\n" % session)
+    host = run_gated(job, body, cwd=repo, env=derive_scrubbed_env(), stdout=subprocess.PIPE)
+    pid = int(host.stdout.readline())
+    rows = {r["winpid"]: r["start"] for r in owner.read_process_table()}
+    made = run_tether(job, repo, "register", "--session", session, "--pid", str(host.pid),
+                      stderr=subprocess.DEVNULL)
+    return host, (pid, rows[pid]), made.wait(60)
+
+
+def test_tether_watcher_outlives_its_owner():
+    """Unit 3 AC10 and AC11, live: of two watchers of one owner one is left; with both ended, the watcher
+    of a second session ends what the first owner left and nothing of its own; and it goes on past the
+    end of its own owner, ends what that left, and removes every record."""
+    if os.name != "nt":
+        print("  SKIP test_tether_watcher_outlives_its_owner (Windows fixtures)")
+        return
+    one, two = "session-one", "session-two"
+    job, quiet = build_kill_job(), {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    try:
+        with build_scratch_dir() as tmp:
+            repo = build_tether_repo(os.path.join(tmp, "r"))
+            home = os.path.join(repo, ".git", "procmon")
+            host1, kid1, rc1 = build_owned_host(job, repo, one)
+            host2, kid2, rc2 = build_owned_host(job, repo, two)
+            pair = [run_tether(job, repo, "watch", "--session", one, **quiet) for _ in range(2)]
+            alone = check_until(lambda: sum(p.poll() is None for p in pair) == 1, 30)
+            for proc in pair:
+                proc.kill()
+            last = run_tether(job, repo, "watch", "--session", two, **quiet)
+            beat = os.path.join(home, "watch", two + ".json")
+            beats = check_until(lambda: os.path.exists(beat), 30)
+            host1.kill()
+            ended = check_until(lambda: not check_listed(*kid1), 30)
+            spared = check_listed(*kid2)
+            host2.kill()
+            ended2 = check_until(lambda: not check_listed(*kid2), 30)
+            status = last.wait(60)
+            left = sorted(os.listdir(os.path.join(home, "sessions")) + os.listdir(os.path.join(home, "watch")))
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_watcher_outlives_its_owner",
+          ((rc1, rc2), alone, beats, ended, spared, ended2, status, left),
+          ((0, 0), True, True, True, True, True, 0, []))
+
+
+def test_tether_starts_its_watcher_detached():
+    """Unit 3 AC12, live: the caller's pipe ends at once, and the watcher has no live parent, stands in
+    the registry and carries no owner key. It goes when its job does."""
+    if os.name != "nt":
+        print("  SKIP test_tether_starts_its_watcher_detached (Windows parameters)")
+        return
+    job, got = build_kill_job(), {}
+    try:
+        with build_scratch_dir() as tmp:
+            repo = build_tether_repo(os.path.join(tmp, "r"), "report")
+            home = os.path.realpath(os.path.join(repo, ".git", "procmon"))
+            host, _kid, _rc = build_owned_host(job, repo, SA)
+            env = derive_scrubbed_env(CLAUDE_PID=str(host.pid), CLAUDE_CODE_SESSION_ID=SA,
+                                      **{owner.OWNERS_ENV: "bar:1:1"})
+            made = run_tether(job, repo, "register", "--watch", env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT)
+            beat = os.path.join(home, "watch", SA + ".json")
+            out = made.communicate(timeout=60)[0]  # ends only when nobody holds the pipe
+            check_until(lambda: os.path.exists(beat), 30)
+            held = tether.read_record(beat) or {}
+            rows = {r["winpid"]: r for r in owner.read_process_table()}
+            row = rows.get(held.get("pid"), {"start": None, "win_ppid": None})
+            source, _path, cwd, names = owner.read_windows_identity(held.get("pid", 0), row["start"])
+            got = (made.returncode, "REFUSED" in out.decode("utf-8", "replace"), source,
+                   os.path.normcase(cwd) == os.path.normcase(home), names, row["win_ppid"] in rows)
+            host.kill()
+            check_until(lambda: not os.path.exists(beat), 2)
+            owner.K32.CloseHandle(job)
+            job = None
+            check_until(lambda: not check_listed(held.get("pid"), row["start"]), 20)
+    finally:
+        if job:
+            owner.K32.CloseHandle(job)
+    check("test_tether_starts_its_watcher_detached", got,
+          (0, False, "windows", True, (None, None, []), False))
+
+
+def test_tether_logs_what_it_ended():
+    """Unit 3 AC13: one sweep line per target, one health line per owner, no command line, the cap, and
+    a verifying read that raises."""
+    if os.name != "nt":
+        print("  SKIP test_tether_logs_what_it_ended (Windows handles)")
+        return
+    job = build_kill_job()
+    try:
+        with build_scratch_dir() as home:
+            fixtures = [build_idle_tree(job) for _ in range(3)]
+            targets = {pid: start for _proc, one in fixtures for pid, start in one.items()}
+            denied = list(targets)[2]
+            table = {pid: {"image": "python.exe"} for pid in targets}
+
+            class Refused(tether.WindowsPin):
+                def __init__(self, pid):
+                    super().__init__(pid)
+                    self.failure = "denied" if pid == denied else self.failure
+
+            log, sweeps = os.path.join(home, "health.log"), os.path.join(home, "sweeps.log")
+            saved, tether.PIN = tether.PIN, Refused
+            try:
+                report = run_end_once(tether, targets)
+            finally:
+                tether.PIN = saved
+            who = ("call", SA, 1, 2)
+            tether.write_outcomes(home, log, {p: (s, who) for p, s in targets.items()}, table, report)
+            with open(sweeps, encoding="utf-8") as fh:
+                swept = [line.rstrip("\n").split("\t") for line in fh]
+            with open(log, encoding="utf-8") as fh:
+                health = [line.rstrip("\n").split("\t")[1:] for line in fh]
+            with open(sweeps, "w", encoding="utf-8", newline="\n") as fh:
+                fh.writelines("%d\n" % n for n in range(tether.SWEEP_LOG_CAP_LINES))
+            tether.add_sweep_line(home, "x")
+            with open(sweeps, encoding="utf-8") as fh:
+                capped = fh.read().splitlines()
+            last, read, calls = {denied: targets[denied]}, owner.read_process_table, []
+
+            def read_once():
+                calls.append(1)
+                if len(calls) > 1:
+                    raise owner.OwnerRefused("staged")
+                return read()
+
+            owner.read_process_table = read_once
+            try:
+                unread = run_end_once(tether, last)["outcomes"]
+            finally:
+                owner.read_process_table = read
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_logs_what_it_ended",
+          (sorted(line[5] for line in swept), {line[1] for line in swept}, {len(line) for line in swept},
+           health, (len(capped), capped[0]), unread),
+          (["denied", "ended", "ended"], {"call:%s:1:2" % SA}, {6},
+           [["tether", "tree-killed", "owner call:%s:1:2 denied 1 ended 2 unpinned 0" % SA]],
+           (tether.SWEEP_LOG_CAP_LINES // 2 + 1, str(tether.SWEEP_LOG_CAP_LINES // 2)), {denied: "unverified"}))
+
+
+def test_tether_status_names_every_state():
+    """Unit 3 AC15: a fresh heartbeat alone answers 0, and no state prints the word that means nothing
+    was wrong."""
+    table = {1: {"start": 10}, 2: {"start": 20}}
+    record = {"session": SA, "owner_pid": 1, "owner_start": 10, "registered": 0}
+    beat = {"owner": "session:%s:1:10" % SA, "pid": 2, "start": 20, "at": 990, "tick": 20, "mode": "reap",
+            "found": 0, "ended": 0, "kept": 0, "unsure": 0, "unsure_names": [], "ended_total": 0,
+            "blind": [], "exiting": False}
+    blind = dict(beat, blind=["git-bash: staged"], found=None)
+    got, text = [], ""
+    for beats in ([beat], [dict(beat, at=900)], [dict(beat, start=21)], [], [blind]):
+        lines, code = tether.render_status({"sessions": [record], "launchers": [], "blind": []}, beats,
+                                           table, 1000, 20)
+        text += "\n".join(lines)
+        got.append((code, re.findall("heartbeat ([a-z]+)", lines[0])))
+    young = tether.render_status({"sessions": [dict(record, registered=950)], "launchers": [], "blind": []},
+                                 [], table, 1000, 20)[1]
+    check("test_tether_status_names_every_state",
+          (got, young, "clean" in text.lower(), "git-bash: staged" in text, SA in text),
+          ([(0, ["fresh"]), (1, ["stale"]), (1, ["stale"]), (1, ["missing"]), (1, ["blind"])], 0, False,
+           True, True))
 
 
 if __name__ == "__main__":
