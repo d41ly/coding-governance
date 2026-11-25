@@ -1,0 +1,86 @@
+---
+slug: aTetheredBrood
+node: a
+opened: 2026-11-25
+streams: tooling
+roster: TOOL
+ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7
+authorized-by: prompt
+status: OPEN
+---
+
+# aTetheredBrood — every process gov-launched work starts is owned, and ends when its owner ends
+
+## The problem this build exists to solve
+
+Agent sessions, role agents, gate bars and hooks working under gov leave processes running after the
+work that started them has ended, and the `process-monitor` kit, the session hook, the gate runner's
+own cleanup and the guards do not stop it. On node a on 2026-11-25 the monitor reported no orphan
+while hundreds of parentless `tail` processes were alive. This build fixes the cause and the class:
+gov prevents the idioms that leak, attributes what gov-launched work starts to its owner, ends an
+ended owner's tree within a declared bound, and says what it cannot attribute. The prompt and its
+brief are in `prompts/`.
+
+## Expected improvements
+
+- A wait loop no longer leaves a process per iteration: it is refused with the replacement named.
+- A killed session, stopped task, bar or lander leaves no tree behind past the declared bound.
+- A monitor that cannot see reads as blind, never as clean.
+
+## Detriments if this is not built
+
+- Leftovers accumulate by the hundred until somebody notices and stops them by hand.
+- The monitor keeps reporting a clean machine over them.
+
+## Build-level rules
+
+- **Classification (M2)**: seven units, MISSING at open, Tier-2 for 2 to 5, which attribute, kill, refuse or launch.
+- **Safety outranks cleanup**: a kill needs positive evidence of a gov owner and of that owner's end; when unsure, report and leave it.
+- No process of this machine is ended by the work except fixtures the run itself started.
+- `tools/loop/position.py`, `tools/memory-tree/routed_commits.py` and the worktree and branch of `dBoundRoles` are not touched; the diff to `tools/hooks/scratch-guard.js` stays small.
+- No full bar while another session's bar or lander is running on node a, and no gate ceiling changes.
+- No spec audit: not declared; the cue, two or more units, is carried to the wrap-up.
+
+## Parked decisions
+
+None.
+
+<!-- roster:units -->
+
+| # | Unit | Mechanism |
+|---|---|---|
+| 1 | `TOOL-aTetheredBrood-1` | a leak catalogue: one minimal fixture per leak shape, run against the live process table, with the idiom scan over gov's own scripts; one gate leg |
+| 2 | `TOOL-aTetheredBrood-2` | owner attribution: a process names its owner (session, call, gate bar, lander, driver) from what it inherited, after its parent died and whatever its command line says |
+| 3 | `TOOL-aTetheredBrood-3` | end-of-owner cleanup: a dead owner's tree ends within the declared bound, each member re-identified by pid and start time through the handle that kills it, and a watcher that outlives the owner runs it |
+| 4 | `TOOL-aTetheredBrood-4` | the refusal and the replacement: a bounded wait helper, and the leaking idioms refused before they run for the main loop and every agent |
+| 5 | `TOOL-aTetheredBrood-5` | gov's launchers own what they launch: the gate runner, the lander and the unattended driver publish an owner token, so a stopped bar or lander is cleaned up like a session |
+| 6 | `TOOL-aTetheredBrood-6` | the truth a session reads: found, reaped and named unattributable counts add up, and a blind or failing monitor says so |
+| 7 | `TOOL-aTetheredBrood-7` | adoption, docs and the re-judged backlog rows: help pages, kit READMEs, adopter steps and fragments, the soak, and the open rows of aReapedSpinner and aReapedTicket about process cleanup |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node a · opened 2026-11-25 · streams tooling
+ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 2 bound to this build, across 2 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
