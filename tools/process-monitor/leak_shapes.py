@@ -1609,6 +1609,8 @@ def build_parser():
 def main(argv):
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace", newline="\n")
+    for name in [n for n in os.environ if n.startswith("GIT_")]:
+        del os.environ[name]  # a hook's own repository names would move every git this run asks
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.no_cleanup and not (args.shape or args.worker):
