@@ -9,6 +9,7 @@
 | [2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-build-TOOL-aTetheredBrood-5-1-acceptance-ledger.md](../build/2026-11-25-build-TOOL-aTetheredBrood-5-1-acceptance-ledger.md) | journal | — |
 | [2026-11-25-build-TOOL-aTetheredBrood-5-hookkill.py](../build/2026-11-25-build-TOOL-aTetheredBrood-5-hookkill.py) | journal | — |
+| [2026-11-25-build-TOOL-aTetheredBrood-5-widen-3.md](../build/2026-11-25-build-TOOL-aTetheredBrood-5-widen-3.md) | widen | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-4-revision-brief.md) | research | TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-6 |
