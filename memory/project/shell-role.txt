@@ -49,7 +49,7 @@ tools/gate-lint/fork-count.sh	344	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seede
 tools/govkit/census.test.sh	241	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/hooks/agent-cap.test.sh	728	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/hooks/format-guard.test.sh	598	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-36
-tools/hooks/scratch-guard.test.sh	1445	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
+tools/hooks/scratch-guard.test.sh	1655	0e553d00cfd79d95fc95a814fc8c04cd79247385	widened:2026-11-25-build-TOOL-aTetheredBrood-4-widen-2
 tools/lexicon/adopt-lexicon.sh	473	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/envelope.sh	12	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/extract-arms.sh	57	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

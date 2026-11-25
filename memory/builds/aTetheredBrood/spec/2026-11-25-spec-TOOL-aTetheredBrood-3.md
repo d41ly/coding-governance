@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-3 — end-of-owner cleanup: a watcher that outlives its owner ends what the owner left, through handles that cannot name another process
 
-**Status:** SPECCED · rev-1 · 2026-11-25 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 2
+**Status:** SPECCED · rev-2 · 2026-11-25 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
+| [2026-11-25-prompt-TOOL-aTetheredBrood-3-1-spec-writer.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-3-1-spec-writer.md) | journal | — |
+| [2026-11-25-prompt-TOOL-aTetheredBrood-3-revision-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-3-revision-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -47,7 +49,8 @@ cannot prove, and it says so.
 - **S9** — `register --watch` starts the watcher detached, with no owner key in its environment and
   nothing of the caller's held open. Observed by AC12.
 - **S10** — The counts. `found = ended + kept + unsure`, and every unsure process is named with its
-  reason. A blind read has no counts at all. Observed by AC6 and AC14.
+  reason. An `UNSURE` process with no owner is counted and named by every caller and ended by none. A
+  blind read has no counts at all. Observed by AC6, AC14 and AC20.
 - **S11** — The logs: one line per target with an outcome in `sweeps.log`, capped, and one `tree-killed`
   health line per owner per pass through `reap.py#add_health_event`. Observed by AC13.
 - **S12** — `status`: each registered owner, its heartbeat's age and figures, and every blind reason. It
@@ -57,6 +60,10 @@ cannot prove, and it says so.
 - **S14** — The arms of §7 live in `tools/process-monitor/selftest.py`, and `tether.py` joins the guard
   of the leg that runs it: the `process-monitor census selftest` row of `tools/govkit/registry.toml`,
   with `tools/gate-legs.json` rendered from it. No ceiling moves. Observed by AC17.
+- **S15** — The kit carries the `resolve_bash_py` block once, in `owner.py`. The suite's own copy goes and
+  the suite imports `scan_bash` from `owner`, as `TOOL-dWitnessedBar-57` S7 did for the memory-tree kit.
+  Every reader and every copy named in §4, "The one bash block", still resolves. Observed by AC18 and
+  AC19.
 
 ## 3. Non-goals (OUT)
 
@@ -73,7 +80,7 @@ cannot prove, and it says so.
 
 ### Edges
 
-- **consumes-from** `TOOL-aTetheredBrood-2` — `read_process_table`, `read_identities` with its blind list, `derive_ownership`, `read_registry`, its three states of an owner and `build_owner_edges`; without the last the git order of §4 cannot be kept
+- **consumes-from** `TOOL-aTetheredBrood-2` — `read_process_table`, `read_identities` with its blind list, `derive_ownership` with its final verdicts, `read_registry`'s dict of `sessions`, `launchers` and `blind`, `derive_owner_state` over a table keyed on winpid, the edges dict of `build_owner_edges`, the shapes `SESSION_SHAPE` and `KIND_SHAPE`, and `scan_bash`; without the edges the git order of §4 cannot be kept
 - **hands-off** `TOOL-aTetheredBrood-1` — the verbs, the registry layout and `sweeps.log`, which its live runner drives and reads
 - **hands-off** `TOOL-aTetheredBrood-5` — the launcher form of `register`, the chain it prints and its watcher rule, and the order that ends no process git started while that git is alive
 - **hands-off** `TOOL-aTetheredBrood-6` — the detached start of the watcher, the heartbeat's keys and its freshness rule
@@ -83,8 +90,9 @@ cannot prove, and it says so.
 
 ### Where the code was read
 
-At `c48afa90e`, whose product files equal the base. Every other figure is PINNED to
-`2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md`, "Candidates" and "What an orphan still carries".
+At `c48afa90e`, whose product files equal the base, and `owner.py` as unit 2 landed it, at `0e553d00c`.
+Every other figure is PINNED to `2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md`, "Candidates" and
+"What an orphan still carries".
 
 - `tools/process-monitor/reap.py#run_kill` takes a mapping and refuses a bare set, because a flattened
   type once made the caller's own session a target. `run_end` keeps that rule.
@@ -95,6 +103,23 @@ At `c48afa90e`, whose product files equal the base. Every other figure is PINNED
   failure. The registry is `procmon/` beside the file it names, so there is no second derivation.
 - `tools/process-monitor/scope.py#read_roots` holds the conf's value rule: one assignment, a quoted value
   ends at its matching quote, `#` opens a comment only after whitespace.
+- `owner.py#read_process_table` answers a list of rows and raises `OwnerRefused`, never empty.
+  `owner.py#derive_owner_state` takes the dict `{winpid: row}`, so `tether.py` keys the list once per read.
+- `owner.py#read_registry` answers one dict of `sessions`, `launchers` and `blind`. An absent `procmon/`,
+  an absent `sessions/` and an absent `launchers/` are each one `blind` line. It reads only names ending
+  `.json`, and a record whose `owner_start` or `start` is no integer is a `blind` line too.
+- `owner.py#build_owner_edges` answers one dict alone, winpid to its set of live parent winpids.
+  `owner.py#scan_kin` walks it.
+- `owner.py#derive_ownership` answers `(verdict, owner, reason)`. `owner` is None,
+  `("session", id, pid, start)`, `("call", id, pid, start)` or `("launcher", kind, pid, start)`. It adds
+  `registry["blind"]` to its `blind` argument itself.
+- Its closing order is step 1, step 2, step 3, step 2 again, each stub, step 4. The second step 2 lets
+  what the join found kept or unsure protect what stands under it. A row the join kept says
+  `kept by rule 2 or 5` and not which.
+- A stub takes its native child's final verdict and owner, and its reason opens
+  `8 its native child <pid>: `. Of several children it takes the one earliest in the order `UNSURE`,
+  `LIVE`, `KEPT`, `FOREIGN`, `LEFTOVER`. Step 1 does not reach a stub, so a `LEFTOVER` stub can have a
+  start of None.
 - Probed by this writer on node a on 2026-11-25, PINNED, over one child of the probe: after
   `TerminateProcess` the child is in no ToolHelp snapshot even while a handle to it is held, and
   `GetProcessTimes` on that handle still answers its creation time. So the verifying read needs no
@@ -103,8 +128,8 @@ At `c48afa90e`, whose product files equal the base. Every other figure is PINNED
 ### The registry
 
 `<git-common-dir>/procmon/`, as I2 states. Every file is written to a temporary name in its own folder
-and renamed over. A rename refused because a reader holds the file is tried again for one second, then
-reported on stderr.
+that does not end `.json`, so `read_registry` never reads a half-written one, and renamed over. A rename
+refused because a reader holds the file is tried again for one second, then reported on stderr.
 
 | File | Keys |
 |---|---|
@@ -118,18 +143,23 @@ reported on stderr.
 would drop the old pair, and everything the killed process left would read `FOREIGN` for good. So a
 registration whose current record names another owner process first renames that record to the
 archived name. Every file under `sessions/` is one record, and a
-record is known by its pair of `session` and `owner_pid`, as unit 2 matches it, never by its file name.
-`register` makes the folders, because unit 2's `read_registry` calls an absent registry blind.
+record is known by its pair of `session` and `owner_pid`, and among equal pairs by its `owner_start`, as
+unit 2 matches it, never by its file name. `register` makes `procmon/`, `sessions/`, `launchers/` and
+`watch/` in either form, because `read_registry` names each of the first three as blind while it is
+absent.
 
 **The session form.** `register [--session <id>] [--pid <n>]` defaults to `CLAUDE_CODE_SESSION_ID`
-and `CLAUDE_PID`. The id must be a UUID, as unit 2 reads it, so it cannot name another folder and an
-id no row could match is never an owner. The pid must be in the process table, and its start and
-image are read there, never taken from the caller. Registering the same owner again rewrites the
-same record.
+and `CLAUDE_PID`. The id must match `owner.py#SESSION_SHAPE` whole, `[A-Za-z0-9_-]{8,64}`, which is
+imported and not spelled again. That is the shape unit 2 keeps from an environment and accepts in a
+record, so an id no row could match is never an owner. It admits no separator, no dot and no colon, so
+an id of it cannot name another folder, an archived record or a launcher's heartbeat. The pid must be in
+the process table with a start that can be read, since a record without one is blind to every reader.
+Its start and image are read there, never taken from the caller. Registering the same owner again
+rewrites the same record.
 
 **The launcher form.** `register --launcher <kind> --pid <n> [--detached]`, the kind matching
-`[a-z][a-z-]*`. It prints one line: the owner chain it inherited, then `;` where that is not empty,
-then `<kind>:<pid>:<start>`. The chain's environment name and its parser are unit 2's, settled by unit
+`owner.py#KIND_SHAPE`, `[a-z][a-z-]*`, and the pid read as in the session form. It prints one line: the
+owner chain it inherited, then `;` where that is not empty, then `<kind>:<pid>:<start>`. The chain's environment name and its parser are unit 2's, settled by unit
 5's F1, and are imported. An inherited chain that is not of the grammar is dropped and said on stderr.
 It starts a watcher for the launcher when it is detached, or when the caller's environment names no
 registered session whose owner is alive and whose heartbeat is fresh.
@@ -157,48 +187,57 @@ refusal's line. The conf is read at every tick, so a changed mode needs no resta
 | `sweep` | the same |
 | `sweep --session <id>` | the same, and that session |
 
-A verdict belongs to the record its row's own pair or chain element matches. "Gone" is unit 2's `GONE`:
-no such pid, or that pid with another readable start. An unreadable start is not gone. Every other
-verdict is out of the caller's authority, whatever it is. So a watcher never ends anything
-of a live session other than its own. A `/clear` gives one harness process a second session id, which
+A verdict belongs to the record its own `owner` names: the pair and start of a `session` or a `call`, the
+kind, pid and start of a `launcher`. So a joined row belongs to the owner of the leftover it stands
+under, and a stub to its child's. "Gone" is unit 2's `GONE`, asked of `derive_owner_state` over
+`{winpid: row}`: no such pid, or that pid with another readable start. An unreadable start is `UNKNOWN`
+and is not gone. Every other verdict is out of the caller's authority, whatever it is, and a verdict
+whose `owner` is None is in no caller's to end. So a watcher never ends anything of a live session other than
+its own. A `/clear` gives one harness process a second session id, which
 is why the first row speaks of the owner process and not of the id.
 
 `derive_targets(verdicts, rows, registry, authority, seen, now, grace)` returns the confirmed targets
-and the new `seen`. `seen` maps `(winpid, start)` to the owner and the monotonic time of the first read
-that said `LEFTOVER`. An entry leaves it when a read says anything else, names another owner, or is
-blind. A target is confirmed when its entry is a grace old. `sweep` takes two reads and sleeps the grace
+and the new `seen`. `registry` is `read_registry`'s dict. `seen` maps `(winpid, start)` to the owner and
+the monotonic time of the first read that said `LEFTOVER`. The owner is unit 2's tuple, compared whole,
+so a `call` that becomes a `session` when its owner ends waits its grace from that end. An entry leaves it when a read says anything else, names another owner, or is
+blind. A target is confirmed when its entry is a grace old. `seen` also holds each `UNSURE` row whose owner
+is None, its entry's owner None, under the same rule. Such an entry is for the counts and is never a
+target, and a row that then reads `LEFTOVER` names another owner and starts its grace anew. `sweep` takes two reads and sleeps the grace
 between them. `sweep --dry-run` takes one, names what it would confirm, and says that it waited for
 nothing.
 
 ### The end
 
 `run_end(targets, judge)` takes the mapping `winpid -> (start, owner)` and a function that reads the
-table, the identities and the registry again and answers verdicts with the live parent edges. It
+table, the identities and the registry again. That function answers the verdicts, the edges dict of
+`build_owner_edges`, and the `blind` lines of the identities and of the registry as one list. `run_end`
 refuses a bare list or set. One pass:
 
 1. **Pin.** Open one handle per target: `PROCESS_TERMINATE`, `PROCESS_QUERY_LIMITED_INFORMATION` and
    `SYNCHRONIZE`. A refused open is `denied`, and an open that finds no such pid is `already gone`.
 2. **Re-identify.** Read the creation time through the handle. One that differs from the recorded start
-   is `reused`: the handle is closed and the target is dropped.
+   is `reused`: the handle is closed and the target is dropped. A recorded start of None, which a stub can
+   carry, equals no creation time and is dropped the same way.
 3. **Judge again, with the handles held.** An open handle keeps its pid from being given away, so a
    read by pid in this step is a read of the pinned process. This is what makes the identity read
    through the one handle true for a Git Bash process too, whose environment is readable only in
    `/proc`. One `judge()` serves the whole batch, because one Git Bash start per target would put a
-   burst of 911 past the bound. Its edges are `owner.py#build_owner_edges`. A target no longer
-   `LEFTOVER` of the same owner is `changed` and dropped. A blind answer drops them all.
+   burst of 911 past the bound. The verdict compared is the final one, after the second step 2, the
+   stubs and step 4. A target no longer `LEFTOVER` of the same owner is `changed` and dropped. A blind
+   answer drops them all, and so does a `judge` that raises `OwnerRefused`.
 4. **Order.** Youngest first, by start. A child is never older than its parent, so this puts every
    descendant before its ancestor without a walk, and a cycle in the edges cannot stall it.
 5. **Git goes first.** On Git for Windows a hook ended by `TerminateProcess` reads as success to the git
    that waits on it, so ending a hook first lands an ungated push
    (`memory/gotchas/signal-killed-hook-reads-as-success.md`, and unit 5's measurement over six exit
    codes). Targets whose image is `git`, `git.exe` or opens with `git-` are ended before all others,
-   oldest first, each waited on. A target with a live git among its ancestors, over the edges of step 3,
-   is ended only when every such git was ended in this pass. Otherwise it is `held by git`. The rule is
+   oldest first, each waited on. A target with a live git among its ancestors, `owner.py#scan_kin` over
+   the edges of step 3, is ended only when every such git was ended in this pass. Otherwise it is `held by git`. The rule is
    applied on every platform.
 6. **End.** Immediately before each end: the handle must not be signalled, else the target is
    `already gone`; then the creation time is read through the handle once more; then
    `TerminateProcess` on that handle with exit code 1. This process and its own ancestors are refused
-   here too, though unit 2 already keeps them.
+   here too, though `derive_ownership` makes none of them `LEFTOVER`.
 7. **Verify.** `read_process_table` is read again until no ended `(winpid, start)` is listed or
    `reap.py#SETTLE_S` passes. One still listed is a `survivor`. A read that raises makes the outcome of
    the whole batch `unverified`, never `ended`.
@@ -215,23 +254,37 @@ node a has no `os.pidfd_open`, so no POSIX end is exercised there.
 
 ### The counts
 
-Over the caller's authority, and over nothing else:
+Over the caller's authority, and over the unowned rows below, and over nothing else:
 
 - `found` is every row whose verdict is `LEFTOVER`, `KEPT` or `UNSURE`, less the rows of unit 2's
   rule 2, told by the reason it gives them: the harness, an owner process and the caller's own chain
-  are leftovers of nobody.
+  are leftovers of nobody. The reason opens `2 `, or it opens so after a stub's
+  `8 its native child <pid>: `. A row the join kept by rule 2 or 5 is counted, since its reason does not
+  say which.
 - `kept` is the `KEPT` rows among them, and `ended` is what step 7 verified in this pass.
 - `unsure` is every other one, each named as `winpid`, `start`, `image`, `owner` and `why`. `why` is
   unit 2's reason for an `UNSURE`, and for a `LEFTOVER` that was not ended one of `in its grace`,
   `report mode`, `dry run`, `denied`, `changed`, `held by git`, `survivor` or `unverified`.
+
+**The unowned rows.** An `UNSURE` row whose owner is None is one nobody can attribute: an environment no
+reader could take, or half of a session pair. It joins `found` and `unsure` of every caller, named with
+an empty `owner` and unit 2's reason, so it never vanishes from every count. No caller may end it. It is
+counted only when it read so at every read for a grace, two reads at least, because a process that
+starts or ends between the two tables of one read reads `UNSURE` once and is no leftover. The memory of
+the first read is the row's entry in `seen`, held by the watcher's process, or by `sweep` between its two
+reads, and written nowhere. So a new watcher counts none for its first grace. `sweep --dry-run` has one
+read, counts none, and its line that says it waited for nothing says how many it read. Every watcher of
+the machine names the same row, so the figures of two heartbeats are never added.
 
 `reused` and `already gone` are no longer found. Under any blind source the four figures are null and
 not zero. No command line and no environment value is ever written, logged or printed.
 
 ### The watcher
 
-One tick: read the conf; read the table; find whether the owner is alive; read identities and
-registry; derive verdicts; `derive_targets`; under `reap`, `run_end`; prune; write the heartbeat.
+One tick: read the conf; read the table; find whether the owner is alive by `derive_owner_state`, where
+`UNKNOWN` is not gone; read identities and registry; derive verdicts; `derive_targets`; under `reap`,
+`run_end`; prune; write the heartbeat. A read is blind when the identities' list or the registry's
+`blind` has a line, and the heartbeat's `blind` holds the lines of both.
 `run_tick` is one tick over injected readers, and `run_watch` is the loop. An exception in a tick
 becomes one `blind` entry naming its class, and the loop goes on.
 
@@ -277,6 +330,31 @@ watcher's parent is gone at once and a walk of the harness's Windows tree does n
 `register`, `sweep` and `status` exit 0 or 1. `sweep` exits 1 on a refusal, a blind source, a survivor,
 a denied open or an unverified batch. `status` exits 1 when a live owner's heartbeat is missing, stale
 or blind, and 0 otherwise.
+
+### The one bash block
+
+`tools/process-monitor/owner.py` and `tools/process-monitor/selftest.py` each carry `resolve_bash_py`.
+`tools/memory-tree/tree_lib.py` is the precedent of one copy for a kit. The suite's block, from its `>>>`
+marker to its `<<<` marker, is replaced where it stood by `from owner import scan_bash  # noqa: E402`, the
+form `tools/memory-tree/corpus_ids.py` uses. `owner.py` does not change. The parity row in
+`tools/lib/resolve-python.test.sh` finds its copies by marker, so it needs no edit.
+
+Every reader of the block in the suite, read at `0e553d00c`:
+
+| Reader | After the import |
+|---|---|
+| `resolve_launcher`, `test_a_failed_shell_read_is_blind`, `test_a_cut_off_process_names_its_owner` | each calls `scan_bash` by name at run time and reads the imported one; the docstring of the first names `owner.py` in place of "above" |
+| `build_owner_without` and the keep-test copy of `test_a_live_ancestor_protects_and_the_tree_joins` | each compiles `owner.py`'s whole source under its real path, so the copy holds its own block |
+| `run_owner` | starts an interpreter that imports `owner` from the kit, and reads nothing of the suite |
+| the throwaway kits of `tools/process-monitor/adopt-process-monitor.test.sh` | one copies the kit whole, so `owner.py` is beside the suite; the others copy named files and neither of these two |
+
+A copy of `tether.py` that an arm or a probe makes is compiled the same way, `__file__` set to the kit's
+own path, so that `import owner` resolves. The block judges the wrong shell by the file that hosts it,
+which stays in this kit's directory. No other tool reads the suite's copy.
+
+The suite's `wrong_shell_at` is one definition the lexicon counts as an offender. With `owner.py` landed
+the tree stands one over `VERB_OFFENDER_PIN`, and without the suite's copy it stands at the pin. So the
+pin is not moved, and a second copy that comes back reds `lexicon naming predicates`.
 
 ### Inventory
 
@@ -351,9 +429,12 @@ Live probes use a conf of bound 12, tick 1 and grace 3.
 
 - **AC1** — When `tether.py register --session <id> --pid <n>` runs for a live fixture process, the
   record holds the six keys with the start and image of the table. A second run for another owner
-  process leaves both records, the first archived. A dead pid, a session `../x`, one that is no UUID
-  and a root outside any repository each exit 1 and leave no new file.
-  Red when: the second registration overwrites the pair, or a refused id reaches a path.
+  process leaves both records, the first archived, and `read_registry` over the result names nothing
+  blind. An id of the shape that is no UUID is accepted. A dead pid, a pid whose start the table
+  answers as None, the sessions `../sessions-x` and `dotted.name`, one of seven characters and one of
+  sixty-five, and a root outside any repository each exit 1 and leave no new file.
+  Red when: the second registration overwrites the pair, a refused id reaches a path, or `launchers/` is
+  absent after a session registered.
 - **AC2** — When `tether.py register --launcher push-main --pid <n>` runs, its one line on stdout is
   `push-main:<n>:<start>`; with a well-formed inherited chain that chain and `;` come before it, and a
   malformed one is dropped with a stderr line. A watcher is started with no session in the environment
@@ -432,14 +513,30 @@ Live probes use a conf of bound 12, tick 1 and grace 3.
   the `ceiling` of `process-monitor census selftest` is unchanged against the base, and
   `python tools/run-gates/leg_factory.py --write` moves no byte of the manifest.
   Red when: the guard omits the module, so a change to it skips the leg that grades it.
+- **AC18** — When `grep -c '^# >>> resolve_bash_py' tools/process-monitor/*.py` runs, it prints 1 for
+  `owner.py` and 0 for every other file, and `VERB_OFFENDER_PIN` in `.lexicon.conf` equals the base's.
+  When `python tools/lexicon/lexicon.py --check` runs with the unit's files in the index, it exits 0.
+  Red when: the suite keeps a copy, which stands one over the pin, or the pin is raised to admit it.
+- **AC19** — When a probe imports `selftest` and `owner` from the kit, `selftest.scan_bash` is
+  `owner.scan_bash`, `selftest.resolve_launcher()[0]` equals `owner.scan_bash()[0]` and is not empty, and
+  `selftest.build_owner_without("rule 1").scan_bash()[0]` equals it too. The same holds in a scratch git
+  repository holding the kit copied whole.
+  Red when: a reader resolves a name the removed block defined, or a copy cannot find `owner.py`.
+- **AC20** — When a probe hands `derive_targets` and `derive_counts` tables with a row that is `UNSURE`
+  with the owner None, the first read counts it nowhere. A read a grace later counts it once in `found`
+  and once in `unsure` under every row of §4's authority table, names it with unit 2's reason, and keeps
+  `found` equal to `ended` plus `kept` plus `unsure`. It is never a target. A row that reads so once and
+  is then gone, `FOREIGN` or `LIVE` is counted at neither read. A blind read between starts its grace
+  anew, and so does a `LEFTOVER` after it, which is confirmed a whole grace after its own first read.
+  Red when: the row is left out of `found`, is counted at its first read, or lends its time to a target.
 
 ## 7. Gates
 
 The close runs these:
 
-`process-monitor census selftest` · `process-monitor wiring` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `kit version markers` · `measure-legs selftest` · `policy fixtures` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary`
+`process-monitor census selftest` · `process-monitor wiring` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `kit version markers` · `measure-legs selftest` · `policy fixtures` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `python resolver (behaviour + inline parity + idiom ban)`
 
-New arm: tools/process-monitor/selftest.py · covers AC3 AC4 AC5 AC6 · the bound arithmetic admitting equality, then the `seen` key losing its start · none
+New arm: tools/process-monitor/selftest.py · covers AC3 AC4 AC5 AC6 AC20 · the bound arithmetic admitting equality, then the `seen` key losing its start, then the unowned row left out of `found` · none
 New arm: tools/process-monitor/selftest.py · covers AC7 AC8 · the creation-time read taken out of `run_end`, which ends the fixture · none
 New arm: tools/process-monitor/selftest.py · covers AC9 · the git-first rule taken out of `derive_order` · none
 New arm: tools/process-monitor/selftest.py · covers AC10 AC11 · a watcher that stops at its owner's end, on a conf of bound 12, tick 1 and grace 3 · none
@@ -473,6 +570,14 @@ New arm: tools/process-monitor/selftest.py · covers AC12 AC13 AC15 · the envir
 ## 9. Revision log
 
 - rev-1 · 2026-11-25 · initial draft.
+- rev-2 · 2026-11-25 · folded `2026-11-25-prompt-TOOL-aTetheredBrood-3-revision-brief`. The session id takes
+  `SESSION_SHAPE` (§4 "The registry", AC1). §3 Edges and §4 state `read_registry`, `build_owner_edges`,
+  `derive_owner_state` and `derive_ownership`'s closing steps as landed, with what follows from them: the
+  four folders, the temporary name, the unreadable start, the owner tuple, the stub's start and reason,
+  and the two blind lists. S15, §4 "The one bash block", AC18 and AC19 take the block's second copy out of
+  the suite. At the coordinator's direction, for the prompt's G4, an `UNSURE` row with no owner is counted
+  and named by every caller and ended by none (S10, §4 "Whose leftovers a caller may act on", "The
+  counts", AC20).
 
 ## 10. Reuse audit
 
@@ -482,7 +587,7 @@ the gate runner's teardown and the unattended ledger act only when their own cod
 `tools/lib/run_tree_kill.py` is a best-effort `taskkill /T` of the caller's own child. The seams
 extended, read in source: `reap.py#add_health_event`, `#resolve_health_log`, `#SETTLE_S` and the verify
 shape of `#check_settled_survivors`; `scope.py#read_roots`, whose value rule becomes `read_conf_value`
-at its second reader; and the mapping rule of `reap.py#run_kill`, which the process-monitor dossier
+at its second reader; `owner.py#scan_bash`, `#scan_kin` and the two shapes, imported; and the mapping rule of `reap.py#run_kill`, which the process-monitor dossier
 names as its affordance. `read_pid_alive` of `tools/lib/owned_scratch.py` answers alive for a reused
 pid, so it is not used. Recall returned `TOOL-aReapedSpinner-4`, whose measurements of `taskkill /T` and
 of group kills stand, `TOOL-dDerivedDocket-28`, and the `unattributable` finding of the closing review
