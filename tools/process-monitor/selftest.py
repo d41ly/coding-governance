@@ -2384,5 +2384,239 @@ def test_tether_status_names_every_state():
            True, True))
 
 
+# ================================================================ the session hook (TOOL-aTetheredBrood-6)
+
+HOOK_SESSION = "session-of-the-hook"
+HOOK_BEAT = {"owner": "session:x:1:1", "start": 1, "at": 0, "tick": 20, "mode": "report", "found": 0,
+             "ended": 0, "kept": 0, "unsure": 0, "unsure_names": [], "ended_total": 0, "blind": [],
+             "exiting": False}
+
+
+class HookFixture:
+    """A repository holding a copy of the hook, a conf from the template, and a `tether.py` and a
+    `reap.py` that are stubs: the one writes a line to `calls`, the other prints nothing."""
+
+    def __init__(self, root, tether="open(sys.argv[0] + '.calls', 'a').write('x')", reap="pass",
+                 declared=True, old="", new=""):
+        self.root, self.kit = root, os.path.join(root, "kit")
+        self.home = os.path.join(root, ".git", "procmon")
+        self.calls = os.path.join(self.kit, "tether.py.calls")
+        self.stamp = os.path.join(root, ".git", "procmon-stamp")
+        subprocess.run(["git", "init", "-q", root], capture_output=True, timeout=60,
+                       env=derive_scrubbed_env())
+        os.makedirs(self.kit)
+        with open(os.path.join(HERE, "procmon-hook.js"), encoding="utf-8") as fh:
+            hook = fh.read()
+        if old and hook.count(old) != 1:
+            raise AssertionError("procmon-hook.js holds %r %d times" % (old, hook.count(old)))
+        self.write_file("procmon-hook.js", hook.replace(old, new) if old else hook)
+        if tether is not None:
+            self.write_file("tether.py", "import sys, time\n%s\n" % tether)
+        self.write_file("reap.py", reap + "\n")
+        with open(os.path.join(HERE, "process-monitor.template.conf"), encoding="utf-8") as fh:
+            conf = fh.read()
+        self.write_file("../.process-monitor.conf",
+                        conf if declared else conf.replace("\nPROCMON_OWNER_", "\n# PROCMON_OWNER_"))
+
+    def write_file(self, name, text, age=0):
+        path = os.path.join(self.kit, *name.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        os.utime(path, (time.time() - age,) * 2)
+
+    def write_beat(self, text, age=0):
+        """A heartbeat, or none under None, beside a session record no younger than a minute."""
+        self.write_file("../.git/procmon/sessions/%s.json" % HOOK_SESSION, "{}", 90)
+        if text is not None:
+            self.write_file("../.git/procmon/watch/%s.json" % HOOK_SESSION, text, age)
+
+    def run_hook(self, event="PostToolUse", **env):
+        """`(exit, stdout, calls of tether.py)` of one run off the throttle."""
+        for path in (self.calls, self.stamp):
+            if os.path.exists(path):
+                os.unlink(path)
+        return self.run_hook_here(event, **env)
+
+    def run_hook_here(self, event="PostToolUse", **env):
+        done = subprocess.run(
+            [shutil.which("node"), os.path.join(self.kit, "procmon-hook.js")], cwd=self.root, timeout=170,
+            input=json.dumps({"hook_event_name": event, "session_id": HOOK_SESSION}).encode("utf-8"),
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=self.derive_env(**env))
+        calls = os.path.getsize(self.calls) if os.path.exists(self.calls) else 0
+        return done.returncode, done.stdout.decode("utf-8", "replace"), calls
+
+    def derive_env(self, **env):
+        return derive_scrubbed_env(**{"CLAUDE_PROJECT_DIR": self.root, "PROCMON_PYTHON": sys.executable,
+                                      **env})
+
+
+def build_beat(names=0, **keys):
+    """A heartbeat's text: a watcher alive as this process, with `names` unsure processes named."""
+    listed = [{"winpid": 4000 + n, "start": 1, "image": "tail.exe", "owner": "",
+               "why": "an older live call could own it"} for n in range(names)]
+    return json.dumps(dict(HOOK_BEAT, pid=os.getpid(), unsure=names, unsure_names=listed, **keys))
+
+
+def test_hook_names_every_heartbeat_state():
+    """Unit 6 AC3: each of the six states is one line naming itself, three of them start a watcher
+    again, and a young session is silent."""
+    gone = subprocess.Popen([sys.executable, "-c", "pass"])
+    gone.wait(60)  # its handle is held, so no other process takes the number
+    dead = dict(json.loads(build_beat()), pid=gone.pid)
+    rows = (("no watcher for this session", None, 0), ("is unreadable", build_beat()[:40], 0),
+            ("is off, by PROCMON_OWNER_MODE", build_beat(mode="off", found=None), 0),
+            ("is stale, its heartbeat 8", build_beat(), 80),
+            ("is stale, its heartbeat", json.dumps(dead), 0),
+            ("BLIND, so nothing was counted or ended: one, two",
+             build_beat(blind=["one", "two"], found=None, ended=None, kept=None), 0))
+    got = []
+    for told, beat, age in rows:
+        with build_scratch_dir() as tmp:
+            fixture = HookFixture(os.path.join(tmp, "r"))
+            fixture.write_beat(beat, age)
+            code, out, calls = fixture.run_hook()
+        got.append((code, out.count("\n"), told in out, out.endswith("; started again\n"), calls,
+                    bool(re.search(r"\bclean\b", out))))
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"))
+        fixture.write_beat(None)
+        os.utime(os.path.join(fixture.home, "sessions", HOOK_SESSION + ".json"))
+        young = fixture.run_hook()
+    lost, seen = (0, 1, True, True, 1, False), (0, 1, True, False, 0, False)
+    check("test_hook_names_every_heartbeat_state", (got, young),
+          ([lost, lost, seen, lost, lost, seen], (0, "", 0)))
+
+
+def test_hook_counts_and_silence():
+    """Unit 6 AC4 and AC5: every unsure process is named or in the number left, figures that do not add
+    up are said so, zeros are silent, and a null figure is not a zero."""
+    with build_scratch_dir() as tmp:
+        fixture, out = HookFixture(os.path.join(tmp, "r")), {}
+        for tag, beat in (("five", build_beat(3, found=5, ended=1, kept=1, ended_total=7)),
+                          ("many", build_beat(12, found=12)),
+                          ("sum", build_beat(3, found=6, ended=1, kept=1)),
+                          ("names", build_beat(0, found=1).replace('"unsure": 0', '"unsure": 1')),
+                          ("past", build_beat(0, ended_total=2)), ("none", build_beat()),
+                          ("null", build_beat(found=None))):
+            fixture.write_beat(beat)
+            code, text, calls = fixture.run_hook()
+            out[tag] = [code, calls] + text.splitlines()
+    say = "process-monitor: "
+    named = ["  unsure %d tail.exe: an older live call could own it" % n for n in range(4000, 4012)]
+    check("test_hook_counts_and_silence",
+          (out["five"], out["many"][:-1], "4 more are left" in out["many"][-1],
+           out["many"][-1].endswith("/kit/tether.py status"), [len(out[t]) for t in ("sum", "names")],
+           ["do not add up" in out[t][2] for t in ("sum", "names")], out["past"][2:], out["none"],
+           (out["null"][:2], len(out["null"]), "is unreadable" in out["null"][2])),
+          ([0, 0, say + "found 5 = ended 1 + kept 1 + unsure 3 (ended since the watcher started: 7, mode "
+            "report)"] + named[:3],
+           [0, 0, say + "found 12 = ended 0 + kept 0 + unsure 12 (ended since the watcher started: 0, mode "
+            "report)"] + named[:8], True, True, [3, 3], [True, True],
+           [say + "found 0 = ended 0 + kept 0 + unsure 0 (ended since the watcher started: 2, mode report)"],
+           [0, 0], ([0, 1], 3, True)))
+
+
+def read_job_total(job):
+    """How many processes were ever in `job`."""
+    import ctypes
+    got = (ctypes.c_ulong * 12)()
+    owner.K32.QueryInformationJobObject(ctypes.c_void_p(job), 1, got, 48, None)
+    return got[9]
+
+
+def test_hook_throttled_path_starts_nothing():
+    """Unit 6 AC2: on the throttle the job counts node alone and nothing is printed; off it, with no
+    python at all, the missing watcher is said."""
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"))
+        fixture.write_beat(None)
+        bare = {"PROCMON_PYTHON": os.path.join(tmp, "no-such-python"), "PATH": ""}
+        total = 1
+        fixture.write_file("../.git/procmon-stamp", "")
+        if os.name == "nt":
+            import ctypes
+            job = build_kill_job()
+            try:
+                # Suspended and with no console, so the job counts node from its start and no console host.
+                proc = subprocess.Popen([shutil.which("node"), os.path.join(fixture.kit, "procmon-hook.js")],
+                                        cwd=tmp, env=fixture.derive_env(**bare), stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=0xC)
+                owner.K32.AssignProcessToJobObject(job, int(proc._handle))
+                ctypes.WinDLL("ntdll").NtResumeProcess(ctypes.c_void_p(int(proc._handle)))
+                payload = json.dumps({"hook_event_name": "PostToolUse", "session_id": HOOK_SESSION})
+                out = proc.communicate(payload.encode("utf-8"), timeout=60)[0]
+                throttled, total = (proc.returncode, out.decode("utf-8", "replace"), 0), read_job_total(job)
+            finally:
+                owner.K32.CloseHandle(job)
+        else:
+            throttled = fixture.run_hook_here(**bare)
+        os.utime(fixture.stamp, (time.time() - 3600,) * 2)
+        code, text, _calls = fixture.run_hook_here(**bare)
+    check("test_hook_throttled_path_starts_nothing",
+          (throttled, total, code, [line for line in text.splitlines() if "no watcher for this" in line]),
+          ((0, "", 0), 1, 0, ["process-monitor: no watcher for this session, so what it leaves behind is "
+                              "not cleaned up; starting it again failed: python did not start (ENOENT)"]))
+
+
+def test_hook_halves_are_independent():
+    """Unit 6 AC6: a `tether.py` that exits 1, hangs or is absent is one line at SessionStart, the census
+    half prints all the same, and the other way round; every exit is 0. The hang runs under a bound of 2 s
+    in a copy, since the shipped bound alone would cost a ninth of this suite's ceiling (PINNED)."""
+    row, boom = "print('ORPHAN x')", "raise SystemExit('boom')"
+    flagged = "process-monitor: 1 process(es) past the declared ceiling and still running:"
+    got = []
+    for tether_py, bound in (("sys.exit('tether: REFUSED: staged')", ""), ("time.sleep(60)", "2000"),
+                             (None, "")):
+        with build_scratch_dir() as tmp:
+            fixture = HookFixture(os.path.join(tmp, "r"), tether_py, row, new="TETHER_BOUND_MS = " + bound,
+                                  old="TETHER_BOUND_MS = 20000" if bound else "")
+            fixture.write_beat(None)
+            started = time.monotonic()
+            code, out, _calls = fixture.run_hook("SessionStart")
+            got.append((code, [line.split("failed: ")[-1] for line in out.splitlines()[:2]],
+                        time.monotonic() - started < 25))
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"), reap=boom)
+        fixture.write_beat(build_beat(0, found=1, kept=1))
+        code, out, calls = fixture.run_hook("SessionStart")
+        got.append((code, calls, [line[:30] for line in out.splitlines() if line.startswith("process-")]))
+    with build_scratch_dir() as tmp:
+        # A throw of the owner half itself is one line, and the census half runs after it.
+        fixture = HookFixture(os.path.join(tmp, "r"), reap=row, old="  const conf = fs.readFileSync(",
+                              new="  const conf = undefined.x(")
+        code, out, _calls = fixture.run_hook()
+        got.append((code, out.splitlines()[:2]))
+    check("test_hook_halves_are_independent", got,
+          [(0, ["tether: REFUSED: staged", flagged], True), (0, ["no answer within 2 s", flagged], True),
+           (0, ["there is no tether.py beside this hook", flagged], True),
+           (0, 1, ["process-monitor: found 1 = end", "process-monitor: could NOT run"]),
+           (0, ["process-monitor: the owner half could NOT run — TypeError", flagged])])
+
+
+def test_hook_undeclared_starts_nothing():
+    """Unit 6 AC7: with no owner key in the conf it is one line at SessionStart, nothing later, no call
+    and no registry. With no valid session id, nothing is registered either, and that is said."""
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"), declared=False)
+        code, out, calls = fixture.run_hook("SessionStart")
+        later = fixture.run_hook()
+        made = os.path.exists(fixture.home)
+    check("test_hook_undeclared_starts_nothing",
+          (code, out.count("\n"), "the owner cleanup is undeclared" in out, calls, later, made),
+          (0, 1, True, 0, (0, "", 0), False))
+
+
+def test_unattributable_counts_what_it_says():
+    """Unit 6 AC8: every row in no closure with no live parent, whatever its command line."""
+    rows = [build_row(20, 1, "/usr/bin/tail -f x"),               # parentless, with a command line
+            build_row(21, 1, None),                               # parentless, with none
+            build_row(22, 20, "/usr/bin/sleep 5", age=500.0),     # its parent is younger than it
+            build_row(23, 20, "/usr/bin/cat", age=50.0),          # under a live parent out of scope
+            build_row(24, 1, "/c/projects/gov/x/bash.exe")]       # a parentless declared root
+    held = scope.derive_scope(rows, ROOTS)[1]
+    check("test_unattributable_counts_what_it_says", (held["in_scope"], held["unattributable"]), (1, 3))
+
+
 if __name__ == "__main__":
     sys.exit(main())

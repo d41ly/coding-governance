@@ -206,7 +206,7 @@ def derive_scope(rows, roots, self_chain=()):
         "in_scope": len(scope),
         "killable": sum(1 for v in scope.values() if v["killable"]),
         "unattributable": sum(1 for r in rows
-                              if r["winpid"] not in scope and not r.get("command")),
+                              if r["winpid"] not in scope and not edges[r["winpid"]]),
         "dropped_edges": dropped,
         "unmapped_msys_parents": unmapped,
     }
