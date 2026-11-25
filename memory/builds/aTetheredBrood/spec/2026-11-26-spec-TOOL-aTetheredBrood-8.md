@@ -75,7 +75,7 @@ them, and ended only processes it had started.
 `trap '' HUP` is the first line of the body. A shell that ignores a signal passes that on to what it
 starts, so `find` ignores it too. Staged through `BASH_ENV`, a DEBUG trap that sends the shell a signal at
 a named command gave, over the landed body, exit 256 for HUP at `n=0` and at `find`. With the trap both
-reads answered 14 rows. TERM gave 3840 before and after, which is the control that the stage sends.
+reads answered 14 rows (PINNED). TERM gave 3840 before and after, which is the control that the stage sends.
 
 What stays open: a HUP between the start of the shell and its first line, and one to Git's wrapper
 process. The read is then blind and the next tick reads again, as today.
