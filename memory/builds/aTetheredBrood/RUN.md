@@ -51,3 +51,7 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-25T19:52:21Z dispatch · item 71a540bf TOOL-aTetheredBrood-5 · reason tools/lib/launcher-owner.sh tools/lib/resolve-python.test.sh tools/push-main.sh tools/push-main.test.sh .githooks/pre-push .githooks/pre-push.test.sh tools/run-gates/post-merge.sh tools/run-gates/run-gates.evidence.test.sh memory/project/shell-role.txt memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-5.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-5-1-acceptance-ledger.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-5-hookkill.py
 
 2026-11-25T19:52:56Z dispatch · item 71a540bf TOOL-aTetheredBrood-6 · reason tools/process-monitor/procmon-hook.js tools/process-monitor/scope.py tools/process-monitor/reap.py tools/process-monitor/selftest.py memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-6-1-acceptance-ledger.md
+
+2026-11-25T19:56:10Z brief · item TOOL-aTetheredBrood-5 · reason 94d320743202 memory/builds/aTetheredBrood/prompts/2026-11-25-prompt-TOOL-aTetheredBrood-5-1-builder.md
+
+2026-11-25T19:56:12Z brief · item TOOL-aTetheredBrood-6 · reason 500784de110a memory/builds/aTetheredBrood/prompts/2026-11-25-prompt-TOOL-aTetheredBrood-6-1-builder.md
