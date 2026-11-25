@@ -1970,6 +1970,245 @@ check_free_line "KICK-dKeptSession-43 AC1 echo x > f at a skipped item pointer a
 check_free_line "KICK-dKeptSession-43 AC2 git commit at a skipped item pointer admits with the unarmed line" item-skipped read-only-probes 'git commit -m x' "exit 0" 'scratch-guard: actions.free unarmed — item pointer skipped: no loop kit position.py resolves in this tree'
 check_free_line "KICK-dKeptSession-43 AC3 a malformed item pointer refuses, naming the line" item-malformed read-only-probes 'echo x > f' "exit 2" 'the actions.free arm threw' 'item pointer malformed: item — ???'
 
+# ---- TOOL-aTetheredBrood-4: the leak rows of leak-rows.js and the wait that replaces them ---------
+# Two drivers print `ok   <name>` and `FAIL <name>` lines, read by check_leak_lines, which reds on any
+# other number of them than it was told, so a driver that died reads as a failure. The node driver
+# asks checkLeak the two tables, then a copy of leak-rows.js per removed step, and each copy must
+# answer its table WRONG: the removed steps are the arms' seen-red, re-observed on every run. WHAT
+# THIS DOES NOT CHECK: the rows over real usage, which is the transcript count of the build's record;
+# and wait.py on POSIX beyond what this host is.
+sglk="$TMP/sglk"; mkdir -p "$sglk/breaks" "$sglk/lone" "$sglk/throws" "$sglk/uncalled"
+SG_PM=process-monitor
+SG_PM_DIR=$(resolve_kit_dir "$TESTPY" "$SG_PM" wait.py "$HERE") || exit 2
+# check_leak_lines <file> <want> <name> — counts a driver's lines into pass and fail
+check_leak_lines() {
+  local line got=0
+  while IFS= read -r line; do
+    case $line in
+      'ok   '*) pass=$((pass+1)); got=$((got+1)); printf '%s\n' "${line%$'\r'}" ;;
+      'FAIL '*) fail=$((fail+1)); got=$((got+1)); printf '%s\n' "${line%$'\r'}" ;;
+    esac
+  done < "$1"
+  [ "$got" = "$2" ] || { echo "FAIL $3: $got verdict lines, want $2"; head -c 600 "$1"; fail=$((fail+1)); }
+}
+node - "$HERE" "$sglk/breaks" > "$sglk/table.out" 2>&1 <<'LEAKJS'
+const fs = require('fs')
+const path = require('path')
+const [hooks, breaks] = process.argv.slice(2)
+const sg = require(path.join(hooks, 'scratch-guard.js'))
+const src = path.join(hooks, 'leak-rows.js')
+const hits = [
+  ['for i in $(seq 1 20); do read -t 0.2 < <(tail -f /dev/null); done', 'R1'],
+  ['read -t 5 < <(sleep 60)', 'R1'],
+  ['mapfile -t a < <(while true; do sleep 1; done)', 'R1'],
+  ["timeout 60 bash -c 'read -t 1 < <(tail -f /dev/null)'", 'R1'],
+  ['tail -f x | grep -m1 hit', 'R2'],
+  ['coproc tail -f /dev/null; echo ok', 'R2'],
+  ['setsid tail -f x > o &', 'R2'],
+  ["bash -c 'tail -f x'", 'R2'],
+  ['timeout 5 tail -f x & tail -f y', 'R2'],
+  ["bash -c \"bash -c 'tail -f x'\"", 'R2'],
+  ['coproc W { tail -f x; }', 'R2'],
+  ['read < <(until false; do :; done)', 'R1'],
+]
+const misses = [
+  'timeout 590 tail -f x',
+  "timeout 60 bash -c 'tail -f x | grep -m1 y'",
+  'tail --pid=42 -f x',
+  'tail -n 5 x',
+  'echo setsid tail -f x',
+  "echo 'tail -f x'",
+  'cat <<EOF\ntail -f x\nread < <(tail -f x)\nEOF',
+  'ls # tail -f x; read < <(tail -f x)',
+  'diff <(sort a) <(sort b)',
+  'while read -r l; do echo "$l"; done < <(grep x y)',
+  'read x < <(sleep 1; echo done)',
+  'head -1 < <(yes)',
+  'sleep 300 &',
+  'nohup sleep 300 &',
+  'read < <(while true; do ls && break; done)',
+  "echo bash -c 'read < <(tail -f x)'",
+]
+const both = 'tail -f x; read < <(sleep 5)'
+const renderVerdict = (ok, name, why) => console.log(`${ok ? 'ok  ' : 'FAIL'} TOOL-aTetheredBrood-4 ${name}${ok ? '' : ': ' + why}`)
+const scanWrong = (m) => {
+  const out = []
+  for (const [c, row] of hits) { const g = m.checkLeak(c, sg); if (!g || g.row !== row) out.push(`${c} -> ${g && g.row}`) }
+  for (const c of misses) { const g = m.checkLeak(c, sg); if (g) out.push(`${c} -> ${g.row}`) }
+  const g = m.checkLeak(both, sg)
+  if (!g || g.row !== 'R1') out.push(`both rows -> ${g && g.row}`)
+  return out
+}
+const real = require(src)
+for (const [c, row] of hits) { const g = real.checkLeak(c, sg); renderVerdict(g && g.row === row, `AC1 ${c} -> ${row}`, g && g.row) }
+for (const c of misses) { const g = real.checkLeak(c, sg); renderVerdict(!g, `AC2 ${JSON.stringify(c)} -> null`, g && g.row) }
+const g = real.checkLeak(both, sg)
+renderVerdict(g && g.row === 'R1' && g.text === 'sleep 5', 'AC3 both rows, the R2 text first -> R1', g && g.row)
+renderVerdict(real.scanLeaks(both, sg).map((h) => h.row).join() === 'R2,R1', 'AC3 scanLeaks answers both', 'not R2,R1')
+const text = fs.readFileSync(src, 'utf8')
+const steps = {
+  'the substitution scan': ['const out = scanSubstitutions(text, sg).map(', 'const out = [].map('],
+  'the coproc step': ['(coproc|setsid)$', '(coprocX|setsid)$'],
+  'the -c recursion': ['const bodies = depth < 2 ?', 'const bodies = depth < 0 ?'],
+  'the quoted-text view': ['return sg.buildCommandView(text).replace(', 'return text.replace('],
+  'the comment cut': [".replace(/(^|[\\s;&|()<>])#[^\\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))", ''],
+  'the timeout test': ["some((c) => c.head === 'timeouX')", 'some(() => false)'],
+  'the row order': ["hits.find((h) => h.row === 'R1') || hits[0]", 'hits[0]'],
+}
+let k = 0
+for (const [name, [from, to]] of Object.entries(steps)) {
+  const n = text.split(from).length - 1
+  const copy = path.join(breaks, `b${k++}.js`)
+  fs.writeFileSync(copy, text.replace(from, () => to), 'utf8')
+  const wrong = n === 1 ? scanWrong(require(copy)) : []
+  renderVerdict(wrong.length > 0, `AC1-AC3 red twin: with ${name} removed a table answers wrong`, n === 1 ? 'every row still answers right' : `the step's text stands ${n} times`)
+}
+LEAKJS
+check_leak_lines "$sglk/table.out" 37 "TOOL-aTetheredBrood-4 AC1-AC3"
+
+# ---- AC4 AC5 AC6: the hook driven end to end; a copy with the call removed, one with no file, one --
+# ---- whose checkLeak throws. write_roles absent, so a role agent's payload meets no role index -----
+SG_LEAK='for i in $(seq 1 20); do read -t 0.2 < <(tail -f /dev/null); done'
+write_roles absent
+run_role_bash "TOOL-aTetheredBrood-4 AC4 the main loop's R1 -> deny naming the row, the text and wait.py" 2 'any;;Row R1;;`tail -f /dev/null`;;/wait.py" --bound <seconds> --exists' - Bash "$SG_LEAK"
+cp "$TMP/err" "$sglk/deny"
+run_role_bash "TOOL-aTetheredBrood-4 AC4 a role no index holds -> deny" 2 "any;;Row R1" no-such-role Bash "$SG_LEAK"
+run_role_bash "TOOL-aTetheredBrood-4 AC5 the main loop's tail -f -> deny naming R2" 2 "any;;Row R2" - Bash 'tail -f x.log'
+run_role_bash "TOOL-aTetheredBrood-4 AC5 PowerShell: the main loop's R1 -> allow, stderr EMPTY" 0 empty - PowerShell "$SG_LEAK"
+run_role_bash "TOOL-aTetheredBrood-4 AC5 PowerShell: the main loop's R2 -> allow, stderr EMPTY" 0 empty - PowerShell 'tail -f x.log'
+write_gate_manifest kit/gate-legs.json
+run_role_bash "TOOL-aTetheredBrood-4 AC5 a role agent's tail -f -> deny naming P1" 2 "any;;P1 tail follow" gov-builder Bash 'tail -f x.log'
+if grep -q 'Row R2' "$TMP/err"; then echo "FAIL TOOL-aTetheredBrood-4 AC5 a role agent's tail -f names R2 too"; fail=$((fail+1))
+else echo "ok   TOOL-aTetheredBrood-4 AC5 a role agent's tail -f names P1 alone"; pass=$((pass+1)); fi
+write_roles absent
+rm -rf "$SGWT/kit"
+cp "$HOOK" "$sglk/lone/scratch-guard.js"; cp "$HOOK" "$sglk/throws/scratch-guard.js"
+printf "exports.checkLeak = () => { throw new Error('planted') }\n" > "$sglk/throws/leak-rows.js"
+cp "$HERE/leak-rows.js" "$sglk/uncalled/leak-rows.js"
+sed "s|require('./leak-rows.js').checkLeak(|(() => null)(|" "$HOOK" > "$sglk/uncalled/scratch-guard.js"
+sg_hook=$HOOK
+HOOK="$sglk/lone/scratch-guard.js"
+run_role_bash "TOOL-aTetheredBrood-4 AC6 no leak-rows.js beside the hook -> allow, stderr EMPTY" 0 empty - Bash "$SG_LEAK"
+HOOK="$sglk/throws/scratch-guard.js"
+run_role_bash "TOOL-aTetheredBrood-4 AC6 a checkLeak that throws -> allow, stderr EMPTY" 0 empty - Bash "$SG_LEAK"
+HOOK="$sglk/uncalled/scratch-guard.js"
+run_role_bash "TOOL-aTetheredBrood-4 AC4 red twin: the call removed from main -> the payload is admitted" 0 empty - Bash "$SG_LEAK"
+HOOK=$sg_hook
+if cmp -s "$HOOK" "$sglk/uncalled/scratch-guard.js"; then echo "FAIL TOOL-aTetheredBrood-4 AC4 red twin: the edit changed nothing"; fail=$((fail+1))
+else echo "ok   TOOL-aTetheredBrood-4 AC4 red twin: the edit removed the call"; pass=$((pass+1)); fi
+
+# ---- AC7: the file scan over every tracked shell file, a planted third line, no file, an absent one
+git -C "$ROOT" ls-files -z -- '*.sh' '.githooks' > "$sglk/shells"
+sglk_n=$(tr -cd '\0' < "$sglk/shells" | wc -c)
+(cd "$ROOT" && xargs -0 node "$HERE/leak-rows.js" --scan < "$sglk/shells") > "$sglk/scan" 2>&1
+sglk_rc=$?
+if [ "$sglk_rc" = 0 ] && [ "$sglk_n" -gt 0 ] && [ ! -s "$sglk/scan" ]; then echo "ok   TOOL-aTetheredBrood-4 AC7 --scan over $sglk_n tracked shell files is clean"; pass=$((pass+1))
+else echo "FAIL TOOL-aTetheredBrood-4 AC7 --scan over $sglk_n tracked shell files (exit $sglk_rc)"; head -5 "$sglk/scan"; fail=$((fail+1)); fi
+printf '#!/usr/bin/env bash\n# a comment\n%s\n' "$SG_LEAK" > "$sglk/planted.sh"
+sglk_out=$(cd "$sglk" && node "$HERE/leak-rows.js" --scan planted.sh); sglk_rc=$?
+case "$sglk_rc $sglk_out" in
+  '1 planted.sh:3: R1 tail -f /dev/null'*) echo "ok   TOOL-aTetheredBrood-4 AC7 a planted third line exits 1 naming file and 3"; pass=$((pass+1)) ;;
+  *) echo "FAIL TOOL-aTetheredBrood-4 AC7 a planted third line: exit $sglk_rc, $sglk_out"; fail=$((fail+1)) ;;
+esac
+node "$HERE/leak-rows.js" --scan > /dev/null 2>&1; sglk_rc=$?
+node "$HERE/leak-rows.js" --scan "$sglk/absent.sh" > /dev/null 2>&1; sglk_rc="$sglk_rc $?"
+if [ "$sglk_rc" = "2 2" ]; then echo "ok   TOOL-aTetheredBrood-4 AC7 no file and an absent file each exit 2"; pass=$((pass+1))
+else echo "FAIL TOOL-aTetheredBrood-4 AC7 no file and an absent file: exits $sglk_rc, want 2 2"; fail=$((fail+1)); fi
+
+# ---- AC8 to AC12: wait.py as a process, and the kit row. Its children are read by the process-monitor kit's ---
+# ---- census, whose command-condition row is the control: that child IS seen before the bound ------
+"$TESTPY" - "$SG_PM_DIR" "$sglk" "$sglk/deny" "$HERE/kit.toml" > "$sglk/wait.out" 2>&1 <<'WAITPY'
+import pathlib
+import shlex
+import subprocess
+import sys
+import threading
+import time
+import tomllib
+
+kit, tmp, deny, kit_toml = sys.argv[1:5]
+tmp = pathlib.Path(tmp)
+sys.path.insert(0, kit)
+import census
+
+WAIT = [sys.executable, str(pathlib.Path(kit) / "wait.py")]
+
+
+def render_verdict(ok, name, why=""):
+    print("%s TOOL-aTetheredBrood-4 %s%s" % ("ok  " if ok else "FAIL", name, "" if ok else ": %s" % why), flush=True)
+
+
+def run_timed(args):
+    start = time.monotonic()
+    r = subprocess.run(WAIT + args, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+    return r.returncode, time.monotonic() - start
+
+
+def scan_children(pid):
+    rows, _ = census.scan_processes()
+    return [(r["winpid"], r["command"] or "") for r in rows if r["win_ppid"] == pid and "conhost" not in (r["command"] or "").lower()]
+
+
+def write_later(path, *parts):
+    def write_parts():
+        for wait, text in parts:
+            time.sleep(wait)
+            with open(path, "a", encoding="utf-8", newline="") as fh:
+                fh.write(text)
+    t = threading.Thread(target=write_parts)
+    t.start()
+    return t
+
+
+t = write_later(tmp / "made", (1, "x"))
+rc, took = run_timed(["--bound", "5", "--exists", str(tmp / "made")])
+t.join()
+render_verdict(rc == 0 and took < 3, "AC8 --exists meets a file made after 1 s", (rc, took))
+t = write_later(tmp / "half", (0.5, "line one\nPA"), (2, "SS"))
+rc, took = run_timed(["--bound", "10", "--matches", str(tmp / "half"), "PASS|FAIL"])
+t.join()
+render_verdict(rc == 0 and took >= 2.4, "AC8 --matches meets a line written in two halves, after the second", (rc, took))
+rc, took = run_timed(["--bound", "2", "--exists", str(tmp / "absent")])
+render_verdict(rc == 124 and 2 <= took < 4, "AC9 an absent file exits 124 at the bound", (rc, took))
+made = str(tmp / "made")
+for name, args in (("no --bound", ["--exists", made]), ("--bound 0", ["--bound", "0", "--exists", made]),
+                   ("--bound inf", ["--bound", "inf", "--exists", made]),
+                   ("two conditions", ["--bound", "9", "--exists", made, "--matches", made, "x"]),
+                   ("no condition", ["--bound", "9"])):
+    rc, took = run_timed(args)
+    render_verdict(rc == 2 and took < 3, "AC9 %s exits 2 at once" % name, (rc, took))
+p = subprocess.Popen(WAIT + ["--bound", "120", "--exists", str(tmp / "absent")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+time.sleep(1)
+kids, alive = scan_children(p.pid), p.poll() is None
+p.kill()
+p.wait()
+render_verdict(alive and not kids, "AC10 a file wait holds no child but conhost", (alive, kids))
+p = subprocess.Popen(WAIT + ["--bound", "20", "--", sys.executable, "-c", "import time; time.sleep(120)"],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+time.sleep(1)
+kids, alive = scan_children(p.pid), p.poll() is None
+rc = p.wait(timeout=60)
+time.sleep(1)
+now = {r[0] for r in scan_children(p.pid)}
+render_verdict(alive and len(kids) >= 1, "AC10 control: a command wait's child is seen before the bound", (alive, kids))
+render_verdict(rc == 124 and kids and not now & {k[0] for k in kids}, "AC10 the command exits 124 and its child is gone 1 s later", (rc, kids, now))
+lines = [ln.strip() for ln in open(deny, encoding="utf-8") if "/wait.py\"" in ln]
+(tmp / "held").write_text("ready\n", encoding="utf-8")
+for ln in lines:
+    ln = ln.replace("<seconds>", "5").replace("<file>", '"%s"' % (tmp / "held").as_posix()).replace("<regex>", "ready")
+    ln = ln.replace("<command that exits 0 when it is time>", '"%s" -c pass' % pathlib.Path(sys.executable).as_posix())
+    argv = shlex.split(ln)
+    rc = subprocess.run([sys.executable] + argv[1:], stdin=subprocess.DEVNULL, capture_output=True, timeout=60).returncode
+    render_verdict(rc == 0 and pathlib.Path(argv[1]).is_file(), "AC11 the refusal's line runs: %s" % " ".join(argv[4:6]), rc)
+render_verdict(len(lines) == 3, "AC11 the refusal prints three wait.py lines", len(lines))
+with open(kit_toml, "rb") as fh:
+    files = {f["include"][0]: f for f in tomllib.load(fh)["files"]}
+row, hook = files.get("leak-rows.js", {}), files["scratch-guard.js"]
+render_verdict(row.get("role") == "engine" and row.get("to", "").rpartition("/")[0] == hook["to"].rpartition("/")[0],
+               "AC12 one [[files]] row ships leak-rows.js beside the hook", row)
+WAITPY
+check_leak_lines "$sglk/wait.out" 16 "TOOL-aTetheredBrood-4 AC8-AC12"
+
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. An arm stranded
 # past an early exit is invisible to grep and to a reader; only the total moves. Lower it in a
@@ -2023,8 +2262,10 @@ n=$((pass+fail))
 # 3 for AC4, 4 for AC6 and 2 for AC7), counted by hand under the same rule.
 # 433 = 430 + the 3 check_free_line rows KICK-dKeptSession-43 added (1 each for AC1, AC2 and AC3),
 # counted by hand under the same rule.
+# 500 = 433 + the 67 TOOL-aTetheredBrood-4 added (37 of the node driver, 11 of the hook's arms, 3 of the
+# file scan and 16 of the wait driver), counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=433
+FLOOR_ASSERTIONS=500
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

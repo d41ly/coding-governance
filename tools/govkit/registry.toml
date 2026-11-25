@@ -1229,6 +1229,8 @@ guard = [
   "{prefix}/unattended/unattended.sh",
   "skills/session-kickoff/",
   "{prefix}/policy/",
+  "{prefix}/process-monitor/census.py",
+  "{prefix}/process-monitor/wait.py",
 ]
 chunk = "selftests"
 subject = "kit"

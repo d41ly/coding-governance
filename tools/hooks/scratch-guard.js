@@ -154,7 +154,9 @@
  * poll through a script, an interpreter, a function or an alias, a short `sleep` in a `for` loop, a
  * `sleep` under a shorter `timeout`, a file named like a follow option without `--`, or PowerShell's
  * own wait cmdlets, and they refuse a backgrounded poll too. It stops forgetting, not evasion, and
- * the push-boundary bar is still the guarantee.
+ * the push-boundary bar is still the guarantee. Directly after this arm, on a Bash payload of any
+ * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
+ * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
  *
  * THE FIFTH CHECK: `actions.free` (KICK-dKeptSession-8). Every write, commit, push or spawn belongs to
  * the item in flight. On an Edit, Write, MultiEdit or NotebookEdit the write gate admitted, and on a
@@ -2371,6 +2373,18 @@ function main() {
     process.exit(2)
   }
   if (gate && gate.witness) process.stderr.write(`scratch-guard: ${gate.witness}\n`)
+  // The leak rows (TOOL-aTetheredBrood-4), for every caller and after the role-gate arm, so a role
+  // agent's following tail still reads P1. FAILS OPEN beside neighbours that fail closed: a fault in it
+  // may not block a call, and the suite holds it to refusing. The functions are PASSED because
+  // module.exports is assigned after main runs.
+  let leak = null
+  try {
+    if (data.tool_name === 'Bash') leak = require('./leak-rows.js').checkLeak(cmd, { buildCommandView, scanCommandHeads, checkPollWait })
+  } catch { leak = null }
+  if (leak) {
+    process.stderr.write(leak.instead)
+    process.exit(2)
+  }
   // The actions.free arm (KICK-dKeptSession-8 S6), after the role-gate arm admits and before the
   // boundary step, so a refused act starts no boundary verb. Armed, it FAILS CLOSED.
   runFreeAction(data)
