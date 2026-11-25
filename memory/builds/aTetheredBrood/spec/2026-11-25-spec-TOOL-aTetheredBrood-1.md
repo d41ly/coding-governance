@@ -16,6 +16,7 @@
 | [2026-11-25-build-TOOL-aTetheredBrood-1-widen-1.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-widen-1.md) | widen | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-1-builder.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-1-builder.md) | journal | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-2-spec-writer.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-2-spec-writer.md) | journal | — |
+| [2026-11-25-prompt-TOOL-aTetheredBrood-1-3-builder.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-3-builder.md) | journal | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md) | research | TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-revision-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-revision-brief.md) | research | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md) | research | TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
