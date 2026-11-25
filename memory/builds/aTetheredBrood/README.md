@@ -69,11 +69,11 @@ ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTeth
 | [TOOL-aTetheredBrood-3 — end-of-owner cleanup: a watcher that outlives its owner ends what the owner left, through handles that cannot name another process](spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md) | 2 | 2 | CLOSED | rev-2 | 2026-11-25 |
 | [TOOL-aTetheredBrood-5 — gov's launchers own what they launch: the lander, the pre-push hook and the post-merge bar each declare themselves an owner](spec/2026-11-25-spec-TOOL-aTetheredBrood-5.md) | 3 | 2 | CLOSED | rev-2 | 2026-11-25 |
 | [TOOL-aTetheredBrood-6 — the truth a session reads: the hook starts the watcher, reports its heartbeat, and the unattributable count is the population its documents describe](spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md) | 3 | 1 | CLOSED | rev-2 | 2026-11-25 |
-| [TOOL-aTetheredBrood-1 — the leak catalogue: every leak shape as one fixture, run live under an independent oracle, on one gate leg](spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md) | 4 | 1 | SPECCED | rev-3 | 2026-11-25 |
+| [TOOL-aTetheredBrood-1 — the leak catalogue: every leak shape as one fixture, run live under an independent oracle, on one gate leg](spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md) | 4 | 1 | CLOSED | rev-3 | 2026-11-26 |
 | [TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work](spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md) | 5 | 2 | SPECCED | rev-1 | 2026-11-25 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 3 record folder(s).
+Records: 34 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 

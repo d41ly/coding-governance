@@ -33,6 +33,12 @@ role = "project-owned"
 include = ["selftest.py"]
 role = "project-owned"
 
+# THE LEAK CATALOGUE IS GOV'S, withheld the same way: its scan grades gov's own scripts and its live run
+# needs the run-gates kit beside it. Its leg is an `[[exempt_leg]]` row too. TOOL-aTetheredBrood-1.
+[[files]]
+include = ["leak_shapes.py"]
+role = "project-owned"
+
 # The conf is the ADOPTER'S to write and this kit may not create it: the roots are that adopter's
 # own paths and a seeded conf carrying a placeholder root is worse than an absent one, because it
 # looks configured. Shipped as a template the adopter copies and edits, never as the live file.

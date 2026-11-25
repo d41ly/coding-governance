@@ -76,6 +76,7 @@
       "kit-placeholders self-test",
       "kit/dogfood doc parity",
       "layer dependencies (the core never depends on an expansion)",
+      "leak shapes (every leftover ends within its bound)",
       "leg ceilings clear their evidenced maximum",
       "leg-factory selftest",
       "lexicon naming predicates",

@@ -1,12 +1,13 @@
 # TOOL-aTetheredBrood-1 — the leak catalogue: every leak shape as one fixture, run live under an independent oracle, on one gate leg
 
-**Status:** SPECCED · rev-3 · 2026-11-25 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 4
+**Status:** CLOSED · rev-3 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md) | research | TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 |
+| [2026-11-25-build-TOOL-aTetheredBrood-1-2-acceptance-ledger.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-2-acceptance-ledger.md) | journal | — |
 | [2026-11-25-build-TOOL-aTetheredBrood-1-counts.py](../build/2026-11-25-build-TOOL-aTetheredBrood-1-counts.py) | research | — |
 | [2026-11-25-build-TOOL-aTetheredBrood-1-disposition-1.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-disposition-1.md) | disposition | — |
 | [2026-11-25-build-TOOL-aTetheredBrood-1-leaklab.py](../build/2026-11-25-build-TOOL-aTetheredBrood-1-leaklab.py) | research | — |

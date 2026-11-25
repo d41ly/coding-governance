@@ -14,6 +14,7 @@ gate-legs = [
   "process-monitor wiring",
   "process-monitor census selftest",
   "process-monitor adopter selftest",
+  "leak shapes (every leftover ends within its bound)",
 ]
 kits = ["process-monitor"]
 git-hooks = []

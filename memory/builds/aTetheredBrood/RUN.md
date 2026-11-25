@@ -62,3 +62,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-25T21:26:52Z draw · re-dispatch · TOOL-aTetheredBrood-1 · 2/18 · 20261125T212652Z-77a6e3
 
 2026-11-25T21:26:52Z dispatch · item 0359fbfa TOOL-aTetheredBrood-1 · reason tools/process-monitor/leak_shapes.py tools/process-monitor/kit.toml tools/govkit/registry.toml tools/govkit/subject-pins.tsv tools/gate-legs.json memory/guides/SESSION-KICKOFF.md memory/map/features/process-monitor.md memory/map/generated/inventories.json memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/symbols.json memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-1-2-acceptance-ledger.md
+
+2026-11-25T21:30:19Z brief · item TOOL-aTetheredBrood-1 · reason d4932efa4199 memory/builds/aTetheredBrood/prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-3-builder.md

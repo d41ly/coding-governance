@@ -208,6 +208,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "Fixture",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "GIT",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -261,6 +266,11 @@
       "id": "IoCounters",
       "kind": "class",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "JobOracle",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "Journal",
@@ -618,9 +628,24 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
+      "id": "RowRed",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "RowSkipped",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "Rule",
       "kind": "class",
       "file": "tools/runlog/runlog_lib.py"
+    },
+    {
+      "id": "RunAborted",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "RunModel",
@@ -721,6 +746,11 @@
       "id": "TransitionRefused",
       "kind": "class",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "TreeOracle",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "TreeUnverified",
@@ -1091,6 +1121,11 @@
       "id": "add_problem",
       "kind": "function",
       "file": "tools/process-monitor/adopt-process-monitor.sh"
+    },
+    {
+      "id": "add_protected",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "add_recipe_mode",
@@ -2973,6 +3008,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "build_broken_kit",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "build_cache",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
@@ -3358,6 +3398,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "build_fixture_env",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "build_fixture_r3",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -3718,6 +3763,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "build_launcher",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "build_layers_fixture",
       "kind": "function",
       "file": "tools/playbook/check_layers.py"
@@ -3991,6 +4041,11 @@
       "id": "build_parser",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
+    },
+    {
+      "id": "build_parser",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "build_partition",
@@ -4610,6 +4665,11 @@
     {
       "id": "build_scratch_dir",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
     {
@@ -4741,6 +4801,11 @@
       "id": "build_sg_fixture",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "build_shape",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "build_shape_regex",
@@ -4961,6 +5026,11 @@
       "id": "build_temp_measured",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "build_template",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "build_template_clone",
@@ -6381,6 +6451,11 @@
       "id": "check_case_evidence",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "check_catalogue",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "check_catalogue",
@@ -7858,6 +7933,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "check_launched",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_layers",
       "kind": "function",
       "file": "tools/playbook/check_layers.py"
@@ -9151,6 +9231,11 @@
       "id": "check_refusal_switch",
       "kind": "function",
       "file": "tools/memory-tree/check-arms.py"
+    },
+    {
+      "id": "check_refusals",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "check_refused_fa3",
@@ -13308,6 +13393,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "derive_hosts",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "derive_hygiene_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -13941,6 +14031,11 @@
       "id": "derive_mirror_plants",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_missing_host",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "derive_missing_script",
@@ -17355,6 +17450,11 @@
     {
       "id": "init_owned_tempdir",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "init_owned_tempdir",
+      "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
     {
@@ -19071,6 +19171,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/process-monitor/classify.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "main",
@@ -26125,6 +26230,11 @@
     {
       "id": "read_pid_alive",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "read_pid_alive",
+      "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
     {
@@ -29845,6 +29955,11 @@
     {
       "id": "remove_tree",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
     {
@@ -31333,6 +31448,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "render_members",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "render_memory_line",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
@@ -31841,6 +31961,11 @@
       "id": "render_sev_row",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "render_shape",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "render_shape_line",
@@ -32511,6 +32636,11 @@
       "id": "resolve_bash",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "resolve_bash",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "resolve_bash",
@@ -33300,6 +33430,11 @@
     {
       "id": "resolve_kit_dir",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
       "file": "tools/push-main.sh"
     },
     {
@@ -33755,6 +33890,11 @@
     {
       "id": "resolve_owned_work",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "resolve_owned_work",
+      "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
     {
@@ -33921,6 +34061,11 @@
       "id": "resolve_profile",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "resolve_program",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "resolve_projects_root",
@@ -34516,6 +34661,11 @@
       "id": "resolve_repair_sides",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "resolve_repo",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "resolve_repo_key",
@@ -35448,6 +35598,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_blind_source",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_both",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
@@ -35616,6 +35771,11 @@
       "id": "run_case",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_case_argv",
@@ -35868,6 +36028,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "run_conf_unreadable",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_conform",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
@@ -36026,6 +36191,11 @@
       "id": "run_draw_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_drill",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_drive",
@@ -36891,6 +37061,11 @@
       "id": "run_harness",
       "kind": "function",
       "file": "tools/lib/lib-selftest.test.sh"
+    },
+    {
+      "id": "run_heartbeat_missing",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_hold",
@@ -37918,6 +38093,11 @@
       "file": "tools/unattended/gate-guard.test.sh"
     },
     {
+      "id": "run_planted_counts",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_planted_git",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
@@ -37951,6 +38131,11 @@
       "id": "run_policy_key_arms",
       "kind": "function",
       "file": "tools/loop/factories.py"
+    },
+    {
+      "id": "run_pool",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_populated",
@@ -38423,6 +38608,11 @@
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
     },
     {
+      "id": "run_row_end",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_rp_push",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -38471,6 +38661,11 @@
       "id": "run_scaffold_preset",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "run_scan",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_scenario_plant",
@@ -38796,6 +38991,11 @@
       "id": "run_sgib",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_shape",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_shell",
@@ -39153,6 +39353,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_truth",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_unarmed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -39266,6 +39471,11 @@
       "id": "run_witness_commands",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "run_worker",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_worktree_plant",
@@ -39803,6 +40013,11 @@
       "file": "tools/check-kit-placeholders.py"
     },
     {
+      "id": "scan_constructs",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "scan_consumes_cycles",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -39916,6 +40131,11 @@
       "id": "scan_dead_scratch",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "scan_dead_scratch",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "scan_dead_scratch",
@@ -40286,6 +40506,11 @@
       "id": "scan_produced_destinations",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "scan_python",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "scan_python_cleanup",
