@@ -91,3 +91,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T01:26:54Z rescope · item add TOOL-aTetheredBrood-10 · reason closing review round 1, M1 to M5 and L1, L2: the mediums and lows batched into one unit
 
 2026-11-26T02:07:38Z dispatch · item 5e364ff1 TOOL-aTetheredBrood-9 · reason tools/process-monitor/selftest.py memory/map/generated/symbols.json memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-9.md memory/builds/aTetheredBrood/build/2026-11-26-build-TOOL-aTetheredBrood-9-1-acceptance-ledger.md
+
+2026-11-26T02:10:27Z brief · item TOOL-aTetheredBrood-9 · reason 1aba8f76aa38 memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-9-2-builder.md

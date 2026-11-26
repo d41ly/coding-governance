@@ -1430,6 +1430,7 @@ def test_live_tree_dies_completely():
 
 # ================================================================ owner (TOOL-aTetheredBrood-2)
 
+import ast  # noqa: E402
 import json  # noqa: E402
 import pickle  # noqa: E402
 import re  # noqa: E402
@@ -1438,7 +1439,8 @@ import uuid  # noqa: E402
 
 import owner  # noqa: E402
 
-SA, SG, SU, SC, SR = ("session-%s" % n for n in ("alive", "gone", "unknown", "rival", "resumed"))
+SA, SG, SU, SC, SR, SO = ("session-%s" % n
+                           for n in ("alive", "gone", "unknown", "rival", "resumed", "owner"))
 OWNED_REPO = {"common_dir": os.path.join(HERE, "here.git"), "keep": ("kept.exe",), "self": 900}
 
 
@@ -1447,6 +1449,8 @@ def build_owner_fixture():
 
     `want` maps a winpid to `(verdict, owner, the reason's first word)`. Owners: SA and SC are alive,
     SG is gone, SU's start cannot be read, SR was resumed, so it has an archived record of a gone owner.
+    SO's owner, 132, is alive and registered and no identity names it. Rows 131 to 135 each decide
+    one part of a keeping predicate that no other row reaches.
     """
     rows, idents, want = [], {}, {}
 
@@ -1467,7 +1471,7 @@ def build_owner_fixture():
     for pid in (100, 110, 120):
         add_row(pid, "FOREIGN", None, "1", "claude.exe", start=1500 if pid == 110 else 1000)
     add_row(300, "FOREIGN", None, "1", "claude.exe", start=None)
-    add_row(900, "FOREIGN", None, "1", "python.exe")
+    add_row(900, "FOREIGN", None, "1", "python.exe", parent=131)
     add_row(101, "FOREIGN", None, "1", "conhost.exe", parent=100, **of_a)
     add_row(102, "FOREIGN", None, "1")
     add_row(103, "FOREIGN", None, "1", session="somebody-else", owner_pid=104)
@@ -1496,10 +1500,15 @@ def build_owner_fixture():
     add_row(127, "UNSURE", None, "8a", session=SG, owner_pid=201)
     add_row(128, "LEFTOVER", ("session", SR, 210, 500), "6a", session=SR, owner_pid=210)
     add_row(129, "LIVE", ("session", SR, 110, 1500), "3", parent=110, session=SR, owner_pid=110)
+    add_row(131, "KEPT", sg, "2", **of_g)
+    add_row(132, "KEPT", sg, "2", start=1000, **of_g)
+    add_row(133, "FOREIGN", None, "1", "nohup.exe", start=4000)
+    add_row(134, "KEPT", sa, "7a", parent=133, **of_a)
+    add_row(135, "KEPT", sa, "7a", listens=True, **of_a)
     registry = {"blind": [], "sessions": [
         {"session": s, "owner_pid": p, "owner_start": at}
         for s, p, at in ((SA, 100, 1000), (SG, 200, 1000), (SU, 300, 1000), (SC, 120, 1000),
-                         (SR, 210, 500), (SR, 110, 1500))],
+                         (SR, 210, 500), (SR, 110, 1500), (SO, 132, 1000))],
         "launchers": [{"kind": k, "pid": p, "start": at, "detached": k == "post-merge"}
                       for k, p, at in (merge, hook, lander, spent)]}
     return rows, idents, registry, want
@@ -1517,23 +1526,42 @@ def scan_owner_mismatch(module, blind=()):
     return out
 
 
-def build_owner_without(tag):
-    """`owner.py` with every line tagged `# <tag>` turned into `pass`."""
-    path = os.path.join(HERE, "owner.py")
-    with open(path, encoding="utf-8") as fh:
-        source, hits = re.subn(r"(?m)^([ ]*)\S.*  # %s$" % re.escape(tag), r"\1pass", fh.read())
-    if not hits:
-        raise AssertionError("owner.py tags no line %r, so its removal shows nothing" % tag)
-    module = types.ModuleType("owner_without")
-    module.__file__ = path
-    exec(compile(source, path, "exec"), module.__dict__)
+def build_kit_copy(name, source):
+    """`source` run as a module whose `__file__` is `name` in this kit, so that its imports resolve
+    as the landed file's do."""
+    module = types.ModuleType(os.path.splitext(name)[0] + "_copy")
+    module.__file__ = os.path.join(HERE, name)
+    exec(compile(source, module.__file__, "exec"), module.__dict__)
     return module
 
 
-def test_every_owner_rule_decides_its_row():
-    """The table, then one copy of the module per rule row with that row removed, each red."""
+def build_owner_without(tag):
+    """`owner.py` with every line tagged `# <tag>` turned into `pass`."""
     with open(os.path.join(HERE, "owner.py"), encoding="utf-8") as fh:
-        tags = re.findall(r"  # (rule \w+)$", fh.read(), re.M)
+        source, hits = re.subn(r"(?m)^([ ]*)\S.*  # %s$" % re.escape(tag), r"\1pass", fh.read())
+    if not hits:
+        raise AssertionError("owner.py tags no line %r, so its removal shows nothing" % tag)
+    return build_kit_copy("owner.py", source)
+
+
+def scan_owner_parts(tree):
+    """`[(predicate name, or node, operand index)]`: each operand of each `or` inside the `check_`
+    predicates nested in `derive_ownership`, over one parse of `owner.py`."""
+    derive = next(n for n in tree.body
+                  if isinstance(n, ast.FunctionDef) and n.name == "derive_ownership")
+    return [(pred.name, node, i)
+            for pred in derive.body
+            if isinstance(pred, ast.FunctionDef) and pred.name.startswith("check_")
+            for node in ast.walk(pred) if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or)
+            for i in range(len(node.values))]
+
+
+def test_every_owner_rule_decides_its_row():
+    """The table, then one copy of the module per rule row with that row removed, each red, and one
+    per part of a keeping predicate with that part removed, each losing a row the table wants KEPT."""
+    with open(os.path.join(HERE, "owner.py"), encoding="utf-8") as fh:
+        source = fh.read()
+    tags = re.findall(r"  # (rule \w+)$", source, re.M)
     inert = []
     for tag in tags:
         try:
@@ -1541,9 +1569,23 @@ def test_every_owner_rule_decides_its_row():
                 inert.append(tag)
         except (AttributeError, KeyError, TypeError, ValueError):
             pass  # the copy could not answer at all, which is red
+    parts = scan_owner_parts(ast.parse(source))
+    inert_parts = []
+    for k in range(len(parts)):
+        tree = ast.parse(source)
+        _name, node, i = scan_owner_parts(tree)[k]
+        part = ast.unparse(node.values.pop(i))
+        try:
+            copy = build_kit_copy("owner.py", ast.unparse(tree))
+            lost = [pid for pid, _got, want in scan_owner_mismatch(copy) if want[0] == "KEPT"]
+        except (AttributeError, KeyError, TypeError, ValueError):
+            lost = []  # a raise shows no row decided
+        if not lost:
+            inert_parts.append(part)
     check("test_every_owner_rule_decides_its_row",
           (scan_owner_mismatch(owner), {"rule " + w[2] for w in build_owner_fixture()[3].values()},
-           inert), ([], set(tags), []))
+           inert, inert_parts, {name for name, _node, _i in parts}),
+          ([], set(tags), [], [], {"check_protected_row", "check_elsewhere", "check_detached"}))
 
 
 def test_an_owner_is_a_pid_and_a_start():
@@ -1587,12 +1629,10 @@ def test_a_live_ancestor_protects_and_the_tree_joins():
     """AC10, with closing step 2 and then the keep test of step 3 taken out."""
     want = ["KEPT", "LEFTOVER", "KEPT", "UNSURE", "FOREIGN", "FOREIGN"]
     broken = build_owner_without("step 3")
-    no_keep = types.ModuleType("owner_no_keep")
-    no_keep.__file__ = os.path.join(HERE, "owner.py")
-    with open(no_keep.__file__, encoding="utf-8") as fh:
+    with open(os.path.join(HERE, "owner.py"), encoding="utf-8") as fh:
         source = fh.read()
     line = "elif check_protected_row(kid) or check_elsewhere(kid):"
-    exec(compile(source.replace(line, "elif False:"), no_keep.__file__, "exec"), no_keep.__dict__)
+    no_keep = build_kit_copy("owner.py", source.replace(line, "elif False:"))
     check("test_a_live_ancestor_protects_and_the_tree_joins",
           (derive_owner_tree(owner), derive_owner_tree(build_owner_without("step 2"))[0],
            derive_owner_tree(broken)[1], source.count(line), derive_owner_tree(no_keep)[2]),
@@ -1989,10 +2029,7 @@ def build_tether_with(old, new):
     if source.count(old) != 1:
         raise AssertionError("tether.py holds %r %d times, so its removal shows nothing"
                              % (old, source.count(old)))
-    module = types.ModuleType("tether_with")
-    module.__file__ = path
-    exec(compile(source.replace(old, new), path, "exec"), module.__dict__)
-    return module
+    return build_kit_copy("tether.py", source.replace(old, new))
 
 
 def read_conf_answer(text):

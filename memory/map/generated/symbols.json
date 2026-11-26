@@ -3738,6 +3738,11 @@
       "file": "tools/lexicon/selftest.py"
     },
     {
+      "id": "build_kit_copy",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "build_landed_fixture",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -40449,6 +40454,11 @@
     },
     {
       "id": "scan_owner_mismatch",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "scan_owner_parts",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },

@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-9 — every part of a keeping predicate has a fixture row that only it decides, and the owner-rule arm breaks each part alone
 
-**Status:** SPECCED · rev-1 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 6 · ratified 2026-11-26
+**Status:** CLOSED · rev-1 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 6 · ratified 2026-11-26
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-26-build-TOOL-aTetheredBrood-9-1-acceptance-ledger.md](../build/2026-11-26-build-TOOL-aTetheredBrood-9-1-acceptance-ledger.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-9-1-spec-writer.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-9-1-spec-writer.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-9-2-builder.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-9-2-builder.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-9-brief.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-9-brief.md) | research | TOOL-aTetheredBrood-10 |
