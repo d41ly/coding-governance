@@ -9,13 +9,23 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · park · 0 touching
+asks-at-landing: TOOL-aTetheredBrood-14=OPEN TOOL-aTetheredBrood-15=OPEN TOOL-aTetheredBrood-16=OPEN TOOL-aTetheredBrood-17=OPEN TOOL-aTetheredBrood-19=OPEN TOOL-aTetheredBrood-20=OPEN
+units-at-landing: TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-18
+hold-run: 
+hold-streak: 1 · at 9f2646f7
+resume-owed: none · owner
+held-at: 2026-11-26T20:40:37Z
+hold-reason: The build is complete and the landing is prepared, but the close's bar reds OWN on load-sensitive legs and the parked decision leak-shapes-under-load is the owner's: land as it stands, hold the leak shapes leg to the daily held job until the Git Bash reader survives load, or have the reader fixed first.
+hold-until: owner
+hold-code: owner-decision
+held-from: VERIFYING
+refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · handoff · 0 touching
 gates-run: unattended-179571490333886222051-1597817 6958bba7
 parked-surfaced: yes, 0 surfaced
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: c0ba0ea29a42685306092e045a7ca333855c4177
-phase: VERIFYING
+witness: 9f2646f7013cece89011c9e89b5c0858ed8f3a26
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
@@ -136,3 +146,7 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T11:15:48Z dispatch · item fa0bba30 TOOL-aTetheredBrood-18 · reason tools/process-monitor/adopt-process-monitor.test.sh tools/process-monitor/leak_shapes.py memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-18.md memory/builds/aTetheredBrood/README.md memory/LIVE.md
 
 2026-11-26T20:31:26Z decision · item leak-shapes-under-load · reason The close's bar over the prepared merge reds OWN on six legs, none a defect in this build's shipped behaviour: leak shapes reds on blind Git Bash reads under the bar's own load (TOOL-aTetheredBrood-19) and reads 33 shapes and 14 cases ok on a quiet node; playbook render wiring, instruction render and the govkit matrix red on the 3 s preset probe under load (TOOL-aTetheredBrood-16); straggler-guard arms and tags time out on a host whose spawn cost read 30.6x its floor. Each reads OWN only by KF3, the landing's kit-version mint touching run-gates.sh. Land as it stands, hold the leak shapes leg to the daily held job until the reader survives load, or have the reader fixed first?
+
+2026-11-26T20:41:03Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aTetheredBrood && bash tools/push-main.sh --land --slug aTetheredBrood && bash tools/unattended/unattended.sh --settle aTetheredBrood
+
+2026-11-26T20:41:04Z hold · item owner-decision · reason until owner · reaped 1b5934dc · resume none(owner)
