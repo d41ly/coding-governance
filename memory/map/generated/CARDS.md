@@ -232,7 +232,7 @@ identify, report and kill the processes an agent session launched and forgot
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/process-monitor.md`
 - decisions 3: `TOOL-aReapedSpinner-8`, `TOOL-aReapedSpinner-9`, `TOOL-aReapedSpinner-10`
-- gate-legs 3: `process-monitor wiring`, `process-monitor census selftest`, `process-monitor adopter selftest`
+- gate-legs 4: `process-monitor wiring`, `process-monitor census selftest`, `process-monitor adopter selftest`, `leak shapes (every leftover ends within its bound)`
 - kits 1: `process-monitor`
 - harness-hooks 2: `SessionStart tools/process-monitor/procmon-hook.js`, `PostToolUse tools/process-monitor/procmon-hook.js`
 - gotcha-classes 1: `merge-keeps-both-sides-of-one-derivation.md`
