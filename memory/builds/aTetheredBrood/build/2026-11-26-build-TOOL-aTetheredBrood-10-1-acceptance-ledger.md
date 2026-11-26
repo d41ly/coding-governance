@@ -21,7 +21,7 @@ and AC11 to AC14, which are the main loop's runs and edits.
 - AC8 — `derive_counts` under the watch caller: `kept` 7 with 617 and 7 without it; with 612 left out instead, 6.
 - AC9 — 617 reads `step 3 under leftover 610, 2 ` and 612 `step 3 under leftover 610, 5 `; over both owner fixtures, alone and behind a native child, no reason's match disagrees with holding row 104's rule-2 text.
 - AC10 — `grep -n` — each grep prints a line, the first under "What is refused", the second under "Switching it off".
-- AC11 — `2026-11-25-build-TOOL-aTetheredBrood-7-soak.py` — owed: its default run is the main loop's.
+- AC11 — `2026-11-25-build-TOOL-aTetheredBrood-7-soak.py` — PASS at the main loop at head c57b53595, defaults, mode reap: 200 launches over 1800 s across 3 owners, 2 ended by a kill, 0 past the 120 s bound at any sample, fixture processes 0 at the start and 0 at the end, exit 0, seed 486868766 (PINNED). The earlier run's one late leftover is TOOL-aTetheredBrood-14.
 - AC12 — `2026-11-25-build-TOOL-aTetheredBrood-7-cost.py` — PASS at the main loop, `--base 3d6c1702` at head 89c92d86a, 60 rounds: throttled median added 1.5 ms against the 50 ms bound, throttled medians 116.7 ms base and 113.6 ms head, throttled processes 10 at base and 10 at head, exit 0 (PINNED).
 - AC13 — `gen_build_index.py --asks` — PASS at the main loop: 2026-11-26-build-TOOL-aTetheredBrood-10-sig9.py, 5 of 5 runs on node a, the waiter printed the dead-holder line 504 to 2680 ms after the signal 9 at a 2 s tick (PINNED); the row reads CLOSED in BACKLOG.md.
 - AC14 — `grep -n` — PASS at the main loop: the grep prints nothing, row 5 names the lander, the pre-push hook and the post-merge bar, and the rules section names ten units.

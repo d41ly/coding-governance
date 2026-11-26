@@ -36,6 +36,11 @@ head `15a1b4ce`, the kit copied into the fixture. Exit 0.
 - Owner 3's 14 members were all gone by the sample at 300 s, 60 s after its end; the last sample was 0 0 0 (PINNED).
 - The fixture's own processes, watchers included: 0 before the first owner, 0 at the end, at 376 s (PINNED).
 
+The long form at the close, the defaults, head `c57b53595`, mode reap, seed 486868766: exit 0.
+- 200 launches over 1800 s and 3 owners, 2 ended by a kill: owner 1 a session killed at 601 s with 23, owner 2 a launcher killed at 1201 s with 55, owner 3 a session that exited at 1800 s with 122 (PINNED).
+- No sample held a member past the 120 s bound; the last sample was 0 0 0, and the fixture's own processes were 0 at the start and 0 at the end (PINNED).
+- An earlier long form, before units 11 to 13, ended red by its own stricter rule on one leftover that lived 221 s past its call's end in a busy session; that is TOOL-aTetheredBrood-14 (PINNED).
+
 The staged break, the same command with `--mode report`: exit 1, 13 leftovers named by shape and
 owner, among them `procsub-wait-loop`, `pipe-grep-m1`, `nohup`, `stop-script-bg` and `post-merge-detached`.
 - Each leftover was from 140 s to 335 s past its end when last sampled (PINNED).
