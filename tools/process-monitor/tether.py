@@ -62,7 +62,7 @@ SWEEP_LOG_CAP_LINES = 2000
 RENAME_BOUND_S = 1.0
 NO_FIGURES = {"found": None, "ended": None, "kept": None, "unsure": None, "unsure_names": []}
 # Rule 2 of owner.py: the harness, an owner process and the caller's own chain are nobody's leftovers.
-PROTECTED_REASON = re.compile(r"(?:8 its native child [0-9]+: )?2 ")
+PROTECTED_REASON = re.compile(r"(?:8 its native child [0-9]+: )?(?:step 3 under leftover [0-9]+, )?2 ")
 
 
 class TetherRefused(RuntimeError):
@@ -564,12 +564,12 @@ def check_fresh(beat, table, now):
 
 
 def check_watch_held(beat, table, me, who):
-    """Does this heartbeat name an older live watcher of the same owner process? `me` is `(pid, start)`."""
+    """Does this heartbeat name an older fresh watcher of the same owner process? `me` is `(pid, start)`.
+    A hung older watcher whose beat went stale yields the slot."""
     try:
         theirs = (beat["start"], beat["pid"])
         return not beat["exiting"] and beat["owner"].rsplit(":", 2)[1:] == [str(n) for n in who[2:]] \
-            and theirs < (me[1], me[0]) \
-            and owner.derive_owner_state(table, beat["pid"], beat["start"]) == owner.ALIVE
+            and theirs < (me[1], me[0]) and check_fresh(beat, table, time.time())
     except (KeyError, TypeError, AttributeError):
         return False
 

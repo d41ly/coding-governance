@@ -2149,6 +2149,37 @@ def test_tether_counts_an_unowned_unsure_row():
           ([(False, []), (False, [("", "8a unread")])] * 3 + [(False, [])] * 5, [False, True]))
 
 
+def test_tether_counts_no_protected_row_under_a_leftover():
+    """Unit 10 AC8 and AC9: 617, kept by step 3 under rule 2, is not counted kept and 612, under rule 5,
+    is. Every reason over both owner fixtures, alone and behind a native child, matches
+    PROTECTED_REASON exactly when it holds the rule-2 text, read from fixture row 104."""
+    def derive_tree_kept(with_617=True, drop=None):
+        """`(verdicts, kept)` over `build_owner_tree` and row 617, a child of leftover 610 with no evidence
+        of its own and the live owner of a session record, under the watch caller; `drop` is a row left out."""
+        rows, idents, registry = build_owner_tree()
+        if with_617:
+            rows.append({"winpid": 617, "win_ppid": 610, "image": "z.exe", "start": 6617, "msys_pid": None})
+            idents[617] = dict(owner.build_identity("windows"), cwd=HERE, repo=OWNED_REPO["common_dir"])
+            registry["sessions"].append({"session": SO, "owner_pid": 617, "owner_start": 6617})
+        rows = [r for r in rows if r["winpid"] != drop]
+        verdicts = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+        counts = tether.derive_counts(verdicts, {r["winpid"]: r for r in rows}, registry,
+                                      TETHER_CALLERS["watch"][0], {}, 0, 3, {}, "report mode")
+        return verdicts, counts["kept"]
+    verdicts, kept = derive_tree_kept()
+    rows, idents, registry, _want = build_owner_fixture()
+    fixture = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+    rule2 = fixture[104][2]
+    reasons = [why for got in (verdicts, fixture) for _v, _who, why in got.values()]
+    wrong = [why for one in reasons for why in (one, "8 its native child 1: " + one)
+             if bool(tether.PROTECTED_REASON.match(why)) != (rule2 in why)]
+    check("test_tether_counts_no_protected_row_under_a_leftover",
+          (kept - derive_tree_kept(False)[1], derive_tree_kept(drop=612)[1] - kept,
+           verdicts[617][2].startswith("step 3 under leftover 610, 2 "),
+           verdicts[612][2].startswith("step 3 under leftover 610, 5 "), rule2.startswith("2 "), wrong),
+          (0, -1, True, True, True, []))
+
+
 def test_tether_order_puts_git_first():
     """Unit 3 AC9, pure: the outer git, the inner one, the rest youngest first; and held under a git
     that is no target."""
@@ -2619,6 +2650,47 @@ def test_hook_names_every_heartbeat_state():
     lost, seen = (0, 1, True, True, 1, False), (0, 1, True, False, 0, False)
     check("test_hook_names_every_heartbeat_state", (got, young),
           ([lost, lost, seen, lost, lost, seen], (0, "", 0)))
+
+
+def test_hook_and_watcher_read_a_heartbeat_alike():
+    """Unit 10 AC1 to AC3: a beat of each mode of `tether.MODES` and null, 0 s or 80 s old at a tick of
+    20, of a live or an exited pid, read by the hook and by `check_watch_held` of a younger watcher. The
+    hook reads stale exactly where the watcher does not hold, and an off beat off only while young; the
+    younger watcher then takes the slot of the old live one."""
+    gone = subprocess.Popen([sys.executable, "-c", "pass"])
+    gone.wait(60)  # its handle is held, so no other process takes the number
+    who, start, got, want = ("launcher", "bar", 1, 1), 5000, [], []
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"))
+        for mode in tether.MODES + (None,):
+            for age in (0, 80):
+                for pid in (os.getpid(), gone.pid):
+                    unread = {"blind": ["conf: unread"], "found": None, "ended": None,
+                              "kept": None} if mode is None else {}
+                    beat = dict(json.loads(build_beat(**unread)), mode=mode, pid=pid, start=start,
+                                at=time.time() - age, owner=tether.render_owner(who))
+                    fixture.write_beat(json.dumps(beat), age)
+                    _code, out, calls = fixture.run_hook()
+                    hook = "off" if "cleanup is off" in out else "stale" if "is stale" in out else "fresh"
+                    table = {pid: {"winpid": pid, "start": start}} if pid == os.getpid() else {}
+                    held = tether.check_watch_held(beat, table, (os.getpid(), start + 1), who)
+                    got.append((mode, age, pid == gone.pid, hook, out.endswith("; started again\n"), calls,
+                                held))
+                    young = age == 0 and pid != gone.pid
+                    told = ("off" if age == 0 else "stale") if mode == "off" else "fresh" if young else "stale"
+                    want.append((mode, age, pid == gone.pid, told, told == "stale", int(told == "stale"), young))
+        home = os.path.join(tmp, "home")
+        os.makedirs(os.path.join(home, "watch"))
+        path = tether.derive_beat_path(home, who)
+        old = dict(HOOK_BEAT, pid=os.getpid(), start=start, at=time.time() - 80)
+        tether.write_record(path, dict(old, owner=tether.render_owner(who)))
+        me = (os.getpid(), start + 1)
+        taken = tether.write_heartbeat({"owner": who, "home": home, "me": me},
+                                       dict(old, start=me[1], at=time.time()),
+                                       {me[0]: {"winpid": me[0], "start": start}})
+        mine = tether.read_record(path)["start"]
+    check("test_hook_and_watcher_read_a_heartbeat_alike", (len(got), got, taken, mine),
+          (4 * len(tether.MODES + (None,)), want, True, me[1]))
 
 
 def test_hook_counts_and_silence():

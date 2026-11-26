@@ -932,7 +932,9 @@ def derive_ownership(rows, identities, registry, repo, blind=()):
                 if idents[kid]["source"] == "denied":
                     out[kid] = (UNSURE, owner, "step 3 under leftover %d, its environment is denied" % top)
                 elif check_protected_row(kid) or check_elsewhere(kid):
-                    out[kid] = (KEPT, owner, "step 3 under leftover %d, kept by rule 2 or 5" % top)
+                    rule = "2 an owner process, or this reader's own chain" if check_protected_row(kid) \
+                        else "5 another repository, a graphical program or the keep list"
+                    out[kid] = (KEPT, owner, "step 3 under leftover %d, %s" % (top, rule))
                 elif missing:
                     out[kid] = (UNSURE, owner, "step 3 under leftover %d, missing %s" % (top, missing))
                 else:

@@ -39683,6 +39683,11 @@
       "file": "tools/workflows/check-verifier-fanout.js"
     },
     {
+      "id": "scanBacktick",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "scanBash",
       "kind": "function",
       "file": "tools/lib/resolve_bash.js"
@@ -39696,6 +39701,11 @@
       "id": "scanBash",
       "kind": "function",
       "file": "tools/unattended/stop-guard.js"
+    },
+    {
+      "id": "scanCode",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
     },
     {
       "id": "scanCommandHeads",
@@ -39713,9 +39723,19 @@
       "file": "tools/hooks/leak-rows.js"
     },
     {
+      "id": "scanExpansions",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "scanFanout",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.js"
+    },
+    {
+      "id": "scanHeredocBodies",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanJoin",
@@ -39761,6 +39781,11 @@
       "id": "scanOpeners",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.js"
+    },
+    {
+      "id": "scanQuoted",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
     },
     {
       "id": "scanSegments",
@@ -42808,6 +42833,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "test_hook_and_watcher_read_a_heartbeat_alike",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_hook_counts_and_silence",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -44119,6 +44149,11 @@
     },
     {
       "id": "test_tether_counts_an_unowned_unsure_row",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_counts_no_protected_row_under_a_leftover",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },

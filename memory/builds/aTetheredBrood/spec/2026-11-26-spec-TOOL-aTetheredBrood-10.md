@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-10 — the closing review's mediums and lows: a stale watcher yields its slot, an old off heartbeat reads stale, the shim's checks fail when removed, a quoted substitution is read, a protected row is not counted, and the owed figures are measured
 
-**Status:** SPECCED · rev-1 · 2026-11-26 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 7
+**Status:** CLOSED · rev-1 · 2026-11-26 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 7
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-26-build-TOOL-aTetheredBrood-10-1-acceptance-ledger.md](../build/2026-11-26-build-TOOL-aTetheredBrood-10-1-acceptance-ledger.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-10-1-builder.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-10-1-builder.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-9-brief.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-9-brief.md) | research | TOOL-aTetheredBrood-9 |
 

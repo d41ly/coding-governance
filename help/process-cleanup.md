@@ -23,6 +23,11 @@ session included, because each one always leaves a process behind:
 | R1 | a process substitution, `<(...)` or `>(...)`, holding a following `tail`, a lone `sleep`, or an endless loop with no `break`, `exit` or `return` | `wait.py`, below |
 | R2 | a following `tail` (`-f`, `-F`, `--follow`) with neither `--pid` nor an enclosing `timeout` | `wait.py`, or `timeout <seconds> tail -f <file>`, or `tail --pid=<pid> -f <file>` |
 
+Each row is read in a command substitution bash runs as well: a `$(...)` or a backtick pair
+inside double quotes or in the body of a heredoc whose delimiter is unquoted, as in
+`x="$(tail -f log | grep -m1 READY)"`, and an unquoted backtick pair. Text in single quotes, in a
+comment or in a heredoc whose delimiter is quoted is not run, and is not refused.
+
 A role agent is also refused a poll: a following `tail` anywhere, a `sleep` inside a loop, and a long
 `sleep` ([the hooks README](../tools/hooks/README.md), rows P1 to P3). The refusal prints the
 replacement command with this checkout's path.
@@ -101,7 +106,9 @@ Nothing is printed when the figures are all zero.
 ## Switching it off
 
 Set `PROCMON_OWNER_MODE` to `report` to stop every end and keep the figures, or to `off` to stop
-every watcher at its next tick. Taking the kit out of a repository is
+every watcher at its next tick. Under `off` the session line says so for three ticks after the last
+watcher ended; past that the heartbeat reads stale and the hook starts a watcher again, which ends at
+once while the mode is still `off`. Taking the kit out of a repository is
 [the README's "Taking it out"](../tools/process-monitor/README.md#taking-it-out).
 
 ## What it cannot do

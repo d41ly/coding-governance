@@ -190,7 +190,7 @@ function readHeartbeat(home, session) {
   }
   let state = 'fresh'
   if (!checkHeartbeat(hb)) state = 'unreadable'
-  else if (hb.mode === 'off') state = 'off'
+  else if (hb.mode === 'off' && age <= 3 * hb.tick) state = 'off' // an older one falls to the staleness test
   else if (age > 3 * hb.tick || !checkAlive(hb.pid)) state = 'stale'
   else if (hb.blind.length) state = 'blind'
   return { state, hb, age }

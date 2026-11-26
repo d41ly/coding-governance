@@ -10,7 +10,9 @@
  * next write. R2, a `tail` with a follow option and neither `--pid` nor an enclosing `timeout`,
  * anywhere in the command, behind `coproc` and `setsid` as well.
  *
- * Quoted text, heredoc bodies and comments are not commands. The body of a `bash -c` or `sh -c` is
+ * Quoted text, heredoc bodies and comments are not commands, but the body of a command substitution
+ * bash runs inside them is one: a `$(...)` or a backtick pair inside double quotes or in the body of a
+ * heredoc whose delimiter is unquoted, and an unquoted backtick pair. The body of a `bash -c` or `sh -c` is
  * one, two levels deep; a `timeout` around it excuses R2 inside it and never R1. What a head is, what
  * a comment is and what a follow option is are `scratch-guard.js`'s three functions, never re-stated
  * here: every question about a head is asked of `scanCommandHeads`.
@@ -22,8 +24,8 @@
  * read.
  *
  * WHAT IT DOES NOT SEE: an idiom built at run time, inside `eval`, inside a script the command runs,
- * in a heredoc fed to a shell, or in text the quoted-text view misreads, which an apostrophe in a
- * comment makes it do in both directions. It is hygiene and not containment.
+ * in the body of a heredoc fed to a shell, or in text an apostrophe in a comment makes the view or
+ * the substitution walk misread, in both directions. It is hygiene and not containment.
  */
 'use strict'
 
@@ -154,16 +156,79 @@ function scanSubstitutions(text, sg) {
 }
 
 /**
+ * The bodies of the command substitutions bash runs and the view hides, `[{ text, at }]`, at being
+ * the body's offset in <text>: a `$(...)` or a backtick pair inside double quotes or inside the body
+ * of a heredoc whose delimiter is unquoted, and an unquoted backtick pair. An unquoted `$(` is the
+ * segments' to read, and the walk goes through it. Single quotes, comments and the bodies of quoted
+ * heredocs are skipped; the heredoc spans are `scratch-guard.js#scanHeredocBodies`'. A body found is
+ * not walked here: its own scan finds what it holds. An unterminated one ends at the end of <text>.
+ */
+function scanExpansions(text, sg) {
+  // A span is read only once the walk met its `<<` unquoted: one in a comment or a quote opens nothing.
+  const spans = sg.scanHeredocBodies(text).filter((s) => s.to > s.from)
+    .map((s) => ({ ...s, opener: text.lastIndexOf('<<', s.from - 1) }))
+  const openers = new Set()
+  const out = []
+  const scanBacktick = (i, found) => {
+    let j = i + 1
+    while (j < text.length && text[j] !== '`') j += text[j] === '\\' ? 2 : 1
+    if (found) found.push({ text: text.slice(i + 1, Math.min(j, text.length)), at: i + 1 })
+    return j + 1
+  }
+  // A double-quoted run from <i> to its quote, or a heredoc body to <end> when <quote> is ''.
+  const scanQuoted = (i, end, quote, found) => {
+    while (i < end) {
+      if (text[i] === '\\') i += 2
+      else if (quote && text[i] === quote) return i + 1
+      else if (text[i] === '$' && text[i + 1] === '(') {
+        const to = scanCode(i + 2, null, true)
+        if (found) found.push({ text: text.slice(i + 2, to), at: i + 2 })
+        i = to + 1
+      } else if (text[i] === '`') i = scanBacktick(i, found)
+      else i++
+    }
+    return end
+  }
+  // Unquoted text from <i>: answers the `)` closing the level open at <i> when <closes>.
+  // ponytail: recursive, so a nesting thousands deep throws, which the hook reads as no hit.
+  function scanCode(i, found, closes) {
+    let depth = 0
+    while (i < text.length) {
+      const ch = text[i]
+      const span = spans.find((s) => i >= s.from && i < s.to && openers.has(s.opener))
+      if (span) i = span.quoted ? span.to : scanQuoted(i, span.to, '', found)
+      else if (ch === '\\') i += 2
+      else if (ch === "'") i = (text.indexOf("'", i + 1) + 1) || text.length
+      else if (ch === '"') i = scanQuoted(i + 1, text.length, '"', found)
+      else if (ch === '`') i = scanBacktick(i, found)
+      else if (ch === '#' && (i === 0 || /[\s;&|()<>]/.test(text[i - 1]))) i = (text.indexOf('\n', i) + 1) || text.length
+      else if (ch === ')' && closes && depth === 0) return i
+      else {
+        if (ch === '<' && text[i + 1] === '<') openers.add(i)
+        depth += ch === '(' ? 1 : ch === ')' && depth > 0 ? -1 : 0
+        i++
+      }
+    }
+    return text.length
+  }
+  scanCode(0, out, false)
+  return out
+}
+
+/**
  * Every hit of <text>. <depth> is the `-c` level, 0 to 2, and <timed> whether a `timeout` encloses
  * the level. A body's heads were read by the scan of the segment holding it, so a level below the
- * first adds R1, and R2 for a segment holding a body of its own alone.
+ * first adds R1, and R2 for a segment holding a body of its own alone. A substitution's body is a
+ * level of its own at the same depth whose heads no segment read: a `timeout` before the command does
+ * not enclose it, since bash expands it first.
  */
-function scanLevel(text, sg, depth, timed, base) {
+function scanLevel(text, sg, depth, timed, base, unread = false) {
   const out = scanSubstitutions(text, sg).map((h) => ({ ...h, at: base + h.at }))
+  for (const e of scanExpansions(text, sg)) out.push(...scanLevel(e.text, sg, depth, timed, base + e.at, true))
   for (const seg of scanSegments(text, sg)) {
     const bodies = depth < 2 ? extractShellBodies(seg, sg) : []
     const t = timed || checkTimed(seg.text, sg)
-    if (!t && (depth === 0 || bodies.length)) {
+    if (!t && (depth === 0 || unread || bodies.length)) {
       for (const s of scanSimple(seg.text, sg)) {
         if (checkFollow(s, sg)) out.push({ row: 'R2', text: s.text, at: base + seg.at + Math.max(0, seg.text.indexOf(s.text)) })
       }
@@ -173,9 +238,14 @@ function scanLevel(text, sg, depth, timed, base) {
   return out
 }
 
-/** Every hit of <cmd>, `[{ row, text, at }]` in the order of the text, at being the hit's offset. */
+/**
+ * Every hit of <cmd>, `[{ row, text, at }]` in the order of the text, at being the hit's offset. A hit
+ * whose row and offset repeat an earlier one is dropped: a body the view misreads is also a segment.
+ */
 function scanLeaks(cmd, sg = require('./scratch-guard.js')) {
-  return scanLevel(cmd, sg, 0, false, 0).sort((a, b) => a.at - b.at)
+  const seen = new Set()
+  return scanLevel(cmd, sg, 0, false, 0).filter((h) => !seen.has(`${h.row}@${h.at}`) && seen.add(`${h.row}@${h.at}`))
+    .sort((a, b) => a.at - b.at)
 }
 
 /** The command that runs the installed `wait.py`, or null: the resolver <sg> carries, else agent-cap.js's. */

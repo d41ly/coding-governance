@@ -311,6 +311,26 @@ function checkUnderRoot(pathC, rootC) {
 }
 
 /**
+ * The heredoc bodies of <cmd>, `[{ from, to, quoted }]`, quoted being whether the delimiter is. A
+ * search resumes past each body, so an opener inside one is text. `leak-rows.js` reads these spans.
+ */
+function scanHeredocBodies(cmd) {
+  const out = []
+  const here = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
+  let hm
+  while ((hm = here.exec(cmd)) !== null) {
+    const tag = hm[2]
+    const bodyStart = cmd.indexOf('\n', hm.index)
+    if (bodyStart === -1) break
+    const end = cmd.slice(bodyStart).search(new RegExp('\\n[ \\t]*' + tag + '[ \\t]*(?:\\n|$)'))
+    const bodyEnd = end === -1 ? cmd.length : bodyStart + end
+    out.push({ from: bodyStart + 1, to: bodyEnd, quoted: hm[1] !== '' })
+    here.lastIndex = bodyEnd
+  }
+  return out
+}
+
+/**
  * Blank the CONTENTS of quoted strings and heredoc bodies, preserving length so offsets still line
  * up with the original. Operators are then located in this view and targets read from the original.
  */
@@ -324,17 +344,7 @@ function buildCommandView(cmd) {
 
   // Heredoc bodies first: their contents can hold anything, including quotes that would desync a
   // naive quote scanner.
-  const here = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
-  let hm
-  while ((hm = here.exec(view)) !== null) {
-    const tag = hm[2]
-    const bodyStart = view.indexOf('\n', hm.index)
-    if (bodyStart === -1) break
-    const end = view.slice(bodyStart).search(new RegExp('\\n[ \\t]*' + tag + '[ \\t]*(?:\\n|$)'))
-    const bodyEnd = end === -1 ? view.length : bodyStart + end
-    view = buildBlankedRun(view, bodyStart + 1, bodyEnd)
-    here.lastIndex = bodyEnd
-  }
+  for (const { from, to } of scanHeredocBodies(cmd)) view = buildBlankedRun(view, from, to)
 
   // Then quoted runs, single and double, left to right.
   let out = ''
@@ -2379,7 +2389,7 @@ function main() {
   // module.exports is assigned after main runs.
   let leak = null
   try {
-    if (data.tool_name === 'Bash') leak = require('./leak-rows.js').checkLeak(cmd, { buildCommandView, scanCommandHeads, checkPollWait })
+    if (data.tool_name === 'Bash') leak = require('./leak-rows.js').checkLeak(cmd, { buildCommandView, scanCommandHeads, checkPollWait, scanHeredocBodies })
   } catch { leak = null }
   if (leak) {
     process.stderr.write(leak.instead)
@@ -2401,4 +2411,4 @@ function main() {
 }
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkItemBoundary, checkPollWait, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, scanHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkItemBoundary, checkPollWait, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue }

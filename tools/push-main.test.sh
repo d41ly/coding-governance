@@ -2198,7 +2198,14 @@ if [ -n "$_py_arms" ]; then
     'argv = sys.argv[1:]' \
     'with open(os.environ["LO_LOG"], "a", encoding="utf-8") as fh:' \
     '    fh.write(" ".join(argv) + "\n")' \
-    'if os.environ.get("LO_FAIL"):' \
+    'fail = os.environ.get("LO_FAIL", "")' \
+    'if fail == "hang":' \
+    '    import time' \
+    '    time.sleep(60)' \
+    'if fail in ("shape", "other"):' \
+    '    print("x:y" if fail == "shape" else "call:4:5")' \
+    '    sys.exit(0)' \
+    'if fail:' \
     '    sys.exit(3)' \
     'had = os.environ.get("PROCMON_OWNERS", "")' \
     'print((had + ";" if had else "") + "%s:%s:7" % (argv[argv.index("--launcher") + 1], argv[argv.index("--pid") + 1]))' > "$lo_kit/tether.py"
@@ -2245,6 +2252,30 @@ LOHOOK
   [ "$lo_rc" = 0 ] && [ "$lo_n" = 1 ] && [ "$lo_env" = "unset " ] && [ "$(grep -c 'this push-main is not registered as an owner' <<<"$lo_out")" = 1 ] \
     && ok "57 a registration that exits 3 lands, says so once and leaves the hook's environment as it was" \
     || bad "57 a refused registration: rc=$lo_rc calls=$lo_n hook='$lo_env': $lo_out"
+  # TOOL-aTetheredBrood-10 AC4 AC5: an answer of another shape, a valid chain naming no lander, and a
+  # hang. The hang's `timeout` is a stub first on PATH that records its bound and runs the real one at
+  # 2 s, so the 30 s the shim passes is read without waiting it out; under 50 s is PINNED as a choice,
+  # below the stub's 60 s sleep. Red with the shim's test `[ -n "$out" ]`, or `timeout 30` taken out.
+  for lo_mode in shape other; do
+    run_lo_land LO_FAIL=$lo_mode
+    [ "$lo_rc" = 0 ] && [ "$lo_n" = 1 ] && [ "$lo_env" = "unset " ] && [ "$(grep -c 'this push-main is not registered as an owner' <<<"$lo_out")" = 1 ] \
+      && ok "57 a registration answering '$lo_mode' lands, says so once and leaves the hook's environment as it was" \
+      || bad "57 a registration answering '$lo_mode': rc=$lo_rc calls=$lo_n hook='$lo_env': $lo_out"
+  done
+  lo_to=$(type -P timeout)
+  if [ -n "$lo_to" ]; then
+    mkdir -p "$tmp/lo-to"; rm -f "$tmp/lo-bound"
+    printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$1" > "%s"\nshift\nexec "%s" 2 "$@"\n' "$tmp/lo-bound" "$lo_to" > "$tmp/lo-to/timeout"
+    chmod +x "$tmp/lo-to/timeout"; lo_t0=$SECONDS
+    run_lo_land LO_FAIL=hang "PATH=$tmp/lo-to:$PATH"
+    lo_took=$((SECONDS - lo_t0)); lo_bound=""; { read -r lo_bound <"$tmp/lo-bound"; } 2>/dev/null
+    [ "$lo_bound" = 30 ] && [ "$lo_took" -lt 50 ] && [ "$lo_rc" = 0 ] && [ "$lo_n" = 1 ] && [ "$lo_env" = "unset " ] \
+      && [ "$(grep -c 'this push-main is not registered as an owner' <<<"$lo_out")" = 1 ] \
+      && ok "57 a registration that hangs is bounded at 30 s, lands in ${lo_took} s and leaves the hook's environment as it was" \
+      || bad "57 a hung registration: bound='$lo_bound' took=${lo_took}s rc=$lo_rc calls=$lo_n hook='$lo_env': $lo_out"
+  else
+    bad "57 no timeout on this host, so a hung registration cannot be bounded"
+  fi
   git rm -q .process-monitor.conf; git commit -q --no-verify -m "no conf"; run_lo_land A=1
   [ "$lo_rc" = 0 ] && [ "$lo_n" = 0 ] && [ "$lo_env" = "unset " ] && [[ $lo_out != *process-monitor* && $lo_bar == *" --remote origin|" ]] \
     && ok "57 with no conf the lander calls nothing, says nothing and hands on no --owner" \

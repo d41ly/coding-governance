@@ -95,3 +95,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T02:10:27Z brief · item TOOL-aTetheredBrood-9 · reason 1aba8f76aa38 memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-9-2-builder.md
 
 2026-11-26T02:42:32Z dispatch · item dac3b9e5 TOOL-aTetheredBrood-10 · reason help/process-cleanup.md memory/map/generated/symbols.json tools/hooks/leak-rows.js tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/process-monitor/owner.py tools/process-monitor/procmon-hook.js tools/process-monitor/selftest.py tools/process-monitor/tether.py tools/push-main.test.sh memory/project/shell-role.txt memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-10.md memory/builds/aTetheredBrood/build/2026-11-26-build-TOOL-aTetheredBrood-10-1-acceptance-ledger.md
+
+2026-11-26T02:44:44Z brief · item TOOL-aTetheredBrood-10 · reason 663ab8214189 memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-10-1-builder.md

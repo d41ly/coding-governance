@@ -2029,6 +2029,17 @@ const misses = [
   'read < <(while true; do ls && break; done)',
   "echo bash -c 'read < <(tail -f x)'",
 ]
+// TOOL-aTetheredBrood-10 AC6 AC7: each idiom in every context, generated. Where bash runs the command
+// it wants the idiom's row, R1 in a process substitution; where it does not, null.
+const runs = [(i) => `x=$(${i})`, (i) => `x="$(${i})"`, (i) => `x=\`${i}\``, (i) => `x="\`${i}\`"`,
+  (i) => `cat <<EOF\n$(${i})\nEOF`, (i) => `cat <(${i})`]
+const idles = [(i) => `echo '$(${i})'`, (i) => `cat <<'EOF'\n$(${i})\nEOF`, (i) => `ls # $(${i})`]
+for (const [idiom, row] of [['read -t 5 < <(tail -f /dev/null)', 'R1'], ['tail -f x | grep -m1 y', 'R2']]) {
+  runs.forEach((f, k) => hits.push([f(idiom), k === runs.length - 1 ? 'R1' : row]))
+  idles.forEach((f) => misses.push(f(idiom)))
+}
+hits.push(["timeout 60 bash -c 'x=\"$(read -t 1 < <(tail -f /dev/null))\"'", 'R1'])
+misses.push("timeout 60 bash -c 'x=\"$(tail -f y)\"'")
 const both = 'tail -f x; read < <(sleep 5)'
 const renderVerdict = (ok, name, why) => console.log(`${ok ? 'ok  ' : 'FAIL'} TOOL-aTetheredBrood-4 ${name}${ok ? '' : ': ' + why}`)
 const scanWrong = (m) => {
@@ -2040,7 +2051,7 @@ const scanWrong = (m) => {
   return out
 }
 const real = require(src)
-for (const [c, row] of hits) { const g = real.checkLeak(c, sg); renderVerdict(g && g.row === row, `AC1 ${c} -> ${row}`, g && g.row) }
+for (const [c, row] of hits) { const g = real.checkLeak(c, sg); renderVerdict(g && g.row === row, `AC1 ${c.replace(/\n/g, '\\n')} -> ${row}`, g && g.row) }
 for (const c of misses) { const g = real.checkLeak(c, sg); renderVerdict(!g, `AC2 ${JSON.stringify(c)} -> null`, g && g.row) }
 const g = real.checkLeak(both, sg)
 renderVerdict(g && g.row === 'R1' && g.text === 'sleep 5', 'AC3 both rows, the R2 text first -> R1', g && g.row)
@@ -2048,6 +2059,7 @@ renderVerdict(real.scanLeaks(both, sg).map((h) => h.row).join() === 'R2,R1', 'AC
 const text = fs.readFileSync(src, 'utf8')
 const steps = {
   'the substitution scan': ['const out = scanSubstitutions(text, sg).map(', 'const out = [].map('],
+  'the expansion scan': ['for (const e of scanExpansions(text, sg))', 'for (const e of [])'],
   'the coproc step': ['(coproc|setsid)$', '(coprocX|setsid)$'],
   'the -c recursion': ['const bodies = depth < 2 ?', 'const bodies = depth < 0 ?'],
   'the quoted-text view': ['return sg.buildCommandView(text).replace(', 'return text.replace('],
@@ -2064,7 +2076,7 @@ for (const [name, [from, to]] of Object.entries(steps)) {
   renderVerdict(wrong.length > 0, `AC1-AC3 red twin: with ${name} removed a table answers wrong`, n === 1 ? 'every row still answers right' : `the step's text stands ${n} times`)
 }
 LEAKJS
-check_leak_lines "$sglk/table.out" 37 "TOOL-aTetheredBrood-4 AC1-AC3"
+check_leak_lines "$sglk/table.out" 58 "TOOL-aTetheredBrood-4 AC1-AC3"
 
 # ---- AC4 AC5 AC6: the hook driven end to end; a copy with the call removed, one with no file, one --
 # ---- whose checkLeak throws. write_roles absent, so a role agent's payload meets no role index -----
