@@ -16,6 +16,7 @@
 | [2026-11-25-build-TOOL-aTetheredBrood-7-soak.py](../build/2026-11-25-build-TOOL-aTetheredBrood-7-soak.py) | journal | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-7-red-fix-2.md](../build/2026-11-26-build-TOOL-aTetheredBrood-7-red-fix-2.md) | red-fix | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-7-red-fix-3.md](../build/2026-11-26-build-TOOL-aTetheredBrood-7-red-fix-3.md) | red-fix | — |
+| [2026-11-26-build-TOOL-aTetheredBrood-7-red-fix-4.md](../build/2026-11-26-build-TOOL-aTetheredBrood-7-red-fix-4.md) | red-fix | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-7-widen-5.md](../build/2026-11-26-build-TOOL-aTetheredBrood-7-widen-5.md) | widen | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-7-widen-6.md](../build/2026-11-26-build-TOOL-aTetheredBrood-7-widen-6.md) | widen | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 |
