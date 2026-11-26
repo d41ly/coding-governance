@@ -23,5 +23,5 @@ and AC11 to AC14, which are the main loop's runs and edits.
 - AC10 — `grep -n` — each grep prints a line, the first under "What is refused", the second under "Switching it off".
 - AC11 — `2026-11-25-build-TOOL-aTetheredBrood-7-soak.py` — owed: its default run is the main loop's.
 - AC12 — `2026-11-25-build-TOOL-aTetheredBrood-7-cost.py` — owed: its run at its default rounds is the main loop's.
-- AC13 — `gen_build_index.py --asks` — owed: the signal-9 probe and the backlog row are the main loop's.
+- AC13 — `gen_build_index.py --asks` — PASS at the main loop: 2026-11-26-build-TOOL-aTetheredBrood-10-sig9.py, 5 of 5 runs on node a, the waiter printed the dead-holder line 504 to 2680 ms after the signal 9 at a 2 s tick (PINNED); the row reads CLOSED in BACKLOG.md.
 - AC14 — `grep -n` — PASS at the main loop: the grep prints nothing, row 5 names the lander, the pre-push hook and the post-merge bar, and the rules section names ten units.
