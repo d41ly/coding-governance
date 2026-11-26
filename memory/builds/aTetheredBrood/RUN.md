@@ -116,3 +116,11 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T04:40:49Z brief · item TOOL-aTetheredBrood-12 · reason 9954073d5292 memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-12-2-builder.md
 
 2026-11-26T05:02:55Z dispatch · item 4302f87a TOOL-aTetheredBrood-13 · reason tools/hooks/leak-rows.js tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/process-monitor/procmon-hook.js tools/process-monitor/README.md memory/map/generated/symbols.json memory/project/shell-role.txt memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-13.md memory/builds/aTetheredBrood/build/2026-11-26-build-TOOL-aTetheredBrood-13-1-acceptance-ledger.md
+
+2026-11-26T05:05:40Z brief · item TOOL-aTetheredBrood-13 · reason 4d372986cbd3 memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-13-2-builder.md
+2026-11-26T05:21:58Z draw · re-dispatch · TOOL-aTetheredBrood-13 · 7/18 · 20261126T052158Z-9de987
+
+2026-11-26T05:21:59Z dispatch · item c9c4b0a1 TOOL-aTetheredBrood-13 · reason memory/LIVE.md
+2026-11-26T05:31:27Z draw · re-dispatch · TOOL-aTetheredBrood-13 · 8/18 · 20261126T053127Z-3bef16
+
+2026-11-26T05:31:27Z dispatch · item c9c4b0a1 TOOL-aTetheredBrood-13 · reason tools/hooks/leak-rows.js tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/process-monitor/procmon-hook.js tools/process-monitor/README.md memory/map/generated/symbols.json memory/project/shell-role.txt memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-13.md memory/builds/aTetheredBrood/build/2026-11-26-build-TOOL-aTetheredBrood-13-1-acceptance-ledger.md memory/LIVE.md

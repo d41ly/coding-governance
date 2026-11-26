@@ -344,6 +344,10 @@ Cite ids, never line numbers.
 | [TOOL-aSurfacedLexicon-24](../builds/aSurfacedLexicon/BACKLOG.md) | OPEN | — | — | 2026-09-06 | A SKIP CLAIM WRITTEN AS check(<label>, True) IS A COMMENT WEARING A… |
 | [TOOL-aSurfacedLexicon-25](../builds/aSurfacedLexicon/BACKLOG.md) | OPEN | — | — | 2026-09-06 | A PUSH TO THE DEFAULT BRANCH PROCEEDED WITH NO BAR RUN, and the hook… |
 | [TOOL-aSurfacedLexicon-26](../builds/aSurfacedLexicon/BACKLOG.md) | OPEN | LOW | — | 2026-11-17 | TOOL-aSurfacedLexicon-17 IS ANSWERED, for its owner to dispose. The… |
+| [TOOL-aTetheredBrood-14](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | A LEFTOVER CALL TREE OUTLIVES ITS CALL IN A BUSY SESSION. Rule 7c of… |
+| [TOOL-aTetheredBrood-15](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | A PER-CALL OWNER TOKEN NEEDS THE OWNER. The harness gives a tool call… |
+| [TOOL-aTetheredBrood-16](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE PLAYBOOK RENDER WIRING LEG REDS UNDER LOAD. Its instruction map… |
+| [TOOL-aTetheredBrood-17](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE VIEW LINES READ A FROZEN ORACLE. TOOL-aTetheredBrood-13's 20 view… |
 | [TOOL-aTetheredConvoy-1](../builds/aTetheredConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-17 | the playbook template reached origin/main carrying UNRESOLVED conflict… |
 | [TOOL-aTetheredScratch-3](../builds/aTetheredScratch/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | tools/memory-recall/selftest.py leaves 2 EMPTY tmp.* dirs per run that… |
 | [TOOL-aTetheredScratch-4](../builds/aTetheredScratch/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | A TEST FIXTURE COMMITTED INTO THE LIVE REPO. Two commits authored t… |
