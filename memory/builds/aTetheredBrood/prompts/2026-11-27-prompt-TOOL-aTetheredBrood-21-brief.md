@@ -48,6 +48,28 @@ load as it reads alone, so the leak shapes leg reads green inside the full bar. 
 3. Which candidate fixes each cause, and what test would reject it? Every candidate keeps C1: a read that
    cannot answer stays blind or UNSURE and ends nothing.
 
+### Items
+The research record `2026-11-27-build-TOOL-aTetheredBrood-21-1-research.md` measured both causes and names the
+candidates. This unit takes its recommendation, each with the test the record says could reject it:
+1. A2 with A1: in `owner.py#read_identities`, a row whose pid and start are gone at the second table read gets
+   no identity and no verdict, instead of an `unread` one; in `leak_shapes.py#read_settled`, a member that a
+   later read lacks and the job no longer lists is dropped, instead of kept at its stale answer.
+2. D1: a lone `<defunct>` environment reads as no environment, so that row is unread and UNSURE, never FOREIGN.
+3. B3: one immediate retry of the Git Bash read on exit 256 alone; a second 256 stays blind and names 256.
+
+### Acceptance
+Each item has a criterion whose red case is the defect the record measured, staged in a fixture. The leak shapes
+leg reads green over the whole catalogue under the record's load, 16 burners and 8 Git Bash fork loops, in
+three runs of three. The unit's diff goes to an adversarial review before the bar, because the read decides
+what is ended.
+
+### Gates
+The spec-format check; the census selftest and leak shapes at the close.
+
+### Non-goals
+Naming the SIGHUP sender, which the record could not measure and which an ask carries; widening rule 8's stub
+join, rejected by observation 3; any fixed wait; any change outside the process-monitor kit.
+
 ### Constraints
 C1 to C9 of the build's prompt. Never end a process you did not start. Every probe runs in a kill-on-close job
 with the session's CLAUDE_* and PROCMON_* keys scrubbed, and leaves nothing behind. Never change Claude Code or
