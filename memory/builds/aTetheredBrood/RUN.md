@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 1575b1459b68dcb812f30fabb8e55a5a4854427a
-phase: REVIEWING
+witness: c0ba0ea29a42685306092e045a7ca333855c4177
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
