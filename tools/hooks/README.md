@@ -678,7 +678,7 @@ not read `run_in_background`, so a backgrounded poll is refused too. It stops fo
 is still the guarantee. The main loop, which carries no `agent_type`, is never refused.
 
 **The leak rows bind every caller**, the main loop too (`TOOL-aTetheredBrood-4`). After the role-gate
-arm admits a Bash call, `leak-rows.js#checkLeak` refuses R1, a process substitution holding a
+arm admits a Bash call, `tools/hooks/leak-rows.js#checkLeak` refuses R1, a process substitution holding a
 following `tail`, a lone `sleep` or an endless loop with no way out, and R2, a following `tail` with
 neither `--pid` nor an enclosing `timeout`. Each always leaves a process behind it, and the refusal
 names the process-monitor kit's `wait.py` in its place. It fails open on a fault of its own. Its
