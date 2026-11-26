@@ -4,7 +4,7 @@ node: a
 opened: 2026-11-25
 streams: tooling
 roster: TOOL
-ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19
+ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20
 authorized-by: prompt
 ---
 
@@ -67,7 +67,7 @@ None.
 <!-- gen:build-index -->
 **Build status:** CLOSED · 14 unit(s) · node a · opened 2026-11-25 · streams tooling
 ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
-ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19
+ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -88,7 +88,7 @@ ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aT
 | [TOOL-aTetheredBrood-18 — the adopter's clean arm is silent of the owner half by construction, and a leak shape's blind verdict is re-read within its bound before it is judged](spec/2026-11-26-spec-TOOL-aTetheredBrood-18.md) | 11 | 1 | CLOSED | rev-1 | 2026-11-26 |
 <!-- /gen:build-units -->
 
-Records: 88 bound to this build, across 4 record folder(s).
+Records: 94 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 

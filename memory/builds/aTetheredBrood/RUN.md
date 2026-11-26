@@ -9,7 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-179571242718061114834-1577435 0db8a976
+refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · park · 0 touching
+gates-run: unattended-179571490333886222051-1597817 6958bba7
 parked-surfaced: yes, 0 surfaced
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
@@ -133,3 +134,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T10:50:16Z brief · item TOOL-aTetheredBrood-18 · reason bb259e069ebc memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-18-2-builder.md
 
 2026-11-26T11:15:48Z dispatch · item fa0bba30 TOOL-aTetheredBrood-18 · reason tools/process-monitor/adopt-process-monitor.test.sh tools/process-monitor/leak_shapes.py memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-18.md memory/builds/aTetheredBrood/README.md memory/LIVE.md
+
+2026-11-26T20:31:26Z decision · item leak-shapes-under-load · reason The close's bar over the prepared merge reds OWN on six legs, none a defect in this build's shipped behaviour: leak shapes reds on blind Git Bash reads under the bar's own load (TOOL-aTetheredBrood-19) and reads 33 shapes and 14 cases ok on a quiet node; playbook render wiring, instruction render and the govkit matrix red on the 3 s preset probe under load (TOOL-aTetheredBrood-16); straggler-guard arms and tags time out on a host whose spawn cost read 30.6x its floor. Each reads OWN only by KF3, the landing's kit-version mint touching run-gates.sh. Land as it stands, hold the leak shapes leg to the daily held job until the reader survives load, or have the reader fixed first?

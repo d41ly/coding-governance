@@ -16,9 +16,15 @@
 | [2026-11-25-build-TOOL-aTetheredBrood-1-proto.py](../build/2026-11-25-build-TOOL-aTetheredBrood-1-proto.py) | research | — |
 | [2026-11-25-build-TOOL-aTetheredBrood-1-widen-1.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-widen-1.md) | widen | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-1-flake-1.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-flake-1.md) | flake | — |
+| [2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md) | flake | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-1.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-1.md) | leg-tail | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-2.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-2.md) | leg-tail | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-3.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-3.md) | leg-tail | — |
+| [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-4.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-4.md) | leg-tail | — |
+| [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-5.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-5.md) | leg-tail | — |
+| [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-6.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-6.md) | leg-tail | — |
+| [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-7.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-7.md) | leg-tail | — |
+| [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-8.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-8.md) | leg-tail | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-1-builder.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-1-builder.md) | journal | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-2-spec-writer.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-2-spec-writer.md) | journal | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-3-builder.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-3-builder.md) | journal | — |

@@ -8,6 +8,7 @@
 - TOOL-aTetheredBrood-17 · filed 2026-11-26 · THE VIEW LINES READ A FROZEN ORACLE. TOOL-aTetheredBrood-13's 20 view lines in `scratch-guard.test.sh` compare `buildCommandView` with the base read from commit `0a8c6151`, the `test-oracle-read-from-a-historical-sha` class; the next legitimate change to that function reds them, the dBoundRoles rewrite of `scratch-guard.js` included. Its spec rejected an inlined copy; a reconciliation at that branch's landing re-pins or retires them · accept the view lines compare against a reference the rewrite can update in the same commit, or are retired once the extraction they guard has shipped
 
 - TOOL-aTetheredBrood-19 · filed 2026-11-26 · THE GIT BASH READER DIES OF SIGHUP ON THIS NODE, AND THE LEAK SHAPES LEG READS RED WHILE IT DOES. At the close one lone run of `leak shapes` read every shape blind, `git-bash: … bash.exe: exit 256`, the reader shell ended by SIGHUP despite the `trap '' HUP` unit 8 set, and the next lone run read 33 shapes and 14 cases ok (PINNED, node a, 2026-11-26); shorter windows read single members `8a no reader's answer`. A blind read ends nothing, so no kill is wrong; the leg is what reds. What sends the signal is not known · accept the sender is named, or the reader survives it from its first instruction, and the leg reads ok over ten lone runs on node a
+- TOOL-aTetheredBrood-20 · filed 2026-11-26 · held flaky leg: leg govkit acceptance matrix flaked 2 in its last 10 verdicts · seen `memory/builds/aTetheredBrood/build/2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md` matching `govkit acceptance matrix` · accept the leg is released after its streak, or its flake is fixed
 
 ## Dispositions
 
@@ -25,3 +26,5 @@
 - SEV · TOOL-aTetheredBrood-17 · LOW · a test that reds on a legitimate change, caught at the reconciliation C7 already requires
 - KEEP · TOOL-aTetheredBrood-19 · filed at the close; the sender is outside this repository
 - SEV · TOOL-aTetheredBrood-19 · MED · a permanent gate leg that reds while the node sends SIGHUP; no process is wrongly ended
+- SEV · TOOL-aTetheredBrood-20 · MED · a merge-bar leg flaked at the entry threshold and is held from the bar until its ask closes
+- KEEP · TOOL-aTetheredBrood-20 · filed under verdict.flakes, which holds a leg while its held-flaky-leg ask is OPEN; closing it releases the leg
