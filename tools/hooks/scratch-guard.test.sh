@@ -2073,6 +2073,9 @@ misses.push(
   "x=\"a\" '`tail -f y`'",                                            // the close of a quoted run
   '# "$(tail -f x)"',                                                // a comment at offset 0
 )
+// TOOL-aTetheredBrood-13 red fix: a quoted <<EOF whose span never ends hides no later heredoc's span.
+misses.push("echo 'x <<EOF'\ncat <<'E'\nx=\"$(tail -f y)\"\nE")
+hits.push(["echo 'x <<EOF'\ncat <<E\n$(tail -f y)\nE", 'R2'])
 const both = 'tail -f x; read < <(sleep 5)'
 const renderVerdict = (ok, name, why) => console.log(`${ok ? 'ok  ' : 'FAIL'} TOOL-aTetheredBrood-4 ${name}${ok ? '' : ': ' + why}`)
 const scanWrong = (m) => {
@@ -2104,7 +2107,7 @@ const steps = {
   'the R2 test of an unread body': ['(depth === 0 || unread || bodies.length)', '(depth === 0 || bodies.length)'],
   'the R2 test of a segment holding a body': ['(depth === 0 || unread || bodies.length)', '(depth === 0 || unread)'],
   'the heredoc span of the walk': ['if (span) i = span.quoted', 'if (false) i = span.quoted'],
-  'the opener filter': [' && openers.has(s.opener)', ''],
+  'the opener filter': ['spans.push({ from: s.from + i, to: s.to + i, quoted: s.quoted })', ';'],
   'the quoted heredoc skip': ['i = span.quoted ? span.to : scanQuoted', 'i = false ? span.to : scanQuoted'],
   'the single-quote skip of the walk': ["else if (ch === \"'\") i =", 'else if (false) i ='],
   'the double-quoted run of the walk': ["else if (ch === '\"') i = scanQuoted", 'else if (false) i = scanQuoted'],
@@ -2113,7 +2116,7 @@ const steps = {
   'the comment boundary': ['/[\\s;&|()<>]/.test(text[i - 1])', 'true'],
   'the close of a level': ["else if (ch === ')' && closes && depth === 0) return i", 'else if (false) return i'],
   'the depth count': ["depth += ch === '(' ? 1 : ch === ')' ? -1 : 0", 'depth += 0'],
-  'the opener record': ["if (ch === '<' && text[i + 1] === '<' && arith === null) openers.add(i)", ''],
+  'the opener record': ["if (ch === '<' && text[i + 1] === '<' && text[i - 1] !== '<' && arith === null) {", 'if (false) {'],
   'the arithmetic of the walk': ["if (ch === '(' && text[i - 1] === '(' && arith === null) arith = depth", ''],
   'the end of an arithmetic': ['if (depth === arith) arith = null', ''],
   'the close of a double-quoted run': ['else if (text[i] === quote) return i + 1', 'else if (false) return i + 1'],
@@ -2211,7 +2214,8 @@ const named = [...new Set(costRows.flatMap((r) => r[2]))].sort()
 renderVerdict(walks.length > 0 && walks.join() === named.join(), 'TOOL-aTetheredBrood-11 AC6 the cost rows name every recursive walk',
   `walks ${walks.join(' ') || 'none'}, rows ${named.join(' ')}`)
 LEAKJS
-check_leak_lines "$sglk/table.out" 147 "TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7, TOOL-aTetheredBrood-12 AC1-AC4, TOOL-aTetheredBrood-13 AC3-AC10"
+# 149 = 147 + the 2 rows the red fix of TOOL-aTetheredBrood-13 added (1 miss and 1 R2 hit), counted by hand.
+check_leak_lines "$sglk/table.out" 149"TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7, TOOL-aTetheredBrood-12 AC1-AC4, TOOL-aTetheredBrood-13 AC3-AC10"
 
 # ---- AC4 AC5 AC6: the hook driven end to end; a copy with the call removed, one with no file, one --
 # ---- whose checkLeak throws. write_roles absent, so a role agent's payload meets no role index -----
@@ -2417,8 +2421,10 @@ n=$((pass+fail))
 # escape misses and 4 skip twins), counted by hand under the same rule.
 # 589 = 526 + the 63 node-driver lines TOOL-aTetheredBrood-13 added (24 rows, 19 twins and 20 view
 # lines), counted by hand under the same rule.
+# 591 = 589 + the 2 node-driver rows the red fix of TOOL-aTetheredBrood-13 added (1 miss and 1 R2 hit),
+# counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=589
+FLOOR_ASSERTIONS=591
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

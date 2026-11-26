@@ -166,10 +166,9 @@ function scanSubstitutions(text, sg) {
  * or of the heredoc body it opened in, which a level opened there neither re-enters nor walks past.
  */
 function scanExpansions(text, sg) {
-  // A span is read only once the walk met its `<<` unquoted: one in a comment or a quote opens nothing,
-  // and neither does one in an arithmetic, where it is a shift.
-  const spans = sg.scanHeredocBodies(text)
-  const openers = new Set()
+  // A span is pushed only from a `<<` the walk meets unquoted: one in a comment or a quote opens nothing,
+  // and neither does one in an arithmetic, where it is a shift, so no quoted opener's span hides a later one.
+  const spans = []
   const out = []
   const scanBacktick = (i, found, end) => {
     let j = i + 1
@@ -199,7 +198,7 @@ function scanExpansions(text, sg) {
     let arith = null // the depth a `((` opened at, while it is open: a `<<` inside it is a shift
     while (i < end) {
       const ch = text[i]
-      const span = spans.find((s) => i >= s.from && i < s.to && openers.has(s.opener) && !(start >= s.from && start < s.to))
+      const span = spans.find((s) => i >= s.from && i < s.to && !(start >= s.from && start < s.to))
       if (span) i = span.quoted ? span.to : scanQuoted(i, span.to, '', found)
       else if (ch === '\\') i += 2
       else if (ch === "'") i = (text.indexOf("'", i + 1) + 1) || text.length
@@ -209,7 +208,10 @@ function scanExpansions(text, sg) {
       else if (ch === ')' && closes && depth === 0) return i
       else {
         if (ch === '(' && text[i - 1] === '(' && arith === null) arith = depth
-        if (ch === '<' && text[i + 1] === '<' && arith === null) openers.add(i)
+        if (ch === '<' && text[i + 1] === '<' && text[i - 1] !== '<' && arith === null) {
+          const s = sg.scanHeredocBodies(text.slice(i))[0]
+          if (s && s.opener === 0) spans.push({ from: s.from + i, to: s.to + i, quoted: s.quoted })
+        }
         depth += ch === '(' ? 1 : ch === ')' ? -1 : 0
         if (depth === arith) arith = null
         i++
