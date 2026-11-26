@@ -25,6 +25,7 @@
 | [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-6.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-6.md) | leg-tail | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-7.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-7.md) | leg-tail | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-8.md](../build/2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-8.md) | leg-tail | — |
+| [2026-11-27-build-TOOL-aTetheredBrood-1-disposition-2.md](../build/2026-11-27-build-TOOL-aTetheredBrood-1-disposition-2.md) | disposition | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-1-builder.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-1-builder.md) | journal | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-2-spec-writer.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-2-spec-writer.md) | journal | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-3-builder.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-3-builder.md) | journal | — |
