@@ -24,4 +24,4 @@ and AC11 to AC14, which are the main loop's runs and edits.
 - AC11 — `2026-11-25-build-TOOL-aTetheredBrood-7-soak.py` — owed: its default run is the main loop's.
 - AC12 — `2026-11-25-build-TOOL-aTetheredBrood-7-cost.py` — owed: its run at its default rounds is the main loop's.
 - AC13 — `gen_build_index.py --asks` — owed: the signal-9 probe and the backlog row are the main loop's.
-- AC14 — `grep -n` — owed: the build README's roster row 5 and unit count are the main loop's.
+- AC14 — `grep -n` — PASS at the main loop: the grep prints nothing, row 5 names the lander, the pre-push hook and the post-merge bar, and the rules section names ten units.

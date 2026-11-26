@@ -33,7 +33,7 @@ brief are in `prompts/`.
 
 ## Build-level rules
 
-- **Classification (M2)**: seven units, MISSING at open, Tier-2 for 2 to 5, which attribute, kill, refuse or launch.
+- **Classification (M2)**: seven units at open and ten after the closing review added 8 to 10, MISSING at open, Tier-2 for 2 to 5, which attribute, kill, refuse or launch.
 - **Safety outranks cleanup**: a kill needs positive evidence of a gov owner and of that owner's end; when unsure, report and leave it.
 - No process of this machine is ended by the work except fixtures the run itself started.
 - `tools/loop/position.py`, `tools/memory-tree/routed_commits.py` and the worktree and branch of `dBoundRoles` are not touched; the diff to `tools/hooks/scratch-guard.js` stays small.
@@ -52,7 +52,7 @@ None.
 | 2 | `TOOL-aTetheredBrood-2` | owner attribution: a process names its owner (session, call, gate bar, lander, driver) from what it inherited, after its parent died and whatever its command line says |
 | 3 | `TOOL-aTetheredBrood-3` | end-of-owner cleanup: a dead owner's tree ends within the declared bound, each member re-identified by pid and start time through the handle that kills it, and a watcher that outlives the owner runs it |
 | 4 | `TOOL-aTetheredBrood-4` | the refusal and the replacement: a bounded wait helper, and the leaking idioms refused before they run for the main loop and every agent |
-| 5 | `TOOL-aTetheredBrood-5` | gov's launchers own what they launch: the gate runner, the lander and the unattended driver publish an owner token, so a stopped bar or lander is cleaned up like a session |
+| 5 | `TOOL-aTetheredBrood-5` | gov's launchers own what they launch: the lander, the pre-push hook and the post-merge bar declare an owner, so a stopped bar or lander is cleaned up like a session |
 | 6 | `TOOL-aTetheredBrood-6` | the truth a session reads: found, reaped and named unattributable counts add up, and a blind or failing monitor says so |
 | 7 | `TOOL-aTetheredBrood-7` | adoption, docs and the re-judged backlog rows: help pages, kit READMEs, adopter steps and fragments, the soak, and the open rows of aReapedSpinner and aReapedTicket about process cleanup |
 | 8 | `TOOL-aTetheredBrood-8` | repairs the builders reported: the Git Bash read survives SIGHUP, an already-ending target reads as gone, two leg guards name what their arms read (adopted at the build) |
