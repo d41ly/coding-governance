@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-13 — a here-string or a shift opens no heredoc span, the opener is carried, every disjunct and guard has a row that fails, and the restatements of the off heartbeat agree
 
-**Status:** SPECCED · rev-1 · 2026-11-26 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 10
+**Status:** CLOSED · rev-1 · 2026-11-26 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 10
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-26-build-TOOL-aTetheredBrood-13-1-acceptance-ledger.md](../build/2026-11-26-build-TOOL-aTetheredBrood-13-1-acceptance-ledger.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-11-brief.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-11-brief.md) | research | TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-13-1-spec-writer.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-13-1-spec-writer.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-13-2-builder.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-13-2-builder.md) | journal | — |

@@ -24,8 +24,9 @@
  * read.
  *
  * WHAT IT DOES NOT SEE: an idiom built at run time, inside `eval`, inside a script the command runs,
- * in the body of a heredoc fed to a shell, or in text an apostrophe in a comment makes the view or
- * the substitution walk misread, in both directions. It is hygiene and not containment.
+ * in the body of a heredoc fed to a shell, in the lines after a `<<` inside an arithmetic, which the
+ * view still reads as a heredoc, or in text an apostrophe in a comment makes the view or the
+ * substitution walk misread, in both directions. It is hygiene and not containment.
  */
 'use strict'
 
@@ -165,9 +166,9 @@ function scanSubstitutions(text, sg) {
  * or of the heredoc body it opened in, which a level opened there neither re-enters nor walks past.
  */
 function scanExpansions(text, sg) {
-  // A span is read only once the walk met its `<<` unquoted: one in a comment or a quote opens nothing.
-  const spans = sg.scanHeredocBodies(text).filter((s) => s.to > s.from)
-    .map((s) => ({ ...s, opener: text.lastIndexOf('<<', s.from - 1) }))
+  // A span is read only once the walk met its `<<` unquoted: one in a comment or a quote opens nothing,
+  // and neither does one in an arithmetic, where it is a shift.
+  const spans = sg.scanHeredocBodies(text)
   const openers = new Set()
   const out = []
   const scanBacktick = (i, found, end) => {
@@ -180,7 +181,7 @@ function scanExpansions(text, sg) {
   const scanQuoted = (i, end, quote, found) => {
     while (i < end) {
       if (text[i] === '\\') i += 2
-      else if (quote && text[i] === quote) return i + 1
+      else if (text[i] === quote) return i + 1
       else if (text[i] === '$' && text[i + 1] === '(') {
         const to = scanCode(i + 2, null, true, end)
         if (found) found.push({ text: text.slice(i + 2, to), at: i + 2 })
@@ -195,6 +196,7 @@ function scanExpansions(text, sg) {
   function scanCode(i, found, closes, end = text.length) {
     const start = i
     let depth = 0
+    let arith = null // the depth a `((` opened at, while it is open: a `<<` inside it is a shift
     while (i < end) {
       const ch = text[i]
       const span = spans.find((s) => i >= s.from && i < s.to && openers.has(s.opener) && !(start >= s.from && start < s.to))
@@ -206,8 +208,10 @@ function scanExpansions(text, sg) {
       else if (ch === '#' && (i === 0 || /[\s;&|()<>]/.test(text[i - 1]))) i = (text.indexOf('\n', i) + 1) || text.length
       else if (ch === ')' && closes && depth === 0) return i
       else {
-        if (ch === '<' && text[i + 1] === '<') openers.add(i)
-        depth += ch === '(' ? 1 : ch === ')' && depth > 0 ? -1 : 0
+        if (ch === '(' && text[i - 1] === '(' && arith === null) arith = depth
+        if (ch === '<' && text[i + 1] === '<' && arith === null) openers.add(i)
+        depth += ch === '(' ? 1 : ch === ')' ? -1 : 0
+        if (depth === arith) arith = null
         i++
       }
     }

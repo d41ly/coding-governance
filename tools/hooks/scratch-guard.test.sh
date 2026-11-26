@@ -2034,7 +2034,8 @@ const misses = [
 const runs = [(i) => `x=$(${i})`, (i) => `x="$(${i})"`, (i) => `x=\`${i}\``, (i) => `x="\`${i}\`"`,
   (i) => `cat <<EOF\n$(${i})\nEOF`, (i) => `cat <(${i})`]
 const idles = [(i) => `echo '$(${i})'`, (i) => `cat <<'EOF'\n$(${i})\nEOF`, (i) => `ls # "$(${i})"`, (i) => `ls # \`${i}\``]
-for (const [idiom, row] of [['read -t 5 < <(tail -f /dev/null)', 'R1'], ['tail -f x | grep -m1 y', 'R2']]) {
+const idioms = [['read -t 5 < <(tail -f /dev/null)', 'R1'], ['tail -f x | grep -m1 y', 'R2']]
+for (const [idiom, row] of idioms) {
   runs.forEach((f, k) => hits.push([f(idiom), k === runs.length - 1 ? 'R1' : row]))
   idles.forEach((f) => misses.push(f(idiom)))
 }
@@ -2045,6 +2046,33 @@ misses.push('cat <<EOF\nX=$(pwd)\ntail -f x\nEOF', 'cat <<EOF\nX=$(pwd)\nread < 
   "cat <<EOF\n$(echo it's\nEOF\necho '; tail -f x; '", "cat <<EOF\n`echo it's\nEOF\necho '; tail -f x; '")
 // TOOL-aTetheredBrood-12 AC3: one miss per escape skip of the walk, each reported once its skip is gone.
 misses.push("echo \\\"'$(tail -f x)'\\\"", "echo \"\\$(tail -f x)\"", "echo \"`echo \\``\" '$(tail -f x)'")
+// TOOL-aTetheredBrood-13 M2: every heredoc form with a second << later on its opener line
+for (const [form, row] of [['<<EOF', 'R2'], ['<<-EOF', 'R2'], ["<<'EOF'", null], ['<<"EOF"', null]]) {
+  for (const after of [" | sed 's/<</x/' > a.md", ' # <<x']) {
+    const c = `cat ${form}${after}\nuse \`tail -f log\` to watch\n${form === '<<-EOF' ? '\t' : ''}EOF`
+    if (row) hits.push([c, row]); else misses.push(c)
+  }
+}
+hits.push(
+  ["bash -c 'x=\"$(tail -f y)\"'", 'R2'],            // M3, the unread disjunct
+  ["bash -c 'x=`tail -f y`'", 'R2'],                  // M3, the unread disjunct
+  ["# <<'E'\nx=\"$(tail -f y)\"\nE", 'R2'],           // M4, the opener filter
+  ['grep a <<< hello\ntail -f log', 'R2'],            // M1, the anchor
+  ['echo $((1+2))\ncat <<EOF\n$(tail -f x)\nEOF', 'R2'], // the end of an arithmetic
+  ['read -t 5 <<< "$(tail -f /dev/null)"', 'R2'],     // L1, unit 10's AC6
+  ['echo a#"$(tail -f x)"', 'R2'],                    // a # inside a word opens no comment
+)
+misses.push(
+  "echo '<<E'\necho '$(tail -f x)'\nE",                              // M4, the opener filter
+  "grep a <<< hello\ngit commit -m 'docs: never $(tail -f x) here'", // M1, the anchor
+  "grep a <<< hello\necho 'see `tail -f y`'",                        // M1, the anchor
+  "echo $((n<<shift))\necho 'x $(tail -f z)'",                       // M1, an arithmetic
+  "((n<<shift))\necho 'x $(tail -f z)'",                             // M1, an arithmetic
+  "echo \"$((n<<shift))\"\necho 'x $(tail -f z)'",                   // M1, an arithmetic in quotes
+  "x=\"$(echo a)\"'`tail -f y`'",                                    // the close of a level
+  "x=\"a\" '`tail -f y`'",                                            // the close of a quoted run
+  '# "$(tail -f x)"',                                                // a comment at offset 0
+)
 const both = 'tail -f x; read < <(sleep 5)'
 const renderVerdict = (ok, name, why) => console.log(`${ok ? 'ok  ' : 'FAIL'} TOOL-aTetheredBrood-4 ${name}${ok ? '' : ': ' + why}`)
 const scanWrong = (m) => {
@@ -2072,6 +2100,25 @@ const steps = {
   'the -c recursion': ['const bodies = depth < 2 ?', 'const bodies = depth < 0 ?'],
   'the quoted-text view': ['return sg.buildCommandView(text).replace(', 'return text.replace('],
   'the comment cut': [".replace(/(^|[\\s;&|()<>])#[^\\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))", ''],
+  'the R2 test at depth 0': ['(depth === 0 || unread || bodies.length)', '(unread || bodies.length)'],
+  'the R2 test of an unread body': ['(depth === 0 || unread || bodies.length)', '(depth === 0 || bodies.length)'],
+  'the R2 test of a segment holding a body': ['(depth === 0 || unread || bodies.length)', '(depth === 0 || unread)'],
+  'the heredoc span of the walk': ['if (span) i = span.quoted', 'if (false) i = span.quoted'],
+  'the opener filter': [' && openers.has(s.opener)', ''],
+  'the quoted heredoc skip': ['i = span.quoted ? span.to : scanQuoted', 'i = false ? span.to : scanQuoted'],
+  'the single-quote skip of the walk': ["else if (ch === \"'\") i =", 'else if (false) i ='],
+  'the double-quoted run of the walk': ["else if (ch === '\"') i = scanQuoted", 'else if (false) i = scanQuoted'],
+  'the backtick pair of the walk': ["else if (ch === '`') i = scanBacktick(i, found, end)\n      else if (ch === '#'", "else if (false) i = scanBacktick(i, found, end)\n      else if (ch === '#'"],
+  'the comment at offset 0': ['(i === 0 || /[', '(/['],
+  'the comment boundary': ['/[\\s;&|()<>]/.test(text[i - 1])', 'true'],
+  'the close of a level': ["else if (ch === ')' && closes && depth === 0) return i", 'else if (false) return i'],
+  'the depth count': ["depth += ch === '(' ? 1 : ch === ')' ? -1 : 0", 'depth += 0'],
+  'the opener record': ["if (ch === '<' && text[i + 1] === '<' && arith === null) openers.add(i)", ''],
+  'the arithmetic of the walk': ["if (ch === '(' && text[i - 1] === '(' && arith === null) arith = depth", ''],
+  'the end of an arithmetic': ['if (depth === arith) arith = null', ''],
+  'the close of a double-quoted run': ['else if (text[i] === quote) return i + 1', 'else if (false) return i + 1'],
+  'the substitution in a quoted run': ["else if (text[i] === '$' && text[i + 1] === '(') {", 'else if (false) {'],
+  'the backtick pair in a quoted run': ["} else if (text[i] === '`') i = scanBacktick(i, found, end)", '} else if (false) i = scanBacktick(i, found, end)'],
   'the timeout test': ["some((c) => c.head === 'timeouX')", 'some(() => false)'],
   'the row order': ["hits.find((h) => h.row === 'R1') || hits[0]", 'hits[0]'],
   'the heredoc-body skip': [' && !(start >= s.from && start < s.to)', ''],
@@ -2089,6 +2136,16 @@ for (const [name, [from, to]] of Object.entries(steps)) {
   fs.writeFileSync(copy, text.replace(from, () => to), 'utf8')
   const wrong = n === 1 ? scanWrong(require(copy)) : []
   renderVerdict(wrong.length > 0, `AC1-AC3 red twin: with ${name} removed a table answers wrong`, n === 1 ? 'every row still answers right' : `the step's text stands ${n} times`)
+}
+// TOOL-aTetheredBrood-13 AC8: each command of the cross reads the same view as at the base 0a8c6151.
+// A history without that commit throws here, and the count check then prints FAIL.
+const baseSg = path.join(breaks, 'sg-base.js')
+fs.writeFileSync(baseSg, require('child_process').execFileSync('git', ['-C', hooks, 'show', '0a8c6151:./scratch-guard.js']))
+const old = require(baseSg)
+for (const [idiom] of idioms) {
+  for (const c of [...runs, ...idles].map((f) => f(idiom))) {
+    renderVerdict(sg.buildCommandView(c) === old.buildCommandView(c), `L1 the view of ${JSON.stringify(c)} is the base's`, 'it differs')
+  }
 }
 // TOOL-aTetheredBrood-11 AC4-AC6: every recursive walk of leak-rows.js has a cost row, each timed in a
 // child of its own under a ceiling, so a hang or a throw reads as a FAIL. WHAT THIS DOES NOT CHECK: that
@@ -2154,7 +2211,7 @@ const named = [...new Set(costRows.flatMap((r) => r[2]))].sort()
 renderVerdict(walks.length > 0 && walks.join() === named.join(), 'TOOL-aTetheredBrood-11 AC6 the cost rows name every recursive walk',
   `walks ${walks.join(' ') || 'none'}, rows ${named.join(' ')}`)
 LEAKJS
-check_leak_lines "$sglk/table.out" 84 "TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7, TOOL-aTetheredBrood-12 AC1-AC4"
+check_leak_lines "$sglk/table.out" 147 "TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7, TOOL-aTetheredBrood-12 AC1-AC4, TOOL-aTetheredBrood-13 AC3-AC10"
 
 # ---- AC4 AC5 AC6: the hook driven end to end; a copy with the call removed, one with no file, one --
 # ---- whose checkLeak throws. write_roles absent, so a role agent's payload meets no role index -----
@@ -2358,8 +2415,10 @@ n=$((pass+fail))
 # 8 cost rows and 1 coverage verdict), counted by hand under the same rule.
 # 526 = 517 + the 9 node-driver lines TOOL-aTetheredBrood-12 added (2 net generated comment rows, 3
 # escape misses and 4 skip twins), counted by hand under the same rule.
+# 589 = 526 + the 63 node-driver lines TOOL-aTetheredBrood-13 added (24 rows, 19 twins and 20 view
+# lines), counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=526
+FLOOR_ASSERTIONS=589
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

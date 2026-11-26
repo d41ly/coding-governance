@@ -65,7 +65,9 @@ a person at a session is `help/process-cleanup.md` in gov.
 
 1. Set `PROCMON_OWNER_MODE` to `off`.
 2. Let each watcher exit at its next tick, `PROCMON_OWNER_TICK_S` seconds at most: a watcher stands in
-   the registry directory, which Windows will not remove under it.
+   the registry directory, which Windows will not remove under it. While a session still runs, its
+   hook starts a watcher again once the last off heartbeat is three ticks old, and that watcher exits
+   at once; this repeats until step 3 unwires the fragments, since nothing refreshes an off beat.
 3. Unwire both hook fragments through the settings merger, once each:
    `python <prefix>/settings-merge.py --unwire --fragment <prefix>/process-monitor/procmon-hook.fragment.json`
    and the same with `procmon-session.fragment.json`.

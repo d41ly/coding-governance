@@ -311,12 +311,13 @@ function checkUnderRoot(pathC, rootC) {
 }
 
 /**
- * The heredoc bodies of <cmd>, `[{ from, to, quoted }]`, quoted being whether the delimiter is. A
- * search resumes past each body, so an opener inside one is text. `leak-rows.js` reads these spans.
+ * The heredoc bodies of <cmd>, `[{ from, to, quoted, opener }]`, quoted being whether the delimiter
+ * is and opener the index of its `<<`. A here-string `<<<` opens no span. A search resumes past each
+ * body, so an opener inside one is text. `leak-rows.js` reads these spans.
  */
 function scanHeredocBodies(cmd) {
   const out = []
-  const here = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
+  const here = /(?<!<)<<(?!<)-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
   let hm
   while ((hm = here.exec(cmd)) !== null) {
     const tag = hm[2]
@@ -324,7 +325,7 @@ function scanHeredocBodies(cmd) {
     if (bodyStart === -1) break
     const end = cmd.slice(bodyStart).search(new RegExp('\\n[ \\t]*' + tag + '[ \\t]*(?:\\n|$)'))
     const bodyEnd = end === -1 ? cmd.length : bodyStart + end
-    out.push({ from: bodyStart + 1, to: bodyEnd, quoted: hm[1] !== '' })
+    out.push({ from: bodyStart + 1, to: bodyEnd, quoted: hm[1] !== '', opener: hm.index })
     here.lastIndex = bodyEnd
   }
   return out

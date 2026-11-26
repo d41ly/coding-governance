@@ -18,7 +18,7 @@
  *   young       no heartbeat yet, and a session record under a minute old: SILENT.
  *   missing     no heartbeat otherwise: one line, and registered again.
  *   unreadable  it does not parse, or lacks a key read here: one line, and registered again.
- *   off         its mode is off: one line.
+ *   off         its mode is off and it is at most three ticks old: one line; an older one is stale.
  *   stale       too old, or its process has ended: one line, and registered again.
  *   blind       a source could not be read, so nothing was counted or ended: one line naming it.
  *   fresh       found = ended + kept + unsure, each unsure process named; SILENT over zeros.
