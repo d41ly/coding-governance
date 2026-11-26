@@ -225,7 +225,9 @@ fail=0
 # 103 = 101 + TOOL-dPlacedRequest-99 S3's two fenced-landing rows, 55 and 56, one `ok` call site run
 # twice by its loop, counted off the block; no suite ran in the pass.
 # 108 = 103 + TOOL-aTetheredBrood-5's five rows of 57, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=108
+# 111 = 108 + TOOL-aTetheredBrood-10's three rows of 57, one `ok` call site run twice by its loop and
+# the hang's, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=111
 n=0; skipped=0
 ok()  { echo "  ok   — $1"; n=$((n + 1)); }
 bad() { echo "  FAIL — $1"; fail=1; }
