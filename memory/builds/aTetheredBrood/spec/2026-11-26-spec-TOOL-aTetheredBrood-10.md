@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-26-prompt-TOOL-aTetheredBrood-10-1-builder.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-10-1-builder.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-9-brief.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-9-brief.md) | research | TOOL-aTetheredBrood-9 |
 
 <!-- /gen:spec-records -->
