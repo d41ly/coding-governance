@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-26-build-TOOL-aTetheredBrood-10-1-acceptance-ledger.md](../build/2026-11-26-build-TOOL-aTetheredBrood-10-1-acceptance-ledger.md) | journal | — |
+| [2026-11-26-build-TOOL-aTetheredBrood-10-red-fix-6.md](../build/2026-11-26-build-TOOL-aTetheredBrood-10-red-fix-6.md) | red-fix | — |
 | [2026-11-26-build-TOOL-aTetheredBrood-10-sig9.py](../build/2026-11-26-build-TOOL-aTetheredBrood-10-sig9.py) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-10-1-builder.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-10-1-builder.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-9-brief.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-9-brief.md) | research | TOOL-aTetheredBrood-9 |
