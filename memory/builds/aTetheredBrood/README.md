@@ -88,7 +88,7 @@ ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aT
 | [TOOL-aTetheredBrood-18 — the adopter's clean arm is silent of the owner half by construction, and a leak shape's blind verdict is re-read within its bound before it is judged](spec/2026-11-26-spec-TOOL-aTetheredBrood-18.md) | 11 | 1 | SPECCED | rev-1 | 2026-11-26 |
 <!-- /gen:build-units -->
 
-Records: 82 bound to this build, across 4 record folder(s).
+Records: 83 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
