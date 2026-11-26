@@ -426,6 +426,7 @@ if [ "$MODE" = "--check" ]; then
   else
     print_note "NOT CHECKED: whether those roots admit this repo's own work — no engine or no runnable python here, so the declaration is all this can grade."
   fi
+  # arm-signature: outside the closed set
   check_owner_conf || exit 1
   exit 0
 fi
