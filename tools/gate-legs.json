@@ -2987,8 +2987,12 @@
       "{prefix}/process-monitor/census.py",
       "{prefix}/process-monitor/selftest.py",
       "{prefix}/process-monitor/classify.py",
+      "{prefix}/process-monitor/owner.py",
+      "{prefix}/process-monitor/process-monitor.template.conf",
+      "{prefix}/process-monitor/procmon-hook.js",
       "{prefix}/process-monitor/reap.py",
-      "{prefix}/process-monitor/scope.py"
+      "{prefix}/process-monitor/scope.py",
+      "{prefix}/process-monitor/tether.py"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -3015,6 +3019,33 @@
     "chunk": "selftests",
     "subject": "kit",
     "ceiling": 420,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "leak shapes (every leftover ends within its bound)",
+    "tag": "leg.gov.leak-shapes-every-leftover-ends-within-its-bound",
+    "tests": [
+      "feature.process-monitor"
+    ],
+    "purpose": "runs every leak shape live and counts survivors",
+    "argv": [
+      "python",
+      "{prefix}/process-monitor/leak_shapes.py",
+      "--check"
+    ],
+    "guard": [
+      "{prefix}/",
+      "skills/session-kickoff/",
+      ".githooks/"
+    ],
+    "chunk": "product",
+    "subject": "repo",
+    "ceiling": 600,
     "enforces": [
       "practice.gate"
     ],
@@ -3118,7 +3149,9 @@
       "{prefix}/lib/",
       "{prefix}/unattended/unattended.sh",
       "skills/session-kickoff/",
-      "{prefix}/policy/"
+      "{prefix}/policy/",
+      "{prefix}/process-monitor/census.py",
+      "{prefix}/process-monitor/wait.py"
     ],
     "chunk": "selftests",
     "subject": "kit",
