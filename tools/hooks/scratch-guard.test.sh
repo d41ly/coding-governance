@@ -2348,8 +2348,10 @@ n=$((pass+fail))
 # counted by hand under the same rule.
 # 500 = 433 + the 67 TOOL-aTetheredBrood-4 added (37 of the node driver, 11 of the hook's arms, 3 of the
 # file scan and 16 of the wait driver), counted by hand under the same rule.
+# 517 = 500 + the 17 node-driver lines TOOL-aTetheredBrood-11 added (1 body verdict, 4 misses, 3 twins,
+# 8 cost rows and 1 coverage verdict), counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=500
+FLOOR_ASSERTIONS=517
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
