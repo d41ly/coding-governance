@@ -124,3 +124,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T05:31:27Z draw · re-dispatch · TOOL-aTetheredBrood-13 · 8/18 · 20261126T053127Z-3bef16
 
 2026-11-26T05:31:27Z dispatch · item c9c4b0a1 TOOL-aTetheredBrood-13 · reason tools/hooks/leak-rows.js tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/process-monitor/procmon-hook.js tools/process-monitor/README.md memory/map/generated/symbols.json memory/project/shell-role.txt memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-13.md memory/builds/aTetheredBrood/build/2026-11-26-build-TOOL-aTetheredBrood-13-1-acceptance-ledger.md memory/LIVE.md
+
+2026-11-26T10:06:57Z rescope · item add TOOL-aTetheredBrood-18 · reason the held suites run directly at the close, 43085f262: the adopter's clean arm reads the owner half this build added, and leak shapes judges a blind read under its own load; one Tier-1 unit
