@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-18 — the adopter's clean arm is silent of the owner half by construction, and a leak shape's blind verdict is re-read within its bound before it is judged
 
-**Status:** SPECCED · rev-1 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 11
+**Status:** CLOSED · rev-1 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 11
 
 <!-- gen:spec-records -->
 

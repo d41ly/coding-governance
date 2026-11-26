@@ -9343,6 +9343,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_rereads",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_rerun_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -27621,6 +27626,11 @@
       "id": "read_settle_command",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_settled",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "read_sg_tip",

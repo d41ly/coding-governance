@@ -35,7 +35,8 @@ is used safely. The bound is the live run's; the scan only asks that a shape exi
 claims is red at its first use.
 
 LIMITS. The POSIX half was written where no POSIX host ran it. A read that is blind twice is reported as
-not exercised and never as a verdict.
+not exercised and never as a verdict. A member whose environment no reader could take is
+read again, twice a tick apart, before its verdict is judged, and one still unread reds.
 """
 import argparse
 import ast
@@ -902,7 +903,7 @@ class Fixture:
 
     def check_verdicts(self, want, members):
         """Every member reads `want`, and none carries an identity of this run's own caller."""
-        verdicts, idents = self.read_verdicts()
+        verdicts, idents = read_settled(self.read_verdicts, members, tether.read_owner_conf(self.root)["tick"])
         session, pid, chain = owner.parse_owner_names(
             "%s=%s" % (n, os.environ[n]) for n in owner.OWNER_NAMES if n in os.environ)
         for one in members:
@@ -1485,6 +1486,54 @@ def check_refusals(names=None):
     return out
 
 
+# Two ticks: read_owner_conf refuses a conf whose grace plus two ticks is not under the bound, so two
+# ticks a tick apart fit every bound it admits, and they are the slack the watcher itself has.
+REREADS = 2
+
+
+def read_settled(read, members, tick, turns=REREADS):
+    """`read()`'s `(verdicts, identities)`, each member UNSURE for an unread environment read again,
+    at most `turns` times, `tick` seconds apart. A member the later read lacks keeps its earlier answer."""
+    verdicts, idents = read()
+    for _turn in range(turns):
+        pending = [p for p in members if verdicts.get(p, ("",))[0] == owner.UNSURE
+                   and idents.get(p, {}).get("source") == "unread"]
+        if not pending:
+            break
+        time.sleep(tick)
+        again, more = read()
+        for p in pending:
+            if p in again:
+                verdicts[p], idents[p] = again[p], more.get(p, {})
+    return verdicts, idents
+
+
+def check_rereads(tick=0.05):
+    """One `(row, red)` per staged row of `read_settled` over a stub read that records when it ran."""
+    rows = (("settles", ("unread", "windows"), REREADS, owner.LEFTOVER, 2),
+            ("stays-blind", ("unread",), REREADS, owner.UNSURE, 1 + REREADS),
+            ("break", ("unread", "windows"), 0, owner.UNSURE, 1))
+    out = []
+    for name, sources, turns, want, reads in rows:
+        at = []
+
+        def read(at=at, sources=sources):
+            source = sources[min(len(at), len(sources) - 1)]
+            at.append(time.monotonic())
+            verdict = owner.UNSURE if source == "unread" else owner.LEFTOVER
+            return {7: (verdict, None, "stub")}, {7: {"source": source}}
+
+        verdicts, _idents = read_settled(read, {7: (1, "stub")}, tick, turns)
+        got = verdicts[7][0]
+        short = [b - a for a, b in zip(at, at[1:]) if b - a < tick]
+        red = "" if got == want and len(at) == reads and not short else \
+            "expected %s after %d read(s), and read %s after %d%s" % (
+                want, reads, got, len(at), ", a gap under the tick" if short else "")
+        print("reread %s\t%s" % (name, "RED: " + red if red else "ok: %s after %d read(s)" % (got, len(at))))
+        out.append((name, red))
+    return out
+
+
 # ------------------------------------------------------------------ the scan
 
 def scan_python(text):
@@ -1645,6 +1694,7 @@ def main(argv):
             reds += found
         if args.check or args.shape:
             reds += [red for _name, red in check_refusals(args.shape) if red]
+            reds += [red for _row, red in check_rereads() if red]
         missing = derive_missing_host() if here else ""
         if missing:
             raise RowSkipped(missing)

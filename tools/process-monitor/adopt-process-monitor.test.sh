@@ -367,7 +367,10 @@ HOOK="$KIT_DIR/procmon-hook.js"
 _cleandir="$WORK/cleanroot"; mkdir -p "$_cleandir"
 git -C "$_cleandir" init -q 2>/dev/null
 _clean_w=$( cd "$_cleandir" && { pwd -W 2>/dev/null || pwd; } )
-sed "s|^PROCMON_ROOTS=.*|PROCMON_ROOTS=\"$_clean_w $_cleandir\"|" "$ROOT/.process-monitor.conf" > "$_cleandir/.process-monitor.conf"
+# The owner keys are dropped, so the hook's owner half is silent here by its undeclared rule and this
+# arm grades the census half's silence alone; the owner half's silence is the census selftest's.
+sed -e "s|^PROCMON_ROOTS=.*|PROCMON_ROOTS=\"$_clean_w $_cleandir\"|" -e '/^[[:space:]]*PROCMON_OWNER_/d' \
+  "$ROOT/.process-monitor.conf" > "$_cleandir/.process-monitor.conf"
 CLEAN_GD=$(git -C "$_cleandir" rev-parse --absolute-git-dir 2>/dev/null)
 run_clean_hook() { printf '%s' "$1" | CLAUDE_PROJECT_DIR="$_cleandir" PROCMON_PYTHON="${2:-$TESTPY}" node "$HOOK" 2>&1; }
 

@@ -128,3 +128,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T10:06:57Z rescope · item add TOOL-aTetheredBrood-18 · reason the held suites run directly at the close, 43085f262: the adopter's clean arm reads the owner half this build added, and leak shapes judges a blind read under its own load; one Tier-1 unit
 
 2026-11-26T10:50:16Z brief · item TOOL-aTetheredBrood-18 · reason bb259e069ebc memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-18-2-builder.md
+
+2026-11-26T11:15:48Z dispatch · item fa0bba30 TOOL-aTetheredBrood-18 · reason tools/process-monitor/adopt-process-monitor.test.sh tools/process-monitor/leak_shapes.py memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-18.md memory/builds/aTetheredBrood/README.md memory/LIVE.md
