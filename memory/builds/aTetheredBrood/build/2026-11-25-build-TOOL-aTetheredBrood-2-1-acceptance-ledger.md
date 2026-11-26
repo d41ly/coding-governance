@@ -23,3 +23,4 @@ lines of the spec's section 7 owe their RED-first observation to the main loop, 
 - AC12 — `derive_ownership` — with one blind entry no verdict was `LEFTOVER` and the unsure count rose by exactly those rows; without closing step 4 the counts stayed.
 - AC13 — `owner.py --print` — in a scratch repository with no registry it exited 3 naming the absent registry, its five counts added up to its row count and no row was `LEFTOVER`.
 - AC14 — `python tools/run-gates/leg_factory.py --write` — the second run left `tools/gate-legs.json` byte-identical to the first, and `grep -c "process-monitor/owner.py" tools/gate-legs.json` answered 1.
+- seen-red — `process-monitor census selftest` — red `8efcea315` — green `43085f262` — `check_fresh` taken out of `check_watch_held`, so a hung older watcher keeps its slot: `test_hook_and_watcher_read_a_heartbeat_alike` fails; restored, 111 of 111

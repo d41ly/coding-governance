@@ -7,6 +7,8 @@
 - TOOL-aTetheredBrood-16 · filed 2026-11-26 · THE PLAYBOOK RENDER WIRING LEG REDS UNDER LOAD. Its instruction map reads `policy.py preset --diff` under a 3 s bound (PINNED), which answered in 3.85 s median on main and 5.02 s on this branch at eight in parallel and about 1 s idle (PINNED); the leg red twice in this build's pass legs and passed alone each time. The bound is not this build's to raise (C6) · accept the leg is green at the bar's own width on node a, or the bound is raised by its owner with the evidence
 - TOOL-aTetheredBrood-17 · filed 2026-11-26 · THE VIEW LINES READ A FROZEN ORACLE. TOOL-aTetheredBrood-13's 20 view lines in `scratch-guard.test.sh` compare `buildCommandView` with the base read from commit `0a8c6151`, the `test-oracle-read-from-a-historical-sha` class; the next legitimate change to that function reds them, the dBoundRoles rewrite of `scratch-guard.js` included. Its spec rejected an inlined copy; a reconciliation at that branch's landing re-pins or retires them · accept the view lines compare against a reference the rewrite can update in the same commit, or are retired once the extraction they guard has shipped
 
+- TOOL-aTetheredBrood-19 · filed 2026-11-26 · THE GIT BASH READER DIES OF SIGHUP ON THIS NODE, AND THE LEAK SHAPES LEG READS RED WHILE IT DOES. At the close one lone run of `leak shapes` read every shape blind, `git-bash: … bash.exe: exit 256`, the reader shell ended by SIGHUP despite the `trap '' HUP` unit 8 set, and the next lone run read 33 shapes and 14 cases ok (PINNED, node a, 2026-11-26); shorter windows read single members `8a no reader's answer`. A blind read ends nothing, so no kill is wrong; the leg is what reds. What sends the signal is not known · accept the sender is named, or the reader survives it from its first instruction, and the leg reads ok over ten lone runs on node a
+
 ## Dispositions
 
 - KEEP · TOOL-aReapedSpinner-12 · the gate runner's leg reap still calls `reap.py --kill-msys` and its suite still sets `PROCMON_OK=0` on its arms; this build may not edit the runner and its own cleanup ends through `tether.py`, and no record of this build holds a `tree-killed` health line from a fixture bar's own delegated kill (see 2026-11-25-build-TOOL-aTetheredBrood-7-2-rejudged-rows.md)
@@ -21,3 +23,5 @@
 - SEV · TOOL-aTetheredBrood-15 · MED · the per-call bound of TOOL-aTetheredBrood-14 waits on it; no verdict changes until it lands
 - SEV · TOOL-aTetheredBrood-16 · LOW · a flake on contention, green alone every time it was re-run
 - SEV · TOOL-aTetheredBrood-17 · LOW · a test that reds on a legitimate change, caught at the reconciliation C7 already requires
+- KEEP · TOOL-aTetheredBrood-19 · filed at the close; the sender is outside this repository
+- SEV · TOOL-aTetheredBrood-19 · MED · a permanent gate leg that reds while the node sends SIGHUP; no process is wrongly ended
