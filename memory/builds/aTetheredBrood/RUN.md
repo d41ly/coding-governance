@@ -108,3 +108,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T03:35:11Z rescope · item add TOOL-aTetheredBrood-13 · reason closing review round 2, M1 to M4 and L1, L2: the mediums and lows batched into one unit; unit 11 now carries H1 alone
 
 2026-11-26T04:05:58Z dispatch · item 70f331d9 TOOL-aTetheredBrood-11 · reason tools/hooks/leak-rows.js tools/hooks/scratch-guard.test.sh memory/map/generated/symbols.json memory/project/shell-role.txt memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-11.md memory/builds/aTetheredBrood/build/2026-11-26-build-TOOL-aTetheredBrood-11-1-acceptance-ledger.md
+
+2026-11-26T04:08:10Z brief · item TOOL-aTetheredBrood-11 · reason 89f2d2879b24 memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-11-2-builder.md

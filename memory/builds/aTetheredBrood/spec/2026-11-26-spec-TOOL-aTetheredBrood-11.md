@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-11 — a substitution opened inside a heredoc body stays inside it, and every recursive walk of the leak rows has a cost and depth row
 
-**Status:** SPECCED · rev-1 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 8
+**Status:** CLOSED · rev-1 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 8
 
 <!-- gen:spec-records -->
 

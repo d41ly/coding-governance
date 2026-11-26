@@ -16,7 +16,7 @@ Close every finding of the closing review's round 2, `reviews/2026-11-26-review-
 ### Items
 The round exited NON-CONVERGENT with disposition promote: one unit per HIGH, the MEDIUMs and LOWs batched into one. TOOL-aTetheredBrood-11 carries item 1, TOOL-aTetheredBrood-12 item 2, TOOL-aTetheredBrood-13 items 3 to 7. All three write `tools/hooks/leak-rows.js` or `tools/hooks/scratch-guard.test.sh`, so they run in that order.
 
-1. H1 (ids 3, 5): a substitution opened inside a heredoc body stays inside that body; a flat-count row and a 30-heredoc cost row under 1 s, each red against unit 10's `scanCode`; a cost and depth row for every recursive walk of `leak-rows.js`.
+1. H1 (ids 3, 5): a substitution opened inside a heredoc body stays inside that body; a flat-count row and a 30-heredoc cost row under 1 s, each red against unit 10's `scanCode`; a cost and depth row for every recursive walk of `leak-rows.js` (PINNED).
 2. H2 (id 6): the comment rows in a form the walk would otherwise report, and a `steps` twin removing the comment branch.
 3. M1 (id 1): a here-string and an arithmetic `<<` open no heredoc span, per the skeptic's corrected fix, with miss rows for each non-heredoc `<<` and the R2 row for `grep a <<< hello` then a following `tail`.
 4. M2 (id 4): `scanHeredocBodies` returns the opener index it holds, and the walk tests that index; a miss row with a quoted `<<` after the real opener.

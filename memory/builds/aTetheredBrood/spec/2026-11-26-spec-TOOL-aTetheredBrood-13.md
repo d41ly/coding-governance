@@ -331,7 +331,7 @@ cell grades them and `memory/map/generated/symbols.json` does not move.
 - **Skipping an arithmetic to its closing `))`, as the skeptic words it**: the walk would stop
   reading the backticks and double quotes inside it, which bash runs. It also needs a second paren
   matcher. The depth mark drops only the opener.
-- **An inlined copy of the base's `buildCommandView`**: it is a second copy of 25 lines, against
+- **An inlined copy of the base's `buildCommandView`**: it is a second copy of 43 lines (PINNED, at 0a8c6151), against
   the base's own bytes. The suite runs only in gov, since `tools/hooks/kit.toml` ships it nowhere,
   and both CI jobs fetch the whole history (`.github/workflows/remote-ci.yml`, `fetch-depth: 0`).
 - **An opener found by a search bounded to the opener line**: it is still a search, which is M2's
@@ -344,7 +344,7 @@ cell grades them and `memory/map/generated/symbols.json` does not move.
   bash never runs.
 - perf / scale — the walk stays linear. The prototype took 17 ms for one pass of the grown table,
   PINNED on node a on 2026-11-26. Nineteen twins and twenty view lines add under a second against
-  the leg's ceiling of 490 s.
+  the leg's ceiling of 490 s (PINNED, chosen in `tools/gate-legs.json`).
 - error / empty / loading states — an unclosed `((` keeps `arith` set to the end of its level, so no
   heredoc after it is walked. bash refuses such a command as a syntax error. A history without
   `0a8c6151` makes the view lines throw, which reads as FAIL.
