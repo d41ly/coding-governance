@@ -8513,6 +8513,11 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "check_owner_conf",
+      "kind": "function",
+      "file": "tools/process-monitor/adopt-process-monitor.sh"
+    },
+    {
       "id": "check_owner_disposition",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"

@@ -656,7 +656,7 @@ exit notification is the wait. A gate row refusing the same command wins. The ro
 | G1 leg | its argv equals a leg's of the gate manifest the role index names, from the leg's script on | the role's allowlist names that leg |
 | G2 runner | the bar runner, the self-test runner, the unattended gates runner or the pass-leg runner `pass-legs.sh`, by basename, any form | never |
 | G3 suite | a `*.test.sh` or `*selftest.py` script, or a script carrying `--selftest` | it carries `--render`, `--list` or `--help`, or it is an allowlisted G1 leg |
-| P1 tail follow | a `tail` carrying `--follow`, `--follow=<x>`, or a single-dash cluster holding `f` or `F` | never |
+| P1 tail follow | a `tail` carrying `--follow`, `--follow=<x>`, or a single-dash cluster holding `f` or `F`; binds a role agent only, where the leak rows R1 and R2 below bind every caller | never |
 | P2 sleep in a loop | a `sleep` in a command that also holds a `while` or `until` loop | never |
 | P3 sleep at or over 5 s | a `sleep` of `POLL_SLEEP_FLOOR_S` (5) seconds or more, summed as GNU `sleep` sums, or of a duration that does not read | never |
 
@@ -676,6 +676,13 @@ alias, a `sleep` under 5 s in a `for` loop, a `sleep` under a shorter `timeout` 
 duration), a file named like a follow option without `--`, or PowerShell's own wait cmdlets; they do
 not read `run_in_background`, so a backgrounded poll is refused too. It stops forgetting, not evasion, and the push-boundary bar
 is still the guarantee. The main loop, which carries no `agent_type`, is never refused.
+
+**The leak rows bind every caller**, the main loop too (`TOOL-aTetheredBrood-4`). After the role-gate
+arm admits a Bash call, `leak-rows.js#checkLeak` refuses R1, a process substitution holding a
+following `tail`, a lone `sleep` or an endless loop with no way out, and R2, a following `tail` with
+neither `--pid` nor an enclosing `timeout`. Each always leaves a process behind it, and the refusal
+names the process-monitor kit's `wait.py` in its place. It fails open on a fault of its own. Its
+ceiling is the header of `leak-rows.js`; `help/process-cleanup.md` is the page for a person.
 
 ## Rule 9 and scratch-guard's fifth check: `actions.free`
 

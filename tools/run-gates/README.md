@@ -687,6 +687,20 @@ reads `verdict GREEN`.
 **Remote CI** can run the same script on the landed sha instead of a local node, with credentials
 that may push a `refs/gov/` ref; which one runs it is the adopter's declaration.
 
+### The launchers declare themselves owners
+
+Three launchers register themselves with the process-monitor kit before they start a bar
+(`TOOL-aTetheredBrood-5`): the lander `push-main.sh`, the pre-push hook and `post-merge.sh`. Each
+carries the `write_launcher_owner` block inline, which runs `tether.py register --launcher <kind>` and
+exports the owner chain it prints, so every process of the bar inherits it. What a stopped or killed
+bar leaves behind is then ended by a watcher, whatever its parents. The post-merge bar registers
+itself `--detached`, since it outlives the session that started it: its processes stay live until
+the bar itself ends. A registration that fails prints one line and the launcher goes on unregistered.
+
+The chain's name is `PROCMON_OWNERS`, and not the `GOV_OWNERS` an earlier design spelled: the reuse
+digest hashes every exported `GOV_*` name, and a chain holding a pid and a start time would give
+every push a key of its own, so the lineage reuse after a red would never hit.
+
 ## `--print-profile` — the resolved profile, for a second reader
 
 `run-gates.sh --print-profile` prints what this run WOULD use and exits before the turnstile: no

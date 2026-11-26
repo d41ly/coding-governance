@@ -1,12 +1,19 @@
 # TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work
 
-**Status:** SPECCED · rev-1 · 2026-11-25 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 5
+**Status:** CLOSED · rev-1 · 2026-11-26 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md](../build/2026-11-25-build-TOOL-aTetheredBrood-1-1-research.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 |
+| [2026-11-25-build-TOOL-aTetheredBrood-7-1-acceptance-ledger.md](../build/2026-11-25-build-TOOL-aTetheredBrood-7-1-acceptance-ledger.md) | journal | — |
+| [2026-11-25-build-TOOL-aTetheredBrood-7-1-measurements.md](../build/2026-11-25-build-TOOL-aTetheredBrood-7-1-measurements.md) | journal | — |
+| [2026-11-25-build-TOOL-aTetheredBrood-7-2-rejudged-rows.md](../build/2026-11-25-build-TOOL-aTetheredBrood-7-2-rejudged-rows.md) | journal | — |
+| [2026-11-25-build-TOOL-aTetheredBrood-7-adoption.py](../build/2026-11-25-build-TOOL-aTetheredBrood-7-adoption.py) | journal | — |
+| [2026-11-25-build-TOOL-aTetheredBrood-7-cost.py](../build/2026-11-25-build-TOOL-aTetheredBrood-7-cost.py) | journal | — |
+| [2026-11-25-build-TOOL-aTetheredBrood-7-refusals.py](../build/2026-11-25-build-TOOL-aTetheredBrood-7-refusals.py) | journal | — |
+| [2026-11-25-build-TOOL-aTetheredBrood-7-soak.py](../build/2026-11-25-build-TOOL-aTetheredBrood-7-soak.py) | journal | — |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 |
 | [2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-aTetheredBrood-2-spec-brief.md) | research | TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-7-1-builder.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-7-1-builder.md) | journal | — |

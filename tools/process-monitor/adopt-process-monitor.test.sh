@@ -211,7 +211,7 @@ TESTPY=$(resolve_python) || { echo "adopt-process-monitor.test: no usable python
 # The floor the merge bar's `check-testsuite-counts.sh` reads: a suite that prints no
 # executed count against a declared floor could strand a block of its arms past an exit and
 # still report success.
-FLOOR_ASSERTIONS=34
+FLOOR_ASSERTIONS=42
 PASS=0; FAIL=0
 WORK="$(mktemp -d)"
 REALROOT="$WORK/declared-root-under-test"
@@ -247,7 +247,8 @@ run_against() {
   # THE ENGINE, and only where an arm asks for it. The line above copies the adopter ALONE, so the
   # delegation to the engine's own reader is never reached and an arm over that branch would pass
   # by finding nothing. `$KIT_REL` is derived, so no install prefix is spelled here.
-  [ -z "${COPY_ENGINE:-}" ] || cp "$KIT_DIR/scope.py" "$KIT_DIR/census.py" "$repo/$KIT_REL/"
+  [ -z "${COPY_ENGINE:-}" ] || cp "$KIT_DIR/scope.py" "$KIT_DIR/census.py" "$KIT_DIR/tether.py" \
+    "$KIT_DIR/owner.py" "$KIT_DIR/reap.py" "$KIT_DIR/classify.py" "$repo/$KIT_REL/"
   [ "$conf_body" = "__ABSENT__" ] || printf '%s\n' "$conf_body" > "$repo/.process-monitor.conf"
   # A COMPLETE adoption, because --check now refuses an unwired hook: a fixture that omitted the
   # settings entry would pin the permissive exit the closing review flagged. BOTH events since
@@ -525,6 +526,31 @@ grep -q "went UNEXERCISED, not passed" "$WORK/out" \
 # so it would grade a different branch while looking like it graded this one.
 check_equal "test_engine_refusal_still_exits_1" \
     "$(COPY_ENGINE=1 run_against "$(printf '%s\nPROCMON_ROOTS="%s"' "$_quiet_conf" "$_quiet")")" 1
+
+# ---- TOOL-aTetheredBrood-7 S4: the owner cleanup's keys, graded by their one reader ----------------
+# The block is the template's own lines, so no value is typed here. An install older than the cleanup
+# carries none of them and stays green, told where they are; a typed value the reader refuses is red.
+_owner_block="$(grep -E '^PROCMON_(OWNER_[A-Z_]+|KEEP)=' "$KIT_DIR/process-monitor.template.conf")"
+check_equal "test_conf_without_owner_keys_stays_green" "$(COPY_ENGINE=1 run_against "$_quiet_conf")" 0
+grep -q "owner cleanup is UNDECLARED" "$WORK/out" \
+  && add_pass "test_conf_without_owner_keys_names_the_template_block" \
+  || add_fail "test_conf_without_owner_keys_names_the_template_block (an absent block handed to the reader refuses)"
+check_equal "test_template_owner_block_is_accepted" \
+    "$(COPY_ENGINE=1 run_against "$(printf '%s\n%s' "$_quiet_conf" "$_owner_block")")" 0
+grep -q "tether: mode " "$WORK/out" \
+  && add_pass "test_template_owner_block_prints_the_readers_mode" \
+  || add_fail "test_template_owner_block_prints_the_readers_mode ($(tail -1 "$WORK/out"))"
+check_equal "test_owner_mode_outside_the_set_refuses" \
+    "$(COPY_ENGINE=1 run_against "$(printf '%s\n%s' "$_quiet_conf" "$_owner_block" \
+        | sed 's|^PROCMON_OWNER_MODE=.*|PROCMON_OWNER_MODE="destroy"|')")" 1
+grep -q "outside the closed set" "$WORK/out" \
+  && add_pass "test_owner_mode_refusal_prints_the_readers_line" \
+  || add_fail "test_owner_mode_refusal_prints_the_readers_line ($(tail -1 "$WORK/out"))"
+check_equal "test_owner_keys_without_engine_stay_green" \
+    "$(run_against "$(printf '%s\n%s' "$(build_base_conf)" "$_owner_block")")" 0
+grep -q "NOT CHECKED: the owner cleanup's keys PROCMON_OWNER_MODE" "$WORK/out" \
+  && add_pass "test_owner_keys_without_engine_are_named_not_checked" \
+  || add_fail "test_owner_keys_without_engine_are_named_not_checked"
 
 n=$((PASS + FAIL))
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] \

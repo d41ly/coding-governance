@@ -80,10 +80,11 @@ conditional is what keeps the runner installable alone.
 
 ## Gaps
 
-- **A process whose command line names no declared root AND whose ancestry is dead is
-  UNATTRIBUTABLE.** Measured live: a 7.5-hour `sleep 27200` and three `tail -f /tmp/…`. The report
-  names the count rather than passing over it, and an adopter may declare more roots, but the kit
-  cannot reach them.
+- **A process whose command line names no declared root, whose ancestry is dead AND which carries no
+  owner evidence is UNATTRIBUTABLE.** Owner evidence is a session's or a launcher's names in what the
+  process inherited, and with it `tether.py` reaches the process (TOOL-aTetheredBrood-3). Measured live
+  before that: a 7.5-hour `sleep 27200` and three `tail -f /tmp/…`. The report names the count rather
+  than passing over it, and an adopter may declare more roots, but the kit cannot reach the rest.
 - **A large minority of rows report no command line at all** — protected and system processes. They
   cannot be roots; they can still be descendants of one. The share is a property of the machine and
   is derived at report time, never written down.

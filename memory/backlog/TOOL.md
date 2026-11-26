@@ -249,7 +249,6 @@ Cite ids, never line numbers.
 | [TOOL-aReapedSpinner-11](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | run-selftests.sh:37 CARRIES THE BANNED PYTHON-LAUNCHER IDIOM, AND THE… |
 | [TOOL-aReapedSpinner-12](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THE DELEGATED KILL PATH IS UNPROVEN END TO END, AND THIS ROW IS WHERE… |
 | [TOOL-aReapedSpinner-13](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | A kill -9 ON A GATE RUN STRANDS THE TURNSTILE BEACON, AND NOTHING… |
-| [TOOL-aReapedSpinner-14](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THE GATE RUNNER'S OWN TREE FALLS INTO THE ONE BLIND SPOT THIS KIT… |
 | [TOOL-aReapedSpinner-18](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THE govkit selftest LEG CARRIES FOUR STALE ASSERTIONS AND REDS ON MAIN.… |
 | [TOOL-aReapedSpinner-19](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THREE LEGS RED ON MAIN OVER THE SAME TWO STALE EXPECTATIONS, AND THIS… |
 | [TOOL-aReapedTicket-4](../builds/aReapedTicket/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-27 | ts_try_reap in tools/run-gates/run-gates.sh reaps the holder beacon… |
