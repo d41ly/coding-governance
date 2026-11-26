@@ -933,3 +933,23 @@ shape = "verb"
 entry = "{prefix}/memory-tree/ratchet.py"
 verb = "widen"
 flags = ["--key=", "--reason=", "--unit="]
+
+[[usage]]
+id = "script:{prefix}/process-monitor/tether.py#sweep"
+shape = "verb"
+entry = "{prefix}/process-monitor/tether.py"
+verb = "sweep"
+flags = ["--dry-run", "--session=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/process-monitor/tether.py#status"
+shape = "verb"
+entry = "{prefix}/process-monitor/tether.py"
+verb = "status"
+flags = ["--check-conf", "--root="]
+
+[[usage]]
+id = "script:{prefix}/process-monitor/wait.py"
+shape = "verb"
+entry = "{prefix}/process-monitor/wait.py"
+flags = ["--bound=", "--every=", "--exists=", "--matches"]

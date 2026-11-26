@@ -490,8 +490,13 @@ read_policy_key() { # file text · key -> the LAST `<key>=` line's value, cleane
 # a bar still writing. `ci` and a value outside the set print one line and start nothing; undeclared
 # prints nothing. Always 0: the landing already happened, so a failure to start is a line, not a code.
 # WHAT THIS DOES NOT CHECK: whether the bar it started ever finished or published a verdict.
+# THE BAR IS NOT THIS LANDER'S (TOOL-aTetheredBrood-5 S5): it starts with `outer_owners`, the owner chain
+# this lander was handed before it joined it, and with `--owner` it declares itself a detached owner of
+# its legs. The python goes as a path: the script admits files alone and an override may be a bare name.
+outer_owners=${PROCMON_OWNERS:-}; owner_py=""; owner_kit=""
 run_post_merge() {  # -> 0 always; one stderr line whenever the landed tip declares anything
   local tip blob pm py dir gcd log pid winpid got rc
+  local -a own=()
   tip=$(git rev-parse HEAD 2>/dev/null) || return 0
   blob=$(git show "$tip:.githooks/gate-env.sh" 2>/dev/null) || return 0
   pm=$(read_policy_key "$blob" GATE_POST_MERGE)
@@ -519,7 +524,8 @@ run_post_merge() {  # -> 0 always; one stderr line whenever the landed tip decla
     return 0
   fi
   log="$gcd/gate-post-merge-${tip:0:8}.log"
-  nohup "${BASH:-bash}" "$top/$dir/post-merge.sh" "$tip" --remote "$remote" </dev/null >"$log" 2>&1 &
+  [ -z "$owner_kit" ] || own=(--owner "$(type -P "$owner_py")" "$owner_kit")
+  PROCMON_OWNERS=$outer_owners nohup "${BASH:-bash}" "$top/$dir/post-merge.sh" "$tip" --remote "$remote" ${own[@]+"${own[@]}"} </dev/null >"$log" 2>&1 &
   pid=$!
   winpid=$(cat "/proc/$pid/winpid" 2>/dev/null || true)
   if printf 'sha\t%s\npid\t%s\nwinpid\t%s\nlog\t%s\nstarted\t%s\nby\tpush-main\n' \
@@ -2049,6 +2055,38 @@ cmd_prepared() {
   echo "push-main: prepared ${t:0:8} — first parent ${R:0:8} (the advertised tip) · second parent $(git rev-parse "$t^2" | cut -c1-8)"
   exit 0
 }
+
+# >>> launcher_owner_sh — canonical copy: launcher-owner.sh in gov's lib dir (byte-identical; gated)
+# A LAUNCHER DECLARES ITSELF AN OWNER (TOOL-aTetheredBrood-5 S1): `write_launcher_owner` calls the
+# process-monitor kit's `tether.py register`, which appends `<kind>:<pid>:<start>` to the inherited chain
+# and prints it whole, and exports the answer as PROCMON_OWNERS, which every child inherits. The pid is
+# the Windows one on Git Bash. It FAILS OPEN: a refusal, an answer of another shape or a hang leaves the
+# environment as it was, prints one line and returns 0. It reads that one line of the answer, no more.
+# WHAT IT DOES NOT CHECK: that the start it was told is this process's, or that a watcher was started.
+write_launcher_owner() { # kind, python, tether.py, [--detached] -> 0 always; PROCMON_OWNERS exported when registered
+  local out pid=$$ w="" el="[a-z][a-z-]*:[0-9]+:[0-9]+"
+  local -a b=()
+  { read -r w </proc/$$/winpid; } 2>/dev/null && [ -n "$w" ] && pid=$w
+  type -P timeout >/dev/null && b=(timeout 30)
+  out=$(${b[@]+"${b[@]}"} "$2" "$3" register --root "$PWD" --launcher "$1" --pid "$pid" "${@:4}" </dev/null 2>/dev/null) || out=""
+  out=${out%$'\r'}
+  if [[ $out =~ ^$el(\;$el)*$ && $out == *"$1:$pid:"* ]]; then export PROCMON_OWNERS=$out
+  else echo "process-monitor: this $1 is not registered as an owner, so what it leaves behind is not cleaned up for it" >&2
+  fi
+  return 0
+}
+# <<< launcher_owner_sh
+# THE LANDER IS AN OWNER of what it starts, git, the hook and the bar, so a stopped landing is a
+# leftover that can be ended (TOOL-aTetheredBrood-5 S2). The conf test is first: a repository without the
+# kit's conf starts no python for it, and a kit that does not resolve says nothing. `owner_py` and
+# `owner_kit` are the resolved pair, which run_post_merge hands on. The two read-only modes write nothing.
+case "$MODE" in
+  carry|prepared) ;;
+  *) if [ -f "$top/.process-monitor.conf" ] && got=$(resolve_lander_kit process-monitor tether.py); then
+       owner_py=${got%%$'\t'*} owner_kit=$top/${got#*$'\t'}/tether.py
+       write_launcher_owner push-main "$owner_py" "$owner_kit"
+     fi ;;
+esac
 
 case "$MODE" in
   prepare)  cmd_prepare; exit $? ;;
