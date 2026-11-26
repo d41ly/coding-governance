@@ -85,7 +85,7 @@ ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTeth
 | [TOOL-aTetheredBrood-13 — a here-string or a shift opens no heredoc span, the opener is carried, every disjunct and guard has a row that fails, and the restatements of the off heartbeat agree](spec/2026-11-26-spec-TOOL-aTetheredBrood-13.md) | 10 | 2 | SPECCED | rev-1 | 2026-11-26 |
 <!-- /gen:build-units -->
 
-Records: 67 bound to this build, across 4 record folder(s).
+Records: 68 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
