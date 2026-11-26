@@ -130,6 +130,6 @@ Rebuilding unit 13, which is built and CLOSED, or editing its spec: this pass is
 `memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-13-3-redfix-brief.md` states, and its
 builder reads that file first and carries out its Items, Commits and Acceptance exactly, returning the two shas,
 each red line's state after the fix and every probe's result. A write the gate refuses stops the pass, returned
-verbatim. Any other leg, record or spec. The two render legs' 3 s probe bound is `TOOL-aTetheredBrood-16`. The shell-role
+verbatim. Any other leg, record or spec. The two render legs' 3 s probe bound is `TOOL-aTetheredBrood-16`. The shell-role (PINNED)
 rows are the main loop's to widen after these commits.
 [/memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-13-4-builder.md]

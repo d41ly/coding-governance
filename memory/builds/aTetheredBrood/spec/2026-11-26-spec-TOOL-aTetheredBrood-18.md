@@ -151,10 +151,13 @@ its UNSURE answer and reds. That follows the build's rule that an unsure reading
 passed.
 
 Within the shape's own bound: the fixture conf is the template's, with tick 20 and bound 120 (DERIVED
-from `process-monitor.template.conf`). Two re-reads add at most 40 s, and the post-end check starts 4 s
-after the end, so the re-reads finish before the survivor loop's bound. No row of `SHAPES` declares a
+from `process-monitor.template.conf`).
+Two re-reads add at most 40 s (DERIVED, `REREADS` times the conf's tick),
+and the post-end check starts 4 s after the end (PINNED, the `SETTLE_S` literal of `leak_shapes.py`),
+so the re-reads finish before the survivor loop's bound. No row of `SHAPES` declares a
 bound of its own, measured on node a on 2026-11-26. The watcher keeps ticking during the sleep, so the
-survivor loop that follows waits that much less. A row pays the 40 s only when a member is unread.
+survivor loop that follows waits that much less.
+A row pays the 40 s (DERIVED, as above) only when a member is unread.
 
 ### The staged rows
 

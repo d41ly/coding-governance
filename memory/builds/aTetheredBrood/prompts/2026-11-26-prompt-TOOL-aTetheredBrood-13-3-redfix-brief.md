@@ -25,7 +25,7 @@ lane: `bar.inline-red-fixes` is on, and both legs are recorded red at this branc
    read for a Git Bash image only, the `is_msys` test that join already makes; a native image's stays as its
    Windows read left it. Keep the trap. Add one `selftest.py` row that pins it: a stub shell read that marks a
    native image HUP-ignored leaves that image's `sighup_ignored` unset.
-2. Leg `leak shapes`, fix B, the scan. Red lines, verbatim: `scan RED: refused idiom: tools/hooks/scratch-guard.test.sh:2046: R2 tail -f x`,
+2. Leg `leak shapes`, fix B, the scan. Red lines, verbatim: `scan RED: refused idiom: tools/hooks/scratch-guard.test.sh@e00ec8c3:2046: R2 tail -f x`,
    the same at `:2048`, `:2061` and `:2220`. Cause: `scanExpansions` takes its spans from `scanHeredocBodies(text)`,
    which is quote-blind. At line 512 of that test file, a `<<EOF` inside single quotes opens a bogus span whose
    terminator never stands alone on a line. That span swallows every later opener, the real `<<'LEAKJS'`
@@ -70,7 +70,7 @@ Rebuilding unit 13, which is built and CLOSED, or editing its spec: this pass is
 `memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-13-3-redfix-brief.md` states, and its
 builder reads that file first and carries out its Items, Commits and Acceptance exactly, returning the two shas,
 each red line's state after the fix and every probe's result. A write the gate refuses stops the pass, returned
-verbatim. Any other leg, record or spec. The two render legs' 3 s probe bound is `TOOL-aTetheredBrood-16`. The shell-role
+verbatim. Any other leg, record or spec. The two render legs' 3 s probe bound is `TOOL-aTetheredBrood-16`. The shell-role (PINNED)
 rows are the main loop's to widen after these commits.
 
 ### Limitations
