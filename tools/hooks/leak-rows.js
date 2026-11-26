@@ -161,7 +161,8 @@ function scanSubstitutions(text, sg) {
  * of a heredoc whose delimiter is unquoted, and an unquoted backtick pair. An unquoted `$(` is the
  * segments' to read, and the walk goes through it. Single quotes, comments and the bodies of quoted
  * heredocs are skipped; the heredoc spans are `scratch-guard.js#scanHeredocBodies`'. A body found is
- * not walked here: its own scan finds what it holds. An unterminated one ends at the end of <text>.
+ * not walked here: its own scan finds what it holds. An unterminated one ends at the end of <text>,
+ * or of the heredoc body it opened in, which a level opened there neither re-enters nor walks past.
  */
 function scanExpansions(text, sg) {
   // A span is read only once the walk met its `<<` unquoted: one in a comment or a quote opens nothing.
@@ -169,10 +170,10 @@ function scanExpansions(text, sg) {
     .map((s) => ({ ...s, opener: text.lastIndexOf('<<', s.from - 1) }))
   const openers = new Set()
   const out = []
-  const scanBacktick = (i, found) => {
+  const scanBacktick = (i, found, end) => {
     let j = i + 1
-    while (j < text.length && text[j] !== '`') j += text[j] === '\\' ? 2 : 1
-    if (found) found.push({ text: text.slice(i + 1, Math.min(j, text.length)), at: i + 1 })
+    while (j < end && text[j] !== '`') j += text[j] === '\\' ? 2 : 1
+    if (found) found.push({ text: text.slice(i + 1, Math.min(j, end)), at: i + 1 })
     return j + 1
   }
   // A double-quoted run from <i> to its quote, or a heredoc body to <end> when <quote> is ''.
@@ -181,26 +182,27 @@ function scanExpansions(text, sg) {
       if (text[i] === '\\') i += 2
       else if (quote && text[i] === quote) return i + 1
       else if (text[i] === '$' && text[i + 1] === '(') {
-        const to = scanCode(i + 2, null, true)
+        const to = scanCode(i + 2, null, true, end)
         if (found) found.push({ text: text.slice(i + 2, to), at: i + 2 })
         i = to + 1
-      } else if (text[i] === '`') i = scanBacktick(i, found)
+      } else if (text[i] === '`') i = scanBacktick(i, found, end)
       else i++
     }
     return end
   }
   // Unquoted text from <i>: answers the `)` closing the level open at <i> when <closes>.
   // ponytail: recursive, so a nesting thousands deep throws, which the hook reads as no hit.
-  function scanCode(i, found, closes) {
+  function scanCode(i, found, closes, end = text.length) {
+    const start = i
     let depth = 0
-    while (i < text.length) {
+    while (i < end) {
       const ch = text[i]
-      const span = spans.find((s) => i >= s.from && i < s.to && openers.has(s.opener))
+      const span = spans.find((s) => i >= s.from && i < s.to && openers.has(s.opener) && !(start >= s.from && start < s.to))
       if (span) i = span.quoted ? span.to : scanQuoted(i, span.to, '', found)
       else if (ch === '\\') i += 2
       else if (ch === "'") i = (text.indexOf("'", i + 1) + 1) || text.length
       else if (ch === '"') i = scanQuoted(i + 1, text.length, '"', found)
-      else if (ch === '`') i = scanBacktick(i, found)
+      else if (ch === '`') i = scanBacktick(i, found, end)
       else if (ch === '#' && (i === 0 || /[\s;&|()<>]/.test(text[i - 1]))) i = (text.indexOf('\n', i) + 1) || text.length
       else if (ch === ')' && closes && depth === 0) return i
       else {
@@ -209,7 +211,7 @@ function scanExpansions(text, sg) {
         i++
       }
     }
-    return text.length
+    return end
   }
   scanCode(0, out, false)
   return out
@@ -307,7 +309,7 @@ function scanLeakFiles(files) {
   return code
 }
 
-module.exports = { checkLeak, scanLeaks, scanLeakFiles }
+module.exports = { checkLeak, scanLeaks, scanLeakFiles, scanExpansions }
 if (require.main === module) {
   if (process.argv[2] === '--scan') process.exitCode = scanLeakFiles(process.argv.slice(3))
   else {

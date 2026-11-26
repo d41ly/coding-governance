@@ -2040,6 +2040,9 @@ for (const [idiom, row] of [['read -t 5 < <(tail -f /dev/null)', 'R1'], ['tail -
 }
 hits.push(["timeout 60 bash -c 'x=\"$(read -t 1 < <(tail -f /dev/null))\"'", 'R1'])
 misses.push("timeout 60 bash -c 'x=\"$(tail -f y)\"'")
+// TOOL-aTetheredBrood-11 AC2 AC3: a substitution opened in a heredoc body ends inside that body.
+misses.push('cat <<EOF\nX=$(pwd)\ntail -f x\nEOF', 'cat <<EOF\nX=$(pwd)\nread < <(sleep 5)\nEOF',
+  "cat <<EOF\n$(echo it's\nEOF\necho '; tail -f x; '", "cat <<EOF\n`echo it's\nEOF\necho '; tail -f x; '")
 const both = 'tail -f x; read < <(sleep 5)'
 const renderVerdict = (ok, name, why) => console.log(`${ok ? 'ok  ' : 'FAIL'} TOOL-aTetheredBrood-4 ${name}${ok ? '' : ': ' + why}`)
 const scanWrong = (m) => {
@@ -2056,6 +2059,9 @@ for (const c of misses) { const g = real.checkLeak(c, sg); renderVerdict(!g, `AC
 const g = real.checkLeak(both, sg)
 renderVerdict(g && g.row === 'R1' && g.text === 'sleep 5', 'AC3 both rows, the R2 text first -> R1', g && g.row)
 renderVerdict(real.scanLeaks(both, sg).map((h) => h.row).join() === 'R2,R1', 'AC3 scanLeaks answers both', 'not R2,R1')
+const bodies = typeof real.scanExpansions === 'function'
+  ? JSON.stringify(real.scanExpansions('cat <<EOF\n$(date)\nEOF\nls', sg).map((e) => e.text)) : 'no scanExpansions export'
+renderVerdict(bodies === '["date"]', 'TOOL-aTetheredBrood-11 AC1 a heredoc body\'s $( ends in its body', bodies)
 const text = fs.readFileSync(src, 'utf8')
 const steps = {
   'the substitution scan': ['const out = scanSubstitutions(text, sg).map(', 'const out = [].map('],
@@ -2066,6 +2072,9 @@ const steps = {
   'the comment cut': [".replace(/(^|[\\s;&|()<>])#[^\\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))", ''],
   'the timeout test': ["some((c) => c.head === 'timeouX')", 'some(() => false)'],
   'the row order': ["hits.find((h) => h.row === 'R1') || hits[0]", 'hits[0]'],
+  'the heredoc-body skip': [' && !(start >= s.from && start < s.to)', ''],
+  'the heredoc-body end': ['scanCode(i + 2, null, true, end)', 'scanCode(i + 2, null, true)'],
+  'the backtick end': ["text[i] === '`') i = scanBacktick(i, found, end)", "text[i] === '`') i = scanBacktick(i, found, text.length)"],
 }
 let k = 0
 for (const [name, [from, to]] of Object.entries(steps)) {
@@ -2075,8 +2084,71 @@ for (const [name, [from, to]] of Object.entries(steps)) {
   const wrong = n === 1 ? scanWrong(require(copy)) : []
   renderVerdict(wrong.length > 0, `AC1-AC3 red twin: with ${name} removed a table answers wrong`, n === 1 ? 'every row still answers right' : `the step's text stands ${n} times`)
 }
+// TOOL-aTetheredBrood-11 AC4-AC6: every recursive walk of leak-rows.js has a cost row, each timed in a
+// child of its own under a ceiling, so a hang or a throw reads as a FAIL. WHAT THIS DOES NOT CHECK: that
+// a row reaches the walks it names, which are declared; a recursive call through a callback, a method,
+// another definition form or a body off the file's indent; cost on a host slower than the one measured.
+// scanRecursiveWalks <source> — the definitions that reach themselves in the source's call graph
+const scanRecursiveWalks = (source) => {
+  const lines = source.split('\n')
+  const defs = []
+  lines.forEach((line, n) => {
+    const m = /^(\s*)(?:function (\w+)\(|const (\w+) = \([^)]*\) =>)/.exec(line)
+    if (!m) return
+    const name = m[2] || m[3]
+    let last = n
+    if (line.trimEnd().endsWith('{')) {
+      last = lines.findIndex((l, j) => j > n && l.trimEnd() === `${m[1]}}`)
+      if (last < 0) last = lines.length - 1
+    }
+    defs.push({ name, body: [line.slice(line.indexOf(name) + name.length), ...lines.slice(n + 1, last + 1)].join('\n') })
+  })
+  const calls = new Map(defs.map((d) => [d.name, defs.filter((o) => new RegExp(`(?<![\\w$])${o.name}\\(`).test(d.body)).map((o) => o.name)]))
+  const reach = (from, to, seen) => (calls.get(from) || []).some((c) => c === to || (!seen.has(c) && seen.add(c) && reach(c, to, seen)))
+  return defs.map((d) => d.name).filter((name) => reach(name, name, new Set())).sort()
+}
+const COST_BOUND_MS = 1000
+const COST_CEILING_MS = 10000
+const costChild = `const fs = require('fs')
+const path = require('path')
+try {
+  const { hooks, src, cmd } = JSON.parse(fs.readFileSync(0, 'utf8'))
+  const sg = require(path.join(hooks, 'scratch-guard.js'))
+  const m = require(src)
+  const t = process.hrtime.bigint()
+  m.checkLeak(cmd, sg)
+  console.log(Number(process.hrtime.bigint() - t) / 1e6)
+} catch (e) { console.error(String((e && e.stack) || e).split('\\n')[0]); process.exit(1) }`
+const costRows = [
+  ['unquoted', 'x=$(date); '.repeat(5000), ['scanCode']],
+  ['double-quoted', 'x="$(date)"; '.repeat(5000), ['scanQuoted', 'scanCode', 'scanLevel']],
+  ['backtick', 'x=`date`; '.repeat(5000), ['scanLevel']],
+  ['one heredoc', 'cat <<EOF\n' + 'echo $(date)\n'.repeat(5000) + 'EOF', ['scanQuoted', 'scanCode']],
+  ['thirty heredocs', 'cat <<EOF\nline $(date) j\nEOF\n'.repeat(30), ['scanQuoted', 'scanCode']],
+  ['-c body', "bash -c 'date'; ".repeat(5000), ['scanLevel']],
+  ['setsid', 'setsid date; '.repeat(5000), ['scanSimple']],
+  ['process substitution', "cat <(bash -c 'date'); ".repeat(5000), ['checkLone']],
+]
+// checkCostRow <row> — null when its child exits 0 under the bound, else the cause
+const checkCostRow = ([, cmd]) => {
+  const r = require('child_process').spawnSync(process.execPath, ['-e', costChild],
+    { input: JSON.stringify({ hooks, src, cmd }), encoding: 'utf8', timeout: COST_CEILING_MS })
+  if (r.error || r.signal) return `killed at the ${COST_CEILING_MS} ms ceiling (${(r.error && r.error.code) || r.signal})`
+  if (r.status !== 0) return (r.stderr || '').split('\n')[0] || `exit ${r.status}`
+  const out = r.stdout.trim()
+  if (!/^\d/.test(out)) return `printed no time: ${out.slice(0, 80)}`
+  return Number(out) < COST_BOUND_MS ? null : `took ${out} ms`
+}
+for (const row of costRows) {
+  const why = checkCostRow(row)
+  renderVerdict(!why, `TOOL-aTetheredBrood-11 AC4-AC6 cost row ${row[0]} under ${COST_BOUND_MS} ms`, why)
+}
+const walks = scanRecursiveWalks(text)
+const named = [...new Set(costRows.flatMap((r) => r[2]))].sort()
+renderVerdict(walks.length > 0 && walks.join() === named.join(), 'TOOL-aTetheredBrood-11 AC6 the cost rows name every recursive walk',
+  `walks ${walks.join(' ') || 'none'}, rows ${named.join(' ')}`)
 LEAKJS
-check_leak_lines "$sglk/table.out" 58 "TOOL-aTetheredBrood-4 AC1-AC3"
+check_leak_lines "$sglk/table.out" 75 "TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7"
 
 # ---- AC4 AC5 AC6: the hook driven end to end; a copy with the call removed, one with no file, one --
 # ---- whose checkLeak throws. write_roles absent, so a role agent's payload meets no role index -----
