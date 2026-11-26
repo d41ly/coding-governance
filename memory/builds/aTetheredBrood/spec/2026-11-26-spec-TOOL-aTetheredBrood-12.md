@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-12 — the comment skip of the leak rows' walk has a row that fails without it, and a twin that removes it
 
-**Status:** SPECCED · rev-2 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 9 · ratified 2026-11-26
+**Status:** CLOSED · rev-2 · 2026-11-26 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 9 · ratified 2026-11-26
 
 <!-- gen:spec-records -->
 

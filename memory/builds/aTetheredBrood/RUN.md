@@ -112,3 +112,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T04:08:10Z brief · item TOOL-aTetheredBrood-11 · reason 89f2d2879b24 memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-11-2-builder.md
 
 2026-11-26T04:39:28Z dispatch · item 86e8b322 TOOL-aTetheredBrood-12 · reason tools/hooks/scratch-guard.test.sh memory/map/generated/symbols.json memory/project/shell-role.txt memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-12.md memory/builds/aTetheredBrood/build/2026-11-26-build-TOOL-aTetheredBrood-12-1-acceptance-ledger.md
+
+2026-11-26T04:40:49Z brief · item TOOL-aTetheredBrood-12 · reason 9954073d5292 memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-12-2-builder.md
