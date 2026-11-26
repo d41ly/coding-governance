@@ -535,19 +535,20 @@ check_equal "test_conf_without_owner_keys_stays_green" "$(COPY_ENGINE=1 run_agai
 grep -q "owner cleanup is UNDECLARED" "$WORK/out" \
   && add_pass "test_conf_without_owner_keys_names_the_template_block" \
   || add_fail "test_conf_without_owner_keys_names_the_template_block (an absent block handed to the reader refuses)"
+printf -v _owned_conf '%s\n%s' "$_quiet_conf" "$_owner_block"
 check_equal "test_template_owner_block_is_accepted" \
-    "$(COPY_ENGINE=1 run_against "$(printf '%s\n%s' "$_quiet_conf" "$_owner_block")")" 0
+    "$(COPY_ENGINE=1 run_against "$_owned_conf")" 0
 grep -q "tether: mode " "$WORK/out" \
   && add_pass "test_template_owner_block_prints_the_readers_mode" \
   || add_fail "test_template_owner_block_prints_the_readers_mode ($(tail -1 "$WORK/out"))"
 check_equal "test_owner_mode_outside_the_set_refuses" \
-    "$(COPY_ENGINE=1 run_against "$(printf '%s\n%s' "$_quiet_conf" "$_owner_block" \
-        | sed 's|^PROCMON_OWNER_MODE=.*|PROCMON_OWNER_MODE="destroy"|')")" 1
+    "$(COPY_ENGINE=1 run_against "$(sed 's|^PROCMON_OWNER_MODE=.*|PROCMON_OWNER_MODE="destroy"|' <<<"$_owned_conf")")" 1
 grep -q "outside the closed set" "$WORK/out" \
   && add_pass "test_owner_mode_refusal_prints_the_readers_line" \
   || add_fail "test_owner_mode_refusal_prints_the_readers_line ($(tail -1 "$WORK/out"))"
+printf -v _owned_conf '%s\n%s' "$(build_base_conf)" "$_owner_block"
 check_equal "test_owner_keys_without_engine_stay_green" \
-    "$(run_against "$(printf '%s\n%s' "$(build_base_conf)" "$_owner_block")")" 0
+    "$(run_against "$_owned_conf")" 0
 grep -q "NOT CHECKED: the owner cleanup's keys PROCMON_OWNER_MODE" "$WORK/out" \
   && add_pass "test_owner_keys_without_engine_are_named_not_checked" \
   || add_fail "test_owner_keys_without_engine_are_named_not_checked"
