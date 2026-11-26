@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-26-build-TOOL-aTetheredBrood-18-widen-11.md](../build/2026-11-26-build-TOOL-aTetheredBrood-18-widen-11.md) | widen | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-18-1-spec-writer.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-18-1-spec-writer.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-18-2-builder.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-18-2-builder.md) | journal | — |
 | [2026-11-26-prompt-TOOL-aTetheredBrood-18-brief.md](../prompts/2026-11-26-prompt-TOOL-aTetheredBrood-18-brief.md) | research | — |

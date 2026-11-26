@@ -89,7 +89,7 @@ tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widene
 tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/process-monitor/adopt-process-monitor.sh	291	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-6
-tools/process-monitor/adopt-process-monitor.test.sh	370	e3010f939affac48fab2fb586a329c78ee0baafe	widened:2026-11-26-build-TOOL-aTetheredBrood-13-widen-10
+tools/process-monitor/adopt-process-monitor.test.sh	371	b1513d01d97b3368ebe4233d0242f786c50d1c77	widened:2026-11-26-build-TOOL-aTetheredBrood-18-widen-11
 tools/push-main.sh	1491	f105d39723d67b639b91b582b3a9367e2989e4d9	widened:2026-11-25-build-TOOL-aTetheredBrood-5-widen-3
 tools/push-main.test.sh	1778	e3010f939affac48fab2fb586a329c78ee0baafe	widened:2026-11-26-build-TOOL-aTetheredBrood-13-widen-10
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
