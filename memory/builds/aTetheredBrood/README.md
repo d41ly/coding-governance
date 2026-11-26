@@ -75,7 +75,7 @@ ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTeth
 | [TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work](spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md) | 5 | 2 | CLOSED | rev-1 | 2026-11-26 |
 <!-- /gen:build-units -->
 
-Records: 49 bound to this build, across 3 record folder(s).
+Records: 50 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
