@@ -2033,7 +2033,7 @@ const misses = [
 // it wants the idiom's row, R1 in a process substitution; where it does not, null.
 const runs = [(i) => `x=$(${i})`, (i) => `x="$(${i})"`, (i) => `x=\`${i}\``, (i) => `x="\`${i}\`"`,
   (i) => `cat <<EOF\n$(${i})\nEOF`, (i) => `cat <(${i})`]
-const idles = [(i) => `echo '$(${i})'`, (i) => `cat <<'EOF'\n$(${i})\nEOF`, (i) => `ls # $(${i})`]
+const idles = [(i) => `echo '$(${i})'`, (i) => `cat <<'EOF'\n$(${i})\nEOF`, (i) => `ls # "$(${i})"`, (i) => `ls # \`${i}\``]
 for (const [idiom, row] of [['read -t 5 < <(tail -f /dev/null)', 'R1'], ['tail -f x | grep -m1 y', 'R2']]) {
   runs.forEach((f, k) => hits.push([f(idiom), k === runs.length - 1 ? 'R1' : row]))
   idles.forEach((f) => misses.push(f(idiom)))
@@ -2043,6 +2043,8 @@ misses.push("timeout 60 bash -c 'x=\"$(tail -f y)\"'")
 // TOOL-aTetheredBrood-11 AC2 AC3: a substitution opened in a heredoc body ends inside that body.
 misses.push('cat <<EOF\nX=$(pwd)\ntail -f x\nEOF', 'cat <<EOF\nX=$(pwd)\nread < <(sleep 5)\nEOF',
   "cat <<EOF\n$(echo it's\nEOF\necho '; tail -f x; '", "cat <<EOF\n`echo it's\nEOF\necho '; tail -f x; '")
+// TOOL-aTetheredBrood-12 AC3: one miss per escape skip of the walk, each reported once its skip is gone.
+misses.push("echo \\\"'$(tail -f x)'\\\"", "echo \"\\$(tail -f x)\"", "echo \"`echo \\``\" '$(tail -f x)'")
 const both = 'tail -f x; read < <(sleep 5)'
 const renderVerdict = (ok, name, why) => console.log(`${ok ? 'ok  ' : 'FAIL'} TOOL-aTetheredBrood-4 ${name}${ok ? '' : ': ' + why}`)
 const scanWrong = (m) => {
@@ -2075,6 +2077,10 @@ const steps = {
   'the heredoc-body skip': [' && !(start >= s.from && start < s.to)', ''],
   'the heredoc-body end': ['scanCode(i + 2, null, true, end)', 'scanCode(i + 2, null, true)'],
   'the backtick end': ["text[i] === '`') i = scanBacktick(i, found, end)", "text[i] === '`') i = scanBacktick(i, found, text.length)"],
+  "the comment skip of the walk": ["else if (ch === '#' && ", "else if (false && "],
+  "the escape skip of the walk": ["else if (ch === '\\\\') i += 2", "else if (false) i += 2"],
+  "the escape skip in double quotes": ["if (text[i] === '\\\\') i += 2", "if (false) i += 2"],
+  "the escape skip in backticks": ["text[j] === '\\\\' ? 2 : 1", "false ? 2 : 1"],
 }
 let k = 0
 for (const [name, [from, to]] of Object.entries(steps)) {
@@ -2148,7 +2154,7 @@ const named = [...new Set(costRows.flatMap((r) => r[2]))].sort()
 renderVerdict(walks.length > 0 && walks.join() === named.join(), 'TOOL-aTetheredBrood-11 AC6 the cost rows name every recursive walk',
   `walks ${walks.join(' ') || 'none'}, rows ${named.join(' ')}`)
 LEAKJS
-check_leak_lines "$sglk/table.out" 75 "TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7"
+check_leak_lines "$sglk/table.out" 84 "TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7, TOOL-aTetheredBrood-12 AC1-AC4"
 
 # ---- AC4 AC5 AC6: the hook driven end to end; a copy with the call removed, one with no file, one --
 # ---- whose checkLeak throws. write_roles absent, so a role agent's payload meets no role index -----
@@ -2350,8 +2356,10 @@ n=$((pass+fail))
 # file scan and 16 of the wait driver), counted by hand under the same rule.
 # 517 = 500 + the 17 node-driver lines TOOL-aTetheredBrood-11 added (1 body verdict, 4 misses, 3 twins,
 # 8 cost rows and 1 coverage verdict), counted by hand under the same rule.
+# 526 = 517 + the 9 node-driver lines TOOL-aTetheredBrood-12 added (2 net generated comment rows, 3
+# escape misses and 4 skip twins), counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=517
+FLOOR_ASSERTIONS=526
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
