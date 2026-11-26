@@ -78,7 +78,7 @@ ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aT
 | [TOOL-aTetheredBrood-6 — the truth a session reads: the hook starts the watcher, reports its heartbeat, and the unattributable count is the population its documents describe](spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md) | 3 | 1 | CLOSED | rev-2 | 2026-11-25 |
 | [TOOL-aTetheredBrood-1 — the leak catalogue: every leak shape as one fixture, run live under an independent oracle, on one gate leg](spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md) | 4 | 1 | CLOSED | rev-3 | 2026-11-26 |
 | [TOOL-aTetheredBrood-8 — four repairs the builders reported: the Git Bash read survives SIGHUP, an already-ending target reads as gone, and two leg guards name what their arms read](spec/2026-11-26-spec-TOOL-aTetheredBrood-8.md) | 4 | 1 | CLOSED | rev-1 | 2026-11-26 |
-| [TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work](spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md) | 5 | 2 | CLOSED | rev-1 | 2026-11-26 |
+| [TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work](spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md) | 5 | 2 | CLOSED | rev-2 | 2026-11-26 |
 | [TOOL-aTetheredBrood-9 — every part of a keeping predicate has a fixture row that only it decides, and the owner-rule arm breaks each part alone](spec/2026-11-26-spec-TOOL-aTetheredBrood-9.md) | 6 | 1 | CLOSED | rev-1 | 2026-11-26 |
 | [TOOL-aTetheredBrood-10 — the closing review's mediums and lows: a stale watcher yields its slot, an old off heartbeat reads stale, the shim's checks fail when removed, a quoted substitution is read, a protected row is not counted, and the owed figures are measured](spec/2026-11-26-spec-TOOL-aTetheredBrood-10.md) | 7 | 2 | CLOSED | rev-1 | 2026-11-26 |
 | [TOOL-aTetheredBrood-11 — a substitution opened inside a heredoc body stays inside it, and every recursive walk of the leak rows has a cost and depth row](spec/2026-11-26-spec-TOOL-aTetheredBrood-11.md) | 8 | 1 | CLOSED | rev-1 | 2026-11-26 |
@@ -86,7 +86,7 @@ ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aT
 | [TOOL-aTetheredBrood-13 — a here-string or a shift opens no heredoc span, the opener is carried, every disjunct and guard has a row that fails, and the restatements of the off heartbeat agree](spec/2026-11-26-spec-TOOL-aTetheredBrood-13.md) | 10 | 2 | CLOSED | rev-1 | 2026-11-26 |
 <!-- /gen:build-units -->
 
-Records: 70 bound to this build, across 4 record folder(s).
+Records: 73 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 

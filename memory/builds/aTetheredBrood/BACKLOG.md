@@ -13,7 +13,6 @@
 - CLOSED · TOOL-aReapedSpinner-13 · by TOOL-aTetheredBrood-10 · the turnstile reaps a dead holder within two ticks, not the 23 minutes the row saw (PINNED): 2026-11-26-build-TOOL-aTetheredBrood-10-sig9.py, 5 of 5 runs on node a, the waiter printed the dead-holder line 504 to 2680 ms after the signal 9 at a 2 s tick (PINNED)
 - CLOSED · TOOL-aReapedSpinner-14 · by TOOL-aTetheredBrood-3 · a harness-stopped bar whose parent died is a launcher that ended, and the catalogue's `bar-stopped` row read ok on node a, its pool ended within the bound by a watcher (2026-11-25-build-TOOL-aTetheredBrood-1-2-acceptance-ledger.md)
 - KEEP · TOOL-aReapedTicket-4 · `ts_try_reap` reads the nonce before and again before its removal, and its comment says the race is narrowed and not closed; the fix is in the runner, which this build may not edit, and no process is lost by it
-- KEEP · TOOL-aReapedTicket-5 · a staleness bound for a run record, which is no process; outside this build's goal, the driver is not edited here, and the bound is an owner's choice
 - KEEP · TOOL-aTetheredBrood-14 · filed at the close; it needs TOOL-aTetheredBrood-15's per-call identity, which needs the owner
 - KEEP · TOOL-aTetheredBrood-15 · filed at the close; the hook it names is the owner's to add, and C9 files an ask rather than parking the run
 - KEEP · TOOL-aTetheredBrood-16 · filed at the close; the bound is a ceiling C6 forbids this build to raise

@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work
 
-**Status:** CLOSED · rev-1 · 2026-11-26 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 5
+**Status:** CLOSED · rev-2 · 2026-11-26 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
@@ -233,7 +233,7 @@ is written only on the observation the last column names.
 | `TOOL-aReapedSpinner-13` | `tools/run-gates/run-gates.sh#ts_try_reap` judges each slot's pid on every tick, and arm 3 of `tools/run-gates/run-gates.turnstile.test.sh` observes the reap. That check is older than the row, so the 23 minutes it saw has no proven cause | the main loop's probe decides: a fixture bar ended by signal 9 while a second waits. CLOSED by `TOOL-aTetheredBrood-7`, whose probe is the proof, when the waiter prints the dead-holder line within two ticks; else KEEP with the measured wait |
 | `TOOL-aReapedSpinner-14` | the runner re-executes itself by absolute path (`TOOL-dDerivedDocket-25`), which covers the fence. Nothing covered a harness-stopped bar whose parent died, until units 2, 3 and 5 | CLOSED by `TOOL-aTetheredBrood-3` when the catalogue's `bar-stopped` row leaves 0 members within the bound; else KEEP with what was left |
 | `TOOL-aReapedTicket-4` | `tools/run-gates/run-gates.sh#ts_try_reap` reads the nonce first and again before its `rm -rf`, and its comment says the race is narrowed and not closed | KEEP: the fix is in the runner, which this build may not edit, and no process is lost by it |
-| `TOOL-aReapedTicket-5` | the ask is a staleness bound for a run record, which is not a process; `TOOL-aGraftedHelix-1` advances it | KEEP: outside this build's goal, the driver is not edited, and the bound is an owner's choice |
+| the ask `TOOL-aReapedTicket-5`, outside this build's population | the ask is a staleness bound for a run record, which is not a process; `TOOL-aGraftedHelix-1` advances it | KEEP: outside this build's goal, the driver is not edited, and the bound is an owner's choice |
 
 `TOOL-aReapedSpinner-11`, `TOOL-aReapedSpinner-18` and `TOOL-aReapedSpinner-19` are open and are not
 about process cleanup: an interpreter spelling, and two about stale test expectations. They are named
@@ -370,6 +370,8 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-11-25 · initial draft.
+- rev-2 · 2026-11-26 · §4 · the re-judged rows' `TOOL-aReapedTicket-5` row names the ask in prose
+  rather than as a bare first cell, so it no longer anchors an id another build claims (check 13).
 
 ## 10. Reuse audit
 
