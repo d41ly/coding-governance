@@ -64,7 +64,7 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 12 unit(s) · node a · opened 2026-11-25 · streams tooling
+**Build status:** SPECCED · 13 unit(s) · node a · opened 2026-11-25 · streams tooling
 ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
 
 <!-- gen:build-units -->
@@ -81,17 +81,18 @@ ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTeth
 | [TOOL-aTetheredBrood-9 — every part of a keeping predicate has a fixture row that only it decides, and the owner-rule arm breaks each part alone](spec/2026-11-26-spec-TOOL-aTetheredBrood-9.md) | 6 | 1 | CLOSED | rev-1 | 2026-11-26 |
 | [TOOL-aTetheredBrood-10 — the closing review's mediums and lows: a stale watcher yields its slot, an old off heartbeat reads stale, the shim's checks fail when removed, a quoted substitution is read, a protected row is not counted, and the owed figures are measured](spec/2026-11-26-spec-TOOL-aTetheredBrood-10.md) | 7 | 2 | CLOSED | rev-1 | 2026-11-26 |
 | [TOOL-aTetheredBrood-11 — a substitution opened inside a heredoc body stays inside it, and every recursive walk of the leak rows has a cost and depth row](spec/2026-11-26-spec-TOOL-aTetheredBrood-11.md) | 8 | 1 | SPECCED | rev-1 | 2026-11-26 |
+| [TOOL-aTetheredBrood-12 — the comment skip of the leak rows' walk has a row that fails without it, and a twin that removes it](spec/2026-11-26-spec-TOOL-aTetheredBrood-12.md) | 9 | 1 | SPECCED | rev-2 | 2026-11-26 |
 | [TOOL-aTetheredBrood-13 — a here-string or a shift opens no heredoc span, the opener is carried, every disjunct and guard has a row that fails, and the restatements of the off heartbeat agree](spec/2026-11-26-spec-TOOL-aTetheredBrood-13.md) | 10 | 2 | SPECCED | rev-1 | 2026-11-26 |
 <!-- /gen:build-units -->
 
-Records: 64 bound to this build, across 4 record folder(s).
+Records: 65 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-8
-TOOL-aTetheredBrood-9.
+Ids no `spec-audit` record has ever named: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
+TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9.
 
-Ids whose spec moved past its audited revision: none — 0 of 12 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 13 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -106,6 +107,7 @@ Ids whose spec moved past its audited revision: none — 0 of 12 unit id(s) carr
 | 6 | `TOOL-aTetheredBrood-9` | no |
 | 7 | `TOOL-aTetheredBrood-10` | no |
 | 8 | `TOOL-aTetheredBrood-11` | no |
+| 9 | `TOOL-aTetheredBrood-12` | no |
 | 10 | `TOOL-aTetheredBrood-13` | no |
 <!-- /gen:build-order -->
 
