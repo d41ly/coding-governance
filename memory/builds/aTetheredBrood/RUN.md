@@ -152,3 +152,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T20:41:04Z hold · item owner-decision · reason until owner · reaped 1b5934dc · resume none(owner)
 
 2026-11-26T22:45:47Z resume · item aTetheredBrood · reason held · keepalive 9c449f47 · manual
+
+2026-11-26T22:49:05Z rescope · item add TOOL-aTetheredBrood-21 · reason the owner's ruling of 2026-11-27, fix reader first: the Git Bash identity reader goes blind under the bar's load, and the leak shapes leg reds on it
