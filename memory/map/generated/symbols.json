@@ -41868,6 +41868,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_a_native_image_keeps_its_own_hup_mask",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_a_new_conditional_tier_reports_itself",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"

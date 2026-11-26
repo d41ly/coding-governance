@@ -687,8 +687,11 @@ def read_identities(rows):
         # the shell names its owner; a native image is named by its Windows block alone.
         is_msys = bool(usr) and paths[pid].startswith(usr)
         if seen is not None:
-            ident.update((k, seen[k]) for k in ("msys_pid", "msys_ppid", "sid", "sid_alive",
-                                                "sighup_ignored"))
+            ident.update((k, seen[k]) for k in ("msys_pid", "msys_ppid", "sid", "sid_alive"))
+            # Cygwin fabricates the `/proc` of a native image, whose SigIgn echoes the reading
+            # shell's own `trap '' HUP`, so only a Git Bash image's mask is its own.
+            if is_msys:
+                ident["sighup_ignored"] = seen["sighup_ignored"]
         if is_msys or (seen is not None and seen["count"] and ident["source"] == "denied"):
             if seen is None or not seen["count"]:
                 ident.update(session=None, owner_pid=None, launchers=[], source="unread")

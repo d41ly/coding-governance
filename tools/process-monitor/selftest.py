@@ -1965,6 +1965,25 @@ def test_a_cut_off_process_names_its_owner():
           (b"0", (3, True, 1, True, 1, False), False, False))
 
 
+def test_a_native_image_keeps_its_own_hup_mask():
+    """A shell read that marks a native image HUP-ignored, as Cygwin's fabricated `/proc` does under
+    the reader's `trap '' HUP`, leaves that image's `sighup_ignored` as its Windows read left it."""
+    if os.name != "nt":
+        print("  SKIP test_a_native_image_keeps_its_own_hup_mask (Windows identity join)")
+        return
+    me = os.getpid()
+    rows = [r for r in owner.read_process_table() if r["winpid"] == me]
+    shell = {me: {"msys_pid": 9, "msys_ppid": 1, "sid": 9, "sid_alive": True, "sighup_ignored": True,
+                  "session": None, "owner_pid": None, "launchers": [], "count": 0, "task_file": None}}
+    saved, owner.read_msys_identities = owner.read_msys_identities, lambda: shell
+    try:
+        idents, _blind = owner.read_identities(rows)
+    finally:
+        owner.read_msys_identities = saved
+    check("test_a_native_image_keeps_its_own_hup_mask",
+          (len(rows), idents[me]["msys_pid"], idents[me]["sighup_ignored"]), (1, 9, None))
+
+
 # ================================================================ tether (TOOL-aTetheredBrood-3)
 
 import tether  # noqa: E402
