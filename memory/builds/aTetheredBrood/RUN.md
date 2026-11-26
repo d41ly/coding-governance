@@ -83,3 +83,9 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T00:19:02Z draw · re-dispatch · TOOL-aTetheredBrood-7 · 5/18 · 20261126T001902Z-4334c7
 
 2026-11-26T00:19:02Z dispatch · item 15a1b4ce TOOL-aTetheredBrood-7 · reason memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-7-2-rejudged-rows.md memory/LIVE.md memory/backlog/TOOL.md .process-monitor.conf WIRE-INTO-PROJECT.md help/README.md help/process-cleanup.md memory/builds/aTetheredBrood/BACKLOG.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-7-1-acceptance-ledger.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-7-1-measurements.md memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-7-adoption.py memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-7-cost.py memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-7-refusals.py memory/builds/aTetheredBrood/build/2026-11-25-build-TOOL-aTetheredBrood-7-soak.py memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md memory/map/features/process-monitor.md memory/project/docs-undocumented.txt tools/govkit/usage.toml tools/hooks/README.md tools/process-monitor/README.md tools/process-monitor/adopt-process-monitor.sh tools/process-monitor/adopt-process-monitor.test.sh tools/run-gates/README.md memory/builds/aTetheredBrood/README.md memory/map/generated/symbols.json
+
+2026-11-26T01:26:13Z review · item aTetheredBrood · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 1 · round-minors 7
+
+2026-11-26T01:26:48Z rescope · item add TOOL-aTetheredBrood-9 · reason closing review round 1, H1: two of rule 2's protections have no check that can fail; promoted as its own unit
+
+2026-11-26T01:26:54Z rescope · item add TOOL-aTetheredBrood-10 · reason closing review round 1, M1 to M5 and L1, L2: the mediums and lows batched into one unit

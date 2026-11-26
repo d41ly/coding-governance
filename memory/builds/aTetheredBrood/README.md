@@ -4,7 +4,7 @@ node: a
 opened: 2026-11-25
 streams: tooling
 roster: TOOL
-ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8
+ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10
 authorized-by: prompt
 ---
 
@@ -56,11 +56,13 @@ None.
 | 6 | `TOOL-aTetheredBrood-6` | the truth a session reads: found, reaped and named unattributable counts add up, and a blind or failing monitor says so |
 | 7 | `TOOL-aTetheredBrood-7` | adoption, docs and the re-judged backlog rows: help pages, kit READMEs, adopter steps and fragments, the soak, and the open rows of aReapedSpinner and aReapedTicket about process cleanup |
 | 8 | `TOOL-aTetheredBrood-8` | repairs the builders reported: the Git Bash read survives SIGHUP, an already-ending target reads as gone, two leg guards name what their arms read (adopted at the build) |
+| 9 | `TOOL-aTetheredBrood-9` | rule 2's protections each have a check that can fail (closing review round 1: H1) |
+| 10 | `TOOL-aTetheredBrood-10` | the closing review's mediums and lows: a hung watcher, an off heartbeat, the launcher shim's checks, the owed measurements, a quoted substitution, the kept count, the roster (closing review round 1: M1 to M5, L1, L2) |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 8 unit(s) · node a · opened 2026-11-25 · streams tooling
-ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8
+**Build status:** SPECCED · 10 unit(s) · node a · opened 2026-11-25 · streams tooling
+ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -73,15 +75,17 @@ ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTeth
 | [TOOL-aTetheredBrood-1 — the leak catalogue: every leak shape as one fixture, run live under an independent oracle, on one gate leg](spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md) | 4 | 1 | CLOSED | rev-3 | 2026-11-26 |
 | [TOOL-aTetheredBrood-8 — four repairs the builders reported: the Git Bash read survives SIGHUP, an already-ending target reads as gone, and two leg guards name what their arms read](spec/2026-11-26-spec-TOOL-aTetheredBrood-8.md) | 4 | 1 | CLOSED | rev-1 | 2026-11-26 |
 | [TOOL-aTetheredBrood-7 — adoption, docs, the measurements and the re-judged rows of the process-cleanup work](spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md) | 5 | 2 | CLOSED | rev-1 | 2026-11-26 |
+| [TOOL-aTetheredBrood-9 — every part of a keeping predicate has a fixture row that only it decides, and the owner-rule arm breaks each part alone](spec/2026-11-26-spec-TOOL-aTetheredBrood-9.md) | 6 | 1 | SPECCED | rev-1 | 2026-11-26 |
+| [TOOL-aTetheredBrood-10 — the closing review's mediums and lows: a stale watcher yields its slot, an old off heartbeat reads stale, the shim's checks fail when removed, a quoted substitution is read, a protected row is not counted, and the owed figures are measured](spec/2026-11-26-spec-TOOL-aTetheredBrood-10.md) | 7 | 2 | SPECCED | rev-1 | 2026-11-26 |
 <!-- /gen:build-units -->
 
-Records: 51 bound to this build, across 3 record folder(s).
+Records: 54 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8.
+Ids no `spec-audit` record has ever named: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9.
 
-Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -93,6 +97,8 @@ Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry
 | 3 | `TOOL-aTetheredBrood-5`, `TOOL-aTetheredBrood-6` | no |
 | 4 | `TOOL-aTetheredBrood-1`, `TOOL-aTetheredBrood-8` | no |
 | 5 | `TOOL-aTetheredBrood-7` | no |
+| 6 | `TOOL-aTetheredBrood-9` | no |
+| 7 | `TOOL-aTetheredBrood-10` | no |
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
