@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest.py — the process-monitor engine's arms.
 
-gov:kit process-monitor@0.25
+gov:kit process-monitor@0.26
 
 Two kinds of arm and the split is deliberate. PARSING arms run over captured fixtures, so they grade
 column contracts without a live table. LIVENESS arms run over a live read, because a property like
@@ -1277,98 +1277,7 @@ def test_sweep_logs_one_tree_killed_per_target_and_none_dry():
           (True, False, [["reap", "tree-killed", "target 1 killed 4 survivors 0 unsignalable 0"]]))
 
 
-# >>> resolve_bash_py -- canonical copy: resolve_bash.py in the gov lib dir (byte-identical; gated)
-BASH_NAMES = ("bash.exe", "bash")
-
-
-def wrong_shell_at(path, wsl):
-    """True when `path` is a Windows checkout under WSL: `wsl` set and `path` under a single-letter
-    `/mnt/<drive>/`, WSL's mount of a Windows drive (TOOL-dWitnessedBar-27). The twin of the shell
-    block `refuse_wrong_shell`'s `wrong_shell_at` in `refuse-wrong-shell.sh` in the gov lib dir; a
-    WSL path on its own disk, and any path where no WSL marker is set, is green."""
-    p = str(path)
-    return bool(wsl) and len(p) > 6 and p.startswith("/mnt/") and "a" <= p[5] <= "z" and p[6] == "/"
-
-
-def scan_bash(script="", host=""):
-    r"""`(found, tried, refusal)`: the bash to run, found by RUNNING each candidate, never by its name.
-
-    GOV_BASH first, and when it is set nothing after it is tried; then Git's own `bin/bash.exe`, the
-    third parent of `git --exec-path`; then each PATH directory's BASH_NAMES, a System32 or
-    WindowsApps launcher reported and never run. A candidate passes when one run prints `uname -s` as
-    its first line and exits 0, `test -f` on `script` included when one is given; on a `windows` host
-    the answer must start MINGW or MSYS, so WSL's launcher, which answers `Linux` and drops `$1`, is
-    refused under any name (gotcha subprocess-resolves-a-different-shell). Past GOV_BASH every
-    candidate is run, `tried` holding one `<candidate>: <why>` for each and a repeat never twice;
-    `found` is the first that passed, or "" with `refusal` naming every `tried` line, and the bare name
-    `bash` is never returned. `host` is `windows` or `posix`, this host's when empty. No memo: an
-    adapter keeps its own, so this stays a function a truth table can call twice. On a `posix` host
-    the hosting file is judged first: WSL running it from a Windows checkout under `/mnt/` returns
-    no `found`, an empty `tried` and the wrong-shell refusal, before any candidate is tried."""
-    host = host or ("windows" if os.name == "nt" else "posix")
-    if host == "posix":
-        here = os.path.abspath(__file__)
-        wsl = bool(os.environ.get("WSL_DISTRO_NAME")) or os.path.exists("/proc/sys/fs/binfmt_misc/WSLInterop")
-        if wrong_shell_at(here, wsl):
-            return "", [], ("WSL is running " + here + " from a Windows checkout under /mnt/; "
-                            "run it with Git's bash (C:/Program Files/Git/bin/bash.exe)")
-    tried, seen = [], set()
-
-    def run_probe(cand):
-        try:
-            r = subprocess.run([cand, "-c", 'uname -s && { [ -z "$1" ] || test -f "$1"; }', "_", str(script)],
-                               stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
-        except (OSError, subprocess.SubprocessError):
-            return "did not run"
-        u = r.stdout.decode("utf-8", "replace").replace("\x00", "").split("\n")[0].strip()
-        if not u:
-            return "did not run"
-        if host == "windows" and not u.startswith(("MINGW", "MSYS")):
-            return "answered " + u
-        return "runs" if r.returncode == 0 else "cannot see " + str(script)
-
-    def check_candidate(cand):
-        key = cand.lower() if host == "windows" else cand
-        if key in seen:
-            return False
-        seen.add(key)
-        low = cand.lower()
-        why = "a launcher" if "/system32/" in low or "/windowsapps/" in low else run_probe(cand)
-        tried.append(cand + ": " + why)
-        return why == "runs"
-
-    gov = os.environ.get("GOV_BASH", "")
-    if gov:
-        why = run_probe(gov)
-        tried.append(gov + ": " + why)
-        if why == "runs":
-            return gov, tried, ""
-        return "", tried, ("GOV_BASH is set to '" + gov + "' and " + why + ", so nothing after it is tried: "
-                           "an override that is set and unusable is refused, never a fall-through")
-    try:
-        r = subprocess.run(["git", "--exec-path"], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
-        ex = r.stdout.decode("utf-8", "replace").strip().replace("\\", "/") if r.returncode == 0 else ""
-    except (OSError, subprocess.SubprocessError):
-        ex = ""
-    found = ""
-    if not ex:
-        tried.append("git --exec-path: did not run")
-    else:
-        cand = "/".join(ex.rstrip("/").split("/")[:-3]) + "/bin/bash.exe"
-        if not os.path.isfile(cand):
-            tried.append(cand + ": absent")
-        elif check_candidate(cand):
-            found = cand
-    for d in os.environ.get("PATH", "").split(os.pathsep):
-        for name in BASH_NAMES:
-            cand = (d.rstrip("/\\") + "/" + name).replace("\\", "/")
-            if d and os.path.isfile(cand) and check_candidate(cand):
-                found = found or cand
-    if found:
-        return found, tried, ""
-    return "", tried, ("no bash runs" + (" that can see " + str(script) if script else "") + ": "
-                       + "; ".join(tried) + "; set GOV_BASH to Git's bash")
-# <<< resolve_bash_py
+from owner import scan_bash  # noqa: E402
 
 
 def resolve_launcher():
@@ -1381,7 +1290,7 @@ def resolve_launcher():
     candidate's own answer is. This repo already records that lesson for its python launcher,
     which RUNS each candidate because a stub answers `command -v` and then exits 9009.
 
-    Returns `(launcher or None, candidates run)`, by the one `resolve_bash_py` block above, whose
+    Returns `(launcher or None, candidates run)`, by the one `resolve_bash_py` block of `owner.py`, whose
     `uname -s` test on a Windows host admits MINGW and MSYS. The second half is what the arm's skip
     names, because a skip that cannot say what it looked for reads as coverage.
     """
@@ -1517,6 +1426,1420 @@ def test_live_tree_dies_completely():
                     strays.append(bits[1])
                     subprocess.run([launcher, "-c", "kill -9 " + bits[1]], capture_output=True)
         print("  cleanup probe through %s — stray: %s" % (launcher, ", ".join(strays) or "none"))
+
+
+# ================================================================ owner (TOOL-aTetheredBrood-2)
+
+import ast  # noqa: E402
+import json  # noqa: E402
+import pickle  # noqa: E402
+import re  # noqa: E402
+import types  # noqa: E402
+import uuid  # noqa: E402
+
+import owner  # noqa: E402
+
+SA, SG, SU, SC, SR, SO = ("session-%s" % n
+                           for n in ("alive", "gone", "unknown", "rival", "resumed", "owner"))
+OWNED_REPO = {"common_dir": os.path.join(HERE, "here.git"), "keep": ("kept.exe",), "self": 900}
+
+
+def build_owner_fixture():
+    """`(rows, identities, registry, want)`: at least one row per rule row of the spec's table.
+
+    `want` maps a winpid to `(verdict, owner, the reason's first word)`. Owners: SA and SC are alive,
+    SG is gone, SU's start cannot be read, SR was resumed, so it has an archived record of a gone owner.
+    SO's owner, 132, is alive and registered and no identity names it. Rows 131 to 135 each decide
+    one part of a keeping predicate that no other row reaches.
+    """
+    rows, idents, want = [], {}, {}
+
+    def add_row(pid, verdict, who, rule, image="x.exe", parent=0, start=5000, **keys):
+        rows.append({"winpid": pid, "win_ppid": parent, "image": image, "start": start,
+                     "msys_pid": None})
+        keys.setdefault("cwd", HERE)
+        keys.setdefault("repo", OWNED_REPO["common_dir"])
+        idents[pid] = dict(owner.build_identity("windows"), **keys)
+        want[pid] = (verdict, who, rule)
+
+    sa, sg, su = ("session", SA, 100, 1000), ("session", SG, 200, 1000), ("session", SU, 300, 1000)
+    sc = ("session", SC, 120, 1000)
+    of_a, of_g = {"session": SA, "owner_pid": 100}, {"session": SG, "owner_pid": 200}
+    of_c = {"session": SC, "owner_pid": 120}
+    merge, hook = ("post-merge", 400, 1200), ("pre-push", 410, 1200)
+    lander, spent = ("push-main", 420, 1200), ("post-merge", 430, 1200)
+    for pid in (100, 110, 120):
+        add_row(pid, "FOREIGN", None, "1", "claude.exe", start=1500 if pid == 110 else 1000)
+    add_row(300, "FOREIGN", None, "1", "claude.exe", start=None)
+    add_row(900, "FOREIGN", None, "1", "python.exe", parent=131)
+    add_row(101, "FOREIGN", None, "1", "conhost.exe", parent=100, **of_a)
+    add_row(102, "FOREIGN", None, "1")
+    add_row(103, "FOREIGN", None, "1", session="somebody-else", owner_pid=104)
+    add_row(410, "FOREIGN", None, "1", "bash.exe", start=1200)
+    add_row(104, "KEPT", sa, "2", "claude.exe", **of_a)
+    add_row(106, "LIVE", sa, "3", parent=100, start=9000, **of_a)
+    add_row(400, "LIVE", sg, "4a", start=1200, **of_g)
+    add_row(107, "LIVE", ("launcher", *merge), "4b", launchers=[merge], **of_g)
+    add_row(108, "LIVE", sa, "4c", launchers=[hook], **of_a)
+    add_row(109, "UNSURE", sg, "4d", launchers=[("bar", 102, 5000)], **of_g)
+    add_row(111, "KEPT", sg, "5", gui=True, **of_g)
+    add_row(112, "KEPT", sg, "5", repo=os.path.join(HERE, "other.git"), **of_g)
+    add_row(113, "KEPT", sg, "5", "Kept.exe", **of_g)
+    add_row(114, "UNSURE", su, "6", session=SU, owner_pid=300)
+    add_row(115, "LEFTOVER", sg, "6a", **of_g)
+    add_row(116, "KEPT", sa, "6b", launchers=[lander], sighup_ignored=True, **of_a)
+    add_row(117, "LEFTOVER", ("launcher", *spent), "6c", launchers=[spent], sighup_ignored=True, **of_a)
+    add_row(118, "KEPT", sa, "7a", sighup_ignored=True, **of_a)
+    add_row(119, "LIVE", sa, "7b", sid=7, sid_alive=True, **of_a)
+    add_row(121, "LIVE", sc, "3", parent=120, start=2000, **of_c)
+    add_row(122, "UNSURE", sc, "7c", **of_c)
+    add_row(123, "LEFTOVER", ("call", *sa[1:]), "7d", **of_a)
+    add_row(124, "LEFTOVER", sg, "8", "bash.exe", source="unread", cwd="")
+    add_row(125, "LEFTOVER", sg, "6a", "python.exe", parent=124, start=5001, msys_pid=77, **of_g)
+    add_row(126, "UNSURE", None, "8a", "bash.exe", source="unread")
+    add_row(127, "UNSURE", None, "8a", session=SG, owner_pid=201)
+    add_row(128, "LEFTOVER", ("session", SR, 210, 500), "6a", session=SR, owner_pid=210)
+    add_row(129, "LIVE", ("session", SR, 110, 1500), "3", parent=110, session=SR, owner_pid=110)
+    add_row(131, "KEPT", sg, "2", **of_g)
+    add_row(132, "KEPT", sg, "2", start=1000, **of_g)
+    add_row(133, "FOREIGN", None, "1", "nohup.exe", start=4000)
+    add_row(134, "KEPT", sa, "7a", parent=133, **of_a)
+    add_row(135, "KEPT", sa, "7a", listens=True, **of_a)
+    registry = {"blind": [], "sessions": [
+        {"session": s, "owner_pid": p, "owner_start": at}
+        for s, p, at in ((SA, 100, 1000), (SG, 200, 1000), (SU, 300, 1000), (SC, 120, 1000),
+                         (SR, 210, 500), (SR, 110, 1500), (SO, 132, 1000))],
+        "launchers": [{"kind": k, "pid": p, "start": at, "detached": k == "post-merge"}
+                      for k, p, at in (merge, hook, lander, spent)]}
+    return rows, idents, registry, want
+
+
+def scan_owner_mismatch(module, blind=()):
+    """The fixture rows whose answer is not the table's, as `[(pid, got, want)]`."""
+    rows, idents, registry, want = build_owner_fixture()
+    got = module.derive_ownership(rows, idents, registry, OWNED_REPO, blind)
+    out = []
+    for pid, (verdict, who, rule) in want.items():
+        seen = (got[pid][0], got[pid][1], got[pid][2].split()[0])
+        if seen != (verdict, who, rule):
+            out.append((pid, seen, (verdict, who, rule)))
+    return out
+
+
+def build_kit_copy(name, source):
+    """`source` run as a module whose `__file__` is `name` in this kit, so that its imports resolve
+    as the landed file's do."""
+    module = types.ModuleType(os.path.splitext(name)[0] + "_copy")
+    module.__file__ = os.path.join(HERE, name)
+    exec(compile(source, module.__file__, "exec"), module.__dict__)
+    return module
+
+
+def build_owner_without(tag):
+    """`owner.py` with every line tagged `# <tag>` turned into `pass`."""
+    with open(os.path.join(HERE, "owner.py"), encoding="utf-8") as fh:
+        source, hits = re.subn(r"(?m)^([ ]*)\S.*  # %s$" % re.escape(tag), r"\1pass", fh.read())
+    if not hits:
+        raise AssertionError("owner.py tags no line %r, so its removal shows nothing" % tag)
+    return build_kit_copy("owner.py", source)
+
+
+def scan_owner_parts(tree):
+    """`[(predicate name, or node, operand index)]`: each operand of each `or` inside the `check_`
+    predicates nested in `derive_ownership`, over one parse of `owner.py`."""
+    derive = next(n for n in tree.body
+                  if isinstance(n, ast.FunctionDef) and n.name == "derive_ownership")
+    return [(pred.name, node, i)
+            for pred in derive.body
+            if isinstance(pred, ast.FunctionDef) and pred.name.startswith("check_")
+            for node in ast.walk(pred) if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or)
+            for i in range(len(node.values))]
+
+
+def test_every_owner_rule_decides_its_row():
+    """The table, then one copy of the module per rule row with that row removed, each red, and one
+    per part of a keeping predicate with that part removed, each losing a row the table wants KEPT."""
+    with open(os.path.join(HERE, "owner.py"), encoding="utf-8") as fh:
+        source = fh.read()
+    tags = re.findall(r"  # (rule \w+)$", source, re.M)
+    inert = []
+    for tag in tags:
+        try:
+            if not scan_owner_mismatch(build_owner_without(tag)):
+                inert.append(tag)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            pass  # the copy could not answer at all, which is red
+    parts = scan_owner_parts(ast.parse(source))
+    inert_parts = []
+    for k in range(len(parts)):
+        tree = ast.parse(source)
+        _name, node, i = scan_owner_parts(tree)[k]
+        part = ast.unparse(node.values.pop(i))
+        try:
+            copy = build_kit_copy("owner.py", ast.unparse(tree))
+            lost = [pid for pid, _got, want in scan_owner_mismatch(copy) if want[0] == "KEPT"]
+        except (AttributeError, KeyError, TypeError, ValueError):
+            lost = []  # a raise shows no row decided
+        if not lost:
+            inert_parts.append(part)
+    check("test_every_owner_rule_decides_its_row",
+          (scan_owner_mismatch(owner), {"rule " + w[2] for w in build_owner_fixture()[3].values()},
+           inert, inert_parts, {name for name, _node, _i in parts}),
+          ([], set(tags), [], [], {"check_protected_row", "check_elsewhere", "check_detached"}))
+
+
+def test_an_owner_is_a_pid_and_a_start():
+    """AC9: another start at the owner's pid is a gone owner, an unreadable one is not."""
+    seen = []
+    for start in (1001, 1000, None):
+        rows, idents, registry, _want = build_owner_fixture()
+        for row in rows:
+            if row["winpid"] == 100:
+                row["start"] = start
+        got = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+        seen.append((got[106][0], got[119][0], got[123][:2] if got[123][0] == "LEFTOVER" else got[123][0]))
+    sa = (SA, 100, 1000)
+    check("test_an_owner_is_a_pid_and_a_start", seen,
+          [("LEFTOVER", "LEFTOVER", ("LEFTOVER", ("session", *sa))),
+           ("LIVE", "LIVE", ("LEFTOVER", ("call", *sa))), ("UNSURE", "UNSURE", "UNSURE")])
+
+
+def build_owner_tree():
+    """A kept editor over a console child, and a leftover shell over four children."""
+    rows, idents, registry, _want = build_owner_fixture()
+    of_g = {"session": SG, "owner_pid": 200}
+    for pid, parent, image, keys in (
+            (600, 0, "editor.exe", dict(of_g, gui=True)), (601, 600, "pwsh.exe", of_g),
+            (610, 0, "bash.exe", of_g), (611, 610, "sleep.exe", {}), (612, 610, "kept.exe", {}),
+            (613, 610, "y.exe", {"source": "denied"}), (614, 610, "conhost.exe", {}),
+            (615, 610, "term.exe", {"gui": True}), (616, 615, "pwsh.exe", {})):
+        rows.append({"winpid": pid, "win_ppid": parent, "image": image, "start": 6000 + pid,
+                     "msys_pid": None})
+        idents[pid] = dict(owner.build_identity("windows"), cwd=HERE,
+                           repo=OWNED_REPO["common_dir"], **keys)
+    return rows, idents, registry
+
+
+def derive_owner_tree(module):
+    got = module.derive_ownership(*build_owner_tree(), OWNED_REPO)
+    return [got[pid][0] for pid in (601, 611, 612, 613, 614, 616)]
+
+
+def test_a_live_ancestor_protects_and_the_tree_joins():
+    """AC10, with closing step 2 and then the keep test of step 3 taken out."""
+    want = ["KEPT", "LEFTOVER", "KEPT", "UNSURE", "FOREIGN", "FOREIGN"]
+    broken = build_owner_without("step 3")
+    with open(os.path.join(HERE, "owner.py"), encoding="utf-8") as fh:
+        source = fh.read()
+    line = "elif check_protected_row(kid) or check_elsewhere(kid):"
+    no_keep = build_kit_copy("owner.py", source.replace(line, "elif False:"))
+    check("test_a_live_ancestor_protects_and_the_tree_joins",
+          (derive_owner_tree(owner), derive_owner_tree(build_owner_without("step 2"))[0],
+           derive_owner_tree(broken)[1], source.count(line), derive_owner_tree(no_keep)[2]),
+          (want, "LEFTOVER", "FOREIGN", 1, "LEFTOVER"))
+
+
+def test_a_leftover_needs_whole_evidence():
+    """Closing step 1: no directory, no readable start, or a launcher whose start cannot be read."""
+    seen = []
+    for keys, row_keys in (({"cwd": ""}, {}), ({}, {"start": None}),
+                           ({"launchers": [("bar", 300, 1)]}, {}), ({"launchers": None}, {})):
+        rows, idents, registry, _want = build_owner_fixture()
+        idents[115].update(keys)
+        next(r for r in rows if r["winpid"] == 115).update(row_keys)
+        got = owner.derive_ownership(rows, idents, registry, OWNED_REPO)[115]
+        seen.append((got[0], got[2].split(" missing")[0]))
+    check("test_a_leftover_needs_whole_evidence", seen,
+          [("UNSURE", "step 1")] * 3 + [("LEFTOVER", "6a the owner of its session is gone; its owner "
+                                                     "chain did not parse")])
+
+
+def test_a_detached_launcher_outlives_its_session():
+    """AC11, over a child of the post-merge launcher with SIGHUP ignored and one without."""
+    seen = []
+    for chain in ([("post-merge", 400, 1200)], [("post-merge", 430, 1200)],
+                  [("post-merge", 430, 1200), ("other", 102, 5000)]):
+        for mask in (False, True):
+            rows, idents, registry, _want = build_owner_fixture()
+            idents[123].update(launchers=chain, sighup_ignored=mask)
+            got = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+            seen.append((got[123][0], got[123][1][0], got[400][0]))
+    check("test_a_detached_launcher_outlives_its_session", seen,
+          [("LIVE", "launcher", "LIVE")] * 2 + [("LEFTOVER", "launcher", "LIVE")] * 2
+          + [("UNSURE", "session", "LIVE")] * 2)
+
+
+def test_a_known_task_file_refutes_an_older_call():
+    """Rule 7c's refutation: the older call's file is its nearest descendant's, and it differs."""
+    seen = []
+    for older, mine in (("/a/1", "/a/2"), ("/a/1", "/a/1"), (None, "/a/2"), ("/a/1", None)):
+        rows, idents, registry, _want = build_owner_fixture()
+        rows.append({"winpid": 620, "win_ppid": 121, "image": "bash.exe", "start": 2500, "msys_pid": None})
+        idents[620] = dict(owner.build_identity("both"), cwd=HERE, session=SC, owner_pid=120,
+                           repo=OWNED_REPO["common_dir"], task_file=older)
+        idents[122]["task_file"] = mine
+        seen.append(owner.derive_ownership(rows, idents, registry, OWNED_REPO)[122][0])
+    check("test_a_known_task_file_refutes_an_older_call", seen,
+          ["LEFTOVER", "UNSURE", "UNSURE", "UNSURE"])
+
+
+def test_a_blind_source_leaves_no_leftover():
+    """AC12, with the same run over a copy without closing step 4."""
+    rows, idents, registry, want = build_owner_fixture()
+    plain = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+    tally = {}
+    for label, module in (("blind", owner), ("broken", build_owner_without("step 4"))):
+        got = module.derive_ownership(rows, idents, registry, OWNED_REPO, ["git-bash: staged"])
+        tally[label] = [sum(1 for v in got.values() if v[0] == k) for k in ("LEFTOVER", "UNSURE")]
+    left, unsure = [sum(1 for v in plain.values() if v[0] == k) for k in ("LEFTOVER", "UNSURE")]
+    check("test_a_blind_source_leaves_no_leftover",
+          (left > 0, tally["blind"], tally["broken"]), (True, [0, unsure + left], [left, unsure]))
+
+
+def test_the_process_table_refuses_rather_than_answering_empty():
+    """AC2: a snapshot of nothing, then one without the caller."""
+    if os.name != "nt":
+        print("  SKIP test_the_process_table_refuses_rather_than_answering_empty (Windows snapshot)")
+        return
+    saved, seen = owner.scan_snapshot, []
+    try:
+        for rows in ([], [(4, 0, "System")]):
+            owner.scan_snapshot = lambda rows=rows: rows
+            try:
+                seen.append("answered %d" % len(owner.read_process_table()))
+            except owner.OwnerRefused:
+                seen.append("refused")
+    finally:
+        owner.scan_snapshot = saved
+    check("test_the_process_table_refuses_rather_than_answering_empty", seen, ["refused", "refused"])
+
+
+def test_a_bad_registry_record_is_named():
+    """AC7: one good session record, one cut short, one launcher record lacking a field."""
+    with build_scratch_dir() as tmp:
+        for part in ("sessions", "launchers"):
+            os.makedirs(os.path.join(tmp, "procmon", part))
+        good = json.dumps({"session": SA, "owner_pid": 1, "owner_start": 2, "owner_image": "c",
+                           "root": "/r", "registered": "now"})
+        for rel, text in (("sessions/good.json", good), ("sessions/cut.json", good[:30]),
+                          ("launchers/short.json", json.dumps({"kind": "bar", "pid": 1, "start": 2,
+                                                               "registered": "now"}))):
+            with open(os.path.join(tmp, "procmon", rel), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+        got = owner.read_registry(tmp)
+        absent = owner.read_registry(os.path.join(tmp, "nowhere"))
+    check("test_a_bad_registry_record_is_named",
+          (len(got["sessions"]), got["launchers"], len(got["blind"]),
+           [any(n in line for line in got["blind"]) for n in ("cut.json", "short.json")],
+           absent["sessions"], len(absent["blind"])), (1, [], 2, [True, True], [], 1))
+
+
+def test_the_repository_is_found_from_a_directory():
+    """A `.git` directory, a worktree's `.git` file, and one that leads nowhere."""
+    with build_scratch_dir() as tmp:
+        common = os.path.join(tmp, "repo", ".git")
+        inner = os.path.join(common, "worktrees", "w")
+        tree, lost = os.path.join(tmp, "tree", "a"), os.path.join(tmp, "lost")
+        for made in (inner, tree, lost, os.path.join(tmp, "repo", "b")):
+            os.makedirs(made)
+        for path, text in ((os.path.join(inner, "commondir"), "../..\n"),
+                           (os.path.join(tmp, "tree", ".git"), "gitdir: %s\n" % inner),
+                           (os.path.join(lost, ".git"), "nonsense\n")):
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+        want = os.path.normcase(os.path.realpath(common))
+        got = [owner.derive_repo_common(p) for p in (os.path.join(tmp, "repo", "b"), tree, lost)]
+    check("test_the_repository_is_found_from_a_directory",
+          (got[:2], got[2] not in ("", want), owner.derive_repo_common("")), ([want, want], True, ""))
+
+
+def test_posix_identities_over_a_captured_proc():
+    """The POSIX half, over a planted `/proc`: no host of this kit's authors has run it live."""
+    with build_scratch_dir() as proc:
+        stat = "%d (a) b) S %d 5 %d 0 -1 0 0 0 0 0 0 0 0 0 0 0 1 0 %d 0\n"
+        for pid, ppid, sid, start, env in ((5, 1, 5, 50, b"HOME=/x\0"), (6, 5, 5, 60, (
+                "CLAUDE_PID=5\0CLAUDE_CODE_SESSION_ID=%s\0SECRET=s\0%s=bar:5:50\0"
+                % (SA, owner.OWNERS_ENV)).encode()), (7, 1, 4, 70, None)):
+            base = os.path.join(proc, str(pid))
+            os.makedirs(base)
+            for name, data in (("stat", (stat % (pid, ppid, sid, start)).encode()),
+                               ("status", b"Name:\ta\nSigIgn:\t0000000000000001\n"), ("environ", env)):
+                if data is not None:
+                    with open(os.path.join(base, name), "wb") as fh:
+                        fh.write(data)
+        rows = [{"winpid": p, "win_ppid": 1, "image": "a", "start": s, "msys_pid": p}
+                for p, s in ((5, 50), (6, 60), (7, 70))]
+        got, blind = owner.read_posix_identities(rows, proc)
+        rows[1]["start"] = 61
+        reused = owner.read_posix_identities(rows, proc)[0][6]
+    six = got[6]
+    check("test_posix_identities_over_a_captured_proc",
+          ((six["session"], six["owner_pid"], six["launchers"], six["sid"], six["sid_alive"],
+            six["sighup_ignored"], six["msys_ppid"], six["source"]), got[7]["source"],
+           got[5]["session"], reused["session"], len(blind), set(six) == set(owner.build_identity())),
+          ((SA, 5, [("bar", 5, 50)], 5, True, True, 5, "linux"), "unread", None, None, 1, True))
+
+
+def derive_scrubbed_env(**more):
+    """This environment less every name that could name a live owner or steer the reader."""
+    kept = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "GIT_", "GOV_", "PROCMON_"))}
+    return dict(kept, **more)
+
+
+def build_owner_repo(root):
+    """An empty repository with an empty registry, so nothing but the arm's own break is blind."""
+    for part in ("sessions", "launchers"):
+        os.makedirs(os.path.join(root, ".git", "procmon", part))
+    return root
+
+
+def run_owner(cwd, env, *flags, prelude=""):
+    """`owner.py <flags>` in a process of its own, as `(exit, stdout, stderr)`."""
+    body = "import sys; sys.path.insert(0, %r); import owner; %s; sys.exit(owner.main(%r))" % (
+        HERE, prelude or "pass", list(flags))
+    done = subprocess.run([sys.executable, "-B", "-c", body], cwd=cwd, env=env, capture_output=True,
+                          stdin=subprocess.DEVNULL, timeout=120)
+    return (done.returncode, done.stdout.decode("utf-8", "replace"),
+            done.stderr.decode("utf-8", "replace"))
+
+
+def test_a_failed_shell_read_is_blind():
+    """AC5: an absent shell, no end line, a count one too high, and a shell past its bound. The
+    control is the same planted record under the count it has, which is not blind."""
+    found, _tried, refusal = scan_bash()
+    if os.name != "nt" or not found:
+        print("  SKIP test_a_failed_shell_read_is_blind (Windows with a Git Bash only) %s" % refusal)
+        return
+    record = r"printf 'r\037%s\036' $'1\0372\0373\0374\0370\0371\037\037\037'"
+    with build_scratch_dir() as tmp:
+        repo = build_owner_repo(os.path.join(tmp, "r"))
+        seen = []
+        for label, gov, act in (("whole", found, record + r"; printf 'end 1\n'"),
+                                ("absent", os.path.join(tmp, "none.exe"), ""),
+                                ("no end", found, record), ("count", found, record + r"; printf 'end 2\n'"),
+                                ("bound", found, "/usr/bin/sleep 60")):
+            rc_file = os.path.join(tmp, "rc.sh")
+            with open(rc_file, "w", encoding="utf-8", newline="\n") as fh:
+                # Sourced by every non-interactive shell; it acts in the reader's own body alone.
+                fh.write("case $BASH_EXECUTION_STRING in *'/proc/[0-9]'*) %s; exit 0 ;; esac\n" % act
+                         if act else ":\n")
+            started = time.time()
+            rc, out, err = run_owner(repo, derive_scrubbed_env(GOV_BASH=gov, BASH_ENV=rc_file),
+                                      "--print", prelude="owner.SHELL_BOUND_S = 3")
+            seen.append((label, rc, "# owner:" in out, "BLIND — git-bash" in err,
+                         time.time() - started < 45))
+    check("test_a_failed_shell_read_is_blind", seen,
+          [("whole", 0, True, False, True)]
+          + [(n, 3, True, True, True) for n in ("absent", "no end", "count", "bound")])
+
+
+def test_a_shell_read_survives_sighup():
+    """Unit 8 AC1 and AC2: a HUP to the read's shell before its count and before its `find` leaves the
+    read answered, TERM being the control that the stage sends; and a probe ended by HUP is asked again."""
+    found, _tried, refusal = scan_bash()
+    if os.name != "nt" or not found:
+        print("  SKIP test_a_shell_read_survives_sighup (Windows with a Git Bash only) %s" % refusal)
+        return
+    seen, saved, kept = [], os.environ.get("BASH_ENV"), owner._SHELL[:]
+    with build_scratch_dir() as tmp:
+        os.environ["BASH_ENV"] = rc_file = os.path.join(tmp, "rc.sh")
+
+        def write_rc(text):
+            with open(rc_file, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+
+        try:
+            for sig, at in (("HUP", "n=0"), ("HUP", "/usr/bin/find*"), ("TERM", "n=0")):
+                # Sourced by every non-interactive shell; it acts in the reader's own body alone.
+                write_rc("case $BASH_EXECUTION_STRING in *'/proc/[0-9]'*) trap 'case $BASH_COMMAND in "
+                         "%s) kill -%s $$ ;; esac' DEBUG ;; esac\n" % (at, sig))
+                try:
+                    seen.append(bool(owner.read_msys_identities()))
+                except owner.OwnerRefused as exc:
+                    seen.append(str(exc).rpartition(": ")[2])
+            owner._SHELL.clear()
+            write_rc("case $BASH_EXECUTION_STRING in uname*) kill -HUP $$ ;; esac\n")
+            seen.append(bool(owner.resolve_shell()[0]))
+            write_rc(":\n")
+            seen.append(bool(owner.resolve_shell()[0]))
+        finally:
+            owner._SHELL[:] = kept
+            os.environ.pop("BASH_ENV")
+            if saved is not None:
+                os.environ["BASH_ENV"] = saved
+    check("test_a_shell_read_survives_sighup", seen, [True, True, "exit 3840", False, True])
+
+
+def test_no_other_variable_leaves_an_environment():
+    """AC6 and AC1: a planted value is in no output, and the start printed is the kernel's own."""
+    if os.name != "nt":
+        print("  SKIP test_no_other_variable_leaves_an_environment (Windows blocks)")
+        return
+    secret = uuid.uuid4().hex
+    child = subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"],
+                             stdin=subprocess.PIPE,
+                             env=derive_scrubbed_env(PLANTED=secret, CLAUDE_PID="999999999",
+                                                     CLAUDE_CODE_SESSION_ID=SA))
+    try:
+        with build_scratch_dir() as tmp:
+            _rc, out, err = run_owner(build_owner_repo(os.path.join(tmp, "r")), derive_scrubbed_env(),
+                                      "--print", "--all")
+        idents, _blind = owner.read_identities(owner.read_process_table())
+        blob = pickle.dumps(idents)
+        start = owner.read_start(int(child._handle))
+        line = next((ln for ln in out.splitlines() if ln.startswith("%d\t" % child.pid)), "")
+        check("test_no_other_variable_leaves_an_environment",
+              (idents[child.pid]["session"], secret.encode() in blob, secret in out + err,
+               line.split("\t")[1:2]), (SA, False, False, [str(start)]))
+    finally:
+        child.stdin.close()
+        child.wait(30)
+
+
+def test_a_cut_off_process_names_its_owner():
+    """AC3 and AC4, live: three `tail` left by process substitutions, and a native child under a Git
+    Bash stub, each read after its call ended; then each reader stubbed to answer nothing.
+
+    Everything is in one kill-on-close job of this arm's, and nothing else is ended.
+    """
+    found, _tried, refusal = scan_bash()
+    if os.name != "nt" or not found:
+        print("  SKIP test_a_cut_off_process_names_its_owner (Windows with a Git Bash only) %s" % refusal)
+        return
+    import ctypes
+    session = str(uuid.uuid4())
+    call = ("for i in 1 2 3; do read -t 1 < <(tail -f /dev/null); done; "
+            "'%s' -c 'import time; time.sleep(300)' >/dev/null 2>&1 & exit 0" % sys.executable.replace("\\", "/"))
+    body = ("import os, subprocess, sys\nsys.stdin.readline()\n"
+            "env = dict(os.environ, CLAUDE_PID=str(os.getpid()), CLAUDE_CODE_SESSION_ID=%r)\n"
+            "p = subprocess.Popen([%r, '-c', %r], env=env, stdin=subprocess.DEVNULL,\n"
+            "                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
+            "print(p.wait(), flush=True)\nsys.stdin.readline()\n" % (session, found, call))
+    job = build_kill_job()
+    host = subprocess.Popen([sys.executable, "-c", body], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            env=derive_scrubbed_env())
+    seen = {}
+    try:
+        if not owner.K32.AssignProcessToJobObject(job, int(host._handle)):
+            raise OSError("the fixture owner could not be put in its job")
+        host.stdin.write(b"go\n")
+        host.stdin.flush()
+        ended = host.stdout.readline().strip()
+        time.sleep(1)
+        class Members(ctypes.Structure):
+            _fields_ = [("n", ctypes.c_ulong), ("c", ctypes.c_ulong), ("p", ctypes.c_size_t * 512)]
+        box = Members()
+        query = owner.K32.QueryInformationJobObject
+        query.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong, ctypes.c_void_p]
+        query(job, 3, ctypes.byref(box), ctypes.sizeof(box), None)
+        members = {int(box.p[i]) for i in range(box.c)}
+        for label, name, answer in (("live", None, None), ("no shell", "read_msys_identities", {}),
+                                    ("no block", "read_windows_identity",
+                                     ("unread", "", "", (None, None, [])))):
+            saved = getattr(owner, name) if name else None
+            if name:
+                setattr(owner, name, lambda *_a, answer=answer: answer)
+            try:
+                rows = [r for r in owner.read_process_table()]
+                idents, _blind = owner.read_identities(rows)
+            finally:
+                if name:
+                    setattr(owner, name, saved)
+            edges = owner.build_owner_edges(rows, idents)
+            mine = {r["winpid"]: r for r in rows if r["winpid"] in members}
+            tails = [idents[p] for p, r in mine.items() if r["image"] == "tail.exe"]
+            native = [p for p, r in mine.items() if r["image"].startswith("python") and p != host.pid]
+            stubs = [idents[s] for p in native for s in edges[p] if s in mine and s != host.pid]
+            pair = (session, host.pid)
+            seen[label] = (
+                len(tails), all((i["session"], i["owner_pid"]) == pair and i["cwd"] and i["sid"]
+                                and not i["sid_alive"] for i in tails),
+                len(native), all((idents[p]["session"], idents[p]["owner_pid"], idents[p]["source"])
+                                 == (*pair, "windows") for p in native),
+                len(stubs), any(i["session"] or i["owner_pid"] for i in stubs))
+    finally:
+        owner.K32.CloseHandle(job)
+        host.wait(30)
+    check("test_a_cut_off_process_names_its_owner",
+          (ended, seen["live"], seen["no shell"][1], seen["no block"][3]),
+          (b"0", (3, True, 1, True, 1, False), False, False))
+
+
+def test_a_native_image_keeps_its_own_hup_mask():
+    """A shell read that marks a native image HUP-ignored, as Cygwin's fabricated `/proc` does under
+    the reader's `trap '' HUP`, leaves that image's `sighup_ignored` as its Windows read left it."""
+    if os.name != "nt":
+        print("  SKIP test_a_native_image_keeps_its_own_hup_mask (Windows identity join)")
+        return
+    me = os.getpid()
+    rows = [r for r in owner.read_process_table() if r["winpid"] == me]
+    shell = {me: {"msys_pid": 9, "msys_ppid": 1, "sid": 9, "sid_alive": True, "sighup_ignored": True,
+                  "session": None, "owner_pid": None, "launchers": [], "count": 0, "task_file": None}}
+    saved, owner.read_msys_identities = owner.read_msys_identities, lambda: shell
+    try:
+        idents, _blind = owner.read_identities(rows)
+    finally:
+        owner.read_msys_identities = saved
+    check("test_a_native_image_keeps_its_own_hup_mask",
+          (len(rows), idents[me]["msys_pid"], idents[me]["sighup_ignored"]), (1, 9, None))
+
+
+# ================================================================ tether (TOOL-aTetheredBrood-3)
+
+import tether  # noqa: E402
+
+TETHER_CONF = ('PROCMON_OWNER_MODE="%s"\nPROCMON_OWNER_BOUND_S="%s"\nPROCMON_OWNER_TICK_S="%s"\n'
+               'PROCMON_OWNER_GRACE_S="%s"\n')
+
+
+def build_kill_job():
+    """A job whose members end when its last handle closes, so no fixture outlives its arm."""
+    import ctypes
+    job = owner.K32.CreateJobObjectW(None, None)
+    limit = (ctypes.c_ubyte * 144)()
+    ctypes.cast(ctypes.byref(limit, 16), ctypes.POINTER(ctypes.c_ulong))[0] = 0x2000
+    owner.K32.SetInformationJobObject(job, 9, limit, 144)
+    return job
+
+
+def run_gated(job, body, **keys):
+    """A python process that runs `body` only once it is a member of `job`."""
+    proc = subprocess.Popen([sys.executable, "-B", "-c", "import sys; sys.stdin.readline()\n" + body],
+                            stdin=subprocess.PIPE, **keys)
+    if not owner.K32.AssignProcessToJobObject(job, int(proc._handle)):
+        proc.kill()
+        raise OSError("the fixture could not be put in its job")
+    proc.stdin.write(b"go\n")
+    proc.stdin.flush()
+    return proc
+
+
+def run_tether(job, repo, *argv, **keys):
+    """`tether.py <argv>` as a member of `job`, its standard input closed behind the gate."""
+    body = "sys.path.insert(0, %r); import tether; sys.exit(tether.main(%r))" % (
+        HERE, [argv[0], "--root", repo, *argv[1:]])
+    keys.setdefault("env", derive_scrubbed_env())
+    return run_gated(job, body, cwd=repo, **keys)
+
+
+def check_until(test, bound_s):
+    """Whether `test()` came true inside the bound."""
+    limit = time.monotonic() + bound_s
+    while not test():
+        if time.monotonic() >= limit:
+            return False
+        time.sleep(0.2)
+    return True
+
+
+def build_tether_repo(root, mode="reap", bound=12, tick=1, grace=3):
+    """A git repository with a conf of its own and no registry yet."""
+    subprocess.run(["git", "init", "-q", root], capture_output=True, timeout=60, env=derive_scrubbed_env())
+    with open(os.path.join(root, ".process-monitor.conf"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(TETHER_CONF % (mode, bound, tick, grace))
+    return root
+
+
+def build_tether_with(old, new):
+    """`tether.py` with one line changed, compiled under its own path so that its imports resolve."""
+    path = os.path.join(HERE, "tether.py")
+    with open(path, encoding="utf-8") as fh:
+        source = fh.read()
+    if source.count(old) != 1:
+        raise AssertionError("tether.py holds %r %d times, so its removal shows nothing"
+                             % (old, source.count(old)))
+    return build_kit_copy("tether.py", source.replace(old, new))
+
+
+def read_conf_answer(text):
+    with build_scratch_dir() as tmp:
+        with open(os.path.join(tmp, ".process-monitor.conf"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        try:
+            return tether.read_owner_conf(tmp)["mode"]
+        except tether.TetherRefused as exc:
+            return "refused " + next(iter(re.findall("PROCMON_[A-Z_]+", str(exc))), "")
+
+
+def test_owner_conf_is_never_defaulted():
+    """Unit 3 AC3: each refused row names its key, equality of the bound arithmetic among them."""
+    good = TETHER_CONF % ("report", 120, 20, 40)
+    with open(os.path.join(HERE, "process-monitor.template.conf"), encoding="utf-8") as fh:
+        shipped = fh.read()
+    rows = (shipped, good, good.split("\n", 1)[1], TETHER_CONF % ("kill", 120, 20, 40),
+            TETHER_CONF % ("report", 120, 0, 40), TETHER_CONF % ("report", 120, "2x", 40),
+            good + 'PROCMON_OWNER_TICK_S="20"\n', TETHER_CONF % ("report", 120, 20, 80))
+    check("test_owner_conf_is_never_defaulted", [read_conf_answer(text) for text in rows],
+          ["report", "report", "refused PROCMON_OWNER_MODE", "refused PROCMON_OWNER_MODE",
+           "refused PROCMON_OWNER_TICK_S", "refused PROCMON_OWNER_TICK_S",
+           "refused PROCMON_OWNER_TICK_S", "refused PROCMON_OWNER_GRACE_S"])
+
+
+SOWN, SSIB, SGONE = "session-own", "session-sibling", "session-gone"
+TETHER_CALLERS = {"watch": ({"own": (100, 10), "session": None}, {1, 3, 4}),
+                  "any": ({"own": None, "session": None}, {3, 4}),
+                  "named": ({"own": None, "session": SSIB}, {2, 3, 4})}
+
+
+def build_tether_table():
+    """`(verdicts, rows, registry)`: own and sibling alive, a session and a launcher gone, and row 9,
+    which nobody owns."""
+    own, sib = ("call", SOWN, 100, 10), ("call", SSIB, 200, 10)
+    gone, bar = ("session", SGONE, 300, 10), ("launcher", "bar", 400, 10)
+    verdicts = {100: ("FOREIGN", None, "1 no"), 200: ("FOREIGN", None, "1 no"),
+                1: ("LEFTOVER", own, "7d cut off"), 2: ("LEFTOVER", sib, "7d cut off"),
+                3: ("LEFTOVER", gone, "6a gone"), 4: ("LEFTOVER", bar, "6c gone"),
+                5: ("KEPT", ("session", *own[1:]), "7a detached"),
+                6: ("UNSURE", ("session", *own[1:]), "7c a rival"),
+                7: ("KEPT", ("session", *own[1:]), "2 an owner process"),
+                8: ("KEPT", ("session", *own[1:]), "8 its native child 7: 2 an owner process"),
+                9: ("UNSURE", None, "8a unread")}
+    rows = {pid: {"winpid": pid, "image": "x.exe", "start": 10 if pid > 99 else 50} for pid in verdicts}
+    registry = {"blind": [], "launchers": [{"kind": "bar", "pid": 400, "start": 10, "detached": False}],
+                "sessions": [{"session": s, "owner_pid": p, "owner_start": 10}
+                             for s, p in ((SOWN, 100), (SSIB, 200), (SGONE, 300))]}
+    return verdicts, rows, registry
+
+
+def derive_tether_reads(*reads, authority=None, grace=3):
+    """`derive_targets` over reads a second apart: each read is a dict of changes to the table. The
+    confirmed winpids after the last, and the counts."""
+    seen, now = {}, 0
+    for now, (at, change) in enumerate(reads):
+        verdicts, rows, registry = build_tether_table()
+        verdicts.update(change.get("verdicts", {}))
+        for pid in change.get("drop", ()):
+            del verdicts[pid], rows[pid]
+        for pid, start in change.get("starts", {}).items():
+            rows[pid]["start"] = start
+        registry["blind"] = change.get("blind", [])
+        caller = authority or TETHER_CALLERS["watch"][0]
+        targets, seen = tether.derive_targets(verdicts, rows, registry, caller, seen, at, grace)
+        counts = tether.derive_counts(verdicts, rows, registry, caller, seen, at, grace, {}, "report mode")
+    return set(targets), counts
+
+
+def test_tether_targets_need_two_reads_a_grace_apart():
+    """Unit 3 AC5: what stands between two reads that agree confirms nothing."""
+    none, unsure = {}, {"verdicts": {1: ("UNSURE", ("session", SOWN, 100, 10), "7c a rival")}}
+    other = {"verdicts": {1: ("LEFTOVER", ("session", SOWN, 100, 10), "6a gone")}}
+    rows = [((0, none), (3, none)), ((0, none),), ((0, none), (2, none)),
+            ((0, none), (2, unsure), (3, none)), ((0, other), (3, none)),
+            ((0, {"starts": {1: 51}}), (3, none)), ((0, none), (2, {"blind": ["x"]}), (3, none))]
+    check("test_tether_targets_need_two_reads_a_grace_apart",
+          [1 in derive_tether_reads(*reads)[0] for reads in rows],
+          [True, False, False, False, False, False, False])
+
+
+def test_tether_acts_inside_its_authority():
+    """Unit 3 AC6: each caller's owners, the sum in every case, and null figures under a blind entry."""
+    got, want = [], []
+    for authority, targets in TETHER_CALLERS.values():
+        confirmed, counts = derive_tether_reads((0, {}), (3, {}), authority=authority)
+        own = authority["own"] is not None
+        got.append((confirmed, counts["found"],
+                    counts["found"] == counts["ended"] + counts["kept"] + counts["unsure"],
+                    counts["unsure"] == len(counts["unsure_names"]), counts["kept"]))
+        want.append((targets, len(targets) + 2 * own + 1, True, True, int(own)))
+    blind = derive_tether_reads((0, {}), (3, {"blind": ["x"]}))[1]
+    check("test_tether_acts_inside_its_authority",
+          (got, [blind[k] for k in ("found", "ended", "kept", "unsure")]), (want, [None] * 4))
+
+
+def test_tether_counts_an_unowned_unsure_row():
+    """Unit 3 AC20: counted at a read a grace later, under every caller, and never a target."""
+    got = []
+    for authority in (a for a, _targets in TETHER_CALLERS.values()):
+        for reads in (((0, {}),), ((0, {}), (3, {}))):
+            targets, counts = derive_tether_reads(*reads, authority=authority)
+            got.append((9 in targets, [(n["owner"], n["why"]) for n in counts["unsure_names"]
+                                       if n["winpid"] == 9]))
+    gone = {"drop": (9,)}
+    live = {"verdicts": {9: ("LIVE", ("session", SOWN, 100, 10), "3 live")}}
+    foreign = {"verdicts": {9: ("FOREIGN", None, "1 no")}}
+    left = {"verdicts": {9: ("LEFTOVER", ("call", SOWN, 100, 10), "7d cut off")}}
+    for reads in (((0, {}), (3, gone)), ((0, {}), (3, live)), ((0, {}), (3, foreign)),
+                  ((0, {}), (2, {"blind": ["x"]}), (3, {})), ((0, {}), (1, live), (3, {}))):
+        targets, counts = derive_tether_reads(*reads)
+        got.append((9 in targets, [n for n in counts["unsure_names"] if n["winpid"] == 9]))
+    lent = [9 in derive_tether_reads(*reads)[0]
+            for reads in (((0, {}), (2, left), (4, left)), ((0, {}), (2, left), (5, left)))]
+    check("test_tether_counts_an_unowned_unsure_row", (got, lent),
+          ([(False, []), (False, [("", "8a unread")])] * 3 + [(False, [])] * 5, [False, True]))
+
+
+def test_tether_counts_no_protected_row_under_a_leftover():
+    """Unit 10 AC8 and AC9: 617, kept by step 3 under rule 2, is not counted kept and 612, under rule 5,
+    is. Every reason over both owner fixtures, alone and behind a native child, matches
+    PROTECTED_REASON exactly when it holds the rule-2 text, read from fixture row 104."""
+    def derive_tree_kept(with_617=True, drop=None):
+        """`(verdicts, kept)` over `build_owner_tree` and row 617, a child of leftover 610 with no evidence
+        of its own and the live owner of a session record, under the watch caller; `drop` is a row left out."""
+        rows, idents, registry = build_owner_tree()
+        if with_617:
+            rows.append({"winpid": 617, "win_ppid": 610, "image": "z.exe", "start": 6617, "msys_pid": None})
+            idents[617] = dict(owner.build_identity("windows"), cwd=HERE, repo=OWNED_REPO["common_dir"])
+            registry["sessions"].append({"session": SO, "owner_pid": 617, "owner_start": 6617})
+        rows = [r for r in rows if r["winpid"] != drop]
+        verdicts = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+        counts = tether.derive_counts(verdicts, {r["winpid"]: r for r in rows}, registry,
+                                      TETHER_CALLERS["watch"][0], {}, 0, 3, {}, "report mode")
+        return verdicts, counts["kept"]
+    verdicts, kept = derive_tree_kept()
+    rows, idents, registry, _want = build_owner_fixture()
+    fixture = owner.derive_ownership(rows, idents, registry, OWNED_REPO)
+    rule2 = fixture[104][2]
+    reasons = [why for got in (verdicts, fixture) for _v, _who, why in got.values()]
+    wrong = [why for one in reasons for why in (one, "8 its native child 1: " + one)
+             if bool(tether.PROTECTED_REASON.match(why)) != (rule2 in why)]
+    check("test_tether_counts_no_protected_row_under_a_leftover",
+          (kept - derive_tree_kept(False)[1], derive_tree_kept(drop=612)[1] - kept,
+           verdicts[617][2].startswith("step 3 under leftover 610, 2 "),
+           verdicts[612][2].startswith("step 3 under leftover 610, 5 "), rule2.startswith("2 "), wrong),
+          (0, -1, True, True, True, []))
+
+
+def test_tether_order_puts_git_first():
+    """Unit 3 AC9, pure: the outer git, the inner one, the rest youngest first; and held under a git
+    that is no target."""
+    rows = {pid: {"winpid": pid, "image": image} for pid, image in (
+        (1, "bash.exe"), (2, "git.exe"), (3, "bash.exe"), (4, "git.exe"), (5, "sleep.exe"))}
+    edges = {1: set(), 2: {1}, 3: {2}, 4: {3}, 5: {3}}
+    targets = {pid: (pid * 10, None) for pid in rows}
+    held = {pid: t for pid, t in targets.items() if pid != 2}
+    check("test_tether_order_puts_git_first",
+          (tether.derive_order(targets, rows, edges), tether.derive_order(held, rows, edges),
+           tether.derive_order(held, {p: r for p, r in rows.items() if p != 2}, edges)),
+          (([2, 4, 5, 3, 1], set()), ([1], {3, 4, 5}), ([4, 5, 3, 1], set())))
+
+
+def build_idle_tree(job, depth=1):
+    """A chain of idle python processes, as the first one's Popen and `{winpid: start}`."""
+    body = ("import os, subprocess, sys, time; n = int(os.environ['IDLE']); print(os.getpid(), flush=True); "
+            "n > 1 and subprocess.Popen([sys.executable, '-c', os.environ['IDLE_BODY']], "
+            "env=dict(os.environ, IDLE=str(n - 1)), stdin=subprocess.DEVNULL); time.sleep(300)")
+    proc = run_gated(job, body, stdout=subprocess.PIPE,
+                     env=derive_scrubbed_env(IDLE=str(depth), IDLE_BODY=body))
+    pids = [int(proc.stdout.readline()) for _ in range(depth)]
+    rows = {r["winpid"]: r["start"] for r in owner.read_process_table()}
+    return proc, {pid: rows[pid] for pid in pids}
+
+
+def run_end_once(module, targets, verdict="LEFTOVER", blind=(), who="x"):
+    """`module.run_end` over a judgement that answers one verdict for every target."""
+    judge = lambda: ({pid: (verdict, who, "") for pid in targets}, {}, list(blind))
+    return module.run_end({pid: (start, "x") for pid, start in targets.items()}, judge)
+
+
+def check_listed(pid, start):
+    return any(r["winpid"] == pid and r["start"] == start for r in owner.read_process_table())
+
+
+def test_tether_ends_through_one_handle():
+    """Unit 3 AC7 and AC8, live: a start off by one, then each second judgement that is not the first,
+    end nothing; and each is red in a copy without its comparison."""
+    if os.name != "nt":
+        print("  SKIP test_tether_ends_through_one_handle (Windows handles)")
+        return
+    reread = "elif start is None or pin.read_start() != start:"
+    again = "if blind or got[0] != owner.LEFTOVER or got[1] != who:"
+    job, got, broken = build_kill_job(), [], []
+    try:
+        proc, one = build_idle_tree(job)
+        pid, start = next(iter(one.items()))
+        handles = []
+        import ctypes
+        count = ctypes.c_ulong()
+        for module, keys, shift in ((tether, {}, 1), (tether, {"verdict": "LIVE"}, 0),
+                                    (tether, {"verdict": "UNSURE"}, 0), (tether, {"who": "y"}, 0),
+                                    (tether, {"blind": ["x"]}, 0)):
+            owner.K32.GetProcessHandleCount(ctypes.c_void_p(-1), ctypes.byref(count))
+            handles.append(count.value)
+            got.append((run_end_once(module, {pid: start + shift}, **keys)["outcomes"][pid],
+                        check_listed(pid, start)))
+        owner.K32.GetProcessHandleCount(ctypes.c_void_p(-1), ctypes.byref(count))
+        for copy, keys, shift in (
+                (build_tether_with(again, "if False:"), {"verdict": "LIVE"}, 0),
+                (build_tether_with(reread, "elif False:"), {}, 1)):
+            stub = []
+            copy.PIN = type("Pin", (copy.WindowsPin,), {
+                "run_terminate": lambda self: stub.append(1) or False,
+                "read_start": (lambda self: start + shift) if shift else copy.WindowsPin.read_start})
+            settle, reap.SETTLE_S = reap.SETTLE_S, 0  # its refused end waits for nothing here
+            try:
+                run_end_once(copy, {pid: start + shift}, **keys)
+            finally:
+                reap.SETTLE_S = settle
+            broken.append(bool(stub))
+        # The last read before the end, alone: the first answers the recorded start, the next does not.
+        turns = iter((start + 1, start, start))
+        moved = type("Pin", (tether.WindowsPin,), {"read_start": lambda self: next(turns)})
+        saved, tether.PIN = tether.PIN, moved
+        try:
+            got.append((run_end_once(tether, {pid: start + 1})["outcomes"][pid], check_listed(pid, start)))
+        finally:
+            tether.PIN = saved
+        proc.kill()
+        proc.wait(30)
+        _proc, tree = build_idle_tree(job, 3)
+        pids = sorted(tree, key=tree.get)
+        saved, tether.PIN = tether.PIN, type("Pin", (tether.WindowsPin,), {"run_terminate": lambda self: True})
+        settle, reap.SETTLE_S = reap.SETTLE_S, 0
+        try:
+            lied = run_end_once(tether, tree)["outcomes"]
+        finally:
+            tether.PIN, reap.SETTLE_S = saved, settle
+        done = run_end_once(tether, tree)
+        try:
+            refused = run_end_once(tether, {}) and tether.run_end({1}, None)
+        except tether.TetherRefused:
+            refused = "refused"
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_ends_through_one_handle",
+          (got, max(handles[1:] + [count.value]) - handles[1] <= 1, broken, set(lied.values()),
+           done["outcomes"], done["order"], [check_listed(p, tree[p]) for p in pids], refused),
+          ([("reused", True)] + [("changed", True)] * 4 + [("reused", True)], True, [True, True],
+           {"survivor"}, dict.fromkeys(tree, "ended"), pids[::-1], [False] * 3, "refused"))
+
+
+def test_tether_holds_a_hook_under_its_git():
+    """Unit 3 AC9, live: the real git over an alias that sleeps. Held while git is no target; git goes
+    first when it is one."""
+    if os.name != "nt" or not shutil.which("git"):
+        print("  SKIP test_tether_holds_a_hook_under_its_git (Windows with git only)")
+        return
+    job, seen = build_kill_job(), []
+    try:
+        with build_scratch_dir() as tmp:
+            repo = build_tether_repo(os.path.join(tmp, "r"))
+            host = run_gated(job, "import subprocess\nsubprocess.run(['git', '-c', 'alias.z=!sleep 300; :', 'z'])",
+                             cwd=repo, env=derive_scrubbed_env(), stdout=subprocess.DEVNULL)
+
+            def read_tree():
+                rows = {r["winpid"]: r for r in owner.read_process_table()}
+                idents, _blind = owner.read_identities(list(rows.values()))
+                edges = owner.build_owner_edges(list(rows.values()), idents)
+                mine = {p: rows[p] for p in rows if host.pid in owner.scan_kin(p, edges)
+                        and rows[p]["image"].lower() != owner.CONSOLE_HOST}
+                return mine, edges
+
+            check_until(lambda: any(r["image"] == "sleep.exe" for r in read_tree()[0].values()), 30)
+            mine, edges = read_tree()
+            gits = {p for p, r in mine.items() if tether.check_git_image(r["image"])}
+            sleeps = {p: mine[p]["start"] for p in mine if mine[p]["image"] == "sleep.exe"}
+            for pids in (set(mine) - gits, set(mine)):
+                targets = {p: (mine[p]["start"], "x") for p in pids}
+                judge = lambda: ({p: ("LEFTOVER", "x", "") for p in mine}, edges, [])
+                report = tether.run_end(targets, judge)
+                seen.append((set(report["outcomes"].values()),
+                             [check_listed(p, s) for p, s in sleeps.items()],
+                             bool(report["order"]) and report["order"][0] in gits))
+            host.wait(30)
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_holds_a_hook_under_its_git",
+          (bool(gits), len(sleeps), seen[0], seen[1][0] <= {"ended", "already gone"}, seen[1][1:]),
+          (True, 1, ({"held by git"}, [True], False), True, ([False], True)))
+
+
+def build_owned_host(job, repo, session):
+    """A fixture owner of `session` in `job`, with one idle child that carries its names."""
+    body = ("import os, subprocess\nenv = dict(os.environ, CLAUDE_PID=str(os.getpid()), "
+            "CLAUDE_CODE_SESSION_ID=%r)\np = subprocess.Popen([sys.executable, '-c', "
+            "'import time; time.sleep(300)'], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)\n"
+            "print(p.pid, flush=True)\nsys.stdin.readline()\n" % session)
+    host = run_gated(job, body, cwd=repo, env=derive_scrubbed_env(), stdout=subprocess.PIPE)
+    pid = int(host.stdout.readline())
+    rows = {r["winpid"]: r["start"] for r in owner.read_process_table()}
+    made = run_tether(job, repo, "register", "--session", session, "--pid", str(host.pid),
+                      stderr=subprocess.DEVNULL)
+    return host, (pid, rows[pid]), made.wait(60)
+
+
+def test_tether_watcher_outlives_its_owner():
+    """Unit 3 AC10 and AC11, live: of two watchers of one owner one is left; with both ended, the watcher
+    of a second session ends what the first owner left and nothing of its own; and it goes on past the
+    end of its own owner, ends what that left, and removes every record."""
+    if os.name != "nt":
+        print("  SKIP test_tether_watcher_outlives_its_owner (Windows fixtures)")
+        return
+    one, two = "session-one", "session-two"
+    job, quiet = build_kill_job(), {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    try:
+        with build_scratch_dir() as tmp:
+            repo = build_tether_repo(os.path.join(tmp, "r"))
+            home = os.path.join(repo, ".git", "procmon")
+            host1, kid1, rc1 = build_owned_host(job, repo, one)
+            host2, kid2, rc2 = build_owned_host(job, repo, two)
+            pair = [run_tether(job, repo, "watch", "--session", one, **quiet) for _ in range(2)]
+            alone = check_until(lambda: sum(p.poll() is None for p in pair) == 1, 30)
+            for proc in pair:
+                proc.kill()
+            last = run_tether(job, repo, "watch", "--session", two, **quiet)
+            beat = os.path.join(home, "watch", two + ".json")
+            beats = check_until(lambda: os.path.exists(beat), 30)
+            host1.kill()
+            ended = check_until(lambda: not check_listed(*kid1), 30)
+            spared = check_listed(*kid2)
+            host2.kill()
+            ended2 = check_until(lambda: not check_listed(*kid2), 30)
+            status = last.wait(60)
+            left = sorted(os.listdir(os.path.join(home, "sessions")) + os.listdir(os.path.join(home, "watch")))
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_watcher_outlives_its_owner",
+          ((rc1, rc2), alone, beats, ended, spared, ended2, status, left),
+          ((0, 0), True, True, True, True, True, 0, []))
+
+
+def test_tether_starts_its_watcher_detached():
+    """Unit 3 AC12, live: the caller's pipe ends at once, and the watcher has no live parent, stands in
+    the registry and carries no owner key. It goes when its job does."""
+    if os.name != "nt":
+        print("  SKIP test_tether_starts_its_watcher_detached (Windows parameters)")
+        return
+    job, got = build_kill_job(), {}
+    try:
+        with build_scratch_dir() as tmp:
+            repo = build_tether_repo(os.path.join(tmp, "r"), "report")
+            home = os.path.realpath(os.path.join(repo, ".git", "procmon"))
+            host, _kid, _rc = build_owned_host(job, repo, SA)
+            env = derive_scrubbed_env(CLAUDE_PID=str(host.pid), CLAUDE_CODE_SESSION_ID=SA,
+                                      **{owner.OWNERS_ENV: "bar:1:1"})
+            made = run_tether(job, repo, "register", "--watch", env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT)
+            beat = os.path.join(home, "watch", SA + ".json")
+            out = made.communicate(timeout=60)[0]  # ends only when nobody holds the pipe
+            check_until(lambda: os.path.exists(beat), 30)
+            held = tether.read_record(beat) or {}
+            rows = {r["winpid"]: r for r in owner.read_process_table()}
+            row = rows.get(held.get("pid"), {"start": None, "win_ppid": None})
+            source, _path, cwd, names = owner.read_windows_identity(held.get("pid", 0), row["start"])
+            got = (made.returncode, "REFUSED" in out.decode("utf-8", "replace"), source,
+                   os.path.normcase(cwd) == os.path.normcase(home), names, row["win_ppid"] in rows)
+            host.kill()
+            check_until(lambda: not os.path.exists(beat), 2)
+            owner.K32.CloseHandle(job)
+            job = None
+            check_until(lambda: not check_listed(held.get("pid"), row["start"]), 20)
+    finally:
+        if job:
+            owner.K32.CloseHandle(job)
+    check("test_tether_starts_its_watcher_detached", got,
+          (0, False, "windows", True, (None, None, []), False))
+
+
+def test_tether_logs_what_it_ended():
+    """Unit 3 AC13: one sweep line per target, one health line per owner, no command line, the cap, and
+    a verifying read that raises."""
+    if os.name != "nt":
+        print("  SKIP test_tether_logs_what_it_ended (Windows handles)")
+        return
+    job = build_kill_job()
+    try:
+        with build_scratch_dir() as home:
+            fixtures = [build_idle_tree(job) for _ in range(3)]
+            targets = {pid: start for _proc, one in fixtures for pid, start in one.items()}
+            denied = list(targets)[2]
+            table = {pid: {"image": "python.exe"} for pid in targets}
+
+            class Refused(tether.WindowsPin):
+                def __init__(self, pid):
+                    super().__init__(pid)
+                    self.failure = "denied" if pid == denied else self.failure
+
+            log, sweeps = os.path.join(home, "health.log"), os.path.join(home, "sweeps.log")
+            saved, tether.PIN = tether.PIN, Refused
+            try:
+                report = run_end_once(tether, targets)
+            finally:
+                tether.PIN = saved
+            who = ("call", SA, 1, 2)
+            tether.write_outcomes(home, log, {p: (s, who) for p, s in targets.items()}, table, report)
+            with open(sweeps, encoding="utf-8") as fh:
+                swept = [line.rstrip("\n").split("\t") for line in fh]
+            with open(log, encoding="utf-8") as fh:
+                health = [line.rstrip("\n").split("\t")[1:] for line in fh]
+            with open(sweeps, "w", encoding="utf-8", newline="\n") as fh:
+                fh.writelines("%d\n" % n for n in range(tether.SWEEP_LOG_CAP_LINES))
+            tether.add_sweep_line(home, "x")
+            with open(sweeps, encoding="utf-8") as fh:
+                capped = fh.read().splitlines()
+            last, read, calls = {denied: targets[denied]}, owner.read_process_table, []
+
+            def read_once():
+                calls.append(1)
+                if len(calls) > 1:
+                    raise owner.OwnerRefused("staged")
+                return read()
+
+            owner.read_process_table = read_once
+            try:
+                unread = run_end_once(tether, last)["outcomes"]
+            finally:
+                owner.read_process_table = read
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_logs_what_it_ended",
+          (sorted(line[5] for line in swept), {line[1] for line in swept}, {len(line) for line in swept},
+           health, (len(capped), capped[0]), unread),
+          (["denied", "ended", "ended"], {"call:%s:1:2" % SA}, {6},
+           [["tether", "tree-killed", "owner call:%s:1:2 denied 1 ended 2 unpinned 0" % SA]],
+           (tether.SWEEP_LOG_CAP_LINES // 2 + 1, str(tether.SWEEP_LOG_CAP_LINES // 2)), {denied: "unverified"}))
+
+
+def test_tether_reads_an_ending_target_as_gone():
+    """Unit 8 AC3 and AC4, live: a refused end whose process the verifying read shows gone is already
+    gone, and the sweep exits 0; one still listed, or a read that raises, is denied."""
+    if os.name != "nt":
+        print("  SKIP test_tether_reads_an_ending_target_as_gone (Windows handles)")
+        return
+    # The end is under way: Windows refuses a second one, and the handle is not signalled yet.
+    pin = ("import tether\nclass Pin(tether.WindowsPin):\n"
+           "    def run_terminate(self): return super().run_terminate() and False\n"
+           "    def check_exited(self, wait_s=0): return False\n"
+           "tether.PIN = Pin\n")
+    job = build_kill_job()
+    try:
+        with build_scratch_dir() as tmp:
+            repo = build_tether_repo(os.path.join(tmp, "r"))
+            host, _kid, made = build_owned_host(job, repo, SA)
+            host.kill()
+            host.wait(30)
+            body = "sys.path.insert(0, %r)\n%ssys.exit(tether.main(['sweep', '--root', %r]))" % (HERE, pin, repo)
+            swept = run_gated(job, body, cwd=repo, env=derive_scrubbed_env(), stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT)
+            swept.communicate(timeout=120)
+            log = reap.resolve_health_log(repo)
+            with open(os.path.join(os.path.dirname(log), "procmon", "sweeps.log"), encoding="utf-8") as fh:
+                words = [line.rstrip("\n").split("\t")[-1] for line in fh]
+            health = ""
+            if os.path.exists(log):
+                with open(log, encoding="utf-8") as fh:
+                    health = fh.read()
+        _proc, one = build_idle_tree(job)
+        (target, start), read, calls = next(iter(one.items())), owner.read_process_table, []
+
+        def read_once():
+            calls.append(1)
+            if len(calls) > 1:
+                raise owner.OwnerRefused("staged")
+            return read()
+
+        saved, tether.PIN = tether.PIN, type("Pin", (tether.WindowsPin,), {"run_terminate": lambda self: False})
+        settle, reap.SETTLE_S = reap.SETTLE_S, 1
+        try:
+            live = run_end_once(tether, one)
+            owner.read_process_table = read_once
+            unread = run_end_once(tether, one)
+        finally:
+            owner.read_process_table, tether.PIN, reap.SETTLE_S = read, saved, settle
+        spared = check_listed(target, start)
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_reads_an_ending_target_as_gone",
+          (made, swept.returncode, words, "tree-killed" in health, live["outcomes"], live["order"],
+           unread["outcomes"], len(calls), spared),
+          (0, 0, ["already gone"], False, {target: "denied"}, [], {target: "denied"}, 2, True))
+
+
+def test_tether_status_names_every_state():
+    """Unit 3 AC15: a fresh heartbeat alone answers 0, and no state prints the word that means nothing
+    was wrong."""
+    table = {1: {"start": 10}, 2: {"start": 20}}
+    record = {"session": SA, "owner_pid": 1, "owner_start": 10, "registered": 0}
+    beat = {"owner": "session:%s:1:10" % SA, "pid": 2, "start": 20, "at": 990, "tick": 20, "mode": "reap",
+            "found": 0, "ended": 0, "kept": 0, "unsure": 0, "unsure_names": [], "ended_total": 0,
+            "blind": [], "exiting": False}
+    blind = dict(beat, blind=["git-bash: staged"], found=None)
+    got, text = [], ""
+    for beats in ([beat], [dict(beat, at=900)], [dict(beat, start=21)], [], [blind]):
+        lines, code = tether.render_status({"sessions": [record], "launchers": [], "blind": []}, beats,
+                                           table, 1000, 20)
+        text += "\n".join(lines)
+        got.append((code, re.findall("heartbeat ([a-z]+)", lines[0])))
+    young = tether.render_status({"sessions": [dict(record, registered=950)], "launchers": [], "blind": []},
+                                 [], table, 1000, 20)[1]
+    check("test_tether_status_names_every_state",
+          (got, young, "clean" in text.lower(), "git-bash: staged" in text, SA in text),
+          ([(0, ["fresh"]), (1, ["stale"]), (1, ["stale"]), (1, ["missing"]), (1, ["blind"])], 0, False,
+           True, True))
+
+
+# ================================================================ the session hook (TOOL-aTetheredBrood-6)
+
+HOOK_SESSION = "session-of-the-hook"
+HOOK_BEAT = {"owner": "session:x:1:1", "start": 1, "at": 0, "tick": 20, "mode": "report", "found": 0,
+             "ended": 0, "kept": 0, "unsure": 0, "unsure_names": [], "ended_total": 0, "blind": [],
+             "exiting": False}
+
+
+class HookFixture:
+    """A repository holding a copy of the hook, a conf from the template, and a `tether.py` and a
+    `reap.py` that are stubs: the one writes a line to `calls`, the other prints nothing."""
+
+    def __init__(self, root, tether="open(sys.argv[0] + '.calls', 'a').write('x')", reap="pass",
+                 declared=True, old="", new=""):
+        self.root, self.kit = root, os.path.join(root, "kit")
+        self.home = os.path.join(root, ".git", "procmon")
+        self.calls = os.path.join(self.kit, "tether.py.calls")
+        self.stamp = os.path.join(root, ".git", "procmon-stamp")
+        subprocess.run(["git", "init", "-q", root], capture_output=True, timeout=60,
+                       env=derive_scrubbed_env())
+        os.makedirs(self.kit)
+        with open(os.path.join(HERE, "procmon-hook.js"), encoding="utf-8") as fh:
+            hook = fh.read()
+        if old and hook.count(old) != 1:
+            raise AssertionError("procmon-hook.js holds %r %d times" % (old, hook.count(old)))
+        self.write_file("procmon-hook.js", hook.replace(old, new) if old else hook)
+        if tether is not None:
+            self.write_file("tether.py", "import sys, time\n%s\n" % tether)
+        self.write_file("reap.py", reap + "\n")
+        with open(os.path.join(HERE, "process-monitor.template.conf"), encoding="utf-8") as fh:
+            conf = fh.read()
+        self.write_file("../.process-monitor.conf",
+                        conf if declared else conf.replace("\nPROCMON_OWNER_", "\n# PROCMON_OWNER_"))
+
+    def write_file(self, name, text, age=0):
+        path = os.path.join(self.kit, *name.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        os.utime(path, (time.time() - age,) * 2)
+
+    def write_beat(self, text, age=0):
+        """A heartbeat, or none under None, beside a session record no younger than a minute."""
+        self.write_file("../.git/procmon/sessions/%s.json" % HOOK_SESSION, "{}", 90)
+        if text is not None:
+            self.write_file("../.git/procmon/watch/%s.json" % HOOK_SESSION, text, age)
+
+    def run_hook(self, event="PostToolUse", **env):
+        """`(exit, stdout, calls of tether.py)` of one run off the throttle."""
+        for path in (self.calls, self.stamp):
+            if os.path.exists(path):
+                os.unlink(path)
+        return self.run_hook_here(event, **env)
+
+    def run_hook_here(self, event="PostToolUse", **env):
+        done = subprocess.run(
+            [shutil.which("node"), os.path.join(self.kit, "procmon-hook.js")], cwd=self.root, timeout=170,
+            input=json.dumps({"hook_event_name": event, "session_id": HOOK_SESSION}).encode("utf-8"),
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=self.derive_env(**env))
+        calls = os.path.getsize(self.calls) if os.path.exists(self.calls) else 0
+        return done.returncode, done.stdout.decode("utf-8", "replace"), calls
+
+    def derive_env(self, **env):
+        return derive_scrubbed_env(**{"CLAUDE_PROJECT_DIR": self.root, "PROCMON_PYTHON": sys.executable,
+                                      **env})
+
+
+def build_beat(names=0, **keys):
+    """A heartbeat's text: a watcher alive as this process, with `names` unsure processes named."""
+    listed = [{"winpid": 4000 + n, "start": 1, "image": "tail.exe", "owner": "",
+               "why": "an older live call could own it"} for n in range(names)]
+    return json.dumps(dict(HOOK_BEAT, pid=os.getpid(), unsure=names, unsure_names=listed, **keys))
+
+
+def test_hook_names_every_heartbeat_state():
+    """Unit 6 AC3: each of the six states is one line naming itself, three of them start a watcher
+    again, and a young session is silent."""
+    gone = subprocess.Popen([sys.executable, "-c", "pass"])
+    gone.wait(60)  # its handle is held, so no other process takes the number
+    dead = dict(json.loads(build_beat()), pid=gone.pid)
+    rows = (("no watcher for this session", None, 0), ("is unreadable", build_beat()[:40], 0),
+            ("is off, by PROCMON_OWNER_MODE", build_beat(mode="off", found=None), 0),
+            ("is stale, its heartbeat 8", build_beat(), 80),
+            ("is stale, its heartbeat", json.dumps(dead), 0),
+            ("BLIND, so nothing was counted or ended: one, two",
+             build_beat(blind=["one", "two"], found=None, ended=None, kept=None), 0))
+    got = []
+    for told, beat, age in rows:
+        with build_scratch_dir() as tmp:
+            fixture = HookFixture(os.path.join(tmp, "r"))
+            fixture.write_beat(beat, age)
+            code, out, calls = fixture.run_hook()
+        got.append((code, out.count("\n"), told in out, out.endswith("; started again\n"), calls,
+                    bool(re.search(r"\bclean\b", out))))
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"))
+        fixture.write_beat(None)
+        os.utime(os.path.join(fixture.home, "sessions", HOOK_SESSION + ".json"))
+        young = fixture.run_hook()
+    lost, seen = (0, 1, True, True, 1, False), (0, 1, True, False, 0, False)
+    check("test_hook_names_every_heartbeat_state", (got, young),
+          ([lost, lost, seen, lost, lost, seen], (0, "", 0)))
+
+
+def test_hook_and_watcher_read_a_heartbeat_alike():
+    """Unit 10 AC1 to AC3: a beat of each mode of `tether.MODES` and null, 0 s or 80 s old at a tick of
+    20, of a live or an exited pid, read by the hook and by `check_watch_held` of a younger watcher. The
+    hook reads stale exactly where the watcher does not hold, and an off beat off only while young; the
+    younger watcher then takes the slot of the old live one."""
+    gone = subprocess.Popen([sys.executable, "-c", "pass"])
+    gone.wait(60)  # its handle is held, so no other process takes the number
+    who, start, got, want = ("launcher", "bar", 1, 1), 5000, [], []
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"))
+        for mode in tether.MODES + (None,):
+            for age in (0, 80):
+                for pid in (os.getpid(), gone.pid):
+                    unread = {"blind": ["conf: unread"], "found": None, "ended": None,
+                              "kept": None} if mode is None else {}
+                    beat = dict(json.loads(build_beat(**unread)), mode=mode, pid=pid, start=start,
+                                at=time.time() - age, owner=tether.render_owner(who))
+                    fixture.write_beat(json.dumps(beat), age)
+                    _code, out, calls = fixture.run_hook()
+                    hook = "off" if "cleanup is off" in out else "stale" if "is stale" in out else "fresh"
+                    table = {pid: {"winpid": pid, "start": start}} if pid == os.getpid() else {}
+                    held = tether.check_watch_held(beat, table, (os.getpid(), start + 1), who)
+                    got.append((mode, age, pid == gone.pid, hook, out.endswith("; started again\n"), calls,
+                                held))
+                    young = age == 0 and pid != gone.pid
+                    told = ("off" if age == 0 else "stale") if mode == "off" else "fresh" if young else "stale"
+                    want.append((mode, age, pid == gone.pid, told, told == "stale", int(told == "stale"), young))
+        home = os.path.join(tmp, "home")
+        os.makedirs(os.path.join(home, "watch"))
+        path = tether.derive_beat_path(home, who)
+        old = dict(HOOK_BEAT, pid=os.getpid(), start=start, at=time.time() - 80)
+        tether.write_record(path, dict(old, owner=tether.render_owner(who)))
+        me = (os.getpid(), start + 1)
+        taken = tether.write_heartbeat({"owner": who, "home": home, "me": me},
+                                       dict(old, start=me[1], at=time.time()),
+                                       {me[0]: {"winpid": me[0], "start": start}})
+        mine = tether.read_record(path)["start"]
+    check("test_hook_and_watcher_read_a_heartbeat_alike", (len(got), got, taken, mine),
+          (4 * len(tether.MODES + (None,)), want, True, me[1]))
+
+
+def test_hook_counts_and_silence():
+    """Unit 6 AC4 and AC5: every unsure process is named or in the number left, figures that do not add
+    up are said so, zeros are silent, and a null figure is not a zero."""
+    with build_scratch_dir() as tmp:
+        fixture, out = HookFixture(os.path.join(tmp, "r")), {}
+        for tag, beat in (("five", build_beat(3, found=5, ended=1, kept=1, ended_total=7)),
+                          ("many", build_beat(12, found=12)),
+                          ("sum", build_beat(3, found=6, ended=1, kept=1)),
+                          ("names", build_beat(0, found=1).replace('"unsure": 0', '"unsure": 1')),
+                          ("past", build_beat(0, ended_total=2)), ("none", build_beat()),
+                          ("null", build_beat(found=None))):
+            fixture.write_beat(beat)
+            code, text, calls = fixture.run_hook()
+            out[tag] = [code, calls] + text.splitlines()
+    say = "process-monitor: "
+    named = ["  unsure %d tail.exe: an older live call could own it" % n for n in range(4000, 4012)]
+    check("test_hook_counts_and_silence",
+          (out["five"], out["many"][:-1], "4 more are left" in out["many"][-1],
+           out["many"][-1].endswith("/kit/tether.py status"), [len(out[t]) for t in ("sum", "names")],
+           ["do not add up" in out[t][2] for t in ("sum", "names")], out["past"][2:], out["none"],
+           (out["null"][:2], len(out["null"]), "is unreadable" in out["null"][2])),
+          ([0, 0, say + "found 5 = ended 1 + kept 1 + unsure 3 (ended since the watcher started: 7, mode "
+            "report)"] + named[:3],
+           [0, 0, say + "found 12 = ended 0 + kept 0 + unsure 12 (ended since the watcher started: 0, mode "
+            "report)"] + named[:8], True, True, [3, 3], [True, True],
+           [say + "found 0 = ended 0 + kept 0 + unsure 0 (ended since the watcher started: 2, mode report)"],
+           [0, 0], ([0, 1], 3, True)))
+
+
+def read_job_total(job):
+    """How many processes were ever in `job`."""
+    import ctypes
+    got = (ctypes.c_ulong * 12)()
+    owner.K32.QueryInformationJobObject(ctypes.c_void_p(job), 1, got, 48, None)
+    return got[9]
+
+
+def test_hook_throttled_path_starts_nothing():
+    """Unit 6 AC2: on the throttle the job counts node alone and nothing is printed; off it, with no
+    python at all, the missing watcher is said."""
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"))
+        fixture.write_beat(None)
+        bare = {"PROCMON_PYTHON": os.path.join(tmp, "no-such-python"), "PATH": ""}
+        total = 1
+        fixture.write_file("../.git/procmon-stamp", "")
+        if os.name == "nt":
+            import ctypes
+            job = build_kill_job()
+            try:
+                # Suspended and with no console, so the job counts node from its start and no console host.
+                proc = subprocess.Popen([shutil.which("node"), os.path.join(fixture.kit, "procmon-hook.js")],
+                                        cwd=tmp, env=fixture.derive_env(**bare), stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=0xC)
+                owner.K32.AssignProcessToJobObject(job, int(proc._handle))
+                ctypes.WinDLL("ntdll").NtResumeProcess(ctypes.c_void_p(int(proc._handle)))
+                payload = json.dumps({"hook_event_name": "PostToolUse", "session_id": HOOK_SESSION})
+                out = proc.communicate(payload.encode("utf-8"), timeout=60)[0]
+                throttled, total = (proc.returncode, out.decode("utf-8", "replace"), 0), read_job_total(job)
+            finally:
+                owner.K32.CloseHandle(job)
+        else:
+            throttled = fixture.run_hook_here(**bare)
+        os.utime(fixture.stamp, (time.time() - 3600,) * 2)
+        code, text, _calls = fixture.run_hook_here(**bare)
+    check("test_hook_throttled_path_starts_nothing",
+          (throttled, total, code, [line for line in text.splitlines() if "no watcher for this" in line]),
+          ((0, "", 0), 1, 0, ["process-monitor: no watcher for this session, so what it leaves behind is "
+                              "not cleaned up; starting it again failed: python did not start (ENOENT)"]))
+
+
+def test_hook_halves_are_independent():
+    """Unit 6 AC6: a `tether.py` that exits 1, hangs or is absent is one line at SessionStart, the census
+    half prints all the same, and the other way round; every exit is 0. The hang runs under a bound of 2 s
+    in a copy, since the shipped bound alone would cost a ninth of this suite's ceiling (PINNED)."""
+    row, boom = "print('ORPHAN x')", "raise SystemExit('boom')"
+    flagged = "process-monitor: 1 process(es) past the declared ceiling and still running:"
+    got = []
+    for tether_py, bound in (("sys.exit('tether: REFUSED: staged')", ""), ("time.sleep(60)", "2000"),
+                             (None, "")):
+        with build_scratch_dir() as tmp:
+            fixture = HookFixture(os.path.join(tmp, "r"), tether_py, row, new="TETHER_BOUND_MS = " + bound,
+                                  old="TETHER_BOUND_MS = 20000" if bound else "")
+            fixture.write_beat(None)
+            started = time.monotonic()
+            code, out, _calls = fixture.run_hook("SessionStart")
+            got.append((code, [line.split("failed: ")[-1] for line in out.splitlines()[:2]],
+                        time.monotonic() - started < 25))
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"), reap=boom)
+        fixture.write_beat(build_beat(0, found=1, kept=1))
+        code, out, calls = fixture.run_hook("SessionStart")
+        got.append((code, calls, [line[:30] for line in out.splitlines() if line.startswith("process-")]))
+    with build_scratch_dir() as tmp:
+        # A throw of the owner half itself is one line, and the census half runs after it.
+        fixture = HookFixture(os.path.join(tmp, "r"), reap=row, old="  const conf = fs.readFileSync(",
+                              new="  const conf = undefined.x(")
+        code, out, _calls = fixture.run_hook()
+        got.append((code, out.splitlines()[:2]))
+    check("test_hook_halves_are_independent", got,
+          [(0, ["tether: REFUSED: staged", flagged], True), (0, ["no answer within 2 s", flagged], True),
+           (0, ["there is no tether.py beside this hook", flagged], True),
+           (0, 1, ["process-monitor: found 1 = end", "process-monitor: could NOT run"]),
+           (0, ["process-monitor: the owner half could NOT run — TypeError", flagged])])
+
+
+def test_hook_undeclared_starts_nothing():
+    """Unit 6 AC7: with no owner key in the conf it is one line at SessionStart, nothing later, no call
+    and no registry. With no valid session id, nothing is registered either, and that is said."""
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"), declared=False)
+        code, out, calls = fixture.run_hook("SessionStart")
+        later = fixture.run_hook()
+        made = os.path.exists(fixture.home)
+    check("test_hook_undeclared_starts_nothing",
+          (code, out.count("\n"), "the owner cleanup is undeclared" in out, calls, later, made),
+          (0, 1, True, 0, (0, "", 0), False))
+
+
+def test_unattributable_counts_what_it_says():
+    """Unit 6 AC8: every row in no closure with no live parent, whatever its command line."""
+    rows = [build_row(20, 1, "/usr/bin/tail -f x"),               # parentless, with a command line
+            build_row(21, 1, None),                               # parentless, with none
+            build_row(22, 20, "/usr/bin/sleep 5", age=500.0),     # its parent is younger than it
+            build_row(23, 20, "/usr/bin/cat", age=50.0),          # under a live parent out of scope
+            build_row(24, 1, "/c/projects/gov/x/bash.exe")]       # a parentless declared root
+    held = scope.derive_scope(rows, ROOTS)[1]
+    check("test_unattributable_counts_what_it_says", (held["in_scope"], held["unattributable"]), (1, 3))
 
 
 if __name__ == "__main__":
