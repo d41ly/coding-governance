@@ -51,7 +51,6 @@ entry:memory-tree	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:playbook	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:playbook-render	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:policy	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-entry:process-monitor	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:push-main	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:pytest-parallel-guardrails	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:review-harness	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -65,8 +64,6 @@ hook:format-guard	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:gate-guard	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:orientation-card	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:orientation-replay	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-hook:procmon-report	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-hook:procmon-session	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:recall-opened	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:scratch-guard	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:scratch-guard-subagent	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

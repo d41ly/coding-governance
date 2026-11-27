@@ -224,9 +224,12 @@ fail=0
 # every later unit adding an `ok` row that runs there raises it.
 # 103 = 101 + TOOL-dPlacedRequest-99 S3's two fenced-landing rows, 55 and 56, one `ok` call site run
 # twice by its loop, counted off the block; no suite ran in the pass.
-# 105 = 103 + TOOL-dTotalRecall-24's two RE AC7 rows, one per landing path, counted off the block; no
-# suite ran in the pass.
-FLOOR_ASSERTIONS=105
+# 108 = 103 + TOOL-aTetheredBrood-5's five rows of 57, counted off the block; no suite ran in the pass.
+# 111 = 108 + TOOL-aTetheredBrood-10's three rows of 57, one `ok` call site run twice by its loop and
+# the hang's, counted off the block; no suite ran in the pass.
+# 113 = 111 + TOOL-dTotalRecall-24's two RE AC7 rows, one per landing path, counted off the block; no
+# suite ran in the pass. The two counts met at the reconcile merge of origin/main.
+FLOOR_ASSERTIONS=113
 n=0; skipped=0
 ok()  { echo "  ok   — $1"; n=$((n + 1)); }
 bad() { echo "  FAIL — $1"; fail=1; }
@@ -909,6 +912,11 @@ fi
 #      against its first parent moves KIT_RUNLOG_VERSION to the tip's value plus one, and the lander
 #      prints one `mint: runlog` line. Observed RED against the base lander, which merged the move
 #      under the old value. Needs gov's deployer beside the lander; an install without one says so.
+# A clone of this repository holds its `.process-monitor.conf`, so a lander run there would register in
+# the clone and start the kit's real watcher, which outlives the arm and stands in the clone's git dir,
+# and no arm over a clone grades that (TOOL-aTetheredBrood-5). The file leaves the work tree alone: the
+# index keeps it, so the status stays clean.
+remove_clone_conf() { git update-index --skip-worktree .process-monitor.conf 2>/dev/null && rm -f .process-monitor.conf; }
 _mt_gk=$(cd "$HERE" && for d in */; do [ -f "$d/govkit.py" ] && [ -f "$d/registry.toml" ] && { printf '%s' "${d%/}"; break; }; done)
 _mt_rl=$(cd "$HERE" && for d in */; do [ -f "$d/runlog_lib.py" ] && { printf '%s' "${d%/}"; break; }; done)
 if [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ]; then
@@ -916,7 +924,7 @@ if [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ]; then
   git clone -q "$tmp/remote4.git" "$tmp/work4"
   (
     cd "$tmp/work4" || exit 1
-    git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"
+    git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"; remove_clone_conf
     git push -q -f origin main
     git -C "$tmp/remote4.git" symbolic-ref HEAD refs/heads/main
     R4=$(git rev-parse HEAD)
@@ -944,7 +952,7 @@ if [ -n "$_mt_gk" ] && [ -n "$_ml_lex" ]; then
   git clone -q "$tmp/remote5.git" "$tmp/work5"
   out25=$(
     cd "$tmp/work5" || exit 1
-    git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"
+    git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"; remove_clone_conf
     git rm -q -- "${KIT_REL}$_ml_lex/lexicon.py" "${KIT_REL}$_mt_gk/govkit.py"
     # The regeneration goes too (TOOL-aPrimedIndex-8): with it present, `--prepare` regenerates after
     # the mint, the lexicon render cannot read its deleted version, and the landing is refused before
@@ -1094,7 +1102,7 @@ if [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ] && [ -n "$_mt_rc" ]; then
   out26=$(
     cd "$tmp/work26" || exit 1
     git config core.hooksPath "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
-    git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"
+    git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"; remove_clone_conf
     git push -q -f --no-verify origin main
     git -C "$tmp/remote26.git" symbolic-ref HEAD refs/heads/main
     R6=$(git rev-parse HEAD)
@@ -1157,7 +1165,7 @@ build_regen_fixture() { # remote dir · work dir -> a clone at SRC's HEAD on mai
   cd "$2" || return 1
   git config user.email t@e; git config user.name t; git config core.autocrlf false
   git config core.hooksPath "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
-  git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"
+  git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"; remove_clone_conf
   git push -q -f --no-verify origin main
   git -C "$1" symbolic-ref HEAD refs/heads/main
   git remote set-head origin main >/dev/null 2>&1
@@ -2197,6 +2205,113 @@ done
 [ "$_l45" = 0 ] \
   && ok "45 a stage the index lock refuses answers 2 and the fold refuses on it with HEAD unmoved, and the unlocked fold folds" \
   || bad "45 a stage the index lock refused read as nothing staged, the fold reported success, or the unlocked control did not fold: $out45"
+
+# 57 — TOOL-aTetheredBrood-5 AC1 AC5 AC6: THE LANDER IS AN OWNER. A fixture holding a conf and a stub
+#      `tether.py`, which logs its arguments and prints the inherited chain with one element more, lands
+#      from a hooks directory whose pre-push writes the PROCMON_OWNERS it read, and `live` when the pid
+#      is the Windows pid of a process running this lander. The landed tip declares the local post-merge
+#      bar, a stub that writes its arguments and its chain. The read-only modes register nothing, with
+#      `--prepare` the control; a stub that exits 3 lands with one line and the hook's environment as it
+#      was; no conf calls the stub not at all. Red with the call taken out, made for `--carry`, given the
+#      shell's own pid, or with the lander's chain handed to the post-merge bar.
+#      WHAT THIS DOES NOT CHECK: the real kit's record, or a watcher.
+if [ -n "$_py_arms" ]; then
+  unset PROCMON_OWNERS
+  git init -q --bare "$tmp/remote57.git"
+  setup_repo "$tmp/work57" origin "$tmp/remote57.git"
+  lo_kit="./${KIT_REL}process-monitor"; lo_pm="./${KIT_REL}run-gates"; mkdir -p "$lo_kit" "$lo_pm" "$tmp/lo-hook"
+  export LO_LOG="$tmp/lo-log" LO_ENV="$tmp/lo-env" LO_PM="$tmp/lo-pm"
+  printf '%s\n' 'import os' \
+    'import sys' \
+    'argv = sys.argv[1:]' \
+    'with open(os.environ["LO_LOG"], "a", encoding="utf-8") as fh:' \
+    '    fh.write(" ".join(argv) + "\n")' \
+    'fail = os.environ.get("LO_FAIL", "")' \
+    'if fail == "hang":' \
+    '    import time' \
+    '    time.sleep(60)' \
+    'if fail in ("shape", "other"):' \
+    '    print("x:y" if fail == "shape" else "call:4:5")' \
+    '    sys.exit(0)' \
+    'if fail:' \
+    '    sys.exit(3)' \
+    'had = os.environ.get("PROCMON_OWNERS", "")' \
+    'print((had + ";" if had else "") + "%s:%s:7" % (argv[argv.index("--launcher") + 1], argv[argv.index("--pid") + 1]))' > "$lo_kit/tether.py"
+  cat > "$tmp/lo-hook/pre-push" <<'LOHOOK'
+#!/usr/bin/env bash
+p=${PROCMON_OWNERS-}; p=${p##*;}; p=${p#*:}; p=${p%%:*}; live=""
+[ -d /proc/self ] || live=${p:+live}
+for d in /proc/[0-9]*; do
+  w=${d#/proc/}; { read -r w <"$d/winpid"; } 2>/dev/null
+  [ "$w" = "$p" ] && [[ $(tr '\0' ' ' <"$d/cmdline" 2>/dev/null) == *push-main.sh* ]] && live=live
+done
+printf '%s %s\n' "${PROCMON_OWNERS-unset}" "$live" > "$LO_ENV"
+while read -r _ sha _ _; do printf '%s\tstub\n' "$sha" > "$(git rev-parse --git-dir)/pre-push-allow"; done
+LOHOOK
+  chmod +x "$tmp/lo-hook/pre-push"; git config core.hooksPath "$tmp/lo-hook"
+  printf '#!/usr/bin/env bash\nprintf "%%s|%%s\\n" "$*" "${PROCMON_OWNERS-}" > "$LO_PM.x" && mv "$LO_PM.x" "$LO_PM"\n' > "$lo_pm/post-merge.sh"
+  : > .process-monitor.conf; printf 'GATE_POST_MERGE=local\n' > .githooks/gate-env.sh
+  git add -A; git commit -q --no-verify -m "a kit, a conf and a declared bar"
+  git push -q --no-verify origin main; git -C "$tmp/remote57.git" symbolic-ref HEAD refs/heads/main
+  run_lo_land() { # [env assignments] -> lo_out lo_rc lo_n, the stub's calls, and lo_env and lo_bar, what the hook and the bar wrote
+    local i; rm -f "$LO_ENV" "$LO_PM"; : > "$LO_LOG"; git commit -q --no-verify --allow-empty -m "lo $RANDOM"
+    lo_out=$(env "$@" bash "$lander" 2>&1); lo_rc=$?
+    for ((i = 0; i < 40; i++)); do [ -f "$LO_PM" ] && break; sleep 0.25; done
+    lo_n=$(grep -c . "$LO_LOG"); lo_env=""; lo_bar=""; { read -r lo_bar <"$LO_PM"; IFS= read -r lo_env <"$LO_ENV"; } 2>/dev/null
+  }
+  run_lo_land A=1
+  lo_re='^push-main:[0-9]+:7 live$'
+  [ "$lo_rc" = 0 ] && [[ $lo_env =~ $lo_re ]] && [[ $lo_n == 1 && $(<"$LO_LOG") == register\ --root\ *\ --launcher\ push-main\ --pid\ * && $(<"$LO_LOG") != *--detached* ]] \
+    && ok "57 a landing registers the lander once, and the hook inherits a chain of its own Windows pid" \
+    || bad "57 rc=$lo_rc the hook read '$lo_env' over $lo_n call(s) '$(<"$LO_LOG")': $lo_out"
+  run_lo_land PROCMON_OWNERS=call:4:5
+  lo_re="^call:4:5;push-main:[0-9]+:7 live\$"; lo_rb="^$(git rev-parse HEAD) --remote origin --owner [^|]+ [^|]*/tether\.py\|call:4:5\$"
+  [[ $lo_env =~ $lo_re && $lo_bar =~ $lo_rb ]] \
+    && ok "57 the hook inherits the outer chain and the lander, and the post-merge bar takes --owner and the outer chain alone" \
+    || bad "57 the hook read '$lo_env' and the post-merge bar '$lo_bar': $lo_out"
+  : > "$LO_LOG"
+  bash "$lander" --carry --slug tLo >/dev/null 2>&1; bash "$lander" --prepared --slug tLo >/dev/null 2>&1
+  lo_ro=$(grep -c . "$LO_LOG"); git checkout -q -b lo-feat; git commit -q --no-verify --allow-empty -m "TOOL-tFix-57: a unit"
+  bash "$lander" --prepare --slug tLo >/dev/null 2>&1; git checkout -q main
+  [ "$lo_ro" = 0 ] && [ "$(grep -c . "$LO_LOG")" = 1 ] \
+    && ok "57 --carry and --prepared register nothing, and --prepare registers" \
+    || bad "57 the read-only modes made $lo_ro call(s), and --prepare brought them to $(grep -c . "$LO_LOG")"
+  run_lo_land LO_FAIL=1
+  [ "$lo_rc" = 0 ] && [ "$lo_n" = 1 ] && [ "$lo_env" = "unset " ] && [ "$(grep -c 'this push-main is not registered as an owner' <<<"$lo_out")" = 1 ] \
+    && ok "57 a registration that exits 3 lands, says so once and leaves the hook's environment as it was" \
+    || bad "57 a refused registration: rc=$lo_rc calls=$lo_n hook='$lo_env': $lo_out"
+  # TOOL-aTetheredBrood-10 AC4 AC5: an answer of another shape, a valid chain naming no lander, and a
+  # hang. The hang's `timeout` is a stub first on PATH that records its bound and runs the real one at
+  # 2 s, so the 30 s the shim passes is read without waiting it out; under 50 s is PINNED as a choice,
+  # below the stub's 60 s sleep. Red with the shim's test `[ -n "$out" ]`, or `timeout 30` taken out.
+  for lo_mode in shape other; do
+    run_lo_land LO_FAIL=$lo_mode
+    [ "$lo_rc" = 0 ] && [ "$lo_n" = 1 ] && [ "$lo_env" = "unset " ] && [ "$(grep -c 'this push-main is not registered as an owner' <<<"$lo_out")" = 1 ] \
+      && ok "57 a registration answering '$lo_mode' lands, says so once and leaves the hook's environment as it was" \
+      || bad "57 a registration answering '$lo_mode': rc=$lo_rc calls=$lo_n hook='$lo_env': $lo_out"
+  done
+  lo_to=$(type -P timeout)
+  if [ -n "$lo_to" ]; then
+    mkdir -p "$tmp/lo-to"; rm -f "$tmp/lo-bound"
+    printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$1" > "%s"\nshift\nexec "%s" 2 "$@"\n' "$tmp/lo-bound" "$lo_to" > "$tmp/lo-to/timeout"
+    chmod +x "$tmp/lo-to/timeout"; lo_t0=$SECONDS
+    run_lo_land LO_FAIL=hang "PATH=$tmp/lo-to:$PATH"
+    lo_took=$((SECONDS - lo_t0)); lo_bound=""; { read -r lo_bound <"$tmp/lo-bound"; } 2>/dev/null
+    [ "$lo_bound" = 30 ] && [ "$lo_took" -lt 50 ] && [ "$lo_rc" = 0 ] && [ "$lo_n" = 1 ] && [ "$lo_env" = "unset " ] \
+      && [ "$(grep -c 'this push-main is not registered as an owner' <<<"$lo_out")" = 1 ] \
+      && ok "57 a registration that hangs is bounded at 30 s, lands in ${lo_took} s and leaves the hook's environment as it was" \
+      || bad "57 a hung registration: bound='$lo_bound' took=${lo_took}s rc=$lo_rc calls=$lo_n hook='$lo_env': $lo_out"
+  else
+    bad "57 no timeout on this host, so a hung registration cannot be bounded"
+  fi
+  git rm -q .process-monitor.conf; git commit -q --no-verify -m "no conf"; run_lo_land A=1
+  [ "$lo_rc" = 0 ] && [ "$lo_n" = 0 ] && [ "$lo_env" = "unset " ] && [[ $lo_out != *process-monitor* && $lo_bar == *" --remote origin|" ]] \
+    && ok "57 with no conf the lander calls nothing, says nothing and hands on no --owner" \
+    || bad "57 an unadopted repository: rc=$lo_rc calls=$lo_n hook='$lo_env' bar='$lo_bar': $lo_out"
+  cd "$SRC" || exit 2
+else
+  skipped=1; echo "  skip — 57 no usable python, so the lander's registration arms did not run"
+fi
 
 # THE FLOOR (TOOL-dPlacedRequest-98), compared only where no dependency skip fired: an adopter whose
 # install lacks a sibling kit runs fewer rows on a healthy lander, and takes its verdict from `fail`.

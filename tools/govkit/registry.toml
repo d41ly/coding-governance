@@ -1141,8 +1141,12 @@ guard = [
   "{prefix}/process-monitor/census.py",
   "{prefix}/process-monitor/selftest.py",
   "{prefix}/process-monitor/classify.py",
+  "{prefix}/process-monitor/owner.py",
+  "{prefix}/process-monitor/process-monitor.template.conf",
+  "{prefix}/process-monitor/procmon-hook.js",
   "{prefix}/process-monitor/reap.py",
   "{prefix}/process-monitor/scope.py",
+  "{prefix}/process-monitor/tether.py",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -1165,6 +1169,20 @@ subject = "kit"
 ceiling = 420
 stage = ["step.test"]
 enforces = ["practice.gate"]
+
+[[exempt_leg]]
+name = "leak shapes (every leftover ends within its bound)"
+why = "it runs `leak_shapes.py`, which the process-monitor descriptor withholds with `role = \"project-owned\"`: its scan grades GOV's own scripts against the catalogue, and its live run needs the run-gates, gate-lint and hooks kits beside it, none of which that descriptor requires. An adopter's scripts are the adopter's to grade. NOT a [[gate_leg]] in the descriptor: a leg naming a withheld file is refused there. TOOL-aTetheredBrood-1."
+tag = "leg.gov.leak-shapes-every-leftover-ends-within-its-bound"
+tests = ["feature.process-monitor"]
+purpose = "runs every leak shape live and counts survivors"
+enforces = ["practice.gate"]
+argv = ["python", "{prefix}/process-monitor/leak_shapes.py", "--check"]
+guard = ["{prefix}/", "skills/session-kickoff/", ".githooks/"]
+chunk = "product"
+subject = "repo"
+ceiling = 600
+stage = ["step.test"]
 
 [[exempt_leg]]
 name = "drift-audit selftest"
@@ -1232,6 +1250,8 @@ guard = [
   "{prefix}/unattended/unattended.sh",
   "skills/session-kickoff/",
   "{prefix}/policy/",
+  "{prefix}/process-monitor/census.py",
+  "{prefix}/process-monitor/wait.py",
 ]
 chunk = "selftests"
 subject = "kit"

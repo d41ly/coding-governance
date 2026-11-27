@@ -2669,6 +2669,8 @@ build_bg_tree() { # fixture dir · work dir · [gate-env lines] -> build_bg_fixt
   cat > "$KIT_REL/$RUN_GATES/run-gates.sh" <<'BGSTUB'
 #!/usr/bin/env bash
 echo "BAR base=${GATE_BASE:-} full=${GATE_FULL:-}"
+w=$PPID; { read -r w </proc/$PPID/winpid; } 2>/dev/null
+echo "OWNERS ${PROCMON_OWNERS-unset} hook=$w"
 printf 'run\n' >> "$BG_MARK"
 d="$(git rev-parse --git-dir)/gate-run/$GATE_RUN_ID"; mkdir -p "$d"
 case "${BG_MODE:-green}" in
@@ -2766,6 +2768,38 @@ case "$(read_bg_marks)|$BG_OUT" in
   "$((_m0 + 1))|"*) ok "BG AC3 one more byte is a tree no verdict names, and the bar runs" ;;
   *) bad "BG AC3 expected the bar to run, got marker $(read_bg_marks) from $_m0: $BG_OUT" ;;
 esac
+cd "$pfx_home" || exit 2
+
+# TOOL-aTetheredBrood-5 AC2 — THE HOOK IS AN OWNER OF THE BAR IT STARTS, and of nothing else. A conf and a
+# stub `tether.py`, which logs its call and prints the inherited chain with one element more, sit in the
+# tree: the bar reads `push-main:4:5;pre-push:<the hook's own pid>:7`. A push of another branch, a
+# `--decide` and a covered push add no call. Red with the call taken out, or moved above the
+# adopted-verdict exit, which then registers with no bar. WHAT THIS DOES NOT CHECK: the real kit's record.
+FX_TEMPLATE=1 build_bg_fixture own || bad "BG could not build its fixture"
+lo_kit="$KIT_REL/process-monitor"; mkdir -p "$lo_kit"; : > .process-monitor.conf; LO_LOG="$BG_D/lo-log"; : > "$LO_LOG"; export LO_LOG
+printf '%s\n' 'import os' \
+  'import sys' \
+  'argv = sys.argv[1:]' \
+  'with open(os.environ["LO_LOG"], "a", encoding="utf-8") as fh:' \
+  '    fh.write(" ".join(argv) + "\n")' \
+  'had = os.environ.get("PROCMON_OWNERS", "")' \
+  'print((had + ";" if had else "") + "%s:%s:7" % (argv[argv.index("--launcher") + 1], argv[argv.index("--pid") + 1]))' > "$lo_kit/tether.py"
+git add -A; git commit -q -m "a kit and a conf"; set_bg_remote; _r=$(git rev-parse HEAD)
+git checkout -q -b X; echo 1 >> src/x.sh; git commit -qam X; _x=$(git rev-parse HEAD)
+env -u GOV_GATE_CMD bash "$BG_D/hooks/pre-push" origin "$BG_D/remote.git" <<<"refs/heads/X $_x refs/heads/X 0000000000000000000000000000000000000000" >/dev/null 2>&1
+env -u GOV_GATE_CMD bash "$BG_D/hooks/pre-push" --decide "$_x" "$_r" </dev/null >/dev/null 2>&1
+_n0=$(grep -c . "$LO_LOG"); run_bg_push PROCMON_OWNERS=push-main:4:5
+_own_re='OWNERS push-main:4:5;pre-push:([0-9]+):7 hook=([0-9]+)'
+[[ $BG_OUT =~ $_own_re ]] && [ "$BG_RC|$_n0|$(grep -c . "$LO_LOG")|${BASH_REMATCH[1]}" = "0|0|1|${BASH_REMATCH[2]}" ] \
+  && ok "TOOL-aTetheredBrood-5 AC2 the bar inherits the outer chain and this hook's own pid, and a branch push and a --decide register nothing" \
+  || bad "TOOL-aTetheredBrood-5 AC2 expected one call and the hook's own element, got rc $BG_RC, $_n0 call(s) before, '$(<"$LO_LOG")': $BG_OUT"
+write_bg_verdict "$_x" full ""; set_bg_remote; git checkout -q main; git merge -q --no-ff X -m "merge X" >/dev/null 2>&1
+_m0=$(read_bg_marks); run_bg_push
+case "$BG_RC|$(read_bg_marks)|$(grep -c . "$LO_LOG")|$BG_OUT" in
+  "0|$_m0|1|"*"covered on main push"*) ok "TOOL-aTetheredBrood-5 AC2 a covered push, which starts no bar, registers nothing" ;;
+  *) bad "TOOL-aTetheredBrood-5 AC2 a covered push: rc $BG_RC, marker $(read_bg_marks) from $_m0, $(grep -c . "$LO_LOG") call(s): $BG_OUT" ;;
+esac
+unset LO_LOG
 cd "$pfx_home" || exit 2
 
 # AC6, AC7, AC8 and TOOL-dWitnessedBar-4 AC4, AC5 — the pushed tree's per-tree verdict, planted RED,
