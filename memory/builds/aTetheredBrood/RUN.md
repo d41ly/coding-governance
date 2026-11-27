@@ -171,3 +171,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T00:57:59Z rescope · item add TOOL-aTetheredBrood-22 · reason TOOL-aTetheredBrood-21's review, round 1: the medium (S1's moved-start and refused-start clauses have no arm) and the low (the ended-row rule stated for both platforms, true on Windows only), batched into one unit
 
 2026-11-27T00:58:22Z review · item TOOL-aTetheredBrood-21 · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 2 · CONVERGED · highs 0 · minors 2 · folded 0 · promoted 2 · to units · disposition promote
+
+2026-11-27T01:12:11Z brief · item TOOL-aTetheredBrood-22 · reason e18163baab89 memory/builds/aTetheredBrood/prompts/2026-11-27-prompt-TOOL-aTetheredBrood-22-2-builder.md
