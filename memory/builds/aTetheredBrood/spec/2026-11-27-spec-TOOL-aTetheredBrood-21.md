@@ -12,11 +12,13 @@
 | [2026-11-27-build-TOOL-aTetheredBrood-21-close.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-close.py) | research | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-defunct.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-defunct.py) | research | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-probe.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-probe.py) | research | — |
+| [2026-11-27-build-TOOL-aTetheredBrood-21-red-fix-9.md](../build/2026-11-27-build-TOOL-aTetheredBrood-21-red-fix-9.md) | red-fix | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-shape.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-shape.py) | research | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-21-1-researcher.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-1-researcher.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-21-2-spec-writer.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-2-spec-writer.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-21-3-builder.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-3-builder.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-21-brief.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-brief.md) | research | — |
+| [2026-11-27-review-TOOL-aTetheredBrood-21-diff-round1.md](../reviews/2026-11-27-review-TOOL-aTetheredBrood-21-diff-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 

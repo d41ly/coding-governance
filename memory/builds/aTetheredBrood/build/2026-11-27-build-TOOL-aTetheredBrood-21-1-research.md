@@ -21,7 +21,7 @@ console host, and `-21-defunct.py` reads a suspended target's environment.
   `unread`, and rule 8a then says "no reader's answer". The reader did answer: the process had ended.
 - Cygwin's exec waits for the new program to start, then the old Windows process exits when its parent is a
   Cygwin process (`spawn.cc`). Under load that hand-off falls inside a read that took 3.1 to 19.1 s (PINNED).
-- `read_settled` keeps a member's earlier answer when a later read lacks it, so the two re-reads, at 5.26 s and
+- `read_settled` keeps a member's earlier answer when a later read lacks it, so the two re-reads, at 5.26 s and (PINNED)
   5.59 s, left the ended member UNSURE (PINNED).
 - Rule 8's stub join reads its children from the table taken when the read starts. The exec'd `sleep.exe` was
   born during the read, so widening that join could not cure it, which is why observation 3's probe stayed
@@ -47,7 +47,7 @@ about 1.6 s (DERIVED, 7.49 s to 12.36 s for three); six suspended targets took t
 - Not a console close: Cygwin sends SIGHUP on a console close only to a process with a controlling terminal
   (`exceptions.cc`), and `/proc/$$/ctty` was empty in all 6 arms; killing the reader's own `conhost.exe` with no
   trap set still ended with exit 0 (1 of 1) (PINNED).
-- No broadcast seen: a HUP-trapping canary received 0 HUPs in 240 s beside 52 reads that all answered, median
+- No broadcast seen: a HUP-trapping canary received 0 HUPs in 240 s beside 52 reads that all answered, median (PINNED)
   4.36 s, max 9.92 s, while another session's bar ran (PINNED).
 - Pid reuse is unlikely: the Git Bash pid counter is near 1.77M of `MAX_PID` 4194304 (DERIVED).
 - What remains: a Cygwin `kill` aimed at the reader's own pid or group, or a broadcast in an unsampled window.
@@ -62,7 +62,7 @@ about 1.6 s (DERIVED, 7.49 s to 12.36 s for three); six suspended targets took t
 | A2 | `read_identities`: a row whose pid and start are gone at the second table read gets no identity and no verdict, not an `unread` one | under load, an 8a member the job still lists at the read's end; or a selftest that wants a verdict for a row that ended mid-read | the red member had ended, so A2 cures it; no such test was found |
 | A1 | `read_settled`: a member a later read lacks and the job no longer lists is dropped, not kept at its stale answer | the same | cures the measured instance |
 | A3 | rule 8's stub join widened to `both` | observation 3 | rejected: `nohup` red in 4 of 4 runs |
-| A4 | a longer settle before the check | red 4.79 s after the member list, reads of 3 s to 19 s | rejected: a fixed wait loses to a 30.6x spawn cost |
+| A4 | a longer settle before the check | red 4.79 s after the member list, reads of 3 s to 19 s (PINNED) | rejected: a fixed wait loses to a 30.6x spawn cost |
 | A5 | read only the rows asked for | an exec hand-off inside a short read still reds | narrows the window only; not run |
 | D1 | a lone `<defunct>` environment reads as count 0, so the row is unread and UNSURE | a suspended Git Bash target carrying owner names must read UNSURE | today it reads count 1, session None |
 | B1 | start the read through a HUP-ignoring Git Bash go-between | it moves the window to the go-between's own start, and a `nohup.exe` in the reader's tree reads as declared detachment | rejected on mechanism |

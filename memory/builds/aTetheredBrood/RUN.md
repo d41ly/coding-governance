@@ -167,3 +167,7 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T00:32:46Z draw · re-dispatch · TOOL-aTetheredBrood-21 · 11/18 · 20261127T003246Z-00cbf1
 
 2026-11-27T00:32:47Z dispatch · item 88d2bde1 TOOL-aTetheredBrood-21 · reason memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-21-2-acceptance-ledger.md memory/backlog/TOOL.md memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-21.md tools/process-monitor/leak_shapes.py tools/process-monitor/owner.py tools/process-monitor/selftest.py
+
+2026-11-27T00:57:59Z rescope · item add TOOL-aTetheredBrood-22 · reason TOOL-aTetheredBrood-21's review, round 1: the medium (S1's moved-start and refused-start clauses have no arm) and the low (the ended-row rule stated for both platforms, true on Windows only), batched into one unit
+
+2026-11-27T00:58:22Z review · item TOOL-aTetheredBrood-21 · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 2 · CONVERGED · highs 0 · minors 2 · folded 0 · promoted 2 · to units · disposition promote

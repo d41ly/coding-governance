@@ -4,7 +4,7 @@ node: a
 opened: 2026-11-25
 streams: tooling
 roster: TOOL
-ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21
+ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22
 authorized-by: prompt
 ---
 
@@ -33,7 +33,7 @@ brief are in `prompts/`.
 
 ## Build-level rules
 
-- **Classification (M2)**: seven units at open and fifteen after the closing review added 8 to 13 and the close added 18 and 21, MISSING at open, Tier-2 for 2 to 5, which attribute, kill, refuse or launch.
+- **Classification (M2)**: seven units at open and sixteen after the closing review added 8 to 13 and the close added 18, 21 and 22, MISSING at open, Tier-2 for 2 to 5, which attribute, kill, refuse or launch.
 - **Safety outranks cleanup**: a kill needs positive evidence of a gov owner and of that owner's end; when unsure, report and leave it.
 - No process of this machine is ended by the work except fixtures the run itself started.
 - `tools/loop/position.py`, `tools/memory-tree/routed_commits.py` and the worktree and branch of `dBoundRoles` are not touched; the diff to `tools/hooks/scratch-guard.js` stays small.
@@ -63,12 +63,13 @@ None.
 | 13 | `TOOL-aTetheredBrood-13` | a here-string or a shift opens no heredoc span, the opener is carried, every disjunct and guard has a row that fails, and the restatements of the off heartbeat agree (closing review round 2: M1 to M4, L1, L2) |
 | 18 | `TOOL-aTetheredBrood-18` | the adopter's clean arm is silent of the owner half by construction, and a leak shape's blind verdict is re-read within its bound before it is judged (the held suites at the close) |
 | 21 | `TOOL-aTetheredBrood-21` | the Git Bash identity reader survives the bar's own load, so the leak shapes leg reads its verdicts under load as it does alone (the owner's ruling, fix reader first) |
+| 22 | `TOOL-aTetheredBrood-22` | unit 21's moved-start and refused-start branches have an arm that fails without each, and the ended-row rule names the Windows read it holds for (TOOL-aTetheredBrood-21's review: one medium, one low) |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 15 unit(s) · node a · opened 2026-11-25 · streams tooling
 ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
-ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21
+ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -90,7 +91,7 @@ ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aT
 | [TOOL-aTetheredBrood-21 — the Git Bash identity reader survives the bar's own load: a row that ended during the read has no verdict, an unanswering one is unsure, and one hangup is read again](spec/2026-11-27-spec-TOOL-aTetheredBrood-21.md) | 12 | 2 | CLOSED | rev-1 | 2026-11-27 |
 <!-- /gen:build-units -->
 
-Records: 106 bound to this build, across 4 record folder(s).
+Records: 109 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
