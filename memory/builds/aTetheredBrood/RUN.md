@@ -19,7 +19,7 @@ hold-reason: The reader fix, TOOL-aTetheredBrood-21, is built and its review con
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
-refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · handoff · 0 touching
+refreshed-at: a9dcf93934410b3fc5856acb59c7137e70071316 · park · 0 touching
 gates-run: unattended-1795801130993636943-2440765 ddab0f4e
 parked-surfaced: yes
 keepalive-reaped: yes
@@ -215,3 +215,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T12:35:48Z draw · re-dispatch · TOOL-aTetheredBrood-24 · 17/18 · 20261127T123548Z-7b58e7
 
 2026-11-27T12:35:49Z dispatch · item f1055f08 TOOL-aTetheredBrood-24 · reason memory/map/features/process-monitor.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md memory/gotchas/vacuous-any-over-an-empty-input.md tools/process-monitor/leak_shapes.py memory/gotchas/INDEX.md memory/builds/aTetheredBrood/README.md
+
+2026-11-27T21:43:44Z decision · item close-bar-in-bar-sighup · reason The close's full bar over the prepared merge ddab0f4e reds OWN on eleven legs, every red OWN by KF3 because the landing's mint touches run-gates.sh. Leak shapes, this build's own leg, goes blind inside every full bar on node a: the Git Bash identity read dies of SIGHUP twice per sweep (ask TOOL-aTetheredBrood-19), though the leg alone, beside another bar and under AC7's load, reads green; landing it now would red every session's bar. The rest are other builds' rows (policy check, ratchet, writing practice), the re-stamp the mint owes, and load timeouts. The owner rules: hold the landing for a research unit on the in-bar SIGHUP sender (recommended), land with the leak shapes leg dark behind a default-off switch, or override the blocking reds.
