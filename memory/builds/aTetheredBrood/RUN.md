@@ -24,19 +24,19 @@ gates-run: unattended-1795801130993636943-2440765 ddab0f4e
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 306cbe9c2dedc1498e3d5fe0135a8120a75f26ef
-phase: HELD
+witness: 33b04d336ee014780ba0672cd9c00933c9bb1dc9
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
 anchor-kind: local
 cli-version: 2.1.330
-lease-utc: 2026-11-27T09:09:13Z
+lease-utc: 2026-11-27T23:44:53Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
 pid: 26972
 session: 7148885f-9071-4064-81cc-f6607c2b93c9
-keepalive: 20694e76
+keepalive: 5e41eb7f
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 3d6c1702afb6c2e86638785950d80657a187192c
 anchor-ref: refs/heads/main
@@ -221,3 +221,7 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T21:48:04Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aTetheredBrood && bash tools/push-main.sh --land --slug aTetheredBrood && bash tools/unattended/unattended.sh --settle aTetheredBrood
 
 2026-11-27T21:48:04Z hold · item owner-decision · reason until owner · reaped 20694e76 · resume none(owner)
+
+2026-11-27T23:45:54Z resume · item aTetheredBrood · reason held · keepalive 5e41eb7f · manual
+
+2026-11-27T23:46:40Z rescope · item add TOOL-aTetheredBrood-40 · reason the owner ruled research SIGHUP first: the Git Bash identity read dies of SIGHUP inside every full bar on node a, so the leak shapes leg reads blind there; a research unit names the sender before any fix

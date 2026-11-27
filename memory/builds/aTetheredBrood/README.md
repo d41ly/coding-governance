@@ -1,7 +1,7 @@
 ---
 slug: aTetheredBrood
 opened: 2026-11-25
-ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-25 TOOL-aTetheredBrood-26 TOOL-aTetheredBrood-27 TOOL-aTetheredBrood-28 TOOL-aTetheredBrood-29 TOOL-aTetheredBrood-30 TOOL-aTetheredBrood-31 TOOL-aTetheredBrood-32 TOOL-aTetheredBrood-33 TOOL-aTetheredBrood-34 TOOL-aTetheredBrood-35 TOOL-aTetheredBrood-36 TOOL-aTetheredBrood-37 TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39
+ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-25 TOOL-aTetheredBrood-26 TOOL-aTetheredBrood-27 TOOL-aTetheredBrood-28 TOOL-aTetheredBrood-29 TOOL-aTetheredBrood-30 TOOL-aTetheredBrood-31 TOOL-aTetheredBrood-32 TOOL-aTetheredBrood-33 TOOL-aTetheredBrood-34 TOOL-aTetheredBrood-35 TOOL-aTetheredBrood-36 TOOL-aTetheredBrood-37 TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40
 authorized-by: prompt
 ---
 
@@ -70,7 +70,7 @@ None.
 ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
 ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-25
 ids TOOL-aTetheredBrood-26 TOOL-aTetheredBrood-27 TOOL-aTetheredBrood-28 TOOL-aTetheredBrood-29 TOOL-aTetheredBrood-30 TOOL-aTetheredBrood-31 TOOL-aTetheredBrood-32 TOOL-aTetheredBrood-33 TOOL-aTetheredBrood-34 TOOL-aTetheredBrood-35 TOOL-aTetheredBrood-36 TOOL-aTetheredBrood-37
-ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39
+ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -95,7 +95,7 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39
 | [TOOL-aTetheredBrood-24 — an empty hand is not re-taken, and every guard, filter and bound of the re-take has a row that fails without it](spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md) | 15 | 1 | CLOSED | rev-1 | 2026-11-27 |
 <!-- /gen:build-units -->
 
-Records: 138 bound to this build, across 4 record folder(s).
+Records: 139 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -139,7 +139,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-27-prompt-TOOL-aTetheredBrood-24-brief.md`, `2026-11-27-prompt-TOOL-aTetheredBrood-24-2-builder.md` and 51 more under prompts/ |
+| briefs | `2026-11-28-prompt-TOOL-aTetheredBrood-40-brief.md`, `2026-11-27-prompt-TOOL-aTetheredBrood-24-brief.md` and 52 more under prompts/ |
 | reviews | `2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md` (CLEAN WITH FIXES), `2026-11-27-review-TOOL-aTetheredBrood-21-diff-round1.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
 | red-fix | `2026-11-27-build-TOOL-aTetheredBrood-21-red-fix-9.md`, `2026-11-26-build-TOOL-aTetheredBrood-8-red-fix-5.md` and 7 more under build/ |
 | disposition | `2026-11-27-build-TOOL-aTetheredBrood-1-disposition-2.md`, `2026-11-25-build-TOOL-aTetheredBrood-1-disposition-1.md` |
