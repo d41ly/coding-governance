@@ -10,6 +10,20 @@
 - TOOL-aTetheredBrood-19 · filed 2026-11-26 · THE GIT BASH READER DIES OF SIGHUP ON THIS NODE, AND THE LEAK SHAPES LEG READS RED WHILE IT DOES. At the close one lone run of `leak shapes` read every shape blind, `git-bash: … bash.exe: exit 256`, the reader shell ended by SIGHUP despite the `trap '' HUP` unit 8 set, and the next lone run read 33 shapes and 14 cases ok (PINNED, node a, 2026-11-26); shorter windows read single members `8a no reader's answer`. A blind read ends nothing, so no kill is wrong; the leg is what reds. What sends the signal is not known · accept the sender is named, or the reader survives it from its first instruction, and the leg reads ok over ten lone runs on node a
 - TOOL-aTetheredBrood-20 · filed 2026-11-26 · held flaky leg: leg govkit acceptance matrix flaked 2 in its last 10 verdicts · seen `memory/builds/aTetheredBrood/build/2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md` matching `govkit acceptance matrix` · accept the leg is released after its streak, or its flake is fixed
 - TOOL-aTetheredBrood-25 · filed 2026-11-27 · THE MAP'S ANCHOR CHECK READS HEAD WHILE A MERGE IS CONCLUDED. test_anchor_resolves_at_head in tools/codebase-map/test_codebase_map.py reads each dossier anchor out of HEAD's blob, and a conflicted merge is concluded by git commit with HEAD still the pre-merge tip. The pre-commit refused this build's reconcile of origin/main on two anchors of tools/lexicon/extract_code.py, extract_text and read_defs_at, which the merged tree defines; over that tree the leg read green. The reconcile is one merge commit built with git commit-tree over a tree that passed the pre-commit as an ordinary commit (949054723) · accept a conflicted reconcile whose dossiers anchor a definition only the merged side holds concludes through the pre-commit, the check reading the merge's tree
+- TOOL-aTetheredBrood-26 · filed 2026-11-27 · held red: suite instruction units selftest red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/playbook/instruction_units.py`@a9dcf939 run `python {prefix}/playbook/instruction_units.py fixture` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-27 · filed 2026-11-27 · held red: suite loop transition record red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/loop/loop_transition.py`@a9dcf939 run `python {prefix}/loop/loop_transition.py check --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-28 · filed 2026-11-27 · held red: suite loop placement fixtures red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/loop/placement.py`@a9dcf939 run `python {prefix}/loop/placement.py --fixture` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-29 · filed 2026-11-27 · held red: suite loop probe fixtures red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/loop/probe.py`@a9dcf939 run `python {prefix}/loop/probe.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-30 · filed 2026-11-27 · held red: suite loop position fixtures red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/loop/position.py`@a9dcf939 run `python {prefix}/loop/position.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-31 · filed 2026-11-27 · held red: suite loop claim fixtures red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/loop/claim.py`@a9dcf939 run `python {prefix}/loop/claim.py --fixture` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-32 · filed 2026-11-27 · held red: suite tier2-review self-test red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/workflows/tier2-review.test.sh`@a9dcf939 run `bash {prefix}/workflows/tier2-review.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-33 · filed 2026-11-27 · held red: suite tags bundle selftest red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/playbook/tag_bundle.py`@a9dcf939 run `python {prefix}/playbook/tag_bundle.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-34 · filed 2026-11-27 · held red: suite unattended stop-guard selftest red at a9dcf939 on the daily held job, run 46011936771 · seen `.github/workflows/remote-ci.yml`@a9dcf939 · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-35 · filed 2026-11-27 · held red: suite unattended stall-recorder selftest red at a9dcf939 on the daily held job, run 46011936771 · seen `.github/workflows/remote-ci.yml`@a9dcf939 · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-36 · filed 2026-11-27 · held red: suite unattended resume-tick selftest red at a9dcf939 on the daily held job, run 46011936771 · seen `.github/workflows/remote-ci.yml`@a9dcf939 · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-37 · filed 2026-11-27 · held red: suite verdict-epoch self-test red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/memory-tree/check-verdict-epoch.test.sh`@a9dcf939 run `bash {prefix}/memory-tree/check-verdict-epoch.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-aTetheredBrood-38 · filed 2026-11-27 · held flaky leg: leg instruction render (one renderer of record) flaked 2 in its last 10 verdicts · seen `memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md` matching `instruction render (one renderer of record)` · accept the leg is released after its streak, or its flake is fixed
+- TOOL-aTetheredBrood-39 · filed 2026-11-27 · held flaky leg: leg playbook render wiring flaked 2 in its last 10 verdicts · seen `memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md` matching `playbook render wiring` · accept the leg is released after its streak, or its flake is fixed
 
 ## Dispositions
 
@@ -31,3 +45,31 @@
 - SEV · TOOL-aTetheredBrood-20 · MED · a merge-bar leg flaked at the entry threshold and is held from the bar until its ask closes
 - KEEP · TOOL-aTetheredBrood-20 · filed under verdict.flakes, which holds a leg while its held-flaky-leg ask is OPEN; closing it releases the leg
 - SEV · TOOL-aTetheredBrood-25 · MED · every reconcile of origin/main that brings a renamed anchored definition is refused, and the way through is a merge built by plumbing
+- SEV · TOOL-aTetheredBrood-26 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-26 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-27 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-27 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-28 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-28 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-29 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-29 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-30 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-30 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-31 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-31 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-32 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-32 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-33 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-33 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-34 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-34 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-35 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-35 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-36 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-36 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-37 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-aTetheredBrood-37 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-aTetheredBrood-38 · MED · a merge-bar leg flaked at the entry threshold and is held from the bar until its ask closes
+- KEEP · TOOL-aTetheredBrood-38 · filed under verdict.flakes, which holds a leg while its held-flaky-leg ask is OPEN; closing it releases the leg
+- SEV · TOOL-aTetheredBrood-39 · MED · a merge-bar leg flaked at the entry threshold and is held from the bar until its ask closes
+- KEEP · TOOL-aTetheredBrood-39 · filed under verdict.flakes, which holds a leg while its held-flaky-leg ask is OPEN; closing it releases the leg
