@@ -9,23 +9,23 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-asks-at-landing: TOOL-aTetheredBrood-14=OPEN TOOL-aTetheredBrood-15=OPEN TOOL-aTetheredBrood-16=OPEN TOOL-aTetheredBrood-17=OPEN TOOL-aTetheredBrood-19=OPEN TOOL-aTetheredBrood-20=OPEN
-units-at-landing: TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22
+asks-at-landing: TOOL-aTetheredBrood-14=OPEN TOOL-aTetheredBrood-15=OPEN TOOL-aTetheredBrood-16=OPEN TOOL-aTetheredBrood-17=OPEN TOOL-aTetheredBrood-19=OPEN TOOL-aTetheredBrood-20=OPEN TOOL-aTetheredBrood-25=OPEN TOOL-aTetheredBrood-26=OPEN TOOL-aTetheredBrood-27=OPEN TOOL-aTetheredBrood-28=OPEN TOOL-aTetheredBrood-29=OPEN TOOL-aTetheredBrood-30=OPEN TOOL-aTetheredBrood-31=OPEN TOOL-aTetheredBrood-32=OPEN TOOL-aTetheredBrood-33=OPEN TOOL-aTetheredBrood-34=OPEN TOOL-aTetheredBrood-35=OPEN TOOL-aTetheredBrood-36=OPEN TOOL-aTetheredBrood-37=OPEN TOOL-aTetheredBrood-38=OPEN TOOL-aTetheredBrood-39=OPEN
+units-at-landing: TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24
 hold-run: 
-hold-streak: 1 · at f8672351
+hold-streak: 1 · at 306cbe9c
 resume-owed: none · owner
-held-at: 2026-11-27T01:29:13Z
-hold-reason: The reader fix, TOOL-aTetheredBrood-21, is built and its review converged; its two minor items are specced as TOOL-aTetheredBrood-22, which a spec-audit chain holds: the owner stops the chain, or opts in a spec audit of unit 22, before it is built and the run lands.
+held-at: 2026-11-27T21:47:45Z
+hold-reason: The close's full bar over the prepared merge ddab0f4e reds OWN on eleven legs, every red OWN by KF3 because the landing's mint touches run-gates.sh. Leak shapes, this build's own leg, goes blind inside every full bar on node a: the Git Bash identity read dies of SIGHUP twice per sweep (ask TOOL-aTetheredBrood-19), though the leg alone, beside another bar and under AC7's load, reads green; landing it now would red every session's bar. The rest are other builds' rows (policy check, ratchet, writing practice), the re-stamp the mint owes, and load timeouts. The owner rules: hold the landing for a research unit on the in-bar SIGHUP sender (recommended), land with the leak shapes leg dark behind a default-off switch, or override the blocking reds.
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
-refreshed-at: a9dcf93934410b3fc5856acb59c7137e70071316 · park · 0 touching
+refreshed-at: a9dcf93934410b3fc5856acb59c7137e70071316 · handoff · 0 touching
 gates-run: unattended-1795801130993636943-2440765 ddab0f4e
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: b5f1b57b41fbc64e65ad6d779253e4dc6b92e59f
-phase: VERIFYING
+witness: 306cbe9c2dedc1498e3d5fe0135a8120a75f26ef
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
@@ -217,3 +217,7 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T12:35:49Z dispatch · item f1055f08 TOOL-aTetheredBrood-24 · reason memory/map/features/process-monitor.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md memory/gotchas/vacuous-any-over-an-empty-input.md tools/process-monitor/leak_shapes.py memory/gotchas/INDEX.md memory/builds/aTetheredBrood/README.md
 
 2026-11-27T21:43:44Z decision · item close-bar-in-bar-sighup · reason The close's full bar over the prepared merge ddab0f4e reds OWN on eleven legs, every red OWN by KF3 because the landing's mint touches run-gates.sh. Leak shapes, this build's own leg, goes blind inside every full bar on node a: the Git Bash identity read dies of SIGHUP twice per sweep (ask TOOL-aTetheredBrood-19), though the leg alone, beside another bar and under AC7's load, reads green; landing it now would red every session's bar. The rest are other builds' rows (policy check, ratchet, writing practice), the re-stamp the mint owes, and load timeouts. The owner rules: hold the landing for a research unit on the in-bar SIGHUP sender (recommended), land with the leak shapes leg dark behind a default-off switch, or override the blocking reds.
+
+2026-11-27T21:48:04Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aTetheredBrood && bash tools/push-main.sh --land --slug aTetheredBrood && bash tools/unattended/unattended.sh --settle aTetheredBrood
+
+2026-11-27T21:48:04Z hold · item owner-decision · reason until owner · reaped 20694e76 · resume none(owner)
