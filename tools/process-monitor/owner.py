@@ -21,6 +21,10 @@ the three and answers `(verdict, owner, reason)`, the reason opening with the nu
 the closing step that decided. A source that fails is one line in a `blind` list, and with any line
 there no verdict is LEFTOVER: a monitor that cannot see reads as blind, never as clean.
 
+AN ENDED ROW IS LEFT OUT. A row that ended during the read has no identity and no verdict: its pid is
+gone from the second table, or its known start moved. It is judged as an unread row first, so it still
+holds what stands under it, and only then left out. A row whose start was refused and reads now proves nothing and stays unread.
+
 ONLY THREE NAMES EVER LEAVE AN ENVIRONMENT BLOCK, each kept only when its value has the declared shape.
 The rest of the block, which holds secrets, is dropped inside the function that read it.
 
@@ -442,8 +446,9 @@ def read_windows_identity(pid, start):
 # Each variable is emptied before each row: a row whose files vanish otherwise repeats the row before
 # it. The three names are matched to their shapes BEFORE anything is printed. `!` is a chain that did
 # not parse. The last line is `end <rows>`, and a read without it is blind. SIGHUP is ignored from the
-# first line, and so by the `find` too: reads here died of it for minutes, and what sends it is unknown.
-# A read ended by any other signal is blind still.
+# first line, and so by the `find` too: reads here died of it for minutes. A hangup before the trap line
+# ends the read, and the read starts once more. A read ended by any other signal is blind still.
+# A process that does not answer Cygwin's environment request reads one `<defunct>` entry: no environment.
 MSYS_BODY = r"""
 trap '' HUP
 LC_ALL=C; n=0
@@ -452,6 +457,7 @@ for d in /proc/[0-9]*; do
   read -r w <"$d/winpid"; read -r p <"$d/ppid"; read -r s <"$d/sid"
   while read -r a b; do [[ $a == SigIgn: ]] && g=$b; done <"$d/status"
   mapfile -d '' -t t <"$d/environ"
+  [[ ${#t[@]} == 1 && ${t[0]} == '<defunct>'* ]] && t=()
   for x in "${t[@]}"; do case $x in
     CLAUDE_CODE_SESSION_ID=*) e1=${x#*=}; [[ $e1 =~ ^[A-Za-z0-9_-]{8,64}$ ]] || e1= ;;
     CLAUDE_PID=*) e2=${x#*=}; [[ $e2 =~ ^[0-9]{1,10}$ ]] || e2= ;;
@@ -508,7 +514,9 @@ def run_shell(argv, bound):
                 proc.communicate()
                 raise OwnerRefused("%s: did not answer within %ss" % (argv[0], bound))
         if proc.returncode != 0:
-            raise OwnerRefused("%s: exit %s" % (argv[0], proc.returncode))
+            refused = OwnerRefused("%s: exit %s" % (argv[0], proc.returncode))
+            refused.exit = proc.returncode
+            raise refused
         return (out or b"").decode("utf-8", "replace")
     finally:
         if job:
@@ -560,12 +568,26 @@ def derive_task_file(session, targets):
     return None
 
 
+# A native parent reads a Git Bash child a hangup ended as signal 1 shifted eight bits.
+HUP_EXIT = 1 << 8
+
+
 def read_msys_identities():
-    """Every Git Bash process by winpid, through one bounded shell. Raises OwnerRefused."""
+    """Every Git Bash process by winpid, through one bounded shell, started once more when a hangup ended
+    it. Raises OwnerRefused."""
     bash, refusal = resolve_shell()
     if not bash:
         raise OwnerRefused(refusal)
-    return parse_msys_identities(run_shell([bash, "-c", MSYS_BODY], SHELL_BOUND_S))
+    argv = [bash, "-c", MSYS_BODY]
+    try:
+        text = run_shell(argv, SHELL_BOUND_S)
+    except OwnerRefused as exc:
+        # The shell has a window before `trap '' HUP`, and what sends the hangup is unknown
+        # (TOOL-aTetheredBrood-19). One more start; a second hangup is blind and names exit 256.
+        if getattr(exc, "exit", None) != HUP_EXIT:
+            raise
+        text = run_shell(argv, SHELL_BOUND_S)
+    return parse_msys_identities(text)
 
 
 def read_posix_stat(proc, pid):
@@ -680,8 +702,11 @@ def read_identities(rows):
     later = {r["winpid"]: r["start"] for r in read_process_table()}
     for row in rows:
         pid, ident, seen = row["winpid"], out[row["winpid"]], listed.get(row["winpid"])
-        if pid not in later or later[pid] != row["start"]:
-            out[pid] = build_identity()
+        if pid not in later or (row["start"] is not None and later[pid] != row["start"]):
+            del out[pid]  # it ended mid-read; derive_ownership gives it no verdict
+            continue
+        if later[pid] != row["start"]:
+            out[pid] = build_identity()  # its start was refused, and nothing says this is the same process
             continue
         # A Git Bash image is one under this Git's `usr`. Its own Windows block is nearly empty, so
         # the shell names its owner; a native image is named by its Windows block alone.
@@ -961,15 +986,19 @@ def derive_ownership(rows, identities, registry, repo, blind=()):
     for pid, (verdict, owner, why) in list(out.items()):
         if idents[pid]["launchers"] is None:
             out[pid] = (verdict, owner, why + "; its owner chain did not parse")
+    for pid in table.keys() - identities.keys():
+        del out[pid]  # no identity: judged as unread above, so it still held what stands under it
     return out
 
 
 # ------------------------------------------------------------------ the one surface
 
 def render_ownership(rows, identities, verdicts, blind, show_all=False):
-    """One TAB line per process that is not FOREIGN, then one summary whose figures are derived."""
+    """One TAB line per judged process that is not FOREIGN, then one summary whose figures are derived."""
     out = []
     for row in sorted(rows, key=lambda r: r["winpid"]):
+        if row["winpid"] not in verdicts:
+            continue
         verdict, owner, why = verdicts[row["winpid"]]
         if verdict != FOREIGN or show_all:
             out.append("\t".join((str(row["winpid"]), "" if row["start"] is None else str(row["start"]),
@@ -978,7 +1007,7 @@ def render_ownership(rows, identities, verdicts, blind, show_all=False):
     tally = {v: sum(1 for got in verdicts.values() if got[0] == v) for v in VERDICTS}
     sources = [i["source"] for i in identities.values()]
     out.append("# owner: %d row(s) · %s · %d denied · %d unread · %d blind source(s)" % (
-        len(rows), " · ".join("%d %s" % (tally[v], v) for v in VERDICTS),
+        len(verdicts), " · ".join("%d %s" % (tally[v], v) for v in VERDICTS),
         sources.count("denied"), sources.count("unread"), len(blind)))
     return "\n".join(out)
 

@@ -158,3 +158,12 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T00:03:23Z dispatch · item d471f42e TOOL-aTetheredBrood-21 · reason tools/process-monitor/owner.py tools/process-monitor/leak_shapes.py tools/process-monitor/selftest.py memory/map/generated/symbols.json memory/project/shell-role.txt memory/LIVE.md memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-21.md memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-21-1-acceptance-ledger.md
 
 2026-11-27T00:08:43Z brief · item TOOL-aTetheredBrood-21 · reason 0f2978c9b427 memory/builds/aTetheredBrood/prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-3-builder.md
+2026-11-27T00:24:14Z draw · re-dispatch · TOOL-aTetheredBrood-21 · 9/18 · 20261127T002414Z-fabfb0
+
+2026-11-27T00:24:14Z dispatch · item 88d2bde1 TOOL-aTetheredBrood-21 · reason memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-21-2-acceptance-ledger.md
+2026-11-27T00:27:43Z draw · re-dispatch · TOOL-aTetheredBrood-21 · 10/18 · 20261127T002743Z-0bb070
+
+2026-11-27T00:27:43Z dispatch · item 88d2bde1 TOOL-aTetheredBrood-21 · reason memory/backlog/TOOL.md
+2026-11-27T00:32:46Z draw · re-dispatch · TOOL-aTetheredBrood-21 · 11/18 · 20261127T003246Z-00cbf1
+
+2026-11-27T00:32:47Z dispatch · item 88d2bde1 TOOL-aTetheredBrood-21 · reason memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-21-2-acceptance-ledger.md memory/backlog/TOOL.md memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-21.md tools/process-monitor/leak_shapes.py tools/process-monitor/owner.py tools/process-monitor/selftest.py

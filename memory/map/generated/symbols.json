@@ -42013,7 +42013,17 @@
       "file": "tools/memory-recall/test_recall_floor.py"
     },
     {
+      "id": "test_an_ended_row_has_no_verdict",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_an_owner_is_a_pid_and_a_start",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_an_unanswering_shell_reads_unsure",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },

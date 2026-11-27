@@ -1862,12 +1862,27 @@ def test_a_shell_read_survives_sighup():
             seen.append(bool(owner.resolve_shell()[0]))
             write_rc(":\n")
             seen.append(bool(owner.resolve_shell()[0]))
+            # Unit 21 AC6: a hangup before the trap line, which BASH_ENV runs ahead of, on each start,
+            # on the first start alone, and TERM as the control that no other exit is started again.
+            starts = os.path.join(tmp, "starts").replace("\\", "/")
+            for act in ("kill -HUP $$", "(( ${#c[@]} == 1 )) && kill -HUP $$", "kill -TERM $$"):
+                with open(starts, "w", encoding="utf-8", newline="\n"):
+                    pass
+                write_rc("case $BASH_EXECUTION_STRING in *'/proc/[0-9]'*) echo >>'%s'; "
+                         "mapfile -t c <'%s'; %s ;; esac\n" % (starts, starts, act))
+                try:
+                    got = bool(owner.read_msys_identities())
+                except owner.OwnerRefused as exc:
+                    got = str(exc).rpartition(": ")[2]
+                with open(starts, encoding="utf-8") as fh:
+                    seen.append((got, len(fh.read().splitlines())))
         finally:
             owner._SHELL[:] = kept
             os.environ.pop("BASH_ENV")
             if saved is not None:
                 os.environ["BASH_ENV"] = saved
-    check("test_a_shell_read_survives_sighup", seen, [True, True, "exit 3840", False, True])
+    check("test_a_shell_read_survives_sighup", seen,
+          [True, True, "exit 3840", False, True, ("exit 256", 2), (True, 2), ("exit 3840", 1)])
 
 
 def test_no_other_variable_leaves_an_environment():
@@ -1982,6 +1997,104 @@ def test_a_native_image_keeps_its_own_hup_mask():
         owner.read_msys_identities = saved
     check("test_a_native_image_keeps_its_own_hup_mask",
           (len(rows), idents[me]["msys_pid"], idents[me]["sighup_ignored"]), (1, 9, None))
+
+
+def test_an_ended_row_has_no_verdict():
+    """Unit 21 AC2: a row with no identity is judged as an unread one and then left out, over both owner
+    fixtures; and live, a sleeper ended after the table read has no identity."""
+    moved = {}
+    for name, (rows, idents, registry) in (("fixture", build_owner_fixture()[:3]),
+                                           ("tree", build_owner_tree())):
+        for pid in sorted(idents):
+            without = {p: i for p, i in idents.items() if p != pid}
+            got = owner.derive_ownership(rows, without, registry, OWNED_REPO)
+            want = owner.derive_ownership(rows, {**without, pid: owner.build_identity()},
+                                          registry, OWNED_REPO)
+            want.pop(pid)
+            diff = sorted(p for p in want.keys() | got.keys() if got.get(p) != want.get(p))
+            if name == "fixture":
+                text = owner.render_ownership(rows, without, got, [], show_all=True)
+                if any(ln.startswith("%d\t" % pid) for ln in text.splitlines()) \
+                        or "# owner: %d row(s)" % (len(rows) - 1) not in text:
+                    diff.append("render")
+            if diff:
+                moved["%s %d" % (name, pid)] = diff
+    live = "SKIP"
+    if os.name == "nt":
+        job = build_kill_job()
+        try:
+            sleeper = run_gated(job, "import time; time.sleep(300)", env=derive_scrubbed_env())
+            rows = owner.read_process_table()
+            sleeper.kill()
+            sleeper.wait(30)
+            sleeper.stdin.close()
+            idents, _blind = owner.read_identities(rows)
+            live = (any(r["winpid"] == sleeper.pid for r in rows), sleeper.pid in idents,
+                    os.getpid() in idents)
+        finally:
+            owner.K32.CloseHandle(job)
+    check("test_an_ended_row_has_no_verdict", (moved, live),
+          ({}, (True, False, True) if os.name == "nt" else "SKIP"))
+
+
+def test_an_unanswering_shell_reads_unsure():
+    """Unit 21 AC5: a Git Bash sleeper that names its session reads it while it runs; suspended, it does
+    not answer Cygwin's environment request, and it reads count 0, unread and UNSURE by rule 8a.
+
+    Everything is in one kill-on-close job of this arm's, and nothing else is ended or suspended.
+    """
+    found, _tried, refusal = scan_bash()
+    if os.name != "nt" or not found:
+        print("  SKIP test_an_unanswering_shell_reads_unsure (Windows with a Git Bash only) %s" % refusal)
+        return
+    import ctypes
+    session, me = str(uuid.uuid4()), os.getpid()
+    body = "import subprocess\nsubprocess.run([%r, '-c', 'echo $$; exec /usr/bin/sleep 120'], stdin=subprocess.DEVNULL)" % found
+    job, host, seen = build_kill_job(), None, []
+    try:
+        host = run_gated(job, body, stdout=subprocess.PIPE,
+                         env=derive_scrubbed_env(CLAUDE_CODE_SESSION_ID=session, CLAUDE_PID=str(me)))
+        msys = int(host.stdout.readline().strip() or 0)
+        table = {r["winpid"]: r for r in owner.read_process_table()}
+        registry = {"blind": [], "launchers": [],
+                    "sessions": [{"session": session, "owner_pid": me, "owner_start": table[me]["start"]}]}
+        repo = {"common_dir": owner.derive_repo_common(HERE), "keep": (), "self": me}
+        winpid = []
+
+        def find_sleeper():
+            listed = owner.read_msys_identities()
+            hit = [w for w, v in listed.items() if v["msys_pid"] == msys]
+            rows = {r["winpid"]: r for r in owner.read_process_table()}
+            winpid[:] = [w for w in hit if w in rows and rows[w]["image"].lower().startswith("sleep")]
+            return bool(winpid)
+
+        if not msys or not check_until(find_sleeper, 30):
+            raise OSError("the Git Bash sleeper was not found by its msys pid %d" % msys)
+        sleeper = winpid[0]
+
+        def read_once():
+            rows = owner.read_process_table()
+            idents, blind = owner.read_identities(rows)
+            verdict = owner.derive_ownership(rows, idents, registry, repo, blind).get(sleeper, ("", None, ""))
+            return owner.read_msys_identities()[sleeper]["count"], idents[sleeper], verdict
+
+        _count, ident, verdict = read_once()
+        seen.append((ident["session"] == session, verdict[0] != "FOREIGN" and not verdict[2].startswith("8a")))
+        handle = owner.K32.OpenProcess(0x0800, False, sleeper)  # PROCESS_SUSPEND_RESUME
+        if not handle:
+            raise OSError("the sleeper could not be opened to suspend")
+        try:
+            owner.NT.NtSuspendProcess(ctypes.c_void_p(handle))
+            count, ident, verdict = read_once()
+            seen.append((count, ident["source"], verdict[0], verdict[2].split()[0]))
+        finally:
+            owner.NT.NtResumeProcess(ctypes.c_void_p(handle))
+            owner.K32.CloseHandle(handle)
+    finally:
+        owner.K32.CloseHandle(job)
+        if host:
+            host.wait(30)
+    check("test_an_unanswering_shell_reads_unsure", seen, [(True, True), (0, "unread", "UNSURE", "8a")])
 
 
 # ================================================================ tether (TOOL-aTetheredBrood-3)

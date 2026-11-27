@@ -36,7 +36,9 @@ claims is red at its first use.
 
 LIMITS. The POSIX half was written where no POSIX host ran it. A read that is blind twice is reported as
 not exercised and never as a verdict. A member whose environment no reader could take is
-read again, twice a tick apart, before its verdict is judged, and one still unread reds.
+read again, twice a tick apart, before its verdict is judged, and one still unread reds. A member that
+ended during the read, which a later read lacked and the job no longer lists, is left out; a member the
+job still lists that no read judged answers UNJUDGED, which reds.
 """
 import argparse
 import ast
@@ -903,7 +905,8 @@ class Fixture:
 
     def check_verdicts(self, want, members):
         """Every member reads `want`, and none carries an identity of this run's own caller."""
-        verdicts, idents = read_settled(self.read_verdicts, members, tether.read_owner_conf(self.root)["tick"])
+        verdicts, idents = read_settled(self.read_verdicts, members, tether.read_owner_conf(self.root)["tick"],
+                                        self.oracle.read_members)
         session, pid, chain = owner.parse_owner_names(
             "%s=%s" % (n, os.environ[n]) for n in owner.OWNER_NAMES if n in os.environ)
         for one in members:
@@ -1489,12 +1492,18 @@ def check_refusals(names=None):
 # Two ticks: read_owner_conf refuses a conf whose grace plus two ticks is not under the bound, so two
 # ticks a tick apart fit every bound it admits, and they are the slack the watcher itself has.
 REREADS = 2
+# leak_shapes' own word for a member no read judged; never an owner verdict.
+UNJUDGED = "UNJUDGED"
 
 
-def read_settled(read, members, tick, turns=REREADS):
+def read_settled(read, members, tick, listed, turns=REREADS):
     """`read()`'s `(verdicts, identities)`, each member UNSURE for an unread environment read again,
-    at most `turns` times, `tick` seconds apart. A member the later read lacks keeps its earlier answer."""
+    at most `turns` times, `tick` seconds apart. `listed()` is the job's `{pid: (start, image)}`, read once
+    after the reads. A member a later read lacked is dropped when the job no longer lists it at its start,
+    and keeps its earlier answer while it does. A member no read judged that the job still lists answers
+    UNJUDGED."""
     verdicts, idents = read()
+    lacked = set()
     for _turn in range(turns):
         pending = [p for p in members if verdicts.get(p, ("",))[0] == owner.UNSURE
                    and idents.get(p, {}).get("source") == "unread"]
@@ -1505,26 +1514,43 @@ def read_settled(read, members, tick, turns=REREADS):
         for p in pending:
             if p in again:
                 verdicts[p], idents[p] = again[p], more.get(p, {})
+                lacked.discard(p)
+            else:
+                lacked.add(p)
+    now = listed()
+    for p, (start, _image) in members.items():
+        here = now.get(p, (None,))[0] == start
+        if p in lacked and not here:
+            verdicts.pop(p, None)
+            idents.pop(p, None)
+        elif p not in verdicts and here:
+            verdicts[p] = (UNJUDGED, None, "no read judged it, and the job still lists it")
     return verdicts, idents
 
 
 def check_rereads(tick=0.05):
     """One `(row, red)` per staged row of `read_settled` over a stub read that records when it ran."""
-    rows = (("settles", ("unread", "windows"), REREADS, owner.LEFTOVER, 2),
-            ("stays-blind", ("unread",), REREADS, owner.UNSURE, 1 + REREADS),
-            ("break", ("unread", "windows"), 0, owner.UNSURE, 1))
+    rows = (("settles", ("unread", "windows"), True, REREADS, owner.LEFTOVER, 2),
+            ("stays-blind", ("unread",), True, REREADS, owner.UNSURE, 1 + REREADS),
+            ("break", ("unread", "windows"), True, 0, owner.UNSURE, 1),
+            ("ended", ("unread", "absent"), False, REREADS, "no verdict", 1 + REREADS),
+            ("lacked-listed", ("unread", "absent"), True, REREADS, owner.UNSURE, 1 + REREADS),
+            ("unjudged", ("absent",), True, REREADS, UNJUDGED, 1))
     out = []
-    for name, sources, turns, want, reads in rows:
+    for name, sources, lists, turns, want, reads in rows:
         at = []
 
         def read(at=at, sources=sources):
             source = sources[min(len(at), len(sources) - 1)]
             at.append(time.monotonic())
+            if source == "absent":
+                return {}, {}
             verdict = owner.UNSURE if source == "unread" else owner.LEFTOVER
             return {7: (verdict, None, "stub")}, {7: {"source": source}}
 
-        verdicts, _idents = read_settled(read, {7: (1, "stub")}, tick, turns)
-        got = verdicts[7][0]
+        verdicts, _idents = read_settled(read, {7: (1, "stub")}, tick,
+                                         lambda lists=lists: {7: (1, "stub")} if lists else {}, turns)
+        got = verdicts.get(7, ("no verdict",))[0]
         short = [b - a for a, b in zip(at, at[1:]) if b - a < tick]
         red = "" if got == want and len(at) == reads and not short else \
             "expected %s after %d read(s), and read %s after %d%s" % (

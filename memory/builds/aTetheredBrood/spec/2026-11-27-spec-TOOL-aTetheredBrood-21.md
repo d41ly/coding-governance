@@ -1,12 +1,13 @@
 # TOOL-aTetheredBrood-21 — the Git Bash identity reader survives the bar's own load: a row that ended during the read has no verdict, an unanswering one is unsure, and one hangup is read again
 
-**Status:** INPROGRESS · rev-1 · 2026-11-27 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 12 · advances TOOL-aTetheredBrood-19
+**Status:** CLOSED · rev-1 · 2026-11-27 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 12 · advances TOOL-aTetheredBrood-19
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-27-build-TOOL-aTetheredBrood-21-1-research.md](../build/2026-11-27-build-TOOL-aTetheredBrood-21-1-research.md) | research | — |
+| [2026-11-27-build-TOOL-aTetheredBrood-21-2-acceptance-ledger.md](../build/2026-11-27-build-TOOL-aTetheredBrood-21-2-acceptance-ledger.md) | journal | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-canary.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-canary.py) | research | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-close.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-close.py) | research | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-defunct.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-defunct.py) | research | — |
