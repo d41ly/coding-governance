@@ -207,3 +207,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T11:54:04Z rescope · item add TOOL-aTetheredBrood-24 · reason closing review of units 22 and 23, round 1, CONVERGED: item 1 (medium) the re-take's any() guard is vacuous over an empty member list, items 2 to 4 (mediums and a low) the check_handoffs arm cannot fail on the judged-member guard, the fixture filter, the start filter or the REREADS bound; batched into one unit
 
 2026-11-27T12:19:38Z dispatch · item b893cff4 TOOL-aTetheredBrood-24 · reason tools/process-monitor/leak_shapes.py memory/gotchas/vacuous-any-over-an-empty-input.md memory/gotchas/INDEX.md memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md memory/builds/aTetheredBrood/README.md
+
+2026-11-27T12:22:13Z brief · item TOOL-aTetheredBrood-24 · reason b83abd5bfde9 memory/builds/aTetheredBrood/prompts/2026-11-27-prompt-TOOL-aTetheredBrood-24-2-builder.md
