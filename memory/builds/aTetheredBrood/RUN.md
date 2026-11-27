@@ -24,19 +24,19 @@ gates-run: unattended-179571490333886222051-1597817 6958bba7
 parked-surfaced: yes, 0 surfaced
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: f8672351f142a62595b6e6f0b2ff9ff977899a8d
-phase: HELD
+witness: b5f1b57b41fbc64e65ad6d779253e4dc6b92e59f
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
 anchor-kind: local
 cli-version: 2.1.330
-lease-utc: 2026-11-26T22:45:12Z
+lease-utc: 2026-11-27T09:09:13Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
 pid: 26972
 session: 7148885f-9071-4064-81cc-f6607c2b93c9
-keepalive: 9c449f47
+keepalive: 20694e76
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 3d6c1702afb6c2e86638785950d80657a187192c
 anchor-ref: refs/heads/main
@@ -179,3 +179,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T01:30:12Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aTetheredBrood && bash tools/push-main.sh --land --slug aTetheredBrood && bash tools/unattended/unattended.sh --settle aTetheredBrood
 
 2026-11-27T01:30:13Z hold · item owner-decision · reason until owner · reaped 9c449f47 · resume none(owner)
+
+2026-11-27T09:10:00Z resume · item aTetheredBrood · reason held · keepalive 20694e76 · manual
