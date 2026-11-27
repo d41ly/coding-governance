@@ -66,7 +66,7 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 15 unit(s) · node a · opened 2026-11-25 · streams tooling
+**Build status:** INPROGRESS · 15 unit(s) · node a · opened 2026-11-25 · streams tooling
 ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
 ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21
 
@@ -87,10 +87,10 @@ ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aT
 | [TOOL-aTetheredBrood-12 — the comment skip of the leak rows' walk has a row that fails without it, and a twin that removes it](spec/2026-11-26-spec-TOOL-aTetheredBrood-12.md) | 9 | 1 | CLOSED | rev-2 | 2026-11-26 |
 | [TOOL-aTetheredBrood-13 — a here-string or a shift opens no heredoc span, the opener is carried, every disjunct and guard has a row that fails, and the restatements of the off heartbeat agree](spec/2026-11-26-spec-TOOL-aTetheredBrood-13.md) | 10 | 2 | CLOSED | rev-1 | 2026-11-26 |
 | [TOOL-aTetheredBrood-18 — the adopter's clean arm is silent of the owner half by construction, and a leak shape's blind verdict is re-read within its bound before it is judged](spec/2026-11-26-spec-TOOL-aTetheredBrood-18.md) | 11 | 1 | CLOSED | rev-1 | 2026-11-26 |
-| [TOOL-aTetheredBrood-21 — the Git Bash identity reader survives the bar's own load: a row that ended during the read has no verdict, an unanswering one is unsure, and one hangup is read again](spec/2026-11-27-spec-TOOL-aTetheredBrood-21.md) | 12 | 2 | SPECCED | rev-1 | 2026-11-27 |
+| [TOOL-aTetheredBrood-21 — the Git Bash identity reader survives the bar's own load: a row that ended during the read has no verdict, an unanswering one is unsure, and one hangup is read again](spec/2026-11-27-spec-TOOL-aTetheredBrood-21.md) | 12 | 2 | INPROGRESS | rev-1 | 2026-11-27 |
 <!-- /gen:build-units -->
 
-Records: 104 bound to this build, across 4 record folder(s).
+Records: 105 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 

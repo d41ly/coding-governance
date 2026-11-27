@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-21 — the Git Bash identity reader survives the bar's own load: a row that ended during the read has no verdict, an unanswering one is unsure, and one hangup is read again
 
-**Status:** SPECCED · rev-1 · 2026-11-27 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 12 · advances TOOL-aTetheredBrood-19
+**Status:** INPROGRESS · rev-1 · 2026-11-27 · node a · Tier-2 · base 3d6c1702 · streams tooling · order 12 · advances TOOL-aTetheredBrood-19
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,7 @@
 | [2026-11-27-build-TOOL-aTetheredBrood-21-shape.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-shape.py) | research | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-21-1-researcher.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-1-researcher.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-21-2-spec-writer.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-2-spec-writer.md) | journal | — |
+| [2026-11-27-prompt-TOOL-aTetheredBrood-21-3-builder.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-3-builder.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-21-brief.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
