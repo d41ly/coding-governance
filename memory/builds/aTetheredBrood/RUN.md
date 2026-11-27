@@ -156,3 +156,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-26T22:49:05Z rescope · item add TOOL-aTetheredBrood-21 · reason the owner's ruling of 2026-11-27, fix reader first: the Git Bash identity reader goes blind under the bar's load, and the leak shapes leg reds on it
 
 2026-11-27T00:03:23Z dispatch · item d471f42e TOOL-aTetheredBrood-21 · reason tools/process-monitor/owner.py tools/process-monitor/leak_shapes.py tools/process-monitor/selftest.py memory/map/generated/symbols.json memory/project/shell-role.txt memory/LIVE.md memory/builds/aTetheredBrood/README.md memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-21.md memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-21-1-acceptance-ledger.md
+
+2026-11-27T00:08:43Z brief · item TOOL-aTetheredBrood-21 · reason 0f2978c9b427 memory/builds/aTetheredBrood/prompts/2026-11-27-prompt-TOOL-aTetheredBrood-21-3-builder.md
