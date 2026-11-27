@@ -16,3 +16,5 @@ selftest, the two recall floor legs, and the `New arm:` line's RED-first.
 - AC3 — the spec's `broken lax` — `nothing-new` read `RED: expected a red naming no member, and got a pass`, the other two rows `ok`, exit 1; the cut stood once.
 - AC4 — the spec's greps — the call printed one line inside `main`, one past the line the `check_rereads` grep printed; the definition was not printed.
 - AC5 — owed to the main loop — the load wrapper of TOOL-aTetheredBrood-21's AC7, three runs.
+- AC1, AC2, AC3 — the main loop at the close, `737505923` — the spec's `broken` call, extracted from the spec and equal to the builder's copy: `none` exit 0 with three rows ok; `bare` exit 1 with `judged` and `judged-wrong` RED; `lax` exit 1 with `nothing-new` RED.
+- seen-red — `leak shapes (every leftover ends within its bound)` — red `737505923` — green `737505923` — `check_handoffs` over a copy of `leak_shapes.py` without the re-take reds `judged` and `judged-wrong`; over one that returns when nothing is new it reds `nothing-new`
