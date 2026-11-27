@@ -61,6 +61,8 @@ None.
 | 18 | `TOOL-aTetheredBrood-18` | the adopter's clean arm is silent of the owner half by construction, and a leak shape's blind verdict is re-read within its bound before it is judged (the held suites at the close) |
 | 21 | `TOOL-aTetheredBrood-21` | the Git Bash identity reader survives the bar's own load, so the leak shapes leg reads its verdicts under load as it does alone (the owner's ruling, fix reader first) |
 | 22 | `TOOL-aTetheredBrood-22` | unit 21's moved-start and refused-start branches have an arm that fails without each, and the ended-row rule names the Windows read it holds for (TOOL-aTetheredBrood-21's review: one medium, one low) |
+| 23 | `TOOL-aTetheredBrood-23` | the shape check judges the member an exec handed on to when every member it was handed ended during the read (AC7 of unit 21 under load) |
+| 24 | `TOOL-aTetheredBrood-24` | an empty hand stays red, and the hand-off arm stages every guard of the re-take (closing review of units 22 and 23) |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
