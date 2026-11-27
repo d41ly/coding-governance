@@ -1,6 +1,7 @@
 # aTetheredBrood — the spec-audit chain's rounds
 
 **Serves:** journal TOOL-aTetheredBrood-21
+**Caused-by:** TOOL-aTetheredBrood-21
 
 Appended by `--record-round` and read by `--chain-verdict`. Never edited by hand.
 

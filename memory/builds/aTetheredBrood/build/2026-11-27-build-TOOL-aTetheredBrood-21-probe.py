@@ -1,4 +1,5 @@
 # **Serves:** research TOOL-aTetheredBrood-21
+# **Caused-by:** TOOL-aTetheredBrood-21
 """TOOL-aTetheredBrood-21 probe: read-only. Every child sits in one kill-on-close job; this process joins it,
 so its exit ends them all. CLAUDE_* and PROCMON_* scrubbed."""
 import ctypes, os, subprocess, sys, time, json

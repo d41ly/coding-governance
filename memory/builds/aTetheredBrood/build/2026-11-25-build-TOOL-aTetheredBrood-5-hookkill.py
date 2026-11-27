@@ -1,4 +1,5 @@
 # **Serves:** journal TOOL-aTetheredBrood-5
+# **Caused-by:** TOOL-aTetheredBrood-5
 """Instrument: what git does with a push whose hook is ended by TerminateProcess, and in which order.
 
     python <this file> [hook-first] [git-first] [sweep]        every case when none is named

@@ -1,6 +1,7 @@
 # TOOL-aTetheredBrood-7 — the measurements: cost (T5), soak (T6), false refusals (T7), adoption (T8)
 
 **Serves:** journal TOOL-aTetheredBrood-7
+**Caused-by:** TOOL-aTetheredBrood-7
 
 Machine: node a, Windows 11, Git Bash, 2026-11-26. Pass base and head `15a1b4ce`; the working tree
 held this unit's uncommitted edits, none of them to a hook or an engine file. Each instrument is in

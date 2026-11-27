@@ -1,4 +1,5 @@
 # **Serves:** research TOOL-aTetheredBrood-21
+# **Caused-by:** TOOL-aTetheredBrood-21
 """A Git Bash sleeper suspended: what do its /proc environ and the reader's row say? One kill-on-close job."""
 import ctypes, os, subprocess, sys, time, json
 from ctypes import wintypes

@@ -1,6 +1,7 @@
 # TOOL-aTetheredBrood-10 — acceptance ledger
 
 **Serves:** journal TOOL-aTetheredBrood-10
+**Caused-by:** TOOL-aTetheredBrood-10
 
 No merge bar, no self-test suite and no gate leg ran in this pass, the naming lexicon's `--suggest`
 aside. Every observation is a scratch probe on node a, 2026-11-26, from base `12203d59`: the kit's own

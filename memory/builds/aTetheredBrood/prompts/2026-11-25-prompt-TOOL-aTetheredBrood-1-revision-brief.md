@@ -1,6 +1,7 @@
 # Revision brief — TOOL-aTetheredBrood-1, what its builder's probes found before building
 
 **Serves:** research TOOL-aTetheredBrood-1
+**Caused-by:** TOOL-aTetheredBrood-1
 
 ## The prompt
 

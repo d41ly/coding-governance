@@ -66,7 +66,7 @@ tools/lib/python-floor.sh	24	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/refuse-wrong-shell.sh	119	60ca5ed4d6d66b8c8f0715ee8b1d6d4ee6cab066	widened:2026-11-20-build-TOOL-dWitnessedBar-62-widen-5
 tools/lib/render-doc.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/resolve-python.sh	133	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/lib/resolve-python.test.sh	1599	f105d39723d67b639b91b582b3a9367e2989e4d9	widened:2026-11-25-build-TOOL-aTetheredBrood-5-widen-3
+tools/lib/resolve-python.test.sh	1656	934e2fd27bdd80211979ba62eea3ae61bcd94020	widened:2026-11-27-build-TOOL-aTetheredBrood-24-widen-12
 tools/lib/resolve-remote.sh	33	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/loop/adopt-loop.sh	147	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-recall/adopt-memory-recall.sh	239	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -90,8 +90,8 @@ tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	wi
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/process-monitor/adopt-process-monitor.sh	291	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-6
 tools/process-monitor/adopt-process-monitor.test.sh	371	b1513d01d97b3368ebe4233d0242f786c50d1c77	widened:2026-11-26-build-TOOL-aTetheredBrood-18-widen-11
-tools/push-main.sh	1491	f105d39723d67b639b91b582b3a9367e2989e4d9	widened:2026-11-25-build-TOOL-aTetheredBrood-5-widen-3
-tools/push-main.test.sh	1702	08a895a66feb42430e5d6ec87f1571c34d3a9a59	widened:2026-11-25-build-TOOL-dTotalRecall-114-widen-22
+tools/push-main.sh	1626	934e2fd27bdd80211979ba62eea3ae61bcd94020	widened:2026-11-27-build-TOOL-aTetheredBrood-24-widen-12
+tools/push-main.test.sh	1795	934e2fd27bdd80211979ba62eea3ae61bcd94020	widened:2026-11-27-build-TOOL-aTetheredBrood-24-widen-12
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	283	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.test.sh	849	08a895a66feb42430e5d6ec87f1571c34d3a9a59	widened:2026-11-25-build-TOOL-dTotalRecall-114-widen-22
@@ -106,7 +106,7 @@ tools/run-gates/gate-fingerprint.sh	24	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	
 tools/run-gates/lib-attribute.sh	28	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/lib-verdict.sh	10	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1
 tools/run-gates/pass-legs.sh	314	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/run-gates/post-merge.sh	641	f105d39723d67b639b91b582b3a9367e2989e4d9	widened:2026-11-25-build-TOOL-aTetheredBrood-5-widen-3
+tools/run-gates/post-merge.sh	751	934e2fd27bdd80211979ba62eea3ae61bcd94020	widened:2026-11-27-build-TOOL-aTetheredBrood-24-widen-12
 tools/run-gates/profile_bar.test.sh	315	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1
 tools/run-gates/run-gates.evidence.test.sh	2480	f105d39723d67b639b91b582b3a9367e2989e4d9	widened:2026-11-25-build-TOOL-aTetheredBrood-5-widen-3
 tools/run-gates/run-gates.gov.test.sh	853	d7c4a67399ed2dbeaad06ad17bf622a158816295	widened:2026-11-21-build-TOOL-dWitnessedBar-90-widen-25

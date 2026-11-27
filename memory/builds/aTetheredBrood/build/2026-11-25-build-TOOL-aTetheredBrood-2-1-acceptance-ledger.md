@@ -1,6 +1,7 @@
 # TOOL-aTetheredBrood-2 — acceptance ledger
 
 **Serves:** journal TOOL-aTetheredBrood-2
+**Caused-by:** TOOL-aTetheredBrood-2
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Every observation below is a scratch
 probe on node a, 2026-11-25, of `tools/process-monitor/owner.py` as committed: the arms' own bodies run

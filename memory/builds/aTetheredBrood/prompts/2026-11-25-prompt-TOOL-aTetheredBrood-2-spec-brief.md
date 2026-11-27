@@ -1,6 +1,7 @@
 # Spec brief — aTetheredBrood: the shared design every unit's spec is written against
 
 **Serves:** research TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7
+**Caused-by:** TOOL-aTetheredBrood-1
 
 Read first: the build README, the prompt record `2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md`
 (its constraints C1 to C9 bind every unit, its T1 to T8 are the acceptance), and the research record

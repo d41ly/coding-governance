@@ -1,6 +1,7 @@
 # TOOL-aTetheredBrood-7 — acceptance ledger
 
 **Serves:** journal TOOL-aTetheredBrood-7
+**Caused-by:** TOOL-aTetheredBrood-7
 
 No merge bar, no self-test suite and no gate leg ran in this pass, the naming lexicon aside. Every
 observation is a probe on node a, 2026-11-26, from base `15a1b4ce`: an import of the function a gate

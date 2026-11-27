@@ -1,4 +1,5 @@
 # **Serves:** research TOOL-aTetheredBrood-21
+# **Caused-by:** TOOL-aTetheredBrood-21
 """Does a closed console send the reader's shell SIGHUP? Start Git's bin/bash.exe as run_shell does
 (CREATE_NO_WINDOW), end ONLY the conhost.exe that its own console made, and read how the shell ends.
 Arms: no trap / trap '' HUP first / DETACHED_PROCESS (no console). Everything in one kill-on-close job."""

@@ -1,4 +1,5 @@
 # **Serves:** research TOOL-aTetheredBrood-21
+# **Caused-by:** TOOL-aTetheredBrood-21
 """Run one leak shape's worker in-process under synthetic load, and dump every 8a member's evidence.
 Read-only to the repository; everything in one kill-on-close job this process joins."""
 import ctypes, os, subprocess, sys, time, json, tempfile

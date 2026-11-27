@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md](../build/2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md) | journal | — |
+| [2026-11-27-build-TOOL-aTetheredBrood-24-widen-12.md](../build/2026-11-27-build-TOOL-aTetheredBrood-24-widen-12.md) | widen | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-24-1-spec-writer.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-24-1-spec-writer.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-24-2-builder.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-24-2-builder.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-24-brief.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-24-brief.md) | research | — |

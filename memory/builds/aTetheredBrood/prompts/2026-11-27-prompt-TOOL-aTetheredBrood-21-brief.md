@@ -1,6 +1,7 @@
 # Brief — TOOL-aTetheredBrood-21: the Git Bash identity reader survives the bar's own load
 
 **Serves:** research TOOL-aTetheredBrood-21
+**Caused-by:** TOOL-aTetheredBrood-21
 
 ## The prompt
 

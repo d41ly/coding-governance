@@ -1,6 +1,7 @@
 # TOOL-aTetheredBrood-23 — acceptance ledger
 
 **Serves:** journal TOOL-aTetheredBrood-23
+**Caused-by:** TOOL-aTetheredBrood-23
 
 No merge bar, no self-test suite, no selftest arm and no gate leg ran in this pass. Every observation
 is a scratch probe on node a, 2026-11-27, from base `6208d7bc`: the spec's `broken` script, copied

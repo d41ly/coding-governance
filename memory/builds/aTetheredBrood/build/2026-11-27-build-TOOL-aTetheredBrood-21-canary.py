@@ -1,4 +1,5 @@
 # **Serves:** research TOOL-aTetheredBrood-21
+# **Caused-by:** TOOL-aTetheredBrood-21
 """HUP canary: one long Git Bash that records every HUP it is sent, beside a loop of the real shell read
 counting how each read ends. Read-only; all in one kill-on-close job this process joins."""
 import ctypes, os, subprocess, sys, time, json, collections

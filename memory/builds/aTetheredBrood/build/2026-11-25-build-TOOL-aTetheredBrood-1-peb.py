@@ -1,4 +1,5 @@
 # **Serves:** research TOOL-aTetheredBrood-1
+# **Caused-by:** TOOL-aTetheredBrood-1
 import ctypes as C, ctypes.wintypes as W, sys, time
 k=C.WinDLL('kernel32',use_last_error=True); n=C.WinDLL('ntdll')
 k.OpenProcess.restype=W.HANDLE

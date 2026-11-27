@@ -1,6 +1,7 @@
 # TOOL-aTetheredBrood-4 — acceptance ledger
 
 **Serves:** journal TOOL-aTetheredBrood-4
+**Caused-by:** TOOL-aTetheredBrood-4
 
 No merge bar, self-test suite or gate leg ran in this pass. Every observation below is a pass-time
 probe on node a, 2026-11-25, from base `9e92ba84a`, over the working tree's own files: the arms' own

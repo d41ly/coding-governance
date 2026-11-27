@@ -1,4 +1,5 @@
 # **Serves:** journal TOOL-aTetheredBrood-7
+# **Caused-by:** TOOL-aTetheredBrood-7
 """refusals.py — T7: what unit 4's predicate refuses over every local transcript command and every
 tracked script, in counts per row and sub-shape (TOOL-aTetheredBrood-7 S10, AC11).
 

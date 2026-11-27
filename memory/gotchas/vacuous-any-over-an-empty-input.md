@@ -3,6 +3,7 @@ name: vacuous-any-over-an-empty-input
 description: an any() or all() guard read as "something in the input was judged" is vacuous on an empty input, so the branch it guards runs on input it was never meant for
 kind: class
 universal: true
+coexists-with: guard-fed-the-value-it-supersedes
 ---
 
 # A quantifier guard over an empty input says nothing about the input
