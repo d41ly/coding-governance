@@ -90,7 +90,7 @@ ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aT
 | [TOOL-aTetheredBrood-18 — the adopter's clean arm is silent of the owner half by construction, and a leak shape's blind verdict is re-read within its bound before it is judged](spec/2026-11-26-spec-TOOL-aTetheredBrood-18.md) | 11 | 1 | CLOSED | rev-1 | 2026-11-26 |
 | [TOOL-aTetheredBrood-21 — the Git Bash identity reader survives the bar's own load: a row that ended during the read has no verdict, an unanswering one is unsure, and one hangup is read again](spec/2026-11-27-spec-TOOL-aTetheredBrood-21.md) | 12 | 2 | CLOSED | rev-1 | 2026-11-27 |
 | [TOOL-aTetheredBrood-22 — unit 21's moved-start and refused-start branches each have a row that fails without them, and the ended-row rule names the Windows read it holds for](spec/2026-11-27-spec-TOOL-aTetheredBrood-22.md) | 13 | 1 | CLOSED | rev-1 | 2026-11-27 |
-| [TOOL-aTetheredBrood-23 — the nohup shape judges the member its exec handed on to](spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md) | 14 | 1 | SPECCED | rev-1 | 2026-11-27 |
+| [TOOL-aTetheredBrood-23 — the nohup shape judges the member its exec handed on to](spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md) | 14 | 1 | SPECCED | rev-2 | 2026-11-27 |
 <!-- /gen:build-units -->
 
 Records: 119 bound to this build, across 4 record folder(s).

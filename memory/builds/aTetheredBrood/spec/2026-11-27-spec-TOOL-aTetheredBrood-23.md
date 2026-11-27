@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-23 — the nohup shape judges the member its exec handed on to
 
-**Status:** SPECCED · rev-1 · 2026-11-27 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 14
+**Status:** SPECCED · rev-2 · 2026-11-27 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 14
 
 <!-- gen:spec-records -->
 
@@ -165,6 +165,10 @@ re-take that returns where it finds nothing.
 ### Files touched (estimate)
 
 - `tools/process-monitor/leak_shapes.py`
+- `memory/map/generated/symbols.json`, regenerated in the same commit, since `check_handoffs` is a new
+  function
+- this spec's Status cell
+- `memory/builds/aTetheredBrood/README.md`, the rendered brief that shows that cell
 
 Also this unit's acceptance ledger in this build's `build/` folder.
 
@@ -206,8 +210,10 @@ EOF
 - **AC3** — When `broken lax` runs, its `handoff nothing-new` line reads `RED:` and holds
   `got a pass`, the other two rows read `ok`, and it exits 1.
   Red when: the `nothing-new` row's stub lists a member, and the lax copy judges it and reds nothing.
-- **AC4** — When `grep -n 'check_handoffs()' tools/process-monitor/leak_shapes.py` runs, it prints
-  one line, inside `main`, on the line after `check_rereads()`.
+- **AC4** — When `grep -n 'in check_handoffs()' tools/process-monitor/leak_shapes.py` runs, it
+  prints one line, `reds += [red for _row, red in check_handoffs() if red]` inside `main`, numbered one
+  past the line `grep -n 'in check_rereads()' tools/process-monitor/leak_shapes.py` prints. The
+  definition `def check_handoffs():` does not hold the text `in check_handoffs()`, so it is not printed.
   Red when: the arm is defined and `main` never calls it, so the leg never runs it.
 - **AC5** — When the main loop re-runs the load wrapper of AC7 in
   `2026-11-27-spec-TOOL-aTetheredBrood-21.md`, each of its three runs prints `exit 0`.
@@ -220,9 +226,10 @@ EOF
 
 ## 6. Gates
 
-The census selftest and the leak shapes leg are the main loop's to run at the close.
+The census selftest and the leak shapes leg are the main loop's to run at the close, and the two
+recall floor legs, whose guard the regenerated `memory/map/generated/symbols.json` trips.
 
-`process-monitor census selftest` · `leak shapes (every leftover ends within its bound)`
+`process-monitor census selftest` · `leak shapes (every leftover ends within its bound)` · `recall floor` · `recall floor arms`
 
 New arm: tools/process-monitor/leak_shapes.py · covers AC1 AC2 AC3 · `check_handoffs` over the bare copy, which reds `judged` and `judged-wrong`, and the lax copy, which reds `nothing-new` · none
 
@@ -233,6 +240,12 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-11-27 · initial draft.
+- rev-2 · 2026-11-27 · folded `2026-11-27-prompt-TOOL-aTetheredBrood-23-rev2-brief`, from the builder
+  of run `wf_c274aec6-10d`. Item 1: AC4's grep matched the definition as well as the call, so it now
+  greps the call's own text, `in check_handoffs()`. Item 2: §4's files touched now names
+  `memory/map/generated/symbols.json`, this spec's Status cell and the rendered
+  `memory/builds/aTetheredBrood/README.md`. §6 adds `recall floor` and `recall floor arms`, the legs
+  whose guard `symbols.json` trips.
 
 ## 9. Reuse audit
 
