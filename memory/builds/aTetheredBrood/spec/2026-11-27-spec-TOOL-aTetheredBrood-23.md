@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-11-27-prompt-TOOL-aTetheredBrood-23-1-spec-writer.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-23-1-spec-writer.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-23-2-builder.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-23-2-builder.md) | journal | — |
+| [2026-11-27-prompt-TOOL-aTetheredBrood-23-3-spec-writer.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-23-3-spec-writer.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-23-brief.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-23-brief.md) | research | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-23-rev2-brief.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-23-rev2-brief.md) | research | — |
 
