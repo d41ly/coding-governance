@@ -94,7 +94,7 @@ ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aT
 | [TOOL-aTetheredBrood-24 — an empty hand is not re-taken, and every guard, filter and bound of the re-take has a row that fails without it](spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md) | 15 | 1 | SPECCED | rev-1 | 2026-11-27 |
 <!-- /gen:build-units -->
 
-Records: 124 bound to this build, across 4 record folder(s).
+Records: 125 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
