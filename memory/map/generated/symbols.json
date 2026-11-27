@@ -7528,6 +7528,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_handoffs",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_harness_form",
       "kind": "function",
       "file": "tools/check-testsuite-counts.sh"

@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-23 — the nohup shape judges the member its exec handed on to
 
-**Status:** SPECCED · rev-2 · 2026-11-27 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 14
+**Status:** CLOSED · rev-2 · 2026-11-27 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 14
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-27-build-TOOL-aTetheredBrood-23-1-acceptance-ledger.md](../build/2026-11-27-build-TOOL-aTetheredBrood-23-1-acceptance-ledger.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-23-1-spec-writer.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-23-1-spec-writer.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-23-2-builder.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-23-2-builder.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-23-3-spec-writer.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-23-3-spec-writer.md) | journal | — |

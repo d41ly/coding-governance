@@ -58,6 +58,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import uuid
 
 KIT = os.path.dirname(os.path.abspath(__file__))
@@ -905,9 +906,20 @@ class Fixture:
         raise RowSkipped("a blind read, twice: %s" % "; ".join(blind))
 
     def check_verdicts(self, want, members):
-        """Every member reads `want`, and none carries an identity of this run's own caller."""
-        verdicts, idents = read_settled(self.read_verdicts, members, tether.read_owner_conf(self.root)["tick"],
-                                        self.oracle.read_members)
+        """Every member reads `want`, and none carries an identity of this run's own caller. When every
+        member ended during the read, what the oracle now lists in their place is judged instead, the
+        list taken at most `REREADS` times."""
+        tick = tether.read_owner_conf(self.root)["tick"]
+        verdicts, idents = read_settled(self.read_verdicts, members, tick, self.oracle.read_members)
+        for _turn in range(REREADS):
+            if any(p in verdicts for p in members):
+                break
+            handed = {p: got for p, got in self.read_members().items() if members.get(p, (None,))[0] != got[0]}
+            if not handed:
+                break
+            self.print_line("every member ended during the read; judging %s" % render_members(handed))
+            members = handed
+            verdicts, idents = read_settled(self.read_verdicts, members, tick, self.oracle.read_members)
         session, pid, chain = owner.parse_owner_names(
             "%s=%s" % (n, os.environ[n]) for n in owner.OWNER_NAMES if n in os.environ)
         for one in members:
@@ -1561,6 +1573,36 @@ def check_rereads(tick=0.05):
     return out
 
 
+def check_handoffs():
+    """One `(row, red)` per staged row of `Fixture.check_verdicts` whose one member, 7, ended during the
+    read: a stub read judges only what the stub lists, and the row names what the list handed on to."""
+    rows = (("judged", {8: (2, "sleep.exe")}, KEPT, None),
+            ("nothing-new", {}, None, "no member"),
+            ("judged-wrong", {8: (2, "sleep.exe")}, LEFTOVER, "8 sleep.exe"))
+    out = []
+    with tempfile.TemporaryDirectory() as root:
+        shutil.copy(os.path.join(KIT, "process-monitor.template.conf"), os.path.join(root, ".process-monitor.conf"))
+        for name, listed, verdict, want in rows:
+            def read(listed=listed, verdict=verdict):
+                return ({p: (verdict, None, "stub") for p in listed},
+                        {p: {"source": "windows"} for p in listed})
+
+            fix = types.SimpleNamespace(root=root, read_verdicts=read, read_members=lambda listed=listed: dict(listed),
+                                        print_line=lambda _text: None,
+                                        oracle=types.SimpleNamespace(read_members=lambda listed=listed: dict(listed)))
+            try:
+                Fixture.check_verdicts(fix, KEPT, {7: (1, "nohup.exe")})
+                got = None
+            except RowRed as exc:
+                got = str(exc)
+            red = "" if (got is None if want is None else got is not None and want in got) else \
+                "%s, and got %s" % ("expected a pass" if want is None else "expected a red naming %s" % want,
+                                    got or "a pass")
+            print("handoff %s\t%s" % (name, "RED: " + red if red else "ok: %s" % (got or "passed")))
+            out.append((name, red))
+    return out
+
+
 # ------------------------------------------------------------------ the scan
 
 def scan_python(text):
@@ -1722,6 +1764,7 @@ def main(argv):
         if args.check or args.shape:
             reds += [red for _name, red in check_refusals(args.shape) if red]
             reds += [red for _row, red in check_rereads() if red]
+            reds += [red for _row, red in check_handoffs() if red]
         missing = derive_missing_host() if here else ""
         if missing:
             raise RowSkipped(missing)
