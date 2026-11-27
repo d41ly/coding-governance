@@ -1,6 +1,6 @@
 # Owner stop — the spec-audit chain of TOOL-aTetheredBrood-22
 
-**Serves:** build TOOL-aTetheredBrood-22
+**Serves:** journal TOOL-aTetheredBrood-22
 
 ## Owner confirmation
 
