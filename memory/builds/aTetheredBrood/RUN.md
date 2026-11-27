@@ -183,3 +183,9 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T09:10:00Z resume · item aTetheredBrood · reason held · keepalive 20694e76 · manual
 
 2026-11-27T09:23:20Z dispatch · item c51934c4 TOOL-aTetheredBrood-22 · reason tools/process-monitor/selftest.py tools/process-monitor/owner.py tools/process-monitor/leak_shapes.py
+2026-11-27T09:31:47Z draw · re-dispatch · TOOL-aTetheredBrood-22 · 12/18 · 20261127T093147Z-98afd2
+
+2026-11-27T09:31:47Z dispatch · item b1e6d382 TOOL-aTetheredBrood-22 · reason memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-22-1-acceptance-ledger.md
+2026-11-27T09:37:59Z draw · re-dispatch · TOOL-aTetheredBrood-22 · 13/18 · 20261127T093759Z-c50c01
+
+2026-11-27T09:37:59Z dispatch · item b1e6d382 TOOL-aTetheredBrood-22 · reason memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-22-1-acceptance-ledger.md memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-22.md tools/process-monitor/leak_shapes.py tools/process-monitor/owner.py tools/process-monitor/selftest.py

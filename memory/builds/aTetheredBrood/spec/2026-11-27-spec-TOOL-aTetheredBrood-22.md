@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-22 — unit 21's moved-start and refused-start branches each have a row that fails without them, and the ended-row rule names the Windows read it holds for
 
-**Status:** SPECCED · rev-1 · 2026-11-27 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 13
+**Status:** CLOSED · rev-1 · 2026-11-27 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 13
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-27-build-TOOL-aTetheredBrood-22-1-acceptance-ledger.md](../build/2026-11-27-build-TOOL-aTetheredBrood-22-1-acceptance-ledger.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-22-1-spec-writer.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-22-1-spec-writer.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-22-2-builder.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-22-2-builder.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-22-brief.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-22-brief.md) | research | — |

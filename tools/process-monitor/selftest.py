@@ -2019,8 +2019,25 @@ def test_an_ended_row_has_no_verdict():
                     diff.append("render")
             if diff:
                 moved["%s %d" % (name, pid)] = diff
-    live = "SKIP"
+    live = staged = "SKIP"
     if os.name == "nt":
+        # Unit 22: staged, a moved start is dropped, a refused one is kept unread, and a third reads.
+        rows = [{"winpid": pid, "win_ppid": 0, "image": "staged.exe", "start": start, "msys_pid": None}
+                for pid, start in ((4000001, 5), (4000002, None), (4000003, None))]
+        stubs = {"read_process_table": [{"winpid": 4000001, "start": 6}, {"winpid": 4000002, "start": 6},
+                                        {"winpid": 4000003, "start": None}],
+                 "read_windows_identity": ("windows", "", "", (None, None, [])),
+                 "read_msys_identities": {}}
+        saved = {name: getattr(owner, name) for name in stubs}
+        try:
+            for name, answer in stubs.items():
+                setattr(owner, name, lambda *_a, answer=answer: answer)
+            idents, _blind = owner.read_identities(rows)
+        finally:
+            for name, fn in saved.items():
+                setattr(owner, name, fn)
+        staged = (4000001 in idents, idents.get(4000002, {}).get("source"),
+                  idents.get(4000003, {}).get("source"))
         job = build_kill_job()
         try:
             sleeper = run_gated(job, "import time; time.sleep(300)", env=derive_scrubbed_env())
@@ -2033,8 +2050,9 @@ def test_an_ended_row_has_no_verdict():
                     os.getpid() in idents)
         finally:
             owner.K32.CloseHandle(job)
-    check("test_an_ended_row_has_no_verdict", (moved, live),
-          ({}, (True, False, True) if os.name == "nt" else "SKIP"))
+    check("test_an_ended_row_has_no_verdict", (moved, live, staged),
+          ({}, (True, False, True) if os.name == "nt" else "SKIP",
+           (False, "unread", "windows") if os.name == "nt" else "SKIP"))
 
 
 def test_an_unanswering_shell_reads_unsure():

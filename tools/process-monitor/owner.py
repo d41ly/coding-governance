@@ -21,9 +21,11 @@ the three and answers `(verdict, owner, reason)`, the reason opening with the nu
 the closing step that decided. A source that fails is one line in a `blind` list, and with any line
 there no verdict is LEFTOVER: a monitor that cannot see reads as blind, never as clean.
 
-AN ENDED ROW IS LEFT OUT. A row that ended during the read has no identity and no verdict: its pid is
-gone from the second table, or its known start moved. It is judged as an unread row first, so it still
-holds what stands under it, and only then left out. A row whose start was refused and reads now proves nothing and stays unread.
+AN ENDED ROW IS LEFT OUT OF THE WINDOWS READ. A row that ended during the Windows read has no identity
+and no verdict: its pid is gone from the second table, or its known start moved. It is judged as an
+unread row first, so it still holds what stands under it, and only then left out. A row whose start was
+refused and reads now proves nothing and stays unread. The POSIX read keeps an ended row unread:
+`read_posix_identities` has no second table read.
 
 ONLY THREE NAMES EVER LEAVE AN ENVIRONMENT BLOCK, each kept only when its value has the declared shape.
 The rest of the block, which holds secrets, is dropped inside the function that read it.

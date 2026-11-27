@@ -37,8 +37,9 @@ claims is red at its first use.
 LIMITS. The POSIX half was written where no POSIX host ran it. A read that is blind twice is reported as
 not exercised and never as a verdict. A member whose environment no reader could take is
 read again, twice a tick apart, before its verdict is judged, and one still unread reds. A member that
-ended during the read, which a later read lacked and the job no longer lists, is left out; a member the
-job still lists that no read judged answers UNJUDGED, which reds.
+ended during the Windows read, which a later read lacked and the job no longer lists, is left out; the
+POSIX read keeps such a member unread. A member the job still lists that no read judged answers
+UNJUDGED, which reds.
 """
 import argparse
 import ast
