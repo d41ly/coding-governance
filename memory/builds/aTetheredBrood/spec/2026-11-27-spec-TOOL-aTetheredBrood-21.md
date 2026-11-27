@@ -9,6 +9,7 @@
 | [2026-11-27-build-TOOL-aTetheredBrood-21-1-research.md](../build/2026-11-27-build-TOOL-aTetheredBrood-21-1-research.md) | research | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-2-acceptance-ledger.md](../build/2026-11-27-build-TOOL-aTetheredBrood-21-2-acceptance-ledger.md) | journal | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-canary.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-canary.py) | research | — |
+| [2026-11-27-build-TOOL-aTetheredBrood-21-chain-rounds.md](../build/2026-11-27-build-TOOL-aTetheredBrood-21-chain-rounds.md) | journal | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-close.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-close.py) | research | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-defunct.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-defunct.py) | research | — |
 | [2026-11-27-build-TOOL-aTetheredBrood-21-probe.py](../build/2026-11-27-build-TOOL-aTetheredBrood-21-probe.py) | research | — |
