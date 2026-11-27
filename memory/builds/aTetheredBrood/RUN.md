@@ -19,7 +19,7 @@ hold-reason: The build is complete and the landing is prepared, but the close's 
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
-refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · handoff · 0 touching
+refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · park · 0 touching
 gates-run: unattended-179571490333886222051-1597817 6958bba7
 parked-surfaced: yes, 0 surfaced
 keepalive-reaped: yes
@@ -173,3 +173,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T00:58:22Z review · item TOOL-aTetheredBrood-21 · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 2 · CONVERGED · highs 0 · minors 2 · folded 0 · promoted 2 · to units · disposition promote
 
 2026-11-27T01:12:11Z brief · item TOOL-aTetheredBrood-22 · reason e18163baab89 memory/builds/aTetheredBrood/prompts/2026-11-27-prompt-TOOL-aTetheredBrood-22-2-builder.md
+
+2026-11-27T01:24:07Z decision · item spec-audit-chain-unit-22 · reason Recording unit 21's diff review with the unit as its subject made the driver read it as a spec-audit exit; the chain round that exit owed now reads CONTINUE, audit TOOL-aTetheredBrood-22, and --dispatch builds nothing while it does. The run pins no spec-audit opt-in, so the audit cannot run, and only the owner can end the chain. Unit 22 adds one test arm and scopes two docstrings, changing no behaviour; unit 21's own diff review converged with no blocker or high. Options: stop the chain by an owner-stop record, so unit 22 is built from its spec as written; or opt in a spec audit with a dated spec-audit key in the build README, so spec 22 is audited first.
