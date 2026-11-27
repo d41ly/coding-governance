@@ -2061,14 +2061,14 @@ def test_an_unanswering_shell_reads_unsure():
         repo = {"common_dir": owner.derive_repo_common(HERE), "keep": (), "self": me}
         winpid = []
 
-        def find_sleeper():
+        def scan_sleeper():
             listed = owner.read_msys_identities()
             hit = [w for w, v in listed.items() if v["msys_pid"] == msys]
             rows = {r["winpid"]: r for r in owner.read_process_table()}
             winpid[:] = [w for w in hit if w in rows and rows[w]["image"].lower().startswith("sleep")]
             return bool(winpid)
 
-        if not msys or not check_until(find_sleeper, 30):
+        if not msys or not check_until(scan_sleeper, 30):
             raise OSError("the Git Bash sleeper was not found by its msys pid %d" % msys)
         sleeper = winpid[0]
 
