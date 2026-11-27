@@ -1,9 +1,6 @@
 ---
 slug: aTetheredBrood
-node: a
 opened: 2026-11-25
-streams: tooling
-roster: TOOL
 ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24
 authorized-by: prompt
 ---
@@ -123,9 +120,30 @@ Ids whose spec moved past its audited revision: none — 0 of 18 unit id(s) carr
 | 13 | `TOOL-aTetheredBrood-22` | no |
 | 14 | `TOOL-aTetheredBrood-23` | no |
 | 15 | `TOOL-aTetheredBrood-24` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
 
 *This build declares no parent and no build declares it as one.*
 <!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| run state | `RUN.md` |
+| the units | the units table above |
+| briefs | `2026-11-27-prompt-TOOL-aTetheredBrood-24-brief.md`, `2026-11-27-prompt-TOOL-aTetheredBrood-24-2-builder.md` and 51 more under prompts/ |
+| reviews | `2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md` (CLEAN WITH FIXES), `2026-11-27-review-TOOL-aTetheredBrood-21-diff-round1.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
+| red-fix | `2026-11-27-build-TOOL-aTetheredBrood-21-red-fix-9.md`, `2026-11-26-build-TOOL-aTetheredBrood-8-red-fix-5.md` and 7 more under build/ |
+| disposition | `2026-11-27-build-TOOL-aTetheredBrood-1-disposition-2.md`, `2026-11-25-build-TOOL-aTetheredBrood-1-disposition-1.md` |
+| widen | `2026-11-26-build-TOOL-aTetheredBrood-8-widen-4.md`, `2026-11-26-build-TOOL-aTetheredBrood-7-widen-6.md` and 9 more under build/ |
+| leg-tail | `2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-8.md`, `2026-11-26-build-TOOL-aTetheredBrood-1-leg-tail-7.md` and 6 more under build/ |
+| flake | `2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md`, `2026-11-26-build-TOOL-aTetheredBrood-1-flake-1.md` |
+| research | `2026-11-27-build-TOOL-aTetheredBrood-21-shape.py`, `2026-11-27-build-TOOL-aTetheredBrood-21-probe.py` and 10 more under build/ |
+| logs | `2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md`, `2026-11-27-build-TOOL-aTetheredBrood-23-1-acceptance-ledger.md` and 23 more under build/ |
+| open asks | `BACKLOG.md`, 6 open |
+| card ref | `refs/gov/builds/aTetheredBrood/card` |
+<!-- /gen:build-routes -->
