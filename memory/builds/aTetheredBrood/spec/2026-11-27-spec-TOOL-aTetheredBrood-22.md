@@ -11,6 +11,7 @@
 | [2026-11-27-prompt-TOOL-aTetheredBrood-22-2-builder.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-22-2-builder.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-22-brief.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-22-brief.md) | research | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-22-owner-stop.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-22-owner-stop.md) | journal | — |
+| [2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md](../reviews/2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md) | diff-review | TOOL-aTetheredBrood-23 |
 
 <!-- /gen:spec-records -->
 
