@@ -18,3 +18,4 @@ selftest, the two recall floor legs, and the `New arm:` line's RED-first.
 - AC5 — owed to the main loop — the load wrapper of TOOL-aTetheredBrood-21's AC7, three runs.
 - AC1, AC2, AC3 — the main loop at the close, `737505923` — the spec's `broken` call, extracted from the spec and equal to the builder's copy: `none` exit 0 with three rows ok; `bare` exit 1 with `judged` and `judged-wrong` RED; `lax` exit 1 with `nothing-new` RED.
 - seen-red — `leak shapes (every leftover ends within its bound)` — red `737505923` — green `737505923` — `check_handoffs` over a copy of `leak_shapes.py` without the re-take reds `judged` and `judged-wrong`; over one that returns when nothing is new it reds `nothing-new`
+- AC5 — the main loop at the close, `569b10e18`, after the reconcile of origin/main — TOOL-aTetheredBrood-21's AC7 load wrapper: three runs, each exit 0, in 110, 123 and 104 s (PINNED, this run).
