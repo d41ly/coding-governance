@@ -10,22 +10,22 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 asks-at-landing: TOOL-aTetheredBrood-14=OPEN TOOL-aTetheredBrood-15=OPEN TOOL-aTetheredBrood-16=OPEN TOOL-aTetheredBrood-17=OPEN TOOL-aTetheredBrood-19=OPEN TOOL-aTetheredBrood-20=OPEN
-units-at-landing: TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-18
+units-at-landing: TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22
 hold-run: 
-hold-streak: 1 · at 9f2646f7
+hold-streak: 1 · at f8672351
 resume-owed: none · owner
-held-at: 2026-11-26T20:40:37Z
-hold-reason: The build is complete and the landing is prepared, but the close's bar reds OWN on load-sensitive legs and the parked decision leak-shapes-under-load is the owner's: land as it stands, hold the leak shapes leg to the daily held job until the Git Bash reader survives load, or have the reader fixed first.
+held-at: 2026-11-27T01:29:13Z
+hold-reason: The reader fix, TOOL-aTetheredBrood-21, is built and its review converged; its two minor items are specced as TOOL-aTetheredBrood-22, which a spec-audit chain holds: the owner stops the chain, or opts in a spec audit of unit 22, before it is built and the run lands.
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
-refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · park · 0 touching
+refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · handoff · 0 touching
 gates-run: unattended-179571490333886222051-1597817 6958bba7
 parked-surfaced: yes, 0 surfaced
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 0d63c13901169c38334c9dcd9cd883d844c23b95
-phase: VERIFYING
+witness: f8672351f142a62595b6e6f0b2ff9ff977899a8d
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
@@ -175,3 +175,7 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T01:12:11Z brief · item TOOL-aTetheredBrood-22 · reason e18163baab89 memory/builds/aTetheredBrood/prompts/2026-11-27-prompt-TOOL-aTetheredBrood-22-2-builder.md
 
 2026-11-27T01:24:07Z decision · item spec-audit-chain-unit-22 · reason Recording unit 21's diff review with the unit as its subject made the driver read it as a spec-audit exit; the chain round that exit owed now reads CONTINUE, audit TOOL-aTetheredBrood-22, and --dispatch builds nothing while it does. The run pins no spec-audit opt-in, so the audit cannot run, and only the owner can end the chain. Unit 22 adds one test arm and scopes two docstrings, changing no behaviour; unit 21's own diff review converged with no blocker or high. Options: stop the chain by an owner-stop record, so unit 22 is built from its spec as written; or opt in a spec audit with a dated spec-audit key in the build README, so spec 22 is audited first.
+
+2026-11-27T01:30:12Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aTetheredBrood && bash tools/push-main.sh --land --slug aTetheredBrood && bash tools/unattended/unattended.sh --settle aTetheredBrood
+
+2026-11-27T01:30:13Z hold · item owner-decision · reason until owner · reaped 9c449f47 · resume none(owner)
