@@ -20,3 +20,8 @@ AC7 load runs, the kit's suites, and every `New arm:` line's RED-first.
 - AC6 — the scratch probe, the arm's three `BASH_ENV` stages — `('exit 256', 2)`, `(True, 2)`, `('exit 3840', 1)`. The arm is owed.
 - AC7 — owed to the main loop — the load wrapper's three runs must each print `exit 0` with `nohup` green, under its permission; this pass ran no load.
 - AC8 — the spec's greps — `ended during the read` printed one docstring line in each module; `defunct` printed the comment line above `MSYS_BODY` and the body's line.
+- AC2, AC5, AC6 — the main loop at the close, `c12d3be76` — the census selftest run whole in a kill-on-close job, 113 passed and 0 failed, the three arms each `ok`.
+- seen-red — `process-monitor census selftest` — red `c12d3be76` — green `c12d3be76` — the drop at the end of `derive_ownership` cut from a copy of `owner.py` imported ahead of the kit: `test_an_ended_row_has_no_verdict` FAILs naming every fixture pid; the ended row taken out of `table` instead raises `KeyError: 100`, owner 100's row
+- seen-red — `process-monitor census selftest` — red `c12d3be76` — green `c12d3be76` — `owner.py` at `8777b65e` imported ahead of the kit: `test_an_unanswering_shell_reads_unsure` FAILs, the suspended sleeper reading count 1, `both`, FOREIGN `1`
+- seen-red — `process-monitor census selftest` — red `c12d3be76` — green `c12d3be76` — `owner.py` at `8777b65e` imported ahead of the kit: `test_a_shell_read_survives_sighup` FAILs, its first-start rows reading `exit 256` after 1 start
+- seen-red — `leak shapes (every leftover ends within its bound)` — red `c12d3be76` — green `c12d3be76` — a copy of `read_settled` without the drop reads `ended` RED, UNSURE after 3; one without the `UNJUDGED` branch reads `unjudged` RED, no verdict after 1
