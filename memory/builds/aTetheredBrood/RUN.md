@@ -181,3 +181,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T01:30:13Z hold · item owner-decision · reason until owner · reaped 9c449f47 · resume none(owner)
 
 2026-11-27T09:10:00Z resume · item aTetheredBrood · reason held · keepalive 20694e76 · manual
+
+2026-11-27T09:23:20Z dispatch · item c51934c4 TOOL-aTetheredBrood-22 · reason tools/process-monitor/selftest.py tools/process-monitor/owner.py tools/process-monitor/leak_shapes.py
