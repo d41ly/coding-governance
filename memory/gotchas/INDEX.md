@@ -187,6 +187,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [two-readers-of-one-config-one-re-derived](two-readers-of-one-config-one-re-derived.md) | class | 5 |  | one reader of a config file re-parses what the others source, so a legal spelling gives the guard a value nothing can match while it reports itself armed |
 | [unvalidated-arg-reaches-an-agent-shell-line](unvalidated-arg-reaches-an-agent-shell-line.md) | class | 2 |  | a caller's argument is pasted raw into a command line an agent is told to run, so a value with a shell metacharacter reaches a shell-holding agent as an instruction, and only the sibling field beside it was refused |
 | [usage-exit-list-lags-its-function](usage-exit-list-lags-its-function.md) | class | 2 |  | a verb's usage line lists its exit codes by hand, the function behind it gains a return, and the usage line keeps the old list, so a caller reading the usage misses an exit the verb takes |
+| [vacuous-any-over-an-empty-input](vacuous-any-over-an-empty-input.md) | class | 2 | yes | an any() or all() guard read as "something in the input was judged" is vacuous on an empty input, so the branch it guards runs on input it was never meant for |
 | [vacuous-selector-empty-population](vacuous-selector-empty-population.md) | class | 3 |  | a path selector that matches nothing prints nothing, and nothing is what a passing check prints |
 | [verdict-printed-before-the-step-that-reverts-it](verdict-printed-before-the-step-that-reverts-it.md) | class | 2 |  | a verb prints a verdict about bytes it just wrote, and a later step of the same run can revert those bytes, so the operator reads a verdict about a tree the run did not leave |
 | [waiver-row-that-hides-nothing-reds](waiver-row-that-hides-nothing-reds.md) | class | 3 |  | a curation-debt row whose file would pass unwaived is itself a failure, and check 8's population is the backlog shards alone — so a row listed for a fault it does not earn reds instead of protecting |
@@ -195,6 +196,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-179 record(s): 176 class, 0 note, 3 invariant, 0 superseded · 6 universal · 0 unanchored
+180 record(s): 177 class, 0 note, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

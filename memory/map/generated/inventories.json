@@ -478,6 +478,7 @@
       "two-readers-of-one-config-one-re-derived.md",
       "unvalidated-arg-reaches-an-agent-shell-line.md",
       "usage-exit-list-lags-its-function.md",
+      "vacuous-any-over-an-empty-input.md",
       "vacuous-selector-empty-population.md",
       "verdict-printed-before-the-step-that-reverts-it.md",
       "waiver-row-that-hides-nothing-reds.md",

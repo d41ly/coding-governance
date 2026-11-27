@@ -906,13 +906,13 @@ class Fixture:
         raise RowSkipped("a blind read, twice: %s" % "; ".join(blind))
 
     def check_verdicts(self, want, members):
-        """Every member reads `want`, and none carries an identity of this run's own caller. When every
-        member ended during the read, what the oracle now lists in their place is judged instead, the
-        list taken at most `REREADS` times."""
+        """Every member reads `want`, and none carries an identity of this run's own caller. When members
+        were handed in and every one ended during the read, what the oracle now lists in their place is
+        judged instead, the list taken at most `REREADS` times."""
         tick = tether.read_owner_conf(self.root)["tick"]
         verdicts, idents = read_settled(self.read_verdicts, members, tick, self.oracle.read_members)
         for _turn in range(REREADS):
-            if any(p in verdicts for p in members):
+            if not members or any(p in verdicts for p in members):
                 break
             handed = {p: got for p, got in self.read_members().items() if members.get(p, (None,))[0] != got[0]}
             if not handed:
@@ -1574,24 +1574,44 @@ def check_rereads(tick=0.05):
 
 
 def check_handoffs():
-    """One `(row, red)` per staged row of `Fixture.check_verdicts` whose one member, 7, ended during the
-    read: a stub read judges only what the stub lists, and the row names what the list handed on to."""
-    rows = (("judged", {8: (2, "sleep.exe")}, KEPT, None),
-            ("nothing-new", {}, None, "no member"),
-            ("judged-wrong", {8: (2, "sleep.exe")}, LEFTOVER, "8 sleep.exe"))
+    """One `(row, red)` per staged row of `Fixture.check_verdicts` over a stub that moves through the
+    row's worlds `{pid: (start, image, verdict)}`: the read and the oracle answer the current world,
+    less a `None` verdict, which ended before them, and the take moves to the next world, staying on
+    the last, and lists it all but pid 9, an owner. The row names what the members handed in come to."""
+    nohup = {7: (1, "nohup.exe")}
+    rows = (("judged", nohup, ({8: (2, "sleep.exe", KEPT)},), None),
+            ("nothing-new", nohup, ({},), "no member"),
+            ("judged-wrong", nohup, ({8: (2, "sleep.exe", LEFTOVER)},), "8 sleep.exe"),
+            ("empty-hand", {}, ({8: (2, "sleep.exe", KEPT)},), "no member"),
+            ("kept-member", nohup, ({7: (1, "nohup.exe", KEPT), 8: (2, "sleep.exe", LEFTOVER)},
+                                    {8: (2, "sleep.exe", LEFTOVER)}), None),
+            ("owner-left-out", nohup, ({9: (3, "python.exe", KEPT)},), "no member"),
+            ("new-start", nohup, ({}, {7: (5, "sleep.exe", KEPT)}), None),
+            ("past-bound", nohup, ({},) + tuple({10 + k: (10 + k, "sleep.exe", None)} for k in range(REREADS))
+             + ({20: (20, "sleep.exe", KEPT)},), "no member"))
     out = []
     with tempfile.TemporaryDirectory() as root:
         shutil.copy(os.path.join(KIT, "process-monitor.template.conf"), os.path.join(root, ".process-monitor.conf"))
-        for name, listed, verdict, want in rows:
-            def read(listed=listed, verdict=verdict):
-                return ({p: (verdict, None, "stub") for p in listed},
-                        {p: {"source": "windows"} for p in listed})
+        for name, members, worlds, want in rows:
+            at = [0]
 
-            fix = types.SimpleNamespace(root=root, read_verdicts=read, read_members=lambda listed=listed: dict(listed),
+            def read(worlds=worlds, at=at):
+                world = worlds[at[0]]
+                return ({p: (v, None, "stub") for p, (_s, _i, v) in world.items() if v is not None},
+                        {p: {"source": "windows"} for p, (_s, _i, v) in world.items() if v is not None})
+
+            def read_listed(worlds=worlds, at=at):
+                return {p: (s, i) for p, (s, i, v) in worlds[at[0]].items() if v is not None}
+
+            def read_take(worlds=worlds, at=at):
+                at[0] = min(at[0] + 1, len(worlds) - 1)
+                return {p: (s, i) for p, (s, i, _v) in worlds[at[0]].items() if p != 9}
+
+            fix = types.SimpleNamespace(root=root, read_verdicts=read, read_members=read_take,
                                         print_line=lambda _text: None,
-                                        oracle=types.SimpleNamespace(read_members=lambda listed=listed: dict(listed)))
+                                        oracle=types.SimpleNamespace(read_members=read_listed))
             try:
-                Fixture.check_verdicts(fix, KEPT, {7: (1, "nohup.exe")})
+                Fixture.check_verdicts(fix, KEPT, dict(members))
                 got = None
             except RowRed as exc:
                 got = str(exc)

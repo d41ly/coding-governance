@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-24 — an empty hand is not re-taken, and every guard, filter and bound of the re-take has a row that fails without it
 
-**Status:** SPECCED · rev-1 · 2026-11-27 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 15
+**Status:** CLOSED · rev-1 · 2026-11-27 · node a · Tier-1 · base 3d6c1702 · streams tooling · order 15
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md](../build/2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-24-1-spec-writer.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-24-1-spec-writer.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-24-2-builder.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-24-2-builder.md) | journal | — |
 | [2026-11-27-prompt-TOOL-aTetheredBrood-24-brief.md](../prompts/2026-11-27-prompt-TOOL-aTetheredBrood-24-brief.md) | research | — |

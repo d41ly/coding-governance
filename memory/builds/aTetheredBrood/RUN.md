@@ -209,3 +209,9 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T12:19:38Z dispatch · item b893cff4 TOOL-aTetheredBrood-24 · reason tools/process-monitor/leak_shapes.py memory/gotchas/vacuous-any-over-an-empty-input.md memory/gotchas/INDEX.md memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md memory/builds/aTetheredBrood/README.md
 
 2026-11-27T12:22:13Z brief · item TOOL-aTetheredBrood-24 · reason b83abd5bfde9 memory/builds/aTetheredBrood/prompts/2026-11-27-prompt-TOOL-aTetheredBrood-24-2-builder.md
+2026-11-27T12:30:55Z draw · re-dispatch · TOOL-aTetheredBrood-24 · 16/18 · 20261127T123055Z-88cbb2
+
+2026-11-27T12:30:56Z dispatch · item f1055f08 TOOL-aTetheredBrood-24 · reason memory/map/features/process-monitor.md memory/map/generated/MAP.md memory/map/generated/inventories.json
+2026-11-27T12:35:48Z draw · re-dispatch · TOOL-aTetheredBrood-24 · 17/18 · 20261127T123548Z-7b58e7
+
+2026-11-27T12:35:49Z dispatch · item f1055f08 TOOL-aTetheredBrood-24 · reason memory/map/features/process-monitor.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md memory/gotchas/vacuous-any-over-an-empty-input.md tools/process-monitor/leak_shapes.py memory/gotchas/INDEX.md memory/builds/aTetheredBrood/README.md
