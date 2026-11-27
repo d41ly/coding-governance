@@ -92,7 +92,7 @@ ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aT
 | [TOOL-aTetheredBrood-22 — unit 21's moved-start and refused-start branches each have a row that fails without them, and the ended-row rule names the Windows read it holds for](spec/2026-11-27-spec-TOOL-aTetheredBrood-22.md) | 13 | 1 | CLOSED | rev-1 | 2026-11-27 |
 <!-- /gen:build-units -->
 
-Records: 115 bound to this build, across 4 record folder(s).
+Records: 116 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
