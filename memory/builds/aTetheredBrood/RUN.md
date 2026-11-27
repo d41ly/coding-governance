@@ -191,3 +191,8 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T09:37:59Z dispatch · item b1e6d382 TOOL-aTetheredBrood-22 · reason memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-22-1-acceptance-ledger.md memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-22.md tools/process-monitor/leak_shapes.py tools/process-monitor/owner.py tools/process-monitor/selftest.py
 
 2026-11-27T10:10:48Z rescope · item add TOOL-aTetheredBrood-23 · reason AC7 of TOOL-aTetheredBrood-21 reds the nohup shape 1 of 3 under load: a member that ended mid-read during its exec hand-off is dropped, and check_verdicts never judges the successor
+
+2026-11-27T10:30:49Z dispatch · item 380a6183 TOOL-aTetheredBrood-23 · reason tools/process-monitor/leak_shapes.py memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md
+2026-11-27T10:32:37Z draw · re-dispatch · TOOL-aTetheredBrood-23 · 14/18 · 20261127T103237Z-8a8301
+
+2026-11-27T10:32:37Z dispatch · item 380a6183 TOOL-aTetheredBrood-23 · reason tools/process-monitor/leak_shapes.py memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-23-1-acceptance-ledger.md
