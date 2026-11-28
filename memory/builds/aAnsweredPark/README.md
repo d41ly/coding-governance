@@ -1,7 +1,7 @@
 ---
 slug: aAnsweredPark
 opened: 2026-11-25
-ids: TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-2 TOOL-aAnsweredPark-3 TOOL-aAnsweredPark-4 TOOL-aAnsweredPark-5 TOOL-aAnsweredPark-6
+ids: TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-2 TOOL-aAnsweredPark-3 TOOL-aAnsweredPark-4 TOOL-aAnsweredPark-5 TOOL-aAnsweredPark-6 TOOL-aAnsweredPark-7
 authorized-by: slug
 ---
 
@@ -27,6 +27,7 @@ settle one. It also counts a hold the run already resumed from. A run that ever 
 
 - Classification (M2): TOOL-aAnsweredPark-1 MISSING at open, specced by the spec-writer role.
 - The closing review converged; its mediums and lows are TOOL-aAnsweredPark-5, MISSING when promoted (M4).
+- TOOL-aAnsweredPark-7, MISSING when added: `--land` refused this build's own unit-scoped commits; the owner said "Fix the fence".
 - Attended, opened by a session another session started; the owner's words are in the brief.
 - `actions.free`, `.governance/policy.toml`, every hook and the card's read bound stay as they are.
 - `tools/memory-tree/routed_commits.py`, and everything of the dBoundRoles run, is not written here.
@@ -42,11 +43,12 @@ none
 |---|---|---|
 | 1 | `TOOL-aAnsweredPark-1` | the position engine's owner-decision interrupt: a decision row settled by its own disposition record, only decision rows and a live hold counted |
 | 2 | `TOOL-aAnsweredPark-5` | the closing review's five minors, batched: the missing fixture variants, the documents' re-ask limit and the ledger's contradiction |
+| 3 | `TOOL-aAnsweredPark-7` | the lander's build fence: a `<verb>(<unit id>):` subject head claims the unit's build |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 2 unit(s) · node a · opened 2026-11-25 · streams tooling
-ids TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-2 TOOL-aAnsweredPark-3 TOOL-aAnsweredPark-4 TOOL-aAnsweredPark-5 TOOL-aAnsweredPark-6
+ids TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-2 TOOL-aAnsweredPark-3 TOOL-aAnsweredPark-4 TOOL-aAnsweredPark-5 TOOL-aAnsweredPark-6 TOOL-aAnsweredPark-7
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -55,7 +57,7 @@ ids TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-2 TOOL-aAnsweredPark-3 TOOL-aAnswere
 | [TOOL-aAnsweredPark-5 — the closing review's five minors: six fixture variants, the re-ask limit in three documents, the ledger's contradiction](spec/2026-11-25-spec-TOOL-aAnsweredPark-5.md) | 2 | 1 | CLOSED | rev-1 | 2026-11-25 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 4 record folder(s).
+Records: 9 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -84,7 +86,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-25-prompt-TOOL-aAnsweredPark-5-brief.md`, `2026-11-25-prompt-TOOL-aAnsweredPark-1-divergence.md` and 2 more under prompts/ |
+| briefs | `2026-11-28-prompt-TOOL-aAnsweredPark-7-brief.md`, `2026-11-25-prompt-TOOL-aAnsweredPark-5-brief.md` and 3 more under prompts/ |
 | reviews | `2026-11-25-review-TOOL-aAnsweredPark-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | logs | `2026-11-25-build-TOOL-aAnsweredPark-5-1-acceptance-ledger.md`, `2026-11-25-build-TOOL-aAnsweredPark-1-agent-ledger.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
