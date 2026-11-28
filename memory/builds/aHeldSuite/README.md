@@ -43,13 +43,13 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node a · opened 2026-11-28 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-11-28 · streams tooling
 ids TOOL-aHeldSuite-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause](spec/2026-11-28-spec-TOOL-aHeldSuite-1.md) | 1 | 1 | SPECCED | rev-2 | 2026-11-28 |
+| [TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause](spec/2026-11-28-spec-TOOL-aHeldSuite-1.md) | 1 | 1 | INPROGRESS | rev-2 | 2026-11-28 |
 <!-- /gen:build-units -->
 
 Records: 3 bound to this build, across 2 record folder(s).

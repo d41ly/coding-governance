@@ -1,6 +1,6 @@
 # TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause
 
-**Status:** SPECCED · rev-2 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
+**Status:** INPROGRESS · rev-2 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
