@@ -1,6 +1,7 @@
 # Brief — aHeldSuite: the codebase-map and drift-audit held self-tests green again
 
 **Serves:** research TOOL-aHeldSuite-1
+**Caused-by:** TOOL-aHeldSuite-1
 
 The prompt arrived as the first message of a session started from another session. Its task paragraphs are
 quoted below; the owner answered this session's READY card directly.
