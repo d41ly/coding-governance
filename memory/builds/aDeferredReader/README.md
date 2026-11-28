@@ -1,0 +1,84 @@
+---
+slug: aDeferredReader
+opened: 2026-11-28
+ids: TOOL-aDeferredReader-1
+---
+
+# aDeferredReader — reader coverage reds no key whose reader is specced and deferred
+
+## The problem this build exists to solve
+
+The `policy check` leg is red on `origin/main` at `9dcc07a99`, and the red blocks every landing over it. Its arm
+`arm_reader_coverage` finds no reader for `help.atlas`, `memory.map-budget` and `memory.map-overflow`, three keys
+owned by dTotalRecall. Their readers, `gen_atlas.py` and `gov_map.py`, are specced in TOOL-dTotalRecall-26, -14 and
+-15, and all three units are DEFERRED, so no code reads the keys. The arm grades a key once its owner build has
+landed, and dTotalRecall landed at `a9dcf9393` with those three units carried forward.
+
+## Expected improvements
+
+- A landed owner's key carried only by DEFERRED specs prints one disposition line naming them, never a finding.
+- The finding comes back the moment any carrying spec leaves DEFERRED without its reader built.
+
+## Detriments if this is not built
+
+- Every landing on main waits on a red that no unit of the owning build can clear until it is built.
+
+## Build-level rules
+
+- **Classification (M2)**: one unit, MISSING at open, Tier-2 (a gate's disposition changes).
+- `tools/loop/position.py` and `tools/memory-tree/routed_commits.py` are not edited; other sessions are landing them.
+- The catalogue, `presets.toml` and `unsummarised-keys.txt` are not edited, and how landed owners are derived is not changed.
+- No merge and no push without the owner's explicit ask in the building session.
+
+## Parked decisions
+
+None.
+
+<!-- roster:units -->
+
+| # | Unit | Mechanism |
+|---|---|---|
+| 1 | `TOOL-aDeferredReader-1` | reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 1 unit(s) · node a · opened 2026-11-28 · streams tooling
+ids TOOL-aDeferredReader-1
+
+<!-- gen:build-units -->
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | OPEN | rev-1 | 2026-11-28 |
+<!-- /gen:build-units -->
+
+Records: 2 bound to this build, across 2 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: TOOL-aDeferredReader-1.
+
+Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aDeferredReader-1` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| the units | the units table above |
+| briefs | `2026-11-28-prompt-TOOL-aDeferredReader-1-brief.md`, `2026-11-28-prompt-TOOL-aDeferredReader-1-1-spec-writer.md` |
+| card ref | `refs/gov/builds/aDeferredReader/card` |
+<!-- /gen:build-routes -->
