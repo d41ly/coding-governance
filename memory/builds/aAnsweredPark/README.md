@@ -58,7 +58,7 @@ ids TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-2 TOOL-aAnsweredPark-3 TOOL-aAnswere
 | [TOOL-aAnsweredPark-7 — the lander's build fence reads a unit-id scope as the build it names](spec/2026-11-28-spec-TOOL-aAnsweredPark-7.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 4 record folder(s).
+Records: 10 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -90,7 +90,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-11-28-prompt-TOOL-aAnsweredPark-7-brief.md`, `2026-11-25-prompt-TOOL-aAnsweredPark-5-brief.md` and 3 more under prompts/ |
 | reviews | `2026-11-25-review-TOOL-aAnsweredPark-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
-| logs | `2026-11-25-build-TOOL-aAnsweredPark-5-1-acceptance-ledger.md`, `2026-11-25-build-TOOL-aAnsweredPark-1-agent-ledger.md` and 1 more under build/ |
+| logs | `2026-11-28-build-TOOL-aAnsweredPark-7-1-acceptance-ledger.md`, `2026-11-25-build-TOOL-aAnsweredPark-5-1-acceptance-ledger.md` and 2 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/aAnsweredPark/card` |
 <!-- /gen:build-routes -->

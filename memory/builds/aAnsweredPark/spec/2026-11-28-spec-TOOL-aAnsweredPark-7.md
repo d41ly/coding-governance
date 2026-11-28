@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-28-build-TOOL-aAnsweredPark-7-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-prompt-TOOL-aAnsweredPark-7-brief.md](../prompts/2026-11-28-prompt-TOOL-aAnsweredPark-7-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
