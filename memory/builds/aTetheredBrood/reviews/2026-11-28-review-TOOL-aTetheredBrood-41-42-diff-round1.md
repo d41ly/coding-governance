@@ -67,7 +67,7 @@ Every counter above that marks a loss is zero, so this run is complete. The secu
 
 **What is wrong:** The check compares `len(rows)` with `int(end.group(1)) + kept`. The message prints only `end.group(1)` beside `len(rows)`, and `len(rows)` includes the kept rows. Base 3ea48e9aa had the same message but no kept term, so this diff introduced the mismatch.
 
-**Consequence:** Take a resumed read that kept 3 rows from dead starts, whose last start printed `end 5` but lost one of its rows. It refuses with "the shell listed 5 rows and printed 7". That reads as 2 surplus rows, but 1 row is actually missing. The read is still refused and stays blind, so behaviour is unaffected. Only the git-bash blind line points its reader the wrong way.
+**Consequence:** Take a resumed read that kept 3 rows from dead starts, whose last start printed `end 5` but lost one of its rows. It refuses with "the shell listed 5 rows and printed 7". That reads as 2 surplus rows, but 1 row is actually missing. The read is still refused and stays blind, so behaviour is unaffected. Only the git-bash blind line points its reader the wrong way. (DERIVED, the finder's reading of the staged rows)
 
 **Fix (judged SOUND by the skeptic):** Print the expected total, e.g. `raise OwnerRefused("the shell listed %d rows and printed %d" % (int(end.group(1)) + kept, len(rows)))`. Or name the kept rows separately: "... listed %s rows after %d kept and printed %d".
 
