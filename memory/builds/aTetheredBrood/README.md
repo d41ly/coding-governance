@@ -97,7 +97,7 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aT
 | [TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread](spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md) | 17 | 2 | CLOSED | rev-2 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 158 bound to this build, across 4 record folder(s).
+Records: 159 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -143,7 +143,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-28-prompt-TOOL-aTetheredBrood-43-brief.md`, `2026-11-28-prompt-TOOL-aTetheredBrood-42-brief.md` and 61 more under prompts/ |
+| briefs | `2026-11-28-prompt-TOOL-aTetheredBrood-43-brief.md`, `2026-11-28-prompt-TOOL-aTetheredBrood-43-1-spec-writer.md` and 62 more under prompts/ |
 | reviews | `2026-11-28-review-TOOL-aTetheredBrood-41-42-diff-round1.md` (CLEAN WITH FIXES), `2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | red-fix | `2026-11-27-build-TOOL-aTetheredBrood-21-red-fix-9.md`, `2026-11-26-build-TOOL-aTetheredBrood-8-red-fix-5.md` and 7 more under build/ |
 | disposition | `2026-11-27-build-TOOL-aTetheredBrood-1-disposition-2.md`, `2026-11-25-build-TOOL-aTetheredBrood-1-disposition-1.md` |
