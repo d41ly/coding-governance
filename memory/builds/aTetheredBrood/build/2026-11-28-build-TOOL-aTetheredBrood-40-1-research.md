@@ -57,8 +57,8 @@ The runner's own end does the same. Run b4's second attempt was ended by an oute
 (exit 124) while two legs were inside their ceilings. The runner's TERM trap ended the runner, and the
 pass-order leg's group (`timeout -k 5s 5400 bash tools/unattended/check-pass-order.sh`) and a
 transition-audit retry's group (`timeout -k 5s 900 ...transition-audit.test.sh`) ran on. Both were
-ended by their Cygwin pgid after a cwd check, and a sweep after a 20 s settle read 0 left
-(PINNED, run b4).
+ended by their Cygwin pgid after a cwd check.
+A sweep after a 20 s settle read 0 left (PINNED, run b4).
 
 ## Candidates, and the test that could reject each
 

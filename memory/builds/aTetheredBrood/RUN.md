@@ -225,3 +225,7 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-27T23:45:54Z resume · item aTetheredBrood · reason held · keepalive 5e41eb7f · manual
 
 2026-11-27T23:46:40Z rescope · item add TOOL-aTetheredBrood-40 · reason the owner ruled research SIGHUP first: the Git Bash identity read dies of SIGHUP inside every full bar on node a, so the leak shapes leg reads blind there; a research unit names the sender before any fix
+
+2026-11-28T04:23:41Z rescope · item add TOOL-aTetheredBrood-41 · reason TOOL-aTetheredBrood-40's research, candidate F4: the Git Bash read dies part-way inside a full bar, so a read that dies resumes after its last whole record and the row it died on reads unread
+
+2026-11-28T04:24:07Z rescope · item add TOOL-aTetheredBrood-42 · reason TOOL-aTetheredBrood-40's research, candidate F3: the leak shapes leg's serial re-run inside a bar crashes on the first attempt's tmp leak directory, so each pool run owns a fresh top directory
