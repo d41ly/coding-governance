@@ -235,3 +235,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-28T05:15:01Z brief · item TOOL-aTetheredBrood-42 · reason 5f89882933eb memory/builds/aTetheredBrood/prompts/2026-11-28-prompt-TOOL-aTetheredBrood-42-2-builder.md
 
 2026-11-28T05:35:20Z dispatch · item 1ff20ea5 TOOL-aTetheredBrood-41 · reason tools/process-monitor/owner.py tools/process-monitor/selftest.py memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md memory/builds/aTetheredBrood/build/2026-11-28-build-TOOL-aTetheredBrood-41-1-acceptance-ledger.md memory/builds/aTetheredBrood/README.md
+
+2026-11-28T05:37:52Z brief · item TOOL-aTetheredBrood-41 · reason a64a861cc321 memory/builds/aTetheredBrood/prompts/2026-11-28-prompt-TOOL-aTetheredBrood-41-2-builder.md
