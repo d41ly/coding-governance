@@ -95,7 +95,7 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40
 | [TOOL-aTetheredBrood-24 — an empty hand is not re-taken, and every guard, filter and bound of the re-take has a row that fails without it](spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md) | 15 | 1 | CLOSED | rev-1 | 2026-11-27 |
 <!-- /gen:build-units -->
 
-Records: 141 bound to this build, across 4 record folder(s).
+Records: 146 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -146,7 +146,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-11-27-build-TOOL-aTetheredBrood-24-widen-12.md`, `2026-11-27-build-TOOL-aTetheredBrood-23-widen-13.md` and 11 more under build/ |
 | leg-tail | `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-9.md`, `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-17.md` and 15 more under build/ |
 | flake | `2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md`, `2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md` and 1 more under build/ |
-| research | `2026-11-27-build-TOOL-aTetheredBrood-21-shape.py`, `2026-11-27-build-TOOL-aTetheredBrood-21-probe.py` and 10 more under build/ |
+| research | `2026-11-28-build-TOOL-aTetheredBrood-40-targets.py`, `2026-11-28-build-TOOL-aTetheredBrood-40-probe.py` and 15 more under build/ |
 | logs | `2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md`, `2026-11-27-build-TOOL-aTetheredBrood-23-1-acceptance-ledger.md` and 23 more under build/ |
 | open asks | `BACKLOG.md`, 21 open |
 | card ref | `refs/gov/builds/aTetheredBrood/card` |

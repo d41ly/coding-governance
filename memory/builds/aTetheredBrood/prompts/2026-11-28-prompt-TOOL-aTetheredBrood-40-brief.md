@@ -21,7 +21,7 @@ Find what ends the Git Bash identity read with SIGHUP (exit 256) inside a full b
 ### Evidence
 - Two close bars on 2026-11-27 read every leak shape NOT EXERCISED: `a blind sweep, twice: tether: BLIND ... git-bash: C:/Program Files/Git/bin/bash.exe: exit 256`. The runs are `unattended-179578842115945925925-2307621`, beside another session's bar, and `unattended-1795801130993636943-2440765`. The second read blind on its first run and on its serial re-run (PINNED, those runs' leg 129 outputs).
 - The same leg run directly, `python tools/process-monitor/leak_shapes.py --check` in a kill-on-close job, read 0 NOT EXERCISED beside another session's bar (PINNED, 2026-11-27). AC7's load wrapper, under 16 burners and 8 fork loops, read 3 of 3 green (PINNED).
-- `research/2026-11-27-build-TOOL-aTetheredBrood-21-1-research.md`, observation 1, rules out a console close and a broadcast in 240 s quiet. It names a Cygwin `kill` aimed at the reader's pid or group as what remains.
+- `research/2026-11-27-build-TOOL-aTetheredBrood-21-1-research.md`, observation 1, rules out a console close and a broadcast in 240 s quiet (PINNED, that record). It names a Cygwin `kill` aimed at the reader's pid or group as what remains.
 - The bar's suites signal HUP only to their own `$$`. `reap.py` signals with `-9` and a taskkill backstop.
 
 ### Items
