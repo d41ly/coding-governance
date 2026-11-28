@@ -448,16 +448,21 @@ def read_windows_identity(pid, start):
 # Each variable is emptied before each row: a row whose files vanish otherwise repeats the row before
 # it. The three names are matched to their shapes BEFORE anything is printed. `!` is a chain that did
 # not parse. The last line is `end <rows>`, and a read without it is blind. SIGHUP is ignored from the
-# first line, and so by the `find` too: reads here died of it for minutes. A hangup before the trap line
-# ends the read, and the read starts once more. A read ended by any other signal is blind still.
-# A process that does not answer Cygwin's environment request reads one `<defunct>` entry: no environment.
+# first line, and so by the `find` too: reads here died of it for minutes. A start that exits 256 anyway
+# is resumed: a row prints its first five fields before its environ is read, so a dead start leaves its
+# whole rows and the row it died on, which is kept with no environment and reads unread, and the next
+# start walks only the entries sorting after `/proc/$1`, the last of them. A read ended by any other
+# signal is blind still. A process that does not answer Cygwin's environment request reads one
+# `<defunct>` entry: no environment.
 MSYS_BODY = r"""
 trap '' HUP
 LC_ALL=C; n=0
 for d in /proc/[0-9]*; do
+  [[ $d > /proc/$1 ]] || continue
   w= p= s= g= a= b= x= e1= e2= e3=; t=()
   read -r w <"$d/winpid"; read -r p <"$d/ppid"; read -r s <"$d/sid"
   while read -r a b; do [[ $a == SigIgn: ]] && g=$b; done <"$d/status"
+  printf 'r\037%s\037%s\037%s\037%s\037%s' "${d#/proc/}" "$w" "$p" "$s" "$g"
   mapfile -d '' -t t <"$d/environ"
   [[ ${#t[@]} == 1 && ${t[0]} == '<defunct>'* ]] && t=()
   for x in "${t[@]}"; do case $x in
@@ -466,7 +471,7 @@ for d in /proc/[0-9]*; do
     @OWNERS@=*) e3=${x#*=}; [[ -z $e3 || $e3 =~ ^[a-z][a-z-]*:[0-9]+:[0-9]+(\;[a-z][a-z-]*:[0-9]+:[0-9]+)*$ ]] || e3='!' ;;
   esac; done
   n=$((n+1))
-  printf 'r\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\036' "${d#/proc/}" "$w" "$p" "$s" "$g" "${#t[@]}" "$e1" "$e2" "$e3"
+  printf '\037%s\037%s\037%s\037%s\036' "${#t[@]}" "$e1" "$e2" "$e3"
 done 2>/dev/null
 /usr/bin/find /proc/[0-9]*/fd/[12] -maxdepth 0 -printf 'f\037%p\037%l\036' 2>/dev/null
 [ $? -le 1 ] || exit 3
@@ -518,6 +523,7 @@ def run_shell(argv, bound):
         if proc.returncode != 0:
             refused = OwnerRefused("%s: exit %s" % (argv[0], proc.returncode))
             refused.exit = proc.returncode
+            refused.text = (out or b"").decode("utf-8", "replace")
             raise refused
         return (out or b"").decode("utf-8", "replace")
     finally:
@@ -525,8 +531,9 @@ def run_shell(argv, bound):
             K32.CloseHandle(job)
 
 
-def parse_msys_identities(text):
-    """The shell's records -> `{winpid: {...}}`. Raises when the read is not whole."""
+def parse_msys_identities(text, kept=0):
+    """The shell's records -> `{winpid: {...}}`. Raises when the read is not whole. `kept` counts the
+    rows ahead of the last start's, kept from starts that died, which its end line does not count."""
     body, _sep, last = text.rpartition("\x1e")
     end = re.fullmatch(r"end ([0-9]+)\r?\n?", last)
     if not end:
@@ -540,7 +547,7 @@ def parse_msys_identities(text):
             hit = re.fullmatch(r"/proc/([0-9]+)/fd/([12])", part[1])
             if hit:
                 files[(int(hit.group(1)), hit.group(2))] = part[2]
-    if len(rows) != int(end.group(1)):
+    if len(rows) != int(end.group(1)) + kept:
         raise OwnerRefused("the shell listed %s rows and printed %d" % (end.group(1), len(rows)))
     pids = {int(r[0]) for r in rows if r[0].isdigit()}
     out = {}
@@ -573,23 +580,45 @@ def derive_task_file(session, targets):
 # A native parent reads a Git Bash child a hangup ended as signal 1 shifted eight bits.
 HUP_EXIT = 1 << 8
 
+# The most starts one Git Bash read takes, each one after the last row the start before it printed.
+MSYS_STARTS = 6
+
+
+def extract_msys_rows(text):
+    """A dead start's whole rows, the row it died on completed as one with no environment, and the
+    msys pid of the last of them, or None when it printed no row."""
+    body, _sep, tail = text.rpartition("\x1e")
+    rows = [r + "\x1e" for r in body.split("\x1e") if r.startswith("r\x1f") and r.count("\x1f") == 9]
+    half = tail.split("\x1f")
+    if half[0] == "r" and len(half) == 6 and half[1].isdigit():
+        rows.append(tail + "\x1f0\x1f\x1f\x1f\x1e")  # read, with no environment: unread by its count
+    return rows, (rows[-1].split("\x1f")[1] if rows else None)
+
 
 def read_msys_identities():
-    """Every Git Bash process by winpid, through one bounded shell, started once more when a hangup ended
-    it. Raises OwnerRefused."""
+    """Every Git Bash process by winpid, through bounded shells. A start a hangup ended is resumed
+    after the last row it printed, keeping its whole rows and the row it died on with no environment,
+    which reads unread; a read that exits 256 on each of `MSYS_STARTS` starts is blind, and so is any
+    other exit at once. Raises OwnerRefused."""
     bash, refusal = resolve_shell()
     if not bash:
         raise OwnerRefused(refusal)
-    argv = [bash, "-c", MSYS_BODY]
-    try:
-        text = run_shell(argv, SHELL_BOUND_S)
-    except OwnerRefused as exc:
-        # The shell has a window before `trap '' HUP`, and what sends the hangup is unknown
-        # (TOOL-aTetheredBrood-19). One more start; a second hangup is blind and names exit 256.
-        if getattr(exc, "exit", None) != HUP_EXIT:
-            raise
-        text = run_shell(argv, SHELL_BOUND_S)
-    return parse_msys_identities(text)
+    kept, after = [], None
+    for _start in range(MSYS_STARTS):
+        argv = [bash, "-c", MSYS_BODY] + (["owner", after] if after else [])
+        try:
+            text = run_shell(argv, SHELL_BOUND_S)
+        except OwnerRefused as exc:
+            # What sends the hangup is unknown (TOOL-aTetheredBrood-19 and -40): a start dies of it
+            # before `trap '' HUP` and part-way through the walk, so a death costs the row it was on.
+            if getattr(exc, "exit", None) != HUP_EXIT:
+                raise
+            rows, last = extract_msys_rows(exc.text)
+            kept += rows
+            after = last or after
+            continue
+        return parse_msys_identities("".join(kept) + text, len(kept))
+    raise OwnerRefused("%s: exit 256 on each of %d starts" % (bash, MSYS_STARTS))
 
 
 def read_posix_stat(proc, pid):

@@ -17878,6 +17878,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "extract_msys_rows",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "extract_narration",
       "kind": "function",
       "file": "tools/runlog/extract.py"
@@ -44719,6 +44724,11 @@
     },
     {
       "id": "test_a_cut_off_process_names_its_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_dead_read_resumes_after_its_last_whole_row",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },

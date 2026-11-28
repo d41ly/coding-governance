@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread
 
-**Status:** INPROGRESS · rev-2 · 2026-11-28 · node a · Tier-2 · base a9dcf939 · streams tooling · order 17 · ratified 2026-11-28
+**Status:** CLOSED · rev-2 · 2026-11-28 · node a · Tier-2 · base a9dcf939 · streams tooling · order 17 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-28-build-TOOL-aTetheredBrood-41-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aTetheredBrood-41-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-41-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-41-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-41-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-41-2-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-41-brief.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-41-brief.md) | research | — |
