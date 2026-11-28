@@ -10,22 +10,22 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 asks-at-landing: TOOL-aTetheredBrood-14=OPEN TOOL-aTetheredBrood-15=OPEN TOOL-aTetheredBrood-16=OPEN TOOL-aTetheredBrood-17=OPEN TOOL-aTetheredBrood-19=OPEN TOOL-aTetheredBrood-20=OPEN TOOL-aTetheredBrood-25=OPEN TOOL-aTetheredBrood-26=OPEN TOOL-aTetheredBrood-27=OPEN TOOL-aTetheredBrood-28=OPEN TOOL-aTetheredBrood-29=OPEN TOOL-aTetheredBrood-30=OPEN TOOL-aTetheredBrood-31=OPEN TOOL-aTetheredBrood-32=OPEN TOOL-aTetheredBrood-33=OPEN TOOL-aTetheredBrood-34=OPEN TOOL-aTetheredBrood-35=OPEN TOOL-aTetheredBrood-36=OPEN TOOL-aTetheredBrood-37=OPEN TOOL-aTetheredBrood-38=OPEN TOOL-aTetheredBrood-39=OPEN
-units-at-landing: TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24
+units-at-landing: TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-42 TOOL-aTetheredBrood-41 TOOL-aTetheredBrood-43
 hold-run: 
-hold-streak: 1 · at 306cbe9c
+hold-streak: 1 · at fe2da6d2
 resume-owed: none · owner
-held-at: 2026-11-27T21:47:45Z
-hold-reason: The close's full bar over the prepared merge ddab0f4e reds OWN on eleven legs, every red OWN by KF3 because the landing's mint touches run-gates.sh. Leak shapes, this build's own leg, goes blind inside every full bar on node a: the Git Bash identity read dies of SIGHUP twice per sweep (ask TOOL-aTetheredBrood-19), though the leg alone, beside another bar and under AC7's load, reads green; landing it now would red every session's bar. The rest are other builds' rows (policy check, ratchet, writing practice), the re-stamp the mint owes, and load timeouts. The owner rules: hold the landing for a research unit on the in-bar SIGHUP sender (recommended), land with the leak shapes leg dark behind a default-off switch, or override the blocking reds.
+held-at: 2026-11-28T06:59:11Z
+hold-reason: Every commit of this run is refused by the scratch-guard's actions.free arm: RUN.md keeps the 11-27 hand-off's hold-code owner-decision after the resume, as the driver intends, and tools/loop/position.py reads hold-code whatever the phase, so the engine answers awaiting an owner decision and the card's pointer reads item none. aAnsweredPark fixes that class and is not on origin/main. Units 41 and 42 are built and green and unit 43 is specced. The owner rules: wait for the position-engine fix or aAnsweredPark to land, or admit this run's commits.
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
-refreshed-at: a9dcf93934410b3fc5856acb59c7137e70071316 · handoff · 0 touching
+refreshed-at: 9dcc07a99dc3aef9b24ffec284285c5edc00181f · handoff · 29 touching
 gates-run: unattended-1795801130993636943-2440765 ddab0f4e
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 33b04d336ee014780ba0672cd9c00933c9bb1dc9
-phase: VERIFYING
+witness: fe2da6d2680e546fc8fecb59a28ad53d6bf71648
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
@@ -239,3 +239,7 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-28T05:37:52Z brief · item TOOL-aTetheredBrood-41 · reason a64a861cc321 memory/builds/aTetheredBrood/prompts/2026-11-28-prompt-TOOL-aTetheredBrood-41-2-builder.md
 
 2026-11-28T06:16:43Z rescope · item add TOOL-aTetheredBrood-43 · reason the review of units 41 and 42, round 1, CONVERGED: item 1 (medium) no arm reaches the resume's keep-the-old-point branch, items 2 and 3 (lows) the blind line's figures and two clauses no cut removes; batched into one unit
+
+2026-11-28T06:59:29Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aTetheredBrood && bash tools/push-main.sh --land --slug aTetheredBrood && bash tools/unattended/unattended.sh --settle aTetheredBrood
+
+2026-11-28T06:59:29Z hold · item owner-decision · reason until owner · reaped 5e41eb7f · resume none(owner)
