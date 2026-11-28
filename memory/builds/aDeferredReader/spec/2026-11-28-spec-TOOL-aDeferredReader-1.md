@@ -1,13 +1,16 @@
 # TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED
 
-**Status:** INPROGRESS · rev-1 · 2026-11-28 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1
+**Status:** INPROGRESS · rev-2 · 2026-11-28 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-1-spec-writer.md) | log | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-2-builder.md) | log | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-3-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-3-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-brief.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-brief.md) | research | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -63,11 +66,25 @@ summary line. The finding comes back as soon as any carrying spec has another st
   shows its printed line in a bare fence, says that the carriers are read from the working tree, and
   says what brings the finding back. The `**To clear it,**` bullet gains the deferred spec as a state
   that already clears it. Observed by AC5.
-- **S5** — `tools/policy/README.md` changes in two places. The `arm_reader_coverage` row of its
-  `Each arm in an adopter` table (`tools/policy/README.md@c8887f40:558`) names the carriers read in its
-  reads cell and the disposition in its reds cell. The declared-disposition paragraph
-  (`tools/policy/README.md@c8887f40:636`) gains one paragraph on the deferred disposition. Observed by
-  AC5.
+- **S5** — `tools/policy/README.md` changes in two places:
+  - The `arm_reader_coverage` row of the `## The arms` table (`tools/policy/README.md@c8887f40:558`),
+    whose columns are `| Arm | Reads | Finds |`. Its `Reads` cell gains the carrier read: for an owner
+    with an unread, undeclared key, the status headers and `**Carries:** node:policy-key.<key>` lines
+    of its tracked specs in the working tree, read with the memory-tree kit's `design_lib`
+    (`read_key_carriers`). Its `Finds` cell narrows the no-reader finding to a key that no tracked spec
+    of its owner carries, or that has a carrier whose status is not `DEFERRED`. It also says that a key
+    whose every carrier is `DEFERRED` prints a disposition line holding `every spec carrying it is
+    DEFERRED`, not a finding.
+  - The declared-disposition paragraph (`tools/policy/README.md@c8887f40:636`) gains one paragraph on
+    the deferred disposition.
+
+  The `arm_reader_coverage` row of `## Each arm in an adopter` (`tools/policy/README.md@c8887f40:964`)
+  does not change. Its cells are `In an adopter it grades` and `When its subject is absent`. The
+  disposition changes neither. The graded population is still each key whose owner build has landed
+  in the target, because the disposition only acts on a key that is already graded. The absent
+  subject is still announced `not graded`: an owner folder the target lacks never lands, so no
+  carrier is ever read. A `design_lib` that does not resolve is the memory-tree kit not resolving,
+  which the row's last clause already names as a finding. Observed by AC5.
 
 ## 3. Non-goals (OUT)
 
@@ -334,8 +351,13 @@ cannot add a finding: no key that passes today can red after it.
   at least one line in each file. In `help/policy.md` that line sits between the
   `## Every key whose build has landed has a reader` heading and `## Who may change the policy file`,
   inside a bare fence. The bullet holding it names the working tree and what brings the finding back.
-  Red when: the page or the README does not name the line, or the page puts it in a `bash`, `sh` or
-  `console` fence, which the `help page commands` leg would run.
+  `grep -n "^| \`arm_reader_coverage\` |" tools/policy/README.md` prints two rows. The first sits under
+  `## The arms`, and its line holds `every spec carrying it is DEFERRED` and `**Carries:**`. The second
+  sits under `## Each arm in an adopter` and is byte-equal to the base's line,
+  `tools/policy/README.md@c8887f40:964`, the README blob at `9dcc07a99`.
+  Red when: the page or the README does not name the line, the page puts it in a `bash`, `sh` or
+  `console` fence, which the `help page commands` leg would run, or the change lands in the adopter
+  table's row instead of `## The arms`.
 
 ## 7. Gates
 
@@ -350,6 +372,11 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-11-28 · initial draft.
+- rev-2 · 2026-11-28 · S5 · AC5 · S5's first bullet named the `Each arm in an adopter` table and a
+  reds cell, while its pin `@c8887f40:558` holds the `## The arms` row, with `Reads` and `Finds`
+  cells. It now names that row and its two cells and says what each gains. It also states that the
+  adopter-table row at `:964` does not change, and why. AC5 observes both rows. Raised by the builder
+  in `2026-11-28-prompt-TOOL-aDeferredReader-1-revision`.
 
 ## 10. Reuse audit
 
