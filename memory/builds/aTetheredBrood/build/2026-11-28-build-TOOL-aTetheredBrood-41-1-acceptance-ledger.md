@@ -12,9 +12,11 @@ the scratchpad and the live session's CLAUDE_* and PROCMON_* names scrubbed; eve
 ran inside `run_shell`'s kill-on-close job.
 OWED AT THE CLOSE, by the main loop: AC1 to AC5 as the spec words them, through `broken` and the arm
 `test_a_dead_read_resumes_after_its_last_whole_row` with the moved want of
-`test_a_shell_read_survives_sighup`; the `process-monitor census selftest`, `leak shapes (every
-leftover ends within its bound)`, `codebase-map coverage + freshness`, `recall floor` and `recall floor
-arms` legs; and both `New arm:` lines' RED-first.
+`test_a_shell_read_survives_sighup`; the legs
+`process-monitor census selftest`,
+`leak shapes (every leftover ends within its bound)`,
+`codebase-map coverage + freshness`, `recall floor` and `recall floor arms`;
+and both `New arm:` lines' RED-first.
 
 **Evidences:** TOOL-aTetheredBrood-41
 - AC1, probed at the reader — the landed code: `none` read 1 start and every walked row present (21 rows, PINNED, node a); `once` read 2 starts, the died-on row `(0, None, None, [], <its msys pid>)`, every row of start 2 sorting after it, every row present; `every` read `exit 256 on each of 6 starts`, 6 starts, each walking three rows after the row the start before died on. A hangup before the trap on every start read `('exit 256 on each of 6 starts', 6)`, on the first alone `(True, 2)`, TERM `('exit 3840', 1)`.
