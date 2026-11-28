@@ -34203,6 +34203,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "render_waiver_row",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
+    },
+    {
       "id": "render_wall",
       "kind": "function",
       "file": "tools/roles/handoff.py"
