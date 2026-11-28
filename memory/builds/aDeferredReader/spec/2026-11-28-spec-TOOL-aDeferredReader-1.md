@@ -22,6 +22,7 @@
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-revision-3.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision-3.md) | research | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-revision-4.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision-4.md) | research | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md) | research | — |
+| [2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md](../reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
