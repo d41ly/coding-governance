@@ -471,7 +471,8 @@ def test_remedy_paths_are_real(tmp: Path):
                 GIT_CONFIG_NOSYSTEM="1", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
                 GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
     for a in (("init", "-q"), ("add", "-A"), ("commit", "-qm", "e2e fixture", "--no-verify")):
-        g = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True, env=genv)
+        g = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=genv)
         assert g.returncode == 0, f"git {' '.join(a)}: {g.stderr.strip()[:200]}"
 
     def run(*args: str) -> subprocess.CompletedProcess:
