@@ -2,7 +2,6 @@
 slug: aHeldSuite
 opened: 2026-11-28
 ids: TOOL-aHeldSuite-1
-status: OPEN
 ---
 
 # aHeldSuite — the codebase-map and drift-audit held self-tests green again
@@ -44,25 +43,31 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-11-28 · streams tooling
+**Build status:** SPECCED · 1 unit(s) · node a · opened 2026-11-28 · streams tooling
 ids TOOL-aHeldSuite-1
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause](spec/2026-11-28-spec-TOOL-aHeldSuite-1.md) | 1 | 1 | SPECCED | rev-1 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 1 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aHeldSuite-1.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aHeldSuite-1` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -74,6 +79,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| the units | the units table above |
 | briefs | `2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md` |
 | card ref | `refs/gov/builds/aHeldSuite/card` |
 <!-- /gen:build-routes -->
