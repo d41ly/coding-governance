@@ -107,7 +107,7 @@ this unit fix it or file it?"
 
 ### brief:items
 
-1. `tools/codebase-map/map_lib.py:53` takes its kit dir through `os.path.abspath`, never `resolve()`. Caused by 3b9d71f75.
+1. `tools/codebase-map/map_lib.py@50f0bb52:53` takes its kit dir through `os.path.abspath`, never `resolve()`. Caused by 3b9d71f75.
 2. The codebase-map e2e fixture copies the memory-tree kit and the gate-template stub kit carries a `coverage_join.py`
    stub. Caused by 9cb93347d.
 3. The codebase-map baseline arm asserts `compared at upstream/main tip`. Caused by 3a7a51471.
@@ -137,5 +137,5 @@ memory/builds/aHeldSuite/spec/2026-11-28-spec-TOOL-aHeldSuite-1.md
 
 ### task:reuse
 
-each fix reuses the seam already in the file: the memory-tree copy test_shell_layer's fixture makes (selftest.py:2636), the ledger row form memory/project/trace-waiver.txt carries, build_records.py new red-fix for the records.
+each fix reuses the seam already in the file: the memory-tree copy test_shell_layer's fixture makes (tools/codebase-map/selftest.py@6bfe7f23:2636), the ledger row form memory/project/trace-waiver.txt carries, build_records.py new red-fix for the records.
 [/memory/builds/aHeldSuite/prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md]

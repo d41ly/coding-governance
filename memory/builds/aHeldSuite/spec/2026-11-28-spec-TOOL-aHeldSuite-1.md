@@ -6,12 +6,14 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-28-build-TOOL-aHeldSuite-1-red-fix-1.md](../build/2026-11-28-build-TOOL-aHeldSuite-1-red-fix-1.md) | red-fix | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-2-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-2-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-3-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-3-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md) | research | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-divergence.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-divergence.md) | research | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-fix.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-fix.md) | research | — |
+| [2026-11-28-prompt-TOOL-aHeldSuite-1-pins.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-pins.md) | research | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-revision.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->

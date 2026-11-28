@@ -125,7 +125,7 @@ first, then green with the fix.
    `git init -q`, `git add -A`, `git commit -qm "e2e fixture" --no-verify`, under an env with `GIT_CONFIG_GLOBAL`
    set to `os.devnull`, `GIT_CONFIG_NOSYSTEM=1` and author and committer names and emails set. Red at HEAD:
    `map_lib.MapError: --seed-baseline: no HEAD: fatal: not a git repository ..., so the seeded rows have no sha to
-   carry` (`tools/codebase-map/gen_map.py:168`). Caused by 3a7a51471 (TOOL-dWitnessedBar-16), which made
+   carry` (`tools/codebase-map/gen_map.py@4f3a12aa:168`). Caused by 3a7a51471 (TOOL-dWitnessedBar-16), which made
    `--seed-baseline` read HEAD's sha; masked until item 2 by the coverage_join red at the same arm. Leg
    `codebase-map kit selftest`, record under `memory/builds/dWitnessedBar/build/`, unit TOOL-dWitnessedBar-16.
 6. `tools/drift-audit/selftest.py#test_source_cited_ids`: the arm "citations: the report returns in a tree with
@@ -163,7 +163,7 @@ memory/builds/aHeldSuite/spec/2026-11-28-spec-TOOL-aHeldSuite-1.md
 
 ### task:reuse
 
-each fix reuses the seam already in the file: the memory-tree copy test_shell_layer's fixture makes (selftest.py:2636), the ledger row form memory/project/trace-waiver.txt carries, build_records.py new red-fix for the records.
+each fix reuses the seam already in the file: the memory-tree copy test_shell_layer's fixture makes (tools/codebase-map/selftest.py@6bfe7f23:2636), the ledger row form memory/project/trace-waiver.txt carries, build_records.py new red-fix for the records.
 
 ### card:route
 

@@ -52,7 +52,7 @@ ids TOOL-aHeldSuite-1
 | [TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause](spec/2026-11-28-spec-TOOL-aHeldSuite-1.md) | 1 | 1 | CLOSED | rev-4 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 7 bound to this build, across 2 record folder(s).
+Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,6 +80,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-28-prompt-TOOL-aHeldSuite-1-revision.md`, `2026-11-28-prompt-TOOL-aHeldSuite-1-fix.md` and 5 more under prompts/ |
+| briefs | `2026-11-28-prompt-TOOL-aHeldSuite-1-revision.md`, `2026-11-28-prompt-TOOL-aHeldSuite-1-pins.md` and 6 more under prompts/ |
+| red-fix | `2026-11-28-build-TOOL-aHeldSuite-1-red-fix-1.md` |
 | card ref | `refs/gov/builds/aHeldSuite/card` |
 <!-- /gen:build-routes -->

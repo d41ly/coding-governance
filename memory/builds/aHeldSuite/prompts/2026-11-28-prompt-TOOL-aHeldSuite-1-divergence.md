@@ -17,7 +17,7 @@ record commits' pre-commit render regenerates — `memory/LIVE.md`, each causing
 unit's spec's generated `gen:spec-records` block — and §3's Non-goal on the causing specs exempts that generated block.
 (3) Each record's `--rerun` is the builder's own code probe of that item and its result, because check 31 under
 `--staged` refuses a fix commit whose record is not the next commit, so the records cannot wait for the close; the
-AC1 to AC4 arm probes stay the close's. Also state that a record commit's pre-commit hook can run past 120 s, so it
+AC1 to AC4 arm probes stay the close's. Also state that a record commit's pre-commit hook can run past 120 s (PINNED, 2026-11-28), so it
 is run with a longer bound rather than killed.
 
 The builder's why, verbatim:
@@ -38,7 +38,7 @@ I probed this through `read_rows(path, 2)`:
 (3) §4 "The commits and their records" says each record's `--rerun` is the AC1 to AC4 probe line. Those probes call selftest arms by name, which is a slice of a suite and refused in a builder pass. So the spec has to either let the builder's own code probe serve as the rerun, or move the record writing to the close.
 
 ### Items
-1. `tools/codebase-map/map_lib.py:53` takes its kit dir through `os.path.abspath`, never `resolve()`. Caused by 3b9d71f75.
+1. `tools/codebase-map/map_lib.py@50f0bb52:53` takes its kit dir through `os.path.abspath`, never `resolve()`. Caused by 3b9d71f75.
 2. The codebase-map e2e fixture copies the memory-tree kit and the gate-template stub kit carries a `coverage_join.py`
    stub. Caused by 9cb93347d.
 3. The codebase-map baseline arm asserts `compared at upstream/main tip`. Caused by 3a7a51471.

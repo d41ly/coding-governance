@@ -27,7 +27,7 @@ quoted below; the owner answered this session's READY card directly.
 red fixed at the commit that caused it.
 
 ### Items
-1. `tools/codebase-map/map_lib.py:53` takes its kit dir through `os.path.abspath`, never `resolve()` — the kit's
+1. `tools/codebase-map/map_lib.py@50f0bb52:53` takes its kit dir through `os.path.abspath`, never `resolve()` — the kit's
    own lint arm "kit commits to abspath, never resolve()" reds on it. Caused by 3b9d71f75, TOOL-dTotalRecall-13's red fix.
 2. `tools/codebase-map/selftest.py`: the e2e fixture of "printed remedies name real paths" copies the memory-tree
    kit beside the map kit, as `test_shell_layer`'s fixture already does, and the stub kit of "gate template finds the
@@ -55,7 +55,7 @@ No change to `coverage_join.py`, `legacy_ledger.py`, `compare_base.py` or `drift
 held suite, no landing without the owner's explicit ask.
 
 ### Limitations
-Each fix commit fits the inline lane's limits (at most 3 paths and 69 lines under `ROUTED_PATHS`, no spec path, no
+Each fix commit fits the inline lane's limits (at most 3 paths and 69 lines under `ROUTED_PATHS` (PINNED, 2026-11-28), no spec path, no
 added path) and carries `Red-fix: <leg>`, so each owes one red-fix record, filed under the causing unit's build.
 
 ### Reuse
