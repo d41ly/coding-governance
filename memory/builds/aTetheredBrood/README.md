@@ -66,7 +66,7 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 20 unit(s) · node a · opened 2026-11-25 · streams tooling
+**Build status:** INPROGRESS · 20 unit(s) · node a · opened 2026-11-25 · streams tooling
 ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
 ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-25
 ids TOOL-aTetheredBrood-26 TOOL-aTetheredBrood-27 TOOL-aTetheredBrood-28 TOOL-aTetheredBrood-29 TOOL-aTetheredBrood-30 TOOL-aTetheredBrood-31 TOOL-aTetheredBrood-32 TOOL-aTetheredBrood-33 TOOL-aTetheredBrood-34 TOOL-aTetheredBrood-35 TOOL-aTetheredBrood-36 TOOL-aTetheredBrood-37
@@ -94,7 +94,7 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aT
 | [TOOL-aTetheredBrood-23 — the nohup shape judges the member its exec handed on to](spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md) | 14 | 1 | CLOSED | rev-2 | 2026-11-27 |
 | [TOOL-aTetheredBrood-24 — an empty hand is not re-taken, and every guard, filter and bound of the re-take has a row that fails without it](spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md) | 15 | 1 | CLOSED | rev-1 | 2026-11-27 |
 | [TOOL-aTetheredBrood-42 — each run of the leak shapes pool makes a top directory of its own](spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md) | 16 | 1 | CLOSED | rev-1 | 2026-11-28 |
-| [TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread](spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md) | 17 | 2 | SPECCED | rev-2 | 2026-11-28 |
+| [TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread](spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md) | 17 | 2 | INPROGRESS | rev-2 | 2026-11-28 |
 <!-- /gen:build-units -->
 
 Records: 152 bound to this build, across 4 record folder(s).

@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread
 
-**Status:** SPECCED · rev-2 · 2026-11-28 · node a · Tier-2 · base a9dcf939 · streams tooling · order 17 · ratified 2026-11-28
+**Status:** INPROGRESS · rev-2 · 2026-11-28 · node a · Tier-2 · base a9dcf939 · streams tooling · order 17 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
