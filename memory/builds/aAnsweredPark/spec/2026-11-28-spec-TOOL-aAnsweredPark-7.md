@@ -1,6 +1,6 @@
 # TOOL-aAnsweredPark-7 — the lander's build fence reads a unit-id scope as the build it names
 
-**Status:** SPECCED · rev-1 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 3
+**Status:** INPROGRESS · rev-1 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
