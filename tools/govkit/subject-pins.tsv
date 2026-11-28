@@ -85,6 +85,7 @@ kit version markers	repo	declarations
 kit-placeholders self-test	kit	selftests
 kit/dogfood doc parity	repo	declarations
 layer dependencies (the core never depends on an expansion)	repo	declarations
+leak shapes (every leftover ends within its bound)	repo	product
 leg ceilings clear their evidenced maximum	repo	declarations
 leg-factory selftest	kit	selftests
 lexicon naming predicates	repo	declarations

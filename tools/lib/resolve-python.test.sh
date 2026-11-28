@@ -445,6 +445,7 @@ hold_predicate|$ROOT/$RUNGATES_DIR/held_halves.py|$RUNGATES_DIR/held_halves
 selection_row|$ROOT/$RUNGATES_DIR/verdict_flow.py|$RUNGATES_DIR/verdict_flow
 gov_ref_sh|$ROOT/$KIT_REL/gov-ref.sh|$KIT_REL/gov-ref
 gov_feed_sh|$ROOT/$KIT_REL/gov-feed.sh|$KIT_REL/gov-feed
+launcher_owner_sh|$ROOT/$KIT_REL/launcher-owner.sh|$KIT_REL/launcher-owner
 home_graded_py|$ROOT/$KIT_REL/home_graded.py|$KIT_REL/home_graded
 extract_code|$ROOT/$KIT_REL/extract_code.py|$KIT_REL/extract_code
 invocation_segments|$ROOT/$KIT_REL/invocation_segments.py|$KIT_REL/invocation_segments
@@ -544,6 +545,7 @@ owned_work_sh|$ROOT/$KIT_REL/owned-scratch.sh|$KIT_REL/owned-scratch
 # gov_ref_sh (TOOL-dPlacedRequest-11 S1, S2) is the one compare-and-swap writer of a governance ref
 # and its parented commit: the unattended driver's claim write and post-merge's bar-red ref each carry
 # it inline, and part 2p below holds the canonical to its failed-build contract.
+# launcher_owner_sh (TOOL-aTetheredBrood-5 S1) is a launcher's registration as an owner: the lander, the pre-push hook and post-merge each carry it inline.
 # extract_code (TOOL-dTotalRecall-13 S3) is the shared extraction primitive: the definition extractors,
 # their tokenizers, the state reader, the map's identifier lexer and the range extractor
 # (TOOL-dTotalRecall-8). The lexicon kit's, the codebase-map kit's and the playbook kit's extract_code.py

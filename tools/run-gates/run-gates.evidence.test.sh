@@ -316,7 +316,9 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=317
+FLOOR_ASSERTIONS=320
+# RAISED 317 -> 320 by TOOL-aTetheredBrood-5 on 2026-11-25: the post-merge bar's owner, its control and the
+# option's refusal, one assertion each. Counted one per `ok … || nope` pair; this pass runs no suite.
 # RAISED 316 -> 317 by TOOL-dWitnessedBar-67 on 2026-11-21: the runner's record reader over an unterminated
 # last line, one assertion. Counted one per `ok … || nope` pair; this pass runs no suite.
 # RAISED 314 -> 316 by TOOL-dWitnessedBar-65 on 2026-11-21: the runner's record reader over a CRLF verdict
@@ -3183,6 +3185,33 @@ pm_rc=$(PM_X="GATE_SELECTION=$PM_T/planted-selection GATE_BASE_FROM=inherited" r
   && grep -q 'not honoured from the environment:.* GATE_BASE_FROM' "$PM_OUT" \
   && ok "TOOL-dWitnessedBar-60 AC3 an inherited GATE_SELECTION and GATE_BASE_FROM are named as not honoured and the declared bar sees neither" \
   || { nope "TOOL-dWitnessedBar-60 AC3 post-merge's bar inherited GATE_SELECTION or GATE_BASE_FROM, or ran no bar (rc=$pm_rc)"; print_pm_out; }
+
+# TOOL-aTetheredBrood-5 AC4 — with --owner the script registers itself as a DETACHED owner and its bar
+# inherits the chain; a stub `tether.py` logs its call and prints the inherited chain with one element
+# more. With no --owner nothing is called, and --owner with one value is refused. Red with the option
+# dropped from the start, which leaves the log absent, or with --detached not passed. WHAT THIS DOES NOT
+# CHECK: the real kit's record, or that the lander passes the option, which the lander's own suite reads.
+printf '%s\n' 'import os' \
+  'import sys' \
+  'argv = sys.argv[1:]' \
+  'with open(os.environ["PM_LO"], "a", encoding="utf-8") as fh:' \
+  '    fh.write(" ".join(argv) + "\n")' \
+  'print("%s;%s:%s:7" % (os.environ["PROCMON_OWNERS"], argv[argv.index("--launcher") + 1], argv[argv.index("--pid") + 1]))' > "$PM_T/tether.py"
+rm -f "$PM_PROBE"; pm_py=$(type -P "$DC_PY")
+pm_rc=$(PM_X="PROCMON_OWNERS=call:4:5 PM_LO=$PM_T/lo" run_pm "$pm_c4" --owner "$pm_py" "$PM_T/tether.py")
+[ "$pm_rc" = 0 ] && grep -qE '^PROCMON_OWNERS=call:4:5;post-merge:[0-9]+:7$' "$PM_PROBE" 2>/dev/null \
+  && [ "$(grep -c . "$PM_T/lo" 2>/dev/null)" = 1 ] && grep -q ' --launcher post-merge --pid [0-9]* --detached$' "$PM_T/lo" \
+  && ok "TOOL-aTetheredBrood-5 AC4 --owner registers a detached post-merge owner once, and the bar inherits the chain" \
+  || { nope "TOOL-aTetheredBrood-5 AC4 the post-merge bar was not registered or did not inherit it (rc=$pm_rc, log $PM_T/lo)"; print_pm_out; }
+rm -f "$PM_PROBE" "$PM_T/lo"
+pm_rc=$(PM_X="PROCMON_OWNERS=call:4:5 PM_LO=$PM_T/lo" run_pm "$pm_c4")
+[ "$pm_rc" = 0 ] && grep -qx 'PROCMON_OWNERS=call:4:5' "$PM_PROBE" 2>/dev/null && [ ! -e "$PM_T/lo" ] \
+  && ok "TOOL-aTetheredBrood-5 AC4 with no --owner nothing is registered and the bar inherits the chain it was handed" \
+  || { nope "TOOL-aTetheredBrood-5 AC4 a start with no --owner registered, or moved the chain (rc=$pm_rc)"; print_pm_out; }
+pm_rc=$(run_pm "$pm_c4" --owner "$pm_py")
+[ "$pm_rc" = 2 ] && grep -q 'REFUSING — --owner needs' "$PM_OUT" && grep -q 'post-merge: usage:' "$PM_OUT" \
+  && ok "TOOL-aTetheredBrood-5 AC4 --owner with one value exits 2 with a usage line" \
+  || { nope "TOOL-aTetheredBrood-5 AC4 --owner with one value did not refuse (rc=$pm_rc)"; print_pm_out; }
 
 # AC6 — a remote that rejects the ref fails the publication, loudly, and the record still lands.
 printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/gov/*) echo "no gov refs here"; exit 1 ;; esac; done\nexit 0\n' \

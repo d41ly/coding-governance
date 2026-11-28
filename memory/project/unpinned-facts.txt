@@ -15125,3 +15125,10 @@ memory/map/features/row-grammar.md	137 rows	1	9e21ac760dc0a43d6ed007396922722cce
 memory/map/features/runlog.md	100,000 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/features/unattended-mandate.md	2 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md	20 s	1	934e2fd27bdd80211979ba62eea3ae61bcd94020	widened:2026-11-27-build-TOOL-aTetheredBrood-23-widen-13
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	180 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	20 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	53 rows	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	600 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md	300 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-42-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md	600 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-42-widen-15

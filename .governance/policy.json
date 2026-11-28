@@ -2,8 +2,8 @@
   "catalogue_blob": "45c69b19f423bc9b688e9e5c4ed980b723f00700",
   "keys": {
     "actions.free": {
-      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
-      "source": "default",
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
       "value": "read-only-probes"
     },
     "annotations.delivery": {
@@ -1349,5 +1349,5 @@
     ".governance/instructions.toml": "6b3049c9cc983619025574c23e5146d330901c22",
     "tools/policy/presets.toml": "d1bf02e57fe9e8f52c3976f2967fc6e345be60cc"
   },
-  "policy_blob": "1475a5e4ad9d506b5c6084c239bc4bfd0783d60d"
+  "policy_blob": "870f631f049b3737c90d600a617c204a36971c61"
 }

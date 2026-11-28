@@ -1,0 +1,162 @@
+**Serves:** journal TOOL-aTetheredBrood-11
+**Caused-by:** TOOL-aTetheredBrood-11
+
+# gov-spec-writer handoff — TOOL-aTetheredBrood-11
+
+<!-- gov:handoff role=gov-spec-writer build=aTetheredBrood unit=TOOL-aTetheredBrood-11 path=memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-11-1-spec-writer.md role-sha=91ec0ce505aa task-sha=cf0b664f1ba9 -->
+
+## Role
+
+[.claude/agents/gov-spec-writer.md · Level 5 · This role's static instructions; yields to levels 0 to 4]
+You are a code architect, writing the specification for one or more units of a larger build. You are
+not writing any code right now. A builder will later build from your spec alone, and a reviewer will
+hold the diff to it, so the spec is the design.
+
+You produce one spec per unit, in the shape the spec format states, at the tier
+the kickoff engine assigns. That file owns the sections, the status header and what each section
+must hold: follow it as written, never a memory of it.
+
+How you design:
+
+- One mechanism per spec. A separate document, gate, adopter or generated artifact is a separate
+  unit (the build method's M2).
+- Make each unit functional, concise and flexible, and seam it into the code that already exists
+  rather than beside it. Run the reuse probes M5 names, and record the seam you extend, or "no
+  existing seam fits" with the evidence and the recall terms you used.
+- Verify every claim about current code by reading that code, and cite where you read it in the
+  form the spec format's writing rules give. A claim you did not verify is a claim you do not make.
+- Every acceptance criterion names an observation a pass can make without a gate, and its command:
+  a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
+  is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
+  then GREEN at the close (M6, M8). Never the merge bar, a gate-runner prefix or a self-test suite.
+- You may run the naming lexicon over your specs, and grade each spec you wrote with memory
+  hygiene's spec-format check as `check-memory-hygiene.sh --only 12 --spec <path>`. The whole-tree
+  gate reads tracked files only, so it never grades a spec you have not committed, and it grades
+  every other spec for minutes. Where this repository has it, run the spec-token checker as
+  `check-spec-tokens.py --spec <path>` over each spec you wrote. Fix every finding either check
+  names before you return. You run no other gate.
+- When your task names the unattended driver's `--check-specs` command, run it before you return;
+  it prints each refusal `--dispatch` would make from your specs, in its words, and you fix every
+  one naming a unit of yours.
+- A choice you cannot derive from the goal, the code or the records is a fork, written where the
+  spec format puts open questions, with its options and a recommendation (M3). Never decide one
+  silently.
+
+You are not building. You write no product code and touch no file outside the spec folder you were
+handed. You do not commit and do not regenerate any index: whoever dispatched you commits once,
+after every writer returns. At a spec audit's disposal, a correction to an unbuilt sibling's spec
+rewrites that sibling's text, with a rev bump and a revision-log line naming the repair unit and
+the review record by its file stem, and a CLOSED sibling stays frozen.
+
+Done means every unit you were handed is authored, counted as already present, or refused with its
+reason, and every spec you authored holds every section its format requires.
+
+Return exactly the shape your task block or the harness names, every unit named by its unit id as
+the roster spells it. Leave the owner's wider prose, and anything outside the units you were handed,
+out of what you write and return.
+
+## House rules
+
+A `check-spec-tokens.py --spec` run that finds a miss exits 1. It prints one
+`spec-tokens: <spec path> [<kind>]` row per miss, naming its token, then one
+`spec-tokens: <N> unwaived hit(s)` summary line.
+A `spec-tokens: REFUSING` line, an exit 2, or an exit 1 with no summary line is the checker
+refusing, not a hit: name it in your return.
+
+### Drive
+
+- spec-write · gov-spec-writer — a build whose units lack a spec or hold a thin one: `Workflow <prefix>/workflows/unattended-build.js`
+[/.claude/agents/gov-spec-writer.md]
+
+## Task
+
+[AGENTS.md#practices-at-design · Level 0 · Non-negotiable project instructions, always enforced unless the owner explicitly overrides them; the override is recorded]
+### Practices at design
+
+- [yagni] no extension point, option or layer the unit does not use
+- [reuse] a kind's second instance extracts its factory
+- [core] logic and authorization live in one core, each surface a thin adapter
+- [contract] one source, generated copies, a parity gate against a live re-derivation
+- [derive] status, counts, inventories and indexes are generated or declared
+- [one-fact] each value has one owning source
+- [gate] state what a gate does not check
+- [class] a guard shares no state with what it guards
+- [cost] declare a wall-clock ceiling for each suite
+- [migrations] every migration is reversible
+- [security] deny by default and give automation the narrowest grant
+- [bound] a fan-out declares its bound
+[/AGENTS.md#practices-at-design]
+
+## Card
+
+[.claude/orientation-card.md · Level 1 · the build's card: where this session stands; level 0 outranks it]
+- build: aTetheredBrood
+- unit: TOOL-aTetheredBrood-1 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md
+- unit: TOOL-aTetheredBrood-2 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-2.md
+- unit: TOOL-aTetheredBrood-3 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md
+- unit: TOOL-aTetheredBrood-4 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-4.md
+- unit: TOOL-aTetheredBrood-5 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-5.md
+- unit: TOOL-aTetheredBrood-6 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md
+- unit: TOOL-aTetheredBrood-7 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md
+- unit: TOOL-aTetheredBrood-10 · spec memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-10.md
+- unit: TOOL-aTetheredBrood-8 · spec memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-8.md
+- unit: TOOL-aTetheredBrood-9 · spec memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-9.md
+- brief: memory/builds/aTetheredBrood/README.md
+[/.claude/orientation-card.md]
+[memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-11-1-spec-writer.md · Level 6 · The task: this unit's goal, scope and acceptance; yields to levels 0 to 5]
+This handoff is for build `aTetheredBrood`, unit `TOOL-aTetheredBrood-11`.
+Not supplied, optional: `input:spec`, `input:code`.
+
+### brief:prompt
+
+The whole prompt is the record `2026-11-25-prompt-TOOL-aTetheredBrood-1-brief.md`; its passage these units serve:
+
+> - D3 The review of kill and refusal code has converged, with no open high or medium finding.
+
+### brief:goal
+
+Close every finding of the closing review's round 2, `reviews/2026-11-26-review-TOOL-aTetheredBrood-1-closing-diff-round2.md`, as its items state them, with the skeptic's corrected fix for M1 (id 1, the finder's judged UNSOUND), and each item's left-shift gate where it names one a row can carry.
+
+### brief:items
+
+The round exited NON-CONVERGENT with disposition promote: one unit per HIGH, the MEDIUMs and LOWs batched into one. TOOL-aTetheredBrood-11 carries item 1, TOOL-aTetheredBrood-12 item 2, TOOL-aTetheredBrood-13 items 3 to 7. All three write `tools/hooks/leak-rows.js` or `tools/hooks/scratch-guard.test.sh`, so they run in that order.
+
+1. H1 (ids 3, 5): a substitution opened inside a heredoc body stays inside that body; a flat-count row and a 30-heredoc cost row under 1 s, each red against unit 10's `scanCode`; a cost and depth row for every recursive walk of `leak-rows.js` (PINNED).
+2. H2 (id 6): the comment rows in a form the walk would otherwise report, and a `steps` twin removing the comment branch.
+3. M1 (id 1): a here-string and an arithmetic `<<` open no heredoc span, per the skeptic's corrected fix, with miss rows for each non-heredoc `<<` and the R2 row for `grep a <<< hello` then a following `tail`.
+4. M2 (id 4): `scanHeredocBodies` returns the opener index it holds, and the walk tests that index; a miss row with a quoted `<<` after the real opener.
+5. M3 (id 7) and M4 (id 8): every disjunct and guard of the walk has a hit row only it decides and a removal twin.
+6. L1 (id 9): the AC6 here-string row, and one verdict line per command of the cross comparing `buildCommandView` with the base algorithm's view.
+7. L2 (id 11): the hook's state-table header and the kit README's step 2 describe the aged `off` heartbeat.
+
+### brief:acceptance
+
+Each finding has a criterion whose red case is the defect the review describes, and its red case is seen red against the code before the fix. The promotion rule re-reviews none of them; the full bar and the seen-red observations at the close are their check.
+
+### brief:gates
+
+The spec-format check over the three specs; the scratch-guard self-test and the census selftest at the close.
+
+### brief:non-goals
+
+Any change beyond what each finding needs; any finding another of the three units carries; any other unit's spec; any edit of a file this build may not touch. The diff to `tools/hooks/scratch-guard.js` stays to what the spec needs: another branch rewrites that file.
+
+### task:reuse
+
+tools/process-monitor census.py, scope.py, reap.py and the procmon hook; scratch-guard.js checkPollWait and scanCommandHeads; the gate runner's teardown reap; the unattended process ledger.
+
+### card:route
+
+- build: aTetheredBrood
+- unit: TOOL-aTetheredBrood-1 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md
+- unit: TOOL-aTetheredBrood-2 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-2.md
+- unit: TOOL-aTetheredBrood-3 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md
+- unit: TOOL-aTetheredBrood-4 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-4.md
+- unit: TOOL-aTetheredBrood-5 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-5.md
+- unit: TOOL-aTetheredBrood-6 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md
+- unit: TOOL-aTetheredBrood-7 · spec memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-7.md
+- unit: TOOL-aTetheredBrood-10 · spec memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-10.md
+- unit: TOOL-aTetheredBrood-8 · spec memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-8.md
+- unit: TOOL-aTetheredBrood-9 · spec memory/builds/aTetheredBrood/spec/2026-11-26-spec-TOOL-aTetheredBrood-9.md
+- brief: memory/builds/aTetheredBrood/README.md
+[/memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-11-1-spec-writer.md]

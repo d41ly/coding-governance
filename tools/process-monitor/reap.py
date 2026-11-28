@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """reap.py — kill a tree and PROVE each member died.
 
-gov:kit process-monitor@0.26
+gov:kit process-monitor@0.28
 
 Contract: memory/builds/aReapedSpinner/spec/2026-09-08-spec-TOOL-aReapedSpinner-4.md
 
@@ -412,8 +412,8 @@ def render_sweep(graded, reports, counts):
     for rep in reports:
         out.append(rep["refused"] if "refused" in rep else render_kill(rep))
     out.append("reap: mode %(mode)s%(dry)s · %(targets)d target(s) · %(killed)d killed · "
-               "%(survivors)d survivor(s) · %(unattributable)d unattributable row(s) this kit "
-               "cannot see" % dict(counts, dry=" (DRY RUN)" if counts["dry_run"] else ""))
+               "%(survivors)d survivor(s) · %(unattributable)d unattributable row(s), in no declared "
+               "root's tree and with no live parent" % dict(counts, dry=" (DRY RUN)" if counts["dry_run"] else ""))
     return "\n".join(out)
 
 

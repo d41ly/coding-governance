@@ -121,6 +121,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-09-08-review-TOOL-aReapedSpinner-1-spec-audit-round3.md` (BLOCKED), `2026-09-08-review-TOOL-aReapedSpinner-1-spec-audit-round2.md` (BLOCKED) and 3 more under reviews/ |
 | research | `2026-09-08-build-TOOL-aReapedSpinner-4-signal-namespace-measured.md`, `2026-09-08-build-TOOL-aReapedSpinner-2-union-graph-measured.md` and 2 more under build/ |
 | logs | `2026-09-08-build-TOOL-aReapedSpinner-1-acceptance-ledger.md` |
-| open asks | `BACKLOG.md`, 6 open |
+| open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/aReapedSpinner/card` |
 <!-- /gen:build-routes -->

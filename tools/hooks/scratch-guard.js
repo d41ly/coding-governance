@@ -154,7 +154,9 @@
  * poll through a script, an interpreter, a function or an alias, a short `sleep` in a `for` loop, a
  * `sleep` under a shorter `timeout`, a file named like a follow option without `--`, or PowerShell's
  * own wait cmdlets, and they refuse a backgrounded poll too. It stops forgetting, not evasion, and
- * the push-boundary bar is still the guarantee.
+ * the push-boundary bar is still the guarantee. Directly after this arm, on a Bash payload of any
+ * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
+ * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
  *
  * THE FIFTH CHECK: `actions.free` (KICK-dKeptSession-8). Every write, commit, push or spawn belongs to
  * the item in flight. On an Edit, Write, MultiEdit or NotebookEdit the write gate admitted, and on a
@@ -196,7 +198,7 @@
  */
 'use strict'
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.53 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.54 — ships inside the hooks kit entry
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -309,6 +311,27 @@ function checkUnderRoot(pathC, rootC) {
 }
 
 /**
+ * The heredoc bodies of <cmd>, `[{ from, to, quoted, opener }]`, quoted being whether the delimiter
+ * is and opener the index of its `<<`. A here-string `<<<` opens no span. A search resumes past each
+ * body, so an opener inside one is text. `leak-rows.js` reads these spans.
+ */
+function scanHeredocBodies(cmd) {
+  const out = []
+  const here = /(?<!<)<<(?!<)-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
+  let hm
+  while ((hm = here.exec(cmd)) !== null) {
+    const tag = hm[2]
+    const bodyStart = cmd.indexOf('\n', hm.index)
+    if (bodyStart === -1) break
+    const end = cmd.slice(bodyStart).search(new RegExp('\\n[ \\t]*' + tag + '[ \\t]*(?:\\n|$)'))
+    const bodyEnd = end === -1 ? cmd.length : bodyStart + end
+    out.push({ from: bodyStart + 1, to: bodyEnd, quoted: hm[1] !== '', opener: hm.index })
+    here.lastIndex = bodyEnd
+  }
+  return out
+}
+
+/**
  * Blank the CONTENTS of quoted strings and heredoc bodies, preserving length so offsets still line
  * up with the original. Operators are then located in this view and targets read from the original.
  */
@@ -322,17 +345,7 @@ function buildCommandView(cmd) {
 
   // Heredoc bodies first: their contents can hold anything, including quotes that would desync a
   // naive quote scanner.
-  const here = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
-  let hm
-  while ((hm = here.exec(view)) !== null) {
-    const tag = hm[2]
-    const bodyStart = view.indexOf('\n', hm.index)
-    if (bodyStart === -1) break
-    const end = view.slice(bodyStart).search(new RegExp('\\n[ \\t]*' + tag + '[ \\t]*(?:\\n|$)'))
-    const bodyEnd = end === -1 ? view.length : bodyStart + end
-    view = buildBlankedRun(view, bodyStart + 1, bodyEnd)
-    here.lastIndex = bodyEnd
-  }
+  for (const { from, to } of scanHeredocBodies(cmd)) view = buildBlankedRun(view, from, to)
 
   // Then quoted runs, single and double, left to right.
   let out = ''
@@ -2371,6 +2384,18 @@ function main() {
     process.exit(2)
   }
   if (gate && gate.witness) process.stderr.write(`scratch-guard: ${gate.witness}\n`)
+  // The leak rows (TOOL-aTetheredBrood-4), for every caller and after the role-gate arm, so a role
+  // agent's following tail still reads P1. FAILS OPEN beside neighbours that fail closed: a fault in it
+  // may not block a call, and the suite holds it to refusing. The functions are PASSED because
+  // module.exports is assigned after main runs.
+  let leak = null
+  try {
+    if (data.tool_name === 'Bash') leak = require('./leak-rows.js').checkLeak(cmd, { buildCommandView, scanCommandHeads, checkPollWait, scanHeredocBodies })
+  } catch { leak = null }
+  if (leak) {
+    process.stderr.write(leak.instead)
+    process.exit(2)
+  }
   // The actions.free arm (KICK-dKeptSession-8 S6), after the role-gate arm admits and before the
   // boundary step, so a refused act starts no boundary verb. Armed, it FAILS CLOSED.
   runFreeAction(data)
@@ -2387,4 +2412,4 @@ function main() {
 }
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkItemBoundary, checkPollWait, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, scanHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkItemBoundary, checkPollWait, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue }

@@ -271,8 +271,6 @@ Cite ids, never line numbers.
 | [TOOL-aQuenchedHarness-12](../builds/aQuenchedHarness/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THE REUSE PROBE CANNOT SEE SIBLING WORKTREES, so it cannot answer the… |
 | [TOOL-aReapedSpinner-11](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | run-selftests.sh:37 CARRIES THE BANNED PYTHON-LAUNCHER IDIOM, AND THE… |
 | [TOOL-aReapedSpinner-12](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THE DELEGATED KILL PATH IS UNPROVEN END TO END, AND THIS ROW IS WHERE… |
-| [TOOL-aReapedSpinner-13](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | A kill -9 ON A GATE RUN STRANDS THE TURNSTILE BEACON, AND NOTHING… |
-| [TOOL-aReapedSpinner-14](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THE GATE RUNNER'S OWN TREE FALLS INTO THE ONE BLIND SPOT THIS KIT… |
 | [TOOL-aReapedSpinner-18](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THE govkit selftest LEG CARRIES FOUR STALE ASSERTIONS AND REDS ON MAIN.… |
 | [TOOL-aReapedSpinner-19](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THREE LEGS RED ON MAIN OVER THE SAME TWO STALE EXPECTATIONS, AND THIS… |
 | [TOOL-aReapedTicket-4](../builds/aReapedTicket/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-27 | ts_try_reap in tools/run-gates/run-gates.sh reaps the holder beacon… |
@@ -369,6 +367,27 @@ Cite ids, never line numbers.
 | [TOOL-aSurfacedLexicon-24](../builds/aSurfacedLexicon/BACKLOG.md) | OPEN | — | — | 2026-09-06 | A SKIP CLAIM WRITTEN AS check(<label>, True) IS A COMMENT WEARING A… |
 | [TOOL-aSurfacedLexicon-25](../builds/aSurfacedLexicon/BACKLOG.md) | OPEN | — | — | 2026-09-06 | A PUSH TO THE DEFAULT BRANCH PROCEEDED WITH NO BAR RUN, and the hook… |
 | [TOOL-aSurfacedLexicon-26](../builds/aSurfacedLexicon/BACKLOG.md) | OPEN | LOW | — | 2026-11-17 | TOOL-aSurfacedLexicon-17 IS ANSWERED, for its owner to dispose. The… |
+| [TOOL-aTetheredBrood-14](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | A LEFTOVER CALL TREE OUTLIVES ITS CALL IN A BUSY SESSION. Rule 7c of… |
+| [TOOL-aTetheredBrood-15](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | A PER-CALL OWNER TOKEN NEEDS THE OWNER. The harness gives a tool call… |
+| [TOOL-aTetheredBrood-16](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE PLAYBOOK RENDER WIRING LEG REDS UNDER LOAD. Its instruction map… |
+| [TOOL-aTetheredBrood-17](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE VIEW LINES READ A FROZEN ORACLE. TOOL-aTetheredBrood-13's 20 view… |
+| [TOOL-aTetheredBrood-19](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | THE GIT BASH READER DIES OF SIGHUP ON THIS NODE, AND THE LEAK SHAPES… |
+| [TOOL-aTetheredBrood-20](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | held flaky leg: leg govkit acceptance matrix flaked 2 in its last 10… |
+| [TOOL-aTetheredBrood-25](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | THE MAP'S ANCHOR CHECK READS HEAD WHILE A MERGE IS CONCLUDED.… |
+| [TOOL-aTetheredBrood-26](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite instruction units selftest red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-27](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop transition record red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-28](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop placement fixtures red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-29](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop probe fixtures red at a9dcf939 on the daily held… |
+| [TOOL-aTetheredBrood-30](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop position fixtures red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-31](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop claim fixtures red at a9dcf939 on the daily held… |
+| [TOOL-aTetheredBrood-32](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite tier2-review self-test red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-33](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite tags bundle selftest red at a9dcf939 on the daily held… |
+| [TOOL-aTetheredBrood-34](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended stop-guard selftest red at a9dcf939 on the… |
+| [TOOL-aTetheredBrood-35](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended stall-recorder selftest red at a9dcf939 on… |
+| [TOOL-aTetheredBrood-36](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended resume-tick selftest red at a9dcf939 on the… |
+| [TOOL-aTetheredBrood-37](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite verdict-epoch self-test red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-38](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg instruction render (one renderer of record) flaked… |
+| [TOOL-aTetheredBrood-39](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg playbook render wiring flaked 2 in its last 10… |
 | [TOOL-aTetheredConvoy-1](../builds/aTetheredConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-17 | the playbook template reached origin/main carrying UNRESOLVED conflict… |
 | [TOOL-aTetheredScratch-3](../builds/aTetheredScratch/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | tools/memory-recall/selftest.py leaves 2 EMPTY tmp.* dirs per run that… |
 | [TOOL-aTetheredScratch-4](../builds/aTetheredScratch/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | A TEST FIXTURE COMMITTED INTO THE LIVE REPO. Two commits authored t… |
