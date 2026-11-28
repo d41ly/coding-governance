@@ -1,6 +1,6 @@
 # TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED
 
-**Status:** OPEN · rev-1 · 2026-11-28 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-11-28 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 

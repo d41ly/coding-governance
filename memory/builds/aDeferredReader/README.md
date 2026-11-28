@@ -42,13 +42,13 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 1 unit(s) · node a · opened 2026-11-28 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-11-28 · streams tooling
 ids TOOL-aDeferredReader-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | OPEN | rev-1 | 2026-11-28 |
+| [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-11-28 |
 <!-- /gen:build-units -->
 
 Records: 2 bound to this build, across 2 record folder(s).
