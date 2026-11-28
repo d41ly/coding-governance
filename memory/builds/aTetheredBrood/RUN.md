@@ -229,3 +229,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-28T04:23:41Z rescope · item add TOOL-aTetheredBrood-41 · reason TOOL-aTetheredBrood-40's research, candidate F4: the Git Bash read dies part-way inside a full bar, so a read that dies resumes after its last whole record and the row it died on reads unread
 
 2026-11-28T04:24:07Z rescope · item add TOOL-aTetheredBrood-42 · reason TOOL-aTetheredBrood-40's research, candidate F3: the leak shapes leg's serial re-run inside a bar crashes on the first attempt's tmp leak directory, so each pool run owns a fresh top directory
+
+2026-11-28T05:13:13Z dispatch · item 5dc3a8ea TOOL-aTetheredBrood-42 · reason tools/process-monitor/leak_shapes.py memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md memory/builds/aTetheredBrood/build/2026-11-28-build-TOOL-aTetheredBrood-42-1-acceptance-ledger.md memory/builds/aTetheredBrood/README.md
