@@ -1,6 +1,6 @@
 # TOOL-aAnsweredPark-7 — the lander's build fence reads a unit-id scope as the build it names
 
-**Status:** INPROGRESS · rev-1 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 3
+**Status:** CLOSED · rev-1 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -61,7 +61,7 @@ So `feat(TOOL-tFix-1): …` claims the build `TOOL-tFix-1`. That claim is never 
 the folder branch answers it as foreign even when every folder the commit touches is this build's.
 
 Probed read-only at c231319b on node a, PINNED 2026-11-28:
-`bash tools/push-main.sh --carry --slug aAnsweredPark` exited 1 after 76 s. It named four of this
+`bash tools/push-main.sh --carry --slug aAnsweredPark` exited 1 after 76 s, PINNED 2026-11-28. It named four of this
 build's own commits FOREIGN, `28f150c8`, `3ca2cdb0`, `8277fed4` and `ace7f1ee`, each as build
 `TOOL-aAnsweredPark-1` or `TOOL-aAnsweredPark-5`.
 
@@ -120,7 +120,7 @@ because an arm over the legacy class alone proves the rule for a simpler class.
 Each arm makes one fixture and calls the lander twice, `--prepare` inside `build_carry` and then
 `--carry`. The row prices those at its own PINNED figures, 14.7 s a fixture and 65.0 s a lander call.
 A `--carry` writes nothing and runs no gate, so 65.0 s is an upper bound. That is 434.1 s for the
-three arms, a proxy of 2011.2 s and a budget of 3017 s at x1.5, the arithmetic written into the row
+three arms, a proxy of 2011.2 s and a budget of 3017 s, DERIVED, at x1.5, the arithmetic written into the row
 beside the figures it adds, and this unit's id appended to the ids the row names.
 
 ### Files touched (estimate)
