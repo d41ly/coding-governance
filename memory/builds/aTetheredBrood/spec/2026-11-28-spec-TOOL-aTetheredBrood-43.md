@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-11-28-build-TOOL-aTetheredBrood-43-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aTetheredBrood-43-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-build-TOOL-aTetheredBrood-43-change-1.md](../build/2026-11-28-build-TOOL-aTetheredBrood-43-change-1.md) | change | — |
+| [2026-11-28-build-TOOL-aTetheredBrood-43-change-2.md](../build/2026-11-28-build-TOOL-aTetheredBrood-43-change-2.md) | change | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-43-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-43-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-43-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-43-2-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-43-brief.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-43-brief.md) | research | — |

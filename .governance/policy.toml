@@ -18,4 +18,4 @@ staged-render = "on"
 blocks = "own-mixed-contended"
 
 [actions]
-free = "recorded-anything"
+free = "read-only-probes"

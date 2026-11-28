@@ -98,7 +98,7 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aT
 | [TOOL-aTetheredBrood-43 — a resumed start that dies before its first row keeps its resume point, and the count refusal prints the figures its check compares](spec/2026-11-28-spec-TOOL-aTetheredBrood-43.md) | 18 | 1 | CLOSED | rev-1 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 163 bound to this build, across 4 record folder(s).
+Records: 164 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -147,7 +147,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-11-28-prompt-TOOL-aTetheredBrood-43-owner-override.md`, `2026-11-28-prompt-TOOL-aTetheredBrood-43-brief.md` and 64 more under prompts/ |
 | reviews | `2026-11-28-review-TOOL-aTetheredBrood-41-42-diff-round1.md` (CLEAN WITH FIXES), `2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
-| change | `2026-11-28-build-TOOL-aTetheredBrood-43-change-1.md` |
+| change | `2026-11-28-build-TOOL-aTetheredBrood-43-change-2.md`, `2026-11-28-build-TOOL-aTetheredBrood-43-change-1.md` |
 | red-fix | `2026-11-27-build-TOOL-aTetheredBrood-21-red-fix-9.md`, `2026-11-26-build-TOOL-aTetheredBrood-8-red-fix-5.md` and 7 more under build/ |
 | disposition | `2026-11-27-build-TOOL-aTetheredBrood-1-disposition-2.md`, `2026-11-25-build-TOOL-aTetheredBrood-1-disposition-1.md` |
 | widen | `2026-11-28-build-TOOL-aTetheredBrood-42-widen-15.md`, `2026-11-28-build-TOOL-aTetheredBrood-41-widen-14.md` and 13 more under build/ |
