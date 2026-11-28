@@ -314,7 +314,8 @@ reader coverage: budgets.enforce (owner dGroundRules, landed at 3708a705) has no
 - **To clear it,** do one of three things: add the reader, a call of that shape where the code uses
   the value; or, if the key's build has not really landed, make the row's `owner` a build that has
   not landed yet; or, if the only code that uses the key sits where the check does not look, under
-  the memory tree say, declare it in `tools/policy/unscanned-readers.txt`.
+  the memory tree say, declare it in `tools/policy/unscanned-readers.txt`. A key whose owner's
+  specs carrying it are all `DEFERRED` is already cleared, as **A deferred key** below says.
 - **A declared key** is one row of `unscanned-readers.txt`: `<key> <path> <reason>`, split on the
   first two runs of whitespace, spaces or tabs, so the path holds no whitespace and the reason is the
   rest of the line. Lines
@@ -331,6 +332,19 @@ reader coverage: budgets.enforce (owner dGroundRules, landed at 3708a705) has no
   the check already reads (`give the scan its shape instead`). The last three apply once the key's
   owner has landed. The check does not confirm the file really uses the key: the printed reason is
   your claim, there for anyone to read. The list is gov's own, and no install receives it.
+- **A deferred key** is a key with no reader and no row whose reader the owner build has specced and
+  parked. At least one spec in `memory/builds/<owner>/spec/` carries it on a line
+  `**Carries:** node:policy-key.<key>`, and every spec carrying it is `DEFERRED`. It is not a
+  finding. Instead every run prints, after the summary line, the carrying specs' paths:
+
+  ```
+  reader coverage: <key> (owner <owner>) has no reader, and every spec carrying it is DEFERRED: <paths>
+  ```
+
+  The carrying specs are read from your working tree, not the default branch. Only tracked specs
+  count. The finding comes back as soon as any carrying spec has another status, `INPROGRESS` say,
+  so the branch that takes the spec up reds until it adds the reader. A spec of another build, a
+  carry line inside a fence and a malformed carry line carry nothing.
 - **Every run says what it graded:** `reader coverage: graded <n> of <m> catalogue key(s); landed
   owners: <builds>`, and while no owner build has landed,
   `reader coverage: graded 0, so this arm checked nothing at <commit>`, which passes. A git read

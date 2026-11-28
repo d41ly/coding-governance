@@ -19093,6 +19093,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "load_or_refuse",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "load_overlay",
       "kind": "function",
       "file": "tools/govkit/steps/adopter_rules_to_overlay.py"
@@ -26388,6 +26393,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "read_key_carriers",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "read_key_table",
       "kind": "function",
       "file": "tools/lib/commit_trailers.py"
@@ -29511,6 +29521,11 @@
       "id": "read_spec_subject_path",
       "kind": "function",
       "file": "tools/workflows/review_pin.py"
+    },
+    {
+      "id": "read_spec_token",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "read_spec_uids",
@@ -40439,6 +40454,11 @@
     },
     {
       "id": "run_reader_declared",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "run_reader_deferred",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
     },

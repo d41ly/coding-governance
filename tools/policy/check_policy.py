@@ -25,7 +25,10 @@ grades nothing until an owner lands, and announces so. A key whose consumer sits
 code is declared in this kit's authored `unscanned-readers.txt`, one row `<key> <path> <reason>`
 (TOOL-dLandedOwners-3): a graded, unread, declared key whose path is a tracked file the scan does not
 open prints `reader coverage: <key> (owner <o>) declared outside the scan at <path>: <reason>` and
-is never counted as read. Findings keep the list true: a line that is not a row, a key no
+is never counted as read. A graded, unread, undeclared key that tracked specs of its owner's spec
+folder carry as `**Carries:** node:policy-key.<key>`, every one reading DEFERRED in the working tree,
+prints `reader coverage: <key> (owner <o>) has no reader, and every spec carrying it is DEFERRED:
+<paths>` instead of a finding (TOOL-aDeferredReader-1). Findings keep the list true: a line that is not a row, a key no
 catalogue row names, a key on a second row, and, for a graded key, a row the scan now reads, a path
 not tracked, or a path the scan reads. The list is withheld from installs, where it is absent and
 reads as no rows. The mirror's
@@ -153,6 +156,10 @@ the planted consumers, pushed to one bare remote, then the spec's working-tree t
 `reader-coverage-declared` (TOOL-dLandedOwners-3) builds that repository per case of RD_CASES with the
 case's list written to `unscanned-readers.txt` in the kit copy, and judges its findings' texts, its
 graded count and the disposition or announce line its stdout must hold.
+`reader-coverage-deferred` (TOOL-aDeferredReader-1) builds `reader-coverage-carried`'s
+`carried-landed` repository per sub-case of RC_DEFERRED, its listed units carrying RC_CARRIES and
+unit 2's working-tree token rewritten where the sub-case names one, and judges whether the planted
+key is disposed, every carrier DEFERRED, or stays the one finding.
 
 The `limit-` cases are outcome cases of the agent limit (TOOL-dGroundRules-10), one repository each
 with no remote, so local main is its landed revision. `limit-conf-lowers`, `limit-conf-no-raise` and
@@ -690,14 +697,50 @@ RUN_RECORD = re.compile(r"^RUN(?:\.LANDED\.[0-9a-f]{8})?\.md$")  # a build's run
 # The authored list of keys read only outside the scanned code, in this kit's directory and withheld
 # from installs by its kit.toml (TOOL-dLandedOwners-3 S1).
 UNSCANNED_LIST = "unscanned-readers.txt"
+CARRIED_KEY_NODE = "policy-key"  # the design view's node namespace for a catalogue key (TOOL-aDeferredReader-1)
+
+
+def load_or_refuse(load, kit=KIT):
+    """`load(kit)`, a LookupError or ImportError the Refusal naming where the resolver looked
+    (TOOL-dGroundRules-21 S26, TOOL-aDeferredReader-1 S2)."""
+    try:
+        return load(kit)
+    except (LookupError, ImportError) as exc:
+        raise policy.Refusal("kit.toml", 0, f"requires memory-tree, which does not resolve: {exc}") from None
 
 
 def load_tree_lib_or_refuse(kit=KIT):
     """`load_tree_lib(kit)`, its miss a Refusal naming where the resolver looked (TOOL-dGroundRules-21 S26)."""
-    try:
-        return load_tree_lib(kit)
-    except (LookupError, ImportError) as exc:
-        raise policy.Refusal("kit.toml", 0, f"requires memory-tree, which does not resolve: {exc}") from None
+    return load_or_refuse(load_tree_lib, kit)
+
+
+def read_spec_token(tree_lib, text):
+    """The token of the first line of `text` that tree_lib's HDR_RE matches, else None."""
+    return next((m["token"] for m in map(tree_lib.HDR_RE.match, text.split("\n")) if m), None)
+
+
+def read_key_carriers(repo, owner, kit=KIT):
+    """-> {key: {path: token}} over the tracked spec files of the owner's spec folder, read from disk:
+    each `**Carries:** node:policy-key.<key>` binding outside a fence, read by `design_lib` with
+    `strict=False`, so a malformed line carries nothing, and each spec's status token by
+    `read_spec_token`. A tracked spec the working tree lacks carries nothing. A memory-tree kit that
+    does not resolve, or a failed `ls-files`, is a Refusal (TOOL-aDeferredReader-1 S2)."""
+    tree_lib = load_or_refuse(load_tree_lib, kit)
+    design_lib = load_or_refuse(policy.load_design_lib, kit)
+    root = read_memory_root(repo)
+    is_spec = design_lib.build_spec_file_re(root).fullmatch
+    paths = read_git_or_refuse(repo, "--literal-pathspecs", "ls-files", "-z", "--", f"{root}/builds/{owner}/spec/")
+    carriers, prefix = {}, CARRIED_KEY_NODE + "."
+    for p in (p for p in paths.split("\0") if p and is_spec(p)):
+        try:
+            text = Path(repo, p).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        token = read_spec_token(tree_lib, text)
+        for b in design_lib.parse_binding_lines(text, p, strict=False):
+            if b["kind"] == "carries" and (b["node"] or "").startswith(prefix):
+                carriers.setdefault(b["node"][len(prefix):], {})[p] = token
+    return carriers
 
 
 def load_run_readers(kit=KIT):
@@ -825,8 +868,7 @@ def derive_landed_builds(repo, builds, kit=KIT):
         landed = set()
         for b in builds:
             mine = [p for p in specs if p.startswith(f"{root}/builds/{b}/spec/")]
-            tokens = [next((m["token"] for m in map(tree_lib.HDR_RE.match, (texts[(sha, p)] or "").split("\n")) if m), None)
-                      for p in mine]
+            tokens = [read_spec_token(tree_lib, texts[(sha, p)] or "") for p in mine]
             if tokens and all(t in tree_lib.TERMINAL for t in tokens):
                 landed.add(b)
         rest = [b for b in builds if b not in landed]
@@ -980,7 +1022,10 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
     `read_unscanned_readers` declares is disposed instead: one line naming its path and reason, printed
     after the summary, and no finding, where the path is a tracked file `derive_scanned_files` does
     not select; a declared key the scan reads, at an untracked path or at a scanned file is a finding
-    (TOOL-dLandedOwners-3 S3), and so is each finding of the list's shape, graded or not. Prints the
+    (TOOL-dLandedOwners-3 S3), and so is each finding of the list's shape, graded or not. A graded,
+    unread, undeclared key that `read_key_carriers` finds carried by at least one spec of its owner,
+    every carrier's working-tree token `DEFERRED`, is disposed too, one line naming the carriers'
+    paths, and any other carrier token, or no carrier, leaves the finding (TOOL-aDeferredReader-1). Prints the
     summary line on every run, and the announce line when it graded nothing. A Refusal reading the
     landed revision passes through, and so does a git read of this check that fails, by
     `read_git_or_refuse` (TOOL-dLandedOwners-4 S7)."""
@@ -996,13 +1041,21 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
     tracked = set(read_git_or_refuse(repo, "--literal-pathspecs", "ls-files", "-z", "--", *paths).split("\0")
                   if paths else ())
     disposed = []
+    carriers = {}  # owner -> {key: {path: token}}, read on the owner's first unread, undeclared key
     for r in graded:
         key, owner = str(r["name"]), r["owner"]
         said = f"reader coverage: {key} (owner {owner}, landed at {sha[:8]})"
         read = check_key_read(key, spelled, names)
         if key not in declared:
             if not read:
-                findings.append(f"{said} has no reader")
+                if owner not in carriers:
+                    carriers[owner] = read_key_carriers(repo, owner, kit)
+                held = carriers[owner].get(key, {})
+                if held and all(t == "DEFERRED" for t in held.values()):
+                    disposed.append(f"reader coverage: {key} (owner {owner}) has no reader, and every spec "
+                                    f"carrying it is DEFERRED: {', '.join(sorted(held))}")
+                else:
+                    findings.append(f"{said} has no reader")
             continue
         _n, path, reason = declared[key]
         if read:
@@ -4081,10 +4134,11 @@ def build_reader_coverage_repo(t, name, spec=None, prefix=None, tree_lib=True):
     run_fixture_git(repo, "commit", "-q", "-m", "the landed state")
     run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
     Path(repo, RC_SPEC).write_text(RC_HEADER.format(in_tree), encoding="utf-8", newline="\n")
-    if tree_lib:
+    if tree_lib:  # design_lib beside it, which `read_key_carriers` loads for a red case (TOOL-aDeferredReader-1)
         lib = Path(load_tree_lib().__file__)
         (kit.parent / lib.parent.name).mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(lib, kit.parent / lib.parent.name / lib.name)
+        for module in (lib.name, "design_lib.py"):
+            shutil.copyfile(lib.parent / module, kit.parent / lib.parent.name / module)
     return kit
 
 
@@ -4183,9 +4237,16 @@ RC_DISPOSAL = "- WONTDO · TOOL-bPlanted-9 · the ask is withdrawn\n"
 RC_CARRIED = {"carried-landed": 1, "spec-run-landed": 0, "run-unlanded": 0, "base-unresolved": 0,
               "kit-modules-absent": "gen_build_index.py", "kit-root-threaded": 1, "landing-other-base": 0,
               "rotated-landed": 1, "disposed-ask-landed": 1, "roster-specced-landed": 1}
+# `reader-coverage-deferred` (TOOL-aDeferredReader-1): the literal binding, deliberately not built from
+# CARRIED_KEY_NODE, so a renamed constant reds the fixture instead of moving with the code.
+RC_CARRIES = "**Carries:** node:policy-key.fixture.planted\n"
+# sub-case -> (units carrying RC_CARRIES, unit 2's working-tree token or None, disposed)
+RC_DEFERRED = {"carrier-deferred": ((2,), None, True),
+               "carrier-inprogress": ((2,), "INPROGRESS", False),
+               "carrier-mixed": ((1, 2), None, False)}
 
 
-def build_carried_repo(t, case):
+def build_carried_repo(t, case, carries=(), in_tree=None):
     """`case`'s repository at `t`/r: a kit copy whose catalogue holds RC_KEY owned by RC_OWNER and no
     consumer, a `.memory-tree.conf` declaring FAMILIES, the build README's `roster:units` pair at the
     base commit B on main, then a branch `run` committing `RUN.md` with `base: <B>` and the spec edits,
@@ -4197,7 +4258,11 @@ def build_carried_repo(t, case):
     `disposed-ask-landed` hold `BACKLOG.md` with RC_ASK at B, the last with RC_DISPOSAL after it;
     `spec-run-landed` and `disposed-ask-landed` hold no unit 2 spec at B and carry both units
     `DEFERRED` on `run`. After the landing merge, `landing-other-base` commits `RUN.md` with `base:`
-    the merge itself, and `rotated-landed` renames `RUN.md` to `RUN.LANDED.<B's first 8 hex>.md`."""
+    the merge itself, and `rotated-landed` renames `RUN.md` to `RUN.LANDED.<B's first 8 hex>.md`.
+
+    Each unit in `carries` carries RC_CARRIES after its header on `run`; where `in_tree` names a token,
+    unit 2's spec is rewritten with it in the working tree after the push, its RC_CARRIES line kept, so
+    L still carries `DEFERRED` (TOOL-aDeferredReader-1 S3). At their defaults nothing changes."""
     repo = t / "r"
     own = (policy.run_git(KIT, "rev-parse", "--show-prefix") or "").strip()  # derived, never spelled
     kit = repo / own
@@ -4228,8 +4293,9 @@ def build_carried_repo(t, case):
     base = "e" * 40 if case == "base-unresolved" else run_fixture_git(repo, "rev-parse", "HEAD")
     run_fixture_git(repo, "checkout", "-q", "-b", "run")
     write_files({f"{RC_FOLDER}/RUN.md": RC_RUN.format(base),
-                 RC_UNIT_SPEC.format(1): RC_UNIT_HEADER.format(1, "DEFERRED" if unspecced else "CLOSED"),
-                 RC_UNIT_SPEC.format(2): RC_UNIT_HEADER.format(2, "DEFERRED")})
+                 RC_UNIT_SPEC.format(1): RC_UNIT_HEADER.format(1, "DEFERRED" if unspecced else "CLOSED")
+                 + (RC_CARRIES if 1 in carries else ""),
+                 RC_UNIT_SPEC.format(2): RC_UNIT_HEADER.format(2, "DEFERRED") + (RC_CARRIES if 2 in carries else "")})
     run_fixture_git(repo, "commit", "-q", "-m", "the run")
     run_fixture_git(repo, "checkout", "-q", "main")
     run_fixture_git(repo, "merge", "-q", *(("--ff-only",) if case == "run-unlanded" else ("--no-ff", "-m", "land the run")), "run")
@@ -4240,9 +4306,17 @@ def build_carried_repo(t, case):
         run_fixture_git(repo, "mv", f"{RC_FOLDER}/RUN.md", f"{RC_FOLDER}/RUN.LANDED.{base[:8]}.md")
         run_fixture_git(repo, "commit", "-q", "-m", "rotate the run record")
     run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+    if in_tree:  # the working tree moves unit 2 out of DEFERRED, L does not
+        Path(repo, RC_UNIT_SPEC.format(2)).write_text(RC_UNIT_HEADER.format(2, in_tree) + (RC_CARRIES if 2 in carries else ""),
+                                                      encoding="utf-8", newline="\n")
     lib = resolve_kit_dir("memory-tree", "tree_lib.py", KIT)
     (kit.parent / lib.name).mkdir(parents=True, exist_ok=True)
-    for module in ("tree_lib", *(() if case == "kit-modules-absent" else RUN_READER_MODULES)):
+    # A lone case resolves from this copy: gen_build_index imports legacy_ledger and its two imports
+    # (LEGACY_FACTORY) and backlog's id_grammar at load (TOOL-aDeferredReader-1 S3).
+    modules = ("tree_lib", *(() if case == "kit-modules-absent" else
+                             (*RUN_READER_MODULES, *(f.removesuffix(".py") for f in LEGACY_FACTORY), "id_grammar")))
+    for module in dict.fromkeys(modules):
+        sys.modules.pop(module, None)  # the next import in this sub-case reads this copy
         shutil.copyfile(lib / f"{module}.py", kit.parent / lib.name / f"{module}.py")
     return kit
 
@@ -4292,6 +4366,39 @@ def run_reader_carried(name):
         except policy.Refusal as exc:
             ok = isinstance(want, str) and "memory-tree" in exc.why and want in exc.why and copy in exc.why
             checks.append((f"case {case}: refused", "check_reader_coverage", ok, str(exc)))
+        finally:
+            remove_repo(t)
+    return print_checks(name, checks)
+
+
+def run_reader_deferred(name):
+    """`check_reader_coverage` over `carried-landed` built per RC_DEFERRED sub-case, printing
+    `case <name>: red|green` (TOOL-aDeferredReader-1 S3): each grades RC_KEY; a disposed sub-case has
+    no finding and prints the disposition naming unit 2's spec, the others hold the one no-reader
+    finding and print no disposition. `carrier-mixed` separates `all` from `any`, `carrier-inprogress`
+    reading the token from ignoring it."""
+    checks = []
+    for case, (carries, in_tree, disposed) in RC_DEFERRED.items():
+        t = Path(tempfile.mkdtemp(prefix="pol-"))
+        try:
+            kit = build_carried_repo(t, "carried-landed", carries=carries, in_tree=in_tree)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                n, findings = check_reader_coverage(t / "r", kit=kit)
+            told = out.getvalue()
+            if disposed:
+                ok = not findings and (f"reader coverage: {RC_KEY} (owner {RC_OWNER}) has no reader, and every spec "
+                                       f"carrying it is DEFERRED: {RC_UNIT_SPEC.format(2)}") in told
+            else:
+                ok = (len(findings) == 1 and f": {RC_KEY} (owner {RC_OWNER}, landed at " in findings[0]
+                      and findings[0].endswith("has no reader") and "every spec carrying it is DEFERRED" not in told)
+            checks.append((f"case {case}: {'red' if findings else 'green'}", "check_reader_coverage", bool(ok and n == 1),
+                           f"graded {n} · " + ("; ".join(findings) or told.strip().replace("\n", " · "))))
+        except subprocess.CalledProcessError as exc:
+            checks.append((f"case {case}: not built", "the fixture's git", False,
+                           f"git exited {exc.returncode}: {(exc.stderr or '').strip() or '(no stderr)'}"))
+        except policy.Refusal as exc:
+            checks.append((f"case {case}: refused", "check_reader_coverage", False, str(exc)))
         finally:
             remove_repo(t)
     return print_checks(name, checks)
@@ -7157,6 +7264,7 @@ CASES = [
     ("reader-coverage-declared", None, run_reader_declared),  # a key read only outside the scan, declared in the list
     ("reader-quoted-pattern", None, run_reader_quoted),  # a pattern key read through a quoted segment
     ("reader-coverage-carried", None, run_reader_carried),  # a build run landed with a unit carried forward
+    ("reader-coverage-deferred", None, run_reader_deferred),  # a key every carrying spec of its owner defers
     ("reader-join", None, run_reader_join),  # an outcome case: the unnamed-keys list over the case's own design
     ("reader-join-blank", None, run_reader_join),  # arm_reader_join over a conf leaving every DESIGN_* key blank
     *((c, None, run_limit_case) for c in LIMIT_CASES),  # outcome cases: the agent limit, one repository each
