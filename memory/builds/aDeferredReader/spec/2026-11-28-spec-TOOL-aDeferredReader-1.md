@@ -1,6 +1,6 @@
 # TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED
 
-**Status:** INPROGRESS · rev-2 · 2026-11-28 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1
+**Status:** INPROGRESS · rev-4 · 2026-11-28 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
@@ -9,7 +9,13 @@
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-2-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-3-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-3-spec-writer.md) | log | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-4-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-4-builder.md) | log | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-5-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-5-spec-writer.md) | log | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-6-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-6-spec-writer.md) | log | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-7-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-7-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-brief.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-brief.md) | research | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-revision-2.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision-2.md) | research | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-revision-3.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision-3.md) | research | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -49,12 +55,18 @@ summary line. The finding comes back as soon as any carrying spec has another st
   - The constant `CARRIED_KEY_NODE = "policy-key"` names the node namespace.
 
   Section 4 gives the shapes. Observed by AC1, AC2, AC3 and AC4.
-- **S3** — The fixture grows one case and one supporting change:
+- **S3** — The fixture grows one case and three supporting changes:
   - A new case, `reader-coverage-deferred`, has three sub-cases built on `build_carried_repo`'s
     `carried-landed` repository: `carrier-deferred`, `carrier-inprogress` and `carrier-mixed`. It is
     registered in `CASES` after `reader-coverage-carried`
     (`tools/policy/check_policy.py@8874852d:7159`).
   - `build_carried_repo` gains two keyword arguments, `carries` and `in_tree`.
+  - `build_carried_repo`'s kit copy becomes one that a case run alone resolves from. Beside
+    `tree_lib.py` and each of `RUN_READER_MODULES`, it also copies each file of `LEGACY_FACTORY`
+    (`tools/policy/check_policy.py@8874852d:3729`) and `id_grammar.py`. Before it copies, it evicts
+    each copied module from `sys.modules`, so the sub-case's next import reads this copy.
+    `kit-modules-absent` still copies `tree_lib.py` alone. `RUN_READER_MODULES` and the refusal of
+    `load_run_readers` do not change. Section 4, "The kit copy", gives the evidence.
   - `build_reader_coverage_repo` copies `design_lib.py` beside `tree_lib.py` wherever it copies
     `tree_lib.py`.
   - The module docstring's `reader-coverage` fixture paragraph
@@ -100,8 +112,20 @@ summary line. The finding comes back as soon as any carrying spec has another st
 - Grading the binding grammar. A malformed `**Carries:**` line is check 29's and the spec-token
   checker's to red. Here it carries nothing, so the key stays a finding.
 - `tools/loop/position.py` and `tools/memory-tree/routed_commits.py`, which other sessions are landing.
+- Observing that `kit-root-threaded` holds in the full fixture run. In that run the earlier
+  `reader-coverage` case calls `load_tree_lib()` (`tools/policy/check_policy.py@8874852d:4085`), which
+  puts the real memory-tree kit on `sys.path` and its modules in `sys.modules`. So at `9dcc07a99`,
+  `kit-root-threaded`'s check that the modules resolve from the kit copy alone is partly bypassed:
+  `load_run_readers` imports from `sys.modules` (`tools/policy/check_policy.py@8874852d:716`). The
+  copy in S3 alone does not close that bypass. S3's `sys.modules` eviction should close it, but the
+  full run is the `policy fixtures` suite, so no acceptance criterion here observes it. A follow-up
+  unit that observes it is its own unit.
 
 ### Edges
+
+- **hands-off** external — the `kit-root-threaded` bypass in a full fixture run, as the non-goal
+  above states. A follow-up unit observes it. Until it lands, nothing but the `policy fixtures` leg
+  runs that sub-case on the full run's import path.
 
 - **hands-off** external — TOOL-dTotalRecall-14 builds `gov_map.py`, the reader of `memory.map-budget`
   and `memory.map-overflow`, and TOOL-dTotalRecall-26 builds `gen_atlas.py`, the reader of `help.atlas`.
@@ -242,6 +266,51 @@ stays the no-carrier observation: unit 2 is DEFERRED with no `**Carries:**` line
 The absent scenario still refuses at `tree_lib`, as today. `build_carried_repo` already copies
 `design_lib.py` through `RUN_READER_MODULES` (`tools/policy/check_policy.py@8874852d:688`).
 
+### The kit copy
+
+At `9dcc07a99`, `build_carried_repo` copies `tree_lib.py` and the four `RUN_READER_MODULES`
+(`tools/policy/check_policy.py@8874852d:4245`). Run alone, a case built on that copy fails. Three
+faults stack up. Each is measured by running `--fixture reader-coverage-carried` alone, the last two
+on a scratch worktree of `9dcc07a99` with the copy loop patched (PINNED, 2026-11-28):
+
+1. `gen_build_index` imports `legacy_ledger` at load
+   (`tools/memory-tree/gen_build_index.py@4925052b:518`), and `legacy_ledger` imports `backlog` and
+   `coverage_join` at load (`tools/memory-tree/legacy_ledger.py@af0f4873:33`). Unpatched, the run
+   reports 9 `WRONG`, each `No module named 'legacy_ledger'` (the main loop's run recorded in
+   `2026-11-28-prompt-TOOL-aDeferredReader-1-revision-2`).
+2. `gen_build_index` also calls `backlog.load_id_grammar()` at load
+   (`tools/memory-tree/gen_build_index.py@4925052b:4426`), which imports the sibling `id_grammar`
+   (`tools/memory-tree/backlog.py@c482c3c2:129`). With `legacy_ledger.py` and `coverage_join.py`
+   added, the run still reports 9 `WRONG`, each `No module named 'id_grammar'`.
+3. Each sub-case deletes its repository when it ends (`tools/policy/check_policy.py@8874852d:4296`),
+   but `load_run_readers` imports from `sys.modules`. So from the second sub-case on, the modules are
+   the first sub-case's copy. `id_grammar.repo_root` finds its root from its own file's location
+   (`tools/memory-tree/id_grammar.py@d5560e1d:56`), and that location is now deleted. With
+   `id_grammar.py` added too, a later sub-case raises
+   `id_grammar.ConfError: memory-recall: <deleted copy>/tools/memory-tree is not inside a git repository`
+   (`tools/memory-tree/id_grammar.py@d5560e1d:82`). That is not a `policy.Refusal`, so the run stops
+   with no case line.
+
+With all three files copied, and the copied modules evicted from `sys.modules` before each sub-case,
+the run exits 0. It prints its 10 case lines, holds no `WRONG`, and its `guard-trace` reports 9
+source reads and nothing set aside. It took 4 minutes.
+
+So the copy loop reads, in shape:
+
+```python
+modules = ("tree_lib", *(() if case == "kit-modules-absent" else
+                         (*RUN_READER_MODULES, *(f.removesuffix(".py") for f in LEGACY_FACTORY), "id_grammar")))
+for module in dict.fromkeys(modules):
+    sys.modules.pop(module, None)  # the next import in this sub-case reads this copy
+    shutil.copyfile(lib / f"{module}.py", kit.parent / lib.name / f"{module}.py")
+```
+
+`dict.fromkeys` keeps one `backlog`, which `LEGACY_FACTORY` and `RUN_READER_MODULES` both name.
+`id_grammar` is spelled literally: it is the one module the copy needs that no existing constant
+names. The eviction is not undone when the sub-case ends. A case after it imports again from
+`sys.path`, where the deleted copies no longer resolve and the real kit's directory does. The
+`policy fixtures` leg is where that full run is observed.
+
 ### Inventory
 
 | Minted | Kind | Cell |
@@ -300,8 +369,11 @@ cannot add a finding: no key that passes today can red after it.
 - risks: a DEFERRED spec can now hide a missing reader indefinitely. The line printed on every run is
   the counterweight. So is the finding coming back as soon as the spec moves, which happens on the
   branch that moves it, because the read is the working tree.
-- testing: `reader-coverage-deferred`'s three sub-cases, the unchanged `reader-coverage*` cases, and
-  AC1 and AC2 over the real tree.
+- testing: `reader-coverage-deferred`'s three sub-cases and the unchanged `reader-coverage*` cases,
+  each run alone and graded by its exit, and AC1 and AC2 over the real tree. S3's `sys.modules`
+  eviction changes the full fixture run's import state for every case from `reader-coverage-carried`
+  on. No acceptance criterion observes that run, because it is the `policy fixtures` suite, so that
+  leg in §7 is where a fault from the eviction would show.
 - migration: N/A. Nothing is stored.
 - user docs: `help/policy.md`'s reader-coverage section, as S4 states.
 
@@ -335,18 +407,37 @@ cannot add a finding: no key that passes today can red after it.
   TOOL-dTotalRecall-14 disposition lines.
   Red when: the token is ignored, the carriers are read at L instead of the working tree, or
   `memory.map-budget` and `memory.map-overflow` red with it.
-- **AC3** — `python tools/policy/check_policy.py --fixture reader-coverage-deferred` exits 0 and prints
-  three `policy-fixture: reader-coverage-deferred ·` lines with no `WRONG`: `case carrier-deferred: green`,
-  `case carrier-inprogress: red` and `case carrier-mixed: red`.
+- **AC3** — `python tools/policy/check_policy.py --fixture reader-coverage-deferred > <scratch>/deferred.out`
+  exits 0. `grep -c WRONG <scratch>/deferred.out` prints `0`.
+  `grep "^policy-fixture: reader-coverage-deferred · " <scratch>/deferred.out` prints exactly three
+  lines. They begin
+  `policy-fixture: reader-coverage-deferred · case carrier-deferred: green`,
+  `policy-fixture: reader-coverage-deferred · case carrier-inprogress: red` and
+  `policy-fixture: reader-coverage-deferred · case carrier-mixed: red`.
   Red when: the predicate reads `any` instead of `all` (`carrier-mixed` disposes), the token is not
   compared (`carrier-inprogress` disposes), or the branch is absent (`carrier-deferred` reds). The
-  last is the state at `9dcc07a99`, which is the RED the new arm is observed in.
-- **AC4** — `python tools/policy/check_policy.py --fixture reader-coverage`, then the same with
-  `reader-coverage-declared`, `reader-coverage-relocated`, `reader-quoted-pattern` and
-  `reader-coverage-carried`, each exits 0 with no `WRONG`. `case carried-landed: red` keeps the
-  no-carrier finding.
-  Red when: `build_reader_coverage_repo` does not copy `design_lib.py`, so a red case refuses, or the
-  extraction of `read_spec_token` or `load_or_refuse` changes a verdict or a refusal text.
+  last is the state at `9dcc07a99`, which is the RED the new arm is observed in. A kit copy without
+  S3's copy change also reds it, because the case then refuses or stops before its case lines.
+  fixture: the case run alone, which resolves the memory-tree kit from `build_carried_repo`'s kit
+  copy, as §4's "The kit copy" states.
+  cost: about 4 minutes for a 10-sub-case lone run on that kit copy (PINNED, §4's measurement,
+  2026-11-28). This case has three sub-cases.
+- **AC4** — `for c in reader-coverage reader-coverage-declared reader-coverage-relocated reader-quoted-pattern reader-coverage-carried; do python tools/policy/check_policy.py --fixture $c > <scratch>/$c.out; echo "$c exit=$?"; done`
+  runs each case once, alone, and prints five lines, each ending `exit=0`.
+  `grep -c WRONG <scratch>/<case>.out` prints `0` for each of the five files.
+  `grep "^policy-fixture: reader-coverage-carried · case carried-landed: red" <scratch>/reader-coverage-carried.out`
+  prints one line, which keeps the no-carrier finding.
+  Red when: `build_reader_coverage_repo` does not copy `design_lib.py`, so a red case refuses; the
+  extraction of `read_spec_token` or `load_or_refuse` changes a verdict or a refusal text; or
+  `build_carried_repo`'s copy lacks a `LEGACY_FACTORY` file or `id_grammar.py`, or skips the
+  eviction, so `reader-coverage-carried` reports 9 `WRONG` or stops on `id_grammar.ConfError`, as §4
+  measured.
+  fixture: each case run alone. At `9dcc07a99` the four `build_reader_coverage_repo` cases already
+  exit 0 alone with no `WRONG`, and `reader-coverage-carried` reports 9 `WRONG`, §4's first fault
+  (PINNED, lone runs on a scratch worktree of `9dcc07a99`, 2026-11-28). So that case's exit is the
+  RED this criterion observes the copy change in.
+  cost: about 12 minutes in all. At the base the four `build_reader_coverage_repo` cases took 215 s,
+  126 s, 64 s and 79 s, and `reader-coverage-carried` on §4's patched copy took 4 minutes.
 - **AC5** — `grep -n "every spec carrying it is DEFERRED" help/policy.md tools/policy/README.md` prints
   at least one line in each file. In `help/policy.md` that line sits between the
   `## Every key whose build has landed has a reader` heading and `## Who may change the policy file`,
@@ -363,11 +454,37 @@ cannot add a finding: no key that passes today can red after it.
 
 `policy check` · `policy fixtures` · `docs` · `help page commands` · `spec tokens (a spec's own names resolve)`
 
-New arm: tools/policy/check_policy.py · covers AC3 · the `reader-coverage-deferred` case run before S1's branch exists, where `carrier-deferred` reds; then staged with `any` for `all` (`carrier-mixed`) and with the token comparison removed (`carrier-inprogress`) · none
+New arm: tools/policy/check_policy.py · covers AC3 · the `reader-coverage-deferred` case, run alone on S3's kit copy, first before S1's branch exists, where `carrier-deferred` reds and the run exits 1; then staged with `any` for `all` (`carrier-mixed`) and with the token comparison removed (`carrier-inprogress`) · none
 
 ## 8. Open questions
 
-none
+- **F1 — How do AC3 and AC4 observe cases that refuse when run alone?** RESOLVED (owner,
+  2026-11-28): C, the owner's answer "C: fix the copy" in
+  `2026-11-28-prompt-TOOL-aDeferredReader-1-revision-3`. The answer named two files. A lone run on a
+  scratch worktree of `9dcc07a99` measured that the copy also needs `id_grammar.py`, and that each
+  sub-case needs the copied modules evicted from `sys.modules` (§4, "The kit copy"). Both serve the
+  answer's stated outcome, a lone case that resolves from its kit copy and is graded by its exit,
+  so S3 carries both. The fork as rev-3 put it: the revision asked for the full fixture run. The
+  `bar` join of `tools/check-spec-tokens.py` refuses that run as an acceptance
+  command, because it is the `policy fixtures` leg's suite (ceiling 2420 s, `tools/gate-legs.json`),
+  and the role allows no suite as an acceptance observation.
+  - A. Run each case alone with `PYTHONPATH=tools/memory-tree`, reading only the case's own lines.
+    This is how rev-3 wrote AC3 and AC4. It does not fix the fault. Its cost is that each run
+    exits 1 on `guard-trace`, so the observation is a grep, not an exit.
+  - B. Keep the full run, and add a waiver row for the token to the `bar` join's waiver file. That
+    file is outside this spec folder, and the waiver overrides a Level-5 rule.
+  - C. Copy `legacy_ledger.py` and `coverage_join.py` beside the kit copy in `build_carried_repo`.
+    `legacy_ledger.py` imports `backlog` and `coverage_join`, and `LEGACY_FACTORY`
+    (`tools/policy/check_policy.py@8874852d:3729`) already names those three files.
+    `RUN_READER_MODULES` and the production refusal stay as they are. The lone cases then resolve
+    from the kit copy, and AC3 and AC4 drop `PYTHONPATH` and read the exit. The cost is that this
+    reverses the revision's item 2 ("This unit does not fix it"), and that no lone run with the copy
+    has been made yet. The full-run bypass of `kit-root-threaded` stays, because `sys.modules` still
+    holds the real kit's `legacy_ledger` from earlier cases.
+  - Recommendation: C. It is a one-tuple change to a function S3 already edits, and it gives AC3 and
+    AC4 an exit that means something. If C is picked, S3 gains that bullet, §3's non-goal narrows to
+    the full-run bypass, and AC3 and AC4 lose their `PYTHONPATH` prefix and their `guard-trace`
+    caveat. If the revision's item 2 stands, A as written.
 
 ## 9. Revision log
 
@@ -377,6 +494,25 @@ none
   cells. It now names that row and its two cells and says what each gains. It also states that the
   adopter-table row at `:964` does not change, and why. AC5 observes both rows. Raised by the builder
   in `2026-11-28-prompt-TOOL-aDeferredReader-1-revision`.
+- rev-3 · 2026-11-28 · §3 · §5 · §7 · §8 · AC3 · AC4 · AC3 and AC4 ran their fixture cases alone,
+  and run alone a case built on `build_carried_repo`'s kit copy refuses at
+  `No module named 'legacy_ledger'`, a fault already at `9dcc07a99`. The revision asked that both
+  read their cases from the full fixture run. That run is the `policy fixtures` leg's suite, which
+  the spec-token checker's `bar` join refuses as an acceptance command. So both now run their cases
+  alone with `PYTHONPATH=tools/memory-tree`, the import path the full run gives them, and read only
+  the case's lines. The §7 arm line reads its RED the same way. §3 records the fault and the
+  `kit-root-threaded` bypass it causes as out of scope, with a hands-off edge to a follow-up unit.
+  §8 gains F1 on the observation route. Raised by the builder in
+  `2026-11-28-prompt-TOOL-aDeferredReader-1-revision-2`.
+- rev-4 · 2026-11-28 · S3 · §3 · §4 · §5 · §7 · §8 · §10 · AC3 · AC4 · The owner resolved F1 as C in
+  `2026-11-28-prompt-TOOL-aDeferredReader-1-revision-3`, so the header gains its `ratified` pointer.
+  S3 gains the kit-copy bullet. Lone runs on a scratch worktree of `9dcc07a99` showed that the two
+  files the answer named are not enough: the copy also needs `id_grammar.py`, and each sub-case needs
+  the copied modules evicted from `sys.modules`. §4 gains "The kit copy" with those measurements. AC3
+  and AC4 drop the `PYTHONPATH` prefix and the `guard-trace` caveat, and grade each lone run by its
+  exit, its `WRONG` count and its case lines. The §7 arm line and §5's testing line follow. §3's
+  non-goal and its edge keep only observing `kit-root-threaded` in the full run, as a follow-up.
+  §10 names `LEGACY_FACTORY` as a reused seam.
 
 ## 10. Reuse audit
 
@@ -389,7 +525,9 @@ named `unfenced_lines`, `read_blobs_at` and `read_bindings` of `tools/memory-tre
 `tree_lib.HDR_RE` through the `read_spec_token` extracted from
 `tools/policy/check_policy.py#derive_landed_builds`. The other seams are `read_memory_root`,
 `read_git_or_refuse`, the `disposed` list of `check_reader_coverage`, and `build_carried_repo` and
-`print_checks` for the fixture. `tools/check-spec-tokens.py` builds a node-carrier map with
+`print_checks` for the fixture. The kit copy reuses `LEGACY_FACTORY`
+(`tools/policy/check_policy.py@8874852d:3729`), the legacy-homes fixture's names for
+`legacy_ledger.py` and its two imports, instead of retyping them. `tools/check-spec-tokens.py` builds a node-carrier map with
 `parse_binding_lines` at `tools/check-spec-tokens.py@cfcce684:1455`. That file is a repo-root tool, not a kit
 module the policy kit can reach, so it is a second caller of the parser, not a seam to share. Recall
 returned TOOL-dGroundRules-8, TOOL-dLandedOwners-3, TOOL-dTrackedAtlas-5 and TOOL-dIndexedDesign-16.
