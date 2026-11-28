@@ -290,14 +290,16 @@ def test_gate_template_finds_the_kit(tmp: Path):
         (root / ".git").mkdir(exist_ok=True)
         if kit is not None:
             kit.mkdir(parents=True, exist_ok=True)
-            # stubs: _kit_dir only tests for map_lib.py, but the template imports both at module
-            # level once it has found the dir, so both must exist for exec_module to complete.
+            # stubs: _kit_dir only tests for map_lib.py, but the template imports map_lib,
+            # map_extractors and coverage_join at module level once it has found the dir, so all
+            # three must exist for exec_module to complete.
             (kit / "map_lib.py").write_text(
                 "import re\nDEFAULT_DECISION_ID_RE = re.compile(r'.')\n", encoding="utf-8"
             )
             (kit / "map_extractors.py").write_text(
                 "def inventory_ids():\n    return ()\n", encoding="utf-8"
             )
+            (kit / "coverage_join.py").write_text("", encoding="utf-8")
         gate_dir.mkdir(parents=True, exist_ok=True)
         (gate_dir / "test_codebase_map.py").write_text(template, encoding="utf-8")
         driver = root / "drive.py"
@@ -445,6 +447,8 @@ def test_remedy_paths_are_real(tmp: Path):
     kit = repo / PFX / KIT_NAME
     kit.parent.mkdir(parents=True)
     shutil.copytree(Path(os.path.abspath(__file__)).parent, kit)
+    shutil.copytree(m.MEMORY_TREE_DIR, kit.parent / Path(m.MEMORY_TREE_DIR).name,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     (repo / ".git").mkdir()
     # H2: the conf carries the EXAMPLE's stale MAP_DIFF_CMD, which is what the documented adoption
     # path leaves behind (`cp` the example, THEN run the adopter — so the adopter's create-branch
