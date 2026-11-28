@@ -6,7 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-28-build-TOOL-aDeferredReader-1-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aDeferredReader-1-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-1-spec-writer.md) | log | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-10-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-10-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-2-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-3-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-3-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-4-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-4-builder.md) | log | — |
