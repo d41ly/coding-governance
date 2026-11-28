@@ -1,6 +1,6 @@
 # TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails
 
-**Status:** SPECCED · rev-2 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 2 · ratified 2026-11-28
+**Status:** INPROGRESS · rev-2 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 2 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
