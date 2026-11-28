@@ -13,9 +13,11 @@ line below is a direct CLI call over the changed code or a probe of a changed fi
 - AC4 — `bash tools/push-main.sh --carry --slug aAnsweredPark` in this worktree exited 0 after 210 s, PINNED 2026-11-28 on node a, printed 15 carry lines, and its `grep aAnsweredPark | grep -c 'FOREIGN$'` printed 0; `28f150c8`, `3ca2cdb0`, `8277fed4` and `ace7f1ee` each read `· aAnsweredPark ·`.
 - AC5 — `grep -c '<verb>(<unit id>):' tools/push-main.sh` printed 1.
 - AC6 — `grep -c 'TOOL-aAnsweredPark-7' tools/run-gates/selftest-budgets.txt` printed 1, on the `push-main self-test` row, whose seconds column reads 3017.
+- seen-red — `push-main self-test` — red `02f3a4849` — green `02f3a4849` — F7e and F7f: the lander at `9dcc07a99` restored over the fix reds both, naming `TOOL-tFix-1` and `TOOL-zOther-2`, while F7g stays green
+- seen-red — `push-main self-test` — red `02f3a4849` — green `02f3a4849` — F7g: the new expression's middle widened to `[A-Za-z]+` reds it, while F7e and F7f stay green
 
 ## Owed to the close
 
-Every leg section 6 of the spec names, and the RED-first observation of both `New arm:` lines: F7e and F7f
-red on the lander at 9dcc07a9 restored over the fix, F7g red with the new expression's middle widened to
-`[A-Za-z]+`, each then green.
+Every leg section 6 of the spec names, at the landing's bar. The main loop saw both `New arm:`
+lines red and then green at `02f3a4849`, in a scratch clone running the suite cut after F7g, and the
+seen-red lines above record it.
