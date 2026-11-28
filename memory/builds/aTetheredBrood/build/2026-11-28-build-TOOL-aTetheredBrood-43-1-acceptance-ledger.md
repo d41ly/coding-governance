@@ -25,3 +25,5 @@ and the `New arm:` line's RED-first.
 - AC5, probed at the reader — `emptied`: `pretrap` read `(3, [], False, True)`, `count` as landed.
 - AC6 — `gotchas.py --for-paths tools/process-monitor/owner.py` named the new class; `grep -c` over `memory/gotchas/INDEX.md` printed 1; `grep -rl` over `memory/gotchas` printed the new record's path alone.
 - design — `gen_map.py --write` left `symbols.json` unchanged, as the spec's inventory says.
+- AC1 to AC5 — the main loop at the close, `294eb3927` — the spec's `broken` call in a kill-on-close job: `none` exit 0 with the arm ok; `fromtop`, `figure`, `uncounted` and `emptied` each exit 1 with the arm FAIL on the row the spec names: `pretrap` walking from the top, `count` printing listed 2, the resume refused with the kept rows uncounted, and the died-on row read again.
+- seen-red — `process-monitor census selftest` — red `294eb3927` — green `294eb3927` — `test_a_dead_read_resumes_after_its_last_whole_row`'s `pretrap` and `count` rows over the `fromtop`, `figure`, `uncounted` and `emptied` copies of `owner.py`: each reds on its cut
