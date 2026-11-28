@@ -4274,8 +4274,9 @@ RC_PARKED = RC_UNIT_HEADER.format(3, "DEFERRED") + RC_CARRIES
 RC_MALFORMED = "**Carries:** node:policy-key.\n"
 # sub-case -> (units carrying RC_CARRIES, unit 2's working-tree token or None, the plant (path, text,
 # staged) written after the push or None, the carriers the disposition line names in printed order, or
-# () for the finding). Each sub-case after `carrier-mixed` gives one carrier rule a plant that is the
-# key's only carrier, or, for `carriers-both-deferred`, the sorted order two carriers print in.
+# () for the finding). Each sub-case after `carrier-mixed` gives one carrier rule a spec that is the
+# key's only carrier, its plant or, for `carrier-unparsed-header`, unit 2's working-tree token, and
+# `carriers-both-deferred` gives the sorted order two carriers print in.
 RC_DEFERRED = {
     "carrier-deferred": ((2,), None, None, (RC_UNIT_SPEC.format(2),)),
     "carrier-inprogress": ((2,), "INPROGRESS", None, ()),
