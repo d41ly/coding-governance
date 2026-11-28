@@ -95,7 +95,7 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40
 | [TOOL-aTetheredBrood-24 — an empty hand is not re-taken, and every guard, filter and bound of the re-take has a row that fails without it](spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md) | 15 | 1 | CLOSED | rev-1 | 2026-11-27 |
 <!-- /gen:build-units -->
 
-Records: 140 bound to this build, across 4 record folder(s).
+Records: 141 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -139,7 +139,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-28-prompt-TOOL-aTetheredBrood-40-brief.md`, `2026-11-28-prompt-TOOL-aTetheredBrood-40-1-researcher.md` and 53 more under prompts/ |
+| briefs | `2026-11-28-prompt-TOOL-aTetheredBrood-40-brief.md`, `2026-11-28-prompt-TOOL-aTetheredBrood-40-2-researcher.md` and 54 more under prompts/ |
 | reviews | `2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md` (CLEAN WITH FIXES), `2026-11-27-review-TOOL-aTetheredBrood-21-diff-round1.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
 | red-fix | `2026-11-27-build-TOOL-aTetheredBrood-21-red-fix-9.md`, `2026-11-26-build-TOOL-aTetheredBrood-8-red-fix-5.md` and 7 more under build/ |
 | disposition | `2026-11-27-build-TOOL-aTetheredBrood-1-disposition-2.md`, `2026-11-25-build-TOOL-aTetheredBrood-1-disposition-1.md` |
