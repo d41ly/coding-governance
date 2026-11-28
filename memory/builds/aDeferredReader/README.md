@@ -1,7 +1,7 @@
 ---
 slug: aDeferredReader
 opened: 2026-11-28
-ids: TOOL-aDeferredReader-1
+ids: TOOL-aDeferredReader-1 TOOL-aDeferredReader-2
 ---
 
 # aDeferredReader — reader coverage reds no key whose reader is specced and deferred
@@ -39,25 +39,27 @@ None.
 | # | Unit | Mechanism |
 |---|---|---|
 | 1 | `TOOL-aDeferredReader-1` | reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED |
+| 2 | `TOOL-aDeferredReader-2` | the closing review's three mediums and one low, batched (M4): the carried-repo fixture restores the module state it evicts, AC1 compares what the unit moves, the carrier rules and the multi-carrier line each get a sub-case that fails |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-11-28 · streams tooling
-ids TOOL-aDeferredReader-1
+**Build status:** SPECCED · 2 unit(s) · node a · opened 2026-11-28 · streams tooling
+ids TOOL-aDeferredReader-1 TOOL-aDeferredReader-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | INPROGRESS | rev-5 | 2026-11-28 |
+| [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | CLOSED | rev-6 | 2026-11-28 |
+| [TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails](spec/2026-11-28-spec-TOOL-aDeferredReader-2.md) | 2 | 1 | SPECCED | rev-2 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 17 bound to this build, across 4 record folder(s).
+Records: 23 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aDeferredReader-1.
+Ids no `spec-audit` record has ever named: TOOL-aDeferredReader-1 TOOL-aDeferredReader-2.
 
-Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -65,6 +67,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Step | Units | Parallel |
 |---|---|---|
 | 1 | `TOOL-aDeferredReader-1` | no |
+| 2 | `TOOL-aDeferredReader-2` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -79,7 +82,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md`, `2026-11-28-prompt-TOOL-aDeferredReader-1-revision-4.md` and 13 more under prompts/ |
+| briefs | `2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md`, `2026-11-28-prompt-TOOL-aDeferredReader-2-brief.md` and 19 more under prompts/ |
 | reviews | `2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | logs | `2026-11-28-build-TOOL-aDeferredReader-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aDeferredReader/card` |

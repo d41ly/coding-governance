@@ -1,6 +1,6 @@
 # TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED
 
-**Status:** INPROGRESS · rev-5 · 2026-11-28 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
+**Status:** CLOSED · rev-6 · 2026-11-28 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,7 @@
 | [2026-11-28-build-TOOL-aDeferredReader-1-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aDeferredReader-1-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-10-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-10-builder.md) | log | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-11-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-11-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-2-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-3-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-3-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-4-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-4-builder.md) | log | — |
@@ -21,6 +22,7 @@
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-revision-2.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision-2.md) | research | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-revision-3.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision-3.md) | research | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-revision-4.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision-4.md) | research | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-1-revision-5.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision-5.md) | research | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md) | research | — |
 | [2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md](../reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md) | diff-review | — |
 
@@ -369,7 +371,7 @@ committed `memory/map/generated/symbols.json` stale.
   the memory root, through `--literal-pathspecs`, and the owner slug comes from the shipped catalogue.
 - perf / scale: one `ls-files` and one read pass per owner that has an unread, undeclared key. On the
   tree that is dTotalRecall's 103 tracked specs, 3.3 MB (PINNED, `git ls-files` and `du`, 2026-11-28).
-  The leg's ceiling of 120 s is unchanged.
+  The leg's ceiling of 120 s is unchanged (DERIVED from `tools/gate-legs.json@260c23c1:1600`).
 - error / empty / loading states: no carrier, a header that does not parse, and a missing file each
   leave the finding. A `design_lib` that does not resolve, or a failed `ls-files`, is the one Refusal
   finding through `arm_reader_coverage`'s existing `except policy.Refusal`.
@@ -445,8 +447,9 @@ committed `memory/map/generated/symbols.json` stale.
   exit 0 alone with no `WRONG`, and `reader-coverage-carried` reports 9 `WRONG`, §4's first fault
   (PINNED, lone runs on a scratch worktree of `9dcc07a99`, 2026-11-28). So that case's exit is the
   RED this criterion observes the copy change in.
-  cost: about 12 minutes in all. At the base the four `build_reader_coverage_repo` cases took 215 s,
-  126 s, 64 s and 79 s, and `reader-coverage-carried` on §4's patched copy took 4 minutes.
+  cost: about 12 minutes in all. At the base the four `build_reader_coverage_repo` cases took
+  215 s, 126 s, 64 s and 79 s (PINNED, the lone runs above, 2026-11-28), and
+  `reader-coverage-carried` on §4's patched copy took 4 minutes.
 - **AC5** — `grep -n "every spec carrying it is DEFERRED" help/policy.md tools/policy/README.md` prints
   at least one line in each file. In `help/policy.md` that line sits between the
   `## Every key whose build has landed has a reader` heading and `## Who may change the policy file`,
@@ -475,7 +478,7 @@ New arm: tools/policy/check_policy.py · covers AC3 · the `reader-coverage-defe
   answer's stated outcome, a lone case that resolves from its kit copy and is graded by its exit,
   so S3 carries both. The fork as rev-3 put it: the revision asked for the full fixture run. The
   `bar` join of `tools/check-spec-tokens.py` refuses that run as an acceptance
-  command, because it is the `policy fixtures` leg's suite (ceiling 2420 s, `tools/gate-legs.json`),
+  command, because it is the `policy fixtures` leg's suite (ceiling 2420 s, DERIVED from `tools/gate-legs.json@260c23c1:4108`),
   and the role allows no suite as an acceptance observation.
   - A. Run each case alone with `PYTHONPATH=tools/memory-tree`, reading only the case's own lines.
     This is how rev-3 wrote AC3 and AC4. It does not fix the fault. Its cost is that each run
@@ -509,7 +512,7 @@ New arm: tools/policy/check_policy.py · covers AC3 · the `reader-coverage-defe
   read their cases from the full fixture run. That run is the `policy fixtures` leg's suite, which
   the spec-token checker's `bar` join refuses as an acceptance command. So both now run their cases
   alone with `PYTHONPATH=tools/memory-tree`, the import path the full run gives them, and read only
-  the case's lines. The §7 arm line reads its RED the same way. §3 records the fault and the
+  the case's lines. The §7 arm line reads its RED the same way. §3 now records the fault and the
   `kit-root-threaded` bypass it causes as out of scope, with a hands-off edge to a follow-up unit.
   §8 gains F1 on the observation route. Raised by the builder in
   `2026-11-28-prompt-TOOL-aDeferredReader-1-revision-2`.
@@ -527,6 +530,12 @@ New arm: tools/policy/check_policy.py · covers AC3 · the `reader-coverage-defe
   and `recall floor arms`, the legs whose guard that path trips. The pre-commit hook's
   `test_generated_artifacts_are_fresh` refused the commit because the new functions are missing from
   that file. Raised by the builder in `2026-11-28-prompt-TOOL-aDeferredReader-1-revision-4`.
+- rev-6 · 2026-11-28 · §5 · §8 · §9 · AC4 · The bar's `writing practice (records and units)` leg
+  redded seven unpinned figures. The two leg ceilings are now DERIVED from their
+  `tools/gate-legs.json` lines, and AC4's four lone-run timings are PINNED to those runs. The
+  `3 records` hit was rev-3's line reading `§3 records`, a section number and not a count, so it
+  now reads `§3 now records`. No other text changes. Raised in
+  `2026-11-28-prompt-TOOL-aDeferredReader-1-11-spec-writer`.
 
 ## 10. Reuse audit
 
