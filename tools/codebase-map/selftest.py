@@ -1802,7 +1802,7 @@ def test_baseline_additions_from_git(tmp: Path):
         assert none is None and "no memory/map/baseline.txt" in why, (none, why)
         run_git("update-ref", "refs/remotes/upstream/main", seeded)
         same, note = cj.derive_baseline_additions(tmp, seeded, "memory/map/baseline.txt")
-        assert same == {} and seeded[:12] in note, (same, note)
+        assert same == {} and note == "compared at upstream/main tip", (same, note)
         baseline.write_text(m.render_baseline({"flags": ["a", "b"], "routes": ["r"]}, IDS, "abcdef12"),
                             encoding="utf-8")
         added, _ = cj.derive_baseline_additions(tmp, seeded, "memory/map/baseline.txt")
