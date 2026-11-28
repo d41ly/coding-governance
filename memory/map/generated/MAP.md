@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 232 · kits: 20 · git-hooks: 4 · harness-hooks: 15 · workflow-scripts: 14 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 187 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 232 · kits: 20 · git-hooks: 4 · harness-hooks: 15 · workflow-scripts: 14 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 188 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -480,6 +480,7 @@ Inventories: gate-legs: 232 · kits: 20 · git-hooks: 4 · harness-hooks: 15 · 
 | `refinement-replaces-the-rule-it-refines.md` | codebase-map |
 | `reflowed-prompt-string-reads-as-a-deleted-stop.md` | unattended |
 | `refusal-branch-with-no-arm.md` | unattended |
+| `refusal-message-prints-a-figure-its-check-does-not-compare.md` | process-monitor |
 | `remote-write-without-an-unreachable-outcome.md` | build-method |
 | `reseed-at-a-later-sha-launders-the-base.md` | build-method |
 | `retirement-inventory-misses-readers-by-value.md` | runlog |

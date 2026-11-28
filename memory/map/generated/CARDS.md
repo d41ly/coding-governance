@@ -237,7 +237,7 @@ identify, report and kill the processes an agent session launched and forgot
 - gate-legs 4: `process-monitor wiring`, `process-monitor census selftest`, `process-monitor adopter selftest`, `leak shapes (every leftover ends within its bound)`
 - kits 1: `process-monitor`
 - harness-hooks 2: `SessionStart tools/process-monitor/procmon-hook.js`, `PostToolUse tools/process-monitor/procmon-hook.js`
-- gotcha-classes 2: `merge-keeps-both-sides-of-one-derivation.md`, `vacuous-any-over-an-empty-input.md`
+- gotcha-classes 3: `merge-keeps-both-sides-of-one-derivation.md`, `refusal-message-prints-a-figure-its-check-does-not-compare.md`, `vacuous-any-over-an-empty-input.md`
 - globs 2: `tools/process-monitor/**`, `.process-monitor.conf`
 
 ## push-main

@@ -1890,7 +1890,9 @@ def test_a_shell_read_survives_sighup():
 def test_a_dead_read_resumes_after_its_last_whole_row():
     """Unit 41 AC1 to AC5: a start killed by a hangup in its third row's environ read is resumed after
     that row, which is kept with no environment; with no death one start walks every row, and a death
-    on every start is blind after `MSYS_STARTS` starts, each walking on from the one before it."""
+    on every start is blind after `MSYS_STARTS` starts, each walking on from the one before it. Unit 43:
+    a start hung up before its first row keeps the resume point (`pretrap`), and a refusal prints the
+    figure its count check compares (`count`)."""
     found, _tried, refusal = scan_bash()
     if os.name != "nt" or not found:
         print("  SKIP test_a_dead_read_resumes_after_its_last_whole_row (Windows with a Git Bash only) %s"
@@ -1902,19 +1904,22 @@ def test_a_dead_read_resumes_after_its_last_whole_row():
         starts = os.path.join(tmp, "starts").replace("\\", "/")
         walk = os.path.join(tmp, "walk").replace("\\", "/")
         # The function shadows the body's one `mapfile` of an environ: it logs the row with its start's
-        # number, and on its third call it clears the trap and hangs its own shell up mid-row.
-        rc = (r"""case $BASH_EXECUTION_STRING in *'/proc/[0-9]'*) echo >>'@S@'; mapfile -t c <'@S@'; k=0
+        # number, and on its third call it clears the trap and hangs its own shell up mid-row. `@PRE@`
+        # runs before the body's `trap '' HUP`, so a hangup there ends a start before its first row.
+        rc = (r"""case $BASH_EXECUTION_STRING in *'/proc/[0-9]'*) echo >>'@S@'; mapfile -t c <'@S@'; k=0; @PRE@
   mapfile() { printf '%s %s %s\n' "${#c[@]}" "$d" "$w" >>'@W@'
     if (( ++k == 3 )) && @WHEN@; then trap - HUP; kill -HUP $$; while :; do :; done; fi
     builtin mapfile "$@"; } ;; esac
 """).replace("@S@", starts).replace("@W@", walk)
         try:
-            for row, when in (("none", "false"), ("once", "(( ${#c[@]} == 1 ))"), ("every", ":")):
+            for row, when, pre in (("none", "false", ":"), ("once", "(( ${#c[@]} == 1 ))", ":"),
+                                   ("every", ":", ":"),
+                                   ("pretrap", "(( ${#c[@]} == 1 ))", "(( ${#c[@]} == 2 )) && kill -HUP $$")):
                 for path in (starts, walk):
                     with open(path, "w", encoding="utf-8", newline="\n"):
                         pass
                 with open(rc_file, "w", encoding="utf-8", newline="\n") as fh:
-                    fh.write(rc.replace("@WHEN@", when))
+                    fh.write(rc.replace("@WHEN@", when).replace("@PRE@", pre))
                 try:
                     got = owner.read_msys_identities()
                 except owner.OwnerRefused as exc:
@@ -1942,6 +1947,11 @@ def test_a_dead_read_resumes_after_its_last_whole_row():
                                  bool(second) and all(d > died[0] for d, _w in second),
                                  present(first[:2] + second)))
                     want_pid = int(died[0][len("/proc/"):]) if died[0][len("/proc/"):].isdigit() else None
+                elif row == "pretrap":
+                    first, third = by.get(1, []), by.get(3, [])
+                    died = first[2] if len(first) > 2 else ("", "")
+                    seen.append((n, by.get(2, []), bool(third) and all(d > died[0] for d, _w in third),
+                                 present(first[:2] + third)))
                 else:
                     on = all(len(by.get(k, [])) == 3 for k in range(1, n + 1)) and len(by) == n and all(
                         d > by[k - 1][2][0] for k in range(2, n + 1) for d, _w in by[k])
@@ -1951,9 +1961,17 @@ def test_a_dead_read_resumes_after_its_last_whole_row():
             os.environ.pop("BASH_ENV")
             if saved is not None:
                 os.environ["BASH_ENV"] = saved
+    # One kept row, and a last start whose end line counts two rows but which printed one.
+    rec = "r\x1f%d\x1f%d\x1f1\x1f1\x1f0\x1f0\x1f\x1f\x1f\x1e"
+    try:
+        owner.parse_msys_identities(rec % (11, 21) + rec % (12, 22) + "end 2\n", 1)
+        seen.append("answered")
+    except owner.OwnerRefused as exc:
+        seen.append(str(exc))
     check("test_a_dead_read_resumes_after_its_last_whole_row", seen,
           [(1, True, True), (2, (0, None, None, [], want_pid), True, True),
-           ("exit 256 on each of %d starts" % owner.MSYS_STARTS, owner.MSYS_STARTS, True)])
+           ("exit 256 on each of %d starts" % owner.MSYS_STARTS, owner.MSYS_STARTS, True),
+           (3, [], True, True), "the shell listed 3 rows and printed 2"])
 
 
 def test_no_other_variable_leaves_an_environment():

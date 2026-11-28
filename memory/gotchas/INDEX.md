@@ -156,6 +156,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [refinement-replaces-the-rule-it-refines](refinement-replaces-the-rule-it-refines.md) | class | 3 |  | a finer rule added for part of a population is applied to the whole of it, so the coarse rule's answer is discarded for every member the finer rule never named |
 | [reflowed-prompt-string-reads-as-a-deleted-stop](reflowed-prompt-string-reads-as-a-deleted-stop.md) | class | 2 |  | check 12 of the unattended gate greps the kickoff engine's READY prompt string as one fixed string on one physical line, so a reflow that wraps it at the house width reads as the READY stop having been deleted |
 | [refusal-branch-with-no-arm](refusal-branch-with-no-arm.md) | class | 3 |  | a coded refusal or decline branch has no suite arm that reaches it, so the branch can be collapsed with every arm green |
+| [refusal-message-prints-a-figure-its-check-does-not-compare](refusal-message-prints-a-figure-its-check-does-not-compare.md) | class | 3 |  | a refusal prints a figure beside one its check never compares, so once the check gains a term the two figures count different things and the line points its reader the wrong way |
 | [remote-write-without-an-unreachable-outcome](remote-write-without-an-unreachable-outcome.md) | class | 1 |  | a compare-and-swap push to a shared ref names its outcomes for won, lost and refused but none for a remote it cannot reach, so the builder either blocks every write or mints locally and collides on reconnection |
 | [reseed-at-a-later-sha-launders-the-base](reseed-at-a-later-sha-launders-the-base.md) | class | 3 |  | a seed command that rewrites a whole population at every run turns every offence added since the first seed into a seeded row, so the ratchet compares against a base it has just reset |
 | [retirement-inventory-misses-readers-by-value](retirement-inventory-misses-readers-by-value.md) | class | 6 |  | an inventory of what reads a retired thing, built by searching for its name, misses every assertion on a count or a value that thing carries, because those name nothing |
@@ -203,6 +204,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-187 record(s): 184 class, 0 note, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+188 record(s): 185 class, 0 note, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

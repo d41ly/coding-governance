@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-43 — a resumed start that dies before its first row keeps its resume point, and the count refusal prints the figures its check compares
 
-**Status:** SPECCED · rev-1 · 2026-11-28 · node a · Tier-1 · base a9dcf939 · streams tooling · order 18
+**Status:** CLOSED · rev-1 · 2026-11-28 · node a · Tier-1 · base a9dcf939 · streams tooling · order 18
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-28-build-TOOL-aTetheredBrood-43-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aTetheredBrood-43-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-build-TOOL-aTetheredBrood-43-change-1.md](../build/2026-11-28-build-TOOL-aTetheredBrood-43-change-1.md) | change | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-43-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-43-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-43-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-43-2-builder.md) | log | — |

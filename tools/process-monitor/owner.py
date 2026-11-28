@@ -547,8 +547,9 @@ def parse_msys_identities(text, kept=0):
             hit = re.fullmatch(r"/proc/([0-9]+)/fd/([12])", part[1])
             if hit:
                 files[(int(hit.group(1)), hit.group(2))] = part[2]
-    if len(rows) != int(end.group(1)) + kept:
-        raise OwnerRefused("the shell listed %s rows and printed %d" % (end.group(1), len(rows)))
+    listed = int(end.group(1)) + kept
+    if len(rows) != listed:
+        raise OwnerRefused("the shell listed %d rows and printed %d" % (listed, len(rows)))
     pids = {int(r[0]) for r in rows if r[0].isdigit()}
     out = {}
     for pid, winpid, ppid, sid, mask, count, session, owner_pid, chain in rows:
