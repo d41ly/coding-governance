@@ -49,10 +49,10 @@ ids TOOL-aHeldSuite-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause](spec/2026-11-28-spec-TOOL-aHeldSuite-1.md) | 1 | 1 | SPECCED | rev-1 | 2026-11-28 |
+| [TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause](spec/2026-11-28-spec-TOOL-aHeldSuite-1.md) | 1 | 1 | SPECCED | rev-2 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 2 record folder(s).
+Records: 3 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,6 +80,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md` |
+| briefs | `2026-11-28-prompt-TOOL-aHeldSuite-1-revision.md`, `2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md` and 1 more under prompts/ |
 | card ref | `refs/gov/builds/aHeldSuite/card` |
 <!-- /gen:build-routes -->

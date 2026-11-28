@@ -1,12 +1,14 @@
 # TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause
 
-**Status:** SPECCED · rev-1 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 1
+**Status:** SPECCED · rev-2 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md) | research | — |
+| [2026-11-28-prompt-TOOL-aHeldSuite-1-revision.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -287,10 +289,15 @@ New arm: tools/drift-audit/selftest.py · covers AC4 · a three-field waiver row
   It keeps the brief's scope but leaves the goal unmet.
   Recommendation: (a) when the red is a stale fixture the way items 2 to 4 are and fits the lane,
   since the brief's goal is both suites at exit 0; (b) when the fix needs a file a Non-goal names.
+  RESOLVED (owner, 2026-11-28): (a), "Fix it here (Recommended)": such a red is fixed in this unit
+  as one more inline red-fix commit inside the lane's limits, attributed to its cause as §4
+  attributes the four; (b), filing it as a new unit, for a fix that needs a file a Non-goal names.
 
 ## 8. Revision log
 
 - rev-1 · 2026-11-28 · initial draft, from the brief 2026-11-28-prompt-TOOL-aHeldSuite-1-brief.
+- rev-2 · 2026-11-28 · §7 F1 RESOLVED by the owner, option (a) with (b) for a Non-goal file, from
+  2026-11-28-prompt-TOOL-aHeldSuite-1-revision; nothing else changed.
 
 ## 9. Reuse audit
 
