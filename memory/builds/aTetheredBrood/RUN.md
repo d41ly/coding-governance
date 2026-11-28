@@ -245,3 +245,5 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-28T06:59:29Z hold · item owner-decision · reason until owner · reaped 5e41eb7f · resume none(owner)
 
 2026-11-28T11:19:05Z resume · item aTetheredBrood · reason held · keepalive 527262a8 · manual
+
+2026-11-28T12:16:18Z dispatch · item 34da1201 TOOL-aTetheredBrood-43 · reason tools/process-monitor/owner.py tools/process-monitor/selftest.py memory/gotchas/refusal-message-prints-a-figure-its-check-does-not-compare.md memory/gotchas/INDEX.md memory/map/features/process-monitor.md memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/inventories.json memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-43.md memory/builds/aTetheredBrood/build/2026-11-28-build-TOOL-aTetheredBrood-43-1-acceptance-ledger.md memory/builds/aTetheredBrood/README.md
