@@ -1,6 +1,7 @@
 # Revision — aDeferredReader: S5 names the README row by a table and cells the pin does not hold
 
 **Serves:** research TOOL-aDeferredReader-1
+**Caused-by:** TOOL-aDeferredReader-1
 
 ## The prompt
 
@@ -29,5 +30,5 @@ Building `gov_map.py` or `gen_atlas.py`; editing `tools/policy/catalogue.toml`, 
 The carrying specs are read from the working tree, as the reader scan reads code from disk, so a branch that moves a carrying spec out of DEFERRED without building its reader reds on that branch. A key may be carried by specs of builds other than its owner; only the owner build's specs are read, because the owner is the build the catalogue row names.
 
 ### Reuse
-`design_lib.CARRY` and `parse_binding_lines` (`tools/memory-tree/design_lib.py:121`, `:386`) parse the node binding, reached through `policy.load_design_lib` (`tools/policy/policy.py:1260`). `tree_lib.HDR_RE` reads the status token, as `derive_landed_builds` reads it (`tools/policy/check_policy.py:793`). The existing `disposed` lines of `check_reader_coverage` (`:976`) are where the new line prints. The recall query returned TOOL-dLandedOwners-1 and -3 (the arm's population and its declared dispositions), TOOL-dTrackedAtlas-1 and -5, TOOL-dDeclaredLoop-34, TOOL-dGroundRules-8 and KICK-dKeptSession-19.
+`design_lib.CARRY` and `parse_binding_lines` (`tools/memory-tree/design_lib.py@0a82987f:121`, `:386`) parse the node binding, reached through `policy.load_design_lib` (`tools/policy/policy.py@fc5a665b:1260`). `tree_lib.HDR_RE` reads the status token, as `derive_landed_builds` reads it (`tools/policy/check_policy.py@8874852d:793`). The existing `disposed` lines of `check_reader_coverage` (`:976`) are where the new line prints. The recall query returned TOOL-dLandedOwners-1 and -3 (the arm's population and its declared dispositions), TOOL-dTrackedAtlas-1 and -5, TOOL-dDeclaredLoop-34, TOOL-dGroundRules-8 and KICK-dKeptSession-19.
 
