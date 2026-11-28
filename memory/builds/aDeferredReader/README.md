@@ -48,10 +48,10 @@ ids TOOL-aDeferredReader-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | INPROGRESS | rev-4 | 2026-11-28 |
+| [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | INPROGRESS | rev-5 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 11 bound to this build, across 2 record folder(s).
+Records: 14 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -79,6 +79,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md`, `2026-11-28-prompt-TOOL-aDeferredReader-1-revision-3.md` and 9 more under prompts/ |
+| briefs | `2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md`, `2026-11-28-prompt-TOOL-aDeferredReader-1-revision-4.md` and 12 more under prompts/ |
 | card ref | `refs/gov/builds/aDeferredReader/card` |
 <!-- /gen:build-routes -->
