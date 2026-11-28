@@ -12,20 +12,20 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 asks-at-landing: TOOL-aTetheredBrood-14=OPEN TOOL-aTetheredBrood-15=OPEN TOOL-aTetheredBrood-16=OPEN TOOL-aTetheredBrood-17=OPEN TOOL-aTetheredBrood-19=OPEN TOOL-aTetheredBrood-20=OPEN TOOL-aTetheredBrood-25=OPEN TOOL-aTetheredBrood-26=OPEN TOOL-aTetheredBrood-27=OPEN TOOL-aTetheredBrood-28=OPEN TOOL-aTetheredBrood-29=OPEN TOOL-aTetheredBrood-30=OPEN TOOL-aTetheredBrood-31=OPEN TOOL-aTetheredBrood-32=OPEN TOOL-aTetheredBrood-33=OPEN TOOL-aTetheredBrood-34=OPEN TOOL-aTetheredBrood-35=OPEN TOOL-aTetheredBrood-36=OPEN TOOL-aTetheredBrood-37=OPEN TOOL-aTetheredBrood-38=OPEN TOOL-aTetheredBrood-39=OPEN
 units-at-landing: TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-42 TOOL-aTetheredBrood-41 TOOL-aTetheredBrood-43
 hold-run: 
-hold-streak: 1 · at fe2da6d2
+hold-streak: 1 · at 1470a199
 resume-owed: none · owner
-held-at: 2026-11-28T06:59:11Z
-hold-reason: Every commit of this run is refused by the scratch-guard's actions.free arm: RUN.md keeps the 11-27 hand-off's hold-code owner-decision after the resume, as the driver intends, and tools/loop/position.py reads hold-code whatever the phase, so the engine answers awaiting an owner decision and the card's pointer reads item none. aAnsweredPark fixes that class and is not on origin/main. Units 41 and 42 are built and green and unit 43 is specced. The owner rules: wait for the position-engine fix or aAnsweredPark to land, or admit this run's commits.
+held-at: 2026-11-28T14:06:20Z
+hold-reason: Every unit is built and checked, and origin/main 9dcc07a99 is reconciled. The landing cannot follow the owner's ruling as written: with actions.free back at read-only-probes, the guard refuses the close's commits and the lander's push, because position.py still raises a released hold's hold-code as an owner decision. Landing with recorded-anything would weaken a guard every other session relies on. The owner rules: wait for aAnsweredPark or the engine fix to land, then revert and close (recommended); or land attended after reverting.
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
-refreshed-at: 9dcc07a99dc3aef9b24ffec284285c5edc00181f · handoff · 29 touching
+refreshed-at: 0b44dfd5507e97b91a77ccb4810102069d83f061 · handoff · 19 touching
 gates-run: unattended-1795801130993636943-2440765 ddab0f4e
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 2a35c220b11163d9bb09771fa2d7e3abf878afa6
-phase: VERIFYING
+witness: 1470a199ad8caf260f807301f66df49f38e3a7c8
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
@@ -249,3 +249,7 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-28T12:16:18Z dispatch · item 34da1201 TOOL-aTetheredBrood-43 · reason tools/process-monitor/owner.py tools/process-monitor/selftest.py memory/gotchas/refusal-message-prints-a-figure-its-check-does-not-compare.md memory/gotchas/INDEX.md memory/map/features/process-monitor.md memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/inventories.json memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-43.md memory/builds/aTetheredBrood/build/2026-11-28-build-TOOL-aTetheredBrood-43-1-acceptance-ledger.md memory/builds/aTetheredBrood/README.md
 
 2026-11-28T12:29:53Z brief · item TOOL-aTetheredBrood-43 · reason 2486968aed49 memory/builds/aTetheredBrood/prompts/2026-11-28-prompt-TOOL-aTetheredBrood-43-2-builder.md
+
+2026-11-28T14:07:03Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aTetheredBrood && bash tools/push-main.sh --land --slug aTetheredBrood && bash tools/unattended/unattended.sh --settle aTetheredBrood
+
+2026-11-28T14:07:03Z hold · item owner-decision · reason until owner · reaped 527262a8 · resume none(owner)
