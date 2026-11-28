@@ -16,6 +16,10 @@ Cite ids, never line numbers.
 
 | Ask | Status | Sev | Decided by | Filed | Summary |
 |---|---|---|---|---|---|
+| [TOOL-aAnsweredPark-2](../builds/aAnsweredPark/BACKLOG.md) | OPEN | MED | — | 2026-11-25 | THE POSITION READ EXCEEDS THE CARD'S READ BOUND ON A LARGE BUILD. One… |
+| [TOOL-aAnsweredPark-3](../builds/aAnsweredPark/BACKLOG.md) | OPEN | MED | — | 2026-11-25 | A RUN THAT PARKS IS REFUSED THE COMMIT OF ITS OWN PARK ROW. An… |
+| [TOOL-aAnsweredPark-4](../builds/aAnsweredPark/BACKLOG.md) | OPEN | LOW | — | 2026-11-25 | THE POSITION HAND-OVER'S OWED LINE IS READ BY NOTHING. After… |
+| [TOOL-aAnsweredPark-6](../builds/aAnsweredPark/BACKLOG.md) | OPEN | MED | — | 2026-11-25 | THE DRIVER'S PARK NO-OP MATCHES AN ANSWERED ROW. --park writes nothing… |
 | [TOOL-aBatchedPacket-3](../builds/aBatchedPacket/BACKLOG.md) | OPEN | LOW | — | 2026-11-14 | THE MEMORY-TREE ENGINE VERSION THIS BUILD OWED. TOOL-aBatchedPacket-1… |
 | [TOOL-aBoundedCeiling-8](../builds/aBoundedCeiling/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-27 | tools/run-gates/run-gates.turnstile.test.sh arm 4c (AC4c) CANNOT FAIL.… |
 | [TOOL-aBoundedCeiling-9](../builds/aBoundedCeiling/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-27 | the unattended kit gate leg is RED ON MAIN and has been since… |
@@ -143,6 +147,7 @@ Cite ids, never line numbers.
 | [TOOL-aHonedRuleset-14](../builds/aHonedRuleset/BACKLOG.md) | OPEN | — | — | 2026-09-06 | A LINE PIN INTO memory/backlog/*.md IS WRONG BY CONSTRUCTION AND… |
 | [TOOL-aHonedRuleset-15](../builds/aHonedRuleset/BACKLOG.md) | OPEN | — | — | 2026-09-06 | WIRE-INTO-PROJECT.md's INSTALL PATH HAS TWO MEASURED DEFECTS AND… |
 | [TOOL-aHonedRuleset-16](../builds/aHonedRuleset/BACKLOG.md) | OPEN | — | — | 2026-09-06 | tools/unattended/check-unattended.test.sh FAILS 26 ARMS ON A CLEAN… |
+| [TOOL-aIndexedAnchor-3](../builds/aIndexedAnchor/BACKLOG.md) | OPEN | LOW | — | 2026-11-28 | THE ASKS GUIDE AND THE BRIEF-RECORDED SUITE TRAIL… |
 | [TOOL-aJoinedCanon-12](../builds/aJoinedCanon/BACKLOG.md) | OPEN | — | — | 2026-09-07 | tools/**/*.md IS NOT PINNED TO LF AND NOTHING ON THE BAR REDS FOR CRLF… |
 | [TOOL-aJoinedCanon-13](../builds/aJoinedCanon/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE EXAMPLE-CONF PARITY ARM DERIVES ITS KEY SET FROM ONE ENGINE, SO A… |
 | [TOOL-aJoinedCanon-14](../builds/aJoinedCanon/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE tFixture ALLOCATION STRIDE IS TEN WIDE AND OPEN-ENDED, WHICH CANNOT… |
