@@ -2955,7 +2955,7 @@ def test_source_cited_ids(tmp: pathlib.Path) -> None:
     # the assertion is that the run RETURNS at all rather than raising and taking the other signals
     # with it -- the failure mode is a dead leg for that adopter, not a missing signal.
     check("citations: the report returns in a tree with drift-audit and no id grammar kit",
-          not (resolve_grammar_name() and (r / resolve_grammar_name()).exists()) and read_signal()["signal"],
+          not (resolve_grammar_name() and (r / resolve_grammar_name() / "id_grammar.py").exists()) and read_signal()["signal"],
           "the fixture unexpectedly has an id grammar kit beside it")
 
 
