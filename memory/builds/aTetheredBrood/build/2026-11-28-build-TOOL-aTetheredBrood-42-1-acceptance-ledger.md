@@ -18,3 +18,5 @@ OWED AT THE CLOSE, by the main loop: the `leak shapes (every leftover ends withi
 - AC3 — the spec's grep printed one line, inside `main`'s `if args.check or args.shape:` block, directly after the `check_handoffs` line.
 - AC4 — `gen_map.py --write` then `gen_map.py --check` exited 0; `memory/map/generated/symbols.json` holds a `check_pool_tops` row. Only `symbols.json` changed.
 - design — a probe calling `init_owned_tempdir()` twice in one process read the same temp dir both times, the nested branch the spec's design relies on for `main`'s later call.
+- AC1, AC2 — the main loop at the close, `4f3946e27` — the spec's `broken` call: `none` exit 0, two runs making two `leak.*` tops; `fixed` exit 1 on `FileExistsError`; `exist-ok` exit 1, its second run making nothing.
+- seen-red — `leak shapes (every leftover ends within its bound)` — red `4f3946e27` — green `4f3946e27` — `check_pool_tops` over the fixed-path copy and the `exist_ok` copy of `leak_shapes.py`: each reds

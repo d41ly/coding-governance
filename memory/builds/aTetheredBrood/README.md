@@ -97,7 +97,7 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aT
 | [TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread](spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md) | 17 | 2 | CLOSED | rev-2 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 154 bound to this build, across 4 record folder(s).
+Records: 156 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -147,7 +147,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md` (CLEAN WITH FIXES), `2026-11-27-review-TOOL-aTetheredBrood-21-diff-round1.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
 | red-fix | `2026-11-27-build-TOOL-aTetheredBrood-21-red-fix-9.md`, `2026-11-26-build-TOOL-aTetheredBrood-8-red-fix-5.md` and 7 more under build/ |
 | disposition | `2026-11-27-build-TOOL-aTetheredBrood-1-disposition-2.md`, `2026-11-25-build-TOOL-aTetheredBrood-1-disposition-1.md` |
-| widen | `2026-11-27-build-TOOL-aTetheredBrood-24-widen-12.md`, `2026-11-27-build-TOOL-aTetheredBrood-23-widen-13.md` and 11 more under build/ |
+| widen | `2026-11-28-build-TOOL-aTetheredBrood-42-widen-15.md`, `2026-11-28-build-TOOL-aTetheredBrood-41-widen-14.md` and 13 more under build/ |
 | leg-tail | `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-9.md`, `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-17.md` and 15 more under build/ |
 | flake | `2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md`, `2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md` and 1 more under build/ |
 | research | `2026-11-28-build-TOOL-aTetheredBrood-40-targets.py`, `2026-11-28-build-TOOL-aTetheredBrood-40-probe.py` and 15 more under build/ |
