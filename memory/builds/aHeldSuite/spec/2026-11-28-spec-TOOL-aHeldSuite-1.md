@@ -1,13 +1,15 @@
 # TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause
 
-**Status:** INPROGRESS · rev-2 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
+**Status:** INPROGRESS · rev-3 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md) | log | — |
+| [2026-11-28-prompt-TOOL-aHeldSuite-1-2-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-2-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md) | research | — |
+| [2026-11-28-prompt-TOOL-aHeldSuite-1-divergence.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-divergence.md) | research | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-revision.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -32,11 +34,12 @@ fixture repairs, and each fix is recorded under the unit whose commit caused it.
   `compared at upstream/main tip`, never the base sha the note does not carry. Observed by AC3
   and AC5.
 - **S4** — Item 4, caused by 3a7a51471: in `tools/drift-audit/selftest.py`, both trace-waiver
-  fixture rows are written in the ledger's five-field grammar through one function,
-  `render_waiver_row`, and the asksignals arm makes its stub generator directory `exist_ok`. Observed
+  fixture rows are written in the ledger's five-field grammar, disposition `seeded`, through one
+  function, `render_waiver_row`, and the asksignals arm makes its stub generator directory `exist_ok`. Observed
   by AC4 and AC5.
 - **S5** — Each of the four fix commits carries one `Red-fix: <leg>` trailer and owes one red-fix
-  record, written by `build_records.py new red-fix` under the causing unit's build. Observed by AC6.
+  record, written by `build_records.py new red-fix` under the causing unit's build as the commit
+  directly after its fix. Observed by AC6.
 
 ## 3. Non-goals (OUT)
 
@@ -50,6 +53,8 @@ fixture repairs, and each fix is recorded under the unit whose commit caused it.
 - A red in a drift-audit arm that runs only once S4 lets the suite past `test_backlog_ask_signals`
   is not one of the brief's four items. §7 F1 holds its disposition.
 - The specs of the three causing units, which stay as they are; only their builds gain a record.
+  The exception is each spec's generated `gen:spec-records` block, which a record commit's
+  pre-commit render regenerates to list the new record, and which is never hand-edited.
 
 ## 4. Design
 
@@ -103,10 +108,15 @@ point of the fixture it reads `compared at upstream/main tip`, as the red shows.
 The drift kit reads `memory/project/trace-waiver.txt` through `ctx.ledger.read_rows(wpath, 2)`
 (`tools/drift-audit/drift_report.py@1c634d860feb96e01e6c15de71bdebeae83f6433:1295`), and a refused
 row becomes a finding reading `not a ledger row, so it waives nothing`. The ledger's row is
-`<spec path>\t<unit>\t<count>\t<sha>\t<note>`; `legacy_ledger.py#read_rows` refuses a count below
-1 or not a digit, and a sha outside `[0-9a-f]{8,40}`
-(`tools/memory-tree/legacy_ledger.py@af0f487303f5cdf49ef1941b03659571566adfb8:139`).
-`memory/project/trace-waiver.txt` writes its rows that way. The fixture writes two three-field rows:
+`<spec path>\t<unit>\t<count>\t<sha>\t<disposition>`. `legacy_ledger.py#_parse_rows` refuses a
+count below 1 or not a digit, a sha outside `[0-9a-f]{8,40}`
+(`tools/memory-tree/legacy_ledger.py@af0f487303f5cdf49ef1941b03659571566adfb8:139`), and a
+disposition that is not `seeded` or one of `carried:`, `deferred:`, `keep:` and `widened:` followed by
+a token, the `DISPOSITION_RE` check
+(`tools/memory-tree/legacy_ledger.py@af0f487303f5cdf49ef1941b03659571566adfb8:140`), applied at
+`tools/memory-tree/legacy_ledger.py@af0f487303f5cdf49ef1941b03659571566adfb8:329`.
+`memory/project/trace-waiver.txt` writes its nine rows that way, each disposition `seeded`, counted
+with `cut -f5` on 2026-11-28. The fixture writes two three-field rows:
 
 | Site | Row today | Arms it reds |
 |---|---|---|
@@ -116,12 +126,14 @@ row becomes a finding reading `not a ledger row, so it waives nothing`. The ledg
 Both sites call one new module-level function:
 
 ```python
-def render_waiver_row(spec_rel: str, unit: str, note: str) -> str:
-    """One trace-waiver row in the ledger's five-field grammar, count 1 and a 40-hex sha, newline-ended."""
-    return f"{spec_rel}\t{unit}\t1\t{'0' * 40}\t{note}\n"
+def render_waiver_row(spec_rel: str, unit: str) -> str:
+    """One trace-waiver row in the ledger's five-field grammar: count 1, a 40-hex sha, `seeded`."""
+    return f"{spec_rel}\t{unit}\t1\t{'0' * 40}\tseeded\n"
 ```
 
-The sha is a fixed 40-hex string because the reader grades its shape only.
+The sha is a fixed 40-hex string because the reader grades its shape only. The disposition is
+`seeded`, the form every row of `memory/project/trace-waiver.txt` writes. The rows' old prose notes
+are dropped: no arm reads them, and the reader refuses them as kind `disposition`.
 
 `tools/drift-audit/selftest.py@360d1f5f40bbae546328b008f026dd26c0b08a45:405` has `make_repo` create
 `<repo>/memory-tree` since 3a7a51471, so `(r / _mt).mkdir()` at
@@ -142,14 +154,25 @@ Each fix commit names `TOOL-aHeldSuite-1` in its subject and carries its `Red-fi
 `Pass: none`, the inline lane's form (`memory/guides/UNATTENDED-PROTOCOL.md@d57347d0ffc2de016652d1006036bf822989b135:727`).
 It fits the lane's limits the brief states: one path, no added path and no spec path. Its record is the next commit, written by
 `python tools/memory-tree/build_records.py new red-fix --build <slug> --unit <id> --leg <leg>
---red-line <the FAIL line> --commit <fix sha> --rerun <probe command · result>`. The rerun is the
-AC1 to AC4 probe line for that item.
+--red-line <the FAIL line> --commit <fix sha> --rerun <probe command · result>`.
+
+The record cannot wait for the close. Under `--staged`, check 31 grades HEAD alone and refuses a
+commit on top of a `Red-fix:` HEAD whose record is not in the index (`memory/HYGIENE.md`, check 31).
+So each `--rerun` is the builder's own probe of the fixed code for that item and its result, never a
+suite arm called by name. Item 4's, for example, is `legacy_ledger.read_rows` over a file holding the
+row `render_waiver_row` returns, reading 1 keyed and 0 refused. The AC1 to AC4 arm probes stay the
+close's.
+
+A record commit stages a memory path, so its pre-commit hook runs the hygiene leg's staged form,
+renders the moved index on a check 9 refusal, and grades again (`.githooks/pre-commit`, the
+memory-tree hygiene block). The main loop observed that hook run past 120 s, so a record commit is
+run with a 600 s bound rather than killed at the default.
 
 ### Inventory
 
 | Name | Kind | Where |
 |---|---|---|
-| `render_waiver_row(spec_rel, unit, note)` | function, new | `tools/drift-audit/selftest.py`, module level |
+| `render_waiver_row(spec_rel, unit)` | function, new | `tools/drift-audit/selftest.py`, module level |
 
 The name leads with `render`, which `.lexicon.conf` declares, checked with
 `python tools/lexicon/lexicon.py --suggest render_waiver_row --as py.function` on 2026-11-28.
@@ -168,6 +191,16 @@ The name leads with `render`, which `.lexicon.conf` declares, checked with
 `memory/builds/dTotalRecall/build/`
 `memory/builds/dOrderedCharter/build/`
 `memory/builds/dWitnessedBar/build/`
+`memory/LIVE.md`
+`memory/builds/dTotalRecall/README.md`
+`memory/builds/dOrderedCharter/README.md`
+`memory/builds/dWitnessedBar/README.md`
+`memory/builds/dTotalRecall/spec/2026-10-26-spec-TOOL-dTotalRecall-13.md`
+`memory/builds/dOrderedCharter/spec/2026-10-23-spec-PLAY-dOrderedCharter-19.md`
+`memory/builds/dWitnessedBar/spec/2026-10-25-spec-TOOL-dWitnessedBar-16.md`
+
+The record commits' pre-commit render regenerates the last seven, and none is hand-edited. Each of
+the three specs changes in its `gen:spec-records` block only.
 
 ### Alternatives rejected
 
@@ -240,8 +273,8 @@ derives the signal map `read_one_signal` reads. A raised exception ends it with 
   with `({}, 'compared at upstream/main tip')`; and a note naming another tip fails the new equality.
 - **AC4** — When `"$PY" "$S/da_arms.py" "$TEMP/hsf/a4"` runs at the branch head, it exits 0 and its
   last output line is `FAILS` followed by `0`, with no traceback.
-  Red when: either waiver row is written in three fields, where the `FAILS` count is non-zero and
-  names that row's arms; and the directory is made without `exist_ok`, where it ends in
+  Red when: either waiver row is written in three fields, or with a disposition other than
+  `seeded`, where the `FAILS` count is non-zero and names that row's arms; and the directory is made without `exist_ok`, where it ends in
   `FileExistsError` naming `asksignals\memory-tree` before printing `FAILS`.
   cost: three fixture arms, minutes.
 - **AC5** — When each probe of AC1 to AC4 runs in a clone at `$TEMP/hsc`, checked out detached at
@@ -298,6 +331,11 @@ New arm: tools/drift-audit/selftest.py · covers AC4 · a three-field waiver row
 - rev-1 · 2026-11-28 · initial draft, from the brief 2026-11-28-prompt-TOOL-aHeldSuite-1-brief.
 - rev-2 · 2026-11-28 · §7 F1 RESOLVED by the owner, option (a) with (b) for a Non-goal file, from
   2026-11-28-prompt-TOOL-aHeldSuite-1-revision; nothing else changed.
+- rev-3 · 2026-11-28 · S4 · S5 · §3 · §4 · AC4 · on the builder's divergence
+  2026-11-28-prompt-TOOL-aHeldSuite-1-divergence: the waiver row's fifth field is `seeded` and
+  `render_waiver_row` drops `note`, §4 names the `DISPOSITION_RE` check; Files touched lists the
+  record commits' rendered paths and §3 exempts the causing specs' `gen:spec-records` block; each
+  `--rerun` is the builder's own code probe, a record commit run with a 600 s bound.
 
 ## 9. Reuse audit
 
