@@ -47,7 +47,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 2 unit(s) · node a · opened 2026-11-25 · streams tooling
+**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-11-25 · streams tooling
 ids TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-2 TOOL-aAnsweredPark-3 TOOL-aAnsweredPark-4 TOOL-aAnsweredPark-5 TOOL-aAnsweredPark-6 TOOL-aAnsweredPark-7
 
 <!-- gen:build-units -->
@@ -55,15 +55,16 @@ ids TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-2 TOOL-aAnsweredPark-3 TOOL-aAnswere
 |---|---|---|---|---|---|
 | [TOOL-aAnsweredPark-1 — an owner decision settles by its own answer record, and only an open decision or a live hold interrupts](spec/2026-11-25-spec-TOOL-aAnsweredPark-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-11-25 |
 | [TOOL-aAnsweredPark-5 — the closing review's five minors: six fixture variants, the re-ask limit in three documents, the ledger's contradiction](spec/2026-11-25-spec-TOOL-aAnsweredPark-5.md) | 2 | 1 | CLOSED | rev-1 | 2026-11-25 |
+| [TOOL-aAnsweredPark-7 — the lander's build fence reads a unit-id scope as the build it names](spec/2026-11-28-spec-TOOL-aAnsweredPark-7.md) | 3 | 1 | SPECCED | rev-1 | 2026-11-28 |
 <!-- /gen:build-units -->
 
 Records: 9 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-5.
+Ids no `spec-audit` record has ever named: TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-5 TOOL-aAnsweredPark-7.
 
-Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -72,6 +73,7 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 |---|---|---|
 | 1 | `TOOL-aAnsweredPark-1` | no |
 | 2 | `TOOL-aAnsweredPark-5` | no |
+| 3 | `TOOL-aAnsweredPark-7` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
