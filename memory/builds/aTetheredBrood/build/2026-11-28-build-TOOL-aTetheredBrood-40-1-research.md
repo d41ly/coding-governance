@@ -35,9 +35,12 @@ probe; `-40-bisect.py`, one shell per body variant; `-40-targets.py`, one shell 
 
 ## Not settled
 
-The mechanism inside Cygwin is not named. The comparison that decides the fix, the environ loop
-against one subshell per environ read, was stopped mid-run at another session's request (run b4). Its
-result is owed.
+The mechanism inside Cygwin is not named, and the death is not reproducible on demand outside a full
+bar. Run b4 re-ran the comparison to the end on a node no other bar held. It ran the plain environ loop,
+one subshell per environ read, and `MSYS_BODY`, beside the nine legs that kept the leak shapes leg
+company in both blind bars. All three read 0 deaths in 7 runs each (PINNED, run b4), while five of the
+company legs timed out under the load. So the fix cannot be chosen by a run that makes the death happen.
+It has to hold for a death at any row, which a staged death can show.
 
 ## What a stopped bar leaves
 
@@ -50,11 +53,20 @@ walk never reaches it. Each group was ended by its Cygwin pgid after a check tha
 with a single-pid taskkill on each member. The groups' command lines carried relative paths, so a sweep
 by command line missed them, and a sweep by `/proc/<pid>/cwd` found them.
 
+The runner's own end does the same. Run b4's second attempt was ended by an outer `timeout 3000`
+(exit 124) while two legs were inside their ceilings. The runner's TERM trap ended the runner, and the
+pass-order leg's group (`timeout -k 5s 5400 bash tools/unattended/check-pass-order.sh`) and a
+transition-audit retry's group (`timeout -k 5s 900 ...transition-audit.test.sh`) ran on. Both were
+ended by their Cygwin pgid after a cwd check, and a sweep after a 20 s settle read 0 left
+(PINNED, run b4).
+
 ## Candidates, and the test that could reject each
 
 | Id | Change | Rejecting test | Result |
 |---|---|---|---|
-| F1 | read each environ in its own subshell, so a death costs one row read UNSURE, not the whole read | under a one-leg bar in a death-prone window, the subshell loop dies as often as the plain loop | owed: run b4 stopped |
+| F1 | read each environ in its own subshell, so a death costs one row read UNSURE, not the whole read | under a one-leg bar in a death-prone window, the subshell loop dies as often as the plain loop | not decided: b4 read no death in either; costs a fork per process |
+| F4 | a read that dies resumes: keep the complete records it printed, start a new read at the next row, and leave the row it died on unread, within a bound of resumes | a death staged at the Nth `mapfile` (a function that clears the HUP trap and signals itself) ends the read blind, or a row past the death reads no identity | recommended: holds for a death at any row, costs nothing without a death |
+| F5 | the runner ends its legs' `timeout` groups when it ends | a runner ended inside a leg's ceiling leaves that leg's group running | separate from the read; observed in run b4 |
 | F2 | run `usr/bin/bash.exe` directly with `DETACHED_PROCESS` | detached readers still exit 256 in the bar | not run |
 | F3 | a fresh `leak` top directory per `run_pool` attempt | two runs under one owned TMP raise `FileExistsError` | not run; separate from the read |
 | R1 | a longer retry of the whole read | both starts died on every read of both 11-27 bars | rejected |
