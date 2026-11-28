@@ -158,8 +158,13 @@ case's list written to `unscanned-readers.txt` in the kit copy, and judges its f
 graded count and the disposition or announce line its stdout must hold.
 `reader-coverage-deferred` (TOOL-aDeferredReader-1) builds `reader-coverage-carried`'s
 `carried-landed` repository per sub-case of RC_DEFERRED, its listed units carrying RC_CARRIES and
-unit 2's working-tree token rewritten where the sub-case names one, and judges whether the planted
-key is disposed, every carrier DEFERRED, or stays the one finding.
+unit 2's working-tree token rewritten where the sub-case names one, and its plant, where it names
+one, written in the working tree after the push and `git add`-ed where staged (TOOL-aDeferredReader-2
+S3). It judges whether the planted key is disposed, every carrier DEFERRED, or stays the one finding,
+a disposed sub-case by one stdout line equal to the disposition naming its carriers in the order the
+fixture spells. Each sub-case of the six runners that build a kit copy runs inside
+`read_import_state`'s hold, so `sys.modules` and `sys.path` are put back after it, and `run_fixture`'s
+module-state arm reds a case that leaves a memory-tree module bound outside the real kit.
 
 The `limit-` cases are outcome cases of the agent limit (TOOL-dGroundRules-10), one repository each
 with no remote, so local main is its landed revision. `limit-conf-lowers`, `limit-conf-no-raise` and
@@ -286,6 +291,7 @@ import sys
 import tempfile
 import time
 import tomllib
+import unittest.mock
 from collections import namedtuple
 from pathlib import Path
 
@@ -4107,6 +4113,17 @@ RC_CASES = {
 }
 
 
+def read_import_state():
+    """-> an ExitStack whose close() puts sys.modules and sys.path back as they stand now:
+    every entry evicted or rebound restored, every module first imported since dropped. Each
+    runner that builds a kit copy takes it once per sub-case, so the modules a sub-case imports
+    from its copy never outlive it (TOOL-aDeferredReader-2 S1)."""
+    held = contextlib.ExitStack()
+    held.enter_context(unittest.mock.patch.dict(sys.modules))
+    held.enter_context(unittest.mock.patch.object(sys, "path", list(sys.path)))
+    return held
+
+
 def build_reader_coverage_repo(t, name, spec=None, prefix=None, tree_lib=True):
     """The case's repository at `t`/r on main: the kit copy at this kit's own path, or at `prefix`,
     holding a catalogue of the case's rows (`spec`, else RC_CASES[name]), the planted spec with its
@@ -4145,10 +4162,13 @@ def build_reader_coverage_repo(t, name, spec=None, prefix=None, tree_lib=True):
 def run_reader_coverage(name):
     """`check_reader_coverage` over one repository per RC_CASES case, printing `case <name>: red|green`:
     a red case must find exactly one key with no reader, its key and owner named; a green case none;
-    each must grade its count of keys, and a case grading none must print the announce line."""
+    each must grade its count of keys, and a case grading none must print the announce line. Each
+    case runs inside `read_import_state`'s hold, closed first in its `finally`, so the `design_lib`
+    a red case imports from the kit copy is dropped with it (TOOL-aDeferredReader-2 S1)."""
     checks = []
     for case, (_rows, _at, _in, _plants, red, want_n) in RC_CASES.items():
         t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
         try:
             kit = build_reader_coverage_repo(t, case)
             out = io.StringIO()
@@ -4165,6 +4185,7 @@ def run_reader_coverage(name):
         except policy.Refusal as exc:
             checks.append((f"case {case}: refused", "check_reader_coverage", False, str(exc)))
         finally:
+            held.close()
             remove_repo(t)
     return print_checks(name, checks)
 
@@ -4179,11 +4200,14 @@ def run_reader_relocated(name):
     """`reader-coverage-relocated` (TOOL-dGroundRules-21 S25, S26): `landed-no-reader`'s repository with
     the kits at RELOCATED_PREFIX's tool root, the memory-tree kit's `tree_lib.py` beside the policy kit
     there. The reader-coverage arm must grade the landed owner, 1 key, and red it; with `tree_lib.py`
-    absent it must refuse, one finding naming where the resolver looked. Never a population of 0."""
+    absent it must refuse, one finding naming where the resolver looked. Never a population of 0.
+    Each scenario runs inside `read_import_state`'s hold, closed first in its `finally`
+    (TOOL-aDeferredReader-2 S1)."""
     checks = []
     for present in (True, False):
         t = Path(tempfile.mkdtemp(prefix="pol-"))
         scenario = "memory-tree beside it" if present else "memory-tree absent"
+        held = read_import_state()
         try:
             kit = build_reader_coverage_repo(t, "landed-no-reader", prefix=RELOCATED_PREFIX, tree_lib=present)
             with contextlib.redirect_stdout(io.StringIO()):
@@ -4196,6 +4220,7 @@ def run_reader_relocated(name):
         except subprocess.CalledProcessError as exc:
             checks.append((scenario, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
         finally:
+            held.close()
             remove_repo(t)
     return print_checks(name, checks)
 
@@ -4203,11 +4228,13 @@ def run_reader_relocated(name):
 def run_reader_quoted(name):
     """`reader-quoted-pattern` (TOOL-dGroundRules-21 S27): a catalogue row `budgets.*` whose owner has
     landed, read by each of QUOTED_READS in a tracked consumer, must grade 1 key and find no reader
-    missing; with neither planted it must red `budgets.*`."""
+    missing; with neither planted it must red `budgets.*`. Each read runs inside
+    `read_import_state`'s hold, closed first in its `finally` (TOOL-aDeferredReader-2 S1)."""
     checks = []
     for what, plant in (*QUOTED_READS.items(), ("no reader", None)):
         t = Path(tempfile.mkdtemp(prefix="pol-"))
         spec = ([("budgets.*", RC_OWNER)], "CLOSED", "CLOSED", {"consumer.py": plant} if plant else {}, None, 1)
+        held = read_import_state()
         try:
             kit = build_reader_coverage_repo(t, name, spec=spec)
             with contextlib.redirect_stdout(io.StringIO()):
@@ -4217,6 +4244,7 @@ def run_reader_quoted(name):
         except (subprocess.CalledProcessError, policy.Refusal) as exc:
             checks.append((what, "the fixture", False, str(exc)))
         finally:
+            held.close()
             remove_repo(t)
     return print_checks(name, checks)
 
@@ -4240,10 +4268,26 @@ RC_CARRIED = {"carried-landed": 1, "spec-run-landed": 0, "run-unlanded": 0, "bas
 # `reader-coverage-deferred` (TOOL-aDeferredReader-1): the literal binding, deliberately not built from
 # CARRIED_KEY_NODE, so a renamed constant reds the fixture instead of moving with the code.
 RC_CARRIES = "**Carries:** node:policy-key.fixture.planted\n"
-# sub-case -> (units carrying RC_CARRIES, unit 2's working-tree token or None, disposed)
-RC_DEFERRED = {"carrier-deferred": ((2,), None, True),
-               "carrier-inprogress": ((2,), "INPROGRESS", False),
-               "carrier-mixed": ((1, 2), None, False)}
+# a DEFERRED spec carrying the key, and a carry line `design_lib.CARRY` refuses: its node form needs a
+# non-space character after the dot (TOOL-aDeferredReader-2 S3)
+RC_PARKED = RC_UNIT_HEADER.format(3, "DEFERRED") + RC_CARRIES
+RC_MALFORMED = "**Carries:** node:policy-key.\n"
+# sub-case -> (units carrying RC_CARRIES, unit 2's working-tree token or None, the plant (path, text,
+# staged) written after the push or None, the carriers the disposition line names in printed order, or
+# () for the finding). Each sub-case after `carrier-mixed` gives one carrier rule a plant that is the
+# key's only carrier, or, for `carriers-both-deferred`, the sorted order two carriers print in.
+RC_DEFERRED = {
+    "carrier-deferred": ((2,), None, None, (RC_UNIT_SPEC.format(2),)),
+    "carrier-inprogress": ((2,), "INPROGRESS", None, ()),
+    "carrier-mixed": ((1, 2), None, None, ()),
+    "carrier-untracked": ((), None, (RC_UNIT_SPEC.format(3), RC_PARKED, False), ()),
+    "carrier-unmatched-name": ((), None, (RC_FOLDER + "/spec/notes.md", RC_PARKED, True), ()),
+    "carrier-fenced": ((), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "DEFERRED") + "```\n" + RC_CARRIES + "```\n", False), ()),
+    "carrier-malformed": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "DEFERRED") + RC_CARRIES + RC_MALFORMED, False), (RC_UNIT_SPEC.format(2),)),
+    "carrier-unparsed-header": ((2,), "PARKED", None, ()),
+    "carrier-other-build": ((), None, ("memory/builds/bOther/spec/2026-10-23-spec-TOOL-bOther-1.md", RC_PARKED, True), ()),
+    "carriers-both-deferred": ((1, 2), None, (RC_UNIT_SPEC.format(1), RC_UNIT_HEADER.format(1, "DEFERRED") + RC_CARRIES, False), (RC_UNIT_SPEC.format(1), RC_UNIT_SPEC.format(2))),
+}
 
 
 def build_carried_repo(t, case, carries=(), in_tree=None):
@@ -4330,11 +4374,14 @@ def run_reader_carried(name):
     RC_KEY and red it; `kit-root-threaded` runs with the module's `resolve_kit_dir` swapped, for its
     one `check_reader_coverage` call and restored in a `finally`, for `resolve_copy_only`, which
     refuses every root but the kit copy's, so a load resolved from any other root is a Refusal and a
-    WRONG."""
+    WRONG. Each sub-case runs inside `read_import_state`'s hold, closed first in its `finally`, so the
+    modules `build_carried_repo` evicts are put back and those read from the copy dropped
+    (TOOL-aDeferredReader-2 S1)."""
     global resolve_kit_dir
     checks = []
     for case, want in RC_CARRIED.items():
         t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
         try:
             kit = build_carried_repo(t, case)
             copy = (kit.parent / resolve_kit_dir("memory-tree", "tree_lib.py", KIT).name).as_posix()
@@ -4367,6 +4414,7 @@ def run_reader_carried(name):
             ok = isinstance(want, str) and "memory-tree" in exc.why and want in exc.why and copy in exc.why
             checks.append((f"case {case}: refused", "check_reader_coverage", ok, str(exc)))
         finally:
+            held.close()
             remove_repo(t)
     return print_checks(name, checks)
 
@@ -4376,19 +4424,32 @@ def run_reader_deferred(name):
     `case <name>: red|green` (TOOL-aDeferredReader-1 S3): each grades RC_KEY; a disposed sub-case has
     no finding and prints the disposition naming unit 2's spec, the others hold the one no-reader
     finding and print no disposition. `carrier-mixed` separates `all` from `any`, `carrier-inprogress`
-    reading the token from ignoring it."""
+    reading the token from ignoring it. A sub-case's plant is written in the working tree after the
+    push, and `git add`-ed where staged, so the landed revision never holds it. A disposed sub-case is
+    judged by one line of stdout equal to the disposition naming its carriers in the order the
+    fixture spells, never sorted here, so a third path or a reversed pair is a WRONG. A ValueError,
+    `design_lib.DesignRefusal` among them, is a `case <name>: raised` WRONG and the run goes on. Each
+    sub-case runs inside `read_import_state`'s hold, closed first in its `finally`
+    (TOOL-aDeferredReader-2 S1, S3)."""
     checks = []
-    for case, (carries, in_tree, disposed) in RC_DEFERRED.items():
+    for case, (carries, in_tree, plant, disposed) in RC_DEFERRED.items():
         t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
         try:
             kit = build_carried_repo(t, "carried-landed", carries=carries, in_tree=in_tree)
+            if plant:
+                rel, text, staged = plant
+                Path(t, "r", rel).parent.mkdir(parents=True, exist_ok=True)
+                Path(t, "r", rel).write_text(text, encoding="utf-8", newline="\n")
+                if staged:
+                    run_fixture_git(t / "r", "add", "--", rel)
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 n, findings = check_reader_coverage(t / "r", kit=kit)
             told = out.getvalue()
             if disposed:
                 ok = not findings and (f"reader coverage: {RC_KEY} (owner {RC_OWNER}) has no reader, and every spec "
-                                       f"carrying it is DEFERRED: {RC_UNIT_SPEC.format(2)}") in told
+                                       f"carrying it is DEFERRED: {', '.join(disposed)}") in told.splitlines()
             else:
                 ok = (len(findings) == 1 and f": {RC_KEY} (owner {RC_OWNER}, landed at " in findings[0]
                       and findings[0].endswith("has no reader") and "every spec carrying it is DEFERRED" not in told)
@@ -4399,7 +4460,10 @@ def run_reader_deferred(name):
                            f"git exited {exc.returncode}: {(exc.stderr or '').strip() or '(no stderr)'}"))
         except policy.Refusal as exc:
             checks.append((f"case {case}: refused", "check_reader_coverage", False, str(exc)))
+        except ValueError as exc:
+            checks.append((f"case {case}: raised", "check_reader_coverage", False, f"{type(exc).__name__}: {exc}"))
         finally:
+            held.close()
             remove_repo(t)
     return print_checks(name, checks)
 
@@ -4436,10 +4500,12 @@ def run_reader_declared(name):
     """`check_reader_coverage` over one repository per RD_CASES case, `build_reader_coverage_repo`'s with
     the case's list written to UNSCANNED_LIST in the kit copy, printing `case <name>: red|green`: a case
     passes when its findings are as many as its texts, each text is held by one finding, it grades its
-    count of keys, and its stdout holds its text, the disposition line or the announce line."""
+    count of keys, and its stdout holds its text, the disposition line or the announce line. Each case
+    runs inside `read_import_state`'s hold, closed first in its `finally` (TOOL-aDeferredReader-2 S1)."""
     checks = []
     for case, (token, plants, listed, texts, want_n, told) in RD_CASES.items():
         t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
         try:
             kit = build_reader_coverage_repo(t, name, spec=([(RC_KEY, RC_OWNER)], token, token, plants, None, want_n))
             (kit / UNSCANNED_LIST).write_text(listed, encoding="utf-8", newline="\n")
@@ -4456,6 +4522,7 @@ def run_reader_declared(name):
         except policy.Refusal as exc:
             checks.append((f"case {case}: refused", "check_reader_coverage", False, str(exc)))
         finally:
+            held.close()
             remove_repo(t)
     return print_checks(name, checks)
 
@@ -7337,7 +7404,39 @@ def remove_repo(repo):
     remove_tree(repo)
 
 
+def read_kit_modules(stems):
+    """{name: __file__} of each sys.modules entry named in `stems`, a `__file__`-less entry as None."""
+    return {n: getattr(sys.modules[n], "__file__", None) for n in stems if n in sys.modules}
+
+
+def check_module_state(name, before, after, lib):
+    """One WRONG line per module case `name` left bound to a path that no longer exists or whose
+    directory is not `lib`, where `after` differs from `before`. -> (1, 1 if any else 0)."""
+    norm = lambda p: os.path.normcase(os.path.abspath(p))  # noqa: E731  (a case-folded drive is no difference)
+    left = 0
+    for module, path in sorted(after.items()):
+        if path is None or (before.get(module) is not None and norm(before[module]) == norm(path)):
+            continue
+        shown = Path(path).as_posix()
+        if not os.path.exists(path):
+            print(f"policy-fixture: module-state · WRONG: {name} left {module} at {shown}, which no longer exists")
+        elif norm(os.path.dirname(path)) != norm(lib):
+            print(f"policy-fixture: module-state · WRONG: {name} left {module} at {shown}, outside {Path(lib).as_posix()}")
+        else:
+            continue
+        left = 1
+    return 1, left
+
+
 def run_fixture(only=None):
+    """Every case of `derive_cases`, or the one named `only`, then the guard-trace and guard-line
+    checks; -> 1 on any WRONG or no assertion. The module-state arm (TOOL-aDeferredReader-2 S2) takes
+    `read_kit_modules` of the real memory-tree kit's module stems before and after each case, outcome
+    and seeded alike, and `check_module_state` blames the case for any it left bound to a path absent
+    from disk or outside that kit; one `module-state` summary line follows the loop. It reads
+    `__file__` and the disk, never the objects `read_import_state` holds, and does not check
+    `sys.path`, another kit's modules, a leak the case undoes itself, a rebind between two real-kit
+    objects, a child process's imports, or an entry that is None or has no `__file__`."""
     for var in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GOV_REMOTE", "GOV_DEFAULT_BRANCH"):
         os.environ.pop(var, None)  # the fixture's own repository and remote, whatever the caller exported
     if sys.pycache_prefix is not None:  # TOOL-dGroundRules-52 S15: a prefixed cache read has no `__pycache__` parent to map
@@ -7360,46 +7459,63 @@ def run_fixture(only=None):
         TRACE_ROOTS[:] = [top, None if os.path.normcase(top).startswith(os.path.normcase(tmp) + os.sep) else tmp, git_dirs]
         sys.addaudithook(add_source_read)
     asserted, wrong = 0, 0
+    try:
+        lib = resolve_kit_dir("memory-tree", "tree_lib.py", KIT)
+        stems = {p.stem for p in Path(lib).glob("*.py")}
+    except LookupError as exc:
+        print(f"policy-fixture: module-state · WRONG: {exc}, so no case was fingerprinted")
+        lib, asserted, wrong = None, 1, 1
+    printed, left = 0, 0
     for name, arm, seed in cases:
+        before = read_kit_modules(stems) if lib else {}
         if arm is None:  # an outcome case runs itself
             a, w = seed(name)
             asserted += a
             wrong += w
-            continue
-        repo, kit = build_repo(rows)
-        try:
-            files = [kit / policy.CATALOGUE, kit / policy.LIST, kit / budgets.CENSUS,
-                     Path(repo, *POLICY_FILE), Path(repo, *MIRROR_FILE), Path(repo, *CONSUMER_FILE)]
-            saved = {p: p.read_bytes() for p in files}
-            held = set(repo.rglob("*"))
-            key, needle = seed(repo, kit, rows)
-            _pop, findings = run_arm(arm, repo, kit)
-            hit = any(k == key and needle in why for k, why in findings)
-            asserted += 1
-            wrong += not hit
-            print(f"policy-fixture: {name} · " + ("RED as planted" if hit else
-                  f"WRONG: no finding names {key} with '{needle}'; it found {findings or 'nothing'}"))
-            if name == "summary-new-key":
-                # The list never gains a name: `lists --write` over the planted copy leaves it out,
-                # and `lists --check` stays red.
-                policy.write_list(kit)
-                kept = PLANTED in policy.parse_list((kit / policy.LIST).read_text(encoding="utf-8"))
-                still = any(k == PLANTED for k, _w in policy.check_list(kit, policy.resolve_compare_base(kit))[0])
-                asserted += 2
-                wrong += kept + (not still)
-                print(f"policy-fixture: {name} · lists --write " + ("WRONG: it added the planted row" if kept else
-                      "left the planted row out") + " · lists --check " + ("still red" if still else "WRONG: green"))
-            for p, b in saved.items():
-                p.write_bytes(b)
-            for p in set(repo.rglob("*")) - held:  # a file the seed added is no part of the unplanted copy
-                if p.is_file() and ".git" not in p.relative_to(repo).parts:
-                    p.unlink()
-            _pop, findings = run_arm(arm, repo, kit)
-            asserted += 1
-            wrong += bool(findings)
-            print(f"policy-fixture: {name} · " + (f"WRONG: unplanted reds {findings}" if findings else "green unplanted"))
-        finally:
-            remove_repo(repo)
+        else:
+            repo, kit = build_repo(rows)
+            try:
+                files = [kit / policy.CATALOGUE, kit / policy.LIST, kit / budgets.CENSUS,
+                         Path(repo, *POLICY_FILE), Path(repo, *MIRROR_FILE), Path(repo, *CONSUMER_FILE)]
+                saved = {p: p.read_bytes() for p in files}
+                held = set(repo.rglob("*"))
+                key, needle = seed(repo, kit, rows)
+                _pop, findings = run_arm(arm, repo, kit)
+                hit = any(k == key and needle in why for k, why in findings)
+                asserted += 1
+                wrong += not hit
+                print(f"policy-fixture: {name} · " + ("RED as planted" if hit else
+                      f"WRONG: no finding names {key} with '{needle}'; it found {findings or 'nothing'}"))
+                if name == "summary-new-key":
+                    # The list never gains a name: `lists --write` over the planted copy leaves it out,
+                    # and `lists --check` stays red.
+                    policy.write_list(kit)
+                    kept = PLANTED in policy.parse_list((kit / policy.LIST).read_text(encoding="utf-8"))
+                    still = any(k == PLANTED for k, _w in policy.check_list(kit, policy.resolve_compare_base(kit))[0])
+                    asserted += 2
+                    wrong += kept + (not still)
+                    print(f"policy-fixture: {name} · lists --write " + ("WRONG: it added the planted row" if kept else
+                          "left the planted row out") + " · lists --check " + ("still red" if still else "WRONG: green"))
+                for p, b in saved.items():
+                    p.write_bytes(b)
+                for p in set(repo.rglob("*")) - held:  # a file the seed added is no part of the unplanted copy
+                    if p.is_file() and ".git" not in p.relative_to(repo).parts:
+                        p.unlink()
+                _pop, findings = run_arm(arm, repo, kit)
+                asserted += 1
+                wrong += bool(findings)
+                print(f"policy-fixture: {name} · " + (f"WRONG: unplanted reds {findings}" if findings else "green unplanted"))
+            finally:
+                remove_repo(repo)
+        if lib:
+            a, w = check_module_state(name, before, read_kit_modules(stems), lib)
+            asserted += a
+            wrong += w
+            printed += 1
+            left += w
+    if lib:
+        print(f"policy-fixture: module-state · {printed} case(s) fingerprinted, {left} left a kit module "
+              f"outside {Path(lib).as_posix()}")
     for check in (check_guard_trace, check_guard_lines):
         a, w = check()
         asserted += a

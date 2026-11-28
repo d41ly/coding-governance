@@ -8448,6 +8448,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "check_module_state",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "check_mp_value",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -26243,6 +26248,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "read_import_state",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "read_index",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -26491,6 +26501,11 @@
       "id": "read_kit_marker",
       "kind": "function",
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
+    },
+    {
+      "id": "read_kit_modules",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "read_kit_presets",

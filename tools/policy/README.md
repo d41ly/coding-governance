@@ -658,15 +658,19 @@ PLAY-dClosedLoop-4 fixed and no tracked code passes to a reader.
 
 A key whose reader is specced and parked takes a deferred disposition (TOOL-aDeferredReader-1): a
 graded key no call reads and no row declares is read against its owner's carriers, the tracked spec
-files of `<memory root>/builds/<owner>/spec/` that `build_spec_file_re` matches, each read from the
-working tree for its status token and its unfenced `**Carries:** node:policy-key.<key>` lines,
-`parse_binding_lines` with `strict=False`, so a malformed line carries nothing. Where at least one
-spec carries the key and every carrier reads `DEFERRED`, the arm prints
+files (`carrier-untracked`) of `<memory root>/builds/<owner>/spec/` that
+`build_spec_file_re` matches (`carrier-unmatched-name`), each read from the working tree for its
+status token and its unfenced (`carrier-fenced`) `**Carries:** node:policy-key.<key>` lines,
+`parse_binding_lines` with `strict=False`, so a malformed line carries nothing and refuses nothing
+(`carrier-malformed`). Where at least one spec carries the key and every carrier reads `DEFERRED`,
+the arm prints
 `reader coverage: <key> (owner <owner>) has no reader, and every spec carrying it is DEFERRED: <paths>`
-after the summary line, the paths sorted, and records no finding. No carrier, or a carrier with any
-other token, a header that does not parse included, leaves the `has no reader` finding, so the
-branch that moves a carrier out of `DEFERRED` reds until it adds the reader. Carriers in another
-build are not read, and an owner with no unread key is never read.
+after the summary line, the paths sorted and joined by `, ` (`carriers-both-deferred`), and records
+no finding. No carrier, or a carrier with any other token, a header that does not parse included
+(`carrier-unparsed-header`), leaves the `has no reader` finding, so the branch that moves a carrier
+out of `DEFERRED` reds until it adds the reader. Carriers in another build are not read
+(`carrier-other-build`), and an owner with no unread key is never read. Each name in parentheses is the
+`reader-coverage-deferred` sub-case that reds when its rule is dropped (TOOL-aDeferredReader-2 S5).
 
 `arm_on_invalid` is how an invalid file with no fallback reaches the push and landing gates: the
 `policy check` leg carries no guard, so the pre-push bar and every landing run it on a push that

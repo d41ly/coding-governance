@@ -70,12 +70,25 @@ Both rounds' records said each clause was seen red, yet the relayed-consent rule
 declared clock, the twice-reaped instance, the card's budget and the `review.max-rounds` ceiling had no plant
 that only they could fail, and the static check's planted stage was one its completion half already caught.
 
+It bit again in aDeferredReader's closing diff review, round 1, as items M3 and L1, 2026-11-28.
+`help/policy.md` stated six rules for which specs carry a policy key, and none of the three
+sub-cases `TOOL-aDeferredReader-1`'s fixture planted reached any of them, so each rule could be
+dropped from `read_key_carriers` and the fixture stayed green. The carriers were promised
+sorted, and the one disposed sub-case named a single path, so dropping `sorted` reddened nothing.
+`TOOL-aDeferredReader-2` added one sub-case per rule and a two-carrier sub-case, each seen red with
+its rule dropped.
+
 ## The fix
 
 - A rule lands with the check that fails on its breach, named in the same commit: a pair rule in the
   preset check, a principle's arm in the layer check.
 - The check is seen red on a planted breach before it counts.
 - A rule with no check yet names the gap that owes one.
+- Each rule a help page states for a check names, where the check's kit restates the rule, the
+  fixture sub-case that reds when the rule is dropped, and that sub-case is seen red with the rule
+  dropped from the code.
+- A documented output order has a sub-case of at least two items, seen red with the ordering undone,
+  since one item prints the same in any order.
 
 It has no machine gate yet: dDeclaredLoop's preset check owes the pair rules, and dOrderedCharter's
 layer check owes EX-1's arm (`gap-found-17`).
