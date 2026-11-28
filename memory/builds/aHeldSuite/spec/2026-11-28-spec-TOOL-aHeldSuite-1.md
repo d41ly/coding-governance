@@ -1,15 +1,17 @@
 # TOOL-aHeldSuite-1 — the codebase-map and drift-audit held self-tests green again, each red fixed at its cause
 
-**Status:** CLOSED · rev-4 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
+**Status:** CLOSED · rev-5 · 2026-11-28 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-28-build-TOOL-aHeldSuite-1-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aHeldSuite-1-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-build-TOOL-aHeldSuite-1-red-fix-1.md](../build/2026-11-28-build-TOOL-aHeldSuite-1-red-fix-1.md) | red-fix | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-2-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-2-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-3-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-3-spec-writer.md) | log | — |
+| [2026-11-28-prompt-TOOL-aHeldSuite-1-4-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-4-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-brief.md) | research | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-divergence.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-divergence.md) | research | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-fix.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-fix.md) | research | — |
@@ -264,8 +266,8 @@ The AC1 to AC4 and AC7 and AC8 arm probes stay the close's.
 
 A record commit stages a memory path, so its pre-commit hook runs the hygiene leg's staged form,
 renders the moved index on a check 9 refusal, and grades again (`.githooks/pre-commit`, the
-memory-tree hygiene block). The main loop observed that hook run past 120 s, so a record commit is
-run with a 600 s bound rather than killed at the default.
+memory-tree hygiene block). The main loop observed that hook run past 120 s (PINNED, 2026-11-28), so a record commit is
+run with a 600 s bound (PINNED, 2026-11-28) rather than killed at the default.
 
 ### Inventory
 
@@ -373,7 +375,7 @@ the signal map `read_one_signal` reads. A raised exception ends it with a traceb
 - **AC1** — When `"$PY" "$S/cm_arm.py" "$TEMP/hsf/a1" test_kit_commits_to_abspath` runs at the
   branch head, it prints `test_kit_commits_to_abspath ok`.
   Red when: `_KIT_DIR` is spelled with `.resolve()` again, where it prints
-  `test_kit_commits_to_abspath FAIL AssertionError` naming `map_lib.py:53`.
+  `test_kit_commits_to_abspath FAIL AssertionError` naming `tools/codebase-map/map_lib.py@50f0bb52:53`.
 - **AC2** — When `"$PY" "$S/cm_arm.py" "$TEMP/hsf/a2" test_gate_template_finds_the_kit
   test_remedy_paths_are_real` runs at the branch head, it prints
   `test_gate_template_finds_the_kit ok` and `test_remedy_paths_are_real ok`.
@@ -489,13 +491,16 @@ New arm: tools/drift-audit/selftest.py · covers AC4 AC8 AC9 · a three-field wa
   2026-11-28-prompt-TOOL-aHeldSuite-1-divergence: the waiver row's fifth field is `seeded` and
   `render_waiver_row` drops `note`, §4 names the `DISPOSITION_RE` check; Files touched lists the
   record commits' rendered paths and §3 exempts the causing specs' `gen:spec-records` block; each
-  `--rerun` is the builder's own code probe, a record commit run with a 600 s bound.
+  `--rerun` is the builder's own code probe, a record commit run with a 600 s bound (PINNED, 2026-11-28).
 - rev-4 · 2026-11-28 · §1 · S5 · S6 · S7 · S8 · §3 · §4 · AC4 · AC6 · AC7 · AC8 · AC9 · AC10 · AC11
   · §6 · §7 · from 2026-11-28-prompt-TOOL-aHeldSuite-1-fix: items 5 to 7, the three reds the close's
   direct runs at 743f3709c found, added as fix commits 5 to 7 with their records; §7 F2 records the
   owner's allowance of item 7's tuple and §3 narrows the `drift_report.py` Non-goal to it;
   `da_arms.py` takes its arms as arguments, so AC4 names its three; AC6 counts seven fix commits
   and reads `0 owed`.
+- rev-5 · 2026-11-28 · §4 · AC1 · from 2026-11-28-prompt-TOOL-aHeldSuite-1-4-spec-writer: the pass legs' four
+  findings pinned: AC1's red-when citation written blob-pinned at base 9dcc07a99, and §4's two
+  hook-run figures and rev-3's bound marked PINNED; no design, scope or acceptance change.
 
 ## 9. Reuse audit
 
