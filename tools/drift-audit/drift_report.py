@@ -3831,7 +3831,8 @@ def run_gate_health_fixture(case: str, selection) -> int:
     with tempfile.TemporaryDirectory(prefix="gatehealth-") as td:
         repo = pathlib.Path(td, "repo")
         for home, files, src in (("drift-audit", ("drift_report.py",), pathlib.Path(__file__).resolve().parent),
-                                 ("memory-tree", ("build_records.py", "design_lib.py", "tree_lib.py"),
+                                 ("memory-tree", ("backlog.py", "build_records.py", "design_lib.py",
+                                                  "id_grammar.py", "tree_lib.py"),
                                   pathlib.Path(br.__file__).resolve().parent)):
             (repo / home).mkdir(parents=True)
             for f in files:
