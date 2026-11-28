@@ -7,6 +7,22 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-28-build-TOOL-aAnsweredPark-7-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-1-acceptance-ledger.md) | journal | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-1.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-1.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-10.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-10.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-11.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-11.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-12.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-12.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-13.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-13.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-14.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-14.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-15.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-15.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-16.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-16.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-2.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-2.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-3.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-3.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-4.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-4.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-5.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-5.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-6.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-6.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-7.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-7.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-8.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-8.md) | widen | — |
+| [2026-11-28-build-TOOL-aAnsweredPark-7-widen-9.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-9.md) | widen | — |
 | [2026-11-28-prompt-TOOL-aAnsweredPark-7-brief.md](../prompts/2026-11-28-prompt-TOOL-aAnsweredPark-7-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
