@@ -9273,6 +9273,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "check_pool_tops",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_position_passed",
       "kind": "function",
       "file": "tools/loop/placement.py"

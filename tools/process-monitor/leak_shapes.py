@@ -1410,8 +1410,7 @@ def build_template(top):
 
 def run_pool(jobs, cleanup, loud):
     """Every `(kind, name)` in a worker of its own: `{job: answer}`."""
-    top = os.path.join(tempfile.gettempdir(), "leak")
-    os.makedirs(top)
+    top = tempfile.mkdtemp(prefix="leak.")
     build_template(top)
     setup, out, live, lock, stop = threading.Semaphore(SETUP_AT_ONCE), {}, [], threading.Lock(), threading.Event()
 
@@ -1623,6 +1622,35 @@ def check_handoffs():
     return out
 
 
+def check_pool_tops():
+    """One `(row, red)`: `run_pool` with no job, which is its directory step alone, run twice under one
+    owned temp root as a bar's serial re-run runs it. Each run must make one directory of its own,
+    holding its template, and neither may raise."""
+    init_owned_tempdir()
+    held, made, red = tempfile.tempdir, [], ""
+    with build_scratch_dir(prefix="pool-tops.") as root:
+        tempfile.tempdir = root
+        try:
+            for turn in (1, 2):
+                before = set(os.listdir(root))
+                try:
+                    run_pool([], True, False)
+                except Exception as exc:  # the re-run's crash is this arm's red, never the leg's
+                    red = "run %d raised %s: %s" % (turn, type(exc).__name__, exc)
+                    break
+                new = sorted(set(os.listdir(root)) - before)
+                if len(new) != 1 or not os.path.isfile(
+                        os.path.join(root, new[0], "template", ".process-monitor.conf")):
+                    red = "run %d made %s, and not one directory of its own holding its template" % (
+                        turn, ", ".join(new) or "nothing")
+                    break
+                made += new
+        finally:
+            tempfile.tempdir = held
+    print("pool-tops\t%s" % ("RED: " + red if red else "ok: two runs made %s" % " and ".join(made)))
+    return [("pool-tops", red)]
+
+
 # ------------------------------------------------------------------ the scan
 
 def scan_python(text):
@@ -1785,6 +1813,7 @@ def main(argv):
             reds += [red for _name, red in check_refusals(args.shape) if red]
             reds += [red for _row, red in check_rereads() if red]
             reds += [red for _row, red in check_handoffs() if red]
+            reds += [red for _row, red in check_pool_tops() if red]
         missing = derive_missing_host() if here else ""
         if missing:
             raise RowSkipped(missing)

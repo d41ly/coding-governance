@@ -93,11 +93,11 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aT
 | [TOOL-aTetheredBrood-22 — unit 21's moved-start and refused-start branches each have a row that fails without them, and the ended-row rule names the Windows read it holds for](spec/2026-11-27-spec-TOOL-aTetheredBrood-22.md) | 13 | 1 | CLOSED | rev-1 | 2026-11-27 |
 | [TOOL-aTetheredBrood-23 — the nohup shape judges the member its exec handed on to](spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md) | 14 | 1 | CLOSED | rev-2 | 2026-11-27 |
 | [TOOL-aTetheredBrood-24 — an empty hand is not re-taken, and every guard, filter and bound of the re-take has a row that fails without it](spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md) | 15 | 1 | CLOSED | rev-1 | 2026-11-27 |
-| [TOOL-aTetheredBrood-42 — each run of the leak shapes pool makes a top directory of its own](spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md) | 16 | 1 | SPECCED | rev-1 | 2026-11-28 |
+| [TOOL-aTetheredBrood-42 — each run of the leak shapes pool makes a top directory of its own](spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md) | 16 | 1 | CLOSED | rev-1 | 2026-11-28 |
 | [TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread](spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md) | 17 | 2 | SPECCED | rev-2 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 151 bound to this build, across 4 record folder(s).
+Records: 152 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -151,7 +151,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-9.md`, `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-17.md` and 15 more under build/ |
 | flake | `2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md`, `2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md` and 1 more under build/ |
 | research | `2026-11-28-build-TOOL-aTetheredBrood-40-targets.py`, `2026-11-28-build-TOOL-aTetheredBrood-40-probe.py` and 15 more under build/ |
-| logs | `2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md`, `2026-11-27-build-TOOL-aTetheredBrood-23-1-acceptance-ledger.md` and 23 more under build/ |
+| logs | `2026-11-28-build-TOOL-aTetheredBrood-42-1-acceptance-ledger.md`, `2026-11-27-build-TOOL-aTetheredBrood-24-1-acceptance-ledger.md` and 24 more under build/ |
 | open asks | `BACKLOG.md`, 21 open |
 | card ref | `refs/gov/builds/aTetheredBrood/card` |
 <!-- /gen:build-routes -->

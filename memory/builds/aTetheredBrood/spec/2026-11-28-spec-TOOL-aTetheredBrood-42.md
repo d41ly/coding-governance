@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-42 — each run of the leak shapes pool makes a top directory of its own
 
-**Status:** SPECCED · rev-1 · 2026-11-28 · node a · Tier-1 · base b9c4169b · streams tooling · order 16
+**Status:** CLOSED · rev-1 · 2026-11-28 · node a · Tier-1 · base b9c4169b · streams tooling · order 16
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-28-build-TOOL-aTetheredBrood-42-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aTetheredBrood-42-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-42-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-42-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-42-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-42-2-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-42-brief.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-42-brief.md) | research | — |
