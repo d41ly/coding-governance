@@ -103,7 +103,8 @@ there and not empty.
 A role actor names its role by the role file's stem, such as `role:gov-builder` for
 `gov-builder.agent.md`. Its row leaves out `inputs`, `allowance` and `returns`, and takes them from
 the role file in the roles kit: `inputs` from its `reads`, `allowance` from its `writes`, and `returns`
-from its `returns`. If a role row writes one of them anyway with the role's own value, it is refused
+from its `return`, the role's typed return template, such as `outcome:committed|returned, commit:sha?`.
+If a role row writes one of them anyway with the role's own value, it is refused
 as a copy. A role row may write `allowance = "none"` to narrow its role, and no other allowance.
 A role the roles kit does not hold yet prints `pending`, and if the roles kit is not installed every
 role item prints `unarmed`. Neither is refused, and neither counts as checked.
@@ -1087,7 +1088,14 @@ witnessed, in the order the composition lists them; the next item is its first e
 stays on it, because its witness still does not hold, so one refusal never leaves the build with
 nowhere to go. Record a refusal with the unattended driver's `--refused <slug> --item <tag> --key
 <instance key> --reason <text>`: it writes one `refusal` row to the run-state file, and only where
-the engine holds the tag as one your composition declares and the key as that tag's instance shape. <!-- usage: verb:unattended.sh:--refused 4c50a2c8 -->
+the engine holds the tag as one your composition declares and the key as that tag's instance shape. <!-- usage: verb:unattended.sh:--refused 0b91a77d -->
+To record a typed refusal, add `--rule <the rule that refused> --remedy <one line> --actor <who can
+perform it>`, all three together: the row's reason then ends ` · rule <r> · remedy <m> · actor <a>`.
+The actor is one of `self`, `producer`, `driver`, `owner` or `build:<slug>`; any other actor, a
+missing one of the three, or a rule or remedy holding ` · ` is refused and nothing is written, and so
+is an untyped reason that itself spells ` · rule … · remedy … · actor …`, which would read back
+typed. The position engine reads the three back beside the reason, and its `refusal —` line prints
+them after it. The roles page says where each actor's refusal goes.
 
 The unattended driver's `--plan` prints the engine's answer as its `next:` line, in the same five
 shapes it always printed, and beneath it a `frontier:` line naming the frontier's tags, or
@@ -1096,7 +1104,7 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
 - **Read a build's position:** `python tools/loop/position.py <slug>` prints a `position —` line with <!-- usage: script:tools/loop/position.py c1931acf -->
   the state, the step, the answer and its reason, one `unit —` line per unit, the `next —` item with
   its actor and its instance key, a `frontier —` line, one `refusal —` line per refusal the run
-  recorded with its item, key and reason, each `interrupt —`, then every file and ref it read as
+  recorded with its item, key and reason and a typed one's rule, remedy and actor, each `interrupt —`, then every file and ref it read as
   `read —` lines and every claim it used with its key and verdict as `claim —` lines. Where the runlog
   kit is not installed it prints `refusal — unarmed` with the reason and still prints the frontier.
   `--json` prints the same fields as one object, each unit carrying `acceptance_armed`, false exactly
@@ -1153,7 +1161,8 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
   `fresh-clone` (a clone read from clone), `quiet-remote` (a fetch from a linked worktree after the
   aged reflog, read from `FETCH_HEAD`), `offline-stale` (a clone's `FETCH_HEAD` dated past the bound), `failed-fetch` (the
   aged reflog, then a fetch from a path that does not exist, its empty `FETCH_HEAD` skipped), `bad-transition`, `deadlock`, `bar-wait`, `frontier-chain`, `frontier-parallel`,
-  `frontier-refused`, `frontier-bad-key`, `frontier-none`, `plan-frontier`, `built-unarmed` (one unit
+  `frontier-refused`, `frontier-bad-key`, `refusal-typed` (a refusal recorded with its rule, remedy and
+  actor, read back and printed), `frontier-none`, `plan-frontier`, `built-unarmed` (one unit
   tested and one built with no acceptance record under the stand-in writer, which `--json` reads
   `acceptance_armed` false and the driver's `--status` names as the next unit),
   `built-unheld`, `built-armed`, `fetch-other-branch` (the aged reflog, then a fetch of another
@@ -1174,7 +1183,7 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
   whose key recomputes, ignores a newer one that does not, waits again when the witness moves, and
   reads a refused check as `confirmation unread`), `deps-design-only`, `deps-anything` and
   `deps-strict` (the `strict` preset's two values, then an invalid `deps.coordination` held as
-  `policy unread`); `frontier-refused`, `frontier-bad-key`, `plan-frontier`, `built-unarmed`,
+  `policy unread`); `frontier-refused`, `frontier-bad-key`, `refusal-typed`, `plan-frontier`, `built-unarmed`,
   `plan-line`, `status-line`, the six `mail-` cases and the seven `deps-` cases run the unattended
   driver. Every
   case runs with an empty global and system git config, so no setting of your machine's reaches it. `--selftest` runs every case, and gov's own `loop position fixtures` gate runs it.
@@ -1303,9 +1312,15 @@ routes = { done = "item.test.exit" }
 - `seed` and `map` are open along their order of values, a later value widening: `seed` runs `none`,
   `write-set`, `question-paths`, `scope-paths`, and `map` runs `none`, `base`. `unfolds` is open, and
   adding widens it. An absent `seed` or `map` reads `none`, an absent `unfolds` reads empty.
-- `step`, `witness` and `outcomes` are fixed by a principle, and `actor`, `allowance`, `returns` and
-  `owner` are fixed because they declare no direction. Patching one is refused, naming the field and
-  what fixes it.
+- `actor` is open to a repository role and admitted by the actor-patch check alone. The schema opens it
+  on the direction `changes`, any value other than gov's reading as a widening, so the patch composes,
+  and `check` then judges it, naming the item, your row and the value: a repository role,
+  `role:adopter.<name>`, by the roles kit's `check_roles.py --check-actor-patch`, which `check` runs and
+  which refuses a role whose `return` lacks gov's role's template, whose `writes` lacks its class or
+  whose `shapes` lacks the kind the item runs in; and any other value, a gov role or a command, is
+  refused because an actor patch names a repository role.
+- `step`, `witness` and `outcomes` are fixed by a principle, and `allowance`, `returns` and `owner` stay
+  fixed because they declare no direction. Patching one is refused, naming the field and what fixes it.
 - Each step's exit item and the floor item `item.test.verdict`, whose verdict the runner writes, are
   fixed rows: an `amends`, a `supersedes` or an exclusion of one is refused.
 - An exclusion is refused while another item still needs the excluded one, naming that item, or while
@@ -1323,7 +1338,7 @@ version, so after a bump an input still pinned at the old version is refused unt
   through the playbook kit and prints `loop: items composed · <n> row(s) · <m> repository`, one
   `loop: patch` line per classified patch operation of your overlay, one `loop: record-version` line
   per version row and `loop: record inputs · <n> joined`, and exits 0. It exits 1 on a refusal: the
-  composition's, a needs cycle (each named), a need no item declares, a step exit or the floor item
+  composition's, an actor patch, a needs cycle (each named), a need no item declares, a step exit or the floor item
   with no fixed row, a version row whose hash moved, or a record input no needed item produces. It
   exits 2, `unarmed`, where the playbook kit is not installed, the schema is absent, or your last
   commit holds no definition yet, as right after a first install, before its commit.
@@ -1347,10 +1362,16 @@ version, so after a bump an input still pinned at the old version is refused unt
   `factory` (the register's factory adds an item, `check` reads it, and the same add again exits 2),
   `repo-cycle`, `repo-unresolved-need`, `repo-input-unproduced`, `repo-input-produced`,
   `version-unbumped`, `version-bumped`, `version-stale-input`, `patch-witness`, `patch-outcomes`,
-  `supersede-floor`, `supersede-exit`, `exclude-needed`, `exclude-breakpoint`, `patch-remove-need`,
+  `patch-actor-repo`, `patch-actor-gov`, `patch-allowance`, `supersede-floor`, `supersede-exit`, `exclude-needed`, `exclude-breakpoint`, `patch-remove-need`,
   `patch-add-need`, `patch-routes`, `amended-cycle` (an `amends` whose added need closes a cycle the
   overlay text does not hold), `exit-unfixed`, `schema-absent` and `definition-uncommitted` (a
-  first install's state, where the render composes no item and refuses nothing).
+  first install's state, where the render composes no item and refuses nothing). The rest run the
+  `declaration` command below in place of `check` and exit 0 when each run answers as owed:
+  `declaration-repo`, `declaration-inputs`, `declaration-actor`, `declaration-join` (a declaration for
+  every composed item, the two counts printed), `declaration-refused`, `declaration-role-refused` (a
+  role overlay the role composition refuses), `declaration-root` (the repository found from a directory
+  under it and from the working directory, and one in no git work tree refused) and
+  `declaration-unarmed`.
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
   ```bash
@@ -1393,6 +1414,18 @@ CLOSED or WONTDO still declares its paths to `write-set`, which reads a spec of 
 listing none prints `unarmed — write-set: <spec> lists no path`; a path spelled with backslashes is prose, not a path. The paths
 are what was declared, not what was written. `--fixture --plant seed-bad`, `seed-write`, `seed-question`
 and `seed-scope` show a refusal and each source.
+
+**Read one item's declaration:** `python tools/loop/loop_lib.py declaration --item item.build.unit-pass --json` <!-- usage: script:tools/loop/loop_lib.py#declaration f5755a0f -->
+prints that item as one line of JSON: its `tag`, `actor`, `step`, `outcomes` (the disposition set
+where the row names it), `witness`, and its `inputs`, `allowance` and `returns`, a role item's
+absent ones taken from its role, with `source` saying where each came from. The row and the role are
+the composed ones of your repository at its last commit: an item your overlay adds, a patch it makes to
+one of gov's, and a role it declares all count, and an actor `role:adopter.<name>` takes its fields from
+your role `<name>`. Where the item kind does not compose at all, gov's own rows answer. A `--root`
+directory names the repository, which is otherwise the one the working directory sits in. The roles
+kit's handoff renderer runs it to cut a work order for one item. It exits 1 with one line on stderr for an
+item no composed row declares, naming the tag; a definition that does not read; a composition that refuses;
+an `adopter.` actor whose name a gov role holds; and a directory in no git work tree.
 
 **The one path-token rule.** Both sources read paths through the unattended driver, so one rule decides <!-- usage: verb:unattended.sh:--path-tokens ee31c658 -->
 what a path is: `bash tools/unattended/unattended.sh --path-tokens` prints each backticked span of the
@@ -1599,7 +1632,7 @@ python <prefix>/playbook/core.py new command <verb> --kit <id> --run <path>
 python <prefix>/playbook/core.py new policy-key <name> --allowed <toml> --default <toml> --summary <text> --usage <text> --owner <build>
 python <prefix>/playbook/core.py new preset <name> --from <preset>
 python <prefix>/playbook/core.py new hook <name> --kit <id> --event <event> [--matcher <m>]
-python <prefix>/playbook/core.py new role <slot> --workflow <name> --writes <class> --description <text> --reads <keys> --returns <text> --output <text> --ceiling <bytes>
+python <prefix>/playbook/core.py new role <slot> --workflow <name> --writes <class> --description <text> --reads <keys> --never <entries> --return <template> --output <text> --ceiling <bytes> --layer <layer tag> --acts-as item|cycle
 python <prefix>/playbook/core.py new workflow <name> --driver <driver> --harness <path|none> --roles <slots> --enforced-by <text> --trigger <text> --order <n> --step <step tag|none>
 python <prefix>/playbook/core.py new scenario <name> --extends <tag|none> --admit <fact>=<value> --entry <step tag>
 ```
@@ -1631,14 +1664,16 @@ naming it.
   gate reads tracked fragments only, so the factory runs it against a throwaway copy of your index
   holding the new files, and deletes the copy afterwards. Your own index is never written: nothing is
   staged for you.
-- **A role:** `python tools/loop/factories.py role <slot> --workflow <name> --writes <class> --description <text> --reads <keys> --returns <text> --output <text> --ceiling <bytes>` <!-- usage: script:tools/loop/factories.py#role 33094e4a -->
-  writes `<slot>.agent.md` under the roles kit's `agents/`, lists the slot in its workflow's `roles`,
-  adds its body ceiling to the roles checker's `BODY_CEILINGS`, and re-renders the roles README's
+- **A role:** `python tools/loop/factories.py role <slot> --workflow <name> --writes <class> --description <text> --reads <keys> --never <entries> --return <template> --output <text> --ceiling <bytes> --layer <layer tag> --acts-as item|cycle` <!-- usage: script:tools/loop/factories.py#role 50224b14 -->
+  writes `<slot>.agent.md` under the roles kit's `agents/`, its `never` list of `<limit> — <enforcer>`
+  entries and its `return` template as the flags give them, lists the slot in its workflow's `roles`,
+  gives the role `--ceiling` as its `budget`, the byte ceiling of its whole static block, its
+  `## Charter` included, which the roles checker grades, and re-renders the roles README's
   catalogue. Its gate is `roles catalogue`.
 - **A workflow:** `python tools/loop/factories.py workflow <name> --driver <driver> --harness <path|none> --roles <slots> --enforced-by <text> --trigger <text> --order <n> --step <step>` <!-- usage: script:tools/loop/factories.py#workflow d7b86fbb -->
   appends its row to the roles kit's `workflows.toml`, its `name`, `order` and `step` row to this
-  kit's `loop.toml`, and its name to the roles checker's `WORKFLOW_NAMES`. Its gate is `roles
-  catalogue`, then `python tools/loop/loop_lib.py --check`.
+  kit's `loop.toml`; the roles checker reads the workflow names from the composed registry, so no
+  closed set in code moves. Its gate is `roles catalogue`, then `python tools/loop/loop_lib.py --check`.
 - **A scenario:** `python tools/loop/factories.py scenario <name> --extends <tag|none> --admit <fact>=<value> --entry <step tag>` <!-- usage: script:tools/loop/factories.py#scenario 490958b5 -->
   appends a gov `[[scenario]]` row to this kit's `scenarios.toml`, with `activates` and `then` empty;
   repeat `--admit` for each value a fact admits. The name `adopter`, a tag the pack already holds and an
@@ -1975,8 +2010,10 @@ Who places is the key `placement` in `.governance/policy.toml`:
 
 - `agent-places`, the default: the orientation scout's return is the placement, given as
   `placement.py place --request <key> --return <file>`, a file of `disposition`, `build`, `playbook`,
-  `reason`, `evidence`, `observations`, `scenarios` and `facts` lines, the scout's `returns:` shape, and
-  `breakpoint` for a `breakpoint` disposition.
+  `reason`, `evidence`, `observations`, `scenarios` and `facts` lines, the fields of the scout's
+  `return:` template under its `placed` outcome, and `breakpoint` for a `breakpoint` disposition. The
+  file is those lines or one JSON object of the same fields, fenced or the whole text, each value a
+  string on one line; a return the return check sent back is the JSON.
 - `declared-checked`: the request's own declaration is, `placement.py place --request <key> --declared
   <word> [<build>]`, and the scout's return is evidence only.
 - `owner-places`: `place` writes no disposition and prints the scout's return as evidence and

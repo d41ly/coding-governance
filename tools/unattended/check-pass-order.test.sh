@@ -1059,6 +1059,15 @@ has   "store moved base: the early build commit is named" "$o" "ARCH-tQ-1 — BU
 o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
 same  "store new build: exit code" "$rc" "1"
 has   "store new build: its unit is named" "$o" "ARCH-tR-1 — BUILT at"
+# dBoundRoles' reconcile - the fork record's cutoff is an input of the grade (TOOL-dBoundRoles-11 S3), so a key
+# without it serves a verdict graded under another cutoff: a warm store over a tree whose cutoff moves, and
+# nothing else, writes new items. Staged red on the key with FORK_RECORD_CUTOFF dropped, where the count holds.
+( cd "$T" && bash "$LEG" ) >/dev/null 2>&1; q_n=$(find "$HS_DIR/items" -type f 2>/dev/null | grep -c .)
+printf 'FORK_RECORD_CUTOFF="2026-01-01"
+' > "$T/.memory-tree.conf"
+( cd "$T" && bash "$LEG" ) >/dev/null 2>&1; q_m=$(find "$HS_DIR/items" -type f 2>/dev/null | grep -c .)
+same  "store moved record cutoff: the units are regraded under the new cutoff" "$([ "$q_m" -gt "$q_n" ] && echo some)" "some"
+rm -f "$T/.memory-tree.conf"
 # AC7 - every item cut one byte short regrades: the output equals a run with no store at all
 o=$(cd "$T" && bash "$LEG" 2>&1)
 for f in $(find "$HS_DIR/items" -type f 2>/dev/null); do truncate -s -1 "$f"; done

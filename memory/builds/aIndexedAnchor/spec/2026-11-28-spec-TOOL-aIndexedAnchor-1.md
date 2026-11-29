@@ -10,11 +10,13 @@
 | [2026-11-28-build-TOOL-aIndexedAnchor-1-acceptance-1.md](../build/2026-11-28-build-TOOL-aIndexedAnchor-1-acceptance-1.md) | acceptance | — |
 | [2026-11-28-build-TOOL-aIndexedAnchor-1-agent-ledger.md](../build/2026-11-28-build-TOOL-aIndexedAnchor-1-agent-ledger.md) | log | TOOL-aIndexedAnchor-2 TOOL-aIndexedAnchor-4 |
 | [2026-11-28-build-TOOL-aIndexedAnchor-1-override-3.md](../build/2026-11-28-build-TOOL-aIndexedAnchor-1-override-3.md) | override | — |
+| [2026-11-28-build-TOOL-aIndexedAnchor-1-override-4.md](../build/2026-11-28-build-TOOL-aIndexedAnchor-1-override-4.md) | override | — |
 | [2026-11-28-build-TOOL-aIndexedAnchor-1-red-fix-1.md](../build/2026-11-28-build-TOOL-aIndexedAnchor-1-red-fix-1.md) | red-fix | — |
 | [2026-11-28-prompt-TOOL-aIndexedAnchor-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aIndexedAnchor-1-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aIndexedAnchor-1-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aIndexedAnchor-1-2-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aIndexedAnchor-1-brief.md](../prompts/2026-11-28-prompt-TOOL-aIndexedAnchor-1-brief.md) | research | — |
 | [2026-11-28-review-TOOL-aIndexedAnchor-2-closing-diff-round1.md](../reviews/2026-11-28-review-TOOL-aIndexedAnchor-2-closing-diff-round1.md) | diff-review | TOOL-aIndexedAnchor-2 |
+| [2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md](../../dBoundRoles/reviews/2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md) | diff-review | TOOL-dBoundRoles-96 TOOL-dBoundRoles-95 TOOL-dBoundRoles-97 TOOL-dBoundRoles-77 TOOL-dTotalRecall-5 TOOL-dTotalRecall-9 TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-5 |
 
 <!-- /gen:spec-records -->
 

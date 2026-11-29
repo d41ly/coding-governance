@@ -5160,6 +5160,13 @@ def decline_findings(root: pathlib.Path, target: pathlib.Path, deploy: dict,
         out[(kit, dest)] = state
     return out
 
+def derive_seed_writes(rows: list[dict]) -> list[dict]:
+    """The seed rows of a `planned_writes` list a plan previews as `write` or `KEEP`: kind `write`, role `seed`,
+    no token missing. The one predicate `cmd_plan` and the self-test's `derive_seed_expected` read
+    (TOOL-dBoundRoles-58 S31)."""
+    return [x for x in rows if x["kind"] == "write" and x["role"] == "seed" and not x["missing"]]
+
+
 def cmd_plan(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str],
              coverage: bool = False, emit_declines: bool = False,
              run_discharge: bool = False) -> int:
@@ -5181,6 +5188,7 @@ def cmd_plan(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str
           "path · BLOCK = apply refuses the install over it · FORK = gov's copy is a derivative of "
           "the target's, reported and never written · UNRES. = unresolved token, not a path")
     n_keep = 0
+    seeds = {id(x) for x in derive_seed_writes(rows)}
     for row in rows:
         # A destination still carrying a brace is NOT a path, and printing it under `write` would
         # promise a write this tool cannot perform — the row is marked UNRESOLVED so the plan never
@@ -5188,8 +5196,7 @@ def cmd_plan(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str
         mark = "UNRES." if row["missing"] else KIND_MARKS.get(row["kind"], "?????")
         # DEPL-aRepatriatedFork-17 S6. `apply` leaves a seed that already exists in place, so the
         # plan says KEEP there rather than promising a write `apply` will not make.
-        if (not row["missing"] and row["kind"] == "write" and row["role"] == "seed"
-                and os.path.lexists(target / row["dest"])):
+        if id(row) in seeds and os.path.lexists(target / row["dest"]):
             mark = "KEEP  "
             n_keep += 1
         print(f"  {mark} [{row['role']:<13}] {row['dest']}   <- {row['kit']}")
@@ -8245,7 +8252,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # ---- agent-cap's hook, lexicon finding codebase-map, unattended finding memory-tree. Written only
     # ---- at RECEIPT, a first apply's adopters read no receipt and probed the two static homes alone,
     # ---- so a kit landed at a per-kit prefix was invisible to them. Measured: `[kit.agent-cap]
-    # ---- prefix = "scripts"` landed the hook at agent-cap's `{prefix}/hooks/agent-cap.js` with
+    # ---- prefix = "scripts"` landed the hook at agent-cap's `{prefix}/hooks/` hook file with
     # ---- `{prefix}` resolved to `scripts`, and settings-merge exited 2 for want of it on the
     # ---- first apply and wired it on the second. So the file is on
     # ---- disk before any adopter runs, from the lists RECEIPT writes: this run's selection and rows,

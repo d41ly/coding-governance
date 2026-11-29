@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.140 -->
+<!-- gov:kit unattended@1.141 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -1346,10 +1346,16 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   or, for the closing review M8 composes, `tier2-review`. **It also carries `efforts`**: the JSON
   `handoff.py stage-efforts <workflow> --model <id>` prints for the workflow that call runs —
   `spec-write` for the build harness, `build` for the unit harness, `closing-review` for the closing
-  review. `<id>` is the model in use: the session's own model id, exactly as the session's
+  review. **The build and review harness calls also carry `retries`** beside `efforts`: the integer
+  `policy.py get roles.retries` prints, how often a stage that only reads and returns nothing is spawned
+  again; the build harness forwards it to the audit. A stage that writes is spawned once. `<id>` is the model in use: the session's own model id, exactly as the session's
   environment states it, read again at each call. A direct role spawn's `Agent` call carries `effort`
   too, its role's value in the JSON `handoff.py role-efforts --model <id>` prints; the roles kit's
-  README states the limits. With no
+  README states the limits. **A unit harness call whose `roles` names a `builder` also carries
+  `facts`**: the JSON list `handoff.py facts --build <slug> --unit <unit-id> --input prompt=<briefPath>
+  --input spec=<specPath>` prints, cut immediately before that call, after its `--dispatch`, which the
+  hand-out's `dispatch.cutFacts` names. The child hands the brief and the spec as that content, and
+  refuses a typed call without `facts` or with a list cut from another brief or spec. With no
   `.claude/roles.json` the roles kit is not installed: pass no `roles` and no `efforts`, and each
   harness logs its per-stage fallback. A session started
   before the rendered agent types existed cannot spawn them: it passes none too, and once the spawn
