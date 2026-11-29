@@ -6,10 +6,12 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-29-build-TOOL-aDeferredReader-1-agent-ledger.md](../build/2026-11-29-build-TOOL-aDeferredReader-1-agent-ledger.md) | log | TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 |
 | [2026-11-29-build-TOOL-aDeferredReader-3-1-acceptance-ledger.md](../build/2026-11-29-build-TOOL-aDeferredReader-3-1-acceptance-ledger.md) | journal | — |
 | [2026-11-29-prompt-TOOL-aDeferredReader-3-1-spec-writer.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-3-1-spec-writer.md) | log | — |
 | [2026-11-29-prompt-TOOL-aDeferredReader-3-2-builder.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-3-2-builder.md) | log | — |
 | [2026-11-29-prompt-TOOL-aDeferredReader-3-brief.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-3-brief.md) | research | — |
+| [2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md) | diff-review | TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 |
 
 <!-- /gen:spec-records -->
 

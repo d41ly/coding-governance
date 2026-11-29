@@ -59,7 +59,7 @@ ids TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 TOOL-aDeferredReader-3
 | [TOOL-aDeferredReader-3 — reader coverage follows a key passed by a JS module constant, a Python name bound to a literal or a joined literal, or a `for` over a tuple of literals](spec/2026-11-29-spec-TOOL-aDeferredReader-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-11-29 |
 <!-- /gen:build-units -->
 
-Records: 34 bound to this build, across 4 record folder(s).
+Records: 35 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -90,7 +90,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-11-29-prompt-TOOL-aDeferredReader-3-brief.md`, `2026-11-29-prompt-TOOL-aDeferredReader-3-2-builder.md` and 26 more under prompts/ |
-| reviews | `2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2.md` (CLEAN WITH FIXES), `2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md` (CLEAN WITH FIXES) |
+| reviews | `2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md` (CLEAN WITH FIXES), `2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | logs | `2026-11-29-build-TOOL-aDeferredReader-3-1-acceptance-ledger.md`, `2026-11-29-build-TOOL-aDeferredReader-1-agent-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/aDeferredReader/card` |
 <!-- /gen:build-routes -->
