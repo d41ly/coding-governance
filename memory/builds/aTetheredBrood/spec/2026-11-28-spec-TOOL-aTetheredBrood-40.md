@@ -11,6 +11,7 @@
 | [2026-11-28-build-TOOL-aTetheredBrood-40-conkill.py](../build/2026-11-28-build-TOOL-aTetheredBrood-40-conkill.py) | research | — |
 | [2026-11-28-build-TOOL-aTetheredBrood-40-probe.py](../build/2026-11-28-build-TOOL-aTetheredBrood-40-probe.py) | research | — |
 | [2026-11-28-build-TOOL-aTetheredBrood-40-targets.py](../build/2026-11-28-build-TOOL-aTetheredBrood-40-targets.py) | research | — |
+| [2026-11-29-build-TOOL-aTetheredBrood-40-red-fix-10.md](../build/2026-11-29-build-TOOL-aTetheredBrood-40-red-fix-10.md) | red-fix | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-40-1-researcher.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-40-1-researcher.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-40-2-researcher.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-40-2-researcher.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-40-brief.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-40-brief.md) | research | — |
