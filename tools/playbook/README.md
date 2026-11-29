@@ -301,6 +301,25 @@ the key, read in process through `policy_value.read_declared_keys`; `check` prin
 `join policy · families` line, and a refused policy read declares nothing. What the family join does not
 check: what a placeholder stands for, so `policy.review.<anything>` is declared by `review.<stage>`.
 
+dBoundRoles registers `role` and `field` (TOOL-dBoundRoles-14): `role.<slot>` for each role file of the
+roles kit, read through that kit's `check_roles.py --print-tag-rows role` by subprocess, and
+`field.<family>.<name>` for each read key of its `READ_FAMILIES`, with `field.stage.<seg>` for each harness
+stage key of its `workflows.toml`, folded by the same verb's `stage` mode. `check` adds the role binding
+join, each unit's `role.` scope against each role's `rules` both ways, `unarmed` while no unit names a
+`role.` selector.
+
+A namespace row may also name `rows`, a `<module>:<function>` resolved as its `extractor` is, and
+`overlay_rows.py compose` then reads that kind's gov rows through it, once per blob, a `source` holding
+`*` or `?` naming every blob HEAD holds one segment under its directory that it matches
+(TOOL-dBoundRoles-81). The `role` row names `tag_index:read_roles_rows`, which runs the roles kit's
+`check_roles.py --print-rows role` by subprocess, as the tag index runs `--print-tag-rows`: one row per
+role file, tagged `role.<name>`, each front-matter value folded by its `role-schema.toml` shape, a
+`list` or `entries` value to a list and a `class` value to a list of its one class. Its `workflow` mode
+prints one row per `[[workflow]]` entry, tagged `workflow.<name>`. A file the grammar refuses refuses the
+composition, exit 1, naming the file and the verb's line; a glob matching nothing, or a roles kit that
+does not resolve, leaves the kind `unarmed`, exit 2. The reader reads and grades nothing: the roles
+kit's `check_roles.py` grades a role file and an entry.
+
 TOOL-dTotalRecall-9 registers the memory layer's five, their extractors in `record_extract.py` beside the
 registry, reaching memory-tree's modules through `tag_index.load_memory_tree`: `record` (each `[[record-kind]]`
 row of memory-tree's `record-kinds.toml` at its row, and one `record` row per record under the memory root, keyed
@@ -313,7 +332,6 @@ The later namespaces are not registered, so their tags red until the build that 
 
 | Namespace | Armed by |
 |---|---|
-| `role` | dBoundRoles |
 | `record` | dTotalRecall |
 
 The index is `<git-common-dir>/gov/index-s<INDEX_SCHEMA>.db`, `tag_index.derive_index_path`'s, one SQLite

@@ -634,7 +634,7 @@ layer = "layer.runtime"
 home = ["<git-common-dir>/agent-cap/*"]
 id-rule = ""
 schema = { form = "generated", fields = [] }
-writer = "agent-cap.js"
+writer = "scratch-guard.js"
 readers = []
 readers-none = "a cache or a mechanic is read by its own writer, never filled into a work order"
 lifecycle = "out"

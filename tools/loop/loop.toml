@@ -261,6 +261,16 @@ name = "bookkeeping"
 order = 0
 step = "none"
 
+[[workflow]]
+name = "plan"
+order = 0
+step = "step.plan"
+
+[[workflow]]
+name = "design"
+order = 0
+step = "step.design"
+
 [dispositions]
 set = ["continue", "amend", "new", "patch", "repeat", "unit", "breakpoint", "ask", "none"]
 
@@ -1236,11 +1246,11 @@ key = "PostToolUse {prefix}/unattended/mail-notice.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
-key = "PreToolUse {prefix}/hooks/agent-cap.js"
+key = "PreToolUse {prefix}/hooks/scratch-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
-key = "PreToolUse {prefix}/hooks/scratch-guard.js"
+key = "PreToolUse {prefix}/roles/spawn-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]

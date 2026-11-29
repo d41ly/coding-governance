@@ -254,7 +254,7 @@ def resolve_kit_dir(home, anchor, here):
     raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
         home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
 # <<< resolve_kit_dir
-KIT_DIRS = {home: resolve_kit_dir(home, anchor, HERE) for home, anchor in (("codebase-map", "map_lib.py"), ("drift-audit", "drift_report.py"), ("hooks", "agent-cap.js"), ("lexicon", "lexicon.py"), ("memory-recall", "extract.py"), ("memory-tree", "gotchas.py"), ("playbook", "render_playbook.py"), ("policy", "policy.py"), ("process-monitor", "procmon-hook.js"), ("pytest-parallel-guardrails", "crashprobe.py"), ("roles", "roles_lib.py"), ("run-gates", "run-gates.sh"), ("runlog", "runlog.py"), ("unattended", "unattended.sh"), ("workflows", "tier2-review.js"))}
+KIT_DIRS = {home: resolve_kit_dir(home, anchor, HERE) for home, anchor in (("codebase-map", "map_lib.py"), ("drift-audit", "drift_report.py"), ("hooks", "scratch-guard.js"), ("lexicon", "lexicon.py"), ("memory-recall", "extract.py"), ("memory-tree", "gotchas.py"), ("playbook", "render_playbook.py"), ("policy", "policy.py"), ("process-monitor", "procmon-hook.js"), ("pytest-parallel-guardrails", "crashprobe.py"), ("roles", "roles_lib.py"), ("run-gates", "run-gates.sh"), ("runlog", "runlog.py"), ("unattended", "unattended.sh"), ("workflows", "tier2-review.js"))}
 KIT_DIRS["govkit"] = HERE
 KIT_NAMES = {home: d.name for home, d in KIT_DIRS.items()}
 
@@ -3225,8 +3225,9 @@ def check_roles_default() -> None:
     """TOOL-aOrientedCast-8 S10, AC2, over gov's OWN registry and descriptors: `roles` is a default
     and the default closes over it; without its card writer it is an unsatisfied requirement; an aged
     registry lacking it makes `update` gain it and an unmoved one gains nothing; and the descriptor
-    claims every house overlay as `seed`, the Skill as `rendered` with a re-render, and every test
-    file as `project-owned`. A module-level function, so a slice runs it without `main()`."""
+    claims its effort policy and no house text file as `seed` (TOOL-dBoundRoles-19 S5), the Skill as
+    `rendered` with a re-render, and every test file as `project-owned`. A module-level function, so a
+    slice runs it without `main()`."""
     gk = govkit_module()
     rep = gk.Report()
     reg = gk.load_registry(GOV_ROOT)
@@ -3256,8 +3257,10 @@ def check_roles_default() -> None:
     check("OC8 AC2 LIVENESS ...and an unmoved default gains nothing", _same == ([], ""), str(_same))
     # ---- TOOL-dDeclaredLoop-57: `update` refuses a CLAIMED kit whose `requires` it leaves unmet.
     # AC2 and AC3 call the function; AC1 and AC4 run the verb over a committed hand-written receipt.
-    # TOOL-dDeclaredLoop-79 S4: run-gates claimed too, since the loop kit requires it, so each arm grades its pair
-    _dl_claim = ["kickoff-manifest", "memory-tree", "roles", "run-gates"]
+    # TOOL-dDeclaredLoop-79 S4: run-gates claimed too, since the loop kit requires it, so each arm grades its pair.
+    # TOOL-dBoundRoles-92: agent-cap and policy too, which the roles kit requires beside loop since TOOL-dBoundRoles-25,
+    # and settings-merge, which agent-cap requires
+    _dl_claim = ["agent-cap", "kickoff-manifest", "memory-tree", "policy", "roles", "run-gates", "settings-merge"]
 
     def derive_claim_refusal(claimed, gained, dd, why):
         try:
@@ -3340,9 +3343,15 @@ def check_roles_default() -> None:
         return next((r.get("role") for r in rules if r.get("include") == "**"), None)
 
     kit = KIT_DIRS["roles"]
-    house = sorted("house/" + p.name for p in (kit / "house").glob("*.md"))
-    check("OC8 AC2 every house overlay is a seed row", house and all(
-        derive_listed_role(h) == "seed" for h in house), str({h: derive_listed_role(h) for h in house}))
+    # TOOL-dBoundRoles-19 S5: a role's own rules are the overlay's level-5 units, so the kit seeds its effort
+    # policy and no house text file, and holds none to seed.
+    seeds = [x for r in rules if r.get("role") == "seed"
+             for x in (r["include"] if isinstance(r.get("include"), list) else [r.get("include")])]
+    held = sorted("house/" + p.name for p in (kit / "house").glob("*.md"))
+    check("OC8 AC2 the roles descriptor seeds house/policy.toml and no house text file, and the kit holds none",
+          "house/policy.toml" in seeds and derive_listed_role("house/policy.toml") == "seed"
+          and not [x for x in seeds if str(x).startswith("house/") and str(x).endswith(".md")] and not held,
+          "seeds %s, house text files held %s" % (seeds, held))
     _skill = [r for r in rules if r.get("include") == ["SKILL.template.md"]]
     check("OC8 AC2 the Skill row is rendered, and the descriptor declares a [[regenerate]]",
           len(_skill) == 1 and _skill[0].get("role") == "rendered" and bool(d.get("regenerate")),
@@ -3352,12 +3361,190 @@ def check_roles_default() -> None:
         derive_listed_role(x) == "project-owned" for x in tests), str({x: derive_listed_role(x) for x in tests}))
 
 
+def load_kit_roster(kit: pathlib.Path) -> dict:
+    """The roster of the roles kit at `kit`: `{slot: {"path", "keys", "body"}}`, read by that kit's own
+    `roles_lib.load_roles` loaded by path, so the selftest carries no second front-matter grammar and
+    holds one roster loader (TOOL-dBoundRoles-37 S1, lifted by TOOL-dBoundRoles-54 S1). Runs no case."""
+    spec = importlib.util.spec_from_file_location("roles_lib_roster", pathlib.Path(kit) / "roles_lib.py")
+    rlib = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rlib)
+    return rlib.load_roles(kit)
+
+
+def derive_roles_expected(kit: pathlib.Path) -> set:
+    """TOOL-dBoundRoles-37 S1: the roster a roles install is graded against, DERIVED, never typed: the
+    slot of every `agents/*.agent.md` of `kit` whose front matter does not set `agent: false`, an absent
+    key counting true, read through `load_kit_roster`. The house overlays it also derived left the seed
+    list with TOOL-dBoundRoles-19, which moved a role's own rules into the overlay. The predicate is the
+    renderer's own, `keys.get("agent", "true") == "true"` (TOOL-dBoundRoles-50 S10). Runs no case."""
+    return {s for s, r in load_kit_roster(kit).items() if r["keys"].get("agent", "true") == "true"}
+
+
+def check_agent_default(tmp: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-50 AC10: a scratch copy of the roles kit under `tmp`, carrying one more role file whose
+    front matter names no `agent:` key, a copy of `gov-researcher`'s renamed, and `derive_roles_expected` over
+    it gains exactly that slot beside the source kit's. Staged against a predicate that needs an explicit
+    `agent: true`, the slot is missing and the case reds. WHAT IT DOES NOT CHECK: an `agent:` value other
+    than `true` or `false`, which the catalogue checker's R0 refuses before any render."""
+    kit = tmp / "agent-default" / KIT_DIRS["roles"].name
+    shutil.copytree(KIT_DIRS["roles"], kit, ignore=shutil.ignore_patterns("__pycache__"))
+    slot = "gov-zz-fixture"
+    text = (kit / "agents" / "gov-researcher.agent.md").read_text(encoding="utf-8")
+    (kit / "agents" / (slot + ".agent.md")).write_text(text.replace("name: gov-researcher", "name: " + slot),
+                                                       encoding="utf-8", newline="\n")
+    held, got = derive_roles_expected(KIT_DIRS["roles"]), derive_roles_expected(kit)
+    check("[dBR-50 AC10] a role file whose front matter omits agent: is an agent slot of derive_roles_expected",
+          "agent:" not in text.split("\n---", 1)[0] and got - held == {slot} and held <= got,
+          "gained %s over the source kit's %s" % (sorted(got - held), sorted(held)))
+
+
+def derive_seed_expected(target: pathlib.Path, descs: dict, selection: list[str]) -> list[dict]:
+    """TOOL-dBoundRoles-49 S1: the seed rows a `plan` of `target` over `selection` previews, DERIVED
+    from the plan model and never typed. The rows `planned_writes` returns from gov's root, `target`'s
+    own deploy answers and a fresh `Report`, kept by `derive_seed_writes`: the one predicate `cmd_plan`
+    prints both `write|seed` and `KEEP|seed` from, so the preview and its expectation cannot classify a
+    row two ways (TOOL-dClosedLexicon-13, TOOL-dBoundRoles-58 S31). Runs no case and writes nothing."""
+    gk = govkit_module()
+    rows = gk.planned_writes(GOV_ROOT, target, gk.load_deploy(target), descs, selection, gk.Report())
+    return gk.derive_seed_writes(rows)
+
+
+#: TOOL-dBoundRoles-40 §4 Inventory: the recorded harness stage's run id and agent id, and the bound
+#: each replayed `SubagentStop` command runs under.
+STOP_RUN_ID, STOP_AGENT_ID, STOP_REPLAY_TIMEOUT = "wf_fixture-1", "afixture000001", 30
+STOP_DIRECT_ID = "afixture000002"
+
+
+def check_stop_replay(t: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-40 S1 to S3: a recorded harness-stage stop replayed against every `SubagentStop`
+    command the default install `t` registers. S1 writes, under `t`, a session directory holding the
+    harness layout's agent transcript, its first `user` record a harness's computed task and its last an
+    assistant `StructuredOutput` call, and two payloads naming it, `stop_hook_active` false and true.
+    S2 reads the population from `t`'s `.claude/settings.json`, every command under `hooks.SubagentStop`
+    whatever its matcher, and an empty one is red. S3 runs each command once per payload through the
+    resolved bash, the payload on stdin, `t` the working directory and `CLAUDE_PROJECT_DIR`, under
+    `STOP_REPLAY_TIMEOUT` seconds: red on a non-zero exit, any stdout byte, a timeout, or a new path under
+    `t`'s `<git common dir>/return-check/`, the label naming the command, the payload and what it printed.
+    A staged command sleeping ten seconds past that bound is read red, naming it (TOOL-dBoundRoles-50 AC18).
+    Then the positive control (TOOL-dBoundRoles-92 S5): a direct spawn's stop, its first `user` record opening
+    with a `gov:handoff` marker and its return no return object, through every command again under
+    `GOV_DEFAULT_BRANCH` naming `t`'s branch. Exactly one exits 0 printing a `decision: block` object and leaves
+    the agent's record, and every other prints nothing; so an installed shim that ends in `exit 0`, or spells
+    another verb, is red.
+    WHAT THIS DOES NOT CHECK: `SubagentStart` hooks (§3), stderr, which reaches no agent on exit 0, a
+    hook wired by hand outside every kit's fragment, or the defects a direct spawn's block names, which the
+    return check's own plants grade."""
+    sdir = t / "fixture-sessions" / "fixture-session"
+    agent = sdir / "subagents" / "workflows" / STOP_RUN_ID / ("agent-%s.jsonl" % STOP_AGENT_ID)
+    agent.parent.mkdir(parents=True, exist_ok=True)
+    task = ("[Workflow harness — computed task] The task text below was computed at runtime by a workflow "
+            "script.\n  Build one unit from its brief and its spec, and return the shape the harness names.")
+    records = [
+        {"type": "user", "isSidechain": True, "agentId": STOP_AGENT_ID,
+         "message": {"role": "user", "content": task}},
+        {"type": "assistant", "isSidechain": True, "agentId": STOP_AGENT_ID,
+         "message": {"role": "assistant", "content": [
+             {"type": "tool_use", "id": "toolu_fixture000001", "name": "StructuredOutput",
+              "input": {"committed": False, "why": "a recorded fixture stop"}}]}},
+    ]
+    agent.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8",
+                     newline="\n")
+    parent = sdir.with_name(sdir.name + ".jsonl")
+    parent.write_text(json.dumps({"type": "user", "message": {"role": "user", "content": "build"}}) + "\n",
+                      encoding="utf-8", newline="\n")
+    base = {"session_id": sdir.name, "transcript_path": str(parent), "cwd": str(t),
+            "hook_event_name": "SubagentStop", "stop_hook_active": False,
+            "last_assistant_message": "The unit is built and committed.", "agent_id": STOP_AGENT_ID,
+            "agent_transcript_path": str(agent), "agent_type": "gov-builder"}
+    payloads = (("stop_hook_active false", base), ("stop_hook_active true", {**base, "stop_hook_active": True}))
+    try:
+        settings = json.loads((t / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        settings = {"unread": str(e)}
+    groups = (settings.get("hooks") or {}).get("SubagentStop") if isinstance(settings, dict) else None
+    commands = [h["command"] for g in (groups if isinstance(groups, list) else []) if isinstance(g, dict)
+                for h in (g.get("hooks") if isinstance(g.get("hooks"), list) else [])
+                if isinstance(h, dict) and isinstance(h.get("command"), str)]
+    check("[dBR-40 S2] the default install registers at least one SubagentStop command, never an empty "
+          "population", bool(commands), json.dumps(settings.get("hooks") if isinstance(settings, dict) else None))
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["CLAUDE_PROJECT_DIR"] = str(t)
+    common = subprocess.run(["git", "-C", str(t), "rev-parse", "--git-common-dir"], capture_output=True,
+                            text=True, encoding="utf-8", env=env).stdout.strip()
+    records_dir = (t / common if common else t / ".git") / "return-check"
+
+    def run_stop_hook(cmd, payload, extra=None):
+        """`(rc, stdout, stderr, new return-check paths)` of one command over one payload, run through the
+        resolved bash with `CLAUDE_PROJECT_DIR` and `extra` exported under `STOP_REPLAY_TIMEOUT` seconds."""
+        held = set(records_dir.rglob("*")) if records_dir.is_dir() else set()
+        try:
+            p = subprocess.run([govkit_module().resolve_bash(), "-c", cmd], cwd=str(t), env={**env, **(extra or {})},
+                               input=json.dumps(payload, ensure_ascii=False), capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=STOP_REPLAY_TIMEOUT)
+            rc, out, err = p.returncode, p.stdout, p.stderr
+        except subprocess.TimeoutExpired as e:
+            rc = "a timeout after %ds" % STOP_REPLAY_TIMEOUT
+            out, err = (x.decode("utf-8", "replace") if isinstance(x, bytes) else (x or "")
+                        for x in (e.stdout, e.stderr))
+        left = sorted(x.relative_to(records_dir).as_posix() for x in
+                      (set(records_dir.rglob("*")) if records_dir.is_dir() else set()) - held)
+        return rc, out, err, left
+
+    def run_stop_command(cmd, name, payload):
+        """`(red, label, stderr)` of one command over one payload through `run_stop_hook` (TOOL-dBoundRoles-50
+        S18): red on a non-zero exit, a timeout, any stdout byte or a new return-check record, the label naming
+        the command."""
+        rc, out, err, left = run_stop_hook(cmd, payload)
+        red = rc != 0 or bool(out) or bool(left)
+        said = " — it exited %s, printed %r and left %s" % (rc, out[:600], left or "nothing") if red else ""
+        return red, ("SubagentStop command %s over the %s payload exits 0, prints nothing on stdout and leaves no "
+                     "return-check record" % (cmd, name) + said), err
+
+    for cmd in commands:
+        for name, payload in payloads:
+            red, label, err = run_stop_command(cmd, name, payload)
+            check("[dBR-40 S3] " + label, not red, err[-1000:])
+    # TOOL-dBoundRoles-50 AC18: a staged hook that sleeps past the bound is red, naming the command, never
+    # recorded as named but passing; staged against an unbounded replay, the plant exits 0 and this reds
+    hung = "sleep %d" % (STOP_REPLAY_TIMEOUT + 10)
+    red, label, _err = run_stop_command(hung, payloads[0][0], payloads[0][1])
+    check("[dBR-50 AC18] a SubagentStop command that sleeps %ds is red under the %ds bound, naming it"
+          % (STOP_REPLAY_TIMEOUT + 10, STOP_REPLAY_TIMEOUT),
+          red and hung in label and "a timeout after %ds" % STOP_REPLAY_TIMEOUT in label, label)
+    # TOOL-dBoundRoles-92 S5: the positive control, without which a shim that grades nothing replays green
+    direct = sdir / "subagents" / ("agent-%s.jsonl" % STOP_DIRECT_ID)
+    sha12 = "0" * 12
+    direct.write_text(json.dumps({"type": "user", "isSidechain": True, "agentId": STOP_DIRECT_ID, "message": {
+        "role": "user", "content": "<!-- gov:handoff role=gov-builder build=fixture unit=TOOL-fixture-1 path=p.md "
+                                   "role-sha=%s task-sha=%s -->\n\nBuild one unit." % (sha12, sha12)}}) + "\n",
+                      encoding="utf-8", newline="\n")
+    branch = subprocess.run(["git", "-C", str(t), "symbolic-ref", "--short", "HEAD"], capture_output=True,
+                            text=True, encoding="utf-8", env=env).stdout.strip()
+    stops = [run_stop_hook(cmd, {**base, "agent_id": STOP_DIRECT_ID, "agent_transcript_path": str(direct)},
+                           {"GOV_DEFAULT_BRANCH": branch}) for cmd in commands]
+
+    def check_block(out):
+        try:
+            said = json.loads(out)
+        except ValueError:
+            return False
+        return isinstance(said, dict) and said.get("decision") == "block"
+    blocked = [s for s in stops if s[0] == 0 and check_block(s[1]) and s[3] == ["%s.json" % STOP_DIRECT_ID]]
+    silent = [s for s in stops if s[0] == 0 and not s[1] and not s[3]]
+    check("[dBR-92 S5] one installed SubagentStop command blocks a marked direct spawn's malformed return at exit "
+          "0 and leaves its record, every other printing nothing", len(blocked) == 1 and
+          len(silent) == len(stops) - 1, "\n".join("exit %s · %r · %s · left %s" % (rc, out[:300], err[-300:], left)
+                                                   for rc, out, err, left in stops) or "no command ran")
+
+
 def check_roles_install(tmp: pathlib.Path, charter: bool = True, runner: bool = False) -> None:
     """TOOL-aOrientedCast-8 S10, AC4 and AC6: a DEFAULT apply into a scratch target renders the roles
-    kit — the role index, one agent type per agent role, the seeded house overlays and the `/build`
+    kit — the role index, one agent type per agent role, no house text file and the `/build`
     Skill — its `--check` reads fresh, and the target's own wiring checker reads `ok` for roles, then
-    `UNWIRED` once the index is gone. Both roster counts are the source kit's, read rather than typed
-    (TOOL-dWitnessedBar-23 S6). The target holds a governing doc at the path the memory-tree seed writes
+    `UNWIRED` once the index is gone. The case expects one agent type per agent-true role, as
+    `derive_roles_expected` computes them from the source kit, and no house text file, since the house
+    overlays left the seed list with TOOL-dBoundRoles-19; no number is typed here (TOOL-dWitnessedBar-23 S6,
+    TOOL-dBoundRoles-43 S29). The target holds a governing doc at the path the memory-tree seed writes
     as `CHARTER`, copied from gov's own `AGENTS.md`, because the shape lands the playbook elsewhere.
     With `charter=False` it holds none, and this asserts AC13 instead: the apply still exits 0 through
     the adopter's accepted exit 3, the Skill alone is rendered, and check-wiring names the doc.
@@ -3421,27 +3608,27 @@ def check_roles_install(tmp: pathlib.Path, charter: bool = True, runner: bool = 
               any(("names %s, which is not a file" % doc) in ln and "CHARTER" in ln for ln in _ln),
               p.stdout[-2000:])
         return
-    agents = sorted(p.name for p in (t / ".claude" / "agents").glob("gov-*.md"))
-    check("OC8 AC4 ...renders the role index", (t / ".claude" / "roles.json").is_file(), str(agents))
-    # TOOL-dWitnessedBar-23 S6: the roster is DERIVED from the source kit, never typed beside it — the
-    # agent-true roles of its `agents/*.agent.md`, read by the kit's own loader, and the `house/*.md`
-    # entries of its descriptor's seed list. Both are read from the gov tree, not the target, so the
-    # install is graded against what it was handed.
-    import tomllib  # noqa: PLC0415
-    _rspec = importlib.util.spec_from_file_location("roles_lib_roster", KIT_DIRS["roles"] / "roles_lib.py")
-    _rlib = importlib.util.module_from_spec(_rspec)
-    _rspec.loader.exec_module(_rlib)
-    want_agents = sorted("%s.md" % s for s, r in _rlib.load_roles(KIT_DIRS["roles"]).items()
-                         if r["keys"].get("agent", "true") != "false")
-    _seeds = [x for f in tomllib.loads((KIT_DIRS["roles"] / "kit.toml").read_text(encoding="utf-8"))["files"]
-              if f.get("role") == "seed"
-              for x in (f["include"] if isinstance(f["include"], list) else [f["include"]])]
-    want_house = sorted(x[len("house/"):] for x in _seeds if x.startswith("house/") and x.endswith(".md"))
-    check("OC8 AC4 ...renders one agent type per agent role (%d)" % len(want_agents), agents == want_agents,
-          "rendered %s, agent roles %s" % (agents, want_agents))
-    house = sorted(p.name for p in (kit / "house").glob("*.md"))
-    check("OC8 AC4 ...seeds one house overlay per seed-list entry (%d)" % len(want_house),
-          bool(want_house) and house == want_house, "seeded %s, seed list %s" % (house, want_house))
+    agents_got = {p.stem for p in (t / ".claude" / "agents").glob("gov-*.md")}
+    check("OC8 AC4 ...renders the role index", (t / ".claude" / "roles.json").is_file(), str(sorted(agents_got)))
+    # TOOL-dWitnessedBar-23 S6, TOOL-dBoundRoles-37 S2: the roster is DERIVED from the source kit by
+    # `derive_roles_expected`, never typed beside it. Both wants are read from the gov tree and both
+    # gots from the target, so the install is graded against what it was handed.
+    agents_want = derive_roles_expected(KIT_DIRS["roles"])
+    check("OC8 AC4 ...renders one agent type per agent role (%d)" % len(agents_want), agents_got == agents_want,
+          "rendered %s, agent roles %s, differing %s" % (sorted(agents_got), sorted(agents_want),
+                                                         sorted(agents_got ^ agents_want)))
+    # TOOL-dBoundRoles-19 S5: a role's own rules are the overlay's level-5 units, so a default install seeds
+    # no house text file, renders no `## House rules` into a type, and already reads as the house step's
+    # after-state by that step's own witness.
+    house_got = sorted(p.name for p in (kit / "house").glob("*.md"))
+    headed = sorted(s for s in agents_got
+                    if "\n## House rules\n" in (t / ".claude" / "agents" / (s + ".md")).read_text(encoding="utf-8"))
+    hw = subprocess.run([sys.executable, "-I", str(HERE / "steps" / "house_overlays_to_instructions.py"), "witness",
+                         str(t), PFX], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("OC8 AC4 ...seeds no house text file, renders no House rules heading, and the house step's witness "
+          "reads it applied", bool(agents_got) and not house_got and not headed and hw.returncode == 0,
+          "house text files %s, types with the heading %s, witness exit %d: %s"
+          % (house_got, headed, hw.returncode, hw.stdout + hw.stderr))
     check("OC8 AC4 ...and renders the /build Skill", (t / ".claude" / "skills" / "build" / "SKILL.md").is_file(),
           "absent")
     ck = subprocess.run([govkit_module().resolve_bash(), str(kit / "adopt-roles.sh"), "--check"], cwd=str(t),
@@ -3460,6 +3647,9 @@ def check_roles_install(tmp: pathlib.Path, charter: bool = True, runner: bool = 
         check("OC13 AC4 ...and check_roles.py exits 0 with a note naming the lexicon leg",
               cr.returncode == 0 and any(ln.startswith("roles: note:") and "lexicon naming predicates" in ln
                                          for ln in cr.stdout.splitlines()), cr.stdout + cr.stderr)
+    else:
+        # TOOL-dBoundRoles-40: the default apply's whole `SubagentStop` population, replayed over a harness stop.
+        check_stop_replay(t)
     cw = t / PFX / "check-wiring.sh"
 
     def run_wiring():
@@ -4310,6 +4500,517 @@ def check_fanout_step(tmp: pathlib.Path) -> None:
     check("[dSP-1 S6 F10] a FANOUT_CAP that lowers nothing retires the file and leaves the policy file byte-identical",
           up.returncode == 0 and not (t / ".agent-cap.conf").exists()
           and (t / ".governance" / "policy.toml").read_bytes() == pol0, up.stdout + up.stderr)
+
+
+def check_reviewer_merge(tmp: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-18 AC1 to AC6 and AC9, the `reviewer-merge-` cases — `steps/reviewer_merge.py`'s up,
+    down and witness argvs over scratch targets, each run under `-I` as the runner runs it. A target holds
+    copies of gov's roles and loop kits, the policy kit where a case reads a policy key, under the install
+    prefix, with a conf and gov's charter. The reviewers before the merge are planted from parts: the two
+    role files cut from `gov-reviewer`'s, the house seed holding both stems where it holds `gov-reviewer`,
+    and, where a case asks, the agent types and the index a render of that kit wrote, less the merged
+    type, as an install rendered before the update holds them."""
+    import tomllib  # noqa: PLC0415
+    step_py = HERE / "steps" / "reviewer_merge.py"
+    kit_dirs = dict(KIT_DIRS, loop=resolve_kit_dir("loop", "loop_lib.py", HERE))
+    merged = "gov-reviewer"
+    rk_name, pk_name = kit_dirs["roles"].name, kit_dirs["policy"].name  # each kit home, read from its own location
+    stems = ["gov-%s-reviewer" % lens for lens in ("spec", "diff")]
+    tags = ["role." + s for s in stems]
+    seed = (KIT_DIRS["roles"] / "house" / "policy.toml").read_text(encoding="utf-8")
+    seed_row = '%s = "medium"\n' % merged
+    role_text = (KIT_DIRS["roles"] / "agents" / (merged + ".agent.md")).read_text(encoding="utf-8")
+    index_rel = pathlib.PurePosixPath(".claude", "roles.json").as_posix()
+    image_rel = pathlib.PurePosixPath(".governance", "steps", "roles", "reviewers-to-gov-reviewer.before.json").as_posix()
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), PFX], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+
+    def read_tree(t: pathlib.Path) -> dict:
+        return {p.relative_to(t).as_posix(): p.read_bytes() for p in t.rglob("*") if p.is_file()
+                and not {".git", "__pycache__"} & set(p.relative_to(t).parts)}
+
+    def read_index(t: pathlib.Path) -> list:
+        p = t / index_rel
+        return list(json.loads(p.read_text(encoding="utf-8"))["roles"]) if p.is_file() else []
+
+    def read_house(t: pathlib.Path) -> dict:
+        return tomllib.loads((t / PFX / rk_name / "house" / "policy.toml").read_text(encoding="utf-8"))
+
+    def write_old_workflows(kit: pathlib.Path) -> None:
+        # the workflow table before the merge: each finder stage held its own reviewer
+        p = kit / "workflows.toml"
+        p.write_text(_re.sub(r'(key = "(spec|diff)Finder"\nrole = )"%s"' % merged, r'\1"gov-\2-reviewer"',
+                             p.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+
+    def build_merge_target(tag: str, levels=("medium", "medium"), gates: str = "", house_stems: bool = True,
+                           texts: dict | None = None, files: dict | None = None, policy_kit: bool = False,
+                           render: bool = False, keep_roles: bool = True, old_workflows: bool = False) -> pathlib.Path:
+        t = build_target(tmp / tag, None, files={".gitignore": "__pycache__/\n", ".memory-tree.conf":
+                                                 "MEMORY_ROOT=memory\nCHARTER=AGENTS.md\n",
+                                                 "AGENTS.md": (GOV_ROOT / "AGENTS.md").read_bytes()})
+        for home in ("roles", "loop") + (("policy",) if policy_kit else ()):
+            shutil.copytree(kit_dirs[home], t / PFX / home, ignore=shutil.ignore_patterns("__pycache__"))
+        kit = t / PFX / rk_name
+        for s in stems:
+            (kit / "agents" / (s + ".agent.md")).write_text(role_text.replace("name: " + merged, "name: " + s, 1),
+                                                           encoding="utf-8", newline="\n")
+        house = seed.replace(seed_row, "".join('%s = "%s"\n' % (s, lv) for s, lv in zip(stems, levels))) \
+            if house_stems else seed
+        (kit / "house" / "policy.toml").write_text(house + gates, encoding="utf-8", newline="\n")
+        for s, body in (texts or {}).items():
+            (kit / "house" / (s + ".md")).write_text(body, encoding="utf-8", newline="\n")
+        for rel, body in (files or {}).items():
+            (t / rel).parent.mkdir(parents=True, exist_ok=True)
+            (t / rel).write_text(body, encoding="utf-8", newline="\n")
+        if old_workflows:
+            write_old_workflows(kit)
+        if render:
+            p = subprocess.run([sys.executable, str(kit / "render_agents.py"), "--write"], cwd=str(t),
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            check("reviewer-merge-%s LIVENESS the render before the merge writes both old types" % tag,
+                  p.returncode == 0 and all((t / ".claude" / "agents" / (s + ".md")).is_file() for s in stems),
+                  (p.stdout + p.stderr)[-1500:])
+            (t / ".claude" / "agents" / (merged + ".md")).unlink(missing_ok=True)
+            idx = json.loads((t / index_rel).read_text(encoding="utf-8"))
+            idx["roles"].pop(merged, None)
+            (t / index_rel).write_text(json.dumps(idx, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
+                                       encoding="utf-8", newline="\n")
+        if not keep_roles:
+            for s in stems:
+                (kit / "agents" / (s + ".agent.md")).unlink()
+        settle(t, "the reviewers before the merge")
+        return t
+
+    # ---- AC1: the rename and the re-render, with the kit's two old role files gone and with them left.
+    for tag, keep in (("rm-ac1", False), ("rm-ac1-kept", True)):
+        t = build_merge_target(tag, render=True, keep_roles=keep)
+        before = read_index(t)
+        w0, up, w1 = run_step("witness", t), None, None
+        up = run_step("up", t)
+        w1 = run_step("witness", t)
+        agents, after = t / ".claude" / "agents", read_index(t)
+        check("reviewer-merge-AC1 %s LIVENESS before the up the index lists both stems and not %s" % (tag, merged),
+              set(stems) <= set(before) and merged not in before, str(before))
+        check("reviewer-merge-AC1 %s the up writes %s.md, neither old type is left, and the index lists %s and "
+              "neither stem" % (tag, merged, merged),
+              up.returncode == 0 and (agents / (merged + ".md")).is_file()
+              and not any((agents / (s + ".md")).exists() for s in stems)
+              and merged in after and not set(stems) & set(after)
+              and not any((t / PFX / rk_name / "agents" / (s + ".agent.md")).exists() for s in stems),
+              up.stdout + up.stderr + str(after))
+        check("reviewer-merge-AC1 %s ...and the witness exits 1 before the up and 0 after it" % tag,
+              w0.returncode == 1 and w1.returncode == 0, w0.stdout + w1.stdout)
+    # ---- AC9: a second up over the applied target changes no byte; the row follows every other roles row.
+    settle(t, "the merge")
+    pre = read_tree(t)
+    up = run_step("up", t)
+    check("reviewer-merge-AC9 a second up on an applied target exits 0 and changes no byte",
+          up.returncode == 0 and read_tree(t) == pre, up.stdout + up.stderr)
+    p = subprocess.run([sys.executable, str(HERE / "upgrade_steps.py"), "list"], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    ids = [ln.split(" · ")[1] for ln in p.stdout.splitlines()
+           if ln.startswith("upgrade-steps: ") and ln.split(" · ")[-1].endswith(rk_name + "/kit.toml")]
+    check("reviewer-merge-AC9 upgrade_steps.py list orders roles/reviewers-to-gov-reviewer after every roles row "
+          "but TOOL-dBoundRoles-19's, declared after it", p.returncode == 0
+          and ids[-2:] == ["roles/reviewers-to-gov-reviewer", "roles/house-overlays-to-instructions"],
+          p.stdout[-1500:] + p.stderr)
+
+    # ---- AC2: every finder stage keeps its level, measured in the kit before the update and after the up.
+    def read_stage_efforts(t: pathlib.Path) -> dict:
+        out = {}
+        for wf in ("spec-review", "spec-write", "closing-review"):
+            p = subprocess.run([sys.executable, str(t / PFX / rk_name / "handoff.py"), "stage-efforts", wf],
+                               cwd=str(t), capture_output=True, text=True, encoding="utf-8", errors="replace")
+            out[wf] = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else p.stderr
+        return out
+
+    t = build_merge_target("rm-ac2", levels=("medium", "high"), old_workflows=True)
+    was = read_stage_efforts(t)
+    shutil.copyfile(KIT_DIRS["roles"] / "workflows.toml", t / PFX / rk_name / "workflows.toml")
+    settle(t, "the update's workflow table")
+    up = run_step("up", t)
+    now, house = read_stage_efforts(t), read_house(t)
+    check("reviewer-merge-AC2 LIVENESS before the up specFinder reads medium and diffFinder high",
+          was.get("spec-review", {}).get("specFinder") == "medium"
+          and was.get("closing-review", {}).get("diffFinder") == "high", str(was))
+    check("reviewer-merge-AC2 the up leaves every stage of spec-review, spec-write and closing-review at its level",
+          up.returncode == 0 and now == was, up.stdout + up.stderr + str(now))
+    check("reviewer-merge-AC2 ...the house file holding %s high, no old stem, and specFinder medium under both "
+          "spec tables" % merged,
+          house["effort"]["roles"].get(merged) == "high" and not set(stems) & set(house["effort"]["roles"])
+          and all(house["effort"]["stages"][wf].get("specFinder") == "medium" for wf in ("spec-review", "spec-write")),
+          str(house["effort"]))
+    t = build_merge_target("rm-ac2-seed", keep_roles=False)
+    up = run_step("up", t)
+    house = read_house(t)
+    check("reviewer-merge-AC2 both stems at medium end in one %s medium row and no stage row added" % merged,
+          up.returncode == 0 and house["effort"]["roles"].get(merged) == "medium"
+          and not set(stems) & set(house["effort"]["roles"])
+          and house["effort"]["stages"] == tomllib.loads(seed)["effort"]["stages"], up.stdout + up.stderr + str(house))
+
+    # ---- AC3: the policy file's role keys, effort by the stage rule and the model key moved whole.
+    pol = ('[roles.effort]\n%s = "xhigh"\n\n[roles.model.%s]\nclaude-code = "opus"\n\n[roles.model.%s]\n'
+           'claude-code = "opus"\n' % (stems[1], stems[0], stems[1]))
+    t = build_merge_target("rm-ac3", house_stems=False, keep_roles=False, policy_kit=True,
+                           files={".governance/policy.toml": pol})
+    up = run_step("up", t)
+    settle(t, "the merge")
+
+    def read_policy_key(key: str) -> str:
+        return subprocess.run([sys.executable, str(t / PFX / pk_name / "policy.py"), "get", key, "--rev", "HEAD"],
+                              cwd=str(t), capture_output=True, text=True, encoding="utf-8",
+                              errors="replace").stdout.strip()
+
+    held = (t / ".governance" / "policy.toml").read_text(encoding="utf-8")
+    check("reviewer-merge-AC3 the up keeps closing-review.diffFinder at xhigh, moves the model key to %s, and "
+          "leaves no old stem's key" % merged,
+          up.returncode == 0 and read_policy_key("roles.effort.closing-review.diffFinder") == "xhigh"
+          and read_policy_key("roles.model.%s.claude-code" % merged) == "opus" and not any(s in held for s in stems),
+          up.stdout + up.stderr + held)
+
+    # ---- AC4: a `[gates]` row the two stems hold differently stops the up with nothing written.
+    row = '%s = ["memory hygiene"]\n'
+    t = build_merge_target("rm-ac4", keep_roles=False, gates=row % stems[1])
+    up = run_step("up", t)
+    status = run_gov_git(t, "status", "--porcelain")
+    check("reviewer-merge-AC4 a [gates] row only the diff reviewer holds: the up exits 1 naming both stems, the "
+          "key and the remedy, and the target is clean, before-image included",
+          up.returncode == 1 and all(s in up.stderr for s in stems) and "[gates]" in up.stderr
+          and "remedy" in up.stderr and status == "", up.stdout + up.stderr + status)
+    t = build_merge_target("rm-ac4-equal", keep_roles=False, gates=row % stems[0] + row % stems[1])
+    up = run_step("up", t)
+    check("reviewer-merge-AC4 two equal [gates] rows move to one %s row, exit 0" % merged,
+          up.returncode == 0 and read_house(t).get("gates") == {merged: ["memory hygiene"]}, up.stdout + up.stderr)
+
+    # ---- AC5: the down restores every path the image names; an index edited after the up stops it.
+    t = build_merge_target("rm-ac5", render=True, texts={stems[1]: "Read each changed caller.\n"})
+    pre = read_tree(t)
+    up = run_step("up", t)
+    named = list(json.loads((t / image_rel).read_text(encoding="utf-8"))["paths"]) if (t / image_rel).is_file() else []
+    down = run_step("down", t)
+    check("reviewer-merge-AC5 LIVENESS the up's before-image names the house file, the index and the three types",
+          up.returncode == 0 and index_rel in named and len([n for n in named if n.startswith(".claude/agents/")]) == 3,
+          up.stdout + up.stderr + str(named))
+    check("reviewer-merge-AC5 a down after the up leaves every path byte-identical and the image gone",
+          down.returncode == 0 and read_tree(t) == pre and not (t / image_rel).exists(), down.stdout + down.stderr)
+    t = build_merge_target("rm-ac5-edit", render=True)
+    run_step("up", t)
+    (t / index_rel).write_bytes((t / index_rel).read_bytes() + b"\n")
+    mid = read_tree(t)
+    down = run_step("down", t)
+    check("reviewer-merge-AC5 a down over an index edited after the up exits 1 naming it and changes nothing",
+          down.returncode == 1 and index_rel in down.stderr and read_tree(t) == mid, down.stdout + down.stderr)
+
+    # ---- AC6: the overlay's values, an old-tag edge, and an old house text carried.
+    overlay = ('# %s is the spec lens, kept as written\n[[unit]]\ntag = "repo.review-lens"\nlevel = 5\n'
+               'type = "directive"\nscope = ["%s"]\ntrigger = "always"\ntext = "Read the spec whole."\n'
+               % (tags[0], tags[0]))
+    t = build_merge_target("rm-ac6", house_stems=False, keep_roles=False,
+                           files={".governance/instructions.toml": overlay})
+    w0 = run_step("witness", t)
+    up = run_step("up", t)
+    w1 = run_step("witness", t)
+    got = (t / ".governance" / "instructions.toml").read_text(encoding="utf-8")
+    check("reviewer-merge-AC6 the witness exits 1 while an overlay value is an old tag, and 0 after the up",
+          w0.returncode == 1 and w1.returncode == 0, w0.stdout + w1.stdout)
+    check("reviewer-merge-AC6 the up re-spells the unit's scope and leaves the comment line as it was",
+          up.returncode == 0 and tomllib.loads(got)["unit"][0]["scope"] == ["role." + merged]
+          and got.splitlines()[0] == overlay.splitlines()[0], up.stdout + up.stderr + got)
+    t = build_merge_target("rm-ac6-edge", house_stems=False, keep_roles=False, files={
+        ".governance/instructions.toml": '[[role]]\ntag = "repo.reviewer"\nedges = "amends=%s@0123abcd"\n' % tags[0]})
+    up = run_step("up", t)
+    status = run_gov_git(t, "status", "--porcelain")
+    check("reviewer-merge-AC6 an overlay [[role]] row whose edge amends an old tag stops the up, exit 1, naming "
+          "the row, with no byte written",
+          up.returncode == 1 and "[[role]] row 1" in up.stderr and status == "", up.stdout + up.stderr + status)
+    t = build_merge_target("rm-ac6-text", keep_roles=False, texts={stems[1]: "Read each changed caller.\n"})
+    up = run_step("up", t)
+    house_dir = t / PFX / rk_name / "house"
+    check("reviewer-merge-AC6 a non-empty old house text lands in %s.md under a line naming its stem, the old file "
+          "gone" % merged,
+          up.returncode == 0 and "Read each changed caller." in (house_dir / (merged + ".md")).read_text(encoding="utf-8")
+          and stems[1] in (house_dir / (merged + ".md")).read_text(encoding="utf-8")
+          and not (house_dir / (stems[1] + ".md")).exists(), up.stdout + up.stderr)
+
+    # ---- TOOL-dBoundRoles-43 AC17, `reviewer-merge-carriers`: the method-carriers ledger naming both old types
+    # ends holding one row for the merged type's agent file, the first replaced row's sha and disposition kept,
+    # and the down restores it byte-identical. Red against an up that leaves the ledger alone.
+    agents_rel = pathlib.PurePosixPath(".claude", "agents").as_posix()
+    carriers_rel = pathlib.PurePosixPath("memory", "project", "method-carriers.txt").as_posix()
+    ledger = ("# ledger · method-carriers · key site path · direction declared-set · drain hunk\n"
+              + "AGENTS.md\t1\t%s\tseeded\n" % ("a" * 40)
+              + "".join("%s/%s.md\t1\t%s\t%s\n" % (agents_rel, s, c * 40, d)
+                        for s, c, d in zip(stems, "bc", ("seeded", "widened:fx"))))
+    t = build_merge_target("rm-carriers", render=True, files={carriers_rel: ledger})
+    pre = read_tree(t)
+    up = run_step("up", t)
+    rows = [ln.split("\t") for ln in (t / carriers_rel).read_text(encoding="utf-8").splitlines() if "\t" in ln]
+    w1 = run_step("witness", t)
+    down = run_step("down", t)
+    check("reviewer-merge-carriers the up leaves one row for %s.md, carrying the first replaced row's sha and "
+          "disposition, and none for either old type, and the witness exits 0" % merged,
+          up.returncode == 0 and w1.returncode == 0 and [r[0] for r in rows] == ["AGENTS.md", "%s/%s.md" % (agents_rel, merged)]
+          and rows[1][2:] == ["b" * 40, "seeded"], up.stdout + up.stderr + str(rows))
+    check("reviewer-merge-carriers ...and the down restores the ledger byte-identical",
+          down.returncode == 0 and read_tree(t) == pre, down.stdout + down.stderr)
+
+    # ---- TOOL-dBoundRoles-43 AC37: the atomic up. The target's render_agents.py stubbed to exit 1 when run as
+    # `--write`, its module unchanged, so the up fails after its before-image is written: every path the image
+    # recorded is byte-identical and the up exits 1; a re-run without the stub completes. Red against an up that
+    # leaves the target half-migrated, the carriers re-keyed and the render refused.
+    t = build_merge_target("rm-atomic", render=True, texts={stems[1]: "Read each changed caller.\n"})
+    renderer = t / PFX / rk_name / "render_agents.py"
+    real = renderer.read_text(encoding="utf-8")
+    main_line = 'if __name__ == "__main__":'
+    renderer.write_text(real.replace(main_line, main_line + "\n    raise SystemExit(1)", 1), encoding="utf-8",
+                        newline="\n")
+    pre = read_tree(t)
+    up = run_step("up", t)
+    left = read_tree(t)
+    check("reviewer-merge-AC37 a render failing after the before-image is written: the up exits 1 and every "
+          "path is byte-identical, the image gone",
+          up.returncode == 1 and left == pre and not (t / image_rel).exists(),
+          up.stdout + up.stderr + " differing %s" % sorted(k for k in set(left) | set(pre) if left.get(k) != pre.get(k)))
+    renderer.write_text(real, encoding="utf-8", newline="\n")
+    up = run_step("up", t)
+    w1 = run_step("witness", t)
+    check("reviewer-merge-AC37 ...and a re-run without the stub completes, the witness exiting 0",
+          up.returncode == 0 and w1.returncode == 0, up.stdout + up.stderr + w1.stdout)
+
+
+def check_house_step(tmp: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-19 AC1 and AC2, the `house-step-` cases — `steps/house_overlays_to_instructions.py`'s
+    up, down and witness argvs over scratch targets, each run under `-I` as the runner runs it. A target holds
+    a copy of gov's roles kit under the install prefix and no overlay; its house text file for gov-builder
+    holds one line and every other roster slot's is empty, the slots read through `load_kit_roster`. Then
+    the up's two refusals each leave every file byte-identical: a body over the `block` budget, naming the
+    file, and a tag the overlay already holds. The failing case, owed at the close: an up that skips the
+    before-image, which reds the down's restore. WHAT IT DOES NOT CHECK: the render of a moved unit, which
+    the roles adopter's arm 47 reads, or a re-run over a killed up."""
+    import tomllib  # noqa: PLC0415
+    step_py = HERE / "steps" / "house_overlays_to_instructions.py"
+    rk_name = KIT_DIRS["roles"].name  # the kit's home, read from its own location
+    slot = "gov-" + "builder"
+    tag = "repo." + "house." + slot
+    line = "Run the checker before you return."
+    ov_rel = pathlib.PurePosixPath(".governance", "instructions.toml").as_posix()
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), PFX], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+
+    def read_tree(t: pathlib.Path) -> dict:
+        return {p.relative_to(t).as_posix(): p.read_bytes() for p in t.rglob("*") if p.is_file()
+                and not {".git", "__pycache__"} & set(p.relative_to(t).parts)}
+
+    def build_house_target(name: str, bodies: dict | None = None, files: dict | None = None) -> pathlib.Path:
+        t = build_target(tmp / name, None, files={".gitignore": "__pycache__/\n", **(files or {})})
+        shutil.copytree(KIT_DIRS["roles"], t / PFX / rk_name, ignore=shutil.ignore_patterns("__pycache__"))
+        house = t / PFX / rk_name / "house"
+        for s in load_kit_roster(KIT_DIRS["roles"]):
+            body = (bodies or {}).get(s, line + "\n" if s == slot else "")
+            (house / (s + ".md")).write_text(body, encoding="utf-8", newline="\n")
+        settle(t, "a roles install whose house text files hold one line")
+        return t
+
+    # ---- AC1: the up moves the one line into one level-5 unit, removes every house text file, and holds.
+    t = build_house_target("hs-ac1")
+    before = read_tree(t)
+    w0 = run_step("witness", t)
+    up = run_step("up", t)
+    units = tomllib.loads((t / ov_rel).read_text(encoding="utf-8")).get("unit", []) if (t / ov_rel).is_file() else []
+    left = sorted(p.name for p in (t / PFX / rk_name / "house").glob("*.md"))
+    w1 = run_step("witness", t)
+    check("house-step-AC1 LIVENESS the witness exits 1 over the house text files before the up",
+          w0.returncode == 1, w0.stdout + w0.stderr)
+    check("house-step-AC1 the up writes exactly one unit, %s at level 5 selecting role.%s, its text the line"
+          % (tag, slot), up.returncode == 0 and len(units) == 1 and units[0].get("tag") == tag
+          and units[0].get("level") == 5 and units[0].get("scope") == ["role." + slot]
+          and units[0].get("text") == line and units[0].get("budget") == "block", up.stdout + up.stderr + str(units))
+    check("house-step-AC1 ...no house text file remains, house/policy.toml stays, and the witness exits 0",
+          not left and (t / PFX / rk_name / "house" / "policy.toml").is_file() and w1.returncode == 0,
+          "left %s · %s" % (left, w1.stdout + w1.stderr))
+    # The witness reads the unit's tag, never its text (the main loop's decision of round two): a unit the
+    # adopter reworded since the up still holds, one re-tagged does not. The overlay is restored after.
+    ov_bytes = (t / ov_rel).read_bytes()
+    (t / ov_rel).write_bytes(ov_bytes.replace(line.encode("utf-8"), b"Reworded since the up."))
+    w_text = run_step("witness", t)
+    (t / ov_rel).write_bytes(ov_bytes.replace(tag.encode("utf-8"), ("repo." + "renamed." + slot).encode("utf-8")))
+    w_tag = run_step("witness", t)
+    (t / ov_rel).write_bytes(ov_bytes)
+    check("house-step-AC1 ...the witness holds over a unit reworded since the up, and exits 1 over one re-tagged",
+          w_text.returncode == 0 and w_tag.returncode == 1 and tag in w_tag.stdout,
+          w_text.stdout + w_text.stderr + " · " + w_tag.stdout + w_tag.stderr)
+    # ---- AC2: the down restores every house text file and the absent overlay, and the witness no longer holds.
+    down = run_step("down", t)
+    w2 = run_step("witness", t)
+    after = read_tree(t)
+    check("house-step-AC2 the down restores every house text file and the overlay byte-identical to the fixture",
+          down.returncode == 0 and after == before,
+          down.stdout + down.stderr + " differing %s" % sorted(set(after) ^ set(before)
+                                                              | {k for k in after if after.get(k) != before.get(k)}))
+    check("house-step-AC2 ...and the witness exits 1", w2.returncode == 1, w2.stdout + w2.stderr)
+    # ---- The up's refusals write nothing: a body over the block budget, and a tag the overlay holds.
+    t = build_house_target("hs-big", bodies={"gov-" + "tester": "x" * 601 + "\n"})
+    before = read_tree(t)
+    up = run_step("up", t)
+    check("house-step a body over 600 bytes refuses the up, exit 1, naming the file, with no byte written",
+          up.returncode == 1 and "gov-tester.md" in up.stderr and read_tree(t) == before, up.stdout + up.stderr)
+    held = '[[unit]]\ntag = "%s"\nlevel = 5\ntype = "adopter-rule"\nscope = ["role.%s"]\nbudget = "block"\ntext = "held"\n'
+    t = build_house_target("hs-held", files={ov_rel: held % (tag, slot)})
+    before = read_tree(t)
+    up = run_step("up", t)
+    check("house-step a tag the overlay already holds refuses the up, exit 2, both files byte-identical",
+          up.returncode == 2 and tag in up.stderr and read_tree(t) == before, up.stdout + up.stderr)
+    # ---- TOOL-dBoundRoles-43 AC38: an up killed after writing the unit and before removing its file, its image
+    # gone, is the overlay holding the unit with the file's own text beside the file: the re-run skips the
+    # byte-equal unit, removes the file and the witness exits 0. The held unit with other text is the row above.
+    # Red against an up that refuses its own partial state as a duplicate tag.
+    t = build_house_target("hs-killed", files={ov_rel: (held % (tag, slot)).replace('"held"', '"%s"' % line)})
+    ov_before = (t / ov_rel).read_bytes()
+    up = run_step("up", t)
+    w1 = run_step("witness", t)
+    left = sorted(p.name for p in (t / PFX / rk_name / "house").glob("*.md"))
+    check("house-step-AC38 a re-run over a killed up skips the byte-equal unit, removes every house text file, "
+          "leaves the overlay as it was, and the witness exits 0",
+          up.returncode == 0 and w1.returncode == 0 and not left and (t / ov_rel).read_bytes() == ov_before,
+          up.stdout + up.stderr + w1.stdout + " left %s" % left)
+
+
+def check_spawn_guard_step(tmp: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-25 AC11 AC12 AC13, the `spawn-step-` cases — `steps/spawn_guard_pack.py`'s up, down and
+    witness argvs over scratch targets, each run under `-I` as the runner runs it, and the target's own
+    `settings-merge.py` run with no `--fragment`. A target holds a copy of gov's settings-merge.py at the install
+    prefix, the roles kit's pack and fragment at that kit's home under it, a stub of the retired hook at the hooks
+    kit's home, and settings wiring the stub beside a foreign command. A killed up is the target's merger made to
+    exit on its first `--unwire` of the real settings file, after its wire call ran: both commands stay wired, and
+    a re-run with the merger restored converges on the before-image's after-state. An edit after the up refuses
+    the down naming the file. Then the up's refusals each write nothing: settings that do not parse, and a target
+    holding no settings-merge.py. The failing case, owed at the close: an up that unwires before it wires, whose
+    killed up leaves no command wired and reds the killed-up row. WHAT IT DOES NOT CHECK: the hook path a receipt
+    records, which a target without a receipt reads as the bare file name `check_ours` joins on."""
+    step_py = HERE / "steps" / "spawn_guard_pack.py"
+    merger_src = HERE.parent / "settings-merge.py"
+    rk, hk = KIT_NAMES["roles"], KIT_NAMES["hooks"]
+    old = "agent-cap" + ".js"   # the retired hook's file name, spelled from parts as a fixture key is
+    pack = "spawn-guard.js"
+    frag = "spawn-guard.fragment.json"
+    sj = pathlib.PurePosixPath(".claude", "settings.json").as_posix()
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), PFX.rstrip("/")],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+    def read_wired(t: pathlib.Path) -> list[str]:
+        doc = json.loads((t / sj).read_text(encoding="utf-8"))
+        return [h.get("command", "") for gs in doc.get("hooks", {}).values() for g in gs for h in g.get("hooks", [])]
+
+    def build_wired(name: str, roles: bool = True, merger: bool = True, settings: str | None = None) -> pathlib.Path:
+        cmd = 'node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, hk, old)
+        body = settings if settings is not None else json.dumps({"model": "x", "hooks": {"PreToolUse": [
+            {"matcher": "Workflow|Agent", "hooks": [{"type": "command", "command": cmd},
+                                                     {"type": "command", "command": "node other.js"}]}]}}, indent=2) + "\n"
+        files = {sj: body, f"{PFX}{hk}/{old}": "// the retired hook\n"}
+        if merger:
+            files[f"{PFX}settings-merge.py"] = merger_src.read_bytes()
+        if roles:
+            files[f"{PFX}{rk}/{pack}"] = (KIT_DIRS["roles"] / pack).read_bytes()
+            files[f"{PFX}{rk}/{frag}"] = (KIT_DIRS["roles"] / frag).read_bytes()
+        return build_target(tmp / name, None, files=files)
+
+    # ---- AC12: the up wires the pack and unwires the old command; the witness moves from 1 to 0.
+    t = build_wired("sg-ac12")
+    before = (t / sj).read_bytes()
+    w0, up = run_step("witness", t), run_step("up", t)
+    w1 = run_step("witness", t)
+    wired = read_wired(t)
+    check("spawn-step-AC12 LIVENESS the witness exits 1 over settings wiring the retired hook",
+          w0.returncode == 1, w0.stdout + w0.stderr)
+    check("spawn-step-AC12 the up wires %s, keeps the foreign command and wires no %s, and the witness exits 0"
+          % (pack, old), up.returncode == 0 and w1.returncode == 0 and any(pack in c for c in wired)
+          and "node other.js" in wired and not any(old in c for c in wired), up.stdout + up.stderr + str(wired))
+    # ---- AC13: the down restores the file byte-identical; an edit after the up refuses it, naming the file.
+    down = run_step("down", t)
+    check("spawn-step-AC13 the down after the up leaves %s byte-identical to the before state" % sj,
+          down.returncode == 0 and (t / sj).read_bytes() == before, down.stdout + down.stderr)
+    up = run_step("up", t)
+    (t / sj).write_bytes((t / sj).read_bytes() + b" ")
+    edited = (t / sj).read_bytes()
+    down = run_step("down", t)
+    check("spawn-step-AC13 an edit after the up refuses the down, exit 1 naming %s, and the edit stays" % sj,
+          up.returncode == 0 and down.returncode == 1 and sj in down.stderr and (t / sj).read_bytes() == edited,
+          up.stdout + down.stdout + down.stderr)
+
+    # ---- AC12: an up killed after its wire call leaves both commands wired, and a re-run converges.
+    t = build_wired("sg-kill")
+    real = t / PFX / "settings-merge.py"
+    (t / PFX / "real-settings-merge.py").write_bytes(real.read_bytes())
+    real.write_text("import pathlib, runpy, sys\n"
+                    "if '--unwire' in sys.argv and sys.argv[1].replace('\\\\', '/').endswith('.claude/settings.json'):\n"
+                    "    sys.exit(9)  # killed after the wire call, before the unwire\n"
+                    "sys.argv[0] = str(pathlib.Path(__file__).with_name('real-settings-merge.py'))\n"
+                    "runpy.run_path(sys.argv[0], run_name='__main__')\n", encoding="utf-8", newline="\n")
+    up = run_step("up", t)
+    wired = read_wired(t)
+    check("spawn-step-AC12 an up killed after its wire call leaves both %s and %s wired, never neither" % (pack, old),
+          up.returncode == 1 and any(pack in c for c in wired) and any(old in c for c in wired),
+          up.stdout + up.stderr + str(wired))
+    real.write_bytes((t / PFX / "real-settings-merge.py").read_bytes())
+    up = run_step("up", t)
+    w1 = run_step("witness", t)
+    check("spawn-step-AC12 ...and a re-run with the merger restored converges: the witness exits 0",
+          up.returncode == 0 and w1.returncode == 0, up.stdout + up.stderr + w1.stdout)
+
+    # ---- a target without the roles kit's pack only unwires; the witness then holds.
+    t = build_wired("sg-noroles", roles=False)
+    up, w1 = run_step("up", t), run_step("witness", t)
+    check("spawn-step- a target with no roles kit loses the old command and wires nothing in its place",
+          up.returncode == 0 and w1.returncode == 0 and not any(old in c or pack in c for c in read_wired(t)),
+          up.stdout + up.stderr)
+    # ---- TOOL-dBoundRoles-43 AC41: the policy kit installed, which arms rule 7, and no roles kit, rule 7's home
+    # after the move: the up exits 1 naming the roles kit and govkit's install command, the settings still wire
+    # the retired hook byte for byte, and the witness exits 1 naming the same. Red against the up that unwires.
+    pk = KIT_NAMES["policy"]
+    t = build_wired("sg-policy-noroles", roles=False)
+    (t / PFX / pk).mkdir(parents=True, exist_ok=True)
+    (t / PFX / pk / "policy.py").write_bytes((KIT_DIRS["policy"] / "policy.py").read_bytes())
+    pre = (t / sj).read_bytes()
+    up, w1 = run_step("up", t), run_step("witness", t)
+    check("spawn-step-AC41 a target with the policy kit and no roles kit refuses the up, exit 1, naming the %s kit "
+          "and its install command, the retired hook still wired" % rk,
+          up.returncode == 1 and rk in up.stderr and "apply" in up.stderr and "--kits" in up.stderr
+          and (t / sj).read_bytes() == pre and any(old in c for c in read_wired(t)), up.stdout + up.stderr)
+    check("spawn-step-AC41 ...and the witness exits 1 naming the same",
+          w1.returncode == 1 and "--kits" in w1.stdout, w1.stdout + w1.stderr)
+
+    # ---- the up's refusals write nothing: settings that do not parse, and no settings-merge.py in the target.
+    t = build_wired("sg-broken", settings='{"hooks": "%s"' % old)
+    pre = (t / sj).read_bytes()
+    up = run_step("up", t)
+    check("spawn-step- settings that do not parse refuse the up, exit 1 naming %s, nothing written" % sj,
+          up.returncode == 1 and sj in up.stderr and (t / sj).read_bytes() == pre
+          and not (t / ".governance" / "steps").exists(), up.stdout + up.stderr)
+    t = build_wired("sg-nomerger", merger=False)
+    pre = (t / sj).read_bytes()
+    up = run_step("up", t)
+    check("spawn-step- a target holding no settings-merge.py refuses the up, exit 1, nothing written",
+          up.returncode == 1 and "settings-merge.py" in up.stderr and (t / sj).read_bytes() == pre
+          and not (t / ".governance" / "steps").exists(), up.stdout + up.stderr)
+
+    # ---- AC11: settings-merge with no --fragment wires the pack's fragment where the roles kit is, exits 2 where not.
+    for name, roles, want in (("sg-sm-roles", True, 0), ("sg-sm-none", False, 2)):
+        t = build_target(tmp / name, None, files={f"{PFX}settings-merge.py": merger_src.read_bytes(), **(
+            {f"{PFX}{rk}/{pack}": (KIT_DIRS["roles"] / pack).read_bytes(),
+             f"{PFX}{rk}/{frag}": (KIT_DIRS["roles"] / frag).read_bytes()} if roles else {})})
+        p = subprocess.run([sys.executable, "-I", str(t / PFX / "settings-merge.py")], cwd=str(t),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        got = read_wired(t) if (t / sj).is_file() else []
+        check("spawn-step-AC11 settings-merge with no --fragment %s" % (
+            "wires the command %s declares" % frag if roles else "exits 2 with no roles kit, wiring nothing"),
+            p.returncode == want and (got == ['node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, rk, pack)] if roles
+                                      else not got), p.stdout + p.stderr + str(got))
 
 
 #: TOOL-dTotalRecall-20's planted adopter: two `journal` records and one `log` record, the first holding two
@@ -7103,6 +7804,9 @@ def main() -> int:
         check_upgrade_steps(tmp / "dsp")
         check_succession(tmp / "dsc")
         check_fanout_step(tmp / "dfs")
+        check_reviewer_merge(tmp / "drm")
+        check_house_step(tmp / "dhs")
+        check_spawn_guard_step(tmp / "dsg")
         check_memory_tree_steps(tmp / "dmt")
         check_kickoff_facts_step()
         check_review_rounds_step(tmp / "drr")
@@ -7427,8 +8131,8 @@ def main() -> int:
               "current" in p.stdout and "stale" not in p.stdout, p.stdout)
 
         # --- TOOL-dRedressedBar-9. A NARROW RECEIPT'S UPDATE GAINS settings-merge AND COMPLETES.
-        # --- The default set gained settings-merge since OLD and agent-cap is left out for its
-        # --- unmet `kickoff-manifest`, so the gained adopter exits 2 with no hook to wire. The
+        # --- The default set gained settings-merge since OLD and the roles kit is left out, so the
+        # --- gained adopter exits 2 with no spawn guard to wire (TOOL-dBoundRoles-25 §8 F4). The
         # --- descriptor declares that exit an accepted stop: the run exits 0, re-stamps and claims
         # --- the entry. A fixture of its own, sharing nothing with the arms above it witnesses. The
         # --- `means` is read from the descriptor's code-2 block rather than typed here, so the line
@@ -7474,42 +8178,44 @@ def main() -> int:
               " | ".join(ln for ln in p9pout if "can't open file" in ln))
 
         # --- TOOL-dRedressedBar-11. A HOOK ONLY THE RECEIPT LOCATES IS FOUND, SO ITS EXIT 2 FAILS.
-        # --- settings-merge.py finds agent-cap through the receipt before its two static homes, so
-        # --- with the hook at a renamed home and a malformed settings file it exits 2 on the PARSE,
-        # --- and a code-2 block reading the static homes alone accepted that as "no hook to wire"
-        # --- and swallowed the reason. Fixture A drives `apply`, fixture B the `update` that gains
-        # --- settings-merge with agent-cap at its per-kit prefix, and each must refuse on ONE
-        # --- problem line that carries the adopter's own `cannot read` (the line, never the whole
-        # --- output: four fragment lines in B carry it too). A-absent is the stop still accepted.
+        # --- settings-merge.py finds its default fragment, the roles kit's spawn guard since
+        # --- TOOL-dBoundRoles-25, through the receipt before its two static homes, so with the pack at a
+        # --- renamed home and a malformed settings file it exits 2 on the PARSE, and a code-2 block
+        # --- reading the static homes alone accepted that as "no hook to wire" and swallowed the
+        # --- reason. Fixture A drives `apply` and must refuse on ONE problem line that carries the
+        # --- adopter's own `cannot read`. A-absent is the stop still accepted. The `update` fixture
+        # --- that planted the hook at its OLD vintage retired with the hook: the pack has no OLD vintage.
         _rb11gk = govkit_module()
-        _rb11src = f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js"
+        _rb11rows = []
         _rb11a = build_target(tmp / "rq11a", DEPLOY_FULL, template=TEMPLATES)
         run("apply", "--target", str(_rb11a), "--kits", "settings-merge")
         settle(_rb11a, "the first apply")
-        _rb11hk = idx_of(_rb11src)
         (_rb11a / "guard").mkdir()
-        (_rb11a / "guard" / "agent-cap.js").write_bytes(_rb11hk)
+        for _rb11f in ("spawn-guard.js", "spawn-guard.fragment.json"):
+            _rb11src = f"{PFX}{KIT_NAMES['roles']}/{_rb11f}"
+            _rb11hk = idx_of(_rb11src)
+            (_rb11a / "guard" / _rb11f).write_bytes(_rb11hk)
+            _rb11rows.append({"path": f"guard/{_rb11f}", "kit": "roles", "role": "engine", "source": _rb11src,
+                              "sha256": _rb11gk._sha(_rb11hk), "gov_oid": _rb11gk.blob_oid(_rb11hk)})
         _rb11rp = _rb11a / ".governance" / "install.json"
         _rb11rec = json.loads(_rb11rp.read_text(encoding="utf-8"))
-        _rb11rec["files"].append({"path": "guard/agent-cap.js", "kit": "agent-cap", "role": "engine",
-                                  "source": _rb11src, "sha256": _rb11gk._sha(_rb11hk),
-                                  "gov_oid": _rb11gk.blob_oid(_rb11hk)})
-        _rb11rec["kits"] = [*(_rb11rec.get("kits") or []), "agent-cap"]
+        _rb11rec["files"].extend(_rb11rows)
+        _rb11rec["kits"] = [*(_rb11rec.get("kits") or []), "roles"]
         _rb11rp.write_text(json.dumps(_rb11rec, indent=2) + "\n", encoding="utf-8", newline="\n")
         (_rb11a / ".claude").mkdir(exist_ok=True)
         (_rb11a / ".claude" / "settings.json").write_text("{", encoding="utf-8", newline="\n")
-        settle(_rb11a, "agent-cap at a home only the receipt records, and a malformed settings file")
+        settle(_rb11a, "the spawn guard at a home only the receipt records, and a malformed settings file")
         _rb11pa = run("apply", "--target", str(_rb11a), "--kits", "settings-merge")
         # TOOL-dRedressedBar-12 AC2. THE REFUSAL HOLDS ON THE NEXT RUN. The refused apply still writes
         # its receipt, and a receipt written from the selection alone dropped the planted row, so a
         # third identical apply found the hook nowhere and accepted the stop. The row is compared
         # whole, as planted; the third run's problem line is graded by the loop below.
         settle(_rb11a, "the refused second apply")
-        _rb11plant = [f for f in _rb11rec["files"] if f.get("path") == "guard/agent-cap.js"]
+        _rb11plant = [f for f in _rb11rec["files"] if f.get("path", "").startswith("guard/")]
         _rb11kept = [f for f in json.loads(_rb11rp.read_text(encoding="utf-8"))["files"]
-                     if f.get("path") == "guard/agent-cap.js"]
-        check("[dRB-12] AC2 fixture A's refused apply leaves the planted agent-cap row in its receipt",
-              len(_rb11plant) == 1 and _rb11kept == _rb11plant,
+                     if f.get("path", "").startswith("guard/")]
+        check("[dRB-12] AC2 fixture A's refused apply leaves the planted spawn guard rows in its receipt",
+              len(_rb11plant) == 2 and _rb11kept == _rb11plant,
               f"planted {json.dumps(_rb11plant)} · kept {json.dumps(_rb11kept)}")
         _rb11pa3 = run("apply", "--target", str(_rb11a), "--kits", "settings-merge")
         check("[dRB-12] AC2 a third identical apply over fixture A exits 1",
@@ -7520,66 +8226,16 @@ def main() -> int:
         settle(_rb11n, "the first apply")
         (_rb11n / ".claude").mkdir(exist_ok=True)
         (_rb11n / ".claude" / "settings.json").write_text("{", encoding="utf-8", newline="\n")
-        settle(_rb11n, "a malformed settings file, and no agent-cap anywhere")
+        settle(_rb11n, "a malformed settings file, and no spawn guard anywhere")
         _rb11pn = run("apply", "--target", str(_rb11n), "--kits", "settings-merge")
-        check("[dRB-11] with agent-cap absent everywhere, the apply exits 0 on the declared stop",
+        check("[dRB-11] with the spawn guard absent everywhere, the apply exits 0 on the declared stop",
               _rb11pn.returncode == 0 and len(means9) == 1
               and f"CONFIGURE settings-merge: adopter exit 2 — {means9[0]} [accepted stop]"
               in _rb11pn.stdout,
               f"rc {_rb11pn.returncode} · code-2 means {means9} · {_rb11pn.stdout[-900:]}")
 
-        # [dRB-11] fixture B: begin
-        # B's hook row is an OLDER INSTALL: its bytes and both identities at OLD, as the receipt's.
-        # The row carries the source `resolve_entry` gives agent-cap's hook in B's own context, and
-        # `write_vintage_receipt` writes that source's bytes at OLD and sets its `commit`, `sha256`
-        # and `gov_oid`, so this block never derives an identity itself (TOOL-dRedressedBar-13). The
-        # helper re-sets the rows `stale_target` already rewound to the same values. The two
-        # identity checks either side of that call are TOOL-dRedressedBar-17's S3: the row is
-        # appended bare, and the helper is what gives it all three keys. The claim carries
-        # kickoff-manifest because agent-cap requires it, and `update` now refuses a claim that
-        # leaves it unmet (TOOL-dDeclaredLoop-57) before the settings-merge adopter runs.
-        _rb11b = stale_target("rq11b", DEPLOY_FULL + '\n[kit.agent-cap]\nprefix = "scripts"\n',
-                              kits="check-wiring,kickoff-manifest")
-        _rb11dest = f"scripts/{KIT_NAMES['hooks']}/agent-cap.js"
-        _rb11d = _rb11gk.read_descriptors(govroot, _rb11gk.load_toml(
-            govroot / PFX / KIT_NAMES["govkit"] / "registry.toml"), _rb11gk.Report())["agent-cap"][0]
-        _rb11w = _rb11gk.resolve_entry(govroot, _rb11d, _rb11gk.target_context(
-            _rb11b, _rb11gk.load_toml(_rb11b / ".governance" / "deploy.toml"), "agent-cap",
-            _rb11d))["writes"]
-        (_rb11b / _rb11dest).parent.mkdir(parents=True, exist_ok=True)
-        _rb11rp = _rb11b / ".governance" / "install.json"
-        _rb11rec = json.loads(_rb11rp.read_text(encoding="utf-8"))
-        _rb11rec["files"].append({"path": _rb11dest, "kit": "agent-cap", "role": "engine",
-                                  "source": (_rb11w.get(_rb11dest) or {}).get("src")})
-        _rb11rec["kits"] = [*(_rb11rec.get("kits") or []), "agent-cap"]
-        _rb11rp.write_text(json.dumps(_rb11rec, indent=2) + "\n", encoding="utf-8", newline="\n")
-        _rb11ids = ("commit", "sha256", "gov_oid")
-        _rb11pre = [f for f in json.loads(_rb11rp.read_text(encoding="utf-8"))["files"]
-                    if f.get("path") == _rb11dest]
-        check("[dRB-11] fixture B's appended agent-cap row carries none of commit, sha256 and "
-              "gov_oid before the vintage helper runs",
-              len(_rb11pre) == 1 and not any(k in _rb11pre[0] for k in _rb11ids),
-              json.dumps(_rb11pre))
-        write_vintage_receipt(govroot, _rb11b, OLD)
-        _rb11row = [f for f in json.loads(_rb11rp.read_text(encoding="utf-8"))["files"]
-                    if f.get("path") == _rb11dest]
-        check("[dRB-11] ...and all three after it, so the helper is what gave the row its identity",
-              len(_rb11row) == 1 and all(_rb11row[0].get(k) for k in _rb11ids),
-              json.dumps(_rb11row))
-        check("[dRB-11] LIVENESS gov shipped the hook at OLD, so fixture B's row is an older install",
-              len(_rb11row) == 1 and _rb11row[0].get("commit") == OLD and (_rb11b / _rb11dest).is_file(),
-              f"{_rb11dest} at {OLD[:8]}: {json.dumps(_rb11row)}")
-        (_rb11b / ".claude").mkdir(exist_ok=True)
-        (_rb11b / ".claude" / "settings.json").write_text("{", encoding="utf-8", newline="\n")
-        settle(_rb11b, "agent-cap at its per-kit prefix at OLD, and a malformed settings file")
-        _rb11pb = run("update", "--target", str(_rb11b), "--write")
-        check("[dRB-11] update over fixture B leaves the receipt's gov_commit where it was",
-              json.loads(_rb11rp.read_text(encoding="utf-8"))["gov_commit"] == _rb11rec["gov_commit"],
-              _rb11rp.read_text(encoding="utf-8")[:300])
-        # [dRB-11] fixture B: end
         for _rb11tag, _rb11p in (("apply over fixture A", _rb11pa),
-                                 ("a third identical apply over fixture A", _rb11pa3),
-                                 ("update over fixture B", _rb11pb)):
+                                 ("a third identical apply over fixture A", _rb11pa3)):
             _rb11out = _rb11p.stdout.splitlines() + _rb11p.stderr.splitlines()
             _rb11sm = [ln for ln in _rb11out if ln.startswith("govkit: kit 'settings-merge'")]
             check(f"[dRB-11] {_rb11tag} exits non-zero", _rb11p.returncode != 0,
@@ -7738,19 +8394,21 @@ def main() -> int:
               _rb23gl[:900] or "no .governance/outbox/gate-legs.md")
 
         # --- TOOL-dRedressedBar-14. A FIRST APPLY AT A PER-KIT PREFIX CONFIGURES AGAINST THE HOMES IT
-        # --- JUST WROTE. settings-merge.py finds agent-cap's hook through the receipt, and `apply`
-        # --- wrote the receipt only at its last step, so on a first apply with `[kit.agent-cap]
-        # --- prefix = "scripts"` the adopter probed the two static homes alone, exited 2 for want of
-        # --- the hook, and the stop was accepted with the hook unwired. The receipt is now written
-        # --- ahead of CONFIGURE. Each fact is read on the line it names, and no exit code is
-        # --- asserted: the run's exit belongs to agent-cap's own argv (spec 14 §8 F1, unit 15).
-        _rb14 = build_target(tmp / "rq14", DEPLOY_FULL + '\n[kit.agent-cap]\nprefix = "scripts"\n')
+        # --- JUST WROTE. settings-merge.py finds its default fragment's kit through the receipt, and
+        # --- `apply` wrote the receipt only at its last step, so on a first apply at a per-kit prefix
+        # --- the adopter probed the two static homes alone, exited 2 for want of the hook, and the stop
+        # --- was accepted with the hook unwired. The receipt is now written ahead of CONFIGURE. Since
+        # --- TOOL-dBoundRoles-25 the hook is the roles kit's spawn guard, so the per-kit prefix is the
+        # --- roles kit's, `[kit.roles] prefix = "scripts"`, and the apply carries that kit's requires.
+        # --- Each fact is read on the line it names, and no exit code is asserted: the run's exit
+        # --- belongs to agent-cap's own argv (spec 14 §8 F1, unit 15).
+        _rb14 = build_target(tmp / "rq14", DEPLOY_FULL + '\n[kit.roles]\nprefix = "scripts"\n')
         _rb14p = run("apply", "--target", str(_rb14), "--kits",
-                     "agent-cap,settings-merge,kickoff-manifest")
+                     "roles,agent-cap,settings-merge,kickoff-manifest,memory-tree,loop,run-gates,policy")
         _rb14so = _rb14p.stdout.splitlines()
         _rb14out = _rb14so + _rb14p.stderr.splitlines()
-        _rb14dest = f"scripts/{KIT_NAMES['hooks']}/agent-cap.js"
-        _rb14src = f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js"
+        _rb14dest = f"scripts/{KIT_NAMES['roles']}/spawn-guard.js"
+        _rb14src = f"{PFX}{KIT_NAMES['roles']}/spawn-guard.js"
         _rb14sm = [ln for ln in _rb14out if ln.startswith("govkit apply — CONFIGURE settings-merge:")]
         check("[dRB-14] AC1 exactly one CONFIGURE settings-merge line, and it ends `adopter exit 0`",
               len(_rb14sm) == 1 and _rb14sm[0].endswith("adopter exit 0"),
@@ -7765,7 +8423,7 @@ def main() -> int:
         _rb14rp = _rb14 / ".governance" / "install.json"
         _rb14rows = [f for f in (json.loads(_rb14rp.read_text(encoding="utf-8"))["files"]
                                  if _rb14rp.is_file() else []) if f.get("path") == _rb14dest]
-        check("[dRB-14] AC1 the receipt rows the hook at its per-kit prefix, sourced from gov's hook",
+        check("[dRB-14] AC1 the receipt rows the spawn guard at its per-kit prefix, sourced from gov's",
               any(f.get("source") == _rb14src for f in _rb14rows),
               f"{_rb14dest}: {json.dumps(_rb14rows)}")
         _rb14sp = _rb14 / ".claude" / "settings.json"
@@ -7791,7 +8449,7 @@ def main() -> int:
               f"differ {sorted(p for _h, p in _rb14sums ^ _rb14want)[:4]}")
 
         # --- TOOL-dRedressedBar-15. THE SAME APPLY, READ FOR AGENT-CAP'S OWN ADOPTER. Its argv was a
-        # --- copy of settings-merge's, resolved through `[kit.agent-cap]`, so it ran
+        # --- copy of settings-merge's, resolved through the entry's own prefix, so it ran
         # --- `scripts/settings-merge.py`, a file nothing installed there, and python exited 2.
         # --- `[adopt] via = "settings-merge"` runs settings-merge's argv at settings-merge's home.
         _rb15cfg = {k: [ln for ln in _rb14out if ln.startswith(f"govkit apply — CONFIGURE {k}:")]
@@ -11069,7 +11727,7 @@ user_skills = "/tmp/gk-fake-skills"
             # 28 -> 29, TOOL-dDerivedDocket-9 (27 -> 28 on its own side; the two added rows summed at
             # the reconcile): memory-tree withholds `transition-audit.test.sh` by the same `project-owned` include (its spec's S12: the suite grades gov's hooks).
             # 29 -> 31, TOOL-aRoutedQuill-5 S1: `agent-cap` joined the default selection, and it
-            # withholds `agent-cap.test.sh` and `scratch-guard.test.sh` by the same mechanism.
+            # withheld its suites by the same mechanism.
             # Measured by a default `plan` into a scratch target on 2026-10-10.
             # 31 -> 32 and seed 3 -> 13, TOOL-aOrientedCast-8 S1: `roles` joined the default
             # selection; it withholds `adopt-roles.test.sh` and seeds its ten house overlays.
@@ -11082,10 +11740,32 @@ user_skills = "/tmp/gk-fake-skills"
             # `project-owned` mechanism; both landed after this pin and moved no row out.
             # Measured by a default `plan` into a scratch target on 2026-10-13 (TOOL-aSweptBar-1 S10).
             # seed 14 -> 15, TOOL-dWitnessedBar-23 S6: `roles` seeds `house/gov-tester.md`; the close observes it.
+            # TOOL-dBoundRoles-49 S2: the seed half is no longer a measurement. It is the count of the
+            # rows `derive_seed_expected` reads from the plan model, over the same target and the
+            # selection `cmd_plan` resolves for it, so a roster that seeds one more file moves both
+            # sides. The `ORDER|project-owned` half stays the measurement recorded above.
+            _gk49 = govkit_module()
+            _reg49 = _gk49.load_registry(GOV_ROOT)
+            _descs49 = _gk49.read_descriptors(GOV_ROOT, _reg49, _gk49.Report())
+            _sel49 = _gk49.resolve_selection(_reg49, _descs49, "default", [], _gk49.load_deploy(t2))
+            _seed_rows = derive_seed_expected(t2, _descs49, _sel49)
+            _seed_got = marks.get("write|seed", 0) + marks.get("KEEP|seed", 0)
+            _seed_by_kit: dict[str, list[str]] = {}
+            for _sr in _seed_rows:
+                _seed_by_kit.setdefault(_sr["kit"], []).append(_sr["dest"])
             check("...and the playbook file previews as a seed WRITE, not as an order",
-                  marks.get("write|seed", 0) + marks.get("KEEP|seed", 0) == 15
-                  and marks.get("ORDER|project-owned") == 34,
-                  str(marks))
+                  _seed_got == len(_seed_rows) and marks.get("ORDER|project-owned") == 34,
+                  "previewed %d seed row(s), the plan model derives %d, by kit %s; marks %s"
+                  % (_seed_got, len(_seed_rows), _seed_by_kit, marks))
+            # TOOL-dBoundRoles-58 AC31: the seed condition is spelled once, in `derive_seed_writes`, which the
+            # preview and its expectation both call. Staged against a copy inlined in `cmd_plan`, the case
+            # reds. WHAT IT DOES NOT CHECK: a third reader of the same condition.
+            _calls58 = {f.__name__: "derive_seed_writes" in f.__code__.co_names
+                        for f in (_gk49.cmd_plan, derive_seed_expected)}
+            _inline58 = [f.__name__ for f in (_gk49.cmd_plan, derive_seed_expected)
+                         if "seed" in f.__code__.co_consts]
+            check("[dBR-58 AC31] cmd_plan and derive_seed_expected read one seed predicate, neither spelling its own",
+                  all(_calls58.values()) and not _inline58, "calls %s, spelled in %s" % (_calls58, _inline58))
             check("...and 1 COVER|project-owned row, for the path a sibling seed writes",
                   marks.get("COVER|project-owned") == 1, str(marks))
             check("...and NO project-owned row is previewed as a write",
@@ -11222,6 +11902,7 @@ user_skills = "/tmp/gk-fake-skills"
             # ---- rendered, or, with no governing doc, arrives with its Skill and names the doc.
             # ---- Module-level functions, so a slice reaches each without this block.
             check_roles_default()
+            check_agent_default(tmp3)
             check_requires_vintage(tmp3)
             check_gained_prune_vintage(tmp3)
             check_roles_install(tmp3)
@@ -12931,18 +13612,18 @@ user_skills = "/tmp/gk-fake-skills"
         #
         # The three arms below are one fixture read three ways, so the difference between them is the
         # only thing that can move: same base, same content, different needle source.
-        _f1 = [(f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js", f"scripts/{KIT_NAMES['hooks']}/agent-cap.js"),
+        _f1 = [(f"{PFX}{KIT_NAMES['hooks']}/format-guard.js", f"scripts/{KIT_NAMES['hooks']}/format-guard.js"),
                (f"{PFX}{KIT_NAMES['hooks']}/scratch-guard.js", ".claude/hooks/scratch-guard.js")]
         _nf, _pf, _df = GK9.derive_carry_map(_f1)
         check("[-1] S1 a fanned gov directory is still DROPPED from the global map",
               [d[0] for d in _df] == [f"{PFX}hooks"] and not _nf,
               f"dropped={_df} needles={_nf}")
-        _rowf = {"source": f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js",
-                 "path": f"scripts/{KIT_NAMES['hooks']}/agent-cap.js"}
+        _rowf = {"source": f"{PFX}{KIT_NAMES['hooks']}/format-guard.js",
+                 "path": f"scripts/{KIT_NAMES['hooks']}/format-guard.js"}
         _pf2 = GK9.resolve_row_needles(_nf, _rowf)
         check("[-1] S1 ...but the row's own overlay supplies the needle the map could not hold",
               _pf2.get(f"{PFX}hooks") == "scripts/hooks", repr(_pf2))
-        _base1 = f"# see {PFX}{KIT_NAMES['hooks']}/agent-cap.js for the rule".encode() + bytes([10])
+        _base1 = f"# see {PFX}{KIT_NAMES['hooks']}/format-guard.js for the rule".encode() + bytes([10])
         _ours1 = GK9.derive_carried(_base1, _pf2)
         check("[-1] S1 the rung is RELOCATE with the row's needles, where the map gave nothing",
               GK9.derive_carry_rung(_base1, _pf2, lambda: _ours1, known_equal=False) == "relocate"
@@ -17661,8 +18342,8 @@ user_skills = "/tmp/gk-fake-skills"
         # of 31 real NicoCares candidates as layout carriage.
         _k6GKC = govkit_module()
         # Class 4: the same line with a path rewritten, and nothing else.
-        _k6g4 = f"load('{PFX}{KIT_NAMES['hooks']}/agent-cap.js')" + chr(10) + "x = 1" + chr(10)
-        _k6a4 = f"load('scripts/{KIT_NAMES['hooks']}/agent-cap.js')" + chr(10) + "x = 1" + chr(10)
+        _k6g4 = f"load('{PFX}{KIT_NAMES['hooks']}/format-guard.js')" + chr(10) + "x = 1" + chr(10)
+        _k6a4 = f"load('scripts/{KIT_NAMES['hooks']}/format-guard.js')" + chr(10) + "x = 1" + chr(10)
         _k6c4, _k6w4 = _k6GKC.contrib_propose_class({"path": "a.js", "gov_path": "a.js"}, _k6g4, _k6a4, "nc")
         check("[-6] a change that is only a repath proposes class 4", _k6c4 == 4, f"{_k6c4}: {_k6w4}")
         # ...and the DESTINATION differing does NOT, on its own, make it class 4. This is the arm
@@ -18887,8 +19568,8 @@ user_skills = "/tmp/gk-fake-skills"
         _pvRENDERED = (_pvT_B.replace("{{TOOL_ROOT}}", "scripts/").replace("{{MEMORY_TREE_DIR}}", "scripts")
                        .replace("{{KIT_DIR}}", "scripts/workflows"))
         _pvPROTO_T = ("# Review protocol, installed under {{TOOL_ROOT}}\n\n## The hard cap\n\n"
-                      "The bound is what {{TOOL_ROOT}}hooks/agent-cap.js resolves.\n\n"
-                      "## Concurrency\n\nSo is this one: {{TOOL_ROOT}}hooks/agent-cap.js.\n")
+                      "The bound is what {{TOOL_ROOT}}hooks/format-guard.js resolves.\n\n"
+                      "## Concurrency\n\nSo is this one: {{TOOL_ROOT}}hooks/format-guard.js.\n")
         _pvPROTO = _pvPROTO_T.replace("{{TOOL_ROOT}}", "scripts/")
         # ROUND 4: gov's protocol template moves at B, and one consumer's copy is a FORK that spelled
         # the same addition by hand, as core's `SKILL.template.md` was. `update` writes no fork, so
@@ -19005,13 +19686,13 @@ user_skills = "/tmp/gk-fake-skills"
                 shutil.copy2(KIT_DIRS["policy"] / _pf, t / "scripts" / KIT_NAMES["policy"] / _pf)
 
         def seed_pv_hook(t):
-            """The agent-cap hook where inCMS core keeps its only copy, `.claude/hooks/`, which the
-            fan-out gate's resolver probes third. The review harness requires the hook kit, so every
+            """The hooks kit's scratch-guard.js where inCMS core keeps its only copy, `.claude/hooks/`, which
+            the fan-out gate's resolver probes third, for the policy helper's locator (TOOL-dBoundRoles-25). The review harness requires the hook kit, so every
             real install holds one, and since TOOL-dGroundRules-30 the renderer asks it, through
             `check-verifier-fanout.sh`, whether it admits the writer split. A fixture without it
             renders nothing (TOOL-dGroundRules-83)."""
             (t / ".claude" / "hooks").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(KIT_DIRS["hooks"] / "agent-cap.js", t / ".claude" / "hooks" / "agent-cap.js")
+            shutil.copy2(KIT_DIRS["hooks"] / "scratch-guard.js", t / ".claude" / "hooks" / "scratch-guard.js")
 
         def build_pv_target(g, name, harness_edit=None):
             """An install `apply` wrote at vintage A, with one local delta, which both measured
@@ -20166,13 +20847,13 @@ user_skills = "/tmp/gk-fake-skills"
         # LIVENESS FIRST, because every assertion below is about ABSENCE and absence is what a
         # broken apply also produces. If the kit's engine did not land either, the withholding
         # arms are grading a target that received nothing at all.
-        _qeng = _qg / PFX / KIT_NAMES["hooks"] / "agent-cap.js"
+        _qeng = _qg / PFX / KIT_NAMES["hooks"] / "scratch-guard.js"
         check("aQuenchedHarness-3 LIVENESS: the kit's ENGINE landed, so the absence arms below "
               "are about withholding and not about an apply that did nothing",
               _qeng.is_file(), str(sorted(p.name for p in (_qg / PFX).rglob("*"))))
 
         # AC1 — the self-test FILES are withheld.
-        for _qf in ("agent-cap.test.sh", "scratch-guard.test.sh"):
+        for _qf in ("format-guard.test.sh", "scratch-guard.test.sh"):
             check(f"aQuenchedHarness-3 AC1: {_qf} is NOT in the adopter's tree",
                   not (_qg / PFX / KIT_NAMES["hooks"] / _qf).is_file(),
                   str(sorted(p.name for p in (_qg / PFX / KIT_NAMES["hooks"]).glob("*"))))
@@ -20194,7 +20875,7 @@ user_skills = "/tmp/gk-fake-skills"
         # `[[exempt_leg]]`, never in the descriptor.
         _qreg = (pathlib.Path(__file__).resolve().parent / "registry.toml").read_text(
             encoding="utf-8")
-        for _qn in ("agent-cap self-test", "scratch-guard self-test"):
+        for _qn in ("spawn-guard self-test", "scratch-guard self-test"):
             check(f"aQuenchedHarness-3 AC2b: '{_qn}' is declared [[exempt_leg]] in registry.toml, "
                   "so no descriptor claims a leg the target cannot carry",
                   f'name = "{_qn}"' in _qreg, "")

@@ -21,7 +21,16 @@ its `[[item]]` table: `check_program`, `check_witness_classes` and `check_item_d
 and each record input of a composed item joined to an item of its needs closure that returns that kind at
 that version. The stage kind is composed after the item kind answers, through the same verb, and
 `check_program` admits the items of each composed stage; a stage composition answering unarmed admits none
-(TOOL-dDeclaredLoop-25). Last, `upstream.py`'s `check_upstream_rows` holds each composed row's `upstream`
+(TOOL-dDeclaredLoop-25). `check_item_roles`, the P28 matrix arm (TOOL-dBoundRoles-1 S7), refuses every
+composed item, gov's or the repository's, whose `role:<slot>` actor an expansion row of the playbook kit's
+`layers.toml` registers, whose role's `layer` is no core row, or whose role acts as `cycle`; it prints
+`loop: item roles · <n> role item(s) graded`, or `unarmed` with no register or no role item. The schema
+opens a gov item's `actor` on the direction `changes`, so an actor patch passes the row checks, and
+`check_actor_patches`, the actor-patch seat, judges each classified operation on `actor`: a value other
+than a repository role `role:adopter.<name>` is refused, since an actor patch names a repository role
+(TOOL-dBoundRoles-84), and one naming it is the roles kit's to judge, `check_roles.py --check-actor-patch`
+run as a subprocess with the composed row and gov's actor before the patch, each refusal it prints one
+here (TOOL-dBoundRoles-20 S6). Last, `upstream.py`'s `check_upstream_rows` holds each composed row's `upstream`
 field (TOOL-dDeclaredLoop-29). It prints `loop: items composed · <n> row(s) · <m> repository`, one `loop: patch <row> on
 <tag> · <field> <op> · <class>` line per classified patch operation, one `loop: record-version <kind> · <n>
 · <hash>` line per version row, `loop: record inputs · <n> joined`, `loop: upstream edges · <n> record · <m>
@@ -40,7 +49,10 @@ write. The register's factory verb runs it: `python <prefix>/playbook/core.py ne
 the kits the check reaches from this working tree, loop, playbook, memory-tree, policy and roles, at
 their places under the tool root, committed, so a plant reads this tree's code and not HEAD's; it writes
 the plant, commits it, runs `check` there as a subprocess and relays its output and its exit, 1 where a
-step the plant owes beside `check` does not answer as owed. The cases are `PLANTS`.
+step the plant owes beside `check` does not answer as owed. The cases are `PLANTS`. A `declaration-` plant
+(TOOL-dBoundRoles-91) runs `loop_lib.py declaration` there in place of `check`, one `loop: fixture · declaration`
+line per run, and exits 0 where every run answers as owed, whatever the scratch's `check` would answer;
+`declaration-join` resolves every composed row instead, and counts the rows resolved beside the rows composed.
 
 `read_composed_items` is the composition's rows as `position.py` and `upstream.py` read them: gov's own
 rows where the composition is unarmed, ValueError where it refuses; given a revision, it reads the
@@ -77,6 +89,8 @@ KIND = "item"
 SCHEMA = "item-schema.toml"
 FLOOR_ITEM = "item.test.verdict"
 ADOPTER = "adopter"
+#: A repository role's actor, `role:adopter.<name>`, the one value an actor patch may name (TOOL-dBoundRoles-84).
+REPO_ROLE = "role:%s." % ADOPTER
 #: A record kind as an input's text after its layer tag, or as a `returns`: its name, and its version or none.
 RECORD_REF = re.compile(r"record-kind\.(%s)(?:@([1-9][0-9]*))?" % SEG.pattern)
 #: The key order a factory row and a fixture row are written in, the definition's own.
@@ -101,6 +115,10 @@ PLANTS = {
     "version-stale-input": "that bump, beside the produced item's input still at @1",
     "patch-witness": "an amends of item.test.select's witness",
     "patch-outcomes": "an amends adding an outcome to item.test.select",
+    "patch-actor-repo": "an amends of item.test.select's actor to the repository role role:adopter.triager, "
+                        "which the overlay does not hold, so the roles kit's actor-patch check refuses it",
+    "patch-actor-gov": "an amends of item.test.select's actor to the gov role role:gov-builder",
+    "patch-allowance": "an amends of item.test.select's allowance",
     "supersede-floor": "a supersedes of the floor item item.test.verdict",
     "supersede-exit": "a supersedes of the exit item item.build.exit",
     "exclude-needed": "item.test.select excluded, which item.test.verdict needs",
@@ -112,6 +130,19 @@ PLANTS = {
     "exit-unfixed": "the schema holding no [[fixed-row]] for item.build.exit",
     "schema-absent": "the schema file removed",
     "definition-uncommitted": "the definition's removal committed and the definition staged again, as a first install leaves it",
+    "role-layer": "gov items acting as role:gov-deployer and role:gov-prompt-writer, and the repository item "
+                  "item.build.adopter.ship acting as role:gov-deployer",
+    "role-core": "the same three items, each acting as role:gov-builder",
+    "declaration-repo": "the declaration of the repository item item.build.adopter.ship, acting as role:gov-builder",
+    "declaration-inputs": "the declaration of item.test.select under an amends adding one input",
+    "declaration-actor": "the declaration of item.build.unit-pass, its actor patched to role:adopter.triager beside "
+                         "that role's row, then of an item acting as role:adopter.gov-builder, which is refused",
+    "declaration-join": "those overlays at once, a declaration resolved for every composed item",
+    "declaration-refused": "the declaration of an item while item.test.select, which item.test.verdict needs, is excluded",
+    "declaration-role-refused": "the declaration of gov's item.test.select, a repository role tagged at a gov role's slot",
+    "declaration-root": "the declaration of a repository item from the loop kit's directory, with --root and without, "
+                        "and with --root in no git work tree",
+    "declaration-unarmed": "the declaration of gov's item.test.select and of a repository item, the schema removed",
 }
 #: Each selftest case: the case, its owed exit, and the opening and needle of the line it owes.
 CASES = (("check", 0, "loop: items composed", "row(s)"),
@@ -125,6 +156,9 @@ CASES = (("check", 0, "loop: items composed", "row(s)"),
          ("version-stale-input", 1, "loop: refused", "layer.memory:record-kind.acceptance@1"),
          ("patch-witness", 1, "loop: refused", "principle=principle.p2"),
          ("patch-outcomes", 1, "loop: refused", "principle=principle.p24"),
+         ("patch-actor-repo", 1, "loop: refused", "the composition holds no role for role:adopter.triager"),
+         ("patch-actor-gov", 1, "loop: refused", "names a repository role"),
+         ("patch-allowance", 1, "loop: refused", "field allowance · fixed by its undeclared class"),
          ("supersede-floor", 1, "loop: refused", "the fixed row item.test.verdict"),
          ("supersede-exit", 1, "loop: refused", "the fixed row item.build.exit"),
          ("exclude-needed", 1, "loop: refused", "item.test.verdict still holds"),
@@ -135,7 +169,18 @@ CASES = (("check", 0, "loop: items composed", "row(s)"),
          ("amended-cycle", 1, "loop: refused", "cycle"),
          ("exit-unfixed", 1, "loop: refused", "item.build.exit"),
          ("schema-absent", 2, "loop: fixture · compose", "unarmed"),
-         ("definition-uncommitted", 2, "loop: fixture · render after the commit", "gov:item"))
+         ("definition-uncommitted", 2, "loop: fixture · render after the commit", "gov:item"),
+         ("role-layer", 1, "loop: refused", "layer.distribution"),
+         ("role-core", 0, "loop: item roles", "role item(s) graded"),
+         ("declaration-repo", 0, "loop: fixture · declaration · exit 0",
+          "item.build.adopter.ship · role:gov-builder · allowance product from role:gov-builder · outcomes done"),
+         ("declaration-inputs", 0, "loop: fixture · declaration · exit 0", "layer.flow:the fixture's added input"),
+         ("declaration-actor", 0, "loop: fixture · declaration · exit 1", "role.gov-builder holds"),
+         ("declaration-join", 0, "loop: fixture · declaration · exit 0", "declaration(s) resolved"),
+         ("declaration-refused", 0, "loop: fixture · declaration · exit 1", "the item composition does not read"),
+         ("declaration-role-refused", 0, "loop: fixture · declaration · exit 1", "the role composition does not read"),
+         ("declaration-root", 0, "loop: fixture · declaration · exit 1", "sits in no git work tree"),
+         ("declaration-unarmed", 0, "loop: fixture · declaration · exit 1", "no [[item]] row declares"))
 #: The render probe a plant runs in its scratch: the item rows `read_kind_rows` composes, or the `gov:item`
 #: lines of `render_delta_report`, argv[1] the scratch's playbook kit.
 RENDER_PROBE = """import pathlib, sys
@@ -150,6 +195,31 @@ else:
         print("refused: %s" % exc)
         sys.exit(1)
     print(sum(1 for ln in lines if "[gov:item " in ln))
+"""
+#: What the `declaration-` plants of TOOL-dBoundRoles-91 write: the repository item, the item whose actor the
+#: composed catalogue holds under gov's tag, the input an amends adds, and the repository role an actor patch names.
+SHIP_ITEM, CLASH_ITEM = "item.build.%s.ship" % ADOPTER, "item.build.%s.clash" % ADOPTER
+ADDED_INPUT = "layer.flow:the fixture's added input"
+TRIAGER = {"tag": "role.%s.triager" % ADOPTER, "name": "triager", "description": "Triages a request.",
+           "tools": ["Read"], "model": "inherit", "workflow": "triage", "layer": "layer.roles", "acts-as": "item",
+           "shapes": ["single"], "reads": ["field.input.spec"], "writes": ["none"], "rules": ["verify"],
+           "mandatory": "no", "output": "a triage line in its return", "agent": "true", "effort": "medium",
+           "budget": "4000", "return": "outcome:done|returned, why:text?",
+           "never": ["edits a file \u2014 unenforced \u2014 the role writes nothing"]}
+#: The join probe `declaration-join` runs in its scratch, argv[1] the scratch's loop kit: the tag of each composed
+#: row `derive_composed_declaration`, the verb's own resolution, gives a non-empty outcome set.
+DECLARATION_PROBE = """import pathlib, sys
+sys.path.insert(0, sys.argv[1])
+import loop_lib
+from loop_items import read_composed_items
+kit, root = pathlib.Path(sys.argv[1]), pathlib.Path.cwd()
+data, where = loop_lib.read_definition(kit)
+members = loop_lib.check_loop(data, where)["dispositions"]
+roles, _why = loop_lib.read_role_defaults(kit, root)
+for row in read_composed_items(root):
+    got = loop_lib.derive_composed_declaration(row, roles, members, where)
+    if got["outcomes"]:
+        print(got["tag"])
 """
 
 
@@ -280,12 +350,110 @@ def check_record_versions(data, rows):
     return lines, refusals, versions
 
 
-def check_item_composition(data, where, rows, fixed, layers, roles, versions, stages=()):
+def check_item_roles(items, roles, layers):
+    """The refusals of the P28 matrix arm (TOOL-dBoundRoles-1 S7): every item of the composition `items`
+    whose actor is `role:<slot>`, gov's rows and the repository's alike, is refused where an expansion row
+    of `layers`, the register's `[[layer]]` rows, holds the slot in its `roles`; where the catalogue
+    `roles` holds the slot at a `layer` that is no core row; and where it holds the slot acting as
+    `cycle`. A slot neither the register nor the catalogue knows is no refusal: the declaration check
+    prints it `pending`. `roles` None, the roles kit unresolved, grades the register half alone."""
+    kinds = {r.get("tag"): r.get("kind") for r in layers}
+    registered = {}
+    for r in layers:
+        if r.get("kind") == "expansion" and isinstance(r.get("roles"), list):
+            for slot in r["roles"]:
+                registered.setdefault(slot, []).append(r.get("tag"))
+    refusals = []
+    for row in items:
+        actor = row.get("actor")
+        if not (isinstance(actor, str) and actor.startswith("role:")):
+            continue
+        slot, tag = actor[len("role:"):], row.get("tag")
+        if slot in registered:
+            refusals.append("item %s names role.%s, which %s %s as an expansion role"
+                            % (tag, slot, " and ".join(registered[slot]),
+                               "registers" if len(registered[slot]) == 1 else "register"))
+        keys = (roles or {}).get(slot, {}).get("keys", {})
+        layer = keys.get("layer")
+        if slot in (roles or {}) and kinds.get(layer) != "core":
+            refusals.append("item %s names role.%s, whose layer %s is not core" % (tag, slot, layer or "(none)"))
+        if keys.get("acts-as") == "cycle":
+            refusals.append("item %s names role.%s, a cycle role, which acts in no item" % (tag, slot))
+    return refusals
+
+
+def run_actor_patch_check(item, original, root):
+    """The roles kit's actor-patch check over one composed item row (TOOL-dBoundRoles-20 S6, its section 8
+    F3 and F7): `check_roles.py --check-actor-patch <file>`, found through `resolve_kit_dir` and run as a
+    subprocess, never an import, `<file>` a scratch JSON file holding `{"item": item, "original": original}`,
+    gov's actor before the patch, removed after the run. -> its refusal lines, `[]` where it exits 0; one line
+    naming the cause where the roles kit does not resolve or the check does not answer."""
+    try:
+        script = resolve_kit_dir("roles", "check_roles.py", KIT) / "check_roles.py"
+    except LookupError as e:
+        return ["no roles kit answers the actor-patch check: %s" % e]
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", prefix="actor-", delete=False) as fh:
+        json.dump({"item": item, "original": original}, fh, ensure_ascii=False)
+    try:
+        from loop_witness import read_clean_env   # read inside the function, as `read_composition` reads it
+        p = subprocess.run([sys.executable, "-B", str(script), "--root", str(root or KIT), "--check-actor-patch",
+                            fh.name], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=300, env=read_clean_env(PYTHONIOENCODING="utf-8"))
+    except subprocess.TimeoutExpired:
+        return ["check_roles.py --check-actor-patch did not return within 300 s"]
+    finally:
+        pathlib.Path(fh.name).unlink(missing_ok=True)
+    if p.returncode == 0:
+        return []
+    return [ln for ln in (p.stdout + p.stderr).splitlines() if ln.strip()] or [
+        "check_roles.py --check-actor-patch exited %d" % p.returncode]
+
+
+def check_actor_patches(operations, rows=(), root=None):
+    """The actor-patch seat (TOOL-dBoundRoles-84): one refusal per classified operation of the composition's
+    `operations` on the field `actor`, an `amends` and a `supersedes` alike, whose value is not `REPO_ROLE`'s
+    `role:adopter.<name>`, since an actor patch names a repository role. A value naming one is judged by the
+    roles kit's actor-patch check, `run_actor_patch_check` over the composed row of `rows` the operation
+    patched and gov's actor before it, run in the repository at `root` (TOOL-dBoundRoles-20 S6): each of its
+    refusal lines is one refusal. Each names the item, the value and the overlay row."""
+    out, held = [], {r.get("tag"): r for r in rows or ()}
+    for op in operations or ():
+        if op.get("field") != "actor":
+            continue
+        where = "item %s · actor patched to %r by %s" % (op.get("tag"), op.get("value"), op.get("row"))
+        if isinstance(op.get("value"), str) and op["value"].startswith(REPO_ROLE):
+            item = held.get(op.get("tag")) or {"tag": op.get("tag"), "actor": op["value"]}
+            out += ["%s · %s" % (where, line) for line in run_actor_patch_check(item, op.get("gov"), root)]
+        else:
+            out.append(where + " · an actor patch names a repository role, %s<name>" % REPO_ROLE)
+    return out
+
+
+def read_layer_rows(kit_dir):
+    """The `[[layer]]` rows of the playbook kit's `layers.toml`, with their `kind` and `roles`, from the
+    file `read_layer_tags` resolves: LookupError where it does not resolve, LoopError where it does not read."""
+    path = resolve_kit_dir("playbook", "layers.toml", kit_dir) / "layers.toml"
+    try:
+        with open(path, "rb") as fh:
+            rows = tomllib.load(fh).get("layer", [])
+    except OSError as e:
+        raise LoopError(path.as_posix(), "cannot be read: %s" % e.strerror)
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+        raise LoopError(path.as_posix(), "not valid TOML: %s" % e)
+    return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
+
+
+def check_item_composition(data, where, rows, fixed, layers, roles, versions, stages=(), layer_rows=None,
+                           operations=None, root=None):
     """`(lines, refusals)` of the composed `rows` held as `data`'s `[[item]]` table: `check_program`, which
     admits the items of the composed repository `stages`, `check_witness_classes` and
     `check_item_declarations`; `fixed`, the schema's `[[fixed-row]]` tags, joined
     both ways with each step's exit and the floor item; then each record input joined to an item of its
-    needs closure returning that kind at that version, `versions` the pinned ones and 1 for any other."""
+    needs closure returning that kind at that version, `versions` the pinned ones and 1 for any other.
+    With `layer_rows`, the register's rows, `check_item_roles` grades every row's role actor
+    (TOOL-dBoundRoles-1 S7). `operations`, the composition's classified patch operations, adds the
+    actor-patch seat's refusals, `check_actor_patches` (TOOL-dBoundRoles-84), the roles kit's check run in
+    the repository at `root` for each patch naming a repository role (TOOL-dBoundRoles-20)."""
     held = dict(data, item=rows)
     refusals = []
     try:
@@ -294,6 +462,8 @@ def check_item_composition(data, where, rows, fixed, layers, roles, versions, st
     except LoopError as e:
         refusals.append(str(e))
     refusals += check_item_declarations(rows, roles[0], roles[1])[1]
+    if layer_rows is not None:
+        refusals += check_item_roles(rows, roles[0], layer_rows)
     schema = (pathlib.Path(derive_definition_rel()).parent / SCHEMA).as_posix()
     declared = {r.get("tag"): r for r in rows}
     for step in data.get("step", []):
@@ -328,6 +498,7 @@ def check_item_composition(data, where, rows, fixed, layers, roles, versions, st
             else:
                 refusals.append("the item %s input %r reads %s@%d, which no item in its needs closure returns at "
                                 "that version" % (row.get("tag"), text, ref[0], want))
+    refusals += check_actor_patches(operations, rows, root)
     return ["%s: record inputs · %d joined" % (SAY, joined)], refusals
 
 
@@ -372,8 +543,19 @@ def run_check():
     except (OSError, tomllib.TOMLDecodeError, LookupError, ImportError) as e:
         print("%s: items unarmed · %s" % (SAY, e))
         return 2
+    try:
+        layer_rows = read_layer_rows(KIT)
+    except LookupError:
+        layer_rows = None
+    except LoopError as e:
+        print("%s: refused · %s" % (SAY, e))
+        return 1
+    acting = sum(1 for r in rows if isinstance(r.get("actor"), str) and r["actor"].startswith("role:"))
     join_lines, more = check_item_composition(data, where, rows, fixed, layers, read_role_defaults(KIT), versions,
-                                              stages)
+                                              stages, layer_rows, operations=payload["operations"], root=root)
+    join_lines.append("%s: item roles · %s" % (SAY, "unarmed · no layer register resolves" if layer_rows is None
+                                               else "unarmed · no item names a role" if not acting
+                                               else "%d role item(s) graded" % acting))
     from upstream import check_upstream_rows   # it imports this module, so here and not at the top
     upstream_lines, upstream_refusals = check_upstream_rows(rows, root)
     for line in version_lines + join_lines + upstream_lines:
@@ -575,6 +757,85 @@ def derive_repo_item(name, needs=(), inputs=("layer.flow:the fixture's input",))
             "routes": {"done": "item.test.exit"}}
 
 
+def derive_role_item(tag, actor):
+    """An item of the build step acting as the role `actor`, carrying no `inputs`, `allowance` or `returns` of
+    its own, so its role's apply (TOOL-dBoundRoles-1 §4 "The item arm")."""
+    return {"tag": tag, "step": "step.build", "actor": actor, "needs": [], "outcomes": ["done"],
+            "witness": {"class": "history", "by": "the fixture's record"}, "owner": "dDeclaredLoop",
+            "routes": {"done": "item.build.exit"}}
+
+
+def run_scratch_declaration(top, argv, cwd=None, root=None):
+    """`(exit, stdout, stderr)` of the scratch's own loop kit, with the memory-tree kit's git leaks unset: `loop_lib.py
+    declaration --item <tag> --json --root <root>` where `argv` is a tag, else `DECLARATION_PROBE`. It runs in `cwd`;
+    it and `root` are `top` where absent, and an empty `root` leaves the option out (TOOL-dBoundRoles-93)."""
+    from loop_witness import read_clean_env
+    kit = top / pathlib.Path(derive_definition_rel()).parent
+    argv = (["-c", DECLARATION_PROBE, str(kit)] if argv is None else
+            [str(kit / "loop_lib.py"), "declaration", "--item", argv, "--json",
+             *(["--root", str(top if root is None else root)] if root != "" else [])])
+    p = subprocess.run([sys.executable, "-B", *argv], cwd=str(cwd or top), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=read_clean_env(PYTHONIOENCODING="utf-8"),
+                       timeout=300)
+    return p.returncode, p.stdout.strip(), p.stderr.strip()
+
+
+def run_declaration_plant(top, case):
+    """The runs of one `declaration-` plant over the scratch `top` (TOOL-dBoundRoles-91 S6), each printing its
+    `loop: fixture · declaration · exit <n> · <what it read>` line: -> what did not answer as owed."""
+    bad, gov = [], {r["tag"]: r for r in tomllib.loads((top / derive_definition_rel()).read_text(
+        encoding="utf-8"))["item"]}
+
+    def check_declared(tag, owed, *needles, **run):
+        rc, out, err = run_scratch_declaration(top, tag, **run)
+        got = json.loads(out) if rc == 0 else {}
+        source = got.get("source") or {}
+        line = err.split("\n")[0] if rc else "%s · %s · allowance %s from %s · outcomes %s · inputs %s from %s · " \
+            "returns %s from %s" % (got.get("tag"), got.get("actor"), got.get("allowance"), source.get("allowance"),
+                                    " ".join(got.get("outcomes") or ()), " | ".join(got.get("inputs") or ()),
+                                    source.get("inputs"), got.get("returns"), source.get("returns"))
+        print("%s: fixture · declaration · exit %d · %s" % (SAY, rc, line))
+        if rc != owed or (rc and out) or not all(n in line for n in needles):
+            bad.append("the declaration of %s exited %d, owed %d, no JSON beside a refusal and a line naming %s" % (
+                tag, rc, owed, " and ".join(map(repr, needles))))
+
+    shipped = SHIP_ITEM + " · role:gov-builder · allowance product from role:gov-builder · outcomes done ·"
+    if case == "declaration-repo":
+        check_declared(SHIP_ITEM, 0, shipped)
+    elif case == "declaration-inputs":
+        check_declared("item.test.select", 0, ADDED_INPUT, *gov["item.test.select"]["inputs"])
+    elif case == "declaration-actor":
+        slot = TRIAGER["name"]
+        check_declared("item.build.unit-pass", 0, " · %s%s · allowance %s from role:%s · " % (
+            REPO_ROLE, slot, TRIAGER["writes"][0], slot), "inputs %s from role:%s" % (TRIAGER["reads"][0], slot),
+            "returns %s from role:%s" % (TRIAGER["return"], slot))
+        check_declared(CLASH_ITEM, 1, REPO_ROLE + "gov-builder", "role.gov-builder holds")
+    elif case == "declaration-refused":
+        check_declared("item.test.verdict", 1, "the item composition does not read")
+    elif case == "declaration-role-refused":
+        check_declared("item.test.select", 1, "the role composition does not read")
+    elif case == "declaration-root":
+        kit = top / pathlib.Path(derive_definition_rel()).parent
+        check_declared(SHIP_ITEM, 0, shipped, cwd=kit, root=kit)
+        check_declared(SHIP_ITEM, 0, shipped, cwd=kit, root="")
+        with tempfile.TemporaryDirectory(prefix="li-") as bare:
+            check_declared(SHIP_ITEM, 1, "sits in no git work tree", root=bare)
+    elif case == "declaration-unarmed":
+        check_declared("item.test.select", 0, "item.test.select · %s · " % gov["item.test.select"]["actor"],
+                       *gov["item.test.select"]["inputs"])
+        check_declared(SHIP_ITEM, 1, "no [[item]] row declares %s" % SHIP_ITEM)
+    else:
+        rc, out, err = run_scratch_declaration(top, None)
+        code, payload, said = run_scratch_check(top, compose=True)
+        composed, resolved = sorted(r["tag"] for r in payload["rows"]) if code == 0 else [], sorted(out.split())
+        print("%s: fixture · declaration · exit %d · %d row(s) composed · %d declaration(s) resolved%s" % (
+            SAY, rc, len(composed), len(resolved), " · %s" % err.split("\n")[-1] if rc else ""))
+        if rc or code or resolved != composed or SHIP_ITEM not in composed:
+            bad.append("the join exited %d over a composition exiting %d %s, and resolved no declaration for: %s" % (
+                rc, code, " | ".join(said if code else ())[:200], " ".join(sorted(set(composed) - set(resolved))) or "none named"))
+    return bad
+
+
 def write_fixture_plant(top, case, pins, bad):
     """Write `case`'s plant in the scratch `top` and commit it, `pins` gov's item pins at the base; a step
     the plant owes beside `check` and does not answer as owed appends to `bad`."""
@@ -620,6 +881,11 @@ def write_fixture_plant(top, case, pins, bad):
         "patch-witness": render_patch_row("select-seen", "amends", "item.test.select",
                                witness={"class": "history", "by": "a patched witness"}),
         "patch-outcomes": render_patch_row("select-skips", "amends", "item.test.select", add={"outcomes": ["skipped"]}),
+        "patch-actor-repo": render_patch_row("select-triaged", "amends", "item.test.select",
+                                             actor="%s%s" % (REPO_ROLE, "triager")),
+        "patch-actor-gov": render_patch_row("select-built", "amends", "item.test.select", actor="role:gov-builder"),
+        "patch-allowance": render_patch_row("select-allowed", "amends", "item.test.select",
+                                            allowance="a patched allowance"),
         "supersede-floor": render_patch_row("verdict-own", "supersedes", FLOOR_ITEM,
                                  **{k: v for k, v in gov.get(FLOOR_ITEM, {}).items() if k != "tag"}),
         "supersede-exit": render_patch_row("build-exit-own", "supersedes", "item.build.exit",
@@ -629,9 +895,23 @@ def write_fixture_plant(top, case, pins, bad):
         "patch-routes": render_patch_row("select-routed", "amends", "item.test.select", routes={"selected": "item.test.merge"}),
         "amended-cycle": render_patch_row("merge-after-verdict", "amends", "item.test.merge", add={"needs": [FLOOR_ITEM]}),
     }.get(case)
+    declared = {
+        "declaration-repo": ("ship",), "declaration-unarmed": ("ship",), "declaration-root": ("ship",),
+        "declaration-role-refused": ("slot",), "declaration-inputs": ("inputs",),
+        "declaration-actor": ("ship", "actor", "clash"), "declaration-join": ("ship", "inputs", "actor")}.get(case, ())
+    parts = {
+        "ship": lambda: render_item_row(derive_role_item(SHIP_ITEM, "role:gov-builder")),
+        "clash": lambda: render_item_row(derive_role_item(CLASH_ITEM, REPO_ROLE + "gov-builder")),
+        "slot": lambda: render_item_row(dict(TRIAGER, tag="role.%s.gov-builder" % ADOPTER)).replace("[[item]]", "[[role]]", 1),
+        "inputs": lambda: render_patch_row("select-fed", "amends", "item.test.select", add={"inputs": [ADDED_INPUT]}),
+        "actor": lambda: render_item_row({
+            "tag": "item.build.%s.pass-triaged" % ADOPTER, "actor": REPO_ROLE + TRIAGER["name"],
+            "edges": "amends=item.build.unit-pass@%s" % pins["item.build.unit-pass"]})
+        + "\n" + render_item_row(TRIAGER).replace("[[item]]", "[[role]]", 1)}
+    text = text or "\n".join(parts[name]() for name in declared)
     if text:
         write_fixture_files(top, {OVERLAY: text})
-    if case == "exclude-needed":
+    if case in ("exclude-needed", "declaration-refused"):
         write_fixture_files(top, {POLICY_FILE: '[instructions]\nexclude = ["item.test.select"]\n'})
     elif case == "exclude-breakpoint":
         write_fixture_files(top, {POLICY_FILE: '[instructions]\nexclude = ["item.test.flakes"]\n\n'
@@ -644,8 +924,19 @@ def write_fixture_plant(top, case, pins, bad):
         if block not in body:
             raise ValueError("the schema holds no [[fixed-row]] block for item.build.exit as %r" % block)
         (top / schema).write_text(body.replace(block, ""), encoding="utf-8", newline="")
-    elif case == "schema-absent":
+    elif case in ("schema-absent", "declaration-unarmed"):
         (top / schema).unlink()
+    elif case in ("role-layer", "role-core"):
+        # TOOL-dBoundRoles-1 AC6: two gov items in the scratch definition and one repository item in its overlay.
+        actors = (("role:gov-deployer", "role:gov-prompt-writer", "role:gov-deployer") if case == "role-layer"
+                  else ("role:gov-builder",) * 3)
+        planted = [derive_role_item("item.build.fx-deploy", actors[0]),
+                   derive_role_item("item.build.fx-prompt", actors[1])]
+        body = (top / defn).read_text(encoding="utf-8")
+        (top / defn).write_text(body.rstrip("\n") + "\n\n" + "\n".join(render_item_row(r) for r in planted),
+                                encoding="utf-8", newline="")
+        write_fixture_files(top, {OVERLAY: render_item_row(derive_role_item("item.build.%s.ship" % ADOPTER,
+                                                                            actors[2]))})
     elif case == "factory":
         rc, line = run_factory(top)
         print("%s: fixture · new · exit %d · %s" % (SAY, rc, line))
@@ -673,6 +964,11 @@ def run_fixture(case, base):
         print("%s: fixture · FAIL · the plant %s could not be built: %s %s" % (
             SAY, case, exc, (getattr(exc, "stderr", "") or "").strip()[:300]))
         return 1
+    if case.startswith("declaration-"):
+        bad += run_declaration_plant(top, case)
+        for why in bad:
+            print("%s: fixture · FAIL · %s" % (SAY, why))
+        return 1 if bad else 0
     code, _payload, said = run_scratch_check(top)
     for line in said:
         print(line)

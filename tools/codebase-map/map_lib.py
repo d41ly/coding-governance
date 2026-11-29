@@ -57,9 +57,9 @@ from extract_code import (DEFINITION_CARRYING_EXTS, _DATA_EXTS, _IDENT_TOKEN_RE,
                           _LEX_PROFILES, _PROFILE_C, _PROFILE_PY, _PROFILE_SH, _PY_PREFIX_CHARS,
                           _TRIPLE_QUOTES, _identifier_tokens)
 
-#: gov:kit codebase-map@1.40 — engine identity. Bump on any engine/render change; mirrored into the
+#: gov:kit codebase-map@1.41 — engine identity. Bump on any engine/render change; mirrored into the
 #: generated artifacts as `codebase-map@<v>` so the deployer can grep the installed version.
-KIT_CODEBASE_MAP_VERSION = "1.40"
+KIT_CODEBASE_MAP_VERSION = "1.41"
 
 #: The per-repo conf, at the adopting repo's ROOT. Also the MARKER resolve_root walks up for: a
 #: repo that has adopted the kit has this file, and the kit needs no other declaration of where
@@ -454,7 +454,7 @@ def scan_js_definitions(
     tracked ``tools/**/*.js`` carry **30** top-level definitions and the recall index carried **3**
     rows for that layer — the three workflow ``meta`` blocks, which are objects and are DISJOINT from
     the 30. So the index carried none of the definitions, and ``reuse_lookup.py`` could not see
-    ``boundedK`` (the hooks kit's ``agent-cap.js``), the binder every fan-out consumer routes through.
+    ``boundedK`` (the review kit's ``check-verifier-fanout.js``), the binder every fan-out consumer routes through.
     The comment that kept it that way read "accurate coverage of a layer with few exports, not a
     hole"; it was true about exports and false about the layer.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# gov:kit lexicon@1.31
+# gov:kit lexicon@1.32
 """lexicon.py — two naming predicates over a DECLARED vocabulary, plus one self-containment refusal.
 
 THE INVOCATIONS ARE NOT LISTED HERE. Run the file with no recognised mode and it prints them, with
@@ -102,7 +102,7 @@ from extract_code import (PARSERS, PATTERN_SETS, _SH_BREAK, _SH_NAME,  # noqa: E
                           read_ts_jsx_defs, read_ts_paren_end, read_ts_type_end, resolve_extractor,
                           scan_shell_tokens, scan_ts_tokens)
 
-KIT_LEXICON_VERSION = "1.31"
+KIT_LEXICON_VERSION = "1.32"
 
 CONF_NAME = ".lexicon.conf"
 #: the playbook kit's home under the tool root, where `read_tag_words` resolves the namespace registry

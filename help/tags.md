@@ -2,7 +2,7 @@
 
 **What it is.** A tag names one thing in the repository: `doc.build-method` is the build method
 guide, `doc.build-method#m5-recall-and-reuse` its `## M5` section. A tag is `<ns>.<seg>(.<seg>)*`,
-lower-case, at most 64 bytes, and its namespace is a row of `tools/playbook/namespaces.toml`. Twenty-three
+lower-case, at most 64 bytes, and its namespace is a row of `tools/playbook/namespaces.toml`. Twenty-six
 namespaces are registered today, each read from the file that declares its members:
 
 | Namespace | Its members come from |
@@ -24,6 +24,8 @@ namespaces are registered today, each read from the file that declares its membe
 | `leg` | each row's `tag` in `tools/gate-legs.json`, as `leg.<owner>.<name>`, beside the leg's free-text `name`, which stays the key every file keyed by leg joins on |
 | `pack` | each distinct `pack` value of the rows of `tools/gate-legs.json`, as `pack.<word>` |
 | `check` | each `[[numbered_check]]` row of a kit descriptor, `id` and `leg`, beside its `[check]` table, as `check.<kit id>.<check id>` |
+| `role` | each role file under `tools/roles/agents/`, as `role.<name>`, its front matter's `name`; a unit naming a `role.` tag in its `scope` must agree with that role's `rules`, both ways |
+| `field` | each read key of `READ_FAMILIES` in `tools/roles/roles_lib.py`, as `field.<family>.<name>`, and each harness stage key of `tools/roles/workflows.toml`, as `field.stage.<key>` with each capital lower-cased behind a hyphen, `specWriter` as `field.stage.spec-writer` |
 | `record` | each `[[record-kind]]` row of `tools/memory-tree/record-kinds.toml`, as `record.<kind>` at its row, so a kind with no record file resolves; beside them each record under `memory/`, `memory/archive/` included, keyed by its id or its file's stem, which defines no tag |
 | `section` | each heading of a build record or a spec, as `section.<seg>`: its authored tag, the tag its kind's `sections` table maps its title to, such as `section.goal` for a spec's `## 1. Goal`, or its derived anchor as `memory.legacy-anchors` admits |
 | `feature` | each feature-tag anchor in tracked code, as `feature.<seg>`; none is written yet |
@@ -33,9 +35,9 @@ namespaces are registered today, each read from the file that declares its membe
 A namespace whose file declares nothing yet prints as `unarmed`, and nothing in it is graded: `step`
 and `item` until the loop definition lands, `command` until a descriptor holds a `[[command]]` row,
 `check` until one holds a `[[numbered_check]]` row, `feature` until a feature-tag anchor is written.
-`policy` is graded today. A tag in a namespace no row registers is red: `role` joins when dBoundRoles
-registers it. `record` joined with dTotalRecall: `gov_tag.py show <id>#<tag>` prints one section of a
-record, `TOOL-dTotalRecall-9#section.goal` that spec's goal, the same text `gov_record.py show` prints.
+`policy` is graded today. A tag in a namespace no row registers is red. `record` joined with dTotalRecall:
+`gov_tag.py show <id>#<tag>` prints one section of a record, `TOOL-dTotalRecall-9#section.goal` that spec's
+goal, the same text `gov_record.py show` prints.
 
 A catalogue key whose name carries a placeholder segment, such as `review.<stage>` or `budgets.*`, is
 not a tag. Its literal prefix is a family: a citation under it, such as `policy.review.<a stage>`, is

@@ -5,8 +5,8 @@
 
 `FLOOR_INVARIANTS` is the floor's four members, I11's spelling: `verdict-before-move` (a binding verdict
 runs before the default branch moves), `record-changes` (every policy change and stage transition
-recorded), `guard-self` (the guard protects its own switch off a live run's branch) and
-`no-actor-witness` (no stage witness reads actor-typed state).
+recorded), `guard-self` (the guard protects its own switch off a live run's branch, and on one under `owner-only`)
+and `no-actor-witness` (no stage witness reads actor-typed state).
 
 `read_floor(repo, rev=None)` reads the `[floor]` table at the landed revision, or at `rev`, through the
 policy kit's `read_revision`, found through `read_policy_kit`; the key's catalogue default is derived,
@@ -19,8 +19,9 @@ Each member's reader prints `floor: <member> off` and reports instead of refusin
 pre-push hook's `gate RED` refusal (`verdict-before-move`); the guard's step 3, its push arm and the
 transition check (`record-changes`); the guard's step 2 (`guard-self`); and the two refusals of an
 actor witness no list row names (`no-actor-witness`). A member is switched `off` only by a staged change
-the guard's step 2 lets through: the owner's terminal commit, or a live run's commit carrying its
-change record.
+the guard's step 2 lets through: the owner's terminal commit, or, where the landed `policy-file.guard`
+is `agents-with-reason` or `agents-within-mandate`, a live run's commit carrying its change record;
+under `owner-only` a live run's is refused (TOOL-dBoundRoles-95).
 
 `get` exits 0 printing `on` or `off`, and 2 printing `floor: refused · <why>` for a member outside the
 four or a `[floor]` table that does not hold.

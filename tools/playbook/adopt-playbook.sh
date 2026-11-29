@@ -267,6 +267,8 @@ quoted|1|0 allowed, 1 red;
 unshipped|1|tools/corekit/core.py:9 · probe · core kit corekit depends on non-core kit mapkit
 unshipped|1|0 allowed, 1 red;
 unparsable|2|layers: UNREADABLE tools/corekit/core.py (SyntaxError
+role-on-expansion|1|layers: RED role gov-builder: a role file at layer 'layer.core', a slot the expansion row(s) 'layer.exp' register
+roles-on-core|1|layers: RED row 'layer.core': a core row carries a `roles` list
 PLANTS
 if [ "$_lf" != 0 ]; then echo "FAIL — $_lf layer-check arm(s) failed"; exit 1; fi
 echo "PASS — the layer check's plants"
@@ -448,6 +450,35 @@ policy-family $_tk|1|\`policy.review.build.nope\` is cited and undeclared in pol
 PLANTS
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf policy-namespace arm(s) failed"; exit 1; fi
 echo "PASS — the policy namespace's plants"
+fi
+
+# THE ROLE AND FIELD NAMESPACES' ARMS (TOOL-dBoundRoles-14 S8). Three tag-resolver plants that reach the roles
+# kit's `check_roles.py --print-tag-rows` by subprocess: two role files as `role` members beside a guide whose
+# misspelt citation alone reds; the role binding join red both ways over one manifest whose second unit
+# puts `scope` before `tag`, then green with gov-builder citing yagni alone; and the installed read-key
+# literal and workflow table as `field` members, each once, beside a misspelt citation. The `workflow-rows`
+# rows (TOOL-dBoundRoles-20 AC1): the installed workflow table's entries as `workflow` members tagged from
+# their names, and the fixture overlay's `[[workflow]]` row as `workflow.adopter.triage`, beside a misspelt
+# citation; red where the extractor reads gov's table alone. What this does not check: whether a role's
+# `rules` suits the units it binds, only that the two name each other.
+_uk=; check_sibling_kit memory-tree tree_lib.py || _uk=memory-tree
+check_sibling_kit roles check_roles.py || _uk=${_uk:-roles}
+if [ -n "$_uk" ]; then echo "UNARMED — the role and field namespaces' plants: no $_uk kit in this install"; else
+_tf=0
+run_plant_rows tags "$HERE/gov_tag.py" <<PLANTS
+role-rows $_tk|1|members role.gov-builder role.gov-skeptic, check: rc=1
+role-rows $_tk|1|\`role.gov-buildr\` is cited and undeclared in role|\`role.gov-builder\` is cited
+role-binding $_tk|1|instructions.toml:5 · role binding · unit unit.alpha binds yagni to role.gov-builder|unit unit.beta
+role-binding $_tk|1|gov-builder.agent.md:2 · role binding · role.gov-builder cites verify, and no role-bound unit
+role-binding $_tk|1|with gov-builder citing yagni alone: rc=0
+field-rows $_tk|1|\`field.task.titel\` is cited and undeclared in field|\`field.task.title\` is cited
+field-rows $_tk|1|field.task.title 1 · field.input.spec 1 · field.stage.spec-writer 1 · field.stage.skeptic 1
+workflow-rows $_tk|1|members workflow.adopter.triage workflow.bookkeeping
+workflow-rows $_tk|1|workflow.spec-review workflow.spec-write, check: rc=1
+workflow-rows $_tk|1|\`workflow.spec-wrte\` is cited and undeclared in workflow|\`workflow.spec-write\` is cited
+PLANTS
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf role and field namespace arm(s) failed"; exit 1; fi
+echo "PASS — the role and field namespaces' plants"
 fi
 
 # THE EDGE GRAMMAR'S ARMS (PLAY-dOrderedCharter-24 §4). Each row runs `edge_grammar.py --fixture` over one

@@ -83,7 +83,7 @@ export const meta = {
 //
 // ---------------------------------------------------------------------------------------------
 // TWO SHAPES HERE ARE FORCED RATHER THAN CHOSEN, and both come from one denial.
-// The `agent-cap.js` hook refused an `agent()` inside ANY loop body when this file was written,
+// The agent limit hook (retired into the review kit's fan-out gate) refused an `agent()` inside ANY loop body when this file was written,
 // with a closed whitelist naming no marker for the case. `TOOL-dFoldedVerdict-4` has since added
 // `gov:sequential-agents(<K>)`, so a bounded sequential loop over a proven-bounded identifier is now
 // admissible and these are no longer the only shapes. Both are KEPT because both remain correct:
@@ -144,7 +144,7 @@ export const meta = {
 // value and names that file so the two are one figure with a stated source rather than two
 // declarations drifting apart.
 //
-// The marker on the slice line below is what `agent-cap.js` reads to admit the raw primitive. Do not
+// The marker on the slice line below is what the fan-out gate `check-verifier-fanout.js` reads to admit the raw primitive. Do not
 // spell that token anywhere else in this file, including in prose: the hook scans line by line and
 // treats any line carrying it as a marked one, so a comment ABOUT the marker is read as a marker
 // claiming a bound over nothing, and denies the whole file. Learned here. Grammar:
@@ -230,6 +230,11 @@ function chunk(a, n) {
 //                                                   //   dispatch.args; the three review keys go to the
 //                                                   //   audit's review call. An absent key runs at the
 //                                                   //   agent type's own level, else the session's.
+//   retries: <integer 0..4>,                        // optional (TOOL-dBoundRoles-5 S6): how often the
+//                                                   //   subject resolver, returning nothing, is spawned
+//                                                   //   again, as `policy.py get roles.retries` prints it;
+//                                                   //   forwarded to the audit's review call and never
+//                                                   //   to a unit. ABSENT reads 0 and logs that it did
 //   optIn: { "<opt-in lens>": "<default lens>" },   // optional (TOOL-dFairHearing-3): forwarded unchanged
 //                                                   //   to the audit's review call, never checked here:
 //                                                   //   the review harness's boundary is the one check.
@@ -620,6 +625,42 @@ for (const k of ['skeptic', 'specFinder', 'synthesis']) {
 // and its effort when one is named, so a stage neither names is today's call byte for byte.
 function renderStageOpts(key, base) {
   return Object.assign(base, roles[key] ? { agentType: roles[key] } : {}, efforts[key] ? { effort: efforts[key] } : {})
+}
+// TOOL-dBoundRoles-5 S6 - `retries`, how often the subject resolver, whose `agent()` returns null or
+// undefined, is spawned again, the policy key `roles.retries` the caller reads. Refused before any agent
+// unless an integer from 0 to `ATTEMPTS.length - 1`, so a string is never coerced; absent, it is 0 and
+// logged. Forwarded to the audit's review call where the caller passed it. TOOL-dBoundRoles-90 - and not
+// to the unit harness, whose one spawn writes: the spec commit, the round record, the disposal and the
+// builder are each spawned once, since one that returned nothing may already have written.
+const ATTEMPTS = [0, 1, 2, 3, 4]
+const retries = a.retries === undefined ? 0 : a.retries
+if (typeof retries !== 'number' || !Number.isInteger(retries) || retries < 0 || retries > ATTEMPTS.length - 1) {
+  throw new Error(
+    'unattended-build: `retries` must be an integer from 0 to ' + (ATTEMPTS.length - 1) + ', how often a ' +
+      'stage returning nothing is spawned again, as `policy.py get roles.retries` prints it. Got ' +
+      JSON.stringify(a.retries) + '. Omit the key and a stage returning nothing is not spawned again.',
+  )
+}
+log(a.retries === undefined
+  ? 'retries: 0 — no retries was passed, so a subject resolver returning nothing is not spawned again'
+  : 'retries: ' + retries + ' — the subject resolver, the one stage re-run here, is spawned again up to ' + retries + ' time(s) while it returns nothing')
+// THE ONE MARKED LOOP OF THIS FILE, and it is for a stage that READS: the subject resolver's spawn, run
+// once and re-run while it returns nothing. TOOL-dBoundRoles-90 - a stage whose effect may already have
+// landed when it returned nothing, the spec commit, the round record and the disposal, calls `agent()`
+// itself and meets its own stop; the suite's declared set reds a stage newly wrapped here. A stage inside
+// a fan, the spec writers' groups, keeps its direct `agent()` call too: a helper called from a fan would
+// hide that fan's `agent()` from the fan-out rule. WHAT THE RULE DOES NOT CHECK: this helper's call
+// sites, so each stage that calls it spawns up to `ATTEMPTS.length` agents, a total read off the stages
+// and not off the marker.
+async function runWithRetries(prompt, opts) {
+  let r = null
+  for (const n of ATTEMPTS) { // gov:sequential-agents(5)
+    if (n > retries) break
+    r = await agent(prompt, opts)
+    if (r !== null && r !== undefined) break
+    if (n < retries) log('re-run ' + (n + 1) + ' of ' + retries + ': ' + ((opts && opts.label) || 'a stage') + ' returned nothing')
+  }
+  return r
 }
 // TOOL-aOrientedCast-27 S3 - every agent's label, `<slug> · <scope> · <stage>`. The review harness
 // holds its own copy, because a workflow script imports nothing; the suites' stage split reds a drift.
@@ -1078,7 +1119,7 @@ const GROUND =
 // filesystem and cannot derive a grouping. The caller's slice count bounds NOTHING, so the slices
 // are re-split into at most `SPEC_WRITERS` groups: that bounds the agent TOTAL, which is the
 // second of the two rules the charter insists are not one rule, and it is the receiver shape
-// `agent-cap.js` can prove bounded.
+// `check-verifier-fanout.js` can prove bounded.
 //
 // SO A WRITER HOLDS A GROUP, WHICH ABOVE THE CAP IS MORE THAN ONE SLICE. `chunk` splits by SIZE
 // `ceil(N/K)`, so the group COUNT is at most K and is often less: at seven slices and a cap of five
@@ -1578,7 +1619,7 @@ if (specAudit && !subjects) {
         'now the spec is committed.' + resumeRemedy,
     )
   }
-  const res = await agent(
+  const res = await runWithRetries(
     GROUND +
       'Resolve the blob of every spec in this build so an audit can be pinned at immutable bytes.\n' +
       renderRoster(auditUnits, slug, briefDir) + '\n\n' +
@@ -1820,6 +1861,8 @@ const auRaw = !specAudit ? null : await workflow(
     ...(auditRoles ? { roles: auditRoles } : {}),
     // TOOL-aOrientedCast-10 S7 - and their levels, as the review call's `efforts`; no key when none.
     ...(auditEfforts ? { efforts: auditEfforts } : {}),
+    // TOOL-dBoundRoles-5 S6 - and the re-run count beside them; no key when the caller passed none.
+    ...(a.retries !== undefined ? { retries: retries } : {}),
     context: auditContext,
     specs: auditSpecs,
     ...(checklist !== null ? { checklist: checklist } : {}),
@@ -3180,7 +3223,9 @@ const handOut = {
       // TOOL-aOrientedCast-10 S7 - `efforts.builder` travels the same way, and alone.
       ...(efforts.builder ? { efforts: { builder: efforts.builder } } : {}),
     },
-    perUnit: ['unitId', 'specPath', 'briefPath'],
+    // TOOL-dBoundRoles-13 S6 - `facts` varies per unit too where `roles.builder` travels, the child's
+    // one case that requires it; `cutFacts` names the command that cuts it, beside `declare`.
+    perUnit: roles.builder ? ['unitId', 'specPath', 'briefPath', 'facts'] : ['unitId', 'specPath', 'briefPath'],
     resolvePathsWith: DRIVER + ' --plan ' + slug + ' --paths',
     // TOOL-aLightenedLoop-3 S1 - THE FIRST --dispatch IS THE MAIN LOOP'S, before the spawn, so a
     // refusal costs no child. A Workflow script has no shell, so the instruction travels as a field
@@ -3190,6 +3235,14 @@ const handOut = {
       declare: "Before each unit's Workflow call, run `" + DRIVER + ' --dispatch ' + slug +
         ' --pass <unitId> --writes <path>` with one --writes per backticked path under that unit ' +
         "spec's `### Files touched (estimate)`, in the foreground with the tool's timeout at 600000 ms. " +
+        'A refusal is binding: make no Workflow call for that unit, and act on what the refusal names.',
+    } : {}),
+    // TOOL-dBoundRoles-13 S6 - THE CUT IS THE UNIT'S ACT LAUNCH: run immediately before each call, after
+    // `declare`'s --dispatch where it applies, so the brief and the spec are handed as they stand then.
+    ...(roles.builder ? {
+      cutFacts: "Immediately before each unit's Workflow call" + (mode === 'unattended' ? ", after `declare`'s --dispatch," : ',') +
+        ' run `python {{TOOL_ROOT}}roles/handoff.py facts --build ' + slug + ' --unit <unitId> --input prompt=<briefPath> ' +
+        '--input spec=<specPath>` in the foreground and pass the one JSON list it prints as that call\'s `facts`. ' +
         'A refusal is binding: make no Workflow call for that unit, and act on what the refusal names.',
     } : {}),
   },

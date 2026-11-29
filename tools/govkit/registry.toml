@@ -832,6 +832,8 @@ guard = [
   "{prefix}/settings-merge.py",
   "{prefix}/codebase-map/kit.toml",
   "{prefix}/process-monitor/census.py",
+  "{prefix}/roles/",
+  "{prefix}/policy/",
   "{prefix}/lib/template_cache.py",
 ]
 chunk = "selftests"
@@ -1232,6 +1234,7 @@ guard = [
   "{prefix}/unattended/unattended.sh",
   "skills/session-kickoff/",
   "{prefix}/policy/",
+  "{prefix}/memory-tree/tree_lib.py",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -1250,7 +1253,6 @@ guard = [
   "{prefix}/hooks/format-guard.js",
   "{prefix}/hooks/format-guard.test.sh",
   "{prefix}/hooks/scratch-guard.js",
-  "{prefix}/hooks/agent-cap.js",
   "{prefix}/runlog/prose.py",
   "{prefix}/runlog/extract.py",
   "{prefix}/lib/",
@@ -1262,13 +1264,13 @@ stage = ["step.test"]
 enforces = ["practice.gate"]
 
 [[exempt_leg]]
-name = "agent-cap self-test"
-why = "it runs `agent-cap.test.sh`, which `<prefix>/hooks/kit.toml` withholds with `role = \"project-owned\"`: the suite stages a break into a copy of a checker in that directory, so its subject is the checker and it has a job only when that source changes -- and none at all in a tree that copy-installs the kit and never edits it. Owner ruling 2026-08-23, applied to what SHIPS. It stays a leg on GOV's bar and is held there like every other self-test. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer, and it also made every adopter apply exit 1 with one silenced-leg problem per suite. TOOL-aQuenchedHarness-3."
-tag = "leg.gov.agent-cap-self-test"
-tests = ["feature.agent-cap"]
-purpose = "tests the agent-cap guard on Workflow and Agent tool calls"
-argv = ["bash", "{prefix}/hooks/agent-cap.test.sh"]
-guard = ["{prefix}/hooks/", "{prefix}/lib/", "{prefix}/workflows/spec-audit-optin.js"]
+name = "spawn-guard self-test"
+why = "it runs `spawn-guard.test.sh`, which `<prefix>/roles/kit.toml` withholds with `role = \"project-owned\"`: the suite stages its fixtures around a copy of the spawn guard beside it, so its subject is the pack and it has a job only when that source changes -- and none at all in a tree that copy-installs the kit and never edits it. Owner ruling 2026-08-23, applied to what SHIPS. It stays a leg on GOV's bar and is held there like every other self-test. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. TOOL-dBoundRoles-25 S5 renamed it from the retired hook's leg, whose `enforces` it keeps; TOOL-aQuenchedHarness-3."
+tag = "leg.gov.spawn-guard-self-test"
+tests = ["feature.roles"]
+purpose = "tests the spawn guard on Workflow and Agent tool calls"
+argv = ["bash", "{prefix}/roles/spawn-guard.test.sh"]
+guard = ["{prefix}/roles/spawn-guard.js", "{prefix}/roles/spawn-guard.fragment.json", "{prefix}/roles/spawn-guard.test.sh", "{prefix}/hooks/scratch-guard.js", "{prefix}/hooks/actions-free.fixture.sh", "{prefix}/roles/handoff.py", "{prefix}/roles/roles_lib.py", "{prefix}/policy/", "{prefix}/workflows/", ".claude/roles.json", "{prefix}/lib/"]
 chunk = "selftests"
 subject = "kit"
 ceiling = 1800
@@ -1358,7 +1360,7 @@ tag = "leg.gov.memory-hygiene-self-test"
 tests = ["feature.memory-tree-hygiene"]
 purpose = "fixture-tests the memory hygiene checks and empty guard"
 argv = ["bash", "{prefix}/memory-tree/check-memory-hygiene.test.sh"]
-guard = ["{prefix}/lib/", "{prefix}/memory-tree/", "{prefix}/check-spec-tokens.py"]
+guard = ["{prefix}/lib/", "{prefix}/memory-tree/", "{prefix}/check-spec-tokens.py", "{prefix}/playbook/principles.toml"]
 chunk = "selftests"
 subject = "kit"
 ceiling = 4800
@@ -1602,7 +1604,7 @@ tag = "leg.gov.unattended-build-self-test"
 tests = ["feature.review-harnesses"]
 purpose = "arms the unattended build harness"
 argv = ["bash", "{prefix}/workflows/unattended-build.test.sh"]
-guard = ["{prefix}/workflows/"]
+guard = ["{prefix}/workflows/", "{prefix}/roles/handoff.py", "{prefix}/roles/roles_lib.py", "{prefix}/hooks/scratch-guard.js"]
 chunk = "selftests"
 subject = "kit"
 ceiling = 700
@@ -1741,10 +1743,12 @@ guard = [
   "{prefix}/govkit/registry.toml",
   "{prefix}/govkit/selftest.py",
   "{prefix}/workflows/unattended-build.template.js",
+  "{prefix}/workflows/tier2-review.template.js",
+  "{prefix}/workflows/unattended-unit.js",
   "{prefix}/workflows/check-review-join.js",
   "{prefix}/workflows/check-verifier-fanout.js",
   "{prefix}/lib/",
-  "{prefix}/hooks/agent-cap.js",
+  "{prefix}/roles/spawn-guard.js",
   "{prefix}/memory-tree/tree_lib.py",
   "{prefix}/check-template-size.sh",
   "{prefix}/check-spec-tokens.py",
