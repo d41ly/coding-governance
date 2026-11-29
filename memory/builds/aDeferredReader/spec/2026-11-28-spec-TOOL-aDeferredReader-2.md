@@ -1,6 +1,6 @@
 # TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails
 
-**Status:** INPROGRESS · rev-3 · 2026-11-29 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 2 · ratified 2026-11-28
+**Status:** CLOSED · rev-3 · 2026-11-29 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 2 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,7 @@
 | [2026-11-28-prompt-TOOL-aDeferredReader-2-brief.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-brief.md) | research | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md) | research | — |
 | [2026-11-29-prompt-TOOL-aDeferredReader-2-1-spec-writer.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-2-1-spec-writer.md) | log | — |
+| [2026-11-29-prompt-TOOL-aDeferredReader-2-2-builder.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-2-2-builder.md) | log | — |
 | [2026-11-29-prompt-TOOL-aDeferredReader-2-revision-2.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-2-revision-2.md) | research | — |
 | [2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2.md](../reviews/2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2.md) | diff-review | — |
 

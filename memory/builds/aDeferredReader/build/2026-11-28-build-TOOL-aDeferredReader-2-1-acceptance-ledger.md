@@ -34,3 +34,13 @@ whole run.
 - AC7 — `grep -c '"id": "<name>"' memory/map/generated/symbols.json` — prints `1` for each of `read_import_state`, `read_kit_modules` and `check_module_state`.
 - seen-red — `policy fixtures` — red `24351f3aa` — green `24351f3aa` — `reader-coverage-deferred` run alone under each AC2 break in turn. Each break makes its own sub-case WRONG, and each run exits 1.
 - seen-red — `policy fixtures` — red `24351f3aa` — green `24351f3aa` — `reader-coverage-carried` run alone with `held = read_import_state()` and `held.close()` removed from `run_reader_carried`. The module-state arm prints eight WRONG lines and the run exits 1.
+
+## Rev-3 re-observation
+
+The main loop took these readings on node a, 2026-11-29, at `442e1b408`. That commit holds the rev-3 fix pass, `df29b6f11`, and the re-rendered gotcha index. The spec's rev-3 restates AC3's `run_reader_carried` red-when and AC5's compared lines. Each reading below is taken against rev-3's text.
+
+**Evidences:** TOOL-aDeferredReader-2
+- AC1 — `--fixture reader-coverage-deferred` — exit 0, `grep -c WRONG` 0. It prints the same ten case lines in order, with `carrier-deferred`, `carrier-malformed` and `carriers-both-deferred` green, and the `module-state · 1 case(s) fingerprinted, 0 left a kit module outside <lib>` line.
+- AC3 — the spec's probe — prints three `wrong 0` lines and `import state: equal`. With the hold removed from `run_reader_carried` it prints no `import state:` line and exits 1. Its traceback runs through `run_reader_coverage` (`:4173`) and `build_reader_coverage_repo` (`:4158`) and ends in `FileNotFoundError` on `…\pol-0lprhai3\r\tools\memory-tree\tree_lib.py`, under a removed temp directory, which is rev-3's red-when word for word.
+- AC5 — the spec's second fenced block, run verbatim — prints `inputs equal=0` and `built 442e1b408… pinned 442e1b408… origin/main 9dcc07a99…`. The base exits 1 and the built run exits 0. The `diff` prints exactly four `<` lines (the `arm_reader_coverage · 3 finding(s)` line and the three `has no reader` lines) and four `>` lines (the three DEFERRED dispositions, `help.atlas` naming TOOL-dTotalRecall-26's spec and the other two TOOL-dTotalRecall-14's, then `arm_reader_coverage · 0 finding(s)`). The `arm_summaries` line is excluded, as rev-3 states.
+- AC6 — the spec's greps — `grep -c "naming unit 2's spec" tools/policy/check_policy.py` prints `0`. `kit root` appears under the gotcha's `## The fix`, and `red-when tripped` under `## Where it bit`. `gotchas.py --check` exits 0 after `442e1b408` re-rendered `memory/gotchas/INDEX.md`. The builder's commit left that index stale, so the check exited 1 before the re-render.
