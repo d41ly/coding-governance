@@ -2614,7 +2614,7 @@ def derive_row_keys(row, shapes):
     return out
 
 
-def compose_roles(root, rev="HEAD", kit_dir=None, rows=None, gov=None):
+def build_roles(root, rev="HEAD", kit_dir=None, rows=None, gov=None):
     """`(roles, notes, refusals)` of the role kind composed at `rev` in the repository at `root` (S3): gov's
     roles, `gov` where the caller parsed them else `load_roles(kit_dir)`, and the overlay's `[[role]]` rows,
     `rows` the activated rows of the scenarios a build was placed under (S11, `scenario.read_activated_rows`'
@@ -2660,9 +2660,9 @@ def compose_roles(root, rev="HEAD", kit_dir=None, rows=None, gov=None):
     return out, [], refusals
 
 
-def compose_workflows(root, rev="HEAD", kit_dir=None, rows=None, gov=None):
+def build_workflows(root, rev="HEAD", kit_dir=None, rows=None, gov=None):
     """`(workflows, notes, refusals)` of the workflow kind composed at `rev` in the repository at `root` (S3),
-    as `compose_roles` composes the role kind: gov's `[[workflow]]` entries, `gov` where the caller read them
+    as `build_roles` composes the role kind: gov's `[[workflow]]` entries, `gov` where the caller read them
     else `load_workflows(kit_dir)`, in table order, then each repository and scenario row. A gov entry
     excluded is absent and one patched or replaced is the composed row, keyed as the table keys it; a
     repository or scenario row carries `origin` and `tag` beside its keys, which a gov entry never does,
@@ -2735,7 +2735,7 @@ def derive_role_kind(slot, workflows):
 def check_actor_patch(item, role, original, workflows=()):
     """The refusals of one actor patch (S6, section 4 "The actor patch"; the main loop's decision of round two,
     its fourth point): `item` the composed item row whose actor a pinned `amends` patched to the repository
-    role `role`, gov's row having named the role `original`, both roles as `compose_roles` returns them. A
+    role `role`, gov's row having named the role `original`, both roles as `build_roles` returns them. A
     role-acted item carries no `returns` nor `allowance`, both its role's, so the template is `original`'s
     `return`, every row of which must be a row of `role`'s, the refusal arm both carry included; the ceiling
     is `original`'s `writes`, every class of which must be one of `role`'s; and the shape kind the item runs
