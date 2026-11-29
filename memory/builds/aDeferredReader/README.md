@@ -14,6 +14,10 @@ owned by dTotalRecall. Their readers, `gen_atlas.py` and `gov_map.py`, are specc
 -15, and all three units are DEFERRED, so no code reads the keys. The arm grades a key once its owner build has
 landed, and dTotalRecall landed at `a9dcf9393` with those three units carried forward.
 
+By `03ef4e6c0`, dBoundRoles' landing added four more reds: `prompts.author`, `roles.effort.<role>`,
+`roles.effort.<workflow>.<stage>` and `roles.effort.default`. Their readers exist, but each passes its key through a
+name the scan does not follow. TOOL-aDeferredReader-3 extends the scan, on the owner's "Extend this build".
+
 ## Expected improvements
 
 - A landed owner's key carried only by DEFERRED specs prints one disposition line naming them, never a finding.
@@ -40,6 +44,7 @@ None.
 |---|---|---|
 | 1 | `TOOL-aDeferredReader-1` | reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED |
 | 2 | `TOOL-aDeferredReader-2` | the closing review's three mediums and one low, batched (M4): the carried-repo fixture restores the module state it evicts, AC1 compares what the unit moves, the carrier rules and the multi-carrier line each get a sub-case that fails |
+| 3 | `TOOL-aDeferredReader-3` | reader coverage follows a key passed by a JS module constant, a Python name bound to a literal or a joined literal, or a `for` over a tuple of literals, so the four dBoundRoles keys `origin/main` reds at `03ef4e6c0` read as read |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
@@ -53,7 +58,7 @@ ids TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 TOOL-aDeferredReader-3
 | [TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails](spec/2026-11-28-spec-TOOL-aDeferredReader-2.md) | 2 | 1 | CLOSED | rev-3 | 2026-11-29 |
 <!-- /gen:build-units -->
 
-Records: 30 bound to this build, across 4 record folder(s).
+Records: 31 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,7 +87,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-29-prompt-TOOL-aDeferredReader-2-revision-2.md`, `2026-11-29-prompt-TOOL-aDeferredReader-2-2-builder.md` and 23 more under prompts/ |
+| briefs | `2026-11-29-prompt-TOOL-aDeferredReader-3-brief.md`, `2026-11-29-prompt-TOOL-aDeferredReader-2-revision-2.md` and 24 more under prompts/ |
 | reviews | `2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2.md` (CLEAN WITH FIXES), `2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | logs | `2026-11-29-build-TOOL-aDeferredReader-1-agent-ledger.md`, `2026-11-28-build-TOOL-aDeferredReader-2-1-acceptance-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/aDeferredReader/card` |
