@@ -12,10 +12,10 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 asks-at-landing: TOOL-dBoundRoles-27=DEFERRED TOOL-dBoundRoles-28=OPEN TOOL-dBoundRoles-29=DEFERRED TOOL-dBoundRoles-30=OPEN TOOL-dBoundRoles-31=OPEN TOOL-dBoundRoles-32=OPEN TOOL-dBoundRoles-33=DEFERRED TOOL-dBoundRoles-34=OPEN TOOL-dBoundRoles-35=OPEN TOOL-dBoundRoles-36=OPEN TOOL-dBoundRoles-70=OPEN TOOL-dBoundRoles-71=OPEN TOOL-dBoundRoles-72=OPEN TOOL-dBoundRoles-73=OPEN TOOL-dBoundRoles-74=OPEN TOOL-dBoundRoles-75=OPEN TOOL-dBoundRoles-76=OPEN TOOL-dBoundRoles-77=OPEN TOOL-dBoundRoles-78=OPEN TOOL-dBoundRoles-79=OPEN TOOL-dBoundRoles-80=OPEN
 units-at-landing: TOOL-dBoundRoles-14 TOOL-dBoundRoles-2 TOOL-dBoundRoles-1 TOOL-dBoundRoles-21 TOOL-dBoundRoles-37 TOOL-dBoundRoles-22 TOOL-dBoundRoles-49 TOOL-dBoundRoles-16 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-15 TOOL-dBoundRoles-17 TOOL-dBoundRoles-6 TOOL-dBoundRoles-13 TOOL-dBoundRoles-3 TOOL-dBoundRoles-38 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-48 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-7 TOOL-dBoundRoles-5 TOOL-dBoundRoles-10 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-4 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-12 TOOL-dBoundRoles-41 TOOL-dBoundRoles-11 TOOL-dBoundRoles-47 TOOL-dBoundRoles-26 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-20 TOOL-dBoundRoles-59 TOOL-dBoundRoles-19 TOOL-dBoundRoles-61 TOOL-dBoundRoles-18 TOOL-dBoundRoles-25 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-60 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69
 hold-run: 
-hold-streak: 1 · at 83f97efd
+hold-streak: 1 · at 03ef4e6c
 resume-owed: none · owner
-held-at: 2026-11-25T13:55:58Z
-hold-reason: the landing waits on two fixes on origin/main the owner ordered, the Red-fix gate (routed_commits.py) and the position engine, then on the owner's disposition records by the command the engine fix names; after them one reconcile, its review and the plain close. State: build/2026-11-25-build-TOOL-dBoundRoles-96-2-main-loop-state.md
+held-at: 2026-11-29T11:51:07Z
+hold-reason: landed on main at 03ef4e6c0 by the owner override "land it with no-verify and close" (override 1 of TOOL-dBoundRoles-96), a fast-forward of f0320427d pushed with the pre-push hook skipped; the run is not recorded LANDED: --close refused the gates-green override (check 83, a bar on HEAD must first read every red leg INHERITED) and --landed refused from VERIFYING (check 31). To finish: one plain bar on HEAD, then --close --override gates-green, then --landed; or the owner rules the run closed as it stands
 hold-until: owner
 hold-code: host-owner-action
 held-from: VERIFYING
@@ -23,8 +23,8 @@ parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · park · 310 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 1c8a4a979
-phase: VERIFYING
+witness: 03ef4e6c01fff8b5cb3336eff5187355b2ca6572
+phase: HELD
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/unattended-dboundroles-62c3df
@@ -677,3 +677,5 @@ base: 8b8b1374c4fc89be2ae3a5aae88dafd74e6acd8e
 2026-11-25T13:56:14Z hold · item host-owner-action · reason until owner · reaped aa062219 · resume none(owner)
 
 2026-11-28T19:57:12Z resume · item dBoundRoles · reason held · keepalive 909f6563 · manual
+
+2026-11-29T11:51:38Z hold · item host-owner-action · reason until owner · reaped 909f6563 · resume none(owner)
