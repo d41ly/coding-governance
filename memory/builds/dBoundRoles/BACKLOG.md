@@ -29,6 +29,8 @@
 - TOOL-dBoundRoles-99 · filed 2026-11-29 · held red: suite loop claim fixtures red at 9dcc07a9 on the daily held job, run 46148752964 · seen `{prefix}/loop/claim.py`@9dcc07a9 run `python {prefix}/loop/claim.py --fixture` · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dBoundRoles-100 · filed 2026-11-29 · held red: suite loop probe fixtures red at 9dcc07a9 on the daily held job, run 46148752964 · seen `{prefix}/loop/probe.py`@9dcc07a9 run `python {prefix}/loop/probe.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dBoundRoles-101 · filed 2026-11-29 · held red: suite loop placement fixtures red at 9dcc07a9 on the daily held job, run 46148752964 · seen `{prefix}/loop/placement.py`@9dcc07a9 run `python {prefix}/loop/placement.py --fixture` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dBoundRoles-102 · filed 2026-11-29 · held red: suite loop position fixtures red at 9dcc07a9 on the daily held job, run 46148752964 · seen `{prefix}/loop/position.py`@9dcc07a9 run `python {prefix}/loop/position.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dBoundRoles-103 · filed 2026-11-29 · held red: suite instruction units selftest red at 9dcc07a9 on the daily held job, run 46148752964 · seen `{prefix}/playbook/instruction_units.py`@9dcc07a9 run `python {prefix}/playbook/instruction_units.py fixture` · accept the suite is green on the daily held job at the default branch's tip
 
 ## Dispositions
 
@@ -82,3 +84,7 @@
 - KEEP · TOOL-dBoundRoles-100 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dBoundRoles-101 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dBoundRoles-101 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dBoundRoles-102 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dBoundRoles-102 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dBoundRoles-103 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dBoundRoles-103 · filed by an unattended run for the owning build; outside this build's goal
