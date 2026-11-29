@@ -9,6 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+landed-by: attended
+landed-derived: bf1a7134071cbac5ff5e33c3ba40f9cfffef9e3c bf1a7134071cbac5ff5e33c3ba40f9cfffef9e3c
 asks-at-landing: TOOL-dBoundRoles-27=CLOSED TOOL-dBoundRoles-28=OPEN TOOL-dBoundRoles-29=OPEN TOOL-dBoundRoles-30=OPEN TOOL-dBoundRoles-31=OPEN TOOL-dBoundRoles-32=OPEN TOOL-dBoundRoles-33=OPEN TOOL-dBoundRoles-34=OPEN TOOL-dBoundRoles-35=OPEN TOOL-dBoundRoles-36=OPEN TOOL-dBoundRoles-70=DEFERRED TOOL-dBoundRoles-71=DEFERRED TOOL-dBoundRoles-72=DEFERRED TOOL-dBoundRoles-73=DEFERRED TOOL-dBoundRoles-74=CLOSED TOOL-dBoundRoles-75=DEFERRED TOOL-dBoundRoles-76=CLOSED TOOL-dBoundRoles-77=CLOSED TOOL-dBoundRoles-78=CLOSED TOOL-dBoundRoles-79=CLOSED TOOL-dBoundRoles-80=CLOSED TOOL-dBoundRoles-94=OPEN TOOL-dBoundRoles-97=OPEN TOOL-dBoundRoles-98=OPEN TOOL-dBoundRoles-99=OPEN TOOL-dBoundRoles-100=OPEN TOOL-dBoundRoles-101=OPEN TOOL-dBoundRoles-102=OPEN TOOL-dBoundRoles-103=OPEN
 units-at-landing: TOOL-dBoundRoles-14 TOOL-dBoundRoles-2 TOOL-dBoundRoles-1 TOOL-dBoundRoles-21 TOOL-dBoundRoles-37 TOOL-dBoundRoles-22 TOOL-dBoundRoles-49 TOOL-dBoundRoles-16 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-15 TOOL-dBoundRoles-17 TOOL-dBoundRoles-6 TOOL-dBoundRoles-13 TOOL-dBoundRoles-3 TOOL-dBoundRoles-38 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-48 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-7 TOOL-dBoundRoles-5 TOOL-dBoundRoles-10 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-4 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-12 TOOL-dBoundRoles-41 TOOL-dBoundRoles-11 TOOL-dBoundRoles-47 TOOL-dBoundRoles-26 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-20 TOOL-dBoundRoles-59 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 TOOL-dBoundRoles-19 TOOL-dBoundRoles-61 TOOL-dBoundRoles-18 TOOL-dBoundRoles-25 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-60 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89 TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96
 hold-run: 
@@ -23,8 +25,8 @@ parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: 03ef4e6c01fff8b5cb3336eff5187355b2ca6572 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: c48e1045d93b331e080dadea7f9ce85ef8658363
-phase: HELD
+witness: bf1a7134071cbac5ff5e33c3ba40f9cfffef9e3c
+phase: LANDED
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/unattended-dboundroles-62c3df
