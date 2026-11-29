@@ -20,8 +20,8 @@ refuses, or name a surplus where the read is short. Nothing reds, since the chec
 `parse_msys_identities` in `tools/process-monitor/owner.py`, item 2 of
 `memory/builds/aTetheredBrood/reviews/2026-11-28-review-TOOL-aTetheredBrood-41-42-diff-round1.md`.
 After a resume, the check compared the parsed rows with the end line's count plus the rows kept from
-starts that died, while the refusal printed the end line's count alone: "listed 5 rows and printed 7"
-for a read that is one row short.
+starts that died, while the refusal printed the end line's count alone: "listed 5 rows and printed 7", PINNED
+to the review's item 2, for a read that is one row short.
 
 ## The fix
 

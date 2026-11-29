@@ -66,7 +66,7 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 21 unit(s) · node a · opened 2026-11-25 · streams tooling
+**Build status:** CLOSED · 22 unit(s) · node a · opened 2026-11-25 · streams tooling
 ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
 ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-25
 ids TOOL-aTetheredBrood-26 TOOL-aTetheredBrood-27 TOOL-aTetheredBrood-28 TOOL-aTetheredBrood-29 TOOL-aTetheredBrood-30 TOOL-aTetheredBrood-31 TOOL-aTetheredBrood-32 TOOL-aTetheredBrood-33 TOOL-aTetheredBrood-34 TOOL-aTetheredBrood-35 TOOL-aTetheredBrood-36 TOOL-aTetheredBrood-37
@@ -93,19 +93,20 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aT
 | [TOOL-aTetheredBrood-22 — unit 21's moved-start and refused-start branches each have a row that fails without them, and the ended-row rule names the Windows read it holds for](spec/2026-11-27-spec-TOOL-aTetheredBrood-22.md) | 13 | 1 | CLOSED | rev-1 | 2026-11-27 |
 | [TOOL-aTetheredBrood-23 — the nohup shape judges the member its exec handed on to](spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md) | 14 | 1 | CLOSED | rev-2 | 2026-11-27 |
 | [TOOL-aTetheredBrood-24 — an empty hand is not re-taken, and every guard, filter and bound of the re-take has a row that fails without it](spec/2026-11-27-spec-TOOL-aTetheredBrood-24.md) | 15 | 1 | CLOSED | rev-1 | 2026-11-27 |
+| [TOOL-aTetheredBrood-40 — who sends SIGHUP to the Git Bash identity read inside the full bar](spec/2026-11-28-spec-TOOL-aTetheredBrood-40.md) | 15 | 1 | CLOSED | rev-1 | 2026-11-29 |
 | [TOOL-aTetheredBrood-42 — each run of the leak shapes pool makes a top directory of its own](spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md) | 16 | 1 | CLOSED | rev-1 | 2026-11-28 |
 | [TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread](spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md) | 17 | 2 | CLOSED | rev-2 | 2026-11-28 |
 | [TOOL-aTetheredBrood-43 — a resumed start that dies before its first row keeps its resume point, and the count refusal prints the figures its check compares](spec/2026-11-28-spec-TOOL-aTetheredBrood-43.md) | 18 | 1 | CLOSED | rev-1 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 164 bound to this build, across 4 record folder(s).
+Records: 167 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
 Ids no `spec-audit` record has ever named: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
-TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-41 TOOL-aTetheredBrood-42 TOOL-aTetheredBrood-43.
+TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-40 TOOL-aTetheredBrood-41 TOOL-aTetheredBrood-42 TOOL-aTetheredBrood-43.
 
-Ids whose spec moved past its audited revision: none — 0 of 21 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 22 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -126,7 +127,7 @@ Ids whose spec moved past its audited revision: none — 0 of 21 unit id(s) carr
 | 12 | `TOOL-aTetheredBrood-21` | no |
 | 13 | `TOOL-aTetheredBrood-22` | no |
 | 14 | `TOOL-aTetheredBrood-23` | no |
-| 15 | `TOOL-aTetheredBrood-24` | no |
+| 15 | `TOOL-aTetheredBrood-24`, `TOOL-aTetheredBrood-40` | no |
 | 16 | `TOOL-aTetheredBrood-42` | no |
 | 17 | `TOOL-aTetheredBrood-41` | no |
 | 18 | `TOOL-aTetheredBrood-43` | no |
@@ -145,12 +146,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-28-prompt-TOOL-aTetheredBrood-43-owner-override.md`, `2026-11-28-prompt-TOOL-aTetheredBrood-43-brief.md` and 64 more under prompts/ |
+| briefs | `2026-11-29-prompt-TOOL-aTetheredBrood-40-spec-brief.md`, `2026-11-29-prompt-TOOL-aTetheredBrood-40-1-spec-writer.md` and 66 more under prompts/ |
 | reviews | `2026-11-28-review-TOOL-aTetheredBrood-41-42-diff-round1.md` (CLEAN WITH FIXES), `2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | change | `2026-11-28-build-TOOL-aTetheredBrood-43-change-2.md`, `2026-11-28-build-TOOL-aTetheredBrood-43-change-1.md` |
 | red-fix | `2026-11-27-build-TOOL-aTetheredBrood-21-red-fix-9.md`, `2026-11-26-build-TOOL-aTetheredBrood-8-red-fix-5.md` and 7 more under build/ |
 | disposition | `2026-11-27-build-TOOL-aTetheredBrood-1-disposition-2.md`, `2026-11-25-build-TOOL-aTetheredBrood-1-disposition-1.md` |
-| widen | `2026-11-28-build-TOOL-aTetheredBrood-42-widen-15.md`, `2026-11-28-build-TOOL-aTetheredBrood-41-widen-14.md` and 13 more under build/ |
+| widen | `2026-11-29-build-TOOL-aTetheredBrood-43-widen-16.md`, `2026-11-28-build-TOOL-aTetheredBrood-42-widen-15.md` and 14 more under build/ |
 | leg-tail | `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-9.md`, `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-17.md` and 15 more under build/ |
 | flake | `2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md`, `2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md` and 1 more under build/ |
 | research | `2026-11-28-build-TOOL-aTetheredBrood-40-targets.py`, `2026-11-28-build-TOOL-aTetheredBrood-40-probe.py` and 15 more under build/ |

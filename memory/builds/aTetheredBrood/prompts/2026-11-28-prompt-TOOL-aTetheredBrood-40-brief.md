@@ -1,6 +1,7 @@
 # Brief — TOOL-aTetheredBrood-40: who sends SIGHUP to the Git Bash identity read inside the full bar
 
 **Serves:** research TOOL-aTetheredBrood-40
+**Caused-by:** TOOL-aTetheredBrood-40
 
 ## Owner confirmation
 

@@ -1,6 +1,7 @@
 # Brief — TOOL-aTetheredBrood-41: a Git Bash read that dies part-way resumes after its last whole record
 
 **Serves:** research TOOL-aTetheredBrood-41
+**Caused-by:** TOOL-aTetheredBrood-41
 
 ## The prompt
 
