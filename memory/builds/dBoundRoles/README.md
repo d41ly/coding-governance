@@ -178,7 +178,7 @@ ids TOOL-dBoundRoles-100 TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 TOOL-dBoundRo
 | [TOOL-dBoundRoles-96 — the policy guard takes the key from the landed file alone, and the security review's other items](spec/2026-11-25-spec-TOOL-dBoundRoles-96.md) | 49 | 2 | CLOSED | rev-1 | 2026-11-25 |
 <!-- /gen:build-units -->
 
-Records: 629 bound to this build, across 4 record folder(s).
+Records: 630 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -296,7 +296,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | change | `2026-11-22-build-TOOL-dBoundRoles-6-change-5.md`, `2026-11-22-build-TOOL-dBoundRoles-16-change-4.md` and 3 more under build/ |
 | red-fix | `2026-11-29-build-TOOL-dBoundRoles-5-red-fix-60.md`, `2026-11-29-build-TOOL-dBoundRoles-5-red-fix-59.md` and 60 more under build/ |
 | disposition | `2026-11-29-build-TOOL-dBoundRoles-96-disposition-7.md`, `2026-11-28-build-TOOL-dBoundRoles-93-disposition-6.md` and 5 more under build/ |
-| widen | `2026-11-29-build-TOOL-dBoundRoles-1-widen-24.md`, `2026-11-25-build-TOOL-dBoundRoles-96-widen-23.md` and 22 more under build/ |
+| widen | `2026-11-29-build-TOOL-dBoundRoles-11-widen-24.md`, `2026-11-29-build-TOOL-dBoundRoles-1-widen-24.md` and 23 more under build/ |
 | research | `2026-10-26-build-TOOL-dBoundRoles-65-round7-fix-return.md`, `2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md` and 14 more under build/ |
 | logs | `2026-11-29-build-TOOL-dBoundRoles-96-3-main-loop-state.md`, `2026-11-25-build-TOOL-dBoundRoles-96-2-main-loop-state.md` and 110 more under build/ |
 | open asks | `BACKLOG.md`, 17 open |
