@@ -90,8 +90,8 @@ tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	wi
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/process-monitor/adopt-process-monitor.sh	274	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/process-monitor/adopt-process-monitor.test.sh	347	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/push-main.sh	1604	3a1f4ba1d8b4dbed164c6c2dc705d6f1bb1d98be	widened:2026-11-25-build-TOOL-dTotalRecall-115-widen-28
-tools/push-main.test.sh	1702	08a895a66feb42430e5d6ec87f1571c34d3a9a59	widened:2026-11-25-build-TOOL-dTotalRecall-114-widen-22
+tools/push-main.sh	1605	e1ce188552b794eb307f043c7c103147481505a9	widened:2026-11-28-build-TOOL-aAnsweredPark-7-widen-1
+tools/push-main.test.sh	1718	e1ce188552b794eb307f043c7c103147481505a9	widened:2026-11-28-build-TOOL-aAnsweredPark-7-widen-16
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	283	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.test.sh	849	08a895a66feb42430e5d6ec87f1571c34d3a9a59	widened:2026-11-25-build-TOOL-dTotalRecall-114-widen-22
