@@ -23,6 +23,7 @@
 | [2026-11-28-build-TOOL-aAnsweredPark-7-widen-7.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-7.md) | widen | — |
 | [2026-11-28-build-TOOL-aAnsweredPark-7-widen-8.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-8.md) | widen | — |
 | [2026-11-28-build-TOOL-aAnsweredPark-7-widen-9.md](../build/2026-11-28-build-TOOL-aAnsweredPark-7-widen-9.md) | widen | — |
+| [2026-11-29-build-TOOL-aAnsweredPark-7-override-1.md](../build/2026-11-29-build-TOOL-aAnsweredPark-7-override-1.md) | override | — |
 | [2026-11-28-prompt-TOOL-aAnsweredPark-7-brief.md](../prompts/2026-11-28-prompt-TOOL-aAnsweredPark-7-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
