@@ -43,14 +43,14 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 2 unit(s) · node a · opened 2026-11-28 · streams tooling
+**Build status:** CLOSED · 2 unit(s) · node a · opened 2026-11-28 · streams tooling
 ids TOOL-aDeferredReader-1 TOOL-aDeferredReader-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | CLOSED | rev-6 | 2026-11-28 |
-| [TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails](spec/2026-11-28-spec-TOOL-aDeferredReader-2.md) | 2 | 1 | INPROGRESS | rev-2 | 2026-11-28 |
+| [TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails](spec/2026-11-28-spec-TOOL-aDeferredReader-2.md) | 2 | 1 | CLOSED | rev-2 | 2026-11-29 |
 <!-- /gen:build-units -->
 
 Records: 25 bound to this build, across 4 record folder(s).
