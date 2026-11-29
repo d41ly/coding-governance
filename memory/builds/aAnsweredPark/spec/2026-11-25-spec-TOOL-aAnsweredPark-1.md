@@ -12,7 +12,7 @@
 | [2026-11-25-prompt-TOOL-aAnsweredPark-1-brief.md](../prompts/2026-11-25-prompt-TOOL-aAnsweredPark-1-brief.md) | research | — |
 | [2026-11-25-prompt-TOOL-aAnsweredPark-1-divergence.md](../prompts/2026-11-25-prompt-TOOL-aAnsweredPark-1-divergence.md) | research | — |
 | [2026-11-25-review-TOOL-aAnsweredPark-1-closing-diff-round1.md](../reviews/2026-11-25-review-TOOL-aAnsweredPark-1-closing-diff-round1.md) | diff-review | — |
-| [2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md](../../dBoundRoles/reviews/2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md) | diff-review | TOOL-dBoundRoles-96 TOOL-dBoundRoles-95 TOOL-dBoundRoles-97 TOOL-dBoundRoles-77 TOOL-dTotalRecall-5 TOOL-dTotalRecall-9 TOOL-aIndexedAnchor-1 TOOL-aAnsweredPark-5 |
+| [2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md](../../dBoundRoles/reviews/2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md) | diff-review | TOOL-dBoundRoles-96 TOOL-dBoundRoles-95 TOOL-dTotalRecall-5 TOOL-dTotalRecall-9 TOOL-aIndexedAnchor-1 TOOL-aAnsweredPark-5 |
 
 <!-- /gen:spec-records -->
 

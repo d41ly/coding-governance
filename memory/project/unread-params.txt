@@ -123,3 +123,8 @@ tools/policy/policy.py	read_file_value	build	1	d4f64934ca1b987434214ea8412f2f195
 tools/policy/policy.py	read_preset_value	build	1	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-6
 tools/policy/policy.py	read_preset_value	row	1	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-6
 tools/policy/policy.py	read_scenario_value	table	1	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-6
+tools/govkit/steps/house_overlays_to_instructions.py	cmd_down	prefix	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-19-widen-49
+tools/govkit/steps/reviewer_merge.py	cmd_down	prefix	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-18-widen-50
+tools/govkit/upgrade_steps.py	render_policy_unset	text	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-18-widen-50
+tools/govkit/steps/spawn_guard_pack.py	cmd_down	prefix	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-51
+tools/policy/check_policy.py	check_case	hook	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-51

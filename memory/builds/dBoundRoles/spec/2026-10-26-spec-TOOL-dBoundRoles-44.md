@@ -17,6 +17,7 @@
 | [2026-11-23-build-TOOL-dBoundRoles-44-1-main-loop-decision.md](../build/2026-11-23-build-TOOL-dBoundRoles-44-1-main-loop-decision.md) | journal | — |
 | [2026-11-23-build-TOOL-dBoundRoles-44-deviation-443.md](../build/2026-11-23-build-TOOL-dBoundRoles-44-deviation-443.md) | deviation | — |
 | [2026-11-23-build-TOOL-dBoundRoles-44-widen-13.md](../build/2026-11-23-build-TOOL-dBoundRoles-44-widen-13.md) | widen | — |
+| [2026-11-30-build-TOOL-dBoundRoles-44-widen-37.md](../build/2026-11-30-build-TOOL-dBoundRoles-44-widen-37.md) | widen | — |
 | [2026-11-22-prompt-TOOL-dBoundRoles-20-spec-tokens-d-brief.md](../prompts/2026-11-22-prompt-TOOL-dBoundRoles-20-spec-tokens-d-brief.md) | journal | TOOL-dBoundRoles-20 TOOL-dBoundRoles-19 TOOL-dBoundRoles-18 TOOL-dBoundRoles-25 TOOL-dBoundRoles-43 TOOL-dBoundRoles-50 TOOL-dBoundRoles-58 TOOL-dBoundRoles-60 |
 | [2026-11-22-prompt-TOOL-dBoundRoles-44-build-brief.md](../prompts/2026-11-22-prompt-TOOL-dBoundRoles-44-build-brief.md) | journal | — |
 | [2026-11-22-prompt-TOOL-dBoundRoles-44-fix-1-spec-writer.md](../prompts/2026-11-22-prompt-TOOL-dBoundRoles-44-fix-1-spec-writer.md) | journal | — |
