@@ -9,22 +9,22 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-asks-at-landing: TOOL-dBoundRoles-27=DEFERRED TOOL-dBoundRoles-28=OPEN TOOL-dBoundRoles-29=DEFERRED TOOL-dBoundRoles-30=OPEN TOOL-dBoundRoles-31=OPEN TOOL-dBoundRoles-32=OPEN TOOL-dBoundRoles-33=DEFERRED TOOL-dBoundRoles-34=OPEN TOOL-dBoundRoles-35=OPEN TOOL-dBoundRoles-36=OPEN TOOL-dBoundRoles-70=OPEN TOOL-dBoundRoles-71=OPEN TOOL-dBoundRoles-72=OPEN TOOL-dBoundRoles-73=OPEN TOOL-dBoundRoles-74=OPEN TOOL-dBoundRoles-75=OPEN TOOL-dBoundRoles-76=OPEN TOOL-dBoundRoles-77=OPEN TOOL-dBoundRoles-78=OPEN TOOL-dBoundRoles-79=OPEN TOOL-dBoundRoles-80=OPEN
-units-at-landing: TOOL-dBoundRoles-14 TOOL-dBoundRoles-2 TOOL-dBoundRoles-1 TOOL-dBoundRoles-21 TOOL-dBoundRoles-37 TOOL-dBoundRoles-22 TOOL-dBoundRoles-49 TOOL-dBoundRoles-16 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-15 TOOL-dBoundRoles-17 TOOL-dBoundRoles-6 TOOL-dBoundRoles-13 TOOL-dBoundRoles-3 TOOL-dBoundRoles-38 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-48 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-7 TOOL-dBoundRoles-5 TOOL-dBoundRoles-10 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-4 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-12 TOOL-dBoundRoles-41 TOOL-dBoundRoles-11 TOOL-dBoundRoles-47 TOOL-dBoundRoles-26 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-20 TOOL-dBoundRoles-59 TOOL-dBoundRoles-19 TOOL-dBoundRoles-61 TOOL-dBoundRoles-18 TOOL-dBoundRoles-25 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-60 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69
+asks-at-landing: TOOL-dBoundRoles-27=CLOSED TOOL-dBoundRoles-28=OPEN TOOL-dBoundRoles-29=OPEN TOOL-dBoundRoles-30=OPEN TOOL-dBoundRoles-31=OPEN TOOL-dBoundRoles-32=OPEN TOOL-dBoundRoles-33=OPEN TOOL-dBoundRoles-34=OPEN TOOL-dBoundRoles-35=OPEN TOOL-dBoundRoles-36=OPEN TOOL-dBoundRoles-70=DEFERRED TOOL-dBoundRoles-71=DEFERRED TOOL-dBoundRoles-72=DEFERRED TOOL-dBoundRoles-73=DEFERRED TOOL-dBoundRoles-74=CLOSED TOOL-dBoundRoles-75=DEFERRED TOOL-dBoundRoles-76=CLOSED TOOL-dBoundRoles-77=CLOSED TOOL-dBoundRoles-78=CLOSED TOOL-dBoundRoles-79=CLOSED TOOL-dBoundRoles-80=CLOSED TOOL-dBoundRoles-94=OPEN TOOL-dBoundRoles-97=OPEN TOOL-dBoundRoles-98=OPEN TOOL-dBoundRoles-99=OPEN TOOL-dBoundRoles-100=OPEN TOOL-dBoundRoles-101=OPEN TOOL-dBoundRoles-102=OPEN TOOL-dBoundRoles-103=OPEN
+units-at-landing: TOOL-dBoundRoles-14 TOOL-dBoundRoles-2 TOOL-dBoundRoles-1 TOOL-dBoundRoles-21 TOOL-dBoundRoles-37 TOOL-dBoundRoles-22 TOOL-dBoundRoles-49 TOOL-dBoundRoles-16 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-15 TOOL-dBoundRoles-17 TOOL-dBoundRoles-6 TOOL-dBoundRoles-13 TOOL-dBoundRoles-3 TOOL-dBoundRoles-38 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-48 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-7 TOOL-dBoundRoles-5 TOOL-dBoundRoles-10 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-4 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-12 TOOL-dBoundRoles-41 TOOL-dBoundRoles-11 TOOL-dBoundRoles-47 TOOL-dBoundRoles-26 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-20 TOOL-dBoundRoles-59 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 TOOL-dBoundRoles-19 TOOL-dBoundRoles-61 TOOL-dBoundRoles-18 TOOL-dBoundRoles-25 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-60 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89 TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96
 hold-run: 
-hold-streak: 1 · at 03ef4e6c
+hold-streak: 1 · at c48e1045
 resume-owed: none · owner
-held-at: 2026-11-29T11:51:07Z
-hold-reason: landed on main at 03ef4e6c0 by the owner override "land it with no-verify and close" (override 1 of TOOL-dBoundRoles-96), a fast-forward of f0320427d pushed with the pre-push hook skipped; the run is not recorded LANDED: --close refused the gates-green override (check 83, a bar on HEAD must first read every red leg INHERITED) and --landed refused from VERIFYING (check 31). To finish: one plain bar on HEAD, then --close --override gates-green, then --landed; or the owner rules the run closed as it stands
+held-at: 2026-11-29T13:40:32Z
+hold-reason: the owner ruled the run closed as it stands ("Close as it stands", answering the parked row 2026-11-29T12:36:54Z); the work is on main at 03ef4e6c0 by the owner override "land it with no-verify and close", and this hand-off commit lands there too, so the record settles LANDED (attended)
 hold-until: owner
-hold-code: host-owner-action
+hold-code: owner-decision
 held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: 03ef4e6c01fff8b5cb3336eff5187355b2ca6572 · park · 0 touching
+refreshed-at: 03ef4e6c01fff8b5cb3336eff5187355b2ca6572 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 18c94954f8a64509d96adfc43c2d0a27e23ad941
-phase: VERIFYING
+witness: c48e1045d93b331e080dadea7f9ce85ef8658363
+phase: HELD
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/unattended-dboundroles-62c3df
@@ -683,3 +683,7 @@ base: 8b8b1374c4fc89be2ae3a5aae88dafd74e6acd8e
 2026-11-29T12:28:48Z resume · item dBoundRoles · reason held · keepalive 7b6c3ed4 · manual
 
 2026-11-29T12:36:54Z decision · item how the run closes after its owner-override landing at 03ef4e6c0: one more plain bar on HEAD, then --close with gates-green overridden and --landed; or closed as it stands, handed off and settled · reason no delegated resolver: the driver refuses a gates-green override until a finished bar reads every red leg INHERITED (check 83), and closing without that bar is the owner's ruling, never the run's
+
+2026-11-29T13:43:12Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dBoundRoles && bash tools/push-main.sh --land --slug dBoundRoles && bash tools/unattended/unattended.sh --settle dBoundRoles
+
+2026-11-29T13:43:13Z hold · item owner-decision · reason until owner · reaped 7b6c3ed4 · resume none(owner)
