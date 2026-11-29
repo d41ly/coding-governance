@@ -4423,8 +4423,8 @@ def run_reader_carried(name):
 def run_reader_deferred(name):
     """`check_reader_coverage` over `carried-landed` built per RC_DEFERRED sub-case, printing
     `case <name>: red|green` (TOOL-aDeferredReader-1 S3): each grades RC_KEY; a disposed sub-case has
-    no finding and prints the disposition naming unit 2's spec, the others hold the one no-reader
-    finding and print no disposition. `carrier-mixed` separates `all` from `any`, `carrier-inprogress`
+    no finding and prints the disposition naming the carriers its `RC_DEFERRED` entry lists, the
+    others hold the one no-reader finding and print no disposition. `carrier-mixed` separates `all` from `any`, `carrier-inprogress`
     reading the token from ignoring it. A sub-case's plant is written in the working tree after the
     push, and `git add`-ed where staged, so the landed revision never holds it. A disposed sub-case is
     judged by one line of stdout equal to the disposition naming its carriers in the order the

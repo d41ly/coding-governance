@@ -120,7 +120,11 @@ The two HEADs bit aDeferredReader at its closing diff review, round 1, as item M
 checker in the built one, and wanted only the `reader coverage` lines to differ. Each run graded its
 own checkout's HEAD, so the `arm_summaries` line differed as well and the criterion could not pass as
 written. Its spec closed frozen, so `TOOL-aDeferredReader-2` re-observed it with both checkers
-reading one repository.
+reading one repository. That re-observation's `arm_summaries` red-when tripped: `arm_summaries`
+resolves its compare base from the kit root, so the base checker still read its own checkout's HEAD
+and printed `(origin/main tip)` where the built run printed `(merge-base of HEAD and origin/main)`.
+Rev-3 of its spec excluded the `arm_summaries` line by name, left to the `kit-root-threaded`
+follow-up.
 
 ## The fix
 
@@ -157,9 +161,12 @@ and never stands in for it.
 A criterion that quotes a tool's error text or exit status cites the line of that tool that emits it
 at the spec's base, or the scope item that adds it.
 
-A criterion comparing a base run with a built run names what each run resolves HEAD to, or runs both
-checkers against one HEAD, the base checker pointed at the built repository. It compares only the
-lines the unit moves, and says which lines it does not compare.
+A criterion comparing a base run with a built run names what each run resolves HEAD to. Pointing
+the base checker at the built repository fixes only the lines derived from the repository. A line
+derived from the kit root, such as `arm_summaries`' compare base
+(`tools/policy/check_policy.py@24351f3a:510`), still resolves the checker's own checkout. So the
+criterion excludes such a line by name, or runs both checkers from one checkout. It compares only
+the lines the unit moves, and says which lines it does not compare.
 
 ## Related
 
