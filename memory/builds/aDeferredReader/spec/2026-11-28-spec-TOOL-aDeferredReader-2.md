@@ -6,8 +6,10 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-28-build-TOOL-aDeferredReader-2-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aDeferredReader-2-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-2-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-2-2-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-2-spec-writer.md) | log | — |
+| [2026-11-28-prompt-TOOL-aDeferredReader-2-3-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-3-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-2-brief.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-brief.md) | research | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md) | research | — |
 

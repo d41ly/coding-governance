@@ -53,7 +53,7 @@ ids TOOL-aDeferredReader-1 TOOL-aDeferredReader-2
 | [TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails](spec/2026-11-28-spec-TOOL-aDeferredReader-2.md) | 2 | 1 | INPROGRESS | rev-2 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 23 bound to this build, across 4 record folder(s).
+Records: 25 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,8 +82,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md`, `2026-11-28-prompt-TOOL-aDeferredReader-2-brief.md` and 19 more under prompts/ |
+| briefs | `2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md`, `2026-11-28-prompt-TOOL-aDeferredReader-2-brief.md` and 20 more under prompts/ |
 | reviews | `2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| logs | `2026-11-28-build-TOOL-aDeferredReader-1-1-acceptance-ledger.md` |
+| logs | `2026-11-28-build-TOOL-aDeferredReader-2-1-acceptance-ledger.md`, `2026-11-28-build-TOOL-aDeferredReader-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aDeferredReader/card` |
 <!-- /gen:build-routes -->
