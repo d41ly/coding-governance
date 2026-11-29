@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+gates-run: unattended-179594296801055027549-3621068 115895f7
 landed-by: attended
 landed-derived: bf1a7134071cbac5ff5e33c3ba40f9cfffef9e3c bf1a7134071cbac5ff5e33c3ba40f9cfffef9e3c
 asks-at-landing: TOOL-dBoundRoles-27=CLOSED TOOL-dBoundRoles-28=OPEN TOOL-dBoundRoles-29=OPEN TOOL-dBoundRoles-30=OPEN TOOL-dBoundRoles-31=OPEN TOOL-dBoundRoles-32=OPEN TOOL-dBoundRoles-33=OPEN TOOL-dBoundRoles-34=OPEN TOOL-dBoundRoles-35=OPEN TOOL-dBoundRoles-36=OPEN TOOL-dBoundRoles-70=DEFERRED TOOL-dBoundRoles-71=DEFERRED TOOL-dBoundRoles-72=DEFERRED TOOL-dBoundRoles-73=DEFERRED TOOL-dBoundRoles-74=CLOSED TOOL-dBoundRoles-75=DEFERRED TOOL-dBoundRoles-76=CLOSED TOOL-dBoundRoles-77=CLOSED TOOL-dBoundRoles-78=CLOSED TOOL-dBoundRoles-79=CLOSED TOOL-dBoundRoles-80=CLOSED TOOL-dBoundRoles-94=OPEN TOOL-dBoundRoles-97=OPEN TOOL-dBoundRoles-98=OPEN TOOL-dBoundRoles-99=OPEN TOOL-dBoundRoles-100=OPEN TOOL-dBoundRoles-101=OPEN TOOL-dBoundRoles-102=OPEN TOOL-dBoundRoles-103=OPEN
@@ -26,7 +27,7 @@ keepalive-reaped: yes
 refreshed-at: 03ef4e6c01fff8b5cb3336eff5187355b2ca6572 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: bf1a7134071cbac5ff5e33c3ba40f9cfffef9e3c
-phase: LANDED
+phase: LANDING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/unattended-dboundroles-62c3df
