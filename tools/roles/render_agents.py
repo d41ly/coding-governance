@@ -43,8 +43,8 @@ them). Everything is rendered in memory first, so a role, overlay or
 rule tag that fails to resolve writes nothing.
 
 THE COMPOSITION (TOOL-dBoundRoles-20 S3). The roles and the workflow entries are the composition of gov's
-with the overlay's `[[role]]` and `[[workflow]]` rows at HEAD, `roles_lib.compose_roles` and
-`compose_workflows`; a refused composition refuses the render. A repository row is listed in the index
+with the overlay's `[[role]]` and `[[workflow]]` rows at HEAD, `roles_lib.build_roles` and
+`build_workflows`; a refused composition refuses the render. A repository row is listed in the index
 with `origin: repository` and renders no agent type, since it carries no body, one note naming it.
 
 OWNERSHIP. The renderer owns the agent types its catalogue names plus every name the on-disk index
@@ -158,10 +158,10 @@ def derive_tool_root(script_dir):
 
 def load_catalogue(kit_dir, target_root):
     """The roles, the workflow table, MEMORY_ROOT and the parsed governing doc, through the library: the
-    roles and the entries as `roles_lib.compose_roles` and `compose_workflows` compose gov's with the
+    roles and the entries as `roles_lib.build_roles` and `build_workflows` compose gov's with the
     overlay's rows at HEAD (TOOL-dBoundRoles-20 S3), a refused composition a RolesError naming each line."""
-    roles, said, refused = lib.compose_roles(target_root, "HEAD", kit_dir)
-    workflows, wsaid, wrefused = lib.compose_workflows(target_root, "HEAD", kit_dir)
+    roles, said, refused = lib.build_roles(target_root, "HEAD", kit_dir)
+    workflows, wsaid, wrefused = lib.build_workflows(target_root, "HEAD", kit_dir)
     if refused or wrefused:
         raise lib.RolesError("\n".join(["the composition is refused:"] + refused + wrefused))
     if not roles:
