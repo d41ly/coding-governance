@@ -48,7 +48,7 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-11-28 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-11-28 · streams tooling
 ids TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 TOOL-aDeferredReader-3
 
 <!-- gen:build-units -->
@@ -56,7 +56,7 @@ ids TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 TOOL-aDeferredReader-3
 |---|---|---|---|---|---|
 | [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | CLOSED | rev-6 | 2026-11-28 |
 | [TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails](spec/2026-11-28-spec-TOOL-aDeferredReader-2.md) | 2 | 1 | CLOSED | rev-3 | 2026-11-29 |
-| [TOOL-aDeferredReader-3 — reader coverage follows a key passed by a JS module constant, a Python name bound to a literal or a joined literal, or a `for` over a tuple of literals](spec/2026-11-29-spec-TOOL-aDeferredReader-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-11-29 |
+| [TOOL-aDeferredReader-3 — reader coverage follows a key passed by a JS module constant, a Python name bound to a literal or a joined literal, or a `for` over a tuple of literals](spec/2026-11-29-spec-TOOL-aDeferredReader-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-11-29 |
 <!-- /gen:build-units -->
 
 Records: 32 bound to this build, across 4 record folder(s).
