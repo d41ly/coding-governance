@@ -1932,12 +1932,12 @@ def test_a_dead_read_resumes_after_its_last_whole_row():
                         k, d, w = (line.split(" ", 2) + ["", ""])[:3]
                         by.setdefault(int(k), []).append((d, w))
 
-                def present(rows):
+                def check_present(rows):
                     return isinstance(got, dict) and all(int(w) in got for _d, w in rows if w.isdigit())
 
                 answer = bool(got) if isinstance(got, dict) else got
                 if row == "none":
-                    seen.append((n, answer, present(by.get(1, []))))
+                    seen.append((n, answer, check_present(by.get(1, []))))
                 elif row == "once":
                     first, second = by.get(1, []), by.get(2, [])
                     died = first[2] if len(first) > 2 else ("", "")
@@ -1945,13 +1945,13 @@ def test_a_dead_read_resumes_after_its_last_whole_row():
                     seen.append((n, (ident["count"], ident["session"], ident["owner_pid"], ident["launchers"],
                                      ident["msys_pid"]) if ident else answer,
                                  bool(second) and all(d > died[0] for d, _w in second),
-                                 present(first[:2] + second)))
+                                 check_present(first[:2] + second)))
                     want_pid = int(died[0][len("/proc/"):]) if died[0][len("/proc/"):].isdigit() else None
                 elif row == "pretrap":
                     first, third = by.get(1, []), by.get(3, [])
                     died = first[2] if len(first) > 2 else ("", "")
                     seen.append((n, by.get(2, []), bool(third) and all(d > died[0] for d, _w in third),
-                                 present(first[:2] + third)))
+                                 check_present(first[:2] + third)))
                 else:
                     on = all(len(by.get(k, [])) == 3 for k in range(1, n + 1)) and len(by) == n and all(
                         d > by[k - 1][2][0] for k in range(2, n + 1) for d, _w in by[k])
