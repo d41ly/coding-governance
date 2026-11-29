@@ -634,7 +634,7 @@ layer = "layer.runtime"
 home = ["<git-common-dir>/agent-cap/*"]
 id-rule = ""
 schema = { form = "generated", fields = [] }
-writer = "agent-cap.js"
+writer = "scratch-guard.js"
 readers = []
 readers-none = "a cache or a mechanic is read by its own writer, never filled into a work order"
 lifecycle = "out"
@@ -862,6 +862,20 @@ home = ["<git-common-dir>/procmon/*"]
 id-rule = ""
 schema = { form = "generated", fields = [] }
 writer = "tether.py"
+readers = []
+readers-none = "a cache or a mechanic is read by its own writer, never filled into a work order"
+lifecycle = "out"
+check = "record-kinds"
+purpose = { pending = "TOOL-dTotalRecall-110" }
+
+[[record-kind]]
+name = "lander-marker"
+tag = "record.lander-marker"
+layer = "layer.flow"
+home = ["<git-common-dir>/push-main-active"]
+id-rule = ""
+schema = { form = "generated", fields = [] }
+writer = "push-main.sh"
 readers = []
 readers-none = "a cache or a mechanic is read by its own writer, never filled into a work order"
 lifecycle = "out"

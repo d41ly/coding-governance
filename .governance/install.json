@@ -743,12 +743,6 @@
       "source": "tools/settings-merge.py"
     },
     {
-      "path": "tools/hooks/agent-cap.js",
-      "kit": "agent-cap",
-      "role": "engine",
-      "source": "tools/hooks/agent-cap.js"
-    },
-    {
       "path": "tools/hooks/kit.toml",
       "kit": "agent-cap",
       "role": "engine",
@@ -1271,204 +1265,6 @@
       "source": "tools/govkit/registry.toml"
     },
     {
-      "path": "tools/roles/README.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/README.md"
-    },
-    {
-      "path": "tools/roles/SKILL.template.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/SKILL.template.md"
-    },
-    {
-      "path": "tools/roles/adopt-roles.sh",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/adopt-roles.sh"
-    },
-    {
-      "path": "tools/roles/agents/gov-builder.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-builder.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-diff-reviewer.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-diff-reviewer.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-orienter.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-orienter.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-researcher.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-researcher.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-reuse-scout.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-reuse-scout.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-session.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-session.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-skeptic.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-skeptic.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-spec-reviewer.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-spec-reviewer.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-spec-writer.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-spec-writer.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-synthesizer.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-synthesizer.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-tester.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-tester.agent.md"
-    },
-    {
-      "path": "tools/roles/check_roles.py",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/check_roles.py"
-    },
-    {
-      "path": "tools/roles/handoff.py",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/handoff.py"
-    },
-    {
-      "path": "tools/roles/kit.toml",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/kit.toml"
-    },
-    {
-      "path": "tools/roles/render_agents.py",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/render_agents.py"
-    },
-    {
-      "path": "tools/roles/roles_lib.py",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/roles_lib.py"
-    },
-    {
-      "path": "tools/roles/templates/work-order.template.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/templates/work-order.template.md"
-    },
-    {
-      "path": "tools/roles/workflows.toml",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/workflows.toml"
-    },
-    {
-      "path": "tools/roles/house/gov-builder.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-builder.md"
-    },
-    {
-      "path": "tools/roles/house/gov-diff-reviewer.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-diff-reviewer.md"
-    },
-    {
-      "path": "tools/roles/house/gov-orienter.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-orienter.md"
-    },
-    {
-      "path": "tools/roles/house/gov-researcher.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-researcher.md"
-    },
-    {
-      "path": "tools/roles/house/gov-reuse-scout.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-reuse-scout.md"
-    },
-    {
-      "path": "tools/roles/house/gov-session.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-session.md"
-    },
-    {
-      "path": "tools/roles/house/gov-skeptic.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-skeptic.md"
-    },
-    {
-      "path": "tools/roles/house/gov-spec-reviewer.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-spec-reviewer.md"
-    },
-    {
-      "path": "tools/roles/house/gov-spec-writer.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-spec-writer.md"
-    },
-    {
-      "path": "tools/roles/house/gov-synthesizer.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-synthesizer.md"
-    },
-    {
-      "path": "tools/roles/house/gov-tester.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-tester.md"
-    },
-    {
-      "path": "tools/roles/house/policy.toml",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/policy.toml"
-    },
-    {
       "path": "tools/memory-recall/README.md",
       "kit": "memory-recall",
       "role": "engine",
@@ -1655,6 +1451,12 @@
       "source": "tools/workflows/review_replay.py"
     },
     {
+      "path": "tools/review-harness/script-views.js",
+      "kit": "review-harness",
+      "role": "engine",
+      "source": "tools/workflows/script-views.js"
+    },
+    {
       "path": "tools/review-harness/spec-audit-optin.fragment.json",
       "kit": "review-harness",
       "role": "engine",
@@ -1683,6 +1485,198 @@
       "kit": "review-harness",
       "role": "engine",
       "source": "tools/workflows/unattended-unit.js"
+    },
+    {
+      "path": "tools/roles/README.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/README.md"
+    },
+    {
+      "path": "tools/roles/SKILL.template.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/SKILL.template.md"
+    },
+    {
+      "path": "tools/roles/adopt-roles.sh",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/adopt-roles.sh"
+    },
+    {
+      "path": "tools/roles/agents/gov-architect.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-architect.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-builder.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-builder.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-orienter.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-orienter.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-planner.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-planner.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-prompt-writer.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-prompt-writer.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-researcher.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-researcher.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-reuse-scout.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-reuse-scout.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-reviewer.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-reviewer.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-session.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-session.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-skeptic.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-skeptic.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-spec-writer.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-spec-writer.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-synthesizer.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-synthesizer.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-tester.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-tester.agent.md"
+    },
+    {
+      "path": "tools/roles/check_roles.py",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/check_roles.py"
+    },
+    {
+      "path": "tools/roles/handoff.py",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/handoff.py"
+    },
+    {
+      "path": "tools/roles/instructions.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/instructions.toml"
+    },
+    {
+      "path": "tools/roles/kit.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/kit.toml"
+    },
+    {
+      "path": "tools/roles/render_agents.py",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/render_agents.py"
+    },
+    {
+      "path": "tools/roles/return-check.fragment.json",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/return-check.fragment.json"
+    },
+    {
+      "path": "tools/roles/return-check.sh",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/return-check.sh"
+    },
+    {
+      "path": "tools/roles/role-row-schema.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/role-row-schema.toml"
+    },
+    {
+      "path": "tools/roles/role-schema.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/role-schema.toml"
+    },
+    {
+      "path": "tools/roles/roles_lib.py",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/roles_lib.py"
+    },
+    {
+      "path": "tools/roles/spawn-guard.fragment.json",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/spawn-guard.fragment.json"
+    },
+    {
+      "path": "tools/roles/spawn-guard.js",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/spawn-guard.js"
+    },
+    {
+      "path": "tools/roles/templates/work-order.template.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/templates/work-order.template.md"
+    },
+    {
+      "path": "tools/roles/workflow-schema.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/workflow-schema.toml"
+    },
+    {
+      "path": "tools/roles/workflows.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/workflows.toml"
+    },
+    {
+      "path": "tools/roles/house/policy.toml",
+      "kit": "roles",
+      "role": "seed",
+      "source": "tools/roles/house/policy.toml"
     },
     {
       "path": "tools/unattended/.unattended.conf.example",
@@ -2117,6 +2111,16 @@
       "via": "witness"
     },
     {
+      "id": "roles/house-overlays-to-instructions",
+      "introduced": null,
+      "state": "applied"
+    },
+    {
+      "id": "agent-cap/spawn-guard-to-roles-pack",
+      "introduced": null,
+      "state": "applied"
+    },
+    {
       "id": "memory-tree/serves-journal-read-as-log",
       "introduced": null,
       "state": "applied",
@@ -2130,6 +2134,12 @@
     },
     {
       "id": "memory-tree/legacy-anchors-retag",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "roles/reviewers-to-gov-reviewer",
       "introduced": null,
       "state": "applied",
       "via": "witness"

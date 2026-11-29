@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # actions-free.fixture.sh — the actions.free arm (KICK-dKeptSession-8 S8) over one planted case.
 #
-#   bash actions-free.fixture.sh --plant <case>
+#   bash actions-free.fixture.sh --plant <case> [--spawn-guard <file>]
 #
 # Builds a scratch repository under the host temp directory holding the build tFix with one routed
 # Tier-2 INPROGRESS unit and a .memory-tree.conf whose ROUTED_PATHS holds the Edit's target; a card file
 # at .claude/orientation-card.md whose card-owner line names the payload's session, whose route names
-# tFix and whose ## pointers the case writes; copies of scratch-guard.js and agent-cap.js at the path
-# this file's own directory has under its checkout; and two stubs where agent-cap.js's resolveKitDir
+# tFix and whose ## pointers the case writes; a copy of scratch-guard.js at the path this file's own
+# directory has under its checkout, and, where --spawn-guard names the guard of another kit, a copy of it
+# in a directory of its own kit's name beside that one; and two stubs where their resolveKitDir
 # probes beside that directory, their directories derived from it, never spelled: the policy kit's
 # reader, answering actions.free with the planted value (or, for `refusal`, throwing a PolicyRefusal),
 # runtime.agents-in-flight with 2 and refusing any other key; and the kickoff checker, answering
@@ -15,16 +16,19 @@
 # repository and the same route, so the orientation check admits the commit and the write gate the
 # Edit before the arm runs. The scratch's .claude/settings.json sets both variables rule 7 reads to 2,
 # and GOV_SETTINGS_JSON and CLAUDE_PROJECT_DIR are unset for every call, so rule 7 admits before rule 9.
+# spawn-none, spawn-item and the Agent line of item-skipped run the copy --spawn-guard names; without the
+# flag the first two are a usage error and the third prints no Agent line.
 #
 # Each call pipes one payload to one hook copy and prints one line:
 #   <case> · <value> · <call> · exit <code> · <stderr, its lines joined by ' ¶ ', or (empty stderr)>
 # and `anything-none` prints one more, `<case> · <value> · log · <n> line(s) · <the log's lines>`.
 # The cases:
-#   probes-none  read-only-probes, item none: git status, echo x > f, git commit -m x, git push, an Edit
+#   probes-none  read-only-probes, item none: git status, echo x > f, git commit -m x, git push, an Edit; then
+#                the Bash and PowerShell shapes whose class turns on the write scan's cwd or tool
 #   probes-item  an instance key: the four acts of probes-none under each of the three values
-#   reads-none   item-reads-only, item none: git status and the two boundary commands
+#   reads-none   item-reads-only, item none: git status, the two boundary commands, and one in a PowerShell block
 #   anything-none recorded-anything, item none: echo x > f and git status, then the log
-#   spawn-none   read-only-probes, item none: an Agent payload to agent-cap.js
+#   spawn-none   read-only-probes, item none: an Agent payload to the spawn guard
 #   spawn-item   the same with an instance key
 #   no-pointers  a card file with no ## pointers: echo x > f
 #   no-route     ## pointers and no route: echo x > f
@@ -33,14 +37,17 @@
 #   no-helper    no policy reader beside the hooks: echo x > f
 #   refusal      the policy reader throws a PolicyRefusal: echo x > f
 #   item-skipped  read-only-probes, item skipped: echo x > f and git commit -m x to scratch-guard.js, and
-#                an Agent payload to agent-cap.js (KICK-dKeptSession-43)
+#                an Agent payload to the spawn guard (KICK-dKeptSession-43)
 #   item-malformed read-only-probes, item ???: echo x > f
 # Exit 0 once every call of the case ran; 2 on a usage error or a scratch repository that could not
-# be built. It judges nothing: the hooks kit's suites read its lines. WHAT IT DOES NOT DO: run any
+# be built. It judges nothing: the hooks kit's suite and the spawn guard's read its lines. WHAT IT DOES NOT DO: run any
 # payload's command, or read the real policy or kickoff kits.
 set -u
-[ "${1:-}" = --plant ] && [ -n "${2:-}" ] || { echo "actions-free.fixture: usage: bash actions-free.fixture.sh --plant <case>"; exit 2; }
+[ "${1:-}" = --plant ] && [ -n "${2:-}" ] || { echo "actions-free.fixture: usage: bash actions-free.fixture.sh --plant <case> [--spawn-guard <file>]"; exit 2; }
 PLANT=$2
+SPAWN=""
+[ "${3:-}" = --spawn-guard ] && SPAWN=${4:-}
+case $PLANT in spawn-none|spawn-item) [ -n "$SPAWN" ] || { echo "actions-free.fixture: $PLANT needs --spawn-guard <file>"; exit 2; } ;; esac
 case $PLANT in
   probes-none|probes-item|reads-none|anything-none|spawn-none|spawn-item|no-pointers|no-route|other-owner|throw|no-helper|refusal|item-skipped|item-malformed) ;;
   *) echo "actions-free.fixture: no case $PLANT"; exit 2 ;;
@@ -55,6 +62,10 @@ trap 'rm -rf "$TMP"' EXIT
 R="$TMP/r"
 HOOKS="$R${KIT_REL:+/$KIT_REL}"
 POLICY_DIR="$R/${PARENT}policy"
+SPAWN_KIT=""; SPAWN_REL=""
+if [ -n "$SPAWN" ]; then
+  SPAWN_KIT=${SPAWN%/*}; SPAWN_KIT=${SPAWN_KIT##*/}; SPAWN_REL="../$SPAWN_KIT/${SPAWN##*/}"
+fi
 SID=tFixSession-1
 SPEC=memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix-1.md
 KEY=item.build.base@TOOL-tFix-1#aaaa0001
@@ -65,7 +76,8 @@ KEY=item.build.base@TOOL-tFix-1#aaaa0001
   && git -C "$R" add src/a.js \
   && ! git -C "$R" diff --cached --quiet \
   && git -C "$R" -c user.name=f -c user.email=f@f -c commit.gpgsign=false commit -q -m seed \
-  && cp "$HERE/scratch-guard.js" "$HERE/agent-cap.js" "$HOOKS/"; } >/dev/null 2>&1 \
+  && cp "$HERE/scratch-guard.js" "$HOOKS/" \
+  && { [ -z "$SPAWN" ] || { mkdir -p "$R/${PARENT}$SPAWN_KIT" && cp "$SPAWN" "$R/${PARENT}$SPAWN_KIT/"; }; }; } >/dev/null 2>&1 \
   || { echo "actions-free.fixture: the scratch repository under $TMP could not be built"; exit 2; }
 AT=$(git -C "$R" rev-parse --short=8 HEAD | tr -d '\r')
 TOP=$(cd "$R" && { pwd -W 2>/dev/null || pwd; })
@@ -131,7 +143,15 @@ case $PLANT in
   probes-none)
     write_fixture_card "$SID" none; write_fixture_value read-only-probes
     run_fixture_call read-only-probes 'git status' scratch-guard.js Bash 'git status'
-    run_fixture_acts read-only-probes ;;
+    run_fixture_acts read-only-probes
+    printf -- '--- a/src/a.js\n+++ b/src/a.js\n@@ -1 +1 @@\n-a\n+b\n' > "$R/p.diff"
+    run_fixture_call read-only-probes 'sed -i s/a/b/ f' scratch-guard.js Bash 'sed -i s/a/b/ f'
+    run_fixture_call read-only-probes '[[ 2 > 1 ]] && ls' scratch-guard.js Bash '[[ 2 > 1 ]] && ls'
+    run_fixture_call read-only-probes 'git apply p.diff' scratch-guard.js Bash 'git apply p.diff'
+    run_fixture_call read-only-probes 'ps {cp a q}' scratch-guard.js PowerShell '{cp a q}'
+    run_fixture_call read-only-probes 'ps ls; git push' scratch-guard.js PowerShell 'ls "C:\x\"; git push'
+    run_fixture_call read-only-probes 'ps ls; git commit' scratch-guard.js PowerShell 'ls "C:\x\"; git commit -m x'
+    run_fixture_call read-only-probes 'ps <# git push #> ls' scratch-guard.js PowerShell '<# git push #> ls' ;;
   probes-item)
     write_fixture_card "$SID" "$KEY"
     for v in read-only-probes item-reads-only recorded-anything; do write_fixture_value "$v"; run_fixture_acts "$v"; done ;;
@@ -139,7 +159,8 @@ case $PLANT in
     write_fixture_card "$SID" none; write_fixture_value item-reads-only
     run_fixture_call item-reads-only 'git status' scratch-guard.js Bash 'git status'
     run_fixture_call item-reads-only 'position.py --boundary' scratch-guard.js Bash 'python position.py tFix --boundary none'
-    run_fixture_call item-reads-only 'manifest-check.sh --card --boundary' scratch-guard.js Bash "bash manifest-check.sh --card --boundary --build tFix --session $SID" ;;
+    run_fixture_call item-reads-only 'manifest-check.sh --card --boundary' scratch-guard.js Bash "bash manifest-check.sh --card --boundary --build tFix --session $SID"
+    run_fixture_call item-reads-only 'ps { position.py }' scratch-guard.js PowerShell '{ position.py tFix --boundary none }' ;;
   anything-none)
     write_fixture_card "$SID" none; write_fixture_value recorded-anything
     run_fixture_call recorded-anything 'echo x > f' scratch-guard.js Bash 'echo x > f'
@@ -150,7 +171,7 @@ case $PLANT in
   spawn-none|spawn-item)
     if [ "$PLANT" = spawn-none ]; then write_fixture_card "$SID" none; else write_fixture_card "$SID" "$KEY"; fi
     write_fixture_value read-only-probes
-    run_fixture_call read-only-probes 'Agent' agent-cap.js Agent 'a fixture prompt' ;;
+    run_fixture_call read-only-probes 'Agent' "$SPAWN_REL" Agent 'a fixture prompt' ;;
   no-pointers)
     write_fixture_card "$SID" -; write_fixture_value read-only-probes
     run_fixture_call read-only-probes 'echo x > f' scratch-guard.js Bash 'echo x > f' ;;
@@ -173,7 +194,7 @@ case $PLANT in
     write_fixture_card "$SID" 'skipped: no loop kit position.py resolves in this tree'; write_fixture_value read-only-probes
     run_fixture_call read-only-probes 'echo x > f' scratch-guard.js Bash 'echo x > f'
     run_fixture_call read-only-probes 'git commit -m x' scratch-guard.js Bash 'git commit -m x'
-    run_fixture_call read-only-probes 'Agent' agent-cap.js Agent 'a fixture prompt' ;;
+    [ -z "$SPAWN" ] || run_fixture_call read-only-probes 'Agent' "$SPAWN_REL" Agent 'a fixture prompt' ;;
   item-malformed)
     write_fixture_card "$SID" '???'; write_fixture_value read-only-probes
     run_fixture_call read-only-probes 'echo x > f' scratch-guard.js Bash 'echo x > f' ;;

@@ -1,26 +1,91 @@
-<!-- gov:kit roles@1.26 -->
+<!-- gov:kit roles@1.27 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
-A governed session runs its LLM work through ten declared WORKFLOWS — `orient`, `research`, `reuse`,
-`handoff`, `spec-write`, `spec-review`, `build`, `closing-review`, `gate-bar` and `bookkeeping` —
+A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
+`handoff`, `spec-write`, `spec-review`, `build`, `closing-review`, `gate-bar`, `bookkeeping`, `plan`
+and `design` —
 each driven by an agent ROLE, a harness, a program or the main loop. A role is an agent-definition
 file under `agents/`: a CONSTANT block its agent starts from, plus front matter saying which
 workflow it serves, which inputs it reads, which path class it may write, which sections of the
 governing doc it needs, when it is mandatory and where its output goes. The workflow table, `workflows.toml`, says which roles drive each workflow,
 which harness stage spawns as which role, and what refuses a bypass. The library, `roles_lib.py`, is
-the one reader of all of it and the one composition of a role with its house overlay
+the one reader of all of it and the one composition of a role with the overlay units selecting it
 (`render_role`): every route that hands a role to an agent goes through it, so a role reaches an
 agent the same way by every route.
 
 ## Editing a role
 
-Edit the role's HOUSE OVERLAY, `house/<role>.md`, never the base file under `agents/`. The base
-block is the kit's and is overwritten on update; the overlay is yours and is kept. A non-empty
-overlay is appended to the base block under a `## House rules` heading when the role is rendered;
-an empty or absent one adds nothing. An overlay carries no `#` or `##` heading of its own and no
-render token but `{{MEMORY_ROOT}}`. Its size is printed on every check run and never graded.
+A project's own rules for a role are LEVEL-5 UNITS OF THE OVERLAY, `.governance/instructions.toml`,
+selecting the role, never an edit of the base file under `agents/`. The base block is the kit's and is
+overwritten on update; the overlay is yours and is kept. Write a unit through the overlay's door,
+the playbook kit's `instructions_edit.py add --manifest overlay`: `type = "adopter-rule"`, `level = 5`,
+`scope = ["role.<role>"]`, `budget = "block"`, its rules in `text`. `render_role` reads the overlay at
+HEAD through the playbook kit (`roles_lib.read_role_units`) and places each unit selecting the role
+after the base block, between `<!-- gov:repo -->` and `<!-- /gov:repo -->`; a role no unit selects
+adds nothing. A unit's text carries no `#` or `##` heading and no render token but
+`{{MEMORY_ROOT}}`, and selects a role a role file defines: R10 names each that does not by its tag.
+Its size is printed on every check run. The house text files `house/<role>.md` the kit once seeded
+are read by no render: the upgrade step `roles/house-overlays-to-instructions`, its program under
+govkit's `steps/`, moves each into one `repo.house.<role>` unit, and the checker prints one note per
+file still there (TOOL-dBoundRoles-19).
 The `mandatory` and `output` keys ride the base file, as `writes` does, so an overlay cannot change
-them.
+them, and so do `never` and `return` (TOOL-dBoundRoles-2). The keys a role file may carry, and which
+each role must, are the rows of `role-schema.toml`, which `roles_lib.load_role_schema` reads; a
+later key is one row there. Each row's `shape` is one of this closed table (TOOL-dBoundRoles-43 S7, S8):
+
+| shape | a value is |
+|---|---|
+| `slot` | the role's slot, its file stem |
+| `text` | free text on one line |
+| `list` | comma-separated entries |
+| `class` | one write class |
+| `bool` | `true` or `false` |
+| `entries` | `;`-separated `<limit> — <enforcer>` entries |
+| `template` | the typed return template |
+| `int` | a non-negative decimal integer |
+| `tag` | a tag of the namespace the row's `ns` key names |
+| `choice` | one value of the list the row's `values` key holds, or of the `roles_lib.py` constant it names |
+
+- `never` holds the role's limits, `;`-separated, each `<limit> — <enforcer>`. The enforcer is a
+  script whose first word names a `.js`, `.py` or `.sh` file in the tool root or one directory
+  under it (`scratch-guard.js role arm`), a gate leg (`leg: memory hygiene`), or a stated absence
+  (`unenforced — <why>`). R13 grades every entry and the summary counts the `unenforced` ones. A
+  body line carrying `never`, `do not`, `don't` or `must not` is an R5 defect: the limit moves to
+  `never`, and the body keeps the job.
+- `return` is the typed return template, `<field>:<type>[?]` entries comma-separated, a type one of
+  `text`, `sha`, `path`, `list`, `int` or a closed set of values `a|b`, a bare word being a set of
+  one; a `?` marks a field optional. Every template holds a required `outcome` whose type is a
+  closed set. The body says what each field means.
+- `layer` is the `layer.<seg>` tag of the playbook kit's `layers.toml` row the role belongs to, and
+  `acts-as` is `item`, a role that acts in a loop item, or `cycle`, one that serves the cycle and acts
+  in none (TOOL-dBoundRoles-1). R2 joins `layer` to a row of that register where it resolves, and
+  prints a note where it does not; the summary counts the roles per layer and per `acts-as`. Every
+  role carries both, so a role file of your own that lacks them is an R2 defect on update, and the
+  role factory, `core.py new role`, writes them from its `--layer` and `--acts-as` flags. The twelve
+  core roles sit at `layer.roles`; `gov-session` sits at `layer.runtime`. The expansion roles, the
+  deployer and the maintainer, have no file here: the playbook kit's layer rows register them, and
+  the loop kit refuses a core item naming one.
+- `shapes` is the workflow kinds the role runs in, comma-separated, each one of the five under "The
+  workflow shapes" (TOOL-dBoundRoles-16), required on every agent role and graded by R2. R9 refuses a
+  stage row whose kind the role does not declare, one line per role and kind naming every such
+  stage. A role file of your own that lacks it is an R2 defect on update; `core.py new role` writes
+  the kind of its `--workflow` entry, and refuses, writing nothing, where that entry carries none.
+  The role index, `.claude/roles.json`, lists each role's `shapes`.
+- `effort` is the role's declared reasoning effort, one of the five levels under "The effort
+  policy" at or above the floor `medium`, required on every agent role and graded by R2
+  (TOOL-dBoundRoles-21, TOOL-dBoundRoles-23). It is the last step
+  of the effort order, read only where no policy key is set and no house file is present, so a role
+  file of your own that lacks it is an R2 defect on update; `core.py new role` writes `medium`. No
+  role file may be named `default`: that slot is reserved, since `roles.effort.default` is the
+  blanket key and `roles.effort.<role>` would read a role of that name as it.
+- `gates` is the gate legs the role may run, comma-separated, a trailing `?` marking one optional, as
+  a `[gates]` row of the house file spells them. Where a role carries it, its house row is not read.
+  gov's two grants live here, on `gov-spec-writer` and `gov-builder`. A leg name holding a comma
+  cannot be granted through the field; it stays a `[gates]` row.
+
+A rendered role closes with `## Never`, `## Ceiling` (its tools, its write class and the gate legs
+its grant gives it, its `gates` field else its house `[gates]` row) and `## Return`, by every route
+that renders a role.
 
 A base block POINTS at the document that owns a rule — the spec format, the build method, the
 review protocol, all under `{{MEMORY_ROOT}}` — and never restates it. Stage protocol (return
@@ -31,10 +96,33 @@ that parses the return, because the harness owns its return contract.
 
 Each workflow's `enforced-by` names, by description, what refuses a bypass once the catalogue is
 wired: the kickoff kit's card writer for `orient`; the hooks kit's write gate, keyed on a role's
-`writes`, for `spec-write` and `build`, beside the routed-commits leg for `build`; the hooks kit's
+`writes`, for `spec-write` and `build`, beside the routed-commits leg for `build`; this kit's
 spawn guard for `research`, `spec-review` and `closing-review`; the pre-push hook for `gate-bar`;
 the memory-tree hygiene leg for `bookkeeping`. `handoff` and `reuse` read `none` with the reason.
 The checker grades that each entry names something, not that the thing exists.
+
+### The spawn guard
+
+`spawn-guard.js` is this kit's `PreToolUse` hook on `Workflow|Agent`, wired by `settings-merge.py`, whose
+default fragment is `spawn-guard.fragment.json` beside it (TOOL-dBoundRoles-25). It holds every rule the
+hooks kit's agent limit hook ran until that hook retired, in this order: every `--only=` argument refused;
+rule 6, the rendered handoff on an `Agent` call and harness admission on a `Workflow` call; rule 8, the
+effort level; rule 7, the settings in force against the landed agent limit; rule 9, the item in flight
+(`actions.free`); then the spec-audit opt-in pack's presence. Each refusal opens `BLOCKED by spawn-guard:`. A declared harness is admitted only where its
+working-tree blob, through the repository's clean filters, is its blob at the landed revision the policy
+kit's `readLandedRevision` names: an edited harness, committed or not, waits until it lands, so the merge
+bar has read it before it runs. Every declared harness it nests through its own `workflow()` call, and every
+one those nest, is held the same way, whatever the call's `args` (TOOL-dBoundRoles-88); the refusal names the
+callee and the harness that runs it, and a nested call naming no quoted declared harness refuses. A swap to
+the landed bytes covers every nested harness for the whole call, since a nested one is loaded when the script
+reaches it. The scan reads text: it does not see a nested call not spelled `workflow(`, one on a line opening
+`//` that a template literal or a block comment spans, a second `scriptPath` key or a spread in the same
+literal, or a nested file edited after admission. The pack reads the role index, card, fence, marker
+and args readers from the hooks kit's `scratch-guard.js` exports, found through its own `resolveKitDir` port; where that file does not
+resolve it refuses every call, as it does where the policy kit cannot name the landed revision. Its suite,
+`spawn-guard.test.sh`, is withheld from adopters and runs as the leg `spawn-guard self-test`. An adopter's
+wiring moves from the retired hook to the pack through the hooks kit's upgrade step
+`agent-cap/spawn-guard-to-roles-pack`, which wires the pack before it unwires the old command.
 
 ## The handoff renderer
 
@@ -46,7 +134,16 @@ renders it under `## Role`, then `## Task`: one block per key of the role's `rea
 order. The charter's blocks ride once, in the role's agent file (described under "The agent types"),
 never in the prompt, and a stand-in, the main loop, holds the whole charter already
 (PLAY-dOrderedCharter-5 S3); the render still grades the role's `rules` tags, and their library notes
-print on stderr as `handoff: note — `. The section order is the work-order
+print on stderr as `handoff: note — `. **The single carry** (TOOL-dBoundRoles-15): the policy key
+`instructions.task-charter` selects whether a task carries the charter blocks, read once per render
+through `read_policy_setting` and checked by `check_single_carry` before any file is written. The
+harness kind is `static` where a file the backend loads carries the charter at spawn: the agent file
+for a spawned type, and the charter file for a `--stand-in` or an `agent: false` render, which the
+main loop does. `inline` is a backend that loads neither file, and only an `inline` task carries the
+blocks; no route of today's one adapter derives it. So `when-not-static`, the default, puts no charter
+in any task, and `always` refuses with exit 1, naming the key, the role and the file carrying its
+charter, since the charter would reach the agent twice. With no policy kit the render prints one
+`instructions.task-charter unread` note and takes `when-not-static`. The section order is the work-order
 template's, `templates/work-order.template.md`, which holds the two headings and the slots `role`,
 `practices`, `opening` and `reads`, each `<!-- slot: <name> -->` on its own line. Where the playbook
 kit's document registry reads, each block sits in the envelope of its level, opened under its section's
@@ -71,16 +168,180 @@ rows` output, followed by `UPSTREAM_CONTRACT`, the line each row id is answered 
 `upstream:rows?`, since only an item naming upstream items is handed rows; `--upstream` for a role not
 reading it is refused, and an empty rows file supplies nothing. A required key
 that resolves to nothing, an empty value or a placeholder refuses by name and writes nothing; an
-optional one is named on the task block's `Not supplied` line.
+optional one is named on the task block's `Not supplied` line. A key may be spelled as its tag,
+`field.task.title` for `task:title`, which `roles_lib.parse_read_key` folds to the native key before R3,
+the render or its `--input` check reads it, so the block keeps its native heading (TOOL-dBoundRoles-14).
 
 The card is `--card`, else the file the kickoff checker's `--card --path` prints for
 `CLAUDE_CODE_SESSION_ID`, so the card's location stays that checker's rule. The brief record is
 `--input prompt=`, else the one file under the build's `prompts/` folder carrying both a
 `## The prompt` and a `## The brief` line; two such files refuse.
 
+**Inputs handed as content** (TOOL-dBoundRoles-13). Every `reads` value is handed as its content, never
+as a path the role must open: `--input spec=` and `--input prompt=` hand the file's text, CRLF folded,
+as `input:code` already did. Each block opens with one fact line, `<!-- gov:fact key=<key>
+class=<class> -->`, `roles_lib.FACT_RE`'s grammar, then the content. The key is
+`roles_lib.derive_fact_key`'s, the one deriver: `record:<path>@<sha12>` for `input:spec`,
+`input:prompt`, a `brief:` value and the `upstream:rows` file, its contract after the rows unkeyed;
+`record:card/<session id>` for a `task:` or `card:` value, a `--card` inside the repository keyed by its
+own path and one outside by `card/<stem>`; `blob:<path>@<blob12>:1-<n>` for `input:code`, the tree's own
+bytes cut whole; and `cmd:<argv12>:<out12>` for a typed `question` or `diff`, over the fixed argv
+`--input`, NUL, `<name>`. `blob12` and `sha12` are the first 12 hex digits of the git blob id of the
+source's bytes with CRLF folded, so one fact keys one way on every checkout. The class is
+`roles_lib.derive_fact_class(key, root)`'s, read off the key and its source, so no agent types one:
+`decided` for `.governance/policy.toml`, `<MEMORY_ROOT>/DECISIONS.md` and a record whose status header
+tail carries `ratified <date>`; `claimed` for any other `record:` key and a typed argument; `witnessed`
+for any other `blob:` or `cmd:` key. The hooks kit's spawn guard re-derives each `blob:` and `record:`
+key at the spawn and refuses one whose source moved; a handoff rendered before this carries no fact
+line and is admitted as before. `python handoff.py facts --build <slug> [--unit <id>] --input
+<key>=<value>...` prints the same cut, one line of JSON, the list `[{name, key, class, text}]` in the
+order the inputs were given, each `text` inside its handed fence, refusing as `render` refuses: the unit harness's caller cuts
+`--input prompt=<briefPath> --input spec=<specPath>` immediately before each call and passes it as
+`facts`, which that harness requires wherever `roles.builder` travels. It reads no charter. A path
+holding whitespace refuses, since `FACT_RE` could not read its key back. What it does not check: that
+a fact is true, only where it was cut from; a `cmd:` key is never re-run.
+
+**Handed content is fenced** (TOOL-dBoundRoles-38). Each handed block is its `### <key>` heading, a
+blank line, its fact line, a blank line, and the content inside a backtick fence that
+`roles_lib.render_handed_fence` writes: an opening and a closing line of backticks and nothing else, one
+backtick longer than the longest backtick run anywhere in the content and at least three, so no line of
+the content can close it, the content's bytes unchanged inside. The fact line sits outside its fence. A
+fact line or a `gov:handoff` marker line inside a fence is content, never a fact or a marker: every reader
+of either walks `roles_lib.read_unfenced_lines`, the one fence walker (a fence opens on at most three
+spaces of indent and three or more backticks or tildes, and closes only on a run of the same character at
+least as long with nothing after it but whitespace), as `extract_prompt_marker` and the playbook kit's
+`read_handoff_edges` do, and this kit's spawn guard walks its copy, `readUnfencedLines`. So a spec
+that quotes a fact line, a heading-then-fact pair or a marker is handed whole and read as text. Because
+handed content is fenced, a reader of a file's own marker takes the first marker line outside every fence,
+`roles_lib.extract_unfenced_marker`, which `check_handoff`, the `agents` verb, R15 and R16 all call, and a
+text the walk ends inside a fence has no marker at all, there or in `extract_prompt_marker`
+(TOOL-dBoundRoles-50). Both walkers keep CommonMark's info-string rule: a backtick run whose line holds a
+backtick after it is an inline span and opens no fence. The
+practices block, the `## Card` block and the work-order blocks other than `### inputs`' sub-blocks are no
+handed value and are not fenced. The section is checked block by block (TOOL-dBoundRoles-48): every block
+opens outside a fence, and a handed block's heading and fact line lie outside every fence and its content
+inside its own, checked at render and at spawn. `roles_lib.check_block_fences` walks the composed section once
+and reads each block's extents from the parts the render placed, never from the section's own headings or
+fences, so a framing or other authored block that flips the fence state across a handed one refuses even when
+the walk ends balanced; a refusal names the block and the line of the `## Task` section, and no file is
+written. A walk that ends inside a fence refuses too, naming the block the fence opened in. The hooks kit's
+spawn guard holds the file to the same rule. A handoff rendered before this unit
+carries unfenced content, whose lines are read as before; a re-render fences it. But a typed input is authored
+(TOOL-dBoundRoles-45): `input:question` and `input:diff`, `handoff.py`'s `TYPED_INPUTS`, are written unfenced, a
+render is refused naming `input:<name>` and the line when a line of the value would read as a heading, a fact line, a
+marker line or a `Framed by:` line, or when a fence it opens never closes (`roles_lib.check_authored_lines`), and
+the anchor check grades the value whole.
+
+**Anchors resolve to handed facts** (TOOL-dBoundRoles-24). A task points at a handed fact by its key, in
+backticks, never by retyping it: that span is an anchor. `roles_lib.ANCHOR_RE` reads a backticked span whose text
+opens with `blob:`, `record:` or `cmd:`, and a well-formed anchor is the whole key of its form, the forms
+`derive_fact_key` writes: `blob:<path>@<12 hex>:<lo>-<hi>` with `lo <= hi`, both positive, `record:<id>@<12 hex>` or
+`cmd:<12 hex>:<12 hex>`; a span the prefix opens with any other shape is malformed, never skipped.
+`roles_lib.check_anchors(text, handed)` returns one line per anchor span that is malformed,
+``anchor `<span>` — malformed: <form expected>``, or names no key in `handed`, ``anchor `<span>` — resolves to no
+fact this work order hands``, each span once in first-seen order, and writes nothing. `render_handoff` calls it over
+the graded text, after the fence check and before the marker is hashed, `handed` the keys of the facts that work
+order hands, so a planted anchor to nothing refuses the render with exit 1, naming every such anchor, and no file is
+written; the key refusals raise first, before the section is assembled. The graded text is the composed
+`## Task` section with the content of every handed block left out, cut by `roles_lib.render_graded_section` over the
+one extents record `handoff.derive_block_extents` builds and `check_block_fences` reads too (TOOL-dBoundRoles-41,
+TOOL-dBoundRoles-58): the authored text is graded, the opening, every `### framing:` block, the upstream rows
+block, the item's
+blocks around their inputs, and the value of every typed `--input`, so a grammar span quoted in a typed value such as
+`--input diff=` is graded and refuses, since that value is authored for the order; its remedy is to hand the file as
+`input:spec` or to fence the quotation. The handed content is left out of the graded text, each handed block keeping
+its `### <key>` heading and its fact line: the content of a path input (`spec`, `prompt`, `code`), of a card `task:`
+or `card:` value, of a `brief:` section, of every excerpt an item's `### inputs` block holds, of `input:work-order`,
+and the practices and card blocks that lead the task, each kept as its first line alone. A handed spec quoting the key
+grammar in its prose therefore renders, whether or not its fence parses. The marker still hashes the whole section.
+A handed block's own fact line is no backticked span, so a correct order refuses nothing. WHAT THIS DOES NOT SEE: a
+reference without the key shape, such as "see the spec's §4", which is prose; whether the fact behind a resolving
+anchor says what the task claims of it; an anchor written inside handed content, which is not the order's to author;
+the `## Role` section, the role's static text; a span inside a fenced block, read by `read_unfenced_lines`, so an
+example key belongs in a fence, and so the upstream rows, inside their fence, are not graded either; and a span whose
+closing backtick is not on its line.
+
 The file is written under the build's `prompts/` folder as
 `<date>-prompt-<id>-<n>-<role without gov->.md`, and its `gov:handoff` marker line carries a hash of
-each section. `python handoff.py check <file>` re-derives both hashes and the marker's path, then
+each section: `<!-- gov:handoff role=<slot> build=<slug> unit=<id|-> item=<item.step.name|-> path=<rel>
+role-sha=<12hex> task-sha=<12hex> -->`. `item=` names the item the work order was cut for, the
+`--item <tag>` flag's value or `-` without it; a tag outside `item.<step>.<name>` refuses with exit 1
+and writes nothing, and only the shape is checked (TOOL-dBoundRoles-17). A marker written before
+`item=` still parses, every reader taking its fields by group name. A research return names the work
+order it answers on a `**Answers:** <work order path> task-sha=<12hex>` line beside its `**Serves:**`
+line, the value `roles_lib.derive_answers_value` writes, and the catalogue checker grades both as R16.
+THE WORK ORDER PER ITEM (TOOL-dBoundRoles-3): with `--item <tag>` the render reads the item's declaration
+from the loop kit, running its `loop_lib.py declaration --item <tag> --json --root <the repository>` in a
+subprocess under a bound, the kit found by `resolve_kit_dir("loop", "loop_lib.py", ...)`, so the row it reads is
+the repository's composed one, its overlay's items, patches and roles included (TOOL-dBoundRoles-91). It refuses
+with exit 1, writing nothing, a tag no composed row declares, a composition that refuses, an item whose actor names
+another slot than `--role`'s, `role:adopter.<name>` naming the slot `<name>`, and no loop kit. The
+task then closes, after the `reads` blocks, with the five blocks of `roles_lib.WORK_ORDER_BLOCKS`: `### item`
+(the tag, its step and its outcome set), `### inputs` (each of the item's inputs handed as content, one
+sub-block each on a level-3 `### <field tag>` heading with its fact line two lines below, an optional one
+the render cannot resolve named on the `Not supplied` line), `### allowance`, `### return` (the item's
+resolved `returns`) and `### witness` (its witness class and `by`). They sit inside `## Task`, so the
+marker's `task-sha` covers them. THE ALLOWANCE RULE: `roles_lib.derive_allowance` turns the item's write
+class into repo-relative path prefixes, read from `WRITE_FOLDERS` with `{{MEMORY_ROOT}}` and `<slug>`
+filled: `none` renders `none`, `spec` and `review` the build's `spec/` and `reviews/` folders, `records`
+the memory root, and `product` each path a repeated `--allowance <path>` grants, each under a
+`ROUTED_PATHS` entry of the conf (an entry ending `/` covers the paths under it, any other names one
+file). A `product` item granted none, a granted path under no entry, absolute or climbing through `..`,
+a path granted to any other class and `--allowance` without `--item` each refuse. Pass the unit's
+`--dispatch --writes` set: a caller granting a whole `ROUTED_PATHS` entry is admitted, and nothing here
+can tell. THE BINDING: this kit's spawn guard admits a work order whose marker's `item=` is a tag only
+in a session whose orientation card routes the marker's `unit=`, the stand-in binding record until
+dWellOiledMachine's. `python handoff.py check <file>` refuses a work order with `item=` set that lacks
+any of the five blocks, naming it. The record kind is `roles_lib.WORK_ORDER_KIND`: its folder, its name
+grammar, its door, its parts and its readers, `check_handoff`, rule 6 and R16.
+THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4): three calls, render the prompt writer with `--for`, spawn it,
+render the destination with `--framed-by`. `render --role gov-prompt-writer --for <role>` fills the `reads` key
+`input:work-order`, which `READ_FAMILIES` lists and `INPUT_NAMES` leaves out, so `--input work-order=` is
+refused and the key unsupplied names `--for`: its content, `handoff.render_for_work_order`'s, is the
+destination's own `## Role` and `## Task` sections as `render_handoff` renders them, unranked, from the same
+build, unit, card, inputs, rows file, item and allowance, the inputs the destination reads admitted beside the
+prompt writer's own; with no `--item`, `### allowance` (`roles_lib.derive_allowance` over the role's write
+class and the `--allowance` paths, which `--for` admits, a `product` role granted none named so) and
+`### return`, its template, close it. It is keyed `cmd:` over the argv `--for`, NUL, `<role>`, and the
+prompt writer's own marker carries `item=-`. `render --role <dest> --framed-by <agent id>` reads the prompt
+writer's return mechanically, `handoff.read_framing`: `agent-<id>.jsonl` under the `subagents` folder of the
+session `resolve_session_file` finds with no `--session`, the id in `PATH_ID_RE`'s shape, its `.meta.json`
+`agentType` `gov-prompt-writer`, its first record's marker a `gov-prompt-writer` work order of the same build,
+and its last assistant text passing `roles_lib.check_return` against that work order with `outcome` `framed`,
+`job` and `nostop`; each failed condition refuses with exit 1, writing nothing. The destination's `reads`
+fill then closes with `handoff.render_framing_blocks`: `### framing:job`, `### framing:population`,
+`### framing:added` and `### framing:no-stop`, one per field the return carries, `job`, `population`, `added`
+and `nostop`, each verbatim, authored text checked by the fence walk, and `### framing:job` closing with
+`Framed by: <prompt path> task-sha=<12hex>`, all inside the bytes the task-sha covers. `--framed-by` on the
+prompt writer, and `--for` naming it, refuse: its own task is the driver's details, unframed. While the policy
+key `prompts.author` is `prompt-writer`, this kit's spawn guard admits a spawn of any other role only
+with that framing (its `checkFraming`). WHAT THIS DOES NOT CHECK: that the framing says anything the work
+order supports, of which TOOL-dBoundRoles-24's anchor check grades only that each anchor resolves to a handed fact,
+nor a forged line inside a framing field.
+THE FRAME (TOOL-dBoundRoles-23): the work-order template's `reads` fill is one frame, aScoutedSeam's prompt
+skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `material`, `boundaries`,
+`population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
+one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
+`reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance` in
+`boundaries`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
+slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
+no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
+practices, the card's block and the opening line stay ahead of the frame in their own template slots and
+carry none. THE BOUNDS: `roles_lib.FRAME_LIST_BOUND` is 12, pinned from the night pass two's "at most twelve
+seams". `### framing:population`'s entries are its lines opening with `- `; past the bound it renders its
+text up to the thirteenth entry and closes with `… and <n> more; the full list is <the prompt writer's
+transcript>`. A population adds `### row contract` (per member, id, evidence of search, a verdict from the
+role's `outcome` set or the escape `undecided`, a reason) and a line defining "incomplete" against it at the
+end of `### framing:no-stop`. An item's `### return` closes with `<field>: at most <n> entries`
+(`roles_lib.RETURN_BOUND_LINE`) for each `list` field of the role's template, `n` the population's entry
+count where it has entries, else the bound; then the `answers` value's shape; then, with rows handed,
+`UPSTREAM_CONTRACT` again, the one spelling of the `## Upstream` rule. `roles_lib.check_return`, given a work
+order, reads those lines back from the work order's last `### return` block (`read_return_bounds`) and
+refuses a longer list, naming the field and the bound. `--item` with `--framed-by` refuses a framing with no
+`population`, naming `framing:population`: no item declares a population lister, so the prompt writer's
+needs-then-sketch steps are the population. WHAT THIS DOES NOT CHECK: a bound in a work order cut for no
+item, which carries no `### return` block, nor a lister an item declares, which no loop kit schema holds.
+`python handoff.py check <file>` re-derives both hashes and the marker's path, then
 grades the envelopes: every one opened closes, and their levels never decrease down the `## Role` part
 or the `## Task` part, each failure naming the envelope; it prints each part's levels in order, and a
 file holding no envelope, a prompt record rendered before them, reads `unranked` and passes;
@@ -88,7 +349,7 @@ file holding no envelope, a prompt record rendered before them, reads `unranked`
 carries. Outside `--stand-in`, `render` also prints one stderr line, `handoff: description — <name>`,
 after its notes: the spawn's name, `<build> · <unit> · <workflow>` with the role's catalogue
 `workflow`, or `<build> · <workflow>` with no `--unit`. The `Agent` call passes it as `description`,
-and the hooks kit's spawn guard derives the same name from the marker and the role index and refuses
+and this kit's spawn guard derives the same name from the marker and the role index and refuses
 a call carrying any other (TOOL-aOrientedCast-27). stdout does not change in any mode.
 That `Agent` call also carries `effort` (TOOL-aProfiledEffort-3): its role's value in the JSON
 `python handoff.py role-efforts --model <id>` prints, one line mapping every role whose `agent` is
@@ -100,9 +361,10 @@ the `effort` key `render_agents.py` writes into the role index. It does not chec
 harness spawns itself, the `committer` and `probe` stages, which workflow a call to a harness
 serving two runs, a model no transcript names or two profiles match, an `Agent` call where
 `CLAUDE_CODE_EFFORT_LEVEL` is set, a configured default subagent model, an effort ceiling in
-settings, or a hand-edited index.
+settings, or an index edited by shell.
 `python handoff.py harness-args <harness>` prints the `roles` object a harness takes: the
-union of the `stages` tables of every workflow whose harness is that script, as one line of JSON.
+union of the stage maps of every workflow whose harness is that script, as one line of JSON, each
+map `key → role` of the workflow's stage rows, read through `roles_lib.derive_stage_map`.
 `python handoff.py stage-efforts <workflow> --model <id>` prints the `efforts` object a harness call
 takes for one workflow. What `<id>` is, and what each verb prints without the flag, is the next
 section's.
@@ -184,6 +446,64 @@ Exit 0 on lines printed, notes or none; 1 on a refusal: no marker in the handoff
 no run journal, a missing shape, an underived placeholder, or two ledgers in one build. Exit 2 with
 no repository, `MEMORY_ROOT`, `CHARTER`, session file or `.claude/roles.json`.
 
+## The return check
+
+A direct spawn's return is checked against its role's typed `return` template at `SubagentStop`
+(TOOL-dBoundRoles-5), the channel a harness stage already has through its schema. `roles_lib.check_return(role,
+text, root=None, work_order=None)` is the one checker, shared interface I16: it reads the role's template
+through `load_roles` and `parse_return_template` and returns a list of defect lines, each naming a field,
+or `return object`, and the rule, an empty list being a valid return. The return object is the reply's last
+fenced `json` block, else the reply itself where it parses as one JSON object, else, for a template with no
+`list` field, the `key: value` lines naming the template's fields. A value passes by its type: `text` a
+non-empty string; `sha` 7 to 40 hex digits that `git cat-file -e <sha>^{commit}` resolves in `root`; `path`
+a repo-relative string with no `..` segment naming a file under `root`; `list` a JSON array; `int` a JSON
+integer; a closed set one of its values. A field the template does not name is a defect, `answers`
+excepted where a work order is given; an `answers` value must read `<work order path> task-sha=<12 hex>`,
+`ANSWERS_RE`'s body without its bold key, and with a work order it must be the value
+`derive_answers_value` writes for it.
+
+The hook is `return-check.sh`, wired by `return-check.fragment.json` (event `SubagentStop`, matcher
+`*`, interpreter `bash`). It resolves a python with the inline resolver and runs `handoff.py
+check-return` with the payload on stdin. `check-return` grades a direct spawn's return only
+(TOOL-dBoundRoles-39), by two tests run first, before the role is loaded or any record is read:
+a direct spawn's `agent_transcript_path`, separators folded to `/`, holds no `/subagents/workflows/` pair,
+the harness folder under which `handoff.resolve_agent_transcript` places a run's agent, the file's one spelling of
+the session layout,
+and a direct spawn's first `user` record opens with a marker line `roles_lib.extract_prompt_marker` parses.
+A harness stage's return is graded by its stage schema instead: its stop, and any stop failing either test,
+one with no transcript path or an unreadable first record included, exits 0 printing nothing, writes no
+record and holds no attempt. Then the role from `agent_type`, an `agent`-true slot; the return from
+`last_assistant_message`, else the agent transcript's last assistant text; the work order from the
+marker the route test read. On defects, while the attempts recorded for the agent
+are fewer than the policy key `roles.retries` (default 3, read through `read_policy_setting`), it prints
+a `block` decision whose reason names every defect and the template and asks for one corrected `json`
+block; once they reach it, the stop goes ahead with one stderr line. Each checked stop rewrites
+`<git common dir>/return-check/<agent_id>.json` with `attempts`, `valid` and `defects`, the record a
+driver routes a return that stays invalid on, since a stop hook's exit code is no witness. Every failure
+of the hook or the verb exits 0, so a broken check never blocks a stop.
+
+WHAT IT DOES NOT CHECK: what a `text` value says or which commit a `sha` names; that an `answers` is
+present, which the catalogue checker's R16 grades for a record return; and that the platform continues
+a subagent whose stop was blocked, for which the record still reads one attempt and invalid; and a spawn whose
+prompt was written by hand with no marker, which goes ungraded, though the spawn guard's rule 6 refuses it.
+
+**A return read from a file** (TOOL-dBoundRoles-12). `python handoff.py check-return-file --role <slot> --file
+<file>` is the same checker for a caller in another kit, which runs it as a subprocess since a kit imports no
+sibling kit: the loop kit's `placement.py place --return` runs it with `--role gov-orienter` before it reads a
+key, so no placement block is written from an untyped return. It prints each line of `check_return(<slot>,
+<text>, root, work_order)`, `work_order` the pair a well-formed `answers` names, then the answered work order's:
+the return names a work order in its `answers` field, that file reads under the repository root, and its first
+`MARKER_RE` line outside a fence carries `role=<slot>`. A return naming none, a file that does not read or
+carries no marker, and one answering another role's work order each print one `answers — ` line, so neither
+another role's return nor text a driver typed passes as the slot's. Exit 0 printing nothing, 1 with a line
+per defect, 2 on a slot the catalogue lacks or outside a repository. A return is `key: value` lines or one JSON
+object, fenced or the whole text, and a sent-back return is the JSON: with `--object` (TOOL-dBoundRoles-89), exit
+0 prints the object it graded on one line where the return is JSON and nothing where it is lines, and
+`placement.py place` passes the flag and reads that object, so both kits hold one answer to which shape a
+return is; an object holding a lone surrogate exits 2. WHAT IT DOES NOT CHECK: that the
+return's `task-sha` is the answered marker's, or that the agent which wrote the file was spawned from that
+work order, since a file carries no transcript.
+
 ## Standing in for a role
 
 Work goes to its role agent. The one exception is a tool or run that cannot spawn a sub-agent at all:
@@ -207,7 +527,14 @@ for the same build and role is a defect naming the line it repeats.
 
 **The declaration.** A stand-in renders its role's handoff with
 `python handoff.py render --role <role> --build <slug> ... --stand-in` and follows it, so the role's
-text reaches it exactly as it would reach an agent. With no valid row for that build and role the
+text reaches it exactly as it would reach an agent. Before the registry is read, the render reads the
+policy key `roles.no-spawn` through `roles_lib.read_policy_setting`, with its catalogue default
+(TOOL-dBoundRoles-10, `check_no_spawn` in `handoff.py`). `refuse` exits 1, naming the key, and writes
+nothing. `executor-role-session`, the default, exits 1 too, naming the route that is always open, the
+role spawned through an `Agent` call or a listed harness, and the executor role session that is
+dWellOiledMachine's. `recorded-stand-in`, or no policy kit, goes on to the registry, so a waiver row
+admits a stand-in only once the owner sets that value through `policy_edit.py`. R15's join of rows
+and declarations reads no key. With no valid row for that build and role the
 render exits 1, naming the registry and the row the owner writes, and writes nothing; otherwise the
 file takes the derived name with a `-stand-in` tail before `.md`. `--stand-in` excludes `--out` and
 `--stdout`: a handoff printed to stdout declares nothing.
@@ -221,24 +548,59 @@ signer is the owner, or that the reason says anything, and it cannot see a stand
 
 ## The effort policy
 
-`house/policy.toml` sets the reasoning effort every role agent runs at (TOOL-aOrientedCast-10). It is
+A role's level and model are read in this order (TOOL-dBoundRoles-21), the first that yields winning:
+
+1. the policy key `roles.effort.<workflow>.<stage>`, for a harness stage;
+2. `roles.effort.<role>`;
+3. `roles.effort.default`;
+4. `house/policy.toml`, where present, as the rest of this section reads it;
+5. for a harness stage, its stage row's `effort` in `workflows.toml` (TOOL-dBoundRoles-22);
+6. the role file's declared `effort`.
+
+Step 5 is read only where no key is set and no house file is present, since the house file's
+`default` gives every stage a level; step 6 remains for a role's own agent type, which has no stage.
+
+THE FLOOR (TOOL-dBoundRoles-23): `roles_lib.EFFORT_FLOOR` is `medium`, beside `EFFORT_LEVELS`, and
+`roles_lib.check_effort_floor(level, source, root)` holds every level `resolve_effort` and
+`resolve_stage_efforts` take to it, by its source. A level from steps 1 to 3, a `roles.effort.*` key of
+`.governance/policy.toml`, passes below the floor only while `policy-file.guard`, read the same way, is
+`owner-only`, under which the owner's terminal commit writes that file; under `agents-with-reason` or
+`agents-within-mandate` it refuses, naming the guard. A level below the floor from any other source
+refuses, naming the level, its source, the floor and the owner, who sets the key instead: the house file
+(R12, `load_policy`'s `check_level`, every profile's levels included), a role's declared `effort` (R2), and
+a stage row's own `effort` at resolve. WHAT THE FLOOR DOES NOT CHECK: whose commit wrote a policy-file level.
+The policy guard answers that at the commit: under `owner-only` it refuses a live run's change to the policy
+file (TOOL-dBoundRoles-95), within the limits its header lists. A level an agent wrote while the key read
+another value stays after the owner sets `owner-only` again, and the floor reads it as the owner's.
+
+The keys are read through the policy kit's one reader, `policy.py get <key> --json`, run by
+`roles_lib.read_policy_setting` in the repository at its landed revision, so an uncommitted edit of
+the policy file moves no level. An unset key, whose catalogue row carries a derived default,
+yields nothing, and with no policy kit installed every key reads unset with one note. The model an
+agent type declares is `roles.model.<role>.claude-code` where set, else the role file's `model`; a
+key for another harness is never read by this render. Set a key, then `render_agents.py --write` and a
+new session, as for the house file.
+
+`house/policy.toml` sets the reasoning effort every role agent runs at where no key is set
+(TOOL-aOrientedCast-10). It is
 seeded: an adopter receives it once and owns it, and `update` never rewrites it, so it is yours to
 edit. `roles_lib.load_policy` is its one reader and validator; `check_roles.py` reports its defects as
-R12 and every render refuses it with exit 2, so no level falls back silently.
+R12 and every render refuses it with exit 2, so no level falls back silently. An absent file is an
+empty fallback, no defect: each level then falls to the keys and the declared `effort`.
 
 - `[effort]` holds `default`, the level of every role and stage the file does not name.
 - `[effort.roles]` holds one entry per role slot whose `agent` is true. `render_agents.py` writes the
   resolved level into that agent type as `effort: <level>`, the line before `omitClaudeMd: true`.
-- `[effort.stages.<workflow>]` overrides a stage of one workflow, keyed by that workflow's `stages`
-  keys. `handoff.py stage-efforts <workflow> --model <id>` prints each stage's level, its entry here
+- `[effort.stages.<workflow>]` overrides a stage of one workflow, keyed by that workflow's stage
+  rows' `key`s. `handoff.py stage-efforts <workflow> --model <id>` prints each stage's level, its entry here
   else its slot's, and a harness call passes that JSON as `efforts`, which wins over the agent
   type's level. That is how `gov-synthesizer` runs at `medium` in spec review and `high` in closing
   review on a model no profile matches.
 - `[effort.profiles.<name>]` is a profile for one model family (TOOL-aProfiledEffort-1). It holds
   `match` and `default`, and optionally `[effort.profiles.<name>.roles]` and
   `[effort.profiles.<name>.stages.<workflow>]` in the grammar of the tables above. The seeded
-  `[effort.profiles.fable]` names no role and no stage, so every role and every stage key of a
-  workflow's `stages` table runs at `medium` on any Claude Fable version. Adding a profile is adding one such table: no code changes, and
+  `[effort.profiles.fable]` names no role and no stage, so every role and every stage row of a
+  workflow runs at `medium` on any Claude Fable version. Adding a profile is adding one such table: no code changes, and
   `check_roles.py` grades it as R12. A matched profile is read ALONE: the role and stage entries of
   the tables above do not reach a model a profile matches.
 
@@ -276,8 +638,11 @@ file or an `agent: false` role, a value that is not a list of strings, and a nam
 no leg for, which it checks only when the manifest reads. A name ending in `?` is optional
 (TOOL-aOrientedCast-13): a leg the manifest lacks is then a note rather than a refusal, for a leg
 whose kit a target may not install, and the `?` is taken off before anything reads the name; a bare
-name still refuses, so a misspelt required leg is caught. `render_agents.py` writes each role's list
-into the index as `gates`, empty where this table names none, and the manifest's path as
+name still refuses, so a misspelt required leg is caught. A row here applies only to a role whose
+file carries no `gates` field (TOOL-dBoundRoles-21), and `load_policy` returns the merged grant, the
+field else the row, graded alike by `check_gate_names`; gov seeds no row, its grants being fields.
+`render_agents.py` writes each role's list
+into the index as `gates`, empty where neither names any, and the manifest's path as
 `gates.manifest`; the hooks kit's scratch guard reads both and refuses a role agent any other gate.
 An adopter that received this file before the table existed gains it only by its own edit, and until
 then every role's list is empty, the strict reading.
@@ -287,8 +652,11 @@ then every role's list is empty, the strict reading.
 `python render_agents.py --write | --check | --selftest` renders each role whose `agent` is true
 into a Claude Code agent type, `.claude/agents/<name>.md` (TOOL-aOrientedCast-3). Its front matter
 is the role's Claude keys, then `omitClaudeMd: true`, then the role's `workflow` and `writes` for
-the hooks to read. Its body is `## Charter` and `render_charter_blocks` for the role
-(TOOL-aOrientedCast-16), then `render_role`'s output. The charter blocks are a `### Charter rules` block holding the
+the hooks to read. Its body is the role's static block, `render_static_block`'s one composition
+(TOOL-dBoundRoles-15): `## Charter` and `render_charter_blocks` for the role
+(TOOL-aOrientedCast-16), then `render_role`'s output. The agent file is the `static` carrier of the
+role's charter, so `instructions.task-charter` keeps the charter out of every task, as "The handoff
+renderer" says, and the checker's R5 measures this whole block against the role's `budget`. The charter blocks are a `### Charter rules` block holding the
 practice lines whose tag the role's `rules` key cites, in charter order, then the charter's
 `## Protocols` and `## Facts` sections whole, each under a `### ` heading. Where the playbook kit's
 document registry reads, the charter part sits in the envelope of the charter's registry row, level 0,
@@ -304,8 +672,24 @@ hands it no handoff would otherwise give it no charter at all; the agent file is
 a handoff carries none. A pre-tag (v3.x) charter, with
 `## §<n> — ` headings and no rule tag, renders every type with no `## Charter` and prints one note
 asking for a reseed; a doc of neither shape refuses. Beside the types sits `.claude/roles.json`, the generated index the hooks read: every role
-with its `workflow`, `writes` and `agent`, `agent: false` roles included, and `harnesses`, the
-repo-relative scripts of every workflow whose `driver` is `workflow`. The kit resolver finds a
+with its `workflow`, `writes`, `agent`, `layer` and `acts-as`, `agent: false` roles included, its
+`role-sha`, and `harnesses`, the
+repo-relative scripts of every workflow whose `driver` is `workflow` that this install holds, an unheld
+one printed and left out (TOOL-dBoundRoles-20 S8); a repository role of the composition carries
+`origin: repository` and an empty `role-sha`. `role-sha` is
+`roles_lib.derive_section_sha` of the `## Role` section `roles_lib.render_role_section` composes, the
+one composition `handoff.py render` writes into a handoff and hashes into its marker: the work-order
+template's role part under the kit, filled with the rendered role, its `### Drive` lines from the
+charter, and the agent file's envelope where the playbook kit's registry ranks it. So a handoff and
+its agent type agree exactly when both were rendered from one role text, and the hooks kit's spawn
+guard refuses a handoff whose marker's `role-sha` is not the index's, naming both values, and an index
+holding none for the type, naming its re-render (TOOL-dBoundRoles-6). The index and every agent file
+it names are written by `render_agents.py --write` alone: the hooks kit's write gate refuses a tool
+write to them for every writer, the policy kit's `guarded-paths.txt` names them so its commit guard
+admits them only as `--write` leaves them with `--check` exiting 0, and a tree whose `.claude/agents/`
+keeps a render while its index is gone is refused by both hooks until the index is re-rendered. A role
+added to the catalogue renders an agent file no list line names, so its commit is unguarded until the
+role's line lands in `guarded-paths.txt`. The kit resolver finds a
 harness govkit rendered from its template through that file's `rendered` receipt row, so a kit
 landed under its id rather than its home is listed where it sits. A harness the tree does not hold
 is listed where the resolver places it. Where a file of its name sits directly inside a directory
@@ -359,8 +743,10 @@ Protocols section lists.
 
 - The base role files, the workflow table, the library, the checker, the renderers, the adopter and
   this README are the kit's, overwritten on every update.
-- The ten house overlays under `house/` are SEEDED: you receive each once and own it afterwards,
-  and an update never rewrites one. They are where your project's rules for a role go.
+- The effort policy `house/policy.toml` is SEEDED: you receive it once and own it afterwards, and an
+  update never rewrites it. Your project's rules for a role go in your overlay,
+  `.governance/instructions.toml`, as level-5 units selecting the role, written through the overlay's
+  door, never in a file of the kit.
 - The adopter, `bash adopt-roles.sh --scaffold`, runs at install and again at every update unless
   `GOVKIT_RERENDER=0` declines it. It renders the `/build` Skill, one agent type per agent role
   under `.claude/agents/` and the role index `.claude/roles.json`, the file the role-aware write
@@ -369,8 +755,8 @@ Protocols section lists.
   cannot spawn a type written after it started.
 - `/build` drives the three harnesses the workflow table names, which ship in the `review-harness`
   kit, not a default. Without it the role agents, the handoffs and the gates still work, and the
-  catalogue checker, the agent render and `check-wiring.sh` each print a `note` per absent harness.
-  The agent render is the one reader that prints `misplaced`, for a harness its kit holds elsewhere
+  catalogue checker, the agent render and `check-wiring.sh` each print a `note` per absent harness,
+  which `.claude/roles.json` does not list. The agent render is the one reader that prints `misplaced`, for a harness its kit holds elsewhere
   under the tool root; `check-wiring.sh`'s note names `adopt-roles.sh --check` as the command that
   says which.
 
@@ -380,7 +766,11 @@ agent type or role index is written until the doc exists and `--scaffold` runs a
 
 `check-wiring.sh` reports an install whose render is absent as `UNWIRED  roles`, naming the
 `--scaffold` remedy, a missing governing doc by its path and the `CHARTER` key, and a CRLF agent
-type or role index on its eol line.
+type or role index on its eol line. Once the render is current its roles arm grades the return
+check's `SubagentStop` fragment through the per-fragment grader the scratch arm calls: `ok` where
+`.claude/settings.json` dispatches `return-check.sh`, else `UNWIRED  roles` naming the
+`settings-merge.py --fragment` remedy. govkit's apply and update merge the landed fragment, as they
+merge every kit's; this adopter merges none.
 
 ## The `/build` Skill
 
@@ -390,7 +780,11 @@ and the owner's go (KICK-aOrientedCast-2). It walks this catalogue's workflows i
 points at the carriers `/unattended` already follows (the build method, the verbs guide, the two
 build harnesses' attended mode, the review harness) instead of restating them; every agent it orders
 is spawned from a `handoff.py render` and every harness call carries `handoff.py harness-args` and
-`handoff.py stage-efforts <workflow> --model <id>`.
+`handoff.py stage-efforts <workflow> --model <id>`. Its Stage 1 is the driver's one orientation step
+(TOOL-dBoundRoles-12 S4): an orientation scout's `placed` return is recorded with the loop kit's `placement.py
+place --request <content key> --return <file>`, then `placement.py check --request <content key>`. A `refused`
+return goes through `handoff.py route-refusal --return <file>`, and the scout is spawned again only on a `self`
+route, a malformed return or a refusal of either command.
 
 The render substitutes three tokens literally: `{{KIT_DIR}}` and `{{TOOL_ROOT}}`, derived by the
 same `.git` walk the unattended adopter uses, and `{{MEMORY_ROOT}}`, read from `.memory-tree.conf`.
@@ -431,47 +825,126 @@ invoking `/build`.
 the role files, the overlays and the workflow table against each other in both directions, and every
 `rules` tag against the practice tags of the governing doc, which it locates through the
 memory-tree conf's `CHARTER` key; a body or an overlay spelling a protocol's file name reds as R5 or
-R10. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
-`unenforced — <why>` clause, reds as R13, and a writer role whose `output` lacks its class's folder
+R10. R5 also measures every role's whole static block, `render_static_block`'s bytes with its
+`## Charter`, its granted gate legs and its registry envelopes, against the role's `budget`
+front-matter key, the byte ceiling a role file declares, `agent: false` roles included; a role with no
+`budget` reds by name, and the `role-body` cap's `budgets.enforce` mode makes a breach a defect or a
+`BUDGET WARN` line (TOOL-dBoundRoles-15). The playbook kit's load-set check reads the same `budget`. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
+`unenforced — <why>` clause, reds as R13, as does a `never` entry naming no enforcer, a script no
+kit holds or a leg the manifest lacks; a writer role whose `output` lacks its class's folder reds
 as R14. The workflow table is joined with the loop definition by workflow name, both ways, as R6: a
 workflow's build order and step are that definition's, so a `stage` or `step` key in the table reds
-as unknown (TOOL-dDeclaredLoop-1). A stand-in declaration and the owner's waiver rows are joined as R15, under "Standing in for
-a role". It prints one line per defect naming the file and the rule (the rules are listed in its
+as unknown (TOOL-dDeclaredLoop-1).
+A `workflow` driver declares its stages as ordered `[[workflow.stages]]` rows, each naming its `key`,
+`role`, `fan`, `cap`, `effort`, `receives` and `returns` (TOOL-dBoundRoles-22), graded as R9: a key
+outside its pattern or repeated, a role the entry does not list, a fan or cap below 1, an effort
+outside the five levels, a row kind outside the loop kit's set, and a `cap` above
+`runtime.agents-in-flight`, the policy key read once per run. Where the loop kit prints no row kinds
+the lists are graded by the `seg` shape with one note, and with no policy kit the cap arm prints one
+note calling it unarmed; the summary counts the rows and names the limit they were graded against.
+Each entry's shape is graded as R9 too, as "The workflow shapes" says.
+A stand-in declaration and the owner's waiver rows are joined as R15, under "Standing in for
+a role". Work orders and returns are graded as R16 (TOOL-dBoundRoles-17): a work order, a file under
+a build's `prompts/` named as `handoff.py render` names one, whose marker is absent or carries no
+`item=`; a `research` record under a build's `build/` naming exactly one work order's file name, with
+no `**Answers:**` line, one naming another path, or one whose `task-sha` is not that work order's
+marker's. The paths `<MEMORY_ROOT>/project/work-order-legacy.txt` lists, exact paths, are skipped; a
+row that no longer offends is counted stale and never red. That home is seeded once, absent-only, by
+the memory-tree kit's `legacy_ledger.py seed --home <home> -- python check_roles.py --legacy-rows
+--out {out}`, which `adopt-roles.sh --scaffold` runs; `--legacy-rows` stamps HEAD's full sha on the
+home's `#` header. With no home, one `roles: note: R16 unarmed` line names that command and nothing
+is graded. It prints one line per defect naming the file and the rule (the rules are listed in its
 header, with what it does not check), then a summary of every count it graded, the charter's shape among
 them. Exit 0 clean, 1 on a defect or an empty catalogue (DEAD PROBE), 2 when the conf, its
 `CHARTER` or its `MEMORY_ROOT` is missing, or the doc is no charter this kit reads. `--write` re-renders the region below from the table and the front matter, and nothing
 else; the check compares the two on every run.
 
+THE COMPOSITION (TOOL-dBoundRoles-20). From R2 on the checker grades the role and workflow kinds as
+`roles_lib.compose_roles` and `compose_workflows` compose them: these files with the overlay's
+`[[role]]` and `[[workflow]]` rows, `.governance/instructions.toml` at HEAD, through the playbook kit's
+`overlay_rows.py compose`, which the loop kit's `composition.read_composition_at` runs. Each kind's row
+schema sits beside this file, `role-row-schema.toml` and `workflow-schema.toml`; R2 joins the first to
+`role-schema.toml` key for key, and R6 the second to the entry keys. No closed set of workflow names or
+role slots sits in the checker: R6 refuses a missing gov entry through the loop definition's own rows.
+A repository row is graded by every field rule, its body arms aside, and the region below renders gov's
+own table and roles alone. `render_agents.py` lists a repository role in `.claude/roles.json` with
+`origin: repository` and renders no agent type for it, and `handoff.py` reads the same composition.
+`--check-actor-patch <file>` and `--scenario-rows <file>` are the checker's two composed verbs, for the
+loop kit's item check and for a build's scenario rows; the help page on roles, its section "Adding
+your own role or workflow", is the adopter's account.
+
+## The workflow shapes
+
+Each entry that lists a role declares its whole execution shape (TOOL-dBoundRoles-16): its `kind`, its
+`checklist` and its `orientation`, and optionally its `merge`, its `twin` rule and, on a `twin` entry,
+`of`, the entry it runs twice. The five kinds are `[[kind]]` rows above the first entry of
+`workflows.toml`, each holding the `fan`, `cap`, `merge` and `twin` its entries and their stage rows
+default to:
+
+- `single`, one agent; `per-unit`, one agent per unit, up to the bound; `panel`, finders, verifier
+  batches and one synthesizer, merged `synth` and twinned by the policy key `review.twin`; `twin`,
+  two runs of the entry `of` names, merged `defect-map`; and `experiment`, variants over frozen
+  cases, scored, whose fan and cap are its entry's `[workflow.experiment]` table's `fan`.
+- A stage row may omit `fan` and `cap`, and carry its own `kind` where it differs from its entry's,
+  as `spec-write`'s three audit rows are `panel` inside a `per-unit` entry.
+  `roles_lib.derive_stage_rows(entry, kinds)` is the one place a default is applied, over the map
+  `roles_lib.load_workflow_kinds` reads, and `derive_stage_map` reads its output.
+- Every kind's `cap` is at or under `runtime.agents-in-flight`, graded once at its `[[kind]]` row, and
+  a cap a row sets is graded at the row. No harness reads the rows yet: `panel`'s 5 is
+  `tier2-review`'s `MAX_VERIFIERS`, and `per-unit`'s 5 sits at or under `SPEC_WRITERS`, the agent
+  limit's render.
+- `checklist` and `orientation` are `none` or the tag of an instruction unit; R9 joins each tag to a
+  unit the playbook kit's `read_units` reads, and prints one note calling the join unarmed where that
+  kit does not resolve. This kit's `instructions.toml` holds the four gov's entries name:
+  `unit.orient.producer`, `unit.orient.verifier-cold`, `unit.checklist.for-paths` and
+  `unit.checklist.for-diff`.
+- An `experiment` entry carries a `[workflow.experiment]` table, refused on any other: `cases`, a
+  tracked file; `variants`, distinct words; `fan`, from 1 to the agent limit; exactly one of
+  `scorer`, an `INSTANCES` key of the workflows kit's `replay_scorer.py` (a note where that kit does
+  not resolve), and `judge`, a tracked label-key file; and `reruns`, keyed `<variant>.<level>`, each
+  variant at least once. Gov ships no experiment entry.
+
+`core.py new workflow` writes `kind = "single"`, with `checklist` and `orientation` at `none`, where
+its `--roles` lists a slot, and none of the three where it lists none, as `bookkeeping` carries
+none. The summary counts the entries per kind and the unit tags resolved. What R9 does not check
+here: what a merge or a twin does, which the harnesses own; that a listed role of a stage-less entry
+declares the entry's kind, since R9 grades a role's kind per stage row; and the policy value a `twin`
+key holds.
+
 <!-- gen:roles-catalogue -->
 **Workflows**, from `workflows.toml`:
 
-| name | driver | harness | roles | stages | enforced-by | trigger |
-|---|---|---|---|---|---|---|
-| orient | main-loop | /session-kickoff | gov-orienter | — | manifest-check.sh --card --append | once per session, at kickoff, before the first work-unit is opened |
-| reuse | agent | none | gov-reuse-scout | — | none — the scout's trigger is the kickoff opt-in that aScoutedSeam owns | before a new behaviour is designed, when kickoff asks for a scout |
-| spec-write | workflow | {prefix}/workflows/unattended-build.js | gov-spec-writer, gov-builder, gov-spec-reviewer, gov-skeptic, gov-synthesizer | specWriter → gov-spec-writer, disposal → gov-spec-writer, builder → gov-builder, specFinder → gov-spec-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | scratch-guard.js role arm | once per build, after orientation, for every unit whose spec is missing or thin |
-| spec-review | workflow | {prefix}/workflows/tier2-review.js | gov-spec-reviewer, gov-skeptic, gov-synthesizer | specFinder → gov-spec-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | agent-cap.js spawn guard, on the build harness's Workflow call whose roles carry the audit's review keys | after the spec set is written, where the build or its project declares a spec audit |
-| build | workflow | {prefix}/workflows/unattended-unit.js | gov-builder | builder → gov-builder | scratch-guard.js role arm, routed commits name a specced unit | once per unit, in stage order, after its spec is READY |
-| closing-review | workflow | {prefix}/workflows/tier2-review.js | gov-diff-reviewer, gov-skeptic, gov-synthesizer | diffFinder → gov-diff-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | agent-cap.js spawn guard | once per build, after the last unit is terminal, over the cumulative diff |
-| gate-bar | program | bash {prefix}/run-gates/run-gates.sh | gov-tester | — | the pre-push hook | once, after the closing review, at the close or the push boundary |
-| research | agent | none | gov-researcher | — | agent-cap.js spawn guard | any time a design must choose between candidates that no existing seam decides |
-| handoff | program | python {prefix}/roles/handoff.py render | gov-session | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository |
-| bookkeeping | main-loop | none | — | — | memory hygiene | any time a record, an index or the run state is updated |
+| name | driver | harness | roles | stages | enforced-by | trigger | kind | checklist | orientation | merge | twin | of | experiment |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| orient | main-loop | /session-kickoff | gov-orienter | — | manifest-check.sh --card --append | once per session, at kickoff, before the first work-unit is opened | single | none | none | — | — | — | — |
+| reuse | agent | none | gov-reuse-scout | — | none — the scout's trigger is the kickoff opt-in that aScoutedSeam owns | before a new behaviour is designed, when kickoff asks for a scout | single | none | none | — | — | — | — |
+| spec-write | workflow | {prefix}/workflows/unattended-build.js | gov-spec-writer, gov-builder, gov-reviewer, gov-skeptic, gov-synthesizer | specWriter → gov-spec-writer, disposal → gov-spec-writer, builder → gov-builder, specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | scratch-guard.js role arm | once per build, after orientation, for every unit whose spec is missing or thin | per-unit | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
+| spec-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard, on the build harness's Workflow call whose roles carry the audit's review keys | after the spec set is written, where the build or its project declares a spec audit | panel | none | unit.orient.verifier-cold | — | — | — | — |
+| build | workflow | {prefix}/workflows/unattended-unit.js | gov-builder | builder → gov-builder | scratch-guard.js role arm, routed commits name a specced unit | once per unit, in stage order, after its spec is READY | per-unit | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
+| closing-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | diffFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard | once per build, after the last unit is terminal, over the cumulative diff | panel | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
+| gate-bar | program | bash {prefix}/run-gates/run-gates.sh | gov-tester | — | the pre-push hook | once, after the closing review, at the close or the push boundary | single | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
+| research | agent | none | gov-researcher | — | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | none | — | — | — | — |
+| handoff | program | python {prefix}/roles/handoff.py render | gov-prompt-writer, gov-session | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository | single | none | none | — | — | — | — |
+| bookkeeping | main-loop | none | — | — | memory hygiene | any time a record, an index or the run state is updated | — | — | — | — | — | — | — |
+| plan | agent | none | gov-planner | — | spawn-guard.js spawn guard | any time a build's plan is drafted, judged or recorded, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
+| design | agent | none | gov-architect | — | spawn-guard.js spawn guard | any time a build's scope is inventoried or decomposed into units, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 
 **Roles**, from `agents/*.agent.md`:
 
-| role | workflow | writes | reads | rules | agent | returns |
+| role | workflow | writes | reads | rules | agent | return |
 |---|---|---|---|---|---|---|
-| `gov-builder` | build | product | input:spec, card:route?, brief:non-goals? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | whether the unit was committed, the commit, why when it was not, and which check ran for which gate |
-| `gov-diff-reviewer` | closing-review | none | input:diff, input:spec? | verify, gate, class, docs, left-shift, security, risk, portable | true | concrete findings, each with its file and line, the input that reaches it, the consequence and a proposed fix |
-| `gov-orienter` | orient | none | input:question, input:prompt? | small, ids, memory, tokens, tools | true | the orientation card body: the derived task, the manifest audit line, the rows read, the records found, the bug classes and the open rows; handed a request to place, its disposition · reason · evidence · observations · scenarios · facts |
-| `gov-researcher` | research | none | input:question, brief:goal?, brief:non-goals? | reuse, verify, class, memory | true | the candidates, each with its mechanism, the smallest test that would make it lose and that test's result, then the pick and its reason |
-| `gov-reuse-scout` | reuse | none | input:question, task:in?, card:reuse? | reuse | true | the seam to extend, cited by path, or "no existing seam fits" with the evidence |
-| `gov-session` | handoff | none | input:question, brief:goal?, task:todo?, card:route? | ids, memory | false | nothing to the sender; the receiving session acts on the task block and reports in its own session |
-| `gov-skeptic` | closing-review | none | input:diff?, input:spec? | verify, class, risk | true | a verdict per finding, confirmed or refuted, with the reason observed and, for a confirmed one, its severity |
-| `gov-spec-reviewer` | spec-review | none | input:spec, brief:goal?, brief:non-goals? | spec?, verify, gate, class, docs, security, risk | true | concrete findings, each with the spec and section, the evidence probed, the consequence and a proposed fix |
-| `gov-spec-writer` | spec-write | spec | brief:prompt, brief:goal, brief:items, brief:acceptance, brief:gates, brief:non-goals, input:spec?, task:reuse?, card:route? | yagni, reuse, core, contract, derive, one-fact, spec?, verify, gate, class, small, docs, security | true | the units authored, already present and refused, each by its unit id, with the reason for every refusal |
-| `gov-synthesizer` | closing-review | review | input:diff?, input:spec? | left-shift, risk, signal | true | the report's path and the items it adjudicated, each with its severity and the ids of the findings it covers |
-| `gov-tester` | gate-bar | none | input:spec, input:diff?, input:question? | verify, spec, gate, class, risk | true | for each red handed, one judgment, code-miss or spec-wrong (the closed outcomes of the item.test.attribute row), with the evidence observed; for the Test step's question, its answer and the evidence |
+| `gov-architect` | design | records | field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse? | yagni, reuse, core, derive, verify, small, memory | true | outcome:inventoried\|decomposed\|fact-fork\|goal-fork\|probe, record:path?, reason:text |
+| `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list |
+| `gov-orienter` | orient | none | field.input.question, field.input.prompt? | small, ids, memory, tokens, tools | true | outcome:oriented\|placed, card:text?, disposition:text?, build:text?, breakpoint:text?, playbook:text?, reason:text?, evidence:text?, observations:text?, scenarios:text?, facts:text? |
+| `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped\|probe, record:path?, reason:text |
+| `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order | small, ids, tokens | true | outcome:framed, job:text?, population:text?, added:text?, nostop:text? |
+| `gov-researcher` | research | none | field.input.question, field.brief.goal?, field.brief.non-goals? | reuse, verify, class, memory | true | outcome:picked\|none, candidates:list, pick:text?, reason:text |
+| `gov-reuse-scout` | reuse | none | field.input.question, field.task.in?, field.card.reuse? | reuse | true | outcome:seam\|none-fits, seam:path?, evidence:text |
+| `gov-reviewer` | closing-review | none | field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals? | spec?, verify, gate, class, docs, left-shift, security, risk, portable | true | outcome:findings\|clean, findings:list |
+| `gov-session` | handoff | none | field.input.question, field.brief.goal?, field.task.todo?, field.card.route? | ids, memory | false | outcome:sent |
+| `gov-skeptic` | closing-review | none | field.input.diff?, field.input.spec? | verify, class, risk | true | outcome:judged, verdicts:list |
+| `gov-spec-writer` | spec-write | spec | field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route? | yagni, reuse, core, contract, derive, one-fact, spec?, verify, gate, class, small, docs, security | true | outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text |
+| `gov-synthesizer` | closing-review | review | field.input.diff?, field.input.spec? | left-shift, risk, signal | true | outcome:reported, report:path, items:list |
+| `gov-tester` | gate-bar | none | field.input.spec, field.input.diff?, field.input.question? | verify, spec, gate, class, risk | true | outcome:code-miss\|spec-wrong\|answered, evidence:text, answer:text? |
 
 <!-- /gen:roles-catalogue -->

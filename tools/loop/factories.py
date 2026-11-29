@@ -6,7 +6,8 @@
     python factories.py policy-key <name> --allowed <toml> --default <toml> --summary <text> --usage <text> --owner <build>
     python factories.py hook <name> --kit <id> --event <event> [--matcher <m>]
     python factories.py role <slot> --workflow <name> --writes <class> --description <text> --reads <keys>
-                        --returns <text> --output <text> --ceiling <bytes>
+                        --never <entries> --return <template> --output <text> --ceiling <bytes>
+                        --layer <layer tag> --acts-as item|cycle
     python factories.py workflow <name> --driver <driver> --harness <path|none> --roles <slots>
                         --enforced-by <text> --trigger <text> --order <n> --step <step tag|none>
     python factories.py scenario <name> --extends <tag|none> --admit <fact>=<value>... --entry <step tag>
@@ -38,13 +39,16 @@ conforms, then runs the kind's gate over the whole population:
   runs with `GIT_INDEX_FILE` naming a copy of the caller's index, in a temporary directory, into which
   `git add` has put the three files written; the directory is removed on the way out and the caller's
   index is never written.
-- `role` writes `<slot>.agent.md` under the roles kit's `agents/`, `mandatory: no`, an empty `rules` and a
-  one-line body; lists the slot in its workflow's `roles`; writes the slot's ceiling row into the roles
-  kit's `BODY_CEILINGS`; and re-renders that kit's README catalogue region through `check_roles.py
-  --write`, whose grade is the gate.
+- `role` writes `<slot>.agent.md` under the roles kit's `agents/`, `mandatory: no`, an empty `rules`, the
+  `never` list and the `return` template its flags give (TOOL-dBoundRoles-2), the `layer` and `acts-as` its
+  `--layer` and `--acts-as` give (TOOL-dBoundRoles-1), its `budget` the `--ceiling` value, the byte ceiling
+  of the role's whole static block, `## Charter` included (TOOL-dBoundRoles-15), and a one-line body; lists
+  the slot in its workflow's `roles`; and re-renders that kit's README catalogue region through
+  `check_roles.py --write`, whose grade is the gate.
 - `workflow` appends a `[[workflow]]` row to the roles kit's `workflows.toml`, its `name`, `order` and
-  `step` row to the loop definition beside this file, and its name to the roles kit's `WORKFLOW_NAMES`,
-  then re-renders the README region; its gate is `check_roles.py --write`, then `loop_lib.py --check`.
+  `step` row to the loop definition beside this file, then re-renders the README region, the roles
+  checker reading the names from the composed registry and no closed set (TOOL-dBoundRoles-20 S4); its
+  gate is `check_roles.py --write`, then `loop_lib.py --check`.
 - `scenario` appends one gov `[[scenario]]` row to the pack `scenarios.toml` beside this file, `activates`
   and `then` empty, each `--admit` a value its fact admits; the name `adopter` is refused, a repository
   writing its own row in its overlay by hand. Its gate is `scenario.py check`, the `kind.scenario` row's
@@ -257,8 +261,10 @@ GATES = {"command": "loop command conformance", "policy-key": "policy check", "p
 POLICY_KEY_ARMS = ("arm_schema", "arm_shape", "arm_summaries", "arm_direction")
 #: The preset factory's gate: the policy kit's arm over its preset store (KICK-dKeptSession-1 S6).
 PRESET_ARMS = ("arm_presets",)
-#: The tools and model a factory-made agent role carries until its author narrows them.
-ROLE_TOOLS, ROLE_MODEL = "Read, Grep, Glob, Bash", "inherit"
+#: The tools, model and effort a factory-made agent role carries until its author narrows them; the
+#: effort is gov's house `[effort] default`, which an adopter's own house default still beats at render
+#: (TOOL-dBoundRoles-21 §8 F11).
+ROLE_TOOLS, ROLE_MODEL, ROLE_EFFORT = "Read, Grep, Glob, Bash", "inherit", "medium"
 PLANTS = {
     "command-new": "core.py new command check --kit loop --run loop_lib.py, then check-commands",
     "command-hand": "a hand [[command]] row in the loop kit's descriptor whose run names no file",
@@ -279,15 +285,22 @@ PLANTS = {
     "preset-new": "core.py new preset trial --from standard, its gate arm_presets, then core.py kinds",
     "preset-from-unknown": "core.py new preset trial --from nope, refused before any write",
 }
-#: The register's factory verb each `-new` case and `factory-restores` runs, after `core.py new`.
+#: The fixture role's `never` list and `return` template (TOOL-dBoundRoles-2), one value each for `role-new`
+#: and `factory-interrupt`.
+FIXTURE_ROLE_NEVER = "writes outside its caller's path — unenforced — a fixture role"
+FIXTURE_ROLE_RETURN = "outcome:answered|none, answer:text?"
+#: The register's factory verb each `-new` case and `factory-restores` runs, after `core.py new`. The role's
+#: `--ceiling` is its `budget` over the whole static block: its former 1024-byte body ceiling plus the charter
+#: block it renders with in gov's clone, as TOOL-dBoundRoles-15 §4 "Pricing" prices every role.
 NEW_ARGV = {
     "command-new": ["command", "check", "--kit", "loop", "--run", "loop_lib.py"],
     "policy-key-new": ["policy-key", "fixture.knob", "--allowed", '["a", "b"]', "--default", '"a"', "--summary",
                        "A fixture knob.", "--usage", 'fixture.knob = "b"', "--owner", "dDeclaredLoop"],
     "hook-new": ["hook", "fixture-hook", "--kit", "agent-cap", "--event", "Stop"],
     "role-new": ["role", "gov-fixture", "--workflow", "build", "--writes", "none", "--description",
-                 "A fixture role.", "--reads", "input:question", "--returns", "a fixture answer", "--output",
-                 "the answer, to its caller", "--ceiling", "1024"],
+                 "A fixture role.", "--reads", "input:question", "--never", FIXTURE_ROLE_NEVER, "--return",
+                 FIXTURE_ROLE_RETURN, "--output", "the answer, to its caller", "--ceiling", "3658", "--layer",
+                 "layer.roles", "--acts-as", "item"],
     "workflow-new": ["workflow", "fixture", "--driver", "program", "--harness", "none", "--roles", "",
                      "--enforced-by", "none — a fixture", "--trigger", "never, a fixture", "--order", "0",
                      "--step", "none"],
@@ -308,7 +321,7 @@ CASES = (("check-commands", 0, "factories: check-commands", "descriptor(s)"),
          ("hook-new", 0, "factories: fixture · hook-new", "nothing staged · gate green"),
          ("hook-hand", 1, "factories: gate", "fixture-hand.fragment.json"),
          ("role-new", 0, "factories: fixture · role-new", "gate green"),
-         ("role-hand", 1, "factories: gate", "R2"),
+         ("role-hand", 1, "factories: gate", "front-matter key 'writes' is missing"),
          ("workflow-new", 0, "factories: fixture · workflow-new", "gate green"),
          ("workflow-hand", 1, "factories: gate", "R8"),
          ("factory-restores", 1, "factories: fixture · factory-restores", "porcelain clean"),
@@ -725,16 +738,6 @@ def render_front_matter(keys, values):
     return "---\n" + "".join("%s: %s\n" % (k, values[k]) for k in keys if k in values) + "---\n"
 
 
-def render_closed_set(text, anchor, close, insert):
-    """`text` with `insert` placed before the first `close` after `anchor`, which must occur exactly once."""
-    if text.count(anchor) != 1:
-        raise Refused("%r occurs %d time(s) in the roles kit's checker, not once" % (anchor, text.count(anchor)))
-    at = text.find(close, text.index(anchor))
-    if at < 0:
-        raise Refused("%r is not closed by %r in the roles kit's checker" % (anchor, close))
-    return text[:at] + insert + text[at:]
-
-
 def write_workflow_roles(text, workflow, slot):
     """workflows.toml's `text` with `slot` added to the `roles` of the row named `workflow`."""
     lines = text.splitlines(keepends=True)
@@ -753,30 +756,45 @@ def write_workflow_roles(text, workflow, slot):
     raise Refused("--workflow %r names no workflows.toml row holding a one-line roles list" % workflow)
 
 
-def write_role(top, kit_rel, slot, workflow, writes, description, reads, returns, output, ceiling):
+def write_role(top, kit_rel, slot, workflow, writes, description, reads, never, template, output, ceiling, layer,
+               acts_as):
     if not NAME_RE.fullmatch(slot):
         raise Refused("the slot %r is not %s" % (slot, NAME_RE.pattern))
     if ceiling <= 0:
         raise Refused("--ceiling %d is not a byte count above 0" % ceiling)
     for flag, text in (("--workflow", workflow), ("--writes", writes), ("--description", description),
-                       ("--reads", reads), ("--returns", returns), ("--output", output)):
+                       ("--reads", reads), ("--never", never), ("--return", template), ("--output", output),
+                       ("--layer", layer), ("--acts-as", acts_as)):
         check_one_line(flag, text)
     roles = derive_roles_kit(top, kit_rel)
     import roles_lib
     role = roles / "agents" / ("%s.agent.md" % slot)
     if role.exists():
         raise Refused("%s exists; the factory writes a new role" % role.relative_to(top).as_posix())
-    table, checker = roles / "workflows.toml", roles / "check_roles.py"
+    # TOOL-dBoundRoles-16 §8 F8: the role's `shapes` is the kind of the entry it joins, read before any write,
+    # since it joins that entry and no stage row; an entry with no kind is refused rather than given one
+    try:
+        entry = next((w for w in roles_lib.load_workflows(roles) if w.get("name") == workflow), None)
+    except roles_lib.RolesError as exc:
+        raise Refused("--workflow %r: the workflow table does not read, so no kind gives the role its shapes: %s"
+                      % (workflow, exc))
+    kind = entry.get("kind") if entry is not None else None
+    if not isinstance(kind, str) or not kind:
+        raise Refused("--workflow %r names no workflows.toml entry carrying a kind, so the role's shapes has no "
+                      "value" % workflow)
+    table = roles / "workflows.toml"
     values = dict(name=slot, description=description, tools=ROLE_TOOLS, model=ROLE_MODEL, workflow=workflow,
-                  reads=reads, writes=writes, rules="", returns=returns, mandatory="no", output=output)
+                  layer=layer, reads=reads, writes=writes, rules="", mandatory="no", output=output, never=never,
+                  effort=ROLE_EFFORT, shapes=kind, budget=ceiling)
+    values["return"] = template   # `return` is a Python keyword, so the key is set by subscript
+    values["acts-as"] = acts_as   # a hyphenated key, so it is set by subscript as `return` is
     body = "You are the %s role of the %s workflow; what it does beyond its front matter is its author's to write.\n" % (
         slot, workflow)
+    # TOOL-dBoundRoles-15 §8 F8: `--ceiling` is the role's `budget`, the byte ceiling of its whole static block
     text = render_front_matter(roles_lib.FRONT_MATTER_KEYS, values).replace(": \n", ":\n") + "\n" + body
-    ceilings = render_closed_set(read_text_exact(checker), "BODY_CEILINGS = {", "\n}",
-                                 "\n    %s: %d," % (json.dumps(slot), ceiling))
     return write_kind_instance("role", slot, top, kit_rel, [
-        (role, text), (table, write_workflow_roles(read_text_exact(table), workflow, slot)),
-        (checker, ceilings)], render=roles / "README.md")
+        (role, text), (table, write_workflow_roles(read_text_exact(table), workflow, slot))],
+        render=roles / "README.md")
 
 
 def write_workflow(top, kit_rel, name, driver, harness, roles_csv, enforced_by, trigger, order, step):
@@ -787,17 +805,20 @@ def write_workflow(top, kit_rel, name, driver, harness, roles_csv, enforced_by, 
         check_one_line(flag, text)
     slots = [s.strip() for s in roles_csv.split(",") if s.strip()]
     roles = derive_roles_kit(top, kit_rel)
-    table, checker, loop = roles / "workflows.toml", roles / "check_roles.py", top / kit_rel / "loop.toml"
+    table, loop = roles / "workflows.toml", top / kit_rel / "loop.toml"
     by = json.dumps(enforced_by, ensure_ascii=False)
-    row = "[[workflow]]\nname = %s\ndriver = %s\nharness = %s\nroles = [%s]\nenforced-by = %s\ntrigger = %s\n" % (
-        json.dumps(name), json.dumps(driver), json.dumps(harness), ", ".join(json.dumps(s) for s in slots),
+    # TOOL-dBoundRoles-16 §8 F8: an entry listing a slot owes its shape, written `single` with no checklist and
+    # no orientation, whose `none` merge and `never` twin then apply; one listing none carries none of the three
+    shape = 'kind = "single"\nchecklist = "none"\norientation = "none"\n' if slots else ""
+    row = "[[workflow]]\nname = %s\ndriver = %s\nharness = %s\nroles = [%s]\n%senforced-by = %s\ntrigger = %s\n" % (
+        json.dumps(name), json.dumps(driver), json.dumps(harness), ", ".join(json.dumps(s) for s in slots), shape,
         by if enforced_by.startswith("none — ") else "[%s]" % by, json.dumps(trigger, ensure_ascii=False))
     placed = "[[workflow]]\nname = %s\norder = %d\nstep = %s\n" % (json.dumps(name), order, json.dumps(step))
-    names = render_closed_set(read_text_exact(checker), "WORKFLOW_NAMES = (", ")", ", %s" % json.dumps(name))
+    # TOOL-dBoundRoles-20 S4: the roles checker reads its workflow names from the composed registry, so the
+    # factory writes the entry and its loop row and no closed set in code
     return write_kind_instance("workflow", name, top, kit_rel, [
         (table, render_row_after(read_text_exact(table), "workflow", row)),
-        (loop, render_row_after(read_text_exact(loop), "workflow", placed)),
-        (checker, names)], render=roles / "README.md")
+        (loop, render_row_after(read_text_exact(loop), "workflow", placed))], render=roles / "README.md")
 
 
 # ------------------------------------------------------------------------------------------- the fixture
@@ -828,7 +849,7 @@ def write_hand_plant(clone, kit_rel, case):
         text = render_row_after(read_text_exact(p), "key", '[[key]]\nname = "fixture.hand"\nallowed = ["a", "b"]\n'
                                 'default = "a"\nsummary = "A hand knob."\nusage = \'fixture.hand = "b"\'\n')
     elif case == "hook-hand":
-        home = resolve_kit_dir("hooks", "agent-cap.js", here)
+        home = resolve_kit_dir("hooks", "scratch-guard.js", here)
         p = home / "fixture-hand.fragment.json"
         text = json.dumps({"name": "fixture-hand", "event": "Stop", "matcher": "*", "marker": "fixture-hand.js",
                            "hook_path": "{kit}/%s/fixture-hand.js" % home.relative_to(here.parent).as_posix()},
@@ -836,7 +857,9 @@ def write_hand_plant(clone, kit_rel, case):
     elif case == "role-hand":
         p = resolve_kit_dir("roles", "check_roles.py", here) / "agents" / "gov-hand.agent.md"
         text = ("---\nname: gov-hand\ndescription: A hand role.\ntools: Read\nmodel: inherit\nworkflow: build\n"
-                "reads: input:question\nrules:\nreturns: x\nmandatory: no\noutput: x\n---\n\nA hand body.\n")
+                "layer: layer.roles\nacts-as: item\n"
+                "reads: input:question\nrules:\nmandatory: no\noutput: x\nnever: edits a file — unenforced — a hand role\n"
+                "return: outcome:answered|none, answer:text?\n---\n\nA hand body.\n")
     elif case == "scenario-hand":
         p = here / "scenarios.toml"
         row = ['[[scenario]]', 'tag = "scenario.hand"', 'extends = "none"', 'admits = { entry = ["hand"] }',
@@ -872,7 +895,7 @@ def run_fixture(case, base, kit_rel):
     if case == "factory-restores-create":  # TOOL-dDeclaredLoop-56 S37: a gate red before the factory writes
         write_hand_plant(clone, kit_rel, "hook-hand")
         run_fixture_git(clone, "commit", "-q", "--no-verify", "-m", "a hand fragment the hook gate refuses")
-        home = resolve_kit_dir("hooks", "agent-cap.js", clone / kit_rel)
+        home = resolve_kit_dir("hooks", "scratch-guard.js", clone / kit_rel)
         created = [home / "fixture-hook.js", home / "fixture-hook.fragment.json"]
     rc, lines = run_core_new(clone, kit_rel, NEW_ARGV[case])
     for line in lines:
@@ -969,11 +992,11 @@ def run_interrupt_plant(clone, kit_rel):
     import policy_edit
     roles = derive_roles_kit(clone, kit_rel)
     role = roles / "agents" / "gov-fixture.agent.md"
-    held = [roles / "workflows.toml", roles / "check_roles.py", roles / "README.md"]
+    held = [roles / "workflows.toml", roles / "README.md"]
     before = {path: path.read_bytes() for path in held}
     real_replace = policy_edit.os.replace
-    args = (clone, kit_rel, "gov-fixture", "build", "none", "A fixture role.", "input:question", "a fixture answer",
-            "the answer, to its caller", 1024)
+    args = (clone, kit_rel, "gov-fixture", "build", "none", "A fixture role.", "input:question", FIXTURE_ROLE_NEVER,
+            FIXTURE_ROLE_RETURN, "the answer, to its caller", 1024, "layer.roles", "item")
 
     def run_interrupted():
         """The role kind's writes, interrupted at the second rename onto a held or created path: its output."""
@@ -1085,7 +1108,8 @@ def main(argv):
                 ("policy-key", "name", ("--allowed", "--default", "--summary", "--usage", "--owner")),
                 ("preset", "name", ("--from",)),
                 ("hook", "name", ("--kit", "--event")),
-                ("role", "slot", ("--workflow", "--writes", "--description", "--reads", "--returns", "--output")),
+                ("role", "slot", ("--workflow", "--writes", "--description", "--reads", "--never", "--return",
+                                  "--output", "--layer", "--acts-as")),
                 ("workflow", "name", ("--driver", "--harness", "--roles", "--enforced-by", "--trigger", "--step")),
                 ("scenario", "name", ("--extends", "--entry"))):
             sp = sub.add_parser(kind)
@@ -1112,8 +1136,8 @@ def main(argv):
         if a.kind == "scenario":
             return write_scenario(top, kit_rel, a.name, a.extends, a.admit, a.entry)
         if a.kind == "role":
-            return write_role(top, kit_rel, a.slot, a.workflow, a.writes, a.description, a.reads, a.returns, a.output,
-                              a.ceiling)
+            return write_role(top, kit_rel, a.slot, a.workflow, a.writes, a.description, a.reads, a.never,
+                              getattr(a, "return"), a.output, a.ceiling, a.layer, a.acts_as)
         return write_workflow(top, kit_rel, a.name, a.driver, a.harness, a.roles, a.enforced_by, a.trigger, a.order,
                               a.step)
     except Refused as exc:

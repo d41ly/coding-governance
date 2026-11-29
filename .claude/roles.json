@@ -1,14 +1,22 @@
 {
+  "classes": {
+    "product": "ROUTED_PATHS",
+    "records": "{{MEMORY_ROOT}}/",
+    "review": "{{MEMORY_ROOT}}/builds/<slug>/reviews/",
+    "spec": "{{MEMORY_ROOT}}/builds/<slug>/spec/"
+  },
   "effort": {
     "default": {
       "roles": {
+        "gov-architect": "medium",
         "gov-builder": "high",
-        "gov-diff-reviewer": "medium",
         "gov-orienter": "high",
+        "gov-planner": "medium",
+        "gov-prompt-writer": "medium",
         "gov-researcher": "medium",
         "gov-reuse-scout": "medium",
+        "gov-reviewer": "medium",
         "gov-skeptic": "medium",
-        "gov-spec-reviewer": "medium",
         "gov-spec-writer": "high",
         "gov-synthesizer": "high",
         "gov-tester": "medium"
@@ -55,13 +63,15 @@
           "fable"
         ],
         "roles": {
+          "gov-architect": "medium",
           "gov-builder": "medium",
-          "gov-diff-reviewer": "medium",
           "gov-orienter": "medium",
+          "gov-planner": "medium",
+          "gov-prompt-writer": "medium",
           "gov-researcher": "medium",
           "gov-reuse-scout": "medium",
+          "gov-reviewer": "medium",
           "gov-skeptic": "medium",
-          "gov-spec-reviewer": "medium",
           "gov-spec-writer": "medium",
           "gov-synthesizer": "medium",
           "gov-tester": "medium"
@@ -124,75 +134,168 @@
     "tools/workflows/unattended-unit.js"
   ],
   "roles": {
+    "gov-architect": {
+      "acts-as": "item",
+      "agent": true,
+      "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "4e54591cb591",
+      "shapes": [
+        "single"
+      ],
+      "workflow": "design",
+      "writes": "records"
+    },
     "gov-builder": {
+      "acts-as": "item",
       "agent": true,
       "gates": [
         "lexicon naming predicates"
       ],
+      "layer": "layer.roles",
+      "role-sha": "07eb89e2d354",
+      "shapes": [
+        "per-unit"
+      ],
       "workflow": "build",
       "writes": "product"
     },
-    "gov-diff-reviewer": {
-      "agent": true,
-      "gates": [],
-      "workflow": "closing-review",
-      "writes": "none"
-    },
     "gov-orienter": {
+      "acts-as": "item",
       "agent": true,
       "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "a33d88eeaa0e",
+      "shapes": [
+        "single"
+      ],
       "workflow": "orient",
       "writes": "none"
     },
-    "gov-researcher": {
+    "gov-planner": {
+      "acts-as": "item",
       "agent": true,
       "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "0020106d4370",
+      "shapes": [
+        "single"
+      ],
+      "workflow": "plan",
+      "writes": "records"
+    },
+    "gov-prompt-writer": {
+      "acts-as": "cycle",
+      "agent": true,
+      "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "05124eca6a8e",
+      "shapes": [
+        "single"
+      ],
+      "workflow": "handoff",
+      "writes": "none"
+    },
+    "gov-researcher": {
+      "acts-as": "item",
+      "agent": true,
+      "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "5866fb163998",
+      "shapes": [
+        "single",
+        "twin"
+      ],
       "workflow": "research",
       "writes": "none"
     },
     "gov-reuse-scout": {
+      "acts-as": "item",
       "agent": true,
       "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "e833f6bdea3d",
+      "shapes": [
+        "single",
+        "experiment"
+      ],
       "workflow": "reuse",
       "writes": "none"
     },
+    "gov-reviewer": {
+      "acts-as": "item",
+      "agent": true,
+      "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "1b05784bdb5b",
+      "shapes": [
+        "panel",
+        "twin"
+      ],
+      "workflow": "closing-review",
+      "writes": "none"
+    },
     "gov-session": {
+      "acts-as": "cycle",
       "agent": false,
       "gates": [],
+      "layer": "layer.runtime",
+      "role-sha": "bcbcced4fcc3",
+      "shapes": [],
       "workflow": "handoff",
       "writes": "none"
     },
     "gov-skeptic": {
+      "acts-as": "item",
       "agent": true,
       "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "6fced8c2e5a0",
+      "shapes": [
+        "panel",
+        "twin"
+      ],
       "workflow": "closing-review",
       "writes": "none"
     },
-    "gov-spec-reviewer": {
-      "agent": true,
-      "gates": [],
-      "workflow": "spec-review",
-      "writes": "none"
-    },
     "gov-spec-writer": {
+      "acts-as": "item",
       "agent": true,
       "gates": [
         "memory hygiene",
         "lexicon naming predicates",
         "spec tokens (a spec's own names resolve)"
       ],
+      "layer": "layer.roles",
+      "role-sha": "5ce6294ca2bd",
+      "shapes": [
+        "per-unit"
+      ],
       "workflow": "spec-write",
       "writes": "spec"
     },
     "gov-synthesizer": {
+      "acts-as": "item",
       "agent": true,
       "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "d6884a72e9b4",
+      "shapes": [
+        "panel",
+        "twin"
+      ],
       "workflow": "closing-review",
       "writes": "review"
     },
     "gov-tester": {
+      "acts-as": "item",
       "agent": true,
       "gates": [],
+      "layer": "layer.roles",
+      "role-sha": "e43db65760fd",
+      "shapes": [
+        "single"
+      ],
       "workflow": "gate-bar",
       "writes": "none"
     }

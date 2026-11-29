@@ -49,6 +49,38 @@ Documented on [help/loop.md](../loop.md).
 ## `actions.free`
 Documented on [help/orientation-card.md](../orientation-card.md).
 
+## `roles.effort.<role>`
+<!-- usage: policy:roles.effort.<role> 1369dc13 -->
+The reasoning effort one role's agent runs at, the second step of the effort order: it beats roles.effort.default and the roles kit's house file, and loses only to a harness stage's own key. Unset, the level falls to roles.effort.default, the house file, then the role's declared effort.
+
+```text
+roles.effort.gov-builder = "high"
+```
+
+## `roles.effort.<workflow>.<stage>`
+<!-- usage: policy:roles.effort.<workflow>.<stage> 28a188d0 -->
+The reasoning effort one stage of a harness workflow runs at, the first step of the effort order: it beats the stage's role key, roles.effort.default and the roles kit's house file. Unset, the stage takes its role's level.
+
+```text
+roles.effort.spec-review.skeptic = "medium"
+```
+
+## `roles.effort.default`
+<!-- usage: policy:roles.effort.default 894f4c65 -->
+The reasoning effort every role agent runs at, the third step of the effort order: it beats the roles kit's house file and the role's declared effort, and loses to a role's or a stage's own key. Unset, the house file's levels apply, then each role's declared effort.
+
+```text
+roles.effort.default = "medium"
+```
+
+## `roles.model.<role>.<harness>`
+<!-- usage: policy:roles.model.<role>.<harness> 29078b7c -->
+The model one role's agent runs on one harness, keyed by the harness so a key for another harness never moves this one's; the claude-code render writes it as the agent type's model. Unset, the role's declared model applies.
+
+```text
+roles.model.gov-builder.claude-code = "opus"
+```
+
 ## `asks.acceptance`
 <!-- usage: policy:asks.acceptance 4225e190 -->
 Whether the record door files an ask whose clauses state no acceptance, neither an accept clause nor a seen clause with a run command: refuse it unwritten, or file it and report it not ready, the memory hygiene check grading it after.
@@ -274,7 +306,7 @@ verdict.remote.pin-scope = "dispatch-closure"
 
 ## `verdict.remote.pin`
 <!-- usage: policy:verdict.remote.pin fc4016ee -->
-The pin the remote-ci backend's source check compares against: one object id, git hash-object --stdin over one &lt;path&gt; &lt;blob id&gt; line per file verdict.remote.pin-scope names, sorted by path, each ending LF, which the run-gates kit's remote_verdict.py pin prints at HEAD. The owner's: set from a terminal or by policy_edit.py set on a live run's branch, and the loop guard refuses an agent's change to it anywhere else. Unset, remote-ci reads HELD, no pin.
+The pin the remote-ci backend's source check compares against: one object id, git hash-object --stdin over one &lt;path&gt; &lt;blob id&gt; line per file verdict.remote.pin-scope names, sorted by path, each ending LF, which the run-gates kit's remote_verdict.py pin prints at HEAD. The owner's: set from a terminal, or by policy_edit.py set on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, and the loop guard refuses an agent's change to it anywhere else. Unset, remote-ci reads HELD, no pin.
 
 ```text
 verdict.remote.pin = "1fe706824a048fd582f17ef18b4ec6b2d9898d46"
@@ -282,7 +314,7 @@ verdict.remote.pin = "1fe706824a048fd582f17ef18b4ec6b2d9898d46"
 
 ## `verdict.peer.signers`
 <!-- usage: policy:verdict.peer.signers 6c292dc2 -->
-Which node keys may sign a peer-node verdict: one allowed-signers line per node, its node tag, its SSH key type and its base64 public key, with no options field. The peer-node reader reads it at the landed revision, verifies the refs/gov/verdict/&lt;sha&gt; tag with git verify-tag against it, and lets the verdict stand only when the signing key's node tag is the tag's node line and not the reading node's own. The owner's: set from a terminal or by policy_edit.py set on a live run's branch, and the loop guard refuses an agent's change to it anywhere else. Unset, every peer-node read is NONE, no signer table.
+Which node keys may sign a peer-node verdict: one allowed-signers line per node, its node tag, its SSH key type and its base64 public key, with no options field. The peer-node reader reads it at the landed revision, verifies the refs/gov/verdict/&lt;sha&gt; tag with git verify-tag against it, and lets the verdict stand only when the signing key's node tag is the tag's node line and not the reading node's own. The owner's: set from a terminal, or by policy_edit.py set on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, and the loop guard refuses an agent's change to it anywhere else. Unset, every peer-node read is NONE, no signer table.
 
 ```text
 verdict.peer.signers = ["b ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA01XHzWJLfi5hyD6zkT39tg7Apyf1k93ZQ2h2VvlYuK"]
@@ -438,7 +470,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (205)
+## Not yet summarised (201)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -476,10 +508,6 @@ tests.fixture-templates = "per-case"
 - `roles.answered-calls`
 - `roles.verifier-context`
 - `roles.on-contradiction`
-- `roles.effort.<role>`
-- `roles.effort.<workflow>.<stage>`
-- `roles.effort.default`
-- `roles.model.<role>.<harness>`
 - `roles.harness.<role>`
 - `roles.auth.<role>`
 - `reuse.delivery`

@@ -9,14 +9,24 @@ The verdict over the staged change of an agent's commit. It refuses a change to 
 same commit. A merge concluded with a parent's blob writes nothing new and is admitted. The mirror
 `.governance/policy.json` leaves the judged set when its staged bytes are its render at HEAD and the
 render's inputs are staged as HEAD holds them (TOOL-dGroundRules-19), so a catalogue or policy change
-is one commit and its regenerated mirror the next. A change the verdict refuses is still admitted on
+is one commit and its regenerated mirror the next. A touched set lying wholly among the roles kit's
+render lines, `.claude/roles.json` and one `.claude/agents/<slot>.md` per agent-true role, is admitted
+when every such path is staged equal to its working-tree bytes and the roles kit's
+`render_agents.py --check`, found by the inlined `resolve_kit_dir` and run as a subprocess, exits 0;
+a hand edit, a deletion, a rename or no roles kit refuses (TOOL-dBoundRoles-6 S2). An agent file
+the list does not name, an adopter's own or a role added after its line, is not guarded. A change the verdict refuses is still admitted on
 a live run's branch (PLAY-dOrderedCharter-84): HEAD's branch is the `run-branch` of a run-state file
 at HEAD whose `phase` there is outside the `PHASES_TERMINAL` set an unattended driver at HEAD
-declares, with no decision row asked. Exit 0 admitted, 1 refused naming every failed condition and
-why no live run admits it, 2 when git cannot say what is staged.
+declares, with no decision row asked; but a touched set holding the policy file only where
+`policy-file.guard` at the landed revision is a `RUN_WRITABLE` value (TOOL-dBoundRoles-95, the owner's
+2026-11-25 answer, which narrows the 2026-11-12 ruling for that file alone). Under `owner-only`, an
+unset key, a landed file that reads invalid or a reader that does not answer, a live run's own write of
+it is refused, whole where other guarded paths stand beside it. Exit 0 admitted, 1 refused naming every
+failed condition and why no run admits it, 2 when git cannot say what is staged.
 
-It enforces the defaults of `policy-file.guard` and `policy-file.proof`, owner-only outside a live
-unattended run's branch, and the TTY proof, WITHOUT READING EITHER KEY: it imports no policy reader. The owner's proof is the pre-commit hook's,
+It reads `policy-file.guard` alone, for the run admission alone, at the landed revision and through
+this kit's `policy.py get` run as a subprocess; `policy-file.proof` it does not read, and it imports no
+policy reader. The owner's proof is the pre-commit hook's,
 a committer at a terminal, checked before this runs; this file judges the commit that lacks it.
 
 IT STOPS FORGETTING, NOT EVASION. These pass it: `git commit --no-verify`; a pty wrapper giving an
@@ -24,10 +34,17 @@ agent's commit a terminal, the threat the owner accepted; a list line removed in
 file changed in the next; a commit made on another clone; a cherry-pick or a rebase, which fire no
 pre-commit; this file deleted from the working tree, since the hook resolves the kit there; and a
 run-state file committed naming the agent's own branch with a live phase, which admits the commit
-after it, though never its own, since the guard reads HEAD. The
-push-time bar does not re-judge authorship.
+after it, though never its own, since the guard reads HEAD; and renders staged over a role
+catalogue edited in the working tree and left unstaged, since `--check` reads the working tree; this
+file's or the reader's code edited in the working tree; the landed revision moved by hand, by
+`GOV_REMOTE` or `GOV_DEFAULT_BRANCH` in the agent's environment or by `git update-ref` on the tracking
+ref; a merge taking an old parent's blob whole, which brings back a value the owner once wrote; a value
+an agent wrote while the key read another value, which stays after the owner sets `owner-only` again;
+and, where the landed value opens the file, a run that sets `policy-file.guard` back to `owner-only`
+beside another change. The push-time bar does not re-judge authorship.
 """
 import difflib
+import functools
 import json
 import re
 import subprocess
@@ -40,13 +57,23 @@ sys.dont_write_bytecode = True
 LIST = "guarded-paths.txt"
 POLICY = ".governance/policy.toml"
 MIRROR = ".governance/policy.json"
+#: The roles kit's renders the list names (TOOL-dBoundRoles-6 S2): the role index, and the agent files
+#: under the agents folder, one list line per agent-true role; the renderer is found by its anchor.
+RENDER_INDEX = ".claude/roles.json"
+RENDER_AGENTS = ".claude/agents/"
+RENDERER = ("roles", "render_agents.py")
 DECISIONS = "memory/DECISIONS.md"
 NOT_CAPS = (("budgets", "enforce"), ("budgets", "pinned"))
-REMEDY = ("policy-guard: an agent may raise one measured-file cap in this shape, or commit on the run "
-          "branch of a live unattended run; any other change to these files is the owner's, committed "
-          "from a terminal.")
+#: The values of `policy-file.guard` under which a live run's branch may write the policy file.
+RUN_WRITABLE = ("agents-with-reason", "agents-within-mandate")
+REMEDY = ("policy-guard: an agent may raise one measured-file cap in this shape; on the run branch of a live "
+          f"unattended run it may commit any other of these files, apart from {POLICY}, and that file where "
+          f"policy-file.guard, as landed, is {' or '.join(RUN_WRITABLE)}; any other change to these files is "
+          "the owner's, committed from a terminal.")
 MIRROR_REMEDY = (f" The landing renders {MIRROR} and commits it with no hook firing; drop it from this "
                  f"commit: git restore --staged --worktree {MIRROR}")
+RENDER_REMEDY = (f" {RENDER_INDEX} and the agent files under {RENDER_AGENTS} are admitted as render_agents.py "
+                 "--write leaves them: re-render, stage every render it wrote, and commit nothing else among these paths.")
 
 
 def run_git(*args, missing=False):
@@ -133,6 +160,93 @@ def check_mirror_render():
     return None
 
 
+# >>> resolve_kit_dir — canonical copy: resolve_kit_dir.py in gov's lib dir (byte-identical; gated)
+def resolve_kit_dir(home, anchor, here):
+    """The directory holding <anchor> of the kit gov homes at <tool root>/<home>, in THIS install.
+
+    1. receipt — a `.governance/install.json` row whose `path` exists inside this tree and whose
+       `source` ends in <home>/<anchor>, or a `rendered` row whose `source`, its template, sits
+       directly under <home>/ and whose `path` names a file <anchor>. The only record of a RENAMED
+       kit dir: no probe finds a memory-recall kit an adopter homed at `scripts/recall/`.
+    2. probe — <here>/<home>/<anchor>, then <here>/../<home>/<anchor>.
+    3. refuse — LookupError naming the three places looked; never a guessed prefix.
+    A receipt row whose path escapes the tree or does not exist is skipped, never followed.
+    """
+    import json
+    import pathlib
+    here = pathlib.Path(here).absolute()  # never resolve(): a junction must not move it
+    root = next((d for d in (here, *here.parents) if (d / ".git").exists()), here)
+    receipt = root / ".governance" / "install.json"
+    try:
+        rows = json.loads(receipt.read_text(encoding="utf-8")).get("files") or []
+    except (OSError, ValueError, AttributeError):
+        rows = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("path"):
+            continue
+        src = str(row.get("source") or "").split("/")
+        made = row.get("role") == "rendered" and str(row["path"]).split("/")[-1] == anchor
+        if src[-2:] != [home, anchor] and not (made and src[-2:-1] == [home]):
+            continue
+        hit = (root / str(row["path"])).absolute()
+        if hit.is_file() and root in hit.parents and ".." not in hit.parts:
+            return hit.parent
+    probes = (here / home, here.parent / home)
+    for cand in probes:
+        if (cand / anchor).is_file():
+            return cand
+    raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
+        home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
+# <<< resolve_kit_dir
+
+
+def check_render_paths(paths):
+    """Whether `paths` lie wholly among the roles kit's render lines: the role index, or a `.md` file
+    directly under the agents folder. A path under the agents folder the list does not name is never
+    touched, so the list's own lines decide which agent files are guarded."""
+    return bool(paths) and all(p == RENDER_INDEX or (p.startswith(RENDER_AGENTS) and p.endswith(".md")
+                                                      and "/" not in p[len(RENDER_AGENTS):]) for p in paths)
+
+
+def check_render_shape(touched):
+    """The rendered-paths shape (TOOL-dBoundRoles-6 S2) over a touched set lying wholly among the render
+    lines -> each failed condition as (path, why), [] where it holds. Every staged path is present and
+    equal, carriage returns stripped, to its working-tree bytes, so a rename or a deletion refuses; and
+    `render_agents.py --check`, the roles kit's renderer found by `resolve_kit_dir` from this file, run
+    under this interpreter as a subprocess, so no reader is imported, exits 0 over the working tree. Then
+    the staged renders are exactly what the working tree's catalogue renders. No roles kit found refuses
+    every path, naming where it looked."""
+    why = []
+    for p, status in sorted(touched.items()):
+        oid = read_blob_id("", p)
+        if status not in ("M", "A") or oid is None:
+            why.append((p, "deleted or retyped, and a render is only ever rewritten by render_agents.py --write"))
+            continue
+        staged = run_git("cat-file", "blob", oid).replace(b"\r", b"")
+        try:
+            work = Path(p).read_bytes().replace(b"\r", b"")
+        except OSError as exc:
+            why.append((p, f"its working-tree file does not read ({exc.strerror}), so the staged bytes are no render"))
+            continue
+        if staged != work:
+            why.append((p, "the staged bytes are not its working-tree bytes, so render_agents.py --check grades another text"))
+    if why:
+        return why
+    try:
+        kit = resolve_kit_dir(*RENDERER, Path(__file__).absolute().parent)
+    except LookupError as exc:
+        return [(p, f"no roles kit to re-render it: {exc}") for p in sorted(touched)]
+    r = subprocess.run([sys.executable, "-B", str(kit / RENDERER[1]), "--check"], capture_output=True)
+    if r.returncode != 0:
+        said = [ln for ln in r.stdout.decode("utf-8", errors="replace").replace("\r", "").split("\n")
+                if ln.startswith(("render_agents: missing", "render_agents: drift", "render_agents: stale",
+                                  "render_agents: misplaced"))]
+        err = r.stderr.decode("utf-8", errors="replace").strip().replace("\r", "").split("\n")[0]
+        detail = "; ".join(said) or err or "no drift line"
+        return [(p, f"render_agents.py --check exited {r.returncode}: {detail}") for p in sorted(touched)]
+    return []
+
+
 def derive_leaf_changes(old, new):
     """Two parsed TOML tables -> {leaf key tuple: (old value, new value)} for each leaf that differs,
     None standing for absent, since TOML has no null. A table is walked; any other value, an array
@@ -212,10 +326,41 @@ def read_run_fact(text, key):
     return None
 
 
-def check_run_mandate():
-    """Whether the commit's branch is the run-branch of a live unattended run, read from HEAD alone
-    (PLAY-dOrderedCharter-84) -> (`"<run-state path>, phase <PHASE>"`, []) where it is, else (None,
-    each reason it is not). The branch is HEAD's symbolic ref; a candidate is a run-state file at HEAD,
+@functools.cache
+def read_guard_value(key):
+    """The policy key `key` as an admission reads it (TOOL-dBoundRoles-95) -> (value, why): the value the
+    LANDED policy file sets, read once per process by this kit's `policy.py get <key> --json` as a
+    subprocess, so the guard imports no reader. Source `file`, the valid landed text's own leaf, answers
+    that value; every other source is `owner-only` (TOOL-dBoundRoles-96), since the reader takes the
+    catalogue and the cap census from the working tree, where a run could move them: an unset key,
+    whatever its default, and, while the landed file reads invalid, the `last-valid` value of an older
+    revision, the reader's reason naming the invalid line. A reader that refuses, does not start or
+    prints another shape is (None, its first standard error line, or its exit), which admits nothing."""
+    argv = [sys.executable, "-B", str(Path(__file__).absolute().parent / "policy.py"), "get", key, "--json"]
+    try:
+        p = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace")
+    except OSError as exc:
+        return None, f"policy.py did not start: {exc}"
+    if p.returncode == 0:
+        try:
+            hit = json.loads(p.stdout)
+            value, source, reason = hit["value"], hit["source"], hit["reason"]
+        except (ValueError, TypeError, KeyError):
+            value = source = reason = None
+        if isinstance(value, str) and isinstance(source, str) and isinstance(reason, str):
+            landed = source == "file"
+            return (value if landed else "owner-only"), reason
+    err = p.stderr.replace("\r", "").strip().split("\n")[0]
+    return None, err or f"policy.py get {key} exited {p.returncode} and printed no value"
+
+
+def check_run_mandate(paths):
+    """Whether a live unattended run's branch admits the commit writing the guarded `paths`, read from
+    HEAD alone (PLAY-dOrderedCharter-84) -> (`"<run-state path>, phase <PHASE>"`, []) where it does, else
+    (None, each reason it does not). `paths` holding the policy file is admitted only where
+    `read_guard_value` answers a RUN_WRITABLE value; else the one reason says the owner commits it
+    (TOOL-dBoundRoles-95). The branch is HEAD's symbolic ref; a candidate is a run-state file at HEAD,
     `builds/<slug>/RUN.md` under any root, whose `run-branch` fact, `refs/heads/` off, is that branch;
     the terminal set is the `PHASES_TERMINAL` line of every unattended driver at HEAD, parsed and never
     imported, and must read as one set of phase tokens; the first candidate in path order whose
@@ -246,7 +391,15 @@ def check_run_mandate():
     for path, text in kept:
         phase = read_run_fact(text, "phase") or ""
         if re.fullmatch(r"[A-Z]+", phase) and phase not in terminal:
-            return f"{path}, phase {phase}", []
+            admission = f"{path}, phase {phase}"
+            if POLICY not in paths:
+                return admission, []
+            value, why = read_guard_value("policy-file.guard")
+            if value in RUN_WRITABLE:
+                return admission, []
+            reads = "does not read, so it" if value is None else f"= {value}"
+            return None, [f"{admission}, names this branch, and policy-file.guard {reads} leaves {POLICY} to the "
+                          f"owner, who commits it from a terminal ({why})"]
         whys.append(f"{path} names {branch} and its phase at HEAD, {phase}, is terminal" if phase in terminal
                     else f"{path} names {branch} and its phase at HEAD, '{phase}', is no phase token")
     return None, whys
@@ -264,9 +417,14 @@ def main(argv):
         print(f"policy-guard: admitted · {MIRROR} · equals its render at HEAD")
     if not touched:
         return 0
-    refused = [(p, mirror_why if p == MIRROR else f"an agent's commit may change {POLICY} alone among the guarded paths")
-               for p in sorted(touched) if p != POLICY]
-    cap = None
+    render = check_render_paths(list(touched))
+    refused = check_render_shape(touched) if render else [
+        (p, mirror_why if p == MIRROR else f"an agent's commit may change {POLICY} alone among the guarded paths")
+        for p in sorted(touched) if p != POLICY]
+    if render and not refused:
+        print(f"policy-guard: admitted · {' '.join(sorted(touched))} · each equals its render: render_agents.py --check exits 0")
+        return 0
+    cap = None   # a render set holds no policy file, so neither branch below reads it
     if touched.get(POLICY, "M") != "M":
         refused.append((POLICY, f"{'added' if touched[POLICY] == 'A' else 'deleted or retyped'}, not a cap raised"))
     elif POLICY in touched:
@@ -278,15 +436,15 @@ def main(argv):
     if not refused:
         print(f"policy-guard: admitted · {cap[0]} {cap[1]} -> {cap[2]} · its change record attached")
         return 0
-    admission, whys = check_run_mandate()
+    admission, whys = check_run_mandate(touched)
     if admission is not None:
         print(f"policy-guard: admitted · {' '.join(sorted(touched))} · the run-branch of {admission}")
         return 0
     for path, why in refused:
         print(f"policy-guard: refused · {path} · {why}")
     for why in whys:
-        print(f"policy-guard: not a live run's branch · {why}")
-    print(REMEDY + (MIRROR_REMEDY if MIRROR in touched else ""))
+        print(f"policy-guard: no run admits it · {why}")
+    print(REMEDY + (MIRROR_REMEDY if MIRROR in touched else "") + (RENDER_REMEDY if render else ""))
     return 1
 
 

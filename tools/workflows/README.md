@@ -130,11 +130,14 @@ the population is then every `*.js` the repo holds.
   whose own ban tables trip the predicate — measured, and it reds the bar. It keeps the derived prefix
   and ADDS `.claude/workflows/` as a literal, the harness's own convention. `.claude/hooks/` stays out.
 
-**The predicate.** Three rungs, tried in order, then a refusal:
+**The hook the fan-out gate names.** Since TOOL-dBoundRoles-25 the predicate's views, `MAX_VERIFIERS` and the
+writer bound are this kit's `script-views.js`, beside both gates, and the one thing the fan-out gate asks a hook for
+is the policy helper a writer split's bound reads (§8 F8 of that unit): the hooks kit's `scratch-guard.js`, found by
+three rungs, tried in order, then a refusal. The join gate reads nothing from a hook and probes none.
 
-1. `agent-cap.js` in `$HERE/hooks/`
-2. `agent-cap.js` in `$HERE/../hooks/` — gov and adopter nc both resolve here
-3. `$ROOT/.claude/hooks/agent-cap.js` — adopter ic has no sibling `hooks/` at all, and this is its only copy
+1. `scratch-guard.js` in `$HERE/hooks/`
+2. `scratch-guard.js` in `$HERE/../hooks/` — gov and adopter nc both resolve here
+3. `$ROOT/.claude/hooks/scratch-guard.js` — adopter ic has no sibling `hooks/` at all, and this is its only copy
 
 The third rung is not a fallback for tidiness; a two-rung chain strands a real adopter, which was
 found by testing the derivation against both trees rather than by reasoning about one. A gate that
@@ -174,15 +177,15 @@ given before now refuses, exit 2, naming the two script homes.
 | the ref-keyed verdict join ban | `check-review-join.js` | `check-review-join.sh` alone, per script |
 | the spec-audit opt-in | `spec-audit-optin.js` | the `PreToolUse` wiring, on `Workflow` calls |
 
-The two script homes are CLIs as well as modules, and take the hook as `--hook`:
+The two script homes are CLIs as well as modules; the fan-out one takes the hooks kit's scratch-guard.js as `--hook`:
 
 ```bash
-node <prefix>/workflows/check-verifier-fanout.js --hook <prefix>/hooks/agent-cap.js <file>…
-node <prefix>/workflows/check-review-join.js --hook <prefix>/hooks/agent-cap.js <file>…
+node <prefix>/workflows/check-verifier-fanout.js --hook <prefix>/hooks/scratch-guard.js <file>…
+node <prefix>/workflows/check-review-join.js <file>…
 ```
 
 Each prints a finding as the hook printed it and exits 1, exits 0 clean, and exits 2 when it cannot
-load the hook's exports or read a file. A writer split's bound is read at the working directory. An
+load `script-views.js` beside it, the fan-out one the hook's `resolvePolicyHelper` too, or read a file. A writer split's bound is read at the working directory. An
 inline `script` on a `Workflow` call is no longer judged at the tool call: the harness's own
 concurrency settings bound it, and the gates judge every harness that lands.
 
@@ -194,9 +197,8 @@ python <prefix>/settings-merge.py --fragment <prefix>/workflows/spec-audit-optin
 
 A default install wires it through govkit, and `<prefix>/check-wiring.sh` grades it with the same
 per-fragment loop that grades the hooks kit's fragments, reporting it UNWIRED in a tree that unwired
-it. It reads `extractWorkflowArgs` and `extractBuildSlug` from the hook and `readFrontMatterKey` and
-`readConfKey` from scratch-guard.js, both in the directory its inline `resolveKitDir`, agent-cap's
-resolver, finds the hooks kit in: the install receipt's row, then the two sibling probes. A copy that
+it. It reads `extractWorkflowArgs`, `extractBuildSlug`, `readFrontMatterKey` and `readConfKey` from
+scratch-guard.js, in the directory its inline `resolveKitDir`, the hooks kit's resolver, finds that kit in: the install receipt's row, then the two sibling probes. A copy that
 finds no hooks kit denies a call whose args may be a spec audit, naming the three places it looked, and
 admits every other; one that cannot load a reader from there denies naming that reader. What the rule
 denies is stated in `<prefix>/hooks/README.md`.
@@ -791,11 +793,11 @@ under `workerType` in the review harness, and each harness logs one line per sta
 // unattended-build.js: specWriter, committer and disposal spawn here; builder travels in
 // dispatch.args to each unit; specFinder, skeptic and synthesis are forwarded to the audit's review call
 args: { repo, slug, scratch, units, roles: { specWriter: 'gov-spec-writer', disposal: 'gov-spec-writer',
-        builder: 'gov-builder', specFinder: 'gov-spec-reviewer', skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
-// unattended-unit.js: its one key
-args: { ..., roles: { builder: 'gov-builder' } }
+        builder: 'gov-builder', specFinder: 'gov-reviewer', skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
+// unattended-unit.js: its one key, with the `facts` list `handoff.py facts` prints beside it
+args: { ..., roles: { builder: 'gov-builder' }, facts: [{ name: 'input:prompt', ... }, { name: 'input:spec', ... }] }
 // tier2-review.js: its four keys, only the running kind's finder key read
-args: { repo, base, head, reviewDir, roles: { diffFinder: 'gov-diff-reviewer', specFinder: 'gov-spec-reviewer',
+args: { repo, base, head, reviewDir, roles: { diffFinder: 'gov-reviewer', specFinder: 'gov-reviewer',
         skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
 ```
 
@@ -808,6 +810,19 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns `diverged: true`
   exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
   dispatches the unit again. Untyped, the builder keeps today's order to change the spec first.
+- **The builder's facts** (TOOL-dBoundRoles-13 S6). Wherever `roles.builder` travels, the unit harness
+  requires `facts`: the one JSON list `python <prefix>/roles/handoff.py facts --build <slug> --unit
+  <unitId> --input prompt=<briefPath> --input spec=<specPath>` prints, `[{name, key, class, text}]`. Its
+  prompt then hands the brief and the spec as their content, each under its `### input:<name>` heading
+  and its `<!-- gov:fact key=<key> class=<class> -->` line, in place of the two paths. The harness
+  refuses, before any spawn, a typed call carrying no `facts`, naming the cut; a list missing either
+  input or malformed; and one whose `record:` keys name a brief or spec other than `briefPath` and
+  `specPath`, naming both. A workflow script cannot read a file, so it compares the paths and trusts the
+  cut, as it trusts `briefPath`, which stays because the `--brief` order hashes the brief at it. The
+  build harness's hand-out adds `facts` to `dispatch.perUnit` and names the cut in `dispatch.cutFacts`,
+  beside `declare` and `resolvePathsWith`, only where it carries a builder role: the main loop runs it
+  immediately before each unit's call, after `declare`'s `--dispatch`, so the call is the unit's act
+  launch. Untyped, the prompt and options are those of the file before `facts`.
 - **The audit's roles.** The review keys reach the review harness's `roles` beside `workerType: 'none'`,
   which then governs only a judge stage no role names. A judge run under a role writes no lens or verify
   file, so a deferred-platform return whose review says `durable: false` tells the caller the re-run
@@ -839,6 +854,24 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   `<prefix>/roles/handoff.py stage-efforts <workflow> --model <id>`, keyed by WORKFLOW: the review
   harness serves spec review and closing review, which run one role at two levels. What `<id>` is,
   the roles README's "The effort policy" says.
+- **The harnesses' retries** (TOOL-dBoundRoles-5, amended by TOOL-dBoundRoles-90). The build harness and
+  the review harness take `retries` beside `efforts`: an integer from 0 to 4, how often a stage that only
+  reads, whose `agent()` returns null or undefined, is spawned again, each re-run logged on one line naming
+  the stage and `re-run <n> of <retries>`. The caller passes what `policy.py get roles.retries` prints. The
+  stages re-run are the build harness's subject resolver, and the review harness's checklist agent, resume
+  probe and synthesis, which writes one report file and whose repeat appends nothing. **Spawned once** are
+  the build harness's spec commit, round record and disposal, and the unit harness's builder: an agent that
+  wrote and then died returns nothing too, so a second spawn could repeat its write. Their null takes the
+  stop each already has, and the caller reads the run state before it re-invokes. A stage inside a fan is
+  never re-run either: the build harness's spec writers and the review harness's finders and skeptics keep
+  their direct `agent()` calls, since a helper called from a fan would hide that fan's spawn from the
+  fan-out rule. The re-run is the template's one loop marked `gov:sequential-agents(5)`, over the
+  five-element literal `ATTEMPTS`, the body of `runWithRetries(prompt, opts)`; so a `retries` above
+  `ATTEMPTS.length - 1`, a negative one or a string refuses before any spawn. Absent, it is 0 and one
+  `retries: 0` line says so. The build harness forwards it in the audit's review call where the caller
+  passed it. What the fan-out rule does not check is the helper's call sites: each stage that calls it
+  spawns up to five agents, a total read off the stages, not off the marker. The build suite holds those
+  call sites to a declared set and to prompts naming no write, by text.
 - **The parity arm.** A workflow script cannot import, so each harness that tests an agent type keeps its
   own copy of the shape. The protocol-parity leg's agent-type shape arm compares every copy in this kit
   with the one `tier2-review.template.js` owns, and reds on a difference or on an owner yielding none.

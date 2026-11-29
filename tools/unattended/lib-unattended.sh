@@ -21,7 +21,7 @@
 # WHAT IT HOLDS: `GIT` and its two pins; `resolve_sidecar_dir`, the one derivation of the sidecar
 # root the driver and the resume tick both read; `read_bound_key`, the one reader of a bound conf
 # key both of them call; `read_fork_cutoff`, the one TEXT read of the memory kit's FORK_ITEM_CUTOFF
-# the driver and the pass-order leg share; `read_host_name`, `read_pid_image` and `check_pid_alive`, the one reading
+# and FORK_RECORD_CUTOFF the driver and the pass-order leg share; `read_host_name`, `read_pid_image` and `check_pid_alive`, the one reading
 # of "which node, which process" the lease writer and both pid probes share; `read_user_name`,
 # `resolve_landing_tag` and `scan_landing_nodes`, the one reading of which node may land, the driver
 # and the gate leg both ask; `parse_gate_profile` and
@@ -340,10 +340,13 @@ read_bound_key() { # NAME · DEFAULT · UNIT · NOTE — the caller sourced the 
 # assignment inside a conditional, a value followed by a command — and a resolved value that is
 # neither blank nor a date. An absent file, or one that never names the key, resolves blank.
 # It takes the conf PATH, so the memory kit's file name is spelled by each caller, not here.
-read_fork_cutoff() { # conf file -> the cutoff on stdout, blank when off; rc 2 with the reason on stdout
+# TOOL-dBoundRoles-11 S3 - THE KEY IS THE OPTIONAL SECOND ARGUMENT, FORK_ITEM_CUTOFF by default, so the
+# fork RECORD's cutoff, FORK_RECORD_CUTOFF, is read by this same re-parse under the same guards and the
+# same test-time comparison with sourcing, never by a second reader.
+read_fork_cutoff() { # conf file · [key, FORK_ITEM_CUTOFF] -> the cutoff on stdout, blank when off; rc 2 with the reason on stdout
   [ -f "$1" ] || return 0
-  awk -v sq="'" -v conf="$1" '
-    BEGIN { key = "FORK_ITEM_CUTOFF"; kl = length(key); val = ""; bad = 0; badtxt = "" }
+  awk -v sq="'" -v conf="$1" -v want="${2:-FORK_ITEM_CUTOFF}" '
+    BEGIN { key = want; kl = length(key); val = ""; bad = 0; badtxt = "" }
     { line = $0 }
     line ~ /^[ \t]*#/ { next }
     substr(line, 1, kl + 1) == key "=" {
@@ -377,7 +380,7 @@ read_fork_cutoff() { # conf file -> the cutoff on stdout, blank when off; rc 2 w
     }
     END {
       if (bad) {
-        printf "%s names %s on line %d in a spelling this text reader does not resolve: %s -- resolving it blank would turn per-item fork grading OFF on the planning side while the hygiene engine, which sources the file, keeps its own value\n", conf, key, bad, badtxt
+        printf "%s names %s on line %d in a spelling this text reader does not resolve: %s -- resolving it blank would turn its fork grading OFF on the planning side while the hygiene engine, which sources the file, keeps its own value\n", conf, key, bad, badtxt
         exit 2
       }
       if (val != "" && val !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) {
@@ -1331,13 +1334,20 @@ read_attribution_tokens() { # git-log revision arguments -> one tokenised line p
 # in a shared shard or as an ask in the run's own build. `GENERATED_INDEXES` arrives as
 # `index:generator` pairs; the generator half is never excluded, because a commit touching the
 # GENERATOR is touching product code.
+#
+# EVERY BUILD'S `BACKLOG.md` AND `README.md` DIRECTLY UNDER THE BUILDS ROOT IS RECORD SURFACE TOO
+# (TOOL-aIndexedAnchor-2), the root being the parent of the build folder handed in. The ask door
+# `gov_record.py new build-readme --asks` refuses an ask filed in the new build's own `BACKLOG.md`,
+# so a build opened for an ask writes its row into the build that raised it, and the index render
+# rewrites that build's README, both in the new build's spec commit. The two patterns are quoted on
+# the grep line, never appended to `$_bc_ex`, whose unquoted expansion would glob `[^/]*`.
 build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · shared-records · [cap] · [order]
   _bc_range=$1; _bc_id=$2; _bc_dir=$3; _bc_gen=$4; _bc_shared=$5
   _bc_cap=${6:-}
   # `$#` AND NOT `${7:-...}`: the pre-anchor caller passes an EMPTY order deliberately, meaning
   # newest-first, and a `:-` default cannot tell that from an absent argument.
   if [ "$#" -ge 7 ]; then _bc_ord=$7; else _bc_ord=--reverse; fi
-  _bc_ex=""
+  _bc_ex=""; _bc_root=${_bc_dir%/*}
   for _bc_i in $_bc_gen; do
     _bc_p=${_bc_i%%:*}
     [ -n "$_bc_p" ] && _bc_ex="$_bc_ex -e ^$_bc_p"
@@ -1438,7 +1448,8 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
     case "$_bc_subj" in *" $_bc_id "*) ;; *) continue ;; esac
     # Did it touch anything outside this build's own record surface?
     if GIT show --pretty=format: --name-only "$_bc_c" 2>/dev/null \
-       | grep -v '^$' | grep -qv -e "^$_bc_dir/" $_bc_ex; then
+       | grep -v '^$' | grep -qv -e "^$_bc_dir/" -e "^$_bc_root/[^/]*/BACKLOG\.md\$" \
+           -e "^$_bc_root/[^/]*/README\.md\$" $_bc_ex; then
       _BC_OUT=$_bc_c; printf '%s' "$_bc_c"; return 0
     fi
   done

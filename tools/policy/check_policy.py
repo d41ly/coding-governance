@@ -111,7 +111,7 @@ reads policy through the helper, and the mirror rendered at its commit in the wo
 parity and readers arms. `mirror-worktree-loosened`, `mirror-stale-last-valid`, `mirror-stale-refuse`
 and `mirror-absent-refuse` are outcome cases (TOOL-dGroundRules-5): each copies policy.py,
 policy-mirror.js and policy-shim.sh into the kit copy, pushes a landed revision L to a bare remote,
-and asserts what the helper, the hooks kit's agent-cap.js and `arm_mirror_landed` answer there.
+and asserts what the helper, the roles kit's spawn-guard.js and `arm_mirror_landed` answer there.
 `mirror-landed-parity` holds the shim's `landed` to `derive_landed_revision` in six ladder states.
 `mirror-input-parity` (KICK-dKeptSession-59, KICK-dKeptSession-62) holds policy-mirror.js's `MIRROR_KIT_INPUTS`, each
 name spelled by `derive_kit_rel`, joined with its `MIRROR_LEGACY_INPUTS`, to `derive_mirror_inputs`
@@ -140,7 +140,22 @@ and reads `mirror --check` fresh at the new HEAD. The live run's three (PLAY-dOr
 the deploy and instructions edits on a branch `run/t` whose committed run-state record and driver
 decide: `guard-run-live` exits 0 in either `run-branch` spelling, `guard-run-terminal` exits 1 on
 `LANDED`, `ABORTED` and a removed driver, and `guard-run-other-branch` exits 1 on a branch no record
-at HEAD names, a record only staged, and a detached HEAD.
+at HEAD names, a record only staged, and a detached HEAD; none stages the policy file. The policy file's
+own four on that branch (TOOL-dBoundRoles-95), a tracking ref naming the landed file: `guard-run-policy`
+exits 1 on the file alone under either `run-branch` spelling, beside `.governance/deploy.toml`, deleted,
+retyped, renamed away and added, with `policy-file.guard` switched in the commit or in an earlier one of
+the run, with the catalogue's default moved by the run over a valid and an invalid landed file, with the cap
+census and then a catalogue row moved by the run so that a landed `owner-only` reads invalid over an older
+opened revision (TOOL-dBoundRoles-96), and with no landed revision; `guard-run-policy-open` exits 0 under each value that opens the file and, under
+`owner-only`, on the argued raise; `guard-run-policy-merge` exits 0 on a merge taking the branch's side and 1
+on a third text; `guard-run-policy-reader` (TOOL-dBoundRoles-96) exits 1 on each output of a stub reader that
+is no answer, and reads no value from a reader that does not start. The rendered-paths shape's six
+(TOOL-dBoundRoles-6 S2) commit a `.claude/roles.json` the list names and stage one change of it, the
+renderer a stub beside the kit copy exiting as its `rc` file says: `guard-render-admitted` exits 0 on a
+stub exiting 0; `guard-render-drift` exits 1 naming the stub's drift line; `guard-render-unstaged` exits
+1 on a working tree moved after staging; `guard-render-deleted` on the index removed;
+`guard-render-no-kit` on no renderer to find; and `guard-render-beside` on the index staged beside
+`.governance/deploy.toml`, which leaves the shape.
 
 `legacy-homes` is an outcome case (TOOL-dGroundRules-7): per case, a repository holding a copy of
 policy.py, gov's govkit registry, the memory-tree kit's ledger factory, a `.unattended.conf`, a gate
@@ -174,10 +189,10 @@ last `policy.py mirror --print` too, which must refuse at the same line;
 over a malformed file whose last valid revision sets 6, render the mirror and red a `get` or a
 helper reading the fresh mirror that does not answer the lowered value;
 `limit-settings-render` commits two policy values and runs `policy.py settings`; the seven `limit-hook-`
-cases copy the hooks kit's agent-cap.js and scratch-guard.js beside a copy of this kit, so rule 7 reads
+cases copy the roles kit's spawn-guard.js and the hooks kit's scratch-guard.js beside a copy of this kit, so rule 7 reads
 the fixture's own limit, and judge each call by its exit code and the text its criterion names;
 `limit-hook-writer-split` (TOOL-dGroundRules-18) runs the workflows kit's build-harness template,
-rendered at 6, through that kit's `check-verifier-fanout.js` over the hook copy, which holds rule 2
+rendered at 6, through that kit's `check-verifier-fanout.js`, given the scratch-guard.js copy, which holds rule 2
 since TOOL-dFairHearing-16, so rule 2 judges its `gov:fixed-writers` split by that limit, and runs
 that kit's `check-review-join.js`, which holds rule 5, over a case holding a ref-keyed verdict join.
 
@@ -3117,15 +3132,11 @@ def run_mirror_landed(name):
             doc = json.loads(mirror.read_bytes())
             doc["keys"][AGENTS_KEY]["value"] = 8
             mirror.write_bytes((json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii"))
-            # The hooks kit's agent-cap.js beside the kit copy, its settings at 3 (TOOL-dGroundRules-10):
-            # rule 7 must read L's limit of 2, never the working-tree mirror's 8.
-            hooks = resolve_kit_dir("hooks", "agent-cap.js", KIT)
-            hook = repo / (policy.run_git(hooks, "rev-parse", "--show-prefix") or "").strip() / "agent-cap.js"
-            hook.parent.mkdir(parents=True, exist_ok=True)
-            for f in HOOK_FILES:
-                (hook.parent / f).write_bytes((hooks / f).read_bytes().replace(b"\r\n", b"\n"))
+            # The roles kit's spawn-guard.js beside the kit copy, its settings at 3 (TOOL-dGroundRules-10):
+            # rule 7 must read L's limit of 2, never the working-tree mirror's 8 (TOOL-dBoundRoles-25 moved it).
+            hook = write_hook_copies(repo)
             write_settings(repo, render_limit_env(3))
-            checks += [check_hook_call(at_l, "agent-cap.js rule 7 with settings at 3", hook, render_spawn(repo, "u3"),
+            checks += [check_hook_call(at_l, "spawn-guard.js rule 7 with settings at 3", hook, render_spawn(repo, "u3"),
                                        lambda rc, err: rc == 2 and "above runtime.agents-in-flight 2" in err),
                        check_run(at_l, what, helper, lambda rc, o, e: rc == 0 and o == "2\n")]
         elif name == "mirror-stale-last-valid":
@@ -3560,6 +3571,15 @@ GUARD_FILES = ("guard.py", "guarded-paths.txt", *READER_FILES)  # the reader: th
 GUARD_MIRROR = ("guard-mirror-render", "guard-mirror-beside-catalogue", "guard-mirror-branch-green")
 GUARD_INPUTS = ("guard-mirror-beside-conf", "guard-mirror-inputs-join")  # TOOL-dGroundRules-25 S19, S21
 GUARD_RUN = ("guard-run-live", "guard-run-terminal", "guard-run-other-branch")  # PLAY-dOrderedCharter-84
+GUARD_RUN_POLICY = ("guard-run-policy", "guard-run-policy-open", "guard-run-policy-merge",  # TOOL-dBoundRoles-95
+                    "guard-run-policy-reader")  # TOOL-dBoundRoles-96
+# TOOL-dBoundRoles-6 S2: the rendered-paths shape over the role index the list names, judged against a
+# stub renderer the guard finds where `resolve_kit_dir` probes, beside the kit copy; its exit is a file.
+GUARD_RENDER = ("guard-render-admitted", "guard-render-drift", "guard-render-unstaged", "guard-render-deleted",
+                "guard-render-no-kit", "guard-render-beside")
+RENDER_STUB = ('import pathlib, sys\nrc = int((pathlib.Path(__file__).parent / "rc").read_text())\n'
+               'print("render_agents: 0 agent type(s) and 1 index graded")\n'
+               'if rc:\n    print("render_agents: drift .claude/roles.json")\nsys.exit(rc)\n')
 DEPLOY_REL = ".governance/deploy.toml"
 DECISIONS_REL = "memory/DECISIONS.md"
 # A measured-file cap whose key carries slashes and a leading dot, and the spec folder's class row, so
@@ -3760,6 +3780,42 @@ def run_guard_case(name):
                 run_fixture_git(repo, "reset", "-q", "--hard")
                 run_fixture_git(repo, "checkout", "-q", "run/t")
                 run_fixture_git(repo, "reset", "-q", "--hard", base)
+        if name in GUARD_RENDER:
+            # TOOL-dBoundRoles-6 S2: a role index committed under the list's render line, then one staged
+            # change of it per case. The renderer is a stub beside the kit copy, where the guard's
+            # `resolve_kit_dir` probes, exiting as its `rc` file says; `-no-kit` writes none.
+            import guard as mguard
+            index = mguard.RENDER_INDEX
+            write_fixture = lambda rel, text: Path(repo, rel).write_text(text, encoding="utf-8", newline="\n")  # noqa: E731
+            Path(repo, index).parent.mkdir(parents=True, exist_ok=True)
+            write_fixture(index, '{"roles": {}}\n')
+            run_fixture_git(repo, "add", "--", index)
+            run_fixture_git(repo, "commit", "-q", "-m", "a role index")
+            if name != "guard-render-no-kit":
+                stub = kit.parent / mguard.RENDERER[0]
+                stub.mkdir(parents=True, exist_ok=True)
+                (stub / mguard.RENDERER[1]).write_text(RENDER_STUB, encoding="utf-8", newline="\n")
+                (stub / "rc").write_text("1" if name == "guard-render-drift" else "0", encoding="utf-8")
+            if name == "guard-render-deleted":
+                run_fixture_git(repo, "rm", "-q", "--", index)
+            else:
+                write_fixture(index, '{"roles": {"r": {}}}\n')
+                run_fixture_git(repo, "add", "--", index)
+            if name == "guard-render-unstaged":
+                write_fixture(index, '{"roles": {"r": {"agent": true}}}\n')
+            if name == "guard-render-beside":
+                write_fixture(DEPLOY_REL, 'deployer = "planted"\n')
+                run_fixture_git(repo, "add", "--", DEPLOY_REL)
+            want, needle = {
+                "guard-render-admitted": (0, f"policy-guard: admitted · {index} · each equals its render"),
+                "guard-render-drift": (1, f"refused · {index} · render_agents.py --check exited 1: render_agents: drift {index}"),
+                "guard-render-unstaged": (1, f"refused · {index} · the staged bytes are not its working-tree bytes"),
+                "guard-render-deleted": (1, f"refused · {index} · deleted or retyped"),
+                "guard-render-no-kit": (1, f"refused · {index} · no roles kit to re-render it"),
+                "guard-render-beside": (1, f"refused · {index} · an agent's commit may change {POLICY_REL} alone"),
+            }[name]
+            checks.append(check_run(name[len("guard-render-"):], "guard.py --staged", guard,
+                                    lambda rc, o, e: rc == want and needle in o, cwd=repo))
         for scenario, edits, want, present, absent in GUARD_PLANTS.get(name, []):
             for rel, edit in edits:
                 path = Path(repo, rel)
@@ -3770,6 +3826,201 @@ def run_guard_case(name):
                                     absent=absent: rc == want and all(n in o for n in present)
                                     and not any(n in o for n in absent), cwd=repo))
             run_fixture_git(repo, "reset", "-q", "--hard")
+    finally:
+        remove_repo(repo)
+    return print_checks(name, checks)
+
+
+def run_guard_run_policy(name):
+    """The GUARD_RUN_POLICY cases (TOOL-dBoundRoles-95): `guard.py --staged` over build_guard_repo on the live
+    run's branch `run/t`, the tracking ref at a landed policy file that sets no `policy-file.guard`, each
+    scenario over a reset of both. `guard-run-policy` stages a change of the policy file in each shape, then
+    after a commit of the run moving the key, the catalogue's default, the cap census or a catalogue row the
+    landed file sets, and with no landed revision, exit 1 each; `guard-run-policy-open` lands each value that opens the file, exit 0, then the argued raise under
+    `owner-only`, exit 0 by its own line; `guard-run-policy-merge` concludes a conflicted merge with the
+    branch's side, exit 0, then with a third text, exit 1; `guard-run-policy-reader` (TOOL-dBoundRoles-96)
+    overwrites the kit copy's `policy.py` with a stub printing each output that is no answer, exit 1 each, then
+    reads the key under an interpreter that does not start. Each moved default, census and row is read back
+    through `policy.py get` first, so the plant is seen to move what the reader prints."""
+    repo, kit = build_guard_repo()
+    env = {**os.environ, "GOV_REMOTE": "", "GOV_DEFAULT_BRANCH": ""}
+    guard = [sys.executable, str(kit / "guard.py"), "--staged"]
+    tracking, run_rel = f"refs/remotes/{FIXTURE_REMOTE}/main", "memory/builds/tRun/RUN.md"
+    driver_rel = "vendor/gov/run/unattended.sh"
+    opened = '\n[policy-file]\nguard = "{}"\n'
+    admitted = f"policy-guard: admitted · {POLICY_REL} · the run-branch of {run_rel}, phase BUILDING"
+    leaves = f"leaves {POLICY_REL} to the owner, who commits it from a terminal"
+    held = f"policy-guard: no run admits it · {run_rel}, phase BUILDING, names this branch, and policy-file.guard "
+    # A landed file `validate` passes: GUARD_POLICY's cap names no census row, so it reads by its last valid one.
+    valid, unset = f"[runtime]\n{FLIGHT}", f"(not set in {POLICY_REL} at "
+    closed = [f"refused · {POLICY_REL} · ", f"{held}= owner-only {leaves}", "committed from a terminal."]
+    checks = []
+
+    def write_record(branch):
+        Path(repo, run_rel).parent.mkdir(parents=True, exist_ok=True)
+        Path(repo, run_rel).write_text(f"## Run facts\nphase: BUILDING\nrun-branch: {branch}\n", encoding="utf-8", newline="\n")
+        run_fixture_git(repo, "add", "--", run_rel)
+        run_fixture_git(repo, "commit", "-q", "-m", f"the run-state record names {branch}")
+
+    def write_landed(text):
+        run_fixture_git(repo, "checkout", "-q", "--detach", tracking)
+        write_policy(repo, text)
+        run_fixture_git(repo, "commit", "-q", "-am", "a landed policy file")
+        run_fixture_git(repo, "update-ref", tracking, "HEAD")
+        run_fixture_git(repo, "checkout", "-q", "run/t")
+
+    def write_staged(text=GUARD_POLICY.replace(FLIGHT, "agents-in-flight = 6\n")):
+        write_policy(repo, text)
+        run_fixture_git(repo, "add", "--", POLICY_REL)
+
+    def write_commit(text=None):
+        if text is not None:
+            write_policy(repo, text)
+        run_fixture_git(repo, "commit", "-q", "-am", "the run's own commit")
+
+    def write_moved_default():
+        write_edit(kit / policy.CATALOGUE, lambda t: t.replace('"agents-within-mandate"]\ndefault = "owner-only"',
+                                                               '"agents-within-mandate"]\ndefault = "agents-within-mandate"'))
+        write_commit()
+
+    def add_get(scenario, value, source=None):
+        args = ["policy-file.guard", *(["--json"] if source else [])]
+        checks.append(check_get(f"{scenario}, the reader", repo, args, lambda rc, o, e: rc == 0 and (
+            (json.loads(o)["value"], json.loads(o)["source"]) == (value, source) if source else o == f"{value}\n"),
+            env=env, kit=kit))
+
+    def add_judged(scenario, want, needles):
+        checks.append(check_run(scenario, "guard.py --staged", guard, lambda rc, o, e: rc == want
+                                and all(n in o for n in needles), cwd=repo, env=env))
+
+    def run_reset():
+        run_fixture_git(repo, "reset", "-q", "--hard", base)
+        run_fixture_git(repo, "clean", "-qfd", "--", POLICY_FILE[0])
+        run_fixture_git(repo, "update-ref", tracking, landed)
+
+    try:
+        run_fixture_git(repo, "checkout", "-q", "-b", "run/t")
+        write_landed(valid)
+        landed = run_fixture_git(repo, "rev-parse", tracking)
+        Path(repo, driver_rel).parent.mkdir(parents=True, exist_ok=True)
+        Path(repo, driver_rel).write_text('PHASES_TERMINAL="LANDED ABORTED"\n', encoding="utf-8", newline="\n")
+        run_fixture_git(repo, "add", "--", driver_rel)
+        write_record("refs/heads/run/t")
+        base = run_fixture_git(repo, "rev-parse", "HEAD")
+        if name == "guard-run-policy":
+            write_staged()
+            add_judged("the policy file alone", 1, [*closed, unset])
+            run_reset()
+            write_record("run/t")
+            write_staged()
+            add_judged("run-branch with no refs/heads/", 1, closed)
+            run_reset()
+            write_staged()
+            Path(repo, DEPLOY_REL).write_text('deployer = "planted"\n', encoding="utf-8", newline="\n")
+            run_fixture_git(repo, "add", "--", DEPLOY_REL)
+            add_judged("beside the answers", 1, [*closed, f"refused · {DEPLOY_REL} · ", f"apart from {POLICY_REL}"])
+            run_reset()
+            run_fixture_git(repo, "rm", "-q", "--", POLICY_REL)
+            add_judged("deleted", 1, closed)
+            run_reset()
+            blob = run_fixture_git(repo, "rev-parse", f"HEAD:{POLICY_REL}")
+            run_fixture_git(repo, "update-index", "--cacheinfo", f"120000,{blob},{POLICY_REL}")
+            add_judged("retyped", 1, closed)
+            run_reset()
+            run_fixture_git(repo, "mv", POLICY_REL, f"{POLICY_FILE[0]}/moved.toml")
+            add_judged("renamed away", 1, closed)
+            run_reset()
+            run_fixture_git(repo, "rm", "-q", "--", POLICY_REL)
+            write_commit()
+            write_staged()
+            add_judged("added", 1, [*closed, "added, not a cap raised"])
+            for value in ("agents-with-reason", "agents-within-mandate"):
+                run_reset()
+                write_staged(valid + opened.format(value))
+                add_judged(f"{value} in the same commit", 1, closed)
+                run_reset()
+                write_commit(valid + opened.format(value))
+                write_staged(valid.replace("= 4", "= 6") + opened.format(value))
+                add_judged(f"{value} after a commit of the run", 1, closed)
+            run_reset()
+            write_moved_default()
+            add_get("the default moved", "agents-within-mandate")
+            write_staged()
+            add_judged("the default moved", 1, [*closed, unset])
+            run_reset()
+            write_landed(valid + opened.format("nobody"))
+            write_moved_default()
+            add_get("the default moved, the landed file invalid", "agents-within-mandate")
+            write_staged()
+            add_judged("the default moved, the landed file invalid", 1, [*closed, "is invalid"])
+            # TOOL-dBoundRoles-96: a landed owner-only over an older opened revision, made invalid by the run's own
+            # edit of a file that decides validity, so the reader falls back to the opened one.
+            cap = next(c.name for c in budgets.read_cap_census(repo).values() if not c.family)
+            for what, newest, rel, edit, why in (
+                    ("the census moved", f"\n[budgets]\n{json.dumps(cap)} = 100\n", budgets.CENSUS,
+                     lambda t: "[[cap]]\n".join(r for r in t.split("[[cap]]\n") if f'name = "{cap}"\n' not in r),
+                     "names no row of the cap census"),
+                    ("the catalogue row moved", "\n[review]\nmax-rounds = 4\n", policy.CATALOGUE,
+                     lambda t: t.replace('name = "review.max-rounds"\n', 'name = "review.max-planted"\n'), "is invalid")):
+                run_reset()
+                write_landed(valid + opened.format("agents-within-mandate"))
+                write_landed(valid + opened.format("owner-only") + newest)
+                add_get(f"before {what}", "owner-only", "file")
+                write_edit(kit / rel, edit)
+                write_commit()
+                add_get(what, "agents-within-mandate", "last-valid")
+                write_staged()
+                add_judged(what, 1, [*closed, "is invalid", why])
+            run_reset()
+            run_fixture_git(repo, "update-ref", "-d", tracking)
+            write_staged()
+            add_judged("no landed revision", 1, [f"refused · {POLICY_REL} · ", f"{held}does not read, so it {leaves}", tracking])
+        if name == "guard-run-policy-open":
+            for value in ("agents-with-reason", "agents-within-mandate"):
+                write_landed(valid + opened.format(value))
+                write_staged()
+                add_judged(value, 0, [admitted])
+                run_reset()
+            for rel, edit in (RAISED, ROW):
+                write_edit(Path(repo, rel), edit)
+                run_fixture_git(repo, "add", "--", rel)
+            add_judged("the argued raise", 0, [f'policy-guard: admitted · budgets."{BIG_FILE}" 100 -> 120'])
+        if name == "guard-run-policy-merge":
+            run_fixture_git(repo, "checkout", "-q", "-b", "side")
+            write_commit(GUARD_POLICY.replace(SMALL, '"small.md" = 60\n'))
+            run_fixture_git(repo, "checkout", "-q", "run/t")
+            write_commit(GUARD_POLICY.replace(SMALL, '"small.md" = 55\n'))
+            try:
+                run_fixture_git(repo, "merge", "-q", "side")
+            except subprocess.CalledProcessError:
+                pass  # the conflict is the point; MERGE_HEAD says whether it happened
+            merging = bool((policy.run_git(repo, "rev-parse", "-q", "--verify", "MERGE_HEAD") or "").strip())
+            checks.append(("merge", "a conflicted merge of side is in progress", merging,
+                           "MERGE_HEAD " + ("resolves" if merging else "does not resolve")))
+            run_fixture_git(repo, "checkout", "--theirs", "--", POLICY_REL)
+            run_fixture_git(repo, "add", "--", POLICY_REL)
+            add_judged("merge, the branch's side", 0, [])
+            write_staged(GUARD_POLICY.replace(SMALL, '"small.md" = 70\n'))
+            add_judged("merge, a third text", 1, closed)
+        if name == "guard-run-policy-reader":
+            answer = {"value": "agents-within-mandate", "source": "file", "reason": "planted"}
+            for said in ("no json", "[]", "{}", *(json.dumps({**answer, **wrong}) for wrong in (
+                    {"value": [answer["value"]]}, {"source": 1}, {"reason": 1}))):
+                (kit / "policy.py").write_text(f"print({said!r})\n", encoding="utf-8", newline="\n")
+                write_staged()
+                add_judged(f"the reader prints {said}", 1, [f"refused · {POLICY_REL} · ",
+                                                            f"{held}does not read, so it {leaves}"])
+                run_reset()
+            spec = importlib.util.spec_from_file_location("planted_guard", kit / "guard.py")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            try:
+                with unittest.mock.patch.object(sys, "executable", str(kit / "no-such-python")):
+                    answered = module.read_guard_value("policy-file.guard")
+            except OSError as exc:
+                answered = exc, "uncaught"
+            checks.append(("the reader does not start", "read_guard_value", answered[0] is None
+                           and answered[1].startswith("policy.py did not start: "), repr(answered)))
     finally:
         remove_repo(repo)
     return print_checks(name, checks)
@@ -4632,7 +4883,10 @@ def run_reader_join(name):
 # ---- the agent limit (TOOL-dGroundRules-10) ------------------------------------------------------
 
 LIMIT_POLICY = "[runtime]\nagents-in-flight = {n}\n"
-HOOK_FILES = ("agent-cap.js", "scratch-guard.js")
+# TOOL-dBoundRoles-25: the rules the hook cases judge are the roles kit's spawn guard's, which reads the hooks
+# kit's scratch-guard.js exports; each is copied to its own kit's path, so the pack finds the hooks kit and the
+# hooks kit this kit's copy, as they find each other in gov's tree.
+HOOK_FILES = (("roles", "roles_lib.py", "spawn-guard.js"), ("hooks", "scratch-guard.js", "scratch-guard.js"))
 SETTINGS_FILE = (".claude", "settings.json")
 SETTINGS_LOCAL = (".claude", "settings.local.json")
 # The retired print mode's flag in two halves, so the grep `limit-hook-env-cap` runs over the tool root
@@ -4643,7 +4897,10 @@ HANDOFF_TASK = "## Task\n\nThis handoff is for build `bxFix`, unit `T-1`.\n"
 HANDOFF_FILE = "memory/builds/bxFix/prompts/2026-10-24-prompt-T-1-researcher.md"
 HARNESS_FILE = "harness/h.js"
 HARNESS_TEXT = "export const meta = { name: 'h', description: 'one agent' }\nconst s = await agent('one')\n"
-LIMIT_ROLES = {"roles": {"gov-researcher": {"agent": True, "workflow": "research", "writes": "none"}},
+# The role carries the `role-sha` of HANDOFF_ROLE, which the spawn guard compares with the marker's
+# (TOOL-dBoundRoles-6 S6), so the admitted spawn is one rule 6 admits on the role text too.
+LIMIT_ROLES = {"roles": {"gov-researcher": {"agent": True, "workflow": "research", "writes": "none",
+                                            "role-sha": hashlib.sha256(HANDOFF_ROLE.encode("utf-8")).hexdigest()[:12]}},
                "harnesses": [HARNESS_FILE]}
 # A verifier split at 6 (TOOL-dGroundRules-18 AC3), which rule 2 judges against MAX_VERIFIERS whatever the limit.
 VERIFIER_SPLIT = ("const K = 6\nconst g = chunk(all, Math.ceil(all.length / K)) // gov:fixed-verifiers\n"
@@ -4661,21 +4918,32 @@ def render_limit_env(n):
     return {v: str(n) for v in policy.SETTINGS_VARS}
 
 
+def write_hook_copies(repo):
+    """The spawn guard and scratch-guard.js copied into `repo` at their kits' own paths, CRLF folded;
+    -> the spawn guard's copy."""
+    hook = None
+    for home, anchor, name in HOOK_FILES:
+        src = resolve_kit_dir(home, anchor, KIT)
+        dst = Path(repo) / (policy.run_git(src, "rev-parse", "--show-prefix") or "").strip()
+        dst.mkdir(parents=True, exist_ok=True)
+        (dst / name).write_bytes((Path(src) / name).read_bytes().replace(b"\r\n", b"\n"))
+        hook = hook or dst / name
+    return hook
+
+
 def build_limit_repo(path, policy_text, conf=None, mirror=True):
     """A git repository at `path` on `main`, no remote, so local main is its landed revision: this
-    kit's reader, mirror helper and shim beside its catalogue at the kit's own path, the hooks kit's
-    agent-cap.js and scratch-guard.js at theirs, `policy_text` as the policy file (None: none) and
+    kit's reader, mirror helper and shim beside its catalogue at the kit's own path, the roles kit's
+    spawn-guard.js and the hooks kit's scratch-guard.js at theirs, `policy_text` as the policy file (None: none) and
     `conf` as `.agent-cap.conf`, committed; then, when `mirror`, the mirror rendered at that commit,
     committed over it: a malformed conf refuses the render (TOOL-dGroundRules-15), so its case has none.
     -> (repo, kit copy, hook copy)."""
-    hooks = resolve_kit_dir("hooks", "agent-cap.js", KIT)
     path.mkdir()
     kit = path / (policy.run_git(KIT, "rev-parse", "--show-prefix") or "").strip()
-    hook_dir = path / (policy.run_git(hooks, "rev-parse", "--show-prefix") or "").strip()
-    for src, dst, names in ((KIT, kit, (policy.CATALOGUE, *MIRROR_KIT_FILES)), (hooks, hook_dir, HOOK_FILES)):
-        dst.mkdir(parents=True, exist_ok=True)
-        for f in names:
-            (dst / f).write_bytes((Path(src) / f).read_bytes().replace(b"\r\n", b"\n"))
+    kit.mkdir(parents=True, exist_ok=True)
+    for f in (policy.CATALOGUE, *MIRROR_KIT_FILES):
+        (kit / f).write_bytes((Path(KIT) / f).read_bytes().replace(b"\r\n", b"\n"))
+    hook = write_hook_copies(path)
     if policy_text is not None:
         write_policy(path, policy_text)
     if conf is not None:
@@ -4685,12 +4953,12 @@ def build_limit_repo(path, policy_text, conf=None, mirror=True):
     run_fixture_git(path, "add", "-A")
     run_fixture_git(path, "commit", "-q", "-m", "the agent limit's fixture")
     if not mirror:
-        return path, kit, hook_dir / "agent-cap.js"
+        return path, kit, hook
     Path(path, *MIRROR_FILE).parent.mkdir(exist_ok=True)
     Path(path, *MIRROR_FILE).write_bytes(policy.render_mirror(path, "HEAD"))
     run_fixture_git(path, "add", "-A")
     run_fixture_git(path, "commit", "-q", "-m", "its mirror")
-    return path, kit, hook_dir / "agent-cap.js"
+    return path, kit, hook
 
 
 def check_hook_call(scenario, what, hook, payload, want, env=None, args=(), cwd=None):
@@ -4732,7 +5000,7 @@ def write_handoff_fixture(repo):
 def run_limit_case(name):
     """One planted repository per `limit-` case (TOOL-dGroundRules-10), judged by exit code and the
     text each criterion names. The conf cases read `policy.py get` at the landed revision; the render
-    case commits two policy values; the hook cases run the hooks kit's agent-cap.js beside a copy of
+    case commits two policy values; the hook cases run the roles kit's spawn-guard.js beside a copy of
     this kit, so rule 7 reads the fixture's own landed limit, with each payload's cwd the fixture."""
     t = Path(tempfile.mkdtemp(prefix="pol-"))
     checks = []
@@ -4798,6 +5066,10 @@ def run_limit_case(name):
             repo, kit, hook = build_limit_repo(t / "r", LIMIT_POLICY.format(n=8), "FANOUT_CAP=8\n")
             checks.append(check_get("at 8", repo, ["--write"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
             spawn = write_handoff_fixture(repo)
+            # TOOL-dBoundRoles-25 S3: a declared harness is admitted only at its landed blob, and local main is
+            # this repository's landed revision, so the harness the fixture wrote is committed before it is called.
+            run_fixture_git(repo, "add", "-A")
+            run_fixture_git(repo, "commit", "-q", "-m", "the handoff and the registered harness")
             checks += [check_hook_call(name, "a handoff-valid Agent call", hook,
                                        {**render_spawn(repo, "u8"), "tool_input": spawn}, admits),
                        check_hook_call(name, "the registered harness", hook, {
@@ -4897,8 +5169,10 @@ def run_limit_case(name):
             def check_case(repo, hook, script, what, want, checker="check-verifier-fanout.js"):
                 case = Path(repo, "fanout-case.js")
                 case.write_text(script, encoding="utf-8", newline="\n")
-                return check_run(name, what, ["node", str(wf / checker), "--hook", str(hook), str(case)],
-                                 want, cwd=repo)
+                # TOOL-dBoundRoles-25 §8 F8: the fan-out check's --hook is the hooks kit's scratch-guard.js copy,
+                # whose policy helper locator a writer split's bound reads; the join check takes no hook.
+                guard = ["--hook", str(next(Path(repo).rglob("scratch-guard.js")))] if checker == "check-verifier-fanout.js" else []
+                return check_run(name, what, ["node", str(wf / checker), *guard, str(case)], want, cwd=repo)
             for i, (n, script, what, want) in enumerate((
                     (6, render, "the render at 6 under a landed limit of 6", lambda rc, o, e: rc == 0),
                     (4, render, "the render at 6 under a landed limit of 4",
@@ -6335,6 +6609,48 @@ def run_census_source_receipt(name):
     return print_checks(name, checks)
 
 
+# ---- the retry bound against the harnesses that refuse above it (TOOL-dBoundRoles-92 S4) ----------------
+
+RETRIES_KEY = "roles.retries"
+#: each harness source of the workflows kit, and whether it must declare the literal the join reads
+RETRIES_SOURCES = {"unattended-build.template.js": True, "tier2-review.template.js": True, "unattended-unit.js": False}
+ATTEMPTS_RE = re.compile(r"^const ATTEMPTS = \[([^\]\n]*)\]", re.M)
+
+
+def derive_retries_join(maximum, sources):
+    """[(source, ok, seen)] of the join: each `const ATTEMPTS = [...]` literal of a source's text spawns a stage
+    once more than the retries it admits, so its length less one is `maximum`, the row's `max`; a source of
+    RETRIES_SOURCES that must declare one and declares none is wrong, and any other is named."""
+    out = []
+    for source, text in sources.items():
+        admits = [len([v for v in m.split(",") if v.strip()]) - 1 for m in ATTEMPTS_RE.findall(text)]
+        out += [(source, n == maximum, f"admits {n} retries, {RETRIES_KEY} declares max {maximum}") for n in admits]
+        if not admits:
+            out.append((source, not RETRIES_SOURCES[source], "declares no ATTEMPTS literal"))
+    return out
+
+
+def run_retries_join(name):
+    """The `max` of the RETRIES_KEY row joined to every ATTEMPTS literal of the workflows kit's harness sources,
+    each of which throws on a larger value; then the same join over planted copies, each of which must red
+    naming what moved: a literal one longer and one shorter in each declaring source, every literal gone, and
+    a row with no maximum. WHAT IT DOES NOT CHECK: that a harness compares its argument with the literal."""
+    maximum = next(r for r in policy.load_catalogue(KIT) if r["name"] == RETRIES_KEY)["allowed"].get("max")
+    texts = {s: (resolve_kit_dir("workflows", s, KIT) / s).read_text(encoding="utf-8") for s in RETRIES_SOURCES}
+    checks = [("live", source, ok, seen) for source, ok, seen in derive_retries_join(maximum, texts)]
+
+    def check_plant(what, top, sources, *named):
+        red = [s for s, ok, _seen in derive_retries_join(top, sources) if not ok]
+        checks.append(("planted", what, red == list(named), f"red on {', '.join(red) or 'nothing'}"))
+    declared = [s for s, must in RETRIES_SOURCES.items() if must]
+    for source in declared:
+        for what, value in (("gains an element", "[0, 1, 2, 3, 4, 5]"), ("loses one", "[0, 1, 2, 3]")):
+            check_plant(f"{source} {what}", 4, {**texts, source: ATTEMPTS_RE.sub("const ATTEMPTS = " + value, texts[source])}, source)
+    check_plant("no literal left", 4, {s: ATTEMPTS_RE.sub("", text) for s, text in texts.items()}, *declared)
+    check_plant("a row with no maximum", None, texts, *declared)
+    return print_checks(name, checks)
+
+
 # ---- the live observation (TOOL-dGroundRules-10 S9) ------------------------------------------------
 
 LIVE_LIMIT = 2
@@ -7323,7 +7639,9 @@ CASES = [
     ("mirror-landed-parity", None, run_mirror_landed_parity),
     ("mirror-upgrade", None, run_mirror_upgrade),  # a pre-unit mirror through the adopter's check and scaffold (KICK-dKeptSession-50)
     ("mirror-input-parity", None, run_mirror_input_parity),  # the JS reader's kit inputs against policy.py's (KICK-dKeptSession-59)
-    *((g, None, run_guard_case) for g in [*GUARD_PLANTS, "guard-merge-side", *GUARD_MIRROR, *GUARD_INPUTS, *GUARD_RUN]),  # outcome cases: guard.py --staged
+    *((g, None, run_guard_case) for g in [*GUARD_PLANTS, "guard-merge-side", *GUARD_MIRROR, *GUARD_INPUTS, *GUARD_RUN,
+                                          *GUARD_RENDER]),  # outcome cases: guard.py --staged
+    *((g, None, run_guard_run_policy) for g in GUARD_RUN_POLICY),  # a live run's own write of the policy file
     ("legacy-homes", None, run_legacy_homes),  # an outcome case: one planted repository per case
     ("legacy-homes-main-dropped", None, run_legacy_main_dropped),  # the base is the merge-base, not the tip
     ("legacy-homes-present", None, run_legacy_present),  # gov's registry registers the list at its home, and no kit holds it
@@ -7348,6 +7666,7 @@ CASES = [
     ("census-source-receipt", None, run_census_source_receipt),  # gov's source-mode receipt read as no receipt is
     *((CAP_CASE_PREFIX + n, None, run_cap_case) for n in CAP_CASES),  # one per census row
     *((c, None, run_pass_lane_case) for c in PASS_LANE_CASES),  # a pass-leg run and an inline red fix, end to end
+    ("retries-attempts-join", None, run_retries_join),  # the retry key's maximum against the harnesses' own bound
     ("presets-complete", None, run_presets_complete),  # the named presets (KICK-dKeptSession-1): the store's plants
     ("presets-derived", None, run_presets_derived),  # the derived-default rows (KICK-dKeptSession-33): five store plants
     ("presets-pairs", None, run_presets_pairs),  # a pair broken in a preset and over a repository's override
