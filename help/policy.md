@@ -304,12 +304,20 @@ reader coverage: budgets.enforce (owner dGroundRules, landed at 3708a705) has no
   `DEFERRED` counts as landed. A spec run, which carries every unit `DEFERRED`, does not: at its base
   the build still had an open ask and a roster unit with no spec. Your working tree never counts:
   only what is committed on the default branch does.
-- **A reader** is a line of tracked code that passes the key to the policy reader, in one of three
-  shapes: a call whose first argument is the key in quotes, such as `resolve("budgets.enforce")` in
-  Python or `mirror.get('budgets.enforce')` in JavaScript; `policy.py get budgets.enforce` in a
-  shell script or a git hook; or, in Python, a call passing the name of a module constant that holds
-  the key, such as `resolve(KEY)` in a file whose line `KEY = "budgets.enforce"` starts at column 0.
-  That call may sit inside another call's arguments, and may pass the name as `key=KEY`. A comment, a test file, a help page, the memory tree, the JSON mirror
+- **A reader** is a line of tracked code that passes the key to the policy reader. It may be a call
+  whose first argument is the key in quotes, such as `resolve("budgets.enforce")` in Python or
+  `mirror.get('budgets.enforce')` in JavaScript, or `policy.py get budgets.enforce` in a shell
+  script or a git hook. It may also be a call passing a name bound to the key:
+  - a module constant, such as `resolve(KEY)` in a Python file whose line `KEY = "budgets.enforce"`
+    starts at column 0, or `readPolicy(KEY, { repo })` in a JavaScript file whose line
+    `const KEY = 'budgets.enforce'` starts at column 0;
+  - a name bound inside a Python function to the key, or to the key's text joined with a name:
+    `source = "roles.effort." + slot` reads `roles.effort.<role>`;
+  - a Python `for` over a tuple of literals, each one a key the name passes:
+    `for source in (f"roles.effort.{slot}", "roles.effort.default"):`.
+
+  A name bound anywhere in the file counts for every call in that file passing it. The call may sit
+  inside another call's arguments, and may pass the name as `key=KEY`. A comment, a test file, a help page, the memory tree, the JSON mirror
   and the catalogue never count. For a key with a `*` or `<name>` part, such as `budgets.*`, a
   variable in that part counts too: `policy.py get "budgets.$cap"`, or a quoted part holding the
   variable, `resolve(f'budgets."{cap}"')`.

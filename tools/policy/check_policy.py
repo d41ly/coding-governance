@@ -20,7 +20,8 @@ and `arm_on_invalid` reds what `policy.py check` refuses at HEAD (TOOL-dGroundRu
 `arm_reader_coverage` reds a catalogue key whose owner build has landed by `derive_landed_builds`
 (every spec's status header terminal, read at the landed revision, or a build-kind run record with a
 first-parent landing merge, TOOL-dLandedOwners-1), and that no call of READER_SHAPES in the tracked code reads,
-by a literal or by the name of a module constant (TOOL-dGroundRules-8, TOOL-dLandedOwners-2); it
+by a literal or by a name bound in the same file: a module constant (TOOL-dGroundRules-8, TOOL-dLandedOwners-2),
+a Python LOCAL_BINDING or a Python FOR_BINDING over a tuple of literals (TOOL-aDeferredReader-3); it
 grades nothing until an owner lands, and announces so. A key whose consumer sits outside the scanned
 code is declared in this kit's authored `unscanned-readers.txt`, one row `<key> <path> <reason>`
 (TOOL-dLandedOwners-3): a graded, unread, declared key whose path is a tracked file the scan does not
@@ -676,26 +677,29 @@ def arm_legacy_homes(repo, kit):
 
 # ---- reader coverage (TOOL-dGroundRules-8) -----------------------------------------------------
 
+# The files a call shape reads: Python and JavaScript (TOOL-aDeferredReader-3 S1).
+CALL_SUFFIXES = (".py", ".js", ".mjs", ".cjs")
 # The reader shapes, one row per consumer shape: (the files the row reads, a suffix or a directory
 # ending `/`, and its pattern). Group 2 is the key text the call passes; a new shape is one row.
 READER_SHAPES = (
     # a call whose first argument is the key as a string literal: resolve("k"), mirror.get('k'), and
     # a literal holding the other quotes inside it, resolve(f'budgets."{cap}"') (TOOL-dGroundRules-21 S27)
-    ((".py", ".js", ".mjs", ".cjs"),
+    (CALL_SUFFIXES,
      re.compile(r"[A-Za-z_$][\w$]*\([ \t]*(?:[fFrRbB]{1,2})?(['\"`])((?:(?!\1)[^\n\\])*)\1")),
     # a key joined around a name inside a quoted segment: resolve('budgets."' + name + '"'), read as
     # `budgets."{name}"` (S27)
-    ((".py", ".js", ".mjs", ".cjs"),
+    (CALL_SUFFIXES,
      re.compile(r"[A-Za-z_$][\w$]*\([ \t]*(['\"])([^'\"\n]*\.\")\1[ \t]*\+[ \t]*([A-Za-z_$][\w$.]*)[ \t]*\+[ \t]*(['\"])\"\4")),
     # the reader CLI's get: policy.py get k, "$kit/policy.py" get "k" | ...
     ((".sh", ".githooks/"),
      re.compile(r"policy\.py[\"']?[ \t]+get[ \t]+([\"']?)([^\s'\"]+?)\1(?=[ \t;)|&]|$)")),
-    # a key passed by the name of a module constant: resolve(KEY), read(root, resolve(root, KEY)) and
-    # f(rev=KEY), each argument a name MODULE_CONSTANT binds in the same file. Zero-width, so an outer
-    # call never consumes an inner call's name; `args` runs to the first `(`, `)` or end of line
-    # (TOOL-dLandedOwners-2)
-    ((".py",),
-     re.compile(r"(?<![\w.$])(?=[A-Za-z_][\w.]*\((?P<args>[^()\n]*))")),
+    # a key passed by a bound name: resolve(KEY), read(root, resolve(root, KEY)), f(rev=KEY) and
+    # require(helper).readPolicy(KEY, ...), each argument a name MODULE_CONSTANT, LOCAL_BINDING or
+    # FOR_BINDING binds in the same file. The name opens after no word character, `$` or `.`, or
+    # right after `).`. Zero-width, so an outer call never consumes an inner call's name; `args` runs
+    # to the first `(`, `)` or end of line (TOOL-dLandedOwners-2, TOOL-aDeferredReader-3 S1)
+    (CALL_SUFFIXES,
+     re.compile(r"(?<![\w$])(?<![\w$]\.)(?=[A-Za-z_][\w.]*\((?P<args>[^()\n]*))")),
     # the reader CLI's get in an argv list, its key the name of a module constant: [sys.executable,
     # str(policy), "get", KEY], as history_store.py and template_cache.py read theirs (KICK-dKeptSession-80)
     ((".py",),
@@ -704,9 +708,20 @@ READER_SHAPES = (
     ((".py",),
      re.compile(r"[\"']get[\"'][ \t]*,[ \t]*(['\"])((?:(?!\1)[^\n\\])*)\1")),
 )
-# a module constant: a column-0 line binding one name to one string literal, `KEY = "flow.adapt"`, an
-# optional comment after it; group 1 the name, group 3 the literal's text (TOOL-dLandedOwners-2)
-MODULE_CONSTANT = re.compile(r"^([A-Za-z_]\w*)[ \t]*=[ \t]*(['\"])((?:(?!\2)[^\n\\])*)\2[ \t]*(?:#.*)?$", re.M)
+# a module constant: a column-0 line binding one name to one string literal, `KEY = "flow.adapt"` or
+# JavaScript's `const KEY = 'flow.adapt';`, an optional `#` or `//` comment after it; group 1 the
+# name, group 3 the literal's text (TOOL-dLandedOwners-2, TOOL-aDeferredReader-3 S2)
+MODULE_CONSTANT = re.compile(
+    r"^(?:const[ \t]+)?([A-Za-z_]\w*)[ \t]*=[ \t]*(['\"])((?:(?!\2)[^\n\\])*)\2[ \t]*;?[ \t]*(?:(?:#|//).*)?$", re.M)
+# a Python local: an indented line binding one name to one string literal, which may carry an `f`, `r`
+# or `b` prefix, or to the literal joined with a name, `source = "roles.effort." + slot`; group 1 the
+# name, group 3 the literal's text, group 4 the joined name (TOOL-aDeferredReader-3 S3)
+LOCAL_BINDING = re.compile(
+    r"^[ \t]+([A-Za-z_]\w*)[ \t]*=[ \t]*(?:[fFrRbB]{1,2})?(['\"])((?:(?!\2)[^\n\\])*)\2"
+    r"(?:[ \t]*\+[ \t]*([A-Za-z_]\w*))?[ \t]*(?:#.*)?$", re.M)
+# a Python `for name in (...):` over one line's tuple; group 1 the name, group 2 the tuple's inside,
+# whose every string literal the name binds (TOOL-aDeferredReader-3 S4)
+FOR_BINDING = re.compile(r"^[ \t]*for[ \t]+([A-Za-z_]\w*)[ \t]+in[ \t]*\(([^()\n]*)\)[ \t]*:", re.M)
 READER_SKIPPED = re.compile(r"(?:^|/)(?:[^/]*\.test\.(?:sh|js)|selftest[^/]*\.py|test_[^/]*\.py)$")
 # a `*` or `<name>` segment: a quoted segment, which may hold `.` and an interpolated name, or one
 # run of no quote, space, `.`, `(` or `)` (TOOL-dGroundRules-21 S27)
@@ -967,7 +982,10 @@ def scan_reader_keys(repo, kit=KIT):
     """-> every key text a call of READER_SHAPES passes in the tracked code of `repo`, read from disk,
     in each file `derive_scanned_files` selects. A line opening `#` or `//` is a comment. A row
     naming an `args` group reads each argument that is a name, or `<keyword>=<name>`, as every text
-    MODULE_CONSTANT binds that name to in the same file, never its own match (TOOL-dLandedOwners-2)."""
+    a binding gives that name in the same file, never its own match (TOOL-dLandedOwners-2):
+    MODULE_CONSTANT in a CALL_SUFFIXES file, and in a `.py` file LOCAL_BINDING, a joined local
+    spelled `text{name}`, and FOR_BINDING, each literal of its tuple (TOOL-aDeferredReader-3). A
+    binding answers every call in its file, whichever function holds either."""
     spelled = set()
     for f in derive_scanned_files(repo, kit):
         shapes = [rx for files, rx in READER_SHAPES
@@ -976,10 +994,15 @@ def scan_reader_keys(repo, kit=KIT):
             text = Path(repo, f).read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        consts = {}  # name -> every text a module constant binds it to in this file
-        if f.endswith(".py"):
+        consts = {}  # name -> every text a binding gives it in this file
+        if f.endswith(CALL_SUFFIXES):
             for m in MODULE_CONSTANT.finditer(text):
                 consts.setdefault(m[1], set()).add(m[3])
+        if f.endswith(".py"):
+            for m in LOCAL_BINDING.finditer(text):
+                consts.setdefault(m[1], set()).add(m[3] + ("{" + m[4] + "}" if m[4] else ""))
+            for m in FOR_BINDING.finditer(text):
+                consts.setdefault(m[1], set()).update(t for _q, t in re.findall(r"(['\"])((?:(?!\1)[^\n\\])*)\1", m[2]))
         for line in text.splitlines():
             if line.lstrip().startswith(("#", "//")):
                 continue
@@ -4339,17 +4362,32 @@ RC_CASES = {
                      {"consumer.sh": 'python policy.py get "fixture.$name"\n'}, None, 1),
     "pattern-only-sibling": ([("fixture.*", RC_OWNER), ("fixture.exact", RC_OWNER)], "CLOSED", "CLOSED",
                              {"consumer.sh": "python policy.py get fixture.exact\n"}, "fixture.*", 2),
-    # a module constant passed by name to a nested call, and three shapes that must not read it: the
-    # name only in a message tuple, a name bound in another file, a binding inside a function
-    # (TOOL-dLandedOwners-2)
+    # a module constant passed by name to a nested call, and two shapes that must not read it: the
+    # name only in a message tuple, a name bound in another file (TOOL-dLandedOwners-2)
     "reader-constant": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
                         {"consumer.py": 'KEY = "fixture.planted"\n\n\ndef read_value(root):\n'
                                         "    value = read(root, resolve(root, KEY))\n    return value\n"}, None, 1),
     "constant-unread": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
                         {"consumer.py": 'KEY = "fixture.planted"\nprint("%s" % (KEY,))\n',
-                         "other.py": "value = resolve(KEY)\n",
-                         "local.py": 'def read_value():\n    key = "fixture.planted"\n    return resolve(key)\n'},
+                         "other.py": "value = resolve(KEY)\n"},
                         RC_KEY, 1),
+    # a key passed by a JavaScript const after `).`, a Python local, a local joined with a name, and a
+    # `for` over a tuple whose second literal is the key (TOOL-aDeferredReader-3 S5)
+    "reader-js-constant": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                           {"consumer.js": "const KEY = 'fixture.planted'\n\nfunction readValue (root) {\n"
+                                           "  return require(helper).readPolicy(KEY, { repo: root }).value\n}\n"},
+                           None, 1),
+    "reader-local": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                     {"consumer.py": 'def read_value():\n    key = "fixture.planted"\n    return resolve(key)\n'},
+                     None, 1),
+    "reader-local-joined": ([("fixture.<name>", RC_OWNER)], "CLOSED", "CLOSED",
+                            {"consumer.py": 'def read_value(name):\n    key = "fixture." + name\n    return resolve(key)\n'},
+                            None, 1),
+    "reader-for-tuple": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                         {"consumer.py": 'def read_value(slot):\n    for key in (f"fixture.{slot}", "fixture.planted"):\n'
+                                         "        value = resolve(key)\n        if value is not None:\n"
+                                         "            return value\n"},
+                         None, 1),
     # the CLI's get in an argv list by a module constant, and a list whose name no constant binds
     "reader-argv": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
                     {"consumer.py": 'KEY = "fixture.planted"\n\n\ndef read_value(policy):\n'
