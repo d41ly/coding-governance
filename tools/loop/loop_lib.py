@@ -77,7 +77,7 @@ Each item declares one actor of one kind (TOOL-dDeclaredLoop-9): `<kind>:<name>`
 `ACTOR_KINDS`, or the bare `executor` or `owner`. A non-role item carries its own `inputs`, `allowance`
 and `returns`. A `role:<slot>` item, the slot a role file's stem, takes each absent one from its role:
 `read_role_defaults` reads the roles kit's catalogue through its `roles_lib.load_roles`, or, handed a
-repository, that repository's composed roles through `roles_lib.compose_roles`, the kit found
+repository, that repository's composed roles through `roles_lib.build_roles`, the kit found
 by `resolve_kit_dir` and imported inside the function, and `resolve_item_declaration` gives the item
 its role's `reads`, `writes` and `return`, the role's typed return template (TOOL-dBoundRoles-2), naming
 each field's source. `check_item_declarations`
@@ -1603,7 +1603,7 @@ def check_program(data, where, layers, stages=()):
 
 def read_role_defaults(kit_dir, root=None):
     """`(roles, "")`, the roles kit's catalogue as its `roles_lib.load_roles` reads it, or, where `root` is
-    handed, the roles composed in the repository there, `roles_lib.compose_roles(root)`'s
+    handed, the roles composed in the repository there, `roles_lib.build_roles(root)`'s
     (TOOL-dBoundRoles-91 S3); the kit found from `kit_dir` through `resolve_kit_dir` and its library
     imported inside the function, as `read_builds_dir` reaches the memory-tree kit; or `(None, why)` where
     the kit does not resolve, its library does not import or its catalogue does not read. LoopError naming
@@ -1618,7 +1618,7 @@ def read_role_defaults(kit_dir, root=None):
     try:
         if root is None:
             return roles_lib.load_roles(roles_dir), ""
-        roles, _notes, refusals = roles_lib.compose_roles(root, kit_dir=roles_dir)
+        roles, _notes, refusals = roles_lib.build_roles(root, kit_dir=roles_dir)
     except roles_lib.RolesError as e:
         return None, str(e)
     if refusals:
