@@ -21,7 +21,7 @@ hold-code: host-owner-action
 held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · park · 310 touching
+refreshed-at: 03ef4e6c01fff8b5cb3336eff5187355b2ca6572 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 18c94954f8a64509d96adfc43c2d0a27e23ad941
 phase: VERIFYING
@@ -681,3 +681,5 @@ base: 8b8b1374c4fc89be2ae3a5aae88dafd74e6acd8e
 2026-11-29T11:51:38Z hold · item host-owner-action · reason until owner · reaped 909f6563 · resume none(owner)
 
 2026-11-29T12:28:48Z resume · item dBoundRoles · reason held · keepalive 7b6c3ed4 · manual
+
+2026-11-29T12:36:54Z decision · item how the run closes after its owner-override landing at 03ef4e6c0: one more plain bar on HEAD, then --close with gates-green overridden and --landed; or closed as it stands, handed off and settled · reason no delegated resolver: the driver refuses a gates-green override until a finished bar reads every red leg INHERITED (check 83), and closing without that bar is the owner's ruling, never the run's
