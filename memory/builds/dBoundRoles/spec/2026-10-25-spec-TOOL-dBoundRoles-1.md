@@ -31,6 +31,7 @@
 | [2026-11-22-build-TOOL-dBoundRoles-1-red-fix-7.md](../build/2026-11-22-build-TOOL-dBoundRoles-1-red-fix-7.md) | red-fix | — |
 | [2026-11-22-build-TOOL-dBoundRoles-1-widen-5.md](../build/2026-11-22-build-TOOL-dBoundRoles-1-widen-5.md) | widen | — |
 | [2026-11-29-build-TOOL-dBoundRoles-1-red-fix-58.md](../build/2026-11-29-build-TOOL-dBoundRoles-1-red-fix-58.md) | red-fix | — |
+| [2026-11-29-build-TOOL-dBoundRoles-1-red-fix-59.md](../build/2026-11-29-build-TOOL-dBoundRoles-1-red-fix-59.md) | red-fix | — |
 | [2026-11-29-build-TOOL-dBoundRoles-1-widen-24.md](../build/2026-11-29-build-TOOL-dBoundRoles-1-widen-24.md) | widen | — |
 | [2026-10-25-prompt-TOOL-dBoundRoles-1-1-reuse-scout.md](../prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-1-reuse-scout.md) | journal | — |
 | [2026-10-25-prompt-TOOL-dBoundRoles-1-2-reuse-scout.md](../prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-2-reuse-scout.md) | journal | — |
