@@ -461,6 +461,12 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-75](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | MED | TOOL-dWellOiledMachine-49 | 2026-10-26 | THE BREAKER'S BUDGET DRAW HAS NO DRAWER. cl-dClosedLoop-0327 has an act… |
 | [TOOL-dBoundRoles-94](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-24 | THE SHELL-WRITE SCAN PAIRS QUOTES BEFORE IT BLANKS COMMENTS.… |
 | [TOOL-dBoundRoles-97](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | (filed on main by TOOL-dTotalRecall-17 S7 as TOOL-dBoundRoles-77, an id… |
+| [TOOL-dBoundRoles-98](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop transition record red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-99](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop claim fixtures red at 9dcc07a9 on the daily held… |
+| [TOOL-dBoundRoles-100](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop probe fixtures red at 9dcc07a9 on the daily held… |
+| [TOOL-dBoundRoles-101](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop placement fixtures red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-102](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop position fixtures red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-103](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite instruction units selftest red at 9dcc07a9 on the daily… |
 | [TOOL-dBriefedPass-6](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | THE --dispatch ORDER GATE HAS NO TEST ARM AND ITS FAILING CASE HAS… |
 | [TOOL-dBriefedPass-7](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | tools/workflows/unattended-build.test.sh is a 21-arm suite registered… |
 | [TOOL-dCalibratedLens-18](../builds/dCalibratedLens/BACKLOG.md) | DEFERRED | MED | TOOL-dCalibratedLens-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
