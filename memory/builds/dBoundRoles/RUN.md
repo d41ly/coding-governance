@@ -23,7 +23,7 @@ parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: 3d6c1702afb6c2e86638785950d80657a187192c · park · 310 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 244f731ec1b8ff83e88a80443a81dbc0fe8887e5
+witness: 1c8a4a979
 phase: VERIFYING
 may: PLAY-dClosedLoop-3
 mode: slug
