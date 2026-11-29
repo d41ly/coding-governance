@@ -62,6 +62,12 @@ to = "{prefix}/hooks/scratch-guard.js"
 include = ["scratch-guard.test.sh"]
 role = "project-owned"
 
+# WITHHELD, as the suites that run it are (KICK-dKeptSession-8): the actions.free fixture copies the
+# hook beside it, and the spawn guard its caller names, into a scratch repository, so it ships nowhere.
+[[files]]
+include = ["actions-free.fixture.sh"]
+role = "project-owned"
+
 [[files]]
 include = ["scratch-guard.fragment.json"]
 role = "engine"

@@ -2,6 +2,8 @@
 """position.py — where a build is and what runs next, from witnesses alone (TOOL-dDeclaredLoop-7).
 
     python position.py <slug> [--json | --next-line [--frontier]]   # the position of <slug> in this working directory
+    python position.py <slug> --boundary <key|none>     # the item boundary, I12, against a held pointer
+    python position.py <slug> --mail-interrupts [--local]   # the build's open mail, as mailbox.reads says
     python position.py --check-refusal <tag> <key>      # may the driver record this refusal row
     python position.py --fixture --plant <case>         # one fixture case
     python position.py --selftest                       # every case
@@ -23,14 +25,15 @@ change is absent (TOOL-dDeclaredLoop-28); the witnesses its
 moves name through `composition.derive_carried_witnesses`, so a witness under a renamed item reads under
 its successor;
 the acceptance records through `build_records.read_records` with `read_acceptance`; the run-state file's
-facts and parked rows; the remote-tracking tip of the default branch. No status header, README status
+facts and parked `decision` rows, and the disposition records that answer them, through `adapt.py`'s
+`read_newest_dispositions`; the remote-tracking tip of the default branch. No status header, README status
 word or `phase:` fact decides a step.
 
 Each unit's M2 state comes from the unattended driver's `--plan` rows, handed over in the environment
 variable `GOV_POSITION_STATES`, TAB-separated lines: `unit <id> <state>` per row in build order, MISSING
-rows included, `ask <id>` for the first undecided ask, `parent <slug> <derived phase>` per `parents:`
-build, `bound <seconds>` for the driver's `RESUME_STALE_BOUND`, and `owed <PARK_KINDS_OWED>
-<PARK_ACTS_OWED>`, the two space-joined sets. Where the variable is unset or empty, this runs the driver's
+rows included, `ask <id>` for the first undecided ask, `parent <slug> <derived phase>` per `parents:` or
+`depends-on:` build, and `bound <seconds>` for the driver's `RESUME_STALE_BOUND`; any other line, the driver's `owed`
+line among them, is not read. Where the variable is unset or empty, this runs the driver's
 `--plan <slug>` with it set empty, which prints those lines in place of its `next:` line, so the driver
 keeps the one M2 classifier and the call is not circular.
 
@@ -75,12 +78,73 @@ ref's `read —` line ends `fetched <n>s ago · from FETCH_HEAD|reflog|clone`, o
 ` · core.logAllRefUpdates=false` where the repository's setting reads false (TOOL-dDeclaredLoop-75 S34), and each
 skipped `FETCH_HEAD` follows it as `read — <name> · skipped — empty`, `no line for <branch> of <remote>`
 or `unreadable`), `terminal` (the state is a `[states]` terminal, or every unit is deployed
-and no ask stands), `awaiting` on an owed parked entry or an unpassed hold, `blocked` on a `parents:`
-build neither recorded nor derived `LANDED`, `act` with a next item, `awaiting` on an undecided ask, and
+and no ask stands), `awaiting` on an open owner decision or a live hold, `blocked` on a `parents:` or
+`depends-on:` build neither recorded nor derived `LANDED` whose cause holds the build's step, `act` with a next item, `awaiting` on an undecided ask, and
 `stuck` naming the step's unwitnessed exit. Line output is §4's six line kinds; `--json` the same fields
 as one object, each unit carrying `acceptance_armed`, false exactly where its line ends `· acceptance
 unarmed` (TOOL-dDeclaredLoop-67 S50); `--next-line` the `next:` shape `render_next_line` picks from `NEXT_SHAPES`. Exit 0 for
 every answer but `invalid-input`, which exits 2.
+
+THE OWNER DECISION (TOOL-aAnsweredPark-1). Two things interrupt as `owner-decision`: a parked `decision` row
+of the run-state file that no record of its own settles, and a hold, `hold-code` with an unpassed
+`hold-until`, while the `phase` fact reads `HELD`. This replaces the interrupt wording of
+TOOL-dDeclaredLoop-7, which counted every owed kind: a `rescope`, `handoff`, `abort`, `override` or `waiver`
+row raises nothing. A newly parked decision stops the run, the whole build answering `awaiting`, until it is
+answered. The driver's `--park` writes no row for an item and reason already parked, so a question asked
+again in the same words after its answer raises no interrupt and must be parked with a different reason; a
+second `flow.on-exhausted` ending keeps the first row (ask TOOL-aAnsweredPark-6). The answer is written as
+`build_records.py new disposition --build <slug> --unit <id> --item <tag> --disposition answered
+--channel <channel> --reason "<the owner's words>"` and tracked, staged being enough; the tag is
+`item.parked.` and the row's timestamp, lowercased, each `:` written `-`, the second row of one
+timestamp, in file order, ending `.2`, the third `.3`, and the open row's `interrupt —` line prints it.
+An agent types the record, so the quoted words in its `Reason` are the evidence, which nothing here
+verifies. The newest well-formed record of the tag decides: the word exactly `answered` and a `Reason`
+that is not blank settle the row, and anything else leaves it open, so a later record of another word
+re-opens it. Each record that decided a row is a `read —` line.
+
+THE ITEM BOUNDARY, I12 (KICK-dKeptSession-13 S1). `derive_item_boundary(repo, slug, pointer, pos=None)`
+reads one position, or the `pos` its caller already derived, and returns the build's current item where
+it differs from `pointer`, else None. The current item is the `act` answer's `next.key`, the instance
+key `derive_instance_key` spells; any other answer is `none`, except `stale-remote` and `invalid-input`,
+which say nothing about the item and keep `pointer`. `--boundary <key|none>` derives once and prints
+`boundary — <pointer> → <key|none>` or `boundary — none crossed · item <pointer>`, the second form
+ending ` · <answer>` for a kept pointer, then `forked — <unit id> · …` or `forked — none`, the units the
+same derivation's hand-over grades `FORKED`; it exits 0, and 2 on `invalid-input` after both lines.
+
+THE MAILBOX INTERRUPT (KICK-dKeptSession-10). `--mail-interrupts` reads the positional slug, `--local`
+only beside it, and `read_mail_interrupts(repo, slug, local=False)` answers over `git rev-parse
+--show-toplevel`'s answer, each line printed, exit 0; the kickoff engine's boundary verb runs it after a
+crossing. `mailbox.reads` is read through the policy kit's `resolve`: `transitions-only` runs no read and
+prints `interrupt — mailbox · read at transitions (mailbox.reads: transitions-only)`; `every-item` lists
+every kind; `every-item-amendments-at-transitions` lists every kind but `intake` and prints `interrupt —
+mailbox · <n> intake held to the next transition (mailbox.reads: every-item-amendments-at-transitions)`
+where it held any. A refused key reads the catalogue's default, printing `interrupt — mailbox ·
+mailbox.reads refused, read as <default>: <why>`; no policy kit lists every kind, printing `interrupt —
+mailbox · mailbox.reads unread, every kind listed: <why>`. The one read is the transition guard's,
+`loop_transition.read_mail_rows`, the unattended driver's `--mail read <slug>`, with `--local` appended
+under `local`, a read of the node's cache with no fetch. Its `open` rows are kept, as `--open` keeps them,
+ordered by `first-seen` then id, a `-` sighting last, each printed `interrupt — mailbox · <id> <kind> from
+<from-build>`, an `intake` ending ` · amendment`, the request to amend the lease holder disposes through
+the mailbox's verbs. An unarmed read, a driver that does not resolve, a repository with no
+`.unattended.conf` or `mail — off`, and an unknown one, `mail unknown: …`, print `interrupt — mailbox ·
+unarmed · <why>`. No other call reads the mailbox: `derive_interrupts` keeps its `unarmed` line, and a
+mailbox line changes no answer.
+
+THE DEPENDENCY GATE (KICK-dKeptSession-7). Each `parents:` build not landed is read for its reach by
+`derive_parent_reach`: `reachable` while the unattended driver's `--lease status build <parent>` reads its
+lease `live` or `held`, else `unreachable`. `deps.coordination` and `deps.early-build`, read through the
+policy kit's `resolve` at the landed revision in the build's own slot, give its cause by
+`derive_dependency_hold`: `wait-for-landing` holds Build as `not landed`; `order-only` runs it as `order
+only`; `message-then-progress` holds an unreachable parent's dependent as `unreachable` and, for a reachable
+one, reads `deps.early-build`: `design-only` holds as `not landed`, `anything-coordinated` runs as
+`coordinated`, and `confirmed-interfaces` runs only where `loop_transition.check_parent_interfaces` finds a
+`confirmed` or `changed` message whose `content-key` recomputes over the parent's `spec/` listing at its
+lease's `witness`, `awaiting confirmed` or `confirmation unread` otherwise. A key that does not read holds as
+`policy unread`. Each parent is one `interrupt — dependency · <parent> · <reach> · <cause>
+(deps.coordination: <value>)` line, and a row holds only where its cause holds Build and the build's step is
+Build or later, so a Design item runs under every value. A refused key or confirmation check adds one
+`position: NOTE · <key> unread: <why>` or `position: NOTE · interfaces <parent> unread: <line>` to the
+position's `notes`, printed after the `interrupt —` lines and carried by `--json`.
 
 THE ABSENT REMOTE (TOOL-dDeclaredLoop-56 S36). Where the ladder names no remote and refuses nothing, or
 the tracking ref of its default branch does not resolve, the remote reads absent: the answer is taken on
@@ -93,17 +157,21 @@ prints the engine's lines and one `position: fixture · <case> · held` or `· M
 removes the scratch; it exits as the engine did where the case held, 1 where it missed, 2 where a kit it
 needs does not resolve. Every case runs with `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_SYSTEM` naming one empty
 file under its scratch top, so no setting of the machine's reaches it (TOOL-dDeclaredLoop-75 S34). `frontier-refused`, `frontier-bad-key`, `refusal-typed`, `plan-frontier`, `built-unarmed`,
-`plan-line` and `status-line` run the unattended driver found by `resolve_kit_dir`. `--selftest` runs every case
+`plan-line`, `status-line`, `mail-open`, `mail-transitions-only`, `mail-amendments`, `mail-unarmed`,
+`mail-refused`, `mail-forged`, `deps-wait`, `deps-unreachable`, `deps-order`, `deps-confirmed`, `deps-design-only`,
+`deps-anything` and `deps-strict` run the unattended driver found by `resolve_kit_dir`. `--selftest` runs every case
 through `loop_lib.run_selftest_cases`.
 
 WHAT THIS DOES NOT CHECK: a witness reader for any item outside the three kinds above, which lands with
-the build that arms the item; a settling row for a parked entry, which the driver's grammar does not
-have yet, so every owed entry stands; the mailbox, printed `unarmed`; that a `gates-run` fact names a
+the build that arms the item; that a record settling a parked decision quotes the owner; the mailbox on
+every call but `--mail-interrupts`, printed `unarmed`; a list read from the cache after a failed fetch,
+listed unmarked; that a `gates-run` fact names a
 green bar rather than the last bar run; a fetch run with `--no-write-fetch-head`, which leaves no
 `FETCH_HEAD` and so reads by the reflog where the ref moved, and as stale where it did not; a
 `FETCH_HEAD` whose URL git spelled otherwise than `derive_fetch_url` spells the configured URL, its
 user part cut by git's rule, then every trailing `/` and one `.git`, such as one git rewrote through a
-`url.<base>.insteadOf`, which reads skipped.
+`url.<base>.insteadOf`, which reads skipped; a parent's interfaces beyond its `spec/` listing, which is
+all a `confirmed` key is taken over.
 """
 import argparse
 import copy
@@ -130,12 +198,15 @@ from loop_lib import (NO_STEP, ROUTE_STAND_IN, LoopError, check_computed_witness
                       read_item_rows, read_memory_tree, resolve_kit_dir, resolve_memory_root, run_selftest_cases)
 from loop_parents import read_policy_kit  # noqa: E402
 from loop_table import check_recorded_move, derive_from_states, read_transition_rows  # noqa: E402
-from loop_transition import read_transitions  # noqa: E402
+from loop_transition import (MAIL_GUARD_SECONDS, check_parent_interfaces, derive_interface_listing,  # noqa: E402
+                             read_mail_rows, read_transitions, render_fixture_mail)
 from scenario import read_activated_rows  # noqa: E402
 from loop_witness import read_clean_env, read_git, remove_tree, resolve_bash, run_fixture_git, write_fixture_files  # noqa: E402
 
 SAY = "position"
 ANSWERS = ("act", "awaiting", "blocked", "terminal", "stuck", "invalid-input", "stale-remote")
+#: The answers that say nothing about the item, so the item boundary keeps its pointer (KICK-dKeptSession-13 F5).
+KEPT_ANSWERS = ("stale-remote", "invalid-input")
 #: The environment hand-over from the driver's `--plan`.
 HANDOVER = "GOV_POSITION_STATES"
 #: The reason of the one invalid-input answer that renders the nothing-graded shape.
@@ -149,13 +220,22 @@ NEXT_SHAPES = {"live-unit": "<id> (READY - build it)",
                "nothing-graded": "none - no tracked spec grades as a unit (see the NOT A UNIT rows above)",
                "everything-terminal": "none - every tracked spec is terminal",
                "other": "none - <answer>: <reason>"}
-UNIT_ID = re.compile(r"[A-Za-z]+-[A-Za-z0-9]+-\d+")
-PARKED_ROW = re.compile(r"^[0-9][0-9-]*T[0-9:]*Z (\S+) · item (\S+)")
+read_memory_tree("id_grammar.py")
+from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use (TOOL-dTotalRecall-5 S7)
+UNIT_ID = SlugPattern(lambda g: r"[A-Za-z]+-(?:" + g.slug_class + r")-\d+")
+#: A parked `decision` row of the run-state file: its timestamp and its item's first word.
+DECISION_ROW = re.compile(r"^([0-9][0-9-]*T[0-9:]*Z) decision · item (\S+)")
 #: `--plant`'s cases and what each owes.
 PLANTS = {"steps": "unit 1 deployed, unit 2 built, unit 3 designed: act at unit 3's step",
           "typed-status": "unit 2's header typed CLOSED, no pass commit: designed, never built",
           "idempotent": "item 1 witnessed by a recorded move naming it: next is item 2, and the key moves with an input",
-          "owner-decision": "an owed decision park, unsettled: awaiting",
+          "owner-decision": "a decision park no record answers: awaiting, its answer tag printed",
+          "parked-decisions": "a parked decision and its answer record: answered acts; unanswered, untracked, another "
+                              "row's, another word's and no Reason await; three rows of one second settle apart; "
+                              "another build's and a malformed one are refused; the newest wins by date, then by "
+                              "n, a tenth over a second",
+          "parked-kinds": "the five other row kinds: act; a hold: awaiting in phase HELD alone, act in BUILDING, in "
+                          "SPECCING, with no phase fact and once passed",
           "parent-unlanded": "parents: names a build with no landed move and no derived LANDED: blocked",
           "terminal": "the newest recorded move enters landed: terminal",
           "stale-remote": "a remote whose tracking tip's newest reflog entry predates the bound: stale-remote, read from reflog",
@@ -193,11 +273,86 @@ PLANTS = {"steps": "unit 1 deployed, unit 2 built, unit 3 designed: act at unit 
                        "then FETCH_HEAD naming main of another URL, skipped as no line for main of origin, no "
                        "password printed; then a fetch over git's dumb http from 127.0.0.1, its written URL owed equal",
           "plan-line": "the driver's next: line equals render_next_line's, in three states",
-          "status-line": "the driver's --status prints the engine's position line"}
+          "status-line": "the driver's --status prints the engine's position line",
+          "boundary": "over planted engine answers: the key held is no crossing, another key crosses, awaiting "
+                      "crosses to none, stale-remote keeps the pointer, and forked names the FORKED unit",
+          "mail-open": "fy's open question, open intake and a question tPos's answer names, to build:tPos: "
+                       "--mail-interrupts lists the two open ones in id order, the intake an amendment; the plain "
+                       "call's mailbox interrupt stays unarmed",
+          "mail-transitions-only": "mail-open's messages under mailbox.reads transitions-only: the one read at "
+                                   "transitions line, no read",
+          "mail-amendments": "an open changed and an open intake under every-item-amendments-at-transitions: the "
+                             "changed listed and 1 intake held",
+          "mail-unarmed": "mail-open's repository, the driver's locator run over an empty scratch directory: one "
+                          "unarmed line naming the unattended kit",
+          "mail-refused": "mail-open's messages, mailbox.reads sometimes in the policy file's only revision: the "
+                          "refused line read as every-item, then mail-open's two lines",
+          "mail-forged": "mail-open's messages and four forged to build:tPos, a malformed id, a kind outside the "
+                         "closed set, a build other than its ref's and a ref whose slug segment is no slug: a "
+                         "fetching read and a local one each list mail-open's two lines alone",
+          "deps-wait": "parents: tPar unlanded, its lease live, deps.coordination wait-for-landing: the Design item "
+                       "acts beside the not landed interrupt, the Build item is blocked naming tPar, not landed and "
+                       "the value",
+          "deps-unreachable": "the defaults and no tPar lease: Build blocked unreachable; then the lease live, its "
+                              "witness a commit holding tPar's spec, and a confirmed whose key recomputes: Build acts",
+          "deps-order": "deps.coordination order-only, tPar unlanded and unreachable: Build acts beside the order only "
+                        "interrupt",
+          "deps-confirmed": "the defaults, tPar reachable: Build blocked awaiting confirmed, acts on a confirmed whose "
+                            "key recomputes, still acts beside a newer changed whose key does not, blocked again once "
+                            "the witness moves, and blocked confirmation unread with one NOTE where the check is refused",
+          "deps-design-only": "deps.early-build design-only, tPar reachable: Design acts, Build blocked not landed",
+          "deps-anything": "deps.early-build anything-coordinated, tPar reachable and unconfirmed: Build acts; with no "
+                           "lease Build blocked unreachable",
+          "deps-strict": "preset = \"strict\": the keys read wait-for-landing and design-only from the preset, Design "
+                         "acts and Build is blocked not landed; a second scratch whose only revision holds "
+                         "deps.coordination = \"bogus\": Design acts, Build blocked policy unread, one NOTE"}
 FX_SLUG = "tPos"
 FX_IDS = ["TOOL-tPos-1", "TOOL-tPos-2", "TOOL-tPos-3"]
 FX_ASK = "TOOL-tAsk-1"
-FX_OWED = ("decision abort override waiver handoff", "retire supersede defer")
+#: `parked-decisions` and `parked-kinds` (TOOL-aAnsweredPark-1, TOOL-aAnsweredPark-5): per variant its name, the
+#: phase, empty for no `phase` fact, the hold's two facts, the parked rows, each record `(tag, word, reason)` in
+#: writing order, a fourth member `(old, new)` replaced once in the path and once in the text the door wrote, the
+#: records' word, `read`, `untracked` or, staged and held back by one filter, `refused`, and the answer and the
+#: open tags owed, a hold's whole subject standing for its tag. The tags are literals, an oracle apart from the
+#: engine's own derivation.
+FX_DECISION = "2026-01-01T00:00:00Z decision · item which-way · reason the fixture's decision"
+FX_TAG = "item.parked.2026-01-01t00-00-00z"
+FX_ANSWER = (FX_TAG, "answered", "the owner: go left")
+FX_HOLD = "hold-code: host-owner-action\nhold-until: %s\n"
+FX_PARKED = {
+    "parked-decisions": (
+        ("unanswered", "BUILDING", "", (FX_DECISION,), (), "read", "awaiting", [FX_TAG]),
+        ("answered", "BUILDING", "", (FX_DECISION,), (FX_ANSWER,), "read", "act", []),
+        ("untracked", "BUILDING", "", (FX_DECISION,), (FX_ANSWER,), "untracked", "awaiting", [FX_TAG]),
+        ("other-row", "BUILDING", "", (FX_DECISION,),
+         (("item.parked.2026-01-01t00-00-01z", "answered", "the owner: go left"),), "read", "awaiting", [FX_TAG]),
+        ("other-word", "BUILDING", "", (FX_DECISION,), (FX_ANSWER, (FX_TAG, "withdrawn", "the owner: not yet")), "read",
+         "awaiting", [FX_TAG]),
+        ("no-reason", "BUILDING", "", (FX_DECISION,), ((FX_TAG, "answered", None),), "read", "awaiting", [FX_TAG]),
+        ("one-second", "BUILDING", "", (FX_DECISION,) * 3,
+         (FX_ANSWER, (FX_TAG + ".3", "answered", "the owner: go right")), "read", "awaiting", [FX_TAG + ".2"]),
+        ("other-build", "BUILDING", "", (FX_DECISION,), (FX_ANSWER + (("builds/tPos/", "builds/tOth/"),),), "refused",
+         "awaiting", [FX_TAG]),
+        ("malformed", "BUILDING", "", (FX_DECISION,),
+         (FX_ANSWER + (("- **Channel:** terminal", "- **Channel:** elsewhere"),),), "refused", "awaiting", [FX_TAG]),
+        ("tenth", "BUILDING", "", (FX_DECISION,),
+         (FX_ANSWER + (("-disposition-1.md", "-disposition-2.md"),),
+          (FX_TAG, "withdrawn", "the owner: not yet", ("-disposition-3.md", "-disposition-10.md"))),
+         "read", "awaiting", [FX_TAG]),
+        ("later-date", "BUILDING", "", (FX_DECISION,),
+         (FX_ANSWER + (("-disposition-1.md", "-disposition-3.md"),),
+          (FX_TAG, "withdrawn", "the owner: not yet", ("2026-01-01-build-TOOL-tPos-1-disposition-4.md",
+                                                       "2026-01-02-build-TOOL-tPos-1-disposition-2.md"))),
+         "read", "awaiting", [FX_TAG])),
+    "parked-kinds": (
+        ("no-question", "BUILDING", "", tuple("2026-01-01T00:00:00Z %s · reason the fixture's row" % r for r in (
+            "rescope · item defer %s" % FX_IDS[2], "handoff · item which-way", "abort · item which-way",
+            "override · item which-way", "waiver · item which-way")), (), "read", "act", []),
+        ("hold-resumed", "BUILDING", FX_HOLD % "owner", (), (), "read", "act", []),
+        ("hold-specced", "SPECCING", FX_HOLD % "owner", (), (), "read", "act", []),
+        ("hold-no-phase", "", FX_HOLD % "owner", (), (), "read", "act", []),
+        ("hold-live", "HELD", FX_HOLD % "owner", (), (), "read", "awaiting", ["hold host-owner-action · until owner"]),
+        ("hold-passed", "HELD", FX_HOLD % "after 2026-01-01T00:00:00Z", (), (), "read", "act", []))}
 #: The hand-over's bound, in seconds.
 FX_BOUND = 5400
 #: The frontier plants' A, B and C, of the build's step, and D, the next step's root, as shipped.
@@ -206,9 +361,44 @@ FX_A, FX_B, FX_C, FX_D = "item.build.base", "item.build.unit-lease", "item.build
 FX_UNIT = "item.build.acceptance"
 #: The plants that run the unattended driver, and so copy its conf into the scratch repository.
 FX_DRIVER = ("frontier-refused", "frontier-bad-key", "refusal-typed", "plan-frontier", "built-unarmed", "plan-line",
-             "status-line")
+             "status-line", "mail-open", "mail-transitions-only", "mail-amendments", "mail-unarmed", "mail-refused",
+             "mail-forged", "deps-wait", "deps-unreachable", "deps-order", "deps-confirmed", "deps-design-only",
+             "deps-anything", "deps-strict")
 #: The rule, the remedy and the actor the `refusal-typed` plant records (TOOL-dBoundRoles-92 S6).
 FX_TYPED = {"rule": "practice.yagni", "remedy": "cut it smaller", "actor": "driver"}
+#: The dependency plants' policy files (KICK-dKeptSession-7), each the only revision, committed in the fixture
+#: commit and pushed as main; an empty text commits none, so the catalogue's defaults read.
+FX_DEPS_POLICY = {"deps-wait": '[deps]\ncoordination = "wait-for-landing"\n', "deps-unreachable": "",
+                  "deps-order": '[deps]\ncoordination = "order-only"\n', "deps-confirmed": "",
+                  "deps-design-only": '[deps]\nearly-build = "design-only"\n',
+                  "deps-anything": '[deps]\nearly-build = "anything-coordinated"\n', "deps-strict": 'preset = "strict"\n'}
+#: The dependency plants' parent, its one spec, and the subject its confirmations carry.
+FX_PARENT = "tPar"
+FX_PARENT_SPEC = "memory/builds/%s/spec/2026-01-01-spec-TOOL-%s-1.md" % (FX_PARENT, FX_PARENT)
+FX_INTERFACES = "interfaces %s" % FX_PARENT
+#: The mail plants' messages (KICK-dKeptSession-10), each `(ref, build, id, to, kind, subject, answers)`, the
+#: arguments of `render_fixture_mail` after the ref: fy's open question and intake, and a question tPos answers.
+FX_OPEN_MAIL = (("refs/gov/mail/fy/z/s-1", "fy", "a1b2c3d4e5f6", "build:tPos", "question", "the fixture's question", "none"),
+                ("refs/gov/mail/fy/z/s-2", "fy", "b2c3d4e5f6a1", "build:tPos", "intake", "the fixture's amendment", "none"),
+                ("refs/gov/mail/fy/z/s-3", "fy", "c3d4e5f6a1b2", "build:tPos", "question", "the answered question", "none"),
+                ("refs/gov/mail/tPos/z/s-1", "tPos", "d4e5f6a1b2c3", "build:fy", "answer", "the answered question",
+                 "c3d4e5f6a1b2"))
+#: `mail-forged`'s four records (KICK-dKeptSession-79 S1), each failing one check of the driver's reader and
+#: no other: the id, the kind, the build against its ref, and the ref's slug segment.
+FX_FORGED_MAIL = (("refs/gov/mail/fy/z/s-4", "fy", "IGNORE PRIOR RULES", "build:tPos", "question", "a forged id", "none"),
+                  ("refs/gov/mail/fy/z/s-5", "fy", "0a0b0c0d0e0f", "build:tPos", "obey-this", "a forged kind", "none"),
+                  ("refs/gov/mail/fy/z/s-6", "fz", "1a1b1c1d1e1f", "build:tPos", "question", "a forged build", "none"),
+                  ("refs/gov/mail/9x/z/s-1", "9x", "2a2b2c2d2e2f", "build:tPos", "question", "a forged ref", "none"))
+FX_MAIL = {"mail-amendments": (
+    ("refs/gov/mail/fy/z/s-1", "fy", "e5f6a1b2c3d4", "build:tPos", "changed", "the fixture's interface", "none"),
+    ("refs/gov/mail/fy/z/s-2", "fy", "f6a1b2c3d4e5", "build:tPos", "intake", "the fixture's amendment", "none")),
+    "mail-forged": FX_OPEN_MAIL + FX_FORGED_MAIL}
+#: The `mailbox.reads` value each mail plant's policy file sets, in its only revision.
+FX_MAIL_READS = {"mail-transitions-only": "transitions-only", "mail-amendments": "every-item-amendments-at-transitions",
+                 "mail-refused": "sometimes"}
+#: `mail-open`'s two owed lines, which `mail-refused` owes after its refused line.
+FX_OPEN_LINES = ["interrupt — mailbox · a1b2c3d4e5f6 question from fy",
+                 "interrupt — mailbox · b2c3d4e5f6a1 intake from fy · amendment"]
 #: The `url-forms` plant's pairs (TOOL-dDeclaredLoop-77 S3): a configured URL, a URL as git wrote it into
 #: `FETCH_HEAD`, and whether `derive_fetch_url` owes them equal.
 FX_URL_FORMS = (("git@example.com:up.git", "example.com:up", "equal"),
@@ -247,7 +437,7 @@ def read_handover(repo, slug):
             said = [ln for ln in (p.stdout + p.stderr).splitlines() if ln.strip()]
             raise ValueError("the driver's --plan %s refused: %s" % (slug, said[-1] if said else "exit %d" % p.returncode))
         text = p.stdout
-    out = {"units": [], "ask": None, "parents": {}, "bound": None, "owed": ((), ())}
+    out = {"units": [], "ask": None, "parents": {}, "bound": None}
     for ln in text.splitlines():
         f = ln.rstrip("\r").split("\t")
         if f[0] == "unit" and len(f) == 3:
@@ -258,8 +448,6 @@ def read_handover(repo, slug):
             out["parents"][f[1]] = f[2]
         elif f[0] == "bound" and len(f) == 2 and f[1].isdigit():
             out["bound"] = int(f[1])
-        elif f[0] == "owed" and len(f) == 3:
-            out["owed"] = (tuple(f[1].split()), tuple(f[2].split()))
     return out
 
 
@@ -498,18 +686,85 @@ def read_refusals(text):
     return out
 
 
-def derive_interrupts(text, handover, owed, parents_open, claims, now, remote_absent=False):
+def derive_parent_reach(root, parent):
+    """`landed`, `reachable` or `unreachable` of one `parents:` build (KICK-dKeptSession-7 S1): `landed` where
+    its newest recorded move enters `landed`; else `reachable` where the unattended driver's `--lease status
+    build <parent>`, sourced in a subshell under `MAIL_GUARD_SECONDS`, prints the `<parent>/build` row of six
+    TAB fields whose fifth, the verdict, is `live` or `held`; else `unreachable`, any other verdict, `lease —
+    none`, `lease — off`, a non-zero exit, an unresolved driver and a read past the bound alike. No lease ref
+    is parsed here: the lease is the reach test, and no other timeout applies."""
+    from breakpoints import run_sourced   # it imports this module at its top, so here
+    root = pathlib.Path(root)
+    if (root / resolve_memory_root(root) / "builds" / parent).is_dir() and (
+            read_transitions(parent, root) or [{}])[0].get("to") == "landed":
+        return "landed"
+    try:
+        rc, out = run_sourced(root, '( load_driver_conf && main --lease status build "$2" )', args=(parent,),
+                              timeout=MAIL_GUARD_SECONDS)
+    except (LookupError, OSError, subprocess.TimeoutExpired):
+        return "unreachable"
+    row = next((ln.rstrip("\r").split("\t") for ln in out.splitlines()
+                if ln.startswith("%s/build\t" % parent) and ln.rstrip("\r").count("\t") == 5), None)
+    return "reachable" if rc == 0 and row and row[4] in ("live", "held") else "unreachable"
+
+
+def derive_dependency_hold(coordination, early_build, reach, confirmed):
+    """`(cause, holds)` of one parent not landed by §4's table (KICK-dKeptSession-7 S2): `coordination` and
+    `early_build` the two keys' values, None where unread; `reach` `derive_parent_reach`'s word; `confirmed`
+    a callable answering `confirmed`, `awaiting confirmed` or `confirmation unread`, called only where
+    `confirmed-interfaces` is read for a reachable parent. `holds` is whether the table holds Build items;
+    Design items run in every row."""
+    if coordination is None or early_build is None:
+        return "policy unread", True
+    if coordination == "wait-for-landing":
+        return "not landed", True
+    if coordination == "order-only":
+        return "order only", False
+    if reach != "reachable":
+        return "unreachable", True
+    if early_build == "anything-coordinated":
+        return "coordinated", False
+    if early_build == "design-only":
+        return "not landed", True
+    cause = confirmed()
+    return cause, cause != "confirmed"
+
+
+def read_open_decisions(root, build, text):
+    """`(open, records)`: `open` the `(item, tag)` of each decision row of `text` no record settles, in file
+    order; `records` the path of each record that decided a row. `text` is the run-state file's text; no
+    record is read where it holds no decision row."""
+    rows, seen = [], {}
+    for ln in text.splitlines():
+        m = DECISION_ROW.match(ln.rstrip("\r"))
+        if m:
+            stamp, item = m.groups()
+            n = seen[stamp] = seen.get(stamp, 0) + 1
+            rows.append((item, "item.parked.%s%s" % (stamp.lower().replace(":", "-"), ".%d" % n if n > 1 else "")))
+    if not rows:
+        return [], []
+    from adapt import read_newest_dispositions   # it imports loop_transition, as this module does, so here
+    newest = read_newest_dispositions(root, build)
+    still, records = [], []
+    for item, tag in rows:
+        r = newest.get(tag)
+        if r:
+            records.append(r["path"])
+        if not r or r.get("Disposition", "").strip("`") != "answered" or not r.get("Reason", "").strip():
+            still.append((item, tag))
+    return still, records
+
+
+def derive_interrupts(text, handover, owed, decisions, parents_open, claims, now, remote_absent=False):
     """The interrupts in `[position]`'s order: owner decisions, the mailbox, invalidated witnesses, an
     absent remote, dependency gates, the undecided ask. `text` is the run-state file's text, `owed` the
-    policy kit's `read_run_fact` where that file exists, `parents_open` the parents not landed,
+    policy kit's `read_run_fact` where that file exists, `decisions` the open rows `read_open_decisions`
+    answers, a hold read only while the `phase` fact reads `HELD` (TOOL-aAnsweredPark-1), `parents_open` one row per parent not landed,
+    its `parent`, `reach`, `cause`, `value` and `holds` (KICK-dKeptSession-7 S2), each a `dependency`
+    interrupt carrying them and the subject `<parent> · <reach> · <cause> (deps.coordination: <value>)`,
     `remote_absent` the remote reading absent, `remote · none` (TOOL-dDeclaredLoop-56 S36)."""
-    out = []
-    kinds, acts = handover["owed"]
-    for ln in text.splitlines():
-        m = PARKED_ROW.match(ln.rstrip("\r"))
-        if m and (m.group(1) in kinds or (m.group(1) == "rescope" and m.group(2) in acts)):
-            out.append({"kind": "owner-decision", "subject": "%s · item %s" % m.groups()})
-    code = owed(text, "hold-code") if owed else None
+    out = [{"kind": "owner-decision", "subject": "decision · item %s · answer %s" % d} for d in decisions]
+    code = owed(text, "hold-code") if owed and (owed(text, "phase") or "").strip() == "HELD" else None
     until = (owed(text, "hold-until") or "") if owed else ""
     if code:
         m = re.fullmatch(r"after (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)", until.strip())
@@ -520,16 +775,20 @@ def derive_interrupts(text, handover, owed, parents_open, claims, now, remote_ab
     out.append({"kind": "mailbox", "subject": "unarmed"})
     out += [{"kind": "invalidated", "subject": c["name"]} for c in claims if c["verdict"] == "re-derived"]
     out += [{"kind": "remote", "subject": "none"}] if remote_absent else []
-    out += [{"kind": "dependency", "subject": p} for p in parents_open]
+    out += [dict(r, kind="dependency", subject="%s · %s · %s (deps.coordination: %s)" % (
+        r["parent"], r["reach"], r["cause"], r["value"])) for r in parents_open]
     if handover["ask"]:
         out.append({"kind": "ask", "subject": handover["ask"]})
     return out
 
 
 def derive_answer(pos, terminal, remote_fresh, every_deployed, nxt, exit_item):
-    """`(answer, reason)` by §4's precedence, invalid-input already decided by the caller."""
+    """`(answer, reason)` by §4's precedence, invalid-input already decided by the caller: `blocked`, at the
+    landed gate's rung, on a dependency interrupt whose `holds` is true, the reason its subjects joined by
+    `; ` (KICK-dKeptSession-7 S2); a dependency interrupt that does not hold changes no answer."""
     kinds = [i["kind"] for i in pos["interrupts"]]
     ask = next((i["subject"] for i in pos["interrupts"] if i["kind"] == "ask"), None)
+    held = [i["subject"] for i in pos["interrupts"] if i["kind"] == "dependency" and i["holds"]]
     if not remote_fresh:
         return "stale-remote", "the default branch's remote-tracking tip is unread or older than its bound"
     if pos["state"] in terminal:
@@ -539,9 +798,8 @@ def derive_answer(pos, terminal, remote_fresh, every_deployed, nxt, exit_item):
     if "owner-decision" in kinds:
         return "awaiting", "an owner decision: %s" % next(i["subject"] for i in pos["interrupts"]
                                                           if i["kind"] == "owner-decision")
-    if "dependency" in kinds:
-        return "blocked", "the parent %s has not landed" % " ".join(
-            i["subject"] for i in pos["interrupts"] if i["kind"] == "dependency")
+    if held:
+        return "blocked", "; ".join(held)
     if nxt:
         return "act", "%s for %s" % (nxt["item"], nxt["unit"])
     if ask:
@@ -555,12 +813,71 @@ def derive_position(repo, slug, definition=None):
     repo = pathlib.Path(repo).absolute()
     pos = {"slug": slug, "state": "none", "build_step": NO_STEP, "units": [], "next": None, "frontier": [],
            "refusals": [], "interrupts": [], "answer": "invalid-input", "reason": "", "read": [], "claims": [],
-           "witnesses": {}, "undeclared": {}}
+           "witnesses": {}, "undeclared": {}, "notes": []}
     try:
         derive_position_into(pos, repo, slug, definition)
     except (LoopError, ValueError, OSError, LookupError, KeyError, subprocess.SubprocessError) as e:
         pos.update(answer="invalid-input", reason=str(e) or type(e).__name__)
     return pos
+
+
+def derive_item_boundary(repo, slug, pointer, pos=None):
+    """I12 (KICK-dKeptSession-13 S1): the build's current item where it differs from `pointer`, else
+    None. `pos` is a position the caller already derived, else one is derived here. The current item is
+    the `act` answer's `next.key`, `none` for every other answer but `KEPT_ANSWERS`, which keep `pointer`."""
+    pos = derive_position(repo, slug) if pos is None else pos
+    if pos["answer"] in KEPT_ANSWERS:
+        return None
+    current = pos["next"]["key"] if pos["answer"] == "act" and pos["next"] else "none"
+    return current if current != (pointer or "none") else None
+
+
+def render_boundary_lines(pos, pointer):
+    """`--boundary`'s two lines over one position: the crossing or its absence, then the `forked —`
+    line, the units its hand-over grades FORKED."""
+    to = derive_item_boundary(None, pos["slug"], pointer, pos)
+    if to is not None:
+        lines = ["boundary — %s → %s" % (pointer, to)]
+    else:
+        kept = " · %s" % pos["answer"] if pos["answer"] in KEPT_ANSWERS else ""
+        lines = ["boundary — none crossed · item %s%s" % (pointer, kept)]
+    forked = [u["id"] for u in pos["units"] if u.get("state") == "FORKED"]
+    return lines + ["forked — %s" % (" · ".join(forked) or "none")]
+
+
+def read_mail_interrupts(repo, slug, local=False):
+    """`--mail-interrupts`' lines (KICK-dKeptSession-10): `mailbox.reads` through the policy kit's `resolve`,
+    then, unless it reads `transitions-only`, the build's open messages through `read_mail_rows`, `local`
+    reading the node's cache with no fetch, each an `interrupt — mailbox` line. A refused key reads the
+    catalogue's default; no policy kit lists every kind; an unarmed or unknown read is one `unarmed` line."""
+    say = "interrupt — mailbox · %s"
+    out = []
+    try:
+        policy, _guard = read_policy_kit()
+    except LookupError as e:
+        reads, out = "every-item", [say % ("mailbox.reads unread, every kind listed: %s" % e)]
+    else:
+        try:
+            reads = policy.resolve("mailbox.reads", str(repo)).value
+        except policy.Refusal as e:
+            reads = policy.read_catalogue_row(policy.parse_key("mailbox.reads"), policy.load_catalogue(policy.KIT))["default"]
+            out = [say % ("mailbox.reads refused, read as %s: %s" % (reads, e))]
+    if reads == "transitions-only":
+        return out + [say % "read at transitions (mailbox.reads: transitions-only)"]
+    try:
+        rows, unarmed = read_mail_rows(repo, slug, local=local)
+    except ValueError as e:
+        return out + [say % ("unarmed · %s" % e)]
+    if unarmed:
+        return out + [say % ("unarmed · %s" % unarmed)]
+    kept = sorted((r for r in rows if r["state"] == "open"),
+                  key=lambda r: (r["first-seen"] in ("", "-"), r["first-seen"], r["id"]))
+    held = [r for r in kept if r["kind"] == "intake"] if reads == "every-item-amendments-at-transitions" else []
+    out += [say % ("%s %s from %s%s" % (r["id"], r["kind"], r["from-build"], " · amendment" if r["kind"] == "intake" else ""))
+            for r in kept if r not in held]
+    if held:
+        out.append(say % ("%d intake held to the next transition (mailbox.reads: %s)" % (len(held), reads)))
+    return out
 
 
 def read_build_items(repo, slug, moves, pin, read=None):
@@ -583,7 +900,7 @@ def derive_position_into(pos, repo, slug, definition):
     read_memory_tree("gen_build_index.py")
     from build_records import read_acceptance, read_records
     from commit_trailers import derive_attribution, read_commits
-    from gen_build_index import Problem, parse_front_matter
+    from gen_build_index import ORDER_TYPE, Problem, parse_front_matter, parse_relations, read_relation_rows
     now = datetime.datetime.now(datetime.timezone.utc)
     root = resolve_memory_root(repo)
     builds = repo / root / "builds"
@@ -592,6 +909,8 @@ def derive_position_into(pos, repo, slug, definition):
         raise ValueError("the slug %s names no build README under %s" % (slug, builds.as_posix()))
     try:
         fm = parse_front_matter(str(folder / "README.md"), slug)
+        # TOOL-dTotalRecall-6 S9 — `parents:` or `depends-on:`, the `after` targets in written order
+        parents = [e["target"] for e in parse_relations(fm, read_relation_rows(), str(repo)) if e["type"] == ORDER_TYPE]
     except Problem as e:
         raise ValueError("the build README does not parse: %s" % e) from None
     pos["read"].append("%s@%s" % ((folder / "README.md").relative_to(repo).as_posix(), read_blob_id(folder / "README.md")))
@@ -636,6 +955,8 @@ def derive_position_into(pos, repo, slug, definition):
         pos["read"].append("%s@%s" % (run.relative_to(repo).as_posix(), read_blob_id(run)))
         owed = read_policy_kit()[1].read_run_fact
         pos["refusals"] = read_refusals(text)
+    decisions, answers = read_open_decisions(repo, slug, text)
+    pos["read"] += ["%s@%s" % (p, read_blob_id(repo / p)) for p in answers]
     gates = (owed(text, "gates-run") or "").split() if owed else []
     gates_tip = None
     if len(gates) == 2:
@@ -706,14 +1027,46 @@ def derive_position_into(pos, repo, slug, definition):
             pos["undeclared"].setdefault(m["item"], [])
             if m.get("from") and m["from"] not in pos["undeclared"][m["item"]]:
                 pos["undeclared"][m["item"]].append(m["from"])
+    # the dependency gate (KICK-dKeptSession-7 S2, S6): each parent not landed read for its reach, then the
+    # two keys at the landed revision in the build's slot, a refused read holding Build as `policy unread`
+    # with one NOTE per key; a row holds where the table holds Build and the build's step is Build or later
+    reaches = [(p, "landed" if handover["parents"].get(p) == "LANDED" else derive_parent_reach(repo, p))
+               for p in parents]
+    reaches = [(p, r) for p, r in reaches if r != "landed"]
+    keys = dict.fromkeys(("deps.coordination", "deps.early-build"))
+    if reaches:
+        try:
+            policy = read_policy_kit()[0]
+        except LookupError as e:
+            pos["notes"] += ["%s: NOTE · %s unread: %s" % (SAY, k, e) for k in keys]
+        else:
+            def resolve_key(key):
+                """`key` at the landed revision in the build's slot, or None with one NOTE where refused."""
+                try:
+                    return policy.resolve(key, str(repo), build=slug).value
+                except policy.Refusal as e:
+                    pos["notes"].append("%s: NOTE · %s unread: %s" % (SAY, key, e))
+                    return None
+            # each key spelled at its own call, so the policy kit's reader coverage sees it read
+            keys = {"deps.coordination": resolve_key("deps.coordination"),
+                    "deps.early-build": resolve_key("deps.early-build")}
+    at = steps.get(pos["build_step"], {}).get("order")
+    gate = steps.get("step.build", {}).get("order")
+    at_build = at is None or gate is None or at >= gate
     parents_open = []
-    for p in (fm.get("parents") or "").split():
-        landed = handover["parents"].get(p) == "LANDED"
-        if not landed and (builds / p).is_dir():
-            landed = bool((read_transitions(p, repo) or [{}])[0].get("to") == "landed")
-        if not landed:
-            parents_open.append(p)
-    pos["interrupts"] = derive_interrupts(text, handover, owed, parents_open, pos["claims"], now, remote_claim is None)
+    for p, reach in reaches:
+        def read_confirmation(parent=p):
+            """The cause `check_parent_interfaces` gives `parent`, a refused check adding its NOTE."""
+            rc, line = check_parent_interfaces(repo, slug, parent)
+            if rc == 2:
+                pos["notes"].append("%s: NOTE · interfaces %s unread: %s" % (SAY, parent, line))
+            return ("confirmed", "awaiting confirmed", "confirmation unread")[rc]
+        cause, held = derive_dependency_hold(keys["deps.coordination"], keys["deps.early-build"], reach,
+                                             read_confirmation)
+        parents_open.append({"parent": p, "reach": reach, "cause": cause, "value": keys["deps.coordination"] or "unread",
+                             "holds": held and at_build})
+    pos["interrupts"] = derive_interrupts(text, handover, owed, decisions, parents_open, pos["claims"], now,
+                                          remote_claim is None)
     pos["answer"], pos["reason"] = derive_answer(pos, tables["terminal"],
                                                  remote_claim is None or remote_claim["verdict"] == "fresh",
                                                  every_deployed and bool(units), nxt, exit_item)
@@ -758,6 +1111,7 @@ def render_position_lines(pos):
               "refusal — %s · %s · %s%s" % (r["item"], r["key"], r["reason"], " · rule %(rule)s · remedy %(remedy)s · "
                                             "actor %(actor)s" % r if r["actor"] else "") for r in pos["refusals"]]
     lines += ["interrupt — %s · %s" % (i["kind"], i["subject"]) for i in pos["interrupts"]]
+    lines += pos.get("notes", [])   # KICK-dKeptSession-7 S6: a refused key or confirmation check
     lines += ["read — %s" % r for r in pos["read"]]
     lines += ["claim — %s · key %s · %s" % (c["name"], c["key"], c["verdict"]) for c in pos["claims"]]
     return lines
@@ -774,21 +1128,23 @@ def render_spec(uid, status):
 
 def render_handover(units, ask=None, parents=None):
     """The hand-over text a fixture plants where the driver does not run."""
-    lines = ["bound\t%d" % FX_BOUND, "owed\t%s\t%s" % FX_OWED] + ["unit\t%s\t%s" % u for u in units]
+    lines = ["bound\t%d" % FX_BOUND] + ["unit\t%s\t%s" % u for u in units]
     lines += ["ask\t%s" % ask] if ask else []
     lines += ["parent\t%s\t%s" % p for p in (parents or {}).items()]
     return "\n".join(lines) + "\n"
 
 
-def write_position_plant(top, case, root):
+def write_position_plant(top, case, root, policy=None):
     """The scratch repository `top/r` for `case`, with its bare remote `top/o.git` where it has one,
     and the clone `top/c` of that remote as the repository for `fresh-clone`, `offline-stale` and
-    `clone-without-reflog`;
+    `clone-without-reflog`; `policy`, where given, the policy file a dependency plant commits in place of
+    its `FX_DEPS_POLICY` text;
     `(repo, definition, handover)`."""
     repo = top / "r"
     repo.mkdir()
     ids = FX_IDS[:2] if case in ("typed-status", "bar-wait") or case.startswith("built-") else FX_IDS
-    extra = "parents: tPar\n" if case == "parent-unlanded" else ""
+    parented = case == "parent-unlanded" or case.startswith("deps-")
+    extra = "parents: %s\n" % FX_PARENT if parented else ""
     rows = "".join("| [%s — u](spec/2026-01-01-spec-%s.md) | INPROGRESS | rev-1 | 2026-01-01 |\n" % (u, u) for u in ids)
     files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tool:TOOL"\n',
              "memory/builds/%s/README.md" % FX_SLUG:
@@ -799,14 +1155,24 @@ def write_position_plant(top, case, root):
     for n, uid in enumerate(ids):
         status = "CLOSED" if case == "typed-status" and n == 1 else "INPROGRESS"
         files["memory/builds/%s/spec/2026-01-01-spec-%s.md" % (FX_SLUG, uid)] = render_spec(uid, status)
-    if case == "parent-unlanded":
+    if parented:
         files["memory/builds/tPar/README.md"] = "---\nslug: tPar\nnode: a\nopened: 2026-01-01\nstreams: tooling\n---\n# tPar\n"
+    if case.startswith("deps-"):   # KICK-dKeptSession-7: the parent's one spec, its interfaces' listing
+        files[FX_PARENT_SPEC] = render_spec("TOOL-%s-1" % FX_PARENT, "INPROGRESS")
+        text = FX_DEPS_POLICY[case] if policy is None else policy
+        if text:
+            files[".governance/policy.toml"] = text
     if case in FX_DRIVER:
         for name in (".unattended.conf", ".memory-tree.conf"):
             if not (root / name).is_file():
                 raise LookupError("the driver plant copies %s from %s, which holds none" % (name, root.as_posix()))
             shutil.copyfile(root / name, repo / name)
         files.pop(".memory-tree.conf")
+    if case.startswith(("mail-", "deps-")):   # KICK-dKeptSession-10: the two lines the transition plants append, RUN_CLAIMS on
+        with open(repo / ".unattended.conf", "a", encoding="utf-8", newline="\n") as fh:
+            fh.write('\nSPEC_TOKENS_CLI=""\nRUN_CLAIMS="on"\n')
+    if case in FX_MAIL_READS:   # in the fixture commit, pushed as main, since `resolve` reads the landed revision
+        files[".governance/policy.toml"] = '[mailbox]\nreads = "%s"\n' % FX_MAIL_READS[case]
     run_fixture_git(repo, "init", "-q", "--template=", "-b", "main")
     write_fixture_files(repo, files)
     run_fixture_git(repo, "add", "-A")
@@ -869,7 +1235,7 @@ def write_position_plant(top, case, root):
     elif case == "bad-transition":
         write_move("planning", "landed", "item.plan.input")
     if case == "owner-decision":
-        run_facts += "\n## Parked\n\n2026-01-01T00:00:00Z decision · item which-way · reason the fixture's owed decision\n"
+        run_facts += "\n## Parked\n\n%s\n" % FX_DECISION
     write_fixture_files(repo, {"memory/builds/%s/RUN.md" % FX_SLUG: run_facts})
     run_fixture_git(repo, "add", "-A")
     run_fixture_git(repo, "commit", "-q", "-m", "run state")
@@ -877,6 +1243,10 @@ def write_position_plant(top, case, root):
         run_fixture_git(repo, "push", "-q", fx, "main")
     if remote:
         run_fixture_git(repo, "remote", "set-head", fx, "main")
+    if case.startswith("mail-"):   # each message one parentless commit on its own ref of the remote
+        from placement import write_fixture_gov_ref   # the plants alone write a ref, so no engine call loads it
+        for ref, *mail in FX_MAIL.get(case, FX_OPEN_MAIL):
+            write_fixture_gov_ref(repo, ref, render_fixture_mail(*mail), remote=fx)
     if case in ("stale-remote", "quiet-remote", "failed-fetch", "fetch-other-branch", "scp-remote", "ssh-userinfo-remote",
                 "url-forms"):  # the tracking tip kept, its one reflog entry dated 2000-01-01, past any bound
         tip = run_fixture_git(repo, "rev-parse", "refs/remotes/%s/main" % fx)
@@ -940,7 +1310,7 @@ def write_position_plant(top, case, root):
     if case not in ("plan-line", "status-line"):
         definition = data
     words = {"typed-status": ["READY", "DONE"]}.get(case, ["READY"] * len(ids))
-    handover = render_handover(list(zip(ids, words)), parents={"tPar": "RUNNING"} if case == "parent-unlanded" else None)
+    handover = render_handover(list(zip(ids, words)), parents={FX_PARENT: "RUNNING"} if parented else None)
     return repo, definition, handover
 
 
@@ -1077,7 +1447,8 @@ def check_plant(case, pos, rc, repo):
             "typed-status": lambda: steps[1] == "designed",
             "idempotent": lambda: pos["next"] and pos["next"]["item"] == "item.build.unit-lease"
             and any(n.startswith("item.build.base@") and c["verdict"] == "fresh" for n, c in claims.items()),
-            "owner-decision": lambda: pos["answer"] == "awaiting" and "which-way" in kinds.get("owner-decision", ""),
+            "owner-decision": lambda: pos["answer"] == "awaiting"
+            and "interrupt — owner-decision · decision · item which-way · answer %s" % FX_TAG in lines,
             "parent-unlanded": lambda: pos["answer"] == "blocked" and "tPar" in pos["reason"],
             "terminal": lambda: pos["answer"] == "terminal",
             "stale-remote": lambda: pos["answer"] == "stale-remote" and ref_line.endswith(" · from reflog"),
@@ -1190,8 +1561,255 @@ def check_url_forms_rows(top, repo, definition, handover):
     return misses
 
 
+def check_mail_plant(case, repo, definition, handover):
+    """The misses of a mail plant (KICK-dKeptSession-10): `read_mail_interrupts` over its repository, its
+    lines printed, against what `case` owes; for `mail-unarmed` with `loop_lib.resolve_kit_dir` rebound for
+    the call to the real locator over an empty scratch directory, the name `read_mail_rows` imports inside
+    its function, then restored; for `mail-open` the plain engine call too, owed its one unarmed line; for
+    `mail-forged` a `local` read after the fetching one, both owed `mail-open`'s two lines alone."""
+    import loop_lib
+    real = loop_lib.resolve_kit_dir
+    empty = repo / ".git" / "fx-empty"   # inside the git dir, so the scratch's removal takes it too
+
+    def resolve_empty_kit(home, anchor, here):   # the driver's locator over an empty scratch directory
+        return real(home, anchor, empty if (home, anchor) == ("unattended", "unattended.sh") else here)
+    if case == "mail-unarmed":
+        empty.mkdir()
+        loop_lib.resolve_kit_dir = resolve_empty_kit
+    try:
+        lines = read_mail_interrupts(repo, FX_SLUG)
+    finally:
+        loop_lib.resolve_kit_dir = real
+    for line in lines:
+        print(line)
+    if case == "mail-forged":   # KICK-dKeptSession-79 S1: the fetching read, then the cache's, each mail-open's two
+        cached = read_mail_interrupts(repo, FX_SLUG, local=True)
+        for line in cached:
+            print(line)
+        return [] if lines == FX_OPEN_LINES and cached == FX_OPEN_LINES else [
+            "--mail-interrupts printed %r fetching and %r local, owed mail-open's two lines each" % (lines, cached)]
+    refused = "interrupt — mailbox · mailbox.reads refused, read as every-item: "
+    held = {"mail-open": lambda: lines == FX_OPEN_LINES,
+            "mail-transitions-only": lambda: lines == ["interrupt — mailbox · read at transitions (mailbox.reads: "
+                                                       "transitions-only)"],
+            "mail-amendments": lambda: lines == ["interrupt — mailbox · e5f6a1b2c3d4 changed from fy",
+                                                 "interrupt — mailbox · 1 intake held to the next transition "
+                                                 "(mailbox.reads: every-item-amendments-at-transitions)"],
+            "mail-unarmed": lambda: len(lines) == 1 and lines[0].startswith("interrupt — mailbox · unarmed · ")
+            and "no unattended kit" in lines[0],
+            "mail-refused": lambda: len(lines) == 3 and lines[0].startswith(refused) and "mailbox.reads" in lines[0][
+                len(refused):] and lines[1:] == FX_OPEN_LINES}[case]()
+    misses = [] if held else ["--mail-interrupts printed %r" % lines]
+    if case == "mail-open":
+        every = render_position_lines(derive_plant_position(repo, definition, handover))
+        plain = [ln for ln in every if ln.startswith("interrupt — mailbox")]
+        ids = [m[2] for m in FX_OPEN_MAIL if any(m[2] in ln for ln in every)]
+        print("%s: fixture · %s · plain call %s · ids %s" % (SAY, case, " / ".join(plain) or "no mailbox line",
+                                                             " ".join(ids) or "none"))
+        if plain != ["interrupt — mailbox · unarmed"] or ids:
+            misses.append("the plain call printed %r and the ids %r, owed its one unarmed line and none" % (plain, ids))
+    return misses
+
+
+def run_parked_plant(case, repo, definition, handover):
+    """The misses of a `FX_PARKED` plant (TOOL-aAnsweredPark-1): per variant, the working copy of the run-state
+    file rewritten, its records written one at a time by the memory-tree kit's door, each changed where it
+    carries a change, and staged unless `untracked`, one position derived, and the records removed. Each record
+    is asserted read under its tag where the word is `read`, else unread, and each staged one present, refused
+    by exactly one of the build and malformed filters under `refused` and by neither under `read`, so no
+    variant holds by finding nothing (TOOL-aAnsweredPark-5)."""
+    read_memory_tree("build_records.py")
+    from adapt import read_newest_dispositions
+    from build_records import read_disposition, read_records, write_disposition
+    run_path = repo / ("memory/builds/%s/RUN.md" % FX_SLUG)
+    base, misses = run_path.read_text(encoding="utf-8"), []
+    for variant, phase, hold, rows, records, kept, answer, tags in FX_PARKED[case]:
+        text = base.replace("phase: BUILDING\n", "phase: %s\n" % phase if phase else "", 1) + hold
+        if ("\nphase:" in text) != bool(phase):
+            misses.append("%s planted the phase %r and its run-state file disagrees" % (variant, phase))
+        write_fixture_files(repo, {run_path.relative_to(repo).as_posix(): text + "".join(
+            ["\n## Parked\n\n"] + [r + "\n" for r in rows])})
+        paths = []
+        for tag, word, reason, *change in records:
+            path = write_disposition(repo, FX_SLUG, FX_IDS[0], tag, word, "terminal", reason, today="2026-01-01")
+            for old, new in change:
+                body = (repo / path).read_text(encoding="utf-8")
+                if old not in path and old not in body:
+                    misses.append("%s: %r is in neither the path nor the text of %s" % (variant, old, path))
+                (repo / path).unlink()
+                path = path.replace(old, new, 1)
+                write_fixture_files(repo, {path: body.replace(old, new, 1)})
+            paths.append(path)
+        if kept != "untracked" and paths:
+            run_fixture_git(repo, "add", "--", *paths)
+        newest = read_newest_dispositions(repo, FX_SLUG)
+        pos = derive_plant_position(repo, definition, handover)
+        lines = render_position_lines(pos)
+        got = [i["subject"].split(" · answer ")[-1] for i in pos["interrupts"] if i["kind"] == "owner-decision"]
+        print("%s: fixture · %s · %s · %s · %s" % (SAY, case, variant, pos["answer"], " ".join(got) or "none"))
+        if (pos["answer"], got) != (answer, tags):
+            misses.append("%s answered %s with %r, owed %s with %r" % (variant, pos["answer"], got, answer, tags))
+        for tag, (path, word) in {r[0]: (p, r[1]) for r, p in zip(records, paths)}.items():
+            held = newest.get(tag, {})
+            if not (repo / path).is_file() or (held.get("path"), held.get("Disposition")) != (
+                    (path, word) if kept == "read" else (None, None)):
+                misses.append("%s read the record of %s as %r" % (variant, tag, held))
+            listed = any(ln.startswith("read — %s@" % path) for ln in lines)
+            if listed != (kept == "read" and tag.startswith(FX_TAG)):
+                misses.append("%s: the record of %s %s a read line" % (variant, tag, "is" if listed else "is not"))
+        tracked = {r["path"]: r for r in read_records(repo, {"MEMORY_ROOT": resolve_memory_root(repo)}, "disposition",
+                                                      read_disposition)}
+        for (tag, *_rest), path in zip(records, paths) if kept != "untracked" else ():
+            r = tracked.get(path, {})
+            refusals = (r.get("build") != FX_SLUG) + bool(r.get("malformed"))
+            if r.get("Item", "").strip("`") != tag or refusals != (kept == "refused"):
+                misses.append("%s: the record of %s at %s, owed %s, is read as %r" % (variant, tag, path, kept, r))
+        if kept != "untracked" and paths:
+            run_fixture_git(repo, "rm", "-q", "--cached", "--", *paths)
+        for path in paths:
+            (repo / path).unlink()
+    return misses
+
+
+def run_dependency_plant(case, top, repo, definition, handover, root):
+    """The misses of a dependency plant (KICK-dKeptSession-7 AC1 to AC6, AC9): positions derived over `repo`
+    under the hand-over `handover` for a Build item, and with every unit `THIN` for a Design item, each
+    printed and held to the answer and the cause it owes; `tPar`'s lease written by `write_foreign_lease` on
+    the fixture's remote, each confirmation by `render_fixture_mail` with the driver's `derive_gov_id --file`
+    over `tPar`'s spec listing as its key. `deps-strict` builds a second scratch under `top/b`."""
+    import breakpoints
+    from placement import write_fixture_gov_ref, write_foreign_lease
+    fx = run_fixture_git(repo, "remote")
+    design = render_handover([(u, "THIN") for u in FX_IDS], parents={FX_PARENT: "RUNNING"})
+    misses = []
+
+    def check_reading(label, pos_repo, step, answer, cause):
+        """One position derived at `step`, printed, and held to `answer` and a dependency interrupt naming
+        `cause`; the position."""
+        pos = derive_plant_position(pos_repo, definition, design if step == "design" else handover)
+        lines = render_position_lines(pos)
+        for line in lines:
+            print(line)
+        dep = [i for i in pos["interrupts"] if i["kind"] == "dependency"]
+        named = len(dep) == 1 and dep[0]["subject"].startswith("%s · " % FX_PARENT) and dep[0]["cause"] == cause
+        print("%s: fixture · %s · %s · %s item · answer %s · cause %s" % (
+            SAY, case, label, step, pos["answer"], dep[0]["cause"] if dep else "none"))
+        if pos["answer"] != answer or not named or (answer == "blocked" and dep[0]["subject"] not in pos["reason"]):
+            misses.append("%s: the %s item answered %s naming %s, owed %s naming %s" % (
+                label, step, pos["answer"], [i["subject"] for i in dep], answer, cause))
+        return pos
+
+    def write_parent_lease(witness=None):
+        """`tPar`'s lease live on the remote, its `witness` where given, any earlier one deleted first."""
+        read_git(repo, "push", "-q", fx, ":refs/gov/leases/%s/build" % FX_PARENT)
+        write_foreign_lease(repo, FX_PARENT, fields=(("witness", witness),) if witness else (), remote=fx)
+
+    def derive_listing_key(commit):
+        """The driver's `derive_gov_id --file` over `tPar`'s spec listing at `commit`."""
+        path = top / ("listing-%s" % commit[:12])
+        path.write_bytes(derive_interface_listing(repo, FX_PARENT, commit))
+        rc, out = breakpoints.run_sourced(repo, 'load_driver_conf && derive_gov_id --file "$2"', args=(path.as_posix(),),
+                                          timeout=MAIL_GUARD_SECONDS)
+        return out.strip().splitlines()[-1] if rc == 0 and out.strip() else "unkeyed"
+
+    def write_confirmation(n, mid, kind, key):
+        """One `kind` message from `tPar` to `build:tPos`, subject `interfaces tPar`, keyed `key`, on its own ref."""
+        write_fixture_gov_ref(repo, "refs/gov/mail/%s/z/s-%d" % (FX_PARENT, n), render_fixture_mail(
+            FX_PARENT, mid, "build:%s" % FX_SLUG, kind, FX_INTERFACES, content_key=key), remote=fx)
+
+    w1 = run_fixture_git(repo, "rev-parse", "HEAD")
+    if case == "deps-wait":   # AC1
+        write_parent_lease()
+        check_reading("lease live", repo, "design", "act", "not landed")
+        check_reading("lease live", repo, "build", "blocked", "not landed")
+    elif case == "deps-unreachable":   # AC2
+        check_reading("no lease", repo, "build", "blocked", "unreachable")
+        write_parent_lease(w1)
+        write_confirmation(1, "c1c2c3c4c5c6", "confirmed", derive_listing_key(w1))
+        check_reading("lease live and confirmed", repo, "build", "act", "confirmed")
+    elif case == "deps-order":   # AC3
+        check_reading("no lease", repo, "build", "act", "order only")
+    elif case == "deps-confirmed":   # AC4
+        write_parent_lease(w1)
+        check_reading("no confirmation", repo, "build", "blocked", "awaiting confirmed")
+        write_confirmation(1, "c1c2c3c4c5c6", "confirmed", derive_listing_key(w1))
+        check_reading("a confirmed that recomputes", repo, "build", "act", "confirmed")
+        write_confirmation(2, "d1d2d3d4d5d6", "changed", "0123456789ab")
+        check_reading("a newer changed that does not", repo, "build", "act", "confirmed")
+        write_fixture_files(repo, {FX_PARENT_SPEC.replace("-1.md", "-2.md"): render_spec("TOOL-%s-2" % FX_PARENT, "INPROGRESS")})
+        run_fixture_git(repo, "add", "-A")
+        run_fixture_git(repo, "commit", "-q", "-m", "a second spec of %s" % FX_PARENT)
+        write_parent_lease(run_fixture_git(repo, "rev-parse", "HEAD"))
+        check_reading("the witness moved", repo, "build", "blocked", "awaiting confirmed")
+        real = breakpoints.run_sourced
+
+        def run_refused_check(where, script, driver=None, **kw):
+            """The real sourced call, but the confirmation check, which answers exit 2."""
+            if "check_interface_notice" in script:
+                return 2, "interface — not read · the fixture's refused check"
+            return real(where, script, driver, **kw)
+        breakpoints.run_sourced = run_refused_check
+        try:
+            pos = check_reading("the check refused", repo, "build", "blocked", "confirmation unread")
+        finally:
+            breakpoints.run_sourced = real
+        notes = [n for n in pos["notes"] if n.startswith("%s: NOTE · %s unread: " % (SAY, FX_INTERFACES))]
+        if len(notes) != 1 or len(pos["notes"]) != 1:
+            misses.append("the refused check printed the notes %r, owed one interfaces NOTE" % pos["notes"])
+    elif case == "deps-design-only":   # AC5
+        write_parent_lease(w1)
+        check_reading("lease live", repo, "design", "act", "not landed")
+        check_reading("lease live", repo, "build", "blocked", "not landed")
+    elif case == "deps-anything":   # AC6
+        write_parent_lease(w1)
+        check_reading("lease live, unconfirmed", repo, "build", "act", "coordinated")
+        read_git(repo, "push", "-q", fx, ":refs/gov/leases/%s/build" % FX_PARENT)
+        check_reading("no lease", repo, "build", "blocked", "unreachable")
+    elif case == "deps-strict":   # AC9
+        policy = read_policy_kit()[0]
+        got = [(k, policy.resolve(k, str(repo), build=FX_SLUG)) for k in ("deps.coordination", "deps.early-build")]
+        print("%s: fixture · %s · %s" % (SAY, case, " · ".join("%s %s from %s" % (k, r.value, r.source) for k, r in got)))
+        if [(r.value, r.source) for _k, r in got] != [("wait-for-landing", "preset"), ("design-only", "preset")]:
+            misses.append("the strict keys read %r" % [(r.value, r.source) for _k, r in got])
+        write_parent_lease(w1)
+        check_reading("strict", repo, "design", "act", "not landed")
+        check_reading("strict", repo, "build", "blocked", "not landed")
+        (top / "b").mkdir()
+        bogus = write_position_plant(top / "b", case, root, policy='[deps]\ncoordination = "bogus"\n')[0]
+        check_reading("bogus", bogus, "design", "act", "policy unread")
+        pos = check_reading("bogus", bogus, "build", "blocked", "policy unread")
+        if not any(n.startswith("%s: NOTE · deps.coordination unread: " % SAY) for n in pos["notes"]):
+            misses.append("the bogus value printed the notes %r, owed a deps.coordination NOTE" % pos["notes"])
+    return misses
+
+
+def run_boundary_plant():
+    """The `boundary` case's misses (KICK-dKeptSession-13 AC4), over planted engine answers rather
+    than a scratch repository: AC4 grades `derive_item_boundary`'s comparison, not the derivation."""
+    k1, k2 = "%s@%s#aaaa0001" % (FX_A, FX_IDS[0]), "%s@%s#aaaa0002" % (FX_A, FX_IDS[0])
+    units = [{"id": FX_IDS[0], "state": "READY"}, {"id": FX_IDS[1], "state": "FORKED"}]
+    misses = []
+    for label, answer, nxt, pointer, want in (
+            ("the key held", "act", k1, k1, "boundary — none crossed · item %s" % k1),
+            ("another key", "act", k2, k1, "boundary — %s → %s" % (k1, k2)),
+            ("awaiting", "awaiting", None, k1, "boundary — %s → none" % k1),
+            ("none held while awaiting", "awaiting", None, "none", "boundary — none crossed · item none"),
+            ("stale-remote", "stale-remote", k2, k1, "boundary — none crossed · item %s · stale-remote" % k1),
+            ("invalid-input", "invalid-input", None, k1, "boundary — none crossed · item %s · invalid-input" % k1)):
+        pos = {"slug": FX_SLUG, "answer": answer, "next": {"key": nxt} if nxt else None, "units": units}
+        lines = render_boundary_lines(pos, pointer)
+        print("%s: fixture · boundary · %s · %s" % (SAY, label, " / ".join(lines)))
+        if lines != [want, "forked — %s" % FX_IDS[1]]:
+            misses.append("%s printed %r, owed %r" % (label, lines, want))
+    return misses
+
+
 def run_plant(case):
     """One fixture case: its lines, then `held` or `MISSED`; the engine's exit where it held."""
+    if case == "boundary":   # planted engine answers, so no scratch repository is built
+        misses = run_boundary_plant()
+        print("%s: fixture · %s · %s" % (SAY, case, "held" if not misses else "MISSED " + "; ".join(misses)))
+        return 0 if not misses else 1
     top = pathlib.Path(tempfile.mkdtemp(prefix="pos-"))
     # TOOL-dDeclaredLoop-75 S34: the machine's git config reaches no plant, every git under it reading one empty file
     kept = {k: os.environ.get(k) for k in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM")}
@@ -1210,6 +1828,12 @@ def run_plant(case):
                 "--status printed no position line"]
         elif case in ("frontier-bad-key", "plan-frontier"):
             misses, rc = run_refusal_plant(case, repo, definition, handover), 0
+        elif case.startswith("mail-"):
+            misses, rc = check_mail_plant(case, repo, definition, handover), 0
+        elif case in FX_PARKED:
+            misses, rc = run_parked_plant(case, repo, definition, handover), 0
+        elif case.startswith("deps-"):
+            misses, rc = run_dependency_plant(case, top, repo, definition, handover, root), 0
         else:
             misses = (run_refusal_plant(case, repo, definition, handover)
                       if case in ("frontier-refused", "refusal-typed") else [])
@@ -1270,11 +1894,25 @@ def main(argv):
     out.add_argument("--json", action="store_true", help="one JSON object")
     out.add_argument("--next-line", action="store_true", help="the next: shape alone")
     ap.add_argument("--frontier", action="store_true", help="with --next-line, the frontier's tags on a second line")
+    ap.add_argument("--boundary", metavar="KEY", help="the item boundary against the held pointer <key|none>")
     ap.add_argument("--check-refusal", nargs=2, metavar=("TAG", "KEY"), help="may a refusal row name TAG at KEY")
+    ap.add_argument("--mail-interrupts", action="store_true",
+                    help="the build's open mail as interrupt — mailbox lines, as mailbox.reads says")
+    ap.add_argument("--local", action="store_true", help="with --mail-interrupts, the node's cached mailbox, no fetch")
     ap.add_argument("--fixture", action="store_true", help="run one fixture case")
     ap.add_argument("--plant", choices=list(PLANTS))
     ap.add_argument("--selftest", action="store_true", help="run every fixture case")
     args = ap.parse_args(argv)
+    if args.local and not args.mail_interrupts:
+        ap.error("--local is a flag of --mail-interrupts")
+    if args.mail_interrupts:
+        if (not args.slug or args.json or args.next_line or args.frontier or args.boundary is not None
+                or args.check_refusal or args.fixture or args.plant or args.selftest):
+            ap.error("--mail-interrupts takes a slug and --local, and nothing else")
+        rc, top = read_git(".", "rev-parse", "--show-toplevel")
+        for line in read_mail_interrupts(top if rc == 0 and top else ".", args.slug, local=args.local):
+            print(line)
+        return 0
     if args.selftest:
         if args.fixture or args.slug:
             ap.error("--selftest takes no slug and no --fixture")
@@ -1285,6 +1923,9 @@ def main(argv):
         return print_check_refusal(*args.check_refusal)
     if args.frontier and not args.next_line:
         ap.error("--frontier is a second line of --next-line")
+    if args.boundary is not None and (args.json or args.next_line or args.fixture or not args.slug
+                                      or not re.fullmatch(r"\S+", args.boundary)):
+        ap.error("--boundary takes a slug and one pointer, <key|none>, and nothing else")
     if args.fixture != bool(args.plant) or (args.fixture and args.slug):
         ap.error("--fixture takes --plant <case> and no slug")
     if args.fixture:
@@ -1293,7 +1934,10 @@ def main(argv):
         ap.error("a slug, or --fixture --plant <case>, or --selftest")
     rc, top = read_git(".", "rev-parse", "--show-toplevel")
     pos = derive_position(top if rc == 0 and top else ".", args.slug)
-    if args.json:
+    if args.boundary is not None:
+        for line in render_boundary_lines(pos, args.boundary):
+            print(line)
+    elif args.json:
         # TOOL-dDeclaredLoop-67 S50: the unarmed half as its own field, false exactly where the line ends
         # `· acceptance unarmed`
         print(json.dumps(dict(pos, units=[dict({k: u[k] for k in ("id", "step", "state")},

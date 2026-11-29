@@ -156,6 +156,8 @@ from probe import ProbeRefused, read_build_records, resolve_git_paths  # noqa: E
 from request import KEY_HEX, derive_request_content_key  # noqa: E402
 
 SAY = "placement"
+PLACEMENT_KEY = "placement"  # the two keys, passed by name so the policy check's reader scan sees each read
+CHECK_KEY = "placement.check"
 #: A request's content key, as `request.py` derives it.
 REQUEST_KEY = re.compile(r"[0-9a-f]{%d}" % KEY_HEX)
 #: A block's keys, in the order they are written; `reenters` only where a caller passed an item.
@@ -202,7 +204,9 @@ STAND_INS = ({"route": "step.plan", "dispositions": ("new",), "item": "item.plan
               "owner": "dIndexedDesign"})
 #: The lease verdicts the claims reader prints for a lease nobody holds now.
 FREE_VERDICTS = ("released", "terminal", "stale")
-SLUG = re.compile(r"[A-Za-z][A-Za-z0-9-]*")
+read_memory_tree("id_grammar.py")
+from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use (TOOL-dTotalRecall-5 S7)
+SLUG = SlugPattern(lambda g: g.BUILD_SLUG_RE.pattern)
 #: The fixture's builds: one live, one closed; its request key and its late answer's item.
 FX_LIVE, FX_DONE, FX_NEW, FX_UNIT = "dLive", "dDone", "dFresh", "TOOL-dLive-1"
 FX_KEY, FX_ITEM = "3f9c2a71d0e4", "TOOL-tFix-1#F2"
@@ -630,8 +634,8 @@ def run_observation_probes(root, store, key, subjects):
 
 def write_placement(args, root, store):
     """The `place` verb: one block written by the value of `placement`, or the owner item printed."""
-    value = read_placement_policy(root, "placement", "probe.observations")
-    mode, observe = value["placement"], value["probe.observations"]
+    value = read_placement_policy(root, PLACEMENT_KEY, "probe.observations")
+    mode, observe = value[PLACEMENT_KEY], value["probe.observations"]
     if args.agent and not args.ret:
         raise PlacementRefused("--agent binds a --return file to the agent that wrote it, and no --return is given", 2)
     if args.ret and args.agent:
@@ -756,8 +760,16 @@ def read_terminal_statuses():
 def read_build_lease(root, build):
     """None where the build lease of `build` is free, or held under this node's fleet tag by this session, as
     the unattended driver's `--lease status build <build>` prints it (TOOL-dPlacedRequest-34 S22), else the
-    fact that fails. An unreadable lease is a fact, never a pass; a session the harness exposes none of holds
-    no lease."""
+    fact that fails: `read_lease_class` with its two admitting classes read as one."""
+    cls = read_lease_class(root, build)
+    return None if cls in ("free", "mine") else cls
+
+
+def read_lease_class(root, build):
+    """`free` where the build lease of `build` is free, `mine` where it is held under this node's fleet tag by
+    this session, as the unattended driver's `--lease status build <build>` prints it (TOOL-dPlacedRequest-34
+    S22), else the fact that fails (TOOL-dTotalRecall-2 S6). An unreadable lease is a fact, never a pass; a
+    session the harness exposes none of holds no lease."""
     import shlex
     from breakpoints import run_sourced   # it runs the driver, so here and only for the facts that read a lease
     try:
@@ -772,16 +784,16 @@ def read_build_lease(root, build):
         return "the build lease of %s could not be read: %s" % (build, next(
             (ln for ln in reversed(lines) if ln and not ln.startswith("fleet-tag\t")), "exit %d" % rc))
     if any(ln.startswith(("lease — off · ", "lease — none · ")) for ln in lines):
-        return None
+        return "free"
     row = next((ln.split("\t") for ln in lines if ln.startswith("%s/build\t" % build) and ln.count("\t") == 5), None)
     if row is None:
         return "the build lease of %s could not be read: --lease status printed no row" % build
     _tail, tag, sess, _status, verdict, _epoch = row
     if verdict in FREE_VERDICTS:
-        return None
+        return "free"
     me = os.environ.get("CLAUDE_CODE_SESSION_ID") or "absent"
     if verdict in ("live", "held") and tag == mine and mine != "-" and sess == me and me != "absent":
-        return None
+        return "mine"
     return "the build lease of %s reads %s, held by %s session %s" % (build, verdict, tag, sess)
 
 
@@ -978,7 +990,7 @@ def check_placement(root, common, store, key):
     if not blocks:
         return 1, ["%s: refused — no placement · %s" % (SAY, key)]
     block = blocks[-1]
-    value = read_placement_policy(root, "placement.check", "probe.observations")
+    value = read_placement_policy(root, CHECK_KEY, "probe.observations")
     fact = None
     if block.get("observations", "0") not in ("0", "") and value["probe.observations"] == "verify-before-place" \
             and read_probe_verdict(store, key) is None:
@@ -990,7 +1002,7 @@ def check_placement(root, common, store, key):
         raise PlacementRefused(str(e)) from None
     failed = ([fact] if fact else []) + failed
     word, build = block.get("disposition", "-"), block.get("build", NO_VALUE)
-    recorded = value["placement.check"] == "record"
+    recorded = value[CHECK_KEY] == "record"
     if not failed or recorded:
         block.update({k: v for k, v in (("scenarios", chosen), ("facts", evaluated)) if v is not None})
     if failed:
@@ -1164,22 +1176,28 @@ def render_fixture_return(fields, outcome=PLACED_OUTCOME, role=SCOUT_ROLE):
     return "".join("%s: %s\n" % kv for kv in head + list(fields.items()))
 
 
-def write_foreign_lease(root, build):
-    """A build lease of `build` held live by another node's fleet tag, pushed to the fixture's remote."""
+def write_foreign_lease(root, build, fields=(), remote=FIXTURE_REMOTE):
+    """A build lease of `build` held live by another node's fleet tag, pushed to the fixture's remote, `remote`
+    naming it; `fields` are extra `(key, value)` pairs after the twelve, such as `witness`, which the position
+    engine's dependency plants pass with their own remote (KICK-dKeptSession-7)."""
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     msg = "gov-claim %s/build\n\n" % build + "".join("%s: %s\n" % kv for kv in (
         ("slug", build), ("node", "z"), ("host", "elsewhere"), ("session", "s-other"), ("keepalive", "k-other"),
         ("status", "live"), ("lease-utc", now), ("beat-utc", now), ("epoch", "1"), ("kind", "build"),
-        ("fleet-tag", "z"), ("renews", "yes")))
-    write_fixture_gov_ref(root, "refs/gov/leases/%s/build" % build, msg)
+        ("fleet-tag", "z"), ("renews", "yes")) + tuple(fields))
+    write_fixture_gov_ref(root, "refs/gov/leases/%s/build" % build, msg, remote=remote)
 
 
-def write_fixture_gov_ref(root, ref, msg):
-    """One parentless commit over the empty tree, its message `msg`, pushed to `ref` on the fixture's remote."""
+def write_fixture_gov_ref(root, ref, msg, remote=FIXTURE_REMOTE, parent=None):
+    """One commit over the empty tree, its message `msg`, pushed to `ref` on the fixture's remote, `remote`
+    naming it, as the position engine's mail plants pass their own (KICK-dKeptSession-10): parentless, or
+    with `parent`, where given, its one parent, so a plant lands a second message on a ref after the first
+    (KICK-dKeptSession-53 S7). -> the commit's sha; the callers passing no `parent` ignore it."""
     tree = subprocess.run(["git", "mktree"], cwd=str(root), input="", capture_output=True, text=True, encoding="utf-8", check=True,
                           env=read_clean_env()).stdout.strip()
-    sha = run_fixture_git(root, "commit-tree", tree, "-m", msg)
-    run_fixture_git(root, "push", "-q", FIXTURE_REMOTE, "%s:%s" % (sha, ref))
+    sha = run_fixture_git(root, "commit-tree", tree, *(("-p", parent) if parent else ()), "-m", msg)
+    run_fixture_git(root, "push", "-q", remote, "%s:%s" % (sha, ref))
+    return sha
 
 
 def read_fleet_user():
@@ -1701,7 +1719,7 @@ def check_placement_plant(case, top, seen, bad):
         seen.append("record %s · %s" % (recs[0].name, " · ".join("%s %s" % kv for kv in got.items())))
         if rec["malformed"] or got != {"Item": PLACE_ITEM, "Disposition": "breakpoint", "Channel": "prompt",
                                        "Reason": "spec audit · request %s" % key} \
-                or "**Serves:** disposition TOOL-%s-1" % FX_LIVE not in text:
+                or "**Serves:** disposition TOOL-%s-1" % FX_LIVE not in text:  # census: kept cause-writer fixture: the disposition record its fixture reads back
             bad.append("the record reads %s, malformed %s" % (got, rec["malformed"]))
         bare = "dBare"   # a live build whose README names no unit spec: nothing to name the record under
         write_fixture_files(root, {"memory/builds/%s/README.md" % bare: "---\nslug: %s\nnode: a\nopened: 2026-11-01\n"

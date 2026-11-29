@@ -6,13 +6,13 @@ version moved to `scratch-guard.js`'s `KIT_AGENT_CAP_VERSION`. Where each moved 
 
 | Rule | Its home |
 |---|---|
-| the `--only=` refusal, rule 6 (the rendered handoff, harness admission held to the landed blob), rule 8 (the effort level), rule 7 (the settings in force), the spec-audit pack's presence | the roles kit's `spawn-guard.js`, in that order; its README's "The spawn guard" |
+| the `--only=` refusal, rule 6 (the rendered handoff, harness admission held to the landed blob), rule 8 (the effort level), rule 7 (the settings in force), rule 9 (the item in flight, `actions.free`), the spec-audit pack's presence | the roles kit's `spawn-guard.js`, in that order; its README's "The spawn guard" |
 | the script views, `runBothViews`, `MAX_VERIFIERS`, the writer bound, the harness name | the review kit's `script-views.js`, read by its two merge-bar gates |
 | the marker, args and slug readers, the policy helper's locator, `resolveKitDir` | this kit's `scratch-guard.js` exports, which both kits read |
 
 The charter's `[bound]` practice states the two rules; this file states the GRAMMAR the guards recognise, because a
 grammar is implementation detail and does not belong in a ruleset every session reads. The sections on rules 6,
-7 and 8 below describe the spawn guard's rules as they moved, its deny prefix `BLOCKED by spawn-guard:`.
+7, 8 and 9 below describe the spawn guard's rules as they moved, its deny prefix `BLOCKED by spawn-guard:`.
 
 ## The two rules
 
@@ -236,7 +236,7 @@ either is absent, not a positive integer, or above the limit, naming the file, t
 numbers and the render command. A refused policy read refuses with its line.
 With no policy kit found it adds no rule; with one, a `cwd` in no checkout refuses, a settings file
 that does not parse refuses naming it, and a throw at any step refuses naming the step, since a rule
-that cannot finish does not admit (S38). After rule 7 only the pack's presence check below is left.
+that cannot finish does not admit (S38). After rule 7 come rule 9 and then the pack's presence check below.
 
 **What it does not see**: an environment override of the two variables, which the harness applies
 and no hook can read. That a session started before a lowering keeps its settings until it restarts
@@ -247,7 +247,7 @@ rule above ships at `<prefix>/workflows/tier2-review.js`.
 
 `TOOL-dFairHearing-22`. The hook carries no opt-in rule, only a presence check: whether a build
 declared `spec-audit:` is judged by the review kit's `spec-audit-optin.js` pack alone, the opt-in's
-one home. Last, after rules 6, 8 and 7, a `Workflow` call whose structured `args` carry
+one home. Last, after rules 6, 8, 7 and 9, a `Workflow` call whose structured `args` carry
 `kind: "spec-audit"` or a `specAudit` key, the pack's own trigger, is refused, exit 2, unless the
 pack is found by `resolveKitDir`, the hook's port of the sibling-kit resolver `resolve_kit_dir`, rung
 for rung (`TOOL-dFairHearing-32`): first a row of the install receipt, `.governance/install.json` at
@@ -915,6 +915,68 @@ one door, the loop kit's `policy_edit.py`.
 `state-reads-only` cannot hold a `Read` to it; and the main loop's `grep`, `find` or `cat` run through
 Bash, which this check never sees. Each `Read`, `Grep` and `Glob` launches the hook, and a main-loop
 one spawns the policy reader.
+
+## Rule 9 and scratch-guard's seventh check: `actions.free`
+
+Every write, spawn, commit or push belongs to the item in flight (`KICK-dKeptSession-8`). scratch-guard
+runs the check on an Edit, Write, MultiEdit or NotebookEdit once the write gate admits it, and on a
+Bash or PowerShell call once the role-gate and shell-write arms admit it, before the item-boundary step; the roles kit's
+spawn guard runs it as rule 9 on every `Agent` and `Workflow` call, after rule 7, through scratch-guard's
+exported `checkFreeAction`. The item in flight is the `item —` line of the `## pointers` section of
+the card file `.claude/orientation-card.md` at the payload's checkout root, read by
+`readItemPointer` with no spawn. The check is armed when that section stands, the file's
+`card-owner —` line names the payload's session, and its route names a build. A role agent's
+payload carries the parent's session id, so its acts read the parent's pointer.
+
+The act class is `deriveActClass`'s, strongest first: `push` where the command matches
+`PUSH_SHAPED`, `commit` where it matches `COMMIT_SHAPED` (both built by `buildGitShaped`, one
+grammar), `write` for a write tool or a command naming a write target, `spawn` for an `Agent` or
+`Workflow` call, and `read` otherwise. With an instance key on the `item —` line every act is
+admitted. With `item — none` the policy key `actions.free` decides, read in process by
+`readPolicyValue`:
+
+| Pointer | Class | `read-only-probes` | `item-reads-only` | `recorded-anything` |
+|---|---|---|---|---|
+| an item | any | admit | admit | admit |
+| `none` | `read` | admit | refuse, unless a boundary command | admit |
+| `none` | `write`, `commit`, `push`, `spawn` | refuse | refuse | admit, one log line |
+
+A boundary command is a call each of whose simple commands has the head `position.py`, the loop
+kit's position engine, or `manifest-check.sh`, the kickoff checker (`BOUNDARY_HEADS`), so a strict
+session can always move to its next item. The log is `gov-free-actions.log` under the git common
+dir, one line per recorded act: `<iso> · <session> · <class> · <tool> · item none`. A value outside
+the three refuses, naming it. An absent policy kit, or a key read that refuses, reads the default
+`read-only-probes` and prints one `NOTE —` line saying which.
+
+The refusal, from scratch-guard; rule 9 prints the same two lines with
+`BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this <tool> call — ` in place of
+`BLOCKED by scratch-guard: `:
+
+```
+BLOCKED by scratch-guard: actions.free (item-reads-only) refuses this Bash read — the card of tFix reads item — none.
+Run the act inside the item that owns it, or file it as an intake.
+```
+
+No card file, or one with no `## pointers`, adds no check and prints nothing. A card that carries
+pointers and does not arm, owned by another session or routing no build, admits with one line:
+`scratch-guard: actions.free unarmed — <why>`, or `spawn-guard: rule 9 unarmed — <why>`. An armed card
+whose `item —` line reads `skipped: <why> · at <sha8|unborn>`, the line the card engine prints when
+its position read does not answer, admits the same way, its why read whole to the line's last
+` · at` tail (`KICK-dKeptSession-43`):
+`scratch-guard: actions.free unarmed — item pointer skipped: <why>`, or
+`spawn-guard: rule 9 unarmed — item pointer skipped: <why>`, so a missing loop kit never blocks the
+commit that installs it. Once armed, a missing `item —` line refuses, and so does any
+other line that is neither an instance key nor `none`, as `item pointer malformed: <line>`, and every
+throw: scratch-guard's `the actions.free arm threw`, and rule 9's `threw`. A card file that exists
+and cannot be read refuses too.
+
+**Its ceiling.** The class reads the command line as text, so a write the shell-write check's scanner
+does not see, and a commit or push made through an interpreter, a script, an alias or the lander, passes as
+a read, and the push-time leg keeps that guarantee. The `Read`, `Grep` and `Glob` tools never reach it. A hand-edited card file is read like
+the engine's. Between a commit and the boundary verb's rewrite the pointer still names the item just
+finished, so acts pass under it; a role agent still running when the pointer moves to `none` is
+refused under the default. A skipped `item —` line disarms the check for as long as the engine
+prints it, saying so on every call. It stops forgetting, not evasion.
 
 ## The authoring rule for kit files
 

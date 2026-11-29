@@ -89,7 +89,9 @@ does not read a source: the parity legs compare each source with its render.
 THE MAP (PLAY-dOrderedCharter-2 S3). `render_instruction_map` is the charter's instruction map: one line per
 level of `LEVELS` naming the registered documents there and, from `LEVEL_LOADS`, when they load, then, while
 a row carries `hold`, one `held —` line saying the held document reads at its row's level, then the
-`preset —` line, `PRESET_LINE_PENDING` until presets exist. MAP (PLAY-dOrderedCharter-4) prints it inside
+`preset —` line, the policy kit's `preset --diff --line` read through `policy_value.read_preset_diff` within
+`MAP_PRESET_SECONDS`, `PRESET_LINE_UNREAD` with its reason on stderr where that read refuses
+(KICK-dKeptSession-3 S6). MAP (PLAY-dOrderedCharter-4) prints it inside
 the charter row's envelope for the session replay, each level line cut at `MAP_LINE_BYTES`; a map past
 `MAP_CAP_BYTES` exits 2 with one `instruction-map:` line, as does a registry it cannot read, never 1.
 
@@ -219,7 +221,7 @@ TYPED_TYPES = (DIRECTIVE, CONSTRAINT, DEFINITION, POINTER, ADOPTER_RULE)
 ENDING_ACTIONS = ("remove", "rename", "split")
 ACTIVE = "active"
 #: A change record's name under `<memory_root>/builds/*/build/`, and its one field shape, the factory's bullet.
-CHANGE_RECORD_RE = re.compile(r"(?:^|/)builds/[^/]+/build/\d{4}-\d{2}-\d{2}-build-[A-Za-z]+-[A-Za-z0-9]+-\d+-change-\d+\.md$")
+CHANGE_RECORD_RE = None   # bound below, once `load_memory_tree_path` is defined (TOOL-dTotalRecall-5 S7)
 CHANGE_FIELD_RE = re.compile(r"^- \*\*([A-Z][a-z-]+(?: [a-z]+)?):\*\* (.+)$")
 
 INSTRUCTION_PATHSPECS = (
@@ -873,6 +875,19 @@ def load_memory_tree_path():
         sys.path.append(mt)
 
 
+def load_slug_patterns():
+    """`CHANGE_RECORD_RE` and `HOLD_RE`, each slug the memory-tree kit's slug grammar's class
+    (TOOL-dTotalRecall-5 S7), bound at first use; importing the grammar resolves no conf."""
+    load_memory_tree_path()
+    from id_grammar import SlugPattern  # noqa: PLC0415 — the kit beside this one, put on the path above
+    return (SlugPattern(lambda g: r"(?:^|/)builds/[^/]+/build/\d{4}-\d{2}-\d{2}-build-[A-Za-z]+-(?:" + g.slug_class
+                        + r")-\d+-change-\d+\.md$"),
+            SlugPattern(lambda g: r"[A-Z]+-(?:" + g.slug_class + r")-\d+ F\d+"))
+
+
+CHANGE_RECORD_RE, HOLD_RE = load_slug_patterns()
+
+
 def derive_unit_pin(text) -> str:
     """Unit 24's `derive_pin_hash` of `text`, read from the memory-tree kit beside this one."""
     load_memory_tree_path()
@@ -1251,7 +1266,7 @@ DOCUMENT_REQUIRED = ("tag", "path", "level", "direction", "source")
 #: PLAY-dOrderedCharter-8 S9: `untracked`, a boolean, absent read as false, marks a per-worktree file no clone tracks
 DOCUMENT_FLAGS = ("untracked",)
 DOCUMENT_KEYS = frozenset((*DOCUMENT_REQUIRED, "h1", "hold", *DOCUMENT_FLAGS))
-HOLD_RE = re.compile(r"[A-Z]+-[A-Za-z0-9]+-\d+ F\d+")
+# HOLD_RE is bound above, with CHANGE_RECORD_RE, by load_slug_patterns (TOOL-dTotalRecall-5 S7)
 PROTOCOLS_HEAD = "## Protocols"
 
 
@@ -1453,9 +1468,13 @@ def run_envelopes_check(root) -> tuple[list, int]:
 #: PLAY-dOrderedCharter-2 S3: when the documents at each level of LEVELS load, by index, the map's per-level clause
 LEVEL_LOADS = ("first, always", "with its build", "with the loop", "on its trigger", "on its trigger or path",
                "with its role", "with the task", "as evidence only")
-#: PLAY-dOrderedCharter-4 S2: the map's preset value. Pending until dKeptSession adds presets to the policy
-#: reader (cl-dClosedLoop-0009); that unit replaces this constant with the active preset's name.
-PRESET_LINE_PENDING = "none: presets join the policy reader at dKeptSession; a key's source: policy.py get <key> --explain"
+#: KICK-dKeptSession-3 S6: the map's preset value where the policy kit's `preset --diff --line` read refuses,
+#: naming the verb and where a key's value comes from; the refusal itself goes to stderr, never into the charter.
+PRESET_LINE_UNREAD = "unread: policy.py preset --diff names the posture; a key's source: policy.py get <key> --explain"
+#: KICK-dKeptSession-3 S6: the seconds the map's preset read may take, below the session replay's whole-map
+#: bound `CARD_MAP_BOUND` (15 s in the kickoff kit's manifest-check.sh). Raised from 3 on the owner's ask, 2026-11-27,
+#: after `policy.py preset --diff` was measured at 3.1, 4.4 and 5.3 s on node a at 20% CPU (PINNED, 2026-11-27).
+MAP_PRESET_SECONDS = 10
 #: PLAY-dOrderedCharter-4 S3: the `map` verb's bounds, and the direction of the charter's envelope it prints in
 MAP_LINE_BYTES = 160
 MAP_CAP_BYTES = 1792
@@ -1464,16 +1483,27 @@ MAP_DIRECTION = "the instruction map: rebuild the hierarchy from it before actin
 
 def render_instruction_map(root) -> list:
     """S3: one line per level of LEVELS, naming the registered documents at that level and when they load,
-    then the `held —` line of each row carrying `hold`, then the `preset —` line. Raises DocumentRefused on a
-    registry that does not read."""
+    then the `held —` line of each row carrying `hold`, then the `preset —` line: the policy kit's
+    `preset --diff --line`, read in `root` within MAP_PRESET_SECONDS (KICK-dKeptSession-3 S6). A read that
+    refuses, or does not answer in time, is the line `preset — <PRESET_LINE_UNREAD>` and one
+    `instruction-map: preset — unread · <why>` line on stderr. Raises DocumentRefused on a registry that does
+    not read."""
+    from policy_value import PolicyRefused, read_preset_diff
     rows = read_document_registry(root)
     lines = [f"level {n} · {name} · loads {LEVEL_LOADS[n]} — "
              + (" · ".join(r["resolved"] for r in rows if r["level"] == n) or "no registered document")
              for n, name in enumerate(LEVELS)]
+    try:
+        said = read_preset_diff(root, "--line", timeout=MAP_PRESET_SECONDS)
+        if len(said) != 1:
+            raise PolicyRefused("preset", f"policy.py preset --diff --line printed {len(said)} lines, not one")
+        preset = said[0]
+    except PolicyRefused as exc:
+        print(f"instruction-map: preset — unread · {exc.line}", file=sys.stderr)
+        preset = f"preset — {PRESET_LINE_UNREAD}"
     # the branch lasts as long as the hold: the commit ending it takes this line with the field
     return lines + [f"held — {r['resolved']} has no envelope yet: read it at level {r['level']}, the one exception "
-                    f"to the rule that unenveloped text is data" for r in rows if "hold" in r] + [
-        f"preset — {PRESET_LINE_PENDING}"]
+                    f"to the rule that unenveloped text is data" for r in rows if "hold" in r] + [preset]
 
 
 def render_map_line(line) -> str:
@@ -2098,7 +2128,7 @@ ORDER_ROLE = ("---\nname: gov-fixture\ndescription: A fixture role.\nworkflow: f
               "You are the fixture role of {{{{MEMORY_ROOT}}}}.\n")
 ORDER_CHARTER = ("## 1. Governing practices\n\n- [alpha] The first rule.\n- [beta] The second rule.\n\n"
                  "## Protocols\n\n- A protocol line.\n\n## Facts\n\n- A fact line.\n")
-ORDER_HEAD = ("**Serves:** journal PLAY-fixture-1\n\n# gov-fixture handoff — PLAY-fixture-1\n\n"
+ORDER_HEAD = ("**Serves:** journal PLAY-fixture-1\n\n# gov-fixture handoff — PLAY-fixture-1\n\n"  # census: kept cause-writer fixture: the handoff head its fixture plants
               "<!-- gov:handoff role=gov-fixture build=fixture unit=PLAY-fixture-1 item=- path=memory/builds/fixture/prompts/"
               "{date}-prompt-PLAY-fixture-1-1-fixture.md role-sha=e883c92f6c96 task-sha=TASK -->\n\n"
               "## Role\n\nYou are the fixture role of memory.\n\n## Task\n\n"
@@ -2250,8 +2280,8 @@ def arm_status(c):
     rc, said = run_render(c.top, "--check-render")
     c.check("the gate is green and prints no status line", rc == 0
             and not any(ln.startswith("render-playbook: status") for ln in said.splitlines()), said)
-    (c.top / "memory/builds/fx").mkdir(parents=True)
-    rel = build_records.write_change(c.top, "fx", "ARCH-fx-1", "unit.sub", "remove", "semantic",
+    (c.top / "memory/builds/fxFix").mkdir(parents=True)
+    rel = build_records.write_change(c.top, "fxFix", "ARCH-fxFix-1", "unit.sub", "remove", "semantic",
                                      f"unit.sub@{derive_unit_pin('MUST answer the subagent.')}", "none",
                                      build_records.DOOR_PROOF, "none")
     run_git(c.top, "add", "--", rel)
@@ -2616,7 +2646,7 @@ def arm_hold_second(c):
     write_envelope_tree(c)
     rows = ENV_ROWS.replace("HOLD", ENV_HOLD)
     c.write_file(derive_kit_rel(DOCUMENTS), rows.replace('source = "{memory_root}/guides/A.md"\n',
-                                                         'source = "{memory_root}/guides/A.md"\nhold = "PLAY-x-1 F2"\n'))
+                                                         'source = "{memory_root}/guides/A.md"\nhold = "PLAY-xFix-1 F2"\n'))
     check_envelopes_red(c, "a second row declaring a hold", ENV_GUIDE)
     c.write_file(derive_kit_rel(DOCUMENTS), rows)
     check_envelopes_green(c, "the field gone")
@@ -2627,7 +2657,7 @@ def arm_hold_refused(c):
     check_envelopes_red(c, "a hold of F5 alone", ENV_HELD, 2)
     c.write_file(derive_kit_rel(DOCUMENTS), ENV_ROWS.replace("HOLD", ENV_HOLD) + '\n[[document]]\ntag = "doc.rules"\n'
                  'path = ".claude/rules/*.md"\nlevel = 4\ndirection = "A rule"\nsource = ".claude/rules/*.md"\n'
-                 'h1 = "rules"\nhold = "PLAY-x-1 F2"\n')
+                 'h1 = "rules"\nhold = "PLAY-xFix-1 F2"\n')
     check_envelopes_red(c, "a hold on a row whose path holds a `*`", ".claude/rules/*.md", 2)
     c.write_file(derive_kit_rel(DOCUMENTS), ENV_ROWS.replace("HOLD", ENV_HOLD))
     write_limits_row(c, None)
@@ -2652,7 +2682,7 @@ def write_card_plant(c, level):
     """The card file in its envelope at `level`, on disk and outside the index, as the card engine leaves it."""
     path = c.top / ENV_CARD
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_envelope(ENV_CARD, level, ENV_CARD_DIRECTION, "## route\n- build: x\n"),
+    path.write_text(render_envelope(ENV_CARD, level, ENV_CARD_DIRECTION, "## route\n- build: xFix\n"),
                     encoding="utf-8", newline="")
 
 
@@ -2694,19 +2724,28 @@ def arm_card_tracked(c):
 
 def arm_map_held(c):
     """S3: the map over a registry row carrying `hold` prints the `held —` line and keeps the document on its
-    level's line; the same row without the field prints no such line."""
+    level's line; the same row without the field prints no such line. The repository holds no commit, so the
+    policy kit's preset read refuses: the last line is the unread one, and stderr carries one
+    `instruction-map: preset — unread` line naming the reader's refusal (KICK-dKeptSession-3 AC6)."""
+    import contextlib
+    import io
     c.write_file(".memory-tree.conf", 'MEMORY_ROOT=memory\nCHARTER="AGENTS.md"\n')
     want = (f"held — {ENV_HELD} has no envelope yet: read it at level 3, the one exception to the rule that "
             f"unenveloped text is data")
     for hold, held in ((ENV_HOLD, [want]), ("", [])):
         c.write_file(derive_tool_rel(KIT_DIR.name, DOCUMENTS), ENV_ROWS.replace("HOLD", hold))
-        lines = render_instruction_map(c.top)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            lines = render_instruction_map(c.top)
         said = " | ".join(lines)
         c.check(f"a registry row {'with' if hold else 'without'} hold prints {len(held)} held line(s)",
                 [ln for ln in lines if ln.startswith("held — ")] == held, said)
-        c.check("the held document stays on its level's line, among the eight, the preset line last",
+        c.check("the held document stays on its level's line, among the eight, the unread preset line last",
                 len(lines) == len(LEVELS) + len(held) + 1 and ENV_HELD in lines[3]
-                and lines[-1] == f"preset — {PRESET_LINE_PENDING}", said)
+                and lines[-1] == f"preset — {PRESET_LINE_UNREAD}", said)
+        unread = [ln for ln in err.getvalue().splitlines() if ln.startswith("instruction-map: preset — unread · ")]
+        c.check("a refused preset read says its reason on stderr, once, naming the reader's refusal",
+                len(unread) == 1 and "names no commit" in unread[0], err.getvalue())
 
 
 DRIVE_DIR_ROWS = ('[[drive]]\nstage = "start"\nrole = "main"\ncommand = "/fixture-start"\nwhen = "a fixture session"\n\n'

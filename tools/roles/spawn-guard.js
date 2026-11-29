@@ -3,7 +3,7 @@
  * spawn-guard — the roles kit's PreToolUse guard on the `Workflow` and `Agent` tool calls
  * (TOOL-dBoundRoles-25, the night pass two's NT-27). It holds every rule the hooks kit's retired
  * agent limit hook still ran when it retired: rule 6, the spawn guard and harness admission, with admission held to the
- * landed blob (S3); rule 8, the effort level; rule 7, the settings in force (brief D4); and the spec-audit
+ * landed blob (S3); rule 8, the effort level; rule 7, the settings in force (brief D4); rule 9, the item in flight; and the spec-audit
  * opt-in pack's presence, in that order, after refusing every `--only=` argument. Each rule moved with its
  * predicate and its deny text, the prefix `BLOCKED by spawn-guard:` aside.
  *
@@ -103,6 +103,22 @@
  * The limit is landed; the helper that reads it is not.
  * Its location rests on the working-tree receipt, so a forged row chooses the code this rule runs
  * (TOOL-dFairHearing-48 F1).
+ *
+ * RULE 9 (KICK-dKeptSession-8) — a spawn belongs to the item in flight. Every `Agent` and `Workflow`
+ * call is the act class `spawn` of the hooks kit's seventh check, `actions.free`, run through
+ * scratch-guard.js's exported `checkFreeAction`, loaded as rule 6 loads `loadRoleIndex`. Armed
+ * where the card file `.claude/orientation-card.md` at the payload's checkout root carries
+ * `## pointers`, a `card-owner —` line naming the payload's session and a route naming a build: an
+ * `item —` instance key admits; at `item — none` the policy key `actions.free` decides, and only
+ * `recorded-anything` admits a spawn, appending one line to `gov-free-actions.log` under the git common
+ * dir. A refusal prints the check's two lines after `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8)
+ * refused this <tool> call — `; a card with pointers that does not arm, or an armed one whose `item —`
+ * line reads `skipped: <why>`, prints one `spawn-guard: rule 9 unarmed — <why>` line, the skipped one's
+ * `<why>` reading `item pointer skipped: <why>` (KICK-dKeptSession-43); a value read as the default,
+ * its key absent or refused, prints one NOTE; a throw refuses, a malformed `item —` line's naming it. No card file, or one with no `## pointers`, adds no rule and prints nothing.
+ * WHAT IT DOES NOT CHECK: the agents a running harness spawns through its own `agent()`, which reach
+ * no hook; whether the spawn serves the item named, since any spawn passes while an item is in flight;
+ * and a hand-edited card file, read like the engine's.
  *
  * ADMISSION HELD TO THE LANDED BLOB (TOOL-dBoundRoles-25 S3). A `Workflow` call whose `scriptPath` matched a
  * declared harness is admitted only where that file's working-tree blob id, `git hash-object` with the
@@ -935,7 +951,7 @@ function main() {
       `spawn-guard: ${onlyArg} is refused — this hook runs no script rule since TOOL-dFairHearing-16. ` +
         `The verifier total and the loop markers run from the review kit's check-verifier-fanout.js, ` +
         `and the ref-keyed join ban from its check-review-join.js, each reading the review kit's script-views.js. ` +
-        `Omit the flag to run this hook's rules 6, 8 and 7.\n`,
+        `Omit the flag to run this hook's rules 6, 8, 7 and 9.\n`,
     )
     process.exit(2)
   }
@@ -1022,6 +1038,25 @@ function main() {
     }
   }
 
+  // RULE 9 (KICK-dKeptSession-8) — `actions.free` at the spawn: the hooks kit's seventh check, read
+  // through its checkFreeAction as rule 6 reads loadRoleIndex. A refusal prints the check's two lines
+  // after this rule's own prefix; an unarmed card or a defaulted value prints one line; a throw refuses.
+  {
+    let deny = null
+    try {
+      const free = loadScratchGuard().checkFreeAction(data, process.env)
+      if (free && free.deny) deny = `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this ${data.tool_name} call — ${free.deny}${free.note ? `${free.note}\n` : ''}`
+      else if (free && free.unarmed) process.stderr.write(`spawn-guard: rule 9 unarmed — ${free.unarmed}\n`)
+      if (!deny && free && free.note) process.stderr.write(`spawn-guard: rule 9 ${free.note}\n`)
+    } catch (e) {
+      deny = `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) threw (${(e && e.message) || e}), and a rule that cannot finish does not admit.\n`
+    }
+    if (deny) {
+      process.stderr.write(deny)
+      process.exit(2)
+    }
+  }
+
   // Last, the spec-audit opt-in pack's presence (TOOL-dFairHearing-22), defined below main(); the opt-in itself is the pack's.
   { const deny = checkOptinPackPresent(data); if (deny) { process.stderr.write(deny); process.exit(2) } }
   process.exit(0)
@@ -1065,7 +1100,7 @@ function readSettingsLayers(root) {
   })
 }
 
-// TOOL-dFairHearing-22 — THE OPT-IN PACK'S PRESENCE, after rules 6, 8 and 7. The spec-audit opt-in left
+// TOOL-dFairHearing-22 — THE OPT-IN PACK'S PRESENCE, after rules 6, 8, 7 and 9. The spec-audit opt-in left
 // this hook for the review kit's spec-audit-optin.js (TOOL-dFairHearing-16), and a partial update
 // that names this kit alone lands the hook without it: the hooks kit cannot require the review kit,
 // which requires it back, a cycle govkit refuses. So a Workflow call carrying the opt-in's own

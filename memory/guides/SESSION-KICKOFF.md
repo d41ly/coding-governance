@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-11-24T21:58:25+02:00 @ 93958da7d1313d18d44c28f85f9aaebbacd7b91a
+last-audit: 2026-11-28T21:34:33+02:00 @ 3eec0455c8e0ad896fd7173cddde110c6497849a
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 3d5c55d3e6c7c332c97d1382ea0ecb5f45198cc3
+last-body-change: ffa0dcf2da2ba209a820b287660948f7d1a3988a
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -75,7 +75,7 @@ bash tools/unattended/run-unattended-gates.sh --pooled   # DoD for tools/unatten
 python tools/memory-tree/gotchas.py --for-diff <base>..<head>   # bug-class checklist + by-design block for THIS diff; the review harness acquires it on the diff kind
 python tools/drift-audit/drift_report.py   # ~seconds, no agents: do this repo's own RECORDS still match reality?
 python tools/govkit/govkit.py epoch --base <base>   # a kit whose shipped bytes moved since <base> and whose version did not: run after a commit that touches a kit. TOOL-aRepatriatedFork-15
-python3 tools/gate-lint/encoding_posture.py memory/project/encoding-posture-sites.txt . tools skills   # text IO that names no encoding; the registry may fall and never rise. TOOL-aRepatriatedFork-3
+python3 tools/gate-lint/encoding_posture.py memory/project/encoding-posture-sites.txt . tools skills ":!memory"   # text IO that names no encoding; the registry may fall and never rise. TOOL-aRepatriatedFork-3
 ```
 
 The repo HAS a codebase map (`memory/map/`), so the kickoff skill's map steps are live. No
@@ -100,9 +100,11 @@ Tier 1 (a micro-spec, graded by heading title in check 12 from `SPEC_TIER1_CUTOF
 
 `FAMILY-<slug>-<seq>`, families `PLAY`/`KICK`/`TOOL`/`DEPL` (per `.memory-tree.conf`). Slug = YOUR node tag
 (identify the node by machine/user against the AGENTS.md registry, never by path: all four rows pin
-one primary tree) + CamelCase adjective-noun, minted once per session; collision-grep `memory/`. Work state is
+one primary tree) + CamelCase adjective-noun, minted once per session; collision-grep `memory/`. The slug grammar is the `builds.slug-*` policy keys,
+derived once by `tools/memory-tree/id_grammar.py#derive_slug_grammar` (TOOL-dTotalRecall-5). Work state is
 READ from the GENERATED `memory/LIVE.md` + `memory/ledger/<month>.md` (`gen_build_index.py --write`
-re-renders them from build front matter); there is no authored ledger to update. Build folders are
+re-renders them from build front matter, whose keys `gen_build_index.py` declares and whose `node`, `roster`
+and `streams` it derives; TOOL-dTotalRecall-4); there is no authored ledger to update. Build folders are
 `memory/builds/<slug>/`; the discipline is the spec header's `streams` value (`STREAMS_CUTOFF` in
 `.memory-tree.conf` arms it). A unit id is DEFINED by its spec's H1 under `builds/<slug>/spec/`: the
 index generator and recall read that line through one predicate, `tree_lib.parse_spec_h1`, and
@@ -120,10 +122,12 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   (its KF3: the run edited its own grader), so such a build cannot land itself and hands its landing to the
   owner; run its red legs on an `origin/main` worktree early to tell its own reds apart · prune when the
   attribution can grade a run that edits the runner.
-- 2026-11-10 · `unattended.sh --rescope --act defer` · a deferral releases neither the dispatch order gate nor a dispatched unit's
-  path reservation: move an independent later unit into the deferred unit's order group, and close a dispatched one's pass with a
-  commit under its own `Pass:` trailer (dOrderedCharter) · prune when the session "Make --dispatch refuse fast and honour deferrals"
-  lands its fix on main.
+- 2026-11-22 · `GATE_ATTRIBUTE=<rev>` over `pass-legs.sh` · it attributes no red there: every red reads `DEAD PROBE`, its
+  bound 0s (DERIVED: run-gates' `attributing red legs` line, the sum of the red legs' R ceilings), so a pass's red is told inherited only by running that leg at the pass base
+  by hand and comparing its findings (dKeptSession) · prune when a pass leg's red reads OWN or INHERITED under it.
+- 2026-11-23 · `unattended.sh --audit` over a harnessed unit · it reads the run tree's writes, so a builder
+  committing in its pass worktree reads STALLED while it works; read that worktree's log before stopping it
+  (dKeptSession) · prune when the audit reads the pass branch.
 
 
 ### Environment traps worth front-loading
@@ -195,8 +199,8 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - Under MSYS one directory has two spellings and mount points are NOT symlinks — never compare path
   strings across flavors. Decide repo membership via git identity, both sides normalized through the
   same `cd … && pwd` chain.
-- The bar owns its scratch (TOOL-dDerivedDocket-25): every leg's `TMPDIR` is the runner's own
-  `gate-work.*/tmp`, gone on exit; a SIGKILLed bar's is swept by the next once its pid is dead.
+- The bar owns its scratch (TOOL-dDerivedDocket-25): every leg's temp dirs are the runner's own
+  `gate-work.*/tmp`, gone on exit; a dead bar's is swept by the next, even if its repo is gone.
   `TMPDIR entries <n>` prints the ambient count, which now grows only from older bars or another
   repository's. The measured cost is in the run-gates kit README.
 - A spent budget blocks RECORDING work, not doing it. The read-path ceiling that did that is

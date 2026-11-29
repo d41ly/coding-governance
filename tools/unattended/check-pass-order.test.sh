@@ -315,10 +315,7 @@ CONF
     cat > memory/builds/tOrder/README.md <<'RM'
 ---
 slug: tOrder
-node: t
 opened: 2026-06-01
-streams: tooling
-roster: ARCH
 ids: ARCH-tOrder-1
 ---
 # tOrder
@@ -419,10 +416,7 @@ SPEC
       cat > memory/builds/tOrder/README.md <<'RM2'
 ---
 slug: tOrder
-node: t
 opened: 2026-06-01
-streams: tooling
-roster: ARCH
 ids: ARCH-tOrder-1
 ---
 # tOrder
@@ -446,10 +440,7 @@ RM2
       cat > memory/builds/tOrder/README.md <<'RM3'
 ---
 slug: tOrder
-node: t
 opened: 2026-06-01
-streams: tooling
-roster: ARCH
 ids: ARCH-tOrder-1
 ---
 # tOrder
@@ -1017,6 +1008,120 @@ o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
 has   "no anchor: the summary says no range is graded" "$o" "no Commit-Checked anchor in HEAD's history"
 same  "no anchor: nothing is refused, exit code" "$rc" "0"
 rm -rf "$T"
+
+# ---- TOOL-dQuietDisk-2 AC2 AC3 AC7: THE HISTORY VERDICT STORE serves an outcome only while its key
+# ---- holds. A warm store then gains, past its tip, a commit moving one unit's candidates, a moved
+# ---- run-state `base:`, and a new build; each reds as a cold leg would. Items cut one byte short
+# ---- regrade, so the output equals the run with no store at all. Staged red by serving the stored
+# ---- outcome without the key: drop the candidate list and the base from the unit item's fields.
+T=$(mktemp -d) || exit 2
+( cd "$T" || exit 2
+  git init -q . && git checkout -q -b main
+  git config user.email t@t; git config user.name t; git config commit.gpgsign false
+  mkdir -p ${PFX}${KIT_NAME} memory/builds/tQ/spec
+  cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" "$KIT/commit_trailers.py" \
+     "$KIT/history_store.py" ${PFX}${KIT_NAME}/
+  printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
+  git add -A >/dev/null; git commit -q -m "fixture base" --no-verify
+  printf 'early\n' > ${PFX}q0.sh; git add -A >/dev/null; git commit -q -m "ARCH-tQ-1: early product" --no-verify
+  { printf -- '---\nslug: tQ\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tQ-1\n---\n# tQ\n'
+    printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
+    for u in 1 2; do printf '| [ARCH-tQ-%s — unit](spec/q%s.md) | %s | 2 | CLOSED | rev-1 | 2026-06-01 |\n' "$u" "$u" "$u"; done
+    printf '<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n'; } > memory/builds/tQ/README.md
+  printf '# ARCH-tQ-1 — the unit\n\n**Status:** CLOSED · rev-1 · 2026-06-02 · node t · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- S1 a real scope item.\n\n## 6. Acceptance criteria\n\n- AC1 something observable.\n\n## 7. Gates\n\n- a gate.\n\n## 8. Open questions\n\nnone\n' > memory/builds/tQ/spec/q1.md
+  git add -A >/dev/null; git commit -q -m "records(tQ): open the build" --no-verify
+  printf '# tQ\n<!-- run:generated -->\n<!-- /run:generated -->\n## Run facts\nbase: %s\n## Parked\n' "$(git rev-parse HEAD)" > memory/builds/tQ/RUN.md
+  git add -A >/dev/null; git commit -q -m "run state" --no-verify
+  printf 'one\n' > ${PFX}q1.sh; git add -A >/dev/null; git commit -q -m "ARCH-tQ-1: build the thing" --no-verify
+) >/dev/null 2>&1
+HS_DIR="$T/.git/history-verdicts/v1/pass-order"
+( cd "$T" && bash "$LEG" ) >/dev/null 2>&1; o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store warm: a conforming history stays green, exit code" "$rc" "0"
+q_n=$(find "$HS_DIR/items" -type f 2>/dev/null | grep -c .)
+same  "store warm: the cold run wrote unit items" "$([ "$q_n" -gt 0 ] && echo some)" "some"
+Q_EARLY=$(git -C "$T" log --format=%h --grep='early product' -1)
+# AC3 - one unit's candidates move: an unbuilt unit gains a product commit past the stored tip
+( cd "$T" && printf 'two\n' > ${PFX}q2.sh && git add -A >/dev/null && git commit -q -m "ARCH-tQ-2: build the thing" --no-verify ) >/dev/null 2>&1
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store moved candidates: the unit is regraded and reds, exit code" "$rc" "1"
+has   "store moved candidates: the unit built with no spec is named" "$o" "ARCH-tQ-2 — BUILT at"
+hasnt "store moved candidates: the unit whose key held is not named" "$o" "ARCH-tQ-1 — BUILT at"
+# AC3 - the build's base moves earlier, past a commit that named a unit before its spec existed
+( cd "$T" && sed -i "s/^base: .*/base: $(git rev-parse HEAD~5)/" memory/builds/tQ/RUN.md && git add -A >/dev/null \
+  && git commit -q -m "run state: an earlier base" --no-verify ) >/dev/null 2>&1
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store moved base: exit code" "$rc" "1"
+has   "store moved base: the early build commit is named" "$o" "ARCH-tQ-1 — BUILT at $Q_EARLY with NO tracked spec"
+# AC2 - a new build folder past the stored tip, its one CLOSED unit built with no spec
+( cd "$T" && mkdir -p memory/builds/tR && sed 's/tQ/tR/g; /tR-2/d' memory/builds/tQ/README.md > memory/builds/tR/README.md \
+  && git add -A >/dev/null && git commit -q -m "records(tR): open the build" --no-verify \
+  && printf 'r\n' > ${PFX}r1.sh && git add -A >/dev/null && git commit -q -m "ARCH-tR-1: build the thing" --no-verify ) >/dev/null 2>&1
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store new build: exit code" "$rc" "1"
+has   "store new build: its unit is named" "$o" "ARCH-tR-1 — BUILT at"
+# dBoundRoles' reconcile - the fork record's cutoff is an input of the grade (TOOL-dBoundRoles-11 S3), so a key
+# without it serves a verdict graded under another cutoff: a warm store over a tree whose cutoff moves, and
+# nothing else, writes new items. Staged red on the key with FORK_RECORD_CUTOFF dropped, where the count holds.
+( cd "$T" && bash "$LEG" ) >/dev/null 2>&1; q_n=$(find "$HS_DIR/items" -type f 2>/dev/null | grep -c .)
+printf 'FORK_RECORD_CUTOFF="2026-01-01"
+' > "$T/.memory-tree.conf"
+( cd "$T" && bash "$LEG" ) >/dev/null 2>&1; q_m=$(find "$HS_DIR/items" -type f 2>/dev/null | grep -c .)
+same  "store moved record cutoff: the units are regraded under the new cutoff" "$([ "$q_m" -gt "$q_n" ] && echo some)" "some"
+rm -f "$T/.memory-tree.conf"
+# AC7 - every item cut one byte short regrades: the output equals a run with no store at all
+o=$(cd "$T" && bash "$LEG" 2>&1)
+for f in $(find "$HS_DIR/items" -type f 2>/dev/null); do truncate -s -1 "$f"; done
+o2=$(cd "$T" && bash "$LEG" 2>&1)
+rm -rf "$HS_DIR"; o3=$(cd "$T" && bash "$LEG" 2>&1)
+same  "store torn: items cut short read as a regrade" "$o2" "$o3"
+same  "store torn: the warm output equals the storeless one" "$o" "$o3"
+rm -rf "$T"
+
+# ---- TOOL-aIndexedAnchor-2 AC2 AC3 AC4: ANOTHER BUILD'S BACKLOG ROW AND README ARE RECORDS. A spec
+# ---- commit that also writes a sibling build's `BACKLOG.md` row and `README.md` is not the unit's
+# ---- build commit, while a commit naming the unit that touches a sibling `BACKLOG.md` AND a product
+# ---- file still is. Staged red by deleting the two sibling patterns from `build_commit`'s grep: the
+# ---- spec half then names its spec commit, and the product half stays red either way.
+for half in spec product; do
+  T=$(mktemp -d) || exit 2
+  ( cd "$T" || exit 2
+    git init -q . && git checkout -q -b main
+    git config user.email t@t; git config user.name t; git config commit.gpgsign false
+    mkdir -p ${PFX}${KIT_NAME} memory/builds/tS/spec memory/builds/tP
+    cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" "$KIT/commit_trailers.py" ${PFX}${KIT_NAME}/
+    printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
+    printf -- '---\nslug: tP\nnode: t\nopened: 2025-06-01\nstreams: tooling\nroster: ARCH\n---\n# tP\n' > memory/builds/tP/README.md
+    printf '# tP backlog\n' > memory/builds/tP/BACKLOG.md
+    git add -A >/dev/null; git commit -q -m "fixture base" --no-verify
+    { printf -- '---\nslug: tS\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tS-1\n---\n# tS\n'
+      printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
+      printf '| [ARCH-tS-1 — unit](spec/s1.md) | 1 | 2 | CLOSED | rev-1 | 2026-06-01 |\n'
+      printf '<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n'; } > memory/builds/tS/README.md
+    S1_FMT='# ARCH-tS-1 — the unit\n\n**Status:** CLOSED · rev-1 · 2026-06-02 · node t · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- S1 a real scope item.\n\n## 6. Acceptance criteria\n\n- AC1 something observable.\n\n## 7. Gates\n\n- a gate.\n\n## 8. Open questions\n\nnone\n'
+    if [ "$half" = spec ]; then
+      printf "$S1_FMT" > memory/builds/tS/spec/s1.md; printf -- '- ARCH-tS-1 the ask\n' >> memory/builds/tP/BACKLOG.md; printf 'one line\n' >> memory/builds/tP/README.md
+      git add -A >/dev/null; git commit -q -m "spec ARCH-tS-1 authored" --no-verify
+      printf 'one\n' > ${PFX}s1.sh; git add -A >/dev/null; git commit -q -m "ARCH-tS-1: build the thing" --no-verify
+    else
+      git add -A >/dev/null; git commit -q -m "records(tS): open the build" --no-verify
+      printf 'one\n' > ${PFX}s1.sh; printf -- '- ARCH-tS-1 the ask\n' >> memory/builds/tP/BACKLOG.md
+      git add -A >/dev/null; git commit -q -m "ARCH-tS-1: build the thing" --no-verify
+      printf "$S1_FMT" > memory/builds/tS/spec/s1.md; git add -A >/dev/null; git commit -q -m "spec ARCH-tS-1 written afterwards" --no-verify
+    fi
+  ) >/dev/null 2>&1
+  o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+  if [ "$half" = spec ]; then
+    same  "sibling records: a spec commit writing them is not the build commit, exit code" "$rc" "0"
+    has   "sibling records: the one closed unit is graded" "$o" "graded 1 closed unit"
+    hasnt "sibling records: nothing is reported as a violation" "$o" "FAILED"
+    has   "sibling records: the exclusion line names the surface" "$o" "<build folder> <every build's BACKLOG.md and README.md>"
+  else
+    S_BUILT=$(git -C "$T" log --format=%h --grep='build the thing' -1)
+    same  "sibling records: a product commit touching one is still the build commit, exit code" "$rc" "1"
+    has   "sibling records: the product commit is named" "$o" "ARCH-tS-1 — BUILT at $S_BUILT"
+  fi
+  rm -rf "$T"
+done
 
 echo "--- $n arms, exit $st"
 exit $st

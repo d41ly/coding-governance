@@ -3,7 +3,9 @@
 One factory per kind: `build_target`, the scratch adopter target a fixture installs into, and
 `build_scratch_gov`, an empty synthetic gov repository a fixture fills (TOOL-dSafePassage-26 S19),
 lifted from `selftest.py`'s `build_gov17`. Callers: `selftest.py`'s arms, `upgrade_walk.py`'s
-release-0 tree, and the fixtures of `upgrade_steps.py` and `fixtures/retired_edits.py`. A local
+release-0 tree, and the fixtures of `upgrade_steps.py` and `fixtures/retired_edits.py`. Beside them,
+the deploy-tail factory `render_deploy_tail`, a scratch deploy file's stub answers, read by
+`matrix.py`'s shapes 6 and 7 and the suite's recall closure (TOOL-dTotalRecall-21 S11). A local
 helper that calls a factory takes a name of its own, since a local binding of the factory's name
 calling it calls itself.
 """
@@ -12,6 +14,41 @@ from __future__ import annotations
 import os
 import pathlib
 import subprocess
+import contextlib
+import shutil
+import tempfile
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
 
 # A calling hook's location variables would point every fixture git call at another repository.
 GIT_LOCATION_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
@@ -57,12 +94,9 @@ def build_scratch_gov(g: pathlib.Path) -> pathlib.Path:
     return g
 
 
-def build_target(tmp: pathlib.Path, deploy: str | None, name: str = "target",
-                 files: dict | None = None) -> pathlib.Path:
-    """`tmp/<name>`, a repository holding `README.md`, the `deploy` text at
-    `.governance/deploy.toml` where given, and `files` ({path: text or bytes}), committed once as
-    `base`."""
-    t = build_scratch_gov(tmp / name)
+def write_target_files(t: pathlib.Path, deploy: str | None, files: dict | None) -> None:
+    """`t` made a scratch gov holding `README.md`, the `deploy` text and `files`, nothing committed."""
+    build_scratch_gov(t)
     (t / "README.md").write_text("target\n", encoding="utf-8")
     if deploy is not None:
         gov = t / ".governance"
@@ -71,9 +105,75 @@ def build_target(tmp: pathlib.Path, deploy: str | None, name: str = "target",
     for rel, body in (files or {}).items():
         (t / rel).parent.mkdir(parents=True, exist_ok=True)
         (t / rel).write_bytes(body if isinstance(body, bytes) else body.encode("utf-8"))
+
+
+def build_target(tmp: pathlib.Path, deploy: str | None, name: str = "target",
+                 files: dict | None = None, template=None) -> pathlib.Path:
+    """`tmp/<name>`, a repository holding `README.md`, the `deploy` text at
+    `.governance/deploy.toml` where given, and `files` ({path: text or bytes}), committed once as
+    `base`. Given `template`, a `TemplateCache` (TOOL-dQuietDisk-7 S8) whose switch reads `shared`,
+    the base is built once per cache root, keyed by those inputs and this module's own bytes as the
+    builder's definition, and `tmp/<name>` is its `--shared` clone with no remote: three git
+    processes for a cached call, against the eight of a build."""
+    if template is not None and template.mode == "shared":
+        inputs = {"README.md": "target\n", "deploy": deploy,
+                  "definition": pathlib.Path(__file__).read_bytes()}
+        inputs.update({"files/" + rel: body for rel, body in (files or {}).items()})
+        base = template.resolve_template("fixture_target.build_target", inputs,
+                                         lambda repo: write_target_files(repo, deploy, files))
+        return template.build_clone(base, tmp / name)
+    t = tmp / name
+    write_target_files(t, deploy, files)
     run_git(t, "add", "-A")
     run_git(t, "commit", "-qm", "base")
     return t
+
+
+#: The six answers shapes 6 and 7 fix over the stubs (PLAY-dOrderedCharter-80 S7), one constant so the
+#: default install and the aged one cannot drift apart. Moved here from `matrix.py` with the two
+#: functions below at their second consumer, the deployer suite's recall closure (TOOL-dTotalRecall-21 S11).
+INSTALL_ANSWERS = {"memory_root": "memory", "playbook_path": "docs/PARALLEL.md", "playbook_dir": "docs",
+                   "manifest_path": "docs/SESSION-KICKOFF.md", "user_skills": "~/.claude/skills",
+                   "preset": "standard"}
+
+
+def derive_bullet_placeholders() -> set[str]:
+    """PLAY-dOrderedCharter-81 S2, PLAY-dOrderedCharter-82 S2. The lowercased keys whose token is a
+    whole line inside a one-line region of gov's charter template, as the renderer's `--bullet-keys`
+    prints them. A child process, so no import edge joins the renderer's closure to this one.
+    `govkit` is imported here rather than at the module's head: `upgrade_steps.py`, a `build_target`
+    caller, runs inside the engine (TOOL-dTotalRecall-21 S11)."""
+    import sys  # noqa: PLC0415
+    import govkit  # noqa: PLC0415
+    here = pathlib.Path(__file__).resolve().parent
+    kd = govkit.resolve_kit_dir("playbook", "render_playbook.py", here)
+    p = subprocess.run([sys.executable, str(kd / "render_playbook.py"), "--bullet-keys"], capture_output=True,
+                       text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
+    if p.returncode:
+        raise RuntimeError(f"render_playbook.py --bullet-keys exited {p.returncode}: {p.stderr.strip()}")
+    return set(p.stdout.split())
+
+
+def render_deploy_tail(kits, fixed: dict) -> str:
+    """A scratch deploy file's tail: the `kits` line, the `[answers]` header and one stub per
+    placeholder the playbook entry declares, with `fixed` over the stubs. PLAY-dOrderedCharter-80 S7.
+
+    The answers are DERIVED from the descriptor's own placeholder rows, never listed. Every key gets
+    a stub, whatever its class: for a `derived` row the probe still wins when it can see, and the stub
+    is only the override the engine already honours when it cannot. A hand list here would go stale
+    the first time the charter grew a placeholder. A placeholder whose token is a whole line inside a
+    one-line region the render grades (aDistilledCharter) takes a `- ` bullet stub: the template,
+    not the row's default, decides the bullet shape. The descriptor is read from this module's own
+    directory, the deployer kit's (TOOL-dTotalRecall-21 S11)."""
+    import govkit  # noqa: PLC0415
+    nl = chr(10)
+    pdesc = govkit.load_toml(pathlib.Path(__file__).resolve().parent / "entries" / "playbook.kit.toml")
+    bullets = derive_bullet_placeholders()
+    ans = {r["key"].lower(): ("- stated" if r["key"].lower() in bullets else "stated")
+           for r in pdesc.get("placeholder", [])}
+    ans.update(fixed)
+    return ("kits = [" + ", ".join('"%s"' % k for k in kits) + "]" + nl + "[answers]" + nl
+            + nl.join('%s = "%s"' % (k, v) for k, v in sorted(ans.items())) + nl)
 
 
 def check_inherited_config() -> int:
@@ -128,7 +228,7 @@ def check_inherited_config() -> int:
         p = run_env_git(ctl, "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "c")
         add_result(p.returncode == 0, "liveness: the control's commit with commit.gpgsign=false exits 0 "
              f"(exit {p.returncode})", True)
-        shutil.rmtree(canary, ignore_errors=True)
+        remove_tree(canary)
 
         try:
             t = build_target(d, None)

@@ -141,6 +141,9 @@ memory/project/instructions-legacy.txt merge=rows
 memory/project/landed-steps.txt merge=rows
 # TOOL-dWitnessedBar-20 S7: the legacy policy homes list, a ledger keyed by conf and key.
 memory/project/legacy-homes.txt merge=rows
+# KICK-dKeptSession-69 S5: the policy kit's two plain-name lists, ledgers keyed by name and by namespace.
+memory/project/unnamed-keys.txt merge=rows
+memory/project/unpurposed-namespaces.txt merge=rows
 # TOOL-dWitnessedBar-24 S13: the portability pack's five populations.
 memory/project/encoding-stdout-sites.txt merge=rows
 memory/project/encoding-js-sites.txt merge=rows
@@ -240,6 +243,13 @@ skills/session-kickoff/SKILL.md text eol=lf
 # core.autocrlf smudged every unpinned path on the way out.
 tools/hooks/*.js text eol=lf
 tools/workflows/*.js text eol=lf
+# The rendered workflow scripts, which the code record leaves out (TOOL-dTotalRecall-37). Named one by
+# one, never by a glob, since their sources sit beside them; `govkit selfcheck` holds this list equal
+# to the kits' `role = "rendered"` rows, both ways.
+tools/workflows/tier2-review.js linguist-generated
+tools/workflows/unattended-build.js linguist-generated
+tools/workflows/drift-audit-code.js linguist-generated
+tools/workflows/drift-audit-state.js linguist-generated
 # The remote-CI workflow, TOOL-dDerivedDocket-32. GitHub runs the committed blob, whose `run:` bodies
 # are bash; the pin keeps this fleet's working copy LF too, so the bytes a person verifies before
 # staging are the bytes GitHub runs. A CLASS, so a second workflow file lands LF without an edit.

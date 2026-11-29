@@ -128,7 +128,8 @@ so these are the answers `intake` will ask for, and the kits whose blocks the ch
   state still matches the tree — stale claims, closed specs with no product commit, hand-kept
   inventories disagreeing with what they describe. Stdlib and git, seconds, no agents. Drop it if the
   project keeps no in-repo records for an audit to compare reality against.
-- **Retrieval over that tree** (`memory-recall/` kit, requires the memory tree): ask the decision
+- **Retrieval over that tree** (`memory-recall/` kit, requires the memory tree and the playbook kit,
+  whose tag index holds its rows, so `<prefix>/playbook/` sits beside it): ask the decision
   corpus a question and get the records that answer it, ranked. Offline, stdlib, writes nothing in
   the worktree.
 - **One canonical instruction file** (the `playbook-render` kit's `entry-files` scope): agents do not
@@ -598,7 +599,9 @@ memory-tree owns that file, which is why §0 makes this decision depend on §3.
 1. Copy the kit dir in **as `<prefix>/memory-recall/`**. The kit dir's NAME is load-bearing; the prefix
    is not — `adopt-memory-recall.sh` derives its own with `git rev-parse --show-prefix` and
    `check-wiring.sh` probes both spellings — but every kit here goes under the one `<prefix>/`, and
-   the id grammar this kit reads ships in memory-tree's `id_grammar.py`, so install memory-tree first:
+   the id grammar this kit reads ships in memory-tree's `id_grammar.py`, so install memory-tree first,
+   and its rows live in the playbook kit's tag index, so `<prefix>/playbook/` sits beside it too (without
+   it `query.py` exits 2 with one line naming that kit):
    `cp -r <gov>/<prefix>/memory-recall <project>/<prefix>/memory-recall`.
 
    **Then delete the three GOV-ONLY files that copy brings with it.** `kit.toml` withholds them from
@@ -1108,6 +1111,18 @@ which is re-read from the descriptor on every run anyway.
 checkout itself; an existing `install.json` without `--re-adopt`; and a target index that differs
 from HEAD. That last one is the INDEX only — an unstaged edit in your own worktree does not block,
 because `adopt` reads identities out of the index and writes nothing you could lose.
+
+**The receipt's `attestations` key says which kits gov's own self-tests proved.** Every receipt
+`apply`, `update --write` and `adopt --write` writes carries a top-level `attestations` list, one
+entry per kit, each with a `digest` over the sorted `(source, gov_oid)` pairs of the kit's shipped
+files and of every kit it requires, the `gov_commit` it was taken at, those `sources`, and the `legs`
+that proved it.
+The evidence for `attestations` is gov's own: a kit enters it only when each of its `kit` self-test
+legs passed first time on a clean gov tree, under the leg's current manifest row, and at a commit
+holding the same blob for every one of those sources. `apply` and `update` print
+`attestations: <n> kit(s) attested at <sha8>`. An `update --to` other than gov's HEAD writes
+`"attestations": []`. **A missing, empty or unmatched `attestations` key changes nothing in your bar**:
+every leg runs as before, `check-receipt.py` reads `files` alone, and `install.sums` is unchanged.
 
 ### One thing `apply` will refuse to hand you
 

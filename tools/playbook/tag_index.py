@@ -2,11 +2,14 @@
 
 THE GRAMMAR. A tag is `<ns>.<seg>(.<seg>)*`, each `seg` `[a-z0-9][a-z0-9-]*`, at most TAG_MAX_BYTES bytes;
 `<ns>` is a word the registry, `namespaces.toml` beside this file, declares, never one typed here. A
-document section is `doc.<name>#<seg>`, its `<seg>` the `##` heading folded by `derive_heading_seg`.
+document section is `doc.<name>#<seg>`, its `<seg>` the `##` heading folded by `derive_heading_seg`,
+a repeat suffixed by `derive_anchor`.
 
 THE INDEX is `<git-common-dir>/gov/index-s<INDEX_SCHEMA>.db`, `derive_index_path`'s, one file per node
-that every worktree of the repository shares, written by the extractors alone through `build_index`, never committed: deleting it costs one
-rebuild. Its tables, keyed by blob or by path and blob so a later build can add its own beside them:
+that every worktree of the repository shares, its tag rows written by the extractors through `build_index`, never committed: deleting it costs one
+rebuild. memory-recall writes its own `fts_*` tables on the same file (TOOL-dTotalRecall-21 F5): two FTS5
+tables, `fts_record` and `fts_chunk`, and `fts_blob`, `fts_supersession` and `fts_digest` beside them,
+created at recall's next open after a reset. Its tables, keyed by blob or by path and blob so a later build can add its own beside them:
 
   tree_path(tree, path, blob)                               the paths a built tree holds
   blob_row(blob, extractor, version, tag, kind, line, end_line, text)  what a blob holds, at any path
@@ -14,24 +17,33 @@ rebuild. Its tables, keyed by blob or by path and blob so a later build can add 
   dirty_path(worktree, path, blob)                           a worktree's uncommitted edits to tracked files
   tree_built(tree, versions, built_at)                       the freshness key of a tree
   blob_parsed(blob, extractor, version)                      the freshness key of a blob (PLAY-dOrderedCharter-44)
+  leg_row(blob, reader, version, payload)                    a memory leg reader's product, memory-tree's
+                                                             `build_leg_rows` writing it here (TOOL-dTotalRecall-23)
 
 A blob row's tag `""` or `#<seg>` is relative to the name its path gives it (a document's `doc.<name>`),
 so one blob at two paths is parsed once and named twice; every other tag is whole. A `blob_parsed` row
 marks a blob read by one extractor at one version, written when the run yields nothing too, so a build
 runs each extractor over the blobs it has not read at its current version: a newly registered extractor
-reads old blobs. A `parsed` path row marks a (path, blob, extractor, version) quadruple named. The file is
+reads old blobs. A `parsed` path row marks a (path, blob, extractor, version) quadruple named, and a build
+finds it through the partial SQL index `path_row_named` over the `parsed` rows alone, one seek however many
+versions are stored; a build or overlay with no blob reads no `blob_parsed` (TOOL-aPrunedIndex-2). The file is
 stamped `PRAGMA user_version = INDEX_SCHEMA`, and the schema is in its name, so two schemas never share one
 file; a file of another stamp is rebuilt in place, its tables dropped and created again inside one
 `BEGIN IMMEDIATE` transaction and the file never unlinked, so a reader holding it keeps it
-(PLAY-dOrderedCharter-55 S16).
+(PLAY-dOrderedCharter-55 S16). The drop order: every virtual table first, each drop removing its shadow
+tables, then the table list read again and every name it still holds dropped (TOOL-dTotalRecall-21 S10),
+so a reset never names an FTS5 shadow table.
 
 EACH VERSION'S ROWS STAND APART (PLAY-dOrderedCharter-51). Every worktree shares the file and two of them
 can carry different extractor bytes, so a build never deletes a row of another version: the rows of two
 versions of one extractor over one blob sit side by side. A worktree's `{extractor: version}` map is its
 own, and every read is joined to it through the temp table `view_version`, so a worktree is served only
-rows its own extractor bytes wrote. A tree is fresh under `tree_built(tree, versions)`, `versions` the
-digest of that map and of the conf key (`derive_versions_digest`). `gov_tag.py --gc` collects the versions
-and conf keys no live worktree derives; a plain build collects none.
+rows its own extractor bytes wrote. A read of the whole view starts from that table and reaches `path_row`
+through the SQL index `path_row_version`, so it visits the reading worktree's rows alone, however many
+versions are stored; a read of one tag or one path starts from its own index (TOOL-aPrunedIndex-1). A tree is
+fresh under `tree_built(tree, versions)`, `versions` the digest of that map and of the conf key
+(`derive_versions_digest`). `gov_tag.py --gc` collects the versions and conf keys no live worktree derives; a
+plain build collects none.
 
 THE CONF KEYS WHAT A PATH NAMES (PLAY-dOrderedCharter-70 S8). `MEMORY_ROOT` and `CHARTER` decide which
 path is `doc.charter` and which are guides, so `derive_conf_key` folds both into `path_row`'s `conf`, into
@@ -105,6 +117,8 @@ CREATE TABLE IF NOT EXISTS path_row(path TEXT, blob TEXT, extractor TEXT, versio
                                     conf TEXT NOT NULL, tag TEXT, kind TEXT, line INTEGER);
 CREATE INDEX IF NOT EXISTS path_row_key ON path_row(path, blob);
 CREATE INDEX IF NOT EXISTS path_row_tag ON path_row(tag);
+CREATE INDEX IF NOT EXISTS path_row_version ON path_row(extractor, version);
+CREATE INDEX IF NOT EXISTS path_row_named ON path_row(path, blob, extractor, version, conf) WHERE kind='parsed';
 CREATE TABLE IF NOT EXISTS dirty_path(worktree TEXT, path TEXT, blob TEXT, PRIMARY KEY(worktree, path));
 CREATE TABLE IF NOT EXISTS tree_built(tree TEXT NOT NULL, versions TEXT NOT NULL, built_at TEXT NOT NULL,
                                       PRIMARY KEY(tree, versions));
@@ -193,11 +207,8 @@ def derive_extractor_versions(namespaces, registry_dir) -> dict:
     for name, ns in [(CITATIONS, "")] + [(r["extractor"], r["ns"]) for r in namespaces]:
         src = resolve_extractor_module(name.partition(":")[0], registry_dir)
         if src not in by_file:
-            try:
-                digest = hashlib.sha256()
-                for path in import_walk.derive_module_closure(str(src), [str(src.parent), mt]):
-                    digest.update(pathlib.Path(path).read_bytes())
-                by_file[src] = digest.hexdigest()[:12]
+            try:   # memory-tree's one closure-version rule (TOOL-dTotalRecall-43 S21), no key
+                by_file[src] = import_walk.derive_closure_version([str(src)], [str(src.parent), mt])
             except (OSError, SyntaxError, ValueError) as exc:
                 raise TagError(f"namespace '{ns}' extractor {name}: its module {src.as_posix()} or a module it "
                                f"imports is unreadable: {getattr(exc, 'strerror', None) or exc}") from None
@@ -248,6 +259,32 @@ def derive_heading_seg(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+#: an authored section tag opening a heading's text, `[section.<seg>] ` (TOOL-dTotalRecall-9 S1)
+AUTHORED_SECTION_RE = re.compile(r"\[section\.(?P<seg>[a-z0-9][a-z0-9-]*)\](?:[ \t]|$)")
+
+
+def read_authored_anchors(headings) -> set:
+    """The `<seg>` of every heading text in `headings` that opens an authored `[section.<seg>] ` tag: the set
+    each caller of `derive_anchor` seeds its `seen` with before deriving any heading (TOOL-dTotalRecall-43 S44)."""
+    return {m.group("seg") for h in headings for m in [AUTHORED_SECTION_RE.match(h or "")] if m}
+
+
+def derive_anchor(heading: str, seen: set) -> str:
+    """One heading's derived anchor in one document. `seen` holds, first, the anchors the document's authored
+    `[section.<seg>]` tags already take (`read_authored_anchors`, every caller seeding it before its first
+    heading, TOOL-dTotalRecall-43 S44), then the anchors derived before this heading, and this extends it: a
+    repeat of a fold takes `-2`, `-3`, the search running past a natural suffix another heading or an authored
+    tag already took; an empty fold is returned empty and never recorded (TOOL-dTotalRecall-10 S1)."""
+    base = derive_heading_seg(heading)
+    if not base:
+        return ""
+    anchor, n = base, 2
+    while anchor in seen:
+        anchor, n = f"{base}-{n}", n + 1
+    seen.add(anchor)
+    return anchor
+
+
 def scan_unfenced(text: str, unclosed: list | None = None):
     """(line number, line) for every line of Markdown `text` outside a fence, through memory-tree's one fence
     reader; the line an unclosed fence opens at goes to `unclosed`, a caller that does not ask reading on.
@@ -292,9 +329,10 @@ def extract_doc(ctx, path, text=None):
     lines = text.splitlines()
     heads = [(n, line[3:].strip()) for n, line in scan_unfenced(text) if line.startswith("## ")]
     rows = [("", "doc", 1, len(lines), lines[0] if lines else "")]
+    seen = read_authored_anchors(h for _n, h in heads)
     for i, (n, head) in enumerate(heads):
         end = heads[i + 1][0] - 1 if i + 1 < len(heads) else len(lines)
-        seg = derive_heading_seg(head)
+        seg = derive_anchor(head, seen)
         if seg:
             rows.append((f"#{seg}", "section", n, end, "\n".join(lines[n - 1:end])))
     return rows
@@ -780,8 +818,9 @@ def load_index(root, reset=False) -> sqlite3.Connection:
     file, and SQLite's lock serialises the writers. A file holding tables under a `user_version` other than
     INDEX_SCHEMA, or any file under `reset`, has every table dropped and created again in place inside one
     `BEGIN IMMEDIATE` transaction, never unlinked, so a reader holding the file keeps it (S16); a stale
-    stamp prints one line saying so. The connection runs in autocommit, and every write block takes the write
-    lock first with `BEGIN IMMEDIATE` (TOOL-aQueuedIndex-1)."""
+    stamp prints one line saying so, and so does a file holding `path_row` that lacks an SQL index SCHEMA
+    creates, which this open builds (TOOL-aPrunedIndex-1 S7). The connection runs in autocommit, and every
+    write block takes the write lock first with `BEGIN IMMEDIATE` (TOOL-aQueuedIndex-1)."""
     db = derive_index_path(root)
     db.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -793,6 +832,11 @@ def load_index(root, reset=False) -> sqlite3.Connection:
             try:
                 old = con.execute("PRAGMA user_version").fetchone()[0]  # read again under the write lock
                 if reset or old != INDEX_SCHEMA:
+                    # virtual tables first, each drop taking its shadow tables, then the list read again
+                    # (TOOL-dTotalRecall-21 S10): a shadow table is never named, so none is dropped twice
+                    for (name,) in con.execute("SELECT name FROM sqlite_master WHERE type='table' "
+                                               "AND sql LIKE 'CREATE VIRTUAL TABLE%'").fetchall():
+                        con.execute(f'DROP TABLE "{name}"')
                     for (name,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
                         con.execute(f'DROP TABLE "{name}"')
                     for statement in SCHEMA.split(";"):
@@ -805,6 +849,10 @@ def load_index(root, reset=False) -> sqlite3.Connection:
                 raise
             if old != INDEX_SCHEMA:
                 print(f"tag-index — rebuilt: schema {old} to {INDEX_SCHEMA}", file=sys.stderr)
+        stored = {name for (name,) in con.execute("SELECT name FROM sqlite_master")}
+        missing = [name for name in re.findall(r"CREATE INDEX IF NOT EXISTS (\w+)", SCHEMA) if name not in stored]
+        if "path_row" in stored and missing:
+            print(f"tag-index — building: {', '.join(missing)}, once, under the write lock", file=sys.stderr)
         con.executescript(SCHEMA)
         con.execute(f"PRAGMA user_version = {INDEX_SCHEMA}")
     except (sqlite3.Error, OSError) as exc:
@@ -850,7 +898,10 @@ def derive_worktree_key(path) -> str:
 def _write_parsed(con, ctx, blobs: dict, read_text, stats) -> None:
     """Run each extractor over each blob `blob_parsed` holds no row for at the extractor's current version;
     `blobs` maps blob -> [(path, extractor)]. A row of another version is never deleted: another worktree
-    may derive it (PLAY-dOrderedCharter-51 S2). Counts into `stats`, load_view's."""
+    may derive it (PLAY-dOrderedCharter-51 S2). Counts into `stats`, load_view's. No blob reads no ledger
+    (TOOL-aPrunedIndex-2 S2)."""
+    if not blobs:
+        return
     versions = ctx["versions"]
     held = set(con.execute("SELECT blob, extractor, version FROM blob_parsed"))
     todo: dict = {}
@@ -908,8 +959,9 @@ def build_index(root, tree, ctx, con, stats) -> None:
     """Index `tree` (a tree id) of the repository at `root`, unless `tree_built` already holds it under this
     worktree's `versions` digest (PLAY-dOrderedCharter-51 S4): one
     `git ls-tree -r`, then each extractor over each blob it has not read at its current version
-    (`_write_parsed`), read through memory-tree's `read_blobs_at`, in one transaction. Then rows no tree
-    or worktree holds are removed. Counts into `stats`, nothing for a tree already built."""
+    (`_write_parsed`), read through memory-tree's `read_blobs_at`, in one transaction. Then it clears the rows
+    that the trees and the gone worktrees' dirty rows it let go of held and nothing else holds; the rows of an
+    old edit wait for `--gc` (TOOL-aPrunedIndex-3). Counts into `stats`, nothing for a tree already built."""
     built = ("SELECT 1 FROM tree_built WHERE tree=? AND versions=?", (tree, ctx["digest"]))
     if con.execute(*built).fetchone():
         return
@@ -942,39 +994,79 @@ def build_index(root, tree, ctx, con, stats) -> None:
             _write_parsed(con, ctx, blobs, read_text, stats)
             _write_path_rows(con, pairs, ctx["versions"], ctx["conf"])
             con.execute("INSERT OR REPLACE INTO tree_built VALUES (?,?,?)", (tree, ctx["digest"], time.time()))
-            remove_unheld_rows(con, root, keep={tree})
+            remove_released_rows(con, remove_dead_holders(con, root, keep={tree}))
+            # memory-tree's leg rows, written when a tree is first built (TOOL-dTotalRecall-23 S1, F5)
+            tree_lib.build_leg_rows(con, root, tree, entries)
     except sqlite3.OperationalError as exc:
         raise TagError(f"the tag index is locked or unwritable: {exc}") from None
+
+
+def read_worktree_heads(root) -> list[tuple[str, str]]:
+    """One (top-level path, `derive_worktree_key`'s, HEAD sha or "") per entry `git worktree list` names."""
+    heads = []
+    for block in read_git(root, "worktree", "list", "--porcelain").split("\n\n"):
+        fields = dict(ln.split(" ", 1) for ln in block.splitlines() if " " in ln)
+        if "worktree" in fields:
+            heads.append((derive_worktree_key(fields["worktree"]), fields.get("HEAD", "")))
+    return heads
 
 
 def read_worktree_trees(root) -> tuple[set, set]:
     """(the tree each worktree's HEAD names, the worktrees' top-level paths, each `derive_worktree_key`'s)."""
     trees, tops = set(), set()
-    for block in read_git(root, "worktree", "list", "--porcelain").split("\n\n"):
-        fields = dict(ln.split(" ", 1) for ln in block.splitlines() if " " in ln)
-        if "worktree" in fields:
-            tops.add(derive_worktree_key(fields["worktree"]))
-        if fields.get("HEAD"):
+    for top, head in read_worktree_heads(root):
+        tops.add(top)
+        if head:
             try:
-                trees.add(read_git(root, "rev-parse", fields["HEAD"] + "^{tree}").strip())
+                trees.add(read_git(root, "rev-parse", head + "^{tree}").strip())
             except TagError:
                 pass
     return trees, tops
 
 
-def remove_unheld_rows(con, root, keep=()) -> None:
-    """Drop the trees no worktree's HEAD names (bar `keep`), the dirty rows of worktrees that are gone,
-    and every path, blob and `blob_parsed` row no remaining tree or dirty row holds. A tree with `tree_path`
-    rows and no `tree_built` row is read here too."""
+def remove_dead_holders(con, root, keep=()) -> set:
+    """Drop the trees no worktree's HEAD names (bar `keep`) and the dirty rows of worktrees that are gone.
+    A tree with `tree_path` rows and no `tree_built` row is read here too. -> the set of (path, blob) pairs
+    what it let go of held, which `remove_released_rows` clears (TOOL-aPrunedIndex-3 S1)."""
     trees, tops = read_worktree_trees(root)
     trees |= set(keep)
+    released: set = set()
     for (tree,) in con.execute("SELECT tree FROM tree_built UNION SELECT DISTINCT tree FROM tree_path").fetchall():
         if tree not in trees:
+            released.update(con.execute("SELECT path, blob FROM tree_path WHERE tree=?", (tree,)))
             con.execute("DELETE FROM tree_path WHERE tree=?", (tree,))
             con.execute("DELETE FROM tree_built WHERE tree=?", (tree,))
     for (wt,) in con.execute("SELECT DISTINCT worktree FROM dirty_path").fetchall():
         if wt not in tops:
+            released.update(con.execute("SELECT path, blob FROM dirty_path WHERE worktree=?", (wt,)))
             con.execute("DELETE FROM dirty_path WHERE worktree=?", (wt,))
+    return released
+
+
+def remove_released_rows(con, released) -> None:
+    """Clear the rows of the (path, blob) pairs in `released`, what a build let go of, that no remaining tree
+    or dirty row holds, and the blob and `blob_parsed` rows of those blobs that none holds at any path, at
+    every version and conf key: a sweep that costs what was released (TOOL-aPrunedIndex-3 S2)."""
+    if not released:
+        return
+    con.execute("CREATE TEMP TABLE IF NOT EXISTS released(path TEXT, blob TEXT, PRIMARY KEY(path, blob))")
+    con.execute("DELETE FROM released")
+    con.executemany("INSERT INTO released VALUES (?,?)", released)
+    # ponytail: each EXISTS's dirty half scans `dirty_path` once per pair no tree holds; it holds only the node's
+    # uncommitted edits. An index on `dirty_path(blob)` is the way past that ceiling if it grows.
+    con.execute("DELETE FROM released WHERE EXISTS (SELECT 1 FROM tree_path t WHERE t.path=released.path AND "
+                "t.blob=released.blob) OR EXISTS (SELECT 1 FROM dirty_path d WHERE d.path=released.path AND "
+                "d.blob=released.blob)")
+    con.execute("DELETE FROM path_row WHERE (path, blob) IN (SELECT path, blob FROM released)")
+    con.execute("DELETE FROM released WHERE EXISTS (SELECT 1 FROM tree_path t WHERE t.blob=released.blob) OR "
+                "EXISTS (SELECT 1 FROM dirty_path d WHERE d.blob=released.blob)")
+    for table in ("blob_row", "blob_parsed"):  # one set of blobs, one transaction: never parsed twice
+        con.execute(f"DELETE FROM {table} WHERE blob IN (SELECT blob FROM released)")
+
+
+def remove_unheld_rows(con) -> None:
+    """The full sweep, `--gc`'s alone: every path, blob and `blob_parsed` row no tree or dirty row holds,
+    the rows of an old edit, one a worktree edited again, reverted or committed over, among them."""
     con.execute("DELETE FROM path_row WHERE NOT EXISTS (SELECT 1 FROM tree_path t WHERE t.path=path_row.path "
                 "AND t.blob=path_row.blob) AND NOT EXISTS (SELECT 1 FROM dirty_path d WHERE d.path=path_row.path "
                 "AND d.blob=path_row.blob)")
@@ -985,14 +1077,30 @@ def remove_unheld_rows(con, root, keep=()) -> None:
 
 def build_overlay(root, ctx, con, stats) -> None:
     """Record this worktree's uncommitted edits to tracked files as its own `dirty_path` rows, a deleted
-    file as blob "", replacing the rows it held. Counts into `stats`."""
+    file as blob "", replacing the rows it held, and clearing none: the rows an old edit alone held wait for
+    `--gc`. Each changed file's bytes are read once, before the write lock, and keyed by their own blob, so
+    a save mid-run never files one text under another's blob; a file it cannot read refuses, naming it, and
+    bytes that are not UTF-8 are recorded with no text (TOOL-aPrunedIndex-3 S4). Counts into `stats`."""
     wt = ctx["worktree"]
+    tree_lib, _ = load_memory_tree()
     # --no-renames: a staged rename is its old path deleted and its new one added (PLAY-dOrderedCharter-70 S7)
     changed = [p for p in read_git(root, "diff", "--name-only", "--no-renames", "-z", "HEAD").split("\0") if p]
-    entries = []
+    entries, texts = [], {}
     for path in changed:
         f = pathlib.Path(root) / path
-        blob = read_git(root, "hash-object", "--", path).strip() if f.is_file() else ""
+        if not f.is_file():
+            entries.append((path, ""))
+            continue
+        try:
+            data = f.read_bytes()
+            blob = tree_lib.read_git_output(root, ["hash-object", "--stdin", "--path", path], stdin=data)
+        except OSError as exc:
+            raise TagError(f"the overlay cannot read {path}, so nothing is recorded: {exc}") from None
+        blob = blob.decode("ascii").strip()
+        try:
+            texts[blob] = data.decode("utf-8").replace("\r\n", "\n")
+        except UnicodeDecodeError:
+            texts[blob] = None
         entries.append((path, blob))
     live = [(p, b) for p, b in entries if b]
     pairs = _derive_applicable(ctx, live)
@@ -1000,53 +1108,62 @@ def build_overlay(root, ctx, con, stats) -> None:
     for path, blob, ex, _name in pairs:
         blobs.setdefault(blob, []).append((path, ex))
 
-    def read_text(want):
-        out = {}
-        for blob, path in want.items():
-            try:
-                out[blob] = (pathlib.Path(root) / path).read_bytes().decode("utf-8").replace("\r\n", "\n")
-            except (OSError, UnicodeDecodeError):
-                out[blob] = None
-        return out
-
     try:
         with con:
             con.execute("BEGIN IMMEDIATE")
             con.execute("DELETE FROM dirty_path WHERE worktree=?", (wt,))
             con.executemany("INSERT INTO dirty_path VALUES (?,?,?)", [(wt, p, b) for p, b in entries])
-            _write_parsed(con, ctx, blobs, read_text, stats)
+            _write_parsed(con, ctx, blobs, lambda _want: texts, stats)
             _write_path_rows(con, pairs, ctx["versions"], ctx["conf"])
     except sqlite3.OperationalError as exc:
         raise TagError(f"the tag index is locked or unwritable: {exc}") from None
 
 
-def read_live_versions(root, kit_rel) -> tuple[set, set, set]:
-    """(every (extractor, version) pair, every `versions` digest, every conf key) a live worktree derives:
-    each worktree `git worktree list` names, its map from its own registry and module files under `kit_rel`
-    and its key from its own conf. A worktree whose registry or a module cannot be read refuses, naming it,
-    rather than having its versions collected (PLAY-dOrderedCharter-51 S5)."""
+def read_live_versions(root, kit_rel) -> tuple[set, set, set, list]:
+    """(every (extractor, version) pair, every `versions` digest, every conf key) a live worktree derives,
+    and the worktrees skipped: each worktree `git worktree list` names, its map from its own registry and
+    module files under `kit_rel` and its key from its own conf. A worktree with no registry on disk whose
+    HEAD tree holds none either predates it and is skipped, deriving nothing (TOOL-aPrunedIndex-4). Any
+    other whose registry, a module or its conf cannot be read refuses, naming it, rather than having its
+    versions collected (PLAY-dOrderedCharter-51 S5), and so does a set no worktree yields a version to."""
     _tree_lib, id_grammar = load_memory_tree()
-    pairs, digests, keys = set(), set(), set()
-    for top in sorted(read_worktree_trees(root)[1]):
-        registry = pathlib.Path(top) / kit_rel / "namespaces.toml"
+    rel = pathlib.PurePosixPath(kit_rel, "namespaces.toml").as_posix()
+    pairs, digests, keys, skipped = set(), set(), set(), []
+    for top, head in sorted(read_worktree_heads(root)):
+        registry = pathlib.Path(top) / rel
+        conf_path = pathlib.Path(top) / id_grammar.CONF_NAME
         try:
+            # the HEAD is the listing's, read in `root`: git run in a worktree whose `.git` is gone answers
+            # with the checkout around it, and a git failure refuses, never reading as absence
+            if not os.path.lexists(registry) and not read_git(root, "ls-tree", "--full-tree", "--name-only",
+                                                               head, "--", rel).strip():
+                skipped.append(top)
+                continue
             rows = [r for r in read_namespaces(registry) if SEG_RE.fullmatch(r["ns"])]
             versions = derive_extractor_versions(rows, registry.parent)
-        except TagError as exc:
+            # `load_conf` answers the default key for a conf that is no file; one that should be there refuses
+            if not conf_path.is_file() and (os.path.lexists(conf_path) or read_git(
+                    root, "ls-tree", "--full-tree", "--name-only", head, "--", id_grammar.CONF_NAME).strip()):
+                raise TagError(f"{id_grammar.CONF_NAME} is no readable file there")
+            conf = id_grammar.load_conf(pathlib.Path(top))
+        except (TagError, OSError, UnicodeDecodeError) as exc:
             raise TagError(f"--gc: worktree {top} cannot be read, so nothing is collected: {exc}") from None
-        conf = id_grammar.load_conf(pathlib.Path(top))
         key = derive_conf_key((conf.get("MEMORY_ROOT") or "memory").strip("/"), conf.get("CHARTER") or "AGENTS.md")
         pairs |= set(versions.items())
         digests.add(derive_versions_digest(versions, key))
         keys.add(key)
-    return pairs, digests, keys
+    if not pairs:  # an empty live set would collect the whole index
+        raise TagError(f"--gc: no worktree holds {rel}, so nothing is collected")
+    return pairs, digests, keys, skipped
 
 
-def remove_dead_versions(con, root, kit_rel) -> tuple[int, int]:
+def remove_dead_versions(con, root, kit_rel) -> tuple[int, int, list]:
     """`--gc` (PLAY-dOrderedCharter-51 S5): delete the blob, path and `blob_parsed` rows of every (extractor,
-    version) pair no live worktree derives and the `tree_built` rows of every digest none does, then the
-    rows no live tree or worktree holds, as a build's sweep does. -> (rows, versions) collected."""
-    live, digests, keys = read_live_versions(root, kit_rel)
+    version) pair no live worktree derives and the `tree_built` rows of every digest none does, then lets go
+    of the dead trees and gone worktrees and sweeps the row tables whole, the rows of every old edit among
+    them, which a build leaves (TOOL-aPrunedIndex-3 S5). -> (rows, versions) collected, and the worktrees
+    skipped as predating the registry (TOOL-aPrunedIndex-4)."""
+    live, digests, keys, skipped = read_live_versions(root, kit_rel)
     rows = 0
     try:
         with con:
@@ -1062,10 +1179,11 @@ def remove_dead_versions(con, root, kit_rel) -> tuple[int, int]:
             for (d,) in con.execute("SELECT DISTINCT versions FROM tree_built").fetchall():
                 if d not in digests:
                     rows += con.execute("DELETE FROM tree_built WHERE versions=?", (d,)).rowcount
-            remove_unheld_rows(con, root)
+            remove_dead_holders(con, root)
+            remove_unheld_rows(con)
     except sqlite3.OperationalError as exc:
         raise TagError(f"the tag index is locked or unwritable: {exc}") from None
-    return rows, len(dead)
+    return rows, len(dead), skipped
 
 
 def load_view(con, root, ctx, tree=None, overlay=True) -> dict:
@@ -1097,16 +1215,23 @@ def load_view(con, root, ctx, tree=None, overlay=True) -> dict:
 
 
 #: the path rows a worktree is served: its view's paths, at its own extractor versions (PLAY-dOrderedCharter-51 S3)
-#: and under its own conf key (PLAY-dOrderedCharter-70 S8)
-VIEW_JOIN = ("FROM path_row p JOIN view_path v ON p.path=v.path AND p.blob=v.blob "
-             "JOIN view_version w ON p.extractor=w.extractor AND p.version=w.version "
+#: and under its own conf key (PLAY-dOrderedCharter-70 S8). The CROSS JOIN fixes the order: the reading worktree's
+#: versions first, then `path_row` through `path_row_version`, never a scan of every version (TOOL-aPrunedIndex-1)
+VIEW_JOIN = ("FROM view_version w CROSS JOIN path_row p ON p.extractor=w.extractor AND p.version=w.version "
+             "JOIN view_path v ON p.path=v.path AND p.blob=v.blob "
              "JOIN view_conf c ON p.conf=c.conf")
-VIEW_ROWS = "SELECT p.tag, p.path, p.line, p.kind, p.blob, p.extractor " + VIEW_JOIN
+#: the same rows for a read that names one tag or one path, which SQLite serves from that name's own index
+POINT_JOIN = ("FROM path_row p JOIN view_path v ON p.path=v.path AND p.blob=v.blob "
+              "JOIN view_version w ON p.extractor=w.extractor AND p.version=w.version "
+              "JOIN view_conf c ON p.conf=c.conf")
+_VIEW_COLUMNS = "SELECT p.tag, p.path, p.line, p.kind, p.blob, p.extractor "
+VIEW_ROWS = _VIEW_COLUMNS + VIEW_JOIN
+POINT_ROWS = _VIEW_COLUMNS + POINT_JOIN
 
 
 def read_rows(con, kinds, tag=None, like=None):
     """The served view's path rows of `kinds`, optionally of one tag or a LIKE pattern."""
-    q = VIEW_ROWS + f" WHERE p.kind IN ({','.join('?' * len(kinds))})"
+    q = (VIEW_ROWS if tag is None else POINT_ROWS) + f" WHERE p.kind IN ({','.join('?' * len(kinds))})"
     args = list(kinds)
     if tag is not None:
         q += " AND p.tag=?"
@@ -1114,7 +1239,8 @@ def read_rows(con, kinds, tag=None, like=None):
     if like is not None:
         q += " AND p.tag LIKE ?"
         args.append(like)
-    return con.execute(q + " ORDER BY p.tag, p.path, p.line", args).fetchall()
+    # `+p.tag`: the sort may not pick path_row_tag, which walks every tree's rows on a shared index.
+    return con.execute(q + " ORDER BY +p.tag, p.path, p.line", args).fetchall()
 
 
 def read_text_of(con, blob, extractor, kind, line):
@@ -1159,7 +1285,7 @@ def read_population(con, ctx, namespaces=(), words=()) -> tuple[list, list]:
     con.execute("DELETE FROM want_tag")
     con.executemany("INSERT OR IGNORE INTO want_tag VALUES (?)", [(w,) for w in words])
     conds = " OR ".join(["p.tag IN (SELECT tag FROM want_tag)"] + ["p.tag LIKE ?"] * len(namespaces))
-    rows = con.execute(VIEW_ROWS + f" WHERE p.kind='span' AND ({conds}) ORDER BY p.tag, p.path, p.line",
+    rows = con.execute(VIEW_ROWS + f" WHERE p.kind='span' AND ({conds}) ORDER BY +p.tag, p.path, p.line",
                        [f"{ns}.%" for ns in namespaces]).fetchall()
     builds = ctx["memory_root"] + "/builds/"
     graded, records = [], []
@@ -1189,7 +1315,8 @@ def read_view_file_names(con) -> set:
 
 
 def read_defined(con) -> set:
-    return {t for (t,) in con.execute(f"SELECT DISTINCT p.tag {VIEW_JOIN} "
+    # the set drops repeats: a SQL DISTINCT would answer in tag order, through every version's rows
+    return {t for (t,) in con.execute(f"SELECT p.tag {VIEW_JOIN} "
                                       "WHERE p.kind IN ('doc','section','tag','retired')")}
 
 
@@ -1285,7 +1412,8 @@ def check_retired(con, ctx, mode, base_spans, armed, base_sections=None, aliases
     under `refuse-new`, a WARN line under `warn`, silent under `allow`. -> (reds, warns, cited).
     PLAY-dOrderedCharter-29 S8, over sections: a `doc.<name>#<seg>` of `base_sections` (the compare base's
     section rows, None for no base) gone at the tip with no `[[alias]]` row is red, and a section an alias
-    row retires minted again at the tip is red, under every value."""
+    row retires minted again at the tip is red, under every value. A section row with no `#` is a record
+    heading, which a revision renames freely, and is never read as retired (TOOL-dTotalRecall-114 S26)."""
     retired = {}
     for tag, path, line, *_ in read_rows(con, ("retired",)):
         retired.setdefault(tag, (path, line))
@@ -1294,7 +1422,7 @@ def check_retired(con, ctx, mode, base_spans, armed, base_sections=None, aliases
     tip = {}
     for tag, path, line, *_ in read_rows(con, ("section",)):
         tip.setdefault(tag, (path, line))
-    for tag in sorted(set(base_sections or ()) - set(tip) - set(aliases)):
+    for tag in sorted(t for t in set(base_sections or ()) - set(tip) - set(aliases) if "#" in t):
         reds.append(f"tags: retired section · {tag} is at the compare base and gone at the tip with no [[alias]] "
                     "row: add one in aliases.toml naming where it went")
     for ref in sorted(r for r in aliases if r in tip):
@@ -1331,9 +1459,10 @@ def read_layer_kinds(path) -> dict:
 
 def check_owned(con, ctx, layers_path) -> list:
     """S14 `owned`: a tag minted in a namespace whose row's layer is a core layer, by a source sitting in
-    a kit whose descriptor's layer is an `optional` or `expansion` row, is red."""
+    a kit whose descriptor's layer is an `optional` or `expansion` row, is red. A namespace whose row reads
+    `minted = "anywhere"` is passed over: any tracked file mints its tags (TOOL-dTotalRecall-114 S26)."""
     kinds = read_layer_kinds(layers_path)
-    core_ns = {r["ns"] for r in ctx["namespaces"] if kinds.get(r["layer"]) == "core"}
+    core_ns = {r["ns"] for r in ctx["namespaces"] if kinds.get(r["layer"]) == "core" and r.get("minted") != "anywhere"}
     kit_of: dict = {}
 
     def read_kit_layer(path):
@@ -1363,9 +1492,10 @@ def check_owned(con, ctx, layers_path) -> list:
     return reds
 
 
-def derive_tag_fault(head: str, words) -> str | None:
+def derive_tag_fault(head: str, words, cap=TAG_MAX_BYTES) -> str | None:
     """S3's rule for one tag `head`, no `#<seg>`, against the registry's namespace `words`: the rule it
-    breaks, or None. The shape check and the memory index's promotion both grade through it."""
+    breaks, or None. The shape check and the memory index's promotion both grade through it. A `cap` of
+    None grades no length (TOOL-dTotalRecall-114 S26)."""
     ns, _, rest = head.partition(".")
     segs = rest.split(".") if rest else []
     bad = next((s for s in segs if not SEG_RE.fullmatch(s)), None)
@@ -1373,8 +1503,8 @@ def derive_tag_fault(head: str, words) -> str | None:
         return f"namespace '{ns}' is not registered"
     if not segs or bad is not None:
         return f"segment '{bad or ''}' is outside {SEG}"
-    if len(head.encode("utf-8")) > TAG_MAX_BYTES:
-        return f"over {TAG_MAX_BYTES} bytes ({len(head.encode('utf-8'))})"
+    if cap is not None and len(head.encode("utf-8")) > cap:
+        return f"over {cap} bytes ({len(head.encode('utf-8'))})"
     if len(segs) > 1 and segs[0] in words:  # a one-segment name's bare form is no citation (TOOL-dDeclaredLoop-18 S10)
         return f"first segment '{segs[0]}' is a namespace word"
     return None
@@ -1383,14 +1513,19 @@ def derive_tag_fault(head: str, words) -> str | None:
 def check_tag_shape(con, ctx) -> tuple[list, list]:
     """S3, the shape check, over every defining row, every unit row's selector value and every `family`
     prefix: each graded before any `#<seg>`, against the registry's words, a word outside `seg` a red
-    naming its row and never a word. -> (reds, the tags graded)."""
+    naming its row and never a word. The byte cap passes over a derived heading anchor, a `section` row whose
+    tag opens with its heading's own fold: no author spelled it, and `record show` compares the whole fold. An
+    authored or mapped section tag is still graded (TOOL-dTotalRecall-114 S26). -> (reds, the tags graded)."""
     words = {r["ns"] for r in ctx["namespaces"]}
     reds = [f"tags: {ctx['registry']} · shape · namespace row '{ns}' is outside seg, so no tag is graded "
             f"against it" for ns in ctx["malformed"]]
     graded = []
-    for tag, path, line, *_ in read_rows(con, DEFINE_KINDS + ("selector", "family")):
+    for tag, path, line, kind, blob, ex in read_rows(con, DEFINE_KINDS + ("selector", "family")):
         head = tag.split("#")[0]
         reason = derive_tag_fault(head, words)
+        if reason and kind == "section" and "#" not in tag and derive_tag_fault(head, words, None) is None:
+            fold = derive_heading_seg(read_text_of(con, blob, ex, kind, line)[1])
+            reason = None if fold and head.startswith("section." + fold) else reason
         if reason:
             reds.append(f"tags: {path}:{line} · shape · {head} · {reason}")
         graded.append(head)
@@ -1602,7 +1737,8 @@ def check_namespace_purpose(con, ctx, chain_rows) -> tuple[list, dict]:
 def check_chain_registry(root, conf, chain_rows, chain_rel) -> tuple[list, dict | None]:
     """S3 and S4 of PLAY-dOrderedCharter-22: the registry's slugs joined both ways with the design view's
     builds, and a row with no `purpose` legal only for a build of v2's `[chain]` at the design baseline,
-    printed as awaiting PM-5's review. `conf`'s DESIGN_* keys all blank is no chain to read, (reds, None);
+    printed as awaiting PM-5's review, and never where `memory.map-purpose` is `refuse`
+    (TOOL-dTotalRecall-43 S24). `conf`'s DESIGN_* keys all blank is no chain to read, (reds, None);
     a half-declared design is a TagError. -> (reds, {"rows", "builds", "awaiting": [slug]})."""
     load_memory_tree()
     import design_lib
@@ -1625,13 +1761,26 @@ def check_chain_registry(root, conf, chain_rows, chain_rel) -> tuple[list, dict 
             for s in slugs if s not in builds]
     reds += [f"tags: {chain_rel} · purpose · chain build '{b}' of the design view has no registry row"
              for b in sorted(builds - set(slugs))]
+    # TOOL-dTotalRecall-43 S24: `memory.map-purpose` drives the arm. Under `refuse` the baseline's awaiting
+    # exemption ends, so a purposeless row reds there too; where no policy kit resolves, the catalogue default
+    # `review` keeps the exemption. A refused read is the TagError of the read.
+    tree_lib, _ = load_memory_tree()
+    try:
+        value = tree_lib.read_policy_value("memory.map-purpose", root)
+    except LookupError:
+        value = "review"
+    except ValueError as exc:
+        raise TagError(f"the chain registry's purpose arm cannot read memory.map-purpose: {exc}") from None
     awaiting = []
     for row in chain_rows:
         purpose = row.get("purpose")
         if isinstance(purpose, str) and purpose.strip():
             continue
-        if row["slug"] in baseline:
+        if row["slug"] in baseline and value != "refuse":
             awaiting.append(row["slug"])
+        elif row["slug"] in baseline:
+            reds.append(f"tags: {chain_rel} · purpose · registry row '{row['slug']}' carries no purpose, and "
+                        "memory.map-purpose is refuse, which ends the baseline's awaiting exemption")
         else:
             reds.append(f"tags: {chain_rel} · purpose · registry row '{row['slug']}' carries no purpose, and no "
                         "baseline [chain] row names it")

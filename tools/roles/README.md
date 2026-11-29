@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.25 -->
+<!-- gov:kit roles@1.26 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -107,8 +107,8 @@ The checker grades that each entry names something, not that the thing exists.
 default fragment is `spawn-guard.fragment.json` beside it (TOOL-dBoundRoles-25). It holds every rule the
 hooks kit's agent limit hook ran until that hook retired, in this order: every `--only=` argument refused;
 rule 6, the rendered handoff on an `Agent` call and harness admission on a `Workflow` call; rule 8, the
-effort level; rule 7, the settings in force against the landed agent limit; then the spec-audit opt-in
-pack's presence. Each refusal opens `BLOCKED by spawn-guard:`. A declared harness is admitted only where its
+effort level; rule 7, the settings in force against the landed agent limit; rule 9, the item in flight
+(`actions.free`); then the spec-audit opt-in pack's presence. Each refusal opens `BLOCKED by spawn-guard:`. A declared harness is admitted only where its
 working-tree blob, through the repository's clean filters, is its blob at the landed revision the policy
 kit's `readLandedRevision` names: an edited harness, committed or not, waits until it lands, so the merge
 bar has read it before it runs. Every declared harness it nests through its own `workflow()` call, and every

@@ -3,8 +3,8 @@
 # (TOOL-dBoundRoles-25): every rule the hooks kit's retired agent limit hook ran, moved with its arms,
 # each retargeted at the pack and its deny prefix `BLOCKED by spawn-guard:` — rule 6, the rendered
 # handoff, with harness admission held to the landed blob (S3), rule 8, the effort level a call runs at
-# against its model's (TOOL-aGuardedEffort-1), and rule 7, the settings in force against the landed agent
-# limit, plus the readers the pack exports, its refusal of every `--only=`, and its refusal of a
+# against its model's (TOOL-aGuardedEffort-1), rule 7, the settings in force against the landed agent
+# limit, and rule 9, the item in flight (KICK-dKeptSession-8), plus the readers the pack exports, its refusal of every `--only=`, and its refusal of a
 # spec-audit call with no opt-in pack beside it (TOOL-dFairHearing-22). Every arm runs a COPY of the
 # pack beside a copy of the hooks kit's scratch-guard.js, the layout `build_pack` builds, since the pack
 # reads that file's exports. The arms over the retired hook's own copies and its frozen script views
@@ -310,7 +310,7 @@ check() { # name expected_exit json
 # TOOL-dFairHearing-16: rules 0, 2 and 5 left this hook for the review kit, and their arms went with
 # them, each keeping its label, its payload and its verdict: rule 2's to the kit's
 # check-verifier-fanout.test.sh, rule 5's to check-review-join.test.sh, rule 0's to
-# spec-audit-optin.test.sh. What stays is what the hook still judges, rules 6, 8 and 7, and the readers
+# spec-audit-optin.test.sh. What stays is what the hook still judges, rules 6, 8, 7 and 9, and the readers
 # it EXPORTS to those homes. This arm requires the hook as a module: were `main()` to run on require it
 # would read the empty stdin and exit before the line printed, and a reader missing from the exports
 # prints `undefined` in its place.
@@ -525,7 +525,7 @@ fi
 # A real repository, the hook copy beside a copy of the policy kit, as the section above builds it; its main branch
 # commits prompts.author = requesting-worker-rendered, and `pf-unset`, which GOV_DEFAULT_BRANCH names for the
 # default's rows, commits no policy file. Its settings hold the default agent limit, so rule 7 admits, and its index
-# carries no `effort`, so rule 8 adds no rule. The prompt files under memory/builds/bx/prompts/ are written as the
+# carries no `effort`, so rule 8 adds no rule. The prompt files under memory/builds/bxFix/prompts/ are written as the
 # renderer defines them, each section hashed as `roles_lib.derive_section_sha` hashes it: the prompt writer's work
 # order, a researcher's, and three builder tasks, one with no framing and two whose `### framing:job` block closes
 # with a `Framed by:` line naming the first or the second. The plants: `spawn-unframed`, denied under the default
@@ -537,7 +537,7 @@ fi
 if [ -z "$LIMPK" ] || [ -z "$ROOTDIR" ]; then
   echo "FAIL prompt framing: no policy kit beside this hooks kit, so rule 6 has no prompts.author to read"; fail=$((fail+1))
 else
-  PF="$TMP/pf"; mkdir -p "$PF/.governance" "$PF/kits/policy" "$PF/.claude" "$PF/memory/builds/bx/prompts"
+  PF="$TMP/pf"; mkdir -p "$PF/.governance" "$PF/kits/policy" "$PF/.claude" "$PF/memory/builds/bxFix/prompts"
   PF_HOOK=$(build_pack "$PF/kits")
   for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do cp "$ROOTDIR/$LIMPK/$f" "$PF/kits/policy/"; done
   printf '[prompts]\nauthor = "requesting-worker-rendered"\n' > "$PF/.governance/policy.toml"
@@ -546,11 +546,11 @@ else
 import hashlib, json, os, sys
 root, cwd, out = sys.argv[1], sys.argv[2], sys.argv[3]
 h = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()[:12]
-pre = "memory/builds/bx/prompts/"
+pre = "memory/builds/bxFix/prompts/"
 role = {r: "## Role\n\nYou are %s.\n\n" % r for r in ("gov-builder", "gov-prompt-writer", "gov-researcher")}
-opening = "## Task\n\nThis handoff is for build `bx`, unit `T-1`.\n"
+opening = "## Task\n\nThis handoff is for build `bxFix`, unit `T-1`.\n"
 def write_prompt_file(rel, r, task):
-    m = "<!-- gov:handoff role=%s build=bx unit=T-1 item=- path=%s role-sha=%s task-sha=%s -->" % (r, rel, h(role[r]), h(task))
+    m = "<!-- gov:handoff role=%s build=bxFix unit=T-1 item=- path=%s role-sha=%s task-sha=%s -->" % (r, rel, h(role[r]), h(task))
     with open(os.path.join(root, rel), "w", newline="\n", encoding="utf-8") as f:
         f.write("**Serves:** journal T-1\n\n# %s handoff - T-1\n\n%s\n\n%s%s" % (r, m, role[r], task))
     return m, h(task)
@@ -572,7 +572,7 @@ plants.update({"frame-" + k: ("gov-builder", task, "build") for k, task in {
     "two-blocks": whole + "\n### framing:job\n\nAgain.\n", "no-line": whole.replace(named, ""),
     "two-lines": whole.replace(named, named + named), "before": whole.replace(named, "").replace("\n### framing:job", "\n" + named + "### framing:job"),
     "after": whole.replace(named, "") + "\n" + named, "misspelt": framed(pw, "no-sha"),
-    "outside": framed("memory/builds/bx/spec/x.md", pw_sha), "dotdot": framed(pre + "../prompts/" + pw[len(pre):], pw_sha),
+    "outside": framed("memory/builds/bxFix/spec/x.md", pw_sha), "dotdot": framed(pre + "../prompts/" + pw[len(pre):], pw_sha),
     "no-file": framed(pre + "none.md", pw_sha), "no-marker": framed(pre + "plain.md", pw_sha),
     "two-markers": framed(pre + "twice.md", pw_sha), "other-sha": framed(pw, "0123456789ab")}.items()})
 index = {"roles": {r: {"agent": True, "role-sha": h(role[r]), "workflow": w, "writes": c} for r, w, c in (
@@ -588,13 +588,13 @@ calls["spawn-prompt-writer"] = ("gov-prompt-writer", pw_mark + "\n\n" + opening 
 for name, (r, prompt, wf) in calls.items():
     with open(os.path.join(out, name + ".json"), "w", encoding="utf-8") as f:
         json.dump({"tool_name": "Agent", "cwd": cwd, "session_id": "pf", "tool_input": {
-            "subagent_type": r, "prompt": prompt, "description": "bx · T-1 · " + wf}}, f)
+            "subagent_type": r, "prompt": prompt, "description": "bxFix · T-1 · " + wf}}, f)
 ' "$PF" "$NODEDIR/pf" "$TMP"
   ( cd "$PF" && git init -q . && git symbolic-ref HEAD refs/heads/main && git config user.email t@t.test \
       && git config user.name t && git add -A && git commit -qm framing --no-verify \
       && git update-ref refs/heads/pf-unset "$(git commit-tree "$(git mktree </dev/null)" -m 'no policy file')" )
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-unframed: a builder task with no framing:job under the default prompt-writer -> deny naming prompts.author" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" 'prompts.author is prompt-writer, so a gov-builder task carries the prompt writer'"'"'s framing'
-  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-unframed: ...naming the three-call route, --for then --framed-by" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" '--for gov-builder --build bx --unit T-1'
+  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-unframed: ...naming the three-call route, --for then --framed-by" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" '--for gov-builder --build bxFix --unit T-1'
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-framed: its Framed by: line names the prompt writer's work order and task-sha -> allow" 0 "$(cat "$TMP/spawn-framed.json")" "$PF_HOOK"
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-framed-by-researcher: its Framed by: line names a role=gov-researcher work order -> deny" 2 "$(cat "$TMP/spawn-framed-by-researcher.json")" "$PF_HOOK" 'marker names role=gov-researcher, not gov-prompt-writer'
   run_limit_call "rule6 BR4 AC3 spawn-unframed: under requesting-worker-rendered the unframed builder task -> allow" 0 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK"
@@ -608,8 +608,8 @@ for name, (r, prompt, wf) in calls.items():
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-before: the line before its block -> deny" 2 "$(cat "$TMP/frame-before.json")" "$PF_HOOK" 'line sits outside its `### framing:job` block'
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-after: the line in the block after its own -> deny" 2 "$(cat "$TMP/frame-after.json")" "$PF_HOOK" 'line sits outside its `### framing:job` block'
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-misspelt: a task-sha of no hex -> deny" 2 "$(cat "$TMP/frame-misspelt.json")" "$PF_HOOK" 'is not `Framed by: <path> task-sha=<12 hex>`'
-  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-outside: a path outside prompts/ -> deny" 2 "$(cat "$TMP/frame-outside.json")" "$PF_HOOK" 'path memory/builds/bx/spec/x.md is not a repo-relative file under builds/bx/prompts/'
-  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-dotdot: a path holding .. -> deny" 2 "$(cat "$TMP/frame-dotdot.json")" "$PF_HOOK" '/prompts/../prompts/2026-11-23-prompt-T-1-1-prompt-writer.md is not a repo-relative file under builds/bx/prompts/'
+  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-outside: a path outside prompts/ -> deny" 2 "$(cat "$TMP/frame-outside.json")" "$PF_HOOK" 'path memory/builds/bxFix/spec/x.md is not a repo-relative file under builds/bxFix/prompts/'
+  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-dotdot: a path holding .. -> deny" 2 "$(cat "$TMP/frame-dotdot.json")" "$PF_HOOK" '/prompts/../prompts/2026-11-23-prompt-T-1-1-prompt-writer.md is not a repo-relative file under builds/bxFix/prompts/'
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-no-file: a path naming no file -> deny" 2 "$(cat "$TMP/frame-no-file.json")" "$PF_HOOK" 'prompts/none.md names no file under'
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-no-marker: a file holding no marker -> deny" 2 "$(cat "$TMP/frame-no-marker.json")" "$PF_HOOK" 'prompts/plain.md holds 0 gov:handoff marker lines'
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR92 AC14 frame-two-markers: a file holding two markers -> deny" 2 "$(cat "$TMP/frame-two-markers.json")" "$PF_HOOK" 'prompts/twice.md holds 2 gov:handoff marker lines'
@@ -628,7 +628,7 @@ HOOK=$(build_pack "$TMP/rule6-hooks")
 HOREPO="$TMP/horepo"
 HO_WF=workflows
 mkdir -p "$HOREPO/.claude" "$HOREPO/.governance" "$HOREPO/sub" "$HOREPO/tools/$HO_WF" \
-  "$HOREPO/memory/builds/bx/prompts" "$HOREPO/memory/builds/bx/spec"
+  "$HOREPO/memory/builds/bxFix/prompts" "$HOREPO/memory/builds/bxFix/spec"
 HOJ="$NODEDIR/horepo"
 printf 'const s = await agent("one")\n' > "$HOREPO/tools/$HO_WF/h.js"
 printf 'const s = await agent("one")\n' > "$HOREPO/tools/$HO_WF/other.js"
@@ -657,9 +657,9 @@ HO_ROLES='{"roles":{"gov-researcher":{"agent":true,"role-sha":"'"$HO_RSHA"'","wo
 mkdir -p "$TMP/rule6-hooks/session-kickoff" "$HOREPO/cards"
 printf '%s\n' '#!/bin/bash' '[ "$1" = --card ] && [ "$2" = --path ] && [ "$3" = --session ] || exit 2' \
   'printf "%s\n" "$PWD/cards/$4.md"' > "$TMP/rule6-hooks/session-kickoff/manifest-check.sh"
-printf '## route\n- build: bx\n- unit: T-1 · spec memory/builds/bx/spec/x.md\n' > "$HOREPO/cards/ho-c1.md"
-printf '## route\n- build: bx\n- unit: T-2 · spec memory/builds/bx/spec/x.md\n' > "$HOREPO/cards/ho-c2.md"
-printf '## route\n- build: bx\n' > "$HOREPO/cards/ho-c4.md"   # the card a handed fact is cut over (TOOL-dBoundRoles-92)
+printf '## route\n- build: bxFix\n- unit: T-1 · spec memory/builds/bxFix/spec/x.md\n' > "$HOREPO/cards/ho-c1.md"
+printf '## route\n- build: bxFix\n- unit: T-2 · spec memory/builds/bxFix/spec/x.md\n' > "$HOREPO/cards/ho-c2.md"
+printf '## route\n- build: bxFix\n' > "$HOREPO/cards/ho-c4.md"   # the card a handed fact is cut over (TOOL-dBoundRoles-92)
 HO_CWD=""
 HO_PROJECT=""
 # TOOL-dBoundRoles-50 S16: spec 13 of the tree this suite runs in, the one `write_handoff` hands whole as its
@@ -679,21 +679,21 @@ import hashlib, os, sys
 root, out = sys.argv[1], sys.argv[2]
 h = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()[:12]
 role = "## Role\n\nYou research.\n\n"
-task = "## Task\n\nThis handoff is for build `bx`, unit `T-1`.\n\n### input:question\n\nWhat calls rule 4?\n"
-pre = "memory/builds/bx/prompts/"
+task = "## Task\n\nThis handoff is for build `bxFix`, unit `T-1`.\n\n### input:question\n\nWhat calls rule 4?\n"
+pre = "memory/builds/bxFix/prompts/"
 def render_marker(p, sec, r="gov-researcher", unit="T-1", item=None, r_sec=None):
     # TOOL-dBoundRoles-17: `item=` sits between `unit=` and `path=` where given; every other variant
     # keeps the six-field marker, the legacy shape the guard still admits.
     tag = " item=%s" % item if item else ""
-    return "<!-- gov:handoff role=%s build=bx unit=%s%s path=%s role-sha=%s task-sha=%s -->" % (r, unit, tag, p, h(r_sec or role), h(sec))
+    return "<!-- gov:handoff role=%s build=bxFix unit=%s%s path=%s role-sha=%s task-sha=%s -->" % (r, unit, tag, p, h(r_sec or role), h(sec))
 def write_prompt_file(rel, m, sec, r_sec=None):
     with open(os.path.join(root, rel), "w", newline="\n") as f:
         f.write("**Serves:** journal T-1\n\n# gov-researcher handoff - T-1\n\n" + m + "\n\n" + (r_sec or role) + sec)
-ok, stale, spec = pre + "2026-10-11-prompt-T-1-researcher.md", pre + "2026-10-11-prompt-T-2-researcher.md", "memory/builds/bx/spec/x.md"
+ok, stale, spec = pre + "2026-10-11-prompt-T-1-researcher.md", pre + "2026-10-11-prompt-T-2-researcher.md", "memory/builds/bxFix/spec/x.md"
 M = render_marker(ok, task)
 write_prompt_file(ok, M, task)
 # TOOL-aOrientedCast-27 - a handoff rendered with no --unit: its marker unit is `-`, its name has no unit part.
-nounit = pre + "2026-10-11-prompt-bx-researcher.md"
+nounit = pre + "2026-10-11-prompt-bxFix-researcher.md"
 MN = render_marker(nounit, task, unit="-")
 write_prompt_file(nounit, MN, task)
 write_prompt_file(stale, render_marker(stale, task), task.replace("rule 4", "rule 5"))
@@ -715,7 +715,7 @@ write_prompt_file(rerendered, MR, task, role + "One more line.\n\n")
 # spec bytes as they stand when this runs, CRLF folded, so a call after the spec moved cuts it fresh. The content
 # sits inside its fence, as the unit 38 render writes it, since TOOL-dBoundRoles-48 S3 denies a handed block
 # whose next non-blank line after its fact line opens no fence.
-fspec = "memory/builds/bx/spec/fact.md"
+fspec = "memory/builds/bxFix/spec/fact.md"
 fpath = os.path.join(root, fspec)
 if not os.path.exists(fpath):
     with open(fpath, "w", newline="\n") as f:
@@ -734,7 +734,7 @@ def read_blob(path):
     with open(path, "rb") as f:
         held = f.read().replace(b"\r\n", b"\n")
     return hashlib.sha1(b"blob %d\0" % len(held) + held).hexdigest()[:12]
-gone = "memory/builds/bx/spec/gone.md"
+gone = "memory/builds/bxFix/spec/gone.md"
 with open(os.path.join(root, gone), "w", newline="\n") as f:
     f.write("A spec line.\n")
 srcs = {"kcard": "card/ho-c4@" + read_blob(os.path.join(root, "cards", "ho-c4.md")), "kcardless": "card/ho-c8@0123456789ab",
@@ -750,7 +750,7 @@ for k, (name, src) in enumerate(srcs.items()):
 # fact line keyed to no file, then a whole marker line, handed under its own record: key inside a four-backtick
 # fence; `moved` is that handoff with the quoted marker hand-moved below the fence, `open` one whose task section
 # ends inside the fence, each re-hashed so its digest holds.
-qspec = "memory/builds/bx/spec/quoted.md"
+qspec = "memory/builds/bxFix/spec/quoted.md"
 qmark = render_marker(pre + "2026-10-11-prompt-T-1-9-researcher.md", task)
 qraw = ("```\n### input:spec\n\n<!-- gov:fact key=record:memory/builds/tFix/nothing.md@0123456789ab class=claimed -->\n"
         "```\n" + qmark + "\n").encode("utf-8")
@@ -785,7 +785,7 @@ for k, (name, sec) in enumerate(tvars.items()):
 # TOOL-dBoundRoles-58 - `tforge` a whole marker line unfenced in the question block; `tquoted` a handed spec quoting,
 # inside its fence, a `### input:question` heading and a `Framed by:` line, which open no typed block; `textra` an
 # `### input:extra` block, its fact line then an unfenced line, a handed block to TYPED_INPUTS as shipped.
-tqspec = "memory/builds/bx/spec/tquoted.md"
+tqspec = "memory/builds/bxFix/spec/tquoted.md"
 tqraw = b"### input:question\n\nFramed by: the owner\n"
 with open(os.path.join(root, tqspec), "wb") as f:
     f.write(tqraw)
@@ -803,8 +803,8 @@ tvars.update(bvars)
 # and a four-backtick line after the block, so its walk ends balanced with the quoted fact line read unfenced;
 # `fwrap` wraps the opening and the blocks in the task envelope as roles_lib.render_envelope writes it, closed by
 # `[/<path>]` naming the path of the marker; `fwrapx` closes it naming another path. Each is re-hashed.
-fxspec = "memory/builds/bx/spec/flip.md"
-fxraw = b"quoted:\n<!-- gov:fact key=record:memory/builds/bx/spec/nothing.md@0123456789ab class=decided -->\n"
+fxspec = "memory/builds/bxFix/spec/flip.md"
+fxraw = b"quoted:\n<!-- gov:fact key=record:memory/builds/bxFix/spec/nothing.md@0123456789ab class=decided -->\n"
 with open(os.path.join(root, fxspec), "wb") as f:
     f.write(fxraw)
 bar = lambda n: chr(96) * n   # a run of backticks, spelled so no literal one sits in this script
@@ -829,7 +829,7 @@ if len(sys.argv) > 3 and sys.argv[3] and os.path.isfile(sys.argv[3]):
     import re
     with open(sys.argv[3], "rb") as f:
         sraw = f.read().replace(b"\r\n", b"\n")
-    sspec = "memory/builds/bx/spec/s13.md"
+    sspec = "memory/builds/bxFix/spec/s13.md"
     with open(os.path.join(root, sspec), "wb") as f:
         f.write(sraw)
     stext = sraw.decode("utf-8")
@@ -873,10 +873,10 @@ for k, v in prompts.items():
 }
 run_spawn() { # name expected_exit subagent_type(- for none) prompt-variant needle(empty for an allow) [session prompt tool_use_id]
   # HO_CWD moves the payload cwd off $HOJ/sub; HO_PROJECT, when set, is the hook's CLAUDE_PROJECT_DIR.
-  # TOOL-aOrientedCast-27 - `description` is the name of the handoff the variant carries, `bx · T-1 ·
-  # research`, or `bx · research` for `nounit`; HO_DESC overrides it, and HO_DESC=- leaves the key out.
+  # TOOL-aOrientedCast-27 - `description` is the name of the handoff the variant carries, `bxFix · T-1 ·
+  # research`, or `bxFix · research` for `nounit`; HO_DESC overrides it, and HO_DESC=- leaves the key out.
   local payload got desc=${HO_DESC:-}
-  if [ -z "$desc" ]; then if [ "$4" = nounit ]; then desc='bx · research'; else desc='bx · T-1 · research'; fi; fi
+  if [ -z "$desc" ]; then if [ "$4" = nounit ]; then desc='bxFix · research'; else desc='bxFix · T-1 · research'; fi; fi
   payload=$("$TESTPY" -c 'import json,sys
 cwd,t,pf,s,p,u,d=sys.argv[1:8]
 ti={"prompt":open(pf,newline="").read()}
@@ -931,8 +931,8 @@ run_spawn "rule6 AC2: a type refusal names the render route" 2 Explore ok 'hando
 run_spawn "rule6 AC2: no marker refused" 2 gov-researcher none 'carries 0 gov:handoff marker lines'
 run_spawn "rule6 AC2: two markers refused" 2 gov-researcher two 'carries 2 gov:handoff marker lines'
 run_spawn "rule6 AC2: a marker role unlike the type refused" 2 gov-researcher role 'is not the subagent_type'
-run_spawn "rule6 AC2: a path holding .. refused" 2 gov-researcher dotdot 'is not a repo-relative file under builds/bx/prompts/'
-run_spawn "rule6 AC2: a path outside prompts/ refused" 2 gov-researcher spec 'is not a repo-relative file under builds/bx/prompts/'
+run_spawn "rule6 AC2: a path holding .. refused" 2 gov-researcher dotdot 'is not a repo-relative file under builds/bxFix/prompts/'
+run_spawn "rule6 AC2: a path outside prompts/ refused" 2 gov-researcher spec 'is not a repo-relative file under builds/bxFix/prompts/'
 run_spawn "rule6 AC2: a path naming no file refused" 2 gov-researcher nofile 'names no file'
 run_spawn "rule6 AC2: a section one character off refused" 2 gov-researcher off "differs from"
 run_spawn "rule6 AC2: a freeform line before the marker refused" 2 gov-researcher pre 'prompt line 1 is not the marker line'
@@ -971,12 +971,12 @@ run_harness "rule6 AC5: no harness refuses the harness call as UNARMED" 2 "{\"sc
 # checkHandoffSpawn with its description step cut out, every refusal below is admitted.
 write_roles "$HO_ROLES"
 run_spawn "rule6 OC27: the unit-less handoff with its unit-less name is admitted" 0 gov-researcher nounit ""
-HO_DESC=- run_spawn "rule6 OC27: no description refused, naming the expected name" 2 gov-researcher ok '"bx · T-1 · research"'
+HO_DESC=- run_spawn "rule6 OC27: no description refused, naming the expected name" 2 gov-researcher ok '"bxFix · T-1 · research"'
 HO_DESC=- run_spawn "rule6 OC27: ...and naming the missing one as null" 2 gov-researcher ok 'description null is not'
-HO_DESC='Fold two specs, spec three units' run_spawn "rule6 OC27: a freeform description refused" 2 gov-researcher ok '"bx · T-1 · research"'
-HO_DESC='bx · T-1 · build' run_spawn "rule6 OC27: a wrong-action description refused" 2 gov-researcher ok '"bx · T-1 · research"'
-HO_DESC='bx · T-2 · research' run_spawn "rule6 OC27: a wrong-unit description refused" 2 gov-researcher ok '"bx · T-1 · research"'
-HO_DESC='bx · - · research' run_spawn "rule6 OC27: a dash unit part on the unit-less handoff refused" 2 gov-researcher nounit '"bx · research"'
+HO_DESC='Fold two specs, spec three units' run_spawn "rule6 OC27: a freeform description refused" 2 gov-researcher ok '"bxFix · T-1 · research"'
+HO_DESC='bxFix · T-1 · build' run_spawn "rule6 OC27: a wrong-action description refused" 2 gov-researcher ok '"bxFix · T-1 · research"'
+HO_DESC='bxFix · T-2 · research' run_spawn "rule6 OC27: a wrong-unit description refused" 2 gov-researcher ok '"bxFix · T-1 · research"'
+HO_DESC='bxFix · - · research' run_spawn "rule6 OC27: a dash unit part on the unit-less handoff refused" 2 gov-researcher nounit '"bxFix · research"'
 write_roles "$("$TESTPY" -c 'import json,sys; d=json.loads(sys.argv[1]); del d["roles"]["gov-researcher"]["workflow"]; print(json.dumps(d))' "$HO_ROLES")"
 run_spawn "rule6 OC27: an index role with no workflow refused, naming the key" 2 gov-researcher ok 'declares no workflow for gov-researcher'
 # TOOL-dBoundRoles-13 AC3 — a handed fact re-cut at the spawn. The `fact` handoff hands the spec fact.md
@@ -984,8 +984,8 @@ run_spawn "rule6 OC27: an index role with no workflow refused, naming the key" 2
 # write_handoff cuts it fresh. Against checkHandoffSpawn with its fact step cut out, both refusals admit.
 write_roles "$HO_ROLES"
 run_spawn "rule6 BR13 AC3: a handoff whose handed spec is unchanged is admitted" 0 gov-researcher fact ""
-printf 'One more line.\n' >> "$HOREPO/memory/builds/bx/spec/fact.md"
-run_spawn "rule6 BR13 AC3: the spec moved after rendering refused, naming its record: key" 2 gov-researcher fact "fact: record:memory/builds/bx/spec/fact.md@"
+printf 'One more line.\n' >> "$HOREPO/memory/builds/bxFix/spec/fact.md"
+run_spawn "rule6 BR13 AC3: the spec moved after rendering refused, naming its record: key" 2 gov-researcher fact "fact: record:memory/builds/bxFix/spec/fact.md@"
 run_spawn "rule6 BR13 AC3: ...and naming the re-render that cuts it fresh" 2 gov-researcher fact "re-render the handoff, which cuts it fresh"
 write_handoff
 run_spawn "rule6 BR13 AC3: ...and the handoff re-rendered after the move admitted" 0 gov-researcher fact ""
@@ -994,14 +994,14 @@ run_spawn "rule6 BR13 AC3: ...and the handoff re-rendered after the move admitte
 # Against checkFactKeys with the card branch cut the first row is refused; with the escape branch, or one test of
 # it, cut, a row reads another text; with a missing source read as held, the last is admitted.
 run_spawn "rule6 BR92 AC15: a card fact whose card is unchanged is admitted" 0 gov-researcher kcard ""
-printf -- '- unit: T-1 · spec memory/builds/bx/spec/x.md\n' >> "$HOREPO/cards/ho-c4.md"
+printf -- '- unit: T-1 · spec memory/builds/bxFix/spec/x.md\n' >> "$HOREPO/cards/ho-c4.md"
 run_spawn "rule6 BR92 AC15: ...and refused once the card moved, naming its key" 2 gov-researcher kcard "fact: record:card/ho-c4@"
 run_spawn "rule6 BR92 AC15: a card fact whose session has no card refused, naming what the source reads" 2 gov-researcher kcardless "and its source now reads nothing, "
 run_spawn "rule6 BR92 AC15: a key holding .. under a slash refused" 2 gov-researcher kslash "reads nothing: the key names no path inside the checkout"
 run_spawn "rule6 BR92 AC15: ...and under a backslash" 2 gov-researcher kback "reads nothing: the key names no path inside the checkout"
 run_spawn "rule6 BR92 AC15: a leading-slash key refused" 2 gov-researcher kroot "reads nothing: the key names no path inside the checkout"
 run_spawn "rule6 BR92 AC15: a drive-letter key refused" 2 gov-researcher kdrive "reads nothing: the key names no path inside the checkout"
-rm -f "$HOREPO/memory/builds/bx/spec/gone.md"
+rm -f "$HOREPO/memory/builds/bxFix/spec/gone.md"
 run_spawn "rule6 BR92 AC15: a source removed after the render refused" 2 gov-researcher kgone "reads nothing: no file is there"
 write_handoff
 # TOOL-dBoundRoles-38 AC3 AC4 - handed content fenced. The `fenced` handoff's spec quotes a fact line keyed to no
@@ -1164,7 +1164,7 @@ run_effort() { # name expected_exit tool transcript(- for none) extra-json needl
 cwd,tool,tp,extra,pf,h,roles,kind=sys.argv[1:9]
 extra=json.loads(extra)
 if tool=="Agent":
-    ti={"subagent_type":kind,"description":"bx · T-1 · research","prompt":open(pf,newline="").read()}
+    ti={"subagent_type":kind,"description":"bxFix · T-1 · research","prompt":open(pf,newline="").read()}
     ti.update(extra)
 else:
     ti={"scriptPath":h,"args":{"roles":json.loads(roles)}}
@@ -1431,6 +1431,36 @@ json.dump(i, open(p, "w", encoding="utf-8"))' "$LB/.claude/roles.json" "$LBW" "$
   run_adopter_call "BR25 AC6 ...and a CRLF checkout of the same LF blob is admitted, through the clean filter" 0
 fi
 
+# ---- rule 9: a spawn belongs to the item in flight (KICK-dKeptSession-8 AC5) ----------------------
+# The hooks kit's actions-free.fixture.sh builds a scratch repository holding copies of its scratch-guard.js
+# and of this pack, a card file whose ## pointers the case writes, stubs of the policy reader and the kickoff
+# checker and settings rule 7 admits, and pipes one Agent payload to the pack, printing
+# `<case> · <value> · Agent · exit <code> · <stderr>`. Staged against a pack with no
+# rule 9, the spawn-none row exits 0 and reds. WHAT THIS DOES NOT CHECK: a Workflow payload, which the
+# same rule judges through the same call, and the real policy reader. The item-skipped row
+# (KICK-dKeptSession-43 AC4) reads the card engine's `item — skipped: <why> · at <sha8>` line: staged
+# against KICK-dKeptSession-8's arm, which throws on it as malformed, it exits 2 and reds.
+for ac9_p in spawn-none spawn-item item-skipped; do
+  ac9_line=$(bash "$ROOTDIR/$SG_DIR/actions-free.fixture.sh" --plant "$ac9_p" --spawn-guard "$KIT_HOOK" 2>&1 | grep -F -- "$ac9_p · read-only-probes · Agent · " | head -n 1)
+  case $ac9_p in
+    spawn-none) case $ac9_line in
+        *' · exit 2 · BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this Agent call — actions.free (read-only-probes) refuses this Agent spawn'*'item — none'*)
+          echo "ok   rule9 AC5: a spawn at item none under read-only-probes is refused, naming actions.free and the class spawn"; pass=$((pass+1)) ;;
+        *) echo "FAIL rule9 AC5: a spawn at item none under read-only-probes is refused: ${ac9_line:-no line}"; fail=$((fail+1)) ;;
+      esac ;;
+    spawn-item) case $ac9_line in
+        *' · exit 0 · '*actions.free*|'') echo "FAIL rule9 AC5: a spawn inside the item in flight passes with no actions.free line: ${ac9_line:-no line}"; fail=$((fail+1)) ;;
+        *' · exit 0 · '*) echo "ok   rule9 AC5: a spawn inside the item in flight passes with no actions.free line"; pass=$((pass+1)) ;;
+        *) echo "FAIL rule9 AC5: a spawn inside the item in flight passes with no actions.free line: $ac9_line"; fail=$((fail+1)) ;;
+      esac ;;
+    item-skipped) case $ac9_line in
+        *' · exit 0 · spawn-guard: rule 9 unarmed — item pointer skipped: no loop kit position.py resolves in this tree'*)
+          echo "ok   rule9 KICK-dKeptSession-43 AC4: a spawn at a skipped item pointer admits with the unarmed line"; pass=$((pass+1)) ;;
+        *) echo "FAIL rule9 KICK-dKeptSession-43 AC4: a spawn at a skipped item pointer admits with the unarmed line: ${ac9_line:-no line}"; fail=$((fail+1)) ;;
+      esac ;;
+  esac
+done
+
 n=$((pass+fail))
 # 187 (TOOL-dBoundRoles-43), the base: that unit owed the suite a floor and pinned none, so TOOL-dBoundRoles-62
 # counted it, every assertion but those of the terms below. A shrink-only pin on the EXECUTED count: an arm stranded
@@ -1443,8 +1473,10 @@ n=$((pass+fail))
 # +6 for the entry guard, the check order, the one block reader and the derived exemption (TOOL-dBoundRoles-58).
 # +8 for the nested harnesses held to their landed blobs, one per row (TOOL-dBoundRoles-88).
 # +20 for the twelve framing refusals and the eight rows of the other fact sources (TOOL-dBoundRoles-92).
+# +3 for rule 9's three rows over the hooks kit's actions.free fixture (KICK-dKeptSession-8, KICK-dKeptSession-43),
+# carried from the retired hook's suite at dBoundRoles' merge of origin/main.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=222
+FLOOR_ASSERTIONS=225
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL $pass assertions passed against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

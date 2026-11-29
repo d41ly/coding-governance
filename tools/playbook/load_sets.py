@@ -72,6 +72,41 @@ import re
 import subprocess
 import sys
 import tomllib
+import contextlib
+import shutil
+import tempfile
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
 
 sys.dont_write_bytecode = True
 
@@ -571,7 +606,7 @@ def build_plant_tree(top, plant) -> tuple[pathlib.Path, pathlib.Path]:
              + (derive_fixture_row(ns, "fixture_tags:extract_declared", "selects") if ns else ""),
              ".memory-tree.conf": 'MEMORY_ROOT=memory\nCHARTER="AGENTS.md"\n',
              "AGENTS.md": "x" * (PLANT_CHARTER_BYTES - 1 if plant == "charter-over" else 10) + "\n",
-             "memory/builds/bx/README.md": "# bx\n"}
+             "memory/builds/bxFix/README.md": "# bxFix\n"}
     if units:
         files[iu.derive_tool_rel("kitx", iu.MANIFEST)] = PLANT_UNITS[units]
     if plant == "charter-over":
@@ -650,11 +685,11 @@ def run_plant(plant, extra) -> int:
         if rc == 1:
             from policy_value import resolve_kit_dir
             handoff = resolve_kit_dir("roles", "handoff.py", KIT_DIR) / "handoff.py"
-            p = subprocess.run([sys.executable, str(handoff), "render", "--role", "gov-builder", "--build", "bx",
-                                "--unit", "PLAY-bx-1", "--input", "spec=AGENTS.md"], cwd=str(root),
+            p = subprocess.run([sys.executable, str(handoff), "render", "--role", "gov-builder", "--build", "bxFix",
+                                "--unit", "PLAY-bxFix-1", "--input", "spec=AGENTS.md"], cwd=str(root),
                                capture_output=True, text=True, encoding="utf-8", errors="replace",
                                stdin=subprocess.DEVNULL, timeout=120)
-            prompts = list((root / "memory" / "builds" / "bx" / "prompts").glob("*.md"))
+            prompts = list((root / "memory" / "builds" / "bxFix" / "prompts").glob("*.md"))
             said = (p.stderr.strip().splitlines() or ["(nothing)"])[0]
             print(f"handoff: exit {p.returncode} · {said}")
             print("handoff: WROTE a prompt file" if prompts else "handoff: no prompt file written")
@@ -662,10 +697,7 @@ def run_plant(plant, extra) -> int:
                 return 3
         return rc
     finally:
-        def remove_readonly(fn, path, _exc):
-            os.chmod(path, stat.S_IWRITE)
-            fn(path)
-        shutil.rmtree(top, onerror=remove_readonly)
+        remove_tree(top)
 
 
 def main(argv=None) -> int:
