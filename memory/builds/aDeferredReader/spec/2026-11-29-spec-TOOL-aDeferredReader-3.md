@@ -1,12 +1,14 @@
 # TOOL-aDeferredReader-3 — reader coverage follows a key passed by a JS module constant, a Python name bound to a literal or a joined literal, or a `for` over a tuple of literals
 
-**Status:** INPROGRESS · rev-1 · 2026-11-29 · node a · Tier-2 · base 115895f7 · streams tooling · order 3
+**Status:** CLOSED · rev-1 · 2026-11-29 · node a · Tier-2 · base 115895f7 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-29-build-TOOL-aDeferredReader-3-1-acceptance-ledger.md](../build/2026-11-29-build-TOOL-aDeferredReader-3-1-acceptance-ledger.md) | journal | — |
 | [2026-11-29-prompt-TOOL-aDeferredReader-3-1-spec-writer.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-3-1-spec-writer.md) | log | — |
+| [2026-11-29-prompt-TOOL-aDeferredReader-3-2-builder.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-3-2-builder.md) | log | — |
 | [2026-11-29-prompt-TOOL-aDeferredReader-3-brief.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-3-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
