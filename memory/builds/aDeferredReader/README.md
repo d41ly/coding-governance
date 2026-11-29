@@ -50,10 +50,10 @@ ids TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 TOOL-aDeferredReader-3
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | CLOSED | rev-6 | 2026-11-28 |
-| [TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails](spec/2026-11-28-spec-TOOL-aDeferredReader-2.md) | 2 | 1 | INPROGRESS | rev-2 | 2026-11-29 |
+| [TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails](spec/2026-11-28-spec-TOOL-aDeferredReader-2.md) | 2 | 1 | INPROGRESS | rev-3 | 2026-11-29 |
 <!-- /gen:build-units -->
 
-Records: 28 bound to this build, across 4 record folder(s).
+Records: 29 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,7 +82,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-29-prompt-TOOL-aDeferredReader-2-revision-2.md`, `2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md` and 21 more under prompts/ |
+| briefs | `2026-11-29-prompt-TOOL-aDeferredReader-2-revision-2.md`, `2026-11-29-prompt-TOOL-aDeferredReader-2-1-spec-writer.md` and 22 more under prompts/ |
 | reviews | `2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2.md` (CLEAN WITH FIXES), `2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | logs | `2026-11-29-build-TOOL-aDeferredReader-1-agent-ledger.md`, `2026-11-28-build-TOOL-aDeferredReader-2-1-acceptance-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/aDeferredReader/card` |

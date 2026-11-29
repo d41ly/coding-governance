@@ -1,6 +1,6 @@
 # TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails
 
-**Status:** INPROGRESS · rev-2 · 2026-11-29 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 2 · ratified 2026-11-28
+**Status:** INPROGRESS · rev-3 · 2026-11-29 · node a · Tier-1 · base 9dcc07a9 · streams tooling · order 2 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,7 @@
 | [2026-11-28-prompt-TOOL-aDeferredReader-2-3-builder.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-3-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-2-brief.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-brief.md) | research | — |
 | [2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-2-revision.md) | research | — |
+| [2026-11-29-prompt-TOOL-aDeferredReader-2-1-spec-writer.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-2-1-spec-writer.md) | log | — |
 | [2026-11-29-prompt-TOOL-aDeferredReader-2-revision-2.md](../prompts/2026-11-29-prompt-TOOL-aDeferredReader-2-revision-2.md) | research | — |
 | [2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2.md](../reviews/2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2.md) | diff-review | — |
 
@@ -24,8 +25,17 @@ Close items M1, M2, M3 and L1 of `2026-11-28-review-TOOL-aDeferredReader-1-diff-
 with the class-level fix its skeptic judged and the left-shift it names. The reader-coverage fixture
 runners put `sys.modules` and `sys.path` back after every sub-case, and a new fixture arm fails a case
 that leaves a memory-tree module bound outside the real kit. TOOL-aDeferredReader-1's AC1 is
-re-observed with both checkers on one HEAD. `RC_DEFERRED` gains one sub-case per carrier rule and one
-for the multi-carrier line, each seen red when its rule is dropped. Two bug classes gain the rules.
+re-observed with both checkers reading one pinned repository, on the lines derived from it.
+`RC_DEFERRED` gains one sub-case per carrier rule and one for the multi-carrier line, each seen red
+when its rule is dropped. Two bug classes gain the rules.
+
+Rev-3 folds in items H1, M1, L1 and L3 of `2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2`,
+each with the fix its skeptic judged sound. AC5 excludes the `arm_summaries` line, which the base
+checker derives from its own checkout, and names the pinned clone its run needs. AC3 names what its
+probe prints with the hold removed from `run_reader_carried`. S6's fix rule stops offering the
+built-repository pointer as a full remedy, and S4 drops a stale docstring clause. Item L2 is the
+acceptance ledger's AC2 bullet, which the main loop owns and corrects. The unit closes
+again only after AC3 and AC5 are re-observed as rev-3 states them.
 
 The tier is Tier-1 by `memory/guides/SESSION-KICKOFF.md`'s tier rule: the unit changes fixture code,
 kit prose and two bug-class records. It changes no live arm's verdict, no kit contract, no template
@@ -59,7 +69,10 @@ rule and no second kit.
 - **S4** — The module docstring's `reader-coverage-deferred` paragraph
   (`tools/policy/check_policy.py@15146fe3:159`) names the plant and the exact-line judge. The
   docstrings of the six runners name the hold. `run_fixture`'s docstring names the module-state arm.
-  Observed by AC6.
+  `run_reader_deferred`'s docstring opens by saying a disposed sub-case prints the disposition
+  naming the carriers its `RC_DEFERRED` entry lists. That replaces the clause "naming unit 2's spec"
+  (`tools/policy/check_policy.py@24351f3a:4426`), which `carriers-both-deferred` contradicts. The
+  later sentence on the order the fixture spells stays as it is. Observed by AC6.
 - **S5** — The deferred-disposition paragraph of `tools/policy/README.md`
   (`tools/policy/README.md@78af5b58:660`) names, for each carrier rule it restates, the
   `reader-coverage-deferred` sub-case that reds without that rule, and names
@@ -67,10 +80,19 @@ rule and no second kit.
   by AC6.
 - **S6** — Two bug-class records gain their rules:
   - `memory/gotchas/criterion-asserts-what-its-own-command-cannot-show.md` gains a symptom bullet, a
-    `## Where it bit` paragraph and a fix paragraph. A criterion comparing a base run with a built run
-    names what each run resolves HEAD to, or runs both checkers against one HEAD. Its `description`
-    gains the form. Its `Eight ways` count is cut, not raised, because a typed count beside the
-    list it counts is what `[derive]` refuses.
+    `## Where it bit` paragraph and a fix paragraph. Its `description` gains the form. Its
+    `Eight ways` count is cut, not raised, because a typed count beside the list it counts is what
+    `[derive]` refuses. The fix paragraph (`@5873f025:160`) says these things:
+    - A criterion comparing a base run with a built run names what each run resolves HEAD to.
+    - Pointing the base checker at the built repository fixes only the lines derived from the
+      repository.
+    - A line derived from the kit root, such as `arm_summaries`' compare base
+      (`tools/policy/check_policy.py@24351f3a:510`), still resolves the checker's own checkout.
+    - The criterion excludes such a line by name, or runs both checkers from one checkout.
+
+    The `## Where it bit` paragraph (`@5873f025:118`) ends by recording that
+    `TOOL-aDeferredReader-2`'s re-observation tripped its `arm_summaries` red-when, and that rev-3
+    of its spec excluded the line. The paragraph spells the words "red-when tripped".
   - `memory/gotchas/rule-stated-with-no-check-that-fails.md` gains a `## Where it bit` paragraph and
     two fix bullets. Each rule a help page states for a check names the fixture sub-case that reds
     without that rule. A documented output order has a sub-case of at least two items, seen red
@@ -95,7 +117,11 @@ rule and no second kit.
 - `tools/loop/position.py` and `tools/memory-tree/routed_commits.py`.
 - The `kit-root-threaded` bypass in a full run, which TOOL-aDeferredReader-1 §3 hands to a follow-up.
   S1 restores state after each sub-case. It does not change what a sub-case imports from before it
-  runs.
+  runs. Threading `repo` into `arm_summaries`' compare base is the same follow-up, so AC5 excludes
+  that line rather than making it equal.
+- The left-shift record checks closing review round 2 proposes under `memory hygiene`. Each is a
+  new gate.
+- The dBoundRoles keys the landing tree still finds, which are TOOL-aDeferredReader-3's.
 - Revising TOOL-aDeferredReader-1's spec or ledger. S7's observation is this unit's.
 - A gate refusing a ledger line that records a tripped red-when beside a pass. The review's M2 names
   it, but the brief's item 2 does not, and it is a new gate.
@@ -305,9 +331,16 @@ scratch directory outside the repository.
 - **AC3** — The probe in the first fenced block below runs `run_reader_carried`,
   `run_reader_deferred` and `run_reader_coverage` in one process. It prints `import state: equal`
   and three `wrong 0` lines.
-  Red when: `held = read_import_state()` and its `close()` are removed from `run_reader_carried`, so
-  the probe prints `import state: differs` and names `tree_lib` and `id_grammar`. The same removal from
-  `run_reader_coverage` names `design_lib`.
+  Red when: `held = read_import_state()` and its `close()` are removed from `run_reader_coverage`, so
+  the probe prints `import state: differs` and names `design_lib`. Or the same removal is made from
+  `run_reader_carried` instead. That leaves `tree_lib` bound to the carried repository's removed kit
+  copy, and the probe prints no `import state:` line. It exits non-zero with a traceback through
+  `run_reader_coverage` and `build_reader_coverage_repo`, ending in `FileNotFoundError` naming a
+  `tools/memory-tree/tree_lib.py` under a removed `pol-` temp directory. The copy reads
+  `load_tree_lib().__file__` (`tools/policy/check_policy.py@24351f3a:4155`) and
+  `shutil.copyfile` raises (`:4158`). `run_reader_coverage` catches only
+  `subprocess.CalledProcessError` and `policy.Refusal` (`:4182`, `:4185`), so the error ends the probe. AC4
+  observes the same removal in the module-state arm's words.
   cost: about 12 minutes, the three cases' lone times summed.
 - **AC4** — `python tools/policy/check_policy.py --fixture reader-coverage-carried > $S/carried.out`
   exits 0. `grep "^policy-fixture: module-state · " $S/carried.out` prints one line,
@@ -319,15 +352,35 @@ scratch directory outside the repository.
   runner's `finally`, the line ends `, outside <lib>` instead.
   cost: about 4 minutes a run, three runs.
 - **AC5** — The second fenced block below re-observes TOOL-aDeferredReader-1 AC1 with both checkers
-  on one HEAD. First, `git diff --quiet 9dcc07a99 HEAD -- tools/policy/catalogue.toml tools/policy/unscanned-readers.txt tools/memory-tree/`
+  reading one pinned repository. First, `git diff --quiet 9dcc07a99 HEAD -- tools/policy/catalogue.toml tools/policy/unscanned-readers.txt tools/memory-tree/`
   exits 0, so the base checker reads the same catalogue, list and memory-tree kit as the built one.
-  Both runs read the built worktree's repository, so both resolve HEAD to the built commit of this
-  unit, the sha `git rev-parse HEAD` prints. Both resolve the compare base the same way: the
-  merge-base of HEAD and `origin/main`, or `origin/main`'s tip where HEAD is that tip.
 
-  The two `arm_summaries` lines are byte-equal. That is the HEAD liveness: in TOOL-aDeferredReader-1's
-  ledger they differed because the runs resolved different HEADs. The built run exits 0. The
-  `diff` of the two filtered files prints exactly four `<` lines and four `>` lines:
+  The run needs a pin. The live `origin/main` has moved past `9dcc07a99`, which is what moved the
+  first rev-2 run's output: the ledger's AC5 bullet records 13 findings at `03ef4e6c0`. So the block
+  makes `$S/pin`, a `git clone --shared` of the built commit, and sets its `origin/main` to
+  `9dcc07a99` and its `origin/HEAD` to name `origin/main`. `derive_landed_revision` reads
+  `refs/remotes/<remote>/<branch>`, the branch `origin/HEAD` names
+  (`tools/policy/policy.py@24351f3a:522`), so without the `origin/HEAD` line a clone of this
+  worktree reads its branch instead. `$S/base` is a worktree of `$S/pin` at `9dcc07a99`, so it
+  shares those refs. Both checkers read `$S/pin` as their repository. The block clears
+  `GOV_REMOTE` and `GOV_DEFAULT_BRANCH`, which would move the remote and the branch
+  (`tools/policy/policy.py#resolve_remote`). It reads only committed state.
+
+  Every line this criterion compares is derived from `$S/pin`. In both runs HEAD resolves to the
+  built commit, the sha the block's `built` field prints, and the landed revision to `9dcc07a99`.
+  The other inputs `check_reader_coverage` reads from the kit root are the three the `inputs equal`
+  diff pins.
+
+  The `arm_summaries` line is excluded. It is derived from the kit root: `arm_summaries` calls
+  `policy.resolve_compare_base(kit)` (`tools/policy/check_policy.py@24351f3a:510`), so the base
+  checker resolves its own checkout `$S/base`, whose HEAD is `9dcc07a99`. It prints
+  `(origin/main tip)` where the built run prints `(merge-base of HEAD and origin/main)`. A probe
+  calling `policy.resolve_compare_base` and `policy.derive_landed_revision` in such a clone
+  printed exactly that split, with both landed revisions `9dcc07a99` (PINNED, 2026-11-29). The
+  line is left to the `kit-root-threaded` follow-up §3 names.
+
+  The base run exits 1 and the built run exits 0. The `diff` of the two filtered files prints
+  exactly four `<` lines and four `>` lines:
   - `<`: `policy-check: arm_reader_coverage · 3 finding(s) · ` and its rest, and the three
     `  reader coverage: <key> (owner dTotalRecall, landed at <rev8>) has no reader` lines for
     `help.atlas`, `memory.map-budget` and `memory.map-overflow`;
@@ -337,10 +390,12 @@ scratch directory outside the repository.
     then `policy-check: arm_reader_coverage · 0 finding(s) · ` with the same rest as the `<` line.
 
   This compares only the `reader coverage` lines and the `arm_reader_coverage · ` line. It does not
-  check that any other line of the two runs is equal.
-  Red when: the `arm_summaries` lines differ, so the runs did not share a HEAD; a fifth line moves on
-  either side; a path is not the key's carrier; or the built run exits non-zero.
-  fixture: the live tree. The keys and their carriers are PINNED by
+  check that any other line of the two runs is equal, the `arm_summaries` line among them.
+  Red when: the block's `origin/main` field prints a sha other than `9dcc07a99`'s, or its `pinned`
+  field differs from its `built` field, so the runs read an unpinned repository; a fifth line moves
+  on either side; a path is not the key's carrier; the base run exits 0; or the built run exits
+  non-zero.
+  fixture: the built commit in a pinned clone. The keys and their carriers are PINNED by
   `grep -rn "node:policy-key\." memory/builds/dTotalRecall/spec/` (2026-11-28).
   cost: two full checker runs. The brief records the `policy check` leg over its 120 s ceiling on
   this host.
@@ -354,8 +409,14 @@ scratch directory outside the repository.
   prints two lines under `## The fix`. `python tools/memory-tree/gotchas.py --check` exits 0.
   `grep -n "read_import_state\|module-state" tools/policy/check_policy.py` names the module
   docstring, the six runners and `run_fixture`.
+  `grep -n "kit root\|kit-root" memory/gotchas/criterion-asserts-what-its-own-command-cannot-show.md`
+  prints a line under `## The fix`, and `grep -n "red-when tripped"` over the same file prints a line
+  under `## Where it bit`. `grep -c "naming unit 2's spec" tools/policy/check_policy.py` prints `0`,
+  and `grep -n "carriers its .RC_DEFERRED. entry lists" tools/policy/check_policy.py` prints one
+  line inside `run_reader_deferred`'s docstring.
   Red when: a rule lands only in `## Where it bit`; the index is stale after a `description` or
-  anchor change; or a docstring is not updated.
+  anchor change; a docstring is not updated; or the fix paragraph still offers the base checker
+  pointed at the built repository as the whole remedy.
 - **AC7** — `grep -c '"id": "read_import_state"' memory/map/generated/symbols.json` prints `1`. So do
   the same greps for `read_kit_modules` and `check_module_state`.
   Red when: the map is not regenerated, which the pre-commit freshness test also refuses.
@@ -380,16 +441,22 @@ print("import state:", "equal" if same else f"differs: {moved}, path equal {sys.
 The AC5 commands, run from the built worktree's root:
 
 ```bash
+unset GOV_REMOTE GOV_DEFAULT_BRANCH
 git diff --quiet 9dcc07a99 HEAD -- tools/policy/catalogue.toml tools/policy/unscanned-readers.txt tools/memory-tree/; echo "inputs equal=$?"
-git rev-parse HEAD
-git worktree add --detach "$S/base" 9dcc07a99
+git clone -q --shared --no-checkout . "$S/pin"
+git -C "$S/pin" checkout -q --detach "$(git rev-parse HEAD)"
+git -C "$S/pin" update-ref refs/remotes/origin/main 9dcc07a99
+git -C "$S/pin" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+git -C "$S/pin" worktree add -q --detach "$S/base" 9dcc07a99
+echo "built $(git rev-parse HEAD) pinned $(git -C "$S/pin" rev-parse HEAD) origin/main $(git -C "$S/pin" rev-parse origin/main)"
+cd "$S/pin"
 python "$S/base/tools/policy/check_policy.py" --repo . > "$S/base.out"; echo "base exit=$?"
 python tools/policy/check_policy.py > "$S/built.out"; echo "built exit=$?"
-diff <(grep "^policy-check: arm_summaries · " "$S/base.out") <(grep "^policy-check: arm_summaries · " "$S/built.out"); echo "summaries diff=$?"
 grep -E "reader coverage|arm_reader_coverage · " "$S/base.out" > "$S/base.rc"
 grep -E "reader coverage|arm_reader_coverage · " "$S/built.out" > "$S/built.rc"
 diff "$S/base.rc" "$S/built.rc"
-git worktree remove "$S/base"
+cd - > /dev/null
+rm -rf "$S/base" "$S/pin"
 ```
 
 ## 6. Gates
@@ -429,6 +496,15 @@ New arm: tools/policy/check_policy.py · covers AC4 · the module-state arm, red
   `2026-11-28-prompt-TOOL-aDeferredReader-2-revision`, so the header gains its `ratified` pointer.
   S5 and §3 cite the fork as §7 F1, the section it sits in, where rev-1 wrote §8. No other text
   changes.
+- rev-3 · 2026-11-29 · §1 · S4 · S6 · §3 · AC3 · AC5 · AC6 · The round-2 fix pass folds in H1, M1,
+  L1 and L3 of `2026-11-29-review-TOOL-aDeferredReader-2-diff-review-round2`. AC5 excludes the
+  `arm_summaries` line by name, as derived from the kit root and left to the `kit-root-threaded`
+  follow-up, and runs in a `--shared` clone with `origin/main` pinned to `9dcc07a99`. Its first
+  red-when and its one-HEAD sentence are restated to match. AC3's red-when for `run_reader_carried`
+  names the `FileNotFoundError` the probe dies with. S6's fix paragraph and `## Where it bit`
+  paragraph are restated as H1 asks, and S4 replaces the stale clause of `run_reader_deferred`'s
+  docstring. AC6 gains the greps for both. §1 and §3 record the fold and its non-goals. L2 is the
+  ledger's, the main loop's to correct, so no text here moves for it.
 
 ## 9. Reuse audit
 
@@ -449,5 +525,9 @@ selected `staged-break-substitutes-a-synthetic-value` and `fixture-passes-by-fin
 breaks edit the shipped code, and each sub-case's break is what shows its plant reaches the rule.
 Recall returned TOOL-dTotalRecall-59 and TOOL-dPolishedVitrine-9 beside this build's own records, and
 neither argues against the design.
+
+Rev-3 extends the same seams and mints nothing. AC5's pin reuses the `--shared` scratch-clone
+recipe the acceptance ledger's AC5 bullet records, and the fixes reuse the review record's file and
+line for each item.
 
 Recall terms used: `--terms "sys.modules eviction kit copy fixture sub-case restore leak HEAD base built criterion seen red carrier"`
