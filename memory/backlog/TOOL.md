@@ -388,8 +388,12 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-37](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite verdict-epoch self-test red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-38](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg instruction render (one renderer of record) flaked… |
 | [TOOL-aTetheredBrood-39](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg playbook render wiring flaked 2 in its last 10… |
-| [TOOL-aTetheredBrood-44](../builds/aTetheredBrood/BACKLOG.md) | SPECCED | LOW | TOOL-aTetheredBrood-46 | 2026-11-30 | THE LEAK SHAPES LEG FLAKES ON ITS OWN POOL. Every shape waits a fixed… |
 | [TOOL-aTetheredBrood-45](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | STOPPING A BACKGROUND BAR LEAVES ITS TREE. The harness's stop of a… |
+| [TOOL-aTetheredBrood-47](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | held flaky leg: leg leak shapes (every leftover ends within its bound)… |
+| [TOOL-aTetheredBrood-48](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | THE TIMEOUT SHAPES LOSE THEIR SIGNAL ON MSYS UNDER LOAD.… |
+| [TOOL-aTetheredBrood-49](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-30 | THE LIVE BACKGROUND CALL CASE LOSES ITS PLANT. After add_protected cuts… |
+| [TOOL-aTetheredBrood-50](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-30 | THE PLANTED-COUNTS TRUTH CASE COUNTS ANOTHER SESSION'S PROCESS. The… |
+| [TOOL-aTetheredBrood-51](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | THE KICKOFF CARD LOSES ITS ROUTE WHEN THE DIRTY COUNT MOVES. The card's… |
 | [TOOL-aTetheredConvoy-1](../builds/aTetheredConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-17 | the playbook template reached origin/main carrying UNRESOLVED conflict… |
 | [TOOL-aTetheredScratch-3](../builds/aTetheredScratch/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | tools/memory-recall/selftest.py leaves 2 EMPTY tmp.* dirs per run that… |
 | [TOOL-aTetheredScratch-4](../builds/aTetheredScratch/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | A TEST FIXTURE COMMITTED INTO THE LIVE REPO. Two commits authored t… |

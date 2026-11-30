@@ -1,11 +1,12 @@
 # TOOL-aTetheredBrood-46 — the leak shapes leg waits to a deadline, so the full bar's load cannot red it
 
-**Status:** SPECCED · rev-3 · 2026-11-30 · node a · Tier-1 · base 35aee6b9 · streams tooling · order 19 · closes TOOL-aTetheredBrood-44 · ratified 2026-11-30
+**Status:** CLOSED · rev-3 · 2026-11-30 · node a · Tier-1 · base 35aee6b9 · streams tooling · order 19 · closes TOOL-aTetheredBrood-44 · ratified 2026-11-30
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-30-build-TOOL-aTetheredBrood-46-1-acceptance-ledger.md](../build/2026-11-30-build-TOOL-aTetheredBrood-46-1-acceptance-ledger.md) | journal | — |
 | [2026-11-30-prompt-TOOL-aTetheredBrood-46-1-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-1-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aTetheredBrood-46-2-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-2-prompt-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aTetheredBrood-46-3-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-3-spec-writer.md) | log | — |

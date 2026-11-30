@@ -1,7 +1,7 @@
 ---
 slug: aTetheredBrood
 opened: 2026-11-25
-ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-25 TOOL-aTetheredBrood-26 TOOL-aTetheredBrood-27 TOOL-aTetheredBrood-28 TOOL-aTetheredBrood-29 TOOL-aTetheredBrood-30 TOOL-aTetheredBrood-31 TOOL-aTetheredBrood-32 TOOL-aTetheredBrood-33 TOOL-aTetheredBrood-34 TOOL-aTetheredBrood-35 TOOL-aTetheredBrood-36 TOOL-aTetheredBrood-37 TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aTetheredBrood-41 TOOL-aTetheredBrood-42 TOOL-aTetheredBrood-43 TOOL-aTetheredBrood-44 TOOL-aTetheredBrood-45 TOOL-aTetheredBrood-46
+ids: TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-25 TOOL-aTetheredBrood-26 TOOL-aTetheredBrood-27 TOOL-aTetheredBrood-28 TOOL-aTetheredBrood-29 TOOL-aTetheredBrood-30 TOOL-aTetheredBrood-31 TOOL-aTetheredBrood-32 TOOL-aTetheredBrood-33 TOOL-aTetheredBrood-34 TOOL-aTetheredBrood-35 TOOL-aTetheredBrood-36 TOOL-aTetheredBrood-37 TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aTetheredBrood-41 TOOL-aTetheredBrood-42 TOOL-aTetheredBrood-43 TOOL-aTetheredBrood-44 TOOL-aTetheredBrood-45 TOOL-aTetheredBrood-46 TOOL-aTetheredBrood-47 TOOL-aTetheredBrood-48 TOOL-aTetheredBrood-49 TOOL-aTetheredBrood-50 TOOL-aTetheredBrood-51
 authorized-by: prompt
 ---
 
@@ -66,11 +66,12 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 23 unit(s) · node a · opened 2026-11-25 · streams tooling
+**Build status:** CLOSED · 23 unit(s) · node a · opened 2026-11-25 · streams tooling
 ids TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13
 ids TOOL-aTetheredBrood-14 TOOL-aTetheredBrood-15 TOOL-aTetheredBrood-16 TOOL-aTetheredBrood-17 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-19 TOOL-aTetheredBrood-20 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-25
 ids TOOL-aTetheredBrood-26 TOOL-aTetheredBrood-27 TOOL-aTetheredBrood-28 TOOL-aTetheredBrood-29 TOOL-aTetheredBrood-30 TOOL-aTetheredBrood-31 TOOL-aTetheredBrood-32 TOOL-aTetheredBrood-33 TOOL-aTetheredBrood-34 TOOL-aTetheredBrood-35 TOOL-aTetheredBrood-36 TOOL-aTetheredBrood-37
-ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aTetheredBrood-41 TOOL-aTetheredBrood-42 TOOL-aTetheredBrood-43 TOOL-aTetheredBrood-44 TOOL-aTetheredBrood-45 TOOL-aTetheredBrood-46
+ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aTetheredBrood-41 TOOL-aTetheredBrood-42 TOOL-aTetheredBrood-43 TOOL-aTetheredBrood-44 TOOL-aTetheredBrood-45 TOOL-aTetheredBrood-46 TOOL-aTetheredBrood-47 TOOL-aTetheredBrood-48 TOOL-aTetheredBrood-49
+ids TOOL-aTetheredBrood-50 TOOL-aTetheredBrood-51
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -97,10 +98,10 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aT
 | [TOOL-aTetheredBrood-42 — each run of the leak shapes pool makes a top directory of its own](spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md) | 16 | 1 | CLOSED | rev-1 | 2026-11-28 |
 | [TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread](spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md) | 17 | 2 | CLOSED | rev-2 | 2026-11-28 |
 | [TOOL-aTetheredBrood-43 — a resumed start that dies before its first row keeps its resume point, and the count refusal prints the figures its check compares](spec/2026-11-28-spec-TOOL-aTetheredBrood-43.md) | 18 | 1 | CLOSED | rev-1 | 2026-11-28 |
-| [TOOL-aTetheredBrood-46 — the leak shapes leg waits to a deadline, so the full bar's load cannot red it](spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md) | 19 | 1 | SPECCED | rev-3 | 2026-11-30 |
+| [TOOL-aTetheredBrood-46 — the leak shapes leg waits to a deadline, so the full bar's load cannot red it](spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md) | 19 | 1 | CLOSED | rev-3 | 2026-11-30 |
 <!-- /gen:build-units -->
 
-Records: 176 bound to this build, across 4 record folder(s).
+Records: 177 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -158,7 +159,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-9.md`, `2026-11-27-build-TOOL-aTetheredBrood-1-leg-tail-17.md` and 15 more under build/ |
 | flake | `2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md`, `2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md` and 1 more under build/ |
 | research | `2026-11-28-build-TOOL-aTetheredBrood-40-targets.py`, `2026-11-28-build-TOOL-aTetheredBrood-40-probe.py` and 15 more under build/ |
-| logs | `2026-11-28-build-TOOL-aTetheredBrood-43-1-acceptance-ledger.md`, `2026-11-28-build-TOOL-aTetheredBrood-42-1-acceptance-ledger.md` and 26 more under build/ |
-| open asks | `BACKLOG.md`, 22 open |
+| logs | `2026-11-30-build-TOOL-aTetheredBrood-46-1-acceptance-ledger.md`, `2026-11-28-build-TOOL-aTetheredBrood-43-1-acceptance-ledger.md` and 27 more under build/ |
+| open asks | `BACKLOG.md`, 27 open |
 | card ref | `refs/gov/builds/aTetheredBrood/card` |
 <!-- /gen:build-routes -->
