@@ -699,7 +699,7 @@ READER_SHAPES = (
     # right after `).`. Zero-width, so an outer call never consumes an inner call's name; `args` runs
     # to the first `(`, `)` or end of line (TOOL-dLandedOwners-2, TOOL-aDeferredReader-3 S1)
     (CALL_SUFFIXES,
-     re.compile(r"(?<![\w$])(?<![\w$]\.)(?=[A-Za-z_][\w.]*\((?P<args>[^()\n]*))")),
+     re.compile(r"(?:(?<![\w$.])|(?<=\)\.))(?=[A-Za-z_][\w.]*\((?P<args>[^()\n]*))")),
     # the reader CLI's get in an argv list, its key the name of a module constant: [sys.executable,
     # str(policy), "get", KEY], as history_store.py and template_cache.py read theirs (KICK-dKeptSession-80)
     ((".py",),
@@ -714,8 +714,9 @@ READER_SHAPES = (
 MODULE_CONSTANT = re.compile(
     r"^(?:const[ \t]+)?([A-Za-z_]\w*)[ \t]*=[ \t]*(['\"])((?:(?!\2)[^\n\\])*)\2[ \t]*;?[ \t]*(?:(?:#|//).*)?$", re.M)
 # a Python local: an indented line binding one name to one string literal, which may carry an `f`, `r`
-# or `b` prefix, or to the literal joined with a name, `source = "roles.effort." + slot`; group 1 the
-# name, group 3 the literal's text, group 4 the joined name (TOOL-aDeferredReader-3 S3)
+# or `b` prefix, or to the literal joined with a name, `source = "roles.effort." + slot`, an optional
+# `#` comment after it; group 1 the name, group 3 the literal's text, group 4 the joined name
+# (TOOL-aDeferredReader-3 S3)
 LOCAL_BINDING = re.compile(
     r"^[ \t]+([A-Za-z_]\w*)[ \t]*=[ \t]*(?:[fFrRbB]{1,2})?(['\"])((?:(?!\2)[^\n\\])*)\2"
     r"(?:[ \t]*\+[ \t]*([A-Za-z_]\w*))?[ \t]*(?:#.*)?$", re.M)
@@ -4364,24 +4365,35 @@ RC_CASES = {
                      {"consumer.sh": 'python policy.py get "fixture.$name"\n'}, None, 1),
     "pattern-only-sibling": ([("fixture.*", RC_OWNER), ("fixture.exact", RC_OWNER)], "CLOSED", "CLOSED",
                              {"consumer.sh": "python policy.py get fixture.exact\n"}, "fixture.*", 2),
-    # a module constant passed by name to a nested call, and two shapes that must not read it: the
-    # name only in a message tuple, a name bound in another file (TOOL-dLandedOwners-2)
+    # a module constant passed by name to a nested call, and three shapes that must not read it: the
+    # name only in a message tuple, a name bound in another file (TOOL-dLandedOwners-2), and the name
+    # passed to a method opened after a quote and `.`, "%s".format(KEY) (TOOL-aDeferredReader-3 S1)
     "reader-constant": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
                         {"consumer.py": 'KEY = "fixture.planted"\n\n\ndef read_value(root):\n'
                                         "    value = read(root, resolve(root, KEY))\n    return value\n"}, None, 1),
     "constant-unread": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
-                        {"consumer.py": 'KEY = "fixture.planted"\nprint("%s" % (KEY,))\n',
+                        {"consumer.py": 'KEY = "fixture.planted"\nprint("%s" % (KEY,))\nmsg = "%s".format(KEY)\n',
                          "other.py": "value = resolve(KEY)\n"},
                         RC_KEY, 1),
-    # a key passed by a JavaScript const after `).`, a Python local, a local joined with a name, and a
+    # a key passed by a JavaScript const after `).`, the same const ending in `;` and a `//` comment, a
+    # Python local, a local with an `r` prefix and a `#` comment, a local joined with a name, and a
     # `for` over a tuple whose second literal is the key (TOOL-aDeferredReader-3 S5)
     "reader-js-constant": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
                            {"consumer.js": "const KEY = 'fixture.planted'\n\nfunction readValue (root) {\n"
                                            "  return require(helper).readPolicy(KEY, { repo: root }).value\n}\n"},
                            None, 1),
+    "reader-js-constant-commented": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                                     {"consumer.js": "const KEY = 'fixture.planted'; // the key\n\n"
+                                                     "function readValue (root) {\n"
+                                                     "  return require(helper).readPolicy(KEY, { repo: root }).value\n}\n"},
+                                     None, 1),
     "reader-local": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
                      {"consumer.py": 'def read_value():\n    key = "fixture.planted"\n    return resolve(key)\n'},
                      None, 1),
+    "reader-local-prefixed": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                              {"consumer.py": 'def read_value():\n    key = r"fixture.planted"  # the key\n'
+                                              "    return resolve(key)\n"},
+                              None, 1),
     "reader-local-joined": ([("fixture.<name>", RC_OWNER)], "CLOSED", "CLOSED",
                             {"consumer.py": 'def read_value(name):\n    key = "fixture." + name\n    return resolve(key)\n'},
                             None, 1),

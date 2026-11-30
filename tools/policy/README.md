@@ -657,10 +657,11 @@ matches zero-width at every call opening not preceded by a word character, `$` o
 by `).`, so a call nested in another call's arguments is read on its own and
 `require(helper).readPolicy(KEY, ...)` is read at `readPolicy`. Each argument that is a name or
 `<keyword>=<name>` reads as every text a binding gives that name in the same file; the row's own
-match never reads. Three bindings fill that map: `MODULE_CONSTANT`, a column-0 `NAME = "text"` line,
-`const NAME = 'text';` in JavaScript, an optional `#` or `//` comment after it; and in a `.py` file
-`LOCAL_BINDING`, an indented `name = "text"`, the literal free to carry an `f`, `r` or `b` prefix,
-or `name = "text" + other`, bound as `text{other}`; and `FOR_BINDING`, a one-line
+match never reads. Three bindings fill that map: `MODULE_CONSTANT`, a column-0 `NAME = "text"` line
+or `const NAME = 'text'` in JavaScript, each form free to end in `;` and a `#` or `//` comment,
+`const NAME = 'text'; // a comment`; and in a `.py` file `LOCAL_BINDING`, an indented
+`name = "text"`, the literal free to carry an `f`, `r` or `b` prefix and a `#` comment to follow it,
+`name = r"text"  # a comment`, or `name = "text" + other`, bound as `text{other}`; and `FOR_BINDING`, a one-line
 `for name in (...):`, the name bound to each string literal of the tuple. A binding answers every
 call in its file, in any function, and a `def` line naming a parameter of the same name. The arm
 does not check that a bound name reaches a reader, nor which of a name's bindings reaches the call,
@@ -888,13 +889,16 @@ revision, no consumer), `not-a-reader` (the key named only in a `.md` file, a `*
 comment line, a copy of `check_policy.py`, the JSON mirror and the catalogue), `history-not-tree`
 (`CLOSED` landed, `OPEN` in the working tree), `pattern-only-sibling` (`fixture.*` red while the
 only call names its sibling `fixture.exact`) and `constant-unread` (TOOL-dLandedOwners-2: a column-0
-`KEY` named only in a message tuple, and `resolve(KEY)` in a file binding no `KEY`). Green: `unlanded` (`OPEN` landed), `no-build` (owner
+`KEY` named only in a message tuple, `resolve(KEY)` in a file binding no `KEY`, and, TOOL-aDeferredReader-3,
+`"%s".format(KEY)`, a method opened after a quote and `.`). Green: `unlanded` (`OPEN` landed), `no-build` (owner
 `bAbsent`, no build folder) and `tree-not-history` (`OPEN` landed, `CLOSED` in the working tree), each
 grading nothing and printing the announce line; `reader-python`, `reader-cli` and `reader-js`, one
 shape each; `pattern-read` (`policy.py get "fixture.$name"` reads `fixture.*`); and `reader-constant`
 (a column-0 `KEY` passed to a call nested in another call's arguments); and, each plant its key's
 only read (TOOL-aDeferredReader-3), `reader-js-constant` (a column-0 JavaScript `const KEY` passed
-as `require(helper).readPolicy(KEY, ...)`), `reader-local` (a function-local `key` passed to a call),
+as `require(helper).readPolicy(KEY, ...)`), `reader-js-constant-commented` (the same `const KEY` line
+ending in `;` and a `//` comment), `reader-local` (a function-local `key` passed to a call),
+`reader-local-prefixed` (the local `key = r"fixture.planted"  # the key`, an `r` prefix and a `#` comment),
 `reader-local-joined` (`key = "fixture." + name` reads `fixture.<name>`) and `reader-for-tuple`
 (`for key in (f"fixture.{slot}", "fixture.planted"):`, the key the tuple's second literal).
 

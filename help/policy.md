@@ -310,9 +310,11 @@ reader coverage: budgets.enforce (owner dGroundRules, landed at 3708a705) has no
   script or a git hook. It may also be a call passing a name bound to the key:
   - a module constant, such as `resolve(KEY)` in a Python file whose line `KEY = "budgets.enforce"`
     starts at column 0, or `readPolicy(KEY, { repo })` in a JavaScript file whose line
-    `const KEY = 'budgets.enforce'` starts at column 0;
+    `const KEY = 'budgets.enforce'` starts at column 0. The line may end in `;` and a `#` or `//`
+    comment, as `const KEY = 'budgets.enforce'; // the key` does;
   - a name bound inside a Python function to the key, or to the key's text joined with a name:
-    `source = "roles.effort." + slot` reads `roles.effort.<role>`;
+    `source = "roles.effort." + slot` reads `roles.effort.<role>`. The literal may carry an `f`, `r`
+    or `b` prefix, and a `#` comment may follow it, as in `key = r"budgets.enforce"  # the key`;
   - a Python `for` over a tuple of literals, each one a key the name passes:
     `for source in (f"roles.effort.{slot}", "roles.effort.default"):`.
 

@@ -1,6 +1,6 @@
 ---
 name: criterion-asserts-what-its-own-command-cannot-show
-description: an acceptance criterion names a command and then asserts a figure that command never prints, a field nothing the change moves, a state that holds when the scope item is skipped, an absence its own records break by quoting the pattern, an input respelled shorter to pass a join so it no longer probes what its scope item names, an error text its tool never emits, or a base run compared with a built run when the two read different HEADs
+description: an acceptance criterion names a command and then asserts a figure that command never prints, a field nothing the change moves, a state that holds when the scope item is skipped, an absence its own records break by quoting the pattern, an input respelled shorter to pass a join so it no longer probes what its scope item names, an error text its tool never emits, a base run compared with a built run when the two read different HEADs, or a phrase-absence grep that cannot see a phrase wrapped across a line
 kind: class
 universal: false
 ---
@@ -45,6 +45,9 @@ one:
   base with the built checker and wants only the unit's lines to move, but never says what each run
   resolves HEAD to. Run from two checkouts, each grades its own HEAD, so every HEAD-derived line
   moves too and the criterion cannot pass on a correct build.
+- **The phrase wraps across a line.** A criterion wants a phrase-absence `grep -c` over a
+  hard-wrapped file to print 0 once the phrase is dropped. Wherever the phrase wraps across a line,
+  the grep prints 0 at the base as at the build, so the criterion cannot go red.
 
 ## Where it bit
 
@@ -126,6 +129,13 @@ and printed `(origin/main tip)` where the built run printed `(merge-base of HEAD
 Rev-3 of its spec excluded the `arm_summaries` line by name, left to the `kit-root-threaded`
 follow-up.
 
+The wrapped phrase bit aDeferredReader at its closing diff review, round 3, as item 5.
+`TOOL-aDeferredReader-3` AC7 at rev-1 wanted `grep -c "one of three shapes"` over `help/policy.md`
+and `grep -c "a key passed through any other variable reads as unread"` over the kit README to print
+0. Both phrases wrapped across a line, so both greps printed 0 at `915b31f13` too, and the
+acceptance ledger counted the phrases over joined lines instead. Rev-2 of its spec restated both
+greps over whitespace-collapsed text with a base reading.
+
 ## The fix
 
 Make the criterion DERIVE rather than ASSERT. Name the invocation that enumerates the set and have
@@ -167,6 +177,10 @@ derived from the kit root, such as `arm_summaries`' compare base
 (`tools/policy/check_policy.py@24351f3a:510`), still resolves the checker's own checkout. So the
 criterion excludes such a line by name, or runs both checkers from one checkout. It compares only
 the lines the unit moves, and says which lines it does not compare.
+
+A phrase-absence grep runs over whitespace-collapsed joined lines, as
+`tr -s ' \n' ' ' < <file> | grep -c "<phrase>"`, and names its base reading, the same command over
+the file at the base, which prints 1.
 
 ## Related
 
