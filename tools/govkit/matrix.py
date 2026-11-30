@@ -948,6 +948,9 @@ def main() -> int:
         # is the only order in which a default can be gained at all.
         shapes += 1
         gained_ids = ["agent-cap", "settings-merge", "check-wiring"]
+        # TOOL-dBoundRoles-25: `roles` requires `agent-cap`, so a default without the write gate's entries
+        # predates the roles kit as well; the aged vintage drops it too, and the update gains it beside them.
+        aged_ids = gained_ids + ["roles"]
         ga = tmp.resolve() / "gov-aged"
         # --shared (TOOL-dQuietDisk-8 S2): the clone reads gov's objects through objects/info/alternates
         # rather than hardlinking the store, and its two commits below land in its own; `tmp` removes it.
@@ -961,10 +964,10 @@ def main() -> int:
         reg = ga / PFX / KIT_NAMES["govkit"] / "registry.toml"
         reg_now = reg.read_bytes() if reg.is_file() else b""
         aged = reg_now.decode("utf-8")
-        for _e in gained_ids:
+        for _e in aged_ids:
             aged = aged.replace(f'  "{_e}",' + NL, "", 1)
         check("aged gov: the clone builds and its registry default loses the three entries",
-              cl.returncode == 0 and reg_now and all(f'"{_e}",' not in aged for _e in gained_ids),
+              cl.returncode == 0 and reg_now and all(f'"{_e}",' not in aged for _e in aged_ids),
               cl.stderr)
         reg.write_bytes(aged.encode("utf-8"))
         git(ga, "config", "user.email", "t@e"); git(ga, "config", "user.name", "t")
