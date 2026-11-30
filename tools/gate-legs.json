@@ -1170,6 +1170,8 @@
       "{prefix}/playbook/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/replay_scorer.py",
+      "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
     ],
     "chunk": "selftests",
@@ -1199,6 +1201,8 @@
       "{prefix}/playbook/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/replay_scorer.py",
+      "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
     ],
     "chunk": "selftests",
@@ -1225,6 +1229,8 @@
       "{prefix}/playbook/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/replay_scorer.py",
+      "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
     ],
     "chunk": "selftests",
@@ -1254,6 +1260,8 @@
       "{prefix}/playbook/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/replay_scorer.py",
+      "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
     ],
     "chunk": "selftests",
@@ -1286,6 +1294,8 @@
       "{prefix}/playbook/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/replay_scorer.py",
+      "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
     ],
     "chunk": "selftests",
@@ -1351,6 +1361,8 @@
       "{prefix}/playbook/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/replay_scorer.py",
+      "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
     ],
     "chunk": "selftests",
@@ -1410,6 +1422,8 @@
       "{prefix}/playbook/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/replay_scorer.py",
+      "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
     ],
     "chunk": "selftests",
@@ -1568,6 +1582,8 @@
       "{prefix}/loop/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/replay_scorer.py",
+      "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
     ],
     "chunk": "product",

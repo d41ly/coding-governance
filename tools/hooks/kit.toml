@@ -129,7 +129,7 @@ via = "settings-merge"
 # only by a role index).
 [[outcome]]
 code = 2
-probe = { must_not_resolve = "{prefix}/roles/spawn-guard.js" }
+probe = { must_exist = "{prefix}/hooks/scratch-guard.js", must_not_resolve = "{prefix}/roles/spawn-guard.js" }
 means = "no-spawn-guard-to-wire"
 ok = true
 

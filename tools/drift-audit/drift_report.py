@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """drift_report.py — does this repo's own RECORD of its state still describe reality?
 
-gov:kit drift-audit@1.37
+gov:kit drift-audit@1.38
 
     python <prefix>/drift-audit/drift_report.py            # human table, always exits 0
     python <prefix>/drift-audit/drift_report.py --json     # machine-readable, always exits 0
@@ -150,7 +150,7 @@ def resolve_kit_dir(home, anchor, here):
 # <<< resolve_kit_dir
 
 
-KIT_DRIFT_AUDIT_VERSION = "1.37"
+KIT_DRIFT_AUDIT_VERSION = "1.38"
 
 CONF_NAME = ".memory-tree.conf"
 
@@ -3831,7 +3831,8 @@ def run_gate_health_fixture(case: str, selection) -> int:
     with tempfile.TemporaryDirectory(prefix="gatehealth-") as td:
         repo = pathlib.Path(td, "repo")
         for home, files, src in (("drift-audit", ("drift_report.py",), pathlib.Path(__file__).resolve().parent),
-                                 ("memory-tree", ("build_records.py", "design_lib.py", "tree_lib.py"),
+                                 ("memory-tree", ("backlog.py", "build_records.py", "design_lib.py",
+                                                  "id_grammar.py", "tree_lib.py"),
                                   pathlib.Path(br.__file__).resolve().parent)):
             (repo / home).mkdir(parents=True)
             for f in files:

@@ -304,19 +304,30 @@ reader coverage: budgets.enforce (owner dGroundRules, landed at 3708a705) has no
   `DEFERRED` counts as landed. A spec run, which carries every unit `DEFERRED`, does not: at its base
   the build still had an open ask and a roster unit with no spec. Your working tree never counts:
   only what is committed on the default branch does.
-- **A reader** is a line of tracked code that passes the key to the policy reader, in one of three
-  shapes: a call whose first argument is the key in quotes, such as `resolve("budgets.enforce")` in
-  Python or `mirror.get('budgets.enforce')` in JavaScript; `policy.py get budgets.enforce` in a
-  shell script or a git hook; or, in Python, a call passing the name of a module constant that holds
-  the key, such as `resolve(KEY)` in a file whose line `KEY = "budgets.enforce"` starts at column 0.
-  That call may sit inside another call's arguments, and may pass the name as `key=KEY`. A comment, a test file, a help page, the memory tree, the JSON mirror
+- **A reader** is a line of tracked code that passes the key to the policy reader. It may be a call
+  whose first argument is the key in quotes, such as `resolve("budgets.enforce")` in Python or
+  `mirror.get('budgets.enforce')` in JavaScript, or `policy.py get budgets.enforce` in a shell
+  script or a git hook. It may also be a call passing a name bound to the key:
+  - a module constant, such as `resolve(KEY)` in a Python file whose line `KEY = "budgets.enforce"`
+    starts at column 0, or `readPolicy(KEY, { repo })` in a JavaScript file whose line
+    `const KEY = 'budgets.enforce'` starts at column 0. The line may end in `;` and a `#` or `//`
+    comment, as `const KEY = 'budgets.enforce'; // the key` does;
+  - a name bound inside a Python function to the key, or to the key's text joined with a name:
+    `source = "roles.effort." + slot` reads `roles.effort.<role>`. The literal may carry an `f`, `r`
+    or `b` prefix, and a `#` comment may follow it, as in `key = r"budgets.enforce"  # the key`;
+  - a Python `for` over a tuple of literals, each one a key the name passes:
+    `for source in (f"roles.effort.{slot}", "roles.effort.default"):`.
+
+  A name bound anywhere in the file counts for every call in that file passing it. The call may sit
+  inside another call's arguments, and may pass the name as `key=KEY`. A comment, a test file, a help page, the memory tree, the JSON mirror
   and the catalogue never count. For a key with a `*` or `<name>` part, such as `budgets.*`, a
   variable in that part counts too: `policy.py get "budgets.$cap"`, or a quoted part holding the
   variable, `resolve(f'budgets."{cap}"')`.
 - **To clear it,** do one of three things: add the reader, a call of that shape where the code uses
   the value; or, if the key's build has not really landed, make the row's `owner` a build that has
   not landed yet; or, if the only code that uses the key sits where the check does not look, under
-  the memory tree say, declare it in `tools/policy/unscanned-readers.txt`.
+  the memory tree say, declare it in `tools/policy/unscanned-readers.txt`. A key whose owner's
+  specs carrying it are all `DEFERRED` is already cleared, as **A deferred key** below says.
 - **A declared key** is one row of `unscanned-readers.txt`: `<key> <path> <reason>`, split on the
   first two runs of whitespace, spaces or tabs, so the path holds no whitespace and the reason is the
   rest of the line. Lines
@@ -333,6 +344,21 @@ reader coverage: budgets.enforce (owner dGroundRules, landed at 3708a705) has no
   the check already reads (`give the scan its shape instead`). The last three apply once the key's
   owner has landed. The check does not confirm the file really uses the key: the printed reason is
   your claim, there for anyone to read. The list is gov's own, and no install receives it.
+- **A deferred key** is a key with no reader and no row whose reader the owner build has specced and
+  parked. At least one spec in `memory/builds/<owner>/spec/` carries it on a line
+  `**Carries:** node:policy-key.<key>`, and every spec carrying it is `DEFERRED`. It is not a
+  finding. Instead every run prints, after the summary line, the carrying specs' paths:
+
+  ```
+  reader coverage: <key> (owner <owner>) has no reader, and every spec carrying it is DEFERRED: <paths>
+  ```
+
+  The carrying specs are read from your working tree, not the default branch. Only tracked specs
+  count. The finding comes back as soon as any carrying spec has another status, `INPROGRESS` say,
+  so the branch that takes the spec up reds until it adds the reader. A spec's status is its
+  header, the `**Status:**` line within its first five lines outside a fence. A spec whose header
+  does not parse there is not `DEFERRED`, so the finding stays. A spec of another build, a
+  carry line inside a fence and a malformed carry line carry nothing.
 - **Every run says what it graded:** `reader coverage: graded <n> of <m> catalogue key(s); landed
   owners: <builds>`, and while no owner build has landed,
   `reader coverage: graded 0, so this arm checked nothing at <commit>`, which passes. A git read

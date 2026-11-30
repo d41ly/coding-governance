@@ -550,7 +550,7 @@ needs the kickoff and memory-tree kits.
   changed, where the two reviewers hold a `[gates]` row or a policy key the catalogue names with a
   `<role>` segment, such as `roles.model.<role>.<harness>`, differently, one of them unset included,
   naming both and the key, though never for an effort level;
-  where an overlay row's `edges` names `role.gov-spec-reviewer` or `role.gov-diff-reviewer`, whose pin
+  where an overlay row's `edges` names either retired reviewer's role tag, whose pin
   you re-point at `role.gov-reviewer`; and where a file it would change is not committed. Otherwise
   it keeps every stage at the level it ran at: in the house file and the policy file it writes one
   `gov-reviewer` level, the higher of the two where both held one, and a stage entry wherever a

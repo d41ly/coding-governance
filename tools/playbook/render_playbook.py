@@ -3233,6 +3233,12 @@ def run_selftest() -> int:
     # throwaway repository, and each row is (argv, exit, every needle its stdout and stderr hold).
     row_kind = Path(__file__).resolve().parent / 'fixtures' / 'row_kind.py'
     alpha = 'row fixture.alpha · {"ceiling": '
+    # TOOL-dBoundRoles-81's role-file plants read through the roles kit's check_roles.py, so an install
+    # with no roles kit (govkit's scratch install) names them as not run instead of failing them.
+    try:
+        roles_kit = bool(resolve_kit_dir('roles', 'check_roles.py', Path(__file__).resolve().parent))
+    except LookupError as exc:
+        roles_kit, no_roles = False, str(exc)
     for argv, want, needles in [
             (['add'], 0, ['state fixture.alpha · unchanged', 'state fixture.beta · unchanged',
                           'state fixture.gamma · unchanged', '"origin": "repository", "tag": "fixture.adopter.extra"']),
@@ -3318,6 +3324,9 @@ def run_selftest() -> int:
                                            'R2 — front-matter key is indented']),
             (['front-matter-unarmed'], 2, ['row-kind: unarmed · kind role · HEAD holds no ', '/*.agent.md, its '
                                            'namespace source'])]:
+        if argv[0] in ('front-matter-rows', 'front-matter-refused') and not roles_kit:
+            print(f'render_playbook.selftest: not run — `--plant {argv[0]}`, {no_roles}')
+            continue
         done = subprocess.run([sys.executable, str(row_kind), '--plant', *argv], capture_output=True, text=True,
                               encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL, timeout=600)
         said = done.stdout + done.stderr

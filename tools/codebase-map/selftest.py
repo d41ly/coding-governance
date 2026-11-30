@@ -290,14 +290,16 @@ def test_gate_template_finds_the_kit(tmp: Path):
         (root / ".git").mkdir(exist_ok=True)
         if kit is not None:
             kit.mkdir(parents=True, exist_ok=True)
-            # stubs: _kit_dir only tests for map_lib.py, but the template imports both at module
-            # level once it has found the dir, so both must exist for exec_module to complete.
+            # stubs: _kit_dir only tests for map_lib.py, but the template imports map_lib,
+            # map_extractors and coverage_join at module level once it has found the dir, so all
+            # three must exist for exec_module to complete.
             (kit / "map_lib.py").write_text(
                 "import re\nDEFAULT_DECISION_ID_RE = re.compile(r'.')\n", encoding="utf-8"
             )
             (kit / "map_extractors.py").write_text(
                 "def inventory_ids():\n    return ()\n", encoding="utf-8"
             )
+            (kit / "coverage_join.py").write_text("", encoding="utf-8")
         gate_dir.mkdir(parents=True, exist_ok=True)
         (gate_dir / "test_codebase_map.py").write_text(template, encoding="utf-8")
         driver = root / "drive.py"
@@ -445,7 +447,8 @@ def test_remedy_paths_are_real(tmp: Path):
     kit = repo / PFX / KIT_NAME
     kit.parent.mkdir(parents=True)
     shutil.copytree(Path(os.path.abspath(__file__)).parent, kit)
-    (repo / ".git").mkdir()
+    shutil.copytree(m.MEMORY_TREE_DIR, kit.parent / Path(m.MEMORY_TREE_DIR).name,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     # H2: the conf carries the EXAMPLE's stale MAP_DIFF_CMD, which is what the documented adoption
     # path leaves behind (`cp` the example, THEN run the adopter — so the adopter's create-branch
     # stamp never fires). A truthy-but-dead value must not beat the prefix-correct fallback.
@@ -462,6 +465,15 @@ def test_remedy_paths_are_real(tmp: Path):
         "def all_inventories():\n    return {'mods': m.module_inventory(m.repo_root() / 'src', 'mods')}\n",
         encoding="utf-8",
     )
+    # --scaffold seeds the baseline at HEAD's sha (3a7a51471), so the fixture is a real repository
+    # holding one commit, never a bare .git dir git reads straight past.
+    genv = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+                GIT_CONFIG_NOSYSTEM="1", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
+                GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+    for a in (("init", "-q"), ("add", "-A"), ("commit", "-qm", "e2e fixture", "--no-verify")):
+        g = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=genv)
+        assert g.returncode == 0, f"git {' '.join(a)}: {g.stderr.strip()[:200]}"
 
     def run(*args: str) -> subprocess.CompletedProcess:
         # cwd = the repo root, and NO CODEBASE_MAP_ROOT: the resolver must do the work here.
@@ -1859,7 +1871,7 @@ def test_baseline_additions_from_git(tmp: Path):
         assert none is None and "no memory/map/baseline.txt" in why, (none, why)
         run_git("update-ref", "refs/remotes/upstream/main", seeded)
         same, note = cj.derive_baseline_additions(tmp, seeded, "memory/map/baseline.txt")
-        assert same == {} and seeded[:12] in note, (same, note)
+        assert same == {} and note == "compared at upstream/main tip", (same, note)
         baseline.write_text(m.render_baseline({"flags": ["a", "b"], "routes": ["r"]}, IDS, "abcdef12"),
                             encoding="utf-8")
         added, _ = cj.derive_baseline_additions(tmp, seeded, "memory/map/baseline.txt")

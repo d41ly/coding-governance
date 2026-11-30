@@ -259,5 +259,7 @@ guard = [
   "{prefix}/loop/",
   "{prefix}/memory-recall/",
   "{prefix}/roles/",
+  "{prefix}/workflows/replay_scorer.py",
+  "{prefix}/workflows/review_replay.py",
   "{prefix}/runlog/",
 ]

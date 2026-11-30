@@ -457,15 +457,18 @@ cannot be read must not loosen anything. `read_spec_audit_switch` in the unatten
 the precedent for all three.
 
 The call shapes, one per language, each passing the key as a literal so reader coverage,
-`scan_reader_keys` in `check_policy.py`, counts it. A Python call may instead pass the name of a
-module constant, `resolve(KEY)` under a column-0 `KEY = "pass.fast-legs"` in the same file; a key
-passed through any other variable reads as unread:
+`scan_reader_keys` in `check_policy.py`, counts it. A call may instead pass a name bound to the key
+in the same file: a module constant, `resolve(KEY)` under a column-0 `KEY = "pass.fast-legs"` or
+`readPolicy(KEY, { repo })` under a column-0 `const KEY = 'pass.fast-legs'`; a name bound inside a
+Python function, `key = "pass.fast-legs"` or `source = "roles.effort." + slot`; or a Python `for`
+over a tuple of literals, `for source in (f"roles.effort.{slot}", "roles.effort.default"):`. A key
+passed through a name bound in another file, or returned by a call, reads as unread:
 
 | Asker | Call | Policy kit found by |
 |---|---|---|
 | shell | `"$py" "$d/policy.py" get pass.fast-legs` | the asker kit's inline `resolve_kit_dir` |
 | Python | a call whose first argument is the key literal, running `policy.py get` as a subprocess | the asker kit's inline `resolve_kit_dir` |
-| JavaScript hook | `readPolicy('pass.fast-legs', { repo })` from `policy-mirror.js` | `resolveKitDir`, as the agent-cap hook's `resolvePolicyHelper` does |
+| JavaScript hook | `readPolicy('pass.fast-legs', { repo })` from `policy-mirror.js`, or `readPolicy(KEY, { repo })` under a column-0 `const KEY = '...'` | `resolveKitDir`, as the agent-cap hook's `resolvePolicyHelper` does |
 
 With no `--rev` both readers take the landed revision, so a run cannot flip its own switch on its
 branch, and a key set to `off` on a branch has no effect until it lands.
@@ -589,7 +592,7 @@ change. The push-time bar does not re-judge authorship. The block is gov's own; 
 | `arm_mirror_landed` | `node policy-mirror.js get <key>` against the reader's `resolve`, for each key the policy file at the landed revision sets | a value the two answer differently, or one refusing where the other answers |
 | `arm_mirror_readers` | the tracked `*.js`, `*.mjs`, `*.cjs`, `*.py`, `*.sh` and `.githooks/*` outside this kit, the memory root, `help/` and the self-tests | a file READING `policy.json`: a line, not a comment or a Python docstring, spelling `readFileSync`, `open(`, `cat` or `git show` followed on the line by the name, `arm_single_reader`'s row for the mirror (TOOL-dGroundRules-21 S18, S20) |
 | `arm_legacy_homes` | the kit confs, the gate file and the house file, the `legacy-homes` ledger row at `memory/project/legacy-homes.txt` its govkit registration names, the list at the compare base | each `lists --check` report on the legacy homes, graded by the ledger factory; a refused read or registration. Where `check_legacy_graded` answers false, the census not `source`, no registration or no file at its home, it is not graded and says so |
-| `arm_reader_coverage` | the catalogue's `owner` fields, each owner's build folder at the landed revision and, for an owner whose specs are not all terminal, its run records, their bases and the landing merges, read with the memory-tree kit's `tree_lib`, `gen_build_index`, `backlog` and `row_grammar` (`derive_landed_builds`), the tracked `*.py`, `*.js`, `*.mjs`, `*.cjs`, `*.sh` and `.githooks/*` outside the memory root, `help/`, tests and this checker (`derive_scanned_files`), and `unscanned-readers.txt` with `git ls-files` over its paths | each key whose owner build has landed that no call reads and no row of the list declares; a declared row the tree no longer supports, and a list line that is not a row, names no catalogue key or repeats one (TOOL-dLandedOwners-3); a refused landed revision, or a memory-tree kit that does not resolve, naming where the resolver looked (TOOL-dGroundRules-21 S26); a git read of reader coverage that fails, a Refusal naming the read (TOOL-dLandedOwners-4) |
+| `arm_reader_coverage` | the catalogue's `owner` fields, each owner's build folder at the landed revision and, for an owner whose specs are not all terminal, its run records, their bases and the landing merges, read with the memory-tree kit's `tree_lib`, `gen_build_index`, `backlog` and `row_grammar` (`derive_landed_builds`), the tracked `*.py`, `*.js`, `*.mjs`, `*.cjs`, `*.sh` and `.githooks/*` outside the memory root, `help/`, tests and this checker (`derive_scanned_files`), and `unscanned-readers.txt` with `git ls-files` over its paths, and, for an owner with an unread, undeclared key, the status headers and `**Carries:** node:policy-key.<key>` lines of its tracked specs in the working tree, read with the memory-tree kit's `design_lib` (`read_key_carriers`) | each key whose owner build has landed that no call reads, no row of the list declares, and that no tracked spec of its owner carries or that has a carrier whose status is not `DEFERRED`, a key whose every carrier is `DEFERRED` printing a disposition line holding `every spec carrying it is DEFERRED`, not a finding (TOOL-aDeferredReader-1); a declared row the tree no longer supports, and a list line that is not a row, names no catalogue key or repeats one (TOOL-dLandedOwners-3); a refused landed revision, or a memory-tree kit that does not resolve, naming where the resolver looked (TOOL-dGroundRules-21 S26); a git read of reader coverage that fails, a Refusal naming the read (TOOL-dLandedOwners-4) |
 | `arm_reader_join` | the catalogue's `owner` fields, the design view `load_design` reads from the repository's `DESIGN_*` keys, the `unnamed-keys` population at `memory/project/unnamed-keys.txt`, the list at the compare base | each `lists --check` finding on the population; a memory-tree kit that does not resolve, or a design refusal other than every `DESIGN_*` key blank. With every key blank, or where `check_legacy_graded` does not hold for the population, it is not graded and says so (KICK-dKeptSession-19, KICK-dKeptSession-69) |
 | `arm_limits_readers` | the same tracked code files outside this kit, the memory root, `help/` and the self-tests | a file READING the template-size limits file by the same read shape, or naming `LIMITS_NAME`, `arm_single_reader`'s row for that file: `budgets.py` is its one reader (TOOL-dGroundRules-21 S20, S29) |
 | `arm_cap_census` | `caps.toml`, each row's enforcer, the requests the same tracked code makes, the limits file in the tree | a row whose enforcer is absent where it is graded (its `enforcer` path on the source tree, which holds the deployer's registry, its `installed` path in an adopter whose receipt names its `kit`, and nowhere in a tree holding neither, which announces it), asks the policy kit nothing, or never names it (a `limits:` row names it by subject), an outside row its enforcer requests a mode for, a row with no `budgets-cap-` case or a case with no row, a request naming no row, a limits row no census row names |
@@ -645,17 +648,28 @@ landing this clone has not fetched, reads a merge touching `RUN.md` with a run's
 reason as that run's landing, lists no run record rotated outside the driver, and under
 `BACKLOG_MODE="shards"` reads every run as build-kind. A key is READ where a tracked file passes it to a reader in one of
 the shapes of `READER_SHAPES`, one row each: a call whose first argument is the key as a string
-literal (`resolve("k")`, `mirror.get('k')`, the literal free to hold the other quotes) in a `.py`,
-`.js`, `.mjs` or `.cjs` file, a key joined around a name inside a quoted segment
-(`resolve('budgets."' + name + '"')`, read as `budgets."{name}"`), `policy.py get k`, the key
-optionally quoted, in a `.sh` file or under `.githooks/`, and, in a `.py` file, a call passing the
-name of a module constant, `resolve(KEY)` (TOOL-dLandedOwners-2). That row matches zero-width at
-every call opening, so a call nested in another call's arguments is read on its own, and each
-argument that is a name or `<keyword>=<name>` reads as every text `MODULE_CONSTANT`, a column-0
-`NAME = "text"` line, binds that name to in the same file; the row's own match never reads. A
-constant from another file, a function-local variable, a name in a tuple or a `for` loop, and a call
-whose arguments span lines read as unread, and a constant passed to a call that is no reader,
-`print(KEY)`, reads as a reader. A comment line never reads. A key with a `*`
+literal (`resolve("k")`, `mirror.get('k')`, the literal free to hold the other quotes) in a
+`CALL_SUFFIXES` file, a `.py`, `.js`, `.mjs` or `.cjs` one, a key joined around a name inside a
+quoted segment (`resolve('budgets."' + name + '"')`, read as `budgets."{name}"`), `policy.py get k`,
+the key optionally quoted, in a `.sh` file or under `.githooks/`, and, in a `CALL_SUFFIXES` file, a
+call passing a bound name, `resolve(KEY)` (TOOL-dLandedOwners-2, TOOL-aDeferredReader-3). That row
+matches zero-width at every call opening not preceded by a word character, `$` or `.`, or preceded
+by `).`, so a call nested in another call's arguments is read on its own and
+`require(helper).readPolicy(KEY, ...)` is read at `readPolicy`. Each argument that is a name or
+`<keyword>=<name>` reads as every text a binding gives that name in the same file; the row's own
+match never reads. Three bindings fill that map: `MODULE_CONSTANT`, a column-0 `NAME = "text"` line
+or `const NAME = 'text'` in JavaScript, each form free to end in `;` and a `#` or `//` comment,
+`const NAME = 'text'; // a comment`; and in a `.py` file `LOCAL_BINDING`, an indented
+`name = "text"`, the literal free to carry an `f`, `r` or `b` prefix and a `#` comment to follow it,
+`name = r"text"  # a comment`, or `name = "text" + other`, bound as `text{other}`; and `FOR_BINDING`, a one-line
+`for name in (...):`, the name bound to each string literal of the tuple. A binding answers every
+call in its file, in any function, and a `def` line naming a parameter of the same name. The arm
+does not check that a bound name reaches a reader, nor which of a name's bindings reaches the call,
+and a binding inside a triple-quoted string binds as code does. A constant from another file, a name
+returned by a call, a JavaScript `let`, `var`, `export const`, indented `const`, template-literal
+binding or `for`, a list `[...]`, a tuple spanning lines, a join with the name first or with more
+than one `+`, `+=`, and a call whose arguments span lines read as unread, and a constant passed to a
+call that is no reader, `print(KEY)`, reads as a reader. A comment line never reads. A key with a `*`
 or `<name>` segment reads where that segment is spelled as one quoted segment, which may hold `.` and
 an interpolated name (`f'budgets."{cap}"'`), or as one run with no quote, space, `.`, `(` or `)`,
 `"budgets.$cap"` say, unless the text spells another catalogue key exactly (TOOL-dGroundRules-21
@@ -689,6 +703,25 @@ instead`). It does not check that the declared file consumes the key or its valu
 row whose owner has not landed, and a path cannot hold whitespace. Gov's list holds one row,
 `deviation.approval`, which the dClosedLoop deviations instrument applies at the value
 PLAY-dClosedLoop-4 fixed and no tracked code passes to a reader.
+
+A key whose reader is specced and parked takes a deferred disposition (TOOL-aDeferredReader-1): a
+graded key no call reads and no row declares is read against its owner's carriers, the tracked spec
+files (`carrier-untracked`) of `<memory root>/builds/<owner>/spec/` that
+`build_spec_file_re` matches (`carrier-unmatched-name`), each read from the working tree for its
+status token and its unfenced (`carrier-fenced`) `**Carries:** node:policy-key.<key>` lines,
+`parse_binding_lines` with `strict=False`, so a malformed line carries nothing and refuses nothing
+(`carrier-malformed`). Where at least one spec carries the key and every carrier reads `DEFERRED`,
+the arm prints
+`reader coverage: <key> (owner <owner>) has no reader, and every spec carrying it is DEFERRED: <paths>`
+after the summary line, the paths sorted and joined by `, ` (`carriers-both-deferred`), and records
+no finding. No carrier, or a carrier with any other token, a header that does not parse included
+(`carrier-unparsed-header`), leaves the `has no reader` finding. The header is read from the
+spec's first five unfenced lines, the rule `gen_build_index.parse_spec_head` owns, so a fenced
+status line is not the spec's status (`carrier-fenced-header`), and nor is one past the fifth
+unfenced line (`carrier-late-header`). So the branch that moves a carrier
+out of `DEFERRED` reds until it adds the reader. Carriers in another build are not read
+(`carrier-other-build`), and an owner with no unread key is never read. Each name in parentheses is the
+`reader-coverage-deferred` sub-case that reds when its rule is dropped (TOOL-aDeferredReader-2 S5).
 
 `arm_on_invalid` is how an invalid file with no fallback reaches the push and landing gates: the
 `policy check` leg carries no guard, so the pre-push bar and every landing run it on a push that
@@ -849,7 +882,7 @@ file at the `home` of its `legacy-homes` registration, read from the scratch tre
 tree must read as an adopter and the list not graded; with the registry deleted the derivation must refuse naming the receipt; and
 with two registries in the window it must raise the search's own Refusal naming both.
 
-`reader-coverage` is one outcome case over thirteen repositories, each a kit copy whose catalogue holds
+`reader-coverage` is one outcome case over one repository per case, each a kit copy whose catalogue holds
 the planted key `fixture.planted`, a spec under `memory/builds/bPlanted/spec/` and the case's planted
 files, pushed to a bare remote; it judges `check_reader_coverage` by the key it reds and the count it
 grades, printing `case <name>: red|green`. Red: `landed-no-reader` (the spec `CLOSED` at the landed
@@ -857,12 +890,18 @@ revision, no consumer), `not-a-reader` (the key named only in a `.md` file, a `*
 comment line, a copy of `check_policy.py`, the JSON mirror and the catalogue), `history-not-tree`
 (`CLOSED` landed, `OPEN` in the working tree), `pattern-only-sibling` (`fixture.*` red while the
 only call names its sibling `fixture.exact`) and `constant-unread` (TOOL-dLandedOwners-2: a column-0
-`KEY` named only in a message tuple, `resolve(KEY)` in a file binding no `KEY`, and a function-local
-`key` passed to a call). Green: `unlanded` (`OPEN` landed), `no-build` (owner
+`KEY` named only in a message tuple, `resolve(KEY)` in a file binding no `KEY`, and, TOOL-aDeferredReader-3,
+`"%s".format(KEY)`, a method opened after a quote and `.`). Green: `unlanded` (`OPEN` landed), `no-build` (owner
 `bAbsent`, no build folder) and `tree-not-history` (`OPEN` landed, `CLOSED` in the working tree), each
 grading nothing and printing the announce line; `reader-python`, `reader-cli` and `reader-js`, one
 shape each; `pattern-read` (`policy.py get "fixture.$name"` reads `fixture.*`); and `reader-constant`
-(a column-0 `KEY` passed to a call nested in another call's arguments).
+(a column-0 `KEY` passed to a call nested in another call's arguments); and, each plant its key's
+only read (TOOL-aDeferredReader-3), `reader-js-constant` (a column-0 JavaScript `const KEY` passed
+as `require(helper).readPolicy(KEY, ...)`), `reader-js-constant-commented` (the same `const KEY` line
+ending in `;` and a `//` comment), `reader-local` (a function-local `key` passed to a call),
+`reader-local-prefixed` (the local `key = r"fixture.planted"  # the key`, an `r` prefix and a `#` comment),
+`reader-local-joined` (`key = "fixture." + name` reads `fixture.<name>`) and `reader-for-tuple`
+(`for key in (f"fixture.{slot}", "fixture.planted"):`, the key the tuple's second literal).
 
 `reader-coverage-declared` (TOOL-dLandedOwners-3) is one outcome case over eight repositories, each
 `reader-coverage`'s repository for `fixture.planted` with the case's list written to
@@ -891,8 +930,9 @@ characters) grade nothing and print the announce line; `kit-modules-absent` (`tr
 beside the kit copy) refuses, naming the memory-tree kit, `gen_build_index.py` and the kit copy's
 memory-tree directory. Five more give each arm of the landed predicate a case that fails without it
 (TOOL-dLandedOwners-4): `kit-root-threaded`, `carried-landed`'s repository judged with
-`resolve_kit_dir` refusing every root but the kit copy's, grades 1 key and reds it, so a module
-resolved from any other root reads as a Refusal; `landing-other-base`, whose run record at L carries
+check_policy's and policy's `resolve_kit_dir` both refusing every root but the kit copy's, grades 1
+key and reds it, so a module resolved from any other root, the `design_lib` load included, reads as
+a Refusal; `landing-other-base`, whose run record at L carries
 the landing merge itself while the only merge touching `RUN.md` carries B, grades nothing;
 `rotated-landed`, whose record at L is `RUN.LANDED.<B's first 8 hex>.md` alone, grades 1 key and
 reds it; `disposed-ask-landed` (an ask and the `WONTDO` row disposing of it at B, unit 2 unspecced,

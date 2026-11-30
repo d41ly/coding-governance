@@ -41,7 +41,7 @@ ids TOOL-aIndexedAnchor-1 TOOL-aIndexedAnchor-2 TOOL-aIndexedAnchor-3 TOOL-aInde
 | [TOOL-aIndexedAnchor-4 — the attended lander's marker is a registered record](spec/2026-11-28-spec-TOOL-aIndexedAnchor-4.md) | — | 1 | CLOSED | rev-1 | 2026-11-28 |
 <!-- /gen:build-units -->
 
-Records: 24 bound to this build, across 4 record folder(s).
+Records: 25 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -70,6 +70,7 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | override | `2026-11-28-build-TOOL-aIndexedAnchor-4-override-2.md`, `2026-11-28-build-TOOL-aIndexedAnchor-4-override-1.md` and 2 more under build/ |
 | red-fix | `2026-11-28-build-TOOL-aIndexedAnchor-1-red-fix-1.md` |
 | acceptance | `2026-11-28-build-TOOL-aIndexedAnchor-4-acceptance-3.md`, `2026-11-28-build-TOOL-aIndexedAnchor-2-acceptance-2.md` and 1 more under build/ |
+| widen | `2026-11-30-build-TOOL-aIndexedAnchor-2-widen-1.md` |
 | logs | `2026-11-28-build-TOOL-aIndexedAnchor-2-1-acceptance-ledger.md`, `2026-11-28-build-TOOL-aIndexedAnchor-1-agent-ledger.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aIndexedAnchor/card` |

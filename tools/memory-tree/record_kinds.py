@@ -975,9 +975,8 @@ def read_view_joins(root, kit_rel: str) -> dict:
         code = resolve_kit_dir("roles", "roles_lib.py", KIT)
         if str(code) not in sys.path:
             sys.path.append(str(code))
-        import check_roles
         import roles_lib
-        out["read_keys"], out["folders"] = roles_lib.READ_KEYS, dict(check_roles.WRITE_FOLDERS)
+        out["read_keys"], out["folders"] = roles_lib.READ_KEYS, dict(roles_lib.WRITE_FOLDERS)
         tree = resolve_kit_dir("roles", "roles_lib.py", here)
         roles = roles_lib.load_roles(tree)
         if not roles:
@@ -985,7 +984,7 @@ def read_view_joins(root, kit_rel: str) -> dict:
                                   f"or writes a kind")
         for slot, role in roles.items():
             keys = role.get("keys") or {}
-            reads = {k.strip().rstrip("?") for k in str(keys.get("reads") or "").split(",") if k.strip()}
+            reads = {roles_lib.parse_read_key(k)[0] for k in str(keys.get("reads") or "").split(",") if k.strip()}
             out["roles"][slot] = (reads, str(keys.get("writes") or "").strip())
     except LookupError as e:
         out["unarmed"].append(f"the roles kit does not resolve: {e}")

@@ -4,3 +4,4 @@ tools/lib/resolve_bash.js	js-io	2	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seede
 tools/policy/policy-mirror.js	js-io	2	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/process-monitor/procmon-hook.js	js-io	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/stop-guard.js	js-io	3	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
+tools/roles/spawn-guard.js	js-io	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-13-widen-45

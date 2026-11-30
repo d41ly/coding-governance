@@ -228,5 +228,7 @@ memory/builds/aFlattenedSeed/README.md	bound	1	b2eec4b653aea1b6581df3d3b6a1c4114
 memory/builds/aTetheredBrood/README.md	bound	1	f74ae27067d4c3e40c0af20c7c311be3fea0c3f6	widened:2026-11-25-build-TOOL-aTetheredBrood-1-widen-1
 memory/builds/aTemperedLane/README.md	bound	1	75d5f43700d813c2218c4de3a9204c5da5499e20	seeded
 memory/builds/aPrunedIndex/README.md	bound	1	3d6c1702afb6c2e86638785950d80657a187192c	seeded
+memory/builds/aDeferredReader/README.md	bound	1	9dcc07a99dc3aef9b24ffec284285c5edc00181f	seeded
 memory/builds/aAnsweredPark/README.md	bound	1	3d6c1702afb6c2e86638785950d80657a187192c	seeded
 memory/builds/aIndexedAnchor/README.md	bound	1	229f1ddefdef614f2f0619eb5354228cf2c7f572	seeded
+memory/builds/aHeldSuite/README.md	bound	1	9dcc07a99dc3aef9b24ffec284285c5edc00181f	seeded

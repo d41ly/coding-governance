@@ -33,3 +33,6 @@ memory-tree/legacy-anchors-retag	1	08a895a66feb42430e5d6ec87f1571c34d3a9a59	carr
 memory-tree/readme-front-matter-graded	1	08a895a66feb42430e5d6ec87f1571c34d3a9a59	carried:TOOL-dTotalRecall-20
 memory-tree/record-kind-journal	1	08a895a66feb42430e5d6ec87f1571c34d3a9a59	carried:TOOL-dTotalRecall-20
 memory-tree/serves-journal-read-as-log	1	08a895a66feb42430e5d6ec87f1571c34d3a9a59	carried:TOOL-dTotalRecall-20
+agent-cap/spawn-guard-to-roles-pack	1	b3e896d79fd1964956961000d8bb0169b65623a5	carried:TOOL-dBoundRoles-25
+roles/house-overlays-to-instructions	1	b3e896d79fd1964956961000d8bb0169b65623a5	carried:TOOL-dBoundRoles-19
+roles/reviewers-to-gov-reviewer	1	b3e896d79fd1964956961000d8bb0169b65623a5	carried:TOOL-dBoundRoles-18
