@@ -751,8 +751,10 @@ def load_tree_lib_or_refuse(kit=KIT):
 
 
 def read_spec_token(tree_lib, text):
-    """The token of the first line of `text` that tree_lib's HDR_RE matches, else None."""
-    return next((m["token"] for m in map(tree_lib.HDR_RE.match, text.split("\n")) if m), None)
+    """The token of the status header in `text`'s first five unfenced lines, else None: the rule
+    gen_build_index.parse_spec_head owns, so a spec's status has one reading (TOOL-aDeferredReader-1 S6).
+    The five-line bound is spelled here and there, and no gate compares the two."""
+    return next((m["token"] for m in map(tree_lib.HDR_RE.match, list(tree_lib.unfenced(text))[:5]) if m), None)
 
 
 def read_key_carriers(repo, owner, kit=KIT):
@@ -4575,6 +4577,9 @@ RC_DEFERRED = {
     "carrier-fenced": ((), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "DEFERRED") + "```\n" + RC_CARRIES + "```\n", False), ()),
     "carrier-malformed": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "DEFERRED") + RC_CARRIES + RC_MALFORMED, False), (RC_UNIT_SPEC.format(2),)),
     "carrier-unparsed-header": ((2,), "PARKED", None, ()),
+    # an unparsed header above a fenced DEFERRED status line: the fenced line is not the status (S7)
+    "carrier-fenced-header": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "PARKED") + RC_CARRIES
+                              + "```\n" + RC_UNIT_HEADER.format(2, "DEFERRED").split("\n\n", 1)[1] + "```\n", False), ()),
     "carrier-other-build": ((), None, ("memory/builds/bOther/spec/2026-10-23-spec-TOOL-bOther-1.md", RC_PARKED, True), ()),
     "carriers-both-deferred": ((1, 2), None, (RC_UNIT_SPEC.format(1), RC_UNIT_HEADER.format(1, "DEFERRED") + RC_CARRIES, False), (RC_UNIT_SPEC.format(1), RC_UNIT_SPEC.format(2))),
 }

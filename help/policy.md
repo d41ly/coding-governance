@@ -353,7 +353,9 @@ reader coverage: budgets.enforce (owner dGroundRules, landed at 3708a705) has no
 
   The carrying specs are read from your working tree, not the default branch. Only tracked specs
   count. The finding comes back as soon as any carrying spec has another status, `INPROGRESS` say,
-  so the branch that takes the spec up reds until it adds the reader. A spec of another build, a
+  so the branch that takes the spec up reds until it adds the reader. A spec's status is its
+  header, the `**Status:**` line within its first five lines outside a fence. A spec whose header
+  does not parse there is not `DEFERRED`, so the finding stays. A spec of another build, a
   carry line inside a fence and a malformed carry line carry nothing.
 - **Every run says what it graded:** `reader coverage: graded <n> of <m> catalogue key(s); landed
   owners: <builds>`, and while no owner build has landed,
