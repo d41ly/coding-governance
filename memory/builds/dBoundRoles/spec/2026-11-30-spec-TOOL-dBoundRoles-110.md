@@ -8,6 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-30-build-TOOL-dBoundRoles-110-override-5.md](../build/2026-11-30-build-TOOL-dBoundRoles-110-override-5.md) | override | — |
 | [2026-11-30-prompt-TOOL-dBoundRoles-110-1-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-dBoundRoles-110-1-prompt-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-dBoundRoles-110-2-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-dBoundRoles-110-2-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-dBoundRoles-110-3-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-dBoundRoles-110-3-prompt-writer.md) | log | — |
