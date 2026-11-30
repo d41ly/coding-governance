@@ -223,6 +223,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "Fixture",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "GIT",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -263,6 +268,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "HookFixture",
+      "kind": "class",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "Invocation",
       "kind": "class",
       "file": "tools/runlog/runlog_lib.py"
@@ -271,6 +281,11 @@
       "id": "IoCounters",
       "kind": "class",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "JobOracle",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "Journal",
@@ -378,6 +393,11 @@
       "file": "tools/playbook/overlay.py"
     },
     {
+      "id": "OwnerRefused",
+      "kind": "class",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "ParsedRow",
       "kind": "class",
       "file": "tools/memory-tree/row_grammar.py"
@@ -401,6 +421,11 @@
       "id": "PolicyRefused",
       "kind": "class",
       "file": "tools/playbook/policy_value.py"
+    },
+    {
+      "id": "PosixPin",
+      "kind": "class",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "ProbeRefused",
@@ -633,9 +658,24 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
+      "id": "RowRed",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "RowSkipped",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "Rule",
       "kind": "class",
       "file": "tools/runlog/runlog_lib.py"
+    },
+    {
+      "id": "RunAborted",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "RunModel",
@@ -728,6 +768,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "TetherRefused",
+      "kind": "class",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "ThreadEntry",
       "kind": "class",
       "file": "tools/run-gates/measure_legs.py"
@@ -741,6 +786,11 @@
       "id": "TransitionRefused",
       "kind": "class",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "TreeOracle",
+      "kind": "class",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "TreeUnverified",
@@ -786,6 +836,11 @@
       "id": "Walk",
       "kind": "class",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "WindowsPin",
+      "kind": "class",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "a2tree",
@@ -1143,6 +1198,11 @@
       "file": "tools/process-monitor/adopt-process-monitor.sh"
     },
     {
+      "id": "add_protected",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "add_recipe_mode",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -1231,6 +1291,11 @@
       "id": "add_substring_kit",
       "kind": "function",
       "file": "tools/check-playbook-parity.test.sh"
+    },
+    {
+      "id": "add_sweep_line",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "add_to_index",
@@ -2808,6 +2873,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "buildLeakView",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "buildLensCall",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -3018,6 +3088,11 @@
       "file": "tools/workflows/tier2-review.test.sh"
     },
     {
+      "id": "build_beat",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "build_bg_fixture",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -3056,6 +3131,11 @@
       "id": "build_brief_run",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "build_broken_kit",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "build_cap_repo",
@@ -3473,6 +3553,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "build_fixture_env",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "build_fixture_index",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
@@ -3733,9 +3818,19 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "build_identity",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "build_idle_fixture",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "build_idle_tree",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "build_ih_policy",
@@ -3803,6 +3898,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "build_kill_job",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "build_killed_close_fixture",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -3816,6 +3916,11 @@
       "id": "build_kit_copy",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
+    },
+    {
+      "id": "build_kit_copy",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "build_landed_fixture",
@@ -3841,6 +3946,11 @@
       "id": "build_lang_mode_findings",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "build_launcher",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "build_layers_fixture",
@@ -4083,14 +4193,44 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "build_owned_host",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "build_owned_row",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "build_owner_edges",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "build_owner_fixture",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "build_owner_positions",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "build_owner_repo",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_owner_tree",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_owner_without",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "build_pack",
@@ -4106,6 +4246,11 @@
       "id": "build_parser",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
+    },
+    {
+      "id": "build_parser",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "build_partition",
@@ -4256,6 +4401,11 @@
       "id": "build_reader_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "build_readers",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "build_readme_mechanism_drift",
@@ -4735,6 +4885,11 @@
     {
       "id": "build_scratch_dir",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
     {
@@ -4871,6 +5026,11 @@
       "id": "build_sg_fixture",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "build_shape",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "build_shape_regex",
@@ -5093,6 +5253,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "build_template",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "build_template_clone",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -5106,6 +5271,21 @@
       "id": "build_template_clone",
       "kind": "function",
       "file": "tools/lib/template-cache.sh"
+    },
+    {
+      "id": "build_tether_repo",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_tether_table",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_tether_with",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "build_texts_with",
@@ -5463,6 +5643,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "checkAlive",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "checkAsk",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
@@ -5603,6 +5788,11 @@
       "file": "tools/workflows/spec-audit-optin.js"
     },
     {
+      "id": "checkFollow",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "checkFraming",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -5648,6 +5838,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "checkHeartbeat",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "checkItemBinding",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -5663,14 +5858,29 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "checkLeak",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "checkLiteralOpen",
       "kind": "function",
       "file": "tools/workflows/script-views.js"
     },
     {
+      "id": "checkLone",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "checkNamed",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
+    },
+    {
+      "id": "checkOpener",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
     },
     {
       "id": "checkOptinPackPresent",
@@ -5846,6 +6056,11 @@
       "id": "checkThrottled",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
+      "id": "checkTimed",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
     },
     {
       "id": "checkTmpRoot",
@@ -6328,6 +6543,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "check_authority",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "check_authorization",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -6620,6 +6840,11 @@
     {
       "id": "check_catalogue",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "check_catalogue",
+      "kind": "function",
       "file": "tools/workflows/render_lenses.py"
     },
     {
@@ -6833,6 +7058,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_condition",
+      "kind": "function",
+      "file": "tools/process-monitor/wait.py"
+    },
+    {
       "id": "check_conf",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -6951,6 +7181,11 @@
       "id": "check_ctx",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "check_current",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "check_cutoff_armed",
@@ -7578,6 +7813,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "check_fresh",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "check_front_matter",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -7688,6 +7928,11 @@
       "file": "tools/run-gates/check-receipt.py"
     },
     {
+      "id": "check_git_image",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "check_git_option",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -7706,6 +7951,11 @@
       "id": "check_gm_line",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "check_gone",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "check_gone_blob",
@@ -7778,6 +8028,11 @@
       "file": "tools/codebase-map/selftest.py"
     },
     {
+      "id": "check_gui_image",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "check_halved_install_arms",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -7806,6 +8061,11 @@
       "id": "check_handoff_override",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_handoffs",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "check_harness_form",
@@ -8268,6 +8528,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "check_launched",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_layer_roles",
       "kind": "function",
       "file": "tools/playbook/check_layers.py"
@@ -8286,6 +8551,11 @@
       "id": "check_leak_env_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "check_leak_lines",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "check_leaked_named",
@@ -8421,6 +8691,11 @@
       "id": "check_listed",
       "kind": "function",
       "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "check_listed",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "check_live_header",
@@ -8923,6 +9198,11 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "check_owner_conf",
+      "kind": "function",
+      "file": "tools/process-monitor/adopt-process-monitor.sh"
+    },
+    {
       "id": "check_owner_disposition",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -9246,6 +9526,11 @@
       "id": "check_policy_home_family",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "check_pool_tops",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "check_position_passed",
@@ -9723,6 +10008,11 @@
       "file": "tools/memory-tree/check-arms.py"
     },
     {
+      "id": "check_refusals",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_refused35",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
@@ -9851,6 +10141,11 @@
       "id": "check_requires_vintage",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_rereads",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "check_rerun_plant",
@@ -10303,6 +10598,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "check_settled",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_settled_abandoned",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -10331,6 +10631,11 @@
       "id": "check_shape_runs",
       "kind": "function",
       "file": "tools/memory-tree/shape_run.py"
+    },
+    {
+      "id": "check_shell",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "check_shell_file",
@@ -11158,6 +11463,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "check_until",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "check_untouched_r3",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -11256,6 +11566,11 @@
       "id": "check_walk_exit",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "check_watch_held",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "check_watched",
@@ -12013,6 +12328,11 @@
       "file": "tools/runlog/runlog.py"
     },
     {
+      "id": "cmd_register",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "cmd_relocate",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -12133,6 +12453,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "cmd_status",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "cmd_stragglers",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -12141,6 +12466,11 @@
       "id": "cmd_survey",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "cmd_sweep",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "cmd_up",
@@ -12206,6 +12536,11 @@
       "id": "cmd_verify",
       "kind": "function",
       "file": "tools/runlog/runlog.py"
+    },
+    {
+      "id": "cmd_watch",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "cmd_witness",
@@ -13113,6 +13448,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "derive_beat_path",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "derive_blob",
       "kind": "function",
       "file": "tools/chain-packet.py"
@@ -13566,6 +13906,11 @@
       "id": "derive_counts",
       "kind": "function",
       "file": "tools/playbook/writing_practice.py"
+    },
+    {
+      "id": "derive_counts",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "derive_coverage",
@@ -14443,6 +14788,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "derive_hosts",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "derive_house_rows",
       "kind": "function",
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
@@ -15163,6 +15513,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_missing_host",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "derive_missing_script",
       "kind": "function",
       "file": "tools/run-gates/precommit.py"
@@ -15293,6 +15648,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "derive_order",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "derive_orient_calls_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -15353,9 +15713,34 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "derive_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "derive_owner_events",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "derive_owner_key",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "derive_owner_state",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "derive_owner_tree",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "derive_ownership",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "derive_page_link",
@@ -16018,6 +16403,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "derive_repo_common",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "derive_repo_item",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
@@ -16336,6 +16726,11 @@
       "id": "derive_scrub_set",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "derive_scrubbed_env",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "derive_section_sha",
@@ -16998,6 +17393,16 @@
       "file": "tools/codebase-map/rank_harness.py"
     },
     {
+      "id": "derive_targets",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "derive_task_file",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "derive_temp_path",
       "kind": "function",
       "file": "tools/lib/gov-feed.sh"
@@ -17061,6 +17466,11 @@
       "id": "derive_termination_composition",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "derive_tether_reads",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "derive_text_lines",
@@ -17808,6 +18218,11 @@
       "file": "tools/unattended/mail-notice.js"
     },
     {
+      "id": "extractShellBodies",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "extractTaskSection",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -18121,6 +18536,11 @@
       "id": "extract_modes_section",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "extract_msys_rows",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "extract_narration",
@@ -18981,6 +19401,11 @@
       "id": "init_owned_tempdir",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "init_owned_tempdir",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "init_owned_tempdir",
@@ -20935,6 +21360,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
     },
     {
@@ -20951,6 +21386,16 @@
       "id": "main",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/process-monitor/wait.py"
     },
     {
       "id": "main",
@@ -22763,6 +23208,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "parse_msys_identities",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "parse_never_entries",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -22781,6 +23231,16 @@
       "id": "parse_overlay_policies",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "parse_owner_chain",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "parse_owner_names",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "parse_pin",
@@ -24161,6 +24621,11 @@
       "id": "readHeadSha",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
+    },
+    {
+      "id": "readHeartbeat",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "readHeredocBodies",
@@ -25623,6 +26088,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "read_conf_answer",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "read_conf_at",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -25681,6 +26151,11 @@
       "id": "read_conf_value",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
+    },
+    {
+      "id": "read_conf_value",
+      "kind": "function",
+      "file": "tools/process-monitor/scope.py"
     },
     {
       "id": "read_conf_value",
@@ -27133,6 +27608,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_identities",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_idlist",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -27261,6 +27741,11 @@
       "id": "read_job_accounting",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_job_total",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "read_join_state",
@@ -27873,6 +28358,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "read_listener_pids",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_listing",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -27891,6 +28381,11 @@
       "id": "read_live_readmes",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
+    },
+    {
+      "id": "read_live_row",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "read_live_versions",
@@ -28228,6 +28723,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "read_msys_identities",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_named_hold",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -28463,6 +28963,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "read_owner_conf",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "read_owner_line",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -28676,6 +29181,11 @@
       "id": "read_pid_alive",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "read_pid_alive",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "read_pid_alive",
@@ -29043,6 +29553,16 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "read_posix_identities",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "read_posix_stat",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_post_claim_returns",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -29156,6 +29676,11 @@
       "id": "read_process_created",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_process_table",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "read_procs_alive",
@@ -29276,6 +29801,11 @@
       "id": "read_record",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "read_record",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "read_record",
@@ -29491,6 +30021,11 @@
       "id": "read_registry",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "read_registry",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "read_registry_at",
@@ -30288,6 +30823,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_settled",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "read_sg_tip",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -30731,6 +31271,11 @@
       "id": "read_stand_ins",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "read_start",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "read_stash",
@@ -31668,6 +32213,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "read_until",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "read_usage_classes",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
@@ -31811,6 +32361,16 @@
       "id": "read_widen_policy",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "read_window_pids",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "read_windows_identity",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "read_wired",
@@ -32593,6 +33153,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "remove_clone_conf",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "remove_dead_holders",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -32833,6 +33398,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "remove_spent",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "remove_stale_signer_temps",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
@@ -33001,6 +33571,11 @@
       "id": "remove_tree",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "remove_tree",
@@ -33403,6 +33978,11 @@
       "file": "tools/workflows/check-verifier-fanout.js"
     },
     {
+      "id": "renderField",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "renderFixLine",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -33423,6 +34003,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "renderHeartbeat",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "renderIntent",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -33436,6 +34021,11 @@
       "id": "renderJoinDeny",
       "kind": "function",
       "file": "tools/workflows/check-review-join.js"
+    },
+    {
+      "id": "renderLeakDeny",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
     },
     {
       "id": "renderLensFileName",
@@ -33476,6 +34066,11 @@
       "id": "renderLexedView",
       "kind": "function",
       "file": "tools/workflows/script-views.js"
+    },
+    {
+      "id": "renderLine",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "renderLiteral",
@@ -33768,6 +34363,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "renderWords",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "render_affordance_exempt",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -34003,6 +34603,11 @@
       "file": "tools/lexicon/subtokens.py"
     },
     {
+      "id": "render_counts",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "render_coverage",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -34191,6 +34796,11 @@
       "id": "render_family_view",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "render_fault",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "render_fenced",
@@ -34593,6 +35203,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "render_members",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "render_memory_line",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
@@ -34661,6 +35276,16 @@
       "id": "render_override_line",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "render_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "render_ownership",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "render_pass_field",
@@ -35153,6 +35778,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "render_shape",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "render_shape_line",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -35283,6 +35913,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "render_status",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "render_status_row",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -35386,6 +36021,11 @@
       "id": "render_transition_trailer",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "render_tree",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "render_tree_cell",
@@ -35748,6 +36388,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "resolveWaitCommand",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "resolve_active_practices",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -35881,6 +36526,11 @@
       "id": "resolve_bash",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "resolve_bash",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "resolve_bash",
@@ -36353,6 +37003,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "resolve_home",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "resolve_hook_path",
       "kind": "function",
       "file": "tools/settings-merge.py"
@@ -36741,6 +37396,11 @@
       "id": "resolve_kit_dir",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "resolve_kit_dir",
@@ -37220,6 +37880,11 @@
     {
       "id": "resolve_owned_work",
       "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "resolve_owned_work",
+      "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
     {
@@ -37396,6 +38061,11 @@
       "id": "resolve_profile",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "resolve_program",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "resolve_projects_root",
@@ -38013,6 +38683,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "resolve_repo",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "resolve_repo_key",
       "kind": "function",
       "file": "tools/runlog/extract.py"
@@ -38221,6 +38896,11 @@
       "id": "resolve_shared_records",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "resolve_shell",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "resolve_shell_argv",
@@ -38763,6 +39443,11 @@
       "file": "tools/unattended/stop-guard.js"
     },
     {
+      "id": "runOwnerHalf",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "runProbe",
       "kind": "function",
       "file": "tools/lib/resolve_bash.js"
@@ -38783,9 +39468,19 @@
       "file": "tools/policy/policy-mirror.js"
     },
     {
+      "id": "runRegister",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "runShim",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
+    },
+    {
+      "id": "runTether",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "runWithRetries",
@@ -38993,6 +39688,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_blind_source",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_both",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
@@ -39176,6 +39876,11 @@
       "id": "run_case",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_case_argv",
@@ -39448,6 +40153,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "run_conf_unreadable",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_conform",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
@@ -39526,6 +40236,11 @@
       "id": "run_derive",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "run_detached",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "run_detached",
@@ -39613,6 +40328,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_drill",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_drive",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -39651,6 +40371,16 @@
       "id": "run_effort",
       "kind": "function",
       "file": "tools/roles/spawn-guard.test.sh"
+    },
+    {
+      "id": "run_end",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "run_end_once",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "run_engine",
@@ -40198,6 +40928,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "run_gated",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "run_gc",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
@@ -40533,6 +41268,11 @@
       "file": "tools/roles/spawn-guard.test.sh"
     },
     {
+      "id": "run_heartbeat_missing",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_hold",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -40671,6 +41411,11 @@
       "id": "run_judge",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "run_judged_end",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "run_kd44_landed",
@@ -40953,6 +41698,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_lo_land",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "run_load",
       "kind": "function",
       "file": "tools/policy/presets.py"
@@ -41223,6 +41973,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "run_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "run_owner_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -41256,6 +42011,11 @@
       "id": "run_parse",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "run_pass",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "run_pass_lane_case",
@@ -41573,6 +42333,11 @@
       "file": "tools/unattended/gate-guard.test.sh"
     },
     {
+      "id": "run_planted_counts",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_planted_door",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -41611,6 +42376,11 @@
       "id": "run_policy_key_arms",
       "kind": "function",
       "file": "tools/loop/factories.py"
+    },
+    {
+      "id": "run_pool",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_populated",
@@ -42048,6 +42818,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "run_retried",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "run_retries_join",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -42123,6 +42898,11 @@
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
     },
     {
+      "id": "run_row_end",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_rp_push",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -42176,6 +42956,11 @@
       "id": "run_scaffold_preset",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "run_scan",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_scenario_plant",
@@ -42518,9 +43303,19 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "run_shape",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_shape_run",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "run_shell",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "run_shell_role_scan",
@@ -42808,6 +43603,16 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "run_tether",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "run_tick",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "run_tick",
       "kind": "function",
       "file": "tools/unattended/resume-tick.sh"
@@ -42893,6 +43698,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_truth",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "run_unarmed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -42948,6 +43758,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_wait",
+      "kind": "function",
+      "file": "tools/process-monitor/wait.py"
+    },
+    {
       "id": "run_walk_case",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -42961,6 +43776,11 @@
       "id": "run_warn_slice",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "run_watch",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "run_wave",
@@ -42996,6 +43816,11 @@
       "id": "run_witness_commands",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "run_worker",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "run_worktree_plant",
@@ -43193,6 +44018,11 @@
       "file": "tools/workflows/check-verifier-fanout.js"
     },
     {
+      "id": "scanBacktick",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "scanBash",
       "kind": "function",
       "file": "tools/lib/resolve_bash.js"
@@ -43208,6 +44038,11 @@
       "file": "tools/unattended/stop-guard.js"
     },
     {
+      "id": "scanCode",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "scanCommandHeads",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -43216,6 +44051,16 @@
       "id": "scanDenyHits",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
+    },
+    {
+      "id": "scanEndlessLoop",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
+      "id": "scanExpansions",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
     },
     {
       "id": "scanFanout",
@@ -43248,9 +44093,24 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "scanLeakFiles",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
+      "id": "scanLeaks",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "scanLeases",
       "kind": "function",
       "file": "tools/unattended/run-lease.js"
+    },
+    {
+      "id": "scanLevel",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
     },
     {
       "id": "scanMessageLines",
@@ -43268,6 +44128,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "scanQuoted",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
       "id": "scanRedirects",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -43280,12 +44145,27 @@
     {
       "id": "scanSegments",
       "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
+    },
+    {
+      "id": "scanSegments",
+      "kind": "function",
       "file": "tools/unattended/gate-guard.js"
+    },
+    {
+      "id": "scanSimple",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
     },
     {
       "id": "scanSpecs",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanSubstitutions",
+      "kind": "function",
+      "file": "tools/hooks/leak-rows.js"
     },
     {
       "id": "scanSubstitutions",
@@ -43435,7 +44315,7 @@
     {
       "id": "scan_bash",
       "kind": "function",
-      "file": "tools/process-monitor/selftest.py"
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "scan_bash",
@@ -43531,6 +44411,11 @@
       "id": "scan_conf_leaks",
       "kind": "function",
       "file": "tools/check-kit-placeholders.py"
+    },
+    {
+      "id": "scan_constructs",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "scan_consumes_cycles",
@@ -43646,6 +44531,11 @@
       "id": "scan_dead_scratch",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "scan_dead_scratch",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "scan_dead_scratch",
@@ -43863,6 +44753,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "scan_kin",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "scan_kit_homes",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
@@ -43958,6 +44853,21 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "scan_owner_mismatch",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "scan_owner_parts",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "scan_owner_sessions",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "scan_owner_spellings",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -44016,6 +44926,11 @@
       "id": "scan_purpose_nodes",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "scan_python",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "scan_python_cleanup",
@@ -44216,6 +45131,11 @@
       "id": "scan_slot_budget",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "scan_snapshot",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "scan_spawn_file",
@@ -45363,6 +46283,51 @@
       "file": "tools/memory-tree/id_grammar.py"
     },
     {
+      "id": "test_a_bad_registry_record_is_named",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_blind_source_leaves_no_leftover",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_cut_off_process_names_its_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_dead_read_resumes_after_its_last_whole_row",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_detached_launcher_outlives_its_session",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_failed_shell_read_is_blind",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_known_task_file_refutes_an_older_call",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_leftover_needs_whole_evidence",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_live_ancestor_protects_and_the_tree_joins",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_a_member_gone_at_the_settled_reread_is_not_a_signal_error",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -45373,12 +46338,22 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_a_native_image_keeps_its_own_hup_mask",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_a_new_conditional_tier_reports_itself",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_a_real_path_inside_a_dash_c_body_does_admit",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_shell_read_survives_sighup",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
@@ -45496,6 +46471,21 @@
       "id": "test_all_miss_fixture",
       "kind": "function",
       "file": "tools/memory-recall/test_recall_floor.py"
+    },
+    {
+      "id": "test_an_ended_row_has_no_verdict",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_an_owner_is_a_pid_and_a_start",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_an_unanswering_shell_reads_unsure",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "test_anchor_reads_the_index_mid_merge",
@@ -45948,6 +46938,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_every_owner_rule_decides_its_row",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_every_verdict_member_has_a_producing_fixture",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -46308,9 +47303,39 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "test_hook_and_watcher_read_a_heartbeat_alike",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hook_counts_and_silence",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hook_halves_are_independent",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hook_names_every_heartbeat_state",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_hook_test",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_hook_throttled_path_starts_nothing",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hook_undeclared_starts_nothing",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "test_hung_backend_is_bounded",
@@ -46733,6 +47758,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_no_other_variable_leaves_an_environment",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_no_scan_is_not_an_empty_corpus",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
@@ -46818,6 +47848,11 @@
       "file": "tools/memory-recall/test_recall_floor.py"
     },
     {
+      "id": "test_owner_conf_is_never_defaulted",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_park_sets_match_the_driver",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -46864,6 +47899,11 @@
     },
     {
       "id": "test_posix_fixture_collapses_both_namespaces",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_posix_identities_over_a_captured_proc",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
@@ -47673,6 +48713,66 @@
       "file": "tools/memory-recall/test_recall_floor.py"
     },
     {
+      "id": "test_tether_acts_inside_its_authority",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_counts_an_unowned_unsure_row",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_counts_no_protected_row_under_a_leftover",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_ends_through_one_handle",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_holds_a_hook_under_its_git",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_logs_what_it_ended",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_order_puts_git_first",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_reads_an_ending_target_as_gone",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_starts_its_watcher_detached",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_status_names_every_state",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_targets_need_two_reads_a_grace_apart",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_watcher_outlives_its_owner",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_the_control_and_the_measurement_share_a_denominator",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
@@ -47691,6 +48791,16 @@
       "id": "test_the_live_log_verdict_is_total_over_its_states",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_the_process_table_refuses_rather_than_answering_empty",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_the_repository_is_found_from_a_directory",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "test_the_selftest_pin_carries_an_unbroken_provenance_chain",
@@ -47734,6 +48844,11 @@
     },
     {
       "id": "test_unaddressable_row_is_reported_not_claimed",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_unattributable_counts_what_it_says",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
@@ -48191,6 +49306,11 @@
       "id": "write",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "writeLines",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "writeRound",
@@ -49468,6 +50588,11 @@
       "file": "tools/check-spec-tokens.test.sh"
     },
     {
+      "id": "write_heartbeat",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "write_held_asks",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -49661,6 +50786,21 @@
       "id": "write_lane_key",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "write_launcher_owner",
+      "kind": "function",
+      "file": "tools/lib/launcher-owner.sh"
+    },
+    {
+      "id": "write_launcher_owner",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_launcher_owner",
+      "kind": "function",
+      "file": "tools/run-gates/post-merge.sh"
     },
     {
       "id": "write_layer_row",
@@ -49961,6 +51101,11 @@
       "id": "write_normaliser",
       "kind": "function",
       "file": "tools/run-gates/lib-attribute.sh"
+    },
+    {
+      "id": "write_outcomes",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "write_overlapping_dispatch",
@@ -50391,6 +51536,11 @@
       "id": "write_record",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "write_record",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "write_record",
@@ -51455,7 +52605,7 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
-      "file": "tools/process-monitor/selftest.py"
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "wrong_shell_at",

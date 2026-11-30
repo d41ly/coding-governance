@@ -15115,6 +15115,14 @@ memory/map/features/row-grammar.md	137 rows	1	9e21ac760dc0a43d6ed007396922722cce
 memory/map/features/runlog.md	100,000 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/features/unattended-mandate.md	2 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md	20 s	1	934e2fd27bdd80211979ba62eea3ae61bcd94020	widened:2026-11-27-build-TOOL-aTetheredBrood-23-widen-13
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	180 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	20 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	53 rows	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	600 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md	300 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-42-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md	600 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-42-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-43.md	5 rows	1	053250355ac0ef09c80d4666666e807c16e89b42	widened:2026-11-29-build-TOOL-aTetheredBrood-43-widen-16
 memory/builds/dKeptSession/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	69 specs	1	271522b238d91bd98e8a5dbc39dd717d759dc1b2	widened:2026-11-24-build-KICK-dKeptSession-89-widen-10
 memory/builds/dBoundRoles/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	74 specs	1	e0179ebc011f2d6e8a62a215ea1a406769c42473	widened:2026-11-25-build-TOOL-dBoundRoles-96-widen-23
 memory/builds/dTotalRecall/build/2026-11-26-build-TOOL-dTotalRecall-123-map-replay-verdict.md	30748 bytes	1	2d94dd3b952200222d74d2cd7766bda5d88fb498	widened:2026-11-26-build-TOOL-dTotalRecall-125-widen-41

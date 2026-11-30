@@ -183,7 +183,9 @@
  * own wait cmdlets, and they refuse a backgrounded poll too, and a short `sleep` beside a PowerShell loop
  * keyword spelled in a comment. Of PowerShell's blocks (TOOL-dBoundRoles-93) no arm reads as a block a brace
  * with no partner, a block inside quotes, or one a here-string holds. It stops forgetting, not evasion, and
- * the push-boundary bar is still the guarantee.
+ * the push-boundary bar is still the guarantee. Directly after this arm, on a Bash payload of any
+ * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
+ * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
  *
  * THE FIFTH CHECK: THE SHELL-WRITE ARM (TOOL-dBoundRoles-7). On a Bash or PowerShell payload
  * carrying an `agent_type`, AFTER the role-gate arm, `checkShellWrites` takes each target the one
@@ -260,10 +262,10 @@
  */
 'use strict'
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.54 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.55 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.54' // gov:kit agent-cap@1.54 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.55' // gov:kit agent-cap@1.55 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -376,24 +378,26 @@ function checkUnderRoot(pathC, rootC) {
 }
 
 /**
- * Every heredoc of <cmd>, left to right: `[{ open, from, to }]`, `open` the offset of its `<<`
+ * Every heredoc of <cmd>, left to right: `[{ open, from, to, quoted }]`, `open` the offset of its `<<`
  * opener, and `cmd.slice(from, to)` its body, the lines between the opener's line and the line
  * holding its tag alone. `to <= from` is reachable: an EMPTY body puts the terminator on the line
  * immediately after the opener, so the computed span is -1. Found by the corpus probe, not by
  * reasoning — the smoke fixtures all had non-empty bodies. A body is skipped whole, so an opener
  * spelled inside one is not read as another. buildCommandView blanks these bodies, and the
- * shell-write scan reads the one a simple command opens (TOOL-dBoundRoles-7 S1).
+ * shell-write scan reads the one a simple command opens (TOOL-dBoundRoles-7 S1). `quoted` is whether
+ * the delimiter is, and `leak-rows.js` reads it. A here-string `<<<` opens no body
+ * (TOOL-aTetheredBrood-4), so the text after one is never blanked as if it were.
  */
 function readHeredocBodies(cmd) {
   const out = []
-  const here = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
+  const here = /(?<!<)<<(?!<)-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
   let hm
   while ((hm = here.exec(cmd)) !== null) {
     const bodyStart = cmd.indexOf('\n', hm.index)
     if (bodyStart === -1) break
     const end = cmd.slice(bodyStart).search(new RegExp('\\n[ \\t]*' + hm[2] + '[ \\t]*(?:\\n|$)'))
     const bodyEnd = end === -1 ? cmd.length : bodyStart + end
-    out.push({ open: hm.index, from: bodyStart + 1, to: bodyEnd })
+    out.push({ open: hm.index, from: bodyStart + 1, to: bodyEnd, quoted: hm[1] !== '' })
     here.lastIndex = Math.max(bodyEnd, hm.index + hm[0].length)
   }
   return out
@@ -3258,6 +3262,18 @@ function main() {
     process.exit(2)
   }
   if (shell && shell.witness) process.stderr.write(`scratch-guard: ${shell.witness}\n`)
+  // The leak rows (TOOL-aTetheredBrood-4), for every caller and after the role-gate arm, so a role
+  // agent's following tail still reads P1. FAILS OPEN beside neighbours that fail closed: a fault in it
+  // may not block a call, and the suite holds it to refusing. The functions are PASSED because
+  // module.exports is assigned after main runs.
+  let leak = null
+  try {
+    if (data.tool_name === 'Bash') leak = require('./leak-rows.js').checkLeak(cmd, { buildCommandView, scanCommandHeads, checkPollWait, readHeredocBodies, resolveKitDir })
+  } catch { leak = null }
+  if (leak) {
+    process.stderr.write(leak.instead)
+    process.exit(2)
+  }
   // The actions.free arm (KICK-dKeptSession-8 S6), after the role-gate arm admits and before the
   // boundary step, so a refused act starts no boundary verb. Armed, it FAILS CLOSED.
   runFreeAction(data)
@@ -3379,4 +3395,4 @@ function resolveKitDir(home, anchor, here) {
 // <<< resolveKitDir
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue }

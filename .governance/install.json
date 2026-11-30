@@ -551,6 +551,12 @@
       "source": "tools/process-monitor/kit.toml"
     },
     {
+      "path": "tools/process-monitor/owner.py",
+      "kit": "process-monitor",
+      "role": "engine",
+      "source": "tools/process-monitor/owner.py"
+    },
+    {
       "path": "tools/process-monitor/process-monitor.template.conf",
       "kit": "process-monitor",
       "role": "engine",
@@ -573,6 +579,18 @@
       "kit": "process-monitor",
       "role": "engine",
       "source": "tools/process-monitor/scope.py"
+    },
+    {
+      "path": "tools/process-monitor/tether.py",
+      "kit": "process-monitor",
+      "role": "engine",
+      "source": "tools/process-monitor/tether.py"
+    },
+    {
+      "path": "tools/process-monitor/wait.py",
+      "kit": "process-monitor",
+      "role": "engine",
+      "source": "tools/process-monitor/wait.py"
     },
     {
       "path": ".process-monitor.conf",
@@ -759,6 +777,12 @@
       "kit": "agent-cap",
       "role": "engine",
       "source": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "path": "tools/hooks/leak-rows.js",
+      "kit": "agent-cap",
+      "role": "engine",
+      "source": "tools/hooks/leak-rows.js"
     },
     {
       "path": "tools/hooks/scratch-guard.fragment.json",

@@ -53,6 +53,12 @@ include = ["scratch-guard.js"]
 role = "engine"
 to = "{prefix}/hooks/scratch-guard.js"
 
+# The leak rows scratch-guard.js requires beside it (TOOL-aTetheredBrood-4); absent, that hook admits.
+[[files]]
+include = ["leak-rows.js"]
+role = "engine"
+to = "{prefix}/hooks/leak-rows.js"
+
 # WITHHELD, TOOL-aQuenchedHarness-3: this suite stages a break into a copy of the hook
 # beside it, so its subject is the hook and it has a job only when that source changes.
 # `project-owned` rather than a second carve-out rule, because this home enumerates its
