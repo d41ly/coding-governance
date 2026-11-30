@@ -32,8 +32,8 @@ loaded, so it resolves nothing of its own: `derive_run_kind` now takes `readers`
 resolves, so a load from any other root is a refusal rather than a silent success.
 
 Gated by `tools/policy/check_policy.py`, the `policy fixtures` leg's `kit-root-threaded` sub-case of
-`reader-coverage-carried`, which swaps the module's resolver for one refusing every root but the
-kit copy's. No gate covers the class elsewhere: a helper in another kit that re-resolves from its
+`reader-coverage-carried`, which swaps check_policy's and policy's resolvers for ones refusing every
+root but the kit copy's. No gate covers the class elsewhere: a helper in another kit that re-resolves from its
 default root is unseen until someone writes that kit's case.
 
 The sibling class is `grammar-bound-to-the-wrong-root`, where a module binds its root once at import;
