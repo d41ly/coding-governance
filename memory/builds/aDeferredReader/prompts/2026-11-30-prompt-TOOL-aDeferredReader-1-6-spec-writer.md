@@ -199,7 +199,7 @@ The `policy check` leg, `policy fixtures` (the reader fixtures run alone), and t
 <!-- gov:fact key=record:card/d21223e6-95a7-4a7e-84cb-dd51bea5b147@1c57f430112c class=claimed -->
 
 ```
-`design_lib.CARRY` / `parse_binding_lines` (`tools/memory-tree/design_lib.py:121`, `:386`) for the node binding, reached through `policy.load_design_lib`; `tree_lib.HDR_RE` and `tree_lib.TERMINAL` for the status token, as `derive_landed_builds` reads them (`tools/policy/check_policy.py:793`); the existing `disposed` lines of `check_reader_coverage` (`:976`).
+`design_lib.CARRY` / `parse_binding_lines` (`tools/memory-tree/design_lib.py@0a82987f:121`, `:386`) for the node binding, reached through `policy.load_design_lib`; `tree_lib.HDR_RE` and `tree_lib.TERMINAL` for the status token, as `derive_landed_builds` reads them (`tools/policy/check_policy.py@8874852d:793`); the existing `disposed` lines of `check_reader_coverage` (`:976`).
 ```
 
 ### card:route
