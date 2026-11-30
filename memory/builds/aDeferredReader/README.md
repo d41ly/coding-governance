@@ -54,12 +54,12 @@ ids TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 TOOL-aDeferredReader-3
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | INPROGRESS | rev-8 | 2026-11-30 |
+| [TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED](spec/2026-11-28-spec-TOOL-aDeferredReader-1.md) | 1 | 2 | INPROGRESS | rev-9 | 2026-11-30 |
 | [TOOL-aDeferredReader-2 — the closing review's three mediums and one low, batched: the fixture puts back the import state it moves, AC1 is re-observed on one HEAD, and each carrier rule gets a sub-case that fails](spec/2026-11-28-spec-TOOL-aDeferredReader-2.md) | 2 | 1 | CLOSED | rev-3 | 2026-11-29 |
 | [TOOL-aDeferredReader-3 — reader coverage follows a key passed by a JS module constant, a Python name bound to a literal or a joined literal, or a `for` over a tuple of literals](spec/2026-11-29-spec-TOOL-aDeferredReader-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-11-30 |
 <!-- /gen:build-units -->
 
-Records: 50 bound to this build, across 4 record folder(s).
+Records: 52 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,7 +89,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-30-prompt-TOOL-aDeferredReader-3-revision.md`, `2026-11-30-prompt-TOOL-aDeferredReader-3-2-spec-writer.md` and 36 more under prompts/ |
+| briefs | `2026-11-30-prompt-TOOL-aDeferredReader-3-revision.md`, `2026-11-30-prompt-TOOL-aDeferredReader-3-2-spec-writer.md` and 38 more under prompts/ |
 | reviews | `2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md` (CLEAN WITH FIXES), `2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round5.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | logs | `2026-11-30-build-TOOL-aDeferredReader-3-2-acceptance-ledger.md`, `2026-11-30-build-TOOL-aDeferredReader-1-3-acceptance-ledger.md` and 5 more under build/ |
 | card ref | `refs/gov/builds/aDeferredReader/card` |

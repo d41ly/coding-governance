@@ -1,6 +1,6 @@
 # TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED
 
-**Status:** INPROGRESS · rev-8 · 2026-11-30 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
+**Status:** INPROGRESS · rev-9 · 2026-11-30 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
@@ -31,6 +31,8 @@
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-2-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-2-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-3-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-3-prompt-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-4-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-4-spec-writer.md) | log | — |
+| [2026-11-30-prompt-TOOL-aDeferredReader-1-5-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-5-prompt-writer.md) | log | — |
+| [2026-11-30-prompt-TOOL-aDeferredReader-1-6-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-6-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-revision-6.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-revision-6.md) | research | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-revision-7.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-revision-7.md) | research | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-revision-8.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-revision-8.md) | research | — |
@@ -60,6 +62,14 @@ Rev-8 closes the one blocker of `2026-11-30-review-TOOL-aDeferredReader-1-diff-r
 reading is two clauses: it skips fenced lines, and it stops at five lines. After rev-8, each clause
 has a `reader-coverage-deferred` sub-case that fails when that clause alone is dropped, and the
 README cites one sub-case per clause.
+
+Rev-9 closes both items of `2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round5`. Item 1:
+`reader-coverage-carried`'s `kit-root-threaded` sub-case swaps check_policy's `resolve_kit_dir`
+alone, so the `design_lib` load in `read_key_carriers`, which resolves through policy's own
+`resolve_kit_dir`, is never refused from a root other than the kit copy's. After rev-9 the sub-case
+swaps both globals, and that load resolved from `KIT` makes it print WRONG. Item 2:
+`memory/gotchas/rule-stated-with-no-check-that-fails.md` records round 4's per-clause miss and gains
+the rule that a rule of several clauses gets one red per clause.
 
 ## 2. Scope (IN)
 
@@ -172,6 +182,58 @@ README cites one sub-case per clause.
     compares the five-line bound spelled in `read_spec_token` with `parse_spec_head`'s.
 
   Observed by AC9.
+- **S9** — `run_reader_carried`'s `kit-root-threaded` sub-case swaps policy's `resolve_kit_dir`
+  beside check_policy's (F2, option (a)). Today it rebinds check_policy's module global alone
+  (`tools/policy/check_policy.py@0494bb8a:4712`), and `policy.load_design_lib` resolves through
+  policy's own global (`tools/policy/policy.py@92e58bd5:1264`). So the `design_lib` load of
+  `read_key_carriers` (`tools/policy/check_policy.py@0494bb8a:768`) never meets the swap. After
+  this unit, three things hold:
+  - The `kit-root-threaded` branch binds both globals to `resolve_copy_only`:
+    `resolve_kit_dir = policy.resolve_kit_dir = resolve_copy_only`.
+  - Policy's global is saved beside `saved` before the swap, and the same `finally` restores both.
+  - `resolve_copy_only` and its `saved` fallback do not change, and neither does `read_key_carriers`.
+
+  `run_reader_carried`'s docstring (`tools/policy/check_policy.py@0494bb8a:4686`) then says the
+  sub-case swaps check_policy's and policy's `resolve_kit_dir`. Two texts follow:
+  - `tools/policy/README.md`'s `kit-root-threaded` clause (`tools/policy/README.md@6f5cc123:932`)
+    reads `carried-landed`'s repository judged with check_policy's and policy's `resolve_kit_dir`
+    both refusing every root but the kit copy's. Its claim that a module resolved from any other
+    root reads as a Refusal then holds for the `design_lib` load.
+  - The `Gated by` paragraph of `memory/gotchas/kit-argument-dropped-at-an-inner-call.md`
+    (`memory/gotchas/kit-argument-dropped-at-an-inner-call.md@35f77f54:34`) says the sub-case swaps
+    "the module's resolver". It then says the sub-case swaps check_policy's and policy's resolvers
+    for ones refusing every root but the kit copy's.
+
+  Section 4, "The design_lib load under kit-root-threaded", gives the probe. Observed by AC10, AC11
+  and AC12.
+
+  **Readers:** by name: no name leaves the tree; the gotcha's file name is cited, not retired, and
+  the sub-case keeps its name. by value: `run_reader_carried`'s judge reads the sub-case's
+  `refused` or `red` line, and AC11 reads it under the staged break.
+- **S10** — `memory/gotchas/rule-stated-with-no-check-that-fails.md` gains two records:
+  - Two paragraphs at the end of `## Where it bit`, after the round-1 paragraph
+    (`memory/gotchas/rule-stated-with-no-check-that-fails.md@29d3abcb:73`). The first opens
+    `It bit again in aDeferredReader's closing diff review, round 4, as item 1, 2026-11-30.` It says
+    that `read_spec_token`'s reading is two clauses, that rev-7 certified both with one sub-case
+    seen red under one full revert, and that the plant's fenced line sat past the fifth line, so
+    dropping the fence rule alone left it green. It closes on rev-8, which gave each clause its own
+    sub-case seen red with that clause alone dropped. The second opens
+    `It bit again in round 5, as item 1, 2026-11-30.` It says that the README promised a Refusal
+    for a module resolved from any other root, and the sub-case swapped one module's resolver, so
+    the `design_lib` load could drop its kit and stay green. It closes on rev-9's swap of both. The
+    brief names the round-4 record alone. The round-5 record is added because the review files its
+    item 1 under this class, and a fix pass that adds no record for it repeats item 2.
+  - One bullet at the end of `## The fix`, after the documented-output-order bullet (`:90`): a
+    rule made of several clauses gets one sub-case per clause, each seen red with that clause alone
+    dropped from the code. One full revert of the rule does not count, because it reds every
+    clause's sub-case at once and cannot show that any one of them pins its clause.
+
+  `memory/gotchas/INDEX.md` is then re-rendered with `python tools/memory-tree/gotchas.py --write`.
+  Observed by AC13.
+
+  **Readers:** by name: no name leaves the tree; the clause left out of a rule is prose in a
+  record, not a name. by value: `tools/memory-tree/gotchas.py --check` reads the record's front
+  matter and `INDEX.md`'s freshness, and the review harness hands the class to a reviewer.
 
 ## 3. Non-goals (OUT)
 
@@ -202,7 +264,12 @@ README cites one sub-case per clause.
   `load_run_readers` imports from `sys.modules` (`tools/policy/check_policy.py@8874852d:716`). The
   copy in S3 alone does not close that bypass. S3's `sys.modules` eviction should close it, but the
   full run is the `policy fixtures` suite, so no acceptance criterion here observes it. A follow-up
-  unit that observes it is its own unit.
+  unit that observes it is its own unit. Rev-9's S9 does not change this: it guards the
+  `design_lib` load in a lone run and leaves the full run's import path as it was.
+- Rev-9 changes neither `read_spec_token`, the disposition, its printed line, nor which keys it
+  disposes. It edits nothing in `tools/policy/policy.py`: S9 rebinds policy's global for one call
+  and restores it. It adds neither left-shift gate the round-5 review suggests: an arm over direct
+  `policy.load_*` calls, and a `memory hygiene` arm over a closing review's class dispositions.
 
 ### Edges
 
@@ -468,6 +535,39 @@ names. The eviction is not undone when the sub-case ends. A case after it import
 `sys.path`, where the deleted copies no longer resolve and the real kit's directory does. The
 `policy fixtures` leg is where that full run is observed.
 
+### The design_lib load under kit-root-threaded
+
+`check_policy` binds its `resolve_kit_dir` to `policy.resolve_kit_dir` at import
+(`tools/policy/check_policy.py@0494bb8a:1649`). `load_tree_lib` reads check_policy's global
+(`:1656`), and `policy.load_design_lib` reads policy's. `kit-root-threaded` rebinds check_policy's
+alone, so its `resolve_copy_only` sees the `tree_lib` load and never the `design_lib` one. S9 rebinds
+both for the sub-case's one `check_reader_coverage` call. On that path, `policy.load_design_lib` is
+the one policy function that calls policy's `resolve_kit_dir`. `load_catalogue`,
+`derive_landed_revision` and `run_git` call no resolver, read at `tools/policy/policy.py@92e58bd5`.
+
+A probe ran `run_reader_carried` with `RC_CARRIED` cut to `kit-root-threaded` alone. Its stand-in
+for the break wrapped `policy.load_design_lib` so it resolves from `KIT` whatever kit it is handed,
+the effect of `load_or_refuse(policy.load_design_lib, KIT)` at `:768`. Its stand-in for S9 rebound
+policy's global to check_policy's swapped one for the call (PINNED, scratch probe over
+`tools/policy/check_policy.py@0494bb8a`, 2026-11-30):
+
+| Swap | Load | Case line | WRONG |
+|---|---|---|---|
+| check_policy's alone, today | resolved from `KIT` | `red`, graded 1, the no-reader finding | 0 |
+| both, S9 | from `kit`, as today | `red`, graded 1, the no-reader finding | 0 |
+| both, S9 | resolved from `KIT` | `refused`, `<root> is not the kit copy's root, <copy root>` | 1 |
+
+The first row is item 1: the break stays green. The third is what AC11 observes. The `refused`
+line names the real kit's `tools/policy` as the root that is not the copy's, so it names where the
+load went.
+
+A loader local to check_policy, beside `load_tree_lib`, is what the brief's item 1 names first. Under
+it, the brief's break, `load_or_refuse(policy.load_design_lib, KIT)`, bypasses the local loader, so it
+still resolves through policy's unswapped global. In the same probe, `policy.load_design_lib(KIT)`
+resolved under check_policy's swap alone, while `load_tree_lib(KIT)`, the shape such a local loader
+takes, raised the `LookupError`. So the local loader alone guards a dropped `kit` but not that break. F2 records the
+choice.
+
 ### Inventory
 
 | Minted | Kind | Cell |
@@ -479,6 +579,8 @@ names. The eviction is not undone when the sub-case ends. A case after it import
 | `CARRIED_KEY_NODE`, `RC_CARRIES`, `RC_DEFERRED`, `RC_DEFERRED_LINE` | module constants | no declared cell (`py.constant` is undeclared) |
 | `reader-coverage-deferred` | fixture case name | none |
 | `carrier-fenced-header`, `carrier-late-header` | `RC_DEFERRED` sub-case names | none |
+
+Rev-9 mints no name. S9's saved copy of policy's global is a local of `run_reader_carried`.
 
 ### Migration
 
@@ -499,12 +601,17 @@ That commit regenerates the symbol map the same way when the pre-commit hook fin
 Rev-8 lands as one more commit on the same branch, with no switch. It changes fixture entries and
 README prose only, so no verdict on the tree moves.
 
+Rev-9 lands as one more commit on the same branch, with no switch. It changes one fixture
+sub-case's swap, a docstring, README prose and a gotcha record, so no verdict on the tree moves.
+
 ### Files touched (estimate)
 
 - `tools/policy/check_policy.py`
 - `help/policy.md`
 - `tools/policy/README.md`
 - `memory/gotchas/two-answers-to-one-question.md`, rev-7's S8
+- `memory/gotchas/rule-stated-with-no-check-that-fails.md` and `memory/gotchas/INDEX.md`, rev-9's S10
+- `memory/gotchas/kit-argument-dropped-at-an-inner-call.md`, rev-9's S9
 - `memory/map/generated/symbols.json`, regenerated as Rollout states
 
 ### Alternatives rejected
@@ -563,7 +670,12 @@ README prose only, so no verdict on the tree moves.
   do not check: a bound narrowed to three or four lines leaves every criterion green, because every
   plant's header is its third line. A fence rule other than `unfenced`'s default, such as the length
   rule, is not separated either. No criterion compares the bound in `read_spec_token` with
-  `parse_spec_head`'s.
+  `parse_spec_head`'s. Rev-9 adds AC10 and AC11: `reader-coverage-carried` run alone holds, and with
+  the `design_lib` load resolved from `KIT` its `kit-root-threaded` sub-case prints WRONG. What S9
+  does not check: a module imported with no resolver at all, by a bare `import` off `sys.path`, is
+  not refused. A loader in a third module with its own binding of a resolver is not swapped. A
+  `policy.load_*` call outside `check_reader_coverage`'s path is not reached by this sub-case, which
+  is what the round-5 review's arm over direct `policy.load_*` calls would grade.
 - migration: N/A. Nothing is stored.
 - user docs: `help/policy.md`'s reader-coverage section, as S4 states, and its `**A deferred key**`
   bullet's header sentence, as S8 states.
@@ -701,13 +813,54 @@ README prose only, so no verdict on the tree moves.
   figure: rev-7's four print `0` at `55dd940e` (PINNED, run 2026-11-30). At `8732d118`, rev-7 built,
   the `carrier-late-header` command prints `0` and the other three README commands print `1`
   (PINNED, run 2026-11-30).
+- **AC10** — On the built commit,
+  `python tools/policy/check_policy.py --fixture reader-coverage-carried > <scratch>/carried.out`
+  exits 0, and `grep -c WRONG <scratch>/carried.out` prints `0`.
+  `grep "^policy-fixture: reader-coverage-carried · case kit-root-threaded: red · check_reader_coverage · graded 1 · reader coverage: fixture.planted (owner bPlanted, landed at " <scratch>/carried.out`
+  prints one line, which ends `has no reader`. AC3 and AC8, run again on the same commit, hold as
+  written: S9 touches neither `reader-coverage-deferred` nor the tree's verdicts.
+  Red when: S9's `finally` leaves policy's global swapped, so a later sub-case's `design_lib` load
+  is refused and prints WRONG; or the swap refuses a load the unbroken sub-case needs.
+  fixture: the case run alone on `build_carried_repo`'s kit copy, as AC4.
+  cost: about 4 minutes (PINNED, §4's "The kit copy" lone run of this case, 2026-11-28).
+- **AC11** — On the built commit, stage this break alone, in the working tree and uncommitted: the
+  `design_lib` line of `read_key_carriers` reads
+  `design_lib = load_or_refuse(policy.load_design_lib, KIT)`. Then
+  `python tools/policy/check_policy.py --fixture reader-coverage-carried > <scratch>/kitbreak.out`
+  exits 1, and `grep -c WRONG <scratch>/kitbreak.out` prints `1`.
+  `grep "^policy-fixture: reader-coverage-carried · case kit-root-threaded: refused · check_reader_coverage · WRONG: " <scratch>/kitbreak.out`
+  prints one line, which holds `is not the kit copy's root`. Then
+  `git restore tools/policy/check_policy.py` puts the line back.
+  Red when: the sub-case swaps check_policy's global alone, so the break resolves the real kit and
+  the sub-case stays `red` with no WRONG; or another sub-case turns WRONG with it.
+  fixture: the case run alone, as AC10. Before S9 the same break leaves `kit-root-threaded` `red`
+  with no WRONG, the first row of §4's probe table (PINNED, 2026-11-30).
+  cost: about 4 minutes, as AC10.
+- **AC12** — `tr -s ' \n' ' ' < tools/policy/README.md | grep -c "check_policy's and policy's .resolve_kit_dir. both refusing"`
+  prints `1`, and
+  `tr -s ' \n' ' ' < memory/gotchas/kit-argument-dropped-at-an-inner-call.md | grep -c "swaps check_policy's and policy's resolvers"`
+  prints `1`.
+  Red when: either text still names one module's resolver.
+  figure: both print `0` at `9eb4b1f9` (PINNED, run 2026-11-30).
+- **AC13** — Each of these prints `1`:
+  `awk '/^## Where it bit/{on=1} /^## The fix/{on=0} on' memory/gotchas/rule-stated-with-no-check-that-fails.md | tr -s ' \n' ' ' | grep -c "aDeferredReader's closing diff review, round 4, as item 1"`,
+  `awk '/^## Where it bit/{on=1} /^## The fix/{on=0} on' memory/gotchas/rule-stated-with-no-check-that-fails.md | tr -s ' \n' ' ' | grep -c "round 5, as item 1"` and
+  `awk '/^## The fix/{on=1} /^It has no machine gate/{on=0} on' memory/gotchas/rule-stated-with-no-check-that-fails.md | tr -s ' \n' ' ' | grep -c "One full revert of the rule does not count"`.
+  `python tools/memory-tree/gotchas.py --check` exits 0, and its check 17 reads
+  `memory/gotchas/INDEX.md` as fresh.
+  Red when: a paragraph lands outside `## Where it bit`, the bullet lands outside `## The fix`'s
+  bullets, or `INDEX.md` is not re-rendered.
+  figure: the three print `0` at `9eb4b1f9` (PINNED, run 2026-11-30).
 
 ## 7. Gates
 
-`policy check` · `policy fixtures` · `docs` · `help page commands` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `memory hygiene`
+`policy check` · `policy fixtures` · `docs` · `help page commands` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `memory hygiene` · `gotchas selftest`
 
 New arm: tools/policy/check_policy.py · covers AC3 · the `reader-coverage-deferred` case, run alone on S3's kit copy, first before S1's branch exists, where `carrier-deferred` reds and the run exits 1; then staged with `any` for `all` (`carrier-mixed`) and with the token comparison removed (`carrier-inprogress`) · none
 New arm: tools/policy/check_policy.py · covers AC6 AC7 · the `carrier-fenced-header` and `carrier-late-header` sub-cases of `reader-coverage-deferred`, run alone under each break AC7 stages alone: the fence rule dropped, where `carrier-fenced-header` prints WRONG and the run exits 1; the bound dropped, where `carrier-late-header` prints WRONG and the run exits 1; the rev-6 body, where both print WRONG; then under S6's, where the run exits 0 · none
+New arm: tools/policy/check_policy.py · covers AC10 AC11 · the `kit-root-threaded` sub-case of `reader-coverage-carried`, run alone with `read_key_carriers`' `design_lib` load staged as `load_or_refuse(policy.load_design_lib, KIT)`: under S9 it prints `refused` and WRONG and the run exits 1; then unbroken, where the run exits 0 · none
+
+The full bar, `bash tools/run-gates/run-gates.sh`, runs before the unit closes, as the brief asks.
 
 ## 8. Open questions
 
@@ -738,6 +891,30 @@ New arm: tools/policy/check_policy.py · covers AC6 AC7 · the `carrier-fenced-h
     AC4 an exit that means something. If C is picked, S3 gains that bullet, §3's non-goal narrows to
     the full-run bypass, and AC3 and AC4 lose their `PYTHONPATH` prefix and their `guard-trace`
     caveat. If the revision's item 2 stands, A as written.
+- **F2 — Which fix closes the round-5 review's item 1?** RESOLVED (agent, 2026-11-30, delegated): (a),
+  under `python tools/roles/handoff.py owner-question --kind fork`, which answered `resolve`.
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
+  The brief's item 1 asks for two things that no single fix it names gives. Its first bullet loads
+  `design_lib` through a check_policy-local loader. Its second wants the break
+  `load_or_refuse(policy.load_design_lib, KIT)` to red `kit-root-threaded`. That break calls policy's
+  loader, which reads policy's unswapped global. So under the local loader alone it stays green, as
+  §4's "The design_lib load under kit-root-threaded" probed. The review's fix names both remedies:
+  the local loader, and the sub-case patching `policy.resolve_kit_dir` too.
+  - (a) The sub-case swaps policy's `resolve_kit_dir` beside check_policy's, and `read_key_carriers`
+    keeps `policy.load_design_lib`. The brief's break reds, and so does a dropped `kit`, which is
+    the same edit. Any other policy loader on this path is guarded the same way. No loader is
+    added. The cost is that the brief's first bullet and its reuse line, the sub-case unchanged, do
+    not hold.
+  - (b) Both: a check_policy-local `load_design_lib(kit)` and the swap of both globals. It guards
+    the same breaks as (a), and adds a second loader of `design_lib` beside policy's, which [reuse]
+    and [one-fact] count against.
+  - (c) The local loader alone, the sub-case unchanged, as the brief's first bullet says. A dropped
+    `kit` on the local loader reds. The brief's break stays green, so its second acceptance bullet
+    cannot hold, and the direct-call path is left to the round-5 review's suggested arm, a non-goal.
+  - Recommendation: (a). It guards the most breaks with the fewest parts, and it is the one option
+    under which every acceptance bullet of the brief holds. Ranked by p18, (a) and (b) guard the
+    same breaks and (a) does it with one loader, so (a) ranks first. If the owner wants the brief's
+    first bullet as written, (c), with AC11's break restated as `load_or_refuse(load_design_lib, KIT)`.
 
 ## 9. Revision log
 
@@ -801,6 +978,17 @@ New arm: tools/policy/check_policy.py · covers AC6 AC7 · the `carrier-fenced-h
   reads both sub-cases, AC7 stages the fence-rule and bound breaks each alone beside the rev-6
   revert, and AC9 greps both citations. §5's testing line names the two breaks and what they do not
   check, and §3, §7 and §10 follow. The ledger half is the main loop's.
+- rev-9 · 2026-11-30 · §1 · S9 · S10 · §3 · §4 · §5 · §7 · §8 · §10 · AC10 · AC11 · AC12 · AC13 ·
+  Closes both items (ids 1 and 2) of `2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round5`,
+  on the owner's "Fix pass for both" in `2026-11-30-prompt-TOOL-aDeferredReader-1-revision-8`.
+  `kit-root-threaded` swapped check_policy's `resolve_kit_dir` alone, so the `design_lib` load,
+  resolved through policy's, could drop its kit and stay green. S9 swaps both globals, and the
+  README and the `kit-argument-dropped-at-an-inner-call` gotcha say so. F2 records why the swap, the
+  review's second remedy, is picked over the brief's local loader: under the loader alone the
+  brief's own break stays green. S10 adds the round-4 and round-5 records and the per-clause bullet
+  to `rule-stated-with-no-check-that-fails`. §4 gains "The design_lib load under
+  kit-root-threaded" with its probe. AC10 to AC13 observe S9 and S10, §7 gains their arm line and
+  `gotchas selftest`, and §3, §5 and §10 follow.
 
 ## 10. Reuse audit
 
@@ -843,3 +1031,15 @@ It named general read and fixture helpers such as `read_text`, `run_fixture_git`
 `RC_DEFERRED` itself, with its plant slot and `run_reader_deferred`'s finding judge, unchanged.
 `RC_DEFERRED_LINE` is extracted at the second plant that needs the bare status line, rather than
 spelling the split of `RC_UNIT_HEADER` twice.
+
+Rev-9 ran `python tools/codebase-map/reuse_lookup.py "load a memory-tree kit module through a swappable kit resolver so a fixture can refuse every root but the kit copy"`.
+It named `resolve_kit_dir` as a seam, and general helpers such as `run_fixture_git` and
+`write_fixture_files`. The seam S9 extends is `tools/policy/check_policy.py#run_reader_carried`'s
+existing swap: `resolve_copy_only`, its `saved` fallback and its `finally`, which S9 widens to
+policy's global. It adds no loader: `tools/policy/policy.py#load_design_lib` stays the one loader of
+`design_lib`, as F2 records. Recall returned
+`memory/gotchas/kit-argument-dropped-at-an-inner-call.md`, which names this sub-case as its gate,
+so S9 updates its sentence. It also returned TOOL-dLandedOwners-4, which added the sub-case and
+scoped its swap to one call restored in a `finally`. S9 keeps that scope.
+
+Rev-9 recall terms used: `--terms "kit-root-threaded resolve_kit_dir swap load_design_lib policy.load kit copy Refusal one sub-case per clause"`
