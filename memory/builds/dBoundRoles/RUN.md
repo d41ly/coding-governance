@@ -26,19 +26,19 @@ parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: 03ef4e6c01fff8b5cb3336eff5187355b2ca6572 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 8e8bf3ebb6fc154e162c1013a5332c4194100f10
-phase: HELD
+witness: 3d909232cc4a8d28b2b036f1ba8858cc287552c4
+phase: LANDING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/unattended-dboundroles-62c3df
 anchor-kind: default-branch
 cli-version: 2.1.326
-lease-utc: 2026-11-29T12:25:06Z
+lease-utc: 2026-11-30T08:20:54Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
 pid: 1216
 session: 30cf69e5-1246-4fdf-9d3d-870e0bba5f60
-keepalive: 7b6c3ed4
+keepalive: 828f48f7
 anchor-url: https://github.com/d41ly/coding-governance
 anchor-sha: 8b8b1374c4fc89be2ae3a5aae88dafd74e6acd8e
 anchor-ref: refs/heads/main
@@ -692,3 +692,5 @@ base: 8b8b1374c4fc89be2ae3a5aae88dafd74e6acd8e
 2026-11-29T13:43:13Z hold · item owner-decision · reason until owner · reaped 7b6c3ed4 · resume none(owner)
 
 2026-11-30T05:36:40Z hold · item host-owner-action · reason until owner · reaped 7b6c3ed4 · resume none(owner)
+
+2026-11-30T08:23:58Z resume · item dBoundRoles · reason held · keepalive 828f48f7 · manual
