@@ -4683,10 +4683,10 @@ def run_reader_carried(name):
     must grade nothing and print the announce line; `kit-modules-absent` must refuse, naming the
     memory-tree kit, `gen_build_index.py` and the kit copy's memory-tree directory as a POSIX path.
     Of TOOL-dLandedOwners-4's five, `landing-other-base` must grade nothing and the other four grade
-    RC_KEY and red it; `kit-root-threaded` runs with the module's `resolve_kit_dir` swapped, for its
-    one `check_reader_coverage` call and restored in a `finally`, for `resolve_copy_only`, which
-    refuses every root but the kit copy's, so a load resolved from any other root is a Refusal and a
-    WRONG. Each sub-case runs inside `read_import_state`'s hold, closed first in its `finally`, so the
+    RC_KEY and red it; `kit-root-threaded` runs with check_policy's and policy's `resolve_kit_dir`
+    swapped, for its one `check_reader_coverage` call and restored in a `finally`, for
+    `resolve_copy_only`, which refuses every root but the kit copy's, so a load resolved from any
+    other root, `policy.load_design_lib`'s included, is a Refusal and a WRONG (TOOL-aDeferredReader-1 S9). Each sub-case runs inside `read_import_state`'s hold, closed first in its `finally`, so the
     modules `build_carried_repo` evicts are put back and those read from the copy dropped
     (TOOL-aDeferredReader-2 S1)."""
     global resolve_kit_dir
@@ -4697,7 +4697,7 @@ def run_reader_carried(name):
         try:
             kit = build_carried_repo(t, case)
             copy = (kit.parent / resolve_kit_dir("memory-tree", "tree_lib.py", KIT).name).as_posix()
-            saved = resolve_kit_dir
+            saved, saved_policy = resolve_kit_dir, policy.resolve_kit_dir
 
             def resolve_copy_only(home, anchor, here):
                 """`saved` from the kit copy alone: any other root is a LookupError naming it."""
@@ -4709,11 +4709,11 @@ def run_reader_carried(name):
             out = io.StringIO()
             try:
                 if case == "kit-root-threaded":
-                    resolve_kit_dir = resolve_copy_only
+                    resolve_kit_dir = policy.resolve_kit_dir = resolve_copy_only
                 with contextlib.redirect_stdout(out):
                     n, findings = check_reader_coverage(t / "r", kit=kit)
             finally:
-                resolve_kit_dir = saved
+                resolve_kit_dir, policy.resolve_kit_dir = saved, saved_policy
             told = "so this arm checked nothing at" in out.getvalue()
             ok = n == want and (told or n) and (
                 len(findings) == 1 and f": {RC_KEY} (owner {RC_OWNER}, landed at " in findings[0] if n else not findings)

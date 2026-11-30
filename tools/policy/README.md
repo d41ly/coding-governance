@@ -930,8 +930,9 @@ characters) grade nothing and print the announce line; `kit-modules-absent` (`tr
 beside the kit copy) refuses, naming the memory-tree kit, `gen_build_index.py` and the kit copy's
 memory-tree directory. Five more give each arm of the landed predicate a case that fails without it
 (TOOL-dLandedOwners-4): `kit-root-threaded`, `carried-landed`'s repository judged with
-`resolve_kit_dir` refusing every root but the kit copy's, grades 1 key and reds it, so a module
-resolved from any other root reads as a Refusal; `landing-other-base`, whose run record at L carries
+check_policy's and policy's `resolve_kit_dir` both refusing every root but the kit copy's, grades 1
+key and reds it, so a module resolved from any other root, the `design_lib` load included, reads as
+a Refusal; `landing-other-base`, whose run record at L carries
 the landing merge itself while the only merge touching `RUN.md` carries B, grades nothing;
 `rotated-landed`, whose record at L is `RUN.LANDED.<B's first 8 hex>.md` alone, grades 1 key and
 reds it; `disposed-ask-landed` (an ask and the `WONTDO` row disposing of it at B, unit 2 unspecced,
