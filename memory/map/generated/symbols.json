@@ -10593,6 +10593,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "check_settled",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_settled_abandoned",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -10621,6 +10626,11 @@
       "id": "check_shape_runs",
       "kind": "function",
       "file": "tools/memory-tree/shape_run.py"
+    },
+    {
+      "id": "check_shell",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "check_shell_file",
@@ -32173,6 +32183,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "read_until",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "read_usage_classes",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
@@ -35976,6 +35991,11 @@
       "id": "render_transition_trailer",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "render_tree",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "render_tree_cell",

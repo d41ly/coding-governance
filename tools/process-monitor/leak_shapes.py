@@ -253,7 +253,9 @@ NT = os.name == "nt"
 SCRUBBED = ("CLAUDE", "GIT_", "GATE_", "GOV_", "PROCMON_")
 KEPT_NAMES = ("GOV_BASH", "GOV_PYTHON")
 SETUP_AT_ONCE = 8
-SETTLE_S = 4
+SETTLE_BOUND_S = 30
+SETTLE_TICK_S = 0.5
+SHELL_STEMS = ("bash", "sh")
 CALL_BOUND_S = 60
 READY_BOUND_S = 60
 TETHER_BOUND_S = 150
@@ -842,14 +844,11 @@ class Fixture:
 
     def read_beat(self, stem, pid=None, other=None):
         """The heartbeat of `stem`, waited for: written by `pid`, or by anyone but `other`."""
-        limit = time.monotonic() + READY_BOUND_S
-        while time.monotonic() < limit:
-            for name, beat in self.scan_beats().items():
-                if name.startswith(stem) and beat.get("pid") and pid in (None, beat["pid"]) \
-                        and beat["pid"] != other:
-                    return beat
-            time.sleep(0.2)
-        raise RowRed("the watcher of %s wrote no heartbeat within %d s" % (stem, READY_BOUND_S))
+        matching = lambda beats: [beat for name, beat in beats.items() if name.startswith(stem)  # noqa: E731
+                                  and beat.get("pid") and pid in (None, beat["pid"]) and beat["pid"] != other]
+        return matching(read_until(self.scan_beats, matching, "the watcher of %s wrote no heartbeat" % stem,
+                                   render=lambda beats: ", ".join(beats) or "no heartbeat",
+                                   bound=READY_BOUND_S))[0]
 
     def read_members(self):
         """The oracle's members, less the owners, the watchers and what the row set aside."""
@@ -860,6 +859,30 @@ class Fixture:
                if pid not in self.owners and (pid, got[0]) not in self.skip}
         self.seen.update((pid, got[0]) for pid, got in out.items())
         return out
+
+    def read_held(self):
+        """The members two reads a tick apart both list at the same start."""
+        first = self.read_members()
+        time.sleep(SETTLE_TICK_S)
+        return {p: got for p, got in self.read_members().items() if first.get(p) == got}
+
+    def read_started(self, shell):
+        """The held members once one of them is neither `shell` nor a shell, so the row's end lands on a
+        shape that has started what it leaks."""
+        held = read_until(self.read_held, lambda now: any(p != shell and not check_shell(got[1])
+                                                          for p, got in now.items()),
+                          "the shape started nothing but a shell")
+        self.print_line("started %s" % render_members(held))
+        return held
+
+    def read_leaked(self):
+        return read_until(self.read_held, lambda now: bool(now), "the shape leaked nothing, so it tests nothing")
+
+    def read_emptied(self):
+        read_until(self.read_members, lambda now: not now, "the shape's members did not end")
+        ended = self.check_sweeps()
+        if ended:
+            raise RowRed("a watcher ended %d process(es) the shape left" % ended)
 
     def run_stop(self, shell):
         """What the harness's own stop does: the shell's Windows descendants, or its process group."""
@@ -984,6 +1007,44 @@ def render_members(members):
     return ", ".join("%d %s" % (pid, got[1]) for pid, got in sorted(members.items()))
 
 
+def check_shell(image):
+    """Whether `image` names a shell, which no leaked or protected leaf is."""
+    return os.path.splitext(image)[0].lower() in SHELL_STEMS
+
+
+def read_until(read, met, what, render=None, bound=SETTLE_BOUND_S):
+    """`read()` again each SETTLE_TICK_S until `met` holds of it; that read. At `bound` s a RowRed names
+    `what` and the last read, as `render` writes it, `render_tree` when none is given."""
+    limit = time.monotonic() + bound
+    last = read()
+    while not met(last):
+        if time.monotonic() >= limit:
+            raise RowRed("%s within %d s; it last read %s" % (what, bound, (render or render_tree)(last)))
+        time.sleep(SETTLE_TICK_S)
+        last = read()
+    return last
+
+
+def render_tree(members):
+    """Each member as `<pid> <image> <- <parent pid>`, the parent from the process table; `no member`."""
+    if not members:
+        return "no member"
+    up = {r["winpid"]: r["win_ppid"] for r in owner.read_process_table()}
+    return ", ".join("%d %s <- %s" % (pid, got[1], up.get(pid, "?")) for pid, got in sorted(members.items()))
+
+
+def check_settled(fix, want, members):
+    """`fix.check_verdicts(want, members)` taken again each tick until it passes, to SETTLE_BOUND_S: a
+    member's verdict settles as its ancestry ends and its own environment is set."""
+    def read():
+        try:
+            fix.check_verdicts(want, members)
+        except RowRed as exc:
+            return str(exc)
+        return ""
+    read_until(read, lambda red: not red, "the verdicts did not settle", render=str)
+
+
 # ------------------------------------------------------------------ a shape
 
 def run_shape(fix, shape, cleanup):
@@ -1006,9 +1067,8 @@ def run_shape(fix, shape, cleanup):
             fix.check_dry_run(proc.session)
         fix.print_line("@ready")
         if shape.name == "agent-call-stopped":
-            fix.run_call(proc, "sleep 300")
-            time.sleep(2)
-            fix.skip = {(pid, got[0]) for pid, got in fix.read_members().items()}
+            older = fix.run_call(proc, "sleep 300")[0]
+            fix.skip = {(pid, got[0]) for pid, got in fix.read_started(older).items()}
             fix.seen.clear()
         shell, out = fix.run_call(proc, shape.command, cleanup)
         if launcher:
@@ -1018,20 +1078,15 @@ def run_shape(fix, shape, cleanup):
     start = fix.oracle.read_members().get(shell, (None,))[0]
     run_row_end(fix, shape, proc, watcher, keeper, (shell, start), cleanup)
     ended = time.monotonic()
-    time.sleep(SETTLE_S)
-    members = fix.read_members()
+    members = fix.read_leaked() if shape.leaks else fix.read_emptied() or {}
     fix.print_line("leaked %d, %s: %s" % (len(members), "as expected" if bool(members) == shape.leaks
                                           else "not as expected", render_members(members)))
-    if shape.leaks and not members:
-        raise RowRed("the shape leaked nothing, so it tests nothing")
-    if members and not shape.leaks:
-        raise RowRed("it left %s" % render_members(members))
     if not cleanup:
         if members:
             raise RowRed("%d member(s) left with no cleanup: %s" % (len(members), render_members(members)))
         return
     if members:
-        fix.check_verdicts(shape.verdict, members)
+        check_settled(fix, shape.verdict, members)
     bound = shape.bound[0] if shape.bound else tether.read_owner_conf(fix.root)["bound"]
     while True:
         members = fix.read_members()
@@ -1053,13 +1108,8 @@ def run_shape(fix, shape, cleanup):
 
 
 def check_launched(out):
-    limit = time.monotonic() + READY_BOUND_S
-    while time.monotonic() < limit:
-        with open(out, encoding="utf-8", errors="replace") as fh:
-            if "chain" in fh.read():
-                return
-        time.sleep(0.2)
-    raise RowRed("the launcher did not declare itself")
+    read_until(lambda: pathlib.Path(out).read_text(encoding="utf-8", errors="replace"), lambda text: "chain" in text,
+               "the launcher did not declare itself", render=lambda text: repr(text[-300:]), bound=READY_BOUND_S)
 
 
 def run_row_end(fix, shape, proc, watcher, keeper, shell, cleanup):
@@ -1067,7 +1117,8 @@ def run_row_end(fix, shape, proc, watcher, keeper, shell, cleanup):
     def check_exited():
         got = fix.run_ask(proc, wait=-1, bound=CALL_BOUND_S)
         if got == "running":
-            raise RowRed("the call did not exit within %d s" % CALL_BOUND_S)
+            raise RowRed("the call did not exit within %d s; it last read %s" % (
+                CALL_BOUND_S, render_tree(fix.read_members())))
         fix.print_line("call exit %s" % got)
 
     if shape.ends == "exit" and keeper is not None:
@@ -1077,12 +1128,13 @@ def run_row_end(fix, shape, proc, watcher, keeper, shell, cleanup):
     elif shape.ends == "hang-stop":
         if fix.run_ask(proc, wait=-1, bound=5) != "running":
             raise RowRed("the call was to hang, and it returned")
+        fix.read_started(shell[0])
         fix.run_stop(shell[0])
     elif shape.ends == "stop":
-        time.sleep(3)
+        fix.read_started(shell[0])
         fix.run_stop(shell[0])
     elif shape.ends == "kill-shell":
-        time.sleep(3)
+        fix.read_started(shell[0])
         fix.run_kill_leader(shell[0])
     elif shape.ends == "owner-exits":
         check_exited()
@@ -1091,11 +1143,10 @@ def run_row_end(fix, shape, proc, watcher, keeper, shell, cleanup):
     elif shape.ends == "kill-owner":
         if shape.alive:
             check_exited()
-            time.sleep(1)
             if cleanup:
-                fix.check_verdicts(shape.alive, fix.read_members())
+                check_settled(fix, shape.alive, fix.read_leaked())
         else:
-            time.sleep(3)
+            fix.read_started(shell[0])
         if shape.name == "watcher-killed" and cleanup:
             watcher.kill()
             watcher.wait(CALL_BOUND_S)
@@ -1104,13 +1155,12 @@ def run_row_end(fix, shape, proc, watcher, keeper, shell, cleanup):
         if shape.name == "watcher-killed" and cleanup:
             fix.add_watcher(fix.add_owner().session)
     elif shape.ends == "kill-launcher":
-        time.sleep(3)
+        fix.read_started(shell[0])
         if shape.alive:
             proc.kill()
             proc.wait(CALL_BOUND_S)
-            time.sleep(2)
             if cleanup:
-                fix.check_verdicts(shape.alive, fix.read_members())
+                check_settled(fix, shape.alive, fix.read_leaked())
         fix.oracle.run_end(*shell)
     else:
         raise RowRed("%r is no way a row ends" % shape.ends)
@@ -1138,36 +1188,42 @@ def build_broken_kit(fix, case):
 def add_protected(fix, case, gone):
     """Plant the case's processes: `(protected, control, session)`. `protected` maps each pid to its start,
     `control` is the leftover that must be ended, `session` the live one the sweeps name, or None."""
-    native, control = [sys.executable, "-c", SLEEPER], None
+    native, cut_off = [sys.executable, "-c", SLEEPER], None
     other, bare = fix.build_repo(fix.label + "-other"), os.path.join(fix.top, fix.label + "-bare")
     os.makedirs(bare)
+    # The case's planted process exists, and a shell the case ended is no longer listed.
+    planted = lambda now: any(not check_shell(m[1]) for m in now.values()) and cut_off not in now  # noqa: E731
     if case.name == "kept-descendant":
         before = set(fix.read_members())
         control = fix.add_plant([sys.executable, "-c", PARENT, other], gone.pid, gone.session)
-        time.sleep(2)
-        pids = set(fix.read_members()) - before - {control}
-        return {p: m[0] for p, m in fix.read_members().items() if p in pids}, control, None
-    control = fix.add_plant(native, gone.pid, gone.session)
+        before.add(control)
+    else:
+        control = fix.add_plant(native, gone.pid, gone.session)
     live = fix.add_owner() if case.name in LIVE_CASES else None
     if case.name == "reused-owner-pid":
         path = fix.resolve_record(live.session)
         record = tether.read_record(path)
         older = dict(record, owner_start=record["owner_start"] - 10 ** 9)
         tether.write_record(path[:-len(".json")] + ".%d-%d.json" % (older["owner_pid"], older["owner_start"]), older)
-    before = set(fix.read_members())
+    if case.name != "kept-descendant":
+        before = set(fix.read_members())
     if case.name in ("sibling-session", "owner-alive"):
         fix.run_call(live, "bash -c '" + NATIVE + "; true'; true")
     elif case.name == "live-background-call":
         shell = fix.run_call(live, "sleep 300; true")[0]
-        time.sleep(2.5)
+        fix.read_started(shell)
         fix.oracle.run_end(shell, fix.oracle.read_members()[shell][0])
+        cut_off = shell
     elif case.name == "older-live-call":
-        fix.run_call(live, ("@PY@", "-c", SLEEPER))
-        time.sleep(1)
+        shell = fix.run_call(live, ("@PY@", "-c", SLEEPER))[0]
+        read_until(fix.read_held, lambda now: shell in now, "the older call started nothing")
         before = set(fix.read_members())
         fix.add_plant(native, live.pid, live.session)
     elif case.name == "nohup-live-session":
         fix.run_call(live, "nohup sleep 300 >/dev/null 2>&1 & echo ok")
+        if fix.run_ask(live, wait=-1, bound=CALL_BOUND_S) == "running":
+            raise RowRed("the nohup call did not exit within %d s" % CALL_BOUND_S)
+        planted = lambda now: "sleep" in {os.path.splitext(m[1])[0].lower() for m in now.values()}  # noqa: E731
     elif case.name == "listener":
         fix.add_plant([sys.executable, "-c", LISTEN], live.pid, live.session)
     elif case.name == "reused-owner-pid":
@@ -1187,8 +1243,9 @@ def add_protected(fix, case, gone):
         fix.add_plant([resolve_program("node"), "-e", "setTimeout(()=>{},300000)"], gone.pid, gone.session)
     elif case.name == "reused-target-pid":
         fix.add_plant(native)
-    time.sleep(3)
-    protected = {p: m[0] for p, m in fix.read_members().items() if p not in before}
+    new = read_until(lambda: {p: m for p, m in fix.read_held().items() if p not in before}, planted,
+                     "the case planted nothing to protect")
+    protected = {p: m[0] for p, m in new.items()}
     return protected, control, live.session if live and case.name not in UNNAMED_CASES else None
 
 
@@ -1211,13 +1268,10 @@ def run_case(fix, case, _cleanup):
     if not protected or start is None:
         raise RowRed("the fixture holds %d protected process(es) and control %s" % (len(protected), start))
     fix.print_line("protected %s, control %d" % (" ".join(map(str, sorted(protected))), control))
-    time.sleep(1)
-    named = fix.check_dry_run(session)
-    if named.get(control) != "dry run":
-        raise RowRed("the healthy dry run says %r of the control" % named.get(control))
-    wrong = [pid for pid in protected if named.get(pid) == "dry run"]
-    if wrong:
-        raise RowRed("the healthy dry run names the protected %s" % wrong)
+    read_until(lambda: fix.check_dry_run(session), lambda named: named.get(control) == "dry run" and
+               not [p for p in protected if named.get(p) == "dry run"], "the healthy dry run did not settle",
+               render=lambda named: "the control as %r, and the protected %s as dry run" % (
+                   named.get(control), sorted(p for p in protected if named.get(p) == "dry run")))
     kit = build_broken_kit(fix, case)
     drill = case.name == "reused-target-pid"
     if drill:
@@ -1342,7 +1396,8 @@ def run_heartbeat_missing(fix):
         raise RowRed("with an ended watcher's heartbeat in place the hook says %r" % told.strip()[:300])
     again = fix.read_beat(proc.session, other=watcher.pid)
     fix.oracle.run_end(again["pid"], again["start"])
-    time.sleep(1)
+    read_until(lambda: read_pid_alive(again["pid"]), lambda alive: not alive, "the second watcher did not end",
+               render=str)
     os.unlink(beat)
     os.utime(record, (time.time() - 600,) * 2)
     told = run_hook()
@@ -1405,7 +1460,10 @@ def build_template(top):
         text = re.sub(r"(?m)^%s=.*$" % key, lambda _m, k=key, v=value: '%s="%s"' % (k, v), text)
     with open(os.path.join(made, ".process-monitor.conf"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
-    tether.read_owner_conf(made)
+    grace = tether.read_owner_conf(made)["grace"]
+    if SETTLE_BOUND_S >= grace:
+        raise RowRed("SETTLE_BOUND_S %d is not under the fixtures' PROCMON_OWNER_GRACE_S %d, so a watcher "
+                     "could end what a poll still waits on" % (SETTLE_BOUND_S, grace))
 
 
 def run_pool(jobs, cleanup, loud):

@@ -253,3 +253,10 @@ base: 78ea7efdc7032950ded3d26b43c6c6da661f6d94
 2026-11-28T14:07:03Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aTetheredBrood && bash tools/push-main.sh --land --slug aTetheredBrood && bash tools/unattended/unattended.sh --settle aTetheredBrood
 
 2026-11-28T14:07:03Z hold · item owner-decision · reason until owner · reaped 527262a8 · resume none(owner)
+
+2026-11-30T17:14:54Z rescope · item add TOOL-aTetheredBrood-46 · reason TOOL-aTetheredBrood-44's flake: the landing bar of run 20261130T115539Z-166224 redded leak shapes under the bar's own load, so the leg's fixed waits become polls to a deadline
+
+2026-11-30T17:32:33Z dispatch · item ec2de3bc TOOL-aTetheredBrood-46 · reason tools/process-monitor/leak_shapes.py memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md
+2026-11-30T19:48:21Z draw · re-dispatch · TOOL-aTetheredBrood-46 · 18/18 · 20261130T194821Z-19581b
+
+2026-11-30T19:48:21Z dispatch · item ec2de3bc TOOL-aTetheredBrood-46 · reason tools/process-monitor/leak_shapes.py memory/map/generated/symbols.json memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-5-builder.md

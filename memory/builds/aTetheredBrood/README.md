@@ -97,10 +97,10 @@ ids TOOL-aTetheredBrood-38 TOOL-aTetheredBrood-39 TOOL-aTetheredBrood-40 TOOL-aT
 | [TOOL-aTetheredBrood-42 — each run of the leak shapes pool makes a top directory of its own](spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md) | 16 | 1 | CLOSED | rev-1 | 2026-11-28 |
 | [TOOL-aTetheredBrood-41 — a Git Bash read that dies part-way resumes after its last whole record, and the row it died on reads unread](spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md) | 17 | 2 | CLOSED | rev-2 | 2026-11-28 |
 | [TOOL-aTetheredBrood-43 — a resumed start that dies before its first row keeps its resume point, and the count refusal prints the figures its check compares](spec/2026-11-28-spec-TOOL-aTetheredBrood-43.md) | 18 | 1 | CLOSED | rev-1 | 2026-11-28 |
-| [TOOL-aTetheredBrood-46 — the leak shapes leg waits to a deadline, so the full bar's load cannot red it](spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md) | 19 | 1 | SPECCED | rev-2 | 2026-11-30 |
+| [TOOL-aTetheredBrood-46 — the leak shapes leg waits to a deadline, so the full bar's load cannot red it](spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md) | 19 | 1 | SPECCED | rev-3 | 2026-11-30 |
 <!-- /gen:build-units -->
 
-Records: 174 bound to this build, across 4 record folder(s).
+Records: 176 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -148,7 +148,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-30-prompt-TOOL-aTetheredBrood-46-brief.md`, `2026-11-30-prompt-TOOL-aTetheredBrood-46-3-spec-writer.md` and 70 more under prompts/ |
+| briefs | `2026-11-30-prompt-TOOL-aTetheredBrood-46-brief.md`, `2026-11-30-prompt-TOOL-aTetheredBrood-46-5-builder.md` and 72 more under prompts/ |
 | reviews | `2026-11-28-review-TOOL-aTetheredBrood-41-42-diff-round1.md` (CLEAN WITH FIXES), `2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | override | `2026-11-29-build-TOOL-aTetheredBrood-43-override-1.md` |
 | change | `2026-11-28-build-TOOL-aTetheredBrood-43-change-2.md`, `2026-11-28-build-TOOL-aTetheredBrood-43-change-1.md` |

@@ -1,6 +1,6 @@
 # TOOL-aTetheredBrood-46 — the leak shapes leg waits to a deadline, so the full bar's load cannot red it
 
-**Status:** SPECCED · rev-2 · 2026-11-30 · node a · Tier-1 · base 35aee6b9 · streams tooling · order 19 · closes TOOL-aTetheredBrood-44 · ratified 2026-11-30
+**Status:** SPECCED · rev-3 · 2026-11-30 · node a · Tier-1 · base 35aee6b9 · streams tooling · order 19 · closes TOOL-aTetheredBrood-44 · ratified 2026-11-30
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-11-30-prompt-TOOL-aTetheredBrood-46-1-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-1-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aTetheredBrood-46-2-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-2-prompt-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aTetheredBrood-46-3-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-3-spec-writer.md) | log | — |
+| [2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md) | log | — |
+| [2026-11-30-prompt-TOOL-aTetheredBrood-46-5-builder.md](../prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-5-builder.md) | log | — |
 | [2026-11-30-prompt-TOOL-aTetheredBrood-46-brief.md](../prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -30,11 +32,13 @@ verdict then no longer depends on how loaded the node is.
   `Fixture.read_beat` are rewritten onto it, keeping `READY_BOUND_S` as their deadline.
   Observed by AC1, AC2, AC3, AC4 and AC5.
   **Readers:**
-  by name: `tools/process-monitor/leak_shapes.py`, in `run_shape`'s one `time.sleep(SETTLE_S)`. The
-  `SETTLE_S` of `reap.py`, its self-test and the kit README is a different constant and keeps its
-  name.
-  by value: `tools/process-monitor/leak_shapes.py`, in `run_shape`'s single read after a row's end,
-  which `read_leaked` and `read_emptied` replace.
+  by name: READER NOT IN TREE. Its one reader was the fixed sleep in `run_shape` before the single
+  read after a row's end, and this unit deletes that line together with the constant, so the built
+  `leak_shapes.py` spells the name nowhere. The `SETTLE_S` of `reap.py`, its self-test and the kit
+  README is a different constant and keeps its name.
+  by value: NO VALUE READERS. The 4 s was read only by that deleted sleep. `read_leaked` and
+  `read_emptied` wait to `SETTLE_BOUND_S` instead, and nothing compares, counts or derives from the
+  old value.
 - **S2** — Item 2. `Fixture.read_started` waits until the shape holds a process that is neither
   its own shell nor a shell. It replaces the fixed waits before a stop or a kill in the `stop`,
   `kill-shell`, `kill-owner` and `kill-launcher` arms of `run_row_end`, and it is added after the
@@ -604,6 +608,9 @@ process-monitor census selftest directly. The two recall floor legs cover the re
 - rev-1 · 2026-11-30 · initial draft.
 - rev-2 · 2026-11-30 · §2 §3 §4 §5 §7 · S9 · AC1 AC9 AC11 AC12 AC13 · F1 resolved to (b) and F2 to
   (a), the cases' waits taken into scope.
+- rev-3 · 2026-11-30 · §2 · S1 · repair of hygiene check 25's refusal of the builder's commit: S1's
+  Readers clause named a reader the unit deletes, so its by-name half is now READER NOT IN TREE
+  and its by-value half NO VALUE READERS, each with its reason.
 
 ## 9. Reuse audit
 
