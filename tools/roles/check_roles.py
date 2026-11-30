@@ -9,7 +9,7 @@
     python check_roles.py [--root <dir>] --scenario-rows <file>
 
 THE COMPOSITION (TOOL-dBoundRoles-20). Every rule from R2 on grades the role and workflow kinds as
-`roles_lib.compose_roles` and `compose_workflows` compose them: gov's role files and table with the
+`roles_lib.build_roles` and `build_workflows` compose them: gov's role files and table with the
 overlay's `[[role]]` and `[[workflow]]` rows at HEAD, through the playbook kit's `compose` verb, so a
 repository's own role or entry, tagged `role.adopter.<name>` or `workflow.adopter.<name>`, is graded by
 the rules gov's are and no closed population of slots or names sits in this file. A repository row
@@ -419,7 +419,7 @@ def check_experiment_table(table, limit, root, kit_dir, notes):
 
 def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     """`(defects, notes, summary)`; raises RolesError when the check is unarmed (R0). Every rule from R2 on
-    grades the COMPOSITION (TOOL-dBoundRoles-20 S3): `roles_lib.compose_roles` and `compose_workflows` over
+    grades the COMPOSITION (TOOL-dBoundRoles-20 S3): `roles_lib.build_roles` and `build_workflows` over
     gov's role files and table and the overlay's rows at HEAD, `scenario`, `{kind tag: [row]}`, the
     activated rows handed after them (S11). `composed`, where given, is filled with the two compositions."""
     root, kit_dir = pathlib.Path(root), pathlib.Path(kit_dir)
@@ -461,7 +461,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     # repository's role is graded by every field rule here as gov's are; a refused composition is one defect
     # per line and gov's roles are graded alone.
     scenario = scenario or {}
-    roles, said, refused = lib.compose_roles(root, "HEAD", kit_dir, scenario.get("kind.role"), parsed)
+    roles, said, refused = lib.build_roles(root, "HEAD", kit_dir, scenario.get("kind.role"), parsed)
     notes.extend("roles: note: %s" % n for n in said)
     defects.extend("roles: %s: R2 — the role composition is refused: %s" % (lib.OVERLAY_FILE, ln) for ln in refused)
     # S2, the field join (section 8 F9): the role kind's row schema names each front-matter key, and no other
@@ -608,7 +608,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
         add_defect(table, "R1", "DEAD PROBE: no workflow entry, so this check graded nothing")
     # The workflow registry is the composition's names (TOOL-dBoundRoles-20 S4): gov's entries and the
     # overlay's, never a tuple typed here; a gov entry an exclusion took out is joined to no loop row below.
-    workflows, said, refused = lib.compose_workflows(root, "HEAD", kit_dir, scenario.get("kind.workflow"),
+    workflows, said, refused = lib.build_workflows(root, "HEAD", kit_dir, scenario.get("kind.workflow"),
                                                      own_workflows) if own_workflows else ([], [], [])
     notes.extend("roles: note: %s" % n for n in said)
     defects.extend("roles: %s: R6 — the workflow composition is refused: %s" % (lib.OVERLAY_FILE, ln)
@@ -1213,14 +1213,14 @@ def read_json_file(path):
 def check_actor_patch_file(root, kit_dir, path):
     """`--check-actor-patch <file>` (TOOL-dBoundRoles-20 S6): `<file>` holds `{"item": <the composed item
     row>, "original": <gov's actor, role:<slot>>}`, the one row the loop kit's item check hands; the item's
-    `actor` names the repository role, read from `roles_lib.compose_roles` at HEAD, and the original role is
+    `actor` names the repository role, read from `roles_lib.build_roles` at HEAD, and the original role is
     gov's own file. One `roles: actor patch · ...` line per refusal of `roles_lib.check_actor_patch`, exit 1;
     exit 0 admitted; 2 where the file does not read or names no role the composition holds."""
     try:
         data = read_json_file(path)
         item, original = data.get("item") or {}, str(data.get("original") or "")
-        roles, _notes, refused = lib.compose_roles(root, "HEAD", kit_dir)
-        workflows, _wnotes, wrefused = lib.compose_workflows(root, "HEAD", kit_dir)
+        roles, _notes, refused = lib.build_roles(root, "HEAD", kit_dir)
+        workflows, _wnotes, wrefused = lib.build_workflows(root, "HEAD", kit_dir)
     except (lib.RolesError, AttributeError) as e:
         print("roles: --check-actor-patch — %s" % e, file=sys.stderr)
         return 2

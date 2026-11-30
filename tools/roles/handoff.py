@@ -22,7 +22,7 @@
 
 THE CATALOGUE `render`, `harness-args`, `stage-efforts`, `role-efforts` and `roster` read their roles and
 workflow entries from is the COMPOSITION (TOOL-dBoundRoles-20 S3), `load_composition`: gov's roles and table with the overlay's `[[role]]` and
-`[[workflow]]` rows at HEAD, through `roles_lib.compose_roles` and `compose_workflows`. `render` and
+`[[workflow]]` rows at HEAD, through `roles_lib.build_roles` and `build_workflows`. `render` and
 `--for` refuse a repository row, which carries no body, and `roster` marks one as `(repository)`.
 
 `render` fills the work-order template, `templates/work-order.template.md` in this kit, whose slots are
@@ -1498,12 +1498,12 @@ def write_json_line(obj):
 
 
 def load_composition(root):
-    """`(roles, workflows)` as `roles_lib.compose_roles` and `compose_workflows` compose gov's with the
+    """`(roles, workflows)` as `roles_lib.build_roles` and `build_workflows` compose gov's with the
     overlay's rows at HEAD in the repository at `root` (TOOL-dBoundRoles-20 S3), the catalogue every verb
     reading roles or workflow entries reads; each note goes to stderr, and a refused composition is a
     RolesError naming each of its lines."""
-    roles, said, refused = lib.compose_roles(root, "HEAD", KIT_DIR)
-    workflows, wsaid, wrefused = lib.compose_workflows(root, "HEAD", KIT_DIR)
+    roles, said, refused = lib.build_roles(root, "HEAD", KIT_DIR)
+    workflows, wsaid, wrefused = lib.build_workflows(root, "HEAD", KIT_DIR)
     if refused or wrefused:
         raise lib.RolesError("\n".join(["the role and workflow composition is refused:"] + refused + wrefused))
     for line in said + wsaid:
