@@ -1,6 +1,6 @@
 # TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED
 
-**Status:** CLOSED · rev-7 · 2026-11-30 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
+**Status:** INPROGRESS · rev-7 · 2026-11-30 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
@@ -29,6 +29,7 @@
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-1-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-1-prompt-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-2-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-2-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-revision-6.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-revision-6.md) | research | — |
+| [2026-11-30-prompt-TOOL-aDeferredReader-1-revision-7.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-revision-7.md) | research | — |
 | [2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md](../reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md) | diff-review | — |
 | [2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4.md) | diff-review | TOOL-aDeferredReader-2 TOOL-aDeferredReader-3 |
 | [2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md) | diff-review | TOOL-aDeferredReader-2 TOOL-aDeferredReader-3 |
