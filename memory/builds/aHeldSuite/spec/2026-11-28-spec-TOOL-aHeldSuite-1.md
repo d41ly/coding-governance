@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-11-28-build-TOOL-aHeldSuite-1-1-acceptance-ledger.md](../build/2026-11-28-build-TOOL-aHeldSuite-1-1-acceptance-ledger.md) | journal | — |
 | [2026-11-28-build-TOOL-aHeldSuite-1-red-fix-1.md](../build/2026-11-28-build-TOOL-aHeldSuite-1-red-fix-1.md) | red-fix | — |
+| [2026-11-30-build-TOOL-aHeldSuite-1-override-1.md](../build/2026-11-30-build-TOOL-aHeldSuite-1-override-1.md) | override | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-2-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-2-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aHeldSuite-1-3-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-3-spec-writer.md) | log | — |
