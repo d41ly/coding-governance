@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest.py — the drift-audit kit's own falsifiability test.
 
-gov:kit drift-audit@1.37
+gov:kit drift-audit@1.38
 
     python <kit>/selftest.py
 
@@ -614,6 +614,11 @@ def test_one_signal_matches_report(tmp: pathlib.Path) -> None:
           bool(moved), "no value moved between the two fixtures")
 
 
+def render_waiver_row(spec_rel: str, unit: str) -> str:
+    """One trace-waiver row in the ledger's five-field grammar: count 1, a 40-hex sha, `seeded`."""
+    return f"{spec_rel}\t{unit}\t1\t{'0' * 40}\tseeded\n"
+
+
 # ---------------------------------------------------------------------------------------------
 # 2 — every gateable signal is silent on a clean fixture AND fires on a violating one
 # ---------------------------------------------------------------------------------------------
@@ -876,7 +881,7 @@ def test_signals_can_move(tmp: pathlib.Path) -> None:
           [d["id"] for d in v6w0["detail"]] == ["TOOL-aWaived-1"],
           f"got {v6w0['detail']} -- the arm below would pass vacuously")
 
-    waiver.write_text("# fixture\n" + wspec_rel + "\tTOOL-aWaived-1\tno subject can name it\n",
+    waiver.write_text("# fixture\n" + render_waiver_row(wspec_rel, "TOOL-aWaived-1"),
                       encoding="utf-8", newline="\n")
     v6w1 = read_one_signal(r, "closed_specs_with_no_product_commit")
     check("a waived spec is silent", v6w1["value"] == 0,
@@ -938,7 +943,7 @@ def test_signals_can_move(tmp: pathlib.Path) -> None:
          ["TOOL-aRecords-1"], []),
         (" · records-only · order 7", "", "", "a CLOSED spec declaring records-only is silent and listed",
          [], [ro_rel]),
-        (" · records-only", "", ro_rel + "\tTOOL-aRecords-1\tdeclared twice\n",
+        (" · records-only", "", render_waiver_row(ro_rel, "TOOL-aRecords-1"),
          "the verb beside a waiver row reports the row stale, naming the declaration",
          ["(stale waiver)"], [ro_rel]),
         (" · records-only-ish", "", "", "a lookalike tail token exempts nothing",
@@ -1586,7 +1591,7 @@ def test_backlog_ask_signals(tmp: pathlib.Path) -> None:
               got[name].get("not_asked") is True, f"{got[name]}")
 
     _mt = resolve_kit_dir("memory-tree", "gen_build_index.py", KIT).name  # found, never typed
-    (r / _mt).mkdir()
+    (r / _mt).mkdir(exist_ok=True)
     (r / _mt / "gen_build_index.py").write_text(_STUB_GENERATOR, encoding="utf-8",
                                                           newline="\n")
     home = r / "memory" / "builds" / "aFoo"
@@ -2950,7 +2955,7 @@ def test_source_cited_ids(tmp: pathlib.Path) -> None:
     # the assertion is that the run RETURNS at all rather than raising and taking the other signals
     # with it -- the failure mode is a dead leg for that adopter, not a missing signal.
     check("citations: the report returns in a tree with drift-audit and no id grammar kit",
-          not (resolve_grammar_name() and (r / resolve_grammar_name()).exists()) and read_signal()["signal"],
+          not (resolve_grammar_name() and (r / resolve_grammar_name() / "id_grammar.py").exists()) and read_signal()["signal"],
           "the fixture unexpectedly has an id grammar kit beside it")
 
 
