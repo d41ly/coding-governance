@@ -30,6 +30,7 @@
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-2-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-2-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-revision-6.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-revision-6.md) | research | — |
 | [2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md](../reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md) | diff-review | — |
+| [2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4.md) | diff-review | TOOL-aDeferredReader-2 TOOL-aDeferredReader-3 |
 | [2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md) | diff-review | TOOL-aDeferredReader-2 TOOL-aDeferredReader-3 |
 
 <!-- /gen:spec-records -->
