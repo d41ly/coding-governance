@@ -43,3 +43,6 @@ nothing here builds one.
 `docstring-misnames-a-returned-value`, a text naming a value the code does not return, and
 `arm-literal-strands-on-message-edit`, an arm stranded by a message edit. Here the message's figure
 is not the operand its condition compares.
+- It coexists-with `fail-count-reads-a-pattern-the-row-never-prints`: both print a figure that does
+  not count what its reader takes it to count, but there a runner's count reads the wrong line shape,
+  and here a refusal prints a figure its own condition never compares.
