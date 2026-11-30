@@ -21,6 +21,8 @@
 | [2026-11-23-build-TOOL-dBoundRoles-5-red-fix-16.md](../build/2026-11-23-build-TOOL-dBoundRoles-5-red-fix-16.md) | red-fix | — |
 | [2026-11-29-build-TOOL-dBoundRoles-5-red-fix-60.md](../build/2026-11-29-build-TOOL-dBoundRoles-5-red-fix-60.md) | red-fix | — |
 | [2026-11-29-build-TOOL-dBoundRoles-5-red-fix-75.md](../build/2026-11-29-build-TOOL-dBoundRoles-5-red-fix-75.md) | red-fix | — |
+| [2026-11-30-build-TOOL-dBoundRoles-5-red-fix-77.md](../build/2026-11-30-build-TOOL-dBoundRoles-5-red-fix-77.md) | red-fix | — |
+| [2026-11-30-build-TOOL-dBoundRoles-5-red-fix-78.md](../build/2026-11-30-build-TOOL-dBoundRoles-5-red-fix-78.md) | red-fix | — |
 | [2026-11-30-build-TOOL-dBoundRoles-5-widen-36.md](../build/2026-11-30-build-TOOL-dBoundRoles-5-widen-36.md) | widen | — |
 | [2026-11-30-build-TOOL-dBoundRoles-5-widen-42.md](../build/2026-11-30-build-TOOL-dBoundRoles-5-widen-42.md) | widen | — |
 | [2026-11-30-build-TOOL-dBoundRoles-5-widen-48.md](../build/2026-11-30-build-TOOL-dBoundRoles-5-widen-48.md) | widen | — |
