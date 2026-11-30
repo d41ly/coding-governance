@@ -4571,6 +4571,7 @@ RC_CARRIED = {"carried-landed": 1, "spec-run-landed": 0, "run-unlanded": 0, "bas
 # `reader-coverage-deferred` (TOOL-aDeferredReader-1): the literal binding, deliberately not built from
 # CARRIED_KEY_NODE, so a renamed constant reds the fixture instead of moving with the code.
 RC_CARRIES = "**Carries:** node:policy-key.fixture.planted\n"
+RC_DEFERRED_LINE = RC_UNIT_HEADER.format(2, "DEFERRED").split("\n\n", 1)[1]  # a bare status line reading DEFERRED
 # a DEFERRED spec carrying the key, and a carry line `design_lib.CARRY` refuses: its node form needs a
 # non-space character after the dot (TOOL-aDeferredReader-2 S3)
 RC_PARKED = RC_UNIT_HEADER.format(3, "DEFERRED") + RC_CARRIES
@@ -4589,9 +4590,13 @@ RC_DEFERRED = {
     "carrier-fenced": ((), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "DEFERRED") + "```\n" + RC_CARRIES + "```\n", False), ()),
     "carrier-malformed": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "DEFERRED") + RC_CARRIES + RC_MALFORMED, False), (RC_UNIT_SPEC.format(2),)),
     "carrier-unparsed-header": ((2,), "PARKED", None, ()),
-    # an unparsed header above a fenced DEFERRED status line: the fenced line is not the status (S7)
-    "carrier-fenced-header": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "PARKED") + RC_CARRIES
-                              + "```\n" + RC_UNIT_HEADER.format(2, "DEFERRED").split("\n\n", 1)[1] + "```\n", False), ()),
+    # an unparsed header, then a DEFERRED status line that is not the status, one per clause of
+    # read_spec_token (S7): fenced on raw line 5 pins the fence rule, unfenced on the sixth unfenced
+    # line pins the five-line bound
+    "carrier-fenced-header": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "PARKED") + "```\n"
+                              + RC_DEFERRED_LINE + "```\n" + RC_CARRIES, False), ()),
+    "carrier-late-header": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "PARKED") + RC_CARRIES
+                            + "\n" + RC_DEFERRED_LINE, False), ()),
     "carrier-other-build": ((), None, ("memory/builds/bOther/spec/2026-10-23-spec-TOOL-bOther-1.md", RC_PARKED, True), ()),
     "carriers-both-deferred": ((1, 2), None, (RC_UNIT_SPEC.format(1), RC_UNIT_HEADER.format(1, "DEFERRED") + RC_CARRIES, False), (RC_UNIT_SPEC.format(1), RC_UNIT_SPEC.format(2))),
 }

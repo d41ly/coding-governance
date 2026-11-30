@@ -717,7 +717,8 @@ after the summary line, the paths sorted and joined by `, ` (`carriers-both-defe
 no finding. No carrier, or a carrier with any other token, a header that does not parse included
 (`carrier-unparsed-header`), leaves the `has no reader` finding. The header is read from the
 spec's first five unfenced lines, the rule `gen_build_index.parse_spec_head` owns, so a fenced
-status line is not the spec's status (`carrier-fenced-header`). So the branch that moves a carrier
+status line is not the spec's status (`carrier-fenced-header`), and nor is one past the fifth
+unfenced line (`carrier-late-header`). So the branch that moves a carrier
 out of `DEFERRED` reds until it adds the reader. Carriers in another build are not read
 (`carrier-other-build`), and an owner with no unread key is never read. Each name in parentheses is the
 `reader-coverage-deferred` sub-case that reds when its rule is dropped (TOOL-aDeferredReader-2 S5).
