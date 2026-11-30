@@ -4,12 +4,12 @@ memory/builds/dSpentCeiling/BACKLOG.md	tools/dead-path-waivers.txt	1	4e7482c5cc2
 memory/guides/UNATTENDED-VERBS.md	.claude/orientation-card.md	1	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-9
 memory/builds/aCandidStub/BACKLOG.md	tools/hooks/agent-cap.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/aKeyedAnnotation/BACKLOG.md	tools/hooks/agent-cap.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
-memory/builds/aLexedStripper/BACKLOG.md	tools/hooks/agent-cap.js	3	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
+memory/builds/aLexedStripper/BACKLOG.md	tools/hooks/agent-cap.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/aRepatriatedFork/BACKLOG.md	tools/hooks/agent-cap.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/aStagedLane/BACKLOG.md	tools/hooks/agent-cap.js	2	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/dFairHearing/BACKLOG.md	tools/hooks/agent-cap.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/dFramedEntrypoint/BACKLOG.md	tools/hooks/agent-cap.js	2	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/dGroundRules/BACKLOG.md	tools/hooks/agent-cap.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/dPolishedVitrine/BACKLOG.md	tools/hooks/agent-cap.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
-memory/builds/dRetiredFork/BACKLOG.md	tools/hooks/agent-cap.js	9	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
+memory/builds/dRetiredFork/BACKLOG.md	tools/hooks/agent-cap.js	3	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/aSmoothedDispatch/BACKLOG.md	tools/roles/house/gov-spec-writer.md	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-19-widen-56
