@@ -1,6 +1,6 @@
 # TOOL-dBoundRoles-110 — the record-kinds region of the HYGIENE template re-rendered by its own writer
 
-**Status:** INPROGRESS · rev-1 · 2026-11-30 · node a · Tier-1 · base de38d6718 · streams tooling · order 50
+**Status:** CLOSED · rev-1 · 2026-11-30 · node a · Tier-1 · base de38d6718 · streams tooling · order 50
 
 **Derived:** PLAY-dClosedLoop-2
 
