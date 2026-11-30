@@ -161,7 +161,7 @@ function scanSubstitutions(text, sg) {
  * the body's offset in <text>: a `$(...)` or a backtick pair inside double quotes or inside the body
  * of a heredoc whose delimiter is unquoted, and an unquoted backtick pair. An unquoted `$(` is the
  * segments' to read, and the walk goes through it. Single quotes, comments and the bodies of quoted
- * heredocs are skipped; the heredoc spans are `scratch-guard.js#scanHeredocBodies`'. A body found is
+ * heredocs are skipped; the heredoc spans are `scratch-guard.js#readHeredocBodies`'. A body found is
  * not walked here: its own scan finds what it holds. An unterminated one ends at the end of <text>,
  * or of the heredoc body it opened in, which a level opened there neither re-enters nor walks past.
  */
@@ -209,8 +209,8 @@ function scanExpansions(text, sg) {
       else {
         if (ch === '(' && text[i - 1] === '(' && arith === null) arith = depth
         if (ch === '<' && text[i + 1] === '<' && text[i - 1] !== '<' && arith === null) {
-          const s = sg.scanHeredocBodies(text.slice(i))[0]
-          if (s && s.opener === 0) spans.push({ from: s.from + i, to: s.to + i, quoted: s.quoted })
+          const s = sg.readHeredocBodies(text.slice(i))[0]
+          if (s && s.open === 0) spans.push({ from: s.from + i, to: s.to + i, quoted: s.quoted })
         }
         depth += ch === '(' ? 1 : ch === ')' ? -1 : 0
         if (depth === arith) arith = null
@@ -256,10 +256,10 @@ function scanLeaks(cmd, sg = require('./scratch-guard.js')) {
     .sort((a, b) => a.at - b.at)
 }
 
-/** The command that runs the installed `wait.py`, or null: the resolver <sg> carries, else agent-cap.js's. */
+/** The command that runs the installed `wait.py`, or null: the resolver <sg> carries, scratch-guard.js's. */
 function resolveWaitCommand(sg) {
   try {
-    const find = sg.resolveKitDir || require('./agent-cap.js').resolveKitDir
+    const find = sg.resolveKitDir
     return `python "${require('path').join(find('process-monitor', 'wait.py', __dirname), 'wait.py').replace(/\\/g, '/')}" --bound <seconds>`
   } catch {
     return null

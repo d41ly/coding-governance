@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.184 -->
+<!-- gov:kit memory-tree@2.186 -->
 [memory/HYGIENE.md · Level 3 · Read before writing any record, index or id under the memory root; yields to levels 0 to 2]
 # memory/ retention & hygiene
 
@@ -171,6 +171,10 @@ never parsed by hand; a row's reason is the conversion record's or its widen rec
 - **`positional-refs.txt`** — the playbook kit's positional check reads its list at this default
   path and reds it absent, and that kit's write mode writes it empty, so the project-registry
   whitelist admits it by name wherever that kit is adopted. Its rows are this tree's own.
+- **`work-order-legacy.txt`** — the roles kit's catalogue checker reads it at this default path as
+  rule R16's legacy population, and that kit's adopter seeds it once, absent-only, so check 3 admits
+  it by name wherever that kit is adopted. A registry a PROJECT adds goes in
+  `PROJECT_REGISTRY_EXTRA` instead.
 - `project/method-carriers.txt` — every file outside the memory tree that POINTS AT
   `guides/BUILD-METHOD.md`, one ledger row keyed by `path` each, read by
   `check-method-carriers.sh`. Keyed on PATH alone, never `<path>:<line>`. It is per-repo and the kit
@@ -360,6 +364,12 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     section-wide reading there: at a terminal status, on either tier, each F-item's span carries its
     own mark, quoted marks not counting; a Tier-2 §8 of any other shape reds at ANY status and under
     `--staged`. The grammar is `TEMPLATE-SPEC.md`'s, and a zero population is announced likewise.
+    Once the filename date also reaches `FORK_RECORD_CUTOFF`, an F-item an `agent` mark resolves
+    carries its fork record in its span, `options:` ranked, `pick:` and `admitted-by:`: a terminal
+    spec reds on a missing record, a pick outside its options, a pick not the first of them, and an
+    `admitted-by` that is not a `principle.<seg>` tag or not one the playbook kit's principle registry
+    holds; an `owner` mark is not graded. With no registry the tag's shape alone is graded, and one
+    note line says so. A zero population is announced likewise.
     A Tier-1 spec takes the micro-spec profile once the filename date reaches `SPEC_TIER1_CUTOFF`:
     every `##` heading is a canonical title, the eight required titles are present, the titles run
     in canonical order, and no section body is empty. Sections are found by heading TEXT, so the
@@ -880,7 +890,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `gate-ledger` | `record.gate-ledger` | `<git-common-dir>/gate-*`, `<git-common-dir>/pre-push-*`, `<git-common-dir>/selftest-baseline` | `run-gates.sh` | — | — | `record-kinds` | — |
 | `history-verdicts` | `record.history-verdicts` | `<git-common-dir>/history-verdicts/*` | `history_store.py` | — | — | `record-kinds` | — |
 | `health-logs` | `record.health-logs` | `<git-common-dir>/health.log`, `<git-common-dir>/procmon-stamp` | `health-log.sh` | — | — | `record-kinds` | — |
-| `hook-state` | `record.hook-state` | `<git-common-dir>/agent-cap/*` | `agent-cap.js` | — | — | `record-kinds` | — |
+| `hook-state` | `record.hook-state` | `<git-common-dir>/agent-cap/*` | `scratch-guard.js` | — | — | `record-kinds` | — |
 | `reuse-lookups` | `record.reuse-lookups` | `<git-common-dir>/codebase-map/*` | `reuse_lookup.py` | — | — | `record-kinds` | — |
 | `recall-cache` | `record.recall-cache` | `<git-common-dir>/recall/*` | `query.py` | — | — | `record-kinds` | — |
 | `review-lenses` | `record.review-lenses` | `<git-common-dir>/review-lenses/*` | `tier2-review.js` | — | — | `record-kinds` | — |

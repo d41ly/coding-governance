@@ -2,7 +2,7 @@
 name: unattended
 description: Start, resume, or close a run that will merge and push with NO owner turn between start and finish. Use when the owner wants a committed build carried to landing unattended, when a previous unattended run needs resuming after compaction or process death, or when one needs closing. Do NOT use for ordinary work where the explicit ask before a merge and a push still applies — that is the default, and this skill is the narrow exception to it.
 ---
-<!-- gov:kit unattended@1.140 -->
+<!-- gov:kit unattended@1.141 -->
 [.claude/skills/unattended/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Unattended runs
@@ -143,7 +143,7 @@ python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
 ```
 
 A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`. Drive by
-`scriptPath`: `tools/workflows/unattended-build.js`, then `tools/workflows/unattended-unit.js`.
+`scriptPath`: `tools/workflows/unattended-build.js`, then `tools/workflows/unattended-unit.js` with `facts` from `handoff.py facts`.
 
 ## Resume
 
@@ -156,7 +156,7 @@ reaps with `CronDelete` before scheduling, and runs `delete_scheduled_task` only
 under `in-place` after `bash tools/push-main.sh --prepare --slug <slug>` and
 `unattended.sh --authorization <slug>`. Attest with `unattended.sh --attest <slug> --item keepalive-reaped|parked-decisions-surfaced`.
 
-**TWO items have NO override, and this is where you will meet them: `authorization-reachable` and
+**TWO items have NO override: `authorization-reachable` and
 `pieces-complete`.** An override on the
 authorization check IS the authorization check, so the verb refuses the pair rather than recording
 it; and one on `pieces-complete`, a recipe-mode run's claim it produced what was asked, is the

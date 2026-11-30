@@ -1,19 +1,34 @@
 #!/usr/bin/env python3
 """handoff.py — a role and one task's inputs, rendered into one hashed prompt file (TOOL-aOrientedCast-2).
 
-    python handoff.py render --role <name> --build <slug> [--unit <id>] [--card <path>]
+    python handoff.py render --role <name> --build <slug> [--unit <id>] [--item <tag> [--allowance <path>]...]
+                             [--card <path>]
                              [--input <key>=<value>]... [--upstream <rows file>] [--read <key>]...
+                             [--for <role> | --framed-by <agent id>]
                              [--out <path> | --stdout | --stand-in]
                              [--part full|task]
+    python handoff.py facts --build <slug> [--unit <id>] --input <key>=<value>...
     python handoff.py harness-args <harness>
     python handoff.py stage-efforts <workflow> [--model <id>]
     python handoff.py role-efforts [--model <id>]
     python handoff.py check <file>
     python handoff.py roster
     python handoff.py agents (--handoff <path> | --run <run-id>) [--session <file>] [--write]
+    python handoff.py check-return < <SubagentStop hook payload>
+    python handoff.py check-return-file --role <slot> --file <return file> [--object]
+    python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--attended]
+    python handoff.py route-refusal --return <return file> [--budget-spent]
+    python handoff.py agent-return --agent <agent id> [--session <file>]
+
+THE CATALOGUE `render`, `harness-args`, `stage-efforts`, `role-efforts` and `roster` read their roles and
+workflow entries from is the COMPOSITION (TOOL-dBoundRoles-20 S3), `load_composition`: gov's roles and table with the overlay's `[[role]]` and
+`[[workflow]]` rows at HEAD, through `roles_lib.build_roles` and `build_workflows`. `render` and
+`--for` refuse a repository row, which carries no body, and `roster` marks one as `(repository)`.
 
 `render` fills the work-order template, `templates/work-order.template.md` in this kit, whose slots are
-`role`, `roles_lib.render_role`'s output, then a `### Drive` block holding the charter's drive lines for the
+`role`, `roles_lib.render_role`'s output, closing with the role's `## Never`, `## Ceiling` and `## Return`
+sections, the ceiling's gate legs the merged grant, the role's `gates` field else the house file's
+`[gates]` row (TOOL-dBoundRoles-2 S6, TOOL-dBoundRoles-21 S6), then a `### Drive` block holding the charter's drive lines for the
 role where it has any (PLAY-dOrderedCharter-6); `opening`; `reads`, a block per input the role's `reads`
 declares, in that order, then the optional `input:code` every role carries (PLAY-dOrderedCharter-27): the
 text of the file `--input code=` names, measured against `memory.code-budget` by the load-set check; and
@@ -22,6 +37,15 @@ of one `- [<name>] <reach>` line per active practice reaching the step its workf
 load-set check's run prints under `--reach` (PLAY-dOrderedCharter-21). A slot with nothing to fill leaves no line.
 The charter's blocks ride once, in the role's agent file, never in the prompt; the render still grades the
 role's `rules` tags, each library note printed on stderr as `handoff: note — ` (PLAY-dOrderedCharter-5 S3).
+THE SINGLE CARRY (TOOL-dBoundRoles-15): the policy key `instructions.task-charter` selects whether a task
+carries the charter blocks, read once per render through `roles_lib.read_policy_setting` and checked by
+`roles_lib.check_single_carry` before any file is written. The harness kind is `static` where a file the
+backend loads carries the charter at spawn, the agent file for a spawned type and the charter file for a
+`--stand-in` or an `agent: false` render, which the main loop does; `inline` is a backend loading neither,
+and only an `inline` task carries the blocks. Every route of today's one adapter is `static`, so
+`when-not-static`, the default, puts no charter in any task, and `always` refuses with exit 1, naming the
+key, the role and the file that carries its charter, since the charter would reach it twice. With no
+policy kit the render prints one `instructions.task-charter unread` note and takes `when-not-static`.
 Where the playbook kit's document registry reads, each block sits in the envelope of its level
 (PLAY-dOrderedCharter-5 S2), opened under its section's heading: the `## Role` body in the agent file's row,
 level 5; first under `## Task` the practices block at level 0, doc `<charter>#practices-at-<step>` and the
@@ -39,21 +63,81 @@ before anything is rendered the memory-tree kit's `gov_record.py budget` measure
 line with its bytes and any `superseded-by` mark; its over-budget report prints as a note, and its refusal
 refuses the render, exit 2, nothing written.
 `--stand-in` declares that the main loop does the role's work itself, because its tool cannot spawn
-a sub-agent (TOOL-aOrientedCast-19): it refuses with exit 1, writing nothing, unless a valid row of
+a sub-agent (TOOL-aOrientedCast-19). First it reads the policy key `roles.no-spawn` through
+`roles_lib.read_policy_setting` (TOOL-dBoundRoles-10 S4): `refuse` and the default `executor-role-session`
+refuse with exit 1, writing nothing, the latter naming the `Agent` route and the executor role session
+that is dWellOiledMachine's; `recorded-stand-in`, or no policy kit, goes on. Then it refuses with exit 1,
+writing nothing, unless a valid row of
 the owner's `<MEMORY_ROOT>/project/role-stand-in-waiver.txt` names the role and the build, and
 otherwise writes the derived name with a `-stand-in` tail before `.md`, which the catalogue
 checker's R15 joins with that row. It does not check that the tool truly cannot spawn, nor relax
 any hook or gate.
+The marker is `<!-- gov:handoff role=<slot> build=<slug> unit=<id|-> item=<tag|-> path=<rel> role-sha=<12hex>
+task-sha=<12hex> -->` (TOOL-dBoundRoles-17 S1): `item=` names the item the work order was cut for, `--item`'s
+tag in the `item.<step>.<name>` shape or `-` without it, a malformed tag refused with exit 1 writing nothing;
+the shape is checked first. A marker written before `item=` still parses, every reader taking its fields
+by group name.
+THE WORK ORDER PER ITEM (TOOL-dBoundRoles-3): with `--item`, the render reads the item's declaration from the
+loop kit, its `loop_lib.py declaration --item <tag> --json --root <the repository>` run in a subprocess under a
+bound, the kit found by `resolve_kit_dir`, so the item is the repository's composed one (TOOL-dBoundRoles-91), and
+refuses with exit 1, writing nothing, an item no composed row declares, a composition that refuses, one whose actor
+names another slot than `--role`'s, `role:adopter.<name>` naming the slot `<name>`, and no loop kit. The task then closes, after the `reads` blocks, with
+five blocks, `roles_lib.WORK_ORDER_BLOCKS`: `### item`, the tag, its step and its outcome set; `### inputs`,
+each of the item's inputs handed as content under its own `### <field tag>` heading, its fact line two below
+and its content fenced after it, an optional one the render cannot resolve named on the `Not supplied` line; `### allowance`, the path
+prefixes `roles_lib.derive_allowance` gives the item's write class: none, the build's `spec/` or `reviews/`
+folder, the memory root, or for a `product` item each path `--allowance` grants, which must sit under a
+`ROUTED_PATHS` entry, a `product` item granted none refused, so pass the unit's `--dispatch --writes` set and
+never the whole of `ROUTED_PATHS`; `### return`, the item's resolved return; and `### witness`, its witness
+class and `by`. All five sit inside `## Task`, so `task-sha` covers them. `--allowance` without `--item`
+refuses. The hooks kit's spawn guard admits such a work order only in a session whose card routes its unit.
+A research return names the work order it answers on a `**Answers:** <path> task-sha=<12hex>` line,
+`roles_lib.derive_answers_value`'s value, which the catalogue checker's R16 grades.
+THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4): render `gov-prompt-writer` with `--for <role>`, spawn it, then
+render the role with `--framed-by <its agent id>`. `--for` fills `input:work-order`, the one `reads` key no
+`--input` supplies (`INPUT_NAMES` leaves it out), with `render_for_work_order`'s content: the role's `## Role`
+and `## Task` sections as this render composes them for it, unranked, from the same build, unit, card, the
+inputs that role reads, rows file, item and allowance, and with no `--item` its `### allowance` and its
+`### return` template after them; the inputs and the rows file the role reads are admitted beside the prompt
+writer's own, `--allowance` too, and the prompt writer's marker carries `item=-`. A role reading
+`input:work-order` rendered with no `--for` refuses naming it; `--for` on a role not reading it is a usage
+error. `--framed-by` reads the prompt writer's return off its own transcript, `read_framing`, and refuses with
+exit 1, writing nothing, naming each failed condition: an id off `PATH_ID_RE`, no session, no
+`agent-<id>.jsonl` in its `subagents` folder, a `.meta.json` type other than `gov-prompt-writer`, a first record
+opening with no marker of a `gov-prompt-writer` work order of this build, no return text, a return
+`roles_lib.check_return` refuses, an outcome other than `framed`, and a return lacking `job` or `nostop`. The
+task's `reads` fill then carries `render_framing_blocks`: `### framing:job`, `### framing:population`,
+`### framing:added` and `### framing:no-stop`, one per field the return carries, each verbatim, the first
+closing with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`, inside the bytes `task-sha`
+covers. The prompt writer's own task is framed by no prompt writer: `--framed-by` on it and `--for` naming it
+refuse.
+THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot of `roles_lib.FRAME_SLOTS`,
+`FRAME_BLOCK_SLOTS` naming each fixed block's, and `roles_lib.derive_frame` sorts the fill by them, stably:
+`role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`), `boundaries`
+(`### allowance`), `population` (`### framing:population`), `upstream` (`### upstream:rows`), `contract`
+(`### row contract`, with a population), `added`, `no-stop`, then `return` (`### return`, `### witness`)
+last; a slot with no block renders nothing. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
+its lines opening with `- `, then `… and <n> more; the full list is <the prompt writer's transcript>`. An
+item's `### return` states `<field>: at most <n> entries` for each `list` field, `n` the population's entry
+count or the bound, which `roles_lib.check_return` reads back; with rows handed, it restates
+`UPSTREAM_CONTRACT`. `--item` with `--framed-by` refuses a framing carrying no `population`, naming
+`framing:population`: no item hands a population lister, so the prompt writer's needs-then-sketch steps are
+the population.
 The marker carries two hashes, each the first 12 hex digits of the SHA-256 of one section's bytes
 with CRLF folded to LF: `## Role` up to the byte before the `## Task` line, and `## Task` to the end
-of the file. `check` re-derives both and compares the marker's `path` with the file's own; then every
+of the file. `check` re-derives both and compares the marker's `path` with the file's own, and for a
+marker whose `item=` is a tag refuses a task missing any of the five blocks, naming it; then every
 envelope opened must close, and the levels must never decrease down each part, `## Role` and `## Task`,
 each failure naming the envelope; it prints each part's levels in order, or `unranked` for a file holding
 no envelope, which passes (PLAY-dOrderedCharter-5 S4).
-`harness-args` prints, as one line of sorted JSON, the union of the `stages` tables of every
-workflow whose harness names that script. `stage-efforts` prints, the same way, the reasoning effort
-`house/policy.toml` resolves for every stage key of ONE workflow's `stages` table: a harness call
-passes it as its `efforts` argument (TOOL-aOrientedCast-10). `role-efforts` prints, the same way,
+`harness-args` prints, as one line of sorted JSON, the union of the stage maps, `key → role` of each
+`[[workflow.stages]]` row, of every workflow whose harness names that script. `stage-efforts`
+prints, the same way, the reasoning effort resolved for every stage row of ONE workflow: a harness
+call passes it as its `efforts` argument (TOOL-aOrientedCast-10). The order is TOOL-dBoundRoles-21's
+with TOOL-dBoundRoles-22's step: the policy keys `roles.effort.<workflow>.<stage>`,
+`roles.effort.<role>` and `roles.effort.default` of the working directory's repository, then
+`house/policy.toml` where present, then the stage row's `effort`, then the role's declared `effort`.
+`role-efforts` prints, the same way,
 the level of every role whose `agent` is true, and a direct spawn passes its role's value. With
 `--model <id>` the two verbs resolve the levels the policy's profiles give that model id; without
 the flag, or for an id no profile matches, they resolve the default tables, so `stage-efforts`
@@ -64,6 +148,12 @@ is `Optional` for a `mandatory` of `no`, `Optional, <text>` for `no — <text>`,
 <value>`, `{{MEMORY_ROOT}}` is the conf's value, and the order is the workflow table's; a line past
 200 characters, a missing key or an empty catalogue refuses with nothing printed. It reads no
 charter (TOOL-aOrientedCast-17).
+
+`agent-return --agent <id>` prints one JSON object, `{"agent", "type", "text"}`: the agent's id, its
+`.meta.json` `agentType` and its last assistant text, its transcript `subagents/agent-<id>.jsonl` beside the
+session `agents` finds, the id reaching a path only in `PATH_ID_RE`'s shape; exit 1 naming the id, the
+session or the transcript it does not find (TOOL-dBoundRoles-43 S56). The loop kit's `placement.py place
+--agent` runs it, so a placement is bound to the orientation scout's own words.
 
 `agents` prints the governing doc's `agent` line for each agent its selector names, then its
 `returned` line once it has returned, each shape read from the doc's micro-format fence and filled
@@ -82,6 +172,60 @@ pass is running. The session's parsed calls are kept in one record per session f
 sha256 of the bytes it consumed, so a later call parses only the lines appended since; any other
 record is a miss and a read from byte 0, and deleting the folder clears it (TOOL-aTrimmedWait-7).
 
+`check-return` is the direct route's return check (TOOL-dBoundRoles-5 S2, S3), run by the `SubagentStop`
+hook `return-check.sh` with the hook payload on stdin. It grades a direct spawn's return only, by a route
+test run first, before the role is loaded or any record is read (TOOL-dBoundRoles-39 S1): the payload's
+`agent_transcript_path`, separators folded to `/`, holds no `/subagents/workflows/` pair, the harness
+layout, and that transcript's first `user` record opens with a marker line `roles_lib.extract_prompt_marker`
+parses. Any other stop, a harness stage's whose return its stage schema grades, a stop with no transcript
+path or an unreadable first record included, exits 0 printing nothing and writing no record, so it never
+reaches the retry count. Its role is the payload's `agent_type`, an `agent`-true slot of
+`roles_lib.load_roles`; a payload naming none prints nothing. Its return is the payload's
+`last_assistant_message`, else the last assistant text of that transcript, and its work order the
+marker the route test read.
+`roles_lib.check_return` grades the return; on defects, while the attempts recorded for the agent are
+fewer than the policy key `roles.retries`, read by `roles_lib.read_policy_setting` with its catalogue
+default, it prints `{"decision": "block", "reason": …}`, the reason naming every defect, the role's
+template and the order to return one corrected `json` block; once they reach it, it prints nothing and
+one stderr witness line. The record `<git common dir>/return-check/<agent_id>.json`, the id admitted
+only in `PATH_ID_RE`'s shape, is rewritten on every checked stop with `attempts`, `valid` and
+`defects`: the witness the driver reads, since a stop hook's exit code is none. It exits 0 on every
+path, a role file that does not parse, an unreadable transcript and an id off the shape included, so a
+broken check never blocks a stop.
+
+`check-return-file` is the same check read from a file (TOOL-dBoundRoles-12 S2, S3), for a caller in another
+kit, which runs it as a subprocess since a kit imports no sibling kit: the loop kit's `placement.py place
+--return` runs it with `--role gov-orienter` before it reads a key. It prints each line of
+`roles_lib.check_return(<slot>, <the file's text>)`, handed as its work order the pair a well-formed `answers`
+names, so a JSON return may carry the field, then the answered work order's: the return's `answers`
+value, read off the return object as `check_return` reads it, must name a file under the repository root
+whose first marker line outside a fence, `roles_lib.MARKER_RE`'s, carries `role=<slot>`. A return naming no
+work order, an answered file that does not read or carries no marker, and one answering another role's work
+order each print one `answers — ` line naming what was found, so no other role's return and no text a driver
+typed passes as the slot's. A relative `--file` is read from the repository root. Exit 0 printing nothing
+for a return passing both, 1 with a line per defect, an unreadable return file one, and 2 on a slot the
+catalogue lacks or outside a repository. A return is `key: value` lines or one JSON object, fenced or the whole
+text, and a sent-back one is the JSON: with `--object` (TOOL-dBoundRoles-89 S3), exit 0 prints that object on one
+line where the return is JSON and nothing where it is lines, the object `roles_lib.extract_return_object`'s over
+the very text graded, so a caller reads the shape the check read; an object holding text UTF-8 cannot write, a
+lone surrogate, exits 2.
+
+`route-refusal` is the driver's door to the outcome table (TOOL-dBoundRoles-26 S3, S4). It reads the return in
+`--return`'s file, a relative path read from the repository root, as a refusal: its `outcome` the refusal arm's,
+`roles_lib.load_refusal_arm`'s `refused`, and its `rule`, `remedy` and `actor` passing
+`roles_lib.check_refusal_arm`. It prints one line, `refusal — <actor> · route <route> · re-offer
+<bounded|never>`, then the route's own fields, from `roles_lib.resolve_refusal_route`: `self` is `route retry ·
+re-offer bounded` with the `roles.retries` bound and the role; `producer` is `route route-back · re-offer never ·
+item <tag>`, the item of the first upstream row of the work order the return's `answers` names, and with no
+such item `route driver`, its `item none — ` field saying why; `driver` is `route driver`; `owner` is `route
+owner` with the owner-question reader's answer for the kind `refusal`, the owner away, and with
+`--budget-spent`, the build's rework budget spent as the loop kit's `budget.py` states it, an answer of
+`best-effort-recorded` is `choose-ending · endings park-item > park-build > stop-run`; `build:<slug>` is `route
+ask build:<slug>`. Every route but `retry` re-offers `never`, and each line closes with `build <slug>`, the
+answered marker's or `-`, and the rework draw. It performs no remedy and writes nothing. Exit 0 printing the
+line, 1 with one line per defect for a return that does not read or is no valid refusal, and 2 where the arm
+or a reader the route asks refuses, naming it.
+
 Sources, by key family: `task:` the card's `## task` field, read by the kickoff checker's grammar
 (stated above its `check_card_task`, and ported here because that one is shell) under the labels
 that checker's `--task-skeleton` prints, so a skeleton that does not yield eight refuses; `card:` the lines
@@ -95,8 +239,27 @@ that checker's rule. A required key resolving to nothing, an empty value or a pl
 and writes nothing; an optional one is named on the `Not supplied` line. A relative path
 given to `--card`, `--out`, an `--input`, `--upstream` or `check` is read from the repository root.
 
+Every value is handed as content (TOOL-dBoundRoles-13): its block opens with a fact line,
+`<!-- gov:fact key=<key> class=<class> -->`, `roles_lib.FACT_RE`'s grammar, then the content inside a fence of
+backticks one longer than its longest backtick run and at least three, `roles_lib.render_handed_fence`'s, so a
+fact or marker line the content quotes is content to every reader, each of which walks
+`roles_lib.read_unfenced_lines` (TOOL-dBoundRoles-38); a task section whose walk reads a block's first line
+inside a fence, a handed block's heading or fact line inside one or its content outside its own, or ends
+inside one, refuses, naming the block and the line, and writes nothing (`roles_lib.check_block_fences`,
+TOOL-dBoundRoles-48, and `roles_lib.check_open_fence`). A typed input, `TYPED_INPUTS`, is authored text and
+is written unfenced: a line of it that reads as a heading, a fact line, a marker line or a `Framed by:`
+line, or a fence it never closes, refuses naming `input:<name>` and the line (TOOL-dBoundRoles-45). The key is
+`roles_lib.derive_fact_key`'s: `record:<path>@<sha12>` for `input:spec`, `input:prompt`, a brief value and the
+`upstream:rows` file, `record:card/<session id>` for a card value (a `--card` inside the repository keys by
+its own path, else `card/<stem>`), `blob:<path>@<blob12>:1-<n>` for `input:code`, and `cmd:<argv12>:<out12>`
+over the fixed argv `--input`, NUL, `<name>` for a typed argument; the class is `roles_lib.derive_fact_class`'s,
+so no agent types one. The hooks kit's spawn guard re-derives each `blob:` and `record:` key at the spawn and
+refuses a moved one. `facts` prints, as one line of JSON, the list `[{name, key, class, text}]` of each
+`--input` as `render` hands it, refusing as it refuses; a caller that cannot spawn through the guard, the
+unit harness's caller, passes it on.
+
 Exit 0 on success, 1 on a refusal naming its key, file, role or missing waiver row, 2 on usage or an unarmed
-environment: no repository, no MEMORY_ROOT, no CHARTER (`roster` needs no CHARTER). `agents` exits 1
+environment: no repository, no MEMORY_ROOT, no CHARTER (`roster` and `facts` need none). `agents` exits 1
 on no marker in the handoff, no matching call, no run journal, a missing shape, an underived
 placeholder or two ledgers in one build, and 2 with no session file or role index as well.
 
@@ -113,7 +276,15 @@ a ledger line edited by hand passes, since nothing re-derives the ledger; a `han
 forged with a matching prefix and parser hash is trusted as the transcript's own lines are, and a
 transcript rewritten so its consumed bytes keep their sha256 resumes from the stale record.
 For `--model`: the id is not checked to be the model the session or the spawned agent runs, since
-the caller types it, and an id no profile matches answers the default levels with no note.
+the caller types it, and an id no profile matches answers the default levels with no note. For
+`--allowance`: that a granted path exists or is the unit's dispatched write set, since the caller passes it,
+so a caller granting a whole `ROUTED_PATHS` entry is admitted. For `--framed-by`: whether the framing says
+anything the work order supports, a heading, fact or marker line inside a framing field, which only the fence
+walk reads, and whether the session read is the one that spawned the prompt writer. For `check-return-file`:
+that the return's `task-sha` is the answered marker's, and that the agent which wrote the file was spawned
+from the work order it names, since the file carries no transcript. For `route-refusal`: that the actor a
+refusal names can truly perform its remedy, which its writer declares, that `--budget-spent` is true of the
+build, which the driver reads, and that the work order's upstream rows are current.
 """
 import argparse
 import datetime
@@ -131,29 +302,67 @@ import roles_lib as lib  # noqa: E402  (the kit's own library, beside this file)
 
 #: The build's interface 6: the `task:` field keys, in order. Their card labels are NOT typed here:
 #: each render reads them off the kickoff checker's `--task-skeleton` and zips them with these
-#: (TOOL-aOrientedCast-15 S3), so the checker that grades a card is the one source of its labels.
-TASK_FIELDS = ("title", "goal", "in", "out", "todo", "reuse", "acceptance", "gates")
-INPUT_NAMES = ("spec", "diff", "question", "prompt", "code")
-PATH_INPUTS = ("spec", "prompt", "code")
+#: (TOOL-aOrientedCast-15 S3), so the checker that grades a card is the one source of its labels. The keys
+#: are the `task` family of the closed `reads` vocabulary, never typed here (TOOL-dBoundRoles-43 S54).
+TASK_FIELDS = lib.READ_FAMILIES["task"]
+#: The inputs only a render fills, which no `--input` supplies: `work-order`, `render --for`'s
+#: (TOOL-dBoundRoles-43 S45, S54).
+RENDER_FILLED_INPUTS = ("work-order",)
 #: Every role's `code` slot (PLAY-dOrderedCharter-27): derived for each role, never written into its `reads`,
 #: so its key is read as optional and the CLI admits it for any role; its block holds the file's text.
 CODE_INPUT = "code"
+#: The `--input` names: the `input` family of the `reads` vocabulary less the render-filled ones, then the
+#: `code` slot, which no `reads` value names. The typed names are the library's `ARGUMENT_INPUTS`, which
+#: `derive_fact_class` reads (TOOL-dBoundRoles-13).
+INPUT_NAMES = tuple(n for n in lib.READ_FAMILIES["input"] if n not in RENDER_FILLED_INPUTS) + (CODE_INPUT,)
+PATH_INPUTS = ("spec", "prompt", CODE_INPUT)
+#: The typed inputs (TOOL-dBoundRoles-45 S1): the names whose value is the caller's argument, derived from the two
+#: constants above and never typed a third time. Each is authored text, written unfenced under the
+#: authored-line rule, `lib.check_authored_lines`.
+TYPED_INPUTS = tuple(n for n in INPUT_NAMES if n not in PATH_INPUTS)
 #: The `upstream:rows` key (TOOL-dDeclaredLoop-29): its block is the rows file `--upstream` names, then this
 #: contract, so the return answers exactly the ids the block lists.
-UPSTREAM_KEY = "upstream:rows"
+UPSTREAM_KEY = lib.UPSTREAM_ROWS_KEY
 UPSTREAM_CONTRACT = ("Answer every row id above exactly once, in a `## Upstream` section of your return, one line "
                      "per row: `- <row id> · used|bypassed|not-applicable · <reason>`, a reason on every line, "
                      "and no row id this block does not list. `used` means your work honours the row, "
                      "`bypassed` that it departs from it, and `not-applicable` that the row does not bear on it.")
+#: The prompt writer's cycle (TOOL-dBoundRoles-4): its slot; the `reads` key only `--for <role>` fills, the
+#: destination's resolved work order, which `INPUT_NAMES` leaves out so no `--input` supplies it; the four
+#: blocks `--framed-by` appends to the destination's task, each `(return field, block key)` in this order; and
+#: the line `### framing:job` closes with, naming the prompt writer's work order.
+PROMPT_WRITER = "gov-prompt-writer"
+WORK_ORDER_KEY = "input:work-order"
+FRAMING_FIELDS = (("job", "framing:job"), ("population", "framing:population"), ("added", "framing:added"),
+                  ("nostop", "framing:no-stop"))
+FRAMED_BY_LEAD = "Framed by:"
+#: The frame (TOOL-dBoundRoles-23 §4 "The slots"): each fixed block's slot, keyed by its heading; a `reads`
+#: block takes `material`, the rows file's `upstream`. `lib.derive_frame` sorts the `reads` fill by them.
+ROW_CONTRACT_HEAD = "### row contract"
+FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
+                     "### framing:job": "role", "### framing:population": "population",
+                     "### framing:added": "added", "### framing:no-stop": "no-stop",
+                     ROW_CONTRACT_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
+#: A population entry is a line opening with this (main-loop decision 2026-11-23, item 1); past
+#: `lib.FRAME_LIST_BOUND` entries the block closes with the overflow line, naming where the full list is.
+POPULATION_ENTRY = "- "
+POPULATION_OVERFLOW = "… and %d more; the full list is %s"
+#: The row contract's escape verdict, beside the closed set the role's `outcome` declares (S1, slot 6).
+ROW_ESCAPE = "undecided"
+INCOMPLETE_LINE = ("Incomplete means a member of the population, its full list included, left with no row: the "
+                   "task is not done while one is left.")
+ANSWERS_LINE = ("answers: the path and task-sha this work order's marker line names, as `<path> "
+                "task-sha=<12 hex>`")
 PLACEHOLDERS =("…", "...", "tbd", "todo", "n/a", "none", "-", "?")
 KICKOFF_HOME, KICKOFF_CHECKER = "session-kickoff", "manifest-check.sh"
 CHECKER_BOUND_S = 30
+#: The bound on the loop kit's `declaration` verb, which reads the loop definition and the role catalogue.
+DECLARATION_BOUND_S = 60
 SLUG_RE = lib.SLUG_RE
 UNIT_RE = lib.load_slug_pattern(lambda g: r"^[A-Z]+-((?:" + g.slug_class + r"))-[0-9]+$")
 READY_RE = re.compile(r"^(- )?READY — ")
 BLANK_EDGES_RE = re.compile(r"\A\s*\n|\n\s*\Z")
-WORK_ORDER = KIT_DIR / "templates" / "work-order.template.md"
-SLOT_RE = re.compile(r"<!-- slot: ([a-z-]+) -->")
+WORK_ORDER = KIT_DIR / lib.WORK_ORDER_REL
 MARKER_RE = lib.MARKER_RE
 ROLE_HEAD_RE, TASK_HEAD_RE = re.compile(r"^## Role$", re.M), re.compile(r"^## Task$", re.M)
 PROMPT_HEAD_RE = re.compile(r"^## The prompt[ \t]*$", re.M)
@@ -163,18 +372,15 @@ BRIEF_HEAD_RE = re.compile(r"^## The brief[ \t]*$", re.M)
 ROSTER_LINE_MAX = 200
 #: `load_sets.py check --reach`'s line opening, one per reach unit, then `role.<name> · <tag> · <reach>`.
 REACH_LINE = "load-set — reach · "
-#: The ranked handoff (PLAY-dOrderedCharter-5 S2): the slot whose block leads the task part at level 0,
-#: its envelope's doc, and the task's own level and direction.
-LEAD_SLOTS = ("practices",)
+#: The note a render prints where no policy kit answers `instructions.task-charter` (TOOL-dBoundRoles-15 §8 F2).
+TASK_CHARTER_NOTE = "instructions.task-charter unread: no policy kit; the single carry takes when-not-static"
+#: The ranked handoff (PLAY-dOrderedCharter-5 S2): the practices block's envelope doc, which leads the task
+#: part at level 0 as `lib.WORK_ORDER_LEAD_SLOTS` names it, and the task's own level and direction.
 PRACTICES_DOC = "%s#practices-at-%s"
 TASK_LEVEL = 6
 TASK_DIRECTION = "The task: this unit's goal, scope and acceptance; yields to levels 0 to 5"
 #: PLAY-dOrderedCharter-8 S7: the card file the kickoff checker renders into each session tree, at level 1
 CARD_FILE_REL = ".claude/orientation-card.md"
-#: The charter's drive section and its line, `- <stage> · <role> — <when>: `<command>``, as the playbook kit
-#: renders them; a kit imports no sibling, so the heading's opening is spelled again here.
-DRIVE_HEAD = "## Drive — "
-DRIVE_LINE_RE = re.compile(r"^- \S+ · (\S+) — ")
 #: `agents` (TOOL-aOrientedCast-20): the ledger's file-name tail, the value of a field nothing
 #: answers, and the tool uses whose paths a `returned` line counts as written.
 LEDGER_TAIL = "-agent-ledger.md"
@@ -183,6 +389,9 @@ WRITE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 SESSION_ID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 #: A run id or an agent id reaches a path only in this shape.
 PATH_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+# The session folder a harness run's agents sit under, `subagents/<this>/<run_id>/`: the same name scratch-guard.js
+# exports as WORKFLOW_RUNS_DIR, kept as one constant so no path below spells it.
+WORKFLOW_RUNS_DIR = "workflows"
 LABEL_UNIT_RE = lib.load_slug_pattern(lambda g: r"[A-Z]+-(?:" + g.slug_class + r")-[0-9]+")
 SHAPE_FIELD_RE = re.compile(r"<([^<>]+)>")
 NOTIFICATION_RE = re.compile(r"<task-notification>(.*?)</task-notification>", re.S)
@@ -192,6 +401,13 @@ SESSION_LINE_TOKENS = (b'"Agent"', b'"Workflow"', b"toolUseResult", b"task-notif
 #: session file, and the record's keys, every one checked by read_session_record before use.
 SESSION_CACHE_DIR = "handoff-calls"
 SESSION_RECORD_KEYS = frozenset(("parser", "session", "offset", "prefix", "calls", "notified", "bad"))
+#: TOOL-dBoundRoles-5 S3: the folder under the git common dir holding one return-check record per agent,
+#: and the policy key bounding how often a failed return is sent back.
+RETURN_CHECK_DIR = "return-check"
+RETRIES_KEY = lib.RETRIES_KEY
+#: TOOL-dBoundRoles-10 S4: the policy key saying what an item a role must perform becomes when no agent
+#: can be spawned, read before `--stand-in`'s waiver check.
+NO_SPAWN_KEY = "roles.no-spawn"
 #: TOOL-dTotalRecall-4 S6: `builds.agent-root`'s catalogue default, applied where no reader answers, and
 #: the `## Task` opening's root line per value; `%s` is the build README's path.
 AGENT_ROOT_DEFAULT = "work-order"
@@ -230,6 +446,32 @@ def check_placeholder(value):
     v = " ".join(value.split())
     return (v.lower() in PLACEHOLDERS or not v.replace(".", "").replace("…", "")
             or re.fullmatch(r"<[^<>]*>", v) is not None)
+
+
+def check_no_spawn(root):
+    """None where `--stand-in` may go on to its waiver check, else the refusal naming the policy key
+    `roles.no-spawn`, its value and the remedy with its actor (TOOL-dBoundRoles-10 S4, S6). The value is
+    read through `roles_lib.read_policy_setting` with its catalogue default, the landed revision's: none
+    where no policy kit answers, and `recorded-stand-in`, keep today's waiver-backed stand-in; `refuse`
+    refuses every stand-in; `executor-role-session`, the default, refuses it too, naming the route that
+    is always open, a role spawned through `Agent` or a listed harness, and the executor that starts a
+    role session for the item, which is dWellOiledMachine's (§8 F3). A refused read raises RolesError."""
+    value = lib.read_policy_setting(NO_SPAWN_KEY, root, with_default=True)
+    if value in (None, "recorded-stand-in"):
+        return None
+    owner = ("or the owner sets %s = \"recorded-stand-in\" through the policy file's one door, the loop "
+             "kit's policy_edit.py, after which a waiver row admits a stand-in" % NO_SPAWN_KEY)
+    spawn = ("the driver spawns the role through an Agent call or a listed harness, the route that is "
+             "always open")
+    if value == "refuse":
+        return ("--stand-in: %s is refuse, so no stand-in is rendered and no role's work is done inline: %s; "
+                "%s" % (NO_SPAWN_KEY, spawn, owner))
+    if value == "executor-role-session":
+        return ("--stand-in: %s is executor-role-session, so an item no agent can take goes to a role session "
+                "the executor starts, which is dWellOiledMachine's and not yet built, and no inline stand-in "
+                "is rendered: %s; %s" % (NO_SPAWN_KEY, spawn, owner))
+    return ("--stand-in: %s reads %r, none of executor-role-session, recorded-stand-in and refuse, so no "
+            "stand-in is rendered: %s; %s" % (NO_SPAWN_KEY, value, spawn, owner))
 
 
 def render_spawn_name(slug, unit, workflow):
@@ -487,54 +729,6 @@ def derive_prompt_name(prompts_dir, date, unit_id, role, tail=""):
                              role[4:] if role.startswith("gov-") else role, tail)
 
 
-def derive_section_sha(section):
-    """The first 12 lowercase hex digits of the SHA-256 of a section's bytes, CRLF folded to LF."""
-    return hashlib.sha256(section.replace("\r\n", "\n").encode("utf-8")).hexdigest()[:12]
-
-
-def render_work_order(fills, wraps=None):
-    """`(role_sec, task_sec)` of the work-order template: each paragraph kept, a slot line its fill, a slot
-    filled with nothing dropped, the two sections split at the template's own `## Task` line. A section
-    whose heading line `wraps` keys is ranked (PLAY-dOrderedCharter-5 S2): the fills of `LEAD_SLOTS`, each
-    already in its own lower-level envelope, open it, and the rest of its body follows inside the envelope
-    `(doc, level, direction)` the key names, every envelope under the heading."""
-    text = lib.load_text(WORK_ORDER).strip("\n")
-    task = TASK_HEAD_RE.search(text)
-    if not task:
-        raise lib.RolesError("%s carries no '## Task' line" % WORK_ORDER.as_posix())
-
-    def render_section(section):
-        paras, lead = [], []
-        wrap = (wraps or {}).get(section.strip("\n").split("\n", 1)[0])
-        for para in section.strip("\n").split("\n\n"):
-            slot = SLOT_RE.fullmatch(para)
-            if slot and slot.group(1) not in fills:
-                raise lib.RolesError("%s names the slot '%s', which no handoff fills"
-                                     % (WORK_ORDER.as_posix(), slot.group(1)))
-            (lead if slot and wrap and slot.group(1) in LEAD_SLOTS else paras).append(
-                fills[slot.group(1)] if slot else para)
-        paras = [p for p in paras if p]
-        if wrap:
-            rest = [lib.render_envelope(*wrap, "\n\n".join(paras[1:]))] if paras[1:] else []
-            paras = paras[:1] + ["\n".join(p.rstrip("\n") for p in lead + rest if p)]
-        return "\n\n".join(p for p in paras if p)
-
-    return render_section(text[:task.start()]) + "\n\n", render_section(text[task.start():]) + "\n"
-
-
-def extract_drive_lines(text, role):
-    """The charter's drive lines whose role is `role`: each `- <stage> · <role> — ` line of the section the
-    drive heading opens, as the playbook render composed it from the selected kits' `[[drive]]` rows
-    (PLAY-dOrderedCharter-6), so a subagent holds its role's lines as the main session does."""
-    out, inside = [], False
-    for line in text.replace("\r\n", "\n").split("\n"):
-        if line.startswith("## "):
-            inside = line.startswith(DRIVE_HEAD)
-        elif inside and DRIVE_LINE_RE.match(line) and DRIVE_LINE_RE.match(line).group(1) == role:
-            out.append(line.rstrip())
-    return out
-
-
 def render_card_block(root):
     """PLAY-dOrderedCharter-8 S7: `## Card`, holding the card file's first line, the `## route` section of
     what that line opens and its last line, the file's own envelope copied and never typed here; "" when
@@ -545,6 +739,296 @@ def render_card_block(root):
     lines = lib.load_text(path).rstrip("\n").split("\n")
     route = extract_card_section("\n".join(lines[1:-1]), "route") if len(lines) > 2 else None
     return "## Card\n\n%s\n%s\n%s" % (lines[0], route, lines[-1]) if route else ""
+
+
+def read_repo_file(root, name, value):
+    """`(rel, bytes, text)` of the file `value` names under `root`, its text UTF-8 with CRLF folded; a value
+    naming no file inside the repository, or one that does not read as UTF-8, raises RolesError naming `name`."""
+    p = pathlib.Path(os.path.normpath(root / value))
+    if root not in p.parents or not p.is_file():
+        raise lib.RolesError("%s — %s names no file inside the repository" % (name, value))
+    try:
+        raw = p.read_bytes()
+        return p.relative_to(root).as_posix(), raw, raw.decode("utf-8").replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError) as e:
+        raise lib.RolesError("%s — %s cannot be read as UTF-8: %s" % (name, value, e))
+
+
+def derive_input_facts(root, inputs):
+    """`{"input:<name>": (key, text)}` of each `--input`, in the order given (TOOL-dBoundRoles-13 S3): `spec`
+    and `prompt` hand the file's text keyed `record:<path>@<sha12>`, `code` the file's text keyed
+    `blob:<path>@<blob12>:1-<n>` (§8 F4), and a typed argument its value keyed `cmd:` over the fixed argv
+    `--input`, NUL, `<name>`. `render_handoff` and the `facts` verb both cut here, so one input keys one way
+    by either route; a path input naming no file inside the repository raises RolesError naming it."""
+    out = {}
+    for name, v in inputs.items():
+        if name in PATH_INPUTS and v:
+            rel, raw, text = read_repo_file(root, "input:" + name, v)
+            key = lib.derive_fact_key("blob" if name == CODE_INPUT else "record", rel, raw)
+        else:
+            text, key = v, lib.derive_fact_key("cmd", ["--input", name], v)
+        out["input:" + name] = (key, text.replace("\r\n", "\n"))
+    return out
+
+
+def print_input_facts(root, memory_root, slug, inputs):
+    """S5 of TOOL-dBoundRoles-13: one line of JSON, the list `[{name, key, class, text}]` of each `--input` as
+    `render_handoff` hands it, the text with its blank edges trimmed and fenced by `lib.render_handed_fence` as a
+    block's is, so no line of it is read as a heading or a marker (TOOL-dBoundRoles-92); the build folder that does
+    not exist, an input naming no file and an empty or placeholder value refuse as the render refuses."""
+    build_dir = root / memory_root / "builds" / slug
+    if not build_dir.is_dir():
+        raise lib.RolesError("the build folder %s does not exist" % build_dir.as_posix())
+    facts = []
+    for name, (key, text) in derive_input_facts(root, inputs).items():
+        text = BLANK_EDGES_RE.sub("", text)
+        if check_placeholder(text):
+            raise lib.RolesError("%s — not supplied; pass --input %s=<value>" % (name, name[6:]))
+        line = lib.FACT_RE.match(lib.render_fact_line(key, root))
+        facts.append({"name": name, "key": key, "class": line.group("class"), "text": lib.render_handed_fence(text)})
+    write_json_line(facts)
+
+
+def read_item_declaration(item, role, root):
+    """The declaration of the item `item` as the loop kit's `loop_lib.py declaration --item <tag> --json --root <root>`
+    prints it, the item as the repository at `root` composes it (TOOL-dBoundRoles-91 S5), run in a subprocess with
+    stdin closed under `DECLARATION_BOUND_S`, the kit found by `resolve_kit_dir("loop", "loop_lib.py", KIT_DIR)`
+    (TOOL-dBoundRoles-3 S1, §8 F5, F6). RolesError naming the loop kit where none resolves or its verb does not
+    answer, the tag with the verb's first line where it exits non-zero, and the item's actor where the slot
+    `lib.derive_repository_slot` derives from it is not `role`, so `role:adopter.<name>` is the role `<name>`'s."""
+    try:
+        script = lib.resolve_kit_dir("loop", "loop_lib.py", KIT_DIR) / "loop_lib.py"
+    except LookupError as e:
+        raise lib.RolesError("--item %s: no loop kit declares the item — %s" % (item, e))
+    try:
+        r = subprocess.run([sys.executable, str(script), "declaration", "--item", item, "--json",
+                            "--root", str(root)], stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
+                           timeout=DECLARATION_BOUND_S, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise lib.RolesError("--item %s: the loop kit's %s declaration did not answer: %s" % (item, script.as_posix(), e))
+    said = (r.stderr.strip() or r.stdout.strip() or "nothing printed").split("\n")[0]
+    try:
+        declaration = json.loads(r.stdout) if r.returncode == 0 else None
+    except ValueError:
+        declaration, said = None, "its output is no JSON"
+    if not isinstance(declaration, dict):
+        raise lib.RolesError("--item %s: the loop kit's declaration verb exited %d: %s" % (item, r.returncode, said))
+    actor = str(declaration.get("actor"))
+    if not actor.startswith("role:") or lib.derive_repository_slot("role." + actor[len("role:"):]) != role:
+        raise lib.RolesError("--item %s is the item of %s, not role:%s: a work order is cut only for the role its "
+                             "item names" % (item, actor, role))
+    return declaration
+
+
+def render_work_order_blocks(item, declaration, prefixes, inputs, contract=()):
+    """The five blocks an item's work order closes its task with, `lib.WORK_ORDER_BLOCKS` in order
+    (TOOL-dBoundRoles-3 S2, §4 "The blocks"): the tag, its step and its outcome set; `inputs`, the rendered
+    sub-blocks, or `none`; the allowance's `prefixes` as one `- <path>` line each, or `none`; the declaration's
+    `returns`, then each paragraph of `contract`, `render_return_contract`'s (TOOL-dBoundRoles-23 S3, S4); and
+    its witness's class and `by`. A field the declaration leaves empty reads `none`."""
+    witness = declaration.get("witness") if isinstance(declaration.get("witness"), dict) else {}
+    bodies = ("%s · %s · outcomes: %s" % (item, declaration.get("step") or "none",
+                                          ", ".join(declaration.get("outcomes") or ()) or "none"),
+              "\n\n".join(inputs) or "none",
+              "\n".join("- " + p for p in prefixes) or "none",
+              "\n\n".join([declaration.get("returns") or "none"] + list(contract)),
+              "%s · %s" % (witness.get("class") or "none", witness.get("by") or "none"))
+    return ["%s\n\n%s" % (head, body) for head, body in zip(lib.WORK_ORDER_BLOCKS, bodies)]
+
+
+def render_return_contract(template, bound, upstream):
+    """The paragraphs a work order's `### return` block closes with (TOOL-dBoundRoles-23 S3, S4, slot 9): one
+    line per `list` field of the role's parsed return `template`, `lib.RETURN_BOUND_LINE` at `bound`, with
+    `ANSWERS_LINE` after them; then, where `upstream` is true, the `## Upstream` answer rule, `UPSTREAM_CONTRACT`
+    itself, the text the `### upstream:rows` block closes with, so it has no second spelling."""
+    lines = [lib.RETURN_BOUND_LINE % (name, bound) for name, kind, _optional in template if kind == "list"]
+    return ["\n".join(lines + [ANSWERS_LINE])] + ([UPSTREAM_CONTRACT] if upstream else [])
+
+
+def render_row_contract(template):
+    """The `### row contract` block (TOOL-dBoundRoles-23 §4 slot 6): per member of the population, one row of
+    id, evidence of search, a verdict from the closed set the role's `outcome` declares in its parsed return
+    `template`, or `ROW_ESCAPE`, and a one-line reason."""
+    outcomes = next((kind for name, kind, _o in template if name == "outcome" and isinstance(kind, tuple)), ())
+    said = ", ".join("`%s`" % v for v in outcomes)
+    return ("%s\n\nPer member of the population, in its order, one row: `<member id> · <evidence of search> · "
+            "<verdict> · <one-line reason>`. The verdict is one of %s, the set your return's `outcome` declares, "
+            "or `%s`, the escape, where your evidence of search decides none of them."
+            % (ROW_CONTRACT_HEAD, said or "your return's `outcome` values", ROW_ESCAPE))
+
+
+def measure_population_entries(text):
+    """The line indexes of the entries of a `population` text, each a line opening with `POPULATION_ENTRY`, in
+    order (TOOL-dBoundRoles-23 S3; main-loop decision 2026-11-23, item 1)."""
+    return [n for n, line in enumerate(str(text).split("\n")) if line.startswith(POPULATION_ENTRY)]
+
+
+def derive_block_extents(section, lead, opening, blocks, fences):
+    """`(key, first, last, fence, handed)` of every block of the task part `section`, the one extents record
+    `lib.check_block_fences`, `lib.check_open_fence` and `lib.render_graded_section` read (TOOL-dBoundRoles-48 S2,
+    §8 F3; TOOL-dBoundRoles-58 S17): the parts `lead` of the practices fill, the `opening` and the `blocks` of
+    the reads fill, each fill found as an exact string in slot order, each search starting where the previous
+    fill ended, and each part's first line counted from the lengths of the parts before it in its fill.
+    `fences` maps a block's index in `blocks` to the `(line offset, fence)` of each handed block it holds,
+    whose fence opens four lines below its heading; the record's last item, the classification of
+    TOOL-dBoundRoles-45 §4, is True for each of those and for the practices fill, cut from the charter and the
+    card, and False for authored text. A key is the part's first line where that is a heading,
+    else the fill's name. No heading or fence of `section` is read; RolesError where a fill is not found."""
+    out, at = [], 0
+    for name, parts in (("practices", lead), ("opening", [opening]), ("reads", blocks)):
+        texts = [str(p).rstrip("\n") for p in parts]
+        fill = "\n\n".join(t for t in texts if t)
+        if not fill:
+            continue
+        start = section.find(fill, at)
+        if start < 0:
+            raise lib.RolesError("the task's %s is not in the ## Task section render_work_order_section composed, so "
+                                 "its blocks' extents cannot be read; nothing is written" % name)
+        at, line = start + len(fill), section.count("\n", 0, start) + 1
+        for i, text in enumerate(texts):
+            if not text:
+                continue
+            rows = text.split("\n")
+            spans = [(off, off + 4 + bar.count("\n"), (off + 4, off + 4 + bar.count("\n")))
+                     for off, bar in (fences.get(i, ()) if name == "reads" else ())]
+            if not spans or spans[0][0]:   # the block itself, unless it is one handed block
+                spans.insert(0, (0, len(rows) - 1, None))
+            for off, end, bar in spans:
+                head, handed = rows[off], bar is not None or name == "practices"
+                out.append((head if head.startswith("#") else "the task's %s" % name, line + off, line + end,
+                            bar and (line + bar[0], line + bar[1]), handed))
+            line += len(rows) + 1
+    return out
+
+
+def render_for_work_order(root, memory_root, charter_path, dest, slug, unit, card_arg, inputs, upstream, item,
+                          allowance):
+    """The destination's resolved work order, the content `--for <dest>` hands the prompt writer under
+    `input:work-order` (TOOL-dBoundRoles-4 S1): `render_handoff`'s `## Role` and `## Task` sections for `dest`,
+    cut from the same build, unit, card, `--input` values the role reads, rows file, item and allowance,
+    rendered unranked, so no envelope line of the destination's reaches the prompt writer's own levels. A
+    work order cut for no item then closes with `### allowance`, `lib.derive_allowance`'s prefixes over the
+    role's write class and the paths `--allowance` grants, one `- <path>` line each, `none` for a role writing
+    nothing, and a `product` role granted no path one line saying so; and `### return`, the role's `return`
+    template verbatim (TOOL-dBoundRoles-2). An item's work order carries its own five blocks. RolesError
+    naming the slot for a role outside the catalogue or the prompt writer itself, and any refusal the
+    destination's own render makes."""
+    roles = load_composition(root)[0]
+    if dest not in roles or roles[dest].get("origin", "gov") != "gov":
+        raise lib.RolesError("--for %s: no role '%s' with a body in the catalogue; its slots are %s"
+                             % (dest, dest, ", ".join(s for s, r in roles.items() if r.get("origin", "gov") == "gov")))
+    if dest == PROMPT_WRITER:
+        raise lib.RolesError("--for %s: the prompt writer's own task is its driver's details rendered as they "
+                             "are, and is framed by no prompt writer (TOOL-dBoundRoles-4 F3)" % dest)
+    keys = roles[dest]["keys"]
+    read = {lib.parse_read_key(x)[0] for x in keys.get("reads", "").split(",") if x.strip()}
+    handed = {n: v for n, v in inputs.items() if n in ("prompt", CODE_INPUT) or "input:" + n in read}
+    _path, text, _task = render_handoff(root, memory_root, charter_path, dest, keys, slug, unit, card_arg, handed,
+                                        None, None, "", upstream if UPSTREAM_KEY in read else None, item=item,
+                                        allowance=allowance if item is not None else (), ranked=False)
+    body = text[ROLE_HEAD_RE.search(text).start():].rstrip("\n")
+    if item is not None:
+        return body + "\n"
+    writes = keys.get("writes") or "none"
+    if writes == "product" and not allowance:
+        lines = ("product — no path granted to this render: the role writes only the paths of the unit's "
+                 "--dispatch --writes set, which --allowance grants")
+    else:
+        conf = root / ".memory-tree.conf"
+        lines = "\n".join("- " + p for p in lib.derive_allowance(
+            {"tag": "role:" + dest, "allowance": writes}, slug, allowance, memory_root,
+            lib.read_conf_key(conf, "ROUTED_PATHS") if conf.is_file() else None)) or "none"
+    return "%s\n\n### allowance\n\n%s\n\n### return\n\n%s\n" % (body, lines, keys.get("return") or "none")
+
+
+def read_framing(root, slug, agent_id):
+    """`(fields, framed_by)` of the prompt writer whose agent id `--framed-by` names (TOOL-dBoundRoles-4 S3):
+    its transcript `agent-<id>.jsonl` under the `subagents` folder of the session `resolve_session_file` finds
+    with no `--session` (§8 F6), the id admitted only in `PATH_ID_RE`'s shape, as `print_agent_lines` finds one;
+    its type, the `.meta.json` `agentType` `load_agent_transcript` reads, `gov-prompt-writer`; its first `user`
+    record opening with the marker of a `gov-prompt-writer` work order of build `slug`, read by
+    `lib.extract_prompt_marker`; and its last assistant text, `load_agent_transcript`'s `last`, passing
+    `lib.check_return` against that work order with `outcome` `framed` and both `job` and `nostop`, no framing
+    field holding a line `lib.check_authored_lines` refuses (TOOL-dBoundRoles-43 S36). `fields` is the return object,
+    `framed_by` the `<prompt path> task-sha=<12hex>` of that marker, and the third item the agent transcript's
+    path, where a bounded population's full list stays (TOOL-dBoundRoles-23 S3). RolesError naming each failed
+    condition."""
+    if not PATH_ID_RE.match(agent_id):
+        raise lib.RolesError("--framed-by '%s' is not an agent id of letters, digits, '_' and '-'" % agent_id[:80])
+    session, why = resolve_session_file(root, None)
+    if session is None:
+        raise lib.RolesError("--framed-by %s: no session transcript to find the prompt writer in — %s"
+                             % (agent_id, why))
+    path = resolve_agent_transcript(derive_session_dir(session), agent_id)
+    if not path.is_file():
+        raise lib.RolesError("--framed-by %s: no agent transcript %s; spawn the prompt writer in this session "
+                             "first and pass the agent id its call returned" % (agent_id, path.as_posix()))
+    turns = load_agent_transcript(path)
+    kind = turns["type"]
+    if kind != PROMPT_WRITER:
+        raise lib.RolesError("--framed-by %s: the agent's type is %s, not %s; only the prompt writer's return "
+                             "frames a task" % (agent_id, kind or "unknown, its .meta.json naming none", PROMPT_WRITER))
+    first, last = turns["first"], turns["last"]
+    marker = lib.extract_prompt_marker(first) if first else None
+    if marker is None or marker.group("role") != PROMPT_WRITER:
+        raise lib.RolesError("--framed-by %s: the transcript's first record opens with no gov:handoff marker of a "
+                             "%s work order, so its return answers no rendered task" % (agent_id, PROMPT_WRITER))
+    if marker.group("build") != slug:
+        raise lib.RolesError("--framed-by %s: the prompt writer's work order %s is build %s's, not %s's"
+                             % (agent_id, marker.group("path"), marker.group("build"), slug))
+    if last is None:
+        raise lib.RolesError("--framed-by %s: the prompt writer left no return text" % agent_id)
+    work_order = (marker.group("path"), marker.group("task_sha"))
+    defects = lib.check_return(PROMPT_WRITER, last, root, work_order)
+    if defects:
+        raise lib.RolesError("--framed-by %s: the prompt writer's return fails its template: %s"
+                             % (agent_id, "; ".join(defects)))
+    # TOOL-dBoundRoles-26: the prompt writer refuses through the refusal arm, so its fields are read beside the
+    # template's and a refusal is named by its `remedy`
+    arm = lib.load_refusal_arm()
+    template = lib.parse_return_template(lib.load_roles(KIT_DIR)[PROMPT_WRITER]["keys"].get("return"))
+    fields, _why = lib.extract_return_object(last, [t for t in template if t[0] not in arm["fields"]]
+                                             + [(f, "text", True) for f in arm["fields"]])
+    if fields.get("outcome") != "framed":
+        raise lib.RolesError("--framed-by %s: the prompt writer returned outcome %s, not framed: %s"
+                             % (agent_id, fields.get("outcome"), fields.get("remedy") or "it gave no remedy"))
+    lacking = [f for f in ("job", "nostop") if f not in fields]
+    if lacking:
+        raise lib.RolesError("--framed-by %s: the prompt writer's framed return lacks %s, which every framing "
+                             "carries" % (agent_id, " and ".join(lacking)))
+    # TOOL-dBoundRoles-43 S36: a framing field is placed unfenced in the hashed task, so before any is placed a
+    # line an executor reads as a heading, a fact line, a marker line or a framing line refuses, naming the field
+    # and the line, through the authored-line rule a typed input meets
+    forged = [ln for field, _head in FRAMING_FIELDS if field in fields
+              for ln in lib.check_authored_lines(str(fields[field]).replace("\r\n", "\n"), field)]
+    if forged:
+        raise lib.RolesError("--framed-by %s: the prompt writer's return places an executor-shaped line in the task, "
+                             "so nothing is rendered:\n%s" % (agent_id, "\n".join(forged)))
+    return fields, lib.derive_answers_value(*work_order), path.as_posix()
+
+
+def render_framing_blocks(fields, framed_by, transcript=None):
+    """One `### <block key>` block per `FRAMING_FIELDS` field `fields` carries, in that order, each holding the
+    field's text verbatim, its trailing newlines dropped, and `### framing:job` closing with the line
+    `Framed by: <framed_by>` (TOOL-dBoundRoles-4 S3). The blocks are authored text, unfenced.
+    TOOL-dBoundRoles-23 S3: `### framing:population` past `lib.FRAME_LIST_BOUND` entries renders its text up to
+    the entry after the bound and closes with `POPULATION_OVERFLOW`, naming `transcript`, where the full list
+    stays; and with a population, `### framing:no-stop` closes with `INCOMPLETE_LINE`."""
+    out = []
+    for field, head in FRAMING_FIELDS:
+        if field in fields:
+            text = str(fields[field]).replace("\r\n", "\n").rstrip("\n")
+            if field == "job":
+                text += "\n\n%s %s" % (FRAMED_BY_LEAD, framed_by)
+            entries = measure_population_entries(text) if field == "population" else []
+            if len(entries) > lib.FRAME_LIST_BOUND:
+                text = "\n".join(text.split("\n")[:entries[lib.FRAME_LIST_BOUND]]).rstrip("\n")
+                text += "\n\n" + POPULATION_OVERFLOW % (len(entries) - lib.FRAME_LIST_BOUND,
+                                                        transcript or "the prompt writer's return")
+            if field == "nostop" and "population" in fields:
+                text += "\n\n" + INCOMPLETE_LINE
+            out.append("### %s\n\n%s" % (head, text))
+    return out
 
 
 def read_agent_root(root, notes):
@@ -598,38 +1082,121 @@ def check_memory_reads(root, role, keys):
 
 
 def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card_arg, inputs, out_path,
-                   notes=None, tail="", upstream=None, memory_reads=()):
+                   notes=None, tail="", upstream=None, item=None, allowance=(), for_role=None, framed_by=None,
+                   ranked=True, memory_reads=()):
     """`(path, text, task_part)` of the prompt file; raises RolesError naming every key that refused.
     The charter library's notes are appended to `notes` when a list is given; `tail` goes before
     the derived name's `.md`; `upstream` is the rows file `--upstream` names, the `upstream:rows` source;
-    `memory_reads` the `--read` keys, measured before anything else and written as a `reads:` list."""
+    `item` the item tag the marker's `item=` carries, `-` when None (TOOL-dBoundRoles-17 S3), a tag
+    outside `ITEM_VALUE_RE` refused before anything is read. With `item`, its declaration is read from the loop
+    kit and the task closes with `lib.WORK_ORDER_BLOCKS` (TOOL-dBoundRoles-3 S2), its allowance
+    `lib.derive_allowance`'s over `allowance`, the paths `--allowance` grants. With `for_role`, `--for`'s
+    destination (TOOL-dBoundRoles-4 S1), `input:work-order` is `render_for_work_order`'s, the item and the
+    allowance are the destination's, and this marker carries `item=-`. With `framed_by`, `--framed-by`'s agent
+    id (S3), the task's `reads` fill carries `render_framing_blocks` over `read_framing`'s return. `ranked`
+    False renders every block unranked, as with no playbook kit, and prints no note of it. The `reads` fill is
+    the frame, `lib.derive_frame` over every block's slot (TOOL-dBoundRoles-23 S1): an item's return states its
+    list bounds, a population adds `### row contract`, and `item` with `framed_by` refuses a framing with no
+    `population` (S2). Every anchor of the composed `## Task` section, `lib.check_anchors`', resolves to the key of
+    a fact this work order hands, or the render refuses naming each one (TOOL-dBoundRoles-24 S3). The check reads
+    the graded text, `lib.render_graded_section`'s, that section with the content of every handed block left out and
+    its heading and fact line kept, so only the text the order authors is graded (TOOL-dBoundRoles-41 S1 S3).
+    `memory_reads` the `--read` keys, measured before anything else and written as a `reads:` list
+    (TOOL-dTotalRecall-9 S8), a block of the frame's material slot."""
+    if item is not None and not lib.ITEM_VALUE_RE.match(item):
+        raise lib.RolesError("--item '%s' is not an item tag item.<step>.<name>, each segment lowercase "
+                             "letters, digits and '-'" % item)
     build_dir = root / memory_root / "builds" / slug
     if not build_dir.is_dir():
         raise lib.RolesError("the build folder %s does not exist" % build_dir.as_posix())
+    # TOOL-dBoundRoles-4 S3 F3: the prompt writer's own task is the driver's details, rendered unframed
+    framing, bound = [], lib.FRAME_LIST_BOUND
+    if framed_by is not None:
+        if role == PROMPT_WRITER:
+            raise lib.RolesError("--framed-by %s: %s's own task is its driver's details rendered as they are, "
+                                 "and is framed by no prompt writer (TOOL-dBoundRoles-4 F3)" % (framed_by, role))
+        fields, answers, transcript = read_framing(root, slug, framed_by)
+        # TOOL-dBoundRoles-23 S2: no item hands a population lister, so an item's framing carries the population
+        if item is not None and for_role is None and "population" not in fields:
+            raise lib.RolesError("--framed-by %s: the item %s's work order hands no population lister, so its "
+                                 "framing carries framing:population, the needs-then-sketch steps, and the "
+                                 "prompt writer's return holds no population" % (framed_by, item))
+        framing = render_framing_blocks(fields, answers, transcript)
+        bound = len(measure_population_entries(fields.get("population", ""))) or bound
+    # TOOL-dBoundRoles-3 S1 S3: the item's declaration and its allowance, refused before any value is read;
+    # under `--for` both are the destination's, read by its own render
+    declaration = prefixes = None
+    if item is not None and for_role is None:
+        declaration = read_item_declaration(item, role, root)
+        conf = root / ".memory-tree.conf"
+        prefixes = lib.derive_allowance(declaration, slug, allowance, memory_root,
+                                        lib.read_conf_key(conf, "ROUTED_PATHS") if conf.is_file() else None)
+    elif allowance and for_role is None:
+        raise lib.RolesError("--allowance %s: only an item's work order takes an allowance; pass --item <tag>"
+                             % allowance[0])
+    # TOOL-dBoundRoles-13 S3: every `reads` value is handed as content under the key it was cut by, the
+    # rows file's `record:` key (§8 F4) on its rows, the renderer's contract after them unkeyed
     read_lines, report = check_memory_reads(root, role, list(memory_reads)) if memory_reads else ([], [])
     if notes is not None:
         notes.extend(report)
-    values = {}
+    values, fact_keys = {}, {}
     if upstream:
-        p = pathlib.Path(os.path.normpath(root / upstream))
-        if root not in p.parents or not p.is_file():
-            raise lib.RolesError("%s — %s names no file inside the repository" % (UPSTREAM_KEY, upstream))
-        rows = lib.load_text(p).strip("\n")
+        rel, raw, rows = read_repo_file(root, UPSTREAM_KEY, upstream)
+        rows = rows.strip("\n")
         if rows.strip():   # an empty rows file hands nothing, so the key reads as not supplied
             values[UPSTREAM_KEY] = rows + "\n\n" + UPSTREAM_CONTRACT
-    for name, v in inputs.items():
-        if name in PATH_INPUTS and v:
-            p = pathlib.Path(os.path.normpath(root / v))
-            if root not in p.parents or not p.is_file():
-                raise lib.RolesError("input:%s — %s names no file inside the repository" % (name, v))
-            # the code block holds the file's text, since its ranges are the payload; spec and prompt the path
-            v = lib.load_text(p) if name == CODE_INPUT else p.relative_to(root).as_posix()
-        values["input:" + name] = v.replace("\r\n", "\n")
+            fact_keys[UPSTREAM_KEY] = lib.derive_fact_key("record", rel, raw)
+    for name, (key, text) in derive_input_facts(root, inputs).items():
+        values[name], fact_keys[name] = text, key
+    # TOOL-dBoundRoles-4 S1: the destination's resolved work order, handed as content keyed by the fixed argv
+    # `--for`, NUL, `<role>` over the text, which the renderer composed and no agent typed
+    if for_role is not None:
+        values[WORK_ORDER_KEY] = render_for_work_order(root, memory_root, charter_path, for_role, slug, unit,
+                                                       card_arg, inputs, upstream, item, allowance)
+        fact_keys[WORK_ORDER_KEY] = lib.derive_fact_key("cmd", ["--for", for_role], values[WORK_ORDER_KEY])
     # PLAY-dOrderedCharter-11 S4: the role's load set and its block's budget, before any card or brief is read;
     # a supplied code block is measured beside it, CR stripped (PLAY-dOrderedCharter-27 S4)
-    role_text = lib.render_role(KIT_DIR, role, memory_root)
+    # TOOL-dBoundRoles-2 S6: the role closes with its never list, its ceiling and its return, the ceiling's
+    # gate legs the policy's merged grant (TOOL-dBoundRoles-21 S6), loaded as `print_role_efforts` loads
+    # it, so both routes render one block
+    roles, workflows = load_composition(root)
+    doc = charter_path.relative_to(root).as_posix() if root in charter_path.parents else charter_path.as_posix()
+    # TOOL-dBoundRoles-15 S6: the single carry, read once per render and checked before any file is written;
+    # every route of today's one adapter is `static`, so no task carries the charter and `always` refuses
+    stand_in = tail == lib.STAND_IN_TAIL
+    carry = lib.read_policy_setting("instructions.task-charter", root)
+    if carry is None and None in lib._POLICY_ANSWERS and notes is not None:   # no policy kit answered
+        notes.append(TASK_CHARTER_NOTE)
+    kind, carrier = lib.derive_harness_kind(keys, stand_in, doc)
+    lib.check_single_carry(carry, kind, role, carrier)
+    granted = lib.load_policy(KIT_DIR, roles, workflows).get("gates", {})
+    role_text = lib.render_role(KIT_DIR, role, memory_root, granted.get(role, ()))
+    charter_text = lib.load_text(charter_path)
+    try:   # a doc that is no charter refuses where it always has, after the load set and the reads
+        charter, charter_error = lib.parse_charter(charter_text, doc), None
+    except lib.RolesError as e:
+        charter, charter_error = None, e
+    if charter is not None and charter["shape"] == "legacy" and notes is not None:
+        notes.append(lib.LEGACY_NOTE % doc)
+    try:
+        rows = lib.load_document_registry(KIT_DIR)
+    except LookupError as exc:   # no playbook kit: the roles kit does not require it (F4)
+        rows = None
+        if notes is not None:
+            notes.append(lib.UNRANKED_NOTE % exc)
+    # TOOL-dBoundRoles-4 S1: a work order handed as content is composed unranked, its load set measured as ranked
+    shown_rows = rows if ranked else None
+    # PLAY-dOrderedCharter-5 S3: the charter rides once, in the agent file; the render still grades the tags,
+    # here, where the load-set check measures the whole static block (TOOL-dBoundRoles-15 §8 F7)
+    block, tag_refusals = role_text, []
+    if charter is not None:
+        try:
+            block = lib.render_static_block(KIT_DIR, role, roles[role], memory_root, charter, notes,
+                                            granted.get(role, ()), (), rows, doc)
+        except lib.RolesError as e:
+            tag_refusals = str(e).split("\n")
     code = values.get("input:" + CODE_INPUT)
-    refused, gate = lib.check_load_set(root, KIT_DIR, [(role, len(role_text.encode("utf-8")))],
+    refused, gate = lib.check_load_set(root, KIT_DIR, [(role, len(block.encode("utf-8")))],
                                        [(CODE_INPUT, len(code.replace("\r", "").encode("utf-8")))] if code else [],
                                        reach=True)
     if refused:
@@ -651,12 +1218,18 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                                  % build_dir.as_posix())
         unit_id = ids.group(1)
     refusals = []
-    reads = [x.strip() for x in keys.get("reads", "").split(",") if x.strip()]
+    # TOOL-dBoundRoles-14 S4: each entry in either spelling, read as its native key, so a `field.` tag
+    # dispatches to its family and its block keeps the native `### <key>` heading
+    reads = [k + "?" * o for k, o in (lib.parse_read_key(x) for x in keys.get("reads", "").split(",") if x.strip())]
     if not any(k.rstrip("?") == "input:" + CODE_INPUT for k in reads):
         reads.append("input:%s?" % CODE_INPUT)  # the derived optional key every role carries
+    # TOOL-dBoundRoles-3 S2: the item's inputs, each read as its native key, so every source either list names is read
+    item_keys = [k + "?" * o for k, o in (lib.parse_read_key(x) for x in (declaration or {}).get("inputs") or ()
+                                         if isinstance(x, str) and x.strip())]
+    wanted = reads + item_keys
     card = brief = None
     why, labels = {}, {}
-    if any(k.startswith("task:") for k in reads):
+    if any(k.startswith("task:") for k in wanted):
         # The card labels, read off the checker that grades a card rather than typed beside it
         # (TOOL-aOrientedCast-15 S3): the same bounded, stdin-closed run `resolve_card_path` makes.
         checker, bash = resolve_kickoff_checker(root), resolve_bash()
@@ -675,22 +1248,31 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                                  "labels, and the task fields are %d" % (checker.as_posix(), r.returncode,
                                                                           len(derived), len(TASK_FIELDS)))
         labels = dict(zip(derived, TASK_FIELDS))
-    if any(k.startswith(("task:", "card:")) for k in reads):
+    if any(k.startswith(("task:", "card:")) for k in wanted):
         card, why["card"] = resolve_card_path(root, card_arg)
         card_text = lib.load_text(card) if card else ""
+        if card:
+            # the session's card is `card/<session id>`; a `--card` inside the repository its own path, else
+            # `card/<stem>` (TOOL-dBoundRoles-13 S1)
+            ref = (card.relative_to(root).as_posix() if card_arg is not None and root in card.parents else
+                   "card/%s" % (card.stem if card_arg is not None else os.environ.get("CLAUDE_CODE_SESSION_ID", "")))
+            fact_keys["task"] = fact_keys["card"] = lib.derive_fact_key("record", ref, card.read_bytes())
         values.update(("task:" + f, v) for f, v in extract_task_fields(card_text, labels).items())
-        for k in reads:
+        for k in wanted:
             if k.startswith("card:") and card:
                 section = extract_card_section(card_text, k.rstrip("?")[5:])
                 if section is not None:
                     values[k.rstrip("?")] = section
-    if any(k.startswith("brief:") for k in reads):
+    if any(k.startswith("brief:") for k in wanted):
         prompts = build_dir / "prompts"
-        brief = resolve_brief_record(prompts, values.get("input:prompt") and root / values["input:prompt"])
+        brief = resolve_brief_record(prompts, inputs.get("prompt") and pathlib.Path(
+            os.path.normpath(root / inputs["prompt"])))
         why["brief record"] = None if brief else (
             "no file under %s carries both a '## The prompt' and a '## The brief' line" % prompts.as_posix())
         brief_text = lib.load_text(brief) if brief else ""
-        for k in reads:
+        if brief:
+            fact_keys["brief"] = lib.derive_fact_key("record", brief.relative_to(root).as_posix(), brief.read_bytes())
+        for k in wanted:
             if k.startswith("brief:") and brief:
                 # TOOL-dPavedRoad-3: the owner's words are the record's own `## The prompt` section,
                 # read as a card section is; every other brief key is a sub-head of `## The brief`.
@@ -701,44 +1283,89 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                     values[k.rstrip("?")] = section
     sources = {"task": ("card", card), "card": ("card", card), "brief": ("brief record", brief),
                "input": ("arguments", None), "upstream": ("arguments", None)}
-    blocks, absent, reasons = [], [], []
+    # TOOL-dBoundRoles-48 S2: each block is `(slot, text, fences)`, `fences` the `(line offset, fence)` of each
+    # handed block it holds, so the extents are the render's own; a block with None is authored. Its
+    # slot is the frame's (TOOL-dBoundRoles-23 S1), and the role's parsed return template feeds slots 6 and 9.
+    # TOOL-dBoundRoles-24 S3: the keys of the facts this work order hands, each added where its block is placed
+    blocks, absent, reasons, handed_keys = [], [], [], set()
+    try:
+        template = lib.parse_return_template(keys.get("return"))
+    except lib.RolesError:   # the catalogue checker's R2 names it; the frame then states no bound and no set
+        template = []
     for k in reads:
         key = k.rstrip("?")
         v = BLANK_EDGES_RE.sub("", values.get(key, ""))
         if not check_placeholder(v):
-            blocks.append("### %s\n\n%s" % (key, v))
+            # TOOL-dBoundRoles-13 S3: the fact line, then the content, under the `reads` key's heading; the content
+            # inside a fence no line of it can close, the fact line outside it (TOOL-dBoundRoles-38 S2); a typed
+            # input is authored text, written unfenced and refused where a line would stand as an executor line
+            # or its fence never closes (TOOL-dBoundRoles-45 S1 S2)
+            fact = fact_keys.get(key) or fact_keys[key.split(":")[0]]
+            handed_keys.add(fact)
+            typed = key.startswith("input:") and key[6:] in TYPED_INPUTS
+            if typed:
+                refusals += lib.check_authored_lines(v, key)
+            fence = None if typed else lib.render_handed_fence(v)
+            part = "### %s\n\n%s\n\n%s" % (key, lib.render_fact_line(fact, root), v if typed else fence)
+            # TOOL-dBoundRoles-23 S1: each block carries its frame slot and its handed fences
+            blocks.append((FRAME_BLOCK_SLOTS.get("### " + key, "material"), part, None if typed else [(0, fence)]))
             continue
         src, path = sources[key.split(":")[0]]
         what = ("no %s: %s" % (src, why[src])) if why.get(src) else (
             "the %s %s carries no single filled value for it: absent, repeated, empty or a placeholder"
             % (src, path.as_posix()) if path else "not supplied; pass --upstream <rows file>" if key == UPSTREAM_KEY
-            else "not supplied; pass --input %s=<value>" % key[6:])
+            else "not supplied; pass --for <role>, the role whose work order this task frames"
+            if key == WORK_ORDER_KEY else "not supplied; pass --input %s=<value>" % key[6:])
         if not k.endswith("?"):
             refusals.append("%s — %s" % (key, what))
         else:
             absent.append(key)
             reasons += [what] if why.get(src) and what not in reasons else []
-    if read_lines:   # TOOL-dTotalRecall-9 S8: one key per line, its bytes and any mark
-        blocks.append("reads:\n" + "\n".join("- " + ln for ln in read_lines))
-    doc = charter_path.relative_to(root).as_posix() if root in charter_path.parents else charter_path.as_posix()
-    charter_text = lib.load_text(charter_path)
-    charter = lib.parse_charter(charter_text, doc)
-    if charter["shape"] == "legacy" and notes is not None:
-        notes.append(lib.LEGACY_NOTE % doc)
-    try:
-        # PLAY-dOrderedCharter-5 S3: the charter rides once, in the agent file; the render still grades the tags
-        lib.render_charter_blocks(
-            charter, (KIT_DIR / "agents" / (role + ".agent.md")).as_posix(), keys.get("rules", ""), notes)
-    except lib.RolesError as e:
-        refusals += str(e).split("\n")
+    if declaration is not None:
+        # TOOL-dBoundRoles-3 S2: each input of the item handed as content under its own level-3 heading, a `reads`
+        # key spelled as its `field.` tag, its fact line two below; one it cannot resolve refuses or is not supplied
+        subs, fences = [], []
+        for k in item_keys:
+            key = k.rstrip("?")
+            head = lib.derive_field_tag(key) if key in lib.READ_KEYS else key
+            v = BLANK_EDGES_RE.sub("", values.get(key, ""))
+            fact = fact_keys.get(key) or fact_keys.get(key.split(":")[0])
+            if fact and not check_placeholder(v):
+                handed_keys.add(fact)
+                fences.append(lib.render_handed_fence(v))
+                subs.append("### %s\n\n%s\n\n%s" % (head, lib.render_fact_line(fact, root), fences[-1]))
+            elif not k.endswith("?"):
+                if not any(r.startswith(key + " — ") for r in refusals):
+                    refusals.append("%s — the item %s's input carries no value this render resolves" % (head, item))
+            elif key not in absent:
+                absent.append(key)
+        # the `### inputs` block's sub-blocks sit two lines below its heading, a blank line between each
+        at, offsets = 2, []
+        for sub, fence in zip(subs, fences):
+            offsets.append((at, fence))
+            at += sub.count("\n") + 2
+        # TOOL-dBoundRoles-23 S3 S4: the return states each list field's bound, and restates the upstream rule
+        # where the rows are handed
+        contract = render_return_contract(template, bound, any(b[0] == "upstream" for b in blocks))
+        blocks += [(FRAME_BLOCK_SLOTS.get(head), text, offsets if head == "### inputs" else None)
+                   for head, text in zip(lib.WORK_ORDER_BLOCKS,
+                                         render_work_order_blocks(item, declaration, prefixes, subs, contract))]
+    # TOOL-dBoundRoles-4 S3 F5: the prompt writer's framing, authored text inside the bytes the task-sha covers,
+    # checked by the fence walk below as every authored block is; with a population, the row contract
+    blocks += [(FRAME_BLOCK_SLOTS.get(text.split("\n", 1)[0]), text, None) for text in framing]
+    if any(b[0] == "population" for b in blocks):
+        blocks.append((FRAME_BLOCK_SLOTS[ROW_CONTRACT_HEAD], render_row_contract(template), None))
+    if read_lines:   # TOOL-dTotalRecall-9 S8: one key per line, its bytes and any mark; a frame block
+        # of the material slot since TOOL-dBoundRoles-23 S1 sorts every block of the fill by its slot
+        blocks.append(("material", "reads:\n" + "\n".join("- " + ln for ln in read_lines), None))
+    if charter_error is not None:
+        raise charter_error
+    refusals += tag_refusals
     if refusals:
         raise lib.RolesError("\n".join(refusals))
-    try:
-        rows = lib.load_document_registry(KIT_DIR)
-    except LookupError as exc:   # no playbook kit: the roles kit does not require it (F4)
-        rows = None
-        if notes is not None:
-            notes.append(lib.UNRANKED_NOTE % exc)
+    # TOOL-dBoundRoles-23 S1: the frame, one stable sort by slot, and each handed block's fences at its new index
+    frame = lib.derive_frame(blocks)
+    blocks, fences = [b[1] for b in frame], {i: b[2] for i, b in enumerate(frame) if b[2] is not None}
     opening = ("This handoff is for build `%s`, unit `%s`." % (slug, unit_id) if unit
                else "This handoff is for build `%s`, and names no single unit." % slug)
     # TOOL-dTotalRecall-4 S6: the agent's root, by `builds.agent-root`.
@@ -750,7 +1377,6 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     if absent:
         opening += "\nNot supplied, optional: %s%s." % (
             ", ".join("`%s`" % k for k in absent), " — " + "; ".join(reasons) if reasons else "")
-    drive = extract_drive_lines(charter_text, role)
     step = reach[0][1].rsplit(".", 1)[1] if reach else None
     practices = ("### Practices at %s\n\n" % step + "\n".join(
         "- [%s] %s" % (tag.split(".")[1], text) for _reader, tag, text in reach)) if reach else ""
@@ -758,26 +1384,39 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         build_dir / "prompts", datetime.date.today().isoformat(), unit_id, role, tail)
     rel = path.relative_to(root).as_posix()
     wraps = None
-    if rows is not None:   # PLAY-dOrderedCharter-5 S2: each block in the envelope of its level
-        from render_agents import AGENTS_REL
+    if shown_rows is not None:   # PLAY-dOrderedCharter-5 S2: each block in the envelope of its level
         wraps = {"## Task": (rel, TASK_LEVEL, TASK_DIRECTION)}
-        agent = "%s/%s.md" % (AGENTS_REL, role)
-        row = lib.read_envelope_row(rows, agent, memory_root)
-        if row is not None:
-            wraps["## Role"] = (agent, row[0], row[1])
-        row = lib.read_envelope_row(rows, doc, memory_root)
+        row = lib.read_envelope_row(shown_rows, doc, memory_root)
         if practices and row is not None:
             practices = lib.render_envelope(PRACTICES_DOC % (doc, step), row[0], row[1], practices)
     # PLAY-dOrderedCharter-8 S7: the card's level-1 block leads the task part after the level-0 practices
     card_block = render_card_block(root)
+    lead = [practices, card_block]
     if card_block:
         practices = practices.rstrip("\n") + "\n\n" + card_block if practices else card_block
-    role_sec, task_sec = render_work_order({
-        "role": role_text.strip("\n")
-        + ("\n\n### Drive\n\n" + "\n".join(drive) if drive else ""), "opening": opening,
-        "reads": "\n\n".join(blocks), "practices": practices}, wraps)
-    marker = "<!-- gov:handoff role=%s build=%s unit=%s path=%s role-sha=%s task-sha=%s -->" % (
-        role, slug, unit or "-", rel, derive_section_sha(role_sec), derive_section_sha(task_sec))
+    # TOOL-dBoundRoles-6 S4: the role section is the library's one composition, the one the role index's
+    # `role-sha` hashes, with its drive lines and its agent file's envelope; the task part is the template's
+    role_sec = lib.render_role_section(KIT_DIR, role, memory_root, charter_text, granted.get(role, ()), shown_rows)
+    task_part = lib.extract_work_order_parts(WORK_ORDER)[1]
+    task_sec = lib.render_work_order_section(WORK_ORDER, task_part, {
+        "opening": opening, "reads": "\n\n".join(blocks), "practices": practices}, wraps) + "\n"
+    # TOOL-dBoundRoles-58 S17: one extents record per block, read by the fence checks and by the graded text
+    extents = derive_block_extents(task_sec, lead, opening, blocks, fences)
+    # TOOL-dBoundRoles-48 S2: the fence state checked at every block's extents, the render's own, once the section
+    # is composed and before the marker hashes it, so a block that opens inside a fence, a handed block's content
+    # read outside its own and a walk ending inside one (TOOL-dBoundRoles-38 S5) refuse, and nothing is written
+    fenced = lib.check_block_fences(task_sec, extents) + lib.check_open_fence(task_sec, extents)
+    if fenced:
+        raise lib.RolesError("\n".join(fenced))
+    # TOOL-dBoundRoles-24 S3: every anchor the composed section points at resolves to a fact this work order hands,
+    # raised as a list of its own, since the refusals above are raised before the section is assembled (§8 F4);
+    # TOOL-dBoundRoles-41 S3: read over the graded text, while the marker still hashes the whole section
+    unresolved = lib.check_anchors(lib.render_graded_section(task_sec, extents), handed_keys)
+    if unresolved:
+        raise lib.RolesError("\n".join(unresolved))
+    marker ="<!-- gov:handoff role=%s build=%s unit=%s item=%s path=%s role-sha=%s task-sha=%s -->" % (
+        role, slug, unit or "-", item if item is not None and for_role is None else "-", rel,
+        lib.derive_section_sha(role_sec), lib.derive_section_sha(task_sec))
     # TOOL-dTotalRecall-36 S3: the cause line under the binding, ahead of any load-gaps line
     head = "**Serves:** log %s\n**Caused-by:** %s\n%s\n# %s handoff — %s\n\n%s\n\n" % (
         unit_id, unit_id, "".join(g + "\n" for g in gaps), role, unit_id, marker)
@@ -786,8 +1425,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
 
 def check_handoff(root, path):
     """`(ok, lines)`: the marker's two hashes re-derived from the file's own bytes, CRLF folded, and
-    its `path` compared with the file's repo-relative path; one line per mismatch, else one line
-    naming the path and both hashes."""
+    its `path` compared with the file's repo-relative path, and for a marker whose `item=` is a tag each of
+    `lib.WORK_ORDER_BLOCKS` looked for as a whole line inside `## Task` (TOOL-dBoundRoles-3 S6); one line per
+    mismatch or missing block, else one line naming the path and both hashes."""
     p = pathlib.Path(os.path.normpath(root / path))
     rel = p.relative_to(root).as_posix() if root in p.parents else p.as_posix()
     try:
@@ -795,19 +1435,26 @@ def check_handoff(root, path):
             text = fh.read().decode("utf-8").replace("\r\n", "\n")
     except (OSError, UnicodeDecodeError) as e:
         return False, ["handoff: %s: cannot be read as UTF-8 — %s" % (rel, e)]
-    marker = MARKER_RE.search(text)
+    marker = lib.extract_unfenced_marker(text)   # TOOL-dBoundRoles-50 S11: a fenced marker is content
     role_m = ROLE_HEAD_RE.search(text, marker.end()) if marker else None
     task_m = TASK_HEAD_RE.search(text, role_m.end()) if role_m else None
     if not task_m:
         return False, ["handoff: %s: no gov:handoff marker line followed by a '## Role' and a "
                        "'## Task' line" % rel]
-    role_sha = derive_section_sha(text[role_m.start():task_m.start()])
-    task_sha = derive_section_sha(text[task_m.start():])
+    role_sha = lib.derive_section_sha(text[role_m.start():task_m.start()])
+    task_sha = lib.derive_section_sha(text[task_m.start():])
     bad = ["handoff: %s: %s — the marker says %s, the file gives %s" % (rel, what, said, actual)
-           for what, said, actual in (("role-sha", marker.group(5), role_sha),
-                                      ("task-sha", marker.group(6), task_sha),
-                                      ("path", marker.group(4), rel))
+           for what, said, actual in (("role-sha", marker.group("role_sha"), role_sha),
+                                      ("task-sha", marker.group("task_sha"), task_sha),
+                                      ("path", marker.group("path"), rel))
            if said != actual]
+    # TOOL-dBoundRoles-3 S6: a work order cut for an item carries the kind's five blocks inside `## Task`
+    item = marker.group("item")
+    if item not in (None, "-"):
+        task_text = text[task_m.start():]
+        bad += ["handoff: %s: item=%s — the work order lacks its '%s' block inside '## Task', a part of the %s kind"
+                % (rel, item, head, lib.WORK_ORDER_KIND["kind"]) for head in lib.WORK_ORDER_BLOCKS
+                if not re.search(r"^%s[ \t]*$" % re.escape(head), task_text, re.M)]
     ranked, levels = check_envelope_order(rel, text, role_m.start(), task_m.start())
     bad += ranked
     return not bad, bad or ["%s role-sha=%s task-sha=%s" % (rel, role_sha, task_sha), levels]
@@ -850,17 +1497,32 @@ def write_json_line(obj):
                                         ensure_ascii=False) + "\n").encode("utf-8"))
 
 
-def print_harness_args(harness):
-    """Print the union of the `stages` tables of every workflow whose harness path ends in the script
-    `harness` (its file name without extension) as one line of sorted JSON; RolesError when no
-    workflow's harness carries it or one stage key maps to two roles."""
+def load_composition(root):
+    """`(roles, workflows)` as `roles_lib.build_roles` and `build_workflows` compose gov's with the
+    overlay's rows at HEAD in the repository at `root` (TOOL-dBoundRoles-20 S3), the catalogue every verb
+    reading roles or workflow entries reads; each note goes to stderr, and a refused composition is a
+    RolesError naming each of its lines."""
+    roles, said, refused = lib.build_roles(root, "HEAD", KIT_DIR)
+    workflows, wsaid, wrefused = lib.build_workflows(root, "HEAD", KIT_DIR)
+    if refused or wrefused:
+        raise lib.RolesError("\n".join(["the role and workflow composition is refused:"] + refused + wrefused))
+    for line in said + wsaid:
+        print("handoff: note — %s" % line, file=sys.stderr)
+    return roles, workflows
+
+
+def print_harness_args(harness, root="."):
+    """Print the union of the stage maps, `derive_stage_map` of each entry's stage rows
+    (TOOL-dBoundRoles-22 S2), of every composed workflow whose harness path ends in the script `harness`
+    (its file name without extension) as one line of sorted JSON; RolesError when no workflow's harness
+    carries it or one stage key maps to two roles."""
     union, hit = {}, False
-    for w in lib.load_workflows(KIT_DIR):
+    for w in load_composition(root)[1]:
         tokens = [t for t in str(w.get("harness", "")).split() if "/" in t]
         if not any(t.rsplit("/", 1)[-1].rsplit(".", 1)[0] == harness for t in tokens):
             continue
         hit = True
-        for key, slot in (w.get("stages") or {}).items():
+        for key, slot in lib.derive_stage_map(w).items():
             if union.get(key, slot) != slot:
                 raise lib.RolesError("stage key %s maps to both %s and %s across the workflows of %s"
                                      % (key, union[key], slot, harness))
@@ -870,29 +1532,31 @@ def print_harness_args(harness):
     write_json_line(union)
 
 
-def print_stage_efforts(workflow, model=None):
-    """Print the resolved level of every stage key of one workflow's `stages` table as one line of
-    sorted JSON (TOOL-aOrientedCast-10); RolesError on an unknown name, a workflow with no `stages`
-    table, or a policy defect. Keyed by workflow, not harness: a harness serving two workflows runs
+def print_stage_efforts(workflow, model, root):
+    """Print the resolved level of every stage row's key of one workflow as one line of sorted JSON
+    (TOOL-aOrientedCast-10; TOOL-dBoundRoles-22 S2); RolesError on an unknown name, a workflow with no
+    stage rows, or a policy defect. Keyed by workflow, not harness: a harness serving two workflows runs
     one role at two levels, which a union cannot carry. `model` goes to the resolver unchanged
-    (TOOL-aProfiledEffort-2)."""
-    workflows = lib.load_workflows(KIT_DIR)
-    policy = lib.load_policy(KIT_DIR, lib.load_roles(KIT_DIR), workflows)
+    (TOOL-aProfiledEffort-2), and `root`, the repository whose policy keys it reads first
+    (TOOL-dBoundRoles-21 S7)."""
+    roles, workflows = load_composition(root)
+    policy = lib.load_policy(KIT_DIR, roles, workflows)
     entry = next((w for w in workflows if w.get("name") == workflow), None)
     if entry is None:
         raise lib.RolesError("no workflow named %s in workflows.toml" % workflow)
-    if not isinstance(entry.get("stages"), dict):
-        raise lib.RolesError("the workflow %s has no stages table, so no harness stage takes a level"
+    if not lib.derive_stage_map(entry):
+        raise lib.RolesError("the workflow %s has no stage rows, so no harness stage takes a level"
                              % workflow)
-    write_json_line(lib.resolve_stage_efforts(policy, entry, model))
+    write_json_line(lib.resolve_stage_efforts(policy, entry, model, root))
 
 
-def print_role_efforts(model=None):
+def print_role_efforts(model, root):
     """Print the resolved level of every role whose `agent` is true as one line of sorted JSON
-    (TOOL-aProfiledEffort-2); RolesError on a policy defect."""
-    roles = lib.load_roles(KIT_DIR)
-    policy = lib.load_policy(KIT_DIR, roles, lib.load_workflows(KIT_DIR))
-    write_json_line({slot: lib.resolve_effort(policy, slot, model) for slot, role in roles.items()
+    (TOOL-aProfiledEffort-2), the policy keys of the repository at `root` read first
+    (TOOL-dBoundRoles-21 S7); RolesError on a policy defect."""
+    roles, workflows = load_composition(root)
+    policy = lib.load_policy(KIT_DIR, roles, workflows)
+    write_json_line({slot: lib.resolve_effort(policy, slot, model, root) for slot, role in roles.items()
                      if role["keys"].get("agent", "true") == "true"})
 
 
@@ -906,12 +1570,12 @@ def print_roster(memory_root):
     repository. Under `warn` a line past it renders, and its `BUDGET WARN` line goes to stderr, never
     into the roster a render reads; under `refuse` it refuses as before, naming the rule."""
     from check_roles import NOT_MANDATORY_RE  # the checker's one reading of an optional role
-    roles = lib.load_roles(KIT_DIR)
+    roles, workflows = load_composition(".")
     if not roles:
         raise lib.RolesError("%s holds no role file, so the roster is empty"
                              % (KIT_DIR / "agents").as_posix())
     index = {}
-    for i, w in enumerate(lib.load_workflows(KIT_DIR)):
+    for i, w in enumerate(workflows):
         index.setdefault(w.get("name"), (i, w.get("roles") if isinstance(w.get("roles"), list) else []))
 
     def derive_rank(slot):
@@ -937,7 +1601,9 @@ def print_roster(memory_root):
             when = "Optional, " + mandatory[len("no — "):]
         else:
             when = "Mandatory " + mandatory
-        line = ("- `%s`: %s %s. Output: %s." % (slot, keys["description"], when, output)).replace(
+        # a repository row of the composition is marked as the repository's (TOOL-dBoundRoles-20 S3)
+        mark = "" if roles[slot].get("origin", "gov") == "gov" else " (%s)" % roles[slot]["origin"]
+        line = ("- `%s`%s: %s %s. Output: %s." % (slot, mark, keys["description"], when, output)).replace(
             lib.MEMORY_ROOT_TOKEN, memory_root)
         if cap and len(line) > cap and mode == "warn":
             # The runner's `gate-warn` marker on the warning's next line, on its stream (TOOL-dWitnessedBar-29 S2, §8
@@ -1123,15 +1789,61 @@ def load_session_calls(path, cache_dir=None):
     return state["calls"], state["notified"], state["bad"]
 
 
+def resolve_agent_transcript(session_dir, agent_id, run_id=None):
+    """The path of one agent's transcript under a session's directory (TOOL-dBoundRoles-43 S56):
+    `<session_dir>/subagents/agent-<agent_id>.jsonl` for a direct spawn, else under
+    `subagents/workflows/<run_id>/` for a harness run's agent; None where `agent_id`, or a given `run_id`,
+    is off `PATH_ID_RE`'s shape, since only an id in that shape reaches a path. Whether the file exists is
+    the caller's to read. The one spelling of the session layout in this file (TOOL-dBoundRoles-58 S19), the run
+    folder `WORKFLOW_RUNS_DIR`: `print_agent_lines` with its run's journal, `--framed-by`, `agent-return` and the
+    return check's route test all resolve through here."""
+    if not isinstance(agent_id, str) or not PATH_ID_RE.match(agent_id):
+        return None
+    if run_id is not None and (not isinstance(run_id, str) or not PATH_ID_RE.match(run_id)):
+        return None
+    folder = pathlib.Path(session_dir) / "subagents"
+    return (folder if run_id is None else folder / WORKFLOW_RUNS_DIR / run_id) / ("agent-%s.jsonl" % agent_id)
+
+
+def derive_session_dir(session):
+    """The directory beside a session transcript holding its `subagents` folder: the file's path without
+    its `.jsonl` suffix."""
+    session = pathlib.Path(session)
+    return session.with_name(session.name[:-len(".jsonl")] if session.name.endswith(".jsonl") else session.stem)
+
+
+def print_agent_return(root, session_arg, agent_id):
+    """The `agent-return` verb (TOOL-dBoundRoles-43 S56): one JSON object, `{"agent", "type", "text"}`, the
+    agent's id, its `.meta.json` `agentType` and its last assistant text, both read by `load_agent_transcript`,
+    for the loop kit's `placement.py place --agent` to bind a placement to the agent's own words. The session
+    is found as `agents` finds it, `resolve_session_file`, and the transcript by `resolve_agent_transcript`.
+    RolesError naming the id off its shape, no session, or no transcript."""
+    session, why = resolve_session_file(root, session_arg)
+    if session is None:
+        raise lib.RolesError("agent-return %s: no session transcript to find the agent in — %s" % (agent_id[:80], why))
+    path = resolve_agent_transcript(derive_session_dir(session), agent_id)
+    if path is None:
+        raise lib.RolesError("agent-return '%s' is not an agent id of letters, digits, '_' and '-'" % agent_id[:80])
+    if not path.is_file():
+        raise lib.RolesError("agent-return %s: no agent transcript %s" % (agent_id, path.as_posix()))
+    got = load_agent_transcript(path)
+    print(json.dumps({"agent": agent_id, "type": got["type"], "text": got["last"]}, ensure_ascii=False))
+
+
 def load_agent_transcript(path):
     """What one agent's transcript and the `.meta.json` beside it record, each None when nothing does:
     `type` and `description` from the meta; `effort` and `model`, the last `assistant` record's
     carrying one; `wall`, the seconds from the transcript's first `timestamp` to its last; `tokens`,
     the sum over distinct `message.id` values of the largest `output_tokens`, because one response
     is split into records each carrying its usage as it streamed, which is the run-log kit's
-    per-request rule; and `files`, the set of distinct paths its WRITE_TOOLS uses name."""
-    out = dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens"))
+    per-request rule; `files`, the set of distinct paths its WRITE_TOOLS uses name; and `first` and `last`
+    (TOOL-dBoundRoles-43 S55), the text of its first `user` record, the prompt the agent was handed, and of
+    its last `assistant` record carrying any, a record's text its `message.content` string or the `text` of
+    its content blocks of type `text` joined by newlines. The one walk of an agent transcript: every reader,
+    `check-return`, `--framed-by` and `agent-return` among them, takes its fields from here."""
+    out = dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last"))
     out["files"] = set()
+    path = pathlib.Path(path)
     try:
         with open(path.with_name(path.name[:-len(".jsonl")] + ".meta.json"), encoding="utf-8") as fh:
             meta = json.load(fh)
@@ -1158,6 +1870,14 @@ def load_agent_transcript(path):
         except (KeyError, AttributeError, TypeError, ValueError):
             pass
         msg = rec.get("message")
+        content = msg.get("content") if isinstance(msg, dict) else None
+        if isinstance(content, list):
+            content = "\n".join(b["text"] for b in content if isinstance(b, dict) and b.get("type") == "text"
+                                and isinstance(b.get("text"), str))
+        if isinstance(content, str) and rec.get("type") == "user" and out["first"] is None:
+            out["first"] = content
+        elif isinstance(content, str) and rec.get("type") == "assistant" and content.strip():
+            out["last"] = content
         if rec.get("type") != "assistant" or not isinstance(msg, dict):
             continue
         if isinstance(rec.get("effort"), str) and rec["effort"]:
@@ -1181,6 +1901,195 @@ def load_agent_transcript(path):
     if per_id:
         out["tokens"] = sum(per_id.values())
     return out
+
+
+def read_return_record(path):
+    """The attempts one agent's return-check record holds, 0 where it is absent, unreadable or holds no
+    non-negative integer `attempts` (TOOL-dBoundRoles-5 S3)."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            rec = json.load(fh)
+    except (OSError, ValueError):
+        return 0
+    n = rec.get("attempts") if isinstance(rec, dict) else None
+    return n if isinstance(n, int) and not isinstance(n, bool) and n >= 0 else 0
+
+
+def write_return_record(path, attempts, defects):
+    """Rewrite one agent's return-check record, `{"attempts", "valid", "defects"}`, through a temporary
+    file beside it, so a reader never meets half a record (TOOL-dBoundRoles-5 S3)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump({"attempts": attempts, "valid": not defects, "defects": defects}, fh, ensure_ascii=False)
+        fh.write("\n")
+    os.replace(tmp, path)
+
+
+def write_return_witness(line):
+    """One `check-return:` line on stderr, the witness of a stop the check let through (TOOL-dBoundRoles-5 S3)."""
+    print("check-return: %s" % line, file=sys.stderr)
+
+
+def run_return_check(stdin_text):
+    """`check-return` over one `SubagentStop` payload (TOOL-dBoundRoles-5 S2, S3), as the module doc
+    states; the exit status, always 0. Every refusal to check is one `check-return:` line on stderr."""
+    try:
+        payload = json.loads(stdin_text)
+    except (ValueError, RecursionError):
+        write_return_witness("the hook payload is no JSON, so no return was checked")
+        return 0
+    # The route test (TOOL-dBoundRoles-39 S1), before the role is loaded or any record read: a direct spawn's
+    # transcript sits outside the harness layout `<session dir>/subagents/workflows/<run id>/`, and its first
+    # `user` record opens with a marker line. Any other stop is not this check's, a harness stage's return
+    # being graded by its stage schema, and passes silent, leaving no record and holding no attempt.
+    transcript = payload.get("agent_transcript_path") if isinstance(payload, dict) else None
+    harness = resolve_agent_transcript("/", "-", "-").parent.parent.as_posix() + "/"   # TOOL-dBoundRoles-58 S19
+    if not isinstance(transcript, str) or not transcript or harness in transcript.replace("\\", "/"):
+        return 0
+    turns = load_agent_transcript(transcript)   # TOOL-dBoundRoles-43 S55: the one transcript walk
+    first, last = turns["first"], turns["last"]
+    marker = lib.extract_prompt_marker(first) if first else None
+    if marker is None:
+        return 0
+    slot = payload.get("agent_type")
+    if not isinstance(slot, str) or not slot.strip():
+        return 0
+    try:
+        roles = lib.load_roles(KIT_DIR)
+    except lib.RolesError as e:
+        write_return_witness("the role catalogue does not load, so no return was checked: %s" % e)
+        return 0
+    if slot not in roles or roles[slot]["keys"].get("agent", "true") == "false":
+        return 0
+    agent_id = payload.get("agent_id")
+    if not isinstance(agent_id, str) or not PATH_ID_RE.match(agent_id):
+        write_return_witness("%s stopped with an agent_id off the shape %s, so its attempts have no record "
+                             "and its return was not checked" % (slot, PATH_ID_RE.pattern))
+        return 0
+    g = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, encoding="utf-8",
+                       errors="replace", stdin=subprocess.DEVNULL)
+    if g.returncode != 0 or not g.stdout.strip():
+        write_return_witness("the working directory is in no git repository, so %s's return was not checked"
+                             % agent_id)
+        return 0
+    root = pathlib.Path(g.stdout.strip())
+    text = payload.get("last_assistant_message")
+    text = text if isinstance(text, str) and text.strip() else last
+    if text is None:
+        write_return_witness("%s %s left no last_assistant_message and no readable transcript text, so its "
+                             "return was not checked" % (slot, agent_id))
+        return 0
+    work_order = (marker.group("path"), marker.group("task_sha"))
+    try:
+        defects = lib.check_return(slot, text, root, work_order)
+    except lib.RolesError as e:
+        write_return_witness("%s %s: the check did not run: %s" % (slot, agent_id, e))
+        return 0
+    # The count is read only for a return that fails, so a valid return's record is written even where the
+    # policy reader refuses; a refused read sends nothing back and the record still holds the defects.
+    try:
+        retries = lib.read_policy_setting(RETRIES_KEY, root, with_default=True) if defects else 0
+    except lib.RolesError as e:
+        write_return_witness("%s %s: %s is unread, so a failed return is not sent back: %s"
+                             % (slot, agent_id, RETRIES_KEY, e))
+        retries = 0
+    if not isinstance(retries, int) or isinstance(retries, bool) or retries < 0:
+        write_return_witness("%s reads %r, no retry count, so a failed return is not sent back"
+                             % (RETRIES_KEY, retries))
+        retries = 0
+    path = common_git_dir(root) / RETURN_CHECK_DIR / ("%s.json" % agent_id)
+    attempts = read_return_record(path)
+    block = bool(defects) and attempts < retries
+    attempts += 1 if block else 0
+    write_return_record(path, attempts, defects)
+    template = roles[slot]["keys"].get("return", "")
+    if block:
+        reason = ("The return check refused this reply: it does not match the `return` template of %s, `%s`. "
+                  "%d defect(s): %s. Return ONE corrected ```json block holding every required field of that "
+                  "template, each value of its type, a closed set's value as the template spells it, and no "
+                  "field it does not name. This is send-back %d of %d (%s)."
+                  % (slot, template, len(defects), "; ".join(defects), attempts, retries, RETRIES_KEY))
+        sys.stdout.buffer.write((json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False)
+                                 + "\n").encode("utf-8"))
+    elif defects:
+        write_return_witness("%s %s still fails its template after %d of %d send-backs (%s), left for the "
+                             "driver to route: %s — the record is %s"
+                             % (slot, agent_id, attempts, retries, RETRIES_KEY, "; ".join(defects),
+                                path.as_posix()))
+    return 0
+
+
+def check_return_file(root, slot, path):
+    """`check-return-file`'s defect lines for the return in the file `path`, read from `root` when relative
+    (TOOL-dBoundRoles-12 S2, S3): each line `lib.check_return(slot, text, root, work_order)` gives, `work_order`
+    the pair a well-formed `answers` value names and else None, then the answered work order's, as the module
+    doc states; `[]` for a return passing both. With them the text graded, None where the file does not read,
+    so a caller reads the same bytes: `(defects, text)`. RolesError on a slot the catalogue lacks or a role
+    file that does not parse."""
+    root = pathlib.Path(root)
+    roles = lib.load_roles(KIT_DIR)
+    if slot not in roles:
+        raise lib.RolesError("no role '%s' in the catalogue; its slots are %s" % (slot, ", ".join(roles)))
+    template = lib.parse_return_template(roles[slot]["keys"].get("return"))
+    p = pathlib.Path(path)
+    p = p if p.is_absolute() else root / p
+    try:
+        text = p.read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError) as e:
+        return ["return object — %s cannot be read as UTF-8: %s"
+                % (p.as_posix(), getattr(e, "strerror", None) or e)], None
+    # the `answers` field is read off the same return object `check_return` grades, whichever shape it took; a
+    # well-formed one is the work order `check_return` is handed, so a JSON return may carry it beside the template
+    obj, _why = lib.extract_return_object(text, [t for t in template if t[0] != "answers"]
+                                          + [("answers", "text", True)])
+    said = obj.get("answers") if isinstance(obj, dict) else None
+    m = lib.ANSWERS_VALUE_RE.fullmatch(said) if isinstance(said, str) else None
+    defects = lib.check_return(slot, text, root, (m.group("path"), m.group("task_sha")) if m else None)
+    if said is None:
+        return defects + ["answers — the return names no work order it answers, so no %s work order stands "
+                          "behind it; the agent answers the marker's path and task-sha of the work order it "
+                          "was handed" % slot], text
+    rel, _order, marker, why = lib.read_answered_work_order(root, said)
+    if why:
+        return defects + [why], text
+    if marker.group("role") != slot:
+        return defects + ["answers — the return answers a %s work order, %s, not a %s one"
+                          % (marker.group("role"), rel, slot)], text
+    return defects, text
+
+
+def print_refusal_route(root, path, budget_spent=False):
+    """`route-refusal`'s exit status (TOOL-dBoundRoles-26 S4), as the module doc states: the refused return in
+    the file `path`, read from `root` when relative, routed by `lib.resolve_refusal_route` and printed as one
+    `refusal — <actor> · route <route> · re-offer <bounded|never>` line and its trailing fields; its role and
+    build the marker's of the work order its `answers` names, `lib.read_answered_work_order`'s, else `-`. A
+    return that does not read, is no refusal or fails `lib.check_refusal_arm` prints one line per defect and
+    exits 1; a refusal of the reader the route asks, the owner-question reader's, raises RolesError."""
+    arm = lib.load_refusal_arm()
+    p = pathlib.Path(path)
+    p = p if p.is_absolute() else root / p
+    try:
+        text = p.read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError) as e:
+        print("return object — %s cannot be read as UTF-8: %s" % (p.as_posix(), getattr(e, "strerror", None) or e))
+        return 1
+    obj, why = lib.extract_return_object(text, [("outcome", (arm["outcome"],), False), ("answers", "text", True)]
+                                         + [(f, "text", False) for f in arm["fields"]])
+    if obj is None or obj.get("outcome") != arm["outcome"]:
+        print("outcome — %s" % (why if obj is None else "%s is not %s, so the return is no refusal to route"
+                                % (json.dumps(obj.get("outcome"), ensure_ascii=False)[:80], arm["outcome"])))
+        return 1
+    defects = lib.check_refusal_arm(obj, arm)
+    if defects:
+        sys.stdout.buffer.write(("\n".join(defects) + "\n").encode("utf-8"))
+        return 1
+    marker = lib.read_answered_work_order(root, obj["answers"])[2] if obj.get("answers") is not None else None
+    route = lib.resolve_refusal_route(obj, marker.group("role") if marker else "-",
+                                      marker.group("build") if marker else "-", root, budget_spent)
+    line = "refusal — %s · route %s · re-offer %s" % (route["actor"], route["route"], route["reoffer"])
+    sys.stdout.buffer.write(("".join([line] + [" · " + f for f in route["fields"]]) + "\n").encode("utf-8"))
+    return 0
 
 
 def load_run_journal(path):
@@ -1336,23 +2245,23 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         cache_dir = None
     calls, notified, bad = load_session_calls(session, cache_dir)
     notes = ["%s: %d line(s) did not parse as JSON and were skipped" % (session.as_posix(), bad)] if bad else []
-    sdir = session.with_name(session.name[:-len(".jsonl")] if session.name.endswith(".jsonl") else session.stem)
+    sdir = derive_session_dir(session)
 
     def resolve_repo_path(value, need_file):
         p = pathlib.Path(os.path.normpath(root / value)) if isinstance(value, str) and value else None
         ok = p is not None and root in p.parents and (p.is_file() or not need_file)
         return p.relative_to(root).as_posix() if ok else None
 
-    def read_transcript(folder, aid):  # an agent id reaches a path only in PATH_ID_RE's shape
-        if PATH_ID_RE.match(aid):
-            return load_agent_transcript(folder / ("agent-%s.jsonl" % aid))
-        return dict(dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens")), files=set())
+    def load_resolved(aid, run=None):  # TOOL-dBoundRoles-43 S56: the module's one resolver, then the one walk
+        p = resolve_agent_transcript(sdir, aid, run)
+        return load_agent_transcript(p) if p is not None else dict(
+            dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last")), files=set())
 
     agents = []  # (agent id, transcript, role fallback, unit, prompt path, model fallback, returned, outcome)
     if handoff_arg is not None:
         hpath = pathlib.Path(os.path.normpath(root / handoff_arg))
         hrel = hpath.relative_to(root).as_posix() if root in hpath.parents else hpath.as_posix()
-        marker = MARKER_RE.search(lib.load_text(hpath))
+        marker = lib.extract_unfenced_marker(lib.load_text(hpath))
         if not marker:
             raise lib.RolesError("%s carries no gov:handoff marker line, so no Agent call can be matched to "
                                  "it" % hrel)
@@ -1362,17 +2271,17 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         if not hits:
             raise lib.RolesError("no Agent call in %s opens its prompt with the marker line of %s and has a "
                                  "result naming its agent" % (session.as_posix(), hrel))
-        build, run = marker.group(2), "direct"
+        build, run = marker.group("build"), "direct"
         for c in hits:
             aid = c["result"]["agentId"]
-            tr = read_transcript(sdir / "subagents", aid)
-            unit = marker.group(3) if marker.group(3) != "-" else tr["description"]
+            tr = load_resolved(aid)
+            unit = marker.group("unit") if marker.group("unit") != "-" else tr["description"]
             returned = c["id"] in notified or c["result"].get("status") == "completed"
-            agents.append((aid, tr, marker.group(1), unit, (hpath.name, marker.group(4)),
+            agents.append((aid, tr, marker.group("role"), unit, (hpath.name, marker.group("path")),
                            c["result"].get("resolvedModel"), returned,
                            render_outcome(False, notified.get(c["id"]), None, tr["files"])))
     else:
-        journal = sdir / "subagents" / "workflows" / run_id / "journal.jsonl"
+        journal = resolve_agent_transcript(sdir, "-", run_id).with_name("journal.jsonl")
         if not journal.is_file():
             raise lib.RolesError("run %s has no journal: %s is absent" % (run_id, journal.as_posix()))
         started = load_run_journal(journal)
@@ -1403,7 +2312,7 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
             notes.append("run %s has started no agent yet" % run_id)
         run = run_id
         for e in started:
-            tr = read_transcript(sdir / "subagents" / "workflows" / run_id, e["id"])
+            tr = load_resolved(e["id"], run_id)
             unit = extract_label_unit(e["label"]) or e["label"] or tr["description"]
             agents.append((e["id"], tr, None, unit, (prompt.rsplit("/", 1)[-1], prompt) if prompt else (None, None),
                            None, e["returned"], render_outcome(e["failed"], None, e["result"], tr["files"])))
@@ -1450,15 +2359,23 @@ def main(argv):
     r.add_argument("--role", required=True)
     r.add_argument("--build", required=True)
     r.add_argument("--unit")
+    r.add_argument("--item")
+    r.add_argument("--allowance", action="append", default=[])
     r.add_argument("--card")
     r.add_argument("--input", action="append", default=[])
     r.add_argument("--upstream")
+    r.add_argument("--for", dest="for_role")
+    r.add_argument("--framed-by")
     r.add_argument("--read", action="append", default=[])
     dest = r.add_mutually_exclusive_group()
     dest.add_argument("--out")
     dest.add_argument("--stdout", action="store_true")
     dest.add_argument("--stand-in", action="store_true")
     r.add_argument("--part", choices=("full", "task"), default="full")
+    fa = sub.add_parser("facts")
+    fa.add_argument("--build", required=True)
+    fa.add_argument("--unit")
+    fa.add_argument("--input", action="append", default=[])
     sub.add_parser("harness-args").add_argument("harness")
     se = sub.add_parser("stage-efforts")
     se.add_argument("workflow")
@@ -1472,27 +2389,60 @@ def main(argv):
     sel.add_argument("--run")
     ag.add_argument("--session")
     ag.add_argument("--write", action="store_true")
+    sub.add_parser("check-return")
+    cf = sub.add_parser("check-return-file")
+    cf.add_argument("--role", required=True)
+    cf.add_argument("--file", required=True)
+    cf.add_argument("--object", action="store_true")
+    oq = sub.add_parser("owner-question")
+    oq.add_argument("--kind", required=True)
+    oq.add_argument("--attended", action="store_true")
+    rr = sub.add_parser("route-refusal")
+    rr.add_argument("--return", dest="return_file", required=True)
+    rr.add_argument("--budget-spent", action="store_true")
+    ar = sub.add_parser("agent-return")
+    ar.add_argument("--agent", required=True)
+    ar.add_argument("--session")
     a = ap.parse_args(argv)
+    if a.verb == "check-return":
+        # TOOL-dBoundRoles-5 S5 - a broken return check never blocks a stop: every failure exits 0.
+        try:
+            return run_return_check(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
+        except Exception as e:  # noqa: BLE001 - the fail-open boundary of a stop hook
+            print("check-return: the check failed and the stop goes ahead: %s: %s" % (type(e).__name__, e),
+                  file=sys.stderr)
+            return 0
     if a.verb == "agents" and a.run is not None and not PATH_ID_RE.match(a.run):
         ap.error("--run '%s' is not a run id of letters, digits, '_' and '-'" % a.run)
     if getattr(a, "model", None) is not None and not a.model.strip():
         ap.error("--model is empty: name the model id in use, or leave the flag off for the default levels")
     if a.verb in ("harness-args", "stage-efforts", "role-efforts"):
         try:
+            # the repository whose policy keys the levels read first (TOOL-dBoundRoles-21 S7) and whose
+            # composition every verb reads (TOOL-dBoundRoles-20): the working directory's toplevel, else the
+            # directory itself, where the reader refuses by name
+            g = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, encoding="utf-8")
+            root = pathlib.Path(g.stdout.strip() if g.returncode == 0 and g.stdout.strip() else os.getcwd())
             if a.verb == "harness-args":
-                print_harness_args(a.harness)
-            elif a.verb == "stage-efforts":
-                print_stage_efforts(a.workflow, a.model)
+                print_harness_args(a.harness, root)
+                return 0
+            if a.verb == "stage-efforts":
+                print_stage_efforts(a.workflow, a.model, root)
             else:
-                print_role_efforts(a.model)
+                print_role_efforts(a.model, root)
             return 0
         except lib.RolesError as e:
             print("handoff: %s" % e, file=sys.stderr)
             return 1
     inputs = {}
-    if a.verb == "render":
+    if a.verb == "facts" and not a.input:
+        ap.error("facts: name at least one --input <name>=<value>")
+    if a.verb in ("render", "facts"):
         for item in a.input:
             name, eq, value = item.partition("=")
+            if name in RENDER_FILLED_INPUTS:   # TOOL-dBoundRoles-43 S45: only `render --for <role>` fills it
+                ap.error("--input %s: input:%s is filled only by render --for <role>, from that role's resolved "
+                         "work order, so no --input supplies it" % (item[:80], name))
             if not eq or name not in INPUT_NAMES or name in inputs:
                 ap.error("--input %s: the name must be one of %s, given once as <name>=<value>; '%s' is not"
                          % (item, ", ".join(INPUT_NAMES), name))
@@ -1516,13 +2466,50 @@ def main(argv):
         ok, lines = check_handoff(root, a.file)
         sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))
         return 0 if ok else 1
+    if a.verb == "check-return-file":
+        try:
+            lines, text = check_return_file(root, a.role, a.file)
+            # TOOL-dBoundRoles-89 S3: an empty template names no field, so only a JSON return reads as an object
+            obj = lib.extract_return_object(text, [])[0] if a.object and not lines else None
+            shown = "\n".join(lines) if obj is None else json.dumps(obj, ensure_ascii=False)
+            shown = (shown + "\n").encode("utf-8") if shown else b""
+        except (lib.RolesError, UnicodeEncodeError) as e:
+            print("\n".join("handoff: " + ln for ln in str(e).split("\n")), file=sys.stderr)
+            return 2
+        sys.stdout.buffer.write(shown)
+        return 1 if lines else 0
+    if a.verb == "agent-return":
+        # TOOL-dBoundRoles-43 S56: one agent's last text and type, for a caller binding a file to the agent
+        try:
+            print_agent_return(root, a.session, a.agent)
+        except lib.RolesError as e:
+            print("handoff: %s" % e, file=sys.stderr)
+            return 1
+        return 0
+    if a.verb == "owner-question":
+        # TOOL-dBoundRoles-11 S5: the shell door of `resolve_owner_question`, printing its answer and
+        # holding no rule of its own; a refusal, an unknown kind included, exits 2 naming it.
+        try:
+            print(lib.resolve_owner_question(a.kind, a.attended, root))
+        except lib.RolesError as e:
+            print("handoff: owner-question: %s" % e, file=sys.stderr)
+            return 2
+        return 0
+    if a.verb == "route-refusal":
+        # TOOL-dBoundRoles-26 S4: the driver's door of `resolve_refusal_route`; a refusal of a reader it asks,
+        # the arm's table or the owner-question reader, exits 2 naming it.
+        try:
+            return print_refusal_route(root, a.return_file, a.budget_spent)
+        except lib.RolesError as e:
+            print("handoff: route-refusal: %s" % e, file=sys.stderr)
+            return 2
     conf = root / ".memory-tree.conf"
     memory_root = lib.read_conf_key(conf, "MEMORY_ROOT") if conf.is_file() else None
     try:
         if not memory_root:
             raise lib.RolesError("%s declares no MEMORY_ROOT, or is absent" % conf.as_posix())
         # the roster reads no charter: on a first install the playbook render writes it
-        charter_path = None if a.verb == "roster" else lib.resolve_charter_path(root)
+        charter_path = None if a.verb in ("roster", "facts") else lib.resolve_charter_path(root)
     except lib.RolesError as e:
         print("handoff: %s" % e, file=sys.stderr)
         return 2
@@ -1544,11 +2531,27 @@ def main(argv):
         if a.verb == "roster":
             print_roster(memory_root)
             return 0
-        roles = lib.load_roles(KIT_DIR)
+        if a.verb == "facts":
+            print_input_facts(root, memory_root, a.build, inputs)
+            return 0
+        roles = load_composition(root)[0]
         if a.role not in roles:
             raise lib.RolesError("no role '%s' in the catalogue; its slots are %s" % (a.role, ", ".join(roles)))
+        if roles[a.role].get("origin", "gov") != "gov":   # TOOL-dBoundRoles-20: a repository row has no body
+            raise lib.RolesError("role '%s' is a %s row of %s and carries no body, so no handoff renders for it"
+                                 % (a.role, roles[a.role]["origin"], lib.OVERLAY_FILE))
         keys = roles[a.role]["keys"]
-        read = {x.strip().rstrip("?") for x in keys.get("reads", "").split(",")}
+        read = {lib.parse_read_key(x)[0] for x in keys.get("reads", "").split(",") if x.strip()}
+        # TOOL-dBoundRoles-4 S1: `--for` names the role whose work order fills `input:work-order`, so the inputs
+        # and the rows file that role reads are admitted beside this role's own
+        if a.for_role is not None:
+            if WORK_ORDER_KEY not in read:
+                ap.error("--for: %s is a key %s does not read" % (WORK_ORDER_KEY, a.role))
+            if a.for_role not in roles:
+                raise lib.RolesError("--for %s: no role '%s' in the catalogue; its slots are %s"
+                                     % (a.for_role, a.for_role, ", ".join(roles)))
+            read |= {lib.parse_read_key(x)[0] for x in roles[a.for_role]["keys"].get("reads", "").split(",")
+                     if x.strip()}
         for name in inputs:
             if name not in ("prompt", CODE_INPUT) and "input:" + name not in read:
                 ap.error("input:%s is a key %s does not read" % (name, a.role))
@@ -1560,6 +2563,10 @@ def main(argv):
             ap.error("--out %s is not under %s, the only folder the spawn guard admits a marker in"
                      % (a.out, prompts.relative_to(root).as_posix()))
         if a.stand_in:
+            # TOOL-dBoundRoles-10 S4 - roles.no-spawn is read, and its refusal made, before the waiver check.
+            refusal = check_no_spawn(root)
+            if refusal:
+                raise lib.RolesError(refusal)
             waivers, bad = lib.load_stand_in_waivers(root, memory_root, roles)
             if (a.build, a.role) not in waivers:
                 raise lib.RolesError("\n".join([
@@ -1570,7 +2577,9 @@ def main(argv):
         notes = []
         path, text, task_part = render_handoff(root, memory_root, charter_path, a.role, keys, a.build,
                                                a.unit, a.card, inputs, out, notes,
-                                               lib.STAND_IN_TAIL if a.stand_in else "", a.upstream, a.read)
+                                               lib.STAND_IN_TAIL if a.stand_in else "", a.upstream, item=a.item,
+                                               allowance=a.allowance, for_role=a.for_role, framed_by=a.framed_by,
+                                               memory_reads=a.read)
         for line in notes:
             print("handoff: note — %s" % line, file=sys.stderr)
         if not a.stand_in:

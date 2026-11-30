@@ -12,6 +12,9 @@ THE SCHEMA. `read_kind_schema` finds a kind's schema through `pins.read_row_kind
 `name` and `shape` (`set` or `scalar`). PLAY-dOrderedCharter-36 adds each field's `ref`, `fixed-by` and
 `widens` and the `[[fixed-row]]` table, refusing an unknown key, a typed `class`, both class keys on one
 field, a field whose `widens` declares no direction and every `fixed-by` source `check_fixed_sources` reds.
+A scalar's `widens` is an order of values or a word of `row_checks.SCALAR_DIRECTIONS`: `rises-only`
+(TOOL-dBoundRoles-82) lets a patch raise the field's number and never lower it, and `changes`
+(TOOL-dBoundRoles-84) reads every value other than gov's as widening.
 
 THE COMPOSITION. `derive_row_composition` runs `check_row_owners` (a tag holding `adopter` at the kind's
 owner seat is the repository's: legal only on an overlay row, and an overlay row needs it), then:
@@ -27,19 +30,29 @@ and its reds refuse before a `refuse` hold. It returns data and writes nothing.
 
 ONE KIND AT HEAD (TOOL-dDeclaredLoop-24). `derive_kind_composition(root, kind, exclude, records)` is the one
 per-kind body: the schema, gov's rows read at HEAD from the kind's namespace `source` through memory-tree's
-`tree_lib.read_blobs_at`, the overlay's rows, the tag-valued policy where an exclusion is set, and
-`derive_row_composition` under the stale mode `order`. It answers None, before any read grades, where the
+`tree_lib.read_blobs_at`, the overlay's rows, the tag-valued policy and the leg manifest's names
+(`read_leg_names`, TOOL-dBoundRoles-83) where an exclusion is set, and `derive_row_composition` under the
+stale mode `order`. It answers None, before any read grades, where the
 schema file is absent from `root`, so a target without the kit that ships it composes no row of the kind,
 and where HEAD is unborn or holds no blob at the `source`, so a first install's render, its rows staged and
 not committed, composes none either. `render_playbook.read_kind_rows` calls it per kind.
+
+THE SOURCE'S FORM (TOOL-dBoundRoles-81). `read_kind_source` reads a `source` holding no `*` or `?` as one
+blob and a glob as every blob HEAD holds one segment under its directory that it matches, a glob matching
+none unarmed. A namespace row may name `rows`, a `<module>:<function>` reader loaded as the tag index loads
+an extractor and called `(kind, path, text)` once per blob for that blob's rows: `role` names the tag
+index's `read_roles_rows`, the roles kit's `check_roles.py --print-rows` by subprocess, which turns a role
+file's front matter and a `[[workflow]]` entry into rows tagged from their names. A row with no `rows` key
+reads its blob's `[[<kind>]]` tables as before. A reader answering None leaves the kind unarmed naming it,
+and one refusing a blob refuses the composition naming the blob's path.
 
     python overlay_rows.py compose --kind <kind> [--rows -]
 
 composes the repository at the working directory and prints one JSON object: `rows`, `states`, `held`,
 `stale`, `operations` (the row checks' classified patch operations) and `pins`, each gov row's eight-hex
 pin over its canonical form. Exit 0; 1 with each red line of a refusal; 2 naming `unarmed` and the path
-where the kind is not registered with a schema, its schema file is absent, or HEAD holds no blob at its
-`source`, and on a usage error. `--rows -` reads a JSON array of rows on standard input, the rows the
+where the kind is not registered with a schema, its schema file is absent, HEAD holds no blob at its
+`source` or none its glob matches, or its reader answers None, and on a usage error. `--rows -` reads a JSON array of rows on standard input, the rows the
 scenarios a build was placed under activate (TOOL-dDeclaredLoop-27): each joins after the overlay's own
 rows as the repository's, keeping its `source`, and meets every refusal an overlay row meets; a row that
 is no object or types `origin` is refused, exit 1. Any other `--rows` value is a usage error. One more
@@ -50,6 +63,7 @@ name `instructions.exclude`.
 """
 from __future__ import annotations
 
+import fnmatch
 import json
 import os
 import pathlib
@@ -105,8 +119,10 @@ def check_schema_sources(where, sources, root) -> list:
 
 def read_field_decl(where, shape, field, root) -> tuple:
     """PLAY-dOrderedCharter-36 S1, S2, S5: `(decl, reds)`, the field's `ref`, `fixed-by` and `widens`. A
-    `ref` outside the three roles, both class keys, a set's `widens` not `add` or `remove`, a scalar's not
-    an order of two or more distinct values, and every `fixed-by` red refuse, naming `where`."""
+    `ref` outside the three roles, both class keys, a set's `widens` not `add` or `remove`, a scalar's
+    neither an order of two or more distinct values nor a word of `row_checks.SCALAR_DIRECTIONS`
+    (`rises-only`, TOOL-dBoundRoles-82; `changes`, TOOL-dBoundRoles-84), and every `fixed-by` red refuse,
+    naming `where`."""
     ref, by, widens = field.get("ref"), field.get("fixed-by"), field.get("widens")
     reds = check_schema_keys(where, field, FIELD_KEYS)
     if ref is not None and ref not in rc.REF_ROLES:
@@ -115,10 +131,10 @@ def read_field_decl(where, shape, field, root) -> tuple:
         reds.append(f"{where} · declares both `fixed-by` and `widens`, two answers to its class · remedy: keep one")
     elif widens is not None and shape == "set" and widens not in PATCH_KEYS:
         reds.append(f"{where} · widens {widens!r} declares no direction: a set widens by add or remove")
-    elif widens is not None and shape == "scalar" and (not isinstance(widens, list) or len(widens) < 2
-                                                       or len({json.dumps(v) for v in widens}) != len(widens)):
+    elif widens is not None and shape == "scalar" and widens not in rc.SCALAR_DIRECTIONS and (
+            not isinstance(widens, list) or len(widens) < 2 or len({json.dumps(v) for v in widens}) != len(widens)):
         reds.append(f"{where} · widens {widens!r} declares no direction: a scalar widens along an order of at "
-                    f"least two distinct values")
+                    f"least two distinct values, or by one of {', '.join(rc.SCALAR_DIRECTIONS)}")
     elif by is not None:
         reds += check_schema_sources(where, by, root)
     return {"ref": ref, "fixed-by": by, "widens": widens}, reds
@@ -256,11 +272,13 @@ def set_row_patch(schema, gov_row, patch) -> tuple:
     return out, None
 
 
-def derive_row_composition(kind, schema, gov_rows, overlay_rows, exclude, stale_mode, records, policy) -> tuple:
+def derive_row_composition(kind, schema, gov_rows, overlay_rows, exclude, stale_mode, records, policy,
+                           legs=None) -> tuple:
     """`(rows, states, held, stale, orders, checks)` of `kind`: the composed rows, `{gov tag: state}` from
     STATES, the held patches' lines, the stale edges' lines, `[{kind, path, body}]` per order, and
     `row_checks.check_rows`'s `checks` over the edges and the composed rows, `policy` the tag-valued policy
-    keys' members its caller read once (PLAY-dOrderedCharter-36). One OverlayRefused names every refusal,
+    keys' members its caller read once (PLAY-dOrderedCharter-36) and `legs` the leg names `read_leg_names`
+    read, handed to the exclusion walk (TOOL-dBoundRoles-83). One OverlayRefused names every refusal,
     every red of the row checks, and every stale edge under `refuse`."""
     if stale_mode not in pins.STALE_MODES:
         check_reds([f"{SAY}: red · instructions.stale {stale_mode!r} is none of {', '.join(pins.STALE_MODES)}"])
@@ -347,7 +365,7 @@ def derive_row_composition(kind, schema, gov_rows, overlay_rows, exclude, stale_
                                    + (f"The patch is held: {why}.\n\n" if why else "The patch is applied over gov's "
                                       "new row.\n\n") + "Re-pin it with instructions.edit once it reads right.\n"})
     composed = list(rows.values()) + own
-    reds, checks = rc.check_rows(schema, entries, composed, exclude, policy)
+    reds, checks = rc.check_rows(schema, entries, composed, exclude, policy, legs=legs)
     check_reds(reds)
     if stale_mode == "refuse" and stale:
         check_reds([f"{SAY}: red · instructions.stale = refuse · the update is held until instructions.edit re-pins:",
@@ -355,48 +373,105 @@ def derive_row_composition(kind, schema, gov_rows, overlay_rows, exclude, stale_
     return composed, states, held, stale, orders, checks
 
 
+def read_source_paths(root, source_rel) -> list:
+    """TOOL-dBoundRoles-81 S3: the tree paths a namespace `source` names at HEAD under `root`: itself, or,
+    where it carries `*` or `?`, every path HEAD holds that its last segment matches one segment deep under
+    its directory, as `tag_index.extract_role` matches a role file, sorted; empty where the glob matches none."""
+    if not any(c in source_rel for c in "*?"):
+        return [source_rel]
+    folder, _, glob = source_rel.rpartition("/")
+    listed = iu.run_git(root, "ls-tree", "-r", "--name-only", "-z", "HEAD", "--", folder or ".").split("\0")
+    names = [(p, p[len(folder) + 1:] if folder else p) for p in listed if p]
+    return sorted(p for p, name in names if "/" not in name and fnmatch.fnmatchcase(name, glob)
+                  and (not folder or p.startswith(folder + "/")))
+
+
 def read_kind_source(root, kind) -> tuple:
-    """`(schema path, source path, gov rows)` of the registered `kind` under `root`, both paths tree-relative:
-    gov's rows read at HEAD from the namespace row's `source`, each carrying `origin` and `source`; None for
-    the rows where the schema file is absent from `root`, or HEAD is unborn or holds no blob at the `source`.
-    A namespace row naming no `source` reads no gov row. OverlayRefused where the kind is not registered."""
-    from tag_index import resolve_prefix_token
+    """`(schema path, source path, gov rows, why)` of the registered `kind` under `root`, both paths
+    tree-relative: gov's rows read at HEAD from the namespace row's `source`, each carrying `origin`; None
+    for the rows, `why` naming the cause, where the schema file is absent from `root`, HEAD is unborn or
+    holds no blob at the `source`, or the row's reader answers None. A namespace row naming no `source`
+    reads no gov row. TOOL-dBoundRoles-81: a `source` carrying `*` or `?` names every blob
+    `read_source_paths` finds, a glob matching none unarmed; a row naming `rows`, a `<module>:<function>`
+    loaded as `tag_index.load_extractors` loads an extractor, has it called `(kind, path, text)` once per
+    blob for that blob's rows, its TagError refusing; a row read through a reader or a glob carries
+    `source` its blob's path, a plain TOML source's row the namespace row's `source` as it is spelled.
+    OverlayRefused where the kind is not registered, or a reader does not load or refuses a blob."""
+    from tag_index import TagError, load_extractors, resolve_prefix_token
     row = next((r for r in pins.read_row_kinds(root) if r.get("tag") == f"kind.{kind}"), None)
     if row is None:
         check_reds([f"{SAY}: red · kind {kind} · the kinds register lists no such kind with a `schema`"])
     prefix = iu.derive_kit_prefix()
     schema_rel = resolve_prefix_token(row["schema"], prefix)
-    names = tomllib.loads(iu.derive_kit_file(root, "namespaces.toml").read_text(encoding="utf-8"))
-    source = next((r.get("source") for r in names.get("namespace") or [] if r.get("ns") == kind), None)
+    registry = iu.derive_kit_file(root, "namespaces.toml")
+    names = tomllib.loads(registry.read_text(encoding="utf-8"))
+    ns = next((r for r in names.get("namespace") or [] if r.get("ns") == kind), {})
+    source, reader = ns.get("source"), ns.get("rows")
     source_rel = resolve_prefix_token(source, prefix) if source else ""
     if not (pathlib.Path(root) / schema_rel).is_file():
-        return schema_rel, source_rel, None
+        return schema_rel, source_rel, None, f"{schema_rel}, its schema, is absent"
     if not source:
-        return schema_rel, source_rel, []
+        return schema_rel, source_rel, [], None
+    absent = f"HEAD holds no {source_rel}, its namespace source"
     if not ov.check_born(root):
-        return schema_rel, source_rel, None
+        return schema_rel, source_rel, None, absent
+    paths = read_source_paths(root, source_rel)
     iu.load_memory_tree_path()
     from tree_lib import read_blobs_at
-    text = read_blobs_at(root, [("HEAD", source_rel)])[("HEAD", source_rel)]
-    if text is None:
-        return schema_rel, source_rel, None
-    return schema_rel, source_rel, [{**r, "origin": kind, "source": source} for r in tomllib.loads(text).get(kind, [])]
+    texts = read_blobs_at(root, [("HEAD", p) for p in paths])
+    if not paths or any(texts[("HEAD", p)] is None for p in paths):
+        return schema_rel, source_rel, None, absent
+    if reader is None and paths == [source_rel]:
+        text = texts[("HEAD", source_rel)]
+        return schema_rel, source_rel, [{**r, "origin": kind, "source": source}
+                                        for r in tomllib.loads(text).get(kind, [])], None
+    try:
+        read = load_extractors([{"extractor": reader}], registry.parent)[reader] if reader else None
+        rows = []
+        for p in paths:
+            got = read(kind, p, texts[("HEAD", p)]) if read else tomllib.loads(texts[("HEAD", p)]).get(kind, [])
+            if got is None:
+                return schema_rel, source_rel, None, f"its namespace reader {reader} cannot read {p}"
+            rows += [{**r, "origin": kind, "source": p} for r in got]
+    except TagError as exc:
+        check_reds([f"{SAY}: red · kind {kind} · namespace reader {reader} · {exc}"])
+    return schema_rel, source_rel, rows, None
+
+
+def read_leg_names(root) -> dict:
+    """TOOL-dBoundRoles-83 S3: `{name: tag}` of every row of the leg manifest, `{prefix}/gate-legs.json`,
+    at HEAD under `root` carrying a string `name` and a string `tag`, read as `read_kind_source` reads a
+    source; empty where HEAD is unborn, holds no manifest, or holds one that does not parse as a list."""
+    from tag_index import resolve_prefix_token
+    if not ov.check_born(root):
+        return {}
+    rel = resolve_prefix_token("{prefix}/gate-legs.json", iu.derive_kit_prefix())
+    iu.load_memory_tree_path()
+    from tree_lib import read_blobs_at
+    text = read_blobs_at(root, [("HEAD", rel)])[("HEAD", rel)]
+    try:
+        doc = json.loads(text) if text is not None else []
+    except ValueError:
+        return {}
+    return {r["name"]: r["tag"] for r in (doc if isinstance(doc, list) else [])
+            if isinstance(r, dict) and isinstance(r.get("name"), str) and isinstance(r.get("tag"), str)}
 
 
 def derive_kind_composition(root, kind, exclude, records, extra=None):
     """What `derive_row_composition` returns for `kind` composed at HEAD under `root`, or None where the
     kind's schema file is absent from `root`, or HEAD is unborn or holds no blob at its namespace `source`
-    (TOOL-dDeclaredLoop-24 S3, section 8 F9). The overlay and the exclusions are read at HEAD as well.
+    (TOOL-dDeclaredLoop-24 S3, section 8 F9), or its namespace reader answers None (TOOL-dBoundRoles-81). The overlay and the exclusions are read at HEAD as well.
     `extra`, rows a placed scenario activates, joins after the overlay's own rows and meets every refusal
     an overlay row meets (TOOL-dDeclaredLoop-27 S6)."""
     from policy_value import read_tag_policy
-    _schema_rel, _source_rel, gov = read_kind_source(root, kind)
+    _schema_rel, _source_rel, gov, _why = read_kind_source(root, kind)
     if gov is None:
         return None
     schema = read_kind_schema(root, kind)
     policy = read_tag_policy(root, "HEAD") if exclude else {}
+    legs = read_leg_names(root) if exclude else {}
     return derive_row_composition(kind, schema, gov, read_overlay_rows(root).get(kind, []) + list(extra or []),
-                                  exclude, "order", records, policy)
+                                  exclude, "order", records, policy, legs=legs)
 
 
 def read_extra_rows(text) -> tuple:
@@ -433,11 +508,9 @@ def run_compose(argv) -> int:
             print(f"{SAY}: unarmed · kind {kind} · {iu.derive_kit_file(root, 'kinds.toml').relative_to(root).as_posix()} "
                   f"lists no such kind with a `schema`")
             return 2
-        schema_rel, source_rel, gov = read_kind_source(root, kind)
+        _schema_rel, _source_rel, gov, why = read_kind_source(root, kind)
         if gov is None:
-            absent = not (root / schema_rel).is_file()
-            print(f"{SAY}: unarmed · kind {kind} · " + (f"{schema_rel}, its schema, is absent" if absent else
-                                                       f"HEAD holds no {source_rel}, its namespace source"))
+            print(f"{SAY}: unarmed · kind {kind} · {why}")
             return 2
         got = derive_kind_composition(root, kind, ov.read_excluded_tags(root) | excluded, iu.read_change_records(root),
                                       extra)

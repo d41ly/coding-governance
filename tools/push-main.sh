@@ -1286,9 +1286,12 @@ derive_carry_set() {  # R · output-file
 # THE BUILD FOLDERS IT TOUCHES DECIDE FIRST. Any `<memory-root>/builds/<slug>/` other than this
 # build's makes it that build's.
 #
-# A SUBJECT CLAIMS OWNERSHIP ONLY AT ITS HEAD: a `<verb>(<slug>):` prefix, a unit id followed by a
-# colon, or `merge: <unit id>`. An id anywhere else is a CITATION and never ownership. This used to
-# take the first id ANYWHERE in the subject, before the folders, so another build's records commit
+# A SUBJECT CLAIMS OWNERSHIP ONLY AT ITS HEAD: a `<verb>(<slug>):` prefix, a `<verb>(<unit id>):`
+# prefix, which claims the build the id names, a unit id followed by a colon, or `merge: <unit id>`.
+# The unit-id scope is read before the bare scope, whose `t` would end the script first; a scope
+# that only looks like an id, `TOOL-x-1`, has no slug in its middle and reads as itself. An id
+# anywhere else is a CITATION and never ownership. This used to take the first id ANYWHERE in the
+# subject, before the folders, so another build's records commit
 # leading with this build's id — `records(<other>): <this build's id> closes …`, an ordinary shape
 # once one build disposes another's ask — read as this build's and was published unflagged (closing
 # diff review round 1, F7). A claim naming another build is FOREIGN even when every folder it
@@ -1299,6 +1302,7 @@ resolve_commit_build() {  # sha · memory-root -> a build slug, or `unknown`
   load_slug_class || return 2
   subj=$(git log -1 --format=%s "$1" 2>/dev/null || true)
   claim=$(printf '%s\n' "$subj" | sed -nE \
+    -e "s/^[a-z][a-z-]*\\([A-Z][A-Z]+-($SLUG_CLASS)-[0-9]+\\):.*/\\1/p" -e 't' \
     -e 's/^[a-z][a-z-]*\(([A-Za-z0-9_.-]+)\):.*/\1/p' -e 't' \
     -e "s/^[A-Z][A-Z]+-($SLUG_CLASS)-[0-9]+:.*/\\1/p" -e 't' \
     -e "s/^merge: [A-Z][A-Z]+-($SLUG_CLASS)-[0-9]+( .*)?\$/\\1/p" | head -n 1)

@@ -46,7 +46,7 @@
 # below. `--preview` grades the live tree and prints violations without setting exit status, which is
 # how a candidate predicate gets run over the real tree before it is wired.
 set -u
-KIT_UNATTENDED_VERSION=1.140 # gov:kit unattended@1.140 — must match unattended.sh; check-kit-versions.sh pairs them
+KIT_UNATTENDED_VERSION=1.141 # gov:kit unattended@1.141 — must match unattended.sh; check-kit-versions.sh pairs them
 
 # The dereference pin, identical to this kit's other two readers and for the identical reason: a graft
 # file rewrites the commit GRAPH, so every ancestry answer below could be honest about a sha and wrong
@@ -334,6 +334,12 @@ if ! FORK_CUTOFF=$(read_fork_cutoff "$ROOT/.memory-tree.conf"); then
   echo "pass-order: the memory tree's FORK_ITEM_CUTOFF cannot be read as text, so the sliced classifier would grade section 8 under a cutoff the hygiene gate does not use: $FORK_CUTOFF"
   exit 2
 fi
+# TOOL-dBoundRoles-11 S3 - the classifier's fourth argument, the fork record's FORK_RECORD_CUTOFF, read by
+# the same library reader given the key's name, for the same reason: what the driver grades, this grades.
+if ! FORK_RECORD_CUTOFF=$(read_fork_cutoff "$ROOT/.memory-tree.conf" FORK_RECORD_CUTOFF); then
+  echo "pass-order: the memory tree's FORK_RECORD_CUTOFF cannot be read as text, so the sliced classifier would grade section 8's fork records under a cutoff the hygiene gate does not use: $FORK_RECORD_CUTOFF"
+  exit 2
+fi
 
 # ------------------------------------------------------------------------------- THE LIVENESS PROBE
 # A PROBE THAT CANNOT MOVE SAYS SO. The classifier must return a real token on a real spec before a
@@ -344,7 +350,7 @@ fi
 # PROBE guard — the one whose job is to say the leg graded nothing — skipped silently.
 _probe=$(GIT ls-tree -r --name-only HEAD -- "$MEMORY_ROOT/builds" 2>/dev/null | grep -E "/spec/.*\.md$" | head -1)
 if [ -n "$_probe" ]; then
-  case "$(plan_state "$_probe" "$FORK_CUTOFF")" in
+  case "$(plan_state "$_probe" "$FORK_CUTOFF" "" "$FORK_RECORD_CUTOFF")" in
     MISSING|THIN|FORKED|READY) ;;
     *) echo "pass-order: DEAD PROBE — the sliced classifier returned no known state on $_probe, so no verdict below would mean anything"; exit 2 ;;
   esac
@@ -553,7 +559,7 @@ if init_hs pass-order "$HERE/${BASH_SOURCE[0]##*/}" "$_LIB_DIR/lib-unattended.sh
   [[ $L =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || L=""
   # THE KEYS' FIELDS ARE TAB-FRAMED, and a body is space-separated cells, so a value holding a tab, a
   # newline or a backslash, or a space where its grammar has none, is never looked up or stored.
-  case "$MEMORY_ROOT$FORK_CUTOFF" in *[[:space:]\\]*) PO_ON=0 ;; esac
+  case "$MEMORY_ROOT$FORK_CUTOFF$FORK_RECORD_CUTOFF" in *[[:space:]\\]*) PO_ON=0 ;; esac
   case "$GENERATED_INDEXES$SHARED_RECORDS" in *[$'\t\n\r\\']*) PO_ON=0 ;; esac
   if [ "$L" = "$G" ]; then
     PO_LIN=1
@@ -708,7 +714,7 @@ for readme in $(GIT ls-tree -r --name-only HEAD -- "$MEMORY_ROOT/builds" 2>/dev/
         _po_cl[_i]=$_c
       done
       _c="${_po_cl[*]}"
-      U_KEY[nu]="unit$T$id$T$bdir$T${_bk:--}$T$norun$T$HR_MODE$T$_wt$T${FORK_CUTOFF:--}"
+      U_KEY[nu]="unit$T$id$T$bdir$T${_bk:--}$T$norun$T$HR_MODE$T$_wt$T${FORK_CUTOFF:--}$T${FORK_RECORD_CUTOFF:--}"
       U_KEY[nu]+="$T$GENERATED_INDEXES$T$SHARED_RECORDS$T$PREANCHOR_CAP$T${_c:--}"
       PO_Q+="u$nu$T${U_KEY[nu]}$N"
     fi
@@ -899,7 +905,7 @@ $1" ;;
       # carries none. One directory for the whole walk also costs one spawn fewer per unit.
       tmp="$PS_DIR/${sp##*/}"
       printf '%s\n' "$blob" > "$tmp"
-      state=$(plan_state "$tmp" "$FORK_CUTOFF"); rm -f "$tmp"
+      state=$(plan_state "$tmp" "$FORK_CUTOFF" "" "$FORK_RECORD_CUTOFF"); rm -f "$tmp"
       found="$sp"; break
     done
     _po_c1=$build_c; _po_c2=$parent; _po_st=$state; _po_sp=$found

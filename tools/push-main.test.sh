@@ -727,6 +727,27 @@ outf7d=$(run_wt --carry --slug tFix 2>&1); rcf7d=$?
 [ "$rcf7d" = 0 ] && case "$outf7d" in *"${f7d:0:8} · tFix ·"*) true ;; *) false ;; esac \
   && ok "F7d control — this build's head claim citing another build's id is this build's and does not refuse" \
   || bad "F7d rc=$rcf7d $outf7d"
+# F7e — a `<verb>(<unit id>):` head claims the build the id names (TOOL-aAnsweredPark-7). Before it the
+#       scope read whole, as a build named `TOOL-tFix-1`, and this build's own unit commit refused.
+f7e=$(build_carry "feat(TOOL-tFix-1): unit-scoped work of this build" tFix)
+outf7e=$(run_wt --carry --slug tFix 2>&1); rcf7e=$?
+[ "$rcf7e" = 0 ] && case "$outf7e" in *"${f7e:0:8} · tFix ·"*) true ;; *) false ;; esac \
+  && case "$outf7e" in *FOREIGN*) false ;; *) true ;; esac \
+  && ok "F7e a head scoped by this build's unit id is this build's and does not refuse" \
+  || bad "F7e rc=$rcf7e $outf7e"
+# F7f — another build's unit id as the scope claims THAT build, so it is FOREIGN by name.
+f7f=$(build_carry "feat(TOOL-zOther-2): another build's unit scope" tFix)
+outf7f=$(run_wt --carry --slug tFix 2>&1); rcf7f=$?
+[ "$rcf7f" = 1 ] && case "$outf7f" in *"${f7f:0:8} · zOther ·"*FOREIGN*) true ;; *) false ;; esac \
+  && ok "F7f a head scoped by another build's unit id is that build's and FOREIGN" \
+  || bad "F7f rc=$rcf7f $outf7f"
+# F7g — ITS CONTROL: a scope that only looks like a unit id has no slug in its middle and reads as
+#       itself. Without it, F7e and F7f pass on a rule that strips every `FAMILY-…-n` scope.
+f7g=$(build_carry "feat(TOOL-x-1): a scope that only looks like a unit id" tFix)
+outf7g=$(run_wt --carry --slug tFix 2>&1); rcf7g=$?
+[ "$rcf7g" = 1 ] && case "$outf7g" in *"${f7g:0:8} · TOOL-x-1 ·"*FOREIGN*) true ;; *) false ;; esac \
+  && ok "F7g control — a scope whose middle is no slug reads as itself and is FOREIGN" \
+  || bad "F7g rc=$rcf7g $outf7g"
 
 # 16 — a single-parent records commit on top of T is accepted, and HEAD is what gets pushed
 build_main; build_feat

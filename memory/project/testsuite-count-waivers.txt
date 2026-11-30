@@ -6,7 +6,6 @@
 .githooks/pre-push.test.sh
 tools/check-wiring.test.sh
 tools/codebase-map/adopt-codebase-map.test.sh
-tools/hooks/agent-cap.test.sh
 tools/lib/resolve-python.test.sh
 tools/memory-tree/check-method-carriers.test.sh
 tools/memory-tree/check-verdict-epoch.test.sh

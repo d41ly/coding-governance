@@ -1,4 +1,4 @@
-<!-- gov:kit loop@1.13 -->
+<!-- gov:kit loop@1.14 -->
 # loop — the loop's definition: the gov steps, and where each workflow sits in them
 
 A governed build runs one loop: Plan, Design, Build, Test, Deploy. This kit is where that loop is
@@ -126,10 +126,11 @@ list, a comma, whitespace or a second colon is refused, naming the item and the 
 item carries a non-empty `inputs`, `allowance` and `returns`. A `role:<slot>` item's slot is a role
 file's stem under the roles kit's `agents/`, such as `gov-builder`, and `resolve_item_declaration`
 gives its absent `inputs` the role's `reads` split on commas, its absent `allowance` the role's
-`writes` and its absent `returns` the role's `returns`, naming each field's source. The catalogue is
+`writes` and its absent `returns` the role's `return`, its typed return template (TOOL-dBoundRoles-2),
+naming each field's source. The catalogue is
 `read_role_defaults(kit_dir)`: the roles kit found by `resolve_kit_dir` from this directory, its
 `roles_lib` imported inside the function and `load_roles` of that directory returned, or None and
-why. A role item's explicit field equal to its role's is refused as a copy, and its explicit
+why; handed a repository's root it returns that repository's composed roles instead. A role item's explicit field equal to its role's is refused as a copy, and its explicit
 `allowance` may only be `none`, a narrowing: the role item's write set is its role's or nothing. A
 slot the catalogue lacks prints `pending`; where the roles kit does not resolve, every role item
 prints `unarmed`. Neither is a refusal, neither is green, and both are counted. The descriptor
@@ -668,7 +669,14 @@ its directory put first on `sys.path` so its `guard` is never this kit's file of
   Flow row declares, is the presets' own. The verdict reads its rule from the landed revision:
   guard-self before the value's rule, the live run's admission before guard-self, a change record for
   every change, then `policy-file.guard`, the minimal guard run as a subprocess for every shape it
-  admits. The help page's section "Who may change the policy file" is the user's statement.
+  admits. The run's admission is the minimal guard's `check_run_mandate` over the path each step judges:
+  the list of guarded paths under every value, the policy file only where the landed `policy-file.guard`
+  is `agents-with-reason` or `agents-within-mandate`. Under `owner-only` a live run's own change to the
+  policy file is refused but for the raised cap, and the owner commits it from a terminal
+  (TOOL-dBoundRoles-95); the value is the minimal guard's `read_guard_value`, one reading for each step,
+  and a landed file that reads invalid is `owner-only` there, whatever an older revision set
+  (TOOL-dBoundRoles-96).
+  The help page's section "Who may change the policy file" is the user's statement.
 - `policy_edit.py`: the policy file's one write path, `set`, `raise` and `propose`, each write through
   the guarded write, the block `guarded_write_py` it carries inline, writing the file and its change
   record, both staged, and printing the `Gov-Policy:` trailer line.
@@ -1040,8 +1048,10 @@ for a policy key, a `[[key]]` row of its catalogue, the mirror left to the calle
 `check-hook-destinations.sh` for a hook, run with `GIT_INDEX_FILE` naming a throwaway copy of the
 caller's index holding the written files, since it grades tracked fragments only; and the roles kit's
 `check_roles.py`, through its `--write` render, for a role and a workflow, the workflow's loop row also
-graded by `loop_lib.py --check`. A role and a workflow join the two sets the roles kit closes in code,
-`BODY_CEILINGS` and `WORKFLOW_NAMES`, by one anchored insertion each. The stage kind is pending for
+graded by `loop_lib.py --check`. A role carries its `--ceiling` as its `budget` front-matter key, the byte
+ceiling of its whole static block, `## Charter` included, which the roles checker's R5 grades; a workflow
+is one entry and one loop row, the roles checker reading its names from the composed registry and from no
+closed set in code (TOOL-dBoundRoles-20 S4). The stage kind is pending for
 TOOL-dDeclaredLoop-25's repository stage. `--fixture --plant <case>` runs one of seventeen plants, each factory's instance green and a hand-made one red under the same
 gate plus the restore, in a scratch clone of the working tree the policy kit's `build_source_snapshot`
 builds, and `--selftest` runs `check-commands` and every plant over one such clone through
@@ -1092,7 +1102,8 @@ python <prefix>/loop/factories.py --selftest
 | `check_program(data, where, layers)` | `{step tag: [item tags in needs order]}` once the item rows hold as each step's program |
 | `read_layer_tags(kit_dir)` | the playbook kit's layer tags; `LookupError` where that kit does not resolve |
 | `read_items(kit_dir)` | the `[[item]]` rows in file order, once `check_loop` and `check_program` hold |
-| `read_role_defaults(kit_dir)` | `(roles, "")`, the roles kit's catalogue as its `load_roles` reads it, or `(None, why)` where that kit does not resolve or read |
+| `read_role_defaults(kit_dir, root=None)` | `(roles, "")`, the roles kit's catalogue as its `load_roles` reads it, or, with `root`, the roles composed in the repository there, or `(None, why)` where that kit does not resolve or read; `LoopError` where that composition refuses |
+| `derive_composed_declaration(row, roles, members, where)` | the object the `declaration` verb prints for one composed item row, its role actor read at the slot it names; `LoopError` for an `adopter.` actor at a slot another tag holds |
 | `resolve_item_declaration(item, roles)` | `{inputs, allowance, returns, source}` of one item row, a role item's absent fields its role's, `source` per field `item`, `role:<slot>`, `pending` or `unarmed` |
 | `check_item_declarations(items, roles, why)` | `(lines, refusals)`: one `loop: item` line per item and the count line, and a refusal per actor, missing field, copy or widened allowance |
 | `derive_item_scope(kit_dir, root, tags, units=None)` | one `loop: scope` line per item, its load set as `load_sets.py derive` lists it, or `unarmed` |
@@ -1212,6 +1223,18 @@ drive rows by `order` and pick each role's practices by its reach word.
   Exit 0, 1 on a refusal, 2 on usage or a site outside `DECLARATION_SITES`. It reads the list in this
   directory and runs no git. The unattended kit's check 53 calls it, which is why that kit requires
   this one.
+- `python loop_lib.py declaration --item <item tag> --json [--root <dir>]` prints one composed item's
+  declaration as one line of sorted JSON (TOOL-dBoundRoles-3 §8 F5, F6; TOOL-dBoundRoles-91):
+  `resolve_item_declaration`'s `inputs`, `allowance`, `returns` and `source` for the row, a role item's absent
+  fields its role's through `read_role_defaults`, beside the row's `tag`, `actor`, `step`, `outcomes` as
+  `derive_outcome_set` derives them, and `witness`. Gov's definition is checked through `read_items` first; the
+  row is then the composed one `read_composed_items` answers for the git work tree holding `--root`, the working
+  directory where absent, at its HEAD, so an item, a patch or a role of the repository's overlay counts, and gov's
+  row where the composition is unarmed. An actor `role:adopter.<name>` takes the fields of the composed role whose
+  slot is `<name>`, its `source` naming that slot. Exit 0; 1 on stderr naming the tag for an item no composed row
+  declares, or on a definition or a composition that does not hold, an `adopter.` actor at a slot another role's
+  tag holds, or a directory in no git work tree; 2 on usage. The roles kit's `handoff.py render --item` runs it as a
+  subprocess to cut one item's work order. `loop_items.py`'s `declaration-` plants show each answer.
 - `bash adopt-loop.sh --check` runs the first through the resolved python. The kit renders
   nothing, so its adopter has no `--scaffold`.
 
@@ -1231,5 +1254,6 @@ record's `Item` names a declared item, which reads `None`, or that a writer reso
 it wrote. An unknown key on a row is neither read nor refused. That a witness's `by` is true. That
 the build an actor-list row names will compute its witness. The guard does not see a change to the
 list of guarded paths alone, which the pre-commit block never hands it; a live run's own switch of the
-floor, which only its change record and the push arm witness; a pty wrapper giving an agent a
+floor where the landed `policy-file.guard` opens the policy file to it, which only its change record and
+the push arm witness; what the minimal guard's header lists as passing the run admission; a pty wrapper giving an agent a
 terminal, `--no-verify`, or that a change record's argument is true.

@@ -323,7 +323,7 @@ raw "empty stdin -> allow"            0 ''
 raw "non-JSON stdin -> allow"         0 'not json at all'
 raw "JSON null -> allow"              0 'null'
 raw "no tool_name -> allow"           0 '{"tool_input":{"command":"echo x > ~/.litter"}}'
-raw "unrelated tool -> allow"         0 '{"tool_name":"Read","tool_input":{"command":"echo x > ~/.litter"}}'
+raw "unrelated tool -> allow"         0 '{"tool_name":"WebFetch","tool_input":{"command":"echo x > ~/.litter"}}'
 raw "no command key -> allow"         0 '{"tool_name":"Bash","tool_input":{}}'
 
 # ---- every home-root spelling DENIES, each with an ALLOW near-miss --------------------------------
@@ -765,6 +765,10 @@ run_card "AC7 tool_use_id absent, session_id and cwd present, sentinel card -> d
 # The population is EXTRACTED from the engine file at run time, so a command the engine adds to its
 # orientation batch is fed here without anyone remembering to add an arm. The floor is PINNED at the
 # base measurement; an empty extraction is REFUSED rather than passed, the green-by-absence class.
+# A `<word>` in a span is a placeholder the engine's reader fills, and as written the shell reads `<remote>/HEAD`
+# as a redirect to `/HEAD`, which the hook refuses; so each is filled with a plain word before the span is fed.
+# The row set and its count are the extracted spans', and each row is labelled with its span as written
+# (TOOL-dBoundRoles-92). WHAT THIS DOES NOT CHECK: a span run unfilled, which is the shell's redirect.
 SG_SPAN_FLOOR=7   # 7 at main b7dee206 (was 8 at c95fe32a, 2026-09-14) — re-pin note below
 # RE-PINNED 8 -> 7 on 2026-09-20 (closing review of aBlindedTrial units 2–5, F7): `KICK-aReplayedCard-3`
 # restructured the engine's Steps and the count has read 7 at main b7dee206 and every commit since, so
@@ -783,7 +787,7 @@ if [ -f "$SG_ENGINE" ] && extract_git_spans "$SG_ENGINE" > "$TMP/spans" 2>"$TMP/
   if [ "$sg_nspans" -ge "$SG_SPAN_FLOOR" ]; then echo "ok   AC9 the extracted count is at or above the pinned floor"; pass=$((pass+1))
   else echo "FAIL AC9 extracted $sg_nspans spans, under the floor of $SG_SPAN_FLOOR — the engine lost commands or the extractor lost its grip"; fail=$((fail+1)); fi
   while IFS= read -r sg_span; do
-    run_card "AC9 engine span '$sg_span' on a sentinel card -> allow, stderr EMPTY" 0 empty "$sg_span" session_id=sgtest-d1 "cwd=$SG_CWD_WT"
+    run_card "AC9 engine span '$sg_span' on a sentinel card -> allow, stderr EMPTY" 0 empty "$(printf '%s' "$sg_span" | sed 's/<[^<> ]*>/word/g')" session_id=sgtest-d1 "cwd=$SG_CWD_WT"
   done < "$TMP/spans"
 else
   echo "FAIL AC9 the engine file yielded no git spans — an empty population is refused, not passed"; cat "$TMP/spans.err" 2>/dev/null; fail=$((fail+1))
@@ -1196,6 +1200,39 @@ run_edit "R-AC4 an index naming no spec role: gov-spec-writer writes a spec -> d
 run_edit "R-AC4 an index naming no spec role: gov-builder's product write -> allow, stderr EMPTY" 0 empty Write "$SG_T" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-builder
 write_roles absent
 
+# ---- TOOL-dBoundRoles-9: the `none` and `review` write classes, at step 6b on a target in neither ---
+# ---- the spec nor the product class ---------------------------------------------------------------
+# The plants none-other, review-in, review-out, review-default-dir, review-mem-root, review-no-classes
+# and spec-role-other, over the write gate's fixture, whose conf sets MEMORY_ROOT=mem. Against a hook
+# whose step 6b is reverted to step 6's null, the none-other, review-out, review-default-dir,
+# review-mem-root and review-no-classes exit-2 rows exit 0; the exit-0 rows are their near-misses.
+# write_class_roles <with|without> — an index naming a role of each class, with or without `classes`.
+write_class_roles() {
+  local classes=''
+  [ "$1" = with ] && classes='"classes":{"product":"ROUTED_PATHS","records":"{{MEMORY_ROOT}}/","review":"{{MEMORY_ROOT}}/builds/<slug>/reviews/","spec":"{{MEMORY_ROOT}}/builds/<slug>/spec/"},'
+  mkdir -p "$SGWT/.claude"
+  printf '{%s"harnesses":[],"roles":{"gov-builder":{"agent":true,"workflow":"build","writes":"product"},"gov-researcher":{"agent":true,"workflow":"research","writes":"none"},"gov-spec-writer":{"agent":true,"workflow":"spec","writes":"spec"},"gov-synthesizer":{"agent":true,"workflow":"review","writes":"review"}}}\n' "$classes" > "$SG_ROLES"
+}
+write_class_roles with
+run_edit "BR9-AC1 none-other: gov-researcher writes under a build's build/ -> deny naming the none class" 2 "any;;gov-researcher;;whose writes is none;;writes nothing in this repository" Write "$SG_CWD_WT/mem/builds/bxFix/build/a.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-researcher
+run_edit "BR9-AC1 the main loop writes the same file -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/build/a.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT"
+run_edit "BR9-AC2 review-in: gov-synthesizer writes under a build's reviews/ -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
+run_edit "BR9-AC2 review-out: gov-synthesizer writes under a build's build/ -> deny naming the review folder" 2 "any;;gov-synthesizer;;whose writes is review;;mem/builds/<slug>/reviews/;;The driver's remedy" Write "$SG_CWD_WT/mem/builds/bxFix/build/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
+run_edit "BR9-AC2 review-default-dir: gov-synthesizer writes under the root's reviews/ -> deny naming reviewDir" 2 "any;;whose writes is review;;reviewDir;;The caller's remedy" Write "$SG_CWD_WT/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
+run_edit "BR9-AC3 review-mem-root: gov-synthesizer writes under memory/builds/xFix/reviews/ with MEMORY_ROOT=mem -> deny" 2 "any;;whose writes is review;;mem/builds/<slug>/reviews/" Write "$SG_CWD_WT/memory/builds/xFix/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
+run_edit "BR9-AC4 spec-role-other: gov-spec-writer writes under a build's build/ -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/build/a.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
+run_edit "BR9-AC4 gov-researcher writes a spec -> the spec arm's deny naming gov-spec-writer" 2 "any;;a spec path;;gov-spec-writer;;handoff.py render" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-researcher
+run_edit "BR9-AC4 workflow-subagent, named by no index row, writes under build/ -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/build/a.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=workflow-subagent
+write_class_roles without
+run_edit "BR9-AC7 review-no-classes: gov-synthesizer writes under reviews/ -> deny naming the re-render" 2 "any;;carries no classes map;;render_agents.py --write" Write "$SG_CWD_WT/mem/builds/bxFix/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
+run_edit "BR9-AC7 no classes: gov-researcher writes under build/ -> deny naming the none class" 2 "any;;whose writes is none" Write "$SG_CWD_WT/mem/builds/bxFix/build/a.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-researcher
+write_roles absent
+run_edit "BR9-AC7 no index, not governed: gov-synthesizer writes under reviews/ -> allow, as the spec arm's absent verdict" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
+run_edit "BR9-AC7 no index, not governed: the main loop writes a spec -> allow, stderr EMPTY" 0 empty Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT"
+printf '{"classes":3,"harnesses":[],"roles":{}}\n' > "$SG_ROLES"
+run_edit "BR9-AC5 an index whose classes is 3: gov-synthesizer writes under reviews/ -> deny naming the index" 2 "any;;$SG_ROLES_SHOWN;;classes is not" Write "$SG_CWD_WT/mem/builds/bxFix/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
+write_roles absent
+
 # ==================================================================================================
 # ---- the DISPATCH FALLBACK (TOOL-aSmoothedDispatch-6): a unit the build's run-state file records -
 # ---- as dispatched counts as routed when its spec is buildable -----------------------------------
@@ -1435,19 +1472,44 @@ print(json.dumps(d))' "$type" "$tool" "$cmd" "$cwd")
 SG_K_HOOKS=hooks SG_K_GOVKIT=govkit SG_K_MEMORY_TREE=memory-tree SG_K_ROLES=roles
 SG_K_LEXICON=lexicon SG_K_WORKFLOWS=workflows SG_K_UNATTENDED=unattended
 write_gate_manifest kit/gate-legs.json
+# ---- TOOL-dBoundRoles-6: the renders out of every writer's reach (S1), and an index removed beside --
+# ---- its renders refused (S3) ---------------------------------------------------------------------
+# AC1 over the role-gate index, which names gov-builder: a tool write to the index, or to the agent file
+# of a role it names, refuses every writer at the write gate's step 5a, naming the renderer; an
+# adopter's own agent file keeps today's verdict. Neither path is routed nor a spec, so against
+# checkRouted with step 5a cut out the three exit-2 rows exit 0.
+SG_AGENTS="$SGWT/.claude/agents"
+mkdir -p "$SG_AGENTS"
+printf -- '---\nname: gov-builder\ndescription: d\nworkflow: build\nwrites: product\n---\nbody\n' > "$SG_AGENTS/gov-builder.md"
+run_edit "BR6-AC1 gov-builder's Edit of the role index -> deny naming render_agents.py --write" 2 "any;;.claude/roles.json;;render_agents.py --write" Edit "$SG_CWD_WT/.claude/roles.json" 'a>>b' session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-builder
+run_edit "BR6-AC1 the main loop's Edit of the role index -> deny naming render_agents.py --write" 2 "any;;.claude/roles.json;;render_agents.py --write" Edit "$SG_CWD_WT/.claude/roles.json" 'a>>b' session_id=sgtest-o1 "cwd=$SG_CWD_WT"
+run_edit "BR6-AC1 a Write to the agent file of a role the index names -> deny naming render_agents.py --write" 2 "any;;.claude/agents/gov-builder.md;;render_agents.py --write" Write "$SG_CWD_WT/.claude/agents/gov-builder.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT"
+run_edit "BR6-AC1 a Write to an adopter's own agent file, named by no index row -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/.claude/agents/adopter-own.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT"
+# AC3 — the index removed while a rendered agent file remains: a spec write and a role agent's suite run
+# each refuse naming the absent index; with no rendered agent file, only an adopter's own, the same
+# payloads keep today's exits. Against an absent index read as no arm, the two exit-2 rows exit 0.
+write_roles absent
+run_edit "BR6-AC3 governed, no index: the main loop writes a spec -> deny naming the absent index" 2 "any;;$SG_ROLES_SHOWN;;is absent while this tree carries rendered role agents;;render_agents.py --write" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT"
+run_role_bash "BR6-AC3 governed, no index: gov-builder runs a .test.sh suite -> deny naming the absent index" 2 "any;;is absent while this tree carries rendered role agents;;render_agents.py --write" gov-builder Bash "bash kit/$SG_K_HOOKS/format-guard.test.sh"
+rm -f "$SG_AGENTS/gov-builder.md"
+printf -- '---\nname: adopter-own\ndescription: d\n---\nbody\n' > "$SG_AGENTS/adopter-own.md"
+run_edit "BR6-AC3 not governed, no index: the main loop writes a spec -> allow, stderr EMPTY" 0 empty Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT"
+run_role_bash "BR6-AC3 not governed, no index: gov-builder runs a .test.sh suite -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash kit/$SG_K_HOOKS/format-guard.test.sh"
+rm -rf "$SG_AGENTS"
+write_gate_manifest kit/gate-legs.json
 # ---- AC1: the REFUSED payloads for gov-builder, each naming its row; the main loop's controls -----
 run_role_bash "G-AC1 the bar runner -> deny naming G2" 2 "any;;G2 runner;;gov-builder;;$SG_ROLES_SHOWN;;merge or push threshold" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh"
 run_role_bash "G-AC1 the bar under a GATE_ prefix -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "GATE_SELFTESTS=1 bash kit/$RUN_GATES/run-gates.sh"
 run_role_bash "G-AC1 the self-test runner -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash kit/$RUN_GATES/run-selftests.sh --pooled"
 run_role_bash "G-AC1 the unattended gates runner -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash kit/$SG_K_UNATTENDED/run-unattended-gates.sh --checks"
-run_role_bash "G-AC1 a *.test.sh suite -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash kit/$SG_K_HOOKS/agent-cap.test.sh"
+run_role_bash "G-AC1 a *.test.sh suite -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash kit/$SG_K_HOOKS/format-guard.test.sh"
 run_role_bash "G-AC1 a selftest.py script -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "python kit/$SG_K_GOVKIT/selftest.py"
 run_role_bash "G-AC1 a script carrying --selftest -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "python3 kit/$SG_K_MEMORY_TREE/gotchas.py --selftest"
 run_role_bash "G-AC1 a leg the allowlist does not name -> deny naming G1 and the leg" 2 "any;;G1 leg;;roles catalogue" gov-builder Bash "python kit/$SG_K_ROLES/check_roles.py"
-run_role_bash "G-AC1 a suite inside bash -c -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash -c 'bash kit/$SG_K_HOOKS/agent-cap.test.sh'"
+run_role_bash "G-AC1 a suite inside bash -c -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash -c 'bash kit/$SG_K_HOOKS/format-guard.test.sh'"
 run_role_bash "G-AC1 PowerShell: the bar after an env assignment -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "\$env:GATE_FULL=1; bash kit/$RUN_GATES/run-gates.sh"
 run_role_bash "G-AC1 the main loop runs the bar -> allow, stderr EMPTY" 0 empty - Bash "bash kit/$RUN_GATES/run-gates.sh"
-run_role_bash "G-AC1 the main loop runs a suite -> allow, stderr EMPTY" 0 empty - Bash "bash kit/$SG_K_HOOKS/agent-cap.test.sh"
+run_role_bash "G-AC1 the main loop runs a suite -> allow, stderr EMPTY" 0 empty - Bash "bash kit/$SG_K_HOOKS/format-guard.test.sh"
 run_role_bash "G-AC1 the main loop runs a leg -> allow, stderr EMPTY" 0 empty - Bash "python kit/$SG_K_ROLES/check_roles.py"
 # ---- TOOL-aNimbleMend-6: the pass-leg runner is row G2 for a role agent and the main loop's -------
 # ---- Against a GATE_RUNNERS without the name, each exit-2 row below exits 0. ----------------------
@@ -1473,8 +1535,8 @@ run_role_bash "G-AC2 gotchas.py --for-diff -> allow, stderr EMPTY" 0 empty gov-b
 run_role_bash "G-AC2 lexicon.py --suggest -> allow, stderr EMPTY" 0 empty gov-builder Bash "python3 kit/$SG_K_LEXICON/lexicon.py --suggest checkRoleGate --as js.function"
 run_role_bash "G-AC2 gov-spec-writer runs the spec-token checker with --spec -> allow, stderr EMPTY" 0 empty gov-spec-writer Bash "python kit/check-spec-tokens.py --spec memory/builds/xFix/spec/y.md"
 run_role_bash "G-AC2 a *.test.sh carrying --render -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash kit/$SG_K_WORKFLOWS/check-protocol-parity.test.sh --render"
-run_role_bash "G-AC2 bash -n on a suite -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash -n kit/$SG_K_HOOKS/agent-cap.test.sh"
-run_role_bash "G-AC2 git log naming a suite -> allow, stderr EMPTY" 0 empty gov-builder Bash "git log --oneline -- kit/$SG_K_HOOKS/agent-cap.test.sh"
+run_role_bash "G-AC2 bash -n on a suite -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash -n kit/$SG_K_HOOKS/format-guard.test.sh"
+run_role_bash "G-AC2 git log naming a suite -> allow, stderr EMPTY" 0 empty gov-builder Bash "git log --oneline -- kit/$SG_K_HOOKS/format-guard.test.sh"
 run_role_bash "G-AC2 grep for the runner's name -> allow, stderr EMPTY" 0 empty gov-builder Bash 'grep -n run-gates.sh AGENTS.md'
 run_role_bash "G-AC2 a commit message naming the bar -> allow, stderr EMPTY" 0 empty gov-builder Bash "git commit -m \"names bash kit/$RUN_GATES/run-gates.sh\""
 run_role_bash "G-AC2 gov-orienter's manifest-check --card (a leg's script, more words) -> allow, stderr EMPTY" 0 empty gov-orienter Bash 'bash skills/session-kickoff/manifest-check.sh --card --path'
@@ -1483,7 +1545,7 @@ run_role_bash "G-AC2 gov-orienter's manifest-check --card (a leg's script, more 
 # ---- exit-2 row below exits 0 except the node row: its `--selftest` refuses whichever word heads --
 run_role_bash "O-AC1 bash -o pipefail <runner> -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash -o pipefail kit/$RUN_GATES/run-gates.sh"
 run_role_bash "O-AC1 bash -O extglob <runner> -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash -O extglob kit/$RUN_GATES/run-gates.sh"
-run_role_bash "O-AC1 bash -e -x <suite> -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash -e -x kit/$SG_K_HOOKS/agent-cap.test.sh"
+run_role_bash "O-AC1 bash -e -x <suite> -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash -e -x kit/$SG_K_HOOKS/format-guard.test.sh"
 run_role_bash "O-AC1 bash -e -c '<runner>' -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash -e -c 'bash kit/$RUN_GATES/run-gates.sh'"
 run_role_bash "O-AC1 python -X utf8 <selftest.py> -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "python -X utf8 kit/$SG_K_GOVKIT/selftest.py"
 run_role_bash "O-AC1 env -u FOO bash <runner> -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "env -u FOO bash kit/$RUN_GATES/run-gates.sh"
@@ -1492,7 +1554,7 @@ run_role_bash "O-AC1 nice -n 10 bash <runner> -> deny naming G2" 2 "any;;G2 runn
 run_role_bash "O-AC1 node -r <preload> <script> --selftest -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash 'node -r kit/p.js kit/x.js --selftest'
 # ---- AC2: the near-misses — a syntax check, a lookup and an inline program run no script ----------
 run_role_bash "O-AC2 bash -n <suite> -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash -n kit/$SG_K_HOOKS/scratch-guard.test.sh"
-run_role_bash "O-AC2 bash -e -n <suite> -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash -e -n kit/$SG_K_HOOKS/agent-cap.test.sh"
+run_role_bash "O-AC2 bash -e -n <suite> -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash -e -n kit/$SG_K_HOOKS/format-guard.test.sh"
 run_role_bash "O-AC2 command -v <runner> -> allow, stderr EMPTY" 0 empty gov-builder Bash "command -v kit/$RUN_GATES/run-gates.sh"
 run_role_bash "O-AC2 python -c <program> <selftest.py> -> allow, stderr EMPTY" 0 empty gov-builder Bash "python -c \"print(1)\" kit/$SG_K_GOVKIT/selftest.py"
 run_role_bash "O-AC2 node -e <program> <script> --selftest -> allow, stderr EMPTY" 0 empty gov-builder Bash 'node -e "1" kit/x.js --selftest'
@@ -1500,7 +1562,7 @@ run_role_bash "O-AC2 node -e <program> <script> --selftest -> allow, stderr EMPT
 # ---- polling wait is refused by its P row. Against the base hook R1, R2 and R5 exited 0 ----------
 # ---- (2026-11-14, node a, the spec's pass probe); every R row exits 0 with the polling step -------
 # ---- removed, and R1 with the bare -o back in takes and no clusterTakes --------------------------
-run_role_bash "W-AC2 R1 bash -eo pipefail <suite> -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash -eo pipefail kit/$SG_K_HOOKS/agent-cap.test.sh"
+run_role_bash "W-AC2 R1 bash -eo pipefail <suite> -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash -eo pipefail kit/$SG_K_HOOKS/format-guard.test.sh"
 run_role_bash "W-AC2 R2 timeout 590 tail -f -> deny naming P1" 2 "any;;P1 tail follow;;run_in_background" gov-builder Bash 'timeout 590 tail -f /c/x.log'
 run_role_bash "W-AC2 R3 tail --pid -f | grep -> deny naming P1" 2 "any;;P1 tail follow" gov-builder Bash 'tail --pid=4242 -f /c/x.log | grep -m1 exit='
 run_role_bash "W-AC2 R4 until ...; do sleep 1; done -> deny naming P2" 2 "any;;P2 sleep in a loop" gov-builder Bash 'until [ -s /c/x.out ]; do sleep 1; done'
@@ -1512,7 +1574,7 @@ run_role_bash "W-AC3 N2 tail -n 5 -> allow, stderr EMPTY" 0 empty gov-builder Ba
 run_role_bash "W-AC3 N3 tail -5; grep -f -> allow, stderr EMPTY" 0 empty gov-builder Bash 'tail -5 /c/x.log; grep -f /c/p.txt /c/x.log'
 run_role_bash "W-AC3 N4 the main loop's tail -f -> allow, stderr EMPTY" 0 empty - Bash 'timeout 590 tail -f /c/x.log'
 run_role_bash "W-AC3 N5 for ...; do sleep 1; done -> allow, stderr EMPTY" 0 empty gov-builder Bash 'for i in 1 2 3; do sleep 1; done'
-run_role_bash "W-AC3 N6 bash -no pipefail <suite> -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash -no pipefail kit/$SG_K_HOOKS/agent-cap.test.sh"
+run_role_bash "W-AC3 N6 bash -no pipefail <suite> -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash -no pipefail kit/$SG_K_HOOKS/format-guard.test.sh"
 run_role_bash "W-AC3 N7 bash -o pipefail <runner> -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash -o pipefail kit/$RUN_GATES/run-gates.sh"
 # ---- TOOL-aTrimmedWait-9, review items M2 and L2: a shell comment is read by no row, and P3 is ----
 # ---- tested at its floor. With the comment cut removed from scanCommandHeads, C1 and C3 exit 2 ----
@@ -1523,7 +1585,7 @@ run_role_bash "W9-AC1 C2 sleep 9 # x -> deny naming P3" 2 "any;;P3 sleep at or o
 run_role_bash "W9-AC1 C3 a comment's ; starts no command -> allow, stderr EMPTY" 0 empty gov-builder Bash 'sleep 3 # a; sleep 9'
 run_role_bash "W9-AC1 C4 a quoted ' #' opens no comment -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder Bash "echo ' #'; sleep 9"
 run_role_bash "W9-AC1 C5 a # inside a word opens no comment -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder Bash 'sleep 3#x'
-run_role_bash "W9-AC2 C6 <suite> # --render -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash kit/$SG_K_HOOKS/agent-cap.test.sh # --render"
+run_role_bash "W9-AC2 C6 <suite> # --render -> deny naming G3" 2 "any;;G3 suite" gov-builder Bash "bash kit/$SG_K_HOOKS/format-guard.test.sh # --render"
 run_role_bash "W9-AC4 F1 sleep 5, at the floor -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder Bash 'sleep 5'
 run_role_bash "W9-AC4 F2 sleep 1m -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder Bash 'sleep 1m'
 run_role_bash "W9-AC4 F3 sleep 1h -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder Bash 'sleep 1h'
@@ -1531,22 +1593,442 @@ run_role_bash "W9-AC4 F4 sleep 1d -> deny naming P3" 2 "any;;P3 sleep at or over
 run_role_bash "W9-AC4 F5 sleep infinity -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder Bash 'sleep infinity'
 run_role_bash "W9-AC4 F6 sleep 4.9, under the floor -> allow, stderr EMPTY" 0 empty gov-builder Bash 'sleep 4.9'
 run_role_bash "W9-AC4 F7 sleep 4s, under the floor -> allow, stderr EMPTY" 0 empty gov-builder Bash 'sleep 4s'
+# ---- TOOL-dBoundRoles-93: a PowerShell block is a command of its own, and the gate and polling arms read --
+# ---- PowerShell's quoting. With the block scan cut the first row reds; with the tool cut from checkRoleGate's
+# ---- scanCommandHeads call the second, and from its checkPollWait call the third. --------------------------
+run_role_bash "BR93-AC2 PowerShell: the bar in a glued block -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "if (\$c) {bash kit/$RUN_GATES/run-gates.sh}"
+run_role_bash "BR93-AC8 PowerShell: the bar after a quoted path ending in a backslash -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "ls \"C:\\x\\\"; bash kit/$RUN_GATES/run-gates.sh"
+run_role_bash "BR93-AC8 PowerShell: sleep 30 after the same word -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder PowerShell 'ls "C:\x\"; sleep 30'
 # ---- AC3: the anchor — a cwd under no checkout falls back to CLAUDE_PROJECT_DIR; against a ---------
 # ---- checkRoleGate reading the payload cwd alone, the first row exits 0 and the third says nothing -
 run_role_bash "O-AC3 cwd under no checkout, CLAUDE_PROJECT_DIR the fixture -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO" "$SG_CWD_WT"
-run_role_bash "O-AC3 cwd under no checkout, no CLAUDE_PROJECT_DIR -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO"
-run_role_bash "O-AC3 cwd and CLAUDE_PROJECT_DIR under no checkout -> allow, one witness" 0 "one;;role-gate unarmed" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO" "$SG_NOREPO/$SGP"
+# TOOL-dBoundRoles-8 S1 turned the next row from an admit into G2's refusal, the runner's own
+# directory sitting in no checkout either, and the witness row onto a script no row names.
+run_role_bash "O-AC3 cwd and the runner under no checkout, no CLAUDE_PROJECT_DIR -> deny naming G2 and no checkout root" 2 "any;;G2 runner;;No checkout root was found" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO"
+run_role_bash "O-AC3 cwd, CLAUDE_PROJECT_DIR and the script under no checkout -> allow, one witness" 0 "one;;role-gate rows G1 leg and P1 to P3 unarmed;;G2 runner and G3 suite still bind" gov-builder Bash "python kit/$SG_K_ROLES/check_roles.py" "$SG_NOREPO" "$SG_NOREPO/$SGP"
+# ---- TOOL-dBoundRoles-8: a gate run by absolute path from outside every checkout. The index is read --
+# ---- at the checkout holding the script; with none, G2 and G3 bind with an empty allowlist. Against --
+# ---- step 3 returning null with no root, as at base, both BR8-AC1/AC2 exit-2 rows exit 0, the -------
+# ---- --help row prints nothing, and BR8-AC3's broken-index row below exits 0. The leg row passes ----
+# ---- at base too: it is the control against G2 and G3 binding with no third start, which ---------
+# ---- prints the witness for it, and the broken-index row's refusal would name no index ------------
+SG_NOREPO_FWD=${SG_NOREPO//\\//}
+SG_CWD_WT_FWD=${SG_CWD_WT//\\//}
+run_role_bash "BR8-AC1 the bar runner by absolute path in no checkout, cwd in none, no CLAUDE_PROJECT_DIR -> deny naming G2" 2 "any;;G2 runner;;No checkout root was found" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/run-gates.sh" "$SG_NOREPO"
+run_role_bash "BR8-AC2 a suite by absolute path in no checkout -> deny naming G3" 2 "any;;G3 suite;;No checkout root was found" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/x.test.sh" "$SG_NOREPO"
+run_role_bash "BR8-AC2 the same suite carrying --help -> allow, one witness naming the unarmed rows" 0 "one;;G1 leg and P1 to P3 unarmed" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/x.test.sh --help" "$SG_NOREPO"
+run_role_bash "BR8-AC3 an allowlisted leg by absolute path in the fixture checkout, cwd in none -> allow, stderr EMPTY" 0 empty gov-builder Bash "python $SG_CWD_WT_FWD/kit/$SG_K_LEXICON/lexicon.py" "$SG_NOREPO"
+sg8_rr=$(env -u CLAUDE_PROJECT_DIR node -p "require(process.argv[1]).resolveRoleRoot(process.argv[2], {})" "$HOOK" "$SG_NOREPO" 2>&1)
+if [ "$sg8_rr" = null ]; then echo "ok   BR8-AC3 agent-cap's call, resolveRoleRoot with no candidates from a cwd in no checkout -> null, as at base"; pass=$((pass+1))
+else echo "FAIL BR8-AC3 resolveRoleRoot with no candidates from a cwd in no checkout returned $sg8_rr"; fail=$((fail+1)); fi
+# AC4: three field shapes that only NAME a gate script, read inside the checkout; each is admitted.
+run_role_bash "BR8-AC4 a suite path assigned to a variable and read with sed -> allow, stderr EMPTY" 0 empty gov-builder Bash "f=kit/$SG_K_ROLES/adopt-roles.test.sh && sed -n 1,5p \"\$f\""
+run_role_bash "BR8-AC4 a grep -E whose quoted alternation names the bar runner -> allow, stderr EMPTY" 0 empty gov-builder Bash "grep -E 'serve.sh|run-gates.sh|await.sh' AGENTS.md"
+run_role_bash "BR8-AC4 a sed read of a suite file -> allow, stderr EMPTY" 0 empty gov-builder Bash "sed -n 5p kit/$SG_K_HOOKS/format-guard.test.sh"
 # ---- AC3: arming — no index, a broken index, a manifest that does not read ------------------------
 write_roles absent
 run_role_bash "G-AC3 no index: gov-builder runs the bar -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh"
 write_roles broken
 run_role_bash "G-AC3 an index holding { : gov-builder runs the bar -> deny naming the index" 2 "any;;$SG_ROLES_SHOWN;;is not JSON" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh"
 run_role_bash "G-AC3 an index holding { : gov-builder runs ls -> allow, stderr EMPTY (no candidate reads no index)" 0 empty gov-builder Bash 'ls'
+run_role_bash "BR8-AC3 an index holding { in the script's checkout, cwd in none -> deny naming that index" 2 "any;;$SG_ROLES_SHOWN;;is not JSON" gov-builder Bash "bash $SG_CWD_WT_FWD/kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO"
 write_gate_manifest kit/missing.json
 run_role_bash "G-AC3 a manifest that does not read: a leg's exact argv -> allow, one witness naming the unarmed row" 0 "one;;G1 leg unarmed" gov-builder Bash "python kit/$SG_K_ROLES/check_roles.py"
 run_role_bash "G-AC3 a manifest that does not read: the bar runner still -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh"
 write_roles absent
 rm -rf "$SGWT/kit"
+
+# ==================================================================================================
+# ---- the SHELL-WRITE ARM (TOOL-dBoundRoles-7): a role agent's Bash or PowerShell write meets the --
+# ---- verdict an Edit or Write of its target meets, and its work order's allowance ----------------
+# The plants sed-in-place, py-write, node-write, ps-write, git-apply-file, git-apply-heredoc and
+# home-sed read the exported scanner and checkCommand; none-role-shell, allowance-in, allowance-out
+# and allowance-absent run the hook over the write gate's fixture, whose conf sets MEMORY_ROOT=mem,
+# with a fixture agent transcript. Against a copy of the hook whose checkShellWrites call is cut from
+# main, the none-role-shell, allowance-out and throw exit-2 rows exit 0; against the scanner at base,
+# every BR7-AC1 to AC3 row naming a target and the home-sed row read none. The exit-0 rows are the
+# near-misses and the main loop's controls.
+# scan_targets <name> <want> <command> [<cwd> [<tool>]] — scanWriteTargets' answer as `value:why` pairs joined by `;`.
+scan_targets() {
+  local got
+  got=$(node -e 'const t=require(process.argv[1]).scanWriteTargets(process.argv[2],process.argv[3]||"",process.argv[4]||undefined);console.log("["+t.map((x)=>x.value+":"+x.why).join(";")+"]")' "$HOOK" "$3" "${4:-}" "${5:-}" 2>&1)
+  if [ "$got" = "[$2]" ]; then echo "ok   $1"; pass=$((pass+1)); else echo "FAIL $1 (read '$got', want '[$2]')"; fail=$((fail+1)); fi
+}
+scan_targets "BR7-AC1 sed-in-place: sed -i names its file operand" 'a.py:sed -i' "sed -i 's/a/b/' a.py"
+scan_targets "BR7-AC1 sed without -i writes nothing" '' "sed 's/a/b/' a.py"
+scan_targets "BR7-AC2 py-write: a python -c open in w mode" 'a.py:interpreter write' "python -c \"open('a.py','w').write('x')\""
+scan_targets "BR7-AC2 py-write: a python3 - heredoc's Path.write_text" 'b.txt:interpreter write' "python3 - <<'EOF'
+from pathlib import Path
+Path('b.txt').write_text('x')
+EOF"
+scan_targets "BR7-AC2 node-write: a node -e writeFileSync" 'c.js:interpreter write' "node -e \"require('fs').writeFileSync('c.js','')\""
+scan_targets "BR7-AC2 a read-mode open writes nothing" '' "python -c \"print(open('a.py').read())\""
+scan_targets "BR7-AC2 ps-write: PowerShell's [IO.File]::WriteAllText" 'ps.txt:interpreter write' "[IO.File]::WriteAllText('ps.txt', 'x')"
+printf 'diff --git a/d.py b/d.py\n--- a/d.py\n+++ b/d.py\n@@ -1 +1 @@\n-a\n+b\n' > "$TMP/sw7.patch"
+scan_targets "BR7-AC3 git-apply-file: a patch file's +++ b/ path, the file placed against the cwd" 'd.py:git apply' 'git apply sw7.patch' "$SG_TMP_N"
+scan_targets "BR7-AC3 git-apply-heredoc: the same patch in a heredoc" 'd.py:git apply' "git apply <<'EOF'
+$(cat "$TMP/sw7.patch")
+EOF"
+scan_targets "BR7-AC3 git apply --check writes nothing" '' 'git apply --check sw7.patch' "$SG_TMP_N"
+# ---- TOOL-dBoundRoles-92: a perl switch that takes a value ends its cluster, and `--` ends the options ----
+# ---- alone. Against the walk at base every value row reads a target, and the two script rows after `--` --
+# ---- read the script as a file beside it. Then one row per shape the scan names and no row held: with ----
+# ---- that alternative of INTERPRETER_WRITES, the `rename to` regex or the perl branch cut, its row reds. -
+scan_targets "BR92-AC1 perl -MList::Util is no in-place edit" '' 'perl -MList::Util=sum -ne print x.py'
+scan_targets "BR92-AC1 perl -MTime::Piece is no in-place edit" '' 'perl -MTime::Piece -e 1 a.txt'
+scan_targets "BR92-AC1 perl -Ilib is no in-place edit" '' 'perl -Ilib -ne print f'
+for sg92_c in M m I F C D x V; do
+  scan_targets "BR92-AC1 perl -${sg92_c}i: the i is -$sg92_c's value" '' "perl -${sg92_c}i -e 1 x.py"
+done
+scan_targets "BR92-AC1 perl -pi is in place" 'x.py:perl -i' 'perl -pi -e 1 x.py'
+scan_targets "BR92-AC1 a bare -I takes the next word, and the -pi after it is in place" 'x.py:perl -i' 'perl -I lib -pi s/a/b/ x.py'
+scan_targets "BR92-AC2 sed -i --: the script is no file" 'out.txt:sed -i' 'sed -i -- s/a/b/ out.txt'
+scan_targets "BR92-AC2 perl -pi --: the script is no file" 'out.txt:perl -i' 'perl -pi -- s/a/b/ out.txt'
+scan_targets "BR92-AC2 sed -i -e --: the first word after it is a file" 'out.txt:sed -i' 'sed -i -e s/a/b/ -- out.txt'
+for sg92_c in a x r+; do
+  scan_targets "BR92-AC4 a python -c open in $sg92_c mode" 'a.py:interpreter write' "python -c \"open('a.py','$sg92_c').write('x')\""
+done
+scan_targets "BR92-AC4 Path.write_bytes" 'b.bin:interpreter write' "python -c \"Path('b.bin').write_bytes(b'x')\""
+scan_targets "BR92-AC4 a node -e appendFileSync" 'c.js:interpreter write' "node -e \"require('fs').appendFileSync('c.js','')\""
+scan_targets "BR92-AC4 [IO.File]::WriteAllBytes" 'ps.bin:interpreter write' "[IO.File]::WriteAllBytes('ps.bin', \$b)"
+scan_targets "BR92-AC4 [IO.File]::AppendAllText" 'ps.txt:interpreter write' "[IO.File]::AppendAllText('ps.txt', 'x')"
+scan_targets "BR92-AC4 sed --in-place" 'f:sed -i' 'sed --in-place s/a/b/ f'
+scan_targets "BR92-AC4 sed --in-place=<suffix>" 'f:sed -i' 'sed --in-place=.bak s/a/b/ f'
+scan_targets "BR92-AC4 perl -i" 'f:perl -i' 'perl -i -pe s/a/b/ f'
+scan_targets "BR92-AC4 a patch's rename to line" 'e.py:git apply' "git apply <<'EOF'
+diff --git a/d.py b/e.py
+similarity index 100%
+rename from d.py
+rename to e.py
+EOF"
+# ---- TOOL-dBoundRoles-86: the exact value of each redirect operator, of the target-directory option --
+# ---- and of a substitution. Against a REDIRECT that needs a separator before it, as at base, the glued -
+# ---- rows read none; with the target-directory loop cut from scanWriteOperands, its rows read `a` -------
+scan_targets "BR86 redirect: a glued > after a word" 'f:redirect' 'echo a>f'
+scan_targets "BR86 redirect: a glued >> after a word" 'f:redirect' 'echo a>>f'
+scan_targets "BR86 redirect: a digit run ending a word is no descriptor" 'f:redirect' 'echo a2>f'
+scan_targets "BR86 redirect: n>" 'f:redirect' 'x 2>f'
+scan_targets "BR86 redirect: n>> spaced" 'f:redirect' 'x 2>> f'
+scan_targets "BR86 redirect: {v}>" 'f:redirect' 'x {v}>f'
+scan_targets "BR86 redirect: >|" 'f:redirect' 'x >|f'
+scan_targets "BR86 redirect: &>" 'f:redirect' 'x &>f'
+scan_targets "BR86 redirect: &>>" 'f:redirect' 'x &>>f'
+scan_targets "BR86 redirect: <>" 'f:redirect' 'x <>f'
+scan_targets "BR86 redirect: >&f" 'f:redirect' 'x >&f'
+scan_targets "BR86 redirect: >& f" 'f:redirect' 'x >& f'
+scan_targets "BR86 redirect: PowerShell's *> takes the star" 'f:redirect;d:mkdir' 'mkdir d *>f' '' PowerShell
+scan_targets "BR86 redirect: two on one word" 'f:redirect;g:redirect' 'x >f>g'
+scan_targets "BR86 redirect: the word past a line continuation" 'f:redirect' 'x > \
+ f'
+scan_targets "BR86 redirect: a -c body's" 'f:redirect' "bash -c 'echo x > f'"
+scan_targets "BR86 redirect: a quoted arrow of a -c body is none" '' 'bash -c "echo \"see > b\""'
+scan_targets "BR86 redirect: duplications and closes are none" '' 'x 2>&1 3>&- 4<&5 >& 2'
+scan_targets "BR86 redirect: input redirects and a here-string are none" '' 'x <f <<<g'
+scan_targets "BR86 redirect: process substitutions are none" '' 'tee >(cat) <(y)'
+scan_targets "BR86 target directory: -t <dir>" 'd:cp destination' 'cp -t d a'
+scan_targets "BR86 target directory: a cluster ending in t" 'd:mv destination' 'mv -vt d a'
+scan_targets "BR86 target directory: -t<dir>" 'd:install destination' 'install -td a'
+scan_targets "BR86 target directory: --target-directory <dir>" 'd:cp destination' 'cp --target-directory d a'
+scan_targets "BR86 target directory: --target-directory=<dir>" 'd:cp destination' 'cp --target-directory=d a'
+scan_targets "BR86 target directory: rsync's -t is none" 'd:rsync destination' 'rsync -t a d'
+scan_targets "BR86 substitution: an operand after one is read" 'd:cp destination' 'cp $(echo a) d'
+# ---- TOOL-dBoundRoles-93: a PowerShell block. Against the scan at base a spaced block reads its brace and a --
+# ---- glued one reads nothing or keeps it; with the block made a separator, Set-Content loses its operand; ----
+# ---- with the `$`, the `@` or the backtick step cut from scanScriptBlocks, that row's operand splits. Then ---
+# ---- the -c body's escaped quote, red where readWordText keeps the backslash, and the parts of the -----------
+# ---- PowerShell reading, each red under its own cut: the block comment, the copy `>&1`, the open quote. ------
+scan_targets "BR93-AC1 block: a spaced sed -i" 'q:sed -i' '{ sed -i s/a/b/ q }' '' PowerShell
+scan_targets "BR93-AC1 block: an if's perl -pi" 'q:perl -i' 'if ($c) { perl -pi -e s/a/b/ q }' '' PowerShell
+scan_targets "BR93-AC1 block: a glued sed -i" 'q:sed -i' '{sed -i s/a/b/ q}' '' PowerShell
+scan_targets "BR93-AC1 block: a spaced cp" 'q:cp destination' '{ cp a q }' '' PowerShell
+scan_targets "BR93-AC1 block: a glued cp" 'q:cp destination' '{cp a q}' '' PowerShell
+scan_targets "BR93-AC1 block: a glued redirect" 'q:redirect' '{echo a >q}' '' PowerShell
+scan_targets "BR93-AC1 block: an operand after one is read" 'q:Set-Content' 'Set-Content -Value {a} q' '' PowerShell
+scan_targets "BR93-AC1 no block: a braced variable" '${d}/x:cp destination' 'cp a ${d}/x' '' PowerShell
+scan_targets "BR93-AC1 no block: a hash literal" '@{}:cp destination' 'cp a @{}' '' PowerShell
+scan_targets "BR93-AC1 no block: a stash name" 'stash@{0}:cp destination' 'cp a stash@{0}' '' PowerShell
+scan_targets "BR93-AC1 no block: braces behind backticks" '`{0`}:cp destination' 'cp a `{0`}' '' PowerShell
+scan_targets "BR93-AC7 a -c body's escaped quotes: an in-place operand" 'q.py:sed -i' 'bash -c "sed -i s/a/b/ \"q.py\""'
+scan_targets "BR93-AC7 a -c body's escaped quotes: a redirect's word" 'q r:redirect' 'bash -c "echo x > \"q r\""'
+scan_targets "BR93-AC8 PowerShell: a block comment over lines holds no redirect" '' '<# x
+y > f
+#> ls' '' PowerShell
+scan_targets "BR93-AC8 PowerShell: a command after a block comment" 'q:touch' '<# c #> touch q' '' PowerShell
+scan_targets "BR93-AC8 PowerShell: *>&1 is a copy" 'd:mkdir' 'mkdir d *>&1' '' PowerShell
+scan_targets "BR93-AC8 no tool: a quote left open takes the rest" 'C:\x\:cp destination' 'cp a "C:\x\"'
+sg7_k=$(HOME="$FIX_HOME" USERPROFILE="$FIX_PROFILE" TEMP="$FIX_TEMP" TMP="$FIX_TEMP" TMPDIR= \
+  node -e 'console.log(require(process.argv[1]).checkCommand(process.argv[2],process.env).bad.map((b)=>b.kind+":"+b.why).join(";"))' "$HOOK" "sed -i 's/a/b/' ~/x" 2>&1)
+[ "$sg7_k" = 'home:sed -i' ] && { echo "ok   BR7-AC8 home-sed: checkCommand reads sed -i on ~/x as a home finding"; pass=$((pass+1)); } \
+  || { echo "FAIL BR7-AC8 home-sed: checkCommand read '$sg7_k', want 'home:sed -i'"; fail=$((fail+1)); }
+# write_sw7_transcript <allowance body> — the fixture agent transcript: sw7sess.jsonl names the
+# session, and the agent a7's record, its prompt a work order's marker and ## Task, lies under it.
+SG7_TP="$SG_TMP_N/sw7sess.jsonl"
+write_sw7_transcript() {
+  "$TESTPY" -c 'import json,os,sys
+d=os.path.join(sys.argv[1],"subagents"); os.makedirs(d,exist_ok=True)
+p="<!-- gov:handoff role=gov-spec-writer build=bxFix unit=TOOL-xFix-20 path=mem/builds/bxFix/prompts/p.md -->\n\n## Task\n\n### allowance\n\n"+sys.argv[2]+"\n\n### return\n\nnone\n"
+open(os.path.join(d,"agent-a7.jsonl"),"w",encoding="utf-8",newline="\n").write(json.dumps({"type":"user","message":{"role":"user","content":p}})+"\n")' "$SG_TMP_N/sw7sess" "$1"
+}
+# run_shell_write <name> <want_exit> <stderr-expect> <agent_type|-> <command> [<field>=<value> ...] —
+# a Bash payload from the linked worktree, fields joining its top level; graded as run_card grades.
+# SG7_PRELOAD, when set, is a script node preloads into the hook.
+run_shell_write() {
+  local name=$1 want=$2 expect=$3 type=$4 cmd=$5; shift 5
+  local payload got
+  payload=$("$TESTPY" -c 'import json,sys; d={"tool_name":"Bash","tool_input":{"command":sys.argv[2]},"cwd":sys.argv[3]}
+if sys.argv[1] != "-": d["agent_type"]=sys.argv[1]
+d.update(kv.split("=",1) for kv in sys.argv[4:]); print(json.dumps(d))' "$type" "$cmd" "$SG_CWD_WT" "$@")
+  case "$payload" in *'"command"'*) ;; *) echo "FAIL $name (the payload builder produced nothing)"; fail=$((fail+1)); return;; esac
+  printf '%s' "$payload" | env -u CLAUDE_PROJECT_DIR HOME="$FIX_HOME" USERPROFILE="$FIX_PROFILE" TEMP="$FIX_TEMP" TMP="$FIX_TEMP" TMPDIR= \
+    node ${SG7_PRELOAD:+-r "$SG7_PRELOAD"} "$HOOK" >/dev/null 2>"$TMP/err"
+  got=$?
+  check_stderr "$name" "$want" "$got" "$expect"
+}
+write_class_roles with
+run_shell_write "BR7-AC4 none-role-shell: gov-researcher's sed -i at the fixture root -> deny naming the target, sed -i and the driver" 2 "any;;/a.py;;sed -i;;whose writes is none;;The remedy is the driver's" gov-researcher "sed -i 's/a/b/' a.py" session_id=sgtest-o1 agent_id=a7
+run_shell_write "BR7-AC4 gov-researcher's sed with no -i -> allow, stderr EMPTY" 0 empty gov-researcher "sed 's/a/b/' a.py" session_id=sgtest-o1 agent_id=a7
+run_shell_write "BR7-AC7 the main loop's sed -i at the fixture root -> allow, stderr EMPTY" 0 empty - "sed -i 's/a/b/' a.py" session_id=sgtest-o1
+write_sw7_transcript '- mem/builds/bxFix/spec/'
+run_shell_write "BR7-AC5 allowance-in: gov-spec-writer redirects under its allowance -> allow, stderr EMPTY" 0 empty gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+run_shell_write "BR7-AC5 allowance-out: gov-spec-writer redirects under another build's spec/ -> deny naming the allowance and the work order" 2 "any;;outside the allowance;;mem/builds/bxFix/spec/;;agent-a7.jsonl;;gov:handoff;;The remedy is the driver's" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+write_sw7_transcript 'none'
+run_shell_write "BR7-AC5 a none allowance: the same write under mem/builds/bxFix/spec/ -> deny naming none" 2 "any;;outside the allowance;;none, which admits no repository write" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+run_shell_write "BR7-AC6 allowance-absent: no transcript_path -> allow, one witness naming allowance not located" 0 "one;;allowance not located" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7
+# TOOL-dBoundRoles-43 AC35 AC39 — write_sw7_prompt <task body> [truncate] [pad bytes]: the same transcript, its
+# `## Task` body given whole, the prompt padded to the given byte count with a `### spec` block before it, and
+# the first record cut mid-JSON with `truncate`. `allowance-shadowed`: a handed block whose fence quotes a wider
+# `### allowance` ahead of the authored one, the narrower authored block governs; a second authored block
+# outside every fence denies naming the count. A 300 KB first record with its allowance at its end narrows the
+# write; that record cut mid-JSON denies the typed agent rather than fall back to the class verdict. Against a
+# first-match reader the shadowed write-in row admits nothing and the two-block row admits; against the 256 KiB
+# head read the large row reads no record and the cut row admits on the class verdict.
+write_sw7_prompt() {
+  "$TESTPY" -c 'import json,os,sys
+d=os.path.join(sys.argv[1],"subagents"); os.makedirs(d,exist_ok=True)
+pad=int(sys.argv[4] or 0); head="<!-- gov:handoff role=gov-spec-writer build=bxFix unit=TOOL-xFix-20 path=mem/builds/bxFix/prompts/p.md -->\n\n## Task\n\n"
+filler="### spec\n\n"+"x"*max(0,pad-len(head)-len(sys.argv[2]))+"\n\n" if pad else ""
+rec=json.dumps({"type":"user","message":{"role":"user","content":head+filler+sys.argv[2]+"\n\n### return\n\nnone\n"}})
+rec=rec[:len(rec)//2] if sys.argv[3]=="truncate" else rec
+open(os.path.join(d,"agent-a7.jsonl"),"w",encoding="utf-8",newline="\n").write(rec+"\n")' "$SG_TMP_N/sw7sess" "$1" "${2:-}" "${3:-}"
+}
+sw7_fence='```'
+write_sw7_prompt "### spec
+
+$sw7_fence
+### allowance
+
+- mem/
+$sw7_fence
+
+### allowance
+
+- mem/builds/bxFix/spec/"
+run_shell_write "BR43-AC35 allowance-shadowed: a wider fenced block ahead of the authored one, a write outside the authored -> deny" 2 "any;;outside the allowance;;mem/builds/bxFix/spec/" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+run_shell_write "BR43-AC35 allowance-shadowed: ...and a write under the authored block -> allow, stderr EMPTY" 0 empty gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+write_sw7_prompt "### allowance
+
+- mem/
+
+### allowance
+
+- mem/builds/bxFix/spec/"
+run_shell_write "BR43-AC35 two allowance headings outside every fence -> deny naming the count" 2 "any;;carries 2 ### allowance headings" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+write_sw7_prompt "### allowance
+
+- mem/builds/bxFix/spec/" "" 300000
+run_shell_write "BR43-AC39 a 300 KB first record, its allowance at its end, a write outside it -> deny naming the allowance" 2 "any;;outside the allowance;;mem/builds/bxFix/spec/" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+write_sw7_prompt "### allowance
+
+- mem/builds/bxFix/spec/" truncate 300000
+run_shell_write "BR43-AC39 ...that record cut mid-JSON -> deny for the typed agent, naming the record that does not parse" 2 "any;;does not parse" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+# ---- TOOL-dBoundRoles-92 AC3: the harness-run transcript folder and the first record's bound. With the ----
+# ---- run-folder candidates cut the first row admits with the not-located witness; with the over-bound ----
+# ---- deny cut the second, whose target its allowance holds, admits. ---------------------------------------
+write_sw7_transcript '- mem/builds/bxFix/spec/'
+mkdir -p "$TMP/sw7sess/subagents/workflows/wf_x"
+mv "$TMP/sw7sess/subagents/agent-a7.jsonl" "$TMP/sw7sess/subagents/workflows/wf_x/agent-a8.jsonl"
+run_shell_write "BR92-AC3 a transcript under subagents/workflows/wf_x/, a write outside its allowance -> deny naming the allowance" 2 "any;;outside the allowance;;mem/builds/bxFix/spec/;;workflows/wf_x/agent-a8.jsonl" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a8 "transcript_path=$SG7_TP"
+write_sw7_prompt "### allowance
+
+- mem/builds/bxFix/spec/" "" $((8 * 1024 * 1024 + 1))
+run_shell_write "BR92-AC3 a first record past the bound -> deny naming the bound" 2 "any;;runs past $((8 * 1024 * 1024)) bytes" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+write_sw7_transcript '- mem/builds/bxFix/spec/'
+# AC7: a throw inside the arm refuses a role agent through main's catch and never the main loop. The
+# preloaded stub makes fs.existsSync throw, which the arm's placing walk reaches first on this command.
+printf '%s\n' 'const fs = require("fs"); fs.existsSync = function () { throw new Error("stub: existsSync throws") }' > "$TMP/sw7throw.js"
+SG7_PRELOAD="$SG_TMP_N/sw7throw.js"
+run_shell_write "BR7-AC7 a throw in the arm, gov-builder -> deny naming the shell-write arm" 2 "any;;the shell-write arm threw" gov-builder "sed -i 's/a/b/' a.py" session_id=sgtest-o1 agent_id=a7
+run_shell_write "BR7-AC7 a throw in the arm, the main loop -> allow, stderr EMPTY" 0 empty - "sed -i 's/a/b/' a.py" session_id=sgtest-o1
+unset SG7_PRELOAD
+# check_program_rows <label> <file> — count a node program's printed `ok ` and `FAIL ` rows; its last line is
+# `rows <count>`, and a program that printed none, or a line of another shape, fails.
+check_program_rows() {
+  local l rows=0
+  while IFS= read -r l; do
+    case $l in
+      ok\ *) echo "$l"; pass=$((pass+1)) ;;
+      rows\ *) rows=${l#rows } ;;
+      FAIL\ *) echo "$l"; fail=$((fail+1)) ;;
+      *) echo "FAIL $1 printed: $l"; fail=$((fail+1)) ;;
+    esac
+  done < "$2"
+  [ "$rows" -gt 0 ] || { echo "FAIL $1 printed no row count"; fail=$((fail+1)); }
+}
+# ---- TOOL-dBoundRoles-86: the spelling family. One node program calls checkShellWrites over the write --
+# ---- gate's fixture: each row is a verdict, a role, a tool and a spelling whose @ is the target, run at --
+# ---- a path of the fixture outside the role's class, and at a path in no repository, which is null under -
+# ---- any row. A `deny` row refuses the first naming it; an `admit` row admits both. -
+# ---- A new spelling is one row here and owes both runs. Against the scanner at base every spelling of ---
+# ---- the closing review's B1 fails its deny run or its admit run, but the backslash-continued cp, which -
+# ---- base reads and a walk ended at any newline loses, and the quoted arrow, the near-miss. --------------
+# ---- TOOL-dBoundRoles-93's rows red one part each: the write-inside rows with the recursive push of -------
+# ---- scanCommandHeads cut, `cp $(echo $(echo a)) @` with the pop of scanSubstitutions cut, the arithmetic --
+# ---- row with the `$((` bounds made a plain body's, the sudo, xargs and git mv rows with a head-only test in
+# ---- scanWriteOperands, the grep rows with a dequoted compare, and the two PowerShell rows with the ---------
+# ---- backslash rule of buildCommandView and the `tool: undefined` of a -c body cut. ------------------------
+scan_shell_spellings() {
+  cat > "$TMP/sw86.js" <<'SW86'
+const [hook, top, product, outside] = process.argv.slice(2)
+const g = require(hook)
+const rows = [
+  ['deny', 'gov-spec-writer', 'Bash', 'cp a @'],
+  ['deny', 'gov-spec-writer', 'Bash', 'cp a @ 2>/dev/null'],
+  ['deny', 'gov-spec-writer', 'Bash', 'cp a @ 2>&1'],
+  ['deny', 'gov-spec-writer', 'Bash', 'cp a @\necho hi'],
+  ['deny', 'gov-spec-writer', 'Bash', 'cp a \\\n @'],
+  ['deny', 'gov-spec-writer', 'Bash', 'cp a @ # note'],
+  ['deny', 'gov-spec-writer', 'Bash', 'cp a 2>&1 @'],
+  ['deny', 'gov-spec-writer', 'Bash', 'cp a >|/dev/null @'],
+  ['deny', 'gov-spec-writer', 'Bash', 'cp $(echo a) @'],
+  ['deny', 'gov-spec-writer', 'Bash', 'cp -t @ a'],
+  ['deny', 'gov-spec-writer', 'Bash', 'if cp a @; then :; fi'],
+  ['deny', 'gov-spec-writer', 'PowerShell', 'cp a `\n @'],
+  ['deny', 'gov-researcher', 'Bash', 'cp a.py @ 2>/dev/null'],
+  ['deny', 'gov-researcher', 'Bash', 'cp a.py @\ngrep x b'],
+  ['deny', 'gov-researcher', 'Bash', 'mkdir -p @ 2>/dev/null'],
+  ['deny', 'gov-researcher', 'Bash', 'mkdir -p @\ngit status'],
+  ['deny', 'gov-researcher', 'Bash', 'echo a>@'],
+  ['deny', 'gov-researcher', 'Bash', 'cat>@'],
+  ['deny', 'gov-researcher', 'Bash', 'echo x >|@'],
+  ['deny', 'gov-researcher', 'Bash', 'echo x &>>@'],
+  ['deny', 'gov-researcher', 'Bash', 'echo x >&@'],
+  ['deny', 'gov-researcher', 'Bash', 'echo a=>@'],
+  ['deny', 'gov-researcher', 'Bash', 'echo -> @'],
+  ['deny', 'gov-researcher', 'Bash', 'echo [[ a > @ ]]'],
+  ['deny', 'gov-researcher', 'Bash', '[[ a > b ]] && echo x > @'],
+  ['deny', 'gov-researcher', 'Bash', '((echo x) > @; (true))'],
+  ['deny', 'gov-researcher', 'PowerShell', '((echo x > @))'],
+  ['deny', 'gov-researcher', 'PowerShell', 'x *>@'],
+  ['deny', 'gov-researcher', 'Bash', 'x=$(touch @)'],
+  ['deny', 'gov-researcher', 'Bash', 'echo $(echo x > @)'],
+  ['deny', 'gov-researcher', 'Bash', 'cat <(touch @)'],
+  ['deny', 'gov-researcher', 'Bash', '$(echo $(touch @))'],
+  ['deny', 'gov-researcher', 'Bash', 'cp $(echo $(echo a)) @'],
+  ['deny', 'gov-researcher', 'Bash', 'sudo cp a @'],
+  ['deny', 'gov-researcher', 'Bash', 'xargs touch @'],
+  ['deny', 'gov-researcher', 'Bash', 'git mv a @'],
+  ['deny', 'gov-researcher', 'PowerShell', 'ls "C:\\x\\"; touch @'],
+  ['deny', 'gov-researcher', 'PowerShell', `bash -c 'echo "a\\"b"; touch @'`],
+  ['admit', 'gov-researcher', 'Bash', 'echo "a->@"'],
+  ['admit', 'gov-researcher', 'Bash', 'echo a \\> @'],
+  ['admit', 'gov-researcher', 'Bash', '[[ a > @ ]]'],
+  ['admit', 'gov-researcher', 'Bash', 'if [[ a > @ ]]; then :; fi'],
+  ['admit', 'gov-researcher', 'Bash', '(( a > @ ))'],
+  ['admit', 'gov-researcher', 'Bash', 'ls 2>&1 # a > @'],
+  ['admit', 'gov-researcher', 'Bash', 'echo $(( 3>2 ))'],
+  ['admit', 'gov-researcher', 'Bash', "grep -n 'install' @"],
+  ['admit', 'gov-researcher', 'Bash', 'grep -n "install" @'],
+]
+const run = (cmd, type, tool) => g.checkShellWrites(cmd, { tool_name: tool, cwd: top, agent_type: type, session_id: 'sgtest-o1' }, {})
+for (const [verdict, role, tool, spelling] of rows) {
+  // outside the role's class: a product path for the spec role; for the none role a path no card is read for
+  const inside = role === 'gov-spec-writer' ? product : 'sw86.py'
+  for (const [where, target] of [['a path outside its class', inside], ['a path in no repository', outside]]) {
+    let got
+    try { got = run(spelling.split('@').join(target), role, tool) } catch (e) { got = { threw: String(e) } }
+    const want = target === inside ? verdict : 'admit'
+    const ok = want === 'admit' ? got === null : Boolean(got && got.deny && got.deny.toLowerCase().includes(`/${inside}`))
+    console.log(`${ok ? 'ok  ' : 'FAIL'} BR86 ${role}, ${tool}: ${JSON.stringify(spelling)} at ${where} -> ${want}${ok ? '' : ` (read ${JSON.stringify(got)})`}`)
+  }
+}
+console.log(`rows ${rows.length * 2}`)
+SW86
+  node "$TMP/sw86.js" "$HOOK" "$SG_CWD_WT" "$SGP/sw86.py" "$SG_NOREPO_FWD/sw86.py" > "$TMP/sw86.out" 2>&1
+  check_program_rows "BR86 the spelling family" "$TMP/sw86.out"
+}
+scan_shell_spellings
+# ---- TOOL-dBoundRoles-87: the reserved words. One node program reads the exported list and, per entry, --
+# ---- calls checkShellWrites over the write gate's fixture: a deny of its spelling, W being a `sed -i` of a
+# ---- path outside the role's class, and the admit twin, where the word is an argument. A list entry with -
+# ---- no spelling, and a spelling with no entry, each fail by name. The two named-coproc rows and the -----
+# ---- polling rows stand beside them. With `reserved: true` cut from scanWriteTargets' call every deny row
+# ---- reads null; with `coproc` and `function` cut from the list their spellings have no entry; with a ----
+# ---- loop that steps neither, the polling rows naming a P row read null. ---------------------------------
+check_reserved_words() {
+  cat > "$TMP/sw87.js" <<'SW87'
+const [hook, top] = process.argv.slice(2)
+const g = require(hook)
+const target = 'sw87.py'
+const W = `sed -i s/a/b/ ${target}`
+const spellings = {
+  '!': `! ${W}`,
+  '{': `{ ${W}; }`,
+  do: `for f in a; do ${W}; done`,
+  then: `if :; then ${W}; fi`,
+  else: `if :; then :; else ${W}; fi`,
+  elif: `if :; then :; elif ${W}; then :; fi`,
+  if: `if ${W}; then :; fi`,
+  while: `while ${W}; do :; done`,
+  until: `until ${W}; do :; done`,
+  coproc: `coproc ${W}`,
+  function: `function f { ${W}; }`,
+}
+const list = Array.isArray(g.SHELL_RESERVED_WORDS) ? g.SHELL_RESERVED_WORDS : []
+let rows = 0
+const put = (ok, name, got) => {
+  rows++
+  console.log(`${ok ? 'ok  ' : 'FAIL'} BR87 ${name}${ok ? '' : ` (read ${JSON.stringify(got)})`}`)
+}
+const check = (verdict, word, cmd) => {
+  let got
+  try { got = g.checkShellWrites(cmd, { tool_name: 'Bash', cwd: top, agent_type: 'gov-researcher', session_id: 'sgtest-o1' }, {}) } catch (e) { got = { threw: String(e) } }
+  put(verdict === 'admit' ? got === null : Boolean(got && got.deny && got.deny.toLowerCase().includes(`/${target}`)), `${word}: ${JSON.stringify(cmd)} -> ${verdict}`, got)
+}
+for (const w of list) {
+  if (spellings[w] === undefined) { put(false, `${w}: an entry of SHELL_RESERVED_WORDS with no spelling here`, null); continue }
+  check('deny', w, spellings[w])
+  check('admit', w, `echo ${w} ${W}`)
+}
+for (const w of Object.keys(spellings)) if (!list.includes(w)) put(false, `${w}: a spelling whose word SHELL_RESERVED_WORDS lacks`, list)
+check('deny', 'a named coproc', `coproc N { ${W}; }`)
+check('admit', 'a named coproc', `echo coproc N { ${W}; }`)
+const polls = [
+  ['coproc sleep 30', 'P3'],
+  ['function f { sleep 30; }', 'P3'],
+  ['coproc while true; do sleep 1; done', 'P2'],
+  ['coproc tail -f x', 'P1'],
+  ['coproc cat x', null],
+  ['function sleep { :; }', null],
+  ['sleep 1', null],
+  // TOOL-dBoundRoles-93: PowerShell's loops and blocks. With the loop reading cut the P2 rows read null, or
+  // P3 at base; with the block scan cut the P3 row reads null and the last one P3.
+  ['while ($true) { sleep 1 }', 'P2', 'PowerShell'],
+  ['do { sleep 1 } until ($x)', 'P2', 'PowerShell'],
+  ['for (;;) { sleep 1 }', 'P2', 'PowerShell'],
+  ['{sleep 30}', 'P3', 'PowerShell'],
+  ['if ($c) { sleep 1 }', null, 'PowerShell'],
+]
+for (const [cmd, row, tool] of polls) {
+  const got = g.checkPollWait(cmd, tool)
+  put(row ? Boolean(got && got.row.startsWith(`${row} `)) : got === null, `polling${tool ? `, ${tool}` : ''}: ${JSON.stringify(cmd)} -> ${row}`, got && got.row)
+}
+console.log(`rows ${rows}`)
+SW87
+  node "$TMP/sw87.js" "$HOOK" "$SG_CWD_WT" > "$TMP/sw87.out" 2>&1
+  check_program_rows "BR87 the reserved words" "$TMP/sw87.out"
+}
+check_reserved_words
+write_roles absent
 
 # ==================================================================================================
 # ---- the SUBAGENT CONTEXT (TOOL-aRoutedQuill-4): a SubagentStart payload is answered with the -----
@@ -1852,6 +2334,166 @@ HOOK=$sg_hook
   && { echo "ok   TOOL-dPlacedRequest-95 AC1 fixture 3: the commit's PreToolUse ran no checker the target tracks"; pass=$((pass+1)); } \
   || { echo "FAIL TOOL-dPlacedRequest-95 AC1 fixture 3: tracked '$sg95_tracked', or the target's checker ran and wrote its marker"; fail=$((fail+1)); }
 
+# ---- TOOL-dBoundRoles-10 AC1 AC2 (S1, S2): the main-loop read arm, driver.reads over Read, Grep, Glob ----
+# A fresh repository whose primary branch holds no policy file, so driver.reads reads its default
+# state-reads-only; `sgdr-none` and `sgdr-probes` each commit a .governance/policy.toml setting
+# none-scout-only and read-only-probes. The key is read at the landed revision, which in a clone with no
+# remote is the local branch GOV_DEFAULT_BRANCH names, given per row; a branch that does not exist is a
+# refused read. Every row pipes its payload through the hook's main, so against a copy of the hook whose
+# read dispatch is cut from main the main-grep-default, main-read-none and policy-absent rows red: each
+# read then exits 0 with nothing said. policy-absent runs the L15 copy, every script of this kit and no
+# policy kit beside it. WHAT THIS DOES NOT CHECK: a value outside the key's three, which the policy
+# reader refuses before the hook sees one; and the main loop's grep, find or cat run through Bash.
+SGDR="$TMP/sgdr"
+git init -q "$SGDR" && $SGGIT -C "$SGDR" commit -q --allow-empty -m init
+SGDR_MAIN=$(git -C "$SGDR" symbolic-ref --short HEAD)
+SGDR_CWD=$(cd "$SGDR" && node -p 'process.cwd()')
+for sgdr_v in none:none-scout-only probes:read-only-probes; do
+  sgdr_blob=$(printf '[driver]\nreads = "%s"\n' "${sgdr_v#*:}" | git -C "$SGDR" hash-object -w --stdin)
+  sgdr_tree=$(printf '100644 blob %s\tpolicy.toml\n' "$sgdr_blob" | git -C "$SGDR" mktree)
+  sgdr_top=$(printf '040000 tree %s\t.governance\n' "$sgdr_tree" | git -C "$SGDR" mktree)
+  git -C "$SGDR" update-ref "refs/heads/sgdr-${sgdr_v%%:*}" "$($SGGIT -C "$SGDR" commit-tree "$sgdr_top" -m "driver.reads ${sgdr_v#*:}")"
+done
+# run_read <name> <expected exit> <branch> <tool> <needle, empty for an empty stderr> [agent_type] [hook];
+# SG7_PRELOAD, when set, is preloaded as run_shell_write preloads it.
+run_read() {
+  local payload got
+  payload=$(node -e 'const d = { tool_name: process.argv[1], cwd: process.argv[2], session_id: "sgtest-dr", tool_input: { pattern: "x" } }; if (process.argv[3]) d.agent_type = process.argv[3]; console.log(JSON.stringify(d))' "$4" "$SGDR_CWD" "${6:-}")
+  printf '%s' "$payload" | GOV_DEFAULT_BRANCH="$3" node ${SG7_PRELOAD:+-r "$SG7_PRELOAD"} "${7:-$HOOK}" >/dev/null 2>"$TMP/err"; got=$?
+  if [ "$got" = "$2" ] && { if [ -z "$5" ]; then [ ! -s "$TMP/err" ]; else grep -qF -- "$5" "$TMP/err"; fi; }; then
+    echo "ok   $1 (exit $got)"; pass=$((pass+1))
+  else
+    echo "FAIL $1 (exit $got, want $2${5:+, stderr carrying '$5'})"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1))
+  fi
+}
+run_read "DR-AC1 main-grep-default: the main loop's Grep, driver.reads unset -> deny naming the key and its value" 2 "$SGDR_MAIN" Grep 'driver.reads is state-reads-only'
+run_read "DR-AC1 main-grep-default: ...and the scout as the driver's remedy" 2 "$SGDR_MAIN" Grep 'dispatch a scout, the gov-researcher role'
+run_read "DR-AC1 the main loop's Glob, driver.reads unset -> deny" 2 "$SGDR_MAIN" Glob 'driver.reads is state-reads-only'
+run_read "DR-AC1 main-read-default: the main loop's Read, driver.reads unset -> allow, nothing said" 0 "$SGDR_MAIN" Read ''
+run_read "DR-AC1 the main loop's Grep under read-only-probes -> allow, nothing said" 0 sgdr-probes Grep ''
+run_read "DR-AC1 main-read-none: the main loop's Read under none-scout-only -> deny naming the value" 2 sgdr-none Read 'driver.reads is none-scout-only'
+run_read "DR-AC2 worker-grep: gov-researcher's Grep, driver.reads unset -> allow, nothing said" 0 "$SGDR_MAIN" Grep '' gov-researcher
+run_read "DR-AC2 worker-grep: gov-researcher's Grep under none-scout-only -> allow, nothing said" 0 sgdr-none Grep '' gov-researcher
+run_read "DR-AC2 policy-absent: no policy kit beside the hook, the main loop's Grep -> allow with the unarmed witness" 0 "$SGDR_MAIN" Grep 'driver.reads unarmed' '' "$TMP/nopol/hk/scratch-guard.js"
+# TOOL-dBoundRoles-43 AC40 policy-refusal: the reader refuses the key, a branch that does not exist; against the
+# arm that denied a refused read, both rows exit 2.
+run_read "BR43-AC40 policy-refusal: the reader refuses, the main loop's Read -> allow with one witness naming the refusal" 0 sgdr-no-such-branch Read 'driver.reads unread'
+run_read "BR43-AC40 policy-refusal: ...and the main loop's Grep too -> allow with the witness" 0 sgdr-no-such-branch Grep 'driver.reads unread'
+# TOOL-dBoundRoles-92 AC4: a throw in the read arm refuses the main loop through main's catch and never a
+# worker; with the catch's deny cut the first row exits 0. The preloaded stub makes fs.existsSync throw on the
+# policy reader alone: BR7-AC7's, which throws on every path, ends in the kit resolver's own catch instead.
+printf '%s\n' 'const fs = require("fs"); const real = fs.existsSync; fs.existsSync = function (f) { if (String(f).endsWith("policy-mirror.js")) throw new Error("stub: existsSync throws"); return real(f) }' > "$TMP/sgdrthrow.js"
+SG7_PRELOAD="$SG_TMP_N/sgdrthrow.js"
+run_read "BR92-AC4 a throw in the read arm, the main loop's Grep -> deny naming the arm" 2 "$SGDR_MAIN" Grep 'the main-loop read arm threw'
+run_read "BR92-AC4 a throw in the read arm, gov-researcher's Grep -> allow, nothing said" 0 "$SGDR_MAIN" Grep '' gov-researcher
+unset SG7_PRELOAD
+
+# ---- TOOL-dBoundRoles-50 AC9 AC16 AC17 (S9, S16, S17): the hooks kit's one fence walker. `readUnfencedLines`
+# over a four-backtick fence holding a three-backtick line, then a separate five-backtick fence, yields only
+# the lines outside both; a line opening with three backticks that holds a backtick after the run is text,
+# CommonMark's info-string rule. `checkBuildable` over a spec whose quoted `# TOOL-bXFix-9` line sits inside
+# a four-backtick fence holding a three-backtick line reads the real H1 after it, `TOOL-bXFix-1`.
+# `readWorkOrderAllowance` over a prompt whose walk ends inside a fence denies the write, naming the line
+# the fence opened at, and throws nothing. The failing case, owed at the close and not observed by the
+# pass that wrote this: a walker that closes a fence on any run of three, under which the first, third and
+# fourth rows red. WHAT IT DOES NOT CHECK: a tilde fence holding backticks, which the walker never
+# closes on a backtick run whatever its length.
+SGBR50="$TMP/sgbr50"
+mkdir -p "$SGBR50/mem/builds/bXFix/spec" "$SGBR50/sess/subagents"
+printf '%s\n' '````' '```' '# TOOL-bXFix-9 — the quoted one' '```' '````' '# TOOL-bXFix-1 — the real one' '' \
+  '**Status:** INPROGRESS · rev-1 · 2026-11-23 · Tier-2' > "$SGBR50/mem/builds/bXFix/spec/2026-11-23-spec-TOOL-bXFix-1.md"
+node -e '
+const fs = require("fs"), path = require("path")
+const sg = require(process.argv[1]), dir = process.argv[2], tick = "`"
+const fence = (n) => tick.repeat(n)
+const say = (name, ok, got) => console.log((ok ? "ok   " : "FAIL ") + name + (ok ? "" : " — got " + JSON.stringify(got)))
+let got = [...sg.readUnfencedLines(["a", fence(4), "in", fence(3), "still in", fence(4), "b", fence(5), "x", fence(5), "c"].join("\n"))]
+say("BR50-AC16 readUnfencedLines: a three-backtick line inside a four-backtick fence closes nothing, and a five-backtick fence yields nothing from inside",
+    JSON.stringify(got) === JSON.stringify([[1, "a"], [7, "b"], [11, "c"]]), got)
+got = [...sg.readUnfencedLines(["a", fence(3) + "run " + tick + "x" + tick, "b"].join("\n"))]
+say("BR50-AC9 readUnfencedLines: a three-backtick run whose line holds a backtick after it opens no fence",
+    got.length === 3 && got.every(([, l]) => l !== null), got)
+got = sg.checkBuildable({ unit: "TOOL-bXFix-1", spec: "mem/builds/bXFix/spec/2026-11-23-spec-TOOL-bXFix-1.md" }, "bXFix", dir, "mem", Buffer.from(""))
+say("BR50-AC9 checkBuildable: an H1 quoted inside a four-backtick fence holding a three-backtick line is content, the real H1 admits",
+    got === "", got)
+fs.writeFileSync(path.join(dir, "sess.jsonl"), "{}\n")
+const prompt = ["<!-- gov:handoff role=gov-builder -->", "## Task", "", "### allowance", "", "- src/a.py", "", "### input:spec", "", fence(4), "open"].join("\n")
+fs.writeFileSync(path.join(dir, "sess", "subagents", "agent-br50.jsonl"), JSON.stringify({ type: "user", message: { role: "user", content: prompt } }) + "\n")
+try { got = sg.readWorkOrderAllowance({ transcript_path: path.join(dir, "sess.jsonl"), agent_id: "br50" }) } catch (e) { got = { threw: String(e) } }
+say("BR50-AC17 readWorkOrderAllowance: a prompt ending inside a fence denies the write, naming the line it opened at, and throws nothing",
+    typeof got.deny === "string" && got.deny.includes("a fence opened at line 10") && !got.entries, got)
+' "$HOOK" "$SGBR50" > "$TMP/br50.out" 2>&1
+while IFS= read -r sgbr50_l; do
+  case $sgbr50_l in
+    ok\ *) echo "$sgbr50_l"; pass=$((pass+1)) ;;
+    FAIL\ *) echo "$sgbr50_l"; fail=$((fail+1)) ;;
+    *) echo "FAIL BR50 the walker program printed: $sgbr50_l"; fail=$((fail+1)) ;;
+  esac
+done < "$TMP/br50.out"
+[ "$(grep -c '^ok   BR50-' "$TMP/br50.out")" = 4 ] || { echo "FAIL BR50 the walker program printed $(grep -c '^ok   BR50-' "$TMP/br50.out") ok rows of 4"; fail=$((fail+1)); }
+
+# ---- TOOL-dBoundRoles-56 AC1 (S5): the three readers of a spec's H1 share the length rule. Five fixture specs,
+# each one fence edge, go to `parse_spec_h1`, to the exported `checkBuildable` and to the kickoff writer's R4, which
+# `--card --append` runs; each must read the live H1 and none the decoy a fence holds. The fixture tracks a stand-in
+# id reader defining every id, as the kickoff suite's flat-reader arm does, so R3 never answers for R4. The staged break, owed at the close: R4's `fence = !fence` toggle back, which admits the first fixture's
+# decoy. WHAT IT DOES NOT CHECK: a spec holding two live H1s, where R4 takes either and the other two the first.
+SGBR56="$TMP/sgbr56"; SGBR56_MT="$HERE/../$SG_K_MEMORY_TREE"
+if [ ! -f "$SG_WRITER" ] || [ ! -f "$SGBR56_MT/tree_lib.py" ]; then
+  echo "SKIP BR56 the kickoff kit's writer is not at $SG_WRITER or memory-tree's tree_lib.py is not at $SGBR56_MT, so there are not three readers to compare"
+else
+  sgbr56_build=mem/builds/zHeadParity
+  sgbr56_st='**Status:** INPROGRESS · rev-1 · 2026-11-24 · node d · Tier-2'
+  mkdir -p "$SGBR56/$sgbr56_build/spec" "$SGBR56/$sgbr56_build/prompts" "$SGBR56/kit"
+  printf 'print("# id-ere: TOOL-zHeadParity-[0-9]+")\nfor n in (1, 2, 3, 5, 11, 12, 14): print("TOOL-zHeadParity-" + str(n))\n' > "$SGBR56/kit/corpus_ids.py"
+  printf 'MEMORY_ROOT=mem\n' > "$SGBR56/.memory-tree.conf"
+  printf '# a brief\n' > "$SGBR56/$sgbr56_build/prompts/b.md"
+  printf '%s\n' '````' '```' '# TOOL-zHeadParity-11 — quoted' '````' '# TOOL-zHeadParity-1 — live' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f1.md"
+  printf '%s\n' '~~~' '```' '# TOOL-zHeadParity-12 — quoted' '~~~' '# TOOL-zHeadParity-2 — live' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f2.md"
+  printf '%s\n' '```run `x`' '# TOOL-zHeadParity-3 — live' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f3.md"
+  printf '%s\n' '```' '# TOOL-zHeadParity-14 — quoted' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f4.md"
+  printf '%s\n' '    ```' '# TOOL-zHeadParity-5 — live' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f5.md"
+  git init -q "$SGBR56" && $SGGIT -C "$SGBR56" add -A 2>/dev/null && $SGGIT -C "$SGBR56" commit -q -m fixture
+  (cd "$SGBR56" && bash "$SG_WRITER" --card --write --session sgtest-br56 </dev/null >"$TMP/br56.out" 2>&1)
+  sed -i "s/^READY — none yet\$/$SG_READY/" "$SGBR56/.git/orientation/sgtest-br56.md"
+  # Each of the three answers with one word per route asked: `admit`, `refuse` for a refusal by the H1
+  # itself, or the refusal's own words, which match no expectation below.
+  for sgbr56_row in \
+    'f1 1 11 a decoy after a three-backtick line inside a four-backtick fence' \
+    'f2 2 12 a decoy after a backtick line inside a tilde fence' \
+    'f3 3 - a backtick line whose info string holds a backtick' \
+    'f4 - 14 a fence never closed holding the only H1' \
+    'f5 5 - a four-space-indented backtick line'; do
+    read -r sgbr56_f sgbr56_live sgbr56_decoy sgbr56_label <<< "$sgbr56_row"
+    sgbr56_rel="$sgbr56_build/spec/$sgbr56_f.md"; sgbr56_want="" sgbr56_kick="" sgbr56_ids=""
+    sgbr56_id=none; [ "$sgbr56_live" = - ] || sgbr56_id="TOOL-zHeadParity-$sgbr56_live"
+    for sgbr56_n in "$sgbr56_live=admit" "$sgbr56_decoy=refuse"; do
+      [ "${sgbr56_n%%=*}" = - ] && continue
+      sgbr56_want="$sgbr56_want ${sgbr56_n#*=}"; sgbr56_u="TOOL-zHeadParity-${sgbr56_n%%=*}"; sgbr56_ids="$sgbr56_ids $sgbr56_u"
+      if printf '## route\n- build: zHeadParity\n- unit: %s · spec %s\n- brief: %s/prompts/b.md\n' "$sgbr56_u" "$sgbr56_rel" "$sgbr56_build" \
+           | (cd "$SGBR56" && bash "$SG_WRITER" --card --append --session sgtest-br56 >"$TMP/br56.out" 2>&1); then
+        sgbr56_kick="$sgbr56_kick admit"
+      elif grep -qF "route R4 REFUSED" "$TMP/br56.out" && grep -qF "carries no unfenced H1 whose first token is $sgbr56_u;" "$TMP/br56.out"; then
+        sgbr56_kick="$sgbr56_kick refuse"
+      else
+        sgbr56_kick="$sgbr56_kick $(tail -1 "$TMP/br56.out")"
+      fi
+    done
+    sgbr56_py=$("$TESTPY" -c 'import sys; sys.path.insert(0, sys.argv[1]); from tree_lib import parse_spec_h1, read_text; hit = parse_spec_h1(sys.argv[3], read_text(sys.argv[2]), "mem", ["TOOL"]); print(hit[1] if hit else "none")' \
+      "$SGBR56_MT" "$SGBR56/$sgbr56_rel" "$sgbr56_rel" 2>&1 | tr -d '\r')
+    sgbr56_js=$(node -e '
+const [hook, dir, spec, ...units] = process.argv.slice(1), sg = require(hook)
+for (const unit of units) {
+  const why = sg.checkBuildable({ unit, spec }, "zHeadParity", dir, "mem", Buffer.from(""))
+  process.stdout.write(" " + (why === "" ? "admit" : / has H1 naming /.test(why) ? "refuse" : why))
+}' "$HOOK" "$SGBR56" "$sgbr56_rel" $sgbr56_ids 2>&1)
+    for sgbr56_n in "parse_spec_h1 reads $sgbr56_id;$sgbr56_py;$sgbr56_id" "checkBuildable answers$sgbr56_want;$sgbr56_js;$sgbr56_want" "R4 answers$sgbr56_want;$sgbr56_kick;$sgbr56_want"; do
+      IFS=';' read -r sgbr56_name sgbr56_got sgbr56_exp <<< "$sgbr56_n"
+      if [ "$sgbr56_got" = "$sgbr56_exp" ]; then echo "ok   BR56-AC1 $sgbr56_label: $sgbr56_name"; pass=$((pass+1))
+      else echo "FAIL BR56-AC1 $sgbr56_label: $sgbr56_name — got '$sgbr56_got'"; fail=$((fail+1)); fi
+    done
+  done
+fi
+
 # ---- KICK-dKeptSession-13 AC5 (S7): the item-boundary step starts the verb detached, at a moved HEAD alone ----
 # A scratch repository whose card file is owned by session sgtest-ib, routes the build tIb and holds an
 # `item —` line. checkItemBoundary is called with a stub checker per case, each stub appending its argv to
@@ -1921,7 +2563,7 @@ for sgib_i in 1 2 3 4 5 6 7 8; do [ -f "$sgib/done-stale" ] && [ -f "$sgib/done-
 # <code> · <stderr>`. Each row reads one line. Staged against the base hook, which admits a Bash write
 # with no item in flight, every refusal row exits 0 and reds, and the unarmed rows print no line.
 # WHAT THIS DOES NOT CHECK: the real policy reader, the real kickoff checker, or a card file the card
-# engine wrote; rule 9's spawn rows are agent-cap.test.sh's.
+# engine wrote; rule 9's spawn rows are the spawn guard's own suite's.
 sgaf="$TMP/sgaf"; mkdir -p "$sgaf"
 for sgaf_p in probes-none probes-item reads-none anything-none no-pointers no-route other-owner throw no-helper refusal item-skipped item-malformed; do
   bash "$HERE/actions-free.fixture.sh" --plant "$sgaf_p" > "$sgaf/$sgaf_p" 2>&1
@@ -1946,6 +2588,17 @@ check_free_line "KICK-dKeptSession-8 AC1 echo x > f is refused, class write" pro
 check_free_line "KICK-dKeptSession-8 AC1 git commit is refused, class commit" probes-none read-only-probes 'git commit -m x' "exit 2" 'actions.free (read-only-probes)' 'this Bash commit' 'item — none'
 check_free_line "KICK-dKeptSession-8 AC1 git push is refused, class push" probes-none read-only-probes 'git push' "exit 2" 'actions.free (read-only-probes)' 'this Bash push' 'item — none'
 check_free_line "KICK-dKeptSession-8 AC1 an Edit the route admits is refused, class write" probes-none read-only-probes 'Edit src/a.js' "exit 2" 'actions.free (read-only-probes)' 'this Edit write' 'item — none'
+# dBoundRoles' reconcile, the review's M2 and M3: the class reads this kit's one write scan with the payload's cwd
+# and tool, and the git shapes and heads over the same tool's view. Staged red: the scan's two arguments cut reds the
+# apply and {cp a q} rows, the old scanner the sed and [[ ]] rows, and a view or head scan without the tool the rest.
+check_free_line "RECONCILE M2 sed -i is refused, class write" probes-none read-only-probes 'sed -i s/a/b/ f' "exit 2" 'this Bash write'
+check_free_line "RECONCILE M2 a comparison is a read" probes-none read-only-probes '[[ 2 > 1 ]] && ls' "exit 0" '(empty stderr)'
+check_free_line "RECONCILE M2 a patch file relative to the payload cwd is refused, class write" probes-none read-only-probes 'git apply p.diff' "exit 2" 'this Bash write'
+check_free_line "RECONCILE M3 a write inside a PowerShell block is refused, class write" probes-none read-only-probes 'ps {cp a q}' "exit 2" 'this PowerShell write'
+check_free_line "RECONCILE M3 a PowerShell push after a trailing backslash is refused, class push" probes-none read-only-probes 'ps ls; git push' "exit 2" 'this PowerShell push'
+check_free_line "RECONCILE M3 a PowerShell commit after a trailing backslash is refused, class commit" probes-none read-only-probes 'ps ls; git commit' "exit 2" 'this PowerShell commit'
+check_free_line "RECONCILE M3 a push inside a PowerShell block comment is a read" probes-none read-only-probes 'ps <# git push #> ls' "exit 0" '(empty stderr)'
+check_free_line "RECONCILE M3 a boundary command in a PowerShell block is admitted under item-reads-only" reads-none item-reads-only 'ps { position.py }' "exit 0" '(empty stderr)'
 for sgaf_v in read-only-probes item-reads-only recorded-anything; do
   for sgaf_c in 'echo x > f' 'git commit -m x' 'git push' 'Edit src/a.js'; do
     check_free_line "KICK-dKeptSession-8 AC2 $sgaf_c inside the item in flight is admitted under $sgaf_v" probes-item "$sgaf_v" "$sgaf_c" "exit 0" '(empty stderr)'
@@ -2409,22 +3062,39 @@ n=$((pass+fail))
 # its run_card row and its marker row), counted by hand under the same rule.
 # 401 = 400 + the every-host TOOL-dPlacedRequest-34 AC28 row, left out of the count until TOOL-dPlacedRequest-99 S7;
 # AC28's MSYS-fold row runs on a MINGW, MSYS or CYGWIN host alone, and its skip elsewhere keeps it out.
-# 430 = 401 + the 29 check_free_line rows KICK-dKeptSession-8 added (5 for AC1, 12 for AC2, 3 for AC3,
+# 410 = 401 + the 9 rows TOOL-dBoundRoles-8 added (2 for AC1 and AC2's refusals, 1 for AC2's --help,
+# 2 for AC3's leg row and the resolveRoleRoot check, 1 for AC3's broken index and 3 for AC4), counted
+# by hand under the same rule; its two re-expected O-AC3 rows add none.
+# 430 = 410 + the 20 rows TOOL-dBoundRoles-7 added (10 scan_targets rows for AC1 to AC3, 1 for AC8's
+# home-sed, and 9 run_shell_write rows: 2 for AC4, 3 for AC5, 1 for AC6, and 3 for AC7, the main
+# loop's sed -i and the throw for a role agent and for the main loop), counted by hand under the same rule.
+# 440 = 430 + the 10 run_read rows TOOL-dBoundRoles-10 added (6 for AC1, 3 for AC2 and 1 for the refused
+# key read), counted by hand under the same rule.
+# 446 = 440 + the 6 rows TOOL-dBoundRoles-43 added (5 run_shell_write rows, 3 for AC35 and 2 for AC39, and
+# the refused key read re-expected as AC40's policy-refusal, one row become two), counted by hand under the
+# same rule.
+# 450 = 446 + the 4 BR50 rows TOOL-dBoundRoles-50 added (2 walker rows, 1 checkBuildable row and 1
+# allowance row; its count row prints only on a red), counted by hand under the same rule.
+# 465 = 450 + the 15 BR56-AC1 rows TOOL-dBoundRoles-56 added (three readers over five fixtures), counted by
+# hand under the same rule; a tree with no kickoff writer or no memory-tree kit skips them, as AC10's arm does.
+# 560 = 465 + the 95 rows TOOL-dBoundRoles-86 added (27 scan_targets rows, and the 68 rows its spelling family
+# prints, its count row printing only on a red), counted by hand under the same rule.
+# 591 = 560 + the 31 rows TOOL-dBoundRoles-87 added (a deny and an admit row for each of the 11 entries of
+# SHELL_RESERVED_WORDS, the 2 named-coproc rows and the 7 polling rows), counted by hand under the same rule.
+# 622 = 591 + the 31 rows TOOL-dBoundRoles-92 added (13 for AC1, 3 for AC2, 2 for AC3, and 13 for AC4, 11
+# scan_targets rows and 2 run_read rows), counted by hand under the same rule.
+# 673 = 622 + the 51 rows TOOL-dBoundRoles-93 added (3 run_role_bash rows, 17 scan_targets rows, the 26 rows
+# its 13 spellings print, one per run, and 5 polling rows), counted by hand under the same rule; the row whose
+# command it replaced adds none.
+# 702 = 673 + the 29 check_free_line rows KICK-dKeptSession-8 added (5 for AC1, 12 for AC2, 3 for AC3,
 # 3 for AC4, 4 for AC6 and 2 for AC7), counted by hand under the same rule.
-# 433 = 430 + the 3 check_free_line rows KICK-dKeptSession-43 added (1 each for AC1, AC2 and AC3),
+# 705 = 702 + the 3 check_free_line rows KICK-dKeptSession-43 added (1 each for AC1, AC2 and AC3),
 # counted by hand under the same rule.
-# 500 = 433 + the 67 TOOL-aTetheredBrood-4 added (37 of the node driver, 11 of the hook's arms, 3 of the
-# file scan and 16 of the wait driver), counted by hand under the same rule.
-# 517 = 500 + the 17 node-driver lines TOOL-aTetheredBrood-11 added (1 body verdict, 4 misses, 3 twins,
-# 8 cost rows and 1 coverage verdict), counted by hand under the same rule.
-# 526 = 517 + the 9 node-driver lines TOOL-aTetheredBrood-12 added (2 net generated comment rows, 3
-# escape misses and 4 skip twins), counted by hand under the same rule.
-# 589 = 526 + the 63 node-driver lines TOOL-aTetheredBrood-13 added (24 rows, 19 twins and 20 view
-# lines), counted by hand under the same rule.
-# 591 = 589 + the 2 node-driver rows the red fix of TOOL-aTetheredBrood-13 added (1 miss and 1 R2 hit),
-# counted by hand under the same rule.
+# 713 = 705 + the 8 RECONCILE rows, counted by hand under the same rule.
+# 871 = 713 + the 158 node-driver lines aTetheredBrood added beside them (67 of TOOL-aTetheredBrood-4,
+# 17 of -11, 9 of -12, 63 of -13 and 2 of -13's red fix), counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=591
+FLOOR_ASSERTIONS=871
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

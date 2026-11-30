@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """placement.py — a disposition for every request, recorded with its reason, its facts re-checked (TOOL-dPlacedRequest-4).
 
-    python placement.py place --request <key> --return <file> [--reenters <unit id>#<F-id>]
+    python placement.py place --request <key> --return <file> [--agent <agent id>] [--reenters <unit id>#<F-id>]
     python placement.py place --request <key> --declared <word> [<build>] [--return <file>] [--reenters <item>]
     python placement.py place --request <key> --owner <disposition record> [--return <file>]
     python placement.py check --request <key>
@@ -35,6 +35,25 @@ record naming `item.entry.place-owner` is the placement. Where the return names 
 `probe.observations` reads `verify-before-place`, `place` opens a probe for each through `probe.py trigger
 --cause observation --at item.entry.place` before it writes, and a probe record already holding a verdict is
 added to the evidence instead.
+
+THE TYPED CHANNEL (TOOL-dBoundRoles-12). Before it reads a key of any `--return`, `place` runs the roles kit's
+`handoff.py check-return-file --role gov-orienter --file <file> --object`, found by `resolve_kit_dir` and run as
+a subprocess: the return must pass the orientation scout's typed `return` template, a closed `outcome` among it,
+and its `answers` line must name a work order whose marker carries `role=gov-orienter`. Each line it prints is
+`placement: refused — return — <line>`, exit 1, and no block is written; any other exit is refused naming it and
+the verb's first stderr line, and a roles kit that does not resolve exits 2 naming the three places looked, so
+no return is ever read unchecked. A return is `key: value` lines or one JSON object, and one sent back by the
+return check is the JSON (TOOL-dBoundRoles-89): where it is JSON the verb prints the object it graded, the one
+`place` reads, each value a string on one line, and where it is lines it prints nothing and `place` reads them.
+The return's `outcome`, which must read `placed`, and its `answers` are then admitted beside its block keys and
+written to no block.
+
+THE AGENT BINDING (TOOL-dBoundRoles-43 S43). `--agent <agent id>` binds the `--return` file to the scout that
+wrote it: before the typed channel, `place` runs the roles kit's `handoff.py agent-return --agent <id>`, found
+by `resolve_kit_dir` and run as a subprocess, and refuses, exit 1 and no block written, unless that agent's
+`.meta.json` names `gov-orienter` and the file equals its last assistant text, CRLF folded and the edge
+newlines cut, naming the byte mismatch; with no roles kit `--agent` exits 2 naming it, and `--agent` with no
+`--return` is a usage error. Without `--agent` the file is read as the driver hands it.
 
 CHECK. `check` re-evaluates the newest block's facts from their sources, never from the scout's text, and
 writes its verdict into that block's `check:` line: `continue` and `amend` a build that exists, is not
@@ -108,12 +127,14 @@ WHAT THIS DOES NOT CHECK: that the scout's reason is true, which is why `check` 
 request facts the scout read but `entry` are the request's, `check` re-running the predicates over them as
 written, so a predicate on a fact the scout never supplies never admits; that a
 stand-in's later item has landed, its row being deleted by the build that lands it; that a session's own
-consent was typed rather than relayed into `--request`, the driver's predicate's own limit; and anything
-outside this node, the record being node-local.
+consent was typed rather than relayed into `--request`, the driver's predicate's own limit; that the agent
+which wrote a `--return` file was spawned from the work order its `answers` names, the file carrying no
+transcript; and anything outside this node, the record being node-local.
 """
 import argparse
 import datetime
 import functools
+import json
 import os
 import pathlib
 import re
@@ -147,6 +168,18 @@ SPARSE_KEYS = ("breakpoint", "reenters")
 #: The keys a scout's return may carry.
 RETURN_KEYS = ("disposition", "build", "breakpoint", "playbook", "reason", "evidence", "observations", "scenarios",
                "facts")
+#: The typed channel (TOOL-dBoundRoles-12): the role whose return `place --return` admits, the two fields of its
+#: return that are no block key, each read once the roles kit's `check-return-file` graded the return, and the
+#: one `outcome` that carries a placement.
+SCOUT_ROLE = "gov-orienter"
+TYPED_RETURN_KEYS = ("outcome", "answers")
+PLACED_OUTCOME = "placed"
+OUTCOME_REFUSED = "the return's outcome is %s, not %s, so it carries no placement"
+#: The outcome of a typed refusal, and what `place` says of one (TOOL-dBoundRoles-92 S18): the roles kit's verb
+#: routes it to the actor it names, and no placement key of it is read.
+REFUSED_OUTCOME = "refused"
+RETURN_REFUSED = ("the return's outcome is refused (rule %s · actor %s), so it carries no placement: route it with "
+                  "handoff.py route-refusal --return %s")
 #: Shared interface I20: the `entry` fact each disposition that selects scenarios derives; the rest select none.
 ENTRY_FACTS = {"new": "feature", "amend": "amendment", "patch": "patch", "repeat": "playbook-run"}
 #: The mark a selection carries where no scenario admits the request and the default places it.
@@ -218,9 +251,26 @@ PLANTS = {"each-disposition": "one request placed per member of the set, each wi
                      "breakpoint through the prompt; over an unchecked block it is refused",
           "declare-held": "breakpoint on a build another node's lease holds refused live-holder, writing no record",
           "past-position": "a spec audit declared in designing fires nothing; declared in building, the stub driver "
-                           "records one --trigger with cause placement"}
+                           "records one --trigger with cause placement",
+          "return-untyped": "a return lacking outcome refused at place naming outcome's check_return line, and one "
+                            "reading oriented refused, no block written; with outcome placed one block appended",
+          "return-wrong-role": "a typed return answering a gov-researcher work order refused naming gov-researcher, "
+                               "then one answering a file with no marker and one naming no work order, no block "
+                               "written; re-pointed at a gov-orienter work order one block appended",
+          "return-json": "a fenced JSON return naming build checked and placed, its block the lines' block; a whole-text "
+                         "object and one with every key placed; a line break, a card key and an oriented outcome "
+                         "refused, no block written; the return line's fields equal to RETURN_KEYS",
+          "return-refused": "a refused return in key: value lines, then one as a fenced JSON block, each refused naming "
+                            "route-refusal, its rule and its actor; a malformed refusal refused by its own defect "
+                            "line; no block written",
+          "return-sent-back": "a key: value return lacking outcome refused naming it, then the fenced JSON block the "
+                              "send-back orders placed"}
 #: The fixture's session, whose `.typed` line a breakpoint plant writes as the owner's own words.
 FX_SESSION = "s-fx"
+#: The fixture's rendered work orders (TOOL-dBoundRoles-12): the orientation scout's, whose return `place`
+#: admits, and a researcher's, whose return it refuses; and the task-sha their markers and the returns carry.
+FX_ORDER_ROLES = (SCOUT_ROLE, "gov-researcher")
+FX_TASK_SHA = "0f1e2d3c4b5a"
 
 
 class PlacementRefused(ValueError):
@@ -388,24 +438,139 @@ def add_placement(store, key, fields, placer, reenters=None, before=None):
     return block
 
 
-def read_scout_return(path):
-    """`{key: value}` of the scout's return at `path`, its keys among `RETURN_KEYS`. PlacementRefused for an
-    unreadable file, a line that is no `key: value`, a key outside them or one given twice."""
+def check_scout_return(root, path):
+    """The return at `path` held to the orientation scout's typed channel before `place` reads a key
+    (TOOL-dBoundRoles-12 S2): the roles kit's `handoff.py check-return-file --role gov-orienter`, found by
+    `resolve_kit_dir` and run as a subprocess in `root`, since a kit imports no sibling kit. PlacementRefused
+    whose line is one `placement: refused — return — <line>` per line the verb prints on its exit 1, or one
+    naming the exit and the verb's first stderr line on any other exit but 0; LookupError naming the three
+    places looked where the roles kit does not resolve, so no return is read unchecked. -> the JSON object the
+    verb graded, which it prints for a JSON return, or None for `key: value` lines, where it prints nothing
+    (TOOL-dBoundRoles-89 S4); PlacementRefused where what it printed is no JSON object."""
+    handoff = resolve_kit_dir("roles", "handoff.py", KIT) / "handoff.py"
+    try:
+        p = subprocess.run([sys.executable, str(handoff), "check-return-file", "--role", SCOUT_ROLE, "--file",
+                            str(pathlib.Path(path).absolute()), "--object"], cwd=str(root), capture_output=True,
+                           text=True, encoding="utf-8", errors="replace",
+                           env=read_clean_env(PYTHONIOENCODING="utf-8"), timeout=VERB_BOUND)
+        rc, out, err = p.returncode, p.stdout, p.stderr
+    except subprocess.TimeoutExpired:
+        rc, out, err = None, "", "it did not answer within %ds" % VERB_BOUND
+    if rc == 0:
+        if not out.strip():
+            return None
+        try:
+            graded = json.loads(out)
+        except ValueError:
+            graded = None
+        if not isinstance(graded, dict):
+            why = "check-return-file --object printed no JSON object: %s" % out.strip().split("\n")[0][:80]
+            raise PlacementRefused(why, line="%s: refused — return — %s" % (SAY, why))
+        return graded
+    lines = [ln.strip() for ln in out.splitlines() if ln.strip()] if rc == 1 else []
+    if not lines:
+        lines = ["check-return-file exited %s: %s" % (rc, next((ln.strip() for ln in err.splitlines() if ln.strip()),
+                                                               "it printed nothing on stderr"))]
+    raise PlacementRefused("the return is refused", line="\n".join("%s: refused — return — %s" % (SAY, ln)
+                                                                   for ln in lines))
+
+
+def check_agent_return(root, path, agent_id):
+    """The return at `path` bound to the agent `agent_id` that wrote it (TOOL-dBoundRoles-43 S43, §8 F15): the
+    roles kit's `handoff.py agent-return --agent <id>`, found by `resolve_kit_dir` and run as a subprocess in
+    `root`, prints the agent's `.meta.json` type and its last assistant text, and the file must equal that text,
+    CRLF folded and the edge newlines cut, from an agent typed `SCOUT_ROLE`. PlacementRefused naming the byte
+    mismatch, the type, or the verb's exit and first stderr line; LookupError naming the roles kit and the
+    places looked where it does not resolve, so `--agent` never binds a file it cannot read the agent for."""
+    try:
+        handoff = resolve_kit_dir("roles", "handoff.py", KIT) / "handoff.py"
+    except LookupError as e:
+        raise LookupError("--agent reads the agent's own return through the roles kit, and %s" % e) from None
+    try:
+        p = subprocess.run([sys.executable, str(handoff), "agent-return", "--agent", agent_id], cwd=str(root),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env=read_clean_env(PYTHONIOENCODING="utf-8"), timeout=VERB_BOUND)
+        rc, out, err = p.returncode, p.stdout, p.stderr
+    except subprocess.TimeoutExpired:
+        rc, out, err = None, "", "it did not answer within %ds" % VERB_BOUND
+    got = None
+    if rc == 0:
+        try:
+            got = json.loads(out)
+        except ValueError:
+            got = None
+    if not isinstance(got, dict):
+        raise PlacementRefused("--agent %s: agent-return exited %s: %s" % (agent_id, rc, next(
+            (ln.strip() for ln in err.splitlines() if ln.strip()), "it printed no JSON object")))
+    if got.get("type") != SCOUT_ROLE:
+        raise PlacementRefused("--agent %s is typed %s, not %s, so its text is no orientation return"
+                               % (agent_id, got.get("type") or "unknown", SCOUT_ROLE))
+    try:
+        text = pathlib.Path(path).read_bytes().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as e:
+        raise PlacementRefused("the return %s cannot be read: %s" % (path, e)) from None
+
+    def derive_lf_text(s):
+        return str(s or "").replace("\r\n", "\n").strip("\n")
+    if derive_lf_text(text) != derive_lf_text(got.get("text")):
+        raise PlacementRefused("the return %s differs byte for byte from agent %s's last text, so it is no placement "
+                               "that agent wrote" % (path, agent_id))
+
+
+def check_refused_return(path, said):
+    """PlacementRefused where the return's fields `said` carry the outcome `refused` (TOOL-dBoundRoles-92 S18),
+    by a text of its own naming its rule, its actor and `route-refusal` over the return at `path`."""
+    if said.get("outcome") == REFUSED_OUTCOME:
+        rule, actor = (" ".join(str(said.get(k) or NO_VALUE).split()) for k in ("rule", "actor"))
+        why = RETURN_REFUSED % (rule, actor, path)
+        raise PlacementRefused(why, line="%s: refused — return — %s" % (SAY, why))
+
+
+def read_scout_return(path, graded=None):
+    """`{key: value}` of the scout's return, its keys among `RETURN_KEYS`: the JSON object `graded`,
+    `check_scout_return`'s answer (TOOL-dBoundRoles-89 S4), or, where it is None, the `key: value` lines of the
+    file at `path`. The typed channel's two fields, `TYPED_RETURN_KEYS`, are admitted once each and left out of
+    the result, `outcome` only where it reads `placed` (TOOL-dBoundRoles-12 §8 F5). PlacementRefused by
+    `check_refused_return` for a refusal, in either shape, before any key is compared; for another
+    `outcome` or a key outside them; for a JSON value that is no string on one line; and for an unreadable file,
+    a line that is no `key: value` or a key given twice."""
+    if graded is not None:
+        check_refused_return(path, graded)
+        why = OUTCOME_REFUSED % (graded["outcome"], PLACED_OUTCOME) \
+            if graded.get("outcome", PLACED_OUTCOME) != PLACED_OUTCOME else None
+        for key, value in graded.items():
+            if why is None and key not in RETURN_KEYS + TYPED_RETURN_KEYS:
+                why = "the return's key %s is none of %s" % (key, " ".join(RETURN_KEYS + TYPED_RETURN_KEYS))
+            if why is None and (not isinstance(value, str) or "\n" in value or "\r" in value):
+                why = "the return's %s is not one line of text" % key
+        if why is not None:
+            raise PlacementRefused(why, line="%s: refused — return — %s" % (SAY, why))
+        return {k: v.strip() for k, v in graded.items() if k in RETURN_KEYS}
     try:
         text = pathlib.Path(path).read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
     except (OSError, UnicodeDecodeError) as e:
         raise PlacementRefused("the return %s cannot be read: %s" % (path, e)) from None
-    fields = {}
+    said = {}
+    for line in text.split("\n"):
+        key, sep, value = line.partition(":")
+        if sep:
+            said.setdefault(key.strip(), value.strip())
+    check_refused_return(path, said)
+    fields, typed = {}, {}
     for n, line in enumerate(text.split("\n"), 1):
         if not line.strip():
             continue
         key, sep, value = line.partition(":")
         key = key.strip()
-        if not sep or key not in RETURN_KEYS:
-            raise PlacementRefused("the return's line %d is no key: value of %s" % (n, " ".join(RETURN_KEYS)))
-        if key in fields:
+        if not sep or key not in RETURN_KEYS + TYPED_RETURN_KEYS:
+            raise PlacementRefused("the return's line %d is no key: value of %s"
+                                   % (n, " ".join(RETURN_KEYS + TYPED_RETURN_KEYS)))
+        held = typed if key in TYPED_RETURN_KEYS else fields
+        if key in held:
             raise PlacementRefused("the return gives %s twice" % key)
-        fields[key] = value.strip()
+        held[key] = value.strip()
+    if typed.get("outcome", PLACED_OUTCOME) != PLACED_OUTCOME:
+        raise PlacementRefused(OUTCOME_REFUSED % (typed["outcome"], PLACED_OUTCOME))
     return fields
 
 
@@ -471,7 +636,11 @@ def write_placement(args, root, store):
     """The `place` verb: one block written by the value of `placement`, or the owner item printed."""
     value = read_placement_policy(root, PLACEMENT_KEY, "probe.observations")
     mode, observe = value[PLACEMENT_KEY], value["probe.observations"]
-    fields = read_scout_return(args.ret) if args.ret else {}
+    if args.agent and not args.ret:
+        raise PlacementRefused("--agent binds a --return file to the agent that wrote it, and no --return is given", 2)
+    if args.ret and args.agent:
+        check_agent_return(root, args.ret, args.agent)
+    fields = read_scout_return(args.ret, check_scout_return(root, args.ret)) if args.ret else {}
     if mode == "owner-places" and not args.owner:
         for k in RETURN_KEYS:
             if k in fields:
@@ -963,7 +1132,8 @@ def write_placement_fixture(top, policy="", driver=False, remote=False, scenario
     files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tool:TOOL"\nBACKLOG_MODE=builds\n',
              ".governance/policy.toml": policy, "memory/project/stale-header-waiver.txt": "",
              "memory/builds/%s/BACKLOG.md" % FX_LIVE: "# %s — asks\n\n## Asks\n\n- TOOL-%s-9 · filed 2026-11-01 · an "
-                                                      "ask filed against the live build\n" % (FX_LIVE, FX_LIVE)}
+                                                      "ask filed against the live build\n" % (FX_LIVE, FX_LIVE),
+             **dict(render_fixture_work_order(r) for r in FX_ORDER_ROLES)}
     for build, status in ((FX_LIVE, "INPROGRESS"), (FX_DONE, "CLOSED")):
         files["memory/builds/%s/README.md" % build] = fm % (build, build, build)
         files["memory/builds/%s/spec/2026-11-01-spec-TOOL-%s-1.md" % (build, build)] = spec % (build, status)
@@ -984,6 +1154,26 @@ def write_placement_fixture(top, policy="", driver=False, remote=False, scenario
         run_fixture_git(root, "push", "-q", FIXTURE_REMOTE, "main")
         run_fixture_git(root, "fetch", "-q", FIXTURE_REMOTE)
     return root
+
+
+def render_fixture_work_order(role):
+    """`(repo-relative path, text)` of the fixture's work order for `role`, its marker line naming `role` and
+    `FX_TASK_SHA` in the grammar the roles kit's `MARKER_RE` reads, after its `**Serves:**` line as
+    `handoff.py render` writes one (TOOL-dBoundRoles-12)."""
+    rel = "orders/%s.md" % role
+    marker = "<!-- gov:handoff role=%s build=%s unit=%s item=- path=%s role-sha=%s task-sha=%s -->" % (
+        role, FX_LIVE, FX_UNIT, rel, "a" * 12, FX_TASK_SHA)
+    return rel, "**Serves:** journal %s\n\n%s\n\n## Role\n\nthe role\n\n## Task\n\nplace the request\n" % (FX_UNIT, marker)
+
+
+def render_fixture_return(fields, outcome=PLACED_OUTCOME, role=SCOUT_ROLE):
+    """An orientation return's text (TOOL-dBoundRoles-12): `outcome: <outcome>` unless `outcome` is None, an
+    `answers` line naming the fixture's work order of `role` unless `role` is None, then each of `fields` as a
+    `key: value` line, in its order."""
+    head = [("outcome", outcome)] if outcome is not None else []
+    if role is not None:
+        head.append(("answers", "%s task-sha=%s" % (render_fixture_work_order(role)[0], FX_TASK_SHA)))
+    return "".join("%s: %s\n" % kv for kv in head + list(fields.items()))
 
 
 def write_foreign_lease(root, build, fields=(), remote=FIXTURE_REMOTE):
@@ -1058,7 +1248,8 @@ def write_audit_request_fixture(top, policy):
         "memory/builds/tRun/RUN.md": "# tRun — run state\n\n<!-- run:generated -->\n<!-- /run:generated -->\n\n"
                                      "## Mandate\n<!-- run:mandate -->\nThe owner authorizes build tRun to merge "
                                      "to main and to push.\n<!-- /run:mandate -->\n\n## Run facts\n\n## Parked\n",
-        "memory/guides/BUILD-METHOD.md": "# build method (stub)\n\n## M1\n\nExistence is what the driver tests.\n"})
+        "memory/guides/BUILD-METHOD.md": "# build method (stub)\n\n## M1\n\nExistence is what the driver tests.\n",
+        **dict([render_fixture_work_order(SCOUT_ROLE)])})
     run_fixture_git(repo, "add", "-A")
     run_fixture_git(repo, "commit", "-q", "-m", "base")
     run_fixture_git(repo, "commit", "-q", "--allow-empty", "-m", "move\n\nGov-Transition: planning -> designing · "
@@ -1074,8 +1265,9 @@ def write_audit_request_fixture(top, policy):
     store = pathlib.Path(run_fixture_git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "requests"
     key = write_typed_request(repo, store, "audit the specs\n")
     ret = top / "return.txt"
-    ret.write_text("disposition: breakpoint\nbuild: tRun\nbreakpoint: spec audit\nreason: the owner asked for the "
-                   "specs to be audited before building\n", encoding="utf-8", newline="\n")
+    ret.write_text(render_fixture_return({"disposition": "breakpoint", "build": "tRun", "breakpoint": "spec audit",
+                                          "reason": "the owner asked for the specs to be audited before building"}),
+                   encoding="utf-8", newline="\n")
     said = []
     for verb, argv in (("place", ("place", "--request", key, "--return", str(ret))),
                        ("check", ("check", "--request", key)), ("breakpoint", ("breakpoint", "--request", key))):
@@ -1175,9 +1367,9 @@ def check_placement_plant(case, top, seen, bad):
         """The request's local text, as the driver's `--request` keeps it."""
         write_fixture_files(store, {"%s.md" % FX_KEY: "make it so\n"})
 
-    def write_return(name, **fields):
+    def write_return(name, outcome=PLACED_OUTCOME, role=SCOUT_ROLE, **fields):
         path = rets / ("%s.txt" % name)
-        path.write_text("".join("%s: %s\n" % kv for kv in fields.items()), encoding="utf-8", newline="\n")
+        path.write_text(render_fixture_return(fields, outcome, role), encoding="utf-8", newline="\n")
         return str(path)
 
     def check_case(what, got, rc, *needles):
@@ -1355,7 +1547,7 @@ def check_placement_plant(case, top, seen, bad):
         ret = rets / "odd.txt"
         for what, text, owed in (("odd line", "a sentence with no key\n", "is no key: value"),
                                  ("twice", "reason: a\nreason: b\n", "gives reason twice")):
-            ret.write_text(text, encoding="utf-8")
+            ret.write_text(render_fixture_return({}) + text, encoding="utf-8")
             check_case(what, run_placement_command(root, "place", "--request", FX_KEY, "--return", str(ret)), 1, owed)
         check_case("slug", run_placed_return(disposition="new", build="../x", reason="r"), 1, "is no build slug")
         check_case("playbook", run_placed_return(disposition="repeat", playbook="../etc/pb.md", reason="r"), 1,
@@ -1568,6 +1760,92 @@ def check_placement_plant(case, top, seen, bad):
         if rc != 1 or "trigger refused — %s · UNATTENDED check 37 FAILED" % FX_LIVE not in " / ".join(lines) \
                 or len(list(folder.glob("*-disposition-*.md"))) != kept + 1:
             bad.append("a refused trigger exited %d, the record not kept: %s" % (rc, " / ".join(lines)))
+    elif case in ("return-untyped", "return-wrong-role"):   # TOOL-dBoundRoles-12 AC1, AC2
+        fields = {"disposition": "continue", "build": FX_LIVE, "reason": "the scout read it as continue"}
+        said = "placement: refused — return — "
+        if case == "return-untyped":
+            rows = (("untyped", {"outcome": None}, said + "outcome — a required field is absent"),
+                    ("oriented", {"outcome": "oriented"}, "the return's outcome is oriented, not placed"))
+        else:
+            rows = (("researcher's", {"role": "gov-researcher"}, said + "answers — the return answers a "
+                     "gov-researcher work order"),
+                    ("no marker", {"role": None, "answers": ".memory-tree.conf task-sha=%s" % FX_TASK_SHA},
+                     said + "answers — .memory-tree.conf carries no gov:handoff marker line"),
+                    ("unanswered", {"role": None}, said + "answers — the return names no work order it answers"))
+        for n, (what, how, owed) in enumerate(rows):
+            check_case(what, run_placement_command(root, "place", "--request", FX_KEY, "--return",
+                                                   write_return("r%d" % n, **dict(fields, **how))), 1, owed)
+        if (store / ("%s.placement" % FX_KEY)).exists():
+            bad.append("a refused return wrote a block")
+        check_case("typed", run_placement_command(root, "place", "--request", FX_KEY, "--return",
+                                                  write_return("typed", **fields)), 0, "placement: placed — continue")
+        got = parse_placement_blocks(store / ("%s.placement" % FX_KEY))
+        if len(got) != 1 or "outcome" in got[0] or "answers" in got[0]:
+            bad.append("the typed return wrote %d block(s), owed one holding no typed field: %s" % (len(got), got))
+    elif case == "return-refused":   # TOOL-dBoundRoles-92 AC20
+        refusal = {"rule": "practice.yagni", "remedy": "ask for less", "actor": "driver"}
+        lines = render_fixture_return(refusal, REFUSED_OUTCOME)
+        shapes = {"lines": lines, "malformed": render_fixture_return(dict(refusal, actor="nobody"), REFUSED_OUTCOME),
+                  "json": "The refusal:\n\n```json\n%s\n```\n" % json.dumps(
+                      dict(ln.split(": ", 1) for ln in lines.splitlines()), indent=1)}
+        for what, text in shapes.items():
+            ret = rets / ("refused-%s.md" % what)
+            ret.write_text(text, encoding="utf-8", newline="\n")
+            got = run_placement_command(root, "place", "--request", FX_KEY, "--return", str(ret))
+            if what == "malformed":
+                check_case(what, got, 1, "placement: refused — return — actor — ")
+                continue
+            check_case(what, got, 1, "placement: refused — return — the return's outcome is refused (rule practice.yagni · "
+                       "actor driver), so it carries no placement: route it with handoff.py route-refusal --return ",
+                       ret.name)
+        if (store / ("%s.placement" % FX_KEY)).exists():
+            bad.append("a refused return wrote a block")
+    elif case in ("return-json", "return-sent-back"):   # TOOL-dBoundRoles-89 AC1, AC2, AC4, AC5
+        fields = {"disposition": "new", "build": FX_NEW, "reason": "the scout read it as new"}
+        typed = dict(ln.split(": ", 1) for ln in render_fixture_return(fields).splitlines())
+        fenced = "The placement:\n\n```json\n%s\n```\n"
+        ret = rets / "sent.md"
+
+        def run_json_return(key, shape, **more):
+            ret.write_text(shape % json.dumps(dict(typed, **more), indent=1), encoding="utf-8", newline="\n")
+            return run_placement_command(root, "place", "--request", key, "--return", str(ret))
+        if case == "return-sent-back":
+            check_case("first", run_placed_return(outcome=None, **fields), 1,
+                       "placement: refused — return — outcome — a required field is absent")
+            if (store / ("%s.placement" % FX_KEY)).exists():
+                bad.append("the return lacking outcome wrote a block")
+            check_case("sent back", run_json_return(FX_KEY, fenced), 0, "placement: placed — new")
+            return
+        kit = resolve_kit_dir("roles", "handoff.py", KIT)
+        ret.write_text(fenced % json.dumps(typed), encoding="utf-8", newline="\n")
+        p = subprocess.run([sys.executable, str(kit / "handoff.py"), "check-return-file", "--role", SCOUT_ROLE, "--file",
+                            str(ret)], cwd=str(root), capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=read_clean_env(PYTHONIOENCODING="utf-8"))
+        check_case("checked", (p.returncode, p.stdout + p.stderr), 0)
+        check_case("fenced", run_json_return("%012x" % 0xd00, fenced), 0, "placement: placed — new")
+        check_case("lines", run_placed_return("%012x" % 0xd01, **fields), 0, "placement: placed — new")
+        blocks = [dict(read_newest_block("%012x" % n), **{"placed-utc": ""}) for n in (0xd00, 0xd01)]
+        if blocks[0] != blocks[1]:
+            bad.append("the JSON return's block %s is not the lines' block %s" % tuple(blocks))
+        check_case("whole", run_json_return("%012x" % 0xd02, "%s\n"), 0, "placement: placed — new")
+        owed = {"disposition": "breakpoint", "build": FX_LIVE, "breakpoint": "spec audit", "playbook": "pb/one.md"}
+        check_case("every key", run_json_return("%012x" % 0xd03, fenced, **owed), 0, "placement: placed — breakpoint")
+        got = read_newest_block("%012x" % 0xd03)
+        if {k: got.get(k) for k in owed} != owed:
+            bad.append("the return's %s were written as %s" % (owed, got))
+        for n, (what, more, said) in enumerate((
+                ("line break", {"reason": "a reason\ncheck: pass"}, "the return's reason is not one line of text"),
+                ("card", {"card": "the card"}, "the return's key card is none of"),
+                ("oriented", {"outcome": "oriented"}, "the return's outcome is oriented, not placed"))):
+            key = "%012x" % (0xe00 + n)
+            check_case(what, run_json_return(key, fenced, **more), 1, said)
+            if (store / ("%s.placement" % key)).exists():
+                bad.append("the %s return wrote a block" % what)
+        line = next(ln for ln in (kit / "agents" / ("%s.agent.md" % SCOUT_ROLE)).read_text(encoding="utf-8").splitlines()
+                    if ln.startswith("return: "))
+        names = [f.split(":")[0].strip() for f in line.partition(":")[2].split(",")]
+        if sorted(n for n in names if n not in ("outcome", "card")) != sorted(RETURN_KEYS):
+            bad.append("the return line's fields %s, less outcome and card, are not %s" % (names, list(RETURN_KEYS)))
 
 
 def main(argv):
@@ -1580,6 +1858,7 @@ def main(argv):
     pl = sub.add_parser("place", help="write one placement block")
     pl.add_argument("--request", required=True)
     pl.add_argument("--return", dest="ret")
+    pl.add_argument("--agent")
     pl.add_argument("--declared", nargs="+")
     pl.add_argument("--owner")
     pl.add_argument("--reenters")

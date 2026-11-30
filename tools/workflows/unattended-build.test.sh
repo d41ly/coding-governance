@@ -8,8 +8,8 @@
 # — and the STRUCTURAL claims are asserted over the file's own text.
 #
 # Asserting over text is weaker than executing and is used only where executing cannot reach: whether
-# an `agent(` sits inside a loop is a property of the source, and it is the property `agent-cap.js`
-# itself judges from the source.
+# an `agent(` sits inside a loop is a property of the source, and it is the property the review kit's
+# fan-out gate itself judges from the source.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # >>> derive_self_rel — canonical copy: kit-rel.sh in gov's lib dir (byte-identical; gated)
 derive_self_rel() {
@@ -274,8 +274,9 @@ print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
 _rkd_py=$(resolve_python) || { echo "unattended-build.test: no usable python, so the sibling kits cannot be resolved"; exit 2; }
 UNATTENDED_DIR=$(resolve_kit_dir "$_rkd_py" unattended unattended.sh "$HERE") || exit 2
 UNATTENDED="${UNATTENDED_DIR##*/}"
-HOOKS_DIR=$(resolve_kit_dir "$_rkd_py" hooks agent-cap.js "$HERE") || exit 2
+HOOKS_DIR=$(resolve_kit_dir "$_rkd_py" hooks scratch-guard.js "$HERE") || exit 2
 HOOKS="${HOOKS_DIR##*/}"
+ROLES_DIR=$(resolve_kit_dir "$_rkd_py" roles spawn-guard.js "$HERE") || exit 2
 POLICY_KIT_DIR=$(resolve_kit_dir "$_rkd_py" policy policy.py "$HERE") || exit 2
 POLICY_KIT="${POLICY_KIT_DIR##*/}"
 MT_KIT_DIR=$(resolve_kit_dir "$_rkd_py" memory-tree gotchas.py "$HERE") || exit 2
@@ -322,6 +323,20 @@ run_wf() { # args-expr · returns-expr · [script] -> prints the trace, then RES
     const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
     const trace = []
     const returns = JSON.parse(process.argv[3])
+    // TOOL-dBoundRoles-5 - a returns value `{"__seq": [v1, v2, ...]}` answers the spawns of its key in turn, the
+    // last value repeating, so one stage can return null twice and then an object; any other value
+    // answers every spawn, as before. TOOL-dBoundRoles-90 - an element `{"__wroteThenNull": "<row>"}` is an
+    // agent that died after its write: the spawn traces `wrote:<row>` and answers null.
+    const seqAt = {}
+    const readSeq = (k) => {
+      const v = returns[k]
+      if (!v || typeof v !== "object" || !Array.isArray(v.__seq)) return v
+      seqAt[k] = (seqAt[k] || 0) + 1
+      const s = v.__seq[Math.min(seqAt[k], v.__seq.length) - 1]
+      if (!s || Object.keys(s).join() !== "__wroteThenNull") return s
+      trace.push("wrote:" + s.__wroteThenNull)
+      return null
+    }
     const agent = async (prompt, opts) => {
       // TOOL-aOrientedCast-27 - a label is `<slug> · <scope> · <stage>`. The whole one is traced on a
       // `label:` line before its `agent:` line; every other line and the returns lookup key on the
@@ -351,8 +366,8 @@ run_wf() { # args-expr · returns-expr · [script] -> prints the trace, then RES
       // reads what it read before; a scan over the WHOLE trace drops these lines, or it reads every
       // prompt twice and JSON escapes besides.
       trace.push("promptjson:" + label + ":" + JSON.stringify(String(prompt)))
-      if (Object.prototype.hasOwnProperty.call(returns, full)) return schemaShaped(returns[full], opts && opts.schema)
-      for (const k of Object.keys(returns)) if (label.indexOf(k) === 0) return schemaShaped(returns[k], opts && opts.schema)
+      if (Object.prototype.hasOwnProperty.call(returns, full)) return schemaShaped(readSeq(full), opts && opts.schema)
+      for (const k of Object.keys(returns)) if (label.indexOf(k) === 0) return schemaShaped(readSeq(k), opts && opts.schema)
       return null
     }
     // TOOL-dMergedTally-1 - `RUN_WF_SCHEMA=strict` makes the double answer AS ITS SCHEMA ALLOWS: a
@@ -667,7 +682,7 @@ has "a degraded run reports DEGRADED, not complete" "$o" "DEGRADED"
 has "the refused units are NAMED, not merely counted" "$o" "A-tBFix-2"
 
 # ---- AC4: NO agent() IN A LOOP AND NO FAN-OUT PRIMITIVE, asserted over the file's own text. This is
-# ---- the property `agent-cap.js` judges, and the shape TOOL-cBriefedPilot-21's ratified
+# ---- the property the fan-out gate judges, and the shape TOOL-cBriefedPilot-21's ratified
 # ---- `parallelism route: none` requires. The hook's own verdict is the second arm.
 # NO no-op arm here. A counted `n=$((n+1))` with an empty body was written first and removed: it
 # incremented the total and asserted nothing, which is `memory/gotchas/fixture-passes-by-finding-
@@ -692,14 +707,21 @@ n=$((n+1)); if grep -q "DISPATCH IS STRICTLY SEQUENTIAL" "$F"; then
 else
   echo "FAIL the file no longer declares per-unit dispatch sequential"; st=1
 fi
-if [ -f "$ROOT/${HOOKS_DIR}/agent-cap.js" ]; then
-  # `roles` in `args` (TOOL-aOrientedCast-7 S11): where a role index exists, the hook admits a harness
-  # call only when it hands the harness a known role.
+if [ -f "$ROOT/${ROLES_DIR}/spawn-guard.js" ]; then
+  # `roles` in `args` (TOOL-aOrientedCast-7 S11): where a role index exists, the roles kit's spawn guard admits
+  # a harness call only when it hands the harness a known role. TOOL-dBoundRoles-25 S3 answers first where the
+  # harness differs from its blob at the landed revision, as it does on every branch that edits it before it
+  # lands: that run is SAID, never counted, since the role check then never ran.
   o=$(printf '{"tool_name":"Workflow","tool_input":{"scriptPath":"'"${PFX}${KIT}/unattended-build.js"'","args":{"roles":{"specWriter":"gov-spec-writer"}}}}' \
-      | (cd "$ROOT" && node ${HOOKS_DIR}/agent-cap.js 2>&1); echo "rc=$?")
-  n=$((n+1)); case "$o" in *"rc=0"*) echo "ok   agent-cap ADMITS the harness" ;; *) echo "FAIL agent-cap denied the harness -- $o"; st=1 ;; esac
+      | (cd "$ROOT" && node ${ROLES_DIR}/spawn-guard.js 2>&1); echo "rc=$?")
+  case "$o" in
+    *"differs from its blob at the landed revision"*|*"is not landed at"*)
+      echo "SKIP spawn guard admission — the harness is not at its landed blob here, so S3 answered first and the role check was NOT exercised" ;;
+    *"rc=0"*) n=$((n+1)); echo "ok   the spawn guard ADMITS the harness" ;;
+    *) n=$((n+1)); echo "FAIL the spawn guard denied the harness -- $o"; st=1 ;;
+  esac
 else
-  echo "SKIP agent-cap admission — no hook at $ROOT/${HOOKS_DIR}/agent-cap.js, so this arm was NOT exercised"
+  echo "SKIP spawn guard admission — no pack at $ROOT/${ROLES_DIR}/spawn-guard.js, so this arm was NOT exercised"
 fi
 
 # ---- AC5: the AUDIT stage must name the spec-audit kind. `tier2-review.js` DEFAULTS an absent kind
@@ -2424,13 +2446,13 @@ build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklis
   # directory up where the inlined resolver's second probe finds it, and it refuses to render when
   # nothing answers. `requires = ["agent-cap", "policy"]`, so a real install has the reader, the hook
   # and the fan-out gate beside the parity script; the layout is committed so HEAD names a commit.
-  cp "$HERE/check-verifier-fanout.sh" "$HERE/check-verifier-fanout.js" "$d/$kd/"
+  cp "$HERE/check-verifier-fanout.sh" "$HERE/check-verifier-fanout.js" "$HERE/script-views.js" "$d/$kd/"
   mkdir -p "$d/$kd/../${POLICY_KIT}"; cp "$ROOT/${POLICY_KIT_DIR}/policy.py" "$ROOT/${POLICY_KIT_DIR}/catalogue.toml" "$d/$kd/../${POLICY_KIT}/"
   # The three pairs S7 made rendered: the renderer refuses a set with a template missing, and
   # `--tracked-only` would SKIP an absent live copy, so an install carries both halves of each.
   cp "$HERE/tier2-review.template.js" "$HERE/drift-audit-code.template.js" "$HERE/drift-audit-code.js" \
      "$HERE/drift-audit-state.template.js" "$HERE/drift-audit-state.js" "$d/$kd/"
-  mkdir -p "$d/$kd/../${HOOKS}"; cp "$ROOT/${HOOKS_DIR}/agent-cap.js" "$d/$kd/../${HOOKS}/"
+  mkdir -p "$d/$kd/../${HOOKS}"; cp "$ROOT/${HOOKS_DIR}/scratch-guard.js" "$d/$kd/../${HOOKS}/"
   # `-` IS A REVIEW-HARNESS-ONLY INSTALL, which `requires` permits: this kit requires agent-cap and
   # policy and nothing else, so neither the unattended kit nor the memory-tree kit has to be there.
   if [ "$ud" != - ]; then mkdir -p "$d/$ud"; printf '#!/usr/bin/env bash\n' > "$d/$ud/unattended.sh"; fi
@@ -2540,12 +2562,13 @@ has "FH23 AC15 ...at exit 2" "$o" "rc=2"
 # ---- stderr notice; a hook that denies the fallback too exits 2 and writes nothing. Gov's own tree
 # ---- always takes the split, so only a layout reaches this path. No layout carries the policy mirror,
 # ---- so its hook bounds the split at MAX_VERIFIERS and every layout above takes the fallback too, with
-# ---- nothing asserted. The hook is staged at its bound here, never left to that accident
-# ---- (TOOL-dFairHearing-50 S8): the fan-out rule asks a hook through its exports, `readWriterBound` and
-# ---- MAX_VERIFIERS, so a stub hook exports nothing it can ask, and is refused before any rule runs.
+# ---- nothing asserted. The bound is staged here, never left to that accident (TOOL-dFairHearing-50 S8):
+# ---- the fan-out rule reads `readWriterBound` and MAX_VERIFIERS from the review kit's script-views.js since
+# ---- TOOL-dBoundRoles-25, and asks the hook it names, the hooks kit's scratch-guard.js, for the policy helper
+# ---- alone, so a stub hook exports nothing it can ask, and is refused before any rule runs.
 WS="$LAY/old-hook"; build_layout "$WS" scripts/$WFK scripts/$UNK scripts/gotchas.py
-sed -i "s/^function readWriterBound(repo) {\$/function readWriterBound(repo) { return { why: 'a staged hook that bounds no writer split' }/" "$WS/scripts/$HOOKS/agent-cap.js"
-same "DGR74 LIVENESS the layout's hook refuses the writer bound" "$(grep -c "a staged hook that bounds no writer split" "$WS/scripts/$HOOKS/agent-cap.js")" "1"
+sed -i "s/^function readWriterBound(repo, helper) {\$/function readWriterBound(repo, helper) { return { why: 'a staged hook that bounds no writer split' }/" "$WS/scripts/$WFK/script-views.js"
+same "DGR74 LIVENESS the layout's hook refuses the writer bound" "$(grep -c "a staged hook that bounds no writer split" "$WS/scripts/$WFK/script-views.js")" "1"
 o=$( (cd "$WS" && bash scripts/$WFK/check-protocol-parity.test.sh --render 2>"$LAY/old-hook.err"; echo "rc=$?") ); e=$(<"$LAY/old-hook.err")
 has "DGR74 a hook that refuses the writer bound: --render still renders" "$o" "rc=0"
 has "DGR74 ...and stderr carries the hook's own reason" "$e" "does not admit the writer split: BLOCKED by agent-cap:"
@@ -2555,8 +2578,8 @@ has "DGR74 ...and the harness bounds its pool at the verify total" "$h" "async f
 has "DGR74 ...and its spec writers too" "$h" "const SPEC_WRITERS = 5"
 has "DGR74 ...and judges the split under the verifiers marker" "$h" "Math.ceil(slices.length / SPEC_WRITERS)) // gov:fixed-verifiers"
 cp "$WS/scripts/$WFK/unattended-build.js" "$LAY/old-hook.js" 2>/dev/null
-sed -i 's/^const MAX_VERIFIERS = 5$/const MAX_VERIFIERS = 4/' "$WS/scripts/$HOOKS/agent-cap.js"
-same "DGR74 LIVENESS the layout's hook holds a total below the fallback's" "$(grep -c '^const MAX_VERIFIERS = 4$' "$WS/scripts/$HOOKS/agent-cap.js")" "1"
+sed -i 's/^const MAX_VERIFIERS = 5$/const MAX_VERIFIERS = 4/' "$WS/scripts/$WFK/script-views.js"
+same "DGR74 LIVENESS the layout's hook holds a total below the fallback's" "$(grep -c '^const MAX_VERIFIERS = 4$' "$WS/scripts/$WFK/script-views.js")" "1"
 o=$( (cd "$WS" && bash scripts/$WFK/check-protocol-parity.test.sh --render 2>"$LAY/old-hook.err"; echo "rc=$?") ); e=$(<"$LAY/old-hook.err")
 has "DGR74 a hook that denies the fallback too: --render refuses" "$o" "rc=2"
 has "DGR74 ...naming the fallback" "$o" "denies unattended-build.js's verifier-bounded fallback too, so nothing was rendered or graded"
@@ -2565,22 +2588,22 @@ same "DGR74 ...and leaves the harness it rendered before unchanged" "$(cmp -s "$
 # ---- TOOL-dGroundRules-83: A GATE THAT COULD NOT ASK THE HOOK IS NO VERDICT. A hook that denies
 # ---- printing nothing is said as one. With no hook at all the fan-out gate exits 2 naming why, and
 # ---- --render refuses at once with that answer on stderr, never as the hook's denial.
-printf '%s\n' "process.exit(1)" > "$WS/scripts/$HOOKS/agent-cap.js"
+printf '%s\n' "process.exit(1)" > "$WS/scripts/$HOOKS/scratch-guard.js"
 ( cd "$WS" && bash scripts/$WFK/check-protocol-parity.test.sh --render >/dev/null 2>"$LAY/old-hook.err" ); e=$(<"$LAY/old-hook.err")
 has "DGR83 a hook that denies printing nothing: the notice says so" "$e" "does not admit the writer split: the agent-cap hook denied it and printed no reason"
 # TOOL-dFairHearing-50 S8 - a hook the rule cannot load is no verdict: the fan-out gate exits 2 with the rule's
 # own reason, and --render refuses at once, never as the hook's denial.
-printf '%s\n' "module.exports = {}" > "$WS/scripts/$HOOKS/agent-cap.js"
+printf '%s\n' "module.exports = {}" > "$WS/scripts/$HOOKS/scratch-guard.js"
 o=$( (cd "$WS" && bash scripts/$WFK/check-protocol-parity.test.sh --render 2>"$LAY/old-hook.err"; echo "rc=$?") ); e=$(<"$LAY/old-hook.err")
 has "FH50 AC8 a hook the rule cannot load: --render refuses" "$o" "rc=2"
 has "FH50 AC8 ...naming the gate that could not ask the hook" "$e" "the fan-out gate exited 2 and could not ask the agent-cap hook"
-has "FH50 AC8 ...and the rule's own reason" "$e" "it exports no MAX_VERIFIERS"
+has "FH50 AC8 ...and the rule's own reason" "$e" "it exports no resolvePolicyHelper"
 hasnt_ "FH50 AC8 ...never as the hook's denial" "$e" "does not admit the writer split"
-rm -f "$WS/scripts/$HOOKS/agent-cap.js"
+rm -f "$WS/scripts/$HOOKS/scratch-guard.js"
 o=$( (cd "$WS" && bash scripts/$WFK/check-protocol-parity.test.sh --render 2>"$LAY/old-hook.err"; echo "rc=$?") ); e=$(<"$LAY/old-hook.err")
 has "DGR83 no hook at all: --render refuses" "$o" "rc=2"
 has "DGR83 ...naming the gate that could not ask the hook" "$e" "the fan-out gate exited 2 and could not ask the agent-cap hook"
-has "DGR83 ...and the gate's own reason" "$e" "has no predicate to delegate to"
+has "DGR83 ...and the gate's own reason" "$e" "has no policy helper locator"
 hasnt_ "DGR83 ...never as the hook's denial" "$e" "does not admit the writer split"
 
 # ---- AC3: the NESTED layout, and two ROOT installs, one of each memory-tree shape.
@@ -2816,12 +2839,12 @@ if [ -f "$UK/adopt-unattended.sh" ]; then
   # ---- with its second pass taken out; RA6-2 reds with the adopter's call taken out. RA6-1's render
   # ---- keeps its output (TOOL-dRenderedAnchor-7 S6): the re-run line once and the exit passed back.
   # The three helpers below are extracted at their second instance, by the RA7 arms after RA6-2.
-  build_renamed() { # dir -> RA6's layout: the kit at scripts/rh behind nine receipt rows, its tier2-review.js deleted
+  build_renamed() { # dir -> RA6's layout: the kit at scripts/rh behind ten receipt rows, its tier2-review.js deleted
     build_layout "$1" scripts/rh scripts/$UNK scripts/gotchas.py
     cp "$HERE/check-review-join.sh" "$HERE/check-review-join.js" "$HERE/spec-audit-optin.js" "$1/scripts/rh/"
     rm -f "$1/scripts/rh/tier2-review.js"; mkdir -p "$1/.governance"
-    printf '{"files": [\n {"role": "rendered", "source": "g/%s/tier2-review.template.js", "path": "scripts/rh/tier2-review.js"},\n {"role": "rendered", "source": "g/%s/unattended-build.template.js", "path": "scripts/rh/unattended-build.js"},\n {"role": "engine", "source": "g/%s/unattended-unit.js", "path": "scripts/rh/unattended-unit.js"},\n {"role": "engine", "source": "g/%s/check-verifier-fanout.sh", "path": "scripts/rh/check-verifier-fanout.sh"},\n {"role": "engine", "source": "g/%s/check-verifier-fanout.js", "path": "scripts/rh/check-verifier-fanout.js"},\n {"role": "engine", "source": "g/%s/check-review-join.sh", "path": "scripts/rh/check-review-join.sh"},\n {"role": "engine", "source": "g/%s/check-review-join.js", "path": "scripts/rh/check-review-join.js"},\n {"role": "engine", "source": "g/%s/spec-audit-optin.js", "path": "scripts/rh/spec-audit-optin.js"},\n {"role": "engine", "source": "g/%s/lenses.toml", "path": "scripts/rh/lenses.toml"}]}\n' \
-      "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" > "$1/.governance/install.json"
+    printf '{"files": [\n {"role": "rendered", "source": "g/%s/tier2-review.template.js", "path": "scripts/rh/tier2-review.js"},\n {"role": "rendered", "source": "g/%s/unattended-build.template.js", "path": "scripts/rh/unattended-build.js"},\n {"role": "engine", "source": "g/%s/unattended-unit.js", "path": "scripts/rh/unattended-unit.js"},\n {"role": "engine", "source": "g/%s/check-verifier-fanout.sh", "path": "scripts/rh/check-verifier-fanout.sh"},\n {"role": "engine", "source": "g/%s/check-verifier-fanout.js", "path": "scripts/rh/check-verifier-fanout.js"},\n {"role": "engine", "source": "g/%s/check-review-join.sh", "path": "scripts/rh/check-review-join.sh"},\n {"role": "engine", "source": "g/%s/check-review-join.js", "path": "scripts/rh/check-review-join.js"},\n {"role": "engine", "source": "g/%s/spec-audit-optin.js", "path": "scripts/rh/spec-audit-optin.js"},\n {"role": "engine", "source": "g/%s/lenses.toml", "path": "scripts/rh/lenses.toml"},\n {"role": "engine", "source": "g/%s/script-views.js", "path": "scripts/rh/script-views.js"}]}\n' \
+      "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" > "$1/.governance/install.json"
     ( cd "$1" && git add -A )
   }
   seed_unattended_kit() { # dir -> the unattended kit copied into the layout, its conf, and a settings file wiring each fragment
@@ -3280,8 +3303,8 @@ hasnt_ "GH35 ...and no WARNING prints" "$o" "$GH35_WARN"
 # ---- and its untyped `has` twin cannot both pass by the text going missing. Every typed, refusal and
 # ---- hand-back arm read RED against the harnesses before roles, which spawn every stage untyped and
 # ---- tell the builder to edit its spec.
-OC_ROLES='{"specWriter":"gov-spec-writer","committer":"gov-x","disposal":"gov-spec-writer","builder":"gov-builder","specFinder":"gov-spec-reviewer","skeptic":"gov-skeptic","synthesis":"gov-synthesizer"}'
-OC_NOB='{"specWriter":"gov-spec-writer","committer":"gov-x","disposal":"gov-spec-writer","specFinder":"gov-spec-reviewer","skeptic":"gov-skeptic","synthesis":"gov-synthesizer"}'
+OC_ROLES='{"specWriter":"gov-spec-writer","committer":"gov-x","disposal":"gov-spec-writer","builder":"gov-builder","specFinder":"gov-reviewer","skeptic":"gov-skeptic","synthesis":"gov-synthesizer"}'
+OC_NOB='{"specWriter":"gov-spec-writer","committer":"gov-x","disposal":"gov-spec-writer","specFinder":"gov-reviewer","skeptic":"gov-skeptic","synthesis":"gov-synthesizer"}'
 OC_NOSUB=$(printf '%s' "$UNITS" | sed 's#"subjects":\[[^]]*\],##')
 OC_A=("$UNITS" "$OC_NOSUB" "$UNITS")
 review_out 0 >/dev/null; rec CONVERGED >/dev/null
@@ -3329,12 +3352,17 @@ has    "OC4 AC1 untyped: the spec prompt keeps the criterion craft" "$OC_P" "sta
 has    "OC4 AC1 untyped: ...and the no-code order" "$OC_P" "DO NOT WRITE PRODUCT CODE"
 has    "OC4 AC1 untyped: the disposal prompt keeps the edge join's rationale" "$(printf '%s' "$OC_UNTYPED" | grep '^prompt:dispose:')" "the whole reason that join exists"
 hasnt_ "OC4 AC1 untyped: no prompt carries a role stamp" "$(printf '%s' "$OC_UNTYPED" | grep '^prompt:')" "This stage runs as the"
-same   "OC4 AC2 typed: the audit forwards its three review roles" "$(printf '%s' "$OC_TYPED" | grep '^wfroles:' | sort -u)" 'wfroles:{"skeptic":"gov-skeptic","specFinder":"gov-spec-reviewer","synthesis":"gov-synthesizer"}'
+same   "OC4 AC2 typed: the audit forwards its three review roles" "$(printf '%s' "$OC_TYPED" | grep '^wfroles:' | sort -u)" 'wfroles:{"skeptic":"gov-skeptic","specFinder":"gov-reviewer","synthesis":"gov-synthesizer"}'
 has    "OC4 AC2 typed: ...beside workerType none" "$(printf '%s' "$OC_TYPED" | grep '^wargs:' | head -1)" '"workerType":"none"'
 has    "OC4 AC2 typed: the builder type travels to the child" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" '"roles":{"builder":"gov-builder"}'
 has    "OC4 AC2 typed: the log names each typed stage" "$OC_T0" "log:roles: specWriter spawns as the gov-spec-writer agent type"
+# TOOL-dBoundRoles-13 AC5 - where the builder travels, `facts` varies per unit and `cutFacts` names its cut;
+# with no builder role neither appears. Against the template with both conditionals cut, the typed rows red.
+has    "BR13 AC5 typed: dispatch names facts among the per-unit fields" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" '"perUnit":["unitId","specPath","briefPath","facts"]'
+has    "BR13 AC5 typed: ...and cutFacts names the cut" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" "/handoff.py facts --build tBFix --unit <unitId> --input prompt=<briefPath> --input spec=<specPath>"
 o=$(run_wf "$(printf '%s' "$UNITS" | sed 's#"slug":"tBFix",#"slug":"tBFix","roles":'"$OC_NOB"',#')" "$(returns CONVERGED 0)")
 hasnt_ "OC4 AC2 no builder role: dispatch.args carries no roles key" "$(printf '%s\n' "$o" | grep '^RESULT')" '"roles"'
+hasnt_ "BR13 AC5 no builder role: ...and dispatch names no facts cut" "$(printf '%s\n' "$o" | grep '^RESULT')" '"cutFacts"'
 o=$(run_wf "${UNITS/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"specWriter":"gov-spec-writer"},'}" "$(returns CONVERGED 0)")
 same   "OC4 AC2 no audit role: the audit forwards no roles" "$(printf '%s\n' "$o" | grep '^wfroles:')" "wfroles:-"
 # AC3 - a malformed or misspelt role refuses by name in either harness, before any spawn.
@@ -3363,7 +3391,10 @@ for m in unattended attended; do
   hasnt_ "OC4 AC1 child $m untyped: ...nor the status-only flip" "$o" "changes nothing else in the spec"
   hasnt_ "OC4 AC1 child $m untyped: ...nor a role stamp" "$(printf '%s\n' "$o" | grep '^prompt:')" "This stage runs as the"
 done
-OC_CT=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"builder":"gov-builder"},'}
+# TOOL-dBoundRoles-13 S6 - a typed child carries `facts`, the list `handoff.py facts` prints for its brief b1
+# and its spec s1; every typed child arm below passes it.
+OC_FACTS='"facts":[{"name":"input:prompt","key":"record:b1@0123456789ab","class":"claimed","text":"The brief line."},{"name":"input:spec","key":"record:s1@abcdef012345","class":"claimed","text":"The spec line."}],'
+OC_CT=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"builder":"gov-builder"},'"$OC_FACTS"}
 o=$(run_wf "$OC_CT" '{}' "$C")
 same   "OC4 AC4 the typed child spawns as gov-builder" "$(printf '%s\n' "$o" | grep '^type:')" "type:build:gov-builder"
 has    "OC4 AC4 ...stamped" "$o" "This stage runs as the gov-builder agent type"
@@ -3376,6 +3407,53 @@ o=$(run_wf "$OC_CT" '{"build":{"committed":false,"sha":"","why":"DIVERGENCE: §4
 has    "OC4 AC4 a DIVERGENCE: why returns diverged true" "$o" '"diverged":true'
 o=$(run_wf "$OC_CT" '{"build":{"committed":false,"sha":"","why":"tests red","summary":"s"}}' "$C")
 has    "OC4 AC4 any other why returns diverged false" "$o" '"diverged":false'
+# ---- TOOL-dBoundRoles-13 AC5: THE TYPED CHILD IS HANDED ITS BRIEF AND SPEC AS CONTENT. A typed call with
+# ---- no `facts` throws naming the key and the cut; with them the prompt carries the spec's own line under
+# ---- its fact line and no `the SPEC at` clause; a `facts` cut from another spec throws naming both paths.
+# ---- Against the child with its facts step cut out, the two throw rows read a spawn and the prompt row
+# ---- reads `the SPEC at`. An untyped call with none is the OC4 AC1 rows above, byte for byte.
+_br13=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"builder":"gov-builder"},'}; o=$(run_wf "$_br13" '{}' "$C")
+has    "BR13 AC5 a typed child with no facts throws naming facts" "$o" 'THROW unattended-unit: args must carry `facts`'
+has    "BR13 AC5 ...and names the cut that makes them" "$o" 'handoff.py facts --build tBFix --unit A-tBFix-1 --input prompt=b1 --input spec=s1'
+hasnt_ "BR13 AC5 ...before any spawn" "$o" "agent:"
+o=$(run_wf "$OC_CT" '{}' "$C"); _p=$(printf '%s\n' "$o" | grep '^prompt:')
+has    "BR13 AC5 with facts the prompt carries the spec's own line" "$_p" "The spec line."
+has    "BR13 AC5 ...under its fact line" "$_p" '<!-- gov:fact key=record:s1@abcdef012345 class=claimed -->'
+hasnt_ "BR13 AC5 ...and no clause handing the spec by path" "$_p" "the SPEC at"
+o=$(run_wf "${OC_CT/'"specPath":"s1"'/'"specPath":"s9"'}" '{}' "$C")
+has    "BR13 AC5 a facts cut from another spec throws naming both specs" "$o" "the spec s1, and this call names the brief b1 and the spec s9"
+hasnt_ "BR13 AC5 ...before any spawn" "$o" "agent:"
+# ---- TOOL-dBoundRoles-92 AC5: A HANDED TEXT DECIDES NO ALLOWANCE. The roles kit's `facts` cuts a brief holding
+# ---- `## Task`, `### allowance` and a four-backtick run, the typed child assembles its prompt over that list,
+# ---- and the write gate's own transcript reader reads the prompt: no entry and no deny. With the fence call cut
+# ---- from `print_input_facts` the first two rows red, the handed entry returned; the third is the reader's
+# ---- control, the same prompt over the text with its fence lines dropped. WHAT IT DOES NOT CHECK: a facts list an
+# ---- older roles kit printed, which the harness still hands as it stands.
+DBR92=$(mktemp -d); git init -q "$DBR92"; printf 'MEMORY_ROOT=mem\n' > "$DBR92/.memory-tree.conf"
+mkdir -p "$DBR92/mem/builds/tBFix/prompts" "$DBR92/mem/builds/tBFix/spec" "$DBR92/sess/subagents"
+printf '%s\n' 'The brief.' '' '## Task' '' '### allowance' '' '- handed/' '' '````' 'x' '````' > "$DBR92/mem/builds/tBFix/prompts/b.md"
+printf '%s\n' '# A-tBFix-1' '' 'The spec line.' > "$DBR92/mem/builds/tBFix/spec/s.md"
+_fx=$(cd "$DBR92" && "$_rkd_py" -B "$ROOT/${ROLES_DIR}/handoff.py" facts --build tBFix --unit A-tBFix-1 \
+  --input prompt=mem/builds/tBFix/prompts/b.md --input spec=mem/builds/tBFix/spec/s.md 2>&1)
+same   "DBR92 AC5 each facts text opens and closes with one backtick run longer than any it holds" "$(node -e '
+  let f; try { f = JSON.parse(process.argv[1]) } catch { console.log("no JSON: " + process.argv[1]); process.exit() }
+  console.log(f.length + " " + f.every(({ text }) => {
+    const l = text.split("\n"), bar = l[0]
+    const runs = (l.slice(1, -1).join("\n").match(/`+/g) || []).map((x) => x.length)
+    return /^`{3,}$/.test(bar) && l[l.length - 1] === bar && runs.every((x) => x < bar.length)
+  }))' "$_fx")" "2 true"
+# read_handed_allowance <facts JSON> — what the write gate's reader makes of the prompt the child assembles.
+read_handed_allowance() {
+  local a p
+  a=$(node -e 'const a = JSON.parse(process.argv[1]); Object.assign(a, { roles: { builder: "gov-builder" }, facts: JSON.parse(process.argv[2]), briefPath: "mem/builds/tBFix/prompts/b.md", specPath: "mem/builds/tBFix/spec/s.md" }); console.log(JSON.stringify(a))' "$OC_CHILD" "$1" 2>&1)
+  p=$(run_wf "$a" '{}' "$C" | sed -n 's/^promptjson:build://p')
+  printf '{"type":"user","message":{"role":"user","content":%s}}\n' "${p:-null}" > "$DBR92/sess/subagents/agent-a1.jsonl"
+  (cd "$DBR92" && node -e 'const r = require(process.argv[1]).readWorkOrderAllowance({ transcript_path: require("path").resolve("sess.jsonl"), agent_id: "a1" })
+    console.log(r.deny ? "deny" : r.entries ? "entries " + r.entries.join(",") : "none · " + r.why.replace(/^.* holds /, "holds "))' "$ROOT/${HOOKS_DIR}/scratch-guard.js" 2>&1)
+}
+same   "DBR92 AC5 the write gate reads no allowance off the prompt the child assembles" "$(read_handed_allowance "$_fx")" "none · holds no ## Task section outside a fence"
+same   "DBR92 AC5 ...and reads the handed entry where the texts carry no fence" "$(read_handed_allowance "$(node -e 'console.log(JSON.stringify(JSON.parse(process.argv[1]).map((f) => ({ ...f, text: f.text.split("\n").slice(1, -1).join("\n") }))))' "$_fx" 2>&1)")" "entries handed/"
+rm -rf "$DBR92"
 # AC7 - a roled audit's deferral promises no reuse its judges never wrote; an untyped one's is unchanged.
 # The double carries `blockers: null` as the review harness's every deferred return does (the DP arms'
 # fixture above): without it the harness's returned-nothing refusal reads it as a dead sub-workflow.
@@ -3424,7 +3502,7 @@ done
 _wfu=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","efforts":{"builder":"max"},'}; o=$(run_wf "$_wfu" '{}' "$C")
 same   "OC10 AC6 the unit harness spawns its builder at its level" "$(printf '%s\n' "$o" | grep '^effort:')" "effort:build:max"
 has    "OC10 AC6 ...and logs it" "$o" "log:effort builder: max — efforts.builder"
-_wfu=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"builder":"gov-builder"},"efforts":{"builder":"high"},'}; o=$(run_wf "$_wfu" '{}' "$C")
+_wfu=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"builder":"gov-builder"},"efforts":{"builder":"high"},'"$OC_FACTS"}; o=$(run_wf "$_wfu" '{}' "$C")
 same   "OC10 AC6 a typed builder takes its level too" "$(printf '%s\n' "$o" | grep -E '^(type|effort):')" "type:build:gov-builder
 effort:build:high"
 for v in '[]' '{"finder":"high"}' '{"builder":"High"}'; do
@@ -3432,6 +3510,74 @@ for v in '[]' '{"finder":"high"}' '{"builder":"High"}'; do
   has    "OC10 AC6 the unit harness REFUSES efforts $v" "$o" "THROW unattended-unit: \`efforts\`"
   hasnt_ "OC10 AC6 ...before any spawn for $v" "$o" "agent:"
 done
+
+# ==== TOOL-dBoundRoles-5, amended by TOOL-dBoundRoles-90 — ONLY A STAGE THAT READS IS RE-RUN ====
+# A stage whose effect may have landed before it returned nothing is spawned ONCE whatever `retries` says:
+# the round record, the spec commit, the disposal and the unit harness's builder, each answering
+# `__wroteThenNull` and then a good return nobody may take. The subject resolver, which reads, is spawned
+# again. Against any of those calls put back in the re-run helper, or a marked loop back around the
+# builder's, its count row reds. `-1`, `"3"`, 5 (one above ATTEMPTS.length - 1), 1.5 and null are refused
+# by the parent before any spawn, and the parent forwards a passed count to the audit's review call and
+# never in `dispatch.args`. WHAT IT DOES NOT CHECK: a stage inside a fan, which keeps its direct call and
+# is never re-run; the review harness's own refusal, which its own suite reads.
+DBR90_ARGS=${UNITS/'"slug":"tBFix",'/'"slug":"tBFix","retries":2,'}
+review_out 0 >/dev/null
+o=$(run_wf "$DBR90_ARGS" "$(printf '{"spec-write":%s,"workflow":%s,"record":{"__seq":[{"__wroteThenNull":"review"},{"token":"CONVERGED","exitCode":0}]},"dispose":%s}' "$SPEC_C" "$_review_out" "$DISPOSE_OK")")
+same   "DBR90 AC1 the round record is spawned once" "$(printf '%s\n' "$o" | grep -c '^agent:record')" "1"
+same   "DBR90 AC1 ...and wrote its row once" "$(printf '%s\n' "$o" | grep -c '^wrote:review$')" "1"
+has    "DBR90 AC1 ...and the run stops on the unrecorded round" "$(printf '%s\n' "$o" | grep '^THROW')" "the round was not recorded"
+o=$(run_wf "${OFF_UNITS/'"slug":"tBFix",'/'"slug":"tBFix","retries":2,'}" "$(printf '{"spec-write":%s,"commit":{"__seq":[{"__wroteThenNull":"commit"},%s]}}' "$SPEC_OK" "$COMMIT_OK")")
+same   "DBR90 AC2 the spec commit is spawned once" "$(printf '%s\n' "$o" | grep -c '^agent:commit$')" "1"
+has    "DBR90 AC2 ...and the run stops on the empty return" "$(printf '%s\n' "$o" | grep '^THROW')" "the spec commit stage returned nothing"
+o=$(run_wf "$DBR90_ARGS" "$(returns NON-CONVERGENT 1 '{"__seq":[{"__wroteThenNull":"dispose"},{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-p"],"edges":[],"placements":[{"unit":"A-tBFix-p","repairs":"A-tBFix-3","order":3}],"summary":"ok"}]}')")
+same   "DBR90 AC3 the disposal is spawned once" "$(printf '%s\n' "$o" | grep -c '^agent:dispose$')" "1"
+has    "DBR90 AC3 ...and the note names the empty return" "$(printf '%s\n' "$o" | grep '^RESULT' | sed 's/.*"note":"//')" "the disposal stage returned nothing at all"
+o=$(run_wf "${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","retries":2,'}" '{"build":{"__seq":[{"__wroteThenNull":"commit"},{"committed":true,"sha":"abc1234","why":"","summary":"s"}]}}' "$C")
+same   "DBR90 AC5 the builder is spawned once" "$(printf '%s\n' "$o" | grep -c '^agent:build$')" "1"
+same   "DBR90 AC5 ...and wrote once" "$(printf '%s\n' "$o" | grep -c '^wrote:commit$')" "1"
+has    "DBR90 AC5 ...and takes the dead-agent path" "$(printf '%s\n' "$o" | grep '^RESULT')" '"committed":false,"sha":""'
+o=$(run_wf "${EL5_NOSUBJ/'"slug":"tBFix",'/'"slug":"tBFix","retries":2,'}" "$(build_el5_res '{"__seq":[null,{"subjects":[{"path":"s2","blob":"'"$B40"'","tree":"'"$B40"'","rev":1}]}]}')")
+same   "DBR90 AC4 the subject resolver, which reads, is spawned again" "$(printf '%s\n' "$o" | grep -c '^agent:subjects$')" "2"
+has    "DBR90 AC4 ...and the retries line names it" "$o" "log:retries: 2 — the subject resolver"
+# S5 - THE STATIC CHECK, over the template on stdin and the stages declared as arguments. Each re-run
+# call's text, up to its label, is graded for a write, and the stages found are compared with the declared
+# set both ways, so a source holding no call reds rather than reading clean. IT GRADES TEXT: a prompt that
+# orders a write in other words passes the word list, which is why a newly wrapped stage reds by name too.
+DBR90_JS='
+  const declared = process.argv.slice(1)
+  const pieces = require("fs").readFileSync(0, "utf8").split("await runWithRetries(").slice(1)
+  const words = [["DRIVER", /\bDRIVER\b/], ["commitBlock", /\bcommitBlock\b/],
+    ["git write", /\bgit (?:add|commit|push|merge)(?![\w-])/], ["--write", /--write(?![\w-])/]]
+  const found = pieces.map((p) => {
+    const at = p.indexOf("renderAgentLabel(")
+    const label = at < 0 ? null : /^renderAgentLabel\(([^)]*)\)/.exec(p.slice(at))
+    const stage = label ? (label[1].match(/\x27[^\x27]*\x27/g) || ["unlabelled"]).pop().split("\x27").join("") : "unlabelled"
+    for (const [name, re] of words) if (re.test(at < 0 ? p : p.slice(0, at))) console.log(stage + " is re-run and names " + name)
+    return stage
+  })
+  for (const s of found) if (!declared.includes(s)) console.log(s + " is re-run and not declared")
+  for (const s of declared) if (!found.includes(s)) console.log(s + " is declared and not re-run")
+'
+same   "DBR90 AC4 the build template re-runs its declared reading stage alone" "$(node -e "$DBR90_JS" subjects < "$HERE/unattended-build.template.js" 2>&1)" ""
+same   "DBR90 AC4 ...and the review template its three" "$(node -e "$DBR90_JS" resume:checklist resume:probe synth < "$HERE/tier2-review.template.js" 2>&1)" ""
+same   "DBR90 AC4 a record wrapped again is named" "$(sed 's/: await agent($/: await runWithRetries(/' "$HERE/unattended-build.template.js" | node -e "$DBR90_JS" subjects 2>&1)" "record is re-run and names DRIVER
+record is re-run and not declared"
+same   "DBR90 AC4 an unwrapped resolver is named missing" "$(sed 's/const res = await runWithRetries(/const res = await agent(/' "$HERE/unattended-build.template.js" | node -e "$DBR90_JS" subjects 2>&1)" "subjects is declared and not re-run"
+same   "DBR90 AC4 a source holding no call is not clean" "$(node -e "$DBR90_JS" subjects < "$C" 2>&1)" "subjects is declared and not re-run"
+same   "DBR90 AC4 the unit harness holds no re-run" "$(grep -cE 'runWithRetries|gov:sequential-agents' "$C")" "0"
+same   "DBR90 AC4 ...over a pattern the build harness answers" "$(grep -qE 'runWithRetries' "$F" && grep -qE 'gov:sequential-agents' "$F" && echo live)" "live"
+for v in '-1' '"3"' '5' '1.5' 'null'; do
+  o=$(run_wf "${UNITS/'"slug":"tBFix",'/'"slug":"tBFix","retries":'"$v"','}" '{}')
+  has    "DBR5 AC7 the build harness REFUSES retries $v" "$o" "THROW unattended-build: \`retries\`"
+  hasnt_ "DBR5 AC7 ...before any spawn for $v" "$o" "agent:"
+done
+o=$(run_wf "$DBR90_ARGS" "$(returns CONVERGED 0)")
+has    "DBR5 S6 the audit's review call carries retries" "$(printf '%s\n' "$o" | grep '^wargs:')" '"retries":2'
+d=$(printf '%s\n' "$o" | grep '^RESULT ' | sed 's/.*"dispatch"://')
+has    "DBR90 AC6 the hand-out carries dispatch.args" "$d" '"args":{"repo":"/tmp/r"'
+hasnt_ "DBR90 AC6 ...and no retries in it" "$d" '"retries"'
+o=$(run_wf "$UNITS" "$(returns CONVERGED 0)")
+hasnt_ "DBR5 S6 absent: nothing forwards retries" "$(printf '%s\n' "$o" | grep -E '^(wargs|RESULT)')" '"retries"'
 
 # ================================================== TOOL-aOrientedCast-27 — LABELS AND THE RUN'S IDENTITY
 # Every agent's whole label is `<slug> · <scope> · <stage>`, read off the runner's `label:` line, each
@@ -4200,7 +4346,13 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # MERGED at TOOL-aTrimmedWait-12's reconcile of local main at 5d48501da: the base 950 at 846d51d39, plus main's 93
 # (TOOL-aLightenedLoop-3's 4, TOOL-aTwinnedPass-1's 50, -4's 28 and -11's 11), plus this branch's 8 (TOOL-aTrimmedWait-1) = 1051.
 # MERGED at dDeclaredLoop's reconcile of origin/main 4e6ac5f7c, 2026-11-18: the base 1043 at 5d48501da, plus main's 8 (TOOL-aTrimmedWait-1), plus this branch's 28 (TOOL-dDeclaredLoop-20 and -56) = 1079.
-FLOOR_ASSERTIONS=1079
+# RAISED 1079 -> 1082 by TOOL-dBoundRoles-90: its `DBR90` group executes 20 — AC1's three, AC2's two, AC3's two,
+# AC5's three, AC4's nine, and AC6's hand-out row beside the absence that replaces one — less the 17 DBR5 rows
+# they stand for, the builder's seven and the child's refusals' ten. Counted by reading, not measured by a run:
+# the pass that wrote it runs no suite.
+# RAISED 1082 -> 1085 by TOOL-dBoundRoles-92: the 3 its `DBR92` group executes. Counted by reading, not measured
+# by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1085
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

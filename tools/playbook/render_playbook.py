@@ -3278,6 +3278,15 @@ def run_selftest() -> int:
             (['exclude-needed', '--exclude', 'fixture.beta'], 1, ['which fixture.alpha still holds in its needs field']),
             (['exclude-actor'], 1, ['which fixture.adopter.actor still holds in its actor field']),
             (['exclude-granted'], 1, ['which fixture.adopter.granter still holds in its grants field']),
+            # TOOL-dBoundRoles-83 — a requirer's member read as the tag it names: `fixture:beta` as
+            # fixture.beta, a leg's name, its `?` aside, as its manifest tag; a leg no member names composes.
+            (['exclude-actor-spelled'], 1, ['row-checks: red · exclude · instructions.exclude lists fixture.beta, '
+                                            'which fixture.adopter.actor still holds in its actor field `actor` as '
+                                            '`fixture:beta`']),
+            (['exclude-leg-named'], 1, ['row-checks: red · exclude · instructions.exclude lists '
+                                        'leg.fixture.fixture-leg, which fixture.adopter.granter still holds in its '
+                                        'grants field `grants` as `fixture leg?`']),
+            (['exclude-leg-unnamed'], 0, ['row fixture.adopter.granter', 'check exclude · read 4']),
             (['exclude-policy', '--policy', 'fixture.pick=fixture.beta'], 1, ['the policy key fixture.pick names']),
             (['exclude-instance'], 1, ['the policy key roles.harness.builder names']),
             (['classify'], 0, ['grants add widens', 'needs remove widens', 'needs add narrows', 'ceiling low->high widens',
@@ -3286,7 +3295,29 @@ def run_selftest() -> int:
             (['no-direction'], 1, ['field ceiling · widens [] declares no direction']),
             (['widenings'], 0, ['widening fixture.adopter.alpha-tuned -> fixture.alpha · field grants · add ["write"] · '
                                 'gov ["read"]', 'field ceiling · set "high" · gov "low by default"']),
-            (['clean'], 0, ['needs add narrows'])]:
+            (['clean'], 0, ['needs add narrows']),
+            # TOOL-dBoundRoles-82 — a `rises-only` scalar: a raise widens, a lowering, a word and an unknown
+            # direction each refuse naming the field.
+            (['rises-raise'], 0, ['row fixture.beta · {', '"reach": 8, "tag": "fixture.beta"', 'reach 4->8 widens']),
+            (['rises-text'], 0, ['row fixture.beta · {', '"reach": 8, "tag": "fixture.beta"', 'reach 4->8 widens']),
+            (['rises-lower'], 1, ['row-checks: red · widens · fixture.adopter.beta-tuned amends fixture.beta · field '
+                                  'reach', 'row-checks: red · widens · fixture.adopter.gamma-own supersedes '
+                                  'fixture.gamma · field reach', 'never lowered']),
+            (['rises-word'], 1, ['field reach', 'is no number']),
+            (['rises-unknown'], 1, ['field reach', 'declares no direction', 'rises-only']),
+            # TOOL-dBoundRoles-81 — gov's role files under a glob and its `[[workflow]]` entries read as rows
+            # by the namespace row's reader; a role file the grammar refuses refuses the composition naming
+            # it, and a glob matching no file leaves the kind unarmed.
+            (['front-matter-rows'], 0, ['"origin": "role", "source": "', 'agents/gov-alpha.agent.md", "tag": '
+                                        '"role.gov-alpha"', 'agents/gov-beta.agent.md", "tag": "role.gov-beta"',
+                                        '"origin": "repository", "source": ".governance/instructions.toml", "tag": '
+                                        '"role.adopter.triager"', '"origin": "workflow", "roles": [',
+                                        'workflows.toml", "tag": "workflow.triage"',
+                                        'workflows.toml", "tag": "workflow.sweep"']),
+            (['front-matter-refused'], 1, ['gov-alpha.agent.md · check_roles.py --print-rows role refused it',
+                                           'R2 — front-matter key is indented']),
+            (['front-matter-unarmed'], 2, ['row-kind: unarmed · kind role · HEAD holds no ', '/*.agent.md, its '
+                                           'namespace source'])]:
         done = subprocess.run([sys.executable, str(row_kind), '--plant', *argv], capture_output=True, text=True,
                               encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL, timeout=600)
         said = done.stdout + done.stderr
@@ -3306,6 +3337,13 @@ def run_selftest() -> int:
             ok = ok and len(re.findall(r'^row-kind: patch ', done.stdout, re.M)) == 5
         if argv == ['widenings']:
             ok = ok and len(re.findall(r'^row-kind: widening ', done.stdout, re.M)) == 2
+        if argv == ['exclude-leg-unnamed']:
+            ok = ok and 'row-checks: red · exclude' not in said
+        if argv == ['rises-lower']:
+            ok = ok and len(re.findall(r'· field reach · .*never lowered$', said, re.M)) == 2
+        if argv == ['front-matter-rows']:
+            ok = ok and len(re.findall(r'^row-kind: row role\.', done.stdout, re.M)) == 3 \
+                and len(re.findall(r'^row-kind: row workflow\.', done.stdout, re.M)) == 2
         if argv == ['clean']:
             counts = re.findall(r'^row-kind: check (\w+) · read (\d+)$', done.stdout, re.M)
             ok = ok and len(counts) == 4 and all(int(n) > 0 for _, n in counts)
