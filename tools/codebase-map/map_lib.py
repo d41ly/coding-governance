@@ -50,16 +50,16 @@ from pathlib import Path
 # which every importer holds on `sys.path`; a reader loading this file by path (the docs leg's class
 # readers) holds no such entry, so the directory is put there first. Imported BY NAME, so
 # `map_lib.<name>` still resolves.
-_KIT_DIR = str(Path(__file__).resolve().parent)
+_KIT_DIR = str(Path(os.path.abspath(__file__)).parent)
 if _KIT_DIR not in sys.path:
     sys.path.insert(0, _KIT_DIR)
 from extract_code import (DEFINITION_CARRYING_EXTS, _DATA_EXTS, _IDENT_TOKEN_RE,  # noqa: F401
                           _LEX_PROFILES, _PROFILE_C, _PROFILE_PY, _PROFILE_SH, _PY_PREFIX_CHARS,
                           _TRIPLE_QUOTES, _identifier_tokens)
 
-#: gov:kit codebase-map@1.41 — engine identity. Bump on any engine/render change; mirrored into the
+#: gov:kit codebase-map@1.42 — engine identity. Bump on any engine/render change; mirrored into the
 #: generated artifacts as `codebase-map@<v>` so the deployer can grep the installed version.
-KIT_CODEBASE_MAP_VERSION = "1.41"
+KIT_CODEBASE_MAP_VERSION = "1.42"
 
 #: The per-repo conf, at the adopting repo's ROOT. Also the MARKER resolve_root walks up for: a
 #: repo that has adopted the kit has this file, and the kit needs no other declaration of where

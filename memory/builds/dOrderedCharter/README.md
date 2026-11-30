@@ -197,7 +197,7 @@ ids PLAY-dOrderedCharter-86 PLAY-dOrderedCharter-87 PLAY-dOrderedCharter-88 PLAY
 | [PLAY-dOrderedCharter-88 — the `repo` namespace reads its purpose path-only, and the reader join counts a unit scoped `reader.every` as selected by every reader](spec/2026-11-12-spec-PLAY-dOrderedCharter-88.md) | 49 | 2 | CLOSED | rev-1 | 2026-11-12 |
 <!-- /gen:build-units -->
 
-Records: 671 bound to this build, across 4 record folder(s).
+Records: 672 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -309,6 +309,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-11-05-review-PLAY-dOrderedCharter-1-closing-diff-review-round1.md` (CLEAN WITH FIXES), `2026-10-24-review-PLAY-dOrderedCharter-39-spec-audit.md` (BLOCKED) and 1 more under reviews/ |
 | deviation | `2026-11-12-build-PLAY-dOrderedCharter-88-deviation-881.md`, `2026-11-12-build-PLAY-dOrderedCharter-84-deviation-841.md` and 194 more under build/ |
 | change | `2026-11-09-build-PLAY-dOrderedCharter-40-change-4.md`, `2026-11-09-build-PLAY-dOrderedCharter-40-change-3.md` and 2 more under build/ |
+| red-fix | `2026-11-28-build-PLAY-dOrderedCharter-19-red-fix-1.md` |
 | research | `2026-11-09-build-PLAY-dOrderedCharter-34-census.md`, `2026-10-25-build-PLAY-dOrderedCharter-1-reground-returns.md` and 12 more under build/ |
 | logs | `2026-11-12-build-PLAY-dOrderedCharter-88-ledger.md`, `2026-11-12-build-PLAY-dOrderedCharter-88-1-builder-return.md` and 168 more under build/ |
 | open asks | `BACKLOG.md`, 2 open |
