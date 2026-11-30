@@ -12,7 +12,7 @@
 ## The brief
 
 ### Goal
-Close item 1 (id 1) of `memory/builds/aDeferredReader/reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md`, CLEAN WITH FIXES, with the fix its skeptic judged sound. After the fix a spec's status has one reading.
+Revise `memory/builds/aDeferredReader/spec/2026-11-28-spec-TOOL-aDeferredReader-1.md` (rev-6 to rev-7), then build it. Close item 1 (id 1) of `memory/builds/aDeferredReader/reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md`, CLEAN WITH FIXES, with the fix its skeptic judged sound. After the fix a spec's status has one reading.
 - Today `read_spec_token` (`tools/policy/check_policy.py@03bc4c0d:753`) returns the token of the first line anywhere in the text that `tree_lib.HDR_RE` matches, fenced lines included.
 - memory-tree's `gen_build_index.parse_spec_head` reads only a spec's first five unfenced lines.
 - So a carrier whose own header does not parse, but whose body holds a fenced `**Status:** DEFERRED …` example, counts as DEFERRED, and its `has no reader` finding becomes a disposition line. That contradicts `tools/policy/README.md:716` and `help/policy.md`, which say a header that does not parse leaves the finding.

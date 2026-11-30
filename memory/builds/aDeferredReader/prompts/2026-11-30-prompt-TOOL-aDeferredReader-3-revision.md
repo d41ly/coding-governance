@@ -14,7 +14,7 @@
 ## The brief
 
 ### Goal
-Close items 2 to 5 (ids 2, 4, 5, 3 and 6) of `memory/builds/aDeferredReader/reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md`, CLEAN WITH FIXES. Each item is closed with the fix its skeptic judged sound, or the corrected one where the skeptic rejected the finder's. Every clause the docs state for a reader shape then has a check that fails without it, and AC7 states greps that can go red.
+Revise `memory/builds/aDeferredReader/spec/2026-11-29-spec-TOOL-aDeferredReader-3.md` (rev-1 to rev-2), then build it. Close items 2 to 5 (ids 2, 4, 5, 3 and 6) of `memory/builds/aDeferredReader/reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md`, CLEAN WITH FIXES. Each item is closed with the fix its skeptic judged sound, or the corrected one where the skeptic rejected the finder's. Every clause the docs state for a reader shape then has a check that fails without it, and AC7 states greps that can go red.
 
 ### Items
 1. **Item 2, the by-name row's opening (spec, then builder).**
