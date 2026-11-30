@@ -1,6 +1,6 @@
 # TOOL-aDeferredReader-1 — reader coverage disposes a graded key with no reader whose every carrying spec is DEFERRED
 
-**Status:** INPROGRESS · rev-7 · 2026-11-30 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
+**Status:** INPROGRESS · rev-8 · 2026-11-30 · node a · Tier-2 · base 9dcc07a9 · streams tooling · order 1 · ratified 2026-11-28
 
 <!-- gen:spec-records -->
 
@@ -28,6 +28,8 @@
 | [2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md](../prompts/2026-11-28-prompt-TOOL-aDeferredReader-1-revision.md) | research | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-1-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-1-prompt-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-2-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-2-spec-writer.md) | log | — |
+| [2026-11-30-prompt-TOOL-aDeferredReader-1-3-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-3-prompt-writer.md) | log | — |
+| [2026-11-30-prompt-TOOL-aDeferredReader-1-4-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-4-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-revision-6.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-revision-6.md) | research | — |
 | [2026-11-30-prompt-TOOL-aDeferredReader-1-revision-7.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-1-revision-7.md) | research | — |
 | [2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md](../reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md) | diff-review | — |
@@ -50,6 +52,11 @@ Rev-7 closes item 1 of `2026-11-30-review-TOOL-aDeferredReader-3-diff-review-rou
 spec's status has one reading: the token of the status header within its first five unfenced lines,
 the rule `gen_build_index.parse_spec_head` applies. A carrier whose header does not parse keeps the
 `has no reader` finding, even when its body holds a fenced status line reading `DEFERRED`.
+
+Rev-8 closes the one blocker of `2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4`. That
+reading is two clauses: it skips fenced lines, and it stops at five lines. After rev-8, each clause
+has a `reader-coverage-deferred` sub-case that fails when that clause alone is dropped, and the
+README cites one sub-case per clause.
 
 ## 2. Scope (IN)
 
@@ -128,18 +135,31 @@ the rule `gen_build_index.parse_spec_head` applies. A carrier whose header does 
   the rule's owner. Both callers, `read_key_carriers` and `derive_landed_builds`, take the new
   reading unchanged. Section 4, "One reading of the status header", states what it does to the
   landed-owner derivation. Observed by AC6, AC7 and AC8.
-- **S7** — `RC_DEFERRED` gains the sub-case `carrier-fenced-header`, after
-  `carrier-unparsed-header` (`tools/policy/check_policy.py@640ee505:4577`). Unit 2 carries
-  `RC_CARRIES` on `run`. Its plant, written in the working tree after the push and not staged,
-  rewrites unit 2's spec: header token `PARKED`, which is not a status token, then `RC_CARRIES`,
-  then a fenced status line reading `DEFERRED`. It expects the finding. Section 4, "The fixture",
-  gives the entry. Observed by AC6 and AC7.
+- **S7** — `RC_DEFERRED` holds one sub-case per clause of S6's reading, each after
+  `carrier-unparsed-header` (`tools/policy/check_policy.py@fef5a8f7:4591`). In both, unit 2 carries
+  `RC_CARRIES` on `run`. Each plant is written in the working tree after the push, not staged, and
+  rewrites unit 2's spec under a header whose token, `PARKED`, is not a status token. Both expect
+  the finding.
+  - `carrier-fenced-header` pins the fence rule. Rev-7 placed its fenced status line after
+    `RC_CARRIES`, past the fifth line, so the bound alone kept it out
+    (`tools/policy/check_policy.py@fef5a8f7:4593`). Rev-8 moves the fence above `RC_CARRIES`, so the
+    fenced line reading `DEFERRED` falls inside the first five raw lines. The `PARKED` header stays
+    unfenced.
+  - `carrier-late-header` is new and pins the five-line bound. Its plant's only unfenced status line
+    reading `DEFERRED` is its sixth unfenced line, after the `PARKED` header and `RC_CARRIES`.
+  - The new constant `RC_DEFERRED_LINE` holds the bare status line reading `DEFERRED` that both
+    plants place, so neither spells the split of `RC_UNIT_HEADER`.
+
+  Section 4, "The fixture", gives the entries and what each plant reads under each body of `read_spec_token`. Observed by
+  AC6 and AC7.
 - **S8** — Three texts name the new rule:
   - `tools/policy/README.md`'s deferred-disposition paragraph
     (`tools/policy/README.md@4afdc33d:716`). After its clause on a header that does not parse,
     which names `carrier-unparsed-header`, it says the header is read from the spec's first five
-    unfenced lines, so a fenced status line is not the spec's status, and names
-    `carrier-fenced-header`.
+    unfenced lines. It then names one sub-case per clause: a fenced status line is not the spec's
+    status (`carrier-fenced-header`), and nor is one past the fifth unfenced line
+    (`carrier-late-header`). Rev-7's sentence (`tools/policy/README.md@ee165a22:718`) named the first
+    sub-case alone, for the fence rule, which it did not pin.
   - The `**A deferred key**` bullet of `help/policy.md` (`help/policy.md@d8cefdf9:357`). It gains one
     sentence: a spec's status is its header, the `**Status:**` line within its first five lines
     outside a fence. A spec whose header does not parse there is not `DEFERRED`, so the finding
@@ -163,6 +183,9 @@ the rule `gen_build_index.parse_spec_head` applies. A carrier whose header does 
 - Items 2 to 5 of `2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3`, which are
   TOOL-aDeferredReader-3's revision.
 - Editing `tools/memory-tree/gen_build_index.py`. S6 copies its rule rather than moving the bound.
+- Rev-8 changes neither `read_spec_token`'s reading, the disposition, its printed line, nor which keys
+  it disposes. It adds no gate that compares the bound with `gen_build_index.parse_spec_head`'s, and
+  no check of the README's per-clause citations, the round-4 review's left-shift suggestion.
 - Any other arm, and the text of the existing `has no reader` finding.
 - Carriers in builds other than the key's catalogue owner. The owner is the build the catalogue row
   names, so only that build's folder is read.
@@ -303,7 +326,8 @@ landed owners does not change. AC8 re-observes that on the built tree.
 
 `gen_build_index.parse_spec_head` itself is not called, as §4's "Alternatives rejected" states. The
 five-line bound is therefore spelled in two places. The docstring names its owner, and no gate
-compares the two, as S8's gotcha paragraph records.
+compares the two, as S8's gotcha paragraph records. S7's `carrier-late-header` reds a bound that is
+dropped or widened past five, but it does not compare the two spellings.
 
 ### The fixture
 
@@ -347,26 +371,48 @@ stays the no-carrier observation: unit 2 is DEFERRED with no `**Carries:**` line
 
 TOOL-aDeferredReader-2 widened each `RC_DEFERRED` value to
 `(units carrying, unit 2's working-tree token or None, plant or None, carriers disposed or ())`, and
-added seven sub-cases (`tools/policy/check_policy.py@640ee505:4569`). S7 adds one entry in that
-shape, after `carrier-unparsed-header`:
+added seven sub-cases (`tools/policy/check_policy.py@640ee505:4569`). S7 holds two entries in that
+shape, after `carrier-unparsed-header`, and one constant beside `RC_CARRIES`:
 
 ```python
-"carrier-fenced-header": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "PARKED") + RC_CARRIES
-                          + "```\n" + RC_UNIT_HEADER.format(2, "DEFERRED").split("\n\n", 1)[1] + "```\n", False), ()),
+RC_DEFERRED_LINE = RC_UNIT_HEADER.format(2, "DEFERRED").split("\n\n", 1)[1]  # a bare status line reading DEFERRED
+
+"carrier-fenced-header": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "PARKED") + "```\n"
+                          + RC_DEFERRED_LINE + "```\n" + RC_CARRIES, False), ()),
+"carrier-late-header": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "PARKED") + RC_CARRIES
+                        + "\n" + RC_DEFERRED_LINE, False), ()),
 ```
 
-The plant's lines are the H1, a blank line, the `PARKED` status line, `RC_CARRIES`, then a fence
-holding one status line that `HDR_RE` matches with token `DEFERRED`. The fenced line is the
-sixth line of the text. Under the old reading it is the first `HDR_RE` match, so the carrier
-reads `DEFERRED`, the key is disposed, and the sub-case prints WRONG. Under S6 the first five
-unfenced lines hold no match, so the token is None and the finding stays. A probe of this text
-read `DEFERRED` under the old helper, None under S6's, and `design_lib.parse_binding_lines` read its one
-`policy-key.fixture.planted` carry (PINNED, scratch probe, 2026-11-30).
+The plants' lines:
 
-`carrier-unparsed-header` alone cannot separate the two readings. Its spec holds no other status
-line, so both readings give None. The new sub-case's judge is `run_reader_deferred`'s existing
-finding branch, unchanged. The module docstring's `reader-coverage-deferred` paragraph needs no
-edit, because it names no sub-case.
+- `carrier-fenced-header`: the H1, a blank line, the `PARKED` status line, then a fence holding
+  `RC_DEFERRED_LINE`, then `RC_CARRIES`. The fenced line is raw line 5, the round-4 review's probed
+  layout. Its unfenced lines are the H1, the blank, `PARKED` and `RC_CARRIES`.
+- `carrier-late-header`: the H1, a blank line, the `PARKED` status line, `RC_CARRIES`, a blank line,
+  then `RC_DEFERRED_LINE` unfenced. That line is the sixth unfenced line.
+
+A probe built all three plants from `RC_UNIT_HEADER` and `RC_CARRIES` and read each through
+`tree_lib.HDR_RE` under the four bodies of `read_spec_token` (PINNED, scratch probe over
+`tools/memory-tree/tree_lib.py@c9a2a7e8`, 2026-11-30):
+
+| Body | rev-7 `carrier-fenced-header` | rev-8 `carrier-fenced-header` | `carrier-late-header` |
+|---|---|---|---|
+| S6, `list(tree_lib.unfenced(text))[:5]` | None | None | None |
+| fence rule dropped, `text.split("\n")[:5]` | None | `DEFERRED` | None |
+| bound dropped, `list(tree_lib.unfenced(text))` | None | None | `DEFERRED` |
+| rev-6, `text.split("\n")` | `DEFERRED` | `DEFERRED` | `DEFERRED` |
+
+A body that reads `DEFERRED` disposes the carrier, so the sub-case reads `green` and prints WRONG.
+Each clause's drop therefore reds exactly one sub-case, and the rev-6 body reds both. In the same
+probe, `design_lib.parse_binding_lines(text, p, strict=False)` read one `carries` binding of
+`policy-key.fixture.planted` from each rev-8 plant, at raw line 7 and raw line 4. So the key has its
+carrier in each, and the finding stays only because the token is None.
+
+`carrier-unparsed-header` alone cannot separate the readings. Its spec holds no other status line,
+so every body gives None. Both sub-cases are judged by `run_reader_deferred`'s existing finding
+branch, unchanged. The comment above `carrier-fenced-header`
+(`tools/policy/check_policy.py@fef5a8f7:4592`) names the clause each of the two pins. The module
+docstring's `reader-coverage-deferred` paragraph needs no edit, because it names no sub-case.
 
 `build_reader_coverage_repo` copies `design_lib.py` beside `tree_lib.py` under its `tree_lib` flag
 (`tools/policy/check_policy.py@8874852d:4084`). Without it, each red case of `RC_CASES` and
@@ -427,8 +473,9 @@ names. The eviction is not undone when the sub-case ends. A case after it import
 | `read_spec_token` | function, same file | `py.function`, lexicon `OK` (2026-11-28) |
 | `load_or_refuse` | function, same file | `py.function`, lexicon `OK` (2026-11-28) |
 | `run_reader_deferred` | function, same file | `py.function`, lexicon `OK` (2026-11-28) |
-| `CARRIED_KEY_NODE`, `RC_CARRIES`, `RC_DEFERRED` | module constants | no declared cell (`py.constant` is undeclared) |
+| `CARRIED_KEY_NODE`, `RC_CARRIES`, `RC_DEFERRED`, `RC_DEFERRED_LINE` | module constants | no declared cell (`py.constant` is undeclared) |
 | `reader-coverage-deferred` | fixture case name | none |
+| `carrier-fenced-header`, `carrier-late-header` | `RC_DEFERRED` sub-case names | none |
 
 ### Migration
 
@@ -445,6 +492,9 @@ committed `memory/map/generated/symbols.json` stale.
 Rev-7 lands as one more commit on the same branch, with no switch. S6 can only turn a disposition
 back into a finding, and on the tree it turns none, as "One reading of the status header" measured.
 That commit regenerates the symbol map the same way when the pre-commit hook finds it stale.
+
+Rev-8 lands as one more commit on the same branch, with no switch. It changes fixture entries and
+README prose only, so no verdict on the tree moves.
 
 ### Files touched (estimate)
 
@@ -503,10 +553,14 @@ That commit regenerates the symbol map the same way when the pre-commit hook fin
   each run alone and graded by its exit, and AC1 and AC2 over the real tree. S3's `sys.modules`
   eviction changes the full fixture run's import state for every case from `reader-coverage-carried`
   on. No acceptance criterion observes that run, because it is the `policy fixtures` suite, so that
-  leg in §7 is where a fault from the eviction would show. Rev-7 adds `carrier-fenced-header`, seen
-  red under the rev-6 helper by AC7, and AC8's two runs over the real tree. Neither checks that the
-  five-line bound in `read_spec_token` stays equal to `parse_spec_head`'s. Either bound widened
-  past five leaves every criterion green, because no plant or real spec puts its header past line 5.
+  leg in §7 is where a fault from the eviction would show. Rev-7 adds AC8's two runs over the real
+  tree. Rev-8 gives each clause of S6's reading its own break, staged alone by AC7: the fence rule
+  dropped (`text.split("\n")[:5]`) reds `carrier-fenced-header`, and the bound dropped
+  (`list(tree_lib.unfenced(text))`) reds `carrier-late-header`. The rev-6 body reds both. What these
+  do not check: a bound narrowed to three or four lines leaves every criterion green, because every
+  plant's header is its third line. A fence rule other than `unfenced`'s default, such as the length
+  rule, is not separated either. No criterion compares the bound in `read_spec_token` with
+  `parse_spec_head`'s.
 - migration: N/A. Nothing is stored.
 - user docs: `help/policy.md`'s reader-coverage section, as S4 states, and its `**A deferred key**`
   bullet's header sentence, as S8 states.
@@ -589,25 +643,37 @@ That commit regenerates the symbol map the same way when the pre-commit hook fin
 - **AC6** — On the built commit,
   `python tools/policy/check_policy.py --fixture reader-coverage-deferred > <scratch>/fenced.out`
   exits 0, and `grep -c WRONG <scratch>/fenced.out` prints `0`.
-  `grep "^policy-fixture: reader-coverage-deferred · case carrier-fenced-header: red · check_reader_coverage · graded 1 · reader coverage: fixture.planted (owner bPlanted, landed at " <scratch>/fenced.out`
+  For each `<sub>` of `carrier-fenced-header` and `carrier-late-header`,
+  `grep "^policy-fixture: reader-coverage-deferred · case <sub>: red · check_reader_coverage · graded 1 · reader coverage: fixture.planted (owner bPlanted, landed at " <scratch>/fenced.out`
   prints one line, which ends `has no reader`.
-  Red when: S7's entry is absent, so no line prints, or the carrier is disposed, so the line reads
-  `green` and holds `WRONG`.
+  Red when: an S7 entry is absent, so its line does not print, or its carrier is disposed, so the
+  line reads `green` and holds `WRONG`.
   fixture: the case run alone on `build_carried_repo`'s kit copy, as AC3.
   cost: about 5 minutes, scaled from AC3's 4 minutes for 10 sub-cases (DERIVED, AC3's cost line).
-- **AC7** — On the built commit, replace the body of `read_spec_token` with the rev-6 line, in the
-  working tree and uncommitted:
-  `return next((m["token"] for m in map(tree_lib.HDR_RE.match, text.split("\n")) if m), None)`.
-  Then `python tools/policy/check_policy.py --fixture reader-coverage-deferred > <scratch>/old.out`
-  exits 1. `grep -c WRONG <scratch>/old.out` prints `1`.
-  `grep "^policy-fixture: reader-coverage-deferred · case carrier-fenced-header: green · check_reader_coverage · WRONG: " <scratch>/old.out`
-  prints one line, holding `every spec carrying it is DEFERRED`. Then
-  `git restore tools/policy/check_policy.py` puts S6 back.
-  Red when: the sub-case passes under the rev-6 helper too, so it does not separate the two
-  readings, or another sub-case turns WRONG with it.
-  fixture: the case run alone, as AC6. The builder may stage this RED first, by adding S7 before
-  S6, instead of restoring the old line after.
-  cost: as AC6.
+- **AC7** — On the built commit, stage each of three bodies of `read_spec_token` alone, in the
+  working tree and uncommitted. After each, run
+  `python tools/policy/check_policy.py --fixture reader-coverage-deferred > <scratch>/<break>.out`,
+  read it, then `git restore tools/policy/check_policy.py` to put S6 back before the next:
+  - `nofence`, the fence rule dropped:
+    `return next((m["token"] for m in map(tree_lib.HDR_RE.match, text.split("\n")[:5]) if m), None)`.
+    The run exits 1, and `grep -c WRONG <scratch>/nofence.out` prints `1`.
+  - `nobound`, the bound dropped:
+    `return next((m["token"] for m in map(tree_lib.HDR_RE.match, list(tree_lib.unfenced(text))) if m), None)`.
+    The run exits 1, and `grep -c WRONG <scratch>/nobound.out` prints `1`.
+  - `rev6`, the rev-6 line:
+    `return next((m["token"] for m in map(tree_lib.HDR_RE.match, text.split("\n")) if m), None)`.
+    The run exits 1, and `grep -c WRONG <scratch>/rev6.out` prints `2`.
+
+  The WRONG lines are read with
+  `grep "^policy-fixture: reader-coverage-deferred · case <sub>: green · check_reader_coverage · WRONG: " <scratch>/<break>.out`,
+  each printing one line that holds `every spec carrying it is DEFERRED`. In `nofence.out` that
+  `<sub>` is `carrier-fenced-header`, in `nobound.out` it is `carrier-late-header`, and in
+  `rev6.out` it is each of the two.
+  Red when: a sub-case stays green under its own clause's break, so it does not pin that clause; or
+  any other sub-case turns WRONG with it.
+  fixture: the case run alone, as AC6. Rev-7's ledger staged the `rev6` break alone, which could
+  not tell the clauses apart (`2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4`, item 1).
+  cost: three runs of AC6's, about 15 minutes (DERIVED, AC6's cost line).
 - **AC8** — On the built commit, `python tools/policy/check_policy.py > <scratch>/built.out` exits 0.
   `grep "^policy-check: arm_reader_coverage · " <scratch>/built.out` prints one line holding
   `0 finding(s)` and `145 of 277 catalogue key(s) graded`.
@@ -620,22 +686,25 @@ That commit regenerates the symbol map the same way when the pre-commit hook fin
   figure: `145 of 277` is PINNED by the scratch probe of 2026-11-30 at L `e4ef1385`, and it is the
   brief's. If `origin/main` has moved since, the `diff` against the restored run is the binding
   observation, and the count is read from it.
-- **AC9** — Each of these three prints `1`:
+- **AC9** — Each of these four prints `1`:
   `tr -s ' \n' ' ' < tools/policy/README.md | grep -c "first five unfenced lines"`,
-  `tr -s ' \n' ' ' < tools/policy/README.md | grep -c "carrier-fenced-header"` and
+  `tr -s ' \n' ' ' < tools/policy/README.md | grep -c "status (.carrier-fenced-header.)"`,
+  `tr -s ' \n' ' ' < tools/policy/README.md | grep -c "fifth unfenced line (.carrier-late-header.)"` and
   `tr -s ' \n' ' ' < help/policy.md | grep -c "first five lines outside a fence"`.
   Each reads whitespace-collapsed joined text, so a phrase wrapped across a line still counts.
   `awk '/^## The fix/{exit} /TOOL-aDeferredReader-1/{n++} END{print n+0}' memory/gotchas/two-answers-to-one-question.md`
   prints a number of at least `1`, the lines before `## The fix` that name the unit.
   Red when: a text lacks its phrase, or the gotcha paragraph lands outside `## Where it bit`.
-  figure: all four print `0` at `55dd940e` (PINNED, run 2026-11-30).
+  figure: rev-7's four print `0` at `55dd940e` (PINNED, run 2026-11-30). At `8732d118`, rev-7 built,
+  the `carrier-late-header` command prints `0` and the other three README commands print `1`
+  (PINNED, run 2026-11-30).
 
 ## 7. Gates
 
 `policy check` · `policy fixtures` · `docs` · `help page commands` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `memory hygiene`
 
 New arm: tools/policy/check_policy.py · covers AC3 · the `reader-coverage-deferred` case, run alone on S3's kit copy, first before S1's branch exists, where `carrier-deferred` reds and the run exits 1; then staged with `any` for `all` (`carrier-mixed`) and with the token comparison removed (`carrier-inprogress`) · none
-New arm: tools/policy/check_policy.py · covers AC6 AC7 · the `carrier-fenced-header` sub-case of `reader-coverage-deferred`, run alone, first under the rev-6 `read_spec_token` body, where it prints WRONG and the run exits 1, then under S6's, where the run exits 0 · none
+New arm: tools/policy/check_policy.py · covers AC6 AC7 · the `carrier-fenced-header` and `carrier-late-header` sub-cases of `reader-coverage-deferred`, run alone under each break AC7 stages alone: the fence rule dropped, where `carrier-fenced-header` prints WRONG and the run exits 1; the bound dropped, where `carrier-late-header` prints WRONG and the run exits 1; the rev-6 body, where both print WRONG; then under S6's, where the run exits 0 · none
 
 ## 8. Open questions
 
@@ -718,6 +787,17 @@ New arm: tools/policy/check_policy.py · covers AC6 AC7 · the `carrier-fenced-h
   `memory hygiene`. AC3's typed count of three case lines, stale since TOOL-aDeferredReader-2 added
   seven sub-cases, now reads `RC_DEFERRED`'s length. §3 gains the brief's non-goals, and §5 and §10
   follow.
+- rev-8 · 2026-11-30 · §1 · S7 · S8 · §3 · §4 · §5 · §7 · §10 · AC6 · AC7 · AC9 · Closes the blocker
+  (ids 1 to 4) of `2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4`, on the owner's
+  "Pin both clauses" in `2026-11-30-prompt-TOOL-aDeferredReader-1-revision-7`. Rev-7's
+  `carrier-fenced-header` put its fenced line on raw line 6, so the five-line bound alone kept it out
+  and only the rev-6 body redded it, yet the README cited it for the fence rule. S7 moves that fence
+  inside the first five raw lines, adds `carrier-late-header` for the bound, and adds
+  `RC_DEFERRED_LINE`. §4's "The fixture" replaces "the sixth line of the text" with both layouts and
+  a probed table of each body's reading. S8's README sentence names one sub-case per clause. AC6
+  reads both sub-cases, AC7 stages the fence-rule and bound breaks each alone beside the rev-6
+  revert, and AC9 greps both citations. §5's testing line names the two breaks and what they do not
+  check, and §3, §7 and §10 follow. The ledger half is the main loop's.
 
 ## 10. Reuse audit
 
@@ -753,3 +833,10 @@ the same class, fixed by the same rule.
 Recall terms used: `--terms "reader coverage arm_reader_coverage unscanned-readers disposition carries node policy-key DEFERRED landed owner"`
 
 Rev-7 recall terms used: `--terms "read_spec_token parse_spec_head HDR_RE unfenced status header first five lines fenced"`
+
+Rev-8 ran `python tools/codebase-map/reuse_lookup.py "a fixture sub-case per clause of a reader so dropping one clause reds"`.
+It named general read and fixture helpers such as `read_text`, `run_fixture_git` and
+`write_fixture_files`, and none of them is a per-clause sub-case table. The seam extended is
+`RC_DEFERRED` itself, with its plant slot and `run_reader_deferred`'s finding judge, unchanged.
+`RC_DEFERRED_LINE` is extracted at the second plant that needs the bare status line, rather than
+spelling the split of `RC_UNIT_HEADER` twice.
