@@ -407,6 +407,7 @@ New arm: tools/process-monitor/selftest.py · covers AC1 AC2 · the moved sixth 
   Recommendation: 6. The value appears only in `MSYS_STARTS`; every want derives from it.
   RESOLVED (agent, 2026-11-28, delegated): 6 starts, under C9 of the build's prompt, which takes
   the safer reversible choice with no owner turn; it is one constant.
+  options: 6 > 4 > 8 · pick: 6 · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

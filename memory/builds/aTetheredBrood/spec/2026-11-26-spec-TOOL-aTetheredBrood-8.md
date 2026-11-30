@@ -225,6 +225,7 @@ New arm: tools/process-monitor/selftest.py · covers AC3 AC4 · the settle loop 
   read does not, and one HUP there blinds that watcher until it ends, through the same signal in the same
   minute. (a) is one branch, changes no rule and no bound, and was seen red. Recommendation (a).
   RESOLVED (agent, 2026-11-26, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — how does the catalogue leg's guard stop asking other builds' specs for this leg?** Options:
   (a) `skills/session-kickoff/` and two waiver rows; (b) a pathspec with a star, which the join never
   matches; (c) the exact shell files; (d) `skills/` as it is, and the same two rows. (b) hides the leg
@@ -234,6 +235,7 @@ New arm: tools/process-monitor/selftest.py · covers AC3 AC4 · the settle loop 
   7c with a guard in no class. Recommendation (a): the leg runs on any change to the folder, the join
   stays alive, and the two hits carry their reason in a record.
   RESOLVED (agent, 2026-11-26, delegated): (a).
+  options: (a) > (b) > (c) > (d) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 8. Revision log
 

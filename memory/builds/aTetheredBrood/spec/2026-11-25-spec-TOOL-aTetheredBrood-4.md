@@ -325,16 +325,20 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC7 AC8 AC9 AC10 · a plant
   stayed alive. Options: (a) leave it out; (b) refuse it. (b) refuses an ordinary way to answer a
   prompt, against C4, and prevents nothing. Recommendation (a).
   RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — which `sleep` in a substitution is refused?** Options: (a) one that is the only command, of any
   duration; (b) any. `< <(sleep 1; echo done)` ends by itself and is an ordinary test. Recommendation
   (a). RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F3 — where in `main` is the call?** Options: (a) directly after the scratch verdict; (b) after the
   role-gate arm. Under (a) a role agent's bare `tail -f` would stop reading P1, the message that tells
   an agent its completion notification is the wait. Both refuse the same calls. Recommendation (b).
   RESOLVED (agent, 2026-11-25, delegated): (b).
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F4 — how does the predicate reach the hook's functions?** Options: (a) passed in the call; (b) the
   exports line moved above `main`. (b) rewrites a line the other branch has also rewritten.
   Recommendation (a). RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

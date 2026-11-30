@@ -553,23 +553,28 @@ New arm: tools/process-monitor/selftest.py · covers AC12 AC13 AC15 · the envir
   in the same folder. (a) makes what a killed and resumed session left `FOREIGN` for good, against G3.
   Recommendation (b).
   RESOLVED (agent, 2026-11-25, delegated): (b).
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — is a conf that declares none of the keys a refusal or a quiet `off`?** Options: (a) refusal,
   blind; (b) `off`. I3 says a value is never defaulted, and (b) is a disabled monitor nobody chose. The
   adopter's softer line for an older conf is unit 7's. Recommendation (a).
   RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F3 — is the identity read once per target through its handle, or once per batch with every handle
   held?** Options: (a) per target; (b) per batch. A Git Bash environment is not readable through a
   Windows handle at all, and (a) costs a shell per target. With the handle held a pid cannot be given
   away, so (b) reads the same process. Recommendation (b).
   RESOLVED (agent, 2026-11-25, delegated): (b).
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F4 — may a leftover under a live git be ended?** Options: (a) descendants first with no exception, as
   I3 reads; (b) git first, and held while a git that is no target lives. (a) lands an ungated push, by
   unit 5's measurement. Recommendation (b), the safer.
   RESOLVED (agent, 2026-11-25, delegated): (b).
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F5 — how many health lines does a pass write?** Options: (a) one per process; (b) one per owner per
   pass. The health log is capped at 500 lines and one burst under (a) drops every other source's lines (PINNED).
   `reap.py` writes one per target tree, which is (b)'s grain. Recommendation (b).
   RESOLVED (agent, 2026-11-25, delegated): (b), with one line per process in `sweeps.log`.
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

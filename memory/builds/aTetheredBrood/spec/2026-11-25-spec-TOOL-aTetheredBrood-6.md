@@ -268,11 +268,13 @@ conf of this repository, which assigns no owner key until unit 7, and unit 7 edi
   that nothing prunes. A lost watcher's leftovers are ended by any other live watcher either way, and
   the brief's I6 says off the throttle. Recommendation (a), the limit said in the header.
   RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — what does an install with no owner key read?** Options: (a) one line at SessionStart and no
   watcher; (b) a watcher whose heartbeat is blind, reported in every window. (b) is noise on every
   upgraded adopter for a choice they have not made, and unit 7's adopter check names the absence too.
   Recommendation (a).
   RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 8. Revision log
 

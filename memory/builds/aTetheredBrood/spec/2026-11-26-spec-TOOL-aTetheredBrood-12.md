@@ -212,6 +212,7 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC1 AC2 AC3 AC4 · the new 
   RESOLVED (agent, 2026-11-26, delegated): (b). The main loop decided it under the run's C9 with
   no owner turn: it is the wider choice and the reversible one, and unit 13 relies on the four
   twins to complete its set.
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 8. Revision log
 

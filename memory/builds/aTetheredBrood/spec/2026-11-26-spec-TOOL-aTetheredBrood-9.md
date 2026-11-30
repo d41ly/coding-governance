@@ -221,6 +221,7 @@ New arm: tools/process-monitor/selftest.py · covers AC4 AC5 · `test_every_owne
   three fixture rows and one wider name set, was prototyped green, and changes no rule. The charter's
   `[class]` rule gates the class. Recommendation (b).
   RESOLVED (agent, 2026-11-26, delegated): (b).
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 8. Revision log
 

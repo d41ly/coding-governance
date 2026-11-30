@@ -24,6 +24,8 @@
 - TOOL-aTetheredBrood-37 · filed 2026-11-27 · held red: suite verdict-epoch self-test red at a9dcf939 on the daily held job, run 46011936771 · seen `{prefix}/memory-tree/check-verdict-epoch.test.sh`@a9dcf939 run `bash {prefix}/memory-tree/check-verdict-epoch.test.sh` · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-aTetheredBrood-38 · filed 2026-11-27 · held flaky leg: leg instruction render (one renderer of record) flaked 2 in its last 10 verdicts · seen `memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md` matching `instruction render (one renderer of record)` · accept the leg is released after its streak, or its flake is fixed
 - TOOL-aTetheredBrood-39 · filed 2026-11-27 · held flaky leg: leg playbook render wiring flaked 2 in its last 10 verdicts · seen `memory/builds/aTetheredBrood/build/2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md` matching `playbook render wiring` · accept the leg is released after its streak, or its flake is fixed
+- TOOL-aTetheredBrood-44 · filed 2026-11-30 · THE LEAK SHAPES LEG FLAKES ON ITS OWN POOL. Every shape waits a fixed `SETTLE_S = 4` (`tools/process-monitor/leak_shapes.py`) before its census, and while the leg's own shapes contend for the node that wait is too short: 8 red under other sessions' load, 3 red on one quiet run, 0 on the next quiet run (33 shapes, 265 s, PINNED, node a, 2026-11-30), and each of the 3 green alone. No shape ended a process it should not have · accept the leg is green on two quiet runs in a row once each shape's census polls to a deadline instead of a fixed sleep
+- TOOL-aTetheredBrood-45 · filed 2026-11-30 · STOPPING A BACKGROUND BAR LEAVES ITS TREE. The harness's stop of a background `run-gates.sh` call ended only the wrapper shell, and the bar's tree lived on until `reap.py` ended it (10 killed, 0 survivors). The harness is outside this build (Claude Code is out of scope); reap.py is the cleanup that held · accept a stopped background bar leaves no process behind once the runner's teardown traps the wrapper's end
 
 ## Dispositions
 
@@ -73,3 +75,7 @@
 - KEEP · TOOL-aTetheredBrood-38 · filed under verdict.flakes, which holds a leg while its held-flaky-leg ask is OPEN; closing it releases the leg
 - SEV · TOOL-aTetheredBrood-39 · MED · a merge-bar leg flaked at the entry threshold and is held from the bar until its ask closes
 - KEEP · TOOL-aTetheredBrood-39 · filed under verdict.flakes, which holds a leg while its held-flaky-leg ask is OPEN; closing it releases the leg
+- KEEP · TOOL-aTetheredBrood-44 · filed at the landing; a fix changes a leg this run has already judged green
+- SEV · TOOL-aTetheredBrood-44 · LOW · a flake on the leg's own contention, green alone and on a quiet re-run
+- KEEP · TOOL-aTetheredBrood-45 · filed at the landing; the stop is the harness's, outside this build
+- SEV · TOOL-aTetheredBrood-45 · MED · a stopped bar leaves its tree until a reap; reap.py ends it

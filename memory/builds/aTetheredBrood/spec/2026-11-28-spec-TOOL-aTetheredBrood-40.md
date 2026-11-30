@@ -164,6 +164,7 @@ below. The two recall floor legs are owed because the research record trips thei
     build's existing shape.
   RESOLVED (agent, 2026-11-29, delegated): order 15, shared with TOOL-aTetheredBrood-24, which keeps
   this unit before TOOL-aTetheredBrood-42. The main loop kept the value this header carries.
+  options: order 15 > no order > renumber · pick: order 15 · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 8. Revision log
 

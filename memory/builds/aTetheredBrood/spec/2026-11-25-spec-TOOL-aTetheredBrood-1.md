@@ -491,13 +491,16 @@ the ledger says so.
   scans and runs live; (b) two legs. (a) costs each bar over gov's scripts about two bounds of mostly
   sleeping wall; (b) lets the live half go unrun at a landing. Recommendation (a), which the prompt's
   D2 states. RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — does the catalogue ship to adopters?** Options: (a) withheld with its leg gov's; (b) shipped.
   (b) needs the run-gates and gate-lint kits beside it, which the descriptor does not require, and a
   scan of scripts an adopter never wrote. Recommendation (a).
   RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F3 — which clock do the live rows run on?** Options: (a) the template conf's declared bound, tick
   and grace; (b) shortened ones. (a) costs up to 120 s per run and proves the value that ships (PINNED).
   Recommendation (a). RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 8. Revision log
 

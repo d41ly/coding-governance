@@ -351,19 +351,23 @@ New arm: tools/process-monitor/selftest.py · covers AC3 AC4 · the shell reader
   block their removal on Windows; it was observed standing in a sibling worktree. (c) drops the only
   refutation rule 7c has. (a) adds one process to the read. Recommendation (a).
   RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — where does the working directory of a Git Bash process come from?** Options: (a) the Windows
   process parameters; (b) `/proc/<pid>/cwd` with a path conversion. (b) needs `cygpath` or the mount
   table. (a) was observed to follow `cd`. Recommendation (a).
   RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F3 — does a live ancestor protect a leftover?** The brief's join rule speaks of descendants of a
   `LEFTOVER` and is silent on descendants of a `KEPT` one. Options: (a) closing step 2; (b) the brief's
   rules alone. Under (b) a console inside an editor an agent opened is ended when the session ends,
   against the prompt's C2. Recommendation (a).
   RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F4 — what does declared detachment protect from a launcher's end?** Options: (a) nothing; (b) the
   process, while its session lives and the launcher is not itself detached. The research record's fork
   keeps such a process until its session ends, which is (b). Recommendation (b).
   RESOLVED (agent, 2026-11-25, delegated): (b).
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

@@ -319,10 +319,12 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · one byte changed in a
   §3. (b) costs the sibling specs one word each and nothing else. Recommendation (b).
   RESOLVED (agent, 2026-11-25, delegated): (b), and the siblings that spell the other name are corrected
   before the first code pass, by the cross-read of the interface axis.
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — how does the post-merge bar find the kit?** Options: (a) two arguments from the lander; (b) the
   two resolver blocks inlined. (b) also registers a bar started by hand, at about 165 more shell lines
   against a ledger that only shrinks. Recommendation (a).
   RESOLVED (agent, 2026-11-25, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
