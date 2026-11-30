@@ -4,7 +4,7 @@ node: d
 opened: 2026-10-21
 streams: tooling
 roster: TOOL
-ids: TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-27 TOOL-dBoundRoles-28 TOOL-dBoundRoles-29 TOOL-dBoundRoles-30 TOOL-dBoundRoles-31 TOOL-dBoundRoles-32 TOOL-dBoundRoles-33 TOOL-dBoundRoles-34 TOOL-dBoundRoles-35 TOOL-dBoundRoles-36 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-70 TOOL-dBoundRoles-71 TOOL-dBoundRoles-72 TOOL-dBoundRoles-73 TOOL-dBoundRoles-74 TOOL-dBoundRoles-75 TOOL-dBoundRoles-76 TOOL-dBoundRoles-77 TOOL-dBoundRoles-78 TOOL-dBoundRoles-79 TOOL-dBoundRoles-80 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89 TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-94 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96 TOOL-dBoundRoles-97 TOOL-dBoundRoles-98 TOOL-dBoundRoles-99 TOOL-dBoundRoles-100 TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 TOOL-dBoundRoles-103
+ids: TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-27 TOOL-dBoundRoles-28 TOOL-dBoundRoles-29 TOOL-dBoundRoles-30 TOOL-dBoundRoles-31 TOOL-dBoundRoles-32 TOOL-dBoundRoles-33 TOOL-dBoundRoles-34 TOOL-dBoundRoles-35 TOOL-dBoundRoles-36 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-70 TOOL-dBoundRoles-71 TOOL-dBoundRoles-72 TOOL-dBoundRoles-73 TOOL-dBoundRoles-74 TOOL-dBoundRoles-75 TOOL-dBoundRoles-76 TOOL-dBoundRoles-77 TOOL-dBoundRoles-78 TOOL-dBoundRoles-79 TOOL-dBoundRoles-80 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89 TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-94 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96 TOOL-dBoundRoles-97 TOOL-dBoundRoles-98 TOOL-dBoundRoles-99 TOOL-dBoundRoles-100 TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 TOOL-dBoundRoles-103 TOOL-dBoundRoles-110
 parents: dDeclaredLoop dWitnessedBar dPlacedRequest
 may: PLAY-dClosedLoop-3
 ---
@@ -89,7 +89,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 74 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** OPEN · 75 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15
 ids TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-27 TOOL-dBoundRoles-28 TOOL-dBoundRoles-29
 ids TOOL-dBoundRoles-30 TOOL-dBoundRoles-31 TOOL-dBoundRoles-32 TOOL-dBoundRoles-33 TOOL-dBoundRoles-34 TOOL-dBoundRoles-35 TOOL-dBoundRoles-36 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43
@@ -97,7 +97,7 @@ ids TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles
 ids TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-70 TOOL-dBoundRoles-71
 ids TOOL-dBoundRoles-72 TOOL-dBoundRoles-73 TOOL-dBoundRoles-74 TOOL-dBoundRoles-75 TOOL-dBoundRoles-76 TOOL-dBoundRoles-77 TOOL-dBoundRoles-78 TOOL-dBoundRoles-79 TOOL-dBoundRoles-80 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85
 ids TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89 TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-94 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96 TOOL-dBoundRoles-97 TOOL-dBoundRoles-98 TOOL-dBoundRoles-99
-ids TOOL-dBoundRoles-100 TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 TOOL-dBoundRoles-103
+ids TOOL-dBoundRoles-100 TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 TOOL-dBoundRoles-103 TOOL-dBoundRoles-110
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -176,14 +176,15 @@ ids TOOL-dBoundRoles-100 TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 TOOL-dBoundRo
 | [TOOL-dBoundRoles-93 — the closing review's round-2 mediums: a PowerShell block is read as its own command, and the arms and leg guards the fold left out](spec/2026-11-24-spec-TOOL-dBoundRoles-93.md) | 47 | 2 | CLOSED | rev-1 | 2026-11-24 |
 | [TOOL-dBoundRoles-95 — under `policy-file.guard = owner-only` the policy guard admits no live run's own write of the policy file](spec/2026-11-25-spec-TOOL-dBoundRoles-95.md) | 48 | 2 | CLOSED | rev-1 | 2026-11-25 |
 | [TOOL-dBoundRoles-96 — the policy guard takes the key from the landed file alone, and the security review's other items](spec/2026-11-25-spec-TOOL-dBoundRoles-96.md) | 49 | 2 | CLOSED | rev-1 | 2026-11-25 |
+| [TOOL-dBoundRoles-110 — the record-kinds region of the HYGIENE template re-rendered by its own writer](spec/2026-11-30-spec-TOOL-dBoundRoles-110.md) | 50 | 1 | OPEN | rev-1 | 2026-11-30 |
 <!-- /gen:build-units -->
 
-Records: 691 bound to this build, across 4 record folder(s).
+Records: 694 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
 Ids no `spec-audit` record has ever named: TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89
-TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96.
+TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96 TOOL-dBoundRoles-110.
 
 Ids whose spec moved past its audited revision: TOOL-dBoundRoles-1@rev-1 TOOL-dBoundRoles-10@rev-1 TOOL-dBoundRoles-11@rev-1 TOOL-dBoundRoles-12@rev-1 TOOL-dBoundRoles-13@rev-1 TOOL-dBoundRoles-14@rev-1 TOOL-dBoundRoles-15@rev-1 TOOL-dBoundRoles-16@rev-1 TOOL-dBoundRoles-17@rev-1
 TOOL-dBoundRoles-18@rev-1 TOOL-dBoundRoles-19@rev-1 TOOL-dBoundRoles-2@rev-1 TOOL-dBoundRoles-20@rev-1 TOOL-dBoundRoles-21@rev-1 TOOL-dBoundRoles-22@rev-1 TOOL-dBoundRoles-23@rev-1 TOOL-dBoundRoles-24@rev-1 TOOL-dBoundRoles-25@rev-1 TOOL-dBoundRoles-26@rev-1 TOOL-dBoundRoles-3@rev-1
@@ -195,7 +196,7 @@ TOOL-dBoundRoles-64@rev-1 TOOL-dBoundRoles-65@rev-1 TOOL-dBoundRoles-66@rev-1.
 
 <!-- gen:build-coverage -->
 
-Coverage of dBoundRoles's 26 clause(s) and 15 owned node(s), over 74 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
+Coverage of dBoundRoles's 26 clause(s) and 15 owned node(s), over 75 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 26
 - carried in parts: 0 (none)
@@ -216,7 +217,7 @@ Coverage of dBoundRoles's 26 clause(s) and 15 owned node(s), over 74 spec(s) at 
   `spec/2026-11-23-spec-TOOL-dBoundRoles-83.md` (PLAY-dClosedLoop-2), `spec/2026-11-23-spec-TOOL-dBoundRoles-84.md` (PLAY-dClosedLoop-2), `spec/2026-11-23-spec-TOOL-dBoundRoles-85.md` (PLAY-dClosedLoop-2), `spec/2026-11-24-spec-TOOL-dBoundRoles-86.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-24-spec-TOOL-dBoundRoles-87.md` (PLAY-dClosedLoop-2), `spec/2026-11-24-spec-TOOL-dBoundRoles-88.md` (PLAY-dClosedLoop-2), `spec/2026-11-24-spec-TOOL-dBoundRoles-89.md` (PLAY-dClosedLoop-2), `spec/2026-11-24-spec-TOOL-dBoundRoles-90.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-24-spec-TOOL-dBoundRoles-91.md` (PLAY-dClosedLoop-2), `spec/2026-11-24-spec-TOOL-dBoundRoles-92.md` (PLAY-dClosedLoop-2), `spec/2026-11-24-spec-TOOL-dBoundRoles-93.md` (PLAY-dClosedLoop-2), `spec/2026-11-25-spec-TOOL-dBoundRoles-95.md` (PLAY-dClosedLoop-2),
-  `spec/2026-11-25-spec-TOOL-dBoundRoles-96.md` (PLAY-dClosedLoop-2)
+  `spec/2026-11-25-spec-TOOL-dBoundRoles-96.md` (PLAY-dClosedLoop-2), `spec/2026-11-30-spec-TOOL-dBoundRoles-110.md` (PLAY-dClosedLoop-2)
 - clauses the token arm cannot see: cl-dClosedLoop-0166, cl-dClosedLoop-0167, cl-dClosedLoop-0168, cl-dClosedLoop-0173, cl-dClosedLoop-0178, cl-dClosedLoop-0187, cl-dClosedLoop-0189
 <!-- /gen:build-coverage -->
 
@@ -273,6 +274,7 @@ Coverage of dBoundRoles's 26 clause(s) and 15 owned node(s), over 74 spec(s) at 
 | 47 | `TOOL-dBoundRoles-93` | no |
 | 48 | `TOOL-dBoundRoles-95` | no |
 | 49 | `TOOL-dBoundRoles-96` | no |
+| 50 | `TOOL-dBoundRoles-110` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -289,7 +291,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-25-prompt-TOOL-dBoundRoles-96-spec-brief.md`, `2026-11-25-prompt-TOOL-dBoundRoles-96-build-brief.md` and 210 more under prompts/ |
+| briefs | `2026-11-30-prompt-TOOL-dBoundRoles-110-spec-brief.md`, `2026-11-30-prompt-TOOL-dBoundRoles-110-2-spec-writer.md` and 213 more under prompts/ |
 | reviews | `2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md` (CLEAN WITH FIXES), `2026-11-25-review-TOOL-dBoundRoles-95-security-diff-review-round1.md` and 10 more under reviews/ |
 | deviation | `2026-11-25-build-TOOL-dBoundRoles-96-deviation-961.md`, `2026-11-25-build-TOOL-dBoundRoles-95-deviation-951.md` and 176 more under build/ |
 | override | `2026-11-30-build-TOOL-dBoundRoles-5-override-2.md`, `2026-11-29-build-TOOL-dBoundRoles-96-override-1.md` |
