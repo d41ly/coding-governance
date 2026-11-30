@@ -16,3 +16,6 @@ staged-render = "on"
 
 [verdict]
 blocks = "own-mixed-contended"
+
+[actions]
+free = "read-only-probes"

@@ -111,3 +111,7 @@
 .unattended.conf	WIRING_CHECK	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 <tool-root>/roles/house/policy.toml	[effort]	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 <tool-root>/roles/house/policy.toml	[gates]	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+.process-monitor.conf	PROCMON_OWNER_MODE	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
+.process-monitor.conf	PROCMON_OWNER_BOUND_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
+.process-monitor.conf	PROCMON_OWNER_TICK_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
+.process-monitor.conf	PROCMON_OWNER_GRACE_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5

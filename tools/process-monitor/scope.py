@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """scope.py — which census rows are OURS. The safety property the whole kit rests on.
 
-gov:kit process-monitor@0.26
+gov:kit process-monitor@0.28
 
 Contract: memory/builds/aReapedSpinner/spec/2026-09-08-spec-TOOL-aReapedSpinner-2.md
 
@@ -206,15 +206,15 @@ def derive_scope(rows, roots, self_chain=()):
         "in_scope": len(scope),
         "killable": sum(1 for v in scope.values() if v["killable"]),
         "unattributable": sum(1 for r in rows
-                              if r["winpid"] not in scope and not r.get("command")),
+                              if r["winpid"] not in scope and not edges[r["winpid"]]),
         "dropped_edges": dropped,
         "unmapped_msys_parents": unmapped,
     }
     return scope, counts
 
 
-def read_roots(conf_text):
-    """PROCMON_ROOTS out of a conf file's text.
+def read_conf_value(conf_text, key):
+    """One key's value out of a conf file's text, "" when blank, None when the conf does not assign it.
 
     LAST-WINS, and a duplicate assignment REFUSES. The adopter SOURCES the conf, where a later
     assignment overwrites an earlier one; this reader used to take the FIRST and return. Two
@@ -222,25 +222,30 @@ def read_roots(conf_text):
     this kit's own gates are written against, so the two now agree and a conf that could make them
     differ is refused outright.
     """
-    hits = [ln.strip() for ln in conf_text.split("\n") if ln.strip().startswith("PROCMON_ROOTS=")]
+    hits = [ln.strip() for ln in conf_text.split("\n") if ln.strip().startswith(key + "=")]
     if len(hits) > 1:
         raise ScopeRefused(
-            "the conf carries %d PROCMON_ROOTS assignments. One declaration, one value: a second "
+            "the conf carries %d %s assignments. One declaration, one value: a second "
             "one makes the shell reader and this one disagree about which is authoritative."
-            % len(hits))
+            % (len(hits), key))
     if not hits:
-        return []
+        return None
     # TOOL-aRepatriatedFork-38: a quoted value ends at its matching quote, an unquoted one at a `#`
     # beginning a word, as the shell that sources this conf reads it.
     # rev-3 (C4): whitespace right after `=` ends the assignment; `#` begins a comment only after
     # whitespace, so `PROCMON_ROOTS=#x` keeps `#x` and `PROCMON_ROOTS= # note` declares no root.
     if hits[0].split("=", 1)[1][:1].isspace():
-        return []
+        return ""
     v = hits[0].split("=", 1)[1].strip()
     close = v.find(v[0], 1) if v[:1] in ("'", '"') else -1
     if close >= 0:
-        return v[1:close].split()
-    return re.split(r"\s#", v, maxsplit=1)[0].split()
+        return v[1:close]
+    return re.split(r"\s#", v, maxsplit=1)[0].strip()
+
+
+def read_roots(conf_text):
+    """PROCMON_ROOTS out of a conf file's text, by `read_conf_value`."""
+    return (read_conf_value(conf_text, "PROCMON_ROOTS") or "").split()
 
 
 def load_conf(root_dir):

@@ -2,7 +2,7 @@
 # post-merge.sh — the full bar on a LANDED sha, and its verdict published as a remote ref
 # (TOOL-aFrugalTurnstile-6, design D7).
 #
-#   bash <this kit>/post-merge.sh <sha> [--remote <name>]
+#   bash <this kit>/post-merge.sh <sha> [--remote <name>] [--owner <python> <tether.py>]
 #
 # Exit 0 is a green whose publication completed, 1 is a red or any verdict whose publication failed,
 # and 2 is a refusal before any bar ran, or a bar whose scratch worktree's HEAD moved under it.
@@ -17,6 +17,12 @@
 # record to `<common-dir>/gate-run/<run id>/` before the worktree goes. The verdict per tree is the
 # runner's own record, `<common-dir>/gate-verdict/<tree hash>`, which the bar's runner writes from the
 # scratch worktree into the one common dir (TOOL-dWitnessedBar-4 S4); this script writes none.
+#
+# `--owner` names a python and the process-monitor kit's tether.py, both files, as the lander resolved
+# them: with it this script registers itself as a DETACHED owner, so its bar outlives the session that
+# landed and is ended if this shell dies first (TOOL-aTetheredBrood-5 S4). An argument and not a
+# variable, since the scrub below exists so that the environment chooses no program. Without it, as by
+# hand or under remote CI, nothing is registered.
 #
 # WHAT THIS DOES NOT CHECK: it grades the tree at `<sha>` alone, never the push that landed it; it
 # trusts this clone's remote-tracking ref for "landed"; it applies three keys of the gate-env file
@@ -52,7 +58,7 @@ for _k in $PM_SCRUB $(compgen -e); do
 done
 [ -z "$PM_DROPPED" ] || echo "post-merge: not honoured from the environment:$PM_DROPPED"
 
-PM_USAGE="post-merge: usage: post-merge.sh <sha> [--remote <name>]"
+PM_USAGE="post-merge: usage: post-merge.sh <sha> [--remote <name>] [--owner <python> <tether.py>]"
 CDIR=""; SHA=""; RUN_ID=""; REMOTE=""; WT=""
 
 write_post_merge_record() { # verdict · published · why -> <common-dir>/gate-post-merge, tmp then rename
@@ -75,12 +81,15 @@ write_refusal() { # why · [usage] -> the REFUSING line, the REFUSED record, exi
 }
 
 # ---- 1. the arguments, the work tree, the common dir and this kit's own directory -----------------
-PM_ARG=""; PM_REMOTE_SET=""
+PM_ARG=""; PM_REMOTE_SET=""; PM_OWNER_PY=""; PM_OWNER_KIT=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --remote)
       [ "$#" -ge 2 ] && [ -n "$2" ] || { PM_BAD="--remote needs a name"; break; }
       GOV_REMOTE=$2; PM_REMOTE_SET=1; shift 2 ;;
+    --owner)
+      [ "$#" -ge 3 ] || { PM_BAD="--owner needs a python and a tether.py"; break; }
+      PM_OWNER_PY=$2; PM_OWNER_KIT=$3; shift 3 ;;
     -*) PM_BAD="unknown option $1"; break ;;
     *) if [ -n "$PM_ARG" ]; then PM_BAD="one <sha> only, and $1 is a second"; break; fi
        PM_ARG=$1; shift ;;
@@ -233,6 +242,30 @@ fi
 case "$BAR" in *$'\t'*|*$'\n'*) write_refusal "the bar's command holds a tab or a newline" ;; esac
 _v=$(read_policy_key "$PM_ENV" GOV_PYTHON); [ -z "$_v" ] || export GOV_PYTHON="$_v"
 _v=$(read_policy_key "$PM_ENV" GATE_SELFTESTS); [ -z "$_v" ] || export GATE_SELFTESTS="$_v"
+
+# >>> launcher_owner_sh — canonical copy: launcher-owner.sh in gov's lib dir (byte-identical; gated)
+# A LAUNCHER DECLARES ITSELF AN OWNER (TOOL-aTetheredBrood-5 S1): `write_launcher_owner` calls the
+# process-monitor kit's `tether.py register`, which appends `<kind>:<pid>:<start>` to the inherited chain
+# and prints it whole, and exports the answer as PROCMON_OWNERS, which every child inherits. The pid is
+# the Windows one on Git Bash. It FAILS OPEN: a refusal, an answer of another shape or a hang leaves the
+# environment as it was, prints one line and returns 0. It reads that one line of the answer, no more.
+# WHAT IT DOES NOT CHECK: that the start it was told is this process's, or that a watcher was started.
+write_launcher_owner() { # kind, python, tether.py, [--detached] -> 0 always; PROCMON_OWNERS exported when registered
+  local out pid=$$ w="" el="[a-z][a-z-]*:[0-9]+:[0-9]+"
+  local -a b=()
+  { read -r w </proc/$$/winpid; } 2>/dev/null && [ -n "$w" ] && pid=$w
+  type -P timeout >/dev/null && b=(timeout 30)
+  out=$(${b[@]+"${b[@]}"} "$2" "$3" register --root "$PWD" --launcher "$1" --pid "$pid" "${@:4}" </dev/null 2>/dev/null) || out=""
+  out=${out%$'\r'}
+  if [[ $out =~ ^$el(\;$el)*$ && $out == *"$1:$pid:"* ]]; then export PROCMON_OWNERS=$out
+  else echo "process-monitor: this $1 is not registered as an owner, so what it leaves behind is not cleaned up for it" >&2
+  fi
+  return 0
+}
+# <<< launcher_owner_sh
+if [ -f "$PM_OWNER_PY" ] && [ -f "$PM_OWNER_KIT" ]; then
+  write_launcher_owner post-merge "$PM_OWNER_PY" "$PM_OWNER_KIT" --detached
+fi
 
 # ---- the bounded network call (observe_remote's shape and constants, from the unattended driver) --
 PM_BOUND=60; PM_CONNECT_BOUND=20; PM_LOWSPEED_BYTES=1000

@@ -1,6 +1,6 @@
 # process-monitor — find, report and kill the processes an agent session forgot
 
-<!-- gov:kit process-monitor@0.26 -->
+<!-- gov:kit process-monitor@0.28 -->
 
 Every deadline a repo like this owns bounds a command a CHECKER launched. Nothing bounds a process
 an AGENT launched — a `Bash run_in_background` job, a `Monitor` pipeline, a suite invoked by hand —
@@ -43,6 +43,38 @@ bash <prefix>/process-monitor/adopt-process-monitor.sh --check
 You declare `PROCMON_ROOTS` and nothing else is required. The conf carries the reason for every key
 beside it.
 
+## The owner cleanup
+
+`tether.py` ends what an ENDED owner left behind: a session, one call of it, or a launcher that
+registered itself. Whose process it is comes from what the process inherited (`owner.py`), so it
+reaches a process with no declared root and a dead ancestry as long as it carries an owner's names.
+Each session's watcher, started by the SessionStart hook, ends a leftover once two reads a grace
+apart agree, through a handle that pins it.
+
+It is on only where the conf assigns its keys: `PROCMON_OWNER_MODE`, `PROCMON_OWNER_BOUND_S`,
+`PROCMON_OWNER_TICK_S`, `PROCMON_OWNER_GRACE_S` and, optionally, `PROCMON_KEEP`. Copy the block "the
+owner's leftovers" of `process-monitor.template.conf`, which states each key's meaning and its value
+set; nothing here restates them. A conf older than the cleanup assigns none of them, and `--check`
+then prints one line saying so and where the block is, and stays green. A conf that assigns any of
+them is read by `tether.py status --check-conf`, the keys' one reader, and its refusal is `--check`'s.
+
+The leak shapes the cleanup is measured against are gov's own gate and are not shipped. The page for
+a person at a session is `help/process-cleanup.md` in gov.
+
+## Taking it out
+
+1. Set `PROCMON_OWNER_MODE` to `off`.
+2. Let each watcher exit at its next tick, `PROCMON_OWNER_TICK_S` seconds at most: a watcher stands in
+   the registry directory, which Windows will not remove under it. While a session still runs, its
+   hook starts a watcher again once the last off heartbeat is three ticks old, and that watcher exits
+   at once; this repeats until step 3 unwires the fragments, since nothing refreshes an off beat.
+3. Unwire both hook fragments through the settings merger, once each:
+   `python <prefix>/settings-merge.py --unwire --fragment <prefix>/process-monitor/procmon-hook.fragment.json`
+   and the same with `procmon-session.fragment.json`.
+4. Remove `<prefix>/process-monitor/` and `.process-monitor.conf`.
+5. Remove the throttle stamp `procmon-stamp` and the registry directory `procmon/`, both under the
+   git common directory (`git rev-parse --git-common-dir`).
+
 ## What this kit does NOT check
 
 Stated because a structural check reads as a semantic one to everybody who did not write it, and
@@ -51,10 +83,12 @@ because a monitor that seems to cover more than it does is worse than one that c
 - **It does not know what a process is DOING.** It knows how old it is, how much CPU it has used,
   and whether its parent is gone. A process past its deadline doing useful work looks exactly like
   one that is stuck; only the declared ceiling separates them, and choosing that ceiling is yours.
-- **It cannot attribute a process whose command line names no declared root AND whose ancestry is
-  dead.** That population is real — on the build machine a 7.5-hour `sleep 27200` and three
-  `tail -f /tmp/…` were unattributable — and the report NAMES the count rather than passing over
-  it. Declare more roots, or accept that those are invisible.
+- **It cannot attribute a process whose command line names no declared root, whose ancestry is
+  dead, AND which carries no owner evidence.** Owner evidence is a session's or a launcher's names
+  in the process's inherited environment; with it, the owner cleanup reaches the process whatever
+  its roots and ancestry. Without it the population is real — on the build machine a 7.5-hour
+  `sleep 27200` and three `tail -f /tmp/…` were unattributable — and the report NAMES the count
+  rather than passing over it. Declare more roots, or accept that those are invisible.
 - **It does not see every process's command line.** On Windows a large minority report none at all
   — protected and system processes — and those cannot be ROOTS, though they can still be
   descendants of one. The share is a property of YOUR machine, not a constant: `census.py --print`

@@ -2623,6 +2623,396 @@ check_free_line "KICK-dKeptSession-43 AC1 echo x > f at a skipped item pointer a
 check_free_line "KICK-dKeptSession-43 AC2 git commit at a skipped item pointer admits with the unarmed line" item-skipped read-only-probes 'git commit -m x' "exit 0" 'scratch-guard: actions.free unarmed — item pointer skipped: no loop kit position.py resolves in this tree'
 check_free_line "KICK-dKeptSession-43 AC3 a malformed item pointer refuses, naming the line" item-malformed read-only-probes 'echo x > f' "exit 2" 'the actions.free arm threw' 'item pointer malformed: item — ???'
 
+# ---- TOOL-aTetheredBrood-4: the leak rows of leak-rows.js and the wait that replaces them ---------
+# Two drivers print `ok   <name>` and `FAIL <name>` lines, read by check_leak_lines, which reds on any
+# other number of them than it was told, so a driver that died reads as a failure. The node driver
+# asks checkLeak the two tables, then a copy of leak-rows.js per removed step, and each copy must
+# answer its table WRONG: the removed steps are the arms' seen-red, re-observed on every run. WHAT
+# THIS DOES NOT CHECK: the rows over real usage, which is the transcript count of the build's record;
+# and wait.py on POSIX beyond what this host is.
+sglk="$TMP/sglk"; mkdir -p "$sglk/breaks" "$sglk/lone" "$sglk/throws" "$sglk/uncalled"
+SG_PM=process-monitor
+SG_PM_DIR=$(resolve_kit_dir "$TESTPY" "$SG_PM" wait.py "$HERE") || exit 2
+# check_leak_lines <file> <want> <name> — counts a driver's lines into pass and fail
+check_leak_lines() {
+  local line got=0
+  while IFS= read -r line; do
+    case $line in
+      'ok   '*) pass=$((pass+1)); got=$((got+1)); printf '%s\n' "${line%$'\r'}" ;;
+      'FAIL '*) fail=$((fail+1)); got=$((got+1)); printf '%s\n' "${line%$'\r'}" ;;
+    esac
+  done < "$1"
+  [ "$got" = "$2" ] || { echo "FAIL $3: $got verdict lines, want $2"; head -c 600 "$1"; fail=$((fail+1)); }
+}
+node - "$HERE" "$sglk/breaks" > "$sglk/table.out" 2>&1 <<'LEAKJS'
+const fs = require('fs')
+const path = require('path')
+const [hooks, breaks] = process.argv.slice(2)
+const sg = require(path.join(hooks, 'scratch-guard.js'))
+const src = path.join(hooks, 'leak-rows.js')
+const hits = [
+  ['for i in $(seq 1 20); do read -t 0.2 < <(tail -f /dev/null); done', 'R1'],
+  ['read -t 5 < <(sleep 60)', 'R1'],
+  ['mapfile -t a < <(while true; do sleep 1; done)', 'R1'],
+  ["timeout 60 bash -c 'read -t 1 < <(tail -f /dev/null)'", 'R1'],
+  ['tail -f x | grep -m1 hit', 'R2'],
+  ['coproc tail -f /dev/null; echo ok', 'R2'],
+  ['setsid tail -f x > o &', 'R2'],
+  ["bash -c 'tail -f x'", 'R2'],
+  ['timeout 5 tail -f x & tail -f y', 'R2'],
+  ["bash -c \"bash -c 'tail -f x'\"", 'R2'],
+  ['coproc W { tail -f x; }', 'R2'],
+  ['read < <(until false; do :; done)', 'R1'],
+]
+const misses = [
+  'timeout 590 tail -f x',
+  "timeout 60 bash -c 'tail -f x | grep -m1 y'",
+  'tail --pid=42 -f x',
+  'tail -n 5 x',
+  'echo setsid tail -f x',
+  "echo 'tail -f x'",
+  'cat <<EOF\ntail -f x\nread < <(tail -f x)\nEOF',
+  'ls # tail -f x; read < <(tail -f x)',
+  'diff <(sort a) <(sort b)',
+  'while read -r l; do echo "$l"; done < <(grep x y)',
+  'read x < <(sleep 1; echo done)',
+  'head -1 < <(yes)',
+  'sleep 300 &',
+  'nohup sleep 300 &',
+  'read < <(while true; do ls && break; done)',
+  "echo bash -c 'read < <(tail -f x)'",
+]
+// TOOL-aTetheredBrood-10 AC6 AC7: each idiom in every context, generated. Where bash runs the command
+// it wants the idiom's row, R1 in a process substitution; where it does not, null.
+const runs = [(i) => `x=$(${i})`, (i) => `x="$(${i})"`, (i) => `x=\`${i}\``, (i) => `x="\`${i}\`"`,
+  (i) => `cat <<EOF\n$(${i})\nEOF`, (i) => `cat <(${i})`]
+const idles = [(i) => `echo '$(${i})'`, (i) => `cat <<'EOF'\n$(${i})\nEOF`, (i) => `ls # "$(${i})"`, (i) => `ls # \`${i}\``]
+const idioms = [['read -t 5 < <(tail -f /dev/null)', 'R1'], ['tail -f x | grep -m1 y', 'R2']]
+for (const [idiom, row] of idioms) {
+  runs.forEach((f, k) => hits.push([f(idiom), k === runs.length - 1 ? 'R1' : row]))
+  idles.forEach((f) => misses.push(f(idiom)))
+}
+hits.push(["timeout 60 bash -c 'x=\"$(read -t 1 < <(tail -f /dev/null))\"'", 'R1'])
+misses.push("timeout 60 bash -c 'x=\"$(tail -f y)\"'")
+// TOOL-aTetheredBrood-11 AC2 AC3: a substitution opened in a heredoc body ends inside that body.
+misses.push('cat <<EOF\nX=$(pwd)\ntail -f x\nEOF', 'cat <<EOF\nX=$(pwd)\nread < <(sleep 5)\nEOF',
+  "cat <<EOF\n$(echo it's\nEOF\necho '; tail -f x; '", "cat <<EOF\n`echo it's\nEOF\necho '; tail -f x; '")
+// TOOL-aTetheredBrood-12 AC3: one miss per escape skip of the walk, each reported once its skip is gone.
+misses.push("echo \\\"'$(tail -f x)'\\\"", "echo \"\\$(tail -f x)\"", "echo \"`echo \\``\" '$(tail -f x)'")
+// TOOL-aTetheredBrood-13 M2: every heredoc form with a second << later on its opener line
+for (const [form, row] of [['<<EOF', 'R2'], ['<<-EOF', 'R2'], ["<<'EOF'", null], ['<<"EOF"', null]]) {
+  for (const after of [" | sed 's/<</x/' > a.md", ' # <<x']) {
+    const c = `cat ${form}${after}\nuse \`tail -f log\` to watch\n${form === '<<-EOF' ? '\t' : ''}EOF`
+    if (row) hits.push([c, row]); else misses.push(c)
+  }
+}
+hits.push(
+  ["bash -c 'x=\"$(tail -f y)\"'", 'R2'],            // M3, the unread disjunct
+  ["bash -c 'x=`tail -f y`'", 'R2'],                  // M3, the unread disjunct
+  ["# <<'E'\nx=\"$(tail -f y)\"\nE", 'R2'],           // M4, the opener filter
+  ['grep a <<< hello\ntail -f log', 'R2'],            // M1, the anchor
+  ['echo $((1+2))\ncat <<EOF\n$(tail -f x)\nEOF', 'R2'], // the end of an arithmetic
+  ['read -t 5 <<< "$(tail -f /dev/null)"', 'R2'],     // L1, unit 10's AC6
+  ['echo a#"$(tail -f x)"', 'R2'],                    // a # inside a word opens no comment
+)
+misses.push(
+  "echo '<<E'\necho '$(tail -f x)'\nE",                              // M4, the opener filter
+  "grep a <<< hello\ngit commit -m 'docs: never $(tail -f x) here'", // M1, the anchor
+  "grep a <<< hello\necho 'see `tail -f y`'",                        // M1, the anchor
+  "echo $((n<<shift))\necho 'x $(tail -f z)'",                       // M1, an arithmetic
+  "((n<<shift))\necho 'x $(tail -f z)'",                             // M1, an arithmetic
+  "echo \"$((n<<shift))\"\necho 'x $(tail -f z)'",                   // M1, an arithmetic in quotes
+  "x=\"$(echo a)\"'`tail -f y`'",                                    // the close of a level
+  "x=\"a\" '`tail -f y`'",                                            // the close of a quoted run
+  '# "$(tail -f x)"',                                                // a comment at offset 0
+)
+// TOOL-aTetheredBrood-13 red fix: a quoted <<EOF whose span never ends hides no later heredoc's span.
+misses.push("echo 'x <<EOF'\ncat <<'E'\nx=\"$(tail -f y)\"\nE")
+hits.push(["echo 'x <<EOF'\ncat <<E\n$(tail -f y)\nE", 'R2'])
+const both = 'tail -f x; read < <(sleep 5)'
+const renderVerdict = (ok, name, why) => console.log(`${ok ? 'ok  ' : 'FAIL'} TOOL-aTetheredBrood-4 ${name}${ok ? '' : ': ' + why}`)
+const scanWrong = (m) => {
+  const out = []
+  for (const [c, row] of hits) { const g = m.checkLeak(c, sg); if (!g || g.row !== row) out.push(`${c} -> ${g && g.row}`) }
+  for (const c of misses) { const g = m.checkLeak(c, sg); if (g) out.push(`${c} -> ${g.row}`) }
+  const g = m.checkLeak(both, sg)
+  if (!g || g.row !== 'R1') out.push(`both rows -> ${g && g.row}`)
+  return out
+}
+const real = require(src)
+for (const [c, row] of hits) { const g = real.checkLeak(c, sg); renderVerdict(g && g.row === row, `AC1 ${c.replace(/\n/g, '\\n')} -> ${row}`, g && g.row) }
+for (const c of misses) { const g = real.checkLeak(c, sg); renderVerdict(!g, `AC2 ${JSON.stringify(c)} -> null`, g && g.row) }
+const g = real.checkLeak(both, sg)
+renderVerdict(g && g.row === 'R1' && g.text === 'sleep 5', 'AC3 both rows, the R2 text first -> R1', g && g.row)
+renderVerdict(real.scanLeaks(both, sg).map((h) => h.row).join() === 'R2,R1', 'AC3 scanLeaks answers both', 'not R2,R1')
+const bodies = typeof real.scanExpansions === 'function'
+  ? JSON.stringify(real.scanExpansions('cat <<EOF\n$(date)\nEOF\nls', sg).map((e) => e.text)) : 'no scanExpansions export'
+renderVerdict(bodies === '["date"]', 'TOOL-aTetheredBrood-11 AC1 a heredoc body\'s $( ends in its body', bodies)
+const text = fs.readFileSync(src, 'utf8')
+const steps = {
+  'the substitution scan': ['const out = scanSubstitutions(text, sg).map(', 'const out = [].map('],
+  'the expansion scan': ['for (const e of scanExpansions(text, sg))', 'for (const e of [])'],
+  'the coproc step': ['(coproc|setsid)$', '(coprocX|setsid)$'],
+  'the -c recursion': ['const bodies = depth < 2 ?', 'const bodies = depth < 0 ?'],
+  'the quoted-text view': ['return sg.buildCommandView(text).replace(', 'return text.replace('],
+  'the comment cut': [".replace(/(^|[\\s;&|()<>])#[^\\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))", ''],
+  'the R2 test at depth 0': ['(depth === 0 || unread || bodies.length)', '(unread || bodies.length)'],
+  'the R2 test of an unread body': ['(depth === 0 || unread || bodies.length)', '(depth === 0 || bodies.length)'],
+  'the R2 test of a segment holding a body': ['(depth === 0 || unread || bodies.length)', '(depth === 0 || unread)'],
+  'the heredoc span of the walk': ['if (span) i = span.quoted', 'if (false) i = span.quoted'],
+  'the opener filter': ['spans.push({ from: s.from + i, to: s.to + i, quoted: s.quoted })', ';'],
+  'the quoted heredoc skip': ['i = span.quoted ? span.to : scanQuoted', 'i = false ? span.to : scanQuoted'],
+  'the single-quote skip of the walk': ["else if (ch === \"'\") i =", 'else if (false) i ='],
+  'the double-quoted run of the walk': ["else if (ch === '\"') i = scanQuoted", 'else if (false) i = scanQuoted'],
+  'the backtick pair of the walk': ["else if (ch === '`') i = scanBacktick(i, found, end)\n      else if (ch === '#'", "else if (false) i = scanBacktick(i, found, end)\n      else if (ch === '#'"],
+  'the comment at offset 0': ['(i === 0 || /[', '(/['],
+  'the comment boundary': ['/[\\s;&|()<>]/.test(text[i - 1])', 'true'],
+  'the close of a level': ["else if (ch === ')' && closes && depth === 0) return i", 'else if (false) return i'],
+  'the depth count': ["depth += ch === '(' ? 1 : ch === ')' ? -1 : 0", 'depth += 0'],
+  'the opener record': ["if (ch === '<' && text[i + 1] === '<' && text[i - 1] !== '<' && arith === null) {", 'if (false) {'],
+  'the arithmetic of the walk': ["if (ch === '(' && text[i - 1] === '(' && arith === null) arith = depth", ''],
+  'the end of an arithmetic': ['if (depth === arith) arith = null', ''],
+  'the close of a double-quoted run': ['else if (text[i] === quote) return i + 1', 'else if (false) return i + 1'],
+  'the substitution in a quoted run': ["else if (text[i] === '$' && text[i + 1] === '(') {", 'else if (false) {'],
+  'the backtick pair in a quoted run': ["} else if (text[i] === '`') i = scanBacktick(i, found, end)", '} else if (false) i = scanBacktick(i, found, end)'],
+  'the timeout test': ["some((c) => c.head === 'timeouX')", 'some(() => false)'],
+  'the row order': ["hits.find((h) => h.row === 'R1') || hits[0]", 'hits[0]'],
+  'the heredoc-body skip': [' && !(start >= s.from && start < s.to)', ''],
+  'the heredoc-body end': ['scanCode(i + 2, null, true, end)', 'scanCode(i + 2, null, true)'],
+  'the backtick end': ["text[i] === '`') i = scanBacktick(i, found, end)", "text[i] === '`') i = scanBacktick(i, found, text.length)"],
+  "the comment skip of the walk": ["else if (ch === '#' && ", "else if (false && "],
+  "the escape skip of the walk": ["else if (ch === '\\\\') i += 2", "else if (false) i += 2"],
+  "the escape skip in double quotes": ["if (text[i] === '\\\\') i += 2", "if (false) i += 2"],
+  "the escape skip in backticks": ["text[j] === '\\\\' ? 2 : 1", "false ? 2 : 1"],
+}
+let k = 0
+for (const [name, [from, to]] of Object.entries(steps)) {
+  const n = text.split(from).length - 1
+  const copy = path.join(breaks, `b${k++}.js`)
+  fs.writeFileSync(copy, text.replace(from, () => to), 'utf8')
+  const wrong = n === 1 ? scanWrong(require(copy)) : []
+  renderVerdict(wrong.length > 0, `AC1-AC3 red twin: with ${name} removed a table answers wrong`, n === 1 ? 'every row still answers right' : `the step's text stands ${n} times`)
+}
+// TOOL-aTetheredBrood-13 AC8: each command of the cross reads the same view as at the base 0a8c6151.
+// A history without that commit throws here, and the count check then prints FAIL.
+const baseSg = path.join(breaks, 'sg-base.js')
+fs.writeFileSync(baseSg, require('child_process').execFileSync('git', ['-C', hooks, 'show', '0a8c6151:./scratch-guard.js']))
+const old = require(baseSg)
+for (const [idiom] of idioms) {
+  for (const c of [...runs, ...idles].map((f) => f(idiom))) {
+    renderVerdict(sg.buildCommandView(c) === old.buildCommandView(c), `L1 the view of ${JSON.stringify(c)} is the base's`, 'it differs')
+  }
+}
+// TOOL-aTetheredBrood-11 AC4-AC6: every recursive walk of leak-rows.js has a cost row, each timed in a
+// child of its own under a ceiling, so a hang or a throw reads as a FAIL. WHAT THIS DOES NOT CHECK: that
+// a row reaches the walks it names, which are declared; a recursive call through a callback, a method,
+// another definition form or a body off the file's indent; cost on a host slower than the one measured.
+// scanRecursiveWalks <source> — the definitions that reach themselves in the source's call graph
+const scanRecursiveWalks = (source) => {
+  const lines = source.split('\n')
+  const defs = []
+  lines.forEach((line, n) => {
+    const m = /^(\s*)(?:function (\w+)\(|const (\w+) = \([^)]*\) =>)/.exec(line)
+    if (!m) return
+    const name = m[2] || m[3]
+    let last = n
+    if (line.trimEnd().endsWith('{')) {
+      last = lines.findIndex((l, j) => j > n && l.trimEnd() === `${m[1]}}`)
+      if (last < 0) last = lines.length - 1
+    }
+    defs.push({ name, body: [line.slice(line.indexOf(name) + name.length), ...lines.slice(n + 1, last + 1)].join('\n') })
+  })
+  const calls = new Map(defs.map((d) => [d.name, defs.filter((o) => new RegExp(`(?<![\\w$])${o.name}\\(`).test(d.body)).map((o) => o.name)]))
+  const reach = (from, to, seen) => (calls.get(from) || []).some((c) => c === to || (!seen.has(c) && seen.add(c) && reach(c, to, seen)))
+  return defs.map((d) => d.name).filter((name) => reach(name, name, new Set())).sort()
+}
+const COST_BOUND_MS = 1000
+const COST_CEILING_MS = 10000
+const costChild = `const fs = require('fs')
+const path = require('path')
+try {
+  const { hooks, src, cmd } = JSON.parse(fs.readFileSync(0, 'utf8'))
+  const sg = require(path.join(hooks, 'scratch-guard.js'))
+  const m = require(src)
+  const t = process.hrtime.bigint()
+  m.checkLeak(cmd, sg)
+  console.log(Number(process.hrtime.bigint() - t) / 1e6)
+} catch (e) { console.error(String((e && e.stack) || e).split('\\n')[0]); process.exit(1) }`
+const costRows = [
+  ['unquoted', 'x=$(date); '.repeat(5000), ['scanCode']],
+  ['double-quoted', 'x="$(date)"; '.repeat(5000), ['scanQuoted', 'scanCode', 'scanLevel']],
+  ['backtick', 'x=`date`; '.repeat(5000), ['scanLevel']],
+  ['one heredoc', 'cat <<EOF\n' + 'echo $(date)\n'.repeat(5000) + 'EOF', ['scanQuoted', 'scanCode']],
+  ['thirty heredocs', 'cat <<EOF\nline $(date) j\nEOF\n'.repeat(30), ['scanQuoted', 'scanCode']],
+  ['-c body', "bash -c 'date'; ".repeat(5000), ['scanLevel']],
+  ['setsid', 'setsid date; '.repeat(5000), ['scanSimple']],
+  ['process substitution', "cat <(bash -c 'date'); ".repeat(5000), ['checkLone']],
+]
+// checkCostRow <row> — null when its child exits 0 under the bound, else the cause
+const checkCostRow = ([, cmd]) => {
+  const r = require('child_process').spawnSync(process.execPath, ['-e', costChild],
+    { input: JSON.stringify({ hooks, src, cmd }), encoding: 'utf8', timeout: COST_CEILING_MS })
+  if (r.error || r.signal) return `killed at the ${COST_CEILING_MS} ms ceiling (${(r.error && r.error.code) || r.signal})`
+  if (r.status !== 0) return (r.stderr || '').split('\n')[0] || `exit ${r.status}`
+  const out = r.stdout.trim()
+  if (!/^\d/.test(out)) return `printed no time: ${out.slice(0, 80)}`
+  return Number(out) < COST_BOUND_MS ? null : `took ${out} ms`
+}
+for (const row of costRows) {
+  const why = checkCostRow(row)
+  renderVerdict(!why, `TOOL-aTetheredBrood-11 AC4-AC6 cost row ${row[0]} under ${COST_BOUND_MS} ms`, why)
+}
+const walks = scanRecursiveWalks(text)
+const named = [...new Set(costRows.flatMap((r) => r[2]))].sort()
+renderVerdict(walks.length > 0 && walks.join() === named.join(), 'TOOL-aTetheredBrood-11 AC6 the cost rows name every recursive walk',
+  `walks ${walks.join(' ') || 'none'}, rows ${named.join(' ')}`)
+LEAKJS
+# 149 = 147 + the 2 rows the red fix of TOOL-aTetheredBrood-13 added (1 miss and 1 R2 hit), counted by hand.
+check_leak_lines "$sglk/table.out" 149 "TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7, TOOL-aTetheredBrood-12 AC1-AC4, TOOL-aTetheredBrood-13 AC3-AC10"
+
+# ---- AC4 AC5 AC6: the hook driven end to end; a copy with the call removed, one with no file, one --
+# ---- whose checkLeak throws. write_roles absent, so a role agent's payload meets no role index -----
+SG_LEAK='for i in $(seq 1 20); do read -t 0.2 < <(tail -f /dev/null); done'
+write_roles absent
+run_role_bash "TOOL-aTetheredBrood-4 AC4 the main loop's R1 -> deny naming the row, the text and wait.py" 2 'any;;Row R1;;`tail -f /dev/null`;;/wait.py" --bound <seconds> --exists' - Bash "$SG_LEAK"
+cp "$TMP/err" "$sglk/deny"
+run_role_bash "TOOL-aTetheredBrood-4 AC4 a role no index holds -> deny" 2 "any;;Row R1" no-such-role Bash "$SG_LEAK"
+run_role_bash "TOOL-aTetheredBrood-4 AC5 the main loop's tail -f -> deny naming R2" 2 "any;;Row R2" - Bash 'tail -f x.log'
+run_role_bash "TOOL-aTetheredBrood-4 AC5 PowerShell: the main loop's R1 -> allow, stderr EMPTY" 0 empty - PowerShell "$SG_LEAK"
+run_role_bash "TOOL-aTetheredBrood-4 AC5 PowerShell: the main loop's R2 -> allow, stderr EMPTY" 0 empty - PowerShell 'tail -f x.log'
+write_gate_manifest kit/gate-legs.json
+run_role_bash "TOOL-aTetheredBrood-4 AC5 a role agent's tail -f -> deny naming P1" 2 "any;;P1 tail follow" gov-builder Bash 'tail -f x.log'
+if grep -q 'Row R2' "$TMP/err"; then echo "FAIL TOOL-aTetheredBrood-4 AC5 a role agent's tail -f names R2 too"; fail=$((fail+1))
+else echo "ok   TOOL-aTetheredBrood-4 AC5 a role agent's tail -f names P1 alone"; pass=$((pass+1)); fi
+write_roles absent
+rm -rf "$SGWT/kit"
+cp "$HOOK" "$sglk/lone/scratch-guard.js"; cp "$HOOK" "$sglk/throws/scratch-guard.js"
+printf "exports.checkLeak = () => { throw new Error('planted') }\n" > "$sglk/throws/leak-rows.js"
+cp "$HERE/leak-rows.js" "$sglk/uncalled/leak-rows.js"
+sed "s|require('./leak-rows.js').checkLeak(|(() => null)(|" "$HOOK" > "$sglk/uncalled/scratch-guard.js"
+sg_hook=$HOOK
+HOOK="$sglk/lone/scratch-guard.js"
+run_role_bash "TOOL-aTetheredBrood-4 AC6 no leak-rows.js beside the hook -> allow, stderr EMPTY" 0 empty - Bash "$SG_LEAK"
+HOOK="$sglk/throws/scratch-guard.js"
+run_role_bash "TOOL-aTetheredBrood-4 AC6 a checkLeak that throws -> allow, stderr EMPTY" 0 empty - Bash "$SG_LEAK"
+HOOK="$sglk/uncalled/scratch-guard.js"
+run_role_bash "TOOL-aTetheredBrood-4 AC4 red twin: the call removed from main -> the payload is admitted" 0 empty - Bash "$SG_LEAK"
+HOOK=$sg_hook
+if cmp -s "$HOOK" "$sglk/uncalled/scratch-guard.js"; then echo "FAIL TOOL-aTetheredBrood-4 AC4 red twin: the edit changed nothing"; fail=$((fail+1))
+else echo "ok   TOOL-aTetheredBrood-4 AC4 red twin: the edit removed the call"; pass=$((pass+1)); fi
+
+# ---- AC7: the file scan over every tracked shell file, a planted third line, no file, an absent one
+git -C "$ROOT" ls-files -z -- '*.sh' '.githooks' > "$sglk/shells"
+sglk_n=$(tr -cd '\0' < "$sglk/shells" | wc -c)
+(cd "$ROOT" && xargs -0 node "$HERE/leak-rows.js" --scan < "$sglk/shells") > "$sglk/scan" 2>&1
+sglk_rc=$?
+if [ "$sglk_rc" = 0 ] && [ "$sglk_n" -gt 0 ] && [ ! -s "$sglk/scan" ]; then echo "ok   TOOL-aTetheredBrood-4 AC7 --scan over $sglk_n tracked shell files is clean"; pass=$((pass+1))
+else echo "FAIL TOOL-aTetheredBrood-4 AC7 --scan over $sglk_n tracked shell files (exit $sglk_rc)"; head -5 "$sglk/scan"; fail=$((fail+1)); fi
+printf '#!/usr/bin/env bash\n# a comment\n%s\n' "$SG_LEAK" > "$sglk/planted.sh"
+sglk_out=$(cd "$sglk" && node "$HERE/leak-rows.js" --scan planted.sh); sglk_rc=$?
+case "$sglk_rc $sglk_out" in
+  '1 planted.sh'':3: R1 tail -f /dev/null'*) echo "ok   TOOL-aTetheredBrood-4 AC7 a planted third line exits 1 naming file and 3"; pass=$((pass+1)) ;;
+  *) echo "FAIL TOOL-aTetheredBrood-4 AC7 a planted third line: exit $sglk_rc, $sglk_out"; fail=$((fail+1)) ;;
+esac
+node "$HERE/leak-rows.js" --scan > /dev/null 2>&1; sglk_rc=$?
+node "$HERE/leak-rows.js" --scan "$sglk/absent.sh" > /dev/null 2>&1; sglk_rc="$sglk_rc $?"
+if [ "$sglk_rc" = "2 2" ]; then echo "ok   TOOL-aTetheredBrood-4 AC7 no file and an absent file each exit 2"; pass=$((pass+1))
+else echo "FAIL TOOL-aTetheredBrood-4 AC7 no file and an absent file: exits $sglk_rc, want 2 2"; fail=$((fail+1)); fi
+
+# ---- AC8 to AC12: wait.py as a process, and the kit row. Its children are read by the process-monitor kit's ---
+# ---- census, whose command-condition row is the control: that child IS seen before the bound ------
+"$TESTPY" - "$SG_PM_DIR" "$sglk" "$sglk/deny" "$HERE/kit.toml" > "$sglk/wait.out" 2>&1 <<'WAITPY'
+import pathlib
+import shlex
+import subprocess
+import sys
+import threading
+import time
+import tomllib
+
+kit, tmp, deny, kit_toml = sys.argv[1:5]
+tmp = pathlib.Path(tmp)
+sys.path.insert(0, kit)
+import census
+
+WAIT = [sys.executable, str(pathlib.Path(kit) / "wait.py")]
+
+
+def render_verdict(ok, name, why=""):
+    print("%s TOOL-aTetheredBrood-4 %s%s" % ("ok  " if ok else "FAIL", name, "" if ok else ": %s" % why), flush=True)
+
+
+def run_timed(args):
+    start = time.monotonic()
+    r = subprocess.run(WAIT + args, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+    return r.returncode, time.monotonic() - start
+
+
+def scan_children(pid):
+    rows, _ = census.scan_processes()
+    return [(r["winpid"], r["command"] or "") for r in rows if r["win_ppid"] == pid and "conhost" not in (r["command"] or "").lower()]
+
+
+def write_later(path, *parts):
+    def write_parts():
+        for wait, text in parts:
+            time.sleep(wait)
+            with open(path, "a", encoding="utf-8", newline="") as fh:
+                fh.write(text)
+    t = threading.Thread(target=write_parts)
+    t.start()
+    return t
+
+
+t = write_later(tmp / "made", (1, "x"))
+rc, took = run_timed(["--bound", "5", "--exists", str(tmp / "made")])
+t.join()
+render_verdict(rc == 0 and took < 3, "AC8 --exists meets a file made after 1 s", (rc, took))
+t = write_later(tmp / "half", (0.5, "line one\nPA"), (2, "SS"))
+rc, took = run_timed(["--bound", "10", "--matches", str(tmp / "half"), "PASS|FAIL"])
+t.join()
+render_verdict(rc == 0 and took >= 2.4, "AC8 --matches meets a line written in two halves, after the second", (rc, took))
+rc, took = run_timed(["--bound", "2", "--exists", str(tmp / "absent")])
+render_verdict(rc == 124 and 2 <= took < 4, "AC9 an absent file exits 124 at the bound", (rc, took))
+made = str(tmp / "made")
+for name, args in (("no --bound", ["--exists", made]), ("--bound 0", ["--bound", "0", "--exists", made]),
+                   ("--bound inf", ["--bound", "inf", "--exists", made]),
+                   ("two conditions", ["--bound", "9", "--exists", made, "--matches", made, "x"]),
+                   ("no condition", ["--bound", "9"])):
+    rc, took = run_timed(args)
+    render_verdict(rc == 2 and took < 3, "AC9 %s exits 2 at once" % name, (rc, took))
+p = subprocess.Popen(WAIT + ["--bound", "120", "--exists", str(tmp / "absent")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+time.sleep(1)
+kids, alive = scan_children(p.pid), p.poll() is None
+p.kill()
+p.wait()
+render_verdict(alive and not kids, "AC10 a file wait holds no child but conhost", (alive, kids))
+p = subprocess.Popen(WAIT + ["--bound", "20", "--", sys.executable, "-c", "import time; time.sleep(120)"],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+time.sleep(1)
+kids, alive = scan_children(p.pid), p.poll() is None
+rc = p.wait(timeout=60)
+time.sleep(1)
+now = {r[0] for r in scan_children(p.pid)}
+render_verdict(alive and len(kids) >= 1, "AC10 control: a command wait's child is seen before the bound", (alive, kids))
+render_verdict(rc == 124 and kids and not now & {k[0] for k in kids}, "AC10 the command exits 124 and its child is gone 1 s later", (rc, kids, now))
+lines = [ln.strip() for ln in open(deny, encoding="utf-8") if "/wait.py\"" in ln]
+(tmp / "held").write_text("ready\n", encoding="utf-8")
+for ln in lines:
+    ln = ln.replace("<seconds>", "5").replace("<file>", '"%s"' % (tmp / "held").as_posix()).replace("<regex>", "ready")
+    ln = ln.replace("<command that exits 0 when it is time>", '"%s" -c pass' % pathlib.Path(sys.executable).as_posix())
+    argv = shlex.split(ln)
+    rc = subprocess.run([sys.executable] + argv[1:], stdin=subprocess.DEVNULL, capture_output=True, timeout=60).returncode
+    render_verdict(rc == 0 and pathlib.Path(argv[1]).is_file(), "AC11 the refusal's line runs: %s" % " ".join(argv[4:6]), rc)
+render_verdict(len(lines) == 3, "AC11 the refusal prints three wait.py lines", len(lines))
+with open(kit_toml, "rb") as fh:
+    files = {f["include"][0]: f for f in tomllib.load(fh)["files"]}
+row, hook = files.get("leak-rows.js", {}), files["scratch-guard.js"]
+render_verdict(row.get("role") == "engine" and row.get("to", "").rpartition("/")[0] == hook["to"].rpartition("/")[0],
+               "AC12 one [[files]] row ships leak-rows.js beside the hook", row)
+WAITPY
+check_leak_lines "$sglk/wait.out" 16 "TOOL-aTetheredBrood-4 AC8-AC12"
+
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. An arm stranded
 # past an early exit is invisible to grep and to a reader; only the total moves. Lower it in a
@@ -2701,8 +3091,10 @@ n=$((pass+fail))
 # 705 = 702 + the 3 check_free_line rows KICK-dKeptSession-43 added (1 each for AC1, AC2 and AC3),
 # counted by hand under the same rule.
 # 713 = 705 + the 8 RECONCILE rows, counted by hand under the same rule.
+# 871 = 713 + the 158 node-driver lines aTetheredBrood added beside them (67 of TOOL-aTetheredBrood-4,
+# 17 of -11, 9 of -12, 63 of -13 and 2 of -13's red fix), counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=713
+FLOOR_ASSERTIONS=871
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

@@ -490,11 +490,19 @@ them on request.
    root is graded before anything is walked, and a dry run is how you find out that your roots are
    narrower — or wider — than you assumed.
 
+7. **The owner cleanup is off until its keys are declared.** Copy the block "the owner's leftovers"
+   of `<prefix>/process-monitor/process-monitor.template.conf` into the conf, which states each key and
+   its value set, and re-run step 3: it reads them through their one reader and refuses a value it
+   cannot read. Without the block, step 3 prints one line saying the cleanup is undeclared and stays
+   green. The kit README's "The owner cleanup" says what it ends, and "Taking it out" how to remove the kit.
+   The leak shapes the cleanup is measured against are gov's own gate and do not ship.
+
 **Read the kit README's "What this kit does NOT check" before you trust a clean report.** The
-limitation that costs most: a process whose command line names no declared root AND whose ancestry
-has died is unattributable, and the report names that count rather than passing over it. A tree
-launched by a relative path falls into it the moment its parent exits — which is why a launcher
-worth monitoring invokes its program by absolute path.
+limitation that costs most: a process whose command line names no declared root, whose ancestry has
+died, AND which carries no owner evidence, a session's or a launcher's names in what it inherited, is
+unattributable, and the report names that count rather than passing over it. With owner evidence the
+owner cleanup reaches it. A tree launched by a relative path with no owner evidence falls into it the
+moment its parent exits — which is why a launcher worth monitoring invokes its program by absolute path.
 
 ### 3a — Migrating an existing repo off the sharded session ledger (BREAKING)
 
