@@ -860,7 +860,7 @@ them. Exit 0 clean, 1 on a defect or an empty catalogue (DEAD PROBE), 2 when the
 else; the check compares the two on every run.
 
 THE COMPOSITION (TOOL-dBoundRoles-20). From R2 on the checker grades the role and workflow kinds as
-`roles_lib.compose_roles` and `compose_workflows` compose them: these files with the overlay's
+`roles_lib.build_roles` and `build_workflows` compose them: these files with the overlay's
 `[[role]]` and `[[workflow]]` rows, `.governance/instructions.toml` at HEAD, through the playbook kit's
 `overlay_rows.py compose`, which the loop kit's `composition.read_composition_at` runs. Each kind's row
 schema sits beside this file, `role-row-schema.toml` and `workflow-schema.toml`; R2 joins the first to
