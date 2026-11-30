@@ -11,6 +11,7 @@
 | [2026-11-28-build-TOOL-aTetheredBrood-43-change-2.md](../build/2026-11-28-build-TOOL-aTetheredBrood-43-change-2.md) | change | — |
 | [2026-11-29-build-TOOL-aTetheredBrood-43-override-1.md](../build/2026-11-29-build-TOOL-aTetheredBrood-43-override-1.md) | override | — |
 | [2026-11-29-build-TOOL-aTetheredBrood-43-widen-16.md](../build/2026-11-29-build-TOOL-aTetheredBrood-43-widen-16.md) | widen | — |
+| [2026-11-30-build-TOOL-aTetheredBrood-43-red-fix-11.md](../build/2026-11-30-build-TOOL-aTetheredBrood-43-red-fix-11.md) | red-fix | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-43-1-spec-writer.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-43-1-spec-writer.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-43-2-builder.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-43-2-builder.md) | log | — |
 | [2026-11-28-prompt-TOOL-aTetheredBrood-43-brief.md](../prompts/2026-11-28-prompt-TOOL-aTetheredBrood-43-brief.md) | research | — |
