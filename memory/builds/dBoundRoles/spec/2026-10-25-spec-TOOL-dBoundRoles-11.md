@@ -23,6 +23,7 @@
 | [2026-11-23-build-TOOL-dBoundRoles-11-red-fix-26.md](../build/2026-11-23-build-TOOL-dBoundRoles-11-red-fix-26.md) | red-fix | — |
 | [2026-11-23-build-TOOL-dBoundRoles-11-red-fix-27.md](../build/2026-11-23-build-TOOL-dBoundRoles-11-red-fix-27.md) | red-fix | — |
 | [2026-11-29-build-TOOL-dBoundRoles-11-widen-24.md](../build/2026-11-29-build-TOOL-dBoundRoles-11-widen-24.md) | widen | — |
+| [2026-11-30-build-TOOL-dBoundRoles-11-red-fix-66.md](../build/2026-11-30-build-TOOL-dBoundRoles-11-red-fix-66.md) | red-fix | — |
 | [2026-11-30-build-TOOL-dBoundRoles-11-widen-32.md](../build/2026-11-30-build-TOOL-dBoundRoles-11-widen-32.md) | widen | — |
 | [2026-11-30-build-TOOL-dBoundRoles-11-widen-52.md](../build/2026-11-30-build-TOOL-dBoundRoles-11-widen-52.md) | widen | — |
 | [2026-10-25-prompt-TOOL-dBoundRoles-1-spec-brief.md](../prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-spec-brief.md) | research | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 |

@@ -16,6 +16,7 @@
 | [2026-11-28-build-TOOL-dBoundRoles-93-disposition-4.md](../build/2026-11-28-build-TOOL-dBoundRoles-93-disposition-4.md) | disposition | — |
 | [2026-11-28-build-TOOL-dBoundRoles-93-disposition-5.md](../build/2026-11-28-build-TOOL-dBoundRoles-93-disposition-5.md) | disposition | — |
 | [2026-11-28-build-TOOL-dBoundRoles-93-disposition-6.md](../build/2026-11-28-build-TOOL-dBoundRoles-93-disposition-6.md) | disposition | — |
+| [2026-11-30-build-TOOL-dBoundRoles-93-red-fix-63.md](../build/2026-11-30-build-TOOL-dBoundRoles-93-red-fix-63.md) | red-fix | — |
 | [2026-11-30-build-TOOL-dBoundRoles-93-widen-31.md](../build/2026-11-30-build-TOOL-dBoundRoles-93-widen-31.md) | widen | — |
 | [2026-11-30-build-TOOL-dBoundRoles-93-widen-39.md](../build/2026-11-30-build-TOOL-dBoundRoles-93-widen-39.md) | widen | — |
 | [2026-11-30-build-TOOL-dBoundRoles-93-widen-44.md](../build/2026-11-30-build-TOOL-dBoundRoles-93-widen-44.md) | widen | — |
