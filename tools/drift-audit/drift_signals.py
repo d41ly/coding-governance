@@ -131,8 +131,9 @@ EVIDENCE_GLOBS: list[str] = PRODUCT_GLOBS + [
     # cites the design record it was read from by FILE PATH, and a record's file name carries its
     # unit id, so a purpose names that id without claiming any of its work shipped.
     ":(exclude)*/record-kinds.toml",
-    # THE NAMESPACE REGISTRY, for the same reason (TOOL-dBoundRoles-14). A row's `purpose-source` names
-    # the design record it was read from by FILE PATH, which carries that record's unit id.
+    # THE TAG NAMESPACE REGISTRY, for the same reason: a row's `purpose-source` names the design
+    # record its members' purposes are read from by FILE PATH, which carries that record's unit id
+    # (TOOL-dBoundRoles-14's `layer.roles` rows cite PLAY-dClosedLoop-1's systems record).
     ":(exclude)*/namespaces.toml",
 ]
 
