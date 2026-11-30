@@ -25,6 +25,7 @@
 | [2026-11-30-build-TOOL-dBoundRoles-96-widen-29.md](../build/2026-11-30-build-TOOL-dBoundRoles-96-widen-29.md) | widen | — |
 | [2026-11-30-build-TOOL-dBoundRoles-96-widen-43.md](../build/2026-11-30-build-TOOL-dBoundRoles-96-widen-43.md) | widen | — |
 | [2026-11-30-build-TOOL-dBoundRoles-96-widen-53.md](../build/2026-11-30-build-TOOL-dBoundRoles-96-widen-53.md) | widen | — |
+| [2026-11-30-build-TOOL-dBoundRoles-96-widen-58.md](../build/2026-11-30-build-TOOL-dBoundRoles-96-widen-58.md) | widen | — |
 | [2026-11-25-prompt-TOOL-dBoundRoles-96-build-brief.md](../prompts/2026-11-25-prompt-TOOL-dBoundRoles-96-build-brief.md) | journal | — |
 | [2026-11-25-prompt-TOOL-dBoundRoles-96-spec-brief.md](../prompts/2026-11-25-prompt-TOOL-dBoundRoles-96-spec-brief.md) | journal | — |
 | [2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md](../reviews/2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md) | diff-review | TOOL-dBoundRoles-95 TOOL-dTotalRecall-5 TOOL-dTotalRecall-9 TOOL-aIndexedAnchor-1 TOOL-aAnsweredPark-1 TOOL-aAnsweredPark-5 |

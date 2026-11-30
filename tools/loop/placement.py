@@ -1163,7 +1163,7 @@ def render_fixture_work_order(role):
     rel = "orders/%s.md" % role
     marker = "<!-- gov:handoff role=%s build=%s unit=%s item=- path=%s role-sha=%s task-sha=%s -->" % (
         role, FX_LIVE, FX_UNIT, rel, "a" * 12, FX_TASK_SHA)
-    return rel, "**Serves:** journal %s\n\n%s\n\n## Role\n\nthe role\n\n## Task\n\nplace the request\n" % (FX_UNIT, marker)
+    return rel, "**Serves:** journal %s\n\n%s\n\n## Role\n\nthe role\n\n## Task\n\nplace the request\n" % (FX_UNIT, marker)  # census: kept cause-writer fixture: the work order its fixture plants
 
 
 def render_fixture_return(fields, outcome=PLACED_OUTCOME, role=SCOUT_ROLE):
