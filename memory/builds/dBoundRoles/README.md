@@ -178,7 +178,7 @@ ids TOOL-dBoundRoles-100 TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 TOOL-dBoundRo
 | [TOOL-dBoundRoles-96 — the policy guard takes the key from the landed file alone, and the security review's other items](spec/2026-11-25-spec-TOOL-dBoundRoles-96.md) | 49 | 2 | CLOSED | rev-1 | 2026-11-25 |
 <!-- /gen:build-units -->
 
-Records: 690 bound to this build, across 4 record folder(s).
+Records: 691 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -292,7 +292,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-11-25-prompt-TOOL-dBoundRoles-96-spec-brief.md`, `2026-11-25-prompt-TOOL-dBoundRoles-96-build-brief.md` and 210 more under prompts/ |
 | reviews | `2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md` (CLEAN WITH FIXES), `2026-11-25-review-TOOL-dBoundRoles-95-security-diff-review-round1.md` and 10 more under reviews/ |
 | deviation | `2026-11-25-build-TOOL-dBoundRoles-96-deviation-961.md`, `2026-11-25-build-TOOL-dBoundRoles-95-deviation-951.md` and 176 more under build/ |
-| override | `2026-11-29-build-TOOL-dBoundRoles-96-override-1.md` |
+| override | `2026-11-30-build-TOOL-dBoundRoles-5-override-2.md`, `2026-11-29-build-TOOL-dBoundRoles-96-override-1.md` |
 | change | `2026-11-22-build-TOOL-dBoundRoles-6-change-5.md`, `2026-11-22-build-TOOL-dBoundRoles-16-change-4.md` and 3 more under build/ |
 | red-fix | `2026-11-30-build-TOOL-dBoundRoles-96-red-fix-73.md`, `2026-11-30-build-TOOL-dBoundRoles-96-red-fix-72.md` and 86 more under build/ |
 | disposition | `2026-11-29-build-TOOL-dBoundRoles-96-disposition-7.md`, `2026-11-28-build-TOOL-dBoundRoles-93-disposition-6.md` and 5 more under build/ |
