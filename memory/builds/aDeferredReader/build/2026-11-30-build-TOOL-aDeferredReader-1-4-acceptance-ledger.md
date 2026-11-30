@@ -17,3 +17,15 @@ the rev-6, rev-7 and rev-8 ledgers.
 - AC12 — the two collapsed greps — `check_policy's and policy's .resolve_kit_dir. both refusing` over the README and `swaps check_policy's and policy's resolvers` over `kit-argument-dropped-at-an-inner-call.md` each print `1`.
 - AC13 — the three `awk` counts over `rule-stated-with-no-check-that-fails.md` — `round 4, as item 1` and `round 5, as item 1` under `## Where it bit`, and `One full revert of the rule does not count` under `## The fix`, each print `1`. `python tools/memory-tree/gotchas.py --check` exits 0.
 - seen-red — `policy fixtures` — red `fd2f33431` — green `fd2f33431` — `reader-coverage-carried` run alone with the `design_lib` load resolved from `KIT`: `kit-root-threaded` reads `refused` and WRONG, and the unbroken run holds.
+
+## The owner's answer on F2
+
+The spec's F2 records its pick as resolved by the agent under delegation. The owner then ratified it on
+2026-11-30, before the rev-9 build, answering the question "Which should the builder build?" with
+"(a) Swap both (Recommended)". The build at `fd2f33431` is option (a). The round-6 closing review
+(`2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round6`, item 2) asked for that answer to be held in a
+record, not only in commit `4c30c00c1`'s message.
+
+The full bar has not run at this ledger's commit. Spec §7 places it before the unit closes, and the round-6
+review's item 1 notes the gap. The bar runs at the build's close, over its final commit, and its result is
+recorded beside this ledger.

@@ -40,6 +40,7 @@
 | [2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md](../reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md) | diff-review | — |
 | [2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4.md) | diff-review | TOOL-aDeferredReader-2 TOOL-aDeferredReader-3 |
 | [2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round5.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round5.md) | diff-review | TOOL-aDeferredReader-2 TOOL-aDeferredReader-3 |
+| [2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round6.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round6.md) | diff-review | TOOL-aDeferredReader-2 TOOL-aDeferredReader-3 |
 | [2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md) | diff-review | TOOL-aDeferredReader-2 TOOL-aDeferredReader-3 |
 
 <!-- /gen:spec-records -->

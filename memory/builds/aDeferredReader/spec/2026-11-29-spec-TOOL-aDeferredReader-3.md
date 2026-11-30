@@ -17,6 +17,7 @@
 | [2026-11-30-prompt-TOOL-aDeferredReader-3-revision.md](../prompts/2026-11-30-prompt-TOOL-aDeferredReader-3-revision.md) | research | — |
 | [2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round4.md) | diff-review | TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 |
 | [2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round5.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round5.md) | diff-review | TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 |
+| [2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round6.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-1-diff-review-round6.md) | diff-review | TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 |
 | [2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md](../reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md) | diff-review | TOOL-aDeferredReader-1 TOOL-aDeferredReader-2 |
 
 <!-- /gen:spec-records -->
