@@ -317,7 +317,7 @@ No function is minted, so `memory/map/generated/symbols.json` does not move.
 - security: N/A — the scan reads tracked files as text and executes nothing it reads.
 - perf / scale: two more `finditer` passes per `.py` file and one per JavaScript file. The prototype
   scan took 4.3 s against 2.9 s (PINNED, 2026-11-29, this host). Rev-2's two sub-cases add about
-  7 s to `--fixture reader-coverage`.
+  7 s (PINNED, the prototype runs of 2026-11-30, this host) to `--fixture reader-coverage`.
 - error / empty / loading states: a file with no binding adds nothing. A file that does not decode is
   read with `errors="replace"`, as today.
 - observability: unchanged. The arm prints the same summary, finding and disposition lines.
@@ -353,7 +353,7 @@ after the list, saved as `$S/keys.py` and `$S/onecase.py`.
   fixture: the merged `origin/main`. The ledger's landing-tree bullet saw exit 1 on these four
   findings alone at `03ef4e6c0`. Whether every other arm is green at `115895f7a` is UNVERIFIED,
   because this writer may not run the leg.
-  cost: one full checker run, over its 120 s ceiling on this host.
+  cost: one full checker run, over its 120 s ceiling (DERIVED from `tools/gate-legs.json@260c23c1:1600`) on this host.
 - **AC3** — `grep -c "every spec carrying it is DEFERRED" "$S/check.out"` over AC2's output prints
   `3`, one line each for `help.atlas`, `memory.map-budget` and `memory.map-overflow`.
   Red when: the scan change reads a dTotalRecall key as read, or the disposition stops printing.

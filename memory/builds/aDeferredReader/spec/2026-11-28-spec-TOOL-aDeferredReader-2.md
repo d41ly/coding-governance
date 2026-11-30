@@ -399,7 +399,7 @@ scratch directory outside the repository.
   non-zero.
   fixture: the built commit in a pinned clone. The keys and their carriers are PINNED by
   `grep -rn "node:policy-key\." memory/builds/dTotalRecall/spec/` (2026-11-28).
-  cost: two full checker runs. The brief records the `policy check` leg over its 120 s ceiling on
+  cost: two full checker runs. The brief records the `policy check` leg over its 120 s ceiling (DERIVED from `tools/gate-legs.json@260c23c1:1600`) on
   this host.
 - **AC6** — For each of the seven new sub-case names, `grep -c "<name>" tools/policy/README.md` prints
   at least `1`. Each hit sits in the paragraph that opens at `tools/policy/README.md@78af5b58:660`.

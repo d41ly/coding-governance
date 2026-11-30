@@ -12,7 +12,7 @@
 ## The brief
 
 ### Goal
-Close the four items the closing diff review of TOOL-aDeferredReader-1 confirmed (`memory/builds/aDeferredReader/reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md`, CLEAN WITH FIXES, M1, M2, M3 and L1), promoted at its exit as one batched unit by BUILD-METHOD M4, each with the class-level fix the review's skeptic judged and the left-shift the review names.
+Close the four items the closing diff review of TOOL-aDeferredReader-1 confirmed (`memory/builds/aDeferredReader/reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md`, CLEAN WITH FIXES, M1, M2, M3 and L1), promoted at its exit as one batched unit by `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`, each with the class-level fix the review's skeptic judged and the left-shift the review names.
 
 ### Items
 1. M1: `run_reader_carried` and `run_reader_deferred` snapshot `sys.modules` and `sys.path` before each `build_carried_repo` call and restore both in full in each sub-case's `finally`: every evicted entry put back, every module first imported during the sub-case dropped. Left-shift: a `policy fixtures` arm that fingerprints `{name: __file__}` of the kit modules in `sys.modules` before and after each case and fails a case that leaves one pointing at a path outside the real kit or one that no longer exists.
@@ -37,7 +37,7 @@ The review record names each fix and its file:line. `build_carried_repo`, `run_r
 
 ## Owner confirmation
 
-Asked: aDeferredReader's first bar is RED on 8 legs. Three are fixed records (pins, causes, README row). Two are HOST timeouts (policy check, routed commits; spawn cost 18–24x the floor). Two more need spec 1 touched: unpinned figures in the spec, and drift-audit reading TOOL-aDeferredReader-1 as a cited spec that isn't CLOSED. The closing review's 3 mediums and 1 low go to one batched unit, TOOL-aDeferredReader-2. Its M1, the eviction leaking into a full fixture run, can only bite the held `policy fixtures` self-test, which the bar doesn't run. How far before you're asked to land?
+Asked: aDeferredReader's first bar is RED on 8 legs (PINNED, the bar run of 2026-11-28). Three are fixed records (pins, causes, README row). Two are HOST timeouts (policy check, routed commits; spawn cost 18–24x the floor). Two more need spec 1 touched: unpinned figures in the spec, and drift-audit reading TOOL-aDeferredReader-1 as a cited spec that isn't CLOSED. The closing review's 3 mediums and 1 low go to one batched unit, TOOL-aDeferredReader-2. Its M1, the eviction leaking into a full fixture run, can only bite the held `policy fixtures` self-test, which the bar doesn't run. How far before you're asked to land?
 Answer: Build unit 2 first
 
 Asked: TOOL-aDeferredReader-2's spec (Tier-1, 10 carrier sub-cases plus a module-state check on the fixture suite) has one open fork, F1. Each carrier rule should name the fixture sub-case that reds when the rule is dropped. Where is that written?

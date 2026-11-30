@@ -107,7 +107,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### brief:goal
 
-Close the four items the closing diff review of TOOL-aDeferredReader-1 confirmed (`memory/builds/aDeferredReader/reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md`, CLEAN WITH FIXES, M1, M2, M3 and L1), promoted at its exit as one batched unit by BUILD-METHOD M4, each with the class-level fix the review's skeptic judged and the left-shift the review names.
+Close the four items the closing diff review of TOOL-aDeferredReader-1 confirmed (`memory/builds/aDeferredReader/reviews/2026-11-28-review-TOOL-aDeferredReader-1-diff-review-round1.md`, CLEAN WITH FIXES, M1, M2, M3 and L1), promoted at its exit as one batched unit by `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`, each with the class-level fix the review's skeptic judged and the left-shift the review names.
 
 ### brief:items
 
@@ -130,7 +130,7 @@ Changing the disposition itself, its printed line, or which keys it disposes; bu
 
 ### task:reuse
 
-`design_lib.CARRY` / `parse_binding_lines` (`tools/memory-tree/design_lib.py:121`, `:386`) for the node binding, reached through `policy.load_design_lib`; `tree_lib.HDR_RE` and `tree_lib.TERMINAL` for the status token, as `derive_landed_builds` reads them (`tools/policy/check_policy.py:793`); the existing `disposed` lines of `check_reader_coverage` (`:976`).
+`design_lib.CARRY` / `parse_binding_lines` (`tools/memory-tree/design_lib.py@0a82987f:121`, `:386`) for the node binding, reached through `policy.load_design_lib`; `tree_lib.HDR_RE` and `tree_lib.TERMINAL` for the status token, as `derive_landed_builds` reads them (`tools/policy/check_policy.py@8874852d:793`); the existing `disposed` lines of `check_reader_coverage` (`:976`).
 
 ### card:route
 

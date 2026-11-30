@@ -46,4 +46,4 @@ The `policy check` leg, `policy fixtures` (the reader fixtures run alone), and t
 The fixture reads a planted repository, so it shows the helper's reading, not the real tree's specs. The real tree's evidence is AC3's unchanged graded count and disposition lines.
 
 ### Reuse
-`gen_build_index.parse_spec_head` (`tools/memory-tree/gen_build_index.py:804-817`), or the unfenced-line reader it uses, reached the way `check_policy.py` already loads the memory-tree kit. The `reader-coverage-deferred` fixture's existing carrier sub-cases.
+`gen_build_index.parse_spec_head` (`tools/memory-tree/gen_build_index.py@59ce2518:804-817`), or the unfenced-line reader it uses, reached the way `check_policy.py` already loads the memory-tree kit. The `reader-coverage-deferred` fixture's existing carrier sub-cases.
