@@ -1877,3 +1877,8 @@ memory/builds/aDeferredReader/prompts/2026-11-29-prompt-TOOL-aDeferredReader-2-1
 memory/builds/aDeferredReader/prompts/2026-11-29-prompt-TOOL-aDeferredReader-2-2-builder.md
 memory/builds/aDeferredReader/prompts/2026-11-29-prompt-TOOL-aDeferredReader-3-1-spec-writer.md
 memory/builds/aDeferredReader/prompts/2026-11-29-prompt-TOOL-aDeferredReader-3-2-builder.md
+# added 2026-12-01 under TOOL-aHeldSuite-1: aHeldSuite's spec-writer work orders of 2026-11-28, rendered by a handoff.py that wrote no item=, before R16 reached its branch, landed by 3419081ee
+memory/builds/aHeldSuite/prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-1-spec-writer.md
+memory/builds/aHeldSuite/prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-2-spec-writer.md
+memory/builds/aHeldSuite/prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-3-spec-writer.md
+memory/builds/aHeldSuite/prompts/2026-11-28-prompt-TOOL-aHeldSuite-1-4-spec-writer.md
