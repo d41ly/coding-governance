@@ -1,6 +1,6 @@
 # TOOL-dBoundRoles-111 — the reading roles scoped by a roles-kit orientation unit
 
-**Status:** OPEN · rev-1 · 2026-11-30 · node a · Tier-1 · base 1ca2866ef · streams tooling · order 51
+**Status:** INPROGRESS · rev-1 · 2026-11-30 · node a · Tier-1 · base 1ca2866ef · streams tooling · order 51
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-11-30-prompt-TOOL-dBoundRoles-111-1-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-dBoundRoles-111-1-prompt-writer.md) | log | — |
+| [2026-11-30-prompt-TOOL-dBoundRoles-111-2-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-dBoundRoles-111-2-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-dBoundRoles-111-spec-brief.md](../prompts/2026-11-30-prompt-TOOL-dBoundRoles-111-spec-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
