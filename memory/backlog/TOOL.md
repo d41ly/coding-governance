@@ -467,6 +467,12 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-101](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop placement fixtures red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-102](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop position fixtures red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-103](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite instruction units selftest red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-104](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tags bundle selftest red at 9dcc07a9 on the daily held… |
+| [TOOL-dBoundRoles-105](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tier2-review self-test red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-106](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended resume-tick selftest red at 9dcc07a9 on the… |
+| [TOOL-dBoundRoles-107](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stop-guard selftest red at 9dcc07a9 on the… |
+| [TOOL-dBoundRoles-108](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stall-recorder selftest red at 9dcc07a9 on… |
+| [TOOL-dBoundRoles-109](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite verdict-epoch self-test red at 9dcc07a9 on the daily… |
 | [TOOL-dBriefedPass-6](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | THE --dispatch ORDER GATE HAS NO TEST ARM AND ITS FAILING CASE HAS… |
 | [TOOL-dBriefedPass-7](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | tools/workflows/unattended-build.test.sh is a 21-arm suite registered… |
 | [TOOL-dCalibratedLens-18](../builds/dCalibratedLens/BACKLOG.md) | DEFERRED | MED | TOOL-dCalibratedLens-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
