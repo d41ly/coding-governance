@@ -1,5 +1,6 @@
 # ledger · path-literal-sites · key site path,class · direction shrink-only · drain hunk
 skills/session-kickoff/manifest-check.test.sh	backslash-path	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/hooks/scratch-guard.test.sh	backslash-path	5	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
+tools/hooks/scratch-guard.test.sh	backslash-path	7	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-93-widen-44
 tools/run-gates/run-gates.test.sh	backslash-path	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/unattended-build.test.sh	backslash-path	7	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
+tools/hooks/actions-free.fixture.sh	backslash-path	2	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-96-widen-43

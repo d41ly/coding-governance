@@ -42,7 +42,7 @@ reference to its agent file is seen red (the owner's NT-21).
   `tools/hooks/scratch-guard.test.sh` (:977) and `tools/roles/adopt-roles.test.sh` (:389), each
   re-pointed in this unit, and every further line a name sweep of the tree outside the memory folder
   prints at the build run's base, re-derived there, since the parents dBoundRoles-1, -2, -4 and -15
-  add rows naming the role · by value: `check_roles.py`'s `BODY_CEILINGS` (:88-91), which prices each role's body, and
+  add rows naming the role; READER NOT IN TREE: `tools/hooks/agent-cap.test.sh`, deleted by TOOL-dBoundRoles-25 at 00a96bb43, which moved its cases into `tools/roles/spawn-guard.test.sh` · by value: `check_roles.py`'s `BODY_CEILINGS` (:88-91), which prices each role's body, and
   `WORKFLOW_NAMES` (:92), which grades every workflow row's name; `render_agents.py`, which renders
   every agent file into `.claude/roles.json` and the README's catalogue; `handoff.py roster`, which
   renders the charter's roster line from the same files; the spawn guard `agent-cap.js` and
