@@ -180,7 +180,7 @@ ids TOOL-dBoundRoles-100 TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 TOOL-dBoundRo
 | [TOOL-dBoundRoles-111 — the reading roles scoped by a roles-kit orientation unit](spec/2026-11-30-spec-TOOL-dBoundRoles-111.md) | 51 | 1 | CLOSED | rev-1 | 2026-12-01 |
 <!-- /gen:build-units -->
 
-Records: 708 bound to this build, across 4 record folder(s).
+Records: 709 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -298,7 +298,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-11-25-build-TOOL-dBoundRoles-96-deviation-961.md`, `2026-11-25-build-TOOL-dBoundRoles-95-deviation-951.md` and 176 more under build/ |
 | override | `2026-11-30-build-TOOL-dBoundRoles-96-override-4.md`, `2026-11-30-build-TOOL-dBoundRoles-5-override-2.md` and 3 more under build/ |
 | change | `2026-11-30-build-TOOL-dBoundRoles-111-change-6.md`, `2026-11-22-build-TOOL-dBoundRoles-6-change-5.md` and 4 more under build/ |
-| red-fix | `2026-11-30-build-TOOL-dBoundRoles-96-red-fix-73.md`, `2026-11-30-build-TOOL-dBoundRoles-96-red-fix-72.md` and 87 more under build/ |
+| red-fix | `2026-12-01-build-TOOL-dBoundRoles-111-red-fix-91.md`, `2026-11-30-build-TOOL-dBoundRoles-96-red-fix-73.md` and 88 more under build/ |
 | disposition | `2026-11-29-build-TOOL-dBoundRoles-96-disposition-7.md`, `2026-11-28-build-TOOL-dBoundRoles-93-disposition-6.md` and 5 more under build/ |
 | widen | `2026-12-01-build-TOOL-dBoundRoles-111-widen-59.md`, `2026-11-30-build-TOOL-dBoundRoles-96-widen-58.md` and 58 more under build/ |
 | research | `2026-10-26-build-TOOL-dBoundRoles-65-round7-fix-return.md`, `2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md` and 14 more under build/ |
