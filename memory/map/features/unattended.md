@@ -7,11 +7,13 @@ status = "shipped"
 streams = ["tooling", "playbook", "kickoff", "deployer"]
 decisions = ["TOOL-aOrientedCast-22"]
 
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
 [claims]
 gate-legs = ["unattended kit gate", "unattended skill wiring", "pass-order history", "brief-recorded", "unattended protocol size", "unattended skill size"]
 kits = ["unattended"]
 git-hooks = []
-harness-hooks = ["PreToolUse tools/unattended/gate-guard.js", "Stop tools/unattended/stop-guard.js", "StopFailure tools/unattended/stall-recorder.js"]
+harness-hooks = ["PostToolUse tools/unattended/mail-notice.js", "PreToolUse tools/unattended/gate-guard.js", "Stop tools/unattended/stop-guard.js", "StopFailure tools/unattended/stall-recorder.js"]
 workflow-scripts = ["unattended-build.js", "unattended-unit.js"]
 skill-engines = ["session-kickoff"]
 rendered-skills = ["unattended"]
@@ -28,7 +30,8 @@ gotcha-classes = ["reflowed-prompt-string-reads-as-a-deleted-stop.md", "text-mod
   "guard-fed-the-value-it-supersedes.md", "witness-graded-against-a-fact-written-after-it.md",
   "porcelain-diff-names-a-rename-by-its-destination.md", "a-helper-extraction-blinds-a-per-function-rule.md",
   "agent-output-interpolated-into-an-instruction.md", "fixed-base-assumes-one-commit-per-pass.md",
-  "refusal-branch-with-no-arm.md"]
+  "refusal-branch-with-no-arm.md", "trailer-parse-reads-only-the-final-block.md",
+  "usage-exit-list-lags-its-function.md", "header-rationale-contradicts-the-registration.md"]
 guides = ["UNATTENDED-PROTOCOL.md", "UNATTENDED-VERBS.md", "UNATTENDED-STOPS.md", "UNATTENDED-ASKS.md"]
 backlog-shards = []
 lexicon-verbs = []
@@ -56,7 +59,7 @@ verdict — control flow, not a rule an agent remembers. AUDIT runs only when th
 `specAudit` (`TOOL-aBlindedTrial-3`); absent, it logs OFF and hands out the roster after SPEC with
 `verdict: NOT-OWED`. It verifies nothing: a Workflow script has no
 filesystem, so every observation is a claim its own agent returned. TWO
-SHAPES ARE FORCED BY `agent-cap.js` (`TOOL-dFoldedVerdict-4`): DISPOSAL is ONE agent over the whole
+SHAPES ARE FORCED BY the fan-out gate `check-verifier-fanout.js` (`TOOL-dFoldedVerdict-4`): DISPOSAL is ONE agent over the whole
 set, and the convergence LOOP sits in the caller while the harness holds the GATE.
 
 **PASS ORDER IS ENFORCED TWICE: ONE PLACE IS BYPASSABLE.** The method's hard floor — never build

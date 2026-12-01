@@ -1,6 +1,6 @@
 # TOOL-dBoundRoles-62 — the spawn guard's suite carries the floor unit 60's AC15 checks, and AC15 refuses a suite with no floor and names its units suite by suite
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 462d20f3 · streams tooling · order 34 · advances TOOL-dBoundRoles-27
+**Status:** CLOSED · rev-5 · 2026-11-24 · node d · Tier-2 · base 462d20f3 · streams tooling · order 34 · advances TOOL-dBoundRoles-27
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,13 +8,23 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dBoundRoles-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dBoundRoles-1-agent-ledger.md) | journal | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 |
+| [2026-10-26-build-TOOL-dBoundRoles-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dBoundRoles-1-agent-ledger.md) | log | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89 TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96 |
 | [2026-10-26-build-TOOL-dBoundRoles-61-round5-fix-return.md](../build/2026-10-26-build-TOOL-dBoundRoles-61-round5-fix-return.md) | research | TOOL-dBoundRoles-61 TOOL-dBoundRoles-63 |
 | [2026-10-26-build-TOOL-dBoundRoles-62-deviation-621.md](../build/2026-10-26-build-TOOL-dBoundRoles-62-deviation-621.md) | deviation | — |
 | [2026-10-26-build-TOOL-dBoundRoles-62-deviation-622.md](../build/2026-10-26-build-TOOL-dBoundRoles-62-deviation-622.md) | deviation | — |
+| [2026-11-24-build-TOOL-dBoundRoles-58-1-main-loop-decision.md](../build/2026-11-24-build-TOOL-dBoundRoles-58-1-main-loop-decision.md) | journal | TOOL-dBoundRoles-58 TOOL-dBoundRoles-60 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 |
+| [2026-11-24-build-TOOL-dBoundRoles-62-1-acceptance-ledger.md](../build/2026-11-24-build-TOOL-dBoundRoles-62-1-acceptance-ledger.md) | journal | — |
+| [2026-11-24-build-TOOL-dBoundRoles-62-deviation-623.md](../build/2026-11-24-build-TOOL-dBoundRoles-62-deviation-623.md) | deviation | — |
+| [2026-11-29-build-TOOL-dBoundRoles-1-runlog-062906ff.md](../build/2026-11-29-build-TOOL-dBoundRoles-1-runlog-062906ff.md) | log | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89 TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96 |
 | [2026-10-26-prompt-TOOL-dBoundRoles-1-parents-crosscheck.md](../prompts/2026-10-26-prompt-TOOL-dBoundRoles-1-parents-crosscheck.md) | research | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-9 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-37 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-66 TOOL-dBoundRoles-69 |
 | [2026-10-26-prompt-TOOL-dBoundRoles-61-round5-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dBoundRoles-61-round5-fix-brief.md) | research | TOOL-dBoundRoles-61 TOOL-dBoundRoles-63 |
+| [2026-11-22-prompt-TOOL-dBoundRoles-58-reground-p-brief.md](../prompts/2026-11-22-prompt-TOOL-dBoundRoles-58-reground-p-brief.md) | journal | TOOL-dBoundRoles-58 TOOL-dBoundRoles-60 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 |
+| [2026-11-23-prompt-TOOL-dBoundRoles-43-leg-rename-brief.md](../prompts/2026-11-23-prompt-TOOL-dBoundRoles-43-leg-rename-brief.md) | journal | TOOL-dBoundRoles-43 TOOL-dBoundRoles-50 TOOL-dBoundRoles-56 TOOL-dBoundRoles-58 TOOL-dBoundRoles-60 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-66 TOOL-dBoundRoles-69 |
+| [2026-11-23-prompt-TOOL-dBoundRoles-62-2-spec-writer.md](../prompts/2026-11-23-prompt-TOOL-dBoundRoles-62-2-spec-writer.md) | journal | — |
+| [2026-11-24-prompt-TOOL-dBoundRoles-60-spec-fix-brief.md](../prompts/2026-11-24-prompt-TOOL-dBoundRoles-60-spec-fix-brief.md) | journal | TOOL-dBoundRoles-58 TOOL-dBoundRoles-60 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-66 TOOL-dBoundRoles-69 |
+| [2026-11-24-prompt-TOOL-dBoundRoles-62-build-brief.md](../prompts/2026-11-24-prompt-TOOL-dBoundRoles-62-build-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dBoundRoles-61-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dBoundRoles-61-spec-audit-round1.md) | spec-audit | TOOL-dBoundRoles-61 TOOL-dBoundRoles-63 |
+| [2026-11-24-review-TOOL-dBoundRoles-1-closing-diff-review-round1.md](../reviews/2026-11-24-review-TOOL-dBoundRoles-1-closing-diff-review-round1.md) | diff-review | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-46 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 |
 
 <!-- /gen:spec-records -->
 
@@ -26,7 +36,8 @@ finding **id 21 at HIGH**, report item **H2**. No other id shares the item. Ids 
 missing floor beside the base-term defect at MEDIUM, item M1, and are `TOOL-dBoundRoles-63`'s.
 
 `TOOL-dBoundRoles-60` S24 and AC15 check "each suite's floor" over two suites. The spawn guard's suite
-has none at base: `grep -c FLOOR_ASSERTIONS tools/hooks/agent-cap.test.sh` prints 0, and unit 25 moves
+has none at base or at HEAD `29acd2d77`: `grep -c FLOOR_ASSERTIONS tools/hooks/agent-cap.test.sh` prints 0
+at both (PINNED, blobs `d8334459` and `97439f99`), and unit 25 moves
 that file to `tools/roles/spawn-guard.test.sh`. Unit 58's arm line on it ends in `none`. Over a suite with
 no `FLOOR_ASSERTIONS` line AC15 has nothing to sum, so it passes vacuously or errors, and it reports the
 suite as covered. AC15 also never says which units must appear in which suite's terms.
@@ -81,17 +92,20 @@ builds one step after it (order 34).
 
 ### Evidence
 
-Read at base `462d20f3` on 2026-10-26:
+Read at base `462d20f3` on 2026-10-26, and each code line re-read at HEAD `29acd2d77` on 2026-11-22 and
+pinned to the blob it was read at:
 
 - `grep -c FLOOR_ASSERTIONS tools/hooks/agent-cap.test.sh` prints 0, while `tools/hooks/scratch-guard.test.sh`
-  prints 3. The agent-cap suite counts `pass` and `fail` and ends `echo "---- $pass passed, $fail failed ----"`.
-- `tools/hooks/scratch-guard.test.sh:1303-1321` is the house shape: a comment whose first line names the
-  pin, a `<total> = <prior> + <added>` history whose later raises were counted by hand because a pass runs
-  no suite (`:1314-1318`), `FLOOR_ASSERTIONS=309`, and `[ "$n" -ge "$FLOOR_ASSERTIONS" ]` failing with the
-  executed count.
-- `tools/check-testsuite-counts.sh:93-98` reads a pinned floor as `^FLOOR_ASSERTIONS=[0-9]+$`, refuses
-  `0`, and requires the file to reference the variable; `:123-126` fails a floored suite that prints no
-  `PASS ($n assertions)` line.
+  prints 3, at base and at HEAD (PINNED, `29acd2d77`). The agent-cap suite counts `pass` and `fail` and
+  ends `echo "---- $pass passed, $fail failed ----"`, at HEAD `tools/hooks/agent-cap.test.sh@97439f99:954`.
+- `tools/hooks/scratch-guard.test.sh@f2a4351c:1303-1321` is the house shape: a comment whose first line
+  names the pin, a `<total> = <prior> + <added>` history whose later raises were counted by hand because a
+  pass runs no suite (`@f2a4351c:1314-1318`), `FLOOR_ASSERTIONS=309`, and `[ "$n" -ge "$FLOOR_ASSERTIONS" ]`
+  failing with the executed count. At HEAD the same shape is `tools/hooks/scratch-guard.test.sh@1bae0749:1856-1906`,
+  its floor 401 (PINNED, `@1bae0749:1905`).
+- `tools/check-testsuite-counts.sh@d4bad437:93-98` reads a pinned floor as `^FLOOR_ASSERTIONS=[0-9]+$`,
+  refuses `0`, and requires the file to reference the variable; `@d4bad437:123-126` fails a floored suite
+  that prints no `PASS ($n assertions)` line. The blob is the same at base and at HEAD.
 - `memory/builds/dBoundRoles/spec/2026-10-26-spec-TOOL-dBoundRoles-43.md` S27 has the pack's suite print
   `PASS (<n> assertions)` against a pinned `FLOOR_ASSERTIONS`, and its AC27 observes that line. Its
   spawn-guard arm line says only `FLOOR_ASSERTIONS` raised.
@@ -166,10 +180,9 @@ Live at landing, at order 34, after unit 60 at order 33. No other unit holds ord
 
 ## 7. Gates
 
-`agent-cap self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`spawn-guard self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-`agent-cap self-test` stands for the spawn guard's suite; unit 25's pass renames it on every live §7
-line when it renames the leg.
+`spawn-guard self-test` runs the spawn guard's suite; unit 25's pass renamed that leg at `00a96bb43`.
 
 New arm: tools/roles/spawn-guard.test.sh · covers AC1 · the floor comparison, staged by a floor one above the executed count · `FLOOR_ASSERTIONS` kept or minted, its comment carrying the base and unit 58's term
 
@@ -190,12 +203,22 @@ New arm: tools/roles/spawn-guard.test.sh · covers AC1 · the floor comparison, 
   (HIGH, item H2), on the report's fix.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullet mirroring TOOL-dBoundRoles-64, the minors batch of the round-1 audit of units 61 to 63; nothing else moved.
 - rev-3 · 2026-10-26 · §3 · the Edges block gains the bullet mirroring TOOL-dBoundRoles-66, the minors batch of the round-1 audit of unit 64; nothing else moved.
+- rev-4 · 2026-11-22 · §1 · §4 Evidence · §10 · re-grounded at HEAD `29acd2d77` by
+  `2026-11-22-prompt-TOOL-dBoundRoles-58-reground-p-brief`. Every code citation is re-pointed to a symbol
+  or a blob-pinned line; the base readings stay on the base blobs, beside the HEAD lines: the agent-cap
+  suite still holds no floor and ends its pass-and-fail line at line 954, and the scratch-guard floor's
+  shape now runs to line 1906 at 401. Unit 25's move of the suite, unit 43's S27 and AC27 and its arm
+  line, unit 58's arm line and unit 60's S24 and AC15 were checked against their specs, not HEAD.
+- rev-5 · 2026-11-24 · §7 · the leg line and the sentence below it name the spawn guard's leg as
+  `tools/gate-legs.json` holds it, unit 25's pass having renamed it at `00a96bb43`, by
+  `2026-11-24-prompt-TOOL-dBoundRoles-60-spec-fix-brief`; nothing else moved.
 
 ## 10. Reuse audit
 
 The seam is the suites' shrink-only `FLOOR_ASSERTIONS` convention, in the shape
-`tools/hooks/scratch-guard.test.sh:1303-1321` carries and `tools/check-testsuite-counts.sh:93-126` reads,
-extended to one more suite rather than re-invented.
+`tools/hooks/scratch-guard.test.sh@1bae0749:1856-1906` carries and `tools/check-testsuite-counts.sh#compliant`
+reads (`tools/check-testsuite-counts.sh@d4bad437:86-126`), extended to one more suite rather than
+re-invented.
 `python tools/codebase-map/reuse_lookup.py "a suite pins a shrink-only floor on its executed assertion count"`
 ranked `counts`, `measure_typed_counts`, `check_shrink_row` and `count_never_falls`, none a suite floor,
 so no existing seam fits beyond that convention. The recall query's hits are `TOOL-aWokenSentinel-19`

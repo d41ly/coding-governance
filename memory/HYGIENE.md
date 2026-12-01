@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.165 -->
+<!-- gov:kit memory-tree@2.186 -->
 [memory/HYGIENE.md · Level 3 · Read before writing any record, index or id under the memory root; yields to levels 0 to 2]
 # memory/ retention & hygiene
 
@@ -133,7 +133,10 @@ there is no UNDECLARED third state, because every check below has to grade some 
 ## The grandfather ratchet
 
 The plain lists in `memory/project/` — the whole of what that directory holds — read as exact-key
-set membership rather than a `grep -qxF` per call, because that fork ran once per scanned file:
+set membership rather than a `grep -qxF` per call, because that fork ran once per scanned file. Most are
+ledger populations (TOOL-dWitnessedBar-16): a header line rendered from the list's `[[ledger]]` table,
+then one TAB row per key, its count, its sha and its disposition, read through the ledger factory and
+never parsed by hand; a row's reason is the conversion record's or its widen record's, never the row's.
 - **`legacy-files.txt`** — recording files kept under historical names (e.g. from a migration), permanently
   exempt from the recording-file naming check, from check 4's build-folder shape (a listed folder
   name or a listed build-root file) and from check 21's missing-Serves branch. Should not grow after
@@ -144,10 +147,19 @@ set membership rather than a `grep -qxF` per call, because that fork ran once pe
   that hides nothing has stopped shrinking. The same run prints which of the three each row earns,
   so a waiver wider than its fault is visible without being failed. Held under `--staged`.
 - **`id-orphan-waiver.txt`** — ids cited in the present tense but never defined, deliberately
-  (check 14). Shrink-only against `ORPHAN_ID_PIN`, with a stale-entry guard: a waived id that
-  now resolves, or that no present-tense file cites, reds.
+  (check 14), the `id-orphan-waiver` ledger keyed by id, with a stale-entry guard: a waived id that
+  now resolves, or that no present-tense file cites, reds. PRESENT, even empty, it arms checks 13
+  and 14; absent, they are off, and `--scaffold` does not write it.
 - **`corpus-path-unresolved.txt`** — rooted repo-path citations that resolve to nothing (check 15),
-  one TAB-separated row per `(citing-file, cited-path)`. Shrink-only against `DEAD_PATH_PIN`.
+  the `corpus-path-unresolved` ledger keyed by `(citing-file, cited-path)`, its count the
+  occurrences. PRESENT, even empty, it arms checks 13 and 15; absent, they are off, and
+  `--scaffold` does not write it.
+- **`row-duplicates.txt`**, **`unbound-records.txt`** — the keyed populations of checks 20 and 21,
+  one row per tolerated duplicate `(shard, id)` and per graded unbound record. Shrink-only; an
+  offender with no row reds, and so does a row no offender matches.
+- **`dossier-decisions-empty.txt`** — the feature dossiers declaring no decisions, one row per
+  feature, graded by `ratchet (both ways)`. **`date-cutoffs.txt`** — every `*_CUTOFF` date of the
+  root confs in the working tree, ignored ones excluded, as an eight-digit ceiling, a blank one `99991231`, so a date moved later reds.
 - **`unarmed-branches.txt`** — `fail` branches no assertion reaches (the harness meta-gate below).
   Shrink-only, and EMPTY is its working state rather than its retirement.
 - **`substitution-fed-loops.txt`** — the sites `gate-lint`'s shell scan grades, shipped by that kit
@@ -159,8 +171,12 @@ set membership rather than a `grep -qxF` per call, because that fork ran once pe
 - **`positional-refs.txt`** — the playbook kit's positional check reads its list at this default
   path and reds it absent, and that kit's write mode writes it empty, so the project-registry
   whitelist admits it by name wherever that kit is adopted. Its rows are this tree's own.
+- **`work-order-legacy.txt`** — the roles kit's catalogue checker reads it at this default path as
+  rule R16's legacy population, and that kit's adopter seeds it once, absent-only, so check 3 admits
+  it by name wherever that kit is adopted. A registry a PROJECT adds goes in
+  `PROJECT_REGISTRY_EXTRA` instead.
 - `project/method-carriers.txt` — every file outside the memory tree that POINTS AT
-  `guides/BUILD-METHOD.md`, one `<path> · <why>` row each, read by
+  `guides/BUILD-METHOD.md`, one ledger row keyed by `path` each, read by
   `check-method-carriers.sh`. Keyed on PATH alone, never `<path>:<line>`. It is per-repo and the kit
   ships none: an adopter's is scaffolded from their OWN measured population, because gov's rows would
   name paths their tree does not have.
@@ -176,14 +192,19 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
 
 - Every new tracked id is `FAMILY-<slug>-<seq>`, owned by the session that mints it, so nothing it
   numbers can be contested.
-- The slug is the node's tag from the charter's node registry plus a fresh CamelCase adjective-noun,
-  `[A-Za-z]` only, minted ONCE per session; the tag's letter makes two nodes' slugs disjoint.
+- The slug is the node's tag from the charter's node registry plus fresh words, minted ONCE per
+  session; the tag's letter makes two nodes' slugs disjoint. Its shape is the slug grammar's, the policy
+  keys `builds.slug-words`, `builds.slug-style` and `builds.slug-date` as `derive_slug_grammar` in the
+  memory-tree kit's `id_grammar.py` derives them, and a new build's README records it as `slug-grammar:`.
 - `<seq>` is a plain 1-up per session and family, unpadded: a label, never a rank. The next one is the
   numeric maximum of YOUR ids in that family plus one, carried in session state, because an
   uncommitted id is invisible to grep.
 - Before using a slug, grep the whole memory tree for `[A-Z]+-<slug>-[0-9]` at all times, archives
   included, and scan the live rows of the work-state index; re-roll on any hit.
-- No reserve-above-a-marker, no shared counter and no renumber-on-merge: the slug is the guarantee.
+- Within a build, no reserve-above-a-marker, no shared counter and no renumber-on-merge: the slug,
+  claimed once at `refs/gov/claims/<slug>`, is the guarantee. A filer outside a build, one filing an
+  ask in another build's family, mints the id through `gov-claim.sh ask`, under that family's counter
+  ref `refs/gov/claims/asks/<FAMILY>-<slug>`.
 - A session is one continuous effort under one slug, across work-units and families; a resumed or
   summarized session keeps its slug.
 - A fan-out child never mints: its orchestrator does, or the child takes a slug of its own.
@@ -273,8 +294,13 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
    It REPORTS the number of rows it graded, because its population guard counts shard FILES: a waiver
    over most of the rows otherwise reads as a green check over a population nobody sees.
 9. **build-index drift** — `tools/memory-tree/gen_build_index.py --check` must be clean. The index is
-   DERIVED from each build's README front matter (`slug node opened streams roster ids [status]`, at
-   column 0, opening at line 1) plus every `**Status:**` header under its `spec/`. A build with no
+   DERIVED from each build's README front matter (`slug opened ids [status]`, at column 0, opening at
+   line 1) plus every `**Status:**` header under its `spec/`. The key set is the generator's
+   `FRONT_MATTER_KEYS`, each key's role, type and requiredness declared once: a key it does not name
+   and a value its type refuses are NAMED errors. `node`, `roster` and `streams` are DERIVED and not
+   typed (`--print-front-matter <slug>` prints them); a README the `build-readme-typed-derived`
+   population lists may still type them, read and never refused, the derivation winning in every
+   render (`TOOL-dTotalRecall-4`). A build with no
    README, an unpaired generated-region marker, or two answers to its own status is a NAMED error.
    Pin the generated files `eol=lf` in `.gitattributes` — the gate byte-compares them. While any
    file under `archive/` is untracked, `--check` and `--write` both REFUSE and name it: the index
@@ -283,8 +309,9 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
    `--check` reports only what `--write` cures: the as-built view DESIGN_VIEW names is one more
    artifact, its byte drift listed under the same `--write` remedy, and its other findings, which
    `--write` cannot cure, are check 30's (`TOOL-dTrueNorth-16`).
-   A build README carries four generated regions, in this order: `<!-- gen:build-index -->`,
-   `<!-- gen:build-coverage -->`, `<!-- gen:build-order -->` and `<!-- gen:build-edges -->`.
+   A build README carries five generated regions, in this order: `<!-- gen:build-index -->`,
+   `<!-- gen:build-coverage -->`, `<!-- gen:build-order -->`, `<!-- gen:build-edges -->` and
+   `<!-- gen:build-routes -->`, the last routing a reader to each record by purpose.
    `--write` creates a missing pair and `--check` never demands one, save the coverage pair: it renders
    the design clauses' coverage from the carries join `SPEC_CARRIES_CUTOFF` arms, every field with an
    explicit none, so `--write` creates it only in a chain build's README, one the design view's Build
@@ -337,6 +364,12 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     section-wide reading there: at a terminal status, on either tier, each F-item's span carries its
     own mark, quoted marks not counting; a Tier-2 §8 of any other shape reds at ANY status and under
     `--staged`. The grammar is `TEMPLATE-SPEC.md`'s, and a zero population is announced likewise.
+    Once the filename date also reaches `FORK_RECORD_CUTOFF`, an F-item an `agent` mark resolves
+    carries its fork record in its span, `options:` ranked, `pick:` and `admitted-by:`: a terminal
+    spec reds on a missing record, a pick outside its options, a pick not the first of them, and an
+    `admitted-by` that is not a `principle.<seg>` tag or not one the playbook kit's principle registry
+    holds; an `owner` mark is not graded. With no registry the tag's shape alone is graded, and one
+    note line says so. A zero population is announced likewise.
     A Tier-1 spec takes the micro-spec profile once the filename date reaches `SPEC_TIER1_CUTOFF`:
     every `##` heading is a canonical title, the eight required titles are present, the titles run
     in canonical order, and no section body is empty. Sections are found by heading TEXT, so the
@@ -356,8 +389,9 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
 14. **orphan ids** — an id cited in the PRESENT-tense corpus but never defined fails unless listed
     in `project/id-orphan-waiver.txt`. The population is check 15's, decided by one test for both:
     a record of a moment or an append-only file is not a claim about now. The waiver is not a
-    citation. It carries a shrink-only pin (`ORPHAN_ID_PIN`) and a stale-entry guard: a waived
-    id that now resolves, or that no present-tense file cites, is a stale row and reds.
+    citation. It is keyed by id, shrink-only by `ratchet (never gains)`, with a stale-entry guard: a
+    waived id that now resolves, or that no present-tense file cites, is a stale row and reds.
+    The waiver ARMS this check by being present, even empty, and check 13 with it.
     An id with no record is cited as `missing:` written immediately before the id: it is no orphan,
     joins no build's roster, and `--report` counts it on its own line. That form naming an id the
     corpus DEFINES reds in a present-tense file, as marked missing but defined, naming both files.
@@ -366,11 +400,11 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     citation counts: it is exactly as broken when it does not resolve, and the flatten left four of
     them in the live ledger. `DEAD_PATH_EXCLUDE` names prefixes that are not repo CONTENT — a
     checkout location, say — because resolution never touches the filesystem and cannot tell meaning
-    from existence. Four rules:
-    (1) set equality between the registry and the measured set, keyed on `(citing-file, cited-path)`
-    with an occurrence count and NEVER on a line number — a line number moves on unrelated edits and
-    a gate whose steady state is red gets bypassed; (2) a shrink-only pin (`DEAD_PATH_PIN`);
-    (3) no duplicate rows; (4) a `moved:<dest>` row needs `<dest>` to be a tracked FILE.
+    from existence. The registry ARMS this check by being present, even empty, and check 13 with it.
+    It is a ledger, read through the ledger factory: set equality between the registry and the
+    measured set, keyed on `(citing-file, cited-path)` with an occurrence count and NEVER on a line
+    number — a line number moves on unrelated edits and a gate whose steady state is red gets
+    bypassed; a duplicate row is the factory's refusal; its shrink is `ratchet (never gains)`'s.
     With `BACKLOG_MODE` set to `builds` the PRESENT-tense corpus swaps `backlog/` for
     `builds/<slug>/BACKLOG.md`: the ask keeps its path grading and the view's derived text does not.
     The member is replaced rather than dropped, because dropping it alone would take every graded
@@ -395,11 +429,13 @@ citation check. Rules 3 and 4 REPORT without gating until the version named in `
 `READ_PATH_GATES_FROM`, so an adopter is not redded for a pre-existing condition on their first
 upgraded bar; the grace announces itself on every run.
 
-Checks 13-15 live in `tools/memory-tree/corpus_ids.py` and are DISABLED when their pins are blank.
-Every pin is MEASURED against the adopting corpus (`corpus_ids.py --measure`), never inherited: a pin
-copied from a larger tree is either vacuous or permanently red. The id grammar comes from this
-kit's own `id_grammar.py`, so arming these checks requires that file — with the pins blank it is never
-imported, and with a pin set and the file absent the failure is NAMED, not a traceback.
+Checks 13-15 live in `tools/memory-tree/corpus_ids.py` and are DISABLED while both waiver homes,
+`project/id-orphan-waiver.txt` and `project/corpus-path-unresolved.txt`, are absent; a home present,
+even empty, arms its checks. Every row is MEASURED against the adopting corpus (`corpus_ids.py
+--measure`), never inherited: a row copied from another tree is either vacuous or permanently red. The
+id grammar comes from this kit's own `id_grammar.py`, so arming these checks requires that file — with
+both homes absent it is never imported, and with a home present and the file absent the failure is
+NAMED, not a traceback.
 
 17. **catalogue index freshness** — `gotchas/INDEX.md` byte-matches a fresh render.
 18. **a class declares its resolution** — every `kind: class` record names a gate or says in as many
@@ -425,13 +461,14 @@ imported, and with a pin set and the file absent the failure is NAMED, not a tra
     in frozen snapshots where a quoted example row would red a file nobody may edit. Until
     `TOOL-cSpliceWarden-3` the archive half admitted only `DECISIONS.`-prefixed names, so a rotated
     BACKLOG shard was outside this check entirely; three were, and one of them carried two duplicated
-    ids past a green bar for a month. The count of survivors is pinned shrink-only by
-    `ROW_DUPLICATE_PIN`, and an UNDECLARED pin means ZERO — the strictest value, never a refusal and
-    never off, because a default that can only TIGHTEN needs no ceremony.
-    The backlog shards carry two more shrink-only ceilings, `SEVERITY_UNLABELLED_PIN` and
-    `LIVE_ROW_PIN`, one `<shard>:<count>` token per shard. Their polarity is the opposite: undeclared
-    means UNARMED, because no default ceiling over an inherited population is honest, and every green
-    run prints one NOT MEASURED line per unarmed shard, which the gate shows rather than swallows.
+    ids past a green bar for a month. The survivors are KEYED, one row per `(shard, id)` in
+    `project/row-duplicates.txt`: a duplicate with no row reds, and so does a row no duplicate
+    matches, so a repaired duplicate and a new one never net to zero. An ABSENT home is the empty
+    population — the strictest value, never a refusal and never off, because a default that can only
+    TIGHTEN needs no ceremony. Each backlog shard's live and unranked rows are counted too, as the
+    `live-rows` and `severity-unlabelled` populations, registered UNSEEDED: no default over an
+    inherited population is honest, so every green run prints one NOT MEASURED line per shard, which
+    the gate shows rather than swallows.
     Scope is PER FILE deliberately: corpus-wide would red every designed backlog-row-plus-decision-row
     pair. NAMED GAP — the live index and its rotated archive are two files, so a row that rotates out
     and is re-minted is not caught here; the all-time collision grep the index's own header
@@ -650,15 +687,35 @@ carry it too:
 ```
 
 - `<kind>` is closed: `spec-audit` (a pre-code pass over a spec) · `diff-review` (a pass over built
-  code) · `journal` (evidence of what was built) · `research` (a report that precedes the specs) ·
+  code) · `log` (evidence of what was built; `journal`, its name until TOOL-dTotalRecall-18, is a
+  read-only alias still bound and graded as `log`, and no writer emits it) · `research` (a report
+  that precedes the specs) ·
   `deviation` (a departure from the design or from a spec, in the grammar under "Deviation records") ·
   `exception` (a principle excused for one part, minted by `PLAY-dOrderedCharter-7`'s record factory) ·
   `override` (minted by `PLAY-dOrderedCharter-2`) · `change` (minted by `PLAY-dOrderedCharter-15`) ·
-  `red-fix` (the record of an inline red fix, in the grammar under "Red-fix records").
-  The five after `research` are the typed kinds: each record is named
-  `<date>-build-<unit id>-<kind>-<n>.md` in a build's `build/` folder, and the kind and that name are
-  joined both ways. An open kind field stops being groupable the first time two authors spell one
-  relation differently.
+  `red-fix` (the record of an inline red fix, in the grammar under "Red-fix records") ·
+  `disposition` (the owner's disposition of one loop item, in the grammar under "Disposition records") ·
+  `acceptance` (a unit's acceptance commands re-run at a commit, in the grammar under "Acceptance
+  records") · `transition` (one build stage move, in the grammar under "Transition records") ·
+  `recommendation` (a stage exit's review recommendation, in the grammar under "Recommendation
+  records") · `widen` (a population's growth admitted with its reason, written by the ratchet pack's
+  `ratchet.py widen` door) · `leg-tail` (a failing leg's output tail kept by its hash, written by the
+  run-gates kit's `keep_tails.py`) · `flake` (one `test.flakes` run's per-leg verdicts, written by the run-gates kit's
+  `verdict_flow.py flakes`) · `gate-health` (one gate-health measurement, the reliability bar derived from
+  the flake records, written by the drift kit's `drift_report.py --gate-health --write`) · `card` (a build's orientation card at one
+  step, its snapshot, fields `Build`, `Step` and `Ref` and the card's text in one `~~~~` fenced block)
+  · `probe-trigger` (a probe opened at an item boundary, fields `Cause`, `Asker`, `Subject`, `At` and
+  `Key`) · `probe` (the probe it opened: its pinned head, its `## Method` entries, its run lines and
+  its `Verdict` beside `Judged`, written by the loop kit's `probe.py`) · `stream-plan` (a build's
+  units grouped into ordered streams, no field and one TOML fence of `[[stream]]` tables, written by
+  dIndexedDesign's planner) · `shape-run` (one review exit's `review-shape` line as typed fields,
+  written by `gov_record.py new shape-run`, TOOL-dTotalRecall-11) · `mailbox-message` (one
+  mailbox message a build's transition disposed, fields `Id`, `From`, `To`, `Kind`, `Subject`,
+  `Answers`, `State`, `Reply` and `Ref` and its body in one `~~~~` fenced block, written by the loop
+  kit's transition writer). The typed kinds, `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py`, are
+  those after `research`: each record is named `<date>-build-<unit id>-<kind>-<n>.md` in a build's
+  `build/` folder, and the kind and that name are joined both ways. An open kind field stops being
+  groupable the first time two authors spell one relation differently.
 - `<id>` is family-qualified, so a record can name a spec in ANOTHER build — which real corpora need,
   because one closing review legitimately covers two builds. On a `spec-audit` record dated on or
   after `SPEC_AUDIT_PIN_CUTOFF`, or carrying no date, each id is written `<id>@rev-<N>`, N the
@@ -671,9 +728,10 @@ carry it too:
   which is a reservation range that admits backlog and decision rows as if they were units.
 - The `none` form's REASON is mandatory; a bare `none` is malformed. The kind is optional there and
   required otherwise, because an unbound record names no ids for a kind to describe. The GRADED
-  count of `none` records — those `RECORD_SERVES_CUTOFF` and `legacy-files.txt` leave — is bounded
-  shrink-only by `RECORD_UNBOUND_PIN`, measured against YOUR corpus. Check 21 prints that count
-  beside `N` on every run, and a pin above it is slack, which reds.
+  `none` records — those `RECORD_SERVES_CUTOFF` and `legacy-files.txt` leave — are KEYED, one row
+  per record in `project/unbound-records.txt`, seeded against YOUR corpus. Check 21 prints their
+  count beside `N` on every run; a graded record with no row reds, and so does a row no graded
+  record matches.
 - `gen_build_index.py --print-bindings` is the read-only report: it classifies every record and
   writes nothing. It exits 0, or 2 on a `SPEC_AUDIT_PIN_CUTOFF` that is neither blank nor an ISO
   date, or on a git read the audit pin needs and cannot make. Beside its A, U, S, B and N rows it
@@ -684,6 +742,15 @@ carry it too:
 - The check REFUSES when that report exits non-zero or prints no `N` row. The report is the only
   thing check 21 reads, so a report that did not run would otherwise look exactly like a clean
   corpus. An adopter whose generator is a fork must carry the mode, or this check names that first.
+- A record written after the causes seed also carries `**Caused-by:** <target>` within those first
+  unfenced lines (`tree_lib.py`'s `BIND_HEAD_LINES`), directly under its Serves line: `<target>` is a
+  family id the corpus defines or a record key, bare, never pinned `@rev-N` and never an `N..M` run.
+  `gov_record.py new <kind> --caused-by <target>` is the door that writes it. `record_causes.py --check`
+  reds a new record that names none (`TOOL-dTotalRecall-19`), and its writer census reds a code file
+  that spells a Serves line and no cause (`TOOL-dTotalRecall-36`). A non-Markdown record writes its cause
+  line behind the comment prefix its Serves line uses, `# **Caused-by:** <target>` under a
+  `# **Serves:**` line, and a cause or made-by line whose prefix differs from its Serves line's is
+  refused (`TOOL-dTotalRecall-51`).
 
 **Deviation records.** A departure from the frozen design, or from a spec once its code has started,
 is a `deviation` record named `<date>-build-<unit id>-deviation-<n>.md` in the departing build's
@@ -726,10 +793,130 @@ commit carrying no trailer naming that leg. Check 31 joins every such commit to 
 commit carrying the trailer, an empty commit or any merge, owes no red-fix record: its `Files` would be
 the change it accounts for and it holds none, so the door refuses it saying so and check 31 asks none.
 
+**Disposition records.** The owner's answer to a held loop item is a `disposition` record named
+`<date>-build-<unit id>-disposition-<n>.md` in a build's `build/` folder, under the unit the item
+belongs to, or the build's first unit for an item no unit owns. Its fields are `- **<Key>:** <value>`
+bullets, one line each: Item (the disposed item's tag, opening `item.`), Disposition (one word, a
+member of that item's closed outcome set), Channel (`mailbox` · `terminal` · `prompt`, where the owner
+answered) and Caused-by (one id), with Reason optional. Write it through the door, `build_records.py
+new disposition --build <slug> --unit <id> --item <tag> --disposition <word> --channel <channel>
+[--reason <text>]`, which refuses a value outside those shapes. The door does not read the item's
+outcome set: that join is the loop kit's `check_disposition_record`, run by whoever reads the record.
+
+**Acceptance records.** A unit's acceptance commands re-run at one commit are an `acceptance` record
+named `<date>-build-<unit id>-acceptance-<n>.md` in a build's `build/` folder. Its fields are
+`- **<Key>:** <value>` bullets, one line each and all required: Sha (the full 40-hex commit the re-run
+read), Writer (`executor` · `stand-in`) and Caused-by (the unit). After one blank line come its run
+lines, one per command, `run · <exit> · <hash> · <command>`: the exit an integer or `timeout`, the
+hash the first twelve hex digits of the SHA-256 of the command's combined output after the run-gates kit's `write_normaliser` program strips its roots and durations. A record with no
+run line, or with a line opening `run ·` outside that grammar, is malformed. It has no door: the
+lines are computed, never typed, by the loop kit's `loop_witness.py acceptance` until an executor
+writes it, and a hand-typed record reads malformed wherever it lacks them.
+
+**Transition records.** A build's stage move is a `transition` record named
+`<date>-build-<anchor id>-transition-<n>.md` in the build's `build/` folder, the anchor the lowest unit
+id a spec H1 under the build defines, `<n>` following the move order. Its fields are
+`- **<Key>:** <value>` bullets, one line each: Build, From and To (one state word each), Item (the exit
+item's tag) and Sha (eight to forty hex digits, the witness commit), all required, then any extension
+field the move carries, its name capitalised (`Stand-in`). It has no door: the loop kit's
+`loop_transition.py record` writes it from the move, beside the move's `Gov-Transition` trailer, and
+its `check` holds the record to that trailer field by field. A move made before the build's first spec
+writes no record; the next move after it back-fills one per earlier trailer.
+
+**Recommendation records.** A stage exit's review recommendation is a `recommendation` record named
+`<date>-build-<anchor id>-recommendation-<n>.md` in the build's `build/` folder, the anchor the lowest unit
+id of the build README's generated units region, `<n>` following the order written, so a stage scored
+twice keeps both. Its fields are `- **<Key>:** <value>` bullets, one line each: Stage, Source and Role (one
+word each), Score (`review` · `no-review` · `unarmed` · `none`), Binds (`yes` · `no`), Reason and
+Caused-by, all required, and exactly one of Signals and Answers. A SCORE record carries Signals, the
+signals that held or `none`, and Role `command`; a REASON record carries Answers, the stem of the score
+record it answers, and the answering role. Write it through the door, `build_records.py new
+recommendation --build <slug> --unit <id> --stage <stage> --score <score> --source <source> --binds
+yes|no --reason <text> --role <role> [--signals <text>] [--answers <stem>]`, which refuses a value outside
+those shapes and an Answers naming no recommendation record of the build. The unattended driver's
+`--recommend` calls it; the newest score record of a stage and the reason answering it are the pair
+that decides.
+
+## Record kinds — the registry's view
+
+Every record kind is declared once, as a `[[record-kind]]` row of `tools/memory-tree/record-kinds.toml`; the
+table below is GENERATED from it by `python tools/memory-tree/record_kinds.py --write`, and the `record-kinds`
+leg reds it when it differs by one byte. A kind joins through `record_kinds.py new`, never by an edit here.
+The `Purpose` cell is the row's declared purpose, `—` while it is pending on an owner ask or a ledger.
+
+<!-- gen:record-kinds -->
+
+59 kinds · 29 purposes pending
+
+| Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
+|---|---|---|---|---|---|---|---|
+| `spec` | `record.spec` | `memory/builds/*/spec/*.md` | `gov_record.py new spec` | `gov-architect`, `gov-builder`, `gov-reviewer`, `gov-skeptic`, `gov-spec-writer`, `gov-synthesizer`, `gov-tester` | `gov-architect`, `gov-planner`, `gov-spec-writer` | `memory hygiene` | its writer is `design.unit-spec`; the spec redesigned as a structured, tagged contract |
+| `build-readme` | `record.build-readme` | `memory/builds/*/README.md` | `gov_record.py new build-readme` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the build README's declared front-matter schema, with unknown keys refused; writer item not named |
+| `spec-audit` | `record.spec-audit` | `memory/builds/*/reviews/*.md` | `tier2-review.js` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | — |
+| `diff-review` | `record.diff-review` | `memory/builds/*/reviews/*.md` | `tier2-review.js` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | — |
+| `log` | `record.log` | `memory/builds/*/prompts/*.md` | `gov_record.py new log` | `gov-architect`, `gov-builder`, `gov-orienter`, `gov-planner`, `gov-researcher`, `gov-reviewer`, `gov-session`, `gov-spec-writer` | `gov-architect`, `gov-planner` | `memory hygiene` | the journal grammar moved into the core; writer item not named |
+| `research` | `record.research` | `memory/builds/*/build/*.md` | `gov_record.py new research` | — | `gov-architect`, `gov-planner` | `memory hygiene` | — |
+| `run-record` | `record.run-record` | `memory/builds/*/build/*-runlog-*.md` | `runlog.py record --write` | — | `gov-architect`, `gov-planner` | `runlog record schema` | observability's journal reader writes it when the journal shows a run closed, as `observability.run-record` says |
+| `backlog-row` | `record.backlog-row` | `memory/backlog/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the ask register's row store; the memory contract declares it; writer item not named |
+| `design-record` | `record.design-record` | `memory/builds/*/build/*-architecture-v*.md` | `gov_record.py new design-record` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a core memory kind with no writer item; the memory contract declares it |
+| `dossier` | `record.dossier` | `memory/map/features/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `codebase-map gate coverage` | dossiers anchored to symbol keys; its writer, where the map is installed, is `build.unit-pass`, the claiming dossier's |
+| `deviation` | `record.deviation` | `memory/builds/*/build/*-build-*-deviation-*.md` | `gov_record.py new deviation` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the record kept in its departing build's `build/` folder, read by the deviation join, the as-built view |
+| `exception` | `record.exception` | `memory/builds/*/build/*-build-*-exception-*.md` | `build_records.py new exception` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the exception register, kept in the building build's `build/` folder as a deviation record is; writer item not named |
+| `override` | `record.override` | `memory/builds/*/build/*-build-*-override-*.md` | `build_records.py new override` | — | `gov-architect`, `gov-planner` | `memory hygiene` | `charter.override` and its record, under the precedence and override rule, the record kept in the building build's |
+| `change` | `record.change` | `memory/builds/*/build/*-build-*-change-*.md` | `build_records.py new change` | — | `gov-architect`, `gov-planner` | `memory hygiene` | — |
+| `red-fix` | `record.red-fix` | `memory/builds/*/build/*-build-*-red-fix-*.md` | `build_records.py new red-fix` | — | `gov-architect`, `gov-planner` | `memory hygiene` | — |
+| `disposition` | `record.disposition` | `memory/builds/*/build/*-build-*-disposition-*.md` | `build_records.py new disposition` | — | `gov-architect`, `gov-planner`, `item.entry.place-owner`, `item.build.ratify` | `memory hygiene` | the owner's disposition record, written by whichever channel carried it: the mailbox, a terminal command or a prompt. |
+| `acceptance` | `record.acceptance` | `memory/builds/*/build/*-build-*-acceptance-*.md` | `loop_witness.py acceptance` | — | `gov-architect`, `gov-planner`, `item.build.acceptance` | `memory hygiene` | its writer is `build.acceptance`; dDeclaredLoop builds the witnesses computed rather than typed, the acceptance re-run |
+| `transition` | `record.transition` | `memory/builds/*/build/*-build-*-transition-*.md` | `loop_transition.py record` | — | `gov-architect`, `gov-planner`, `item.plan.exit`, `item.design.exit`, `item.build.exit`, `item.test.exit`, `item.deploy.close` | `memory hygiene` | the transition record three ways; every step's exit item writes it: `plan.exit`, `design.exit`, `build.exit` |
+| `recommendation` | `record.recommendation` | `memory/builds/*/build/*-build-*-recommendation-*.md` | `build_records.py new recommendation` | — | `gov-architect`, `gov-planner`, `item.plan.recommend`, `item.design.recommend`, `item.build.recommend`, `item.test.recommend`, `item.deploy.recommend` | `memory hygiene` | every `*.recommend` item writes it; the stage-exit recommendation is one mechanism, dDeclaredLoop's (AF-1) |
+| `widen` | `record.widen` | `memory/builds/*/build/*-build-*-widen-*.md` | `ratchet.py widen` | — | `gov-architect`, `gov-planner` | `memory hygiene` | — |
+| `leg-tail` | `record.leg-tail` | `memory/builds/*/build/*-build-*-leg-tail-*.md` | `keep_tails.py` | — | `gov-architect`, `gov-planner` | `memory hygiene` | — |
+| `flake` | `record.flake` | `memory/builds/*/build/*-build-*-flake-*.md` | `verdict_flow.py flakes` | — | `gov-architect`, `gov-planner`, `item.test.flakes` | `memory hygiene` | its writer is `test.flakes`; flake quarantine |
+| `gate-health` | `record.gate-health` | `memory/builds/*/build/*-build-*-gate-health-*.md` | `drift_report.py --gate-health --write` | — | `gov-architect`, `gov-planner` | `memory hygiene` | — |
+| `card` | `record.card` | `memory/builds/*/build/*-build-*-card-*.md` | `manifest-check.sh --card --follow` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the build's orientation card at level 1, its stores and snapshot; its writer is `entry.orient`, which composes it |
+| `probe-trigger` | `record.probe-trigger` | `memory/builds/*/build/*-build-*-probe-trigger-*.md` | `probe.py trigger` | — | `gov-architect`, `gov-planner`, `item.probe.trigger` | `memory hygiene` | its writer is `probe.trigger`: why the probe opened, keyed by the boundary or the raising return, or by content for a |
+| `probe` | `record.probe` | `memory/builds/*/build/*-build-*-probe-*.md` | `probe.py pin` | — | `gov-architect`, `gov-planner`, `item.probe.pin`, `item.probe.run`, `item.probe.judge`, `item.probe.return` | `memory hygiene` | its writer is `probe.return`: one record per probe, its kind a verification, a reproduction or an experiment, an |
+| `mailbox-message` | `record.mailbox-message` | `memory/builds/*/build/*-build-*-mailbox-message-*.md` | `loop_transition.py record` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one mailbox message a build's transition disposed, its fields and its body in one fenced block |
+| `view` | `record.view` | `memory/LIVE.md`, `memory/ledger/*.md`, `memory/map/generated/*` | `gen_build_index.py --write` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a generated view: LIVE.md, the ledger, the ask views; re-rendered, never merged (the away pass); writer item not named |
+| `registry` | `record.registry` | `memory/project/*.txt`, `memory/project/*.toml` | `hand` | — | `gov-architect`, `gov-planner` | `ratchet (never gains)` | a gate's row registry under `memory/project/`, written by its gate's pin emitter (the away pass); writer item not named |
+| `archive` | `record.archive` | `memory/archive/**` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a rotated record under `memory/archive/`, written by rotation (the away pass); writer item not named |
+| `instrument` | `record.instrument` | `memory/builds/*/build/*.py`, `memory/builds/*/build/*.sh`, `memory/builds/*/build/*.js`, `memory/builds/*/build/*.json`, `memory/builds/*/build/*.tsv`, `memory/builds/*/build/*.txt`, `memory/builds/*/build/*.svg`, `memory/builds/*/build/*.html`, `memory/builds/*/build/*.log`, `memory/builds/*/build/*.out` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a script, table or drawing kept beside the record it serves (the away pass); writer item not named: the session that |
+| `witness` | `record.witness` | `refs/gov/**` | `gov-ref.sh` | — | — | `record-kinds` | a declared pocket outside the tree, such as a transcript, a Codex rollout, the auto-memory, the live inbox or a |
+| `claim` | `record.claim` | `refs/gov/claims/**` | `gov-claim.sh` | — | — | `build-index selftest` | the claim ref on the remote and the ask-family counter ref (`gap-mem-13`); `entry.claim` writes the claim |
+| `orientation-cards` | `record.orientation-cards` | `<git-common-dir>/orientation/*` | `manifest-check.sh --card` | `gov-architect`, `gov-builder`, `gov-planner`, `gov-reuse-scout`, `gov-session`, `gov-spec-writer` | — | `record-kinds` | — |
+| `unattended-sidecars` | `record.unattended-sidecars` | `<git-common-dir>/unattended/*`, `<git-common-dir>/unattended-landed` | `unattended.sh` | — | — | `record-kinds` | — |
+| `runlog-journal` | `record.runlog-journal` | `<git-common-dir>/runlog/*`, `<git-common-dir>/runlog-stamp-*` | `runlog.py` | — | — | `record-kinds` | — |
+| `drift-history` | `record.drift-history` | `<git-common-dir>/drift-history.tsv` | `drift_report.py` | — | — | `record-kinds` | — |
+| `gate-ledger` | `record.gate-ledger` | `<git-common-dir>/gate-*`, `<git-common-dir>/pre-push-*`, `<git-common-dir>/selftest-baseline` | `run-gates.sh` | — | — | `record-kinds` | — |
+| `history-verdicts` | `record.history-verdicts` | `<git-common-dir>/history-verdicts/*` | `history_store.py` | — | — | `record-kinds` | — |
+| `health-logs` | `record.health-logs` | `<git-common-dir>/health.log`, `<git-common-dir>/procmon-stamp` | `health-log.sh` | — | — | `record-kinds` | — |
+| `hook-state` | `record.hook-state` | `<git-common-dir>/agent-cap/*` | `scratch-guard.js` | — | — | `record-kinds` | — |
+| `reuse-lookups` | `record.reuse-lookups` | `<git-common-dir>/codebase-map/*` | `reuse_lookup.py` | — | — | `record-kinds` | — |
+| `recall-cache` | `record.recall-cache` | `<git-common-dir>/recall/*` | `query.py` | — | — | `record-kinds` | — |
+| `review-lenses` | `record.review-lenses` | `<git-common-dir>/review-lenses/*` | `tier2-review.js` | — | — | `record-kinds` | — |
+| `transition-cache` | `record.transition-cache` | `<git-common-dir>/transition-audit-cache` | `transition_audit.py` | — | — | `record-kinds` | — |
+| `recovery-manifests` | `record.recovery-manifests` | `<git-common-dir>/recovery-manifests/*` | `branch_reconcile.py` | — | — | `record-kinds` | — |
+| `gov-index` | `record.gov-index` | `<git-common-dir>/gov/*` | `tag_index.py` | — | — | `record-kinds` | — |
+| `gov-feed` | `record.gov-feed` | `<git-common-dir>/gov-feed.*`, `<git-common-dir>/gov-last-fetch` | `gov-feed.sh` | — | — | `record-kinds` | — |
+| `handoff-calls` | `record.handoff-calls` | `<git-common-dir>/handoff-calls/*` | `handoff.py` | — | — | `record-kinds` | — |
+| `index-render-stamp` | `record.index-render-stamp` | `<git-common-dir>/gen-build-index-render-stamp` | `gen_build_index.py` | — | — | `record-kinds` | — |
+| `git-client-state` | `record.git-client-state` | `<git-common-dir>/sourcetreeconfig.json` | `hand` | — | — | `record-kinds` | — |
+| `stream-plan` | `record.stream-plan` | `memory/builds/*/build/*-stream-plan-*.md` | `hand` | — | `gov-architect`, `gov-planner` | `record-kinds` | a build's units grouped into ordered streams, written by dIndexedDesign's planner, read by dWellOiledMachine's pick |
+| `ask` | `record.ask` | `memory/builds/*/BACKLOG.md` | `gov_record.py new ask` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the ask kind's acceptance at filing; its writers are the items that file asks, each filing stating its acceptance |
+| `shape-run` | `record.shape-run` | `memory/builds/*/build/*-build-*-shape-run-*.md` | `gov_record.py new shape-run` | — | `gov-architect`, `gov-planner` | `shape-run records (each record equals its review line)` | one review exit's review-shape line as typed fields, compared back to that line by shape_run.py |
+| `code` | `record.code` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/playbook/code_record.py` | — | — | `code record` | what a tree's code defines, calls, invokes and registers, derived per blob and cached by tree hash |
+| `request-records` | `record.request-records` | `<git-common-dir>/requests/*` | `request.py` | — | — | `record-kinds` | — |
+| `session-registry` | `record.session-registry` | `<git-common-dir>/procmon/*` | `tether.py` | — | — | `record-kinds` | — |
+| `lander-marker` | `record.lander-marker` | `<git-common-dir>/push-main-active` | `push-main.sh` | — | — | `record-kinds` | — |
+| `return-check` | `record.return-check` | `<git-common-dir>/return-check/*` | `return-check.sh` | — | — | `record-kinds` | the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries |
+
+<!-- /gen:record-kinds -->
+
 ## Acceptance ledger — how a built unit evidences its criteria
 
-Inside a record whose `**Serves:**` kind is `journal`, which is already defined as evidence of what
-was built. Two further arms once the SPEC's filename date reaches `LEDGER_LABEL_CUTOFF` and
+Inside a record whose `**Serves:**` kind is `log`, which is already defined as evidence of what
+was built, or its read-only alias `journal`, graded alike. Two further arms once the SPEC's filename
+date reaches `LEDGER_LABEL_CUTOFF` and
 `LEDGER_TOKEN_CUTOFF`: an answer whose criterion label the spec does not number is a finding, and an
 answer must share a backticked token with the criterion it answers, case-folded and either way round.
 Both are branches of the same check, so a blank `ACCEPTANCE_LEDGER_CUTOFF` disarms them too. One `**Evidences:**` line per unit, and one line per criterion beneath it:
@@ -756,9 +943,23 @@ Both are branches of the same check, so a blank `ACCEPTANCE_LEDGER_CUTOFF` disar
 - The gate reads SHAPE and COVERAGE only. It asserts every criterion a closed spec numbers has a line
   in one of the two forms; it does NOT assert the token names anything real, that the observation was
   actually made, or that an amendment was justified. Its header says so.
-- Under `--staged` it grades the closed units a staged spec or a staged journal record names,
+- Under `--staged` it grades the closed units a staged spec or a staged log record names,
   against the records of their own build folders. A record in another build that evidences one of
   them is read only by the full run.
+
+**The seen-red line** (TOOL-dWitnessedBar-7) records a gate seen red, one line per arm the main loop
+observed red on its staged break and green once restored, under the `**Evidences:**` block of the
+unit that adds or changes the gate:
+
+```
+- seen-red — `<leg name>` — red `<sha>` — green `<sha>` — <the staged break>
+```
+
+The leg is its manifest `name`, each SHA 8 to 40 lowercase hex, the break one line of prose; `red` is
+the commit the break was staged over, `green` the one the arm read green at once restored. It is no
+answer to a criterion and no third form: it closes the answer above it, so check 23 joins none of its
+tokens to that answer's. `seen_red.py --build <slug>` reads it back, one line per gate the build adds
+or changes, and refuses a line opening `- seen-red` in any other shape.
 
 ## The harness meta-gate
 
@@ -857,8 +1058,8 @@ names the base and how many there were:
 
 If the codebase-map kit is adopted with its `MAP_ROOT` a DIRECT child of this tree (e.g.
 `<MEMORY_ROOT>/map`), that subtree is sanctioned automatically (the scripts read
-`.codebase-map.conf`): allowed entries are `README.md`, `FOUNDATION.md`, `baseline.toml`,
-`affordance-exempt.toml` (the codebase-map kit renders it; a gate that did not sanction it reds a
+`.codebase-map.conf`): allowed entries are `README.md`, `FOUNDATION.md`, `baseline.txt`,
+`affordance-exempt.txt` (the codebase-map kit renders it; a gate that did not sanction it reds a
 freshly-adopted map),
 `features/`, `generated/`; `README.md`,
 `FOUNDATION.md` and `features/*.md` carry check 6's size caps but are entry-budget exempt (check 7) —

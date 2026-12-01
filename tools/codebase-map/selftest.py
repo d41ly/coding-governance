@@ -290,14 +290,16 @@ def test_gate_template_finds_the_kit(tmp: Path):
         (root / ".git").mkdir(exist_ok=True)
         if kit is not None:
             kit.mkdir(parents=True, exist_ok=True)
-            # stubs: _kit_dir only tests for map_lib.py, but the template imports both at module
-            # level once it has found the dir, so both must exist for exec_module to complete.
+            # stubs: _kit_dir only tests for map_lib.py, but the template imports map_lib,
+            # map_extractors and coverage_join at module level once it has found the dir, so all
+            # three must exist for exec_module to complete.
             (kit / "map_lib.py").write_text(
                 "import re\nDEFAULT_DECISION_ID_RE = re.compile(r'.')\n", encoding="utf-8"
             )
             (kit / "map_extractors.py").write_text(
                 "def inventory_ids():\n    return ()\n", encoding="utf-8"
             )
+            (kit / "coverage_join.py").write_text("", encoding="utf-8")
         gate_dir.mkdir(parents=True, exist_ok=True)
         (gate_dir / "test_codebase_map.py").write_text(template, encoding="utf-8")
         driver = root / "drive.py"
@@ -445,7 +447,8 @@ def test_remedy_paths_are_real(tmp: Path):
     kit = repo / PFX / KIT_NAME
     kit.parent.mkdir(parents=True)
     shutil.copytree(Path(os.path.abspath(__file__)).parent, kit)
-    (repo / ".git").mkdir()
+    shutil.copytree(m.MEMORY_TREE_DIR, kit.parent / Path(m.MEMORY_TREE_DIR).name,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     # H2: the conf carries the EXAMPLE's stale MAP_DIFF_CMD, which is what the documented adoption
     # path leaves behind (`cp` the example, THEN run the adopter — so the adopter's create-branch
     # stamp never fires). A truthy-but-dead value must not beat the prefix-correct fallback.
@@ -462,6 +465,15 @@ def test_remedy_paths_are_real(tmp: Path):
         "def all_inventories():\n    return {'mods': m.module_inventory(m.repo_root() / 'src', 'mods')}\n",
         encoding="utf-8",
     )
+    # --scaffold seeds the baseline at HEAD's sha (3a7a51471), so the fixture is a real repository
+    # holding one commit, never a bare .git dir git reads straight past.
+    genv = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+                GIT_CONFIG_NOSYSTEM="1", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
+                GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+    for a in (("init", "-q"), ("add", "-A"), ("commit", "-qm", "e2e fixture", "--no-verify")):
+        g = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=genv)
+        assert g.returncode == 0, f"git {' '.join(a)}: {g.stderr.strip()[:200]}"
 
     def run(*args: str) -> subprocess.CompletedProcess:
         # cwd = the repo root, and NO CODEBASE_MAP_ROOT: the resolver must do the work here.
@@ -473,6 +485,7 @@ def test_remedy_paths_are_real(tmp: Path):
 
     got = run(f"{PFX}{KIT_NAME}/gen_map.py", "--scaffold")
     assert got.returncode == 0, got.stdout + got.stderr
+
 
     # S4 of TOOL-aRepatriatedFork-25: the legacy constant a pre-1.1 GATE_FILE reads names THIS
     # install's generator, so an old gate at a prefix prints a command that exists.
@@ -521,6 +534,39 @@ def test_remedy_paths_are_real(tmp: Path):
     assert f"{PFX}{KIT_NAME}/gen_map.py" in inv, inv[:400]
 
 
+def test_gen_map_declared_python(tmp: Path):
+    """TOOL-dHomeGraded-3 AC1: `GEN_MAP_PYTHON` hands the run to the command it names, with the run's
+    own arguments; a run that already carries GEN_MAP_REEXEC, or a conf with no key, maps in place."""
+    import gen_map as gm
+    root = tmp / "declared"
+    root.mkdir()
+    exe = sys.executable.replace(chr(92), "/")
+    # exits 7 only when the handed argument list ends in `--check`, whose last letter is k (chr 107)
+    (root / m.CONF_NAME).write_text(
+        f"GEN_MAP_PYTHON=\"{exe} -c 'import sys; sys.exit(7 if sys.argv[-1].endswith(chr(107)) else 3)'\"\n",
+        encoding="utf-8")
+    saved_env = {k: os.environ.get(k) for k in ("CODEBASE_MAP_ROOT", gm.REEXEC_MARK)}
+    saved_argv = sys.argv
+    try:
+        os.environ["CODEBASE_MAP_ROOT"] = str(root)
+        os.environ.pop(gm.REEXEC_MARK, None)
+        sys.argv = ["gen_map.py", "--check"]
+        got = gm.run_declared_python()
+        assert got == 7, f"GEN_MAP_PYTHON was not handed the run with its arguments: {got!r}"
+        os.environ[gm.REEXEC_MARK] = "1"
+        assert gm.run_declared_python() is None, "a handed-off run handed off again"
+        os.environ.pop(gm.REEXEC_MARK, None)
+        (root / m.CONF_NAME).write_text("MAP_ROOT=memory/map\n", encoding="utf-8")
+        assert gm.run_declared_python() is None, "a conf with no GEN_MAP_PYTHON handed the run off"
+    finally:
+        sys.argv = saved_argv
+        for k, v in saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
 def test_coverage_directions():
     cov = cj.compute_coverage(INV, {"x": claims(flags=("a_flag",))}, EMPTY_BASE)
     assert cov.unclaimed == {"flags": ["b_flag"], "routes": ["api/x/route.ts"]}
@@ -557,6 +603,14 @@ def test_parse_contract():
     expect_maperror(DOSSIER.replace("src/x/**", "src\\\\x"), "forward-slash")
 
 
+def test_stage_key():
+    """TOOL-dDeclaredLoop-4 AC7: the optional top-level `stage` is carried as a list, refused as a string."""
+    assert m.parse_dossier(DOSSIER, IDS, source="t").stage is None
+    d = m.parse_dossier(DOSSIER.replace("[claims]", 'stage = ["step.build"]\n\n[claims]'), IDS, source="t")
+    assert d.stage == ("step.build",), d.stage
+    expect_maperror(DOSSIER.replace("[claims]", 'stage = "step.build"\n\n[claims]'), "stage must be a list")
+
+
 def test_attribution():
     d = m.parse_dossier(DOSSIER, IDS, source="t")
     f = m.parse_dossier(
@@ -579,7 +633,7 @@ def test_attribution():
 
 
 def test_renders_round_trip_and_determinism():
-    text = m.render_baseline({"flags": ["b", "a"]}, IDS)
+    text = m.render_baseline({"flags": ["b", "a"]}, IDS, "abcdef12")
     parsed = m.parse_baseline(text, IDS)
     assert parsed["flags"] == ("a", "b") and parsed["routes"] == ()
     owners = {"x": claims(flags=("a_flag",)), "y": claims(flags=("b_flag",))}
@@ -923,18 +977,22 @@ def test_affordance_graced_presence(tmp: Path):
     map_dir = tmp / "memory" / "map"
     map_dir.mkdir(parents=True)
     assert m.load_affordance_exempt(tmp) == frozenset()  # absent file = no grace (fresh-repo default)
-    rendered = m.render_affordance_exempt(["b", "a", "a"])  # unsorted + dup
-    (map_dir / "affordance-exempt.toml").write_text(rendered, encoding="utf-8")
+    rendered = m.render_affordance_exempt(["b", "a", "a"], "abcdef12")  # unsorted + dup
+    (map_dir / m.AFFORDANCE_FILE).write_text(rendered, encoding="utf-8")
     assert m.load_affordance_exempt(tmp) == frozenset({"a", "b"})
-    assert rendered.endswith("\n") and rendered.index('"a"') < rendered.index('"b"')  # sorted, deduped
+    assert rendered.endswith("\n") and rendered.index("\na\t") < rendered.index("\nb\t")  # sorted, deduped
+    # TOOL-dWitnessedBar-16: a list graced to nothing is its header and the factory's unarmed line,
+    # which reads as no grace, never as an armed empty home.
+    (map_dir / m.AFFORDANCE_FILE).write_text(m.render_affordance_exempt([], "abcdef12"), encoding="utf-8")
+    assert m.load_affordance_exempt(tmp) == frozenset()
+    assert "# unarmed · dead probe · abcdef12" in m.render_affordance_exempt([], "abcdef12")
     for bad, needle in [
-        ("exempt = \"x\"\n", "exempt"),        # not a list
-        ("exempt = [1]\n", "exempt"),          # non-string element
-        ("exempt = [\"\"]\n", "exempt"),       # empty string
-        ("other = []\n", "exempt"),            # unknown key / no exempt
-        ("exempt = [\n", "toml parse error"),  # malformed toml
+        ("a\n", "not the key's fields"),                                          # no count, sha or disposition
+        ("a\tx\tabcdef12\tseeded\n", "the count is not a positive integer"),      # a count that is no count
+        ("a\t1\tabcdef12\tseeded\na\t1\tabcdef12\tseeded\n", "declared twice"),  # one dossier twice
+        ("exempt = [\"a\"]\n", "not the key's fields"),                          # the old TOML grammar
     ]:
-        (map_dir / "affordance-exempt.toml").write_text(bad, encoding="utf-8")
+        (map_dir / m.AFFORDANCE_FILE).write_text(bad, encoding="utf-8")
         try:
             m.load_affordance_exempt(tmp)
             raise AssertionError(f"load accepted a malformed exempt file (expected {needle!r})")
@@ -1522,6 +1580,195 @@ def test_dossier_staleness_from_git(tmp: Path):
         "a whole history touching no claimed path is not a clean all-fresh answer"
 
 
+def test_anchored_dossier_staleness(tmp: Path):
+    """TOOL-dTotalRecall-8 S12: a dossier anchoring `a.py::f` is stale when f's body changes and fresh when
+    another definition of the same file does, over a REAL git fixture; a key HEAD does not define answers
+    None, which `main` turns into exit 1. Staged red by reading anchors at path granularity: the change
+    beside f then stales it. A second claimed file, `b.py`, no anchor names, stales it by ancestry
+    (TOOL-dTotalRecall-125 S3), staged red by grading the whole dossier by the hashes."""
+    import os
+    import subprocess
+
+    import map_diff as md
+
+    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+               GIT_CONFIG_NOSYSTEM="1")
+
+    def run_git(*a):
+        r = subprocess.run(["git", "-C", str(tmp), *a], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=env)
+        assert r.returncode == 0, f"git {' '.join(a)} failed: {r.stderr.strip()[:200]}"
+        return r.stdout.strip()
+
+    def write_commit(rel, text):
+        (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp / rel).write_text(text, encoding="utf-8", newline="\n")
+        run_git("add", "-A")
+        run_git("commit", "-qm", rel)
+        return run_git("rev-parse", "HEAD")
+
+    run_git("init", "--template=", "-q")
+    run_git("config", "user.email", "t@t")
+    run_git("config", "user.name", "t")
+    run_git("config", "commit.gpgsign", "false")
+    body = "def f():\n    return {}\n\n\ndef g():\n    return {}\n"
+    write_commit("a.py", body.format(1, 1))
+    refreshed = write_commit("map/features/x.md", "x\n")
+    text = DOSSIER.replace('globs = ["src/x/**"]', 'globs = ["a.py", "b.py"]\nsymbols = ["a.py::f"]')
+    f = m.parse_dossier(DOSSIER.replace('feature = "x"', 'feature = "foundation"'), IDS, source="f")
+
+    def measure(dossier_text=text):
+        tree = m.MapTree(foundation=f, dossiers=(m.parse_dossier(dossier_text, IDS, source="t"),),
+                         baseline=EMPTY_BASE)
+        commits, scope = md.read_commit_paths(tmp, None)
+        anchors = md.read_anchor_hashes(tmp, commits, tree, "map")
+        return m.measure_dossier_staleness(commits, tree, "map", scope=scope, anchors=anchors)[0], anchors
+
+    row, anchors = measure()
+    assert not row["stale"] and list(anchors) == ["x"], (row, anchors)
+    write_commit("a.py", body.format(1, 2))
+    row, _ = measure()
+    assert row["refreshed"] == refreshed and row["behind"] == 1 and not row["stale"], f"g alone moved: {row}"
+    plain, _ = measure(text.replace('\nsymbols = ["a.py::f"]', ""))
+    assert plain["stale"], f"an unanchored dossier still reads at path granularity: {plain}"
+    # TOOL-dTotalRecall-125 S3: the anchors grade a.py alone, so a second claimed file's move stales it by ancestry
+    write_commit("b.py", "x = 1\n")
+    row, _ = measure()
+    assert row["behind"] == 2 and row["stale"], f"b.py moved and the anchored dossier read fresh: {row}"
+    write_commit("a.py", body.format(2, 2))
+    assert measure()[0]["stale"], "f's body moved and the anchored dossier read fresh"
+    _row, gone = measure(text.replace("a.py::f", "a.py::gone"))
+    assert gone["x"][0] == {"a.py::gone": None}, gone
+    expect_maperror(text.replace("a.py::f", "a.py"), "paths.symbols")
+
+
+def test_anchor_reads_the_index_mid_merge(tmp: Path):
+    """TOOL-aIndexedAnchor-1 S3: mid-merge, the working-tree dossier anchors `a.py::h`, which the merged-in side
+    defines and the branch's old tip does not; `read_unheld_anchors` resolves it at the index and answers [].
+    A staged rename of h answers the row, before and after the merge commit. Staged red by passing
+    `head="HEAD"`: step 4 then names `x: a.py::h`."""
+    import subprocess
+
+    import map_diff as md
+
+    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+               GIT_CONFIG_NOSYSTEM="1")
+
+    def run_git(*a):
+        r = subprocess.run(["git", "-C", str(tmp), *a], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=env)
+        assert r.returncode == 0, f"git {' '.join(a)} failed: {r.stderr.strip()[:200]}"
+        return r.stdout.strip()
+
+    def write(rel, text):
+        (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp / rel).write_text(text, encoding="utf-8", newline="\n")
+        run_git("add", "-A")
+
+    def write_commit(files):
+        for rel, text in files.items():
+            write(rel, text)
+        run_git("commit", "-qm", "fixture")
+        return run_git("rev-parse", "HEAD")
+
+    def render_dossier(keys):
+        return DOSSIER.replace('globs = ["src/x/**"]', f'globs = ["a.py"]\nsymbols = {json.dumps(keys)}')
+
+    run_git("init", "--template=", "-q")
+    run_git("config", "user.email", "t@t")
+    run_git("config", "user.name", "t")
+    run_git("config", "commit.gpgsign", "false")
+    f_def, h_def = "def f():\n    return 1\n", "\n\ndef h():\n    return 2\n"
+    base = write_commit({"a.py": f_def, "map/features/x.md": render_dossier(["a.py::f"])})
+    run_git("checkout", "-qb", "side")
+    write_commit({"a.py": f_def + h_def, "map/features/x.md": render_dossier(["a.py::f", "a.py::h"])})
+    run_git("checkout", "-qb", "tip", base)
+    write_commit({"c.py": "x = 1\n"})
+    run_git("merge", "--no-ff", "--no-commit", "side")
+    foundation = m.parse_dossier(DOSSIER.replace('feature = "x"', 'feature = "foundation"'), IDS, source="f")
+
+    def read_unheld():
+        text = (tmp / "map/features/x.md").read_text(encoding="utf-8")
+        tree = m.MapTree(foundation=foundation, dossiers=(m.parse_dossier(text, IDS, source="t"),),
+                         baseline=EMPTY_BASE)
+        return md.read_unheld_anchors(tmp, tree, "map")
+
+    got = read_unheld()
+    assert got == [], f"an anchor the merge being committed defines read as unheld: {got}"
+    write("a.py", f_def + h_def.replace("def h(", "def h2("))
+    got = read_unheld()
+    assert got == ["x: a.py::h"], f"a staged rename that drops h read as held: {got}"
+    run_git("commit", "-q", "--no-edit")
+    got = read_unheld()
+    assert got == ["x: a.py::h"], f"a committed rename that drops h read as held: {got}"
+
+
+def test_unheld_anchor_exits_one(tmp: Path):
+    """TOOL-dTotalRecall-125 S8: `map_diff.py --stale-dossiers` over an adopted fixture root whose dossier anchors
+    `a.py::gone`, which HEAD does not define, exits 1 naming the key on stderr, and exits 0 once the key is
+    `a.py::f`. The dossiers carry the project layer's inventory ids, so `main` reaches the anchor read rather than
+    exiting 1 through a MapError. Staged red by deleting the unheld branch's `return 1`."""
+    import contextlib
+    import io
+    import subprocess
+    import sys as _sys
+
+    import map_diff as md
+    import map_extractors as ext
+
+    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+               GIT_CONFIG_NOSYSTEM="1")
+
+    def run_git(*a):
+        r = subprocess.run(["git", "-C", str(tmp), *a], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=env)
+        assert r.returncode == 0, f"git {' '.join(a)} failed: {r.stderr.strip()[:200]}"
+
+    def write_commit(files):
+        for rel, body in files.items():
+            (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / rel).write_text(body, encoding="utf-8", newline="\n")
+        run_git("add", "-A")
+        run_git("commit", "-qm", "fixture")
+
+    claims_block = "[claims]\n" + "".join(f"{inv} = []\n" for inv in ext.inventory_ids()) + "\n"
+    base = re.sub(r"\[claims\]\n.*?\n\n", lambda _m: claims_block, DOSSIER, flags=re.S)
+
+    def render_dossier(key):
+        return base.replace('globs = ["src/x/**"]', f'globs = ["a.py"]\nsymbols = ["{key}"]')
+
+    run_git("init", "--template=", "-q")
+    run_git("config", "user.email", "t@t")
+    run_git("config", "user.name", "t")
+    run_git("config", "commit.gpgsign", "false")
+    write_commit({m.CONF_NAME: "MAP_ROOT=map\n", "a.py": "def f():\n    return 1\n",
+                  "map/FOUNDATION.md": base.replace('feature = "x"', 'feature = "foundation"'),
+                  "map/features/x.md": render_dossier("a.py::gone")})
+
+    def run_main():
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = md.main()
+        return rc, err.getvalue()
+
+    saved_argv, saved_root = _sys.argv, os.environ.get("CODEBASE_MAP_ROOT")
+    os.environ["CODEBASE_MAP_ROOT"] = str(tmp)
+    _sys.argv = ["map_diff.py", "--stale-dossiers"]
+    try:
+        rc, err = run_main()
+        assert rc == 1, f"an unheld anchor exited {rc}, not 1: {err}"
+        assert "anchors a.py::gone, which HEAD does not define" in err, err
+        write_commit({"map/features/x.md": render_dossier("a.py::f")})
+        rc, err = run_main()
+        assert rc == 0, f"a held anchor exited {rc}, not 0: {err}"
+    finally:
+        _sys.argv = saved_argv
+        if saved_root is None:
+            os.environ.pop("CODEBASE_MAP_ROOT", None)
+        else:
+            os.environ["CODEBASE_MAP_ROOT"] = saved_root
+
+
 def test_record_roots_split_code_from_records(tmp: Path):
     """TOOL-aMendedFleet-86 S2-S4: RECORD_ROOTS partitions the digest's population, over a REAL git
     fixture because a root is live only when `git ls-files` names a path under it. One code file and
@@ -1579,20 +1826,22 @@ def test_baseline_additions_from_git(tmp: Path):
     run_git("add", "-A")
     run_git("commit", "-qm", "no map yet")
     bare = run_git("rev-parse", "HEAD")
-    baseline = tmp / "memory" / "map" / "baseline.toml"
+    # TOOL-dWitnessedBar-16 §8 F8: the baseline is a ledger population, its never-gains compare the
+    # factory's `compare_to_base` at the ladder's compare base, so the fixture registers it.
+    (tmp / "kit").mkdir()
+    (tmp / "kit" / "kit.toml").write_text(
+        'id = "fix"\n\n[[ledger]]\npopulation = "baseline"\nleg = "l"\nseed = []\nkey = "key"\n'
+        'fields = ["kind", "key"]\ndrain = "key"\ndirection = "shrink-only"\nhome = "memory/map/baseline.txt"\n',
+        encoding="utf-8")
+    baseline = tmp / "memory" / "map" / m.BASELINE_FILE
     baseline.parent.mkdir(parents=True)
-    baseline.write_text(m.render_baseline({"flags": ["a"]}, IDS), encoding="utf-8")
+    baseline.write_text(m.render_baseline({"flags": ["a"]}, IDS, "abcdef12"), encoding="utf-8")
     run_git("add", "-A")
     run_git("commit", "-qm", "seed the baseline")
     seeded = run_git("rev-parse", "HEAD")
-
-    same, note = cj.derive_baseline_additions(tmp, seeded, "memory/map/baseline.toml")
-    assert same == {} and "base carried 1 key(s), working carries 1" in note, (same, note)
-    baseline.write_text(m.render_baseline({"flags": ["a", "b"], "routes": ["r"]}, IDS), encoding="utf-8")
-    added, _ = cj.derive_baseline_additions(tmp, seeded, "memory/map/baseline.toml")
-    assert added == {"flags": ["b"], "routes": ["r"]}, f"an added key must be named: {added}"
-    none, why = cj.derive_baseline_additions(tmp, bare, "memory/map/baseline.toml")
-    assert none is None and "no memory/map/baseline.toml" in why, (none, why)
+    # A name no registration homes answers None and says so: the fixture registers baseline.txt alone.
+    nowhere, why = cj.derive_baseline_additions(tmp, seeded, "memory/map/unregistered.txt")
+    assert nowhere is None and "no [[ledger]] registration homes" in why, (nowhere, why)
     # TOOL-dLadderedRemote-2: the remote is the LADDER'S, not one called `origin`. The ambient
     # GOV_REMOTE and GOV_DEFAULT_BRANCH are cleared for these arms, so a node exporting either
     # cannot make one pass, and restored after.
@@ -1617,6 +1866,16 @@ def test_baseline_additions_from_git(tmp: Path):
         os.environ["GOV_REMOTE"] = "upstream"
         chosen, why = cj.resolve_compare_base(tmp)
         assert chosen == bare and "upstream/main" in why, (chosen, why)
+        # A compare base holding no baseline is NO comparison, never an empty one.
+        none, why = cj.derive_baseline_additions(tmp, bare, "memory/map/baseline.txt")
+        assert none is None and "no memory/map/baseline.txt" in why, (none, why)
+        run_git("update-ref", "refs/remotes/upstream/main", seeded)
+        same, note = cj.derive_baseline_additions(tmp, seeded, "memory/map/baseline.txt")
+        assert same == {} and note == "compared at upstream/main tip", (same, note)
+        baseline.write_text(m.render_baseline({"flags": ["a", "b"], "routes": ["r"]}, IDS, "abcdef12"),
+                            encoding="utf-8")
+        added, _ = cj.derive_baseline_additions(tmp, seeded, "memory/map/baseline.txt")
+        assert added == {"flags": ["b"], "routes": ["r"]}, f"an added key must be named: {added}"
     finally:
         os.environ.pop("GOV_REMOTE", None)
         os.environ.pop("GOV_DEFAULT_BRANCH", None)
@@ -1851,8 +2110,12 @@ def main() -> int:
         )
     failures += check_guarded("js definition probe ⊇ the lexicon's own set (TOOL-dClosedLexicon-12)",
                       test_js_probe_against_the_lexicon)
+    with tempfile.TemporaryDirectory() as td:
+        failures += check("gen_map hands its run to GEN_MAP_PYTHON (TOOL-dHomeGraded-3)",
+                          lambda: test_gen_map_declared_python(Path(td)))
     failures += check("coverage both directions + ratchet guards", test_coverage_directions)
     failures += check("dossier contract fails loud", test_parse_contract)
+    failures += check("the optional stage key: a list carried, a string refused (TOOL-dDeclaredLoop-4)", test_stage_key)
     failures += check("attribution: keyed > globs, posix, case-sensitive", test_attribution)
     failures += check("renders deterministic + keys-only + round-trip", test_renders_round_trip_and_determinism)
     failures += check("glob brackets fail loud; [[]-escape matches", test_glob_brackets_fail_loud_and_escape_works)
@@ -1931,6 +2194,9 @@ def main() -> int:
         failures += check("shell layer: public definitions only, untokenizable refuses (aMendedFleet-35)",
                           lambda: test_shell_layer_indexes_public_definitions_only(Path(td)))
     with tempfile.TemporaryDirectory() as td:
+        failures += check("shell layer: builds with no lexicon kit reachable (dTotalRecall-13 S5)",
+                          lambda: test_shell_layer_needs_no_lexicon_kit(Path(td)))
+    with tempfile.TemporaryDirectory() as td:
         failures += check("gate-coverage: an uncompared artifact fails (AC1)",
                           lambda: test_gate_coverage_fails_on_an_uncompared_artifact(Path(td)))
     with tempfile.TemporaryDirectory() as td:
@@ -1962,6 +2228,21 @@ def main() -> int:
         failures += check(
             "stale dossiers: ancestry, whole and by range, map-root excluded (aMendedFleet-37)",
             lambda: test_dossier_staleness_from_git(Path(td)),
+        )
+    with tempfile.TemporaryDirectory() as td:
+        failures += check(
+            "stale dossiers: an anchored dossier reads its definitions' hashes (dTotalRecall-8)",
+            lambda: test_anchored_dossier_staleness(Path(td)),
+        )
+    with tempfile.TemporaryDirectory() as td:
+        failures += check(
+            "stale dossiers: a merge in progress resolves its anchors at the index (aIndexedAnchor-1)",
+            lambda: test_anchor_reads_the_index_mid_merge(Path(td)),
+        )
+    with tempfile.TemporaryDirectory() as td:
+        failures += check(
+            "stale dossiers: an anchor HEAD does not define exits 1 naming it (dTotalRecall-125)",
+            lambda: test_unheld_anchor_exits_one(Path(td)),
         )
     with tempfile.TemporaryDirectory() as td:
         failures += check(
@@ -2411,6 +2692,41 @@ def test_shell_layer_indexes_public_definitions_only(tmp: Path):
         assert "bad/broken.sh" in str(exc), exc
     else:
         raise AssertionError("an untokenizable shell file was indexed as nothing, not refused")
+
+
+def test_shell_layer_needs_no_lexicon_kit(tmp: Path):
+    """TOOL-dTotalRecall-13 S5 — the `kit-sh` layer reads this kit's OWN `extract_code.py`, so it builds
+    in a tree holding no lexicon kit at all, the tree an adopter taking the map alone has.
+
+    A tool root carrying this kit and the memory-tree kit it requires, and nothing else, runs
+    `scan_shell_layer` in a CHILD over one fixture shell file: a child, because this process already
+    holds the lexicon kit beside this one, and an in-process call could reach it. The public
+    definition is the one row. Staged by restoring the `from lexicon import` line, under which the
+    child cannot import the tokenizer and prints no row.
+    """
+    import shutil
+    import subprocess
+
+    repo = tmp / "repo"
+    kit = repo / PFX / KIT_NAME
+    shutil.copytree(Path(os.path.abspath(__file__)).parent, kit,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(m.MEMORY_TREE_DIR, kit.parent / Path(m.MEMORY_TREE_DIR).name,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    assert sorted(p.name for p in kit.parent.iterdir()) == sorted([KIT_NAME, Path(m.MEMORY_TREE_DIR).name]),         "the fixture tool root holds a kit beyond this one and the memory tree"
+    (repo / ".git").mkdir()
+    (repo / m.CONF_NAME).write_text("MAP_ROOT=memory/map\n", encoding="utf-8")
+    (repo / "sh").mkdir()
+    (repo / "sh" / "lib.sh").write_text("build_thing() {\n  echo hi\n}\n", encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "CODEBASE_MAP_ROOT"}
+    got = subprocess.run(
+        [sys.executable, "-c",
+         "import sys; sys.path.insert(0, sys.argv[1]); import pathlib, map_extractors as mx; "
+         "r = pathlib.Path(sys.argv[2]); print(mx.scan_shell_layer('kit-sh', (r / 'sh',), root=r))",
+         str(kit), str(repo)],
+        cwd=str(repo), env=env, capture_output=True, text=True, encoding="utf-8")
+    want = str([{"id": "build_thing", "kind": "function", "file": "sh/lib.sh"}])
+    assert got.returncode == 0 and got.stdout.strip() == want, got.stdout + got.stderr
 
 
 # --- left-shifts from the closing diff review (dTracedLattice round 1) ----------------------------

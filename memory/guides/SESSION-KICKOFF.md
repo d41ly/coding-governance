@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-11-17T21:08:15+02:00 @ 9c0cd3362c93c451428f54888956abc2247ba620
+last-audit: 2026-12-01T01:49:19+02:00 @ 4d9c321c743eb95a436e119c453f15bfde294c2d
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 9c0cd3362c93c451428f54888956abc2247ba620
+last-body-change: b3e896d79fd1964956961000d8bb0169b65623a5
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -47,36 +47,7 @@ which restores it. The tier is §B's.
 One line per bullet (KICK-aDistilledCharter-1): a pointer or a trap, never a procedure. The detail
 lives where each bullet points.
 
-- A build of more than one pass runs on `memory/guides/BUILD-METHOD.md`; it is in `watch:`, so editing it re-audits this manifest.
-- A build may amend its own roster (BUILD-METHOD M2, M3) and must run delegated disjoint passes in parallel (M6); both invert a session's default.
-- Every session start writes an orientation card; a commit is refused until its READY line is appended, and only from a tree the card names (`tools/hooks/scratch-guard.js`).
-- A card's `## route` lands only when its build, unit specs and brief all resolve; a write under `ROUTED_PATHS` needs a route naming a buildable unit, and a pushed commit there names a specced one (`TOOL-aRoutedQuill-2`, `-3`).
-- The one exception is the red-fix lane: with `bar.inline-red-fixes` on and a leg recorded red at this branch's own head, the gate admits a product write with no route, and its commit carries a `Red-fix: <leg>` trailer and owes a `red-fix` record (`TOOL-aNimbleMend-8`, `-9`, `-10`, `-14`).
-- The card's READY anchor accepts both the bare and the `- ` list-item spelling (`TOOL-cMendedVintage-16`).
-- An attended code build runs through `/build` after kickoff's go: the role catalogue's workflows in stage order (`KICK-aOrientedCast-2`).
-- Layout: `main` lives in `C:/projects/coding-governance`; every unit's branch rides its own worktree under `.claude/worktrees/<branch-slug>/`, and `git worktree list` is the inventory.
-- Remote `origin`, default branch `main`; a push needs an explicit ask or the authorization `memory/guides/UNATTENDED-PROTOCOL.md` section 1 defines.
-- Governing docs: `AGENTS.md`, the template it renders from, and `memory/DECISIONS.md`; binding guides are `memory/guides/REVIEW-PROTOCOL.md` and the unattended protocol and verbs.
-- An unattended run is bound by directives the unattended Skill lists, waivable only by the owner at preflight; a discovery is adopted, not parked.
-- An unattended run declares a mode, which decides its authorization, its anchor and the directives that bind; the Skill's routing table is the list.
-- The idle-wake at most wakes an idle session (nine never fired in 30 h of pending background work, 2026-10-10); resuming a stalled run is the stop-guard's, the stall-recorder's and the resume tick's, from the lease, and the tick kills only what it launched, so a live STALE session is a `stale-live-pid` health line (protocol §5, `aSparedHolder`).
-- `GATE_BOUND` bounds every declared command and kills it on breach; nothing bounds an agent-launched process except `tools/process-monitor/`.
-- An adopter's bar holds a leg by `subject = "kit"` alone: govkit never emits `chunk`, so a shipped self-test declares it in its descriptor (`aBenchedProbe`).
-- A CLOSED Tier-2 unit owes an acceptance ledger in a `journal` record; the grammar is `memory/HYGIENE.md` "Acceptance ledger".
-- A live spec retiring a named thing owes a `**Readers:**` clause (hygiene check 25), and a CLOSED unit whose spec grades THIN blocks `build-complete`.
-- A live spec's leg line names every leg its files-touched trips: `python tools/check-spec-tokens.py --list` prints them before the spec is dated.
-- A chain spec binds its design clause on a `**Carries:**` or `**Derived:**` line, graded by the carries join of `tools/check-spec-tokens.py` from `SPEC_CARRIES_CUTOFF`; each chain build's README renders it as `gen:build-coverage`, and hygiene check 29 refuses an INPROGRESS spec while it is red (`TOOL-dTrueNorth-2`, `-3`).
-- Render and check a chain build's packet through `python tools/chain-packet.py --write <slug>` and `--check <slug>`: the packet instrument's own `main` and bytes, without its one git process per spec revision; `--parity <slug>` proves it at the instrument's cost (`TOOL-aBatchedPacket-1`).
-- A departure from the frozen design, or from a spec once its code has started, is a `deviation` record that `tools/memory-tree/deviation_join.py` joins at the commit and at the close; the grammar is `memory/HYGIENE.md` "Deviation records" (`TOOL-dTrueNorth-4`).
-- A `spec-audit` record pins the spec revision it read as `@rev-N` on its Serves line, and check 21's audit-pin arm refuses one that does not from `SPEC_AUDIT_PIN_CUTOFF` (`TOOL-dTrueNorth-5`).
-- The as-built view at `DESIGN_VIEW` is generated by `tools/memory-tree/asbuilt_view.py`: `gen_build_index.py --write` re-renders it in the commit that changes its inputs, check 9 grades its bytes and check 30 its verdicts (`TOOL-dTrueNorth-6`, `-8`).
-- A spec audit is owed only where the owner declares `spec-audit:` or `SPEC_AUDIT_DEFAULT`; a run never declares either, and kickoff asks.
-- Before working inside a kit, `git log origin/main --oneline -20 -- tools/<kit>/` shows whether another node is rewriting it.
-- A landing that edits a grader owns every red that grader prints at the tip (KF3): reproduce at R in a detached worktree, then fix or ABSORB it (`memory/guides/UNATTENDED-STOPS.md` §13; `dHomedResolver`).
-- `tools/unattended/check-unattended.sh` carries raw CR bytes in its awk regexes: edit it in binary mode (`memory/gotchas/text-mode-read-eats-a-bare-cr.md`).
-- The read-path byte budget is retired (`TOOL-dSpentCeiling-1`): check 6's per-class caps are the bound, and a sum is not re-added.
-- A live `RUN.md` is outside check 6 by class (`TOOL-cMendedVintage-13`); a retired one is capped.
-- This repository's policy values live in `.governance/policy.toml`, checked against `tools/policy/catalogue.toml`; the pre-commit guard refuses an agent's change to it but one raised measured-file cap with its record (`help/policy.md`).
+- The orientation facts are level-2 units the card prints under ## pockets; change one with tools/playbook/instructions_edit.py.
 
 ### Pointer map (load the row(s) the task touches)
 
@@ -90,21 +61,21 @@ lives where each bullet points.
 ### Gate commands (the merge bar)
 
 ```bash
-bash tools/run-gates/run-gates.sh    # runs all legs CONCURRENTLY at the gate-profiles.txt width or a lower `--calibrate-width` pick; the leg list is single-sourced from tools/gate-legs.json — read THAT for it, not this line
+bash tools/run-gates/run-gates.sh    # runs all legs CONCURRENTLY at the gate-profiles.txt width or a lower `--calibrate-width` pick; the leg list is single-sourced from tools/gate-legs.json, which `tools/run-gates/leg_factory.py --write` renders from the kit descriptors and govkit's registry — read THAT for it, not this line
 # Legs report in CHUNKS, each closing with a verdict line, so a red is readable before the run ends. A chunk whose every leg skipped reports skipped, never green.
 bash tools/run-gates/run-gates.sh --regen   # regenerate every declared generated output; a bar refuses while one is stale. TOOL-aPrimedIndex-2, -3
 GATE_JOBS=1 bash tools/run-gates/run-gates.sh   # the serial bar, same code path — the rollback for a suspected concurrency problem
 GATE_FULL=1 bash tools/run-gates/run-gates.sh   # ignore every leg GUARD and the docs mode (GATE_DOCS_BASE). .githooks/pre-push decides, and prints which it chose and why
-GATE_SELFTESTS=1 bash tools/run-gates/run-gates.sh   # also run EVERY self-test — `subject = kit` OR `chunk = selftests`, both held by default (owner ruling 2026-08-26). GATE_FULL does NOT unlock them. Only on the owner's typed opt-in, `slow suites:` in chat (help/slow-suites.md); the §B correction dated 2026-11-17 says so
+GATE_SELFTESTS=1 bash tools/run-gates/run-gates.sh   # also run EVERY self-test — `subject = kit` OR `chunk = selftests`, both held by default (owner ruling 2026-08-26). GATE_FULL does NOT unlock them. Only on the owner's typed opt-in, `slow suites:` in chat (help/slow-suites.md); the §B correction dated 2026-11-17 says so. A leg the selection record GATE_SELECTION names (`verdict_flow.py select`, by `quarantine` or `level`) stays held under it; `verdict.held` says when held legs run. TOOL-dWitnessedBar-5
 # Per profile row: a whole-RUN wall (GATE_WALL; a breach kills the legs, TOOL-aQuenchedHarness-1), and mempause holding dispatch while used memory is above it (TOOL-aGraftedHelix-7)
-GATE_ATTRIBUTE=<rev> bash tools/run-gates/run-gates.sh   # re-run each RED leg at <rev> and print whose red it is: OWN, INHERITED, MIXED, CONTENDED or DEAD PROBE. Report-only, the exit never moves; .githooks/pre-push exports the remote sha. TOOL-dDerivedDocket-23
+GATE_ATTRIBUTE=<rev> bash tools/run-gates/run-gates.sh   # re-run each RED leg at <rev> and print whose red it is: OWN, INHERITED, MIXED, CONTENDED or DEAD PROBE. The exit never moves; each red carries `blocks` under GATE_VERDICT_BLOCKS (verdict.blocks at R), and a red bar lands only when every red passes. TOOL-dDerivedDocket-23, TOOL-dWitnessedBar-3
 bash tools/run-gates/pass-legs.sh --base <rev>   # the declared FAST legs over one pass's diff, at the main loop after a unit pass's commit; `pass.fast-legs` off runs nothing; a role agent's hook refuses it. Its record is `gate-pass-legs.txt` in the git dir. TOOL-aNimbleMend-5, -7
 bash tools/run-gates/run-selftests.sh --serial  # the HELD population, only on the owner's typed opt-in, budget-timed; --pooled withholds cost verdicts and REFUSES an uncalibrated row until --pooled --calibrate; bare REFUSES; GOV_NODE must be a registry tag; a pooled red keeps each row's output under <git-dir>/gate-logs/selftests/. TOOL-aBatchedArm-4, -5
 bash tools/unattended/run-unattended-gates.sh --pooled   # the verdict tools/unattended/ work owes, run only on the owner's typed opt-in and else named OWED: pooled PARITY against tools/run-gates/selftest-pooled-evidence.txt, or `--selftests --serial --attribute <BASE>` reading `verdict clean`. TOOL-dDerivedDocket-1
 python tools/memory-tree/gotchas.py --for-diff <base>..<head>   # bug-class checklist + by-design block for THIS diff; the review harness acquires it on the diff kind
 python tools/drift-audit/drift_report.py   # ~seconds, no agents: do this repo's own RECORDS still match reality?
 python tools/govkit/govkit.py epoch --base <base>   # a kit whose shipped bytes moved since <base> and whose version did not: run after a commit that touches a kit. TOOL-aRepatriatedFork-15
-python3 tools/gate-lint/encoding_posture.py memory/project/encoding-posture-sites.txt . tools skills   # text IO that names no encoding; the registry may fall and never rise. TOOL-aRepatriatedFork-3
+python3 tools/gate-lint/encoding_posture.py memory/project/encoding-posture-sites.txt . tools skills ":!memory"   # text IO that names no encoding; the registry may fall and never rise. TOOL-aRepatriatedFork-3
 ```
 
 The repo HAS a codebase map (`memory/map/`), so the kickoff skill's map steps are live. No
@@ -129,9 +100,11 @@ Tier 1 (a micro-spec, graded by heading title in check 12 from `SPEC_TIER1_CUTOF
 
 `FAMILY-<slug>-<seq>`, families `PLAY`/`KICK`/`TOOL`/`DEPL` (per `.memory-tree.conf`). Slug = YOUR node tag
 (identify the node by machine/user against the AGENTS.md registry, never by path: all four rows pin
-one primary tree) + CamelCase adjective-noun, minted once per session; collision-grep `memory/`. Work state is
+one primary tree) + CamelCase adjective-noun, minted once per session; collision-grep `memory/`. The slug grammar is the `builds.slug-*` policy keys,
+derived once by `tools/memory-tree/id_grammar.py#derive_slug_grammar` (TOOL-dTotalRecall-5). Work state is
 READ from the GENERATED `memory/LIVE.md` + `memory/ledger/<month>.md` (`gen_build_index.py --write`
-re-renders them from build front matter); there is no authored ledger to update. Build folders are
+re-renders them from build front matter, whose keys `gen_build_index.py` declares and whose `node`, `roster`
+and `streams` it derives; TOOL-dTotalRecall-4); there is no authored ledger to update. Build folders are
 `memory/builds/<slug>/`; the discipline is the spec header's `streams` value (`STREAMS_CUTOFF` in
 `.memory-tree.conf` arms it). A unit id is DEFINED by its spec's H1 under `builds/<slug>/spec/`: the
 index generator and recall read that line through one predicate, `tree_lib.parse_spec_h1`, and
@@ -146,10 +119,12 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   (its KF3: the run edited its own grader), so such a build cannot land itself and hands its landing to the
   owner; run its red legs on an `origin/main` worktree early to tell its own reds apart · prune when the
   attribution can grade a run that edits the runner.
-- 2026-11-10 · `unattended.sh --rescope --act defer` · a deferral releases neither the dispatch order gate nor a dispatched unit's
-  path reservation: move an independent later unit into the deferred unit's order group, and close a dispatched one's pass with a
-  commit under its own `Pass:` trailer (dOrderedCharter) · prune when the session "Make --dispatch refuse fast and honour deferrals"
-  lands its fix on main.
+- 2026-11-22 · `GATE_ATTRIBUTE=<rev>` over `pass-legs.sh` · it attributes no red there: every red reads `DEAD PROBE`, its
+  bound 0s (DERIVED: run-gates' `attributing red legs` line, the sum of the red legs' R ceilings), so a pass's red is told inherited only by running that leg at the pass base
+  by hand and comparing its findings (dKeptSession) · prune when a pass leg's red reads OWN or INHERITED under it.
+- 2026-11-23 · `unattended.sh --audit` over a harnessed unit · it reads the run tree's writes, so a builder
+  committing in its pass worktree reads STALLED while it works; read that worktree's log before stopping it
+  (dKeptSession) · prune when the audit reads the pass branch.
 - 2026-11-17 · the owner's standing instruction on the kit self-test suites · a slow suite, the flagged bar
   and `--checks` included, runs only on the owner's typed opt-in, `slow suites:` in chat
   (`help/slow-suites.md`); without it an agent warns that the run is owed (TOOL-aWarnedSuite-3). The
@@ -195,6 +170,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   across repos. `both expired ... unproven either way` means contention, and now SKIPS that arm
   loudly rather than redding — re-run quiet before believing a latency claim.
   `TOOL-aPacedTurnstile-2`.
+- The pre-commit hook renders a check 9 refusal's index only where `memory.staged-render` reads
+  `on` at the landed revision, so a branch never arms its own switch: there, clear the refusal
+  with `gen_build_index.py --write` and stage it by hand. `TOOL-aTrimmedWait-10`.
 - The memory-hygiene gate grades TRACKED files only, so running it on a new build folder BEFORE
   `git add` returns a clean exit that proves nothing. Stage first, then run it: checks
   5, 9 and 21 all fired only once the folder was staged.
@@ -223,8 +201,8 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - Under MSYS one directory has two spellings and mount points are NOT symlinks — never compare path
   strings across flavors. Decide repo membership via git identity, both sides normalized through the
   same `cd … && pwd` chain.
-- The bar owns its scratch (TOOL-dDerivedDocket-25): every leg's `TMPDIR` is the runner's own
-  `gate-work.*/tmp`, gone on exit; a SIGKILLed bar's is swept by the next once its pid is dead.
+- The bar owns its scratch (TOOL-dDerivedDocket-25): every leg's temp dirs are the runner's own
+  `gate-work.*/tmp`, gone on exit; a dead bar's is swept by the next, even if its repo is gone.
   `TMPDIR entries <n>` prints the ambient count, which now grows only from older bars or another
   repository's. The measured cost is in the run-gates kit README.
 - A spent budget blocks RECORDING work, not doing it. The read-path ceiling that did that is

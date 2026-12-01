@@ -246,6 +246,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
 # table. A shell consumer runs it with the python it already resolved, so the receipt rung is
@@ -303,7 +321,7 @@ r = next((p for p in (d, *d.parents) if (p / ".git").exists()), d.anchor)
 print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
 }
 _rkd_py=$(resolve_python) || { echo "check-hook-destinations.test: no usable python, so the sibling kits cannot be resolved"; exit 2; }
-HOOKS_DIR=$(resolve_kit_dir "$_rkd_py" hooks agent-cap.js "$HERE") || exit 2
+HOOKS_DIR=$(resolve_kit_dir "$_rkd_py" hooks scratch-guard.js "$HERE") || exit 2
 HOOKS="${HOOKS_DIR##*/}"
 MEMORY_RECALL_DIR=$(resolve_kit_dir "$_rkd_py" memory-recall extract.py "$HERE") || exit 2
 MEMORY_RECALL="${MEMORY_RECALL_DIR##*/}"
@@ -399,7 +417,7 @@ b=$(cd "$d" && bash "${KP}check-hook-destinations.sh" >/dev/null 2>&1; echo $?)
 # and an unshipped one reds — the memory-recall fragment is that shape in the shipped tree.
 scratch
 mkdir -p "$d/${KP}nohome"
-printf '{"name": "orphan", "event": "E", "matcher": "M", "marker": "agent-cap.js", "hook_path": "{here}/agent-cap.js"}\n' \
+printf '{"name": "orphan", "event": "E", "matcher": "M", "marker": "scratch-guard.js", "hook_path": "{here}/scratch-guard.js"}\n' \
   > "$d/${KP}nohome/orphan.fragment.json"
 ( cd "$d" && git add -A && git commit -q -m orphan --no-verify ) >/dev/null 2>&1
 out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
@@ -409,7 +427,7 @@ case "$out" in *"orphan.fragment.json"*"'${KP}nohome' is the home of NO descript
   ok "and the refusal names the directory" ;;
   *) bad "the refusal does not name the directory: $(printf '%s' "$out" | grep orphan | head -2)" ;; esac
 scratch
-printf '{"name": "dirkit", "event": "E", "matcher": "M", "marker": "agent-cap.js", "hook_path": "{here}/agent-cap.js"}\n' \
+printf '{"name": "dirkit", "event": "E", "matcher": "M", "marker": "scratch-guard.js", "hook_path": "{here}/scratch-guard.js"}\n' \
   > "$d/$HOOKS_DIR/dirkit.fragment.json"
 ( cd "$d" && git add -A && git commit -q -m dirkit --no-verify ) >/dev/null 2>&1
 out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?

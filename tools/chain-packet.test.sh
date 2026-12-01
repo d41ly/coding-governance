@@ -284,6 +284,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 [ -n "${PY:-}" ] || PY=$(resolve_python) || exit 2
 ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel) || { echo "chain-packet.test: not inside a git repository"; exit 2; }
 # The instruments are DERIVED by shape, as the door derives them: no unit id is spelled here.
@@ -344,7 +362,10 @@ fi
 # for the open asks refuses a build whose status it can derive from nothing.
 T=$base/t
 HEADSHA=$(git -C "$ROOT" rev-parse HEAD)
-git clone -q --no-hardlinks "$ROOT" "$T" || { echo "chain-packet.test: could not clone $ROOT"; exit 2; }
+# --shared (TOOL-dQuietDisk-8 S1): the clone reads $ROOT's objects through objects/info/alternates
+# rather than copying the store, and fixture T's one commit lands in its own; it sits under $base,
+# which the exit trap removes. --no-checkout because the checkout -B below checks out the full tree once.
+git clone -q --shared --no-checkout "$ROOT" "$T" || { echo "chain-packet.test: could not clone $ROOT"; exit 2; }
 git -C "$T" checkout -q -B chain-packet "$HEADSHA" || { echo "chain-packet.test: the clone cannot check out HEAD $HEADSHA"; exit 2; }
 git -C "$T" config user.email t@t.test; git -C "$T" config user.name t
 declare -A kept=()

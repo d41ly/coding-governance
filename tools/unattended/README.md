@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.126 -->
+<!-- gov:kit unattended@1.141 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -25,9 +25,16 @@ rendered ones do carry placeholders, and for them a render is the only correct i
 **A kit declares the outputs its generators write, and check 23 reads the declarations.** Each is a
 `[[generated]]` table in the kit's `kit.toml`, every key at column 0 as a double-quoted string:
 `path` (tokens `{memory_root}`, `{map_root}` and `{kit}` only), `generator` (a file beside the
-descriptor), `why`, and an optional `when = "<conf>:<KEY>=<value>"` that applies the row only when
-that repo-root conf assigns exactly that value. govkit selfcheck refuses any other shape for those
-four keys, because the shell reader would mangle or drop it. A row may also carry `write` and
+descriptor), `why`, and an optional `when` of one of two forms: `"<conf>:<KEY>=<value>"` applies the
+row only when that repo-root conf assigns exactly that value, and `"exists:<path>"` only when that
+path exists under the repo root, its `{prefix}`, `{kit}`, `{memory_root}` and `{map_root}` resolved
+as run-gates' `regen.py` resolves them (TOOL-dWitnessedBar-54). An `exists:` path that is empty,
+left holding another token, absolute (`/…`, `X:…`) or holding a `..` segment, and a `when` of
+neither form, is refused by govkit selfcheck and by `regen.py`, and the shell reader names it on
+stderr with its descriptor and its `when` and skips the row (TOOL-dWitnessedBar-62). An `exists:`
+path absent from the tree is a silent skip, as a false conf `when` is: the row does not apply.
+govkit selfcheck refuses any other shape for the four keys, because the shell reader would mangle
+or drop it. A row may also carry `write` and
 `check`, argv arrays, and `stage`, an integer, all three or none, at column 0: the shell reader
 ignores them, and the run-gates kit's `regen.py` reads them to regenerate the output or prove it
 fresh before a bar (that kit's README, "Generated outputs"; TOOL-aPrimedIndex-1).
@@ -45,8 +52,9 @@ skips it, `Pass: none` is taken at its word, and check 23 grades both at the clo
 in the run's own tree, paired with the unit harness's `passBase` key. `--merge <slug> --pass <unit>
 --branch <branch> --from <sha>` takes the branch the harness returned and the commit that key carried,
 merges it `--no-ff` with a `Pass: none` merge commit whose second parent is the pass commit, resolves
-only a conflict on an effective generated output or a gen-region-only change, re-renders the outputs,
-and takes the pass's worktree and branch away; `--remove <slug> --branch <branch>` takes away those of
+only a conflict on an effective generated output or a gen-region-only change, re-renders the outputs
+over the merge as it will be committed, so a renderer that reads the committed revision, as the policy
+mirror does, reads the pass's inputs, and takes the pass's worktree and branch away; `--remove <slug> --branch <branch>` takes away those of
 a pass that committed nothing. It finds `regen.py` beside the run-gates kit, and without it announces
 the skip and merges what the resolution left. Its header states the order the main loop runs it in.
 
@@ -279,16 +287,19 @@ A relaunch appends one `run-resumed` line, a launch that failed one `resume-fail
 live pid the tick spared one `stale-live-pid` line per tick, to the
 health log under the git common dir that the orientation card counts; the driver appends
 `claim-taken-over` when it takes over a stale claim (`TOOL-aGraftedHelix-8`), and
-`claim-push-lock-broken` when it breaks a stale `claim-push.lock` under that lock's guard, or
-`claim-push-guard-cleared` when it removes a guard a crashed writer left (`TOOL-aGraftedHelix-37`), and
-`spec-tokens-lock-broken` or `spec-tokens-guard-cleared` for a dispatch's `spec-tokens.<slug>.lock` the same way
-(`TOOL-aPiecewiseGrade-6`). The line format is the
+`spec-tokens-lock-broken` when it breaks a stale `spec-tokens.<slug>.lock` a dispatch took, under that
+lock's guard, or `spec-tokens-guard-cleared` when it removes a guard a crashed writer left
+(`TOOL-aGraftedHelix-37`, `TOOL-aPiecewiseGrade-6`); the node locks, `gov-feed.lock`,
+`gov-queue.lock` and `--request`'s `requests.lock` in the common dir, append `node-lock-broken` and
+`node-guard-cleared` on the same terms (`TOOL-dPlacedRequest-24`, `TOOL-dPlacedRequest-43`); and a flush of
+the offline queue appends `lease-yielded` for each queued write it yields because the remote moved
+first (`TOOL-dPlacedRequest-41`). The line format is the
 header of the `health_log_sh` block in `lib-unattended.sh`.
 
 ## The sidecar
 
 `<git-dir>/unattended/` is where the keepalive actors write, and it is the WORKTREE's git dir,
-never the common dir, because a run lives in one worktree. Four kinds, one file per run each:
+never the common dir, because a run lives in one worktree. Five kinds, one file per run each:
 `stop.<slug>.log`, one JSON line per stop the stop-guard decided (unit 3); `stall.<slug>.log`, one
 line per API-error end the stall-recorder saw (unit 4); `resume.<slug>.log`, one attempt line per
 tick, with the launcher `resume.<slug>.<utc>.sh` and its `.out` beside it (unit 5). The first three
@@ -297,6 +308,14 @@ The fourth, `liveness.<slug>.json`, is the stop-guard's cache of the driver's `-
 (`TOOL-aLightenedLoop-5`): one entry, rewritten whole, keyed on a hash of every input that verdict
 reads, a LIVE entry expiring before a fresh read could say STALE. Only the stop-guard reads it, and
 `STOP_GUARD_LIVENESS_CACHE=off` in the hook's environment stops it being read or written.
+The fifth, `mail-notice.<slug>.log`, is the notice stamp (`KICK-dKeptSession-21`): rewritten whole by
+`--mail notice` after every notice that fetched, its first line the `mailbox.notice` and
+`mailbox.fetch-seconds` values that notice read and the bash that ran it, then one line per unread
+message; its mtime is the age of the build's local mail copy. Only the `mail-notice.js` hook reads it,
+at every tool call, and its `<stamp>.fetching` marker beside it lasts for one detached fetch: a notice
+that fetched, an `off` notice and a `--local` notice remove it, and a notice whose fetch failed keeps
+it, touched at its end, so the hook starts no fetch until it is twice `mailbox.fetch-seconds` old
+(`KICK-dKeptSession-79`).
 
 ## The bar `--close` runs
 
@@ -393,18 +412,16 @@ file constants of the driver, `WIRING_CEILING` and `PREFLIGHT_CEILING` in second
 ## Two restatements moved out of the protocol's key table
 
 `TOOL-dDerivedDocket-27` widened the key table's `GATE_CMD` cell to carry the two keys above and
-funded the bytes by moving one RESTATEMENT and one ARGUMENT here. Both RULES stay in the table:
-`UNIT_STALL_BOUND` and `TASK_STALL_BOUND` are OPTIONAL on `GATE_BOUND`'s terms, and `REVIEW_ROUNDS` also refuses a value at
-or above the runaway ceiling.
+funded the bytes by moving one RESTATEMENT and one ARGUMENT here. The RULE stays in the table:
+`UNIT_STALL_BOUND` and `TASK_STALL_BOUND` are OPTIONAL on `GATE_BOUND`'s terms. The argument's key,
+the spec audit's old round bound, is retired into the policy keys of the review bounds (TOOL-dDeclaredLoop-21), and
+the loop kit's `review_bounds.py` refuses a fixed count above `review.max-rounds` and admits one equal
+to it.
 
 **What `GATE_BOUND`'s terms are, for `UNIT_STALL_BOUND`.** The row keeps the pointer, and the sibling
 `GATE_BOUND` row states the terms in full. Spelled out, on one line so a reader can grep for the
 passage the row gave up:
 absent takes the kit default and says so on stderr; non-numeric or zero is a refusal.
-
-**Why `REVIEW_ROUNDS` refuses a value at or above the runaway ceiling.** The row keeps the refusal;
-this is its reason:
-because the ceiling would fire first and the declared bound could never be reached.
 
 ## The overlap probe at `--preflight`
 

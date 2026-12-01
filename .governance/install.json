@@ -71,10 +71,22 @@
       "source": "tools/gate-lint/README.md"
     },
     {
+      "path": "tools/gate-lint/coverage_join.py",
+      "kit": "gate-lint",
+      "role": "engine",
+      "source": "tools/gate-lint/coverage_join.py"
+    },
+    {
       "path": "tools/gate-lint/encoding_posture.py",
       "kit": "gate-lint",
       "role": "engine",
       "source": "tools/gate-lint/encoding_posture.py"
+    },
+    {
+      "path": "tools/gate-lint/eol_class.py",
+      "kit": "gate-lint",
+      "role": "engine",
+      "source": "tools/gate-lint/eol_class.py"
     },
     {
       "path": "tools/gate-lint/fork-count.sh",
@@ -87,6 +99,12 @@
       "kit": "gate-lint",
       "role": "engine",
       "source": "tools/gate-lint/kit.toml"
+    },
+    {
+      "path": "tools/gate-lint/legacy_ledger.py",
+      "kit": "gate-lint",
+      "role": "engine",
+      "source": "tools/gate-lint/legacy_ledger.py"
     },
     {
       "path": "tools/gate-lint/ps-hygiene.py",
@@ -159,6 +177,12 @@
       "kit": "lexicon",
       "role": "engine",
       "source": "tools/lexicon/canon.py"
+    },
+    {
+      "path": "tools/lexicon/extract_code.py",
+      "kit": "lexicon",
+      "role": "engine",
+      "source": "tools/lexicon/extract_code.py"
     },
     {
       "path": "tools/lexicon/kit.toml",
@@ -311,6 +335,18 @@
       "source": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
+      "path": "tools/memory-tree/commit_trailers.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/commit_trailers.py"
+    },
+    {
+      "path": "tools/memory-tree/convert_registry.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/convert_registry.py"
+    },
+    {
       "path": "tools/memory-tree/corpus_ids.py",
       "kit": "memory-tree",
       "role": "engine",
@@ -347,6 +383,24 @@
       "source": "tools/memory-tree/gotchas.py"
     },
     {
+      "path": "tools/memory-tree/gov-claim.sh",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/gov-claim.sh"
+    },
+    {
+      "path": "tools/memory-tree/gov_record.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "path": "tools/memory-tree/history_store.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/history_store.py"
+    },
+    {
       "path": "tools/memory-tree/id_grammar.py",
       "kit": "memory-tree",
       "role": "engine",
@@ -369,6 +423,12 @@
       "kit": "memory-tree",
       "role": "engine",
       "source": "tools/memory-tree/kit.toml"
+    },
+    {
+      "path": "tools/memory-tree/legacy_ledger.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/legacy_ledger.py"
     },
     {
       "path": "tools/memory-tree/marker-contract.test.sh",
@@ -395,6 +455,36 @@
       "source": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "path": "tools/memory-tree/ratchet.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "path": "tools/memory-tree/record-kinds.toml",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/record-kinds.toml"
+    },
+    {
+      "path": "tools/memory-tree/record_causes.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "path": "tools/memory-tree/record_find.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/record_find.py"
+    },
+    {
+      "path": "tools/memory-tree/record_kinds.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/record_kinds.py"
+    },
+    {
       "path": "tools/memory-tree/routed_commits.py",
       "kit": "memory-tree",
       "role": "engine",
@@ -405,6 +495,18 @@
       "kit": "memory-tree",
       "role": "engine",
       "source": "tools/memory-tree/row_grammar.py"
+    },
+    {
+      "path": "tools/memory-tree/seen_red.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/seen_red.py"
+    },
+    {
+      "path": "tools/memory-tree/shape_run.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/shape_run.py"
     },
     {
       "path": "tools/memory-tree/transition_audit.py",
@@ -449,6 +551,12 @@
       "source": "tools/process-monitor/kit.toml"
     },
     {
+      "path": "tools/process-monitor/owner.py",
+      "kit": "process-monitor",
+      "role": "engine",
+      "source": "tools/process-monitor/owner.py"
+    },
+    {
       "path": "tools/process-monitor/process-monitor.template.conf",
       "kit": "process-monitor",
       "role": "engine",
@@ -471,6 +579,18 @@
       "kit": "process-monitor",
       "role": "engine",
       "source": "tools/process-monitor/scope.py"
+    },
+    {
+      "path": "tools/process-monitor/tether.py",
+      "kit": "process-monitor",
+      "role": "engine",
+      "source": "tools/process-monitor/tether.py"
+    },
+    {
+      "path": "tools/process-monitor/wait.py",
+      "kit": "process-monitor",
+      "role": "engine",
+      "source": "tools/process-monitor/wait.py"
     },
     {
       "path": ".process-monitor.conf",
@@ -557,6 +677,12 @@
       "source": "tools/pytest-parallel-guardrails/pyproject-snippet.toml"
     },
     {
+      "path": "tools/pytest-parallel-guardrails/run_level.py",
+      "kit": "pytest-parallel-guardrails",
+      "role": "engine",
+      "source": "tools/pytest-parallel-guardrails/run_level.py"
+    },
+    {
       "path": "tools/runlog/README.md",
       "kit": "runlog",
       "role": "engine",
@@ -585,6 +711,12 @@
       "kit": "runlog",
       "role": "engine",
       "source": "tools/runlog/kit.toml"
+    },
+    {
+      "path": "tools/runlog/memory_measure.py",
+      "kit": "runlog",
+      "role": "engine",
+      "source": "tools/runlog/memory_measure.py"
     },
     {
       "path": "tools/runlog/model.py",
@@ -629,12 +761,6 @@
       "source": "tools/settings-merge.py"
     },
     {
-      "path": "tools/hooks/agent-cap.js",
-      "kit": "agent-cap",
-      "role": "engine",
-      "source": "tools/hooks/agent-cap.js"
-    },
-    {
       "path": "tools/hooks/kit.toml",
       "kit": "agent-cap",
       "role": "engine",
@@ -651,6 +777,12 @@
       "kit": "agent-cap",
       "role": "engine",
       "source": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "path": "tools/hooks/leak-rows.js",
+      "kit": "agent-cap",
+      "role": "engine",
+      "source": "tools/hooks/leak-rows.js"
     },
     {
       "path": "tools/hooks/scratch-guard.fragment.json",
@@ -699,6 +831,12 @@
       "kit": "codebase-map",
       "role": "engine",
       "source": "tools/codebase-map/check_gate_coverage.py"
+    },
+    {
+      "path": "tools/codebase-map/extract_code.py",
+      "kit": "codebase-map",
+      "role": "engine",
+      "source": "tools/codebase-map/extract_code.py"
     },
     {
       "path": "tools/codebase-map/gen_map.py",
@@ -803,72 +941,6 @@
       "source": "tools/drift-audit/drift_signals.template.py"
     },
     {
-      "path": "tools/memory-recall/README.md",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/README.md"
-    },
-    {
-      "path": "tools/memory-recall/SKILL.template.md",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/SKILL.template.md"
-    },
-    {
-      "path": "tools/memory-recall/adopt-memory-recall.sh",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/adopt-memory-recall.sh"
-    },
-    {
-      "path": "tools/memory-recall/bench.py",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/bench.py"
-    },
-    {
-      "path": "tools/memory-recall/extract.py",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/extract.py"
-    },
-    {
-      "path": "tools/memory-recall/kit.toml",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/kit.toml"
-    },
-    {
-      "path": "tools/memory-recall/query.py",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/query.py"
-    },
-    {
-      "path": "tools/memory-recall/recall-opened.fragment.json",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/recall-opened.fragment.json"
-    },
-    {
-      "path": "tools/memory-recall/recall_conf.py",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/recall_conf.py"
-    },
-    {
-      "path": "tools/memory-recall/union.py",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/union.py"
-    },
-    {
-      "path": "tools/memory-recall/verbatim.json",
-      "kit": "memory-recall",
-      "role": "engine",
-      "source": "tools/memory-recall/verbatim.json"
-    },
-    {
       "path": "tools/playbook/README.md",
       "kit": "playbook-render",
       "role": "engine",
@@ -891,6 +963,12 @@
       "kit": "playbook-render",
       "role": "engine",
       "source": "tools/playbook/check_layers.py"
+    },
+    {
+      "path": "tools/playbook/code_record.py",
+      "kit": "playbook-render",
+      "role": "engine",
+      "source": "tools/playbook/code_record.py"
     },
     {
       "path": "tools/playbook/core-pending.txt",
@@ -929,6 +1007,12 @@
       "source": "tools/playbook/edges.toml"
     },
     {
+      "path": "tools/playbook/extract_code.py",
+      "kit": "playbook-render",
+      "role": "engine",
+      "source": "tools/playbook/extract_code.py"
+    },
+    {
       "path": "tools/playbook/fixtures/composition.py",
       "kit": "playbook-render",
       "role": "engine",
@@ -957,12 +1041,6 @@
       "kit": "playbook-render",
       "role": "engine",
       "source": "tools/playbook/instruction_units.py"
-    },
-    {
-      "path": "tools/playbook/instructions-legacy.txt",
-      "kit": "playbook-render",
-      "role": "engine",
-      "source": "tools/playbook/instructions-legacy.txt"
     },
     {
       "path": "tools/playbook/instructions.toml",
@@ -1071,6 +1149,12 @@
       "kit": "playbook-render",
       "role": "engine",
       "source": "tools/playbook/readers.toml"
+    },
+    {
+      "path": "tools/playbook/record_extract.py",
+      "kit": "playbook-render",
+      "role": "engine",
+      "source": "tools/playbook/record_extract.py"
     },
     {
       "path": "tools/playbook/references.toml",
@@ -1205,190 +1289,70 @@
       "source": "tools/govkit/registry.toml"
     },
     {
-      "path": "tools/roles/README.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/README.md",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/README.md"
+      "source": "tools/memory-recall/README.md"
     },
     {
-      "path": "tools/roles/SKILL.template.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/SKILL.template.md",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/SKILL.template.md"
+      "source": "tools/memory-recall/SKILL.template.md"
     },
     {
-      "path": "tools/roles/adopt-roles.sh",
-      "kit": "roles",
+      "path": "tools/memory-recall/adopt-memory-recall.sh",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/adopt-roles.sh"
+      "source": "tools/memory-recall/adopt-memory-recall.sh"
     },
     {
-      "path": "tools/roles/agents/gov-builder.agent.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/bench.py",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/agents/gov-builder.agent.md"
+      "source": "tools/memory-recall/bench.py"
     },
     {
-      "path": "tools/roles/agents/gov-diff-reviewer.agent.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/extract.py",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/agents/gov-diff-reviewer.agent.md"
+      "source": "tools/memory-recall/extract.py"
     },
     {
-      "path": "tools/roles/agents/gov-orienter.agent.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/kit.toml",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/agents/gov-orienter.agent.md"
+      "source": "tools/memory-recall/kit.toml"
     },
     {
-      "path": "tools/roles/agents/gov-researcher.agent.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/query.py",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/agents/gov-researcher.agent.md"
+      "source": "tools/memory-recall/query.py"
     },
     {
-      "path": "tools/roles/agents/gov-reuse-scout.agent.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/recall-opened.fragment.json",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/agents/gov-reuse-scout.agent.md"
+      "source": "tools/memory-recall/recall-opened.fragment.json"
     },
     {
-      "path": "tools/roles/agents/gov-session.agent.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/recall_conf.py",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/agents/gov-session.agent.md"
+      "source": "tools/memory-recall/recall_conf.py"
     },
     {
-      "path": "tools/roles/agents/gov-skeptic.agent.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/union.py",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/agents/gov-skeptic.agent.md"
+      "source": "tools/memory-recall/union.py"
     },
     {
-      "path": "tools/roles/agents/gov-spec-reviewer.agent.md",
-      "kit": "roles",
+      "path": "tools/memory-recall/verbatim.json",
+      "kit": "memory-recall",
       "role": "engine",
-      "source": "tools/roles/agents/gov-spec-reviewer.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-spec-writer.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-spec-writer.agent.md"
-    },
-    {
-      "path": "tools/roles/agents/gov-synthesizer.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-synthesizer.agent.md"
-    },
-    {
-      "path": "tools/roles/check_roles.py",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/check_roles.py"
-    },
-    {
-      "path": "tools/roles/handoff.py",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/handoff.py"
-    },
-    {
-      "path": "tools/roles/kit.toml",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/kit.toml"
-    },
-    {
-      "path": "tools/roles/render_agents.py",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/render_agents.py"
-    },
-    {
-      "path": "tools/roles/roles_lib.py",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/roles_lib.py"
-    },
-    {
-      "path": "tools/roles/templates/work-order.template.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/templates/work-order.template.md"
-    },
-    {
-      "path": "tools/roles/workflows.toml",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/workflows.toml"
-    },
-    {
-      "path": "tools/roles/house/gov-builder.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-builder.md"
-    },
-    {
-      "path": "tools/roles/house/gov-diff-reviewer.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-diff-reviewer.md"
-    },
-    {
-      "path": "tools/roles/house/gov-orienter.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-orienter.md"
-    },
-    {
-      "path": "tools/roles/house/gov-researcher.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-researcher.md"
-    },
-    {
-      "path": "tools/roles/house/gov-reuse-scout.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-reuse-scout.md"
-    },
-    {
-      "path": "tools/roles/house/gov-session.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-session.md"
-    },
-    {
-      "path": "tools/roles/house/gov-skeptic.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-skeptic.md"
-    },
-    {
-      "path": "tools/roles/house/gov-spec-reviewer.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-spec-reviewer.md"
-    },
-    {
-      "path": "tools/roles/house/gov-spec-writer.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-spec-writer.md"
-    },
-    {
-      "path": "tools/roles/house/gov-synthesizer.md",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/gov-synthesizer.md"
-    },
-    {
-      "path": "tools/roles/house/policy.toml",
-      "kit": "roles",
-      "role": "seed",
-      "source": "tools/roles/house/policy.toml"
+      "source": "tools/memory-recall/verbatim.json"
     },
     {
       "path": "tools/review-harness/README.md",
@@ -1493,6 +1457,12 @@
       "source": "tools/workflows/replay_scorer.py"
     },
     {
+      "path": "tools/review-harness/review_dispose.py",
+      "kit": "review-harness",
+      "role": "engine",
+      "source": "tools/workflows/review_dispose.py"
+    },
+    {
       "path": "tools/review-harness/review_pin.py",
       "kit": "review-harness",
       "role": "engine",
@@ -1503,6 +1473,12 @@
       "kit": "review-harness",
       "role": "engine",
       "source": "tools/workflows/review_replay.py"
+    },
+    {
+      "path": "tools/review-harness/script-views.js",
+      "kit": "review-harness",
+      "role": "engine",
+      "source": "tools/workflows/script-views.js"
     },
     {
       "path": "tools/review-harness/spec-audit-optin.fragment.json",
@@ -1533,6 +1509,198 @@
       "kit": "review-harness",
       "role": "engine",
       "source": "tools/workflows/unattended-unit.js"
+    },
+    {
+      "path": "tools/roles/README.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/README.md"
+    },
+    {
+      "path": "tools/roles/SKILL.template.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/SKILL.template.md"
+    },
+    {
+      "path": "tools/roles/adopt-roles.sh",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/adopt-roles.sh"
+    },
+    {
+      "path": "tools/roles/agents/gov-architect.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-architect.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-builder.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-builder.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-orienter.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-orienter.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-planner.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-planner.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-prompt-writer.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-prompt-writer.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-researcher.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-researcher.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-reuse-scout.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-reuse-scout.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-reviewer.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-reviewer.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-session.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-session.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-skeptic.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-skeptic.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-spec-writer.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-spec-writer.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-synthesizer.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-synthesizer.agent.md"
+    },
+    {
+      "path": "tools/roles/agents/gov-tester.agent.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/agents/gov-tester.agent.md"
+    },
+    {
+      "path": "tools/roles/check_roles.py",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/check_roles.py"
+    },
+    {
+      "path": "tools/roles/handoff.py",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/handoff.py"
+    },
+    {
+      "path": "tools/roles/instructions.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/instructions.toml"
+    },
+    {
+      "path": "tools/roles/kit.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/kit.toml"
+    },
+    {
+      "path": "tools/roles/render_agents.py",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/render_agents.py"
+    },
+    {
+      "path": "tools/roles/return-check.fragment.json",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/return-check.fragment.json"
+    },
+    {
+      "path": "tools/roles/return-check.sh",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/return-check.sh"
+    },
+    {
+      "path": "tools/roles/role-row-schema.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/role-row-schema.toml"
+    },
+    {
+      "path": "tools/roles/role-schema.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/role-schema.toml"
+    },
+    {
+      "path": "tools/roles/roles_lib.py",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/roles_lib.py"
+    },
+    {
+      "path": "tools/roles/spawn-guard.fragment.json",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/spawn-guard.fragment.json"
+    },
+    {
+      "path": "tools/roles/spawn-guard.js",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/spawn-guard.js"
+    },
+    {
+      "path": "tools/roles/templates/work-order.template.md",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/templates/work-order.template.md"
+    },
+    {
+      "path": "tools/roles/workflow-schema.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/workflow-schema.toml"
+    },
+    {
+      "path": "tools/roles/workflows.toml",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/workflows.toml"
+    },
+    {
+      "path": "tools/roles/house/policy.toml",
+      "kit": "roles",
+      "role": "seed",
+      "source": "tools/roles/house/policy.toml"
     },
     {
       "path": "tools/unattended/.unattended.conf.example",
@@ -1637,6 +1805,18 @@
       "source": "tools/unattended/check-unattended.test.sh"
     },
     {
+      "path": "tools/unattended/commit_trailers.py",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/commit_trailers.py"
+    },
+    {
+      "path": "tools/unattended/fix_keeps.py",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/fix_keeps.py"
+    },
+    {
       "path": "tools/unattended/fixture-pieces/one/piece.md",
       "kit": "unattended",
       "role": "engine",
@@ -1679,6 +1859,12 @@
       "source": "tools/unattended/gate-guard.js"
     },
     {
+      "path": "tools/unattended/history_store.py",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/history_store.py"
+    },
+    {
       "path": "tools/unattended/kit.toml",
       "kit": "unattended",
       "role": "engine",
@@ -1689,6 +1875,18 @@
       "kit": "unattended",
       "role": "engine",
       "source": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "path": "tools/unattended/mail-notice.fragment.json",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/mail-notice.fragment.json"
+    },
+    {
+      "path": "tools/unattended/mail-notice.js",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/mail-notice.js"
     },
     {
       "path": "tools/unattended/pass-tree.sh",
@@ -1792,6 +1990,183 @@
       "id": "playbook/adopter-rules-to-overlay",
       "introduced": null,
       "state": "applied"
+    },
+    {
+      "id": "unattended/review-rounds-to-policy",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "kickoff-manifest/facts-to-overlay",
+      "introduced": null,
+      "state": "applied"
+    },
+    {
+      "id": "govkit/inherited-red-to-verdict-blocks",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "playbook-render/positional-refs-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/curation-debt-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/id-orphan-waiver-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/legacy-files-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/method-carriers-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/readme-contract-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/stale-header-waiver-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/unarmed-branches-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/corpus-path-unresolved-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/orphan-id-pin-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/dead-path-pin-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/row-duplicate-pin-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/record-unbound-pin-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/severity-unlabelled-pin-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/live-row-pin-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "codebase-map/affordance-exempt-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "codebase-map/baseline-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "codebase-map/dossier-decisions-empty-pin-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "drift-audit/drift-pins-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "drift-audit/drift-baselines-to-ledger",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "playbook/adopter-rules-to-overlay-2",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "roles/house-overlays-to-instructions",
+      "introduced": null,
+      "state": "applied"
+    },
+    {
+      "id": "agent-cap/spawn-guard-to-roles-pack",
+      "introduced": null,
+      "state": "applied"
+    },
+    {
+      "id": "memory-tree/serves-journal-read-as-log",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/readme-front-matter-graded",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/legacy-anchors-retag",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "roles/reviewers-to-gov-reviewer",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
     }
   ]
 }

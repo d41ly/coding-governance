@@ -1,9 +1,6 @@
 ---
 slug: aWarnedSuite
-node: a
 opened: 2026-11-17
-streams: tooling
-roster: TOOL
 ids: TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-2 TOOL-aWarnedSuite-3
 ---
 
@@ -77,9 +74,24 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | 1 | `TOOL-aWarnedSuite-1` | no |
 | 2 | `TOOL-aWarnedSuite-2` | no |
 | 3 | `TOOL-aWarnedSuite-3` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
 
 *This build declares no parent and no build declares it as one.*
 <!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| the units | the units table above |
+| briefs | `2026-11-17-prompt-TOOL-aWarnedSuite-3-forks-brief.md`, `2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md` and 2 more under prompts/ |
+| reviews | `2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md` (BLOCKED) |
+| deviation | `2026-11-17-build-TOOL-aWarnedSuite-2-deviation-21.md` |
+| red-fix | `2026-11-17-build-TOOL-aWarnedSuite-3-red-fix-8.md`, `2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-7.md` and 6 more under build/ |
+| logs | `2026-11-17-build-TOOL-aWarnedSuite-3-1-acceptance-ledger.md`, `2026-11-17-build-TOOL-aWarnedSuite-2-2-acceptance-ledger.md` and 2 more under build/ |
+| card ref | `refs/gov/builds/aWarnedSuite/card` |
+<!-- /gen:build-routes -->

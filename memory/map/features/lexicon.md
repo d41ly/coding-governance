@@ -7,6 +7,8 @@ status = "shipped"
 streams = ["tooling", "playbook"]
 decisions = []
 
+stage = ["step.test"]
+
 [claims]
 gate-legs = [
   "lexicon naming predicates",
@@ -56,6 +58,10 @@ globs = [
   "tools/check-placeholders.sh",
   "tools/check-placeholders.test.sh",
   "tools/govkit/entries/check-placeholders.kit.toml",
+]
+symbols = [
+  "tools/lexicon/extract_code.py::read_defs_at",
+  "tools/lexicon/extract_code.py::extract_text",
 ]
 ```
 

@@ -2,13 +2,10 @@
 # The catalogue rows with no `summary` or no `usage`, sorted. SHRINK-ONLY: `lists --check` reds a
 # row the catalogue no longer owes, a row the catalogue owes and this list lacks, and a row the
 # list at the compare base did not carry. Give a row both fields, then `lists --write`.
-actions.free
 annotations.delivery
 annotations.grammar
 annotations.lookup
 annotations.resolve-scope
-asks.acceptance
-attendance
 attendance.scope
 autonomy
 budgets.*
@@ -22,17 +19,11 @@ build.spend-cap
 build.unit-holders
 build.worktree
 builds.agent-root
-builds.slug-date
-builds.slug-style
-builds.slug-words
 card.follows
-card.pointers
 card.snapshot
 card.store
 commits.edge-check
 commits.squash
-context.on-full
-context.threshold
 currency.max-behind
 currency.on-behind
 decisions.major
@@ -43,7 +34,6 @@ deploy.runs
 deps.coordination
 deps.early-build
 deps.landing
-deps.messaging
 deps.on-parent-withdrawn
 design.coverage
 design.coverage.semantic
@@ -66,7 +56,6 @@ flow.scenario-default
 flow.wait-ceiling
 help.atlas
 help.explanation
-hooks.bypass
 install.from
 install.guards
 install.steps
@@ -91,9 +80,6 @@ lexicon.drift
 lexicon.forced
 lexicon.packs
 lexicon.pin
-mailbox.fetch-seconds
-mailbox.notice
-mailbox.reads
 maintain.cadence
 maintain.dead-after
 maintain.events
@@ -109,23 +95,15 @@ maintain.security-review
 maintain.tiers
 memory.code-budget
 memory.code-enrich
-memory.code-languages
 memory.code-roles
 memory.default-load
-memory.item-budget
-memory.legacy-anchors
-memory.load-budget
 memory.map-budget
 memory.map-overflow
-memory.map-purpose
 memory.map-unfold
 memory.mirror
-memory.over-budget
 memory.project-map
-memory.superseded-slices
 notices.record
 notify.channel
-notify.owner
 notify.owner-items
 observability.run-record
 orient.budget
@@ -190,11 +168,7 @@ review.unclassed
 review.unverified
 roles.answered-calls
 roles.auth.<role>
-roles.effort.<role>
-roles.effort.<workflow>.<stage>
-roles.effort.default
 roles.harness.<role>
-roles.model.<role>.<harness>
 roles.no-spawn
 roles.on-contradiction
 roles.orientation.house-index
@@ -225,22 +199,7 @@ runtime.restarts
 runtime.secret-home
 runtime.secret-scan
 runtime.spawn-backend
-tests.landing-levels
-tests.product
-tests.without-cadence
 trace.cost
 trace.identity
-trace.leg-output
 trace.rows
 transitions.record
-verdict
-verdict.blocks
-verdict.flakes
-verdict.flakes.entry
-verdict.flakes.release
-verdict.held
-verdict.red-route
-verdict.remote.pin
-verdict.remote.pin-scope
-verdict.remote.trust
-verdict.tree

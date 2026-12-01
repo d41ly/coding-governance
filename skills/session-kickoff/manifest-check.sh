@@ -23,7 +23,24 @@
 #                                         # cited path, range and id for EXISTENCE in two spawns,
 #                                         # annotate each miss `UNVERIFIED — <token>`, store it
 #   manifest-check.sh --card --check --session <sid>      # the same check over the stored card
-#   manifest-check.sh --brief-skeleton    # the brief record's skeleton and the card's `## route`
+#   manifest-check.sh --card --path --build <slug>        # the build card's cache path, touch nothing
+#   manifest-check.sh --card --publish --build <slug> --session <sid>   # the build card, from the
+#                                         # session's card, written to each store card.store selects
+#   manifest-check.sh --card --follow --build <slug> --to <state> [--terminal]   # the build card
+#                                         # re-published at a stage move, as card.follows says
+#   manifest-check.sh --card --lookup --build <slug> --session <sid>    # the build card read back from
+#                                         # its first store that answers, re-keyed into the session's card
+#   manifest-check.sh --card --pointers --build <slug> [--session <sid>]   # the `## pointers` section
+#                                         # published to each store card.store selects, and with
+#                                         # --session written into that session's card too
+#   manifest-check.sh --card --boundary --build <slug> --session <sid> [--transcript <path>] [--out <file>]
+#                                         # the item boundary, I12: the card's `item —` line moved to
+#                                         # HEAD, and a crossing written and published as card.pointers says,
+#                                         # the notice as a `notice —` line, as mailbox.notice says,
+#                                         # and the build's open mail as `interrupt — mailbox` lines, as mailbox.reads says
+#   manifest-check.sh --card --fixture-run <scratch-dir>   # run card-compaction.fixture.sh there and
+#                                         # record its verdict in <git-common-dir>/orientation/card-fixture.verdict
+#   manifest-check.sh --brief-skeleton   # the brief record's skeleton and the card's `## route`
 #                                         # skeleton; like --task-skeleton, it needs no repository
 #     A body carrying `## route` is held to the route rules beside `check_card_route`: every unit,
 #     its spec and the brief must RESOLVE, or nothing is appended (KICK-aRoutedQuill-1).
@@ -45,7 +62,7 @@
 #          READY line pins a BASE that is not HEAD, an id reader that could not answer, or a route
 #          the tree cannot check: no MEMORY_ROOT, or no defined-id set).
 set -u
-KIT_MANIFEST_VERSION="1.35"   # gov:kit kickoff-manifest@1.35 — the registry id
+KIT_MANIFEST_VERSION="1.43"   # gov:kit kickoff-manifest@1.43 — the registry id
 # TWO NUMBERS, not one (TOOL-aRepatriatedFork-15 S4). KIT_MANIFEST_VERSION above is the kit's
 # VINTAGE: it bumps whenever a shipped byte of this kit moves, which is what `govkit.py epoch` grades.
 # MANIFEST_FORMAT is the manifest FORMAT, the only number an adopter's `kickoff-manifest: v<N>`
@@ -184,21 +201,66 @@ done
 # argument as a manifest path. `--card` alone is a refusal, not a default: a verb the caller did not
 # name is a card the caller did not ask for. Without `--card`, `--write` and its siblings still fall
 # through to that catch-all exactly as they did before this block existed.
-CARD=""; CARD_VERB=""; CARD_SID=""; _rest=(); _want_sid=0
+# The build card's verbs (TOOL-dPlacedRequest-2) take `--build <slug>`, and the follow `--to <state>`
+# and `--terminal`; each value is held to its grammar here, before it is joined into a ref or a path.
+CARD=""; CARD_VERB=""; CARD_SID=""; CARD_BUILD=""; CARD_STEP=""; CARD_TERMINAL=0; CARD_FIXTURE_DIR=""; _rest=(); _want=""
+CARD_TX_ARG=""; CARD_OUT=""
 for _a in "$@"; do [ "$_a" = --card ] && CARD=1; done
 for _a in "$@"; do
-  if [ "$_want_sid" = 1 ]; then CARD_SID="$_a"; _want_sid=0; continue; fi
+  case "$_want" in
+    sid) CARD_SID="$_a"; _want=""; continue ;;
+    build) CARD_BUILD="$_a"; _want=""; continue ;;
+    to) CARD_STEP="$_a"; _want=""; continue ;;
+    fixture) CARD_FIXTURE_DIR="$_a"; _want=""; continue ;;
+    tx) CARD_TX_ARG="$_a"; _want=""; continue ;;
+    out) CARD_OUT="$_a"; _want=""; continue ;;
+  esac
   case "$CARD$_a" in
     1--card) ;;
-    1--write|1--replay|1--path|1--append|1--check) CARD_VERB="${_a#--}" ;;
-    1--session) _want_sid=1 ;;
+    1--write|1--replay|1--path|1--append|1--check|1--publish|1--follow|1--lookup|1--pointers|1--boundary) CARD_VERB="${_a#--}" ;;
+    1--fixture-run) CARD_VERB=fixture-run; _want=fixture ;;
+    1--session) _want=sid ;;
     1--session=*) CARD_SID="${_a#--session=}" ;;
+    1--build) _want=build ;;
+    1--to) _want=to ;;
+    1--terminal) CARD_TERMINAL=1 ;;
+    1--transcript) _want=tx ;;
+    1--out) _want=out ;;
     *) _rest+=("$_a") ;;
   esac
 done
 set -- ${_rest[@]+"${_rest[@]}"}
 if [ -n "$CARD" ] && [ -z "$CARD_VERB" ]; then
-  echo "MANIFEST env ERROR — --card needs one of --write, --replay, --path, --append or --check"; exit 2
+  echo "MANIFEST env ERROR — --card needs one of --write, --replay, --path, --append, --check, --publish, --follow, --lookup, --pointers, --boundary or --fixture-run"; exit 2
+fi
+# The session the caller named, before a follow's or a pointers publish's default fills CARD_SID below:
+# `--card --pointers` writes a session card only when one was named (KICK-dKeptSession-13 S4).
+CARD_SID_GIVEN=${CARD_SID:+1}
+if [ -n "$CARD" ]; then
+  case "$CARD_VERB:${CARD_BUILD:+b}" in
+    publish:|follow:|lookup:|pointers:|boundary:) echo "MANIFEST env ERROR — --card --$CARD_VERB needs --build <slug>"; exit 2 ;;
+    write:b|replay:b|append:b|check:b|fixture-run:b) echo "MANIFEST env ERROR — --build is the build card's flag, and --card --$CARD_VERB takes none"; exit 2 ;;
+  esac
+  # The boundary verb's flags (KICK-dKeptSession-13 S6): it reads one named session's card, and its `--out`
+  # file is written through a temp beside it, so a directory that does not exist is refused here.
+  if [ "$CARD_VERB" = boundary ]; then
+    [ -n "$CARD_SID" ] || { echo "MANIFEST env ERROR — --card --boundary needs --session <sid>, the session whose card holds the item"; exit 2; }
+    if [ -n "$CARD_OUT" ]; then
+      case "$CARD_OUT" in /*|[A-Za-z]:*) ;; *) CARD_OUT="$PWD/$CARD_OUT" ;; esac
+      [ -d "${CARD_OUT%/*}" ] || { echo "MANIFEST env ERROR — --out $CARD_OUT names a file in a directory that does not exist, so nothing ran"; exit 2; }
+    fi
+  elif [ -n "$CARD_TX_ARG" ] || [ -n "$CARD_OUT" ]; then
+    echo "MANIFEST env ERROR — --transcript and --out are --card --boundary's flags"; exit 2
+  fi
+  [ "$CARD_VERB" != fixture-run ] || [ -n "$CARD_FIXTURE_DIR" ] \
+    || { echo "MANIFEST env ERROR — --card --fixture-run needs <scratch-dir>, the directory the card-import fixture builds under"; exit 2; }
+  [ -z "$CARD_BUILD" ] || [[ $CARD_BUILD =~ ^[A-Za-z0-9]+$ ]] \
+    || { echo "MANIFEST env ERROR — --build '$CARD_BUILD' is not a build slug, [A-Za-z0-9]+, and is not joined into a ref or a path"; exit 2; }
+  if [ "$CARD_VERB" = follow ]; then
+    [[ $CARD_STEP =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "MANIFEST env ERROR — --card --follow needs --to <state>, one word, and was given '$CARD_STEP'"; exit 2; }
+  elif [ -n "$CARD_STEP" ] || [ "$CARD_TERMINAL" = 1 ]; then
+    echo "MANIFEST env ERROR — --to and --terminal are --card --follow's flags"; exit 2
+  fi
 fi
 
 CALLER_PWD=$PWD
@@ -216,20 +278,48 @@ cd "$ROOT" || exit 2
 # instruction from nobody. The cap is one constant; the append verb of the next unit refuses against
 # the same one. The env override exists for the self-test's over-cap arm and is not an adopter knob.
 CARD_CAP_BYTES=${CARD_CAP_BYTES:-8192}
+# The card-import fixture `--card --fixture-run` runs and `read_card_fixture_verdict` hashes, the kickoff
+# engine's sibling (KICK-dKeptSession-12 S1). The env override exists for the self-test's stub fixture,
+# as CARD_CAP_BYTES's does, and is not an adopter knob.
+CARD_FIXTURE=${CARD_FIXTURE:-$MC_DIR/card-compaction.fixture.sh}
+CARD_FIXTURE_VERDICT=card-fixture.verdict
 # The `overlaps —` cell's two constants (KICK-aMendedFleet-2): the read's bound in seconds and the
 # row cap. The bound's env override exists for the self-test's slow-driver arm, as CARD_CAP_BYTES's
 # does; neither is an adopter knob.
 CARD_OVERLAP_BOUND=${CARD_OVERLAP_BOUND:-10}
 CARD_OVERLAP_ROWS=5
 # The replay's `map —` block's bound in seconds (PLAY-dOrderedCharter-4); the env override exists for
-# the self-test's slow-stub arm and is not an adopter knob.
-CARD_MAP_BOUND=${CARD_MAP_BOUND:-5}
+# the self-test's slow-stub arm and is not an adopter knob. It stays above instruction_units.py's
+# MAP_PRESET_SECONDS (10), so a slow preset read costs the map its preset line, never the whole map.
+CARD_MAP_BOUND=${CARD_MAP_BOUND:-15}
+# The `## pockets` section's bound on the playbook kit's `pockets` verb, in seconds (TOOL-dPlacedRequest-9);
+# the env override exists for the self-test's slow-stub arm and is not an adopter knob.
+CARD_POCKETS_BOUND=${CARD_POCKETS_BOUND:-5}
 # The `cli —` cell's bound on `claude --version`, in seconds (KICK-aMendedFleet-4); the env override
 # exists for the self-test's slow-stub arm and is not an adopter knob.
 CARD_CLI_BOUND=${CARD_CLI_BOUND:-5}
 # The `memory —` cell's bound on the playbook kit's index measure, in seconds (PLAY-dOrderedCharter-14);
 # the env override exists for the self-test's slow-stub arm and is not an adopter knob.
 CARD_MEMORY_BOUND=${CARD_MEMORY_BOUND:-5}
+# The `## pointers` section's two bounds, in seconds (KICK-dKeptSession-13): the loop kit's item boundary,
+# `position.py --boundary`, PINNED 2026-11-21 at KICK-dKeptSession-15's figure for the same read, above the
+# 7.3 s measured over dKeptSession; and the records reader, `gen_build_index.py --latest-records`. The env
+# overrides exist for the self-test's slow-stub arms, as CARD_CLI_BOUND's does; neither is an adopter knob.
+CARD_POSITION_BOUND=${CARD_POSITION_BOUND:-10}
+CARD_RECORDS_BOUND=${CARD_RECORDS_BOUND:-5}
+# The `budget —` line's bound on the loop kit's `budget.py state`, in seconds (KICK-dKeptSession-26),
+# PINNED 2026-11-21: the module reads the build's homes with no remote call, and its `ending` verb, the
+# same read and more, took 1.1 s over dKeptSession. The env override exists for the self-test's stub
+# fixture, as CARD_CLI_BOUND's does, and is not an adopter knob.
+CARD_BUDGET_BOUND=${CARD_BUDGET_BOUND:-10}
+# The `context —` line's bound on the runlog kit's `runlog.py context <transcript>`, in seconds
+# (KICK-dKeptSession-14 S5), the map's own figure, above the 1.5 s a main-file parse of a 232 MB
+# transcript took, PINNED 2026-11-21 by that unit. The env override exists for the self-test's slow-stub
+# plant, as CARD_MAP_BOUND's does, and is not an adopter knob.
+CARD_CONTEXT_BOUND=${CARD_CONTEXT_BOUND:-5}
+# The lines a stored `## pointers` section holds, the one list `check_card_pointers` reads: each later
+# session unit appends its own word (KICK-dKeptSession-26 `budget`, KICK-dKeptSession-5 `mail`).
+POINTER_LINES="records forks item budget mail"
 # The `claims —` cell's three constants (TOOL-aGraftedHelix-2): the read's bound in seconds, the
 # second clock's hide age, and the row cap. The bound's env override exists for the self-test's
 # slow-driver arm, as CARD_CAP_BYTES's does; none of the three is an adopter knob.
@@ -325,13 +415,141 @@ read_session_id() {
   CARD_SID="$sid"
 }
 
+# The session's Claude Code version, read from `AI_AGENT` by the unattended driver's rule, spelled again
+# here because this kit names no file of another: a `claude-code_` prefix, the field before the next
+# `_`, dashes as dots, two to four integers. ONE READER (KICK-dKeptSession-12 S1): the `cli —` cell and
+# the card-import fixture's verdict both ask it. It assigns the variable its argument names by `printf
+# -v`, as `getval` does, so no caller forks a subshell to read it (KICK-dKeptSession-69 S8); that name
+# is never `_rv`, the one local here, which `printf -v` would write instead.
+read_session_cli_version() { # VAR -> VAR set to the version; 1 and VAR empty when AI_AGENT names none
+  local _rv=""
+  printf -v "$1" '%s' ''
+  case "${AI_AGENT:-}" in claude-code_*) _rv=${AI_AGENT#claude-code_}; _rv=${_rv%%_*}; _rv=${_rv//-/.} ;; esac
+  [[ $_rv =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || return 1
+  printf -v "$1" '%s' "$_rv"
+}
+
+# PATH's `claude` version, ONE READ (KICK-dKeptSession-37 S1): the `cli —` cell and the card-import
+# fixture's verdict both ask it, so the bound and the parse live once. Bounded by CARD_CLI_BOUND and
+# landed in a scratch file under the card dir, never a `$( )` capture a grandchild could hold open;
+# the first token of two to four integers on the first line it prints.
+read_claude_version() { # -> the version, 0; or `unknown: <why>`, 1
+  local p="" t sf rc
+  local -a toks
+  command -v claude >/dev/null 2>&1 || { printf 'unknown: no claude on PATH\n'; return 1; }
+  sf="$CARD_DIR/.cli.$$"
+  mkdir -p "$CARD_DIR" 2>/dev/null
+  timeout -k 2 "$CARD_CLI_BOUND" claude --version </dev/null >"$sf" 2>/dev/null; rc=$?
+  [ -f "$sf" ] && read -r -a toks < "$sf"
+  rm -f "$sf" 2>/dev/null
+  case "$rc" in 124|137) printf 'unknown: claude --version did not answer within %ss\n' "$CARD_CLI_BOUND"; return 1 ;; esac
+  for t in ${toks[@]+"${toks[@]}"}; do
+    t=${t%$'\r'}
+    [[ $t =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] && { p=$t; break; }
+  done
+  [ -n "$p" ] || { printf 'unknown: claude --version printed no version\n'; return 1; }
+  printf '%s\n' "$p"
+}
+
+# THE CARD-IMPORT FIXTURE'S VERDICT (KICK-dKeptSession-12 S1, S2): one line in the card directory,
+# `card-fixture — <verdict> · fixture <blob8> · cli <version> · <iso>`, node-local because the harness
+# that compacts is the node's, and overwritten by every `--card --fixture-run`. The verdict is `pass`
+# for the fixture's exit 0, `red <limb>` for exit 1 with the limb its last line names after `FAILED
+# limb`, `absent` for its could-not-run exit 2, and `red exit <rc>` otherwise; the blob is `git
+# hash-object` over the fixture, the version `read_claude_version`'s, read just before the fixture runs,
+# so it names the binary the fixture's `claude -p` resolves and never the session's (KICK-dKeptSession-37
+# S2), else `unknown`. The writer writes nothing outside the scratch directory but this file and the
+# version read's scratch file, which it removes; the fixture's harness keeps its own
+# transcripts, the one write it names. WHAT THIS DOES NOT CHECK: that the fixture judged anything — a
+# stub under CARD_FIXTURE records a pass as readily as the real one, and the blob is what tells them apart.
+write_card_fixture_verdict() { # scratch dir -> the line it wrote; 2 with nothing written when no fixture runs
+  local dir=$1 out rc verdict blob ver at line re_limb='FAILED limb ([A-Za-z0-9]+)'
+  [ -f "$CARD_FIXTURE" ] || { echo "MANIFEST env ERROR — no card-import fixture at $CARD_FIXTURE, so nothing ran and no verdict was written"; return 2; }
+  blob=$(git hash-object -- "$CARD_FIXTURE" 2>/dev/null) && [ -n "$blob" ] \
+    || { echo "MANIFEST env ERROR — git hash-object could not read $CARD_FIXTURE, so nothing ran and no verdict was written"; return 2; }
+  case "$dir" in /*|[A-Za-z]:*) ;; *) dir="$CALLER_PWD/$dir" ;; esac
+  ver=$(read_claude_version) || ver=unknown
+  out=$(bash "$CARD_FIXTURE" "$dir" </dev/null 2>&1); rc=$?
+  out=${out//$'\r'/}
+  case "$rc" in
+    0) verdict=pass ;;
+    1) verdict="red exit 1"; [[ ${out##*$'\n'} =~ $re_limb ]] && verdict="red ${BASH_REMATCH[1]}" ;;
+    2) verdict=absent ;;
+    *) verdict="red exit $rc" ;;
+  esac
+  printf -v at '%(%Y-%m-%dT%H:%M:%S%z)T' -1
+  line="card-fixture — $verdict · fixture ${blob:0:8} · cli $ver · $at"
+  { mkdir -p "$CARD_DIR" && printf '%s\n' "$line" > "$CARD_DIR/$CARD_FIXTURE_VERDICT"; } 2>/dev/null \
+    || { echo "MANIFEST env ERROR — cannot write $CARD_DIR/$CARD_FIXTURE_VERDICT, so the fixture's $verdict is unrecorded"; return 2; }
+  printf '%s\n' "$line"
+}
+
+# Two dotted versions compared field by field as integers, a missing field read as 0
+# (KICK-dKeptSession-56 S22): the one compare `derive_cli_line` and `read_card_fixture_verdict` ask, so
+# a recorded `cli 2.1` and a session's `2.1.0` are one version (S37). It assigns the variable its third
+# argument names by `printf -v`, as `read_session_cli_version` does, so no caller forks a subshell; that
+# name is never one of the locals here, which `printf -v` would write instead. Both versions are the
+# readers' own, two to four integers each, so no field is anything but digits.
+derive_version_order() { # a · b · VAR -> VAR set to -1 (a older than b), 0 (equal) or 1 (a newer)
+  local _vo=0 _vi
+  local -a _va _vb
+  _va=(${1//./ }); _vb=(${2//./ })
+  for _vi in 0 1 2 3; do
+    (( 10#${_va[_vi]:-0} == 10#${_vb[_vi]:-0} )) && continue
+    if (( 10#${_va[_vi]:-0} < 10#${_vb[_vi]:-0} )); then _vo=-1; else _vo=1; fi
+    break
+  done
+  printf -v "$3" '%s' "$_vo"
+}
+
+# The verdict's reader, which `derive_resume_lines`' `always-resume` arm asks: `pass` only while the
+# recorded verdict is `pass`, its blob is the installed fixture's now, and its version is both PATH's
+# `claude`'s now, `read_claude_version`'s, and the session's now, `read_session_cli_version`'s
+# (KICK-dKeptSession-38 S1), each equality `derive_version_order`'s `0`, the field-wise compare, so a
+# recorded `cli 2.1` equals a `2.1.0` (KICK-dKeptSession-56 S22, S37); otherwise one `red: <why>` line. The tests run in that order and the first
+# that fails answers, so a recorded red keeps its own reason and a verdict that is no pass spawns no
+# `claude --version`. An unknown version on any side is red, never an equality (S2). A line off the
+# writer's grammar reads as no run, so the override can only fail towards recommending a fresh session.
+read_card_fixture_verdict() { # -> pass, or red: <why>; one line on stdout, 0 always
+  local l="" v old8 oldv blob p="" s="" c=0
+  local re='^card-fixture — (pass|absent|red [A-Za-z0-9 ]+) · fixture ([0-9a-f]{8}) · cli ([0-9]+(\.[0-9]+){1,3}|unknown) · [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{4}$'
+  [ -f "$CARD_FIXTURE" ] || { echo "red: no fixture installed"; return 0; }
+  [ -f "$CARD_DIR/$CARD_FIXTURE_VERDICT" ] && IFS= read -r l < "$CARD_DIR/$CARD_FIXTURE_VERDICT"
+  l=${l%$'\r'}
+  [[ $l =~ $re ]] || { echo "red: no recorded run"; return 0; }
+  v=${BASH_REMATCH[1]}; old8=${BASH_REMATCH[2]}; oldv=${BASH_REMATCH[3]}
+  [ "$v" = pass ] || { echo "red: $v"; return 0; }
+  blob=$(git hash-object -- "$CARD_FIXTURE" 2>/dev/null); blob=${blob:-unhashed}
+  [ "${blob:0:8}" = "$old8" ] || { echo "red: recorded for fixture $old8, now ${blob:0:8}"; return 0; }
+  [ "$oldv" != unknown ] || { echo "red: cli version unknown · recorded"; return 0; }
+  p=$(read_claude_version) || { echo "red: cli version unknown · PATH"; return 0; }
+  read_session_cli_version s || { echo "red: cli version unknown · session"; return 0; }
+  derive_version_order "$p" "$oldv" c
+  [ "$c" = 0 ] || { echo "red: recorded under cli $oldv, PATH now $p"; return 0; }
+  derive_version_order "$s" "$oldv" c
+  [ "$c" = 0 ] || { echo "red: fixture ran cli $oldv, this session runs $s"; return 0; }
+  echo pass
+}
+
 # `--path` answers here, before the manifest resolves: it needs the repository (for the common dir)
 # and the id, and nothing else. Print-only, exit 0, no `fail` branch — the `--locations` shape.
 if [ -n "$CARD" ]; then
   CARD_DIR=$(cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd) \
     || { echo "MANIFEST env ERROR — cannot resolve the git common dir, so the card has no home"; exit 2; }
   CARD_DIR="$CARD_DIR/orientation"
+  # The build card's cache path is keyed by the build, so it needs no session (TOOL-dPlacedRequest-2 S10).
+  [ "$CARD_VERB:${CARD_BUILD:+b}" = path:b ] && { printf '%s/%s.md\n' "$CARD_DIR" "$CARD_BUILD"; exit 0; }
+  # The fixture's run judges the node's harness, not a session's, so it takes no session and reads no
+  # stdin, and answers before `read_session_id`, which would refuse it or wait on stdin (KICK-dKeptSession-12 S1).
+  [ "$CARD_VERB" != fixture-run ] || { write_card_fixture_verdict "$CARD_FIXTURE_DIR"; exit $?; }
+  # A follow runs from the loop kit's transition writer, which holds no session: the card names the
+  # harness's session where one is in the environment, else `none`.
+  [ "$CARD_VERB" != follow ] || [ -n "$CARD_SID" ] || CARD_SID=${CLAUDE_CODE_SESSION_ID:-none}
+  # A pointers publish with no session names a build card alone, and is by that session or `none` alike.
+  [ "$CARD_VERB" != pointers ] || [ -n "$CARD_SID" ] || CARD_SID=${CLAUDE_CODE_SESSION_ID:-none}
   read_session_id
+  # The boundary verb's transcript, for the card file's owner line (KICK-dKeptSession-13 S6).
+  [ -z "$CARD_TX_ARG" ] || CARD_TRANSCRIPT=$CARD_TX_ARG
   CARD_FILE="$CARD_DIR/$CARD_SID.md"
   [ "$CARD_VERB" = path ] && { printf '%s\n' "$CARD_FILE"; exit 0; }
   # The session's own tree, resolved once: the payload's `cwd` when git places it in a repository.
@@ -399,15 +617,22 @@ getval() {
 
 # The `node —` cell: the FIRST table under a `## Node registry` heading of the file the manifest's
 # `registry:` key names, backticks stripped, `$USERNAME` (else `$USER`) matched against the
-# Machine/user cell by equality or by the prefix `<user> @` — never row-wide, because the Remote
-# column repeats one github user on every row and a row-wide match hits all of them. No unique
-# match is UNKNOWN with the reason, printed, never guessed; the card still writes.
+# Machine/user cell's user, the text before ` @` — never row-wide, because the Remote column repeats
+# one github user on every row and a row-wide match hits all of them. No unique match is UNKNOWN with
+# the reason, printed, never guessed; the card still writes. ONE REGISTRY, ONE RULE
+# (TOOL-dPlacedRequest-43 S20): the table is the one the playbook kit's `derive_node_table` renders
+# from `fleet.toml`, and the user is case-folded and equal to the row's, `read_fleet_tag`'s rule, which
+# the unattended driver's `resolve_fleet_tag` asks. It stays a read of the rendered table because this
+# kit is copy-installed and carries no playbook kit. GOV_NODE FIRST (TOOL-dPlacedRequest-49 S23, F4):
+# a set GOV_NODE names the row whose Tag cell it equals, as `resolve_node_tag` and `resolve_fleet_tag`
+# answer it first, so the three resolvers agree on a node that sets it; one naming no row is UNKNOWN
+# with the reason, and the user is not read.
 derive_node_tag() {
-  local reg="$1" user="${USERNAME:-${USER:-}}" hits tag mu
+  local reg="$1" user="${USERNAME:-${USER:-}}" node="${GOV_NODE:-}" hits tag mu
   [ -n "$reg" ] || { printf 'node — UNKNOWN: no registry\n'; return 0; }
   [ -f "$reg" ] || { printf 'node — UNKNOWN: registry %s is not a file in this tree\n' "$reg"; return 0; }
-  [ -n "$user" ] || { printf 'node — UNKNOWN: neither USERNAME nor USER names a user\n'; return 0; }
-  IFS=$'\t' read -r hits tag mu < <(awk -v user="$user" '
+  [ -n "$node$user" ] || { printf 'node — UNKNOWN: neither USERNAME nor USER names a user\n'; return 0; }
+  IFS=$'\t' read -r hits tag mu < <(awk -v user="$user" -v node="$node" '
     { ln=$0; sub(/\r$/,"",ln) }
     !intab && ln ~ /^## Node registry/ { sect=1; next }
     sect && !intab && ln ~ /^## / { exit }
@@ -417,44 +642,28 @@ derive_node_tag() {
     { gsub(/`/,"",ln); split(ln, c, "|"); tag=c[2]; mu=c[3]
       gsub(/^[ \t]+|[ \t]+$/,"",tag); gsub(/^[ \t]+|[ \t]+$/,"",mu)
       if (tag=="Tag" || tag ~ /^:?-+:?$/) next
-      if (mu==user || index(mu, user " @")==1) { hits++; found=tag; foundmu=mu } }
+      mt=mu; i=index(mt, " @"); if (i) mt=substr(mt, 1, i-1)
+      if (node != "" ? (tag == node) : (tolower(mt) == tolower(user))) { hits++; found=tag; foundmu=mu } }
     END { printf "%d\t%s\t%s\n", hits+0, found, foundmu }' "$reg")
-  case "$hits" in
-    1) printf 'node — %s · %s\n' "$tag" "$mu" ;;
-    0) printf 'node — UNKNOWN: no Machine/user cell in %s matches %s\n' "$reg" "$user" ;;
+  case "$hits:${node:+node}" in
+    1:*) printf 'node — %s · %s\n' "$tag" "$mu" ;;
+    0:node) printf 'node — UNKNOWN: GOV_NODE %s names no Tag cell in %s\n' "$node" "$reg" ;;
+    0:) printf 'node — UNKNOWN: no Machine/user cell in %s matches %s\n' "$reg" "$user" ;;
+    *:node) printf 'node — UNKNOWN: %s Tag cells in %s read GOV_NODE %s\n' "$hits" "$reg" "$node" ;;
     *) printf 'node — UNKNOWN: %s Machine/user cells in %s match %s\n' "$hits" "$reg" "$user" ;;
   esac
 }
 
 # The `cli —` cell (KICK-aMendedFleet-4): PATH's `claude --version` against the running session's
-# version. The session's is read from `AI_AGENT` by the unattended driver's rule, spelled again here
-# because this kit names no file of another: a `claude-code_` prefix, the field before the next `_`,
-# dashes as dots, two to four integers. The PATH read is bounded and lands in a scratch file under
-# the card dir, never a `$( )` capture a grandchild could hold open. Fields compare as integers, a
-# missing one as 0; every failure is its own `skipped:` line, and none moves the card's exit.
+# version. The session's is `read_session_cli_version`'s, the one reader of `AI_AGENT`, and PATH's
+# `read_claude_version`'s, the one read of that binary, whose `unknown:` reason is the `skipped:` line.
+# The two compare through `derive_version_order`, field by field as integers, a missing one as 0
+# (KICK-dKeptSession-56 S22); every failure is its own `skipped:` line, and none moves the card's exit.
 derive_cli_line() {
-  local s="" p="" t sf rc c=0 i
-  local -a toks a b
-  case "${AI_AGENT:-}" in claude-code_*) s=${AI_AGENT#claude-code_}; s=${s%%_*}; s=${s//-/.} ;; esac
-  [[ $s =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { printf 'cli — skipped: AI_AGENT names no Claude Code version\n'; return 0; }
-  command -v claude >/dev/null 2>&1 || { printf 'cli — skipped: no claude on PATH\n'; return 0; }
-  sf="$CARD_DIR/.cli.$$"
-  mkdir -p "$CARD_DIR" 2>/dev/null
-  timeout -k 2 "$CARD_CLI_BOUND" claude --version </dev/null >"$sf" 2>/dev/null; rc=$?
-  [ -f "$sf" ] && read -r -a toks < "$sf"
-  rm -f "$sf" 2>/dev/null
-  case "$rc" in 124|137) printf 'cli — skipped: claude --version did not answer within %ss\n' "$CARD_CLI_BOUND"; return 0 ;; esac
-  for t in ${toks[@]+"${toks[@]}"}; do
-    t=${t%$'\r'}
-    [[ $t =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] && { p=$t; break; }
-  done
-  [ -n "$p" ] || { printf 'cli — skipped: claude --version printed no version\n'; return 0; }
-  a=(${p//./ }); b=(${s//./ })
-  for i in 0 1 2 3; do
-    (( 10#${a[i]:-0} == 10#${b[i]:-0} )) && continue
-    if (( 10#${a[i]:-0} < 10#${b[i]:-0} )); then c=-1; else c=1; fi
-    break
-  done
+  local s="" p="" c=0
+  read_session_cli_version s || { printf 'cli — skipped: AI_AGENT names no Claude Code version\n'; return 0; }
+  p=$(read_claude_version) || { printf 'cli — skipped: %s\n' "${p#unknown: }"; return 0; }
+  derive_version_order "$p" "$s" c
   case "$c" in
     0) printf 'cli — %s · PATH claude matches this session\n' "$s" ;;
     -1) printf "cli — NOTE: PATH claude %s is older than this session's %s, so a session started from PATH runs the older CLI\n" "$p" "$s" ;;
@@ -553,20 +762,52 @@ render_card() {
       live="live — LIVE.md · $(awk '/^\|/ && !/^\|[-|: ]*$/ {n++} END{print (n>0?n-1:0)}' "$ROOT/$memroot/LIVE.md") non-terminal builds"
     fi
   fi
-  printf 'orientation — %s · written %s · by %s --card --%s\n' "$CARD_SID" "$(date +%Y-%m-%dT%H:%M:%S%z)" "${0##*/}" "$verb"
-  derive_node_tag "$registry"
-  derive_cli_line
-  render_tree_cell
-  printf 'worktrees — %s\n' "$(git worktree list 2>/dev/null | wc -l | tr -d '[:space:]')"
-  derive_drift_line
-  derive_overlaps_line
-  printf '%s\n' "$live"
-  derive_memory_line
-  derive_claims_line "$verb"
-  render_health_cell
-  printf 'recent —\n'
-  git log --oneline -5 2>/dev/null
-  printf 'READY — none yet\n'
+  # The cells below the header first, so the `keys —` cell's remote key is taken after the `claims —`
+  # read has fetched; then the header, that cell and the cells, in that order (TOOL-dDeclaredLoop-8 S5).
+  # The `memory —` cell is derived last, over the byte count of every other cell, and printed in its
+  # place after `live —` (TOOL-dTotalRecall-9 S9).
+  local above below head memory
+  above=$(
+    derive_node_tag "$registry"
+    derive_cli_line
+    render_tree_cell
+    printf 'worktrees — %s\n' "$(git worktree list 2>/dev/null | wc -l | tr -d '[:space:]')"
+    derive_drift_line
+    derive_overlaps_line
+    printf '%s\n' "$live"
+  )
+  below=$(
+    derive_claims_line "$verb"
+    render_health_cell
+    printf 'recent —\n'
+    git log --oneline -5 2>/dev/null
+    printf 'READY — none yet\n'
+  )
+  head=$(
+    printf 'orientation — %s · written %s · by %s --card --%s\n' "$CARD_SID" "$(date +%Y-%m-%dT%H:%M:%S%z)" "${0##*/}" "$verb"
+    render_keys_cell
+  )
+  memory=$(derive_memory_line "$(printf '%s\n%s\n%s\n' "$head" "$above" "$below" | LC_ALL=C wc -c | tr -d '[:space:]')")
+  printf '%s\n%s\n%s\n%s\n' "$head" "$above" "$memory" "$below"
+}
+
+# The `keys —` cell (TOOL-dDeclaredLoop-8 S5): the loop kit's `claims.py card-keys` over this tree, found
+# as every sibling is by `resolve_kit_file`, printed as `keys — view <k> · remote <k> · at <iso>`. Each
+# cell joins one of the two keys by its class, declared in that module's CARD_CELL_CLASSES: `overlaps —`
+# and `claims —` the remote key, every other cell the view key. No loop kit, no python or a key read
+# that fails is one `keys — skipped:` line, and the card still writes.
+# WHAT THIS DOES NOT CHECK: the `cli —`, `worktrees —`, `drift —`, `memory —` and `health —` cells' own
+# inputs, which sit outside the commit and the refs, so the view key does not move with them.
+render_keys_cell() {
+  local ck py out rc
+  ck=$(resolve_kit_file loop claims.py)
+  [ -n "$ck" ] || { printf 'keys — skipped: no loop kit resolves in this tree\n'; return 0; }
+  py=$(resolve_python 2>/dev/null) || { printf 'keys — skipped: no Python resolves on this node\n'; return 0; }
+  out=$("$py" "$ck" card-keys 2>/dev/null); rc=$?
+  [ "$rc" = 0 ] || { printf 'keys — skipped: card-keys exited %s\n' "$rc"; return 0; }
+  printf '%s\n' "$out" | awk '{ sub(/\r$/, "") } $1 == "view" { v = $2 } $1 == "remote" { r = $2 } $1 == "at" { a = $2 }
+    END { if (v == "" || r == "" || a == "") print "keys — skipped: card-keys printed no view, remote and at lines"
+          else print "keys — view " v " · remote " r " · at " a }'
 }
 
 # The `overlaps —` cell (KICK-aMendedFleet-2): which unmerged remote refs share a path with this
@@ -578,16 +819,13 @@ render_card() {
 # journal. Every failure is its own `skipped:` form, never a clean answer, and the card still writes.
 # WHAT THIS DOES NOT CHECK: that the refs are fresh — they are as of this clone's last fetch.
 derive_overlaps_line() {
-  local drv sf rc
-  [ -f "$ROOT/.unattended.conf" ] || { printf 'overlaps — skipped: no .unattended.conf in this tree\n'; return 0; }
-  drv=$(resolve_kit_file unattended unattended.sh)
-  [ -n "$drv" ] || { printf 'overlaps — skipped: no unattended driver resolves in this tree\n'; return 0; }
-  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
-    || { printf 'overlaps — skipped: this node has no working timeout -k, so the read would be unbounded and none ran\n'; return 0; }
+  local sf rc
   sf=$(mkdir -p "$CARD_DIR" && mktemp "$CARD_DIR/.overlaps.XXXXXX") \
     || { printf 'overlaps — skipped: no scratch file under %s to capture the read in\n' "$CARD_DIR"; return 0; }
-  GOV_RUNLOG=0 timeout -k 2 "$CARD_OVERLAP_BOUND" bash "$drv" --overlaps </dev/null >"$sf" 2>/dev/null; rc=$?
-  case "$rc" in
+  run_driver_bounded "$CARD_OVERLAP_BOUND" "$sf" /dev/null --overlaps; rc=$?
+  case "$rc${CARD_REF_WHY:+:skip}" in
+    125:skip)
+      printf 'overlaps — skipped: %s\n' "$CARD_REF_WHY" ;;
     0)
       # ponytail: a cut that splits a UTF-8 character drops the high bytes it left.
       LC_ALL=C awk -v cap="$CARD_OVERLAP_ROWS" '
@@ -618,7 +856,9 @@ derive_overlaps_line() {
 # measure`, found as every sibling is by `resolve_kit_file` and bounded as the `overlaps —` cell bounds
 # its read: a kill into a scratch file under the card dir, never a `$( )` capture, stdin /dev/null. The
 # measure derives the index's place itself, so this script spells no second project key; `--home` hands
-# it this shell's `~`. Its first line prints on exit 0, and every failure is one `memory — skipped:` line.
+# it this shell's `~`; `$1`, the byte count of the card's other cells, is handed as `--card-bytes`, so the
+# cell names the card and the index each against the budget (TOOL-dTotalRecall-9 S9). Its first line
+# prints on exit 0, and every failure is one `memory — skipped:` line.
 # WHAT THIS DOES NOT CHECK: the line's figures, which are the measure's to derive and bound.
 derive_memory_line() {
   local mi py sf rc
@@ -629,7 +869,7 @@ derive_memory_line() {
     || { printf 'memory — skipped: this node has no working timeout -k, so the read would be unbounded and none ran\n'; return 0; }
   sf=$(mkdir -p "$CARD_DIR" && mktemp "$CARD_DIR/.memory.XXXXXX") \
     || { printf 'memory — skipped: no scratch file under %s to capture the measure in\n' "$CARD_DIR"; return 0; }
-  timeout -k 2 "$CARD_MEMORY_BOUND" "$py" "$mi" measure ${HOME:+--home "$HOME"} </dev/null >"$sf" 2>/dev/null; rc=$?
+  timeout -k 2 "$CARD_MEMORY_BOUND" "$py" "$mi" measure ${HOME:+--home "$HOME"} ${1:+--card-bytes "$1"} </dev/null >"$sf" 2>/dev/null; rc=$?
   case "$rc" in
     0) LC_ALL=C awk '{ sub(/\r$/, "") } NR == 1 { print; f = 1 }
          END { if (!f) print "memory — skipped: the measure exited 0 and printed nothing" }' "$sf" ;;
@@ -689,7 +929,7 @@ render_health_cell() {
 # stale bound and the verdict table, and a second reader of them is a second implementation. That
 # read moves no branch or remote-tracking ref and writes no FETCH_HEAD; the driver's private claim
 # cache is the only ref namespace it touches. TWO CLOCKS: the driver's splits `live` from `stale`;
-# this one hides a `stale` or `terminal` claim whose beat is older than CARD_CLAIMS_HIDE_S, and never
+# this one hides a `stale`, `terminal` or `released` claim whose beat is older than CARD_CLAIMS_HIDE_S, and never
 # a `live`, `held` or `unknown` one, which want a reader whatever their age. THE BOUND IS A KILL INTO
 # A FILE: `timeout` kills its own process group, and a `$( )` capture would still wait for any
 # grandchild holding the pipe, so the bound would decide the verdict and not the clock. stdin is
@@ -699,32 +939,34 @@ render_health_cell() {
 # where RUN_CLAIMS is not `on`, `--claims` prints `claims: off` and reads nothing, and the cell says so;
 # this card never reads the conf's switch itself, so the driver stays its one reader. WHAT THIS DOES
 # NOT CHECK: who drives a slug, or whether a claim is honest — it prints what the driver answered.
+# Each row is six TAB fields, the sixth the claim's key or `-` (TOOL-dDeclaredLoop-8 S7), printed as
+# ` · key ` and the eight characters after `k1:`. The read asks `--claims --with-key`, and a row of five,
+# from a driver released before the flag, which ignores it, prints ` · key -` (TOOL-dDeclaredLoop-56 S8),
+# so neither side of a kit skew loses the cell. A `released` row, a build lease handed over at a run's
+# end (TOOL-dPlacedRequest-16 S9), ranks beside `terminal` and hides under the same bound.
 derive_claims_line() {   # $1 = the writer verb → the cell's head line and its rows
-  local drv sd rc
+  local sd rc
   [ "$1" = replay ] && { printf 'claims — skipped: --card --replay reads no remote\n'; return 0; }
-  [ -f "$ROOT/.unattended.conf" ] || { printf 'claims — skipped: no .unattended.conf in this tree\n'; return 0; }
-  drv=$(resolve_kit_file unattended unattended.sh)
-  [ -n "$drv" ] || { printf 'claims — skipped: no unattended driver resolves in this tree\n'; return 0; }
-  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
-    || { printf 'claims — skipped: this node has no working timeout -k, so the read would be unbounded and none ran\n'; return 0; }
   sd=$(mkdir -p "$CARD_DIR" && mktemp -d "$CARD_DIR/.claims.XXXXXX") \
     || { printf 'claims — skipped: no scratch directory under %s to capture the read in\n' "$CARD_DIR"; return 0; }
-  GOV_RUNLOG=0 timeout -k 2 "$CARD_CLAIMS_BOUND" bash "$drv" --claims </dev/null >"$sd/out" 2>"$sd/err"; rc=$?
-  case "$rc" in
+  run_driver_bounded "$CARD_CLAIMS_BOUND" "$sd/out" "$sd/err" --claims --with-key; rc=$?
+  case "$rc${CARD_REF_WHY:+:skip}" in
+    125:skip)
+      printf 'claims — skipped: %s\n' "$CARD_REF_WHY" ;;
     0)
       # Split on the TAB in awk, never `read`: an empty field collapses under `read`. Ordered by
       # verdict, then slug, so a busy remote cannot push a live claim off the card.
       # ponytail: insertion sort, O(n^2) over a card's handful of claims; sort(1) if a remote holds hundreds.
       LC_ALL=C awk -F'\t' -v hide="$CARD_CLAIMS_HIDE_S" -v cap="$CARD_CLAIMS_ROWS" '
-        BEGIN { n = split("live held unknown stale terminal", o, " "); for (i = 1; i <= n; i++) rk[o[i]] = i }
+        BEGIN { n = split("live held unknown stale terminal", o, " "); for (i = 1; i <= n; i++) rk[o[i]] = i; rk["released"] = rk["terminal"] }
         { sub(/\r$/, "") }
         $0 == "claims: none" { none = 1; next }
         $0 == "claims: off" { off = 1; next }
-        NF == 5 && ($5 in rk) {
+        (NF == 5 || NF == 6) && ($5 in rk) {
           all++
-          if (($5 == "stale" || $5 == "terminal") && $4 ~ /^[0-9]+$/ && $4 + 0 > hide + 0) { hid++; next }
+          if (($5 == "stale" || $5 == "terminal" || $5 == "released") && $4 ~ /^[0-9]+$/ && $4 + 0 > hide + 0) { hid++; next }
           k = rk[$5] "\t" $1
-          r = "  " $1 " · " $2 " · " $3 " · beat " ($4 ~ /^[0-9]+$/ ? $4 "s" : "-") " · " $5
+          r = "  " $1 " · " $2 " · " $3 " · beat " ($4 ~ /^[0-9]+$/ ? $4 "s" : "-") " · " $5 " · key " (NF == 6 && $6 ~ /^k1:/ ? substr($6, 4, 8) : "-")
           for (i = ++m; i > 1 && key[i - 1] > k; i--) { key[i] = key[i - 1]; row[i] = row[i - 1] }
           key[i] = k; row[i] = r; next
         }
@@ -762,7 +1004,7 @@ derive_claims_line() {   # $1 = the writer verb → the cell's head line and its
 # and a truncated card would carry that error into every later reader.
 write_card() {
   local card bytes breach
-  card=$(render_card "$1")
+  card=$(render_card "$1" | derive_pockets_block)
   bytes=$(printf '%s\n' "$card" | wc -c | tr -d '[:space:]')
   if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
     echo "MANIFEST env ERROR — the startup card is $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap (CARD_CAP_BYTES); a bounded derivation overflowed, so nothing was written"
@@ -826,14 +1068,156 @@ derive_map_block() {
   return 0
 }
 
+# The card's `## pockets` section (TOOL-dPlacedRequest-9 S4): a composed card on stdin, printed with the
+# section fitted to the card's one cap. Any stored section, the run from a `## pockets` or `pockets —
+# skipped:` line up to the first `recent —` line, is taken out and the rest measured; the playbook kit's
+# `pockets` verb is handed the room the cap leaves and its lines go in immediately above `recent —`. The
+# verb is found as every sibling is, by `resolve_kit_file`, over the session's tree, and bounded as the
+# `overlaps —` cell bounds its read: a kill into a scratch file under the card dir, stdin /dev/null. Every
+# failure is one `pockets — skipped:` line, printed where it fits the room and omitted where it does not.
+# A card is never refused for its pockets: a card whose other parts leave no room carries no section.
+# WHAT THIS DOES NOT CHECK: the units' text, which is the verb's to compose, or the `injected — breach`
+# lines `write_card` appends after its cap check, which sit outside the room as they sit outside that check.
+derive_pockets_block() {
+  local rest bytes room iu py sf rc block=""
+  rest=$(awk '{ ln = $0; sub(/\r$/, "", ln) }
+    !seen && (ln ~ /^## pockets$/ || ln ~ /^pockets — skipped: /) { skip = 1 }
+    !seen && ln ~ /^recent —/ { seen = 1; skip = 0 }
+    !skip { print ln }')
+  bytes=$(printf '%s\n' "$rest" | wc -c | tr -d '[:space:]')
+  room=$((CARD_CAP_BYTES - bytes))
+  if [ "$room" -gt 0 ]; then
+    iu=$(resolve_kit_file playbook instruction_units.py)
+    if [ -z "$iu" ]; then
+      block='pockets — skipped: no playbook instruction_units.py resolves in this tree'
+    elif ! py=$(resolve_python 2>/dev/null); then
+      block='pockets — skipped: no Python resolves on this node'
+    elif ! timeout -k 1 5 true </dev/null >/dev/null 2>&1; then
+      block='pockets — skipped: this node has no working timeout -k, so the read would be unbounded and none ran'
+    elif ! sf=$(mkdir -p "$CARD_DIR" && mktemp "$CARD_DIR/.pockets.XXXXXX"); then
+      block="pockets — skipped: no scratch file under $CARD_DIR to capture the section in"
+    else
+      timeout -k 2 "$CARD_POCKETS_BOUND" "$py" "$iu" pockets --root "$CARD_TREE" --room "$room" </dev/null >"$sf" 2>/dev/null; rc=$?
+      case "$rc" in
+        0) block=$(tr -d '\r' < "$sf") ;;
+        124|137) block="pockets — skipped: the pockets verb did not answer within ${CARD_POCKETS_BOUND}s" ;;
+        *)
+          block=$(LC_ALL=C awk -v rc="$rc" '{ sub(/\r$/, "") }
+            NF && f == "" { f = $0 }
+            END { if (f == "") f = "the pockets verb exited " rc " and printed nothing"
+                  if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }
+                  print "pockets — skipped: " f }' "$sf") ;;
+      esac
+      rm -f "$sf" 2>/dev/null
+    fi
+    # Whatever printed it, a section or a skipped: line past the room is omitted, never cut.
+    [ -z "$block" ] || [ "$(printf '%s\n' "$block" | wc -c | tr -d '[:space:]')" -le "$room" ] || block=""
+  fi
+  printf '%s\n' "$rest" | PK_BLOCK="$block" awk '!done && /^recent —/ { if (ENVIRON["PK_BLOCK"] != "") print ENVIRON["PK_BLOCK"]; done = 1 } { print }'
+}
+
 # The instruction map first, so the harness's cut of a hook's output takes a card's tail and never the
-# map; then the stored card, unchanged, then ONE `now —` line computed here and never stored — a second
-# replay must print one, not two. A missing card is written fresh under the replay's own name in its header.
+# map; then the stored card, re-keyed by `print_rekeyed_card`, then ONE `now —` line computed here and
+# never stored — a second replay must print one, not two. The line names this tree's toplevel and how
+# its keys read. A missing card is written fresh under the replay's own name in its header.
+# THE RESUME (TOOL-dPlacedRequest-2 S7): a stored card whose `## route` names a build is first re-keyed
+# from that build's card by `resolve_build_card`, and its `card —` line, the route re-check and the
+# `resume —` and `partial —` lines print after the card, before the `now —` line.
+REPLAY_KEYS=""
 print_replay() {
+  local build="" said="" keep
+  # I10, THE REPLAY ORDER, stated here alone and fixed by the order of these calls (KICK-dKeptSession-12
+  # S5): the map block, the stored card re-keyed, its `card —` line, then `derive_resume_lines`' `route —`,
+  # `resume —` and `partial —` lines, then the computed lines the session units add after `partial —` —
+  # `position —` and, after a compaction, its `lead —` notice (KICK-dKeptSession-15), then `context —`
+  # (KICK-dKeptSession-14) — and the one `now —` line last.
   derive_map_block
-  if [ -f "$CARD_FILE" ]; then cat "$CARD_FILE"; else write_card replay; fi
+  if [ -f "$CARD_FILE" ]; then
+    build=$(read_card_build "$CARD_FILE")
+    [ -z "$build" ] || said=$(resolve_build_card "$build")
+    keep=$CARD_TMP
+    print_rekeyed_card
+    CARD_TMP=$keep
+    [ -z "$build" ] || { printf '%s\n' "$said"; derive_resume_lines "$build"; }
+  else
+    write_card replay
+    REPLAY_KEYS=$(awk '{ sub(/\r$/, "") } sub(/^keys — skipped: /, "keys skipped: ") { print; exit }
+      /^keys — view / { print "keys view fresh · remote evidence"; exit }' "$CARD_FILE")
+  fi
+  render_position_line "$build"
+  render_lead_notice
+  render_context_line
   derive_head_state
-  printf 'now — HEAD %s · %s · %s\n' "$HEAD_SHA" "$HEAD_BRANCH" "$HEAD_DIRTY"
+  printf 'now — HEAD %s · %s · %s · %s · %s\n' "$HEAD_SHA" "$HEAD_BRANCH" "$HEAD_DIRTY" "$TOPLEVEL" "$REPLAY_KEYS"
+}
+
+# The replay's re-key (TOOL-dDeclaredLoop-8 S6, F5): the view key recomputed by `claims.py card-keys` in
+# the tree the replay runs in and judged by its `verdict` against the stored `keys —` cell. A fresh key
+# prints the stored card unchanged. A moved key, or a stored card with no `keys —` view key, re-renders
+# the startup cells under `--card --replay` and carries, from the stored card, its header line, each
+# cell `card-keys` names on its `remote-cells` line (the head line and the indented lines under it),
+# the remote key and `at`, and its whole TAIL, the READY line and `## route` the scratch guard admits a
+# commit by, byte for byte; the result is written under CARD_CAP_BYTES and printed. The header is
+# carried because the scratch guard reads a `--card --replay` header as a session that started before
+# the writer was wired. A replay reads no remote, so its remote verdict is always `evidence`. Sets
+# REPLAY_KEYS, the `now —` line's tail. Over the cap, or with no scratch to build in, the stored card
+# prints and nothing is written. WHAT THIS DOES NOT CHECK: the five cells whose inputs no key covers.
+print_rekeyed_card() {
+  local ck py out view cells stored verdict sd bytes
+  REPLAY_KEYS="keys skipped: no loop kit resolves in this tree"
+  ck=$(resolve_kit_file loop claims.py)
+  [ -n "$ck" ] || { cat "$CARD_FILE"; return 0; }
+  py=$(resolve_python 2>/dev/null) || { REPLAY_KEYS="keys skipped: no Python resolves on this node"; cat "$CARD_FILE"; return 0; }
+  out=$("$py" "$ck" card-keys 2>/dev/null) || { REPLAY_KEYS="keys skipped: card-keys exited $?"; cat "$CARD_FILE"; return 0; }
+  out=${out//$'\r'/}
+  view=$(printf '%s\n' "$out" | awk '$1 == "view" { print $2; exit }')
+  cells=$(printf '%s\n' "$out" | awk '$1 == "remote-cells" { $1 = ""; sub(/^ +/, ""); print; exit }')
+  stored=$(awk '{ sub(/\r$/, "") } /^keys — view / { print $4; exit }' "$CARD_FILE")
+  verdict=re-derived
+  if [ -n "$stored" ] && [ -n "$view" ]; then
+    verdict=$("$py" "$ck" verdict --stored "$stored" --class view --recomputed "$view" 2>/dev/null) || verdict=re-derived
+    verdict=${verdict%$'\r'}
+  fi
+  if [ "$verdict" = fresh ]; then
+    REPLAY_KEYS="keys view fresh · remote evidence"; cat "$CARD_FILE"; return 0
+  fi
+  REPLAY_KEYS="keys view moved · not re-derived: no scratch directory under $CARD_DIR · remote evidence"
+  sd=$(mkdir -p "$CARD_DIR" && mktemp -d "$CARD_DIR/.replay.XXXXXX") || { cat "$CARD_FILE"; return 0; }
+  CARD_TMP=$sd
+  extract_card_parts "$CARD_FILE"
+  render_card replay > "$sd/fresh"
+  awk -v want=startup "$CARD_PARTS_AWK" "$sd/fresh" > "$sd/fstartup"
+  # PATHS AND THE CELL LIST REACH awk THROUGH THE ENVIRONMENT: `-v` processes escapes.
+  RK_STORED="$sd/startup" RK_CELLS="$cells" awk '
+    BEGIN {
+      n = split(ENVIRON["RK_CELLS"], c, " "); for (i = 1; i <= n; i++) want[c[i]] = 1
+      while ((getline l < ENVIRON["RK_STORED"]) > 0) {
+        if (++sn == 1) head = l
+        if (l ~ /^keys — view /) { split(l, f, " "); srem = f[7]; sat = f[10] }
+        if (cur != "" && l ~ /^  /) { blk[cur] = blk[cur] "\n" l; continue }
+        cur = ""
+        split(l, h, " ")
+        if ((h[1] in want) && h[2] == "—") { cur = h[1]; blk[cur] = l }
+      }
+    }
+    FNR == 1 { print head; next }
+    skip && /^  / { next }
+    { skip = 0; split($0, h, " ") }
+    /^keys — view / { print "keys — view " h[4] " · remote " (srem == "" ? "k1:?" : srem) " · at " (sat == "" ? "?" : sat); next }
+    (h[1] in want) && h[2] == "—" && (h[1] in blk) { print blk[h[1]]; skip = 1; next }
+    { print }' "$sd/fstartup" > "$sd/new"
+  cat "$sd/tail" >> "$sd/new"
+  derive_pockets_block < "$sd/new" > "$sd/new.p" && mv "$sd/new.p" "$sd/new"   # TOOL-dPlacedRequest-9 S4
+  bytes=$(wc -c < "$sd/new" | tr -d '[:space:]')
+  if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
+    REPLAY_KEYS="keys view moved · not re-derived: over the cap · remote evidence"; cat "$CARD_FILE"
+  elif cat "$sd/new" > "$CARD_FILE"; then
+    REPLAY_KEYS="keys view re-derived · remote evidence"; cat "$CARD_FILE"
+  else
+    REPLAY_KEYS="keys view moved · not re-derived: $CARD_FILE could not be written · remote evidence"; cat "$CARD_FILE"
+  fi
+  rm -rf "$sd" 2>/dev/null
+  return 0
 }
 
 # >>> envelope_sh — canonical copy: envelope.sh in the gov lib dir (byte-identical; gated)
@@ -851,6 +1235,7 @@ render_envelope_sh() {
   printf '[/%s]\n' "$1"
 }
 # <<< envelope_sh
+
 
 # The card file (PLAY-dOrderedCharter-8 S2, S3): the stored card rendered into `<CARD_TREE>/.claude/
 # orientation-card.md` inside its level-1 envelope, the values of the playbook kit's `doc.orientation-card`
@@ -1114,6 +1499,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
@@ -1295,7 +1698,7 @@ check_card_citations() {
             elif [ "$n" -gt 1 ]; then note=" (ambiguous: $n matches)"; fi ;;
     esac
     if [ -n "$hit" ] && [ -n "$rng" ]; then
-      hi=${rng##*-}; count=$(awk 'END{print NR}' "$ROOT/$hit" 2>/dev/null); count=${count:-0}
+      hi=${rng##*-}; count=$(awk 'END{print NR}' "$ROOT/$hit" 2>/dev/null); count=${count:-0}  # census: kept slug-grammar not a unit id: a line range end
       if [ "$hi" -le "$count" ]; then continue; fi
       note=" (past end: $count lines)"
     elif [ -n "$hit" ]; then
@@ -1334,7 +1737,24 @@ CARD_READY_RE='^\(- \)\{0,1\}READY — '
 # reader; R4 reads one spec file per unit line. Sets CARD_ROUTE=1 when the body carries a route.
 # WHAT THIS DOES NOT CHECK: the brief's content, a routed unit's status (the write gate's question,
 # asked at write time), or that the owner said go — existence and pairing only.
-CARD_ROUTE=0
+# R7 (TOOL-dPlacedRequest-2 S9), `check_card_terminal`: a route whose build's card, as this node's cache
+# ref `refs/gov/remote/builds/<slug>/card` holds it, reads a step its follow marked terminal — the
+# message's third line `step: <state> · terminal` — is refused, since that build has ended. That cache
+# ref is the one a publish sets and a lookup refreshes (TOOL-dPlacedRequest-34 S7), so a terminal follow
+# here is refused with no lookup, and one on another node once a publish or a lookup here fetched it.
+check_card_terminal() { # body file -> R7's verdict line, or nothing
+  local at b step
+  at=$(LC_ALL=C awk '/^[[:space:]]*## route[[:space:]]*$/ { inr = 1; next } inr && (/^## / || /^(- )?READY — /) { inr = 0 }
+    inr && /^- build: [A-Za-z0-9]+$/ { print NR "\t" substr($0, 10); exit }' "$1")
+  [ -n "$at" ] || return 0
+  b=${at#*$'\t'}
+  step=$(git log -1 --format=%B "refs/gov/remote/builds/$b/card" -- 2>/dev/null | sed -n '3s/^step: //p' | tr -d '\r')
+  case "$step" in
+    *" · terminal") printf 'R7\t%s\t- build: %s\tthe build %s has ended: its card ref refs/gov/remote/builds/%s/card reads step %s, which its follow marked terminal, so a route to it does not land' \
+      "${at%%$'\t'*}" "$b" "$b" "$b" "${step% · terminal}" ;;
+  esac
+}
+CARD_ROUTE=0; CARD_APPEND_READY=0
 check_card_route() {
   local body="$1" nready="$2" n memroot verdict rule ln line why where="" self=${0##*/}
   CARD_ROUTE=0
@@ -1371,7 +1791,14 @@ check_card_route() {
         fence = 0; hit = 0; f = root "/" usp[i]
         while (!hit && (getline l < f) > 0) {
           sub(/\r$/, "", l)
-          if (l ~ /^ ? ? ?(```|~~~)/) { fence = !fence; continue }
+          # The length rule parse_spec_h1 and the write gate read too (TOOL-dBoundRoles-56): a backtick opener with
+          # a backtick after its run opens nothing, and only a run of its character at least as long closes it.
+          s = l; sub(/^ ? ? ?/, "", s); c = substr(s, 1, 1)
+          if (match(s, (c == "~") ? "^~~~+" : "^```+")) {
+            rest = substr(s, RLENGTH + 1)
+            if (!fence) { if (c == "~" || !index(rest, "`")) { fence = RLENGTH; fc = c; continue } }
+            else if (c == fc && RLENGTH >= fence && rest ~ /^[ \t]*$/) { fence = 0; continue }
+          }
           if (fence || l !~ /^#[ \t]/) continue
           split(l, w, /[ \t]+/); t = w[2]; gsub(/[`*]/, "", t); sub(/[:.,;]+$/, "", t)
           if (t == uid[i]) hit = 1
@@ -1386,6 +1813,7 @@ check_card_route() {
   if [ -z "$verdict" ] && [ "$nready" = 0 ] && grep "$CARD_READY_RE" "$CARD_TMP/tail" | grep -q 'READY — none yet$'; then
     verdict=$(printf 'R6\t-\t-\tthe card still reads READY — none yet: no kickoff has appended to it, and a route lands only on an oriented card')
   fi
+  [ -n "$verdict" ] || verdict=$(check_card_terminal "$body")
   [ -n "$verdict" ] || return 0
   IFS=$'\t' read -r rule ln line why <<<"$verdict"
   [ "$ln" = - ] || where="line $ln: $line — "
@@ -1475,7 +1903,7 @@ add_card_body() {
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE; write one with --card --write --session $CARD_SID before appending to it"; exit 2; }
   tr -d '\r' > "$body"
   grep -v "${CARD_READY_RE}none yet\$" "$body" > "$body.x"; mv "$body.x" "$body"
-  nready=$(grep -c "$CARD_READY_RE" "$body"); nready=${nready:-0}
+  nready=$(grep -c "$CARD_READY_RE" "$body"); nready=${nready:-0}; CARD_APPEND_READY=$nready
   [ "$nready" -le 1 ] || { echo "MANIFEST env ERROR — the body carries $nready READY lines; one card holds one kickoff, so exactly one is accepted and nothing was appended"; exit 2; }
   check_card_citations "$body"
   [ "$CARD_TOKENS" -gt 0 ] || { echo "MANIFEST env ERROR — DEAD PROBE: nothing to check — the body carries no path-shaped and no id-shaped token, so nothing was appended"; exit 1; }
@@ -1511,6 +1939,8 @@ add_card_body() {
     fi
     { cat "$CARD_TMP/startup"; cat "$CARD_TMP/kept"; cat "$CARD_TMP/annotated"; grep "$CARD_READY_RE" "$CARD_TMP/tail"; } > "$CARD_TMP/new"
   fi
+  # The `## pockets` section refitted to the room this body leaves (TOOL-dPlacedRequest-9 S4).
+  derive_pockets_block < "$CARD_TMP/new" > "$CARD_TMP/new.p" && mv "$CARD_TMP/new.p" "$CARD_TMP/new"
   bytes=$(wc -c < "$CARD_TMP/new" | tr -d '[:space:]')
   if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
     echo "MANIFEST env ERROR — the card would be $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap (CARD_CAP_BYTES), so nothing was appended"; exit 2
@@ -1528,7 +1958,7 @@ add_card_body() {
 # numbers still address the rows they belong to): a commit subject naming a since-removed path is
 # not a citation (the aReplayedCard closing review, F9).
 check_card() {
-  local real
+  local real lacks
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE; write one with --card --write --session $CARD_SID"; exit 2; }
   real=$(grep "$CARD_READY_RE" "$CARD_FILE" | grep -vc "${CARD_READY_RE}none yet"); real=${real:-0}
   if [ "$real" -gt 0 ] && ! grep -q '^## task' "$CARD_FILE"; then
@@ -1540,21 +1970,1020 @@ check_card() {
        { inlog=0; print ln }' "$CARD_FILE" > "$CARD_TMP/checked"
   check_card_citations "$CARD_TMP/checked"
   [ "$CARD_TOKENS" -gt 0 ] || { echo "MANIFEST env ERROR — DEAD PROBE: nothing to check — $CARD_FILE carries no path-shaped and no id-shaped token"; exit 1; }
-  if [ -s "$CARD_TMP/misses" ]; then
+  lacks=$(check_card_pointers "$CARD_FILE")
+  if [ -s "$CARD_TMP/misses" ] || [ -n "$lacks" ]; then
     awk -F '\t' '{print $2 " · line " $1}' "$CARD_TMP/misses"
+    for real in $lacks; do printf "POINTERS — the '## pointers' section has no '%s —' line, which POINTER_LINES lists; --card --pointers --build <slug> --session %s renders it\n" "$real" "$CARD_SID"; done
     exit 1
   fi
   exit 0
 }
 
+# The `## pointers` section's required lines (KICK-dKeptSession-13 S2): each POINTER_LINES word the
+# section of the card at `$1` carries no `<word> —` line for, one per line. A card with no section
+# prints nothing, so a card written before the section landed checks as it did.
+check_card_pointers() { # card file -> each missing word on stdout; 0 always
+  LC_ALL=C awk -v want="$POINTER_LINES" '{ sub(/\r$/, "") }
+    /^## pointers[[:space:]]*$/ { inp = 1; seen = 1; next }
+    inp && (/^## / || /^(- )?READY — /) { inp = 0 }
+    inp { split($0, w, " "); if (w[2] == "—") has[w[1]] = 1 }
+    END { if (!seen) exit; n = split(want, k, " "); for (i = 1; i <= n; i++) if (!(k[i] in has)) print k[i] }' "$1"
+}
+
+# ---- the build card (TOOL-dPlacedRequest-2) ------------------------------------------------------
+# A build's card, kept per build so a new session, another node or a resumed one finds it. THREE
+# STORES, `card.store` selecting any non-empty subset and every write going to each selected store and
+# no other: `remote-ref`, the ref refs/gov/builds/<slug>/card on the remote, the truth, one commit per
+# write, written by the unattended driver's `--card-ref write` (TOOL-dPlacedRequest-33), which builds
+# it on the tip it reads and writes it by compare-and-swap, so it joins the change feed. The driver is
+# resolved by `resolve_kit_file` and run through `run_driver_bounded`, as `derive_claims_line` runs
+# `--claims`: stdin closed, GOV_RUNLOG=0, its output to a scratch file, the lookup under
+# CARD_FETCH_BOUND and the write under CARD_PUBLISH_BOUND, a killed write `remote-ref unknown`. DARK BEHIND
+# RUN_CLAIMS, the switch the driver alone reads: `card-ref — off` prints `card — remote-ref not
+# written: RUN_CLAIMS is off`, and so does every other unwritten answer, with its reason; on a written
+# one the cache ref the driver's write set gives the full sha, and a cache ref that does not read back
+# as the driver's sha leaves the cache's `# card-ref` at `local`. No local card ref exists: the one
+# name this engine reads is that cache ref (TOOL-dPlacedRequest-34 S8).
+# The message is `gov-card <slug>`, a blank line, `step:
+# <state>` (` · terminal` after it at a terminal follow, which R7 reads), `session: <sid>`, a blank line
+# and the card, every line after the fifth. `local-clone`, the cache <common dir>/orientation/<slug>.md,
+# its first line `# card-ref <the ref's commit, or local>`, trusted only while that equals the ref. And
+# `build-folder`, a `card` record of the record factory committed alone in the session's own tree, its
+# anchor the loop kit's `resolve_build_anchor`, written as `card.snapshot` says. The ref is read by the
+# driver's `--card-ref lookup` (TOOL-dPlacedRequest-34 S10 to S12), never by a fetch here: the driver
+# fetches from the remote it resolves into the cache ref, writing no `FETCH_HEAD`, and sights the feed,
+# so this engine carries no feed block and no writer. A lost compare-and-swap re-reads the tip, re-renders once on it and writes
+# again. Every store's failure is its own `card —` line and never changes the caller's exit.
+# THE POLICY KEYS this engine reads, `card.follows`, `card.store`, `card.snapshot`, `card.pointers`,
+# `resume.context`, `resume.partial`, `context.on-full` and `context.threshold`, are read by
+# `read_card_policy`, one literal `get` line per key, the shape the policy kit's reader coverage counts
+# (as `read_spec_audit_switch` in the unattended driver does).
+# WHAT THIS DOES NOT CHECK: that the card's text is true, which its cells derive; who may publish a build's
+# card, which the lease and the claim decide.
+# THE LOOKUP BOUND (TOOL-dPlacedRequest-49 S2): a reader's bound sits inside the claims cell's, so
+# CARD_FETCH_BOUND defaults to CARD_CLAIMS_BOUND's, the kill bound of a remote read
+# (TOOL-aGraftedHelix-2): 15 s, PINNED. A lookup the bound kills still reads the next store.
+CARD_FETCH_BOUND=${CARD_FETCH_BOUND:-15}   # seconds each lookup of the card ref may take; the env override is the fixture's
+# THE PUBLISH BOUND (TOOL-dPlacedRequest-43 S16): the driver's `--card-ref write` alone, a writer, so it
+# sits above that verb's worst case, two REMOTE_BOUND calls and the feed lock's wait, and never kills a
+# write the remote is still answering; the lookup, a reader the session waits on, keeps the fetch bound.
+CARD_PUBLISH_BOUND=${CARD_PUBLISH_BOUND:-140}   # seconds the driver's write of the card ref may take; the env override is the fixture's
+# A session idle longer than this is recommended a fresh start: the prompt cache's five-minute lifetime,
+# PINNED 2026-10-25 and unverified against the platform's documentation in this tree.
+RESUME_IDLE_S=300
+CARD_REF_TIP=""; CARD_REF_WHY=""; CARD_DRV=""; CARD_STORED_STEP=""; CARD_STORED_FROM=""; CARD_REC=""; CARD_REC_STEP=""
+
+read_card_policy() { # card.follows|card.store|card.snapshot|card.pointers|resume.context|resume.partial|context.on-full|context.threshold -> its value on stdout, a set's members one per line; 1 and the refusal on stdout
+  local def pk d py out v n=0
+  case "${1:-}" in
+    card.follows) def=re-render-at-transition ;;
+    card.store) def="remote-ref build-folder local-clone" ;;
+    card.snapshot) def=terminal-only ;;
+    card.pointers) def=every-item ;;
+    resume.context) def=fresh-when-idle ;;
+    resume.partial) def=continue-item ;;
+    context.on-full) def=fresh-at-boundary ;;
+    context.threshold) def=60% ;;
+    *) printf "read_card_policy reads card.follows, card.store, card.snapshot, card.pointers, resume.context, resume.partial, context.on-full or context.threshold, and was asked for '%s'\n" "${1:-}"
+       return 1 ;;
+  esac
+  pk=$(resolve_kit_file policy policy.py)
+  if [ -z "$pk" ] || ! py=$(resolve_python 2>/dev/null); then
+    printf 'card: NOTE - no policy kit resolves beside this kit, so %s takes its catalogue default %s\n' "$1" "$def" >&2
+    printf '%s\n' $def
+    return 0
+  fi
+  d=${pk%/*}
+  case "$1" in
+    card.follows) out=$("$py" "$d/policy.py" get card.follows 2>&1) ;;
+    card.store) out=$("$py" "$d/policy.py" get card.store 2>&1) ;;
+    card.snapshot) out=$("$py" "$d/policy.py" get card.snapshot 2>&1) ;;
+    card.pointers) out=$("$py" "$d/policy.py" get card.pointers 2>&1) ;;
+    resume.context) out=$("$py" "$d/policy.py" get resume.context 2>&1) ;;
+    resume.partial) out=$("$py" "$d/policy.py" get resume.partial 2>&1) ;;
+    context.on-full) out=$("$py" "$d/policy.py" get context.on-full 2>&1) ;;
+    context.threshold) out=$("$py" "$d/policy.py" get context.threshold 2>&1) ;;
+  esac || { printf '%s\n' "${out:-policy.py get $1 exited non-zero}"; return 1; }
+  out=${out//$'\r'/}
+  for v in $out; do
+    n=$((n + 1))
+    case "$1:$v" in
+      card.follows:re-render-at-transition|card.follows:card-per-step|card.follows:fixed-at-start) ;;
+      card.store:remote-ref|card.store:build-folder|card.store:local-clone) ;;
+      card.snapshot:terminal-only|card.snapshot:every-transition) ;;
+      card.pointers:every-item|card.pointers:at-transitions) ;;
+      resume.context:fresh-when-idle|resume.context:always-resume|resume.context:always-fresh) ;;
+      resume.partial:continue-item|resume.partial:restart-item|resume.partial:ask-owner) ;;
+      context.on-full:compact-with-card|context.on-full:fresh-at-boundary) ;;
+      context.threshold:*)
+        [[ $v =~ ^(100|[1-9]?[0-9])%$ ]] \
+          || { printf "%s answered '%s', which is outside the row's pattern (100|[1-9]?[0-9])%%\n" "$1" "$v"; return 1; } ;;
+      *) printf "%s answered '%s', which is outside the closed set this engine branches on\n" "$1" "$v"; return 1 ;;
+    esac
+  done
+  case "$1:$n" in
+    *:0) printf '%s answered no value\n' "$1"; return 1 ;;
+    card.store:*|*:1) ;;
+    *) printf '%s answered %s values, and takes one\n' "$1" "$n"; return 1 ;;
+  esac
+  printf '%s\n' $out
+}
+
+# The driver beside this kit, which reads and writes the card ref: CARD_DRV, or CARD_REF_WHY and 1.
+resolve_card_driver() { # -> 0 with CARD_DRV, 1 with CARD_REF_WHY
+  CARD_DRV=""
+  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
+    || { CARD_REF_WHY="this node has no working timeout -k, so the read would be unbounded and none ran"; return 1; }
+  [ -f "$ROOT/.unattended.conf" ] || { CARD_REF_WHY="no .unattended.conf in this tree"; return 1; }
+  CARD_DRV=$(resolve_kit_file unattended unattended.sh)
+  [ -n "$CARD_DRV" ] || { CARD_REF_WHY="no unattended driver resolves in this tree"; return 1; }
+  return 0
+}
+
+# THE BOUNDED DRIVER CALL (TOOL-dPlacedRequest-43 S19), spelled once for the engine's four calls of the
+# unattended driver, the `overlaps —` and `claims —` cells and the card ref's lookup and write:
+# `resolve_card_driver`'s three checks, then the driver under the caller's bound with stdin closed,
+# GOV_RUNLOG=0 and its output into the caller's files, a kill into a file and never a `$( )` capture a
+# grandchild could hold open. -> the verb's exit, 124 or 137 the kill; 125 where no driver resolves,
+# CARD_REF_WHY saying why and the caller printing its own skip line. THE SKIP SIGNAL
+# (TOOL-dPlacedRequest-52 S19): CARD_REF_WHY is emptied on entry and set only by a skip, so each
+# caller reads a skip from 125 with CARD_REF_WHY non-empty alone, and a driver's own 125, or
+# `timeout`'s, reaches the caller's failure branch with the driver's first line.
+run_driver_bounded() { # bound · out file · err file · verb args -> the verb's exit, 125 not run
+  local b=$1 o=$2 e=$3
+  shift 3
+  CARD_REF_WHY=""
+  resolve_card_driver || return 125
+  GOV_RUNLOG=0 timeout -k 2 "$b" bash "$CARD_DRV" "$@" </dev/null >"$o" 2>"$e"
+}
+
+# The one read of the remote (TOOL-dPlacedRequest-34 S10 to S12): the driver's read-only
+# `--card-ref lookup <slug>`, run through `run_driver_bounded` as `derive_claims_line` runs `--claims`,
+# under CARD_FETCH_BOUND; a killed lookup wrote nothing, so it stays `not written`. The driver fetches into the
+# cache ref refs/gov/remote/builds/<slug>/card and sights the feed, so nothing here fetches or writes a
+# ref. Sets CARD_REF_TIP, empty where the remote holds no card, or CARD_REF_WHY: `RUN_CLAIMS is off`, a
+# driver that did not answer within the bound or printed no `card-ref` line, each naming itself; 1 then,
+# so a caller reads the next store and its verdict is `evidence`.
+read_card_ref() { # slug -> 0 the remote answered, 1 not
+  local o="$CARD_TMP/lookup" rc a
+  CARD_REF_TIP=""; CARD_REF_WHY=""
+  run_driver_bounded "$CARD_FETCH_BOUND" "$o" /dev/null --card-ref lookup "$1"; rc=$?
+  [ "$rc" != 125 ] || [ -z "$CARD_REF_WHY" ] || return 1
+  a=$(tr -d '\r' < "$o" 2>/dev/null | grep -m1 '^card-ref ')
+  case "$rc:$a" in
+    124:*|137:*) CARD_REF_WHY="no answer within ${CARD_FETCH_BOUND}s" ;;
+    "0:card-ref — off") CARD_REF_WHY="RUN_CLAIMS is off" ;;
+    "0:card-ref — none") return 0 ;;
+    "0:card-ref — "*)
+      CARD_REF_TIP=${a#card-ref — }
+      [[ $CARD_REF_TIP =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] && return 0
+      CARD_REF_WHY="--card-ref lookup printed no commit: ${a:0:160}"; CARD_REF_TIP="" ;;
+    *:"card-ref not read — "*) CARD_REF_WHY=${a#card-ref not read — } ;;
+    *) CARD_REF_WHY="--card-ref lookup exited $rc and printed no card-ref line" ;;
+  esac
+  return 1
+}
+
+# The instant a card's `card —` header line was published, as epoch seconds: its `published <at>`
+# field, which `render_build_card` writes in local time with its offset, so two stamps from two
+# offsets compare as instants. Pure arithmetic, the days-from-civil count, so no `date -d` is needed.
+derive_card_epoch() { # var · header line -> the epoch seconds bound to var; 1 when the line carries no stamp that parses
+  local rx='published ([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})([+-])([0-9]{2})([0-9]{2})( |$)'
+  local y m d era yoe doy doe off
+  [[ ${2:-} =~ $rx ]] || return 1
+  y=$((10#${BASH_REMATCH[1]})); m=$((10#${BASH_REMATCH[2]})); d=$((10#${BASH_REMATCH[3]}))
+  [ "$m" -le 2 ] && y=$((y - 1))
+  era=$(( (y >= 0 ? y : y - 399) / 400 )); yoe=$((y - era * 400))
+  doy=$(( (153 * (m > 2 ? m - 3 : m + 9) + 2) / 5 + d - 1 )); doe=$((yoe * 365 + yoe / 4 - yoe / 100 + doy))
+  off=$(( 10#${BASH_REMATCH[8]} * 3600 + 10#${BASH_REMATCH[9]} * 60 )); [ "${BASH_REMATCH[7]}" = + ] || off=$((-off))
+  printf -v "$1" '%s' $(( (era * 146097 + doe - 719468) * 86400 + 10#${BASH_REMATCH[4]} * 3600 + 10#${BASH_REMATCH[5]} * 60 + 10#${BASH_REMATCH[6]} - off ))
+}
+
+# A stored build card's text, from the stores `card.store` selects, chosen by FRESHNESS
+# (TOOL-dPlacedRequest-99 S4) rather than a fixed ref-first order, which served an older ref over a
+# newer card published offline into the cache: (1) the cache, where its `# card-ref` is `local` and
+# no ref resolves or the cache's `published` stamp is the later instant; (2) the cache ref, as the
+# last lookup or publish left it; (3) the cache; (4) the newest `card` record. `write_card_cache`
+# stores `local` or the commit this node's own publish produced, so a sha `# card-ref` that differs
+# from the ref means another writer published later, and the ref wins as `resolve_build_card` reads
+# it; a `local` cache wins only by its stamp, a stamp that does not parse losing to one that does and
+# two that do not falling to the ref. Written to the file; sets CARD_STORED_STEP and CARD_STORED_FROM.
+read_card_stored() { # slug · outfile · the selected stores, space-padded -> 0 a card was found, 1 none
+  local ref="refs/gov/remote/builds/$1/card" cache="" cref="" refc="" ac ar
+  CARD_STORED_STEP=""; CARD_STORED_FROM=""
+  case "$3" in *" local-clone "*) [ ! -f "$CARD_DIR/$1.md" ] || cache="$CARD_DIR/$1.md" ;; esac
+  [ -z "$cache" ] || cref=$(sed -n '1s/^# card-ref //p' "$cache" | tr -d '\r')
+  case "$3" in *" remote-ref "*) refc=$(git rev-parse --verify -q "$ref^{commit}" 2>/dev/null | tr -d '\r') ;; esac
+  if [ -n "$cache" ] && [ "$cref" = local ] && [ -n "$refc" ]; then
+    if derive_card_epoch ac "$(sed -n '2p' "$cache" | tr -d '\r')"; then
+      derive_card_epoch ar "$(git log -1 --format=%B "$refc" -- 2>/dev/null | sed -n '6p' | tr -d '\r')" \
+        && [ "$ac" -le "$ar" ] || refc=""
+    fi
+  fi
+  if [ -n "$cache" ] && [ "$cref" = local ] && [ -z "$refc" ]; then
+    tail -n +2 "$cache" | tr -d '\r' > "$2"
+    CARD_STORED_FROM=cache
+  elif [ -n "$refc" ]; then
+    git log -1 --format=%B "$refc" -- 2>/dev/null | tr -d '\r' | awk 'NR > 5 { l[++n] = $0 } END { while (n > 0 && l[n] == "") n--; for (i = 1; i <= n; i++) print l[i] }' > "$2"
+    CARD_STORED_STEP=$(git log -1 --format=%B "$refc" -- 2>/dev/null | sed -n '3s/^step: \([^ ]*\).*/\1/p' | tr -d '\r')
+    CARD_STORED_FROM=ref
+  elif [ -n "$cache" ]; then
+    tail -n +2 "$cache" | tr -d '\r' > "$2"
+    CARD_STORED_FROM=cache
+  elif case "$3" in *" build-folder "*) read_card_record "$1" ;; *) false ;; esac; then
+    awk '/^~~~~$/ { if (f++) exit; next } f' "$CARD_REC" | tr -d '\r' > "$2"
+    CARD_STORED_STEP=$CARD_REC_STEP; CARD_STORED_FROM=record
+  else
+    return 1
+  fi
+  [ -n "$CARD_STORED_STEP" ] || CARD_STORED_STEP=$(sed -n '1s/^card — [^ ]* · step \([^ ]*\) .*/\1/p' "$2")
+  return 0
+}
+
+# The newest `card` record of the build in the session's own tree, by its `<n>`: CARD_REC and CARD_REC_STEP.
+read_card_record() { # slug -> 0 found, 1 none
+  local memroot
+  CARD_REC=""; CARD_REC_STEP=""
+  memroot=$(read_memory_root) && [ -n "$memroot" ] || return 1
+  CARD_REC=$(for f in "$CARD_TREE/$memroot/builds/$1/build/"*-card-*.md; do [ -f "$f" ] && printf '%s\n' "$f"; done \
+    | LC_ALL=C awk '{ n = $0; sub(/^.*\//, "", n) }
+        n ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}-build-.+-card-[0-9]+\.md$/ { sub(/^.*-card-/, "", n); sub(/\.md$/, "", n)
+          if (n + 0 > best) { best = n + 0; p = $0 } }
+        END { if (p != "") print p }')
+  [ -n "$CARD_REC" ] || return 1
+  CARD_REC_STEP=$(sed -n 's/^- \*\*Step:\*\* \([^ ]*\).*/\1/p' "$CARD_REC" | head -n 1 | tr -d '\r')
+  return 0
+}
+
+# The build card's text: one header line, the startup cells `render_card` re-renders here with the
+# `## pockets` section fitted to the cap, and the tail file — the `## task`, `## route` and other body
+# sections and the READY line. Refused past CARD_CAP_BYTES, as `write_card` refuses.
+render_build_card() { # slug · step · tail file · writer verb -> the card on stdout; 1 and the refusal on stdout
+  local out="$CARD_TMP/bc.render" bytes at
+  printf -v at '%(%Y-%m-%dT%H:%M:%S%z)T' -1
+  {
+    printf 'card — %s · step %s · published %s · by %s\n' "$1" "$2" "$at" "$CARD_SID"
+    render_card "$4" | awk -v want=startup "$CARD_PARTS_AWK" | tail -n +2
+    cat "$3"
+  } | derive_pockets_block > "$out"
+  bytes=$(wc -c < "$out" | tr -d '[:space:]')
+  if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
+    printf 'card — not written: the build card is %s bytes, over the %s-byte cap (CARD_CAP_BYTES)\n' "$bytes" "$CARD_CAP_BYTES"
+    return 1
+  fi
+  cat "$out"
+}
+
+# The build card written to each store `card.store` selects. The tail comes from the session's card
+# (`session`), the stored build card (`stored`) or is `READY — none yet` alone (`none`); an empty step is
+# the stored card's, else `unrecorded`. Snapshot 1 writes the `card` record where build-folder is selected.
+write_build_card() { # slug · step or empty · session|stored|none · writer verb · snapshot 0|1 · terminal 0|1 -> its card — lines; 0 always
+  local slug=$1 step=$2 mode=$3 verb=$4 snap=$5 term=$6 stores ref="refs/gov/remote/builds/$1/card" card="$CARD_TMP/bc.card"
+  local tail="$CARD_TMP/bc.tail" tip="" c rc try oid=local remote=0 msg mark="" a from="" bytes sb
+  [ "$term" != 1 ] || mark=" · terminal"
+  stores=$(read_card_policy card.store) || { printf 'card — skipped: card.store refused: %s\n' "${stores%%$'\n'*}"; return 0; }
+  stores=" ${stores//$'\n'/ } "
+  case "$stores" in *" remote-ref "*) remote=1 ;; esac
+  if [ "$remote" = 1 ] && ! read_card_ref "$slug"; then
+    printf 'card — remote-ref not written: %s\n' "$CARD_REF_WHY"; remote=2
+  fi
+  # The driver writes the ref (TOOL-dPlacedRequest-33 S2), through `run_driver_bounded` under its own
+  # publish bound (TOOL-dPlacedRequest-43 S16, S19).
+  tip=$CARD_REF_TIP
+  for try in 1 2; do
+    case "$mode" in
+      session) awk -v want=tail "$CARD_PARTS_AWK" "$CARD_FILE" > "$tail" ;;
+      # THE STORE THE TAIL CAME FROM rides each success line below (TOOL-dPlacedRequest-99 S6), in this
+      # mode alone, the one that reads a stored tail.
+      stored) from=""
+              if read_card_stored "$slug" "$CARD_TMP/bc.stored" "$stores"; then awk -v want=tail "$CARD_PARTS_AWK" "$CARD_TMP/bc.stored" > "$tail"; from=" · tail from $CARD_STORED_FROM"
+              else printf 'READY — none yet\n' > "$tail"; fi ;;
+      none) printf 'READY — none yet\n' > "$tail" ;;
+    esac
+    # Every tail carries a fresh `## pointers` section, so every publish and every follow does, under
+    # both values of card.pointers (KICK-dKeptSession-13 S4, S8).
+    write_pointers "$tail" "$slug"
+    if [ -z "$2" ]; then
+      step=unrecorded
+      ! read_card_stored "$slug" "$CARD_TMP/bc.stored" "$stores" || [ -z "$CARD_STORED_STEP" ] || step=$CARD_STORED_STEP
+    fi
+    if ! render_build_card "$slug" "$step" "$tail" "$verb" > "$card"; then
+      # A card the section alone pushes past the cap is named as the section's refusal (S4).
+      bytes=$(wc -c < "$CARD_TMP/bc.render" | tr -d '[:space:]')
+      sb=$(wc -c < "$CARD_TMP/pointers.sec" 2>/dev/null | tr -d '[:space:]')
+      if [ -n "$sb" ] && [ $((bytes - sb)) -le "$CARD_CAP_BYTES" ]; then
+        printf 'card — pointers not written: %s bytes over the cap\n' "$((bytes - CARD_CAP_BYTES))"
+      else
+        cat "$card"
+      fi
+      return 0
+    fi
+    [ "$remote" = 1 ] || break
+    printf -v msg 'gov-card %s\n\nstep: %s%s\nsession: %s\n\n%s' "$slug" "$step" "$mark" "$CARD_SID" "$(<"$card")"
+    printf '%s' "$msg" > "$CARD_TMP/bc.msg" || { printf 'card — remote-ref not written: cannot write the message to %s\n' "$CARD_TMP/bc.msg"; remote=2; break; }
+    run_driver_bounded "$CARD_PUBLISH_BOUND" "$CARD_TMP/bc.ref" "$CARD_TMP/bc.err" --card-ref write "$slug" --message "$CARD_TMP/bc.msg"; rc=$?
+    a=$(tr -d '\r' < "$CARD_TMP/bc.ref" 2>/dev/null | grep -m1 '^card-ref ')
+    # A KILLED PUBLISH MAY HAVE LANDED (TOOL-dPlacedRequest-43 S17): the write can reach the remote before
+    # the bound fires, and a landed one reaches the feed at the next sighting, so its outcome is unknown.
+    case "$rc${CARD_REF_WHY:+:skip}:$a" in
+      125:skip:*) printf 'card — remote-ref not written: %s\n' "$CARD_REF_WHY"; remote=2; break ;;
+      124:*|137:*) printf 'card — remote-ref unknown: no answer within %ss\n' "$CARD_PUBLISH_BOUND"; remote=2; break ;;
+      "0:card-ref — off") printf 'card — remote-ref not written: RUN_CLAIMS is off\n'; remote=2; break ;;
+      "0:card-ref — "*)
+        c=$(git rev-parse --verify -q "$ref^{commit}" 2>/dev/null | tr -d '\r')
+        [ -z "$c" ] || [ "${c:0:8}" != "${a##* · }" ] || oid=$c
+        printf 'card — %s · step %s · remote-ref %s%s\n' "$slug" "$step" "${a##* · }" "$from"
+        break ;;
+      "1:card-ref lost — "*)
+        if [ "$try" = 1 ] && read_card_ref "$slug" && [ "$CARD_REF_TIP" != "$tip" ]; then
+          tip=$CARD_REF_TIP
+          continue
+        fi
+        printf 'card — remote-ref not written: lost to %s\n' "${a##*— }"; remote=2; break ;;
+      *:"card-ref not written — "*) printf 'card — remote-ref not written: %s\n' "${a#card-ref not written — }"; remote=2; break ;;
+    esac
+    # No `card-ref` line: the driver's first refusal line — `fail` prints to stdout — else its first
+    # line of any kind, cut at 160 bytes, as `derive_claims_line` words a `--claims` that did not answer.
+    LC_ALL=C awk -v rc="$rc" '{ sub(/\r$/, "") }
+      NF && f == "" { f = $0 }
+      /FAILED/ { f = $0; exit }
+      END { if (f == "") f = "--card-ref exited " rc " and printed nothing"
+            if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }
+            print "card — remote-ref not written: " f }' "$CARD_TMP/bc.ref" "$CARD_TMP/bc.err"
+    remote=2; break
+  done
+  case "$stores" in
+    *" local-clone "*)
+      if write_card_cache "$slug" "$oid" "$card"; then
+        printf 'card — %s · step %s · local-clone %s%s\n' "$slug" "$step" "$CARD_DIR/$slug.md" "$from"
+      else
+        printf 'card — local-clone not written: cannot write %s\n' "$CARD_DIR/$slug.md"
+      fi ;;
+  esac
+  case "$stores:$snap" in
+    *" build-folder "*:1) write_card_snapshot "$slug" "$step" "${oid/#local/none}" "$card" "$from" ;;
+  esac
+  return 0
+}
+
+# The cache, written through a temp `mktemp` names beside it and renamed into place, so a reader never
+# sees half a card and no other writer can know the temp's name before it exists.
+write_card_cache() { # slug · the ref's commit or local · card file -> 0 written, 1 not
+  local t
+  mkdir -p "$CARD_DIR" 2>/dev/null && t=$(mktemp "$CARD_DIR/.card.XXXXXX" 2>/dev/null) || return 1
+  if { printf '# card-ref %s\n' "$2"; cat -- "$3"; } > "$t" 2>/dev/null && mv -f "$t" "$CARD_DIR/$1.md" 2>/dev/null; then
+    return 0
+  fi
+  rm -f "$t" 2>/dev/null
+  return 1
+}
+
+# The `card` record, through the record factory's `write_record` (no door), its anchor the loop kit's
+# `resolve_build_anchor`, committed ALONE in the session's own tree: a staged index refuses it, named,
+# and a commit git refuses leaves no file behind.
+CARD_SNAPSHOT_PY='import pathlib, sys
+sys.path[:0] = sys.argv[1:3]
+from build_records import write_record
+from loop_transition import resolve_build_anchor
+root = pathlib.Path(sys.argv[3]).absolute()
+build, step, ref, card = sys.argv[4:8]
+anchor = resolve_build_anchor(build, root)
+if anchor is None:
+    sys.exit("no spec H1 under the build defines a unit, so the record has no anchor")
+text = pathlib.Path(card).read_text(encoding="utf-8").replace("\r", "").rstrip("\n").split("\n")
+try:
+    print(write_record(root, build, anchor, "card", step, [("Build", build), ("Step", step), ("Ref", ref)],
+                       lines=["~~~~", *text, "~~~~"]))
+except (ValueError, OSError) as e:
+    sys.exit(str(e))'
+write_card_snapshot() { # slug · step · ref commit or none · card file · [success-line suffix] -> one card — line; 0 always
+  local br lt py rel why
+  br=$(resolve_kit_file memory-tree build_records.py); lt=$(resolve_kit_file loop loop_transition.py)
+  [ -n "$br" ] || { printf 'card — build-folder not written: no memory-tree build_records.py resolves in this tree\n'; return 0; }
+  [ -n "$lt" ] || { printf 'card — build-folder not written: no loop kit resolves the build anchor\n'; return 0; }
+  py=$(resolve_python 2>/dev/null) || { printf 'card — build-folder not written: no Python resolves on this node\n'; return 0; }
+  git -C "$CARD_TREE" diff --cached --quiet 2>/dev/null \
+    || { printf 'card — build-folder not written: the index of %s holds staged changes, and a snapshot is committed alone\n' "$CARD_TREE"; return 0; }
+  rel=$("$py" -c "$CARD_SNAPSHOT_PY" "${br%/*}" "${lt%/*}" "$CARD_TREE" "$1" "$2" "$3" "$4" 2>&1) \
+    || { why=${rel//$'\r'/}; why=${why#$'\n'}; why=${why%%$'\n'*}; printf 'card — build-folder not written: %s\n' "${why:0:200}"; return 0; }
+  rel=${rel//$'\r'/}; rel=${rel##*$'\n'}
+  if git -C "$CARD_TREE" add -- "$rel" 2>/dev/null && ! git -C "$CARD_TREE" diff --cached --quiet 2>/dev/null \
+    && git -C "$CARD_TREE" commit -q -m "card snapshot($1): $2" >/dev/null 2>&1; then
+    printf 'card — %s · step %s · build-folder %s · commit %s%s\n' "$1" "$2" "$rel" "$(git -C "$CARD_TREE" rev-parse --short=8 HEAD 2>/dev/null | tr -d '\r')" "${5:-}"
+  else
+    git -C "$CARD_TREE" reset -q -- "$rel" 2>/dev/null; rm -f "$CARD_TREE/$rel"
+    printf 'card — build-folder not written: git could not commit %s\n' "$rel"
+  fi
+  return 0
+}
+
+# The publish from the session's card (S3), at READY and by hand: no step of its own, and a snapshot
+# only where `card.snapshot` is `every-transition`.
+write_card_publish() { # slug · writer verb -> its card — lines; 0 always
+  local snapshot snap=0
+  snapshot=$(read_card_policy card.snapshot) || { printf 'card — skipped: card.snapshot refused: %s\n' "${snapshot%%$'\n'*}"; return 0; }
+  [ "$snapshot" != every-transition ] || snap=1
+  write_build_card "$1" "" session "$2" "$snap" 0
+}
+
+# The follow at a stage move (S4): `card.follows` decides what is re-published, `card.snapshot` whether
+# the move writes a `card` record. A terminal move always publishes; a terminal move whose state the
+# newest record already names writes no second record.
+write_card_follow() { # slug · state · terminal 0|1 -> its card — lines; 0 always
+  local follows snapshot snap=0 mode=stored
+  follows=$(read_card_policy card.follows) || { printf 'card — skipped: card.follows refused: %s\n' "${follows%%$'\n'*}"; return 0; }
+  if [ "$follows" = fixed-at-start ] && [ "$3" = 0 ]; then
+    printf 'card — %s · step %s · fixed-at-start: nothing written\n' "$1" "$2"; return 0
+  fi
+  [ "$follows" != card-per-step ] || mode=none
+  snapshot=$(read_card_policy card.snapshot) || { printf 'card — skipped: card.snapshot refused: %s\n' "${snapshot%%$'\n'*}"; return 0; }
+  if [ "$3" = 1 ] || [ "$snapshot" = every-transition ]; then snap=1; fi
+  if [ "$3" = 1 ] && read_card_record "$1" && [ "$CARD_REC_STEP" = "$2" ]; then
+    printf 'card — snapshot kept: %s already recorded\n' "$2"; snap=0
+  fi
+  write_build_card "$1" "$2" "$mode" follow "$snap" "$3"
+}
+
+# ---- the card's pointers (KICK-dKeptSession-13) ---------------------------------------------------
+# THE SECTION, I11: `## pointers` and its lines, in each tail `write_build_card` builds and in a session's
+# card, directly above the READY line, which stays last:
+#   records — <kind> <path> · …      the build's newest bound record of each base kind, `gen_build_index.py
+#                                     --latest-records`, under CARD_RECORDS_BOUND; a typed kind is never
+#                                     named, so the line cannot grow with them (KICK-dKeptSession-44 S22)
+#   forks — <spec path> §8 · …       each unit the item boundary's derivation grades FORKED, by its tracked
+#                                     spec under the build's `spec/`; the `§8` a word apart, so the path is
+#                                     one token `extract_card_tokens` finds tracked
+#   item — <instance key|none> · at <sha8>   the boundary's answer and the HEAD it was derived at
+#   budget — <answer>                the build's rework budget, the loop kit's `budget.py state --build
+#                                     <slug>` line as it prints it, under CARD_BUDGET_BOUND (KICK-dKeptSession-26)
+#   mail — <id> <id> …|none          the build's open mail, the unattended driver's `--mail read <slug> --open
+#                                     --ids`, under CARD_CLAIMS_BOUND (KICK-dKeptSession-5 S13)
+# A source that does not resolve is its line's `<word> — skipped: <why>`, the `item —` line still ending
+# ` · at <sha8>`. THE ITEM BOUNDARY, I12, is the loop kit's `position.py <slug> --boundary <pointer>`, run by
+# `run_item_boundary` under CARD_POSITION_BOUND, once per process: its file is kept for every later write.
+# `card.pointers` decides what a crossing publishes: `every-item` the build card, `at-transitions`
+# nothing, a follow re-rendering the section under both. WHAT THIS DOES NOT CHECK: that a record's text or
+# a fork is current between two boundaries; the section is as fresh as its last write.
+run_item_boundary() { # slug · pointer · file -> 0 with the boundary's two lines in the file, 1 with one why line in it
+  local pos py rc
+  pos=$(resolve_kit_file loop position.py)
+  [ -n "$pos" ] || { printf 'no loop kit position.py resolves in this tree\n' > "$3"; return 1; }
+  py=$(resolve_python 2>/dev/null) || { printf 'no Python resolves on this node\n' > "$3"; return 1; }
+  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
+    || { printf 'this node has no working timeout -k, so the read would be unbounded and none ran\n' > "$3"; return 1; }
+  timeout -k 2 "$CARD_POSITION_BOUND" "$py" "$pos" "$1" --boundary "$2" </dev/null > "$3.raw" 2>&1; rc=$?
+  if { [ "$rc" = 0 ] || [ "$rc" = 2 ]; } && tr -d '\r' < "$3.raw" | head -n 1 | grep -q '^boundary — '; then
+    tr -d '\r' < "$3.raw" > "$3"; rm -f "$3.raw"; return 0
+  fi
+  case "$rc" in
+    124|137) printf 'the position read did not answer within %ss\n' "$CARD_POSITION_BOUND" > "$3" ;;
+    *) LC_ALL=C awk -v rc="$rc" '{ sub(/\r$/, "") }
+         NF && f == "" { f = $0 }
+         END { if (f == "") f = "position.py --boundary exited " rc " and printed nothing"
+               if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }
+               print f }' "$3.raw" > "$3" ;;
+  esac
+  rm -f "$3.raw"
+  return 1
+}
+
+# The section over one boundary file, `run_item_boundary`'s: its key the crossing's target, or the
+# pointer it kept; the `at` HEAD now, read in the same process that derived it.
+render_pointers() { # slug · boundary file -> the section on stdout; 0 always
+  local at gbi py rc recs b item ids id spec forks="" memroot
+  at=$(git rev-parse --short=8 HEAD 2>/dev/null | tr -d '\r'); at=${at:-unborn}
+  printf '## pointers\n'
+  gbi=$(resolve_kit_file memory-tree gen_build_index.py)
+  if [ -z "$gbi" ]; then
+    printf 'records — skipped: no memory-tree gen_build_index.py resolves in this tree\n'
+  elif ! py=$(resolve_python 2>/dev/null); then
+    printf 'records — skipped: no Python resolves on this node\n'
+  else
+    timeout -k 2 "$CARD_RECORDS_BOUND" "$py" "$gbi" --latest-records "$1" </dev/null > "$CARD_TMP/pointers.recs" 2>&1; rc=$?
+    case "$rc" in
+      0) recs=$(LC_ALL=C awk '{ sub(/\r$/, "") } NF { printf "%s%s", (n++ ? " · " : ""), $0 }' "$CARD_TMP/pointers.recs")
+         printf 'records — %s\n' "${recs:-none}" ;;
+      124|137) printf 'records — skipped: the records read did not answer within %ss\n' "$CARD_RECORDS_BOUND" ;;
+      *) LC_ALL=C awk -v rc="$rc" '{ sub(/\r$/, "") } NF && f == "" { f = $0 }
+           END { if (f == "") f = "gen_build_index.py --latest-records exited " rc " and printed nothing"
+                 if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }
+                 print "records — skipped: " f }' "$CARD_TMP/pointers.recs" ;;
+    esac
+  fi
+  b=$(sed -n '1p' "$2" 2>/dev/null)
+  case "$b" in
+    "boundary — none crossed · item "*) item=${b#boundary — none crossed · item }; item=${item%% · *} ;;
+    "boundary — "*" → "*) item=${b##* → } ;;
+    *) printf 'forks — skipped: %s\n' "${b:-no boundary was read}"
+       printf 'item — skipped: %s · at %s\n' "${b:-no boundary was read}" "$at"; render_budget_line "$1"; render_mail_line "$1"; return 0 ;;
+  esac
+  ids=$(sed -n 's/^forked — //p' "$2" | head -n 1)
+  memroot=$(read_memory_root) || memroot=""
+  if [ -z "$memroot" ]; then
+    printf 'forks — skipped: no MEMORY_ROOT names the build folder\n'
+  else
+    for id in ${ids// · / }; do
+      [[ $id =~ ^[A-Za-z]+-[A-Za-z0-9]+-[0-9]+$ ]] || continue
+      spec=$(git ls-files -- "$memroot/builds/$1/spec/*-spec-$id.md" 2>/dev/null | head -n 1)
+      [ -z "$spec" ] || forks="${forks:+$forks · }$spec §8"
+    done
+    printf 'forks — %s\n' "${forks:-none}"
+  fi
+  printf 'item — %s · at %s\n' "$item" "$at"
+  render_budget_line "$1"
+  render_mail_line "$1"
+}
+
+# The section's `mail —` line (KICK-dKeptSession-5 S13): the build's open messages, the unattended driver's
+# `--mail read <slug> --open --ids` run through `run_driver_bounded` under CARD_CLAIMS_BOUND, its one line
+# read: `mail — <id> <id> …` or `mail — none`; `mail — skipped: RUN_CLAIMS is off` where the driver
+# answers `mail — off`; `mail — skipped: <why>` for no driver, the bound passed or a non-zero exit. No
+# replay line is added: the line prints inside the stored card. WHAT THIS DOES NOT CHECK: a message
+# posted after the render; the line is as fresh as the section's last write.
+render_mail_line() { # slug -> one mail — line on stdout; 0 always
+  local o="$CARD_TMP/pointers.mail" rc a
+  run_driver_bounded "$CARD_CLAIMS_BOUND" "$o" /dev/null --mail read "$1" --open --ids; rc=$?
+  if [ "$rc" = 125 ] && [ -n "$CARD_REF_WHY" ]; then printf 'mail — skipped: %s\n' "$CARD_REF_WHY"; return 0; fi
+  a=$(tr -d '\r' < "$o" 2>/dev/null | LC_ALL=C awk 'NF { print; exit }')
+  rm -f "$o" 2>/dev/null
+  case "$rc:$a" in
+    124:*|137:*) printf 'mail — skipped: --mail read did not answer within %ss\n' "$CARD_CLAIMS_BOUND" ;;
+    "0:mail — off") printf 'mail — skipped: RUN_CLAIMS is off\n' ;;
+    0:mail\ —\ *|0:) printf 'mail — skipped: --mail read printed no ids: %s\n' "${a:0:160}" ;;
+    0:*) printf 'mail — %s\n' "${a:0:160}" ;;
+    *) printf 'mail — skipped: --mail read exited %s: %s\n' "$rc" "${a:0:160}" ;;
+  esac
+  return 0
+}
+
+# The section's `budget —` line (KICK-dKeptSession-26 S1): the one line the loop kit's `budget.py state
+# --build <slug>` prints, `open <spent>/<total>`, `spent` or `unfrozen <spent>/<total>`, never re-derived
+# here. Run in `$ROOT`, whose build the module reads under the working directory, stdin closed, into a
+# scratch file under CARD_BUDGET_BOUND, as `derive_map_block` bounds the map; the answer held to one line
+# of printable text. Every failure is one `budget — skipped:` line, and the section is still written.
+# WHAT THIS DOES NOT CHECK: that the answer is current past this render; a draw shows at the next one.
+render_budget_line() { # slug -> one budget — line on stdout; 0 always
+  local bk py rc sf="$CARD_TMP/pointers.budget" line
+  bk=$(resolve_kit_file loop budget.py)
+  [ -n "$bk" ] || { printf 'budget — skipped: no loop kit\n'; return 0; }
+  py=$(resolve_python 2>/dev/null) || { printf 'budget — skipped: no Python resolves on this node\n'; return 0; }
+  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
+    || { printf 'budget — skipped: this node has no working timeout -k, so the read would be unbounded and none ran\n'; return 0; }
+  (cd "$ROOT" && timeout -k 2 "$CARD_BUDGET_BOUND" "$py" "$bk" state --build "$1" </dev/null > "$sf" 2>/dev/null); rc=$?
+  case "$rc" in
+    0) line=$(LC_ALL=C awk '{ sub(/\r$/, ""); gsub(/[[:cntrl:]]/, "") }
+         NF { f = $0; if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }; print f; exit }' "$sf")
+       if [ -n "$line" ]; then printf 'budget — %s\n' "$line"
+       else printf 'budget — skipped: budget.py state exited 0 and printed nothing\n'; fi ;;
+    124|137) printf 'budget — skipped: budget.py state did not answer within %ss\n' "$CARD_BUDGET_BOUND" ;;
+    *) printf 'budget — skipped: budget.py state exited %s\n' "$rc" ;;
+  esac
+  rm -f "$sf" 2>/dev/null
+  return 0
+}
+
+# The `item —` line's key in a card or a tail, `none` where the section, the line or a key is absent.
+read_card_item_key() { # card or tail file -> the key on stdout; 0 always
+  local k
+  k=$(LC_ALL=C awk '{ sub(/\r$/, "") } /^## pointers[[:space:]]*$/ { inp = 1; next } inp && (/^## / || /^(- )?READY — /) { inp = 0 }
+    inp && /^item — [^ ]+ · at / { split($0, w, " "); print w[3]; exit }' "$1")
+  case "$k" in ""|skipped:) k=none ;; esac
+  printf '%s\n' "$k"
+}
+
+# S4: the tail's `## pointers` section replaced, its heading to the line before the next `## ` heading or
+# READY line, or inserted directly before the READY line. The boundary is read once per process, at the
+# tail's own `item —` key; the section written is kept in `$CARD_TMP/pointers.sec` for the cap's refusal.
+write_pointers() { # tail file · slug -> 0 always
+  local bf="$CARD_TMP/pointers.boundary" sec="$CARD_TMP/pointers.sec"
+  [ -f "$bf" ] || run_item_boundary "$2" "$(read_card_item_key "$1")" "$bf"
+  render_pointers "$2" "$bf" > "$sec"
+  PT_SEC="$sec" LC_ALL=C awk 'BEGIN { while ((getline l < ENVIRON["PT_SEC"]) > 0) s = s l "\n" }
+    { sub(/\r$/, "") }
+    /^## pointers[[:space:]]*$/ { skip = 1; next }
+    skip && (/^## / || /^(- )?READY — /) { skip = 0 }
+    skip { next }
+    !done && /^(- )?READY — / { printf "%s", s; done = 1 }
+    { print }
+    END { if (!done) printf "%s", s }' "$1" > "$1.p" && mv -f "$1.p" "$1"
+  return 0
+}
+
+# The session's card rewritten from `$CARD_TMP/startup` and the tail file, its `## pockets` section refitted
+# to the room, then re-rendered into the card file; refused past CARD_CAP_BYTES with the card left as it was.
+write_card_parts() { # tail file -> 0 written, 1 not, its card — line printed
+  local new="$CARD_TMP/parts.new" bytes
+  cat "$CARD_TMP/startup" "$1" | derive_pockets_block > "$new"
+  bytes=$(wc -c < "$new" | tr -d '[:space:]')
+  if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
+    printf 'card — pointers not written: %s bytes over the cap\n' "$((bytes - CARD_CAP_BYTES))"; return 1
+  fi
+  cat "$new" > "$CARD_FILE" 2>/dev/null || { printf 'card — pointers not written: cannot write %s\n' "$CARD_FILE"; return 1; }
+  write_card_file
+  return 0
+}
+
+# The section written into the session's card (S4's `--session`, S6's crossing).
+write_card_pointers() { # slug -> 0 always
+  extract_card_parts "$CARD_FILE"
+  write_pointers "$CARD_TMP/tail" "$1"
+  write_card_parts "$CARD_TMP/tail"
+  return 0
+}
+
+# S6, the one item-boundary point. First the session card's `item —` line moves to HEAD, a section holding
+# `item — none · at <sha8>` written where the card has none, so the hook starts no second verb at this
+# HEAD; then the boundary is read once at the line's old key. A crossing rewrites the session card's
+# section and, under `every-item`, publishes the build card in `stored` mode; with none crossed nothing is
+# published, and the section is rewritten only where it lacks a POINTER_LINES line, so a card the first
+# step gave a section passes `--card --check`. Every later item-boundary reader runs here, after S1:
+# `context.on-full` (KICK-dKeptSession-14), `mailbox.reads` (KICK-dKeptSession-10) and `mailbox.notice`
+# (KICK-dKeptSession-21); `actions.free` (KICK-dKeptSession-8) reads the `item —` line this leaves.
+run_card_boundary() { # slug -> the verb's lines on stdout; 0, or 2 with no session card
+  local slug=$1 old at b mode bf="$CARD_TMP/pointers.boundary"
+  [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE, so it holds no item"; return 2; }
+  old=$(read_card_item_key "$CARD_FILE")
+  at=$(git rev-parse --short=8 HEAD 2>/dev/null | tr -d '\r'); at=${at:-unborn}
+  extract_card_parts "$CARD_FILE"
+  LC_ALL=C awk -v at="$at" '{ sub(/\r$/, "") }
+    /^## pointers[[:space:]]*$/ { inp = 1; seen = 1; print; next }
+    inp && (/^## / || /^(- )?READY — /) { if (!item) print "item — none · at " at; inp = 0; item = 1 }
+    inp && /^item — / { sub(/ · at [^ ]*$/, ""); print $0 " · at " at; item = 1; next }
+    !seen && /^(- )?READY — / { print "## pointers"; print "item — none · at " at; seen = 1; item = 1 }
+    { print }
+    END { if (inp && !item) print "item — none · at " at; if (!seen) { print "## pointers"; print "item — none · at " at } }' \
+    "$CARD_TMP/tail" > "$CARD_TMP/tail.at" && write_card_parts "$CARD_TMP/tail.at"
+  run_item_boundary "$slug" "$old" "$bf"
+  b=$(sed -n '1p' "$bf")
+  case "$b" in
+    "boundary — none crossed"*)
+      printf '%s\n' "$b"
+      [ -z "$(check_card_pointers "$CARD_FILE")" ] || write_card_pointers "$slug" ;;
+    "boundary — "*" → "*)
+      printf '%s\n' "$b"
+      write_card_pointers "$slug"
+      if mode=$(read_card_policy card.pointers); then
+        [ "$mode" != every-item ] || write_build_card "$slug" "" stored boundary 0 0
+      else
+        printf 'card — skipped: card.pointers refused: %s\n' "${mode%%$'\n'*}"
+      fi
+      run_context_boundary
+      if run_mail_notice "$slug" "${b##* → }"; then run_mail_interrupts "$slug" --local
+      else run_mail_interrupts "$slug"; fi ;;
+    *)
+      printf 'boundary — skipped: %s\n' "$b"
+      write_card_pointers "$slug" ;;
+  esac
+  return 0
+}
+
+# The verdict on a cached card against the ref (TOOL-dDeclaredLoop-8 S3's words), the loop kit's
+# `claims.py verdict`: `evidence` with no ref read, `fresh` when the cache's `# card-ref` equals the
+# ref's commit, `re-derived` when it does not. Where that reader does not resolve the cache is never
+# trusted, `re-derived` with a ref read and `evidence` without, so no second copy of its rule is here.
+derive_card_verdict() { # cached card-ref or empty · the ref's commit or empty -> fresh, re-derived or evidence
+  local ck py v
+  ck=$(resolve_kit_file loop claims.py)
+  if [ -n "$ck" ] && py=$(resolve_python 2>/dev/null) \
+      && v=$("$py" "$ck" verdict --stored "${1:-?}" --class history ${2:+--recomputed "$2"} 2>/dev/null); then
+    printf '%s\n' "${v%$'\r'}"; return 0
+  fi
+  if [ -n "$2" ]; then echo re-derived; else echo evidence; fi
+}
+
+# The lookup (S6): the build card from the first selected store that answers — the ref, the cache
+# while its `# card-ref` equals the ref, the newest record — then re-keyed into the session's card: its
+# own header and the startup cells re-rendered here, the build card's tail kept.
+resolve_build_card() { # slug -> one card — line; 0 always
+  local slug=$1 stores cache="$CARD_DIR/$1.md" cref="" verdict="" what="" from="$CARD_TMP/bc.found" tip="" bytes
+  stores=$(read_card_policy card.store) || { printf 'card — skipped: card.store refused: %s\n' "${stores%%$'\n'*}"; return 0; }
+  stores=" ${stores//$'\n'/ } "
+  case "$stores" in *" local-clone "*) ;; *) cache="" ;; esac
+  [ -z "$cache" ] || [ ! -f "$cache" ] || cref=$(sed -n '1s/^# card-ref //p' "$cache" | tr -d '\r')
+  case "$stores" in
+    *" remote-ref "*)
+      if read_card_ref "$slug" && [ -n "$CARD_REF_TIP" ]; then
+        tip=$CARD_REF_TIP
+        verdict=$(derive_card_verdict "$cref" "$tip")
+        if [ "$verdict" = fresh ]; then
+          tail -n +2 "$cache" | tr -d '\r' > "$from"; what="cache trusted"
+        else
+          verdict=re-derived
+          git log -1 --format=%B "refs/gov/remote/builds/$slug/card" -- 2>/dev/null | tr -d '\r' \
+            | awk 'NR > 5 { l[++n] = $0 } END { while (n > 0 && l[n] == "") n--; for (i = 1; i <= n; i++) print l[i] }' > "$from"
+          what="read the ref"
+          case "$stores" in
+            *" local-clone "*) write_card_cache "$slug" "$tip" "$from" && what="cache rewritten" ;;
+          esac
+        fi
+      fi ;;
+  esac
+  if [ -z "$verdict" ]; then
+    case "$stores" in *" local-clone "*) [ -n "$cache" ] && [ -f "$cache" ] && { tail -n +2 "$cache" | tr -d '\r' > "$from"; what="read the cache"; verdict=evidence; } ;; esac
+  fi
+  if [ -z "$verdict" ]; then
+    case "$stores" in *" build-folder "*) read_card_record "$slug" && { awk '/^~~~~$/ { if (f++) exit; next } f' "$CARD_REC" | tr -d '\r' > "$from"; what="read the snapshot ${CARD_REC##*/}"; verdict=evidence; } ;; esac
+  fi
+  if [ -z "$verdict" ]; then
+    printf 'card — none published for %s%s\n' "$slug" "${CARD_REF_WHY:+ · the remote did not answer: $CARD_REF_WHY}"; return 0
+  fi
+  # A session that holds a card keeps its header line, as the replay's re-key does, since the scratch
+  # guard reads the writer verb on it; the replay's own render reads no remote.
+  local verb=lookup
+  [ "$CARD_VERB" != replay ] || verb=replay
+  {
+    render_card "$verb" | awk -v want=startup "$CARD_PARTS_AWK" \
+      | { IFS= read -r hd; if [ -f "$CARD_FILE" ]; then head -n 1 "$CARD_FILE" | tr -d '\r'; else printf '%s\n' "$hd"; fi; cat; }
+    awk -v want=tail "$CARD_PARTS_AWK" "$from"
+  } | derive_pockets_block > "$CARD_TMP/bc.rekeyed"
+  bytes=$(wc -c < "$CARD_TMP/bc.rekeyed" | tr -d '[:space:]')
+  if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
+    what="$what · not re-keyed: $bytes bytes, over the $CARD_CAP_BYTES-byte cap"
+  elif mkdir -p "$CARD_DIR" && cat "$CARD_TMP/bc.rekeyed" > "$CARD_FILE"; then
+    what="$what · re-keyed into $CARD_SID.md"
+  else
+    what="$what · not re-keyed: cannot write $CARD_FILE"
+  fi
+  printf 'card — %s · %s · ref %s · %s\n' "$slug" "$verdict" "${tip:0:8}" "$what"
+  [ -n "$tip" ] || [ -z "$CARD_REF_WHY" ] || printf 'card — the remote did not answer: %s\n' "$CARD_REF_WHY"
+}
+
+# The route's build on a card or body: its one `- build:` line under `## route`, or nothing.
+read_card_build() { # file -> the slug, or nothing
+  LC_ALL=C awk '{ sub(/\r$/, "") } /^[[:space:]]*## route[[:space:]]*$/ { inr = 1; next } inr && (/^## / || /^(- )?READY — /) { inr = 0 }
+    inr && /^- build: [A-Za-z0-9]+$/ { print substr($0, 10); exit }' "$1"
+}
+
+# The publisher's tree (KICK-dKeptSession-12 S4): the `tree —` cell's first field, up to ` · `, of the
+# build card `resolve_build_card` stored in `$CARD_TMP/bc.found` before its re-key, since the re-key
+# re-renders that cell in the replaying session's own tree. Nothing when no card was found.
+read_stored_tree_cell() { # -> the path, or nothing; 0 always
+  [ -f "$CARD_TMP/bc.found" ] || return 0
+  awk '{ sub(/\r$/, "") } /^tree — / { sub(/^tree — /, ""); i = index($0, " · "); print (i ? substr($0, 1, i - 1) : $0); exit }' "$CARD_TMP/bc.found"
+}
+
+# The resume (S7), after the replay's lookup: the route re-checked over the re-keyed card, then the
+# `resume —` line under resume.context and the `partial —` line under resume.partial. `always-resume`
+# holds only while the card-import fixture's recorded verdict, `read_card_fixture_verdict`, answers
+# `pass`. The entry file is not consulted. Every line recommending fresh names the tree to start it in
+# (KICK-dKeptSession-12 S4): the stored build card's `tree —` path where `git worktree list` lists it
+# byte for byte, else a new worktree of the build. The `partial —` line names the act the kickoff
+# skill's resume paragraph states; the replay performs none of them.
+derive_resume_lines() { # slug -> the route —, resume — and partial — lines; 0 always
+  local out rc rule ctx rec part act v mtime idle n tx=$CARD_TRANSCRIPT tree wl where
+  out=$( CARD_TMP="$CARD_TMP/rc" && mkdir -p "$CARD_TMP" && check_card_citations "$CARD_FILE" >/dev/null 2>&1 \
+         && extract_card_parts "$CARD_FILE" && check_card_route "$CARD_FILE" 1 2>&1 ); rc=$?
+  rule=ok
+  if [ "$rc" != 0 ]; then
+    rule=""
+    [[ $out =~ route\ (R[0-9])[\ :] ]] && rule=${BASH_REMATCH[1]}
+  fi
+  printf 'route — re-checked · %s\n' "${rule:-unchecked: the check exited $rc}"
+  if ctx=$(read_card_policy resume.context); then
+    tree=$(read_stored_tree_cell); where="a new worktree of $1"
+    if [ -n "$tree" ] && wl=$(git worktree list --porcelain 2>/dev/null); then
+      wl=${wl//$'\r'/}
+      [[ $'\n'$wl$'\n' == *$'\n'"worktree $tree"$'\n'* ]] && where=$tree
+    fi
+    rec="fresh recommended: transcript absent · in $where"
+    if [ -n "$tx" ] && [ -f "$tx" ] && mtime=$(stat -c %Y -- "$tx" 2>/dev/null) && [[ $mtime =~ ^[0-9]+$ ]]; then
+      idle=$(( EPOCHSECONDS - mtime ))
+      if [ "$idle" -gt "$RESUME_IDLE_S" ]; then rec="fresh recommended: idle ${idle}s past ${RESUME_IDLE_S}s · in $where"
+      else rec="resume recommended: idle ${idle}s within ${RESUME_IDLE_S}s"; fi
+    fi
+    case "$ctx" in
+      always-fresh) printf 'resume — fresh recommended · in %s (resume.context: always-fresh)\n' "$where" ;;
+      fresh-when-idle) printf 'resume — %s (resume.context: fresh-when-idle)\n' "$rec" ;;
+      always-resume)
+        v=$(read_card_fixture_verdict); v=${v:-red: the reader printed nothing}
+        if [ "$v" = pass ]; then printf 'resume — resume recommended (resume.context: always-resume)\n'
+        else printf 'resume — %s (resume.context: always-resume read as fresh-when-idle · card-import fixture red: %s)\n' "$rec" "${v#red: }"; fi ;;
+    esac
+  else
+    printf 'card — skipped: resume.context refused: %s\n' "${ctx%%$'\n'*}"
+  fi
+  if part=$(read_card_policy resume.partial); then
+    n=$(git -C "$CARD_TREE" status --porcelain 2>/dev/null | wc -l | tr -d '[:space:]')
+    case "$part" in
+      continue-item) act="kept, the item continues, its witness still owed" ;;
+      restart-item) act="commit the work to partial/$1/${CARD_SID:0:8}, then restore the tree to HEAD" ;;
+      ask-owner) act="ask the owner, or park it under a mandate" ;;
+    esac
+    printf 'partial — %s uncommitted path(s) · resume.partial: %s · %s\n' "${n:-0}" "$part" "$act"
+  else
+    printf 'card — skipped: resume.partial refused: %s\n' "${part%%$'\n'*}"
+  fi
+  return 0
+}
+
+# The replay's `position —` line (KICK-dKeptSession-15 S1, S2, S4): the build's position as the loop kit's
+# engine re-derives it from witnesses, `position.py <slug> --json`, and never the card's stored `item —`
+# pointer. The engine is found by `resolve_kit_file` and run in the session's own tree, CARD_TREE, entered
+# by a `cd` in the call's subshell, since it takes no root and reads the toplevel of its working directory;
+# stdin closed, into a scratch file under CARD_POSITION_BOUND, as `derive_map_block` bounds the map. An exit
+# 0, or 2, which the engine answers on `invalid-input` and argparse on a refused command line, is read by
+# one `[[ =~ ]]` over the output: `answer` held to the engine's ANSWERS (the loop kit's `position.py#ANSWERS`,
+# spelled again here because this kit names no file of another), and `next.item`, anchored on `next` since
+# `frontier` and `refusals` rows carry an `item` too, held to [A-Za-z0-9._-]+ and named only for `act`.
+# Every failure is one `position — skipped:` line. WHAT THIS DOES NOT CHECK: that the answer is still
+# current when the session reads it, or any field of the JSON past those two.
+render_position_line() { # slug -> one position — line on stdout; 0 always
+  local pos py sf rc out="" ans="" item=none
+  local re_ans='"answer": "([a-z-]+)"' re_item='"next": [{]"item": "([A-Za-z0-9._-]+)"'
+  [ -n "$1" ] || { printf 'position — skipped: the card routes no build\n'; return 0; }
+  pos=$(resolve_kit_file loop position.py)
+  [ -n "$pos" ] || { printf 'position — skipped: no loop kit\n'; return 0; }
+  py=$(resolve_python 2>/dev/null) || { printf 'position — skipped: no Python resolves on this node\n'; return 0; }
+  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
+    || { printf 'position — skipped: this node has no working timeout -k, so the read would be unbounded and none ran\n'; return 0; }
+  sf=$(mkdir -p "$CARD_DIR" && mktemp "$CARD_DIR/.position.XXXXXX") \
+    || { printf 'position — skipped: no scratch file under %s to capture the answer in\n' "$CARD_DIR"; return 0; }
+  (cd "$CARD_TREE" && timeout -k 2 "$CARD_POSITION_BOUND" "$py" "$pos" "$1" --json </dev/null >"$sf" 2>/dev/null); rc=$?
+  case "$rc" in 0|2) out=$(<"$sf") ;; esac
+  rm -f "$sf" 2>/dev/null
+  case "$rc" in 124|137) printf 'position — skipped: position.py did not answer within %ss\n' "$CARD_POSITION_BOUND"; return 0 ;; esac
+  [[ $out =~ $re_ans ]] && ans=${BASH_REMATCH[1]}
+  case "$ans" in act|awaiting|blocked|terminal|stuck|invalid-input|stale-remote) ;; *) ans="" ;; esac
+  if [ "$ans" = act ]; then
+    if [[ $out =~ $re_item ]]; then item=${BASH_REMATCH[1]}; else ans=""; fi
+  fi
+  [ -n "$ans" ] || { printf 'position — skipped: position.py printed no answer this replay reads\n'; return 0; }
+  printf 'position — %s · next %s\n' "$ans" "$item"
+}
+
+# The replay's `lead —` notice (KICK-dKeptSession-15 S3), after a compaction alone: the payload's `source`,
+# which `read_session_id` keeps in CARD_SOURCE, reads `compact`. A resume restores the transcript and
+# carries no summary, and a replay run with `--session` or stdin closed reads no payload, so neither prints it.
+render_lead_notice() { # -> the lead — line on stdout after a compaction, else nothing; 0 always
+  [ "$CARD_SOURCE" = compact ] || return 0
+  printf '%s\n' "lead — the compaction summary is a lead, never a source: check it against the position above and the card's pointers"
+}
+
+# The `context —` line (KICK-dKeptSession-14 S3, S4): how full the owner session's window is, the runlog
+# kit's `runlog.py context <transcript>` over CARD_TRANSCRIPT, the payload's `transcript_path` at a replay
+# and the boundary verb's `--transcript`, found by `resolve_kit_file` and run as `derive_map_block` runs the
+# map: under CARD_CONTEXT_BOUND, stdin closed, into a scratch file under the card dir. Its answer is held
+# to `<digits>%` or `none` before any comparison. `context.on-full` decides the line and, under
+# `fresh-at-boundary` alone, `context.threshold`, each read once per verb by `read_card_policy`. At a
+# replay every outcome is one line, a failure `context — skipped: <why>`. At a boundary, `boundary`, the
+# one line is the fresh-now line at or past the threshold; anything else, a skip or a refusal included,
+# prints nothing, since a line at every boundary that changes no act teaches the session to skip it, and
+# under `compact-with-card` nothing is measured. WHAT THIS DOES NOT CHECK: that the window is the model's
+# real one, since the runlog kit derives it, CLAUDE_CODE_MAX_CONTEXT_TOKENS where set, else the node's
+# observed usage rounded up to a rung, and nothing checks either; or that the session acts on the line.
+render_context_line() { # [boundary] -> one context — line on stdout at a replay; at a boundary the fresh-now line or nothing; 0 always
+  local at=${1:-replay} mode thr="" t rl py sf rc out="" n="" why=""
+  if ! mode=$(read_card_policy context.on-full); then
+    [ "$at" = boundary ] || printf 'context — skipped: context.on-full refused: %s\n' "${mode%%$'\n'*}"
+    return 0
+  fi
+  [ "$at" != boundary ] || [ "$mode" = fresh-at-boundary ] || return 0
+  if [ "$mode" = fresh-at-boundary ] && ! thr=$(read_card_policy context.threshold); then
+    [ "$at" = boundary ] || printf 'context — skipped: context.threshold refused: %s\n' "${thr%%$'\n'*}"
+    return 0
+  fi
+  if [ -z "$CARD_TRANSCRIPT" ]; then why='no transcript path names the session'
+  elif [ ! -f "$CARD_TRANSCRIPT" ]; then why='the transcript path names no file'
+  elif rl=$(resolve_kit_file runlog runlog.py); [ -z "$rl" ]; then why='no runlog kit'
+  elif ! py=$(resolve_python 2>/dev/null); then why='no Python resolves on this node'
+  elif ! timeout -k 1 5 true </dev/null >/dev/null 2>&1; then
+    why='this node has no working timeout -k, so the read would be unbounded and none ran'
+  elif ! sf=$(mkdir -p "$CARD_DIR" && mktemp "$CARD_DIR/.context.XXXXXX"); then
+    why="no scratch file under $CARD_DIR to capture the share in"
+  else
+    timeout -k 2 "$CARD_CONTEXT_BOUND" "$py" "$rl" context "$CARD_TRANSCRIPT" </dev/null >"$sf" 2>&1; rc=$?
+    case "$rc" in
+      0) out=$(LC_ALL=C awk '{ sub(/\r$/, "") } /^([0-9]+%|none)$/ { a = $0 } END { print a }' "$sf")
+         case "$out" in
+           none) why='no main usage in the transcript' ;;
+           "") why='runlog.py printed no share this replay reads' ;;
+           *) n=${out%\%} ;;
+         esac ;;
+      124|137) why="runlog.py did not answer within ${CARD_CONTEXT_BOUND}s" ;;
+      *) why=$(LC_ALL=C awk -v rc="$rc" '{ sub(/\r$/, "") }
+           NF && f == "" { f = $0 }
+           END { if (f == "") f = "runlog.py context exited " rc " and printed nothing"
+                 if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }
+                 print f }' "$sf") ;;
+    esac
+    rm -f "$sf" 2>/dev/null
+  fi
+  if [ -n "$why" ]; then
+    [ "$at" = boundary ] || printf 'context — skipped: %s\n' "$why"
+    return 0
+  fi
+  t=${thr%\%}
+  case "$at:$mode" in
+    boundary:*)
+      [ "$n" -lt "$t" ] \
+        || printf 'context — %s%% of window · past %s · fresh now, at this item boundary (context.on-full: fresh-at-boundary)\n' "$n" "$thr" ;;
+    *:compact-with-card) printf 'context — %s%% of window (context.on-full: compact-with-card)\n' "$n" ;;
+    *)
+      if [ "$n" -ge "$t" ]; then
+        printf 'context — %s%% of window · past %s · fresh at next item boundary (context.on-full: fresh-at-boundary)\n' "$n" "$thr"
+      else
+        printf 'context — %s%% of window · under %s\n' "$n" "$thr"
+      fi ;;
+  esac
+  return 0
+}
+
+# S3's act, the boundary verb's step after a crossing: the fresh-now line, written with the verb's other
+# lines to its `--out` file, which the hook hands the session at its next shell call.
+run_context_boundary() { # -> the fresh-now line or nothing on stdout; 0 always
+  render_context_line boundary
+}
+
+# The boundary verb's notice step after a crossing (KICK-dKeptSession-21 S4): the unattended driver's
+# `--mail notice <slug> --item <key>`, the key the crossing's target, run through `run_driver_bounded` under
+# CARD_CLAIMS_BOUND as `render_mail_line` runs its read. Its first line prints as `notice — <line>`, CRs
+# stripped and cut to 160 bytes as `run_item_boundary` cuts; nothing for `mail — off` or an `off` notice;
+# `notice — skipped: <why>` for a driver that does not resolve, the bound passed or a non-zero exit. It
+# returns 0 only when the line says ` · fetched`, so the step after it reads the cache with `--local` and
+# the boundary makes one fetch (its section 8 F4); after an `off` line or a skip that step fetches itself.
+run_mail_notice() { # slug · key -> the notice — line or nothing on stdout; 0 fetched, 1 not
+  local o="$CARD_TMP/mail.notice" rc a
+  run_driver_bounded "$CARD_CLAIMS_BOUND" "$o" /dev/null --mail notice "$1" --item "$2"; rc=$?
+  if [ "$rc" = 125 ] && [ -n "$CARD_REF_WHY" ]; then printf 'notice — skipped: %s\n' "$CARD_REF_WHY"; return 1; fi
+  a=$(tr -d '\r' < "$o" 2>/dev/null | LC_ALL=C awk 'NF { f = $0; d = (f ~ / · fetched$/ || f ~ / · fetched · item /) ? 1 : 0
+      if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }
+      print d f; exit }')
+  rm -f "$o" 2>/dev/null
+  case "$rc:${a:1}" in
+    124:*|137:*) printf 'notice — skipped: --mail notice did not answer within %ss\n' "$CARD_CLAIMS_BOUND" ;;
+    "0:mail — off"|"0:mail — notice off "*) ;;
+    0:mail\ —\ *) printf 'notice — %s\n' "${a:1}"; [ "${a:0:1}" = 1 ] && return 0 ;;
+    *) printf 'notice — skipped: --mail notice exited %s: %s\n' "$rc" "${a:1}" ;;
+  esac
+  return 1
+}
+
+# The boundary verb's step after a crossing (KICK-dKeptSession-10 S1): the loop kit's `position.py <slug>
+# --mail-interrupts [--local]`, which reads `mailbox.reads` and the build's open mail, run with stdin closed
+# under CARD_CLAIMS_BOUND, the bound `render_mail_line` gives the same driver read. On exit 0 each line
+# opening `interrupt — mailbox · ` is printed, CRs stripped, and no other; every failure is one
+# `interrupt — mailbox · unarmed · <why>` line: an engine, a Python or a `timeout -k` that does not resolve,
+# the bound passed, or another exit with the read's first non-empty line, cut to 160 bytes as
+# `run_item_boundary` cuts. `--local` reads the node's cache with no fetch. WHAT THIS DOES NOT CHECK: a
+# message posted after the read; the lines are as fresh as the crossing that ran it.
+run_mail_interrupts() { # slug · [--local] -> the interrupt — mailbox lines on stdout; 0 always
+  local pos py rc f="$CARD_TMP/mail.interrupts"
+  pos=$(resolve_kit_file loop position.py)
+  [ -n "$pos" ] || { printf 'interrupt — mailbox · unarmed · no loop kit position.py resolves in this tree\n'; return 0; }
+  py=$(resolve_python 2>/dev/null) || { printf 'interrupt — mailbox · unarmed · no Python resolves on this node\n'; return 0; }
+  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
+    || { printf 'interrupt — mailbox · unarmed · this node has no working timeout -k, so the read would be unbounded and none ran\n'; return 0; }
+  timeout -k 2 "$CARD_CLAIMS_BOUND" "$py" "$pos" "$1" --mail-interrupts ${2:+"$2"} </dev/null > "$f" 2>&1; rc=$?
+  case "$rc" in
+    0) tr -d '\r' < "$f" | grep '^interrupt — mailbox · ' ;;
+    124|137) printf 'interrupt — mailbox · unarmed · the read passed its %ss bound\n' "$CARD_CLAIMS_BOUND" ;;
+    *) LC_ALL=C awk -v rc="$rc" '{ sub(/\r$/, "") }
+         NF && f == "" { f = $0 }
+         END { if (f == "") f = "printed nothing"
+               if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }
+               print "interrupt — mailbox · unarmed · position.py --mail-interrupts exited " rc ": " f }' "$f" ;;
+  esac
+  rm -f "$f"
+  return 0
+}
+
 if [ -n "$CARD" ]; then
+  case "$CARD_VERB" in
+    replay|publish|follow|lookup|pointers|boundary)
+      CARD_TMP=$(mktemp -d "${TMPDIR:-/tmp}/mfcard.XXXXXX") || { echo "MANIFEST env ERROR — cannot create a scratch dir under ${TMPDIR:-/tmp}"; exit 2; }
+      trap 'rm -rf "$CARD_TMP"' EXIT ;;
+  esac
   case "$CARD_VERB" in
     write)  write_card write; write_card_file ;;
     replay) print_replay; write_card_file ;;
     append|check)
       CARD_TMP=$(mktemp -d "${TMPDIR:-/tmp}/mfcard.XXXXXX") || { echo "MANIFEST env ERROR — cannot create a scratch dir under ${TMPDIR:-/tmp}"; exit 2; }
       trap 'rm -rf "$CARD_TMP"' EXIT
-      if [ "$CARD_VERB" = append ]; then add_card_body; write_card_file; else check_card; fi ;;
+      if [ "$CARD_VERB" = append ]; then
+        add_card_body; write_card_file
+        # The publish at READY (S3): a body landing a real READY line and a route publishes its build's card.
+        if [ "$CARD_APPEND_READY" = 1 ] && [ "$CARD_ROUTE" = 1 ] && _b=$(read_card_build "$CARD_TMP/body") && [ -n "$_b" ]; then
+          write_card_publish "$_b" append
+        fi
+      else check_card; fi ;;
+    publish)
+      [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE, so there is no card to publish"; exit 2; }
+      write_card_publish "$CARD_BUILD" publish ;;
+    follow) write_card_follow "$CARD_BUILD" "$CARD_STEP" "$CARD_TERMINAL" ;;
+    lookup) resolve_build_card "$CARD_BUILD"; write_card_file ;;
+    # S4: the build card in `stored` mode, its section fresh; with a named session, that card's too.
+    pointers)
+      [ -z "$CARD_SID_GIVEN" ] || [ -f "$CARD_FILE" ] \
+        || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE, so there is no card to write the pointers into"; exit 2; }
+      write_build_card "$CARD_BUILD" "" stored pointers 0 0
+      [ -z "$CARD_SID_GIVEN" ] || write_card_pointers "$CARD_BUILD" ;;
+    # S6: every line to stdout, or with `--out` to that file through a temp beside it and a rename.
+    boundary)
+      if [ -z "$CARD_OUT" ]; then run_card_boundary "$CARD_BUILD"; exit $?; fi
+      _bt=$(mktemp "$CARD_OUT.XXXXXX" 2>/dev/null) || { echo "MANIFEST env ERROR — no temp beside $CARD_OUT, so nothing ran"; exit 2; }
+      run_card_boundary "$CARD_BUILD" > "$_bt" 2>&1; _brc=$?
+      mv -f "$_bt" "$CARD_OUT" 2>/dev/null || { rm -f "$_bt"; echo "MANIFEST env ERROR — cannot rename the verb's lines into $CARD_OUT"; exit 2; }
+      exit "$_brc" ;;
   esac
   exit 0
 fi
@@ -1686,6 +3115,8 @@ set +f; IFS=$_mb_ifs
 check_budget_breach() {
   if [ "$(read_budget_field "$1" 3)" = warn ]; then
     printf 'BUDGET WARN — %s · %s · %s %s over %s · %s\n' "$1" "$5" "$2" "$3" "$4" "$(read_budget_rule "$1")"
+    # The runner's marker on the next line (TOOL-dWitnessedBar-29 S2), so a passing bar shows it.
+    printf 'gate-warn\tsize\t%s\t%s · %s %s over %s\n' "${5//[$'\t\r\n']/ }" "$1" "$2" "$3" "$4"
     return 0
   fi
   [ -z "$MB_NOTE" ] || { echo "$MB_NOTE"; MB_NOTE=""; }

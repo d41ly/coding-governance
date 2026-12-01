@@ -180,6 +180,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 
 PY_BIN=$(resolve_python "${PLAYBOOK_PY:-}") || exit 2
 
@@ -202,7 +220,7 @@ esac
 
 # THE SIBLING KITS EACH PLANT BLOCK REACHES (PLAY-dOrderedCharter-77 S11). A block's arms reach a kit this
 # one does not carry: the layer and tag blocks `memory-tree`, the edge block `roles`, the load-set block
-# `roles` and `policy`. Where one does not resolve, as at a `playbook-render` install without it, the
+# `roles` and `policy`, the policy-namespace block `memory-tree` and `policy`. Where one does not resolve, as at a `playbook-render` install without it, the
 # block prints `UNARMED — the <block> plants: no <home> kit in this install` and runs none of its arms;
 # at gov every kit resolves and every arm runs. What this does not check: a block whose arms reach a kit
 # only on some plants is unarmed whole where that kit is absent.
@@ -249,6 +267,8 @@ quoted|1|0 allowed, 1 red;
 unshipped|1|tools/corekit/core.py:9 · probe · core kit corekit depends on non-core kit mapkit
 unshipped|1|0 allowed, 1 red;
 unparsable|2|layers: UNREADABLE tools/corekit/core.py (SyntaxError
+role-on-expansion|1|layers: RED role gov-builder: a role file at layer 'layer.core', a slot the expansion row(s) 'layer.exp' register
+roles-on-core|1|layers: RED row 'layer.core': a core row carries a `roles` list
 PLANTS
 if [ "$_lf" != 0 ]; then echo "FAIL — $_lf layer-check arm(s) failed"; exit 1; fi
 echo "PASS — the layer check's plants"
@@ -280,7 +300,13 @@ fi
 # next six rows are PLAY-dOrderedCharter-70's: a TOML row placed on its own `tag =` line, a staged rename
 # serving the new name alone, and a charter moved by a committed and by an uncommitted conf edit; between
 # them, PLAY-dOrderedCharter-49's two: a dirty row leaves with its reverted edit, and a worktree re-created at
-# a gone one's path inherits none of its rows.
+# a gone one's path inherits none of its rows. The last six rows are TOOL-dTotalRecall-9's `memory-records`:
+# the five memory namespaces over a fixture build record whose untagged `## Findings` repeats, a legacy spec
+# whose `## 1. Goal` maps to `section.goal`, a pocket kind's `record.<kind>` citation resolved by its
+# registry row and an empty `feature` namespace printed unarmed. The two rows before them are TOOL-dTotalRecall-10's `repeat-heading`: a
+# repeated `##` heading derives `-2`, a later heading folding to that suffix searches past it to `-2-2`, the
+# second section serves its own text, and `check` grades no derived anchor for uniqueness. What they do not
+# check: a repeat across `##` and `###`, which the `doc` namespace does not derive.
 # run_plant_rows <label> <script>: one `<plant and flags>|<exit>|<must print>|<must not print>` row per stdin
 # line, each run as `<script> --fixture --plant <plant and flags>`; every failed row adds one to `_tf`.
 run_plant_rows() {
@@ -326,13 +352,22 @@ owned $_tk|1|kit expkit (layer.exp) mints layer.fixture-x in core namespace laye
 owned-core $_tk|0|tags: green · 0 red
 scope $_tk|0|tags: unarmed unit (1 not graded)|· unresolved ·
 scope-guide $_tk|1|memory/guides/ALPHA.md:13 · unresolved · \`doc.nope\` names no row
-unclosed-fence $_tk|1|· unclosed fence ·|unresolved
+unclosed-fence $_tk|1|· unclosed fence ·|· unresolved ·
 unclosed-record $_tk|0|unclosed fence, frozen record, printed
 bad-ns $_tk|1|· shape · step.build · namespace 'step' is not registered
 bad-seg $_tk|1|· shape · layer.Memory · segment 'Memory' is outside
 long-tag $_tk|1|· over 64 bytes (66)
 ns-word $_tk|1|· shape · practice.repo.x · first segment 'repo' is a namespace word
 none $_tk|0|tags: green · 0 red|namespace word
+policy-ns-word $_tk|1|· shape · policy.step.timeout · first segment 'step' is a namespace word
+loop-rows $_tk|0|tags: plant loop-rows · where: rc=0 0, check: rc=0
+loop-bad-seg $_tk|1|· shape · step.Plan · segment 'Plan' is outside
+command-rows $_tk|1|\`command.corekit.old\` is cited and undeclared in command|\`command.corekit.new\`
+ns-word-leaf $_tk|0|tags: green · 0 red|namespace word
+leg-rows $_tk|0|tags: plant leg-rows · where: rc=0, check: rc=0
+pack-rows $_tk|0|tags: plant pack-rows · members pack.ratchet pack.tags, check: rc=0
+check-rows $_tk|0|members check.memory-tree.23 check.unattended.23, check: rc=0
+check-rows $_tk|0|tags: unarmed check (0 not graded)
 escaped-word $_tk|1|namespace row 'a.b' is outside seg, so no tag is graded against it
 escaped-word $_tk|1|· shape · a.b.c · namespace 'a' is not registered
 unregistered-cite $_tk|1|\`layer.nowhere\` is cited and undeclared in layer
@@ -388,9 +423,62 @@ reference-row $_tk|0|h1 = "The fixture's reference page"|lacks h1
 reference-row $_tk|0|show: rc=0, check: rc=0
 reference-no-h1 $_tk|1|member doc.reference.fixture (|resolves to no row
 reference-no-h1 $_tk|1|/references.toml) lacks h1
+repeat-heading $_tk|0|tags: plant repeat-heading · sections findings findings-2 findings-2-2
+repeat-heading $_tk|0|tags: green · 0 red|doc.repeat#findings
+memory-records $_tk|0|section 5 feature 0 class 1 marker 1
+memory-records $_tk|0|tags: plant memory-records · record rows record.research=2026-01-01-build-TOOL-bFix-1-research-1
+memory-records $_tk|0|tags: plant memory-records · section.goal memory/builds/bFix/spec/2026-01-01-spec-TOOL-bFix-1.md
+memory-records $_tk|0|tags:   the second findings|tags:   the first findings
+memory-records $_tk|0|tags: record.witness · |resolves to no row
+memory-records $_tk|0|tags: unarmed feature (0 not graded)
 PLANTS
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf tag-resolver arm(s) failed"; exit 1; fi
 echo "PASS — the tag resolver's plants"
+fi
+
+# THE POLICY NAMESPACE'S ARMS (TOOL-dDeclaredLoop-18 S6). Two tag-resolver plants that reach the policy kit:
+# the installed catalogue's literal names all members and its placeholder prefixes all families, counted
+# against the plant's own parse; and a citation under a family declared only where the policy kit's matcher
+# finds its row. What this does not check: what a placeholder segment stands for.
+_uk=; check_sibling_kit memory-tree tree_lib.py || _uk=memory-tree
+check_sibling_kit policy policy.py || _uk=${_uk:-policy}
+if [ -n "$_uk" ]; then echo "UNARMED — the policy namespace's plants: no $_uk kit in this install"; else
+_tf=0
+run_plant_rows tags "$HERE/gov_tag.py" <<PLANTS
+policy-catalogue $_tk|0|tags: plant policy-catalogue ·
+policy-family $_tk|1|\`policy.review.build.nope\` is cited and undeclared in policy|\`policy.review.build\`
+PLANTS
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf policy-namespace arm(s) failed"; exit 1; fi
+echo "PASS — the policy namespace's plants"
+fi
+
+# THE ROLE AND FIELD NAMESPACES' ARMS (TOOL-dBoundRoles-14 S8). Three tag-resolver plants that reach the roles
+# kit's `check_roles.py --print-tag-rows` by subprocess: two role files as `role` members beside a guide whose
+# misspelt citation alone reds; the role binding join red both ways over one manifest whose second unit
+# puts `scope` before `tag`, then green with gov-builder citing yagni alone; and the installed read-key
+# literal and workflow table as `field` members, each once, beside a misspelt citation. The `workflow-rows`
+# rows (TOOL-dBoundRoles-20 AC1): the installed workflow table's entries as `workflow` members tagged from
+# their names, and the fixture overlay's `[[workflow]]` row as `workflow.adopter.triage`, beside a misspelt
+# citation; red where the extractor reads gov's table alone. What this does not check: whether a role's
+# `rules` suits the units it binds, only that the two name each other.
+_uk=; check_sibling_kit memory-tree tree_lib.py || _uk=memory-tree
+check_sibling_kit roles check_roles.py || _uk=${_uk:-roles}
+if [ -n "$_uk" ]; then echo "UNARMED — the role and field namespaces' plants: no $_uk kit in this install"; else
+_tf=0
+run_plant_rows tags "$HERE/gov_tag.py" <<PLANTS
+role-rows $_tk|1|members role.gov-builder role.gov-skeptic, check: rc=1
+role-rows $_tk|1|\`role.gov-buildr\` is cited and undeclared in role|\`role.gov-builder\` is cited
+role-binding $_tk|1|instructions.toml:5 · role binding · unit unit.alpha binds yagni to role.gov-builder|unit unit.beta
+role-binding $_tk|1|gov-builder.agent.md:2 · role binding · role.gov-builder cites verify, and no role-bound unit
+role-binding $_tk|1|with gov-builder citing yagni alone: rc=0
+field-rows $_tk|1|\`field.task.titel\` is cited and undeclared in field|\`field.task.title\` is cited
+field-rows $_tk|1|field.task.title 1 · field.input.spec 1 · field.stage.spec-writer 1 · field.stage.skeptic 1
+workflow-rows $_tk|1|members workflow.adopter.triage workflow.bookkeeping
+workflow-rows $_tk|1|workflow.spec-review workflow.spec-write, check: rc=1
+workflow-rows $_tk|1|\`workflow.spec-wrte\` is cited and undeclared in workflow|\`workflow.spec-write\` is cited
+PLANTS
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf role and field namespace arm(s) failed"; exit 1; fi
+echo "PASS — the role and field namespaces' plants"
 fi
 
 # THE EDGE GRAMMAR'S ARMS (PLAY-dOrderedCharter-24 §4). Each row runs `edge_grammar.py --fixture` over one
@@ -399,7 +487,16 @@ fi
 # registry adds admitted with `edges.toml` unchanged. The rows from `promoted-elsewhere` on are
 # PLAY-dOrderedCharter-28's §4 plants: the one-writer type, the pin reds, and each address form resolved
 # over a scratch repository whose unit and clause texts moved under a second commit, beside the malformed
-# section, block and note refs segment.
+# section, block and note refs segment. The `leg-` rows are TOOL-dWitnessedBar-22's leg-row site, each its
+# site named `gate-legs.json`: a `tests` target in a namespace the shipped registry lacks marked `unarmed`
+# and counted, one in a registered namespace no tag is defined in read `unarmed`, a row's two edges resolved, and a
+# rule-member `enforces` target marked and never resolved.
+# The `cardinality-` rows are TOOL-dTotalRecall-22's: a declared row with its bound cut refused, the kind
+# registry's mirror differing from the bounds in memory, and two branches each superseding one node, clean
+# alone and red once merged clean; `cardinality-refused` is TOOL-dTotalRecall-53's refused record, and
+# `prose-pass` a prose `Pass:` value that refuses no read. The join under the rows (TOOL-dTotalRecall-121 S11) fails where
+# a plant `edge_grammar.py` admits opens no row of this block. What they do not check: a bound above 1, which
+# no row declares; and what a joined row asserts.
 _uk=; check_sibling_kit roles roles_lib.py || _uk=roles
 if [ -n "$_uk" ]; then echo "UNARMED — the edge grammar's plants: no $_uk kit in this install"; else
 _tf=0
@@ -442,7 +539,36 @@ resolve-clause|0|edges: resolved · site.md:1 · carries-clause=cl-dAlpha-0001 �
 bad-section|1|site.md:5: `**Edges:** implements=doc.build-method#` holds the target 'doc.build-method#', a malformed section target
 bad-block|1|site.md:5: `**Edges:** tests=kit.y implements=kit.z` carries a second `type=` pair
 bad-note-refs|1|site.py:1: `# gov:note layer.memory — x → y refs=a b` refs segment holds the target 'a b'
+leg-unregistered|0|edges: leg rows · 1 tests target(s) unarmed until their namespace is registered|is not registered
+leg-unregistered|0|edges: green · 1 edge(s)
+leg-unarmed|0|edges: green · 1 edge(s)|resolves to no row
+leg-unarmed|0| · tests · feature.x|leg rows
+leg-resolved|0|edges: resolved · gate-legs.json:
+leg-resolved|0|· tests=layer.memory · layer.memory
+leg-resolved|0|· enforces=practice.land · practice.land
+leg-resolved|0|edges: green · 2 edge(s)|leg rows
+leg-rule-member|0|edges: leg rows · 1 enforces target(s) unarmed, practice rules core meta-check grades|=practice.land.paths ·
+leg-rule-member|0|edges: resolved · gate-legs.json:
+leg-rule-member|0|· enforces=practice.land · practice.land
+cardinality-missing|2|edge 'part-of' (row 1) lacks cardinality|NOT refused
+cardinality-mirror|1|cardinality: registry · deviation · caused-by per-source is "many" here, "1" in edges.toml
+cardinality-branch|0|cardinality: read 1 edges of 1 types, 0 line(s) refused and not counted; 0 violations|exceeded at
+cardinality-merge|1|edges: plant cardinality-merge · git merge was clean
+cardinality-merge|1|cardinality: supersedes per-target 1 exceeded at PLAY-xDec-1 by memory/builds/xAlpha/build/2026-11-22-build-PLAY-xAlpha-1-note.md:5, memory/builds/xBeta/build/2026-11-22-build-PLAY-xBeta-1-note.md:5
+cardinality-refused|0|edges: plant cardinality-refused · PASS
+prose-pass|0|edges: plant prose-pass · edges ['PLAY-dOrderedCharter-28'] · 2 unread · as expected
 PLANTS
+"$PY_BIN" - "$HERE" "$HERE/adopt-playbook.sh" <<'JOIN' || _tf=$((_tf+1))
+import pathlib, re, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, sys.argv[1])
+import edge_grammar
+text = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8").replace("\r\n", "\n")
+block = text.partition("\nrun_plant_rows edges ")[2].partition("\nPLANTS\n")[0]
+unrun = [p for p in edge_grammar.FIXTURE_PLANTS if not re.search("^" + re.escape(p) + "[ |]", block, re.M)]
+print("arm ok    edges join" if not unrun else "arm FAIL  edges join — no row opens with: " + ", ".join(unrun))
+sys.exit(1 if unrun else 0)
+JOIN
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf edge-grammar arm(s) failed"; exit 1; fi
 echo "PASS — the edge grammar's plants"
 fi
@@ -485,4 +611,15 @@ code-at --budgets-enforce refuse|0|bytes of|BUDGET
 PLANTS
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf load-set arm(s) failed"; exit 1; fi
 echo "PASS — the load sets' plants"
+fi
+
+# THE CODE RECORD'S ARMS (TOOL-dTotalRecall-8, its New arm line). `code_record.py --selftest` runs every fixture
+# of that spec's acceptance but the adopter-scale one over its own scratch repositories: definitions, calls,
+# mentions, the ambiguity test, invocations and registry edges, the neighbourhood, the cache, the ceiling, the
+# bounds and the ctags pack. Its blobs are read through memory-tree and its one key through the policy kit.
+_uk=; check_sibling_kit memory-tree tree_lib.py || _uk=memory-tree
+check_sibling_kit policy policy.py || _uk=${_uk:-policy}
+if [ -n "$_uk" ]; then echo "UNARMED — the code record's arms: no $_uk kit in this install"; else
+# The script's last command, whose status is the script's.
+"$PY_BIN" "$HERE/code_record.py" --selftest
 fi

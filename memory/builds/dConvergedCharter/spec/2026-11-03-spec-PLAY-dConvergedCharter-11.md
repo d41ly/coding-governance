@@ -401,7 +401,7 @@ Every item needs only the policy reader, which is CLOSED (dGroundRules).
   `backlog.py`, `procmon-hook.js`), `drift_report.py`, `help/spec-audit.md`, `tools/hooks/README.md`,
   `tools/unattended/check-unattended.sh` (check 19), `tools/policy/budgets.py`,
   `tools/memory-tree/gotchas.py` (S1's `HEAD` read), `tools/gate-legs.json` with the three descriptor
-  `[[gate_leg]]` rows, and `tools/govkit/govkit.py` (check 7c's `verbatim` class). by value: every
+  `[[gate_leg]]` rows, and `tools/govkit/govkit.py` (check 7c's `verbatim` class); READER NOT IN TREE: `tools/hooks/agent-cap.js`, deleted by TOOL-dBoundRoles-25 at 00a96bb43, which moved its rules into `tools/roles/spawn-guard.js`. by value: every
   hit of `derive_readers(repo, <home>, "path")` at the pass for a folded home, less the policy kit's own
   files and PLAY-dConvergedCharter-41 S1's readers; and each presence reader above. Observed by AC12,
   AC13, AC18, AC23, AC26, AC28, AC29, AC30, AC32, AC34 and AC35.

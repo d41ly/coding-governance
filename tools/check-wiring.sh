@@ -48,7 +48,7 @@
 # GIT_SSH, which the `ok` and `note` cases grade as they find it because the arm cannot tell who
 # wrote it; HTTPS remotes, which hold no ssh socket; and whether the remote's own idle timeout is
 # shorter than the silence the keepalive tolerates.
-KIT_CHECK_WIRING_VERSION=1.38   # gov:kit check-wiring@1.38 — the deployer's read
+KIT_CHECK_WIRING_VERSION=1.41   # gov:kit check-wiring@1.41 — the deployer's read
 set -u
 # ---- S6: this file's own install prefix, DERIVED ------------------------------------------------
 # TOOL-dRetiredFork-8. Six `tools/<kit>/` literals were spelled here, and `govkit apply` ships these
@@ -71,7 +71,7 @@ done
 # ABOVE the append, so a ROOT install breaks on iteration one with no segment. It used to append
 # first and test the PARENT, so `$_p` was never tested as the root: a root install walked PAST the
 # repository to the filesystem root and handed every rung a prefix of directories ABOVE the tree —
-# measured as `c/Temp/kw3/repo`, and the agent-cap arm skipped `not adopted` over a hook that was
+# measured as `c/Temp/kw3/repo`, and the agent limit arm skipped `not adopted` over a hook that was
 # there. OUTSIDE a repo the walk still ends at the filesystem root with that same path in KIT_REL;
 # that is not fixed here because `--check` exits at `skip — not a git repo` before any rung reads it.
 KIT_REL=${KIT_REL:-}
@@ -371,7 +371,7 @@ derive_receipt_miss() { # <kit-home> <file> -> a skip reason, or ""
 # tool is copied in per WIRE §3c step 4 / §5, so an arm that REQUIRED it to answer reported
 # `skip … exit 0` on the state the runbook calls the one bad state).
 #
-# THE MATCHER HALF IS NEW, AND IT IS THE WHOLE POINT. A file-wide grep for `agent-cap.js` answers
+# THE MATCHER HALF IS NEW, AND IT IS THE WHOLE POINT. A file-wide grep for a hook's file name answers
 # "is the hook mentioned"; the question is "does it fire on the events it must". A group still
 # matching only `Workflow` — the state where a direct `Agent` spawn meets no rule at all — contains
 # the string and reported `ok`, so the arm could not tell a correctly-widened wiring from a stale one
@@ -615,6 +615,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
 # table. A shell consumer runs it with the python it already resolved, so the receipt rung is
@@ -713,7 +731,7 @@ resolve_kit_file() { # <kit-home> <file> -> <repo-relative kit dir>/<file>, or n
 }
 # EVERY `<home> <file>` PAIR AN ARM PASSES `resolve_kit_file`, declared, one line: the self-test
 # compares it with the literal pairs this file's call sites spell, so it cannot drift without a red.
-KIT_FILE_PAIRS=(hooks agent-cap.js hooks scratch-guard.fragment.json workflows spec-audit-optin.fragment.json memory-recall recall-opened.fragment.json memory-tree merge-rows.py lib pyrun.sh memory-tree adopt-memory-tree.sh roles workflows.toml)
+KIT_FILE_PAIRS=(roles spawn-guard.fragment.json hooks scratch-guard.fragment.json workflows spec-audit-optin.fragment.json memory-recall recall-opened.fragment.json memory-tree merge-rows.py lib pyrun.sh memory-tree adopt-memory-tree.sh roles workflows.toml)
 _KF_KEYS=(); _KF_DIRS=()
 # ONE python start for every declared pair, run once after the print verb's exit. Its answers reach
 # the arrays by parameter expansion, one line per pair: no loop fed by a substitution, and no IFS
@@ -778,17 +796,22 @@ resolve_kit_files
 GOV_WIRING_HOOKS="commit-msg pre-commit pre-push pre-rebase"
 check_hook_blobs() { # $1 = resolved hooks dir, $2 = the configured value as written
   local dir="$1" shown="$2" hook resolved tracked otherbranch
+  local -a hookpaths=()
+  for hook in $GOV_WIRING_HOOKS; do hookpaths+=(".githooks/$hook"); done
   for hook in $GOV_WIRING_HOOKS; do
     # A hook this tree does not TRACK is a SKIP, never a comparison and never a finding. Check H's
     # entry guard is tracked `.githooks/pre-commit` alone, so an adopter that owns its own pre-commit
     # and ships no pre-push must not acquire a permanent report it has no action to clear.
-    if ! git ls-files --error-unmatch ".githooks/$hook" >/dev/null 2>&1; then
+    if ! check_listed ".githooks/$hook"; then
       echo "skip     hooks     — .githooks/$hook is not tracked here, so there is nothing to compare"
       continue
     fi
     # `ls-tree`, not `rev-parse HEAD:<path>`: a POSIX-emulation shell on Windows can mangle the
-    # `<rev>:.dotpath` spelling and report ABSENT for a file that is present.
-    tracked=$(git ls-tree HEAD -- ".githooks/$hook" 2>/dev/null | awk '{print $3}')
+    # `<rev>:.dotpath` spelling and report ABSENT for a file that is present. ONE `ls-tree` over
+    # every hook, at the first tracked one (TOOL-dQuietDisk-26 S5): it prints a line per hook HEAD
+    # holds and none for the rest, so each hook reads its own line.
+    if [ -z "$_LT_READ" ]; then _LT=$(git ls-tree HEAD -- "${hookpaths[@]}" 2>/dev/null); _LT_READ=1; fi
+    tracked=$(printf '%s\n' "$_LT" | P=".githooks/$hook" awk -F'\t' '$2 == ENVIRON["P"] { split($1, f, " "); print f[3] }')
     resolved=$([ -f "$dir/$hook" ] && git hash-object "$dir/$hook" 2>/dev/null)
     # LIVENESS: an unreadable side is never printed as `ok`. "Could not compare" and "compared and
     # agreed" are different facts, and only one of them is evidence.
@@ -838,7 +861,12 @@ check_hook_modes() { # $1 = resolved hooks dir, $2 = the configured value as wri
     return
   fi
   # Paths print relative to $dir, so a nested file carries a `/` and is not a hook git would run.
-  if ! ls=$(git -C "$dir" ls-files -s 2>/dev/null); then
+  # THIS checkout's directory reads the run's one listing, its lines under the directory's prefix
+  # cut to that prefix as `git -C` prints them (TOOL-dQuietDisk-26 S4); another checkout, or a
+  # GIT_DIR or GIT_WORK_TREE that `-C` would honour, makes the call.
+  if [ "$top" -ef "$ROOT" ] && [ -z "${GIT_DIR+x}" ] && [ -z "${GIT_WORK_TREE+x}" ] && [ "$_LS_OK" = 1 ]; then
+    ls=$(printf '%s\n' "$_LS" | P="$pfx" awk -F'\t' '$0 != "" && (ENVIRON["P"] == "" || index($2, ENVIRON["P"]) == 1) { print $1 "\t" substr($2, length(ENVIRON["P"]) + 1) }')
+  elif ! ls=$(git -C "$dir" ls-files -s 2>/dev/null); then
     echo "note     hooks     — hook modes in $shown: UNKNOWN, git ls-files failed in $top"
     return
   fi
@@ -881,7 +909,7 @@ EOF
 
 # --- Check H: git hooks (core.hooksPath) ---------------------------------------------------------
 check_hooks() {
-  if ! { [ -f .githooks/pre-commit ] && git ls-files --error-unmatch .githooks/pre-commit >/dev/null 2>&1; }; then
+  if ! { [ -f .githooks/pre-commit ] && check_listed .githooks/pre-commit; }; then
     echo "skip     hooks     — no tracked .githooks/pre-commit"
     return
   fi
@@ -945,103 +973,108 @@ fi
 rm -f "$_sj_err"
 matchers_of || :
 
-# --- Check A: agent-cap PreToolUse hook in the resolved settings file -----------------------------
-# Advisory: no mode mutates settings.json (the SessionStart hook must not rewrite its own file).
+# --- the tracked tree, read ONCE per invocation (TOOL-dQuietDisk-26) --------------------------------
+# Every arm below asked git its own question: fourteen `ls-files`, four `ls-tree` and three
+# `check-attr` per `--check` on gov's tree. The index is listed once here, its attributes read once,
+# and the hooks' HEAD entries once at the first tracked hook, in this shell like `matchers_of` above,
+# so every arm's substitution inherits them. Nothing persists past the run, and no arm writes a path
+# into the index or `.gitattributes`: `--fix`'s one index write changes a hook's MODE, and its
+# read-back stays a live call. Reset here, so a value inherited from the environment never stands in
+# for a read this run did not make.
 #
-# THE MATCHER IS A LIST OF EXACT STRINGS separated by `|`, not a regular expression: the hook fires
-# for `Workflow` (where it reads the script) and for `Agent` (where a direct spawn would otherwise
-# meet no rule at all). A group carrying only `Workflow` is the stale state, and it is named by the
-# value found rather than reported as a generic miss — an operator who is told "unwired" about a
-# hook that is plainly in the file will conclude the checker is broken.
-AGENTCAP_MATCHER='Workflow|Agent'
-check_agentcap() {
-  local smerge found shipped; smerge=$SMERGE
-  # THE ADOPTION TEST PROBES FOR THE HOOK, IT DOES NOT NAME ONE COPY. This used to key on
-  # `.claude/hooks/agent-cap.js` and said so on purpose: the hook path "is not declared anywhere this
-  # script can read". That reason stopped being true at TOOL-dRetiredFork-14, which moved `hook_path`
-  # into the fragment exactly as the recall arm below already had it.
-  #
-  # Keying on the withdrawn copy was not merely stale, it was DANGEROUS: the moment the duplicate was
-  # dropped this arm printed `skip — not adopted` about a hook that is adopted and wired, over the
-  # most important guard in the repo. A skip that reads as a pass is the shape this repo keeps
-  # finding, and here it was one commit away from hiding an unwired security hook.
-  # The adopter rung is spelled through KIT_REL rather than as a bare `hooks/...`. Both forms probe
-  # the same place; only the bare one is a root-install spelling the prefix gate bans, and its
-  # waiver registry is shrink-only, so buying a new row here would spend a budget meant for the
-  # probes that already have one.
-  # `${KIT_REL:+...}` LIKE EVERY SIBLING ARM, and this one was the only probe in the file
-  # without it. Unguarded, a ROOT install (KIT_REL empty) built the absolute path
-  # rooted at `/` with the hook's kit-relative path, matched nothing, and printed `skip -- not adopted` over a hook that
-  # was present and correctly wired. A silent skip over the concurrency hook, which is the
-  # one arm in this file where a false skip has a security shape. Found by the closing review
-  # of TOOL-dRetiredFork-17, reproduced on a scratch root-layout tree.
-  #
-  # The guard buys no waiver row: with KIT_REL empty the rung IS the bare spelling, so the
-  # form the prefix gate bans never appears in the source.
-  first_of "$(resolve_receipt_path hooks agent-cap.js)" "$(resolve_kit_file hooks agent-cap.js)" .claude/hooks/agent-cap.js >/dev/null; shipped=$_first_of
-  if [ -z "$shipped" ]; then
-    # THE MESSAGE NAMES WHAT THE PROBE ACTUALLY TRIED. It used to advertise three locations
-    # for a two-rung probe, one of them a hardcoded install-prefix literal in prose that
-    # ships verbatim to an adopter at another prefix -- the class this build exists to drain,
-    # inside the arm whose own comment is about skips that read as passes.
-    local miss; miss=$(derive_receipt_miss hooks agent-cap.js)
-    echo "skip     agent-cap — ${miss:-not adopted (no agent-cap.js at ${KIT_REL:+$KIT_REL/}hooks/ or .claude/hooks/)}"
+# A QUOTED LINE MAKES THE LISTING UNUSABLE. `ls-files` C-quotes a path with unusual bytes, while a
+# per-site pathspec matches the raw name, so a string test over the quoted line would answer
+# differently. Rather than unquote in bash, every site then makes its own call, as before.
+# PIPES, NEVER HERE-STRINGS: bash writes a large here-string to a temp file, measured, and the
+# listing is megabytes on a real tree, so each read below feeds `printf '%s\n'` into a pipe.
+# UNSET FIRST, then set: an assignment keeps an inherited export, and a listing exported into every
+# child's environment overflows a Windows environment block, so no child git starts (measured).
+unset _LS _LS_NAMES _LS_OK _LS_ATTRS _LS_ATTRS_OK _LT _LT_READ
+_LS=""; _LS_NAMES=""; _LS_OK=""; _LS_ATTRS=""; _LS_ATTRS_OK=""; _LT=""; _LT_READ=""
+read_tree_listing() { # -> _LS, the index as `ls-files -s` prints it; _LS_NAMES, its paths framed by newlines
+  local nl=$'\n' names
+  _LS=$(git ls-files -s 2>/dev/null) || return 0
+  names=$(printf '%s\n' "$_LS" | cut -f2-)
+  case "$nl$names" in *"$nl\""*) return 0 ;; esac
+  _LS_NAMES="$nl${names:+$names$nl}"
+  _LS_OK=1
+}
+read_listed_attrs() { # -> _LS_ATTRS, the `eol` and `merge` lines of every listed path, in listing order
+  [ "$_LS_OK" = 1 ] || return 0
+  if [ "$_LS_NAMES" = $'\n' ]; then _LS_ATTRS_OK=1; return 0; fi
+  _LS_ATTRS=$(printf '%s' "${_LS_NAMES#?}" | git check-attr --stdin eol merge 2>/dev/null) && _LS_ATTRS_OK=1
+}
+read_listed_attr() { # $1 = eol or merge -> that attribute's `check-attr` line for every tracked path
+  if [ "$_LS_OK" = 1 ] && [ "$_LS_ATTRS_OK" = 1 ]; then
+    # An attribute value holds no whitespace, so an `eol` line never matches the `merge` filter.
+    # Its stderr is discarded as the call's was, since a reader may close the pipe at its first match.
+    [ -z "$_LS_ATTRS" ] || printf '%s\n' "$_LS_ATTRS" 2>/dev/null | grep -E ": $1: [^ ]*\$" 2>/dev/null
+    return 0
+  fi
+  git ls-files 2>/dev/null | git check-attr --stdin "$1" 2>/dev/null
+}
+check_listed() { # $1 = a path, $2 = `exact` -> 0 when it is tracked, by git's rule for a literal pathspec
+  # Plain: an entry equal to the path or under `<path>/`, and only under it when the path ends in `/`.
+  # `exact`: an entry equal to the path. Quoting makes every byte of the path literal, and the
+  # match is case-sensitive, as pathspec matching is under core.ignorecase too (probed).
+  local p="$1" nl=$'\n' out
+  if [ "$_LS_OK" = 1 ]; then
+    case "$_LS_NAMES" in *"$nl$p$nl"*) return 0 ;; esac
+    [ "${2:-}" != exact ] || return 1
+    case "$p" in
+      */) case "$_LS_NAMES" in *"$nl$p"*) return 0 ;; esac ;;
+      *)  case "$_LS_NAMES" in *"$nl$p/"*) return 0 ;; esac ;;
+    esac
+    return 1
+  fi
+  # The listing is unusable: the site's own call. Every line it prints matches the pathspec, so
+  # plain is "printed any", and `exact` is "printed the path itself".
+  out=$(git --literal-pathspecs ls-files -- "$p" 2>/dev/null) || return 1
+  [ -n "$out" ] || return 1
+  if [ "${2:-}" = exact ]; then
+    case "$nl$out$nl" in *"$nl$p$nl"*) return 0 ;; esac
+    return 1
+  fi
+}
+read_tree_listing
+read_listed_attrs
+
+# --- Check A: the roles kit's spawn guard, a PreToolUse hook on Workflow and Agent calls ------------
+# TOOL-dBoundRoles-25 S6: the hooks kit's agent limit hook retired, and every rule it ran moved into the
+# roles kit's `spawn-guard.js`, which ships wired through its fragment beside it. Graded by the one
+# per-fragment function the scratch and spec-audit arms call (TOOL-dFairHearing-16 S6), so this arm
+# asserts nothing the shipped fragment does not declare: its marker, its `Workflow|Agent` matcher and
+# its hook path. A present-but-unwired pack is a real UNWIRED naming it, as for scratch-guard, since a
+# guard that is silent when unwired looks identical to a guard that is passing; no fragment found is the
+# roles kit not adopted here.
+check_spawn_guard() {
+  local first
+  first_of "$(resolve_receipt_path roles spawn-guard.fragment.json)" "$(resolve_kit_file roles spawn-guard.fragment.json)" >/dev/null; first=$_first_of
+  if [ -z "$first" ]; then
+    local miss; miss=$(derive_receipt_miss roles spawn-guard.fragment.json)
+    echo "skip     spawn     — ${miss:-roles kit does not ship spawn-guard.fragment.json here (no install-receipt row, and none at ${KIT_REL:+$KIT_REL/}roles/)}"
     return
   fi
-  # S4: a LEGACY second copy is REPORTED, never redded. An adopter mid-migration has both, and their
-  # wired command may still name either; blocking them would make the safe ordering -- move the
-  # command first, withdraw second -- impossible to perform.
-  if [ "$shipped" != ".claude/hooks/agent-cap.js" ] && [ -f .claude/hooks/agent-cap.js ]; then
-    echo "note     agent-cap — a legacy copy remains at .claude/hooks/agent-cap.js while the shipped copy is $shipped; withdraw it once your wired command names the shipped one"
-  fi
-  if wired "agent-cap.js" "$AGENTCAP_MATCHER"; then
-    # TOOL-dTieredTribunal-14 S7 - a WIRED command may never carry --only. The flag narrows the hook
-    # to one rule, so `--only=join` in settings.json turns the three cap rules off with no diff and a
-    # hook that still looks wired. That is the class of the AGENT_CAP environment knob this file
-    # deleted, whose own header records that it survived two releases by appearing to work.
-    # matchers_of() discards the command, so the command text is read here rather than there.
-    # M8 closing review, BLOCKER: the first spelling of this guard could never fire. Every class was
-    # bounded with [^"]*, and the command settings.json actually ships is
-    #   "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/agent-cap.js\""
-    # so no class could cross the ESCAPED quote and the match was always empty. The only declared
-    # control on a bypass this same build introduced was itself a check that could not fail. Scoped
-    # to the LINE now, which no quoting defeats, and the test file observes the failing case.
-    # TOOL-dFairHearing-16: the hook now REFUSES every `--only=`, exit 2, so a wired command carrying it
-    # blocks every Workflow and Agent call rather than narrowing the rules; still UNWIRED, new reason.
-    if grep 'agent-cap\.js' "$(settings_json)" 2>/dev/null | grep -q -- '--only'; then
-      echo "UNWIRED  agent-cap — the wired command carries --only, which the hook now refuses on every call, so every Workflow and Agent call is blocked. Remove the flag from $(render_settings_path)."
-      unwired=$((unwired+1))
-      return
-    fi
-    # WIRED IS NOT ENOUGH -- it must name the copy that actually ships. A command pointing at a
-    # withdrawn path satisfies the marker test and loads nothing, which is precisely the silent
-    # unwiring this unit's migration ordering exists to prevent.
-    if ! grep -q "$shipped" "$(settings_json)" 2>/dev/null; then
-      echo "UNWIRED  agent-cap — wired, but the command does not name the shipped copy $shipped. Repath with: $PY $smerge"
-      unwired=$((unwired+1))
-      return
-    fi
-    echo "ok       agent-cap — PreToolUse hook wired in $(render_settings_path) at $shipped (matcher '$AGENTCAP_MATCHER')"
+  # TOOL-dTieredTribunal-14 S7, carried with the rules: a WIRED command may never carry --only, which the
+  # pack refuses on every call, so a wired flag blocks every Workflow and Agent call. Read by line, which
+  # no quoting defeats, since matchers_of() discards the command text.
+  if grep 'spawn-guard\.js' "$(settings_json)" 2>/dev/null | grep -q -- '--only'; then
+    echo "UNWIRED  spawn     — the wired command carries --only, which the spawn guard refuses on every call, so every Workflow and Agent call is blocked. Remove the flag from $(render_settings_path)."
+    unwired=$((unwired+1))
     return
   fi
-  found=$(matchers_of "agent-cap.js" | paste -sd, - 2>/dev/null || matchers_of "agent-cap.js" | tr '\n' ',')
-  if [ -n "$found" ]; then
-    echo "UNWIRED  agent-cap — the hook is wired under matcher '$found', not '$AGENTCAP_MATCHER'; it never fires for a direct Agent spawn, which is the modality the arity rule was blind to. Fix: $PY $smerge"
-  else
-    echo "UNWIRED  agent-cap — agent-cap.js present but hook not in settings.json. Fix: $PY $smerge"
-  fi
-  unwired=$((unwired+1))
+  check_fragments "spawn    " "$first" spawn-guard.fragment.json
 }
 
 # --- Check S: scratch-guard PreToolUse hook -------------------------------------------------------
-# Reads marker, matcher and hook path from the SHIPPED fragment, the way the recall arm does and the
-# agent-cap arm above does not. That is deliberate: this arm should assert nothing the kit does not
+# Reads marker, matcher and hook path from the SHIPPED fragment, the way the recall and spawn arms do.
+# That is deliberate: this arm should assert nothing the kit does not
 # itself declare, so widening the matcher is a one-line fragment edit rather than a two-file edit
 # with a drift window between them.
 #
 # Unlike recall, this hook is NOT an opt-in — it ships wired with the hooks kit — so an absent hook
 # file means "kit not adopted here" and a present-but-unwired one is a real UNWIRED, exactly as for
-# agent-cap. A guard that is silent when unwired looks identical to a guard that is passing.
+# the spawn guard. A guard that is silent when unwired looks identical to a guard that is passing.
 # Advisory like every other arm: no mode rewrites settings.json.
 check_scratch_guard() {
   local first
@@ -1060,8 +1093,10 @@ check_scratch_guard() {
 # THE PER-FRAGMENT GRADING, ONE FUNCTION both fragment arms call (TOOL-dFairHearing-16 S6, its F6): the
 # scratch arm's loop, lifted whole, so the review kit's spec-audit opt-in pack is graded exactly as the
 # hooks kit's fragments are, never by a copy that grades one fragment two ways. <label> heads each line.
-check_fragments() { # <label> <a fragment found>: every *.fragment.json in that fragment's directory
-  local label=$1 first=$2 frag smerge marker hookjs smatcher sevent found
+# A third argument names the one fragment of that directory to grade (TOOL-dBoundRoles-25): the roles kit's
+# directory holds the spawn guard's and the return check's, each graded under its own arm's label.
+check_fragments() { # <label> <a fragment found> [<only this fragment's file name>]: every *.fragment.json in that fragment's directory
+  local label=$1 first=$2 only=${3:-} frag smerge marker hookjs smatcher sevent found
   smerge=$SMERGE
   # EVERY FRAGMENT THE HOOKS KIT SHIPS, each against its OWN event (TOOL-aRoutedQuill-5 S8). The
   # kit ships the PreToolUse gate and its SubagentStart context as two fragments, and grading the
@@ -1069,6 +1104,7 @@ check_fragments() { # <label> <a fragment found>: every *.fragment.json in that 
   # gate's fragment was found in, so a fragment added there later is graded without an edit here.
   for frag in "${first%/*}"/*.fragment.json; do
     [ -f "$frag" ] || continue
+    [ -z "$only" ] || [ "${frag##*/}" = "$only" ] || continue
     # ONE read of the fragment, all four keys, before the first test; the subshell below answers from it.
     read_fragment_keys "$frag"; marker=$FRAG_MARKER; sevent=$FRAG_EVENT; smatcher=$FRAG_MATCHER
     # A REFUSED owned-hook join is UNWIRED naming its reason, never a blank path read as a bad fragment.
@@ -1101,7 +1137,7 @@ check_fragments() { # <label> <a fragment found>: every *.fragment.json in that 
       continue
     fi
     # Name the value FOUND rather than reporting a generic miss: an operator told "unwired" about a
-    # hook plainly present in the file concludes the checker is broken. Same reasoning as agent-cap.
+    # hook plainly present in the file concludes the checker is broken.
     found=$(matchers_of "$marker" "" "$sevent" | paste -sd, - 2>/dev/null || matchers_of "$marker" "" "$sevent" | tr '\n' ',')
     if [ -n "$found" ]; then
       echo "UNWIRED  $label — the $sevent entry is wired under matcher '$found', not '$smatcher'; it never fires for the calls the fragment declares. Fix: $PY $smerge --fragment $frag"
@@ -1113,7 +1149,7 @@ check_fragments() { # <label> <a fragment found>: every *.fragment.json in that 
 }
 
 # --- Check P: the review kit's spec-audit opt-in pack, a PreToolUse hook on Workflow calls -------------
-# TOOL-dFairHearing-16. Rule 0 of agent-cap left the hook for the review kit's spec-audit-optin.js, which
+# TOOL-dFairHearing-16. Rule 0 of the agent limit hook left it for the review kit's spec-audit-optin.js, which
 # ships wired with that kit through its fragment, so a present-but-unwired pack is a real UNWIRED, as
 # for scratch-guard, and graded by the same function. No fragment found is the kit not adopted here.
 # TOOL-dFairHearing-50 S14 - no fork with no receipt: each receipt call answers empty without one, so it
@@ -1134,7 +1170,7 @@ check_spec_audit_optin() {
 # --- Check R: recall-opened PostToolUse hook (memory-recall kit — an OPT-IN) ----------------------
 # FIVE states, not two. `adopt-memory-recall.sh` copies the hook only under `--with-hook`, so an
 # absent hook file with nothing in settings.json is a TRUE signal ("opt-in not taken"), never
-# UNWIRED. Mirroring the agent-cap arm literally would print a permanent false alarm in the repo
+# UNWIRED. Mirroring the spawn arm literally would print a permanent false alarm in the repo
 # that runs THIS script as its own SessionStart hook, which is the fastest way to train every node
 # to ignore the wiring verifier. Both halves — the marker and the script path — are read from the
 # fragment, so this arm asserts nothing the shipped kit does not itself declare.
@@ -1300,10 +1336,11 @@ check_eol() {
   # glob, so the "every eol=lf path under .claude/" selector the paragraph above forbids stays unwritten.
   # A THIRD NAMED GLOB (TOOL-aOrientedCast-8 S8): the roles kit's rendered agent types and its role
   # index, which `roles render wiring` byte-compares, so a CRLF render is reported here and `--fix`
-  # rewrites it as it does a rendered Skill. One --stdin check-attr spawn, as main reads it.
-  pop=$(git ls-files .claude/skills/ .claude/workflows/ .claude/agents/ .claude/roles.json 2>/dev/null \
-        | grep -E '^\.claude/skills/.*\.md$|^\.claude/workflows/[^/]*\.js$|^\.claude/agents/[^/]*\.md$|^\.claude/roles\.json$' \
-        | git check-attr --stdin eol 2>/dev/null | sed -n 's/^\(.*\): eol: lf$/\1/p')
+  # rewrites it as it does a rendered Skill. The run's one attribute read answers it
+  # (TOOL-dQuietDisk-26 S3): every path's `eol` line, captured, then the globs. Each glob sits inside
+  # one of the four directories the per-site `ls-files` named, so the population and its order hold.
+  pop=$(read_listed_attr eol | sed -n 's/^\(.*\): eol: lf$/\1/p' \
+        | grep -E '^\.claude/skills/.*\.md$|^\.claude/workflows/[^/]*\.js$|^\.claude/agents/[^/]*\.md$|^\.claude/roles\.json$')
   if [ -z "$pop" ]; then
     echo "skip     eol       — no tracked .claude/skills/**.md or .claude/workflows/*.js carries an eol=lf pin"
     return
@@ -1412,8 +1449,8 @@ check_merge_rows() {
   # ONE call over every tracked path, and it reads what GIT judges rather than grepping
   # `.gitattributes` — attributes come from several files, the same rule check_eol follows. Looping
   # per file would be ~500 process spawns inside a SessionStart hook; `--stdin` is one process
-  # regardless of tree size.
-  declared=$(git ls-files 2>/dev/null | git check-attr --stdin merge 2>/dev/null | sed -n 's/: merge: rows$//p')
+  # regardless of tree size, and since TOOL-dQuietDisk-26 that one is the run's, shared by every arm.
+  declared=$(read_listed_attr merge | sed -n 's/: merge: rows$//p')
   if [ -z "$declared" ]; then
     echo "skip     merge     — no tracked path declares merge=rows"
     return
@@ -1607,8 +1644,8 @@ check_merge_rows() {
 # a foreign value reported and never overwritten. (aMendedFleet unit 22)
 check_merge_ours() {
   local cur
-  # One `check-attr --stdin` over the tracked paths, the same read check_merge_rows makes.
-  if ! git ls-files 2>/dev/null | git check-attr --stdin merge 2>/dev/null | grep -q ': merge: ours$'; then
+  # The run's one `check-attr --stdin` over the tracked paths, the read check_merge_rows makes.
+  if ! read_listed_attr merge | grep -q ': merge: ours$'; then
     echo "skip     merge     — merge=ours is declared on no tracked path"
     return
   fi
@@ -1825,9 +1862,9 @@ try {
       c=${e//\\//}
       while [ "${c#./}" != "$c" ]; do c=${c#./}; done
       if [ "${c%/}" != "$c" ]; then
-        [ -n "$(git --literal-pathspecs ls-files -- "$c" 2>/dev/null | head -n1)" ] && continue
+        check_listed "$c" && continue
       else
-        git --literal-pathspecs ls-files -- "$c" 2>/dev/null | grep -qxF -- "$c" && continue
+        check_listed "$c" exact && continue
       fi
       why="ROUTED_PATHS entry $e names nothing tracked (a directory entry ends in /)"; break
     done
@@ -1914,6 +1951,12 @@ $harn
 EOF
   fi
   echo "ok       roles     — $n agent types, the role index and the /build Skill are rendered"
+  # TOOL-dBoundRoles-5 S5 - the return check's SubagentStop fragment, graded by the one per-fragment
+  # grader the scratch and spec-audit arms call; the spawn guard's fragment beside it is the spawn arm's
+  # (TOOL-dBoundRoles-25). A kit that ships none, one older than the return check, adds no line.
+  if [ -f "$kit/return-check.fragment.json" ]; then
+    check_fragments "roles    " "$kit/return-check.fragment.json" return-check.fragment.json
+  fi
 }
 
 # --- Check S: the machine-global /session-kickoff install matches the tracked engine ---------------
@@ -1951,7 +1994,7 @@ check_skill_install() {
   # this state the check reports UNWIRED at every SessionStart, forever, in every adopting repo, with
   # a Fix line naming a command the operator has already run. `check_recall_opened`'s own comment
   # records where that road ends: a permanent false alarm trains every node to ignore the verifier.
-  if ! git ls-files --error-unmatch -- "$rel/SKILL.md" >/dev/null 2>&1; then
+  if ! check_listed "$rel/SKILL.md"; then
     echo "skip     skill     — the kickoff kit is not adopted in this repo; the install is machine-global"
     return
   fi
@@ -2145,7 +2188,7 @@ check_backlog_stragglers() {
 }
 
 check_hooks
-check_agentcap
+check_spawn_guard
 check_scratch_guard
 check_spec_audit_optin
 check_recall_opened

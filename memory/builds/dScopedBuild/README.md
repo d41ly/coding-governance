@@ -5,7 +5,6 @@ opened: 2026-10-21
 streams: tooling
 roster: TOOL
 ids: TOOL-dScopedBuild-1 TOOL-dScopedBuild-2 TOOL-dScopedBuild-3 TOOL-dScopedBuild-4 TOOL-dScopedBuild-5 TOOL-dScopedBuild-6 TOOL-dScopedBuild-7 TOOL-dScopedBuild-8 TOOL-dScopedBuild-9 TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-12 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 TOOL-dScopedBuild-16 TOOL-dScopedBuild-17 TOOL-dScopedBuild-18 TOOL-dScopedBuild-19 TOOL-dScopedBuild-20 TOOL-dScopedBuild-21 TOOL-dScopedBuild-22 TOOL-dScopedBuild-23 TOOL-dScopedBuild-24 TOOL-dScopedBuild-25 TOOL-dScopedBuild-26 TOOL-dScopedBuild-27 TOOL-dScopedBuild-28 TOOL-dScopedBuild-29 TOOL-dScopedBuild-30 TOOL-dScopedBuild-31 TOOL-dScopedBuild-32 TOOL-dScopedBuild-33 TOOL-dScopedBuild-34 TOOL-dScopedBuild-35 TOOL-dScopedBuild-36 TOOL-dScopedBuild-37 TOOL-dScopedBuild-38 TOOL-dScopedBuild-39 TOOL-dScopedBuild-40 TOOL-dScopedBuild-41 TOOL-dScopedBuild-42 TOOL-dScopedBuild-43
-spec-audit: 2026-10-21
 parents: dIndexedDesign dWitnessedBar dWellOiledMachine dFurnishedOrders
 may: PLAY-dClosedLoop-3
 ---
@@ -174,6 +173,8 @@ Coverage of dScopedBuild's 15 clause(s) and 23 owned node(s), over 34 spec(s) at
 | 18 | `TOOL-dScopedBuild-41` | no |
 | 19 | `TOOL-dScopedBuild-42` | no |
 | 20 | `TOOL-dScopedBuild-43` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -181,3 +182,18 @@ Coverage of dScopedBuild's 15 clause(s) and 23 owned node(s), over 34 spec(s) at
 - **Parent builds:** [dFurnishedOrders](../dFurnishedOrders/README.md), [dIndexedDesign](../dIndexedDesign/README.md), [dWellOiledMachine](../dWellOiledMachine/README.md), [dWitnessedBar](../dWitnessedBar/README.md)
 - **Child builds:** [dConvergedCharter](../dConvergedCharter/README.md)
 <!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| run state | `RUN.md` |
+| the units | the units table above |
+| briefs | `2026-11-03-prompt-TOOL-dScopedBuild-1-parents-reground.md`, `2026-11-03-prompt-TOOL-dScopedBuild-1-parents-crosscheck.md` and 19 more under prompts/ |
+| reviews | `2026-11-01-review-TOOL-dScopedBuild-40-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-11-01-review-TOOL-dScopedBuild-36-spec-audit-round1.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
+| deviation | `2026-11-03-build-TOOL-dScopedBuild-1-deviation-13.md`, `2026-11-01-build-TOOL-dScopedBuild-9-deviation-93.md` and 51 more under build/ |
+| research | `2026-11-03-build-TOOL-dScopedBuild-1-reground-returns.md`, `2026-11-03-build-TOOL-dScopedBuild-1-parents-crosscheck.md` and 6 more under build/ |
+| logs | `2026-11-01-build-TOOL-dScopedBuild-1-departures-spec.md`, `2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md` |
+| open asks | `BACKLOG.md`, 0 open |
+| card ref | `refs/gov/builds/dScopedBuild/card` |
+<!-- /gen:build-routes -->

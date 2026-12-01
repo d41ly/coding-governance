@@ -23,8 +23,9 @@ stated values render from sourced fact units. Every write records the target's r
 `--check-render` with no scope is the render gate, the `instruction render (one renderer of record)` leg, gov's
 own: every scope; `renderers.toml`, where an instruction file claimed by two rows or none is red, the closed
 population being `INSTRUCTION_PATHSPECS` in `instruction_units.py`; the status arm, where a malformed `change`
-record is red; and `instructions-legacy.txt`, one path per instruction file not yet
-rendered from units, under the policy key `instructions.legacy`. A template's `<!-- units: <selector> -->` line
+record is red; and `instructions-legacy.txt`, under `<MEMORY_ROOT>/project/` and never in this kit, a ledger
+population whose row per instruction file not yet rendered from units is its path then the count, SHA and
+disposition, under the policy key `instructions.legacy`; `instruction_units.py legacy --list` prints its seed. A template's `<!-- units: <selector> -->` line
 expands to the lines of the units that selector selects, each unit active, and to nothing of its own.
 A `fact` unit sourced `cmd:<command>` renders that command's one line of output, run in the target with the
 caller's git variables aside and a 30-second bound. The command must be one of `REGISTERED_COMMANDS` in
@@ -281,18 +282,56 @@ function in `tag_index.py` and printed `unarmed` while that source declares noth
 `kind` (`kinds.toml`), `kit` (the top-level `id` of every `kit.toml` and `*.kit.toml`, in
 `layer.distribution`) and `repo` (`.governance/instructions.toml`'s units). `check` adds the shape check
 (every defined tag and selector value in a registered namespace, every segment in shape, at most 64
-bytes before any `#`, no first segment that is a namespace word, a registry word outside the segment
-shape a red and never a word), the joins (every citation a member; every `reader` and `practice` member
+bytes before any `#`, no name of two or more segments whose first is a namespace word, a registry word
+outside the segment shape a red and never a word), the joins (every citation a member; every `reader` and `practice` member
 selecting a unit once some unit's `scope` names a tag of its namespace, a unit scoped `reader.every`
 selected by every reader since it is in the set every reader loads) and the name-check slot, `point.instruction.name-check`, where the
 lexicon's `--tags` grades the same names. A cited span that is the base name of a tracked file is counted
-as a file name, never red. The later namespaces are not registered, so their tags red until the build
-that arms each adds its row:
+as a file name, never red.
+
+TOOL-dDeclaredLoop-18 registers four more, their extractors beside the eight: `step` and `item` (each
+`[[step]]` and `[[item]]` row's `tag` in the loop definition, the loop kit's `loop.toml`, both
+`selects`; `step` is armed since TOOL-dDeclaredLoop-1 landed that file, and `item` stays `unarmed` until it
+holds an `[[item]]` row), `policy` (`policy.<name>` for each `[[key]]` row of the
+policy kit's `catalogue.toml` whose name is all literal segments) and `command` (`command.<id>.<verb>` for
+each `[[command]]` row, `verb` and `run`, of a kit descriptor, `unarmed` until a descriptor holds one). A
+catalogue name carrying a `<word>` or `*` segment is no member: its literal prefix is one `family` row,
+shape-graded, and a citation under it is declared where the policy kit's own row matcher finds a row for
+the key, read in process through `policy_value.read_declared_keys`; `check` prints the count on its
+`join policy · families` line, and a refused policy read declares nothing. What the family join does not
+check: what a placeholder stands for, so `policy.review.<anything>` is declared by `review.<stage>`.
+
+dBoundRoles registers `role` and `field` (TOOL-dBoundRoles-14): `role.<slot>` for each role file of the
+roles kit, read through that kit's `check_roles.py --print-tag-rows role` by subprocess, and
+`field.<family>.<name>` for each read key of its `READ_FAMILIES`, with `field.stage.<seg>` for each harness
+stage key of its `workflows.toml`, folded by the same verb's `stage` mode. `check` adds the role binding
+join, each unit's `role.` scope against each role's `rules` both ways, `unarmed` while no unit names a
+`role.` selector.
+
+A namespace row may also name `rows`, a `<module>:<function>` resolved as its `extractor` is, and
+`overlay_rows.py compose` then reads that kind's gov rows through it, once per blob, a `source` holding
+`*` or `?` naming every blob HEAD holds one segment under its directory that it matches
+(TOOL-dBoundRoles-81). The `role` row names `tag_index:read_roles_rows`, which runs the roles kit's
+`check_roles.py --print-rows role` by subprocess, as the tag index runs `--print-tag-rows`: one row per
+role file, tagged `role.<name>`, each front-matter value folded by its `role-schema.toml` shape, a
+`list` or `entries` value to a list and a `class` value to a list of its one class. Its `workflow` mode
+prints one row per `[[workflow]]` entry, tagged `workflow.<name>`. A file the grammar refuses refuses the
+composition, exit 1, naming the file and the verb's line; a glob matching nothing, or a roles kit that
+does not resolve, leaves the kind `unarmed`, exit 2. The reader reads and grades nothing: the roles
+kit's `check_roles.py` grades a role file and an entry.
+
+TOOL-dTotalRecall-9 registers the memory layer's five, their extractors in `record_extract.py` beside the
+registry, reaching memory-tree's modules through `tag_index.load_memory_tree`: `record` (each `[[record-kind]]`
+row of memory-tree's `record-kinds.toml` at its row, and one `record` row per record under the memory root, keyed
+by its id or its file stem, a kind no definition counts), `section` (each heading of a build record or a spec,
+its tag authored, mapped by its kind's `sections` table, or derived as `memory.legacy-anchors` admits),
+`feature` (each feature-tag anchor of tracked code, `unarmed` until one is written), `class` (each gotcha
+record of kind `class`) and `marker` (each `gov` marker word of tracked text, once per file).
+
+The later namespaces are not registered, so their tags red until the build that arms each adds its row:
 
 | Namespace | Armed by |
 |---|---|
-| `step`, `item`, `policy` | dDeclaredLoop |
-| `role` | dBoundRoles |
 | `record` | dTotalRecall |
 
 The index is `<git-common-dir>/gov/index-s<INDEX_SCHEMA>.db`, `tag_index.derive_index_path`'s, one SQLite
@@ -308,15 +347,26 @@ not read again (PLAY-dOrderedCharter-44). Each version's rows stand apart (PLAY-
 worktrees whose extractor bytes differ share the file, so `blob_row`, `path_row` and `blob_parsed` carry
 the version, a build never deletes another version's rows, and every read is joined to the reading
 worktree's own `{extractor: version}` map, so a worktree is served only rows its own extractors wrote. A
-tree is fresh under `tree_built(tree, versions)`, `versions` the first 12 hex of the SHA-256 of that map's
+read of the whole view starts from that worktree's versions and reaches `path_row` through the SQL index
+`path_row_version`, so stored versions it does not derive cost it nothing; a read of one tag or one path
+starts from that name's own index (TOOL-aPrunedIndex-1). A build finds a path already named through
+the partial SQL index `path_row_named` over the `parsed` rows, one seek however many versions are stored,
+and a build or overlay with no blob reads no `blob_parsed` (TOOL-aPrunedIndex-2). A tree is fresh under `tree_built(tree, versions)`, `versions` the first 12 hex of the SHA-256 of that map's
 sorted `extractor=version` lines and a `conf=<key>` line. The key is the conf's `MEMORY_ROOT` and `CHARTER`
 hashed, since they decide which path is the charter and which are guides: every `path_row` carries it, every
 read joins the reading worktree's own key, and a conf edit, committed or not, is served its own names
 (PLAY-dOrderedCharter-70). `blob_row` is keyed by text alone. `gov_tag.py --gc` deletes the rows of every version and every conf key no worktree
-`git worktree list` names derives, each read from that worktree's own registry and modules, and refuses,
-exit 2, when one of them cannot be read; it prints `tag-index — collected: <n> rows of <m> versions`. A
+`git worktree list` names derives, each read from that worktree's own registry and modules. It skips a
+worktree that predates the registry, one holding no `namespaces.toml` at the kit path on disk or in its HEAD
+tree, printing `tag-index — skipped: worktree <top> predates <kit>/namespaces.toml` for each; it refuses,
+exit 2, when any other cannot be read, a registry HEAD holds and the disk lacks or a `.memory-tree.conf`
+that should be there among them, and when no worktree yields a version (TOOL-aPrunedIndex-4); it prints `tag-index — collected: <n> rows of <m> versions`. A
 plain build collects nothing, and a worktree deleted without `git worktree prune` keeps its rows until it
-is pruned. A helper imported from another
+is pruned. A build clears only the rows that the trees and the gone worktrees' dirty rows it let go of held
+and nothing else holds, up to two seeks per released pair against the trees, and up to two scans of
+`dirty_path` for each pair no tree holds, and an overlay clears none, keying each edit by the
+blob of the very bytes it parses: the rows of an old edit, one a worktree edited again, reverted or
+committed over, wait for `--gc`, which alone sweeps the row tables whole (TOOL-aPrunedIndex-3). A helper imported from another
 module is outside that version, so its edit needs `--rebuild`. The file is stamped `user_version` =
 `INDEX_SCHEMA`; a file of another stamp is rebuilt from nothing, printing `tag-index — rebuilt: schema
 <old> to <new>`.
@@ -328,7 +378,10 @@ reached with the inline `resolve_kit_dir`, as `policy_value.py` reaches the poli
 bracketed Markdown spans outside `<MEMORY_ROOT>/builds/` (`resolves`, `retired`, the bare-name rule and
 `owned`) and counts what it does not grade. `aliases.toml` maps each positional label that never moved
 to its section; `positional-refs.txt`, under `<MEMORY_ROOT>/project/` and never in this kit, keeps the
-live positional references, one `<path>` TAB `<ref>` row each, as `--list-positional` prints them. An unlisted file:line citation in a `<MEMORY_ROOT>/builds/`
+live positional references as the ledger population `positional-refs`, one row each, its key fields `<path>` TAB
+`<ref>` as `--list-positional` prints them, then the count, SHA and disposition (TOOL-dWitnessedBar-18), read and
+written through memory-tree's ledger factory; `positional.py list` prints its seed, and a fresh render writes it as
+the header and the factory's unarmed line. An unlisted file:line citation in a `<MEMORY_ROOT>/builds/`
 record is printed `positional — grandfathered: <path>:<line>` and never red when every line holding
 it was written, as `git blame -M` over the working tree reads it, by a commit that does not descend
 from the commit that added `positional.py`, since it was written on a branch that never held the check
@@ -337,8 +390,10 @@ to an old record later, or not yet committed, is graded, and a rename keeps each
 `positional.py producers` prints every line of the directive sources (`PRODUCER_PATHSPECS`: the role and
 workflow sources, `skills/`, the charter template and the kits' `.template.` sources) spelling
 `file:line`, `path and line` or `<path>:<line>`, a render's lines carried by its `.template.` source.
-`positional-producers.txt`, beside it, keeps the hits that direct no line citation, one `<path>` TAB `<line text>`
-row each under a `# ` reason, seeded once by `producers --seed`; the arm's `producers` limb reds a hit
+`positional-producers.txt`, beside it, keeps the hits that direct no line citation as the ledger population
+`positional-producers`, one row each, its key fields `<path>` TAB `<line text>` then the count, SHA and disposition,
+seeded once by `producers --seed` (`producers --list` prints the seed); a hit is kept later through
+`ratchet.py widen positional-producers`, whose widen record holds the reason; the arm's `producers` limb reds a hit
 neither kept nor naming `path#symbol` or a blob-pinned line, and a kept row no hit carries
 (PLAY-dOrderedCharter-48). Every Markdown reader here, `scan_unfenced`, walks memory-tree's
 `tree_lib.unfenced_lines`, so the fence rule is the one the hygiene kit reads; a blob that ends inside a
@@ -379,18 +434,72 @@ PLAY-dOrderedCharter-28 adds the memory plan's twelve types (`serves`, `made-by`
 `answers`, `runs-in`, `carries`, `carries-clause`, `pinned-at`, `reads`, `writes`, `promoted-from`),
 widens `decides` and `after`, and gives a row an optional `writer`: `promoted-from`'s is
 `instructions.edit`, so the type read at any other site is red. `edges.toml`'s `[[trailer]]` rows map each
-commit trailer key to its type, read by `read_trailer_keys`. `namespaces.toml`'s `[[native]]` rows
+commit trailer key to its type, read by `read_trailer_keys`; a row with no `type` (`Gov-Transition`,
+`Gov-Policy`, `Red-fix`, TOOL-dDeclaredLoop-23) registers a key that carries a value and no edge, which
+`read_trailer_keys` passes over while still refusing a key two rows name, and which memory-tree's
+`commit_trailers.read_commits`, the one trailer reader, reads beside the typed keys, refusing a key no
+row registers. `namespaces.toml`'s `[[native]]` rows
 register the native-id classes, `family-id` (pattern `id_grammar:grammar_for`, resolver `corpus_ids.py
---print-defined-ids`) and `clause-id` (pattern `design_lib:_CL`, resolver `read_design_view`), read by
+--print-defined-ids`), `clause-id` (pattern `design_lib:_CL`, resolver `read_design_view`) and `commit`
+(pattern `commit_trailers:SHA_RE`, the full sha, resolver `commit_trailers.py --print-commits`), read by
 `read_native_classes`; `gov_tag.py check` prints each with its owner and population
 (`check_native_classes`). A pinned tag is legal only where a row's `pin` is `tag` and resolves when some
 committed revision of its unit's text hashes to it (`read_text_history` over `tree_lib.read_blobs_at`);
-a pinned clause id only where `pin` is `clause`, resolving against every committed revision of the
-design view, the baseline's included. One adapter per site reads edges: `read_header_edges`
-(`**Serves:**` through `tree_lib.read_bindings`, `**Caused-by:**`, `**Made-by:**`), `read_section_edges`,
+a pinned clause id only where `pin` is `clause` (`carries-clause`, `caused-by`), resolving against every committed revision of the
+design view, the baseline's included. One adapter per site reads edges: `check_header_edges`
+(memory-tree's one header reader, `tree_lib.read_header_edges`: `**Serves:**` through
+`tree_lib.read_bindings`, an untyped record's column-0 `**Caused-by:**` and `**Made-by:**`, a typed
+record's `- **Caused-by:**` and `- **Made-by:**` fields; its targets graded by `check_site_targets`, a key
+given twice one refusal), `read_section_edges`,
 `read_unit_edges`, `read_note_refs`, `read_trailer_edges`, `read_handoff_edges` (the roles kit's
 `MARKER_RE`) and `read_carries_edges` (`design_lib.parse_binding_lines`, the carries line's one parser).
 `resolve_edge` resolves one target; `--check [--base <rev>]` runs every adapter over the tree and the
 trailers since the compare base, and is the `edges` leg of the `tags` pack. It does not grade an edge's
-`from`, since no source namespace is registered, nor resolve an `id#tag` target, `unarmed` until
-dTotalRecall arms the record namespace; a `serves` id no spec defines is counted, check 21's verdict.
+`from`, since no source namespace is registered; an `id#tag` target resolves through the section
+reader `record show` runs, memory-tree's `record_find.read_section` (TOOL-dTotalRecall-9 S5), and `gov_tag.py
+show <id>#<tag>` prints the same section; a `serves` id no spec defines is counted, check 21's verdict.
+
+## The code record
+
+`code_record.py` derives what a tree's code defines, calls, invokes and registers (TOOL-dTotalRecall-8), one text
+per tree, read from the blobs git tracks and cached in the one index file beside the tag index. It is the core's
+answer to "who calls this" and "what does this file define"; the codebase map's `symbols.json` stays the
+optional map's own.
+
+```bash
+python <prefix>/playbook/code_record.py --check                    # the leg `code record`: the cached text re-derived
+python <prefix>/playbook/code_record.py --dump [--tree <rev>]      # the text itself
+python <prefix>/playbook/code_record.py neighbourhood <path>...    # definitions, callers, callees, tests, siblings
+python <prefix>/playbook/code_record.py --time [--tree <rev>]      # one cold derivation: seconds, bytes, facts
+python <prefix>/playbook/code_record.py --fixture adopter          # the adopter-scale repository, then --time there
+```
+
+The text is UTF-8, LF-ended, its paths sorted, a TAB between cells. An ordinal is a line's place, from 0, among the
+`f` and `d` lines, so an `f` line's is its module's own:
+
+```
+code-record 1	<extractors>	<languages>
+f	<path>                                 a code file
+i	<module>[:<name>,…] …                  its imports, for a shell file the files it sources
+d	<depth>[C]	<name>	<line>-<end>	<hash12>   a definition, C a class, its depth under its file
+c	<ordinal> …                            calls out of the f or d line above
+m	<name> …                               mentions out of it
+x	<ordinal> …                            files it invokes
+r	<leg or kit>	<ordinal>                  a registry edge
+a	<language>	<ambiguous>/<sites>          that language's edges ship as mentions
+s	<path>	<reason>                        a skipped input
+```
+
+A Python call resolves through its enclosing definitions, its module, its imports and, for a method, the class it
+is called on and that class's bases; one that reaches nothing is a mention where some Python definition carries its
+name. A shell word or a JavaScript call resolves in its own file, then in the files it sources, then in its kit,
+and one with two candidates at the first level holding any is ambiguous: past 10% of a language's sites, that
+language's edges all ship as mentions and an `a` line says so. A reader in Python calls `derive_code_record(root)`,
+whose `code_row`, `code_file`, `code_edge` and `code_meta` also answer what the text leaves to the listing: tests,
+kits and a call's line.
+
+`memory.code-languages` says which extractors read the tree; under a ctags value a missing ctags is exit 2 naming
+the key. `linguist-vendored` and `linguist-generated` paths are left out by the tree's own `.gitattributes`, and
+binary, LFS, oversized and unparsed files leave an `s` line. A derivation past its time ceiling prints `degraded`,
+exits 2 and is never cached; its reader uses `git grep`. A cached text that differs from its derivation is red, and
+deleting the index costs one rebuild.

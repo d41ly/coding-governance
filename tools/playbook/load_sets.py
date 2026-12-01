@@ -18,8 +18,10 @@ namespace no row registers as a selector selects nothing and is reported `unarme
 green. The registry is the target's own, under its tool root, else the one beside this module. The set keeps
 the unit registry's order.
 
-THE REACH UNITS (PLAY-dOrderedCharter-21), `derive_reach_units`: a `role.<name>` reader's step is the `step`
-of the roles kit's workflow row its `workflow:` value names; for a step other than `none`, one unit per active
+THE REACH UNITS (PLAY-dOrderedCharter-21), `derive_reach_units`: a `role.<name>` reader's step is the reach
+word the loop definition gives the workflow its `workflow:` value names, read through the loop kit's
+`read_workflow_reach` (TOOL-dDeclaredLoop-1): the loop row's `reach`, else the last segment of its `step`,
+else `none`; for a step other than `none`, one unit per active
 practice (`charter.practices` at the root) whose catalogue row has a reach at that step, tag
 `practice.<name>.<step>`, text the reach, derived at render and never written as a row. `derive` lists them
 after the registry's units; `check --reach` prints one `load-set — reach ·` line per unit for each reader.
@@ -40,7 +42,8 @@ read runs the check as `refuse` and prints the reader's line once. `--checks` st
 
 THE BUDGETS (S3), `check_budget`: a load point's bytes, CR stripped, against its cap. A path's cap is the cap
 census row named by that path, read with tomllib from the policy kit's census; a `role.<name>` block's is the
-`role-body` family, its value the roles kit's BODY_CEILINGS read from its source and never copied. One run of
+`role-body` family, its value the role's `budget`, the `budget:` line of its role file in the roles kit, read
+as text and never copied; each caller hands the role's whole static block, `## Charter` included. One run of
 the budgets script's `resolve` verb answers each cap's value and mode; over its cap a load point warns or
 refuses as that mode says, `--budgets-enforce` standing in for the switch where the switch set the mode. A
 file a harness reads whole carries the harness's limit as a second cap, today `AGENTS.md` under Codex's
@@ -62,7 +65,6 @@ Exit 0 green, 1 refused, 2 a usage error.
 from __future__ import annotations
 
 import argparse
-import ast
 import functools
 import os
 import pathlib
@@ -70,6 +72,41 @@ import re
 import subprocess
 import sys
 import tomllib
+import contextlib
+import shutil
+import tempfile
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
 
 sys.dont_write_bytecode = True
 
@@ -155,20 +192,25 @@ def read_role_rules(name) -> tuple[list | None, str]:
 
 
 def read_role_step(name) -> tuple[str | None, str]:
-    """`(step, why)`: the `step` of the roles kit's workflow row that role `name`'s `workflow:` value names
-    (PLAY-dOrderedCharter-21 S1); None with the reason when no kit, role, row or step is found."""
+    """`(step, why)`: the reach word the loop definition gives the workflow that role `name`'s `workflow:`
+    value names (PLAY-dOrderedCharter-21 S1, moved by TOOL-dDeclaredLoop-1), read through the loop kit's
+    `read_workflow_reach`; None with the reason when no roles kit, role, loop kit or loop row is found, or
+    the definition does not read."""
     got, why = read_role_field(name, "workflow")
     if got is None:
         return None, why
-    kit, workflow = got
+    workflow = got[1]
+    from render_playbook import load_loop_kit
     try:
-        rows = tomllib.loads((kit / "workflows.toml").read_text(encoding="utf-8")).get("workflow", [])
-    except (OSError, ValueError) as exc:     # ValueError: a TOML or a UTF-8 fault
-        return None, f"the roles kit's workflows.toml does not read: {exc}"
-    row = next((w for w in rows if isinstance(w, dict) and w.get("name") == workflow), None)
-    if row is None or not isinstance(row.get("step"), str):
-        return None, f"role {name}'s workflow {workflow!r} has no row with a step in workflows.toml"
-    return row["step"], ""
+        loop_lib, kit = load_loop_kit(KIT_DIR)
+        reach = loop_lib.read_workflow_reach(kit)
+    except LookupError as exc:
+        return None, f"no loop kit: {exc}"
+    except ValueError as exc:     # the reader's LoopError
+        return None, f"the loop definition does not read: {exc}"
+    if workflow not in reach:
+        return None, f"role {name}'s workflow {workflow!r} has no row in the loop definition"
+    return reach[workflow], ""
 
 
 @functools.lru_cache(maxsize=None)
@@ -308,17 +350,18 @@ def read_checks_mode(root) -> tuple[str, list]:
 # ---- S3: the budgets ---------------------------------------------------------------------------------------
 
 def read_body_ceiling(role) -> int | None:
-    """BODY_CEILINGS[role] as the roles kit's checker assigns it, read from its source; None with no kit."""
+    """The role's `budget`, the `budget:` line of its `agents/<role>.agent.md` front matter in the roles kit
+    `resolve_kit_dir` finds, read as text since a kit imports no sibling kit (TOOL-dBoundRoles-15 §8 F7);
+    None with no kit, no such file, or no decimal `budget` line."""
     from policy_value import resolve_kit_dir
     try:
-        path = resolve_kit_dir("roles", "check_roles.py", KIT_DIR) / "check_roles.py"
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-    except (LookupError, OSError, SyntaxError):
+        path = resolve_kit_dir("roles", "check_roles.py", KIT_DIR) / "agents" / f"{role}.agent.md"
+        text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    except (LookupError, OSError, UnicodeDecodeError):
         return None
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "BODY_CEILINGS" for t in node.targets):
-            return ast.literal_eval(node.value).get(role)
-    return None
+    head = re.match(r"---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", text, re.S)
+    hit = re.search(r"^budget:[ \t]*([0-9]+)[ \t]*$", head.group(1), re.M) if head else None
+    return int(hit.group(1)) if hit else None
 
 
 def run_budgets(kit, cwd, *args) -> tuple[int, str, str]:
@@ -343,6 +386,8 @@ def read_cap_answers(root, points) -> tuple[dict, list, bool]:
         census = {r.get("name"): r for r in tomllib.loads((kit / "caps.toml").read_text(encoding="utf-8")).get("cap", [])}
     except (LookupError, OSError, tomllib.TOMLDecodeError) as exc:
         return {}, [f"{SAY} — budgets unarmed · no policy kit found: {exc}"], False
+    if str(kit) not in sys.path:
+        sys.path.append(str(kit))   # `check_budget`'s marker factory, the kit's `render_warn_marker`
     asked = {p: (ROLE_CAP if p.startswith("role.") else CODE_CAP if p == CODE_SLOT else p) for p in points}
     asked = {p: c for p, c in asked.items() if c in census}
     caps: dict = {}
@@ -392,7 +437,16 @@ def check_budget(load_point, size, mode=None, answers=None) -> tuple[bool, list]
         else:
             word = "REFUSE" if use == "refuse" else "WARN"
             refused |= use == "refuse"
-            lines.append(f"{SAY} — BUDGET {word} · {load_point} · {size} bytes over {cap} {value} · {why}")
+            line = f"{SAY} — BUDGET {word} · {load_point} · {size} bytes over {cap} {value} · {why}"
+            if use != "refuse":
+                # The runner's `gate-warn` marker rides the warning's own item, on the line after it, so it prints
+                # wherever the list prints and no reader takes it for an item (TOOL-dWitnessedBar-29 S2).
+                try:
+                    import budgets
+                    line += "\n" + budgets.render_warn_marker(load_point, f"{cap} · {size} bytes over {value}")
+                except ImportError:
+                    pass
+            lines.append(line)
     return refused, lines
 
 
@@ -552,7 +606,7 @@ def build_plant_tree(top, plant) -> tuple[pathlib.Path, pathlib.Path]:
              + (derive_fixture_row(ns, "fixture_tags:extract_declared", "selects") if ns else ""),
              ".memory-tree.conf": 'MEMORY_ROOT=memory\nCHARTER="AGENTS.md"\n',
              "AGENTS.md": "x" * (PLANT_CHARTER_BYTES - 1 if plant == "charter-over" else 10) + "\n",
-             "memory/builds/bx/README.md": "# bx\n"}
+             "memory/builds/bxFix/README.md": "# bxFix\n"}
     if units:
         files[iu.derive_tool_rel("kitx", iu.MANIFEST)] = PLANT_UNITS[units]
     if plant == "charter-over":
@@ -624,18 +678,18 @@ def run_plant(plant, extra) -> int:
         if plant == "role-block-over":
             ceiling = read_body_ceiling("gov-builder")
             if ceiling is None:
-                print(f"{SAY} — plant role-block-over: no BODY_CEILINGS row for gov-builder")
+                print(f"{SAY} — plant role-block-over: no budget line in gov-builder's role file")
                 return 2
             return main(["check", "--load-point", f"role.gov-builder={ceiling + 10}", *base, *extra])
         rc = main(["check", "--reader", "role.gov-builder", "--units", str(manifest), *base, *extra])
         if rc == 1:
             from policy_value import resolve_kit_dir
             handoff = resolve_kit_dir("roles", "handoff.py", KIT_DIR) / "handoff.py"
-            p = subprocess.run([sys.executable, str(handoff), "render", "--role", "gov-builder", "--build", "bx",
-                                "--unit", "PLAY-bx-1", "--input", "spec=AGENTS.md"], cwd=str(root),
+            p = subprocess.run([sys.executable, str(handoff), "render", "--role", "gov-builder", "--build", "bxFix",
+                                "--unit", "PLAY-bxFix-1", "--input", "spec=AGENTS.md"], cwd=str(root),
                                capture_output=True, text=True, encoding="utf-8", errors="replace",
                                stdin=subprocess.DEVNULL, timeout=120)
-            prompts = list((root / "memory" / "builds" / "bx" / "prompts").glob("*.md"))
+            prompts = list((root / "memory" / "builds" / "bxFix" / "prompts").glob("*.md"))
             said = (p.stderr.strip().splitlines() or ["(nothing)"])[0]
             print(f"handoff: exit {p.returncode} · {said}")
             print("handoff: WROTE a prompt file" if prompts else "handoff: no prompt file written")
@@ -643,10 +697,7 @@ def run_plant(plant, extra) -> int:
                 return 3
         return rc
     finally:
-        def remove_readonly(fn, path, _exc):
-            os.chmod(path, stat.S_IWRITE)
-            fn(path)
-        shutil.rmtree(top, onerror=remove_readonly)
+        remove_tree(top)
 
 
 def main(argv=None) -> int:

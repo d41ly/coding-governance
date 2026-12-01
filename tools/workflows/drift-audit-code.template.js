@@ -1,6 +1,6 @@
 export const meta = {
   name: 'drift-audit-code',
-  version: '1.33',
+  version: '1.38',
   description:
     'Drift audit Tier 2, wave 1: dead / inefficient / unwired / duplicated code + instrument integrity. Project-agnostic; all repo facts arrive via args.',
   whenToUse:
@@ -12,14 +12,14 @@ export const meta = {
   ],
 }
 
-// gov:kit drift-audit@1.33
+// gov:kit drift-audit@1.38
 // --- bounded fan-out (inlined; workflow scripts cannot import) ------------
 // The cap is on CONCURRENCY *and*, for the verify stage, on TOTAL agents. Concurrency is not a
 // budget: N findings fanned one-skeptic-each still spawn N agents, a limit's worth at a time.
 // BOTH ARE BARE LITERALS IN THE RENDER AND NEITHER IS CALLER-SETTABLE. The retired form bound each of
 // them from an `<expr> || 5` fallback, which read as a constant to the guard and as a knob to the
 // runtime — so a caller raised this harness's own agent count past the cap with every gate green.
-// agent-cap.js RESOLVES the verify total and refuses that binder form outright; `CAP` is the agent
+// check-verifier-fanout.js RESOLVES the verify total and refuses that binder form outright; `CAP` is the agent
 // limit, `runtime.agents-in-flight`, which the harness's own settings enforce (TOOL-dGroundRules-10). (The spelling itself is paraphrased
 // here on purpose: the acceptance grep for it is repo-wide and would match the comment explaining it.)
 const CAP = {{FANOUT_CAP}}

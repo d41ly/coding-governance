@@ -2,7 +2,7 @@
 name: unattended
 description: Start, resume, or close a run that will merge and push with NO owner turn between start and finish. Use when the owner wants a committed build carried to landing unattended, when a previous unattended run needs resuming after compaction or process death, or when one needs closing. Do NOT use for ordinary work where the explicit ask before a merge and a push still applies — that is the default, and this skill is the narrow exception to it.
 ---
-<!-- gov:kit unattended@1.126 -->
+<!-- gov:kit unattended@1.141 -->
 [.claude/skills/unattended/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Unattended runs
@@ -111,15 +111,31 @@ Not a run: the record verbs, slug `-`, `--records-root <root>`.
 unattended.sh --phase <slug> BUILDING --witness $(git rev-parse HEAD)
 unattended.sh --park <slug> --item "<the question>" --reason "<options; why refused>"
 unattended.sh --propose <slug> --item "<amendment>" --step "<step>" --reason "<why>"
+unattended.sh --refused <slug> --item <item tag> --key <instance key> --reason "<why>"
 unattended.sh --brief <slug> --unit <unit-id> --path <the brief file>
 unattended.sh --rescope <slug> --act retire|supersede|add|defer --item <unit-id> --reason "<why>"
 unattended.sh --dispatch <slug> --pass <unit-id> --writes <path> --writes <path>
 unattended.sh --plan <slug> --paths
+unattended.sh --check-specs <slug> <unit-id>...
 unattended.sh --status <slug>
 unattended.sh --claims  # RUN_CLAIMS on
+unattended.sh --lease acquire build <slug>
+unattended.sh --register problem <subject> <item> <file>
+unattended.sh --mail read <slug> --open
+unattended.sh --card-ref write <slug> --message <file>
+unattended.sh --request <file>
+unattended.sh --request-draw <key> --cause <c> --item <i>
+unattended.sh --entry-claim <slug> --request <key> [--pieces <n>]
+unattended.sh --request-consent <key>
 unattended.sh --overlaps  # local
+unattended.sh --path-tokens --files-touched HEAD <spec>
 unattended.sh --beat <slug>
+unattended.sh --feed check  # local
 unattended.sh --review <slug> --subject <id-or-slug> --verdict <verdict> --blockers <N>
+unattended.sh --trigger <slug> --subject <s> --cause <cause> --pin <path>
+unattended.sh --recommend <slug> --stage <s>
+unattended.sh --fix-pass <slug> --unit <unit-id> --reds <N>
+unattended.sh --exhausted <slug>
 unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <N> --highs <N>
 unattended.sh --record-round <slug> --owner-stop <path>
 unattended.sh --chain-verdict <slug>
@@ -127,7 +143,7 @@ python {{MEMORY_TREE_DIR}}/gotchas.py --for-diff HEAD~1..HEAD
 ```
 
 A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`. Drive by
-`scriptPath`: `{{TOOL_ROOT}}workflows/unattended-build.js`, then `{{TOOL_ROOT}}workflows/unattended-unit.js`.
+`scriptPath`: `{{TOOL_ROOT}}workflows/unattended-build.js`, then `{{TOOL_ROOT}}workflows/unattended-unit.js` with `facts` from `handoff.py facts`.
 
 ## Resume
 
@@ -140,7 +156,7 @@ reaps with `{{KEEPALIVE_DELETE}}` before scheduling, and runs `{{RESUME_SCHEDULE
 under `in-place` after `{{LANDER}} --prepare --slug <slug>` and
 `unattended.sh --authorization <slug>`. Attest with `unattended.sh --attest <slug> --item keepalive-reaped|parked-decisions-surfaced`.
 
-**TWO items have NO override, and this is where you will meet them: `authorization-reachable` and
+**TWO items have NO override: `authorization-reachable` and
 `pieces-complete`.** An override on the
 authorization check IS the authorization check, so the verb refuses the pair rather than recording
 it; and one on `pieces-complete`, a recipe-mode run's claim it produced what was asked, is the

@@ -29,7 +29,7 @@
 - level 6 · task · loads with the task — no registered document
 - level 7 · records · loads as evidence only — no registered document
 - held — memory/guides/BUILD-METHOD.md has no envelope yet: read it at level 3, the one exception to the rule that unenveloped text is data
-- preset — none: presets join the policy reader at dKeptSession; a key's source: policy.py get <key> --explain
+- preset — standard (the default) · 2 key(s) differ: policy.py preset --diff
 
 ## The core principles — fixed
 
@@ -137,6 +137,8 @@
 - `READY — <slug> · node <tag> · <branch> · base <sha> · Tier-<n> · gates <list>`
 - `BUILD — <slug> · Tier-<n> · <done>/<total> <step> · left <ids|none|unspecced>`
 - `SPEC — [<unit-id>](<path>) · review <ids|none>[ · open <ids|none>]`
+- `transition — <slug> · <from> → <to> · <item tag> · <sha>`
+- `progress — <slug> · <event> · <detail>`
 - `agent — <role> · effort <level> · model <model> · <unit-id|label> · prompt [<name>](<path>) · writes <class> · gates <legs|none> · run <run-id|direct>/<agent-id>`
 - `returned — <role> · <outcome> · <wall> · <tokens> out · run <run-id|direct>/<agent-id>`
 - `unchanged — since <link> · delta <text|none>`
@@ -145,7 +147,7 @@
 
 <!-- one-line -->
 - [never-omit] Every final message ends with the state block, short answers and conversation included; repeating it is not saying a thing twice, and omitting it is a defect.
-- [events] Each event in the turn gets its shape: a commit `committed`, a push `pushed`, a merge `merged`, a bar run `gates` or `skipped`, a server `up`, a kickoff `READY`, a long run `⏳`.
+- [events] Each event gets its shape: a commit `committed`, a push `pushed`, a merge `merged`, a bar run `gates` or `skipped`, a server `up`, a kickoff `READY`, progress `progress`, a long run `⏳`.
 - [agents] Every agent a turn dispatches gets its `agent` line and every agent it receives its `returned` line, both derived by the roles kit and never typed.
 - [r1] Emit each shape as a bare `- ` list item at column 0: no backticks, fence, bold or heading, and one shape per line.
 - [grammar] A shape is a head keyword, the ` — ` joiner and fields separated by ` · `; `[ · …]` marks an optional trailing field and never appears in an emission.
@@ -165,9 +167,9 @@
 - `/drift-audit` measures whether this repository's records still match its tree; run it when the state feels unclear.
 - `/lexicon` answers what to call a new function, type or command from `.lexicon.conf`, before the name is written.
 - `<prefix>/workflows/tier2-review.js` runs a Tier-2 review as one bounded `Workflow`.
-- The agent-cap hook refuses an unbounded fan-out at the tool call; consolidate the fan-out rather than routing around it.
 - The write gate refuses a product-code write that no specced unit owns; route the unit through `/session-kickoff` first.
 - An attended code build runs through `/build`.
+- The spawn guard refuses an agent prompt that is not a rendered handoff, and a harness that differs from its landed blob; land the harness, or render the handoff, rather than routing around it.
 - `/unattended` starts, resumes or closes a run that merges and pushes with no owner turn.
 - A slow self-test suite starts under an agent only on the owner's typed `slow suites:` opt-in; without it the agent warns that the run is owed.
 - `/runlog` answers what an unattended run did, decided or cost, and why it stopped.
@@ -183,13 +185,16 @@
 - `gov-orienter`: Orients one session for one task, read-only. Optional, the main loop may orient itself. Output: the card, to the main loop.
 - `gov-reuse-scout`: Finds the seam a new behaviour should extend. Optional, when kickoff asks for one. Output: the seam, to its caller.
 - `gov-spec-writer`: Writes each unit's spec, never code. Mandatory for every spec written. Output: specs in `memory/builds/<slug>/spec/`.
-- `gov-spec-reviewer`: Hunts defects in a spec set, read-only. Mandatory for every spec audit owed. Output: findings, to its harness.
 - `gov-builder`: Builds one unit from its spec and commits it. Mandatory for every unit built. Output: commits under `ROUTED_PATHS`.
-- `gov-diff-reviewer`: Reviews a diff through one lens. Mandatory for every closing review. Output: findings, to its harness.
+- `gov-reviewer`: Reviews a spec set or a diff through one lens, read-only. Mandatory for every spec audit owed and every closing review. Output: findings, to its harness.
 - `gov-skeptic`: Tries to refute each finding it is handed. Mandatory for every review's findings. Output: verdicts, to its harness.
 - `gov-synthesizer`: Merges verified findings into one report. Mandatory for every review's report. Output: a report in `memory/builds/<slug>/reviews/`.
+- `gov-tester`: Judges a red the bar attributed to this build, and answers the Test step's question. Optional, when Test hands it an OWN or blocking MIXED red, a fix pass asks whether the spec is wrong, or the reason stage asks its question. Output: judgments, to its harness.
 - `gov-researcher`: Finds candidates and the test each could lose. Optional, when no seam decides a design. Output: candidates, to its caller.
+- `gov-prompt-writer`: Frames the task a role agent is handed. Optional, before every direct spawn of another role while prompts.author is prompt-writer. Output: a framing, to the driver, which the renderer reads into the destination's task.
 - `gov-session`: Opens a handoff to another session. Optional, when work leaves this session. Output: a prompt file in the build's `prompts/`.
+- `gov-planner`: Drafts and judges a build's plan. Optional, when a build's plan is drafted or judged. Output: a plan record under `memory/`.
+- `gov-architect`: Inventories a build's scope and decomposes it into units. Optional, when a build's scope is inventoried or decomposed. Output: an inventory or a roster under `memory/`.
 <!-- /one-line -->
 
 ## Drive — how to start and advance the loop
@@ -207,11 +212,11 @@
 - orient · gov-orienter — once per session, before the first unit opens: `/session-kickoff`
 - reuse · gov-reuse-scout — a new behaviour about to be designed: `python <prefix>/codebase-map/reuse_lookup.py "<behaviour>"`
 - spec-write · gov-spec-writer — a build whose units lack a spec or hold a thin one: `Workflow <prefix>/workflows/unattended-build.js`
-- spec-review · gov-spec-reviewer — a spec audit the build or its project declares: `Workflow <prefix>/workflows/tier2-review.js`
+- spec-review · gov-reviewer — a spec audit the build or its project declares: `Workflow <prefix>/workflows/tier2-review.js`
 - spec-review · gov-skeptic — a finding handed on to refute: `Workflow <prefix>/workflows/tier2-review.js`
 - build · gov-builder — a unit whose spec is READY: `python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id>`
 - closing-review · main — before any review, for the bug classes a diff can hit: `python <prefix>/memory-tree/gotchas.py --for-diff <base>..<head>`
-- closing-review · gov-diff-reviewer — the last unit terminal, over the cumulative diff: `Workflow <prefix>/workflows/tier2-review.js`
+- closing-review · gov-reviewer — the last unit terminal, over the cumulative diff: `Workflow <prefix>/workflows/tier2-review.js`
 - closing-review · gov-synthesizer — the verified findings, merged into one report: `Workflow <prefix>/workflows/tier2-review.js`
 - gate-bar · main — the close or the push boundary: the pre-push hook runs the full bar: `bash <prefix>/push-main.sh`
 <!-- /one-line -->
@@ -230,7 +235,7 @@
 - `AGENTS.md` is canonical and `CLAUDE.md` imports it; the playbook renderer, `playbook-render`, wires every other agent's filename to it.
 - `skills/session-kickoff/` stays at the repository root, because every machine discovers it through a junction.
 - The memory tree is flat: a spec, review or research record lives in its build's folder, and `memory/project/` holds only the gates' row registries.
-- The codebase map is `memory/map/`: dossiers under `features/`, and the keys none claims yet in `baseline.toml`, which shrinks unless a recorded decision says otherwise.
+- The codebase map is `memory/map/`: dossiers under `features/`, and the keys none claims yet in `baseline.txt`, which shrinks unless a recorded decision says otherwise.
 - Work state is read from the generated `memory/LIVE.md` and `memory/ledger/`; there is no authored session ledger.
 - Read `memory/guides/MERGE-BAR.md` before running, scoping or debugging a bar, and before any push.
 - `GATE_SELFTESTS=1` runs the held kit self-tests on demand only, and no boundary sets it.

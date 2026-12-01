@@ -310,6 +310,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
 # table. A shell consumer runs it with the python it already resolved, so the receipt rung is
@@ -644,7 +662,7 @@ check_ac3_signals() {
     tp=$!
     i=0; while [ ! -s "$rp" ] && [ "$i" -lt 600 ]; do sleep 0.1; i=$((i + 1)); done
     lp=$(cat "$rp" 2>/dev/null); LEG_PIDS="$LEG_PIDS $lp"
-    id=$(cat "$REPO/.git/gate-run/current" 2>/dev/null); rpid=${id##*-}
+    id=$(cat "$REPO/.git/gate-run/current" 2>/dev/null); rpid=${id##*-}  # census: kept slug-grammar not a unit id: a process id
     check "AC3 $sig: the leg reported ready, so the bar is past its header" "$([ -n "$lp" ] && echo yes)" yes
     check "AC3 $sig: the run id names the runner's pid" "$(case "$rpid" in ''|*[!0-9]*) echo no ;; *) echo yes ;; esac)" yes
     check "AC3 $sig: no line before the signal" "$(measure_lines)" "$l0"
@@ -678,7 +696,7 @@ check_ac3_signals() {
     timeout --foreground 300 bash "$fp/run-gates.sh" >"$WORK/out.fp" 2>&1 &
   tp=$!
   i=0; while [ ! -s "$rp" ] && [ "$i" -lt 600 ]; do sleep 0.1; i=$((i + 1)); done
-  id=$(cat "$REPO/.git/gate-run/current" 2>/dev/null); rpid=${id##*-}
+  id=$(cat "$REPO/.git/gate-run/current" 2>/dev/null); rpid=${id##*-}  # census: kept slug-grammar not a unit id: a process id
   check "AC3 foreground: the stub holds the runner in a command substitution" "$([ -s "$rp" ] && echo yes)" yes
   kill -TERM "$rpid" 2>/dev/null
   : > "$rp.sent"

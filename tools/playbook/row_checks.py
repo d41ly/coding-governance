@@ -14,18 +14,29 @@ row, the field where one applies and the sources; a refusal the classifier reads
 
 THE EXCLUSION WALK. An excluded tag another active row holds in a field whose `ref` role is `needs`,
 `actor` or `grants` refuses, naming that row and the field; one a tag-valued policy key's members name
-refuses, naming the key. `instructions.exclude` is never its own requirer.
+refuses, naming the key. `instructions.exclude` is never its own requirer. A ref field's member is read
+as the tag it names by `derive_ref_tag` (TOOL-dBoundRoles-83): `role:<slot>` as `role.<slot>`, and a
+leg's name, a trailing `?` aside, as its tag in the `legs` map `{name: tag}` the caller read from the
+leg manifest; the refusal adds the member as spelled where it differs from the tag. A tag-valued policy
+key's members are tags already and are compared as written.
 
 THE CLASSIFIER. `derive_patch_class` reads one operation against gov's value from the field's declared
 direction alone: `add` or `remove` on a set (the one equal to `widens` widens), a new value on a scalar
 whose `widens` is an order, a later value widening. A value outside the order refuses; gov's own value
-outside it ranks below every listed one. `derive_widenings` lists the operations that widen.
+outside it ranks below every listed one. A scalar whose `widens` is a word of `SCALAR_DIRECTIONS` reads
+by that word instead (TOOL-dBoundRoles-82): `rises-only` reads both values through `derive_number`, a
+greater number widening and a lesser one or a value that is no number refusing, so the field may rise and
+never fall; gov's own value that is no number ranks below every number. `changes` (TOOL-dBoundRoles-84,
+the word TOOL-dWitnessedBar-28 S4 specs) reads every value other than gov's as widening, so the row checks
+admit the patch and leave its judgement to the kind's own check. `derive_widenings` lists the operations
+that widen.
 """
 from __future__ import annotations
 
 import json
 import os
 import pathlib
+import re
 import sys
 
 KIT_DIR = pathlib.Path(os.path.abspath(__file__)).parent
@@ -36,7 +47,10 @@ import overlay as ov  # noqa: E402
 
 SAY = "row-checks"
 REF_ROLES = ("needs", "actor", "grants")
+SCALAR_DIRECTIONS = ("rises-only", "changes")
 POLICY_SELF = "instructions.exclude"
+#: one tag segment, the tag grammar's `seg`, spelled here since this module imports no `tag_index`
+SEG_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
 
 
 def derive_set_value(value) -> list:
@@ -44,6 +58,20 @@ def derive_set_value(value) -> list:
     if value is None:
         return []
     return list(value) if isinstance(value, list) else [value]
+
+
+def derive_ref_tag(value, legs):
+    """TOOL-dBoundRoles-83 S1: one member of a ref field read as the tag it names. A string
+    `<seg>:<rest>`, `<seg>` one tag segment and `<rest>` holding no space, reads `<seg>.<rest>`; a string
+    whose text before an optional trailing `?` is a key of `legs` (`{leg name: tag}`) reads that leg's
+    tag; any other value reads as itself. It reads the member and never writes it."""
+    if not isinstance(value, str):
+        return value
+    head, colon, rest = value.partition(":")
+    if colon and SEG_RE.fullmatch(head) and rest and " " not in rest:
+        return f"{head}.{rest}"
+    name = value[:-1] if value.endswith("?") else value
+    return (legs or {}).get(name, value)
 
 
 def derive_entry_ops(schema, row, etype, gov_row) -> tuple:
@@ -71,10 +99,26 @@ def derive_entry_ops(schema, row, etype, gov_row) -> tuple:
     return named, ops
 
 
+def derive_number(value):
+    """TOOL-dBoundRoles-82: `value` as an integer where it is one that is no boolean, or a string of ASCII
+    decimal digits; None for any other value, which is no number."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and value.isascii() and value.isdecimal():
+        return int(value)
+    return None
+
+
 def derive_patch_class(decl, op, gov_value, value):
     """S5: `widens`, `narrows`, or None where the operation changes nothing: a set `op` moving no member
     gov's value lacks (`add`) or holds (`remove`), a scalar equal to gov's. ValueError for a scalar value
-    outside the field's order; gov's value outside it ranks below every listed value (section 8 F8)."""
+    outside the field's order; gov's value outside it ranks below every listed value (section 8 F8). A
+    `rises-only` scalar (TOOL-dBoundRoles-82) compares `derive_number`'s reads: greater widens, equal is no
+    operation, and a lesser value or one that is no number raises ValueError; gov's value that is no number
+    ranks below every number. A `changes` scalar (TOOL-dBoundRoles-84) reads every value other than gov's
+    as widening."""
     order = decl["widens"]
     if op in ("add", "remove"):
         held = derive_set_value(gov_value)
@@ -83,6 +127,17 @@ def derive_patch_class(decl, op, gov_value, value):
         return "widens" if op == order else "narrows"
     if value == gov_value:
         return None
+    if order == "changes":
+        return "widens"
+    if order == "rises-only":
+        new, old = derive_number(value), derive_number(gov_value)
+        if new is None:
+            raise ValueError(f"value {value!r} is no number, which a rises-only field holds")
+        if old is not None and new == old:
+            return None
+        if old is not None and new < old:
+            raise ValueError(f"value {value!r} is below gov's {gov_value!r}: a rises-only field is never lowered")
+        return "widens"
     if value not in order:
         raise ValueError(f"value {value!r} is outside its order {', '.join(map(str, order))}")
     if gov_value not in order:
@@ -90,10 +145,12 @@ def derive_patch_class(decl, op, gov_value, value):
     return "widens" if order.index(value) > order.index(gov_value) else "narrows"
 
 
-def check_rows(schema, entries, rows, exclude, policy) -> tuple:
+def check_rows(schema, entries, rows, exclude, policy, legs=None) -> tuple:
     """S3 to S7 over one kind's composition. `entries` holds `(overlay row, edge type, gov's row, applied)`
     per pinned edge whose target gov ships; `rows` the composed rows; `exclude` the excluded tags; `policy`
-    `{tag-valued key: [member]}`. -> `(reds, checks)`, `checks` `{"operations": [...], "counts": {...}}`."""
+    `{tag-valued key: [member]}`; `legs` `{leg name: tag}`, which `derive_ref_tag` folds a ref member by
+    (TOOL-dBoundRoles-83), none folding no leg name. -> `(reds, checks)`, `checks` `{"operations": [...],
+    "counts": {...}}`."""
     decl, fixed_rows, reds, operations = schema["decl"], schema["fixed-rows"], [], []
     for row, etype, gov_row, applied in entries:
         otag, gtag = row.get("tag"), gov_row["tag"]
@@ -129,8 +186,9 @@ def check_rows(schema, entries, rows, exclude, policy) -> tuple:
     for tag in sorted(exclude):
         for row in rows:
             reds += [f"{SAY}: red · exclude · instructions.exclude lists {tag}, which {row.get('tag')} still "
-                     f"holds in its {refs[f]} field `{f}` · remedy: take {tag} from that field, or drop the exclusion"
-                     for f in refs if tag in derive_set_value(row.get(f))]
+                     f"holds in its {refs[f]} field `{f}`" + (f" as `{m}`" if m != tag else "")
+                     + f" · remedy: take {m} from that field, or drop the exclusion"
+                     for f in refs for m in derive_set_value(row.get(f)) if derive_ref_tag(m, legs) == tag]
         reds += [f"{SAY}: red · exclude · instructions.exclude lists {tag}, which the policy key {key} names · "
                  f"remedy: take {tag} from {key}, or drop the exclusion"
                  for key, members in sorted(policy.items()) if key != POLICY_SELF and tag in members]

@@ -5,16 +5,21 @@
 
 Each plant builds a throwaway repository holding a namespace registry row for `fixture`, a kinds register
 row naming the kind's schema, the schema (FIELDS below: open set fields `grants` and `needs`, open scalars
-`actor` and `ceiling`, the parser-fixed `witness`, the undeclared `note`, the fixed row `fixture.epsilon`,
+`actor` and `ceiling`, the `rises-only` scalar `reach` (TOOL-dBoundRoles-82), the parser-fixed `witness`, the undeclared `note`, the fixed row `fixture.epsilon`,
 owner seat 1), gov's principle registry and this file, which the schema's `fixed-by` sources resolve
 against, gov's pack and the overlay, commits it, and where the case needs one commits gov's next revision
 under a change record. It then composes the kind at HEAD through `overlay_rows` and prints what it expects,
 each composed row, each gov row's state, each held patch, stale edge, order and journal line, each
 classified patch operation, each widening and the rows each row check read. `--exclude` commits
 `instructions.exclude` in the tree's policy file; `--stale` is `instructions.stale`; `--policy` sets a
-tag-valued policy key's one member over what `read_tag_policy` read.
+tag-valued policy key's one member over what `read_tag_policy` read. Where an exclusion is set the leg
+manifest's names are read by `read_leg_names` and handed on (TOOL-dBoundRoles-83); the `exclude-leg-`
+plants commit a manifest of LEG_ROWS. The `front-matter-` plants (TOOL-dBoundRoles-81) register the `role`
+and `workflow` kinds instead, each namespace row naming the reader READER, and compose both at HEAD through
+`overlay_rows.derive_kind_composition`, so gov's rows are read from role files under a glob and from
+`[[workflow]]` entries by the roles kit's `check_roles.py --print-rows`.
 
-Exit 0 the composition held · 1 it was refused · 2 usage or a plant that could not be built.
+Exit 0 the composition held · 1 it was refused · 2 usage, a plant that could not be built, or a kind unarmed.
 """
 from __future__ import annotations
 
@@ -22,7 +27,6 @@ import argparse
 import datetime
 import json
 import pathlib
-import shutil
 import sys
 import tempfile
 import tomllib
@@ -47,6 +51,7 @@ FIELDS = ({"name": "grants", "shape": "set", "ref": "grants", "widens": "add"},
           {"name": "needs", "shape": "set", "ref": "needs", "widens": "remove"},
           {"name": "actor", "shape": "scalar", "ref": "actor", "widens": ["fixture.beta", "fixture.gamma"]},
           {"name": "ceiling", "shape": "scalar", "widens": ["low", "mid", "high"]},
+          {"name": "reach", "shape": "scalar", "widens": "rises-only"},
           {"name": "witness", "shape": "scalar", "fixed-by": [f"parser={SOURCE}#render_rows"]},
           {"name": "note", "shape": "scalar"})
 FIXED_ROW = {"tag": "fixture.epsilon", "fixed-by": ["principle=principle.p16"]}
@@ -113,9 +118,9 @@ def write_change(top, tag, action, before_row, after_rows, successor=None, mark=
     iu.run_git(top, "add", "--", rel)
 
 
-def build_tree(top, gov=GOV, overlay="", schema=None, exclude=None, policy=""):
+def build_tree(top, gov=GOV, overlay="", schema=None, exclude=None, policy="", more=None):
     """Commit 1: the registers, gov's principle registry, this file, the schema, gov's pack, the overlay and
-    the policy file, `policy` text after its `instructions.exclude`."""
+    the policy file, `policy` text after its `instructions.exclude`, and `more`'s `{path: text}` beside."""
     files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="play:PLAY"\n',
              f"memory/builds/{BUILD}/README.md": "# the fixture build\n",
              iu.derive_kit_file(".", "namespaces.toml").as_posix():
@@ -128,7 +133,7 @@ def build_tree(top, gov=GOV, overlay="", schema=None, exclude=None, policy=""):
              SCHEMA: schema or render_schema(), PACK: render_rows(gov), iu.OVERLAY: overlay}
     if exclude:
         files[".governance/policy.toml"] = f"[instructions]\nexclude = {render_value([exclude])}\n{policy}"
-    write_files(top, files)
+    write_files(top, {**files, **(more or {})})
     iu.run_commit(top, "the fixture")
 
 
@@ -173,6 +178,17 @@ def build_exclude_plant(top, a, overlay="", policy=""):
                policy=policy)
 
 
+LEGS = iu.derive_tool_rel("gate-legs.json")
+LEG_ROWS = [{"name": "fixture leg", "tag": "leg.fixture.fixture-leg"}, {"name": "other leg", "tag": "leg.fixture.other"}]
+
+
+def build_leg_plant(top, a, exclude):
+    """TOOL-dBoundRoles-83: a leg manifest of LEG_ROWS in the tree, an overlay row granting `fixture leg?`
+    by its leg name, and `--exclude`, `exclude` by default, in `instructions.exclude`."""
+    build_tree(top, overlay=render_rows([{"tag": "fixture.adopter.granter", "grants": ["fixture leg?"]}]),
+               exclude=a.exclude or exclude, more={LEGS: json.dumps(LEG_ROWS, indent=1) + "\n"})
+
+
 def build_semantic_plant(top, row=None):
     new = row or {**GOV[0], "grants": ["read", "list"]}
     build_tree(top, overlay=render_amend())
@@ -202,6 +218,73 @@ def build_renamed_plant(top, _args=None):
     build_tree(top, overlay=render_amend())
     moved = {**GOV[0], "tag": "fixture.alpha2"}
     build_next(top, [moved, *GOV[1:]], [("fixture.alpha", "rename", GOV[0], [moved], "fixture.alpha2", "editorial")])
+
+
+def build_rise_plant(top, reach, gov_reach=4, replace=False, schema=None):
+    """TOOL-dBoundRoles-82: gov's `fixture.beta` and `fixture.gamma` carrying `reach`, beta's `gov_reach`
+    and gamma's 4, and an overlay amending beta's `reach` to `reach`; with `replace`, a `supersedes` of
+    gamma beside it, every field gov's but `reach`, written `reach`."""
+    beta, gamma = {**GOV[1], "reach": gov_reach}, {**GOV[2], "reach": 4}
+    over = [render_patch("fixture.adopter.beta-tuned", beta, reach=reach)]
+    if replace:
+        own = {k: v for k, v in gamma.items() if k != "tag"}
+        over.append(render_patch("fixture.adopter.gamma-own", gamma, "supersedes", **{**own, "reach": reach}))
+    build_tree(top, gov=[GOV[0], beta, gamma], overlay="\n".join(over), schema=schema)
+
+
+FRONT_MATTER = "front-matter-"
+READER = "tag_index:read_roles_rows"
+FM_SOURCES = {"role": iu.derive_tool_rel(KIND, "agents", "*.agent.md"),
+              "workflow": iu.derive_tool_rel(KIND, "workflows.toml")}
+FM_FIELDS = {"role": tuple(dict(name="scalar", tools="set", writes="set").items()),
+             "workflow": tuple(dict(name="scalar", driver="scalar", roles="set").items())}
+FM_ROLES = ("gov-alpha", "gov-beta")
+FM_FLOWS = "".join(f'[[workflow]]\nname = "{n}"\ndriver = "{d}"\nroles = {render_value(r)}\n\n'
+                   for n, d, r in (("triage", "agent", list(FM_ROLES)), ("sweep", "program", [])))
+TRIAGER = {"tag": f"role.{orows.ADOPTER}.triager", "name": "triager", "tools": ["Read"], "writes": ["product"]}
+
+
+def render_role_file(name, indent="") -> str:
+    """One role file's front matter for the `role` kind's reader, its `tools` key indented by `indent`."""
+    return (f"---\nname: {name}\n{indent}tools: Read, Grep\nwrites: product\ngates: lexicon naming predicates?\n"
+            f"never: a limit — a.js; another — b.js\nbudget: 4096\n---\n\nThe {name} role.\n")
+
+
+def build_front_matter_plant(top, roles=FM_ROLES, indent=""):
+    """TOOL-dBoundRoles-81: the `role` and `workflow` kinds registered with fixture schemas, their namespace
+    rows naming the reader READER, `role`'s source a glob; one role file per name of `roles`, the first
+    one's `tools` key indented by `indent`, a workflows file of two entries, and the overlay row TRIAGER."""
+    schema = {k: iu.derive_tool_rel(KIND, f"{k}-schema.toml") for k in FM_SOURCES}
+    more = {iu.derive_kit_file(".", "namespaces.toml").as_posix(): "".join(
+                f'[[namespace]]\nns = "{k}"\nowner = "{BUILD}"\nsource = "{s}"\nrows = "{READER}"\n\n'
+                for k, s in FM_SOURCES.items()),
+            iu.derive_kit_file(".", "kinds.toml").as_posix(): "".join(
+                f'[[kind]]\ntag = "kind.{k}"\nowner = "{BUILD}"\nschema = "{{prefix}}/{KIND}/{k}-schema.toml"\n\n'
+                for k in FM_SOURCES),
+            FM_SOURCES["workflow"]: FM_FLOWS}
+    for k, fields in FM_FIELDS.items():
+        more[schema[k]] = f'[kind]\nname = "{k}"\nowner-seat = 1\n' + "".join(
+            f'\n[[field]]\nname = "{n}"\nshape = "{s}"\n' for n, s in fields)
+    for i, name in enumerate(roles):
+        more[iu.derive_tool_rel(KIND, "agents", f"{name}.agent.md")] = render_role_file(name, indent if not i else "")
+    overlay = "[[role]]\n" + "".join(f"{k} = {render_value(v)}\n" for k, v in TRIAGER.items())
+    build_tree(top, overlay=overlay, more=more)
+
+
+def run_front_matter_plant(top, out) -> tuple[list, list, int]:
+    """TOOL-dBoundRoles-81: compose `role`, then `workflow`, at HEAD through `overlay_rows`, each gov row read
+    by its namespace reader: one `row` line per composed row, its `origin` and `source` shown; an unarmed
+    kind exits 2 naming why, a refusal 1."""
+    try:
+        for kind in FM_SOURCES:
+            got = orows.derive_kind_composition(top, kind, set(), iu.read_change_records(top))
+            if got is None:
+                why = orows.read_kind_source(top, kind)[3]
+                return out + [f"{SAY}: unarmed · kind {kind} · {why}", f"{SAY}: exit 2"], [], 2
+            out += [f"{SAY}: row {r['tag']} · {json.dumps(r, sort_keys=True, ensure_ascii=False)}" for r in got[0]]
+    except ov.OverlayRefused as exc:
+        return out + str(exc).splitlines() + [f"{SAY}: exit 1"], [], 1
+    return out + [f"{SAY}: exit 0"], [], 0
 
 
 def build_states_plant(top):
@@ -268,6 +351,13 @@ PLANTS = {
     "exclude-actor": (1, "refused: fixture.adopter.actor still acts as the excluded tag",
                       lambda top, a: build_exclude_plant(top, a, render_rows(
                           [{"tag": "fixture.adopter.actor", "actor": "fixture.beta"}]))),
+    "exclude-actor-spelled": (1, "refused: fixture.adopter.actor acts as fixture:beta, the excluded tag spelled",
+                              lambda top, a: build_exclude_plant(top, a, render_rows(
+                                  [{"tag": "fixture.adopter.actor", "actor": "fixture:beta"}]))),
+    "exclude-leg-named": (1, "refused: fixture.adopter.granter grants fixture leg?, the excluded leg by its name",
+                          lambda top, a: build_leg_plant(top, a, "leg.fixture.fixture-leg")),
+    "exclude-leg-unnamed": (0, "leg.fixture.other excluded, a leg no member names, composes",
+                            lambda top, a: build_leg_plant(top, a, "leg.fixture.other")),
     "exclude-granted": (1, "refused: fixture.adopter.granter still grants the excluded tag",
                         lambda top, a: build_exclude_plant(top, a, render_rows(
                             [{"tag": "fixture.adopter.granter", "grants": ["fixture.beta"]}]))),
@@ -289,6 +379,23 @@ PLANTS = {
               lambda top, a: build_tree(top, overlay=render_patch("fixture.adopter.beta-tuned", GOV[1],
                                                                   add='{ needs = ["fixture.gamma"] }'),
                                         exclude="fixture.alpha")),
+    "rises-raise": (0, "fixture.beta's reach rises from 4 to 8, a widening",
+                    lambda top, a: build_rise_plant(top, 8)),
+    "rises-text": (0, "fixture.beta's reach rises from the decimal string \"4\" to 8, a widening",
+                   lambda top, a: build_rise_plant(top, 8, gov_reach="4")),
+    "rises-lower": (1, "refused: an amends and a supersedes each lower reach from 4 to 2, which is never lowered",
+                    lambda top, a: build_rise_plant(top, 2, replace=True)),
+    "rises-word": (1, "refused: reach's value wide is no number",
+                   lambda top, a: build_rise_plant(top, "wide")),
+    "rises-unknown": (1, "refused: the schema's reach declares widens = \"falls\", no direction",
+                      lambda top, a: build_rise_plant(top, 8, schema=render_schema(reach={"widens": "falls"}))),
+    "front-matter-rows": (0, "two role rows read through the glob and role.adopter.triager from the overlay, then "
+                             "two workflow rows, each gov row's origin its kind and source its file",
+                          lambda top, a: build_front_matter_plant(top)),
+    "front-matter-refused": (1, "refused, naming the role file whose tools key is indented and R2",
+                             lambda top, a: build_front_matter_plant(top, indent="  ")),
+    "front-matter-unarmed": (2, "unarmed, naming the glob no role file matches",
+                             lambda top, a: build_front_matter_plant(top, roles=())),
     "pin-reordered": (0, "no edge stale: gov's row reordered and re-wrapped keeps its pin", build_reordered_plant),
     "pin-no-at": (1, "refused, naming the edge with no pin",
                   lambda top, a: build_tree(top, overlay=render_amend().replace(f"@{derive_pin(GOV[0])}", ""))),
@@ -322,6 +429,8 @@ def run_plant(top, args) -> tuple[list, list, int]:
         want = 1
     out, err = [f"{SAY}: plant {args.plant} · stale {args.stale} · expects exit {want}: {what}"], []
     build(top, args)
+    if args.plant.startswith(FRONT_MATTER):
+        return run_front_matter_plant(top, out)
     try:
         schema = orows.read_kind_schema(top, KIND)
         gov = [{**r, "origin": KIND, "source": PACK} for r in
@@ -335,7 +444,7 @@ def run_plant(top, args) -> tuple[list, list, int]:
         policy.update({k: [t] for k, _, t in (p.partition("=") for p in args.policy or [])})
         rows, states, held, stale, orders, checks = orows.derive_row_composition(
             KIND, schema, gov, orows.read_overlay_rows(top).get(KIND, []), exclude,
-            args.stale, iu.read_change_records(top), policy)
+            args.stale, iu.read_change_records(top), policy, legs=orows.read_leg_names(top) if exclude else {})
     except ov.OverlayRefused as exc:
         return out + str(exc).splitlines() + [f"{SAY}: exit 1"], err, 1
     for r in rows:
@@ -370,7 +479,7 @@ def main(argv=None) -> int:
     ap.add_argument("--policy", action="append", metavar="KEY=TAG")
     args = ap.parse_args(argv)
     iu.load_memory_tree_path()
-    from deviation_join import set_env_aside
+    from deviation_join import remove_tree, set_env_aside
     from tree_lib import GIT_ENV_LEAKS
     top = pathlib.Path(tempfile.mkdtemp(prefix="rowkind-"))
     try:
@@ -382,7 +491,7 @@ def main(argv=None) -> int:
             except (ValueError, OSError, iu.LevelError) as exc:
                 out, err, rc = [f"{SAY}: plant {args.plant} could not be built: {exc}"], [], 2
     finally:
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)   # not ignore_errors: git's objects are read-only on Windows
     sys.stdout.buffer.write("".join(f"{ln}\n" for ln in out).encode("utf-8"))
     sys.stderr.buffer.write("".join(f"{ln}\n" for ln in err).encode("utf-8"))
     return rc

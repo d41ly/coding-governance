@@ -200,6 +200,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
 # table. A shell consumer runs it with the python it already resolved, so the receipt rung is
@@ -297,10 +315,7 @@ CONF
     cat > memory/builds/tOrder/README.md <<'RM'
 ---
 slug: tOrder
-node: t
 opened: 2026-06-01
-streams: tooling
-roster: ARCH
 ids: ARCH-tOrder-1
 ---
 # tOrder
@@ -401,10 +416,7 @@ SPEC
       cat > memory/builds/tOrder/README.md <<'RM2'
 ---
 slug: tOrder
-node: t
 opened: 2026-06-01
-streams: tooling
-roster: ARCH
 ids: ARCH-tOrder-1
 ---
 # tOrder
@@ -428,10 +440,7 @@ RM2
       cat > memory/builds/tOrder/README.md <<'RM3'
 ---
 slug: tOrder
-node: t
 opened: 2026-06-01
-streams: tooling
-roster: ARCH
 ids: ARCH-tOrder-1
 ---
 # tOrder
@@ -651,7 +660,7 @@ o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
 same "waiver control: the fixture REDS with no registry" "$rc" "1"
 # COMMITTED, because the registry is read from the graded commit. An arm leaving it untracked
 # would exercise the uncommitted path H3 closed, and would pass either way.
-( cd "$T" && mkdir -p memory/project && printf 'ARCH-tOrder-1\tthe control arm waives it\n' > memory/project/pass-order-waiver.txt \
+( cd "$T" && mkdir -p memory/project && printf 'ARCH-tOrder-1\t1\tabcdef12\tseeded\n' > memory/project/pass-order-waiver.txt \
     && git add -A >/dev/null && git commit -q -m 'waive it' --no-verify )
 o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
 same "waived violation: green" "$rc" "0"
@@ -660,12 +669,12 @@ has  "waived violation: COUNTED, not silent" "$o" "1 waived by"
 # one that only ever matches the last line. The shipped registry has two rows and waived NOTHING
 # until the id list was flattened, while the single-row arm above passed throughout — the instance
 # was covered and the class was not.
-( cd "$T" && printf 'ARCH-tOrder-2\ta row BEFORE the real one\nARCH-tOrder-1\tthe unit that actually violates\n' > memory/project/pass-order-waiver.txt \
+( cd "$T" && printf 'ARCH-tOrder-2\t1\tabcdef12\tseeded\nARCH-tOrder-1\t1\tabcdef12\tseeded\n' > memory/project/pass-order-waiver.txt \
     && git add -A >/dev/null && git commit -q -m 'two rows' --no-verify )
 o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
 hasnt "MULTI-row waiver: a row that is not the last still waives its unit" "$o" "BUILT at"
 has   "MULTI-row waiver: the stale sibling is still named" "$o" "ARCH-tOrder-2"
-( cd "$T" && printf 'ARCH-tOrder-99\tnothing matches this\n' > memory/project/pass-order-waiver.txt \
+( cd "$T" && printf 'ARCH-tOrder-99\t1\tabcdef12\tseeded\n' > memory/project/pass-order-waiver.txt \
     && git add -A >/dev/null && git commit -q -m 'stale row' --no-verify )
 o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
 same "STALE waiver row: REDS" "$rc" "1"
@@ -741,7 +750,7 @@ rm -rf "$T"
 # ---- H3: an UNCOMMITTED waiver must not waive. Otherwise the waiver works for whoever wrote it and
 # ---- its stale-row red can never fire for anybody else, because the file is not in the pushed tree.
 T=$(mkfixture norun build-first)
-( cd "$T" && mkdir -p memory/project && printf 'ARCH-tOrder-1\tnever committed\n' > memory/project/pass-order-waiver.txt )
+( cd "$T" && mkdir -p memory/project && printf 'ARCH-tOrder-1\t1\tabcdef12\tseeded\n' > memory/project/pass-order-waiver.txt )
 o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
 same "H3: an UNCOMMITTED waiver does not waive" "$rc" "1"
 rm -rf "$T"
@@ -875,7 +884,7 @@ rm -rf "$T"
 # ...a WAIVER ROW naming the pushed unit is NOT JUDGED stale in RANGE mode, and is counted
 T=$(seed_range_fixture)
 ( cd "$T/work" && git reset -q --hard origin/main && mkdir -p memory/project \
-  && printf 'ARCH-tRange-1\tbuilt before its spec, landed as-is\n' > memory/project/pass-order-waiver.txt \
+  && printf 'ARCH-tRange-1\t1\tabcdef12\tseeded\n' > memory/project/pass-order-waiver.txt \
   && git add -A >/dev/null && git commit -q -m "waive ARCH-tRange-1" --no-verify && git push -q origin main \
   && write_range_spec 2 && git add -A >/dev/null && git commit -q -m "spec ARCH-tRange-2 authored" --no-verify \
   && printf 'two\n' > ${PFX}p2.sh && git add -A >/dev/null && git commit -q -m "ARCH-tRange-2: build the thing" --no-verify ) >/dev/null 2>&1
@@ -933,6 +942,186 @@ o=$(cd "$T/work" && GATE_PUSH_BASE=$RG_TIP bash "$LEG" 2>&1); rc=$?
 same  "range push line agrees: RANGE mode, exit code" "$rc" "0"
 has   "range push line agrees: the summary names the mode and the tip" "$o" "range ${RG_TIP:0:8}.."
 rm -rf "$T"
+
+# ---- TOOL-dWitnessedBar-2 AC6: THE UNWITNESSED PASS COMMIT, under each value of `hooks.bypass`. The
+# ---- fixture's base commit adds the driver, so it carries `Commit-Checked` and is the anchor F8
+# ---- derives; the run's pinned BASE is that commit. Past it, one pass commit carries no
+# ---- `Commit-Checked:` trailer and one, the control, carries it. `refused` at HEAD exits 1 naming the
+# ---- first and never the second; `allowed` lists it as a note and exits 0; `--preview` lists it under
+# ---- either and exits 0. Staged red by deleting the policy read, so `refused` reads as `allowed`.
+PK_DIR=$(resolve_kit_dir "$_rkd_py" policy policy.py "$HERE") || exit 2
+seed_witness_fixture() { # hooks.bypass value · [noanchor] -> prints the fixture root; sets nothing else
+  local T
+  T=$(mktemp -d) || exit 2
+  ( cd "$T" || exit 2
+    git init -q . && git checkout -q -b main
+    git config user.email t@t; git config user.name t; git config commit.gpgsign false
+    mkdir -p ${PFX}${KIT_NAME} "${PFX}${PK_DIR##*/}" .governance memory/builds/tWit/spec
+    cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" "$KIT/commit_trailers.py" ${PFX}${KIT_NAME}/
+    # A driver that never carried the trailer: no commit of this history adds it, so no anchor.
+    [ "${2:-}" != noanchor ] || sed -i 's/Commit-Checked/Commit-Unchecked/g' "${PFX}${KIT_NAME}/unattended.sh"
+    cp "$SRC_ROOT/$PK_DIR/policy.py" "$SRC_ROOT/$PK_DIR/budgets.py" "$SRC_ROOT/$PK_DIR/caps.toml" \
+       "$SRC_ROOT/$PK_DIR/catalogue.toml" "${PFX}${PK_DIR##*/}/"
+    printf '[hooks]\nbypass = "%s"\n' "$1" > .governance/policy.toml
+    printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
+    { printf -- '---\nslug: tWit\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tWit-1\n---\n# tWit\n'
+      printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
+      printf '| [ARCH-tWit-1 — unit](spec/s1.md) | 1 | 2 | OPEN | rev-1 | 2026-06-01 |\n'
+      printf '<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n'; } > memory/builds/tWit/README.md
+    git add -A >/dev/null; git commit -q -m "fixture base" --no-verify
+    printf '# tWit\n<!-- run:generated -->\n<!-- /run:generated -->\n## Run facts\nbase: %s\n## Parked\n' \
+      "$(git rev-parse HEAD)" > memory/builds/tWit/RUN.md
+    git add -A >/dev/null; git commit -q -m "run state" --no-verify
+    printf 'one\n' > ${PFX}w1.sh; git add -A >/dev/null
+    git commit -q -m "ARCH-tWit-1: past the hooks" -m "Pass: ARCH-tWit-1" --no-verify
+    printf 'two\n' > ${PFX}w2.sh; git add -A >/dev/null
+    git commit -q -m "ARCH-tWit-1: through the check" -m "Pass: ARCH-tWit-1
+Commit-Checked: unattended@1.0" --no-verify
+  ) >/dev/null 2>&1
+  printf '%s' "$T"
+}
+SRC_ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)
+for wv in refused allowed; do
+  T=$(seed_witness_fixture "$wv")
+  W_UN=$(git -C "$T" rev-parse --short=12 HEAD~1); W_OK=$(git -C "$T" rev-parse --short=12 HEAD)
+  o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+  if [ "$wv" = refused ]; then
+    same  "unwitnessed under refused: the leg reds" "$rc" "1"
+    has   "unwitnessed under refused: it names the commit made past the hooks" "$o" "$W_UN — a pass commit naming ARCH-tWit-1"
+    has   "unwitnessed under refused: the FAILED line says why" "$o" "pass-order FAILED — hooks.bypass is refused at HEAD, and these pass commits carry no Commit-Checked: trailer, so each was made past the commit check"
+  else
+    same  "unwitnessed under allowed: the leg stays green" "$rc" "0"
+    has   "unwitnessed under allowed: it lists the commit as a note" "$o" "pass-order: note — hooks.bypass is allowed at HEAD"
+    has   "unwitnessed under allowed: the note names the commit" "$o" "$W_UN — a pass commit naming ARCH-tWit-1"
+  fi
+  hasnt "unwitnessed under $wv: the witnessed control is never listed" "$o" "$W_OK"
+  has   "unwitnessed under $wv: the summary counts the range past the anchor" "$o" "1 unwitnessed pass commit(s) in 1 build range(s) past the Commit-Checked anchor"
+  o=$(cd "$T" && bash "$LEG" --preview 2>&1); rc=$?
+  same  "unwitnessed under $wv, --preview: exit status is not set" "$rc" "0"
+  has   "unwitnessed under $wv, --preview: the commit is listed" "$o" "pass-order --preview: unwitnessed pass commits, under hooks.bypass $wv:"
+  rm -rf "$T"
+done
+# ...and a history whose driver never carried the trailer has no anchor: no range is graded, and the
+# summary says so rather than reporting a clean count.
+T=$(seed_witness_fixture refused noanchor)
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+has   "no anchor: the summary says no range is graded" "$o" "no Commit-Checked anchor in HEAD's history"
+same  "no anchor: nothing is refused, exit code" "$rc" "0"
+rm -rf "$T"
+
+# ---- TOOL-dQuietDisk-2 AC2 AC3 AC7: THE HISTORY VERDICT STORE serves an outcome only while its key
+# ---- holds. A warm store then gains, past its tip, a commit moving one unit's candidates, a moved
+# ---- run-state `base:`, and a new build; each reds as a cold leg would. Items cut one byte short
+# ---- regrade, so the output equals the run with no store at all. Staged red by serving the stored
+# ---- outcome without the key: drop the candidate list and the base from the unit item's fields.
+T=$(mktemp -d) || exit 2
+( cd "$T" || exit 2
+  git init -q . && git checkout -q -b main
+  git config user.email t@t; git config user.name t; git config commit.gpgsign false
+  mkdir -p ${PFX}${KIT_NAME} memory/builds/tQ/spec
+  cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" "$KIT/commit_trailers.py" \
+     "$KIT/history_store.py" ${PFX}${KIT_NAME}/
+  printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
+  git add -A >/dev/null; git commit -q -m "fixture base" --no-verify
+  printf 'early\n' > ${PFX}q0.sh; git add -A >/dev/null; git commit -q -m "ARCH-tQ-1: early product" --no-verify
+  { printf -- '---\nslug: tQ\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tQ-1\n---\n# tQ\n'
+    printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
+    for u in 1 2; do printf '| [ARCH-tQ-%s — unit](spec/q%s.md) | %s | 2 | CLOSED | rev-1 | 2026-06-01 |\n' "$u" "$u" "$u"; done
+    printf '<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n'; } > memory/builds/tQ/README.md
+  printf '# ARCH-tQ-1 — the unit\n\n**Status:** CLOSED · rev-1 · 2026-06-02 · node t · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- S1 a real scope item.\n\n## 6. Acceptance criteria\n\n- AC1 something observable.\n\n## 7. Gates\n\n- a gate.\n\n## 8. Open questions\n\nnone\n' > memory/builds/tQ/spec/q1.md
+  git add -A >/dev/null; git commit -q -m "records(tQ): open the build" --no-verify
+  printf '# tQ\n<!-- run:generated -->\n<!-- /run:generated -->\n## Run facts\nbase: %s\n## Parked\n' "$(git rev-parse HEAD)" > memory/builds/tQ/RUN.md
+  git add -A >/dev/null; git commit -q -m "run state" --no-verify
+  printf 'one\n' > ${PFX}q1.sh; git add -A >/dev/null; git commit -q -m "ARCH-tQ-1: build the thing" --no-verify
+) >/dev/null 2>&1
+HS_DIR="$T/.git/history-verdicts/v1/pass-order"
+( cd "$T" && bash "$LEG" ) >/dev/null 2>&1; o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store warm: a conforming history stays green, exit code" "$rc" "0"
+q_n=$(find "$HS_DIR/items" -type f 2>/dev/null | grep -c .)
+same  "store warm: the cold run wrote unit items" "$([ "$q_n" -gt 0 ] && echo some)" "some"
+Q_EARLY=$(git -C "$T" log --format=%h --grep='early product' -1)
+# AC3 - one unit's candidates move: an unbuilt unit gains a product commit past the stored tip
+( cd "$T" && printf 'two\n' > ${PFX}q2.sh && git add -A >/dev/null && git commit -q -m "ARCH-tQ-2: build the thing" --no-verify ) >/dev/null 2>&1
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store moved candidates: the unit is regraded and reds, exit code" "$rc" "1"
+has   "store moved candidates: the unit built with no spec is named" "$o" "ARCH-tQ-2 — BUILT at"
+hasnt "store moved candidates: the unit whose key held is not named" "$o" "ARCH-tQ-1 — BUILT at"
+# AC3 - the build's base moves earlier, past a commit that named a unit before its spec existed
+( cd "$T" && sed -i "s/^base: .*/base: $(git rev-parse HEAD~5)/" memory/builds/tQ/RUN.md && git add -A >/dev/null \
+  && git commit -q -m "run state: an earlier base" --no-verify ) >/dev/null 2>&1
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store moved base: exit code" "$rc" "1"
+has   "store moved base: the early build commit is named" "$o" "ARCH-tQ-1 — BUILT at $Q_EARLY with NO tracked spec"
+# AC2 - a new build folder past the stored tip, its one CLOSED unit built with no spec
+( cd "$T" && mkdir -p memory/builds/tR && sed 's/tQ/tR/g; /tR-2/d' memory/builds/tQ/README.md > memory/builds/tR/README.md \
+  && git add -A >/dev/null && git commit -q -m "records(tR): open the build" --no-verify \
+  && printf 'r\n' > ${PFX}r1.sh && git add -A >/dev/null && git commit -q -m "ARCH-tR-1: build the thing" --no-verify ) >/dev/null 2>&1
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store new build: exit code" "$rc" "1"
+has   "store new build: its unit is named" "$o" "ARCH-tR-1 — BUILT at"
+# dBoundRoles' reconcile - the fork record's cutoff is an input of the grade (TOOL-dBoundRoles-11 S3), so a key
+# without it serves a verdict graded under another cutoff: a warm store over a tree whose cutoff moves, and
+# nothing else, writes new items. Staged red on the key with FORK_RECORD_CUTOFF dropped, where the count holds.
+( cd "$T" && bash "$LEG" ) >/dev/null 2>&1; q_n=$(find "$HS_DIR/items" -type f 2>/dev/null | grep -c .)
+printf 'FORK_RECORD_CUTOFF="2026-01-01"
+' > "$T/.memory-tree.conf"
+( cd "$T" && bash "$LEG" ) >/dev/null 2>&1; q_m=$(find "$HS_DIR/items" -type f 2>/dev/null | grep -c .)
+same  "store moved record cutoff: the units are regraded under the new cutoff" "$([ "$q_m" -gt "$q_n" ] && echo some)" "some"
+rm -f "$T/.memory-tree.conf"
+# AC7 - every item cut one byte short regrades: the output equals a run with no store at all
+o=$(cd "$T" && bash "$LEG" 2>&1)
+for f in $(find "$HS_DIR/items" -type f 2>/dev/null); do truncate -s -1 "$f"; done
+o2=$(cd "$T" && bash "$LEG" 2>&1)
+rm -rf "$HS_DIR"; o3=$(cd "$T" && bash "$LEG" 2>&1)
+same  "store torn: items cut short read as a regrade" "$o2" "$o3"
+same  "store torn: the warm output equals the storeless one" "$o" "$o3"
+rm -rf "$T"
+
+# ---- TOOL-aIndexedAnchor-2 AC2 AC3 AC4: ANOTHER BUILD'S BACKLOG ROW AND README ARE RECORDS. A spec
+# ---- commit that also writes a sibling build's `BACKLOG.md` row and `README.md` is not the unit's
+# ---- build commit, while a commit naming the unit that touches a sibling `BACKLOG.md` AND a product
+# ---- file still is. Staged red by deleting the two sibling patterns from `build_commit`'s grep: the
+# ---- spec half then names its spec commit, and the product half stays red either way.
+for half in spec product; do
+  T=$(mktemp -d) || exit 2
+  ( cd "$T" || exit 2
+    git init -q . && git checkout -q -b main
+    git config user.email t@t; git config user.name t; git config commit.gpgsign false
+    mkdir -p ${PFX}${KIT_NAME} memory/builds/tS/spec memory/builds/tP
+    cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" "$KIT/commit_trailers.py" ${PFX}${KIT_NAME}/
+    printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
+    printf -- '---\nslug: tP\nnode: t\nopened: 2025-06-01\nstreams: tooling\nroster: ARCH\n---\n# tP\n' > memory/builds/tP/README.md
+    printf '# tP backlog\n' > memory/builds/tP/BACKLOG.md
+    git add -A >/dev/null; git commit -q -m "fixture base" --no-verify
+    { printf -- '---\nslug: tS\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tS-1\n---\n# tS\n'
+      printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
+      printf '| [ARCH-tS-1 — unit](spec/s1.md) | 1 | 2 | CLOSED | rev-1 | 2026-06-01 |\n'
+      printf '<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n'; } > memory/builds/tS/README.md
+    S1_FMT='# ARCH-tS-1 — the unit\n\n**Status:** CLOSED · rev-1 · 2026-06-02 · node t · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- S1 a real scope item.\n\n## 6. Acceptance criteria\n\n- AC1 something observable.\n\n## 7. Gates\n\n- a gate.\n\n## 8. Open questions\n\nnone\n'
+    if [ "$half" = spec ]; then
+      printf "$S1_FMT" > memory/builds/tS/spec/s1.md; printf -- '- ARCH-tS-1 the ask\n' >> memory/builds/tP/BACKLOG.md; printf 'one line\n' >> memory/builds/tP/README.md
+      git add -A >/dev/null; git commit -q -m "spec ARCH-tS-1 authored" --no-verify
+      printf 'one\n' > ${PFX}s1.sh; git add -A >/dev/null; git commit -q -m "ARCH-tS-1: build the thing" --no-verify
+    else
+      git add -A >/dev/null; git commit -q -m "records(tS): open the build" --no-verify
+      printf 'one\n' > ${PFX}s1.sh; printf -- '- ARCH-tS-1 the ask\n' >> memory/builds/tP/BACKLOG.md
+      git add -A >/dev/null; git commit -q -m "ARCH-tS-1: build the thing" --no-verify
+      printf "$S1_FMT" > memory/builds/tS/spec/s1.md; git add -A >/dev/null; git commit -q -m "spec ARCH-tS-1 written afterwards" --no-verify
+    fi
+  ) >/dev/null 2>&1
+  o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+  if [ "$half" = spec ]; then
+    same  "sibling records: a spec commit writing them is not the build commit, exit code" "$rc" "0"
+    has   "sibling records: the one closed unit is graded" "$o" "graded 1 closed unit"
+    hasnt "sibling records: nothing is reported as a violation" "$o" "FAILED"
+    has   "sibling records: the exclusion line names the surface" "$o" "<build folder> <every build's BACKLOG.md and README.md>"
+  else
+    S_BUILT=$(git -C "$T" log --format=%h --grep='build the thing' -1)
+    same  "sibling records: a product commit touching one is still the build commit, exit code" "$rc" "1"
+    has   "sibling records: the product commit is named" "$o" "ARCH-tS-1 — BUILT at $S_BUILT"
+  fi
+  rm -rf "$T"
+done
 
 echo "--- $n arms, exit $st"
 exit $st

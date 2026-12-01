@@ -22,6 +22,8 @@ reader and its active set (PLAY-dOrderedCharter-1).
     python instruction_units.py drive --list [--root <dir>]       # the selected kits' drive rows, each with its kit
     python instruction_units.py drive --check [--root <dir>] [--charter <path>]  # the rows and the charter, both ways
     python instruction_units.py map [--root <dir>]               # the map in the charter's envelope, for the replay
+    python instruction_units.py legacy --list            # the legacy list's seed: each file no lock row renders from units
+    python instruction_units.py pockets [--root <dir>] (--room <bytes> | --all)  # the card's level-2 units
 
 `LEVELS` is the one place an envelope, a unit row, a card or a map reads a level from: a tuple whose index is
 the level, so `len(LEVELS)` is the ladder's height and `LEVELS[n]` a level's name. `PLATFORM` names the
@@ -46,8 +48,9 @@ by selector, and `render_unit` gives the line each loads as, a derived unit's fr
 
 THE STATEMENT GRAMMAR. Every loaded unit is one of `STATEMENT_TYPES`; `check_statement` grades a unit row
 against its type and `check_document` a rendered document for the four shapes that load without giving
-direction. An `adopter-rule` is an adopter's own rule carried as written, legal on a level-0 `repo` unit
-only, which `check_unit_row` holds it to. GRAMMAR grades every unit row `read_units` returns, `unarmed`
+direction. An `adopter-rule` is an adopter's own rule carried as written, legal on a level-0 `repo` unit,
+or a level-5 one under `budget = "block"`, the levels and budgets `ADOPTER_RULE_LEVELS` declares and
+`check_unit_row` holds it to. GRAMMAR grades every unit row `read_units` returns, `unarmed`
 while the tree holds none, every lock row whose `units` is non-empty through `check_document`, and the
 lock; `--doc` grades one document.
 
@@ -64,7 +67,8 @@ and source, and two active definitions of one term. A row carries no status: `de
 the records naming the tag, and `read_change_records` is every tree read's one source of them.
 
 THE POPULATION. `INSTRUCTION_PATHSPECS` is the instruction files, closed. `check_renderers` holds them against
-`renderers.toml` both ways and `check_legacy` against `instructions-legacy.txt`; the render gate calls both.
+`renderers.toml` both ways and `check_legacy` against `instructions-legacy.txt`, a ledger population under the
+memory root's `project/` folder (TOOL-dWitnessedBar-18); the render gate calls both.
 
 THE PRACTICES. `read_practice_catalogue` reads `practices.toml`: its `foundation` tags and its `[[practice]]`
 rows, each a tag, a line and a reach table, a row it refuses naming the row. `resolve_active_practices` turns
@@ -85,9 +89,20 @@ does not read a source: the parity legs compare each source with its render.
 THE MAP (PLAY-dOrderedCharter-2 S3). `render_instruction_map` is the charter's instruction map: one line per
 level of `LEVELS` naming the registered documents there and, from `LEVEL_LOADS`, when they load, then, while
 a row carries `hold`, one `held —` line saying the held document reads at its row's level, then the
-`preset —` line, `PRESET_LINE_PENDING` until presets exist. MAP (PLAY-dOrderedCharter-4) prints it inside
+`preset —` line, the policy kit's `preset --diff --line` read through `policy_value.read_preset_diff` within
+`MAP_PRESET_SECONDS`, `PRESET_LINE_UNREAD` with its reason on stderr where that read refuses
+(KICK-dKeptSession-3 S6). MAP (PLAY-dOrderedCharter-4) prints it inside
 the charter row's envelope for the session replay, each level line cut at `MAP_LINE_BYTES`; a map past
 `MAP_CAP_BYTES` exits 2 with one `instruction-map:` line, as does a registry it cannot read, never 1.
+
+THE POCKETS (TOOL-dPlacedRequest-9 S3). POCKETS prints the orientation card's `## pockets` section: the
+level-2 units the card's slot composes, gov's units and the overlay's at HEAD through `overlay.py`'s
+`derive_slot_units` with the selector `reader.card`, each one whole `- <text>` line from `render_unit`, in
+the composition's order. `--room <n>` prints at most `<n>` bytes: the heading, the longest run of lines from
+the first that fits beside the closing `- … (+<k>) — instruction_units.py pockets --all` line, `<k>` the
+units left out, and no closing line when every line fits; a room too small for the heading and the closing
+line for every unit prints nothing, exit 0. `--all` prints every line. No unit prints `- none declared`. A
+refused read, composition or render exits 1 with one line, a malformed argv 2.
 
 THE DRIVE TABLE (PLAY-dOrderedCharter-6). Each kit's descriptor may carry `[[drive]]` rows, `stage`, `role`,
 `command` and `when`, which the renderer composes into the charter's drive section for the kits the target's
@@ -199,12 +214,14 @@ DERIVED_UNIT_KEYS = ("origin", "status")
 UNIT_REQUIRED = ("tag", "level", "type")
 UNIT_CLASSES = ("fixed", "open")
 BUDGET_BYTES = {"line": 200, "block": 600}
+#: Each level an `adopter-rule` may sit at -> the budget class it owes there, None for any (TOOL-dBoundRoles-85 S1).
+ADOPTER_RULE_LEVELS = {0: None, LEVELS.index("role"): "block"}
 TYPED_TYPES = (DIRECTIVE, CONSTRAINT, DEFINITION, POINTER, ADOPTER_RULE)
 #: A change record's `Action` values that end a tag; every other leaves it active.
 ENDING_ACTIONS = ("remove", "rename", "split")
 ACTIVE = "active"
 #: A change record's name under `<memory_root>/builds/*/build/`, and its one field shape, the factory's bullet.
-CHANGE_RECORD_RE = re.compile(r"(?:^|/)builds/[^/]+/build/\d{4}-\d{2}-\d{2}-build-[A-Za-z]+-[A-Za-z0-9]+-\d+-change-\d+\.md$")
+CHANGE_RECORD_RE = None   # bound below, once `load_memory_tree_path` is defined (TOOL-dTotalRecall-5 S7)
 CHANGE_FIELD_RE = re.compile(r"^- \*\*([A-Z][a-z-]+(?: [a-z]+)?):\*\* (.+)$")
 
 INSTRUCTION_PATHSPECS = (
@@ -858,6 +875,19 @@ def load_memory_tree_path():
         sys.path.append(mt)
 
 
+def load_slug_patterns():
+    """`CHANGE_RECORD_RE` and `HOLD_RE`, each slug the memory-tree kit's slug grammar's class
+    (TOOL-dTotalRecall-5 S7), bound at first use; importing the grammar resolves no conf."""
+    load_memory_tree_path()
+    from id_grammar import SlugPattern  # noqa: PLC0415 — the kit beside this one, put on the path above
+    return (SlugPattern(lambda g: r"(?:^|/)builds/[^/]+/build/\d{4}-\d{2}-\d{2}-build-[A-Za-z]+-(?:" + g.slug_class
+                        + r")-\d+-change-\d+\.md$"),
+            SlugPattern(lambda g: r"[A-Z]+-(?:" + g.slug_class + r")-\d+ F\d+"))
+
+
+CHANGE_RECORD_RE, HOLD_RE = load_slug_patterns()
+
+
 def derive_unit_pin(text) -> str:
     """Unit 24's `derive_pin_hash` of `text`, read from the memory-tree kit beside this one."""
     load_memory_tree_path()
@@ -933,9 +963,16 @@ def check_unit_row(unit, row, ns="unit") -> list[str]:
             add_red("tag", f"{unit.tag!r} is no tag of the `{ns}` namespace", f"spell it {ns}.<name>")
     if unit.type is not None and unit.type not in STATEMENT_TYPES:
         add_red("type", f"{unit.type!r} is no statement type", f"type it one of {', '.join(STATEMENT_TYPES)}")
-    if unit.type == ADOPTER_RULE and (ns != "repo" or unit.level != 0):
-        add_red("type", f"{unit.type!r} types a level-0 `repo` unit only",
-                f"type it one of {', '.join(t for t in STATEMENT_TYPES if t != ADOPTER_RULE)}")
+    if unit.type == ADOPTER_RULE:
+        owed = ADOPTER_RULE_LEVELS.get(unit.level, "-")
+        held = " or ".join(str(n) for n in ADOPTER_RULE_LEVELS)
+        if ns != "repo" or owed == "-":
+            add_red("type", f"{unit.type!r} types a `repo` unit at level {held}; this is a `{ns}` unit at level "
+                            f"{unit.level}",
+                    f"type it one of {', '.join(t for t in STATEMENT_TYPES if t != ADOPTER_RULE)}")
+        elif owed and unit.budget != owed:
+            add_red("budget", f"an {unit.type} at level {unit.level} owes budget {owed!r}, not "
+                              f"{unit.budget or 'line'!r}", f"give it budget = {owed!r}")
     if unit.budget is not None and unit.budget not in BUDGET_BYTES:
         add_red("budget", f"{unit.budget!r} is no budget class", f"use one of {', '.join(BUDGET_BYTES)}")
     limit = BUDGET_BYTES.get(unit.budget or "line")
@@ -1081,13 +1118,25 @@ def check_renderers(root) -> list[str]:
     return reds
 
 
+def derive_legacy_path(root) -> pathlib.Path:
+    """The legacy list's home, `instructions-legacy.txt` under the tree's `<MEMORY_ROOT>/project/`, outside
+    this kit (TOOL-dWitnessedBar-18 §8 F7)."""
+    return pathlib.Path(root) / derive_instruction_tokens(root)["memory_root"].strip("/") / "project" / LEGACY_LIST
+
+
 def read_legacy(root) -> list:
-    """`instructions-legacy.txt`'s paths; absent, none."""
-    path = derive_kit_file(root, LEGACY_LIST)
-    if not path.is_file():
-        return []
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return [ln.strip() for ln in lines if ln.strip() and not ln.startswith("#")]
+    """`instructions-legacy.txt`'s paths, the `instructions-legacy` population's keys, read through
+    `positional.read_list` and its `[[ledger]]` registration (TOOL-dWitnessedBar-18 S5); absent, none. A list
+    the factory refuses raises the tag index's TagError, naming the population."""
+    import positional
+    return positional.read_list(root, derive_legacy_path(root)) or []
+
+
+def run_legacy_list(root) -> tuple[list, int]:
+    """`legacy --list`, the population's seed: each instruction file whose lock row lists no units, the
+    population `check_legacy` grades, as its path then the count (TOOL-dWitnessedBar-18 S4)."""
+    rendered = {r.get("path") for r in read_lock(root) if r.get("units")}
+    return [f"{f}\t1" for f in sorted(set(derive_instruction_files(root)) - rendered)], 0
 
 
 def check_legacy(root, value) -> list[str]:
@@ -1217,7 +1266,7 @@ DOCUMENT_REQUIRED = ("tag", "path", "level", "direction", "source")
 #: PLAY-dOrderedCharter-8 S9: `untracked`, a boolean, absent read as false, marks a per-worktree file no clone tracks
 DOCUMENT_FLAGS = ("untracked",)
 DOCUMENT_KEYS = frozenset((*DOCUMENT_REQUIRED, "h1", "hold", *DOCUMENT_FLAGS))
-HOLD_RE = re.compile(r"[A-Z]+-[A-Za-z0-9]+-\d+ F\d+")
+# HOLD_RE is bound above, with CHANGE_RECORD_RE, by load_slug_patterns (TOOL-dTotalRecall-5 S7)
 PROTOCOLS_HEAD = "## Protocols"
 
 
@@ -1419,9 +1468,13 @@ def run_envelopes_check(root) -> tuple[list, int]:
 #: PLAY-dOrderedCharter-2 S3: when the documents at each level of LEVELS load, by index, the map's per-level clause
 LEVEL_LOADS = ("first, always", "with its build", "with the loop", "on its trigger", "on its trigger or path",
                "with its role", "with the task", "as evidence only")
-#: PLAY-dOrderedCharter-4 S2: the map's preset value. Pending until dKeptSession adds presets to the policy
-#: reader (cl-dClosedLoop-0009); that unit replaces this constant with the active preset's name.
-PRESET_LINE_PENDING = "none: presets join the policy reader at dKeptSession; a key's source: policy.py get <key> --explain"
+#: KICK-dKeptSession-3 S6: the map's preset value where the policy kit's `preset --diff --line` read refuses,
+#: naming the verb and where a key's value comes from; the refusal itself goes to stderr, never into the charter.
+PRESET_LINE_UNREAD = "unread: policy.py preset --diff names the posture; a key's source: policy.py get <key> --explain"
+#: KICK-dKeptSession-3 S6: the seconds the map's preset read may take, below the session replay's whole-map
+#: bound `CARD_MAP_BOUND` (15 s in the kickoff kit's manifest-check.sh). Raised from 3 on the owner's ask, 2026-11-27,
+#: after `policy.py preset --diff` was measured at 3.1, 4.4 and 5.3 s on node a at 20% CPU (PINNED, 2026-11-27).
+MAP_PRESET_SECONDS = 10
 #: PLAY-dOrderedCharter-4 S3: the `map` verb's bounds, and the direction of the charter's envelope it prints in
 MAP_LINE_BYTES = 160
 MAP_CAP_BYTES = 1792
@@ -1430,16 +1483,27 @@ MAP_DIRECTION = "the instruction map: rebuild the hierarchy from it before actin
 
 def render_instruction_map(root) -> list:
     """S3: one line per level of LEVELS, naming the registered documents at that level and when they load,
-    then the `held —` line of each row carrying `hold`, then the `preset —` line. Raises DocumentRefused on a
-    registry that does not read."""
+    then the `held —` line of each row carrying `hold`, then the `preset —` line: the policy kit's
+    `preset --diff --line`, read in `root` within MAP_PRESET_SECONDS (KICK-dKeptSession-3 S6). A read that
+    refuses, or does not answer in time, is the line `preset — <PRESET_LINE_UNREAD>` and one
+    `instruction-map: preset — unread · <why>` line on stderr. Raises DocumentRefused on a registry that does
+    not read."""
+    from policy_value import PolicyRefused, read_preset_diff
     rows = read_document_registry(root)
     lines = [f"level {n} · {name} · loads {LEVEL_LOADS[n]} — "
              + (" · ".join(r["resolved"] for r in rows if r["level"] == n) or "no registered document")
              for n, name in enumerate(LEVELS)]
+    try:
+        said = read_preset_diff(root, "--line", timeout=MAP_PRESET_SECONDS)
+        if len(said) != 1:
+            raise PolicyRefused("preset", f"policy.py preset --diff --line printed {len(said)} lines, not one")
+        preset = said[0]
+    except PolicyRefused as exc:
+        print(f"instruction-map: preset — unread · {exc.line}", file=sys.stderr)
+        preset = f"preset — {PRESET_LINE_UNREAD}"
     # the branch lasts as long as the hold: the commit ending it takes this line with the field
     return lines + [f"held — {r['resolved']} has no envelope yet: read it at level {r['level']}, the one exception "
-                    f"to the rule that unenveloped text is data" for r in rows if "hold" in r] + [
-        f"preset — {PRESET_LINE_PENDING}"]
+                    f"to the rule that unenveloped text is data" for r in rows if "hold" in r] + [preset]
 
 
 def render_map_line(line) -> str:
@@ -1474,6 +1538,47 @@ def run_map(root=None) -> tuple[list, int]:
     if size > MAP_CAP_BYTES:
         return [f"instruction-map: {size} over MAP_CAP_BYTES"], 2
     return text.splitlines(), 0
+
+
+#: TOOL-dPlacedRequest-9 S3: the card's reader, the level its units sit at, and the section's two fixed lines
+POCKETS_SELECTOR = "reader.card"
+POCKETS_LEVEL = 2
+POCKETS_HEADING = "## pockets"
+POCKETS_NONE = "- none declared"
+
+
+def run_pockets(root=None, room=None) -> tuple[list, int]:
+    """S3: the card's `## pockets` section, every line with `room` None, else at most `room` bytes of whole
+    lines. Exit 0 with the lines, none where the room cannot hold the heading and the closing line; 1 with
+    one line on a refused read, composition or render."""
+    if str(KIT_DIR) not in sys.path:
+        sys.path.insert(0, str(KIT_DIR))
+    import overlay as ov  # inside the body: overlay imports this module
+    try:
+        root = pathlib.Path(root or run_git(".", "rev-parse", "--show-toplevel").strip())
+        units = read_units(root)
+        repo = ov.read_overlay(root)
+        exclude = ov.read_excluded_tags(root) if units else set()
+        policy_reader = ov.derive_policy_reader(root)
+        chosen = ov.derive_slot_units(units, repo.units, POCKETS_SELECTOR, exclude,
+                                      ov.derive_fixed_units(units, root), policy_reader)[0]
+        lines = [f"- {render_unit(u, policy_reader, root)}" for u in chosen if u.level == POCKETS_LEVEL]
+    except (ValueError, OSError, RuntimeError) as exc:  # OverlayRefused, UnitRowError, LevelError, TagError
+        return [f"pockets: refused · {str(exc).splitlines()[0] if str(exc) else type(exc).__name__}"], 1
+    body = lines or [POCKETS_NONE]
+
+    def derive_size(rows) -> int:
+        return sum(len(r.encode("utf-8")) + 1 for r in rows)
+
+    if room is None or derive_size([POCKETS_HEADING, *body]) <= room:
+        return [POCKETS_HEADING, *body], 0
+    if not lines:
+        return [], 0
+    for keep in range(len(lines) - 1, -1, -1):
+        out = [POCKETS_HEADING, *lines[:keep], f"- … (+{len(lines) - keep}) — instruction_units.py pockets --all"]
+        if derive_size(out) <= room:
+            return out, 0
+    return [], 0
 
 
 def read_drive(root, engine_dir=KIT_DIR) -> tuple[list, list]:
@@ -2013,20 +2118,26 @@ SLOT_TEMPLATE = "<!-- governance-template: v4.4 -->\n\n# fixture — agent chart
 SLOT_CHARTER = ("<!-- gov:playbook -->\n# fixture — agent charter\n\nMUST answer the subagent.\n"
                 "<!-- /gov:playbook -->\n")
 #: The handoff a kit renders over the case's build, pinned from `render_handoff` before the template held it and
-#: re-pinned to the unranked render once the charter left the task (PLAY-dOrderedCharter-5 S3).
+#: re-pinned to the unranked render once the charter left the task (PLAY-dOrderedCharter-5 S3), and to the
+#: marker's `item=-` once the renderer wrote it (TOOL-dBoundRoles-17 S3); neither sha moves, the marker
+#: sitting outside the role and task sections both hashes are taken over. The handed case's block carries
+#: its fact line since TOOL-dBoundRoles-13 S3, the typed argument keyed `cmd:` and classed `claimed`, so its
+#: task-sha moved with it, again once the value sat inside its fence (TOOL-dBoundRoles-38 S2), and back out of it
+#: once a typed input was written unfenced as authored text (TOOL-dBoundRoles-45 S1).
 ORDER_ROLE = ("---\nname: gov-fixture\ndescription: A fixture role.\nworkflow: fixture\nreads: {}\nrules: {}\n---\n\n"
               "You are the fixture role of {{{{MEMORY_ROOT}}}}.\n")
 ORDER_CHARTER = ("## 1. Governing practices\n\n- [alpha] The first rule.\n- [beta] The second rule.\n\n"
                  "## Protocols\n\n- A protocol line.\n\n## Facts\n\n- A fact line.\n")
-ORDER_HEAD = ("**Serves:** journal PLAY-fixture-1\n\n# gov-fixture handoff — PLAY-fixture-1\n\n"
-              "<!-- gov:handoff role=gov-fixture build=fixture unit=PLAY-fixture-1 path=memory/builds/fixture/prompts/"
+ORDER_HEAD = ("**Serves:** journal PLAY-fixture-1\n\n# gov-fixture handoff — PLAY-fixture-1\n\n"  # census: kept cause-writer fixture: the handoff head its fixture plants
+              "<!-- gov:handoff role=gov-fixture build=fixture unit=PLAY-fixture-1 item=- path=memory/builds/fixture/prompts/"
               "{date}-prompt-PLAY-fixture-1-1-fixture.md role-sha=e883c92f6c96 task-sha=TASK -->\n\n"
               "## Role\n\nYou are the fixture role of memory.\n\n## Task\n\n"
               "This handoff is for build `fixture`, unit `PLAY-fixture-1`.\nNot supplied, optional: `input:spec`, `input:code`.\n")
 ORDER_CASES = (
     # (case, reads, rules, charter, --input, the bytes it pins)
     ("every slot", "input:question, input:spec?", "alpha", ORDER_CHARTER, ["--input", "question=why"],
-     ORDER_HEAD.replace("TASK", "12fd487f1fd2") + "\n### input:question\n\nwhy\n"),
+     ORDER_HEAD.replace("TASK", "cad635aee1d1") + "\n### input:question\n\n"
+     "<!-- gov:fact key=cmd:379a5c6efebc:2be23c585f15 class=claimed -->\n\nwhy\n"),
     ("two slots with nothing to fill", "input:spec?", "", "## §1 — Practices\n\n- A pre-tag rule.\n", [],
      ORDER_HEAD.replace("TASK", "d6544825734a")),
 )
@@ -2068,11 +2179,24 @@ def derive_template_rel() -> str:
     return derive_kit_rel(TEMPLATE_NAME)
 
 
+def derive_gate_legacy(legacy) -> str:
+    """The fixture's legacy list in the ledger grammar gov's registration renders, one row per path of
+    `legacy` (TOOL-dWitnessedBar-18 S5)."""
+    import positional
+    return positional.derive_fixture_list("instructions-legacy", [p for p in legacy.split("\n") if p])
+
+
+GATE_LEGACY_REL = f"memory/project/{LEGACY_LIST}"  # the fixture's MEMORY_ROOT is `memory`
+
+
 def write_gate_tree(c, legacy=GATE_LEGACY, **files):
-    """The tree the render gate grades green, `GATE_FILES` with `files` over them, one commit on main."""
+    """The tree the render gate grades green, `GATE_FILES` with `files` over them, one commit on main; the
+    legacy list's `[[ledger]]` table read from gov's registry into the fixture's own."""
+    import positional
     run_git(c.top, "checkout", "-q", "-b", "main")
     c.write_file(derive_kit_rel(RENDERERS_TABLE), GATE_TABLE)
-    c.write_file(derive_kit_rel(LEGACY_LIST), legacy)
+    c.write_file(derive_tool_rel("govkit", "registry.toml"), positional.derive_fixture_ledger(["instructions-legacy"]))
+    c.write_file(GATE_LEGACY_REL, derive_gate_legacy(legacy))
     c.write_file(derive_tool_rel("check-playbook-parity.sh"), "exit 0\n")
     for rel, text in {**GATE_FILES, **{k.replace("__", "/"): v for k, v in files.items()}}.items():
         c.write_file(rel, text)
@@ -2090,6 +2214,34 @@ def arm_schema(c):
         c.check(f"{tag} reds naming the manifest, the tag and `{field}`",
                 rc == 1 and any(f"`{field}`" in ln and tag in ln and "tools/alpha/instructions.toml" in ln for ln in lines),
                 " | ".join(lines))
+
+
+ADOPTER_LEVEL_CASES = (
+    # (the row's level, its budget or None, the namespace graded, the field its red names or None, the words it names)
+    (5, "block", "repo", None, ""),
+    (0, None, "repo", None, ""),
+    (3, "block", "repo", "type", "level 3"),
+    (5, "block", "unit", "type", "`unit`"),
+    (5, "line", "repo", "budget", "'block'"),
+    (5, None, "repo", "budget", "'block'"),
+)
+
+
+def arm_adopter_rule_levels(c):
+    """TOOL-dBoundRoles-85: an `adopter-rule` row read at the overlay's path passes at each level
+    `ADOPTER_RULE_LEVELS` holds under the budget owed there, and reds naming the field and value elsewhere."""
+    for level, budget, ns, field, words in ADOPTER_LEVEL_CASES:
+        tag = ".".join((ns, "house-fx"))
+        text = (f'{UNIT_HEADER}\ntag = "{tag}"\nlevel = {level}\ntype = "{ADOPTER_RULE}"\n'
+                + (f'budget = "{budget}"\n' if budget else "") + 'text = "Read the house file before the first edit."\n')
+        units, faults = parse_unit_rows(text, OVERLAY)
+        reds = [str(f) for f in faults] + (check_unit_row(units[0], tomllib.loads(text)["unit"][0], ns) if units else [])
+        said = f"a `{ns}` {ADOPTER_RULE} at level {level} under budget {budget or 'none'}"
+        if field is None:
+            c.check(f"{said} carries no red", not reds, " | ".join(reds))
+        else:
+            c.check(f"{said} reds `{field}` naming {words}",
+                    any(f"`{field}`" in r and words in r and tag in r for r in reds), " | ".join(reds) or "passed")
 
 
 def arm_one_fact(c):
@@ -2128,8 +2280,8 @@ def arm_status(c):
     rc, said = run_render(c.top, "--check-render")
     c.check("the gate is green and prints no status line", rc == 0
             and not any(ln.startswith("render-playbook: status") for ln in said.splitlines()), said)
-    (c.top / "memory/builds/fx").mkdir(parents=True)
-    rel = build_records.write_change(c.top, "fx", "ARCH-fx-1", "unit.sub", "remove", "semantic",
+    (c.top / "memory/builds/fxFix").mkdir(parents=True)
+    rel = build_records.write_change(c.top, "fxFix", "ARCH-fxFix-1", "unit.sub", "remove", "semantic",
                                      f"unit.sub@{derive_unit_pin('MUST answer the subagent.')}", "none",
                                      build_records.DOOR_PROOF, "none")
     run_git(c.top, "add", "--", rel)
@@ -2208,10 +2360,10 @@ def arm_legacy(c):
             rc == 1 and ".claude/agents/b.md is neither rendered from units nor on" in said, said)
     c.check("shrink-only reds a listed file whose lock row lists units as stale",
             rc == 1 and ".claude/agents/a.md is stale" in said, said)
-    c.write_file(derive_kit_rel(LEGACY_LIST), GATE_LEGACY + "memory/guides/GONE.md\n.claude/agents/b.md\n")
+    c.write_file(GATE_LEGACY_REL, derive_gate_legacy(GATE_LEGACY + "memory/guides/GONE.md\n.claude/agents/b.md\n"))
     rc, said = run_render(c.top, "--check-render")
     c.check("a listed path no instruction file holds is stale", rc == 1 and "memory/guides/GONE.md is stale" in said, said)
-    c.write_file(derive_kit_rel(LEGACY_LIST), GATE_LEGACY)
+    c.write_file(GATE_LEGACY_REL, derive_gate_legacy(GATE_LEGACY))
     c.write_file(".governance/policy.toml", 'instructions.legacy = "refuse"\n')
     run_commit(c.top, "refuse the list")
     rc, said = run_render(c.top, "--check-render")
@@ -2494,7 +2646,7 @@ def arm_hold_second(c):
     write_envelope_tree(c)
     rows = ENV_ROWS.replace("HOLD", ENV_HOLD)
     c.write_file(derive_kit_rel(DOCUMENTS), rows.replace('source = "{memory_root}/guides/A.md"\n',
-                                                         'source = "{memory_root}/guides/A.md"\nhold = "PLAY-x-1 F2"\n'))
+                                                         'source = "{memory_root}/guides/A.md"\nhold = "PLAY-xFix-1 F2"\n'))
     check_envelopes_red(c, "a second row declaring a hold", ENV_GUIDE)
     c.write_file(derive_kit_rel(DOCUMENTS), rows)
     check_envelopes_green(c, "the field gone")
@@ -2505,7 +2657,7 @@ def arm_hold_refused(c):
     check_envelopes_red(c, "a hold of F5 alone", ENV_HELD, 2)
     c.write_file(derive_kit_rel(DOCUMENTS), ENV_ROWS.replace("HOLD", ENV_HOLD) + '\n[[document]]\ntag = "doc.rules"\n'
                  'path = ".claude/rules/*.md"\nlevel = 4\ndirection = "A rule"\nsource = ".claude/rules/*.md"\n'
-                 'h1 = "rules"\nhold = "PLAY-x-1 F2"\n')
+                 'h1 = "rules"\nhold = "PLAY-xFix-1 F2"\n')
     check_envelopes_red(c, "a hold on a row whose path holds a `*`", ".claude/rules/*.md", 2)
     c.write_file(derive_kit_rel(DOCUMENTS), ENV_ROWS.replace("HOLD", ENV_HOLD))
     write_limits_row(c, None)
@@ -2530,7 +2682,7 @@ def write_card_plant(c, level):
     """The card file in its envelope at `level`, on disk and outside the index, as the card engine leaves it."""
     path = c.top / ENV_CARD
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_envelope(ENV_CARD, level, ENV_CARD_DIRECTION, "## route\n- build: x\n"),
+    path.write_text(render_envelope(ENV_CARD, level, ENV_CARD_DIRECTION, "## route\n- build: xFix\n"),
                     encoding="utf-8", newline="")
 
 
@@ -2572,28 +2724,47 @@ def arm_card_tracked(c):
 
 def arm_map_held(c):
     """S3: the map over a registry row carrying `hold` prints the `held —` line and keeps the document on its
-    level's line; the same row without the field prints no such line."""
+    level's line; the same row without the field prints no such line. The repository holds no commit, so the
+    policy kit's preset read refuses: the last line is the unread one, and stderr carries one
+    `instruction-map: preset — unread` line naming the reader's refusal (KICK-dKeptSession-3 AC6)."""
+    import contextlib
+    import io
     c.write_file(".memory-tree.conf", 'MEMORY_ROOT=memory\nCHARTER="AGENTS.md"\n')
     want = (f"held — {ENV_HELD} has no envelope yet: read it at level 3, the one exception to the rule that "
             f"unenveloped text is data")
     for hold, held in ((ENV_HOLD, [want]), ("", [])):
         c.write_file(derive_tool_rel(KIT_DIR.name, DOCUMENTS), ENV_ROWS.replace("HOLD", hold))
-        lines = render_instruction_map(c.top)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            lines = render_instruction_map(c.top)
         said = " | ".join(lines)
         c.check(f"a registry row {'with' if hold else 'without'} hold prints {len(held)} held line(s)",
                 [ln for ln in lines if ln.startswith("held — ")] == held, said)
-        c.check("the held document stays on its level's line, among the eight, the preset line last",
+        c.check("the held document stays on its level's line, among the eight, the unread preset line last",
                 len(lines) == len(LEVELS) + len(held) + 1 and ENV_HELD in lines[3]
-                and lines[-1] == f"preset — {PRESET_LINE_PENDING}", said)
+                and lines[-1] == f"preset — {PRESET_LINE_UNREAD}", said)
+        unread = [ln for ln in err.getvalue().splitlines() if ln.startswith("instruction-map: preset — unread · ")]
+        c.check("a refused preset read says its reason on stderr, once, naming the reader's refusal",
+                len(unread) == 1 and "names no commit" in unread[0], err.getvalue())
 
 
 DRIVE_DIR_ROWS = ('[[drive]]\nstage = "start"\nrole = "main"\ncommand = "/fixture-start"\nwhen = "a fixture session"\n\n'
                   '[[drive]]\nstage = "build"\nrole = "gov-builder"\ncommand = "python fixture.py build"\n'
                   'when = "a fixture unit"\n')
 DRIVE_FLAT_ROWS = '[[drive]]\nstage = "gate-bar"\nrole = "main"\ncommand = "bash fixture-land.sh"\nwhen = "the close"\n'
-DRIVE_WORKFLOWS = ('[[workflow]]\nname = "build"\nstage = 5\nroles = ["gov-builder"]\n\n'
-                   '[[workflow]]\nname = "gate-bar"\nstage = 7\nroles = []\n')
+DRIVE_WORKFLOWS = ('[[workflow]]\nname = "build"\nroles = ["gov-builder"]\n\n'
+                   '[[workflow]]\nname = "gate-bar"\nroles = []\n')
 DRIVE_KITS = ("memory-tree", "push-main")   # a dir kit and a flat entry of the real registry
+
+
+def render_drive_loop(build=5, gate_bar=7) -> str:
+    """The fixture's loop definition (TOOL-dDeclaredLoop-1): the gov steps and the two workflows the drive
+    rows name, at the orders given; the shipped orders by default."""
+    steps = ("plan", "design", "build", "test", "deploy")
+    return "".join(f'[[step]]\ntag = "step.{s}"\norder = {n}\nstate = "{s}"\nexit = "item.{s}.exit"\n\n'
+                   for n, s in enumerate(steps, 1)) + (
+        f'[[workflow]]\nname = "build"\norder = {build}\nstep = "step.build"\n\n'
+        f'[[workflow]]\nname = "gate-bar"\norder = {gate_bar}\nstep = "step.test"\n')
 
 
 def write_drive_charter(c, drop=None, add=None):
@@ -2605,11 +2776,15 @@ def write_drive_charter(c, drop=None, add=None):
                  + f"\n{rp.ONE_LINE_CLOSE}\n")
 
 
-def write_drive_tree(c, dir_rows=DRIVE_DIR_ROWS, kit_toml=None):
+def write_drive_tree(c, dir_rows=DRIVE_DIR_ROWS, kit_toml=None, loop=None):
     """The tree the drive check grades green, laid out as an install: this kit's descriptor and the registry
     beside the engine, the flat entry's descriptor beside them, the dir kit's and the roles kit's at the tool
-    root, the deploy answers selecting the two, and a charter rendered from their rows."""
+    root, the loop kit's definition, `loop` or the fixture's own, with a copy of the real reader at the home
+    `loop` there, the deploy answers selecting the two, and a charter rendered from their rows."""
     import render_playbook as rp
+    c.write_file(derive_tool_rel("loop", "loop.toml"), loop or render_drive_loop())
+    c.write_file(derive_tool_rel("loop", "loop_lib.py"),
+                 (rp.load_loop_kit(KIT_DIR)[1] / "loop_lib.py").read_text(encoding="utf-8"))
     c.write_file(derive_kit_rel("kit.toml"), kit_toml or (KIT_DIR / "kit.toml").read_text(encoding="utf-8"))
     c.write_file(derive_kit_rel("registry.toml"),
                  rp.resolve_declaration_paths(KIT_DIR, KIT_DIR)[1].read_text(encoding="utf-8"))
@@ -2676,6 +2851,19 @@ def arm_drive_lost_line(c):
     check_drive_red(c, "a rendered line deleted from the drive region", [f"{DRIVE_KITS[1]} · row 1", "fixture-land.sh"])
 
 
+def arm_drive_order(c):
+    """TOOL-dDeclaredLoop-1 S9: the drive rows sort by the loop definition's orders. At the shipped orders
+    the build row lists before the gate-bar row; with the two orders swapped in the fixture's definition the
+    gate-bar row lists first. A sort reading the roles catalogue, which carries no order, keeps kit and row
+    order and lists the build row first both times."""
+    for orders, first, second in (({}, "build", "gate-bar"), ({"build": 7, "gate_bar": 5}, "gate-bar", "build")):
+        write_drive_tree(c, loop=render_drive_loop(**orders))
+        lines, rc = run_drive(c.top, "--list", c.top / derive_kit_rel(""))
+        at = {s: next((n for n, ln in enumerate(lines) if f"- {s} · " in ln), -1) for s in (first, second)}
+        c.check(f"with {orders or 'the shipped orders'} drive --list lists the {first} row before the {second} row",
+                rc == 0 and -1 < at[first] < at[second], " | ".join(lines))
+
+
 def arm_drive_default_route(c):
     """PLAY-dOrderedCharter-23, moved by PLAY-dOrderedCharter-80 S10: the shipped unattended and roles
     descriptors render the unattended start line once, the attended /build line directly under it.
@@ -2698,7 +2886,7 @@ PLANTS = {"parse": arm_parse, "tags": arm_tags, "priority": arm_priority, "state
           "document": arm_document, "lock": arm_lock, "row": arm_row, "row-removal": arm_row_removal,
           "two-kits": arm_two_kits,
           "unreadable": arm_unreadable, "arms": arm_arms, "render": arm_render, "extractor": arm_extractor,
-          "schema": arm_schema, "one-fact": arm_one_fact, "status": arm_status, "renderers": arm_renderers,
+          "schema": arm_schema, "adopter-rule-levels": arm_adopter_rule_levels, "one-fact": arm_one_fact, "status": arm_status, "renderers": arm_renderers,
           "regenerate-unclaimed": arm_regenerate_unclaimed,
           "work-order": arm_work_order, "slots": arm_slots, "legacy": arm_legacy,
           "git-env": arm_git_env, "cmd-source": arm_cmd_source, "envelope-missing": arm_envelope_missing,
@@ -2709,6 +2897,7 @@ PLANTS = {"parse": arm_parse, "tags": arm_tags, "priority": arm_priority, "state
           "drive-bad-role": arm_drive_bad_role, "drive-no-row": arm_drive_no_row,
           "drive-empty-command": arm_drive_empty_command, "drive-unshipped-descriptor": arm_drive_unshipped_descriptor,
           "drive-hand-line": arm_drive_hand_line, "drive-lost-line": arm_drive_lost_line,
+          "drive-order": arm_drive_order,
           "drive-default-route": arm_drive_default_route, "map-held": arm_map_held,
           "practices-reach": arm_practices_reach, "card-absent": arm_card_absent, "card-level": arm_card_level,
           "card-tracked": arm_card_tracked}
@@ -2717,7 +2906,7 @@ PLANTS = {"parse": arm_parse, "tags": arm_tags, "priority": arm_priority, "state
 def run_fixture(plant=None) -> tuple[list, int]:
     """Each plant in a throwaway repository, the caller's git variables aside (PLAY-dOrderedCharter-69 S1)."""
     load_memory_tree_path()
-    from deviation_join import set_env_aside
+    from deviation_join import remove_tree, set_env_aside
     from tree_lib import GIT_ENV_LEAKS
     out, failed = [], 0
     for name in [plant] if plant else list(PLANTS):
@@ -2730,7 +2919,7 @@ def run_fixture(plant=None) -> tuple[list, int]:
                 PLANTS[name](case)
                 failed += case.failed
         finally:
-            shutil.rmtree(top, ignore_errors=True)
+            remove_tree(top)   # not ignore_errors: git's objects are read-only on Windows
     out.append(f"{SAY}: fixture · {'FAILED' if failed else 'green'} · {failed} expectation(s) failed")
     return out, 1 if failed else 0
 
@@ -2766,8 +2955,20 @@ def main(argv) -> int:
             opts = dict(zip(argv[2::2], argv[3::2]))
             top = pathlib.Path(opts.get("--root") or run_git(KIT_DIR, "rev-parse", "--show-toplevel").strip())
             lines, rc = run_drive(top, argv[1], charter=opts.get("--charter"))
+        elif argv == ["legacy", "--list"]:
+            lines, rc = run_legacy_list(pathlib.Path(run_git(KIT_DIR, "rev-parse", "--show-toplevel").strip()))
         elif argv[:1] == ["map"] and (len(argv) == 1 or (len(argv) == 3 and argv[1] == "--root")):
             lines, rc = run_map(argv[2] if len(argv) == 3 else None)
+        elif argv[:1] == ["pockets"]:
+            rest = argv[1:]
+            top = rest[1] if rest[:1] == ["--root"] and len(rest) > 1 else None
+            mode = rest[2:] if top is not None else rest
+            if mode == ["--all"]:
+                lines, rc = run_pockets(top)
+            elif len(mode) == 2 and mode[0] == "--room" and mode[1].isascii() and mode[1].isdigit():
+                lines, rc = run_pockets(top, int(mode[1]))
+            else:
+                lines, rc = [__doc__.split("\n\n")[1]], 2
         elif argv[:1] == ["fixture"] and (len(argv) == 1 or (len(argv) == 3 and argv[1] == "--plant")):
             plant = argv[2] if len(argv) == 3 else None
             if plant is not None and plant not in PLANTS:

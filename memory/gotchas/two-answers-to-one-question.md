@@ -126,6 +126,14 @@ It bit again in the parked debt's closing review, 2026-10-19
 release served both a hand-over and a terminal end, and `runtime.no-progress` read "past it" in its row and
 "this many" in its clause.
 
+It bit again in the policy kit's reader coverage, 2026-11-30 (TOOL-aDeferredReader-1 rev-7, from
+`memory/builds/aDeferredReader/reviews/2026-11-30-review-TOOL-aDeferredReader-3-diff-review-round3.md`).
+`read_spec_token` in `tools/policy/check_policy.py` took a spec's status from the first line anywhere
+that `HDR_RE` matched, fenced lines included, while `gen_build_index.parse_spec_head` reads only the
+first five unfenced lines. A carrier whose header did not parse but whose body held a fenced
+`DEFERRED` example was disposed. The fix copies the rule into `read_spec_token`, so the five-line
+bound is now spelled in both, and no gate compares the two.
+
 ## The fix
 
 Ask, do not copy. `tools/memory-tree/check-memory-hygiene.sh` owns the append-only set and the index

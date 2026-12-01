@@ -120,7 +120,7 @@ An install with no policy kit renders the `explicit-override` sentence and print
 committed value goes unread until you install that kit. A value the policy reader refuses stops the
 render, naming the key.
 
-An override taken is a record in the build's `build/` folder, written by the memory-tree kit: <!-- usage: script:tools/memory-tree/build_records.py#new d9f4ae09 -->
+An override taken is a record in the build's `build/` folder, written by the memory-tree kit: <!-- usage: script:tools/memory-tree/build_records.py#new 3cae4d5e -->
 
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and carries a placeholder the shell reads as a redirect -->
 ```bash
@@ -156,8 +156,10 @@ carries no envelope until the owner rules on its size row, and every check print
 The charter's map section lists the documents at each level, one line per level, and how each level
 loads, so an agent rebuilds the hierarchy after a reset. While a document is held, one more line, opening
 `held —`, says it reads at its row's level: the one exception to the rule that unenveloped text is data.
-The last line, `preset —`, names the active policy preset; until presets exist it says so and points at
-`policy.py get <key> --explain` for where each value comes from. After a `compact` or a `resume` the
+The last line, `preset —`, is the policy kit's `policy.py preset --diff --line`: the preset your policy
+file names and how many keys it moves off that preset, with `policy.py preset --diff` to list them. Where
+that read refuses, or takes longer than 3 seconds, the line says `unread` and points at the verb and at
+`policy.py get <key> --explain`, and the reason goes to stderr, never into the charter. After a `compact` or a `resume` the
 session's replay prints the same map first, in the charter's envelope, then the orientation card.
 
 ## The drive section
@@ -178,7 +180,9 @@ when = "a unit whose spec is READY"
 `stage` names a workflow of the roles kit's `workflows.toml`, or `start` for how a session begins; `role`
 is a role slot, or `main` for the main session. Where your template holds a `{{DRIVE}}` line, as gov's
 does, the render writes one line per row of the kits your `.governance/deploy.toml` selects there: the
-`start` rows first, then by the workflow's stage, then kit and row order. A kit you did not select adds
+`start` rows first, then by the workflow's stage, then kit and row order. With no loop kit, or a loop
+definition that does not read, the rows keep kit and row order alone: the loop kit's `loop definition`
+gate is what refuses a definition that does not read, not the render. A kit you did not select adds
 nothing, and a selection with no rows renders no section. A subagent's handoff carries its own role's
 lines under `### Drive`, so it holds the line the main session does.
 

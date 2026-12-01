@@ -12,13 +12,15 @@
 //   2. L, the landed revision: `bash <kit>/policy-shim.sh landed`, run in top. Its refusal is a
 //      PolicyRefusal carrying the shim's reason.
 //   3. The mirror text, `git cat-file blob L:.governance/policy.json`, and the blob ids of
-//      `.governance/policy.toml`, `<kit>/catalogue.toml` and each path of the mirror's
-//      `legacy_blobs` at L, null where absent. A missing mirror, or text that does not parse as a JSON
-//      mirror, is ABSENT.
+//      `.governance/policy.toml`, `<kit>/catalogue.toml`, each name of MIRROR_KIT_INPUTS as
+//      `<kit>/<name>`, and each path of MIRROR_LEGACY_INPUTS, at L, null where absent: the reader's
+//      own list, never the stored mirror's keys (KICK-dKeptSession-49, KICK-dKeptSession-62). A
+//      missing mirror, or text that does not parse as a JSON mirror, is ABSENT.
 //   4. Every recorded id equals its id at L: the mirror is FRESH, and a key it holds is returned
 //      with its recorded source and reason, each `{rev}` the render wrote in the reason filled with
 //      `<L8>, the landed revision` (TOOL-dGroundRules-65). A key it does not hold goes to step 6.
-//   5. Any id differing, a legacy input's among them, or no `legacy_blobs` at all: the mirror is
+//   5. Any id differing, a legacy input's among them, an expected input the mirror does not record,
+//      a legacy input's included, or no `legacy_blobs` at all: the mirror is
 //      STALE (TOOL-dGroundRules-21 S17), so a landing that changes `.agent-cap.conf` alone is never
 //      read through a mirror holding the old limit.
 //   6. ABSENT, STALE or a missing key: `policy-shim.sh get policy-file.on-invalid`. Any value but
@@ -46,6 +48,15 @@ const GIT_LOCATION_VARS = new Set(["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE",
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !GIT_LOCATION_VARS.has(k.toUpperCase())));
 // Forward slashes: the shim finds its kit by cutting its own path at the last `/`.
 const SHIM = path.join(__dirname, "policy-shim.sh").split(path.sep).join("/");
+// The kit-relative inputs the reader owes, by name: each is compared at L whether or not the stored
+// mirror records it, so a mirror rendered before one joined its render reads STALE
+// (KICK-dKeptSession-49 S1). The preset store, which the preset step reads (KICK-dKeptSession-40).
+const MIRROR_KIT_INPUTS = ["presets.toml"];
+// The repository-relative inputs the reader owes, a copy of policy.py's LEGACY_INPUTS compared at L
+// as MIRROR_KIT_INPUTS is, so a mirror missing one reads STALE (KICK-dKeptSession-62 S24). The
+// policy fixtures' `mirror-input-parity` holds both lists to policy.py's; adding an input is THE RULE
+// in this kit's README, "The mirror".
+const MIRROR_LEGACY_INPUTS = [".agent-cap.conf", ".governance/instructions.toml"];
 
 class PolicyRefusal extends Error {}
 
@@ -53,26 +64,89 @@ function runGit(cwd, args, input) {
   return spawnSync("git", args, { cwd, env: ENV, input, encoding: "utf8", windowsHide: true });
 }
 
-// The bash that can SEE the shim. Each candidate is RUN, and the first under which `test -f` on the
-// shim exits 0 is kept, so a bash's place on PATH sets when it is tried, never whether it is taken.
-// The order: GOV_BASH, then each `bash.exe` and `bash` that exists in each PATH directory, taken
-// in PATH order, then Git for Windows' two paths, then the bare name, a repeat tried once. On Windows
-// the first PATH bash can be the System32 WSL launcher, which cannot open a `C:/` path, and the bare
-// name reaches it too (gotcha subprocess-resolves-a-different-shell), so every later PATH bash is
-// tried before Git's fixed paths. The checker's `resolve_bash` holds the same order with one PATH
-// bash, the one `shutil.which("bash")` names, in that slot. Where none can see the shim,
-// `export GOV_BASH=<path>`. Found once per process.
+// >>> resolve_bash_js -- canonical copy: resolve_bash.js in the gov lib dir (byte-identical; gated)
+// `{found, tried, refusal}`: resolve_bash.py's `scan_bash`, the same candidates, walk and acceptance.
+// GOV_BASH first, and when set nothing after it is tried; then Git's own `bin/bash.exe`, the third
+// parent of `git --exec-path`; then each PATH directory's `bash.exe` and `bash`, a System32 or
+// WindowsApps launcher reported and never run. A candidate passes when one run prints `uname -s` as
+// its first line and exits 0, `test -f` on `script` included when one is given; on a `windows` host
+// the answer must start MINGW or MSYS, so WSL's launcher is refused under any name. Past GOV_BASH every
+// candidate is run and reported once; `found` is the first that passed, or "" with `refusal` naming
+// every `tried` line. The bare name `bash` is never returned, and nothing is memoised here. On a
+// `posix` host the hosting file is judged first: WSL running it from a Windows checkout under `/mnt/`
+// returns no `found`, an empty `tried` and the wrong-shell refusal, before any candidate is tried.
+// `wrongShellAt` is resolve_bash.py's `wrong_shell_at` and the shell block `refuse_wrong_shell`'s:
+// true when `wsl` is set and the path sits under a single-letter `/mnt/<drive>/` (TOOL-dWitnessedBar-27).
+function wrongShellAt(path, wsl) {
+  return Boolean(wsl) && /^\/mnt\/[a-z]\//.test(String(path));
+}
+function scanBash({ script = "", host = "" } = {}) {
+  const cp = require("child_process"), fs = require("fs"), path = require("path");
+  const hostRule = host || (process.platform === "win32" ? "windows" : "posix");
+  if (hostRule === "posix") {
+    const here = path.resolve(__filename);
+    const wsl = Boolean(process.env.WSL_DISTRO_NAME) || fs.existsSync("/proc/sys/fs/binfmt_misc/WSLInterop");
+    if (wrongShellAt(here, wsl)) return { found: "", tried: [], refusal: "WSL is running " + here +
+      " from a Windows checkout under /mnt/; run it with Git's bash (C:/Program Files/Git/bin/bash.exe)" };
+  }
+  const tried = [], seen = new Set();
+  const runProbe = (cand) => {
+    const r = cp.spawnSync(cand, ["-c", 'uname -s && { [ -z "$1" ] || test -f "$1"; }', "_", String(script)],
+      { stdio: ["ignore", "pipe", "pipe"], timeout: 20000, windowsHide: true });
+    if (r.error || r.status === null) return "did not run";
+    const u = (r.stdout || Buffer.alloc(0)).toString("utf8").replace(/\0/g, "").split("\n")[0].trim();
+    if (!u) return "did not run";
+    if (hostRule === "windows" && !u.startsWith("MINGW") && !u.startsWith("MSYS")) return "answered " + u;
+    return r.status === 0 ? "runs" : "cannot see " + String(script);
+  };
+  const checkCandidate = (cand) => {
+    const key = hostRule === "windows" ? cand.toLowerCase() : cand;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    const low = cand.toLowerCase();
+    const why = low.includes("/system32/") || low.includes("/windowsapps/") ? "a launcher" : runProbe(cand);
+    tried.push(cand + ": " + why);
+    return why === "runs";
+  };
+  const checkFile = (p) => { try { return fs.statSync(p).isFile(); } catch (_e) { return false; } };
+  const gov = process.env.GOV_BASH || "";
+  if (gov) {
+    const why = runProbe(gov);
+    tried.push(gov + ": " + why);
+    if (why === "runs") return { found: gov, tried, refusal: "" };
+    return { found: "", tried, refusal: "GOV_BASH is set to '" + gov + "' and " + why + ", so nothing after it is tried: " +
+      "an override that is set and unusable is refused, never a fall-through" };
+  }
+  const g = cp.spawnSync("git", ["--exec-path"], { stdio: ["ignore", "pipe", "pipe"], timeout: 20000, windowsHide: true });
+  const ex = !g.error && g.status === 0 ? (g.stdout || Buffer.alloc(0)).toString("utf8").trim().replace(/\\/g, "/") : "";
+  let found = "";
+  if (!ex) {
+    tried.push("git --exec-path: did not run");
+  } else {
+    const cand = ex.replace(/\/+$/, "").split("/").slice(0, -3).join("/") + "/bin/bash.exe";
+    if (!checkFile(cand)) tried.push(cand + ": absent");
+    else if (checkCandidate(cand)) found = cand;
+  }
+  for (const d of (process.env.PATH || "").split(path.delimiter)) {
+    for (const name of ["bash.exe", "bash"]) {
+      const cand = (d.replace(/[/\\]+$/, "") + "/" + name).replace(/\\/g, "/");
+      if (d && checkFile(cand) && checkCandidate(cand)) found = found || cand;
+    }
+  }
+  if (found) return { found, tried, refusal: "" };
+  return { found: "", tried, refusal: "no bash runs" + (script ? " that can see " + String(script) : "") + ": " +
+    tried.join("; ") + "; set GOV_BASH to Git's bash" };
+}
+// <<< resolve_bash_js
+
+// The bash that can SEE the shim: the one `resolve_bash_js` block above (TOOL-dWitnessedBar-26) run
+// with the shim, GOV_BASH first, then Git's own `bin/bash.exe`, then PATH, each candidate RUN and a
+// WSL launcher refused under any name, never the bare name (gotcha
+// subprocess-resolves-a-different-shell). null where none resolves, which `runShim` turns into its
+// PolicyRefusal; `export GOV_BASH=<path>` names one. Found once per process.
 let BASH;
 function resolveBash() {
-  if (BASH !== undefined) return BASH;
-  const onPath = (ENV.PATH || ENV.Path || "").split(path.delimiter).filter(Boolean)
-    .flatMap((d) => [path.join(d, "bash.exe"), path.join(d, "bash")]).filter((p) => fs.existsSync(p));
-  const cands = [ENV.GOV_BASH, ...onPath, "C:/Program Files/Git/bin/bash.exe", "C:/Program Files/Git/usr/bin/bash.exe", "bash"];
-  BASH = null;
-  for (const c of [...new Set(cands.filter(Boolean))]) {
-    const r = spawnSync(c, ["-c", 'test -f "$1"', "_", SHIM], { env: ENV, windowsHide: true, timeout: 20000 });
-    if (r.status === 0) { BASH = c; break; }
-  }
+  if (BASH === undefined) BASH = scanBash({ script: SHIM }).found || null;
   return BASH;
 }
 
@@ -81,7 +155,7 @@ function resolveBash() {
 // shim's stderr. Deny by default: a shim that did not run refuses too.
 function runShim(top, args) {
   const bash = resolveBash();
-  if (!bash) throw new PolicyRefusal(`policy: refused · ${MIRROR_REL}:0 · no bash can see ${SHIM}: GOV_BASH, each bash on PATH in order, Git for Windows' two and the bare name were each run; export GOV_BASH=<path> naming one that can`);
+  if (!bash) throw new PolicyRefusal(`policy: refused · ${MIRROR_REL}:0 · no bash can see ${SHIM}: GOV_BASH, Git's own bin/bash.exe and each bash on PATH were each run; export GOV_BASH=<path> naming one that can`);
   const r = spawnSync(bash, [SHIM, ...args], { cwd: top, env: ENV, encoding: "utf8", windowsHide: true });
   if (r.status === 0) return r.stdout;
   const err = (r.stderr || "").trim();
@@ -95,8 +169,10 @@ function readLandedRevision(top) {
 }
 
 // -> { doc, policyBlob, catalogueBlob, legacyStale } at the landed revision L: the parsed mirror or
-// null (ABSENT), the two blob ids, null where absent, and whether any `legacy_blobs` entry, or its
-// absence, differs from L.
+// null (ABSENT), the two blob ids, null where absent, and whether any input of the expected list,
+// each name of MIRROR_KIT_INPUTS by the kit's place and then each path of MIRROR_LEGACY_INPUTS, has
+// a recorded id differing from L, an input the map does not record differing from every id, or the
+// map is absent. A key the map records beyond that list is never read.
 function readMirrorAt(top, landed, kitRel) {
   const m = runGit(top, ["cat-file", "blob", `${landed}:${MIRROR_REL}`]);
   let doc = null;
@@ -108,14 +184,17 @@ function readMirrorAt(top, landed, kitRel) {
     }
   }
   if (!doc || typeof doc !== "object" || !doc.keys || typeof doc.keys !== "object") doc = null;
-  const legacy = doc && doc.legacy_blobs && typeof doc.legacy_blobs === "object" ? Object.keys(doc.legacy_blobs) : [];
+  const kit = kitRel ? kitRel + "/" : "";
+  const recorded = doc && doc.legacy_blobs && typeof doc.legacy_blobs === "object" ? doc.legacy_blobs : null;
+  const legacy = [...MIRROR_KIT_INPUTS.map((n) => kit + n), ...MIRROR_LEGACY_INPUTS];
   // One call for every id: `rev-parse` stops at the first absent path, `--batch-check` says `missing`.
   const ids = runGit(top, ["cat-file", "--batch-check"],
-    [POLICY_REL, `${kitRel ? kitRel + "/" : ""}catalogue.toml`, ...legacy].map((p) => `${landed}:${p}\n`).join(""));
+    [POLICY_REL, `${kit}catalogue.toml`, ...legacy].map((p) => `${landed}:${p}\n`).join(""));
   const [policyBlob, catalogueBlob, ...legacyIds] = (ids.stdout || "").split("\n")
     .map((ln) => (/^[0-9a-f]{40,64} blob /.test(ln) ? ln.split(" ")[0] : null));
-  const legacyStale = !!doc && (!doc.legacy_blobs || typeof doc.legacy_blobs !== "object"
-    || legacy.some((p, i) => doc.legacy_blobs[p] !== (legacyIds[i] || null)));
+  // An input the map does not record is `undefined`, which differs from every id, null included.
+  const legacyStale = !!doc && (!recorded || legacy.some((p, i) =>
+    (Object.prototype.hasOwnProperty.call(recorded, p) ? recorded[p] : undefined) !== (legacyIds[i] || null)));
   return { doc, policyBlob: policyBlob || null, catalogueBlob: catalogueBlob || null, legacyStale };
 }
 
@@ -185,6 +264,8 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { readPolicy, PolicyRefusal, readLandedRevision };
+// POLICY_REL is exported for the hooks kit's write gate, whose policy-file arm denies a tool write to
+// this path and names the loop kit's policy_edit.py as the door (TOOL-dDeclaredLoop-2 S10).
+module.exports = { readPolicy, PolicyRefusal, readLandedRevision, POLICY_REL };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

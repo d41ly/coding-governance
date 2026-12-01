@@ -240,6 +240,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
 # table. A shell consumer runs it with the python it already resolved, so the receipt rung is
@@ -518,16 +536,15 @@ scan_exit_sites() { # file... -> one TAB-separated row per shell exit
 }
 
 # The exits that run BEFORE the trap exists, named by their TEXT: this unit's own insertions moved
-# their line numbers, and a text that matches twice is a second exit nobody exempted. The sixth is
-# the REVIEW_ROUNDS ceiling refusal main added before the install, found by this enumeration at the
-# second origin/main reconcile (2026-09-16). `read_bound_key`'s refusal (`exit 2 ;;`) left this list
+# their line numbers, and a text that matches twice is a second exit nobody exempted. A sixth, the
+# conf-load round-bound refusal, left this list with TOOL-dDeclaredLoop-21, which retired it into the
+# loop kit's review bounds. `read_bound_key`'s refusal (`exit 2 ;;`) left this list
 # at the aWokenSentinel reconcile (2026-09-21): that build moved the function into the library, where
 # its two exits carry the marker and no exemption reaches.
 EXEMPT_EXITS='exit 2
 ROOT="$(GIT rev-parse --show-toplevel 2>/dev/null)" || { echo "unattended: not a GIT repo"; exit 2; }
 cd "$ROOT" || exit 2
-echo "unattended: project-specific value from there and restates none of them."; exit 2; }
-[ "$REVIEW_ROUNDS" -lt "$RUNAWAY_CEILING" ] || { echo "unattended: REFUSING - REVIEW_ROUNDS is $REVIEW_ROUNDS, at or above the runaway ceiling of $RUNAWAY_CEILING, so the ceiling would fire first and the declared bound could never be reached." >&2; exit 2; }'
+echo "unattended: project-specific value from there and restates none of them."; exit 2; }'
 
 check_exit_rows() { # label · driver · library -> UNMARKED (unexempted unmarked rows), EXEMPTED count
   local label="$1" drv="$2" lib="$3" install rowf row f ln mk tx ex cnt

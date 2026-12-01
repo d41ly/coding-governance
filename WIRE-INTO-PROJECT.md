@@ -128,7 +128,8 @@ so these are the answers `intake` will ask for, and the kits whose blocks the ch
   state still matches the tree — stale claims, closed specs with no product commit, hand-kept
   inventories disagreeing with what they describe. Stdlib and git, seconds, no agents. Drop it if the
   project keeps no in-repo records for an audit to compare reality against.
-- **Retrieval over that tree** (`memory-recall/` kit, requires the memory tree): ask the decision
+- **Retrieval over that tree** (`memory-recall/` kit, requires the memory tree and the playbook kit,
+  whose tag index holds its rows, so `<prefix>/playbook/` sits beside it): ask the decision
   corpus a question and get the records that answer it, ranked. Offline, stdlib, writes nothing in
   the worktree.
 - **One canonical instruction file** (the `playbook-render` kit's `entry-files` scope): agents do not
@@ -370,12 +371,11 @@ migrates your corpus, so it takes a spec, a signed record and one switch-over co
    `python <kit>/gen_build_index.py --check` refuses one, and reword any file outside `<MEMORY_ROOT>`
    that names a deleted archive, which a dead-path gate reads from git history. Then set
    `BACKLOG_MODE="builds"` and the `ASK_CUTOFF` the writer prints, add the `BACKLOG.md` attribute
-   from §3 step 4, and run `python <kit>/gen_build_index.py --write`. Two conf values measured on the
-   shards go stale in the same commit, and the hygiene gate reds on each: re-derive
-   `SEVERITY_UNLABELLED_PIN` and `LIVE_ROW_PIN`, if you declared them, with
-   `python <kit>/row_grammar.py --emit-pin` over the rendered views, which count 0; and delete any
-   `curation-debt.txt` row naming a backlog shard, because the view leaves the size checks and the
-   row then hides nothing. Add a gate leg of your own running `python <kit>/merge-rows.py --check`;
+   from §3 step 4, and run `python <kit>/gen_build_index.py --write`. Delete any
+   `curation-debt.txt` row naming a backlog shard in the same commit, because the view leaves the
+   size checks and the row then hides nothing, and the hygiene gate reds on it. The shards' live and
+   unranked rows are counted as the `live-rows` and `severity-unlabelled` populations, registered
+   unseeded, so nothing measured on the shards needs re-deriving. Add a gate leg of your own running `python <kit>/merge-rows.py --check`;
    this repo calls it `row-driver view refusal`, and no kit ships it. Commit when both `--check` runs
    and the hygiene gate exit 0.
 5. **Tell stragglers what to do.** The recipe a pre-switch branch follows is what
@@ -413,9 +413,10 @@ repo measured those for its three known adopters in section 10 of
 
 **An untouched tree with records reds on the first run, and that is the design.** Hygiene check 21
 requires every file under `<MEMORY_ROOT>/builds/*/{build,prompts,reviews}/` to name, in its own head,
-the spec ids it is evidence about. Branch 1 names every record carrying no such line. No value of
-`RECORD_UNBOUND_PIN` makes that green: the pin bounds the deliberate `none` escape, and a record
-nobody has annotated is a different state from one someone declared unbindable.
+the spec ids it is evidence about. Branch 1 names every record carrying no such line. No row of
+`<MEMORY_ROOT>/project/unbound-records.txt` makes that green: the population keys the deliberate
+`none` escape, and a record nobody has annotated is a different state from one someone declared
+unbindable.
 
 This section applies to an EXISTING adopter as much as a new one — `adopt-memory-tree.sh` exits early
 on an already-adopted tree, so a rule added after your adoption reaches you here and nowhere else.
@@ -425,20 +426,20 @@ on an already-adopted tree, so a rule added after your adoption reaches you here
 2. **One mechanical pass.** Give each `**Serves:** none — <why>`. This needs no judgement about what
    any document was about, which is what makes it mechanical rather than a retrofit, and it is not a
    cutoff: nothing is exempted by date and every record stays visible and countable.
-3. **Then measure.** Set `RECORD_UNBOUND_PIN` to the GRADED count check 21 prints on every run,
-   `graded <g> of N <n>`: the `none` records `RECORD_SERVES_CUTOFF` and `legacy-files.txt` leave,
-   which is `N` when you declare neither. Measured against YOUR corpus — a number copied from
-   another repo is either vacuous or permanently red, and a pin above the graded count is slack,
-   which check 21 reds.
+3. **Then seed.** `python <kit>/legacy_ledger.py seed --population unbound-records` writes one row
+   per GRADED record check 21 counts on every run, `grades <g> of N <n>`: the `none` records
+   `RECORD_SERVES_CUTOFF` and `legacy-files.txt` leave, which is all `N` when you declare neither.
+   Seeded from YOUR corpus — rows copied from another repo are either vacuous or permanently red,
+   and a row no graded record matches is stale, which check 21 reds.
 4. **Drain it.** As you bind records for real, replace `none` with
    `**Serves:** <kind> <id> [<id>…]`, `<kind>` from the closed list in `<MEMORY_ROOT>/HYGIENE.md`,
    "Record bindings".
-   The pin is shrink-only, so the ratchet points down from wherever you started.
+   The population is shrink-only, so each record you bind takes its row with it.
 
 Worked example, measured on this repo at kit 2.19: 78 records, of which 72 bound and 6 carry `none`
 with a reason — a build that predates the spec-format ratchet and holds no spec at all, two design
 passes their READMEs grade as rejected or preceding, two commissioning censuses, and one build's own
-design-pass record. That six is the pin, and it falls when those builds gain specs a record can name.
+design-pass record. Those six were the rows, and each leaves when its build gains a spec it can name.
 
 Renaming records so the FILENAME also names its spec is optional and separate. This repo did it; the
 grammar does not change to allow it, because the ordinal is redefined rather than widened. If you do
@@ -489,11 +490,19 @@ them on request.
    root is graded before anything is walked, and a dry run is how you find out that your roots are
    narrower — or wider — than you assumed.
 
+7. **The owner cleanup is off until its keys are declared.** Copy the block "the owner's leftovers"
+   of `<prefix>/process-monitor/process-monitor.template.conf` into the conf, which states each key and
+   its value set, and re-run step 3: it reads them through their one reader and refuses a value it
+   cannot read. Without the block, step 3 prints one line saying the cleanup is undeclared and stays
+   green. The kit README's "The owner cleanup" says what it ends, and "Taking it out" how to remove the kit.
+   The leak shapes the cleanup is measured against are gov's own gate and do not ship.
+
 **Read the kit README's "What this kit does NOT check" before you trust a clean report.** The
-limitation that costs most: a process whose command line names no declared root AND whose ancestry
-has died is unattributable, and the report names that count rather than passing over it. A tree
-launched by a relative path falls into it the moment its parent exits — which is why a launcher
-worth monitoring invokes its program by absolute path.
+limitation that costs most: a process whose command line names no declared root, whose ancestry has
+died, AND which carries no owner evidence, a session's or a launcher's names in what it inherited, is
+unattributable, and the report names that count rather than passing over it. With owner evidence the
+owner cleanup reaches it. A tree launched by a relative path with no owner evidence falls into it the
+moment its parent exits — which is why a launcher worth monitoring invokes its program by absolute path.
 
 ### 3a — Migrating an existing repo off the sharded session ledger (BREAKING)
 
@@ -557,7 +566,7 @@ or self-prune rule from your kickoff manifest (§4) and from the charter you ren
    project's inventories — this is the real work; follow `<kit>/INVENTORY-DERIVATION.md`
    (prefer registry imports; fail-closed helpers; full extension sets; POSIX keys).
 4. `<kit>/adopt-codebase-map.sh --scaffold` — scaffolds the map tree, seeds the shrink-only
-   baseline from live inventories AND the shrink-only `affordance-exempt.toml` from existing
+   baseline from live inventories AND the shrink-only `affordance-exempt.txt` from existing
    dossiers (so the graced `## Reuse affordance` check never retro-reds the fleet), installs the
    gate at GATE_FILE and runs it once (green on a fresh seed, by construction). `MAP_PY` overrides
    the launcher; unset, the kit RUNS each candidate (`python3`, `python`, `py`) and takes the first
@@ -569,7 +578,7 @@ or self-prune rule from your kickoff manifest (§4) and from the charter you ren
    wire through; list any layer with no symbol extractor in `.codebase-map.conf` `RECALL_DARK_LAYERS`
    so the lookup flags the gap instead of a falsely-confident "no seam fits".
    **DoD (at review):** run `python <kit>/map_diff.py <base>..<head> --drop-affordance-exempt`
-   — touching a graced feature's files drops its `affordance-exempt.toml` grace mechanically, so the
+   — touching a graced feature's files drops its `affordance-exempt.txt` grace mechanically, so the
    gate then demands its `## Reuse affordance` block (no human remembering).
    To converge the active surface up front, `python <kit>/gen_map.py --seed-affordances --top
    <N>` lists the N highest-fan-in seams no dossier yet declares as the backfill worklist.
@@ -598,7 +607,9 @@ memory-tree owns that file, which is why §0 makes this decision depend on §3.
 1. Copy the kit dir in **as `<prefix>/memory-recall/`**. The kit dir's NAME is load-bearing; the prefix
    is not — `adopt-memory-recall.sh` derives its own with `git rev-parse --show-prefix` and
    `check-wiring.sh` probes both spellings — but every kit here goes under the one `<prefix>/`, and
-   the id grammar this kit reads ships in memory-tree's `id_grammar.py`, so install memory-tree first:
+   the id grammar this kit reads ships in memory-tree's `id_grammar.py`, so install memory-tree first,
+   and its rows live in the playbook kit's tag index, so `<prefix>/playbook/` sits beside it too (without
+   it `query.py` exits 2 with one line naming that kit):
    `cp -r <gov>/<prefix>/memory-recall <project>/<prefix>/memory-recall`.
 
    **Then delete the three GOV-ONLY files that copy brings with it.** `kit.toml` withholds them from
@@ -722,10 +733,13 @@ a tree whose receipt predates it, printing `default-gained`.
    and `.claude/roles.json`, the role index the hooks kit's write gate and spawn guard arm on. Your
    own definitions under `.claude/agents/` are never touched. `--check` grades all three and runs
    as the `roles render wiring` leg.
-2. **The house overlays are yours.** The ten files under `<prefix>/roles/house/` are seeded once and
-   never rewritten by an update. Put your project's rules for a role there; the base files under
-   `agents/` are the kit's and are overwritten. Re-run `--scaffold` after editing one, or the leg
-   reds.
+2. **A role's project rules are overlay units.** Put your project's rules for a role in your overlay,
+   `.governance/instructions.toml`, as a level-5 unit selecting `role.<role>`, written through the
+   overlay's door (`instructions_edit.py add --manifest overlay`); the base files under `agents/` are
+   the kit's and are overwritten. The render reads the overlay at `HEAD`, so commit the unit, then
+   re-run `--scaffold`, or the leg reds. The house text files the kit once seeded under
+   `<prefix>/roles/house/` are moved into units by the upgrade step
+   `roles/house-overlays-to-instructions`; only `house/policy.toml`, the effort policy, is seeded.
 3. **Restart before spawning.** A Claude Code session reads its agent registry when it starts, so
    a session that ran the install or the update cannot spawn a newly rendered agent type. Start a
    new session first.
@@ -744,6 +758,28 @@ no role index, and exits 3, which the kit declares as its `no-governing-doc` out
 or point `CHARTER` at the one you have, then re-run `--scaffold`.
 `check-wiring.sh` reports an install left unrendered as `UNWIRED  roles`, with `--scaffold` as the
 remedy, and names the doc and the `CHARTER` key first when that is the cause.
+
+<!-- govkit:entry loop -->
+## 3j — The loop kit (default)
+
+The loop definition, `<prefix>/loop/loop.toml`: the steps, items, transitions, phases and workflow
+orders a build moves through, and the commands that read it, among them the position engine
+`position.py`, the transition tables' `loop_table.py` and the parent route's `loop_parents.py`.
+`help/loop.md` is its page. It is in the default selection because the roles kit requires it: the
+roles kit's catalogue checker and its adopter read each workflow's order from this definition, so a
+selection holding `roles` and not `loop` is refused. `govkit apply` installs it, and `govkit update
+--write` installs it into a tree whose receipt predates it, printing `default-gained`.
+
+1. **What the install runs.** The kit renders nothing and seeds nothing, so its adopter has one verb:
+   `bash <prefix>/loop/adopt-loop.sh --check` runs `loop_lib.py --check` beside it through the
+   resolved python. It exits 0 where the definition reads, 1 where the reader refused it, naming the
+   row on its own line, and 2 on a wrong invocation or no python. `govkit apply` and
+   `govkit update --write` run it at install and update, and it is the kit's whole adoption.
+2. **Its legs.** The descriptor's `loop definition` and `loop transition tables` legs ship with it,
+   so your bar reads the definition and its tables on every run.
+3. **Without it.** The roles adopter's `--check` exits non-zero naming
+   `no loop kit places the workflows`, and the `/build` Skill cannot order its workflows. Put the kit
+   back with `govkit update --write`.
 
 <!-- govkit:entry branch-reconcile -->
 ## 3h — Adopt the branch-reconcile kit (optional)
@@ -976,7 +1012,7 @@ adopter who unwires one keeps it unwired, and `check-wiring.sh` reports it. A de
 
 | Kit | Hook | Event | Matcher |
 |---|---|---|---|
-| `agent-cap` | `agent-cap.js` | PreToolUse | `Workflow\|Agent` |
+| `roles` | `spawn-guard.js` | PreToolUse | `Workflow\|Agent` |
 | `agent-cap` | `scratch-guard.js` | PreToolUse | `Bash\|PowerShell\|Edit\|Write\|MultiEdit\|NotebookEdit` |
 | `agent-cap` | `scratch-guard.js` | SubagentStart | `*` |
 | `review-harness` | `spec-audit-optin.js` | PreToolUse | `Workflow` |
@@ -988,23 +1024,24 @@ An opt-in hook the target declined, as memory-recall's `recall-opened.js`, lands
 is reported `not wired`, never refused. The manual steps below are for a project wiring by hand.
 
 **Concurrency guard (recommended for ANY project that fans out `Workflow` agents — the charter's `[bound]`):**
-- Copy `<prefix>/hooks/agent-cap.js` (+ its `.test.sh` sibling) into the project **under the same kit
-  prefix as your other kits** — `<project>/<prefix>/hooks/`. **NOT `<project>/.claude/hooks/`**, which this runbook prescribed until
-  TOOL-dRetiredFork-14/21 withdrew that destination: the wiring check now expects the hook beside
-  the kit that ships it and reports a `.claude/` copy as a legacy one.
+- The guard is the roles kit's `<prefix>/roles/spawn-guard.js` (TOOL-dBoundRoles-25), which reads the hooks kit's
+  `<prefix>/hooks/scratch-guard.js`: copy both kits into the project **under the same kit prefix as your other
+  kits**. **NOT `<project>/.claude/hooks/`**, which this runbook prescribed until TOOL-dRetiredFork-14/21 withdrew
+  that destination. A tree still wiring the retired hooks kit file moves through the upgrade step
+  `agent-cap/spawn-guard-to-roles-pack`, which wires the pack before it unwires the old command.
 - Wire the `PreToolUse` hook into `.claude/settings.json` idempotently (from the project root):
   ```bash
   python <gov>/<prefix>/settings-merge.py    # merges/creates .claude/settings.json; re-run = no-op; `--check` verifies; backs up to settings.json.bak on change
   ```
-  It inserts the block below (a hand-merge works too):
+  With no `--fragment` it wires the roles kit's `spawn-guard.fragment.json`, inserting the block below (a hand-merge works too):
   ```json
   "PreToolUse": [ { "matcher": "Workflow|Agent", "hooks": [ { "type": "command",
-    "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/agent-cap.js\"" } ] } ]
+    "command": "node \"${CLAUDE_PROJECT_DIR}/<prefix>/roles/spawn-guard.js\"" } ] } ]
   ```
   The matcher is a LIST OF EXACT STRINGS separated by `|`, in ONE group — not a regular expression,
   and not two blocks. `Workflow` is a harness call and `Agent` the direct-spawn modality; the hook
   judges both calls and reads no script since TOOL-dFairHearing-16. `<prefix>/check-wiring.sh` asserts
-  this matcher VALUE, not merely that the file mentions `agent-cap.js`: a group left at `Workflow`
+  this matcher VALUE, not merely that the file mentions `spawn-guard.js`: a group left at `Workflow`
   alone contains the string and used to report ok.
   The review protocol's TWO rules have two enforcers since TOOL-dGroundRules-10. How
   many agents run AT ONCE is the policy key `runtime.agents-in-flight`: the policy kit renders it into
@@ -1012,7 +1049,7 @@ is reported `not wired`, never refused. The manual steps below are for a project
   settings --write`, which every landing re-runs), the harness enforces them, and the hook refuses
   any call whose checkout's settings are absent or above the landed limit. Run that render once at
   install, after the policy kit, or the hook refuses every spawn. A review's verify stage spawning
-  at most the hook's `MAX_VERIFIERS` agents TOTAL is the review kit's `check-verifier-fanout.js`,
+  at most `MAX_VERIFIERS` agents TOTAL, the constant in the review kit's `script-views.js`, is its `check-verifier-fanout.js`,
   run over every committed harness by the merge bar's `verifier fan-out` gate (TOOL-dFairHearing-16). A `FANOUT_CAP` line in `.agent-cap.conf` lowers the limit through the policy reader and
   never raises it; the hook reads no conf and no environment variable. A wide fan-out trips the
   server rate
@@ -1022,7 +1059,7 @@ is reported `not wired`, never refused. The manual steps below are for a project
 - Copy the kit dir in as `<project>/<prefix>/workflows/` for a ready consolidated review harness
   (`tier2-review.js`): five finder lenses, then at most five BATCHED verifiers, then one synthesis
   pass — 7–11 agents over the whole run, all within the verify-stage bound
-  `<prefix>/hooks/agent-cap.js` resolves and the agent limit the policy kit renders.
+  `<prefix>/workflows/script-views.js` resolves and the agent limit the policy kit renders.
 - Then run `bash <project>/<prefix>/workflows/check-protocol-parity.test.sh --render` once. The kit
   ships the unattended build harness as `unattended-build.template.js`, and this writes
   `unattended-build.js` beside it with your install paths filled in, and the protocol copy with it.
@@ -1031,7 +1068,7 @@ is reported `not wired`, never refused. The manual steps below are for a project
   the harness out loud, by name, and still renders the protocol; export `MEMORY_TREE_DIR=<dir>` if
   yours lives elsewhere, and an override naming nothing tracked is refused.
 - Verify all five workflow legs, not two — the dogfood bar runs every one of these:
-  `bash <project>/.claude/hooks/agent-cap.test.sh` · `bash <project>/<prefix>/workflows/check-protocol-parity.test.sh` ·
+  `bash <project>/<prefix>/roles/spawn-guard.test.sh` · `bash <project>/<prefix>/workflows/check-protocol-parity.test.sh` ·
   `bash <project>/<prefix>/workflows/check-verifier-fanout.sh` · `bash <project>/<prefix>/workflows/check-review-join.sh` ·
   `node <project>/<prefix>/workflows/check-workflow-syntax.js` — each → exit 0.
 
@@ -1082,6 +1119,18 @@ which is re-read from the descriptor on every run anyway.
 checkout itself; an existing `install.json` without `--re-adopt`; and a target index that differs
 from HEAD. That last one is the INDEX only — an unstaged edit in your own worktree does not block,
 because `adopt` reads identities out of the index and writes nothing you could lose.
+
+**The receipt's `attestations` key says which kits gov's own self-tests proved.** Every receipt
+`apply`, `update --write` and `adopt --write` writes carries a top-level `attestations` list, one
+entry per kit, each with a `digest` over the sorted `(source, gov_oid)` pairs of the kit's shipped
+files and of every kit it requires, the `gov_commit` it was taken at, those `sources`, and the `legs`
+that proved it.
+The evidence for `attestations` is gov's own: a kit enters it only when each of its `kit` self-test
+legs passed first time on a clean gov tree, under the leg's current manifest row, and at a commit
+holding the same blob for every one of those sources. `apply` and `update` print
+`attestations: <n> kit(s) attested at <sha8>`. An `update --to` other than gov's HEAD writes
+`"attestations": []`. **A missing, empty or unmatched `attestations` key changes nothing in your bar**:
+every leg runs as before, `check-receipt.py` reads `files` alone, and `install.sums` is unchanged.
 
 ### One thing `apply` will refuse to hand you
 
@@ -1362,10 +1411,11 @@ it.
 ├── <prefix>/manifest-check.sh # ratchet gate — engine-identical copy (overwrite wholesale on kit updates)
 ├── .gitattributes               # EOL rules — the checker (+ the memory tree if §3 adopted)
 ├── .claude/settings.json        # the hooks a default install wires (§5's table), by settings-merge
-├── <prefix>/hooks/              # agent-cap.js, scratch-guard.js + their two fragments (hooks kit, default)
+├── <prefix>/hooks/              # scratch-guard.js, format-guard.js + their fragments (hooks kit, default)
 ├── <prefix>/settings-merge.py   # the one writer of .claude/settings.json (default)
 ├── <prefix>/check-wiring.sh     # reports an unwired hook or an UNARMED ROUTED_PATHS (default)
-├── <prefix>/roles/              # the role catalogue + its adopter; house/ overlays are yours (default)
+├── <prefix>/roles/              # the role catalogue + its adopter; house/policy.toml is yours (default)
+├── <prefix>/loop/               # the loop definition, its readers and its gates (default)
 ├── .claude/agents/<role>.md     # one rendered agent type per agent role (roles kit, §3g)
 ├── .claude/roles.json           # the role index the write gate and spawn guard arm on (roles kit)
 ├── .claude/skills/build/SKILL.md  # the rendered /build Skill (roles kit)
@@ -1377,7 +1427,7 @@ it.
 
 - Codebase-map (only if §3b adopted): the `codebase-map` kit dir at whatever prefix you chose +
   project-owned `<kit>/map_extractors.py` · `.codebase-map.conf` at the ROOT · the gate at GATE_FILE ·
-  `<MAP_ROOT>/` (FOUNDATION.md, baseline.toml, affordance-exempt.toml, features/, generated/).
+  `<MAP_ROOT>/` (FOUNDATION.md, baseline.txt, affordance-exempt.txt, features/, generated/).
 - Memory-recall (only if §3c adopted): `memory-recall/` kit dir + the generated
   `.claude/skills/memory-recall/SKILL.md` (+ the kit's own `recall-opened.js`, `<prefix>/settings-merge.py`
   and the settings block only if the step-4 opt-in was taken). The index and query log live under the
@@ -2126,7 +2176,7 @@ exports it cannot hide an encoding dependency.
 
 ### The hooks ship ONE copy each — migrating a tree that has two
 
-Before `TOOL-dRetiredFork-14`, `agent-cap.js` and `scratch-guard.js` installed to both
+Before `TOOL-dRetiredFork-14`, the agent limit hook and `scratch-guard.js` installed to both
 `{prefix}/hooks/` and `.claude/hooks/`, and the wired command named the second. Only the first ships
 now. A tree adopted before that change has two copies and a command pointing at the one that is no
 longer maintained.
@@ -2154,7 +2204,7 @@ a `{kit}` token and both the writer and the checker expand it against the fragme
   `<kit>/map_extractors.py` or `.codebase-map.conf`.
   When an overwrite first introduces the graced `## Reuse affordance` check, run
   `python <kit>/gen_map.py --seed-affordance-baseline` ONCE (or re-run the adopter) and
-  commit `<MAP_ROOT>/affordance-exempt.toml` in the same landing — that seed graces the existing
+  commit `<MAP_ROOT>/affordance-exempt.txt` in the same landing — that seed graces the existing
   dossiers so the new check does not retro-red them (it is a no-op once the file is present).
   Any overwrite that moves `KIT_CODEBASE_MAP_VERSION` also owes one `python <kit>/gen_map.py
   --write` in the same landing: the version rides `inventories.json`, `MAP.md` and `symbols.json`

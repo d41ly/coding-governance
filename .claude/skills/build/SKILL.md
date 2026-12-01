@@ -2,14 +2,14 @@
 name: build
 description: Drive an ATTENDED code build through the harness pipeline an unattended run uses - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - with every agent spawned as its rendered role. Use after /session-kickoff's READY card and the owner's go, for a build that writes product code. Do NOT use for a run that merges and pushes with no owner turn, which is /unattended, or for a change that writes no product code.
 ---
-<!-- gov:kit roles@1.21 -->
+<!-- gov:kit roles@1.27 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Attended builds
 
 This Skill is a ROUTER. The procedure is `memory/guides/BUILD-METHOD.md`: read it WHOLE
 before stage 3, and it wins any difference. The stages below are the workflows of
-`tools/roles/workflows.toml`, in its stage order. Every `handoff.py` here is
+`tools/roles/workflows.toml`, in the order the loop kit's definition, `loop.toml`, gives them. Every `handoff.py` here is
 `python tools/roles/handoff.py`, and every `unattended.sh` is `bash tools/unattended/unattended.sh`.
 
 ## Before stage 3
@@ -22,14 +22,21 @@ before stage 3, and it wins any difference. The stages below are the workflows o
   hand-out's `nextAction` orders them. Merge and push each wait for the owner's explicit ask.
 - A fork goes to the owner through `AskUserQuestion`, never to a park: no mandate delegates it (M3).
 - You write no freeform agent prompt. A direct spawn is an `Agent` call whose `subagent_type` is the
-  role, whose `prompt` is the output of this line, unchanged, and whose `description` is the name
-  the line prints on stderr after `handoff: description — `; the spawn guard refuses any other:
-  `python tools/roles/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --part task`
-  That `Agent` call also carries `effort`: its role's value in the JSON
+  role rendered, whose `prompt` is the render's output, unchanged, and whose `description` is the name
+  the render prints on stderr after `handoff: description — `; the spawn guard refuses any other.
+  While `prompts.author` is `prompt-writer`, its default, a direct spawn is the prompt writer's three
+  calls: render the prompt writer with `--for`, spawn it, render the role with `--framed-by` and spawn that:
+  `python tools/roles/handoff.py render --role gov-prompt-writer --for <role> --build <slug> --unit <id> --input question=<your details> --input <key>=<value> --part task`
+  `python tools/roles/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part task`
+  The second render reads the prompt writer's return from its transcript, so you retype none of it.
+  Under `requesting-worker-rendered` the second line alone, with no `--framed-by`, is the spawn.
+  Each `Agent` call also carries `effort`: its role's value in the JSON
   `handoff.py role-efforts --model <id>` prints, on every direct spawn and for any model.
   Every harness call carries `roles`, the JSON `handoff.py harness-args <harness>` prints, and
   `efforts`, the JSON `handoff.py stage-efforts <workflow> --model <id>` prints for the workflow that
-  call runs. `<id>` is the model in use: the session's own model id, exactly as the session's
+  call runs. The build and review harness calls also carry `retries`, the integer
+  `policy.py get roles.retries` prints, beside `efforts`.
+  `<id>` is the model in use: the session's own model id, exactly as the session's
   environment states it, read again at each call. The roles kit's README states the limits.
 - Every agent the session dispatches or receives is reported by pasting, unchanged, what
   `handoff.py agents --handoff <path>` prints for a direct spawn, or `handoff.py agents --run <run-id>`
@@ -39,7 +46,15 @@ before stage 3, and it wins any difference. The stages below are the workflows o
 
 ## Stage 1 — orient
 
-`/session-kickoff` ran it; nothing runs here.
+`/session-kickoff` ran it. When you spawned the orientation scout, `gov-orienter`, from a rendered work order to
+place a request and it returned `outcome: placed`, write its return unchanged to the request's return file, `<file>`, then record it,
+bound to the scout's agent id its call returned, so a file that is not the scout's own last text is refused:
+`python tools/loop/placement.py place --request <content key> --return <file> --agent <agent id>`, then check it:
+`python tools/loop/placement.py check --request <content key>`.
+Act only on a check that passes. A return reading `outcome: refused` goes through
+`handoff.py route-refusal --return <file>`, which prints the route of the actor it names. The scout is spawned again
+from its work order only on a `self` route, a malformed return or a refusal of either command, never replaced by a
+placement of your own.
 
 ## Stage 2 — reuse
 
@@ -53,7 +68,8 @@ Read `unattended.sh --plan <slug> --paths`, then call `tools/workflows/unattende
 (`memory/guides/UNATTENDED-VERBS.md`), with these differences: `mode: 'attended'`; every
 `units[]` entry carries its `planState` and `rev` from that read; no `runStateExists`; `base` is the
 READY line's; `roles` from `handoff.py harness-args unattended-build`; `efforts` from
-`handoff.py stage-efforts spec-write --model <id>`; `specAudit` only where the build
+`handoff.py stage-efforts spec-write --model <id>`;
+beside `efforts`, `retries` from `policy.py get roles.retries`; `specAudit` only where the build
 README declares `spec-audit:`; `disposal` beside it, the value on that read's
 `spec-disposal:` line, omitted on `absent`. Act on its `nextAction`.
 
@@ -70,8 +86,11 @@ Until `--plan --paths` prints `next: none - every tracked spec is terminal`, for
 2. append a `## route` naming the unit, as the brief skeleton's route lines say, through the kickoff
    check script's `--card --append`;
 3. call the hand-out's `dispatch.scriptPath` with `dispatch.args` plus `unitId`, `specPath`,
-   `briefPath`, `roles` from `handoff.py harness-args unattended-unit` and `efforts` from
-   `handoff.py stage-efforts build --model <id>`, on every dispatch;
+   `briefPath`, `roles` from `handoff.py harness-args unattended-unit`, `efforts` from
+   `handoff.py stage-efforts build --model <id>`,
+   and `facts` from `handoff.py facts --build <slug>
+   --unit <id> --input prompt=<briefPath> --input spec=<specPath>`, cut just before the call, on every
+   dispatch;
 4. act on the return's `nextAction`, where it carries one, before the next dispatch;
 5. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
    and no `## The prompt`, its Goal the builder's `why` verbatim and its other four sub-heads copied
@@ -82,8 +101,9 @@ Until `--plan --paths` prints `next: none - every tracked spec is terminal`, for
 ## Stage 6 — closing-review
 
 Call `tools/workflows/tier2-review.js` as M8 composes it, adding `roles` from
-`handoff.py harness-args tier2-review` and `efforts` from
-`handoff.py stage-efforts closing-review --model <id>`. Each blocker's fix is a pass of the unit it lands in: write
+`handoff.py harness-args tier2-review`, `efforts` from
+`handoff.py stage-efforts closing-review --model <id>`,
+and beside `efforts`, `retries` from `policy.py get roles.retries`. Each blocker's fix is a pass of the unit it lands in: write
 the finding into a fix record under `prompts/`, set that unit back to INPROGRESS by the same
 status-only edit, and dispatch it with that record as `briefPath`. Then re-review the fix (M8).
 

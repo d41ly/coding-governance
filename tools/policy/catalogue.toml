@@ -8,6 +8,11 @@
 #
 # A row with no `summary` or no `usage` is named on `unsummarised-keys.txt`, a shrink-only list:
 # write both fields on a row, then drain it with `python <this kit>/policy.py lists --write`.
+#
+# A policy namespace, the first segment of a dotted key name, declares its purpose in one
+# [[namespace]] row, `name` and `purpose`, after the last [[key]] row (KICK-dKeptSession-16). A
+# namespace with no row is held on `unpurposed-namespaces.txt`, a shrink-only list awaiting review,
+# and a new namespace that declares no purpose is refused: give it a row, then `lists --write`.
 
 [[key]]
 name = "preset"
@@ -71,6 +76,8 @@ owner = "dDeclaredLoop"
 name = "attendance"
 allowed = ["unattended", "announce", "confirm-steps", "confirm-acts"]
 default = "unattended"
+summary = "Whether the owner attends a run: the breakpoints placed for them and the questions asked live."
+usage = 'attendance = "confirm-steps"'
 owner = "dKeptSession"
 
 [[key]]
@@ -109,6 +116,8 @@ owner = "dDeclaredLoop"
 name = "hooks.bypass"
 allowed = ["allowed", "refused"]
 default = "allowed"
+summary = "Whether a hook bypass is only recorded or also refused. Under both values each one is recorded as a decision=bypass line in the git common dir's runlog/pushes.log: a landing the pre-push hook never allowed, which the lander reports landed UNGATED, and a pushed pass commit with no Commit-Checked: trailer, which the unattended commit check never saw. Under allowed the push proceeds and the pass-order leg lists such commits as a note. Under refused the pre-push hook refuses them, the pass-order leg reds on them, and the lander and the hook refuse every landing until verdict names an off-node backend, since a hook on the bypassing node cannot refuse its own bypass. Read at the default branch's tip by the hook, at the landed revision by the lander, and at the graded commit by the leg."
+usage = 'hooks.bypass = "refused"'
 owner = "dWitnessedBar"
 
 [[key]]
@@ -185,6 +194,8 @@ owner = "dKeptSession"
 name = "deps.messaging"
 allowed = { type = "enum", of = ["live-and-mailbox", "live-only", "mailbox-only"], registry = "a registered doorbell" }
 default = "live-and-mailbox"
+summary = "Which live channels a mail post rings once its message is written to the mailbox, read by the unattended driver's post, ack and answer: under live-and-mailbox and live-only each live channel the harness offers, none in this one until dWellOiledMachine's doorbell point, carrying only the message's mail ref and id; under mailbox-only none. The mailbox is written first under every value, live-only included."
+usage = 'deps.messaging = "mailbox-only"'
 owner = "dKeptSession"
 
 [[key]]
@@ -234,6 +245,8 @@ owner = "dPlacedRequest"
 name = "actions.free"
 allowed = ["read-only-probes", "item-reads-only", "recorded-anything"]
 default = "read-only-probes"
+summary = "What a tool call outside the item in flight may do: read-only probes, item reads only, or anything recorded."
+usage = 'actions.free = "item-reads-only"'
 owner = "dKeptSession"
 
 [[key]]
@@ -268,7 +281,7 @@ owner = "dBoundRoles"
 
 [[key]]
 name = "roles.retries"
-allowed = { type = "retry-count", min = 0 }
+allowed = { type = "retry-count", min = 0, max = 4 }
 default = 3
 owner = "dBoundRoles"
 direction = "raise-loosens"
@@ -307,24 +320,32 @@ owner = "dFurnishedOrders"
 name = "roles.effort.<role>"
 allowed = { type = "name", item = "[A-Za-z0-9][A-Za-z0-9_.-]*", registry = "the role efforts" }
 default = { derived = "`roles.effort.default`, then the role's declared effort" }
+summary = "The reasoning effort one role's agent runs at, the second step of the effort order: it beats roles.effort.default and the roles kit's house file, and loses only to a harness stage's own key. Unset, the level falls to roles.effort.default, the house file, then the role's declared effort."
+usage = 'roles.effort.gov-builder = "high"'
 owner = "dBoundRoles"
 
 [[key]]
 name = "roles.effort.<workflow>.<stage>"
 allowed = { type = "name", item = "[A-Za-z0-9][A-Za-z0-9_.-]*", registry = "the role efforts" }
 default = { derived = "`roles.effort.<role>` for the stage's role, then `roles.effort.default`, then that role's declared effort" }
+summary = "The reasoning effort one stage of a harness workflow runs at, the first step of the effort order: it beats the stage's role key, roles.effort.default and the roles kit's house file. Unset, the stage takes its role's level."
+usage = 'roles.effort.spec-review.skeptic = "medium"'
 owner = "dBoundRoles"
 
 [[key]]
 name = "roles.effort.default"
 allowed = { type = "name", item = "[A-Za-z0-9][A-Za-z0-9_.-]*", registry = "the role efforts" }
 default = { derived = "unset" }
+summary = "The reasoning effort every role agent runs at, the third step of the effort order: it beats the roles kit's house file and the role's declared effort, and loses to a role's or a stage's own key. Unset, the house file's levels apply, then each role's declared effort."
+usage = 'roles.effort.default = "medium"'
 owner = "dBoundRoles"
 
 [[key]]
 name = "roles.model.<role>.<harness>"
 allowed = { type = "name", item = "\\S+", registry = "the models the harness adapter offers" }
 default = { derived = "that harness adapter's equivalent of the role's declared model" }
+summary = "The model one role's agent runs on one harness, keyed by the harness so a key for another harness never moves this one's; the claude-code render writes it as the agent type's model. Unset, the role's declared model applies."
+usage = 'roles.model.gov-builder.claude-code = "opus"'
 owner = "dBoundRoles"
 
 [[key]]
@@ -369,6 +390,8 @@ owner = "dTotalRecall"
 name = "asks.acceptance"
 allowed = ["refuse", "grade"]
 default = "refuse"
+summary = "Whether the record door files an ask whose clauses state no acceptance, neither an accept clause nor a seen clause with a run command: refuse it unwritten, or file it and report it not ready, the memory hygiene check grading it after."
+usage = 'asks.acceptance = "grade"'
 owner = "dTotalRecall"
 
 [[key]]
@@ -381,18 +404,24 @@ owner = "dLinkedLibrary"
 name = "builds.slug-words"
 allowed = { type = "pattern", regex = "[0-9]+-[0-9]+" }
 default = "1-3"
+summary = "How many capitalised words a new build slug carries after its node letter, as lo-hi; a changed range binds new mints only, and every slug minted before it still reads."
+usage = 'builds.slug-words = "2-2"'
 owner = "dTotalRecall"
 
 [[key]]
 name = "builds.slug-style"
 allowed = ["humorous", "descriptive"]
 default = "humorous"
+summary = "Where a new build slug's words come from, a humorous pick or a description of the build; the style is recorded with the slug and never changes its shape."
+usage = 'builds.slug-style = "descriptive"'
 owner = "dTotalRecall"
 
 [[key]]
 name = "builds.slug-date"
 allowed = ["none", "shown", "in-slug"]
 default = "none"
+summary = "Whether a build's opened date is left out, shown beside its slug in the generated views, or written into a new slug after the node letter, as eight digits or a hyphenated date."
+usage = 'builds.slug-date = "shown"'
 owner = "dTotalRecall"
 
 [[key]]
@@ -554,6 +583,8 @@ owner = "dWellOiledMachine"
 name = "notify.owner"
 allowed = ["turn-micro-formats", "park-and-landing", "every-transition", "park-only"]
 default = "turn-micro-formats"
+summary = "Which events report the build's progress to the owner as one progress line."
+usage = 'notify.owner = "park-and-landing"'
 owner = "dKeptSession"
 
 [[key]]
@@ -597,18 +628,24 @@ owner = "dShippedRelease"
 name = "mailbox.reads"
 allowed = ["every-item", "transitions-only", "every-item-amendments-at-transitions"]
 default = "every-item"
+summary = "When a build's open mail is listed to the session: at every item boundary, only at transitions, or at every item boundary with an intake amendment held to the next transition; the transition guard reads the mailbox under each."
+usage = 'mailbox.reads = "transitions-only"'
 owner = "dKeptSession"
 
 [[key]]
 name = "mailbox.notice"
 allowed = ["every-tool-call", "every-item", "off"]
 default = "every-item"
+summary = "When a session is shown the unread mail addressed to its build, read by the unattended driver's `--mail notice`: under every-item at each item boundary, after one bounded fetch of the mail refs, as a `notice —` line; under every-tool-call also at each tool call, listed by the unattended kit's hook from the node's local copy with no network call, a detached fetch started once the copy is older than mailbox.fetch-seconds; under off never. The item boundary's mailbox read, mailbox.reads, runs under each."
+usage = 'mailbox.notice = "every-tool-call"'
 owner = "dKeptSession"
 
 [[key]]
 name = "mailbox.fetch-seconds"
 allowed = { type = "seconds", min = 10 }
 default = 60
+summary = "Under mailbox.notice every-tool-call, the seconds the node's local copy of the mail refs may age before a tool call starts one detached fetch, read by the unattended driver's `--mail notice` and written into its stamp for the hook, so a message reaches the session within twice this."
+usage = 'mailbox.fetch-seconds = 30'
 owner = "dKeptSession"
 direction = "raise-loosens"
 
@@ -629,18 +666,24 @@ name = "context.on-full"
 allowed = ["compact-with-card", "fresh-at-boundary"]
 default = "fresh-at-boundary"
 owner = "dKeptSession"
+summary = "What a session does as its context window fills, measured from its transcript by the runlog kit's `runlog.py context`: under fresh-at-boundary, at the first item boundary at or past context.threshold the session is told to start fresh there and reorient from its card; under compact-with-card nothing is measured at a boundary, the harness compacts and the replay re-injects the card. The replay's `context —` line names the fill under both."
+usage = 'context.on-full = "compact-with-card"'
 
 [[key]]
 name = "context.threshold"
 allowed = { type = "pattern", regex = "(100|[1-9]?[0-9])%" }
 default = "60%"
 owner = "dKeptSession"
+summary = "The share of the context window, a whole percent, at or past which a session under context.on-full fresh-at-boundary is told to start fresh at its next item boundary: the last main request's tokens over the window the runlog kit derives per model from the node's observed usage, or CLAUDE_CODE_MAX_CONTEXT_TOKENS where set. Read only under fresh-at-boundary."
+usage = 'context.threshold = "75%"'
 
 [[key]]
 name = "card.pointers"
 allowed = ["every-item", "at-transitions"]
 default = "every-item"
 owner = "dKeptSession"
+summary = "When the build card's pointers section, its latest records, open forks and item in flight, is published: at every item boundary the session crosses, or only at a stage move, the session's own card still rewritten at each boundary."
+usage = 'card.pointers = "at-transitions"'
 
 [[key]]
 name = "notices.record"
@@ -793,6 +836,15 @@ summary = "Whether the declared fast gate legs run after every unit pass: on, or
 usage = 'pass.fast-legs = "off"'
 owner = "aNimbleMend"
 
+# TOOL-aTrimmedWait-10: the commit-render switch, default off. It is no row of the design's [policies] table, so the header's order does not place it.
+[[key]]
+name = "memory.staged-render"
+allowed = ["on", "off"]
+default = "off"
+summary = "Whether the pre-commit hook renders and stages the build index when check 9 refuses a commit: on, or off, the commit then refused as before."
+usage = 'memory.staged-render = "on"'
+owner = "aTrimmedWait"
+
 [[key]]
 name = "review.design-audit.runs"
 allowed = [1, 2, 3]
@@ -878,48 +930,64 @@ owner = "dDeclaredLoop"
 name = "tests.without-cadence"
 allowed = ["run-at-landing", "report-unrun", "wait-for-expansion"]
 default = "run-at-landing"
+summary = "What a landing does with the product-test levels outside tests.landing-levels where no cadence runs them: runs them at landing anyway, reports them unrun, or waits for a cadence to be set up."
+usage = 'tests.without-cadence = "report-unrun"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict"
 allowed = { type = "enum", of = ["local-hook", "peer-node", "remote-ci"], registry = "another registered backend" }
 default = "local-hook"
+summary = "Which backend's verdict a landing stands on, a name a [[verdict_backend]] row in a kit descriptor declares: local-hook, this node's own hook's full per-tree verdict; peer-node, a second node's verify-peer tag for the commit's own tree; or remote-ci, a push run of the remote CI workflow under verdict.remote.trust. Read at the landed revision by the lander before each landing push, which under any backend but local-hook lands only on GREEN; a value no row declares refuses before any push."
+usage = 'verdict = "peer-node"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.blocks"
 allowed = ["own-mixed-contended", "every-red", "own-only"]
 default = "own-only"
+summary = "Which red of a red bar blocks its landing, by the class the runner's attribution reads each red at: under own-only an OWN or DEAD PROBE red blocks, under own-mixed-contended a MIXED or CONTENDED red blocks too, and under every-red an INHERITED red blocks as well. Read at the default branch's tip by the pre-push hook and the unattended driver; a red bar lands only when every red passes."
+usage = 'verdict.blocks = "own-mixed-contended"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.held"
 allowed = ["peer-or-cadence", "push-selected", "on-demand"]
 default = "on-demand"
+summary = "When a held leg runs, read at the default branch's tip: under on-demand it is held at every bar unless GATE_SELFTESTS asks for it; under push-selected the pre-push hook exports GATE_SELFTESTS=changed for its bar when the pusher set nothing, so the held legs the push moved run; under peer-or-cadence it is held at the push and runs elsewhere, a HELD_CI_WORKFLOW in .unattended.conf or a registered peer backend, and the selection refuses where neither is declared."
+usage = 'verdict.held = "push-selected"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.flakes"
 allowed = ["quarantine", "record", "retry-only"]
 default = "quarantine"
+summary = "What a red bar's flakes do, read by the run-gates kit's `verdict_flow.py flakes` after a bar run under GATE_RERUN=1, which re-runs each red leg once on the same tree: under retry-only nothing is written; under record each such run writes one `flake` record, a row per executed leg with its first rc and its re-run rc; under quarantine it also holds each leg whose flakes reach verdict.flakes.entry and no OPEN held-flaky-leg ask names, and the unattended close files that ask, which holds the leg through the selection's quarantine row: the held leg still runs at least once a day, outside the verdict, so its greens accrue in the flake records, and it is released, its ask closed, after verdict.flakes.release consecutive greens."
+usage = 'verdict.flakes = "record"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.flakes.entry"
 allowed = { type = "pattern", regex = "[0-9]+/[0-9]+", or = ["measured"] }
 default = "measured"
+summary = "How many flakes in a leg's last window of verdicts hold it under verdict.flakes quarantine, counted across the tracked flake records, newest first and after the leg's last release: a declared count/window such as 3/10, or measured, the Measured field of the newest gate-health record, and 2/10 until one exists."
+usage = 'verdict.flakes.entry = "3/10"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.flakes.release"
 allowed = { type = "count", min = 0 }
 default = 3
+summary = "How many consecutive greens release a leg held under verdict.flakes quarantine, read at the default branch's tip by the run-gates kit's `verdict_flow.py select`: the leg's executed rows in the tracked flake records since its held-flaky-leg ask was filed, newest first, must open with this many greens, a red resetting the count; a leg whose manifest row changed since that filing is released too. The unattended close then writes the ask's CLOSED row."
+usage = 'verdict.flakes.release = 5'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "tests.product"
 allowed = ["declared", "declared-with-runners", "none"]
 default = "declared-with-runners"
+summary = "Which product-test legs, the legs carrying a level, the manifest holds: the repository's own declared ones, those plus one leg per level each detected runner adapter declares, or none at all."
+usage = 'tests.product = "declared"'
 owner = "dWitnessedBar"
 
 [[key]]
@@ -927,36 +995,57 @@ name = "tests.landing-levels"
 allowed = { type = "set", of = ["unit", "integration", "e2e", "performance"], or = ["every-declared"] }
 empty = "never"
 default = ["unit", "integration"]
+summary = "Which product-test levels a landing runs, from unit, integration, e2e and performance, or every level the manifest declares; the slower levels left out are tests.without-cadence's."
+usage = 'tests.landing-levels = ["unit", "integration", "e2e"]'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.tree"
 allowed = ["prepared-merge", "build-tip"]
 default = "prepared-merge"
+summary = "Which tree Test verifies: the merge `push-main.sh --prepare` makes of the build onto the advertised tip, or the build's own tip pinned with no merge, `--land` then making the landing merge."
+usage = 'verdict.tree = "build-tip"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.red-route"
 allowed = ["fix-pass-or-design", "always-new-unit"]
 default = "fix-pass-or-design"
+summary = "Where the tester's judgment of a blocking OWN or MIXED red sends it: under fix-pass-or-design a code-miss goes to a fix pass and a spec-wrong to a new unit through Design, and under always-new-unit both go to a new unit. Read by run-gates' verdict_flow.py judge."
+usage = 'verdict.red-route = "always-new-unit"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.remote.trust"
 allowed = ["pinned-workflow", "owner-reviews-workflow-change", "app-only"]
 default = "pinned-workflow"
+summary = "What the remote-ci backend does with the source check of its witness rule: under pinned-workflow pinned files that differ from verdict.remote.pin read HELD and an owner item asks to re-pin or to refuse; under owner-reviews-workflow-change the owner item opens at the first differing read and the slot stays HELD until the owner re-pins; under app-only the source check is skipped and a passing run reads GREEN with witness claimed, never witnessed."
+usage = 'verdict.remote.trust = "owner-reviews-workflow-change"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.remote.pin-scope"
 allowed = ["workflow", "dispatch-closure"]
 default = "workflow"
+summary = "Which files verdict.remote.pin pins for the remote-ci backend: workflow, the declared workflow .github/workflows/remote-ci.yml; or dispatch-closure, that workflow, the run-gates kit's run-gates.sh, the leg manifest and .githooks/gate-env.sh, the files that decide the bar's dispatch, never every script the bar job runs."
+usage = 'verdict.remote.pin-scope = "dispatch-closure"'
 owner = "dWitnessedBar"
 
 [[key]]
 name = "verdict.remote.pin"
 allowed = { type = "pattern", regex = "[0-9a-f]{40}|[0-9a-f]{64}", registry = "the pinned files' blob ids" }
 default = { derived = "none, until the owner pins" }
+summary = "The pin the remote-ci backend's source check compares against: one object id, git hash-object --stdin over one <path> <blob id> line per file verdict.remote.pin-scope names, sorted by path, each ending LF, which the run-gates kit's remote_verdict.py pin prints at HEAD. The owner's: set from a terminal, or by policy_edit.py set on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, and the loop guard refuses an agent's change to it anywhere else. Unset, remote-ci reads HELD, no pin."
+usage = 'verdict.remote.pin = "1fe706824a048fd582f17ef18b4ec6b2d9898d46"'
+owner = "dWitnessedBar"
+
+[[key]]
+name = "verdict.peer.signers"
+allowed = { type = "set", item = '[A-Za-z0-9._-]+ (ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521|sk-ssh-ed25519@openssh[.]com|sk-ecdsa-sha2-nistp256@openssh[.]com) [A-Za-z0-9+/]+={0,3}' }
+empty = "never"
+default = { derived = "none, until the owner registers a node key" }
+summary = "Which node keys may sign a peer-node verdict: one allowed-signers line per node, its node tag, its SSH key type and its base64 public key, with no options field. The peer-node reader reads it at the landed revision, verifies the refs/gov/verdict/<sha> tag with git verify-tag against it, and lets the verdict stand only when the signing key's node tag is the tag's node line and not the reading node's own. The owner's: set from a terminal, or by policy_edit.py set on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, and the loop guard refuses an agent's change to it anywhere else. Unset, every peer-node read is NONE, no signer table."
+usage = 'verdict.peer.signers = ["b ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA01XHzWJLfi5hyD6zkT39tg7Apyf1k93ZQ2h2VvlYuK"]'
 owner = "dWitnessedBar"
 
 [[key]]
@@ -1493,6 +1582,8 @@ owner = "dFurnishedOrders"
 name = "memory.code-languages"
 allowed = ["builtin", "builtin+ctags", "ctags"]
 default = "builtin"
+summary = "Which extractors the code record reads a tree with: builtin takes Python, shell and JavaScript definitions and calls and every other file at file level, builtin+ctags adds the definitions of every other language from the ctags on PATH, and ctags takes every language's definitions from it, the built-in extractors still giving calls; under either ctags value a missing ctags stops the run."
+usage = 'memory.code-languages = "builtin+ctags"'
 owner = "dTotalRecall"
 
 [[key]]
@@ -1505,18 +1596,24 @@ owner = "dLinkedLibrary"
 name = "memory.load-budget"
 allowed = ["4k", "8k", "16k"]
 default = "8k"
+summary = "The bytes the default load's memory share may take at session start, the card and the auto-memory index each measured against it as its own figure on the card's memory cell, a k being 1,000 bytes."
+usage = 'memory.load-budget = "16k"'
 owner = "dTotalRecall"
 
 [[key]]
 name = "memory.item-budget"
 allowed = { type = "enum", of = ["measured", 96, 128], registry = "KB per role (each role's cap the owner's to adjust)" }
 default = "measured"
+summary = "The KB of memory slices one work order may hand a role, summed over its read keys: measured reads 96 for every role until 30 sliced work orders per role are measured, or 96 or 128 for every role."
+usage = 'memory.item-budget = 128'
 owner = "dTotalRecall"
 
 [[key]]
 name = "memory.over-budget"
 allowed = ["refuse", "report", "off"]
 default = "report"
+summary = "What a work order's memory slices over memory.item-budget do, outside budgets.enforce: refuse the render naming role, bytes and cap, report one line and render, or off, render with nothing said."
+usage = 'memory.over-budget = "refuse"'
 owner = "dTotalRecall"
 
 [[key]]
@@ -1553,18 +1650,24 @@ owner = "dFurnishedOrders"
 name = "memory.map-purpose"
 allowed = ["review", "ledger", "derive", "refuse"]
 default = "review"
+summary = "How a record kind with no declared purpose is graded: review, each derived with its source or put to the owner in one ask per namespace; ledger, listed on the purpose-pending ledger; derive, derived with no ask; or refuse, record-kinds red while any lacks one."
+usage = 'memory.map-purpose = "review"'
 owner = "dTotalRecall"
 
 [[key]]
 name = "memory.legacy-anchors"
 allowed = ["derived", "none", "retag"]
 default = "derived"
+summary = "How a record written before every record named its cause is read: derived, its Serves lines as its cause and an anchor derived for each untagged heading, no file rewritten; none, no anchor and the record read as reached; or retag, its authored tags alone, once the retag step has rewritten it."
+usage = 'memory.legacy-anchors = "none"'
 owner = "dTotalRecall"
 
 [[key]]
 name = "memory.superseded-slices"
 allowed = ["refuse", "mark"]
 default = "refuse"
+summary = "What a read key whose record another supersedes does: refuse the render naming its successor, or mark, the key handed with a superseded-by line naming it."
+usage = 'memory.superseded-slices = "mark"'
 owner = "dTotalRecall"
 
 [[key]]
@@ -1661,6 +1764,8 @@ owner = "dWellOiledMachine"
 name = "trace.leg-output"
 allowed = ["tail-by-hash", "node-local"]
 default = "tail-by-hash"
+summary = "Where a failing leg's output tail lives: kept by its hash in the common dir and named in the verdict under either value, and under `tail-by-hash` also committed as a `leg-tail` record by the run-gates kit's `keep_tails.py`."
+usage = 'trace.leg-output = "node-local"'
 owner = "dWitnessedBar"
 
 [[key]]
@@ -1744,3 +1849,83 @@ name = "install.steps"
 allowed = ["offer", "attended"]
 default = "offer"
 owner = "dShippedRelease"
+
+[[key]]
+name = "install.baseline"
+allowed = ["reuse", "run"]
+default = "reuse"
+summary = "Whether govkit apply's two reads of your runner, before and after it writes, reuse each leg your runner's reuse cache holds green for unchanged inputs, or execute every leg as before; a runner with no observed_reused template reads as run."
+usage = 'install.baseline = "run"'
+owner = "dQuietDisk"
+
+[[key]]
+name = "tests.history-verdicts"
+allowed = ["stored", "regraded"]
+default = "stored"
+summary = "Whether a history leg keeps each item's verdict in a store under the git common dir, keyed by the commit and blob ids the item reads and by the grading code's bytes, so a run grades only what is new, or regrades all of history on every run."
+usage = 'tests.history-verdicts = "regraded"'
+owner = "dQuietDisk"
+
+[[key]]
+name = "tests.fixture-templates"
+allowed = ["shared", "per-case"]
+default = "shared"
+summary = "Whether a self-test that opts into the template cache builds each base repository once per run, keyed by its builder and its inputs, and gives each case a shared clone of it, or builds and copies a fixture per case as before the cache."
+usage = 'tests.fixture-templates = "per-case"'
+owner = "dQuietDisk"
+
+[[namespace]]
+name = "bar"
+purpose = "How the merge bar treats a red leg: whether a red bar or pass leg may be fixed inline with no spec, its record written after."
+
+[[namespace]]
+name = "budgets"
+purpose = "How the size caps are enforced: whether a cap's breach warns or refuses, and which caps refuse whatever that switch says."
+
+[[namespace]]
+name = "charter"
+purpose = "What the rendered charter carries, and which wins when a live instruction conflicts with it."
+
+[[namespace]]
+name = "core"
+purpose = "How the core checks hold: whether a permitted bypass skips them, and which exception records excuse a core red."
+
+[[namespace]]
+name = "help"
+purpose = "What the docs leg does with a stale help page, an undeclared verb or flag, a broken link or an undocumented member."
+
+[[namespace]]
+name = "install"
+purpose = "How install and update treat a moved or retired surface: a forwarder's deprecation window and its call, and an edited file gov no longer ships."
+
+[[namespace]]
+name = "instructions"
+purpose = "How instruction units are written, proved, excluded, pinned and rendered, and what a render does with a missing unit or a legacy file."
+
+[[namespace]]
+name = "memory"
+purpose = "How the memory tree's generated records are kept, such as whether the pre-commit hook renders and stages the build index."
+
+[[namespace]]
+name = "pass"
+purpose = "What runs after each unit pass, such as whether the declared fast gate legs run."
+
+[[namespace]]
+name = "platforms"
+purpose = "How the toolchain a platform needs is provisioned, such as what the Python resolver does below the interpreter floor."
+
+[[namespace]]
+name = "policy-file"
+purpose = "How the policy file itself reads, such as what a malformed file or a value outside its key's allowed set reads as."
+
+[[namespace]]
+name = "review"
+purpose = "How reviews run, such as how a spec audit disposes a confirmed finding and when its chain stops or holds for the owner."
+
+[[namespace]]
+name = "runtime"
+purpose = "How a session runs its agents, such as how many it may have in flight."
+
+[[namespace]]
+name = "tags"
+purpose = "What the `gov tag` commands do: how they show, check and bundle tags, and how they read a retired, positional or bare reference."

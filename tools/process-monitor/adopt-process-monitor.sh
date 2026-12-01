@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # adopt-process-monitor.sh — wire the process-monitor kit into a project.
 #
-# gov:kit process-monitor@0.23
+# gov:kit process-monitor@0.28
 #
 # Run from anywhere INSIDE the target repo AFTER copying this kit dir in as `<prefix>/process-monitor/`.
 # The kit dir's NAME is load-bearing; the one-segment prefix is free and every path below is DERIVED
@@ -24,7 +24,7 @@
 #   Exit 0 = adopted / wired · 1 = unwired or refused · 2 = wrong invocation or not a repo.
 set -u
 
-KIT_PROCESS_MONITOR_VERSION="0.23"   # gov:kit process-monitor@0.23 — the deployer's read (kit.toml version_from)
+KIT_PROCESS_MONITOR_VERSION="0.28"   # gov:kit process-monitor@0.28 — the deployer's read (kit.toml version_from)
 
 # >>> resolve_python — canonical copy: resolve-python.sh in gov's lib dir (byte-identical; gated)
 resolve_python() {
@@ -191,6 +191,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 
 MODE=""
 for _a in "${@:-}"; do
@@ -352,6 +370,28 @@ case "$_hook_post" in ''|*[!0-9]*) _hook_post=0 ;; esac
 case "$_hook_start" in ''|*[!0-9]*) _hook_start=0 ;; esac
 _hook_n=$((_hook_post + _hook_start))
 
+# ---------------------------------------------------------------- 6c. the owner cleanup's keys
+# ONE READER, tether.py's `read_owner_conf`, which defaults nothing: this states no bound and no value
+# set of its own. A conf assigning no PROCMON_OWNER_ key predates the cleanup, so it is told where the
+# lines are and stays green, and the reader never learns an absent key as a default
+# (TOOL-aTetheredBrood-7 S4). Returns 1 on the reader's refusal, its first line printed.
+check_owner_conf() {
+  local out rc
+  if ! grep -qE '^[[:space:]]*PROCMON_OWNER_[A-Z_]*=' "$CONF"; then
+    print_note "the owner cleanup is UNDECLARED: no PROCMON_OWNER_ key in .process-monitor.conf. Copy the block \"the owner's leftovers\" of $KIT_REL/process-monitor.template.conf to turn it on"
+    return 0
+  fi
+  if [ ! -f "$KIT_DIR/tether.py" ] || [ -z "$PY" ]; then
+    print_note "NOT CHECKED: the owner cleanup's keys PROCMON_OWNER_MODE, PROCMON_OWNER_BOUND_S, PROCMON_OWNER_TICK_S, PROCMON_OWNER_GRACE_S and PROCMON_KEEP — no engine or no runnable python here to read them."
+    return 0
+  fi
+  out=$("$PY" "$KIT_DIR/tether.py" status --check-conf --root "$ROOT" 2>&1)
+  rc=$?
+  out=${out%%$'\n'*}
+  print_note "${out%$'\r'}"
+  [ "$rc" -eq 0 ]
+}
+
 if [ "$MODE" = "--check" ]; then
   # IT DECIDES, it does not merely report. The first fold printed this and exited 0, which is the
   # could-not-fail shape on a leg whose NAME is "process-monitor wiring": an unwired kit reports
@@ -386,6 +426,8 @@ if [ "$MODE" = "--check" ]; then
   else
     print_note "NOT CHECKED: whether those roots admit this repo's own work — no engine or no runnable python here, so the declaration is all this can grade."
   fi
+  # arm-signature: outside the closed set
+  check_owner_conf || exit 1
   exit 0
 fi
 print_note "adopted — $_roots_n declared root(s), mode $PROCMON_REAP_MODE, ceiling ${PROCMON_AGE_CEILING}s, hook entries $_hook_n (PostToolUse $_hook_post, SessionStart $_hook_start)"

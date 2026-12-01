@@ -99,8 +99,19 @@ trap 'rm -rf "$NEWREPO_SEED"' EXIT
 ( cd "$NEWREPO_SEED" && git init -q --template= -b main && mkdir .githooks \
   && printf '#!/bin/sh\nexit 0\n' > .githooks/pre-commit && chmod +x .githooks/pre-commit \
   && git add --chmod=+x .githooks/pre-commit && git commit -q -m init ) || exit 2
-newrepo() {   # cd (in THIS shell) into a fresh repo with a tracked .githooks/pre-commit
+# The WIRED config is captured once per run, here, as the bytes git itself writes, and the seed is
+# written back byte for byte (TOOL-dQuietDisk-10 S1, S4), so `newrepo wired` wires a copy with a
+# builtin and spawns no git. `read -d ''` stops at NUL, which a config never holds, so it takes the
+# whole file; its end-of-file status is absorbed, and the last guard refuses a capture that took
+# nothing or changed nothing.
+IFS= read -r -d '' _nr_plain < "$NEWREPO_SEED/.git/config" || :
+git -C "$NEWREPO_SEED" config core.hooksPath .githooks || exit 2
+IFS= read -r -d '' NEWREPO_WIRED_CONFIG < "$NEWREPO_SEED/.git/config" || :
+printf '%s' "$_nr_plain" > "$NEWREPO_SEED/.git/config" || exit 2
+[ -n "$NEWREPO_WIRED_CONFIG" ] && [ "$NEWREPO_WIRED_CONFIG" != "$_nr_plain" ] || exit 2
+newrepo() {   # [wired] -> cd (in THIS shell) into a fresh repo with a tracked .githooks/pre-commit
   D=$(mktemp -d); cp -a "$NEWREPO_SEED/." "$D/" || exit 2; cd "$D" || exit 2
+  [ "${1:-}" != wired ] || printf '%s' "$NEWREPO_WIRED_CONFIG" > .git/config || exit 2
 }
 cleanup() { cd "$REPO"; [ -n "$D" ] && rm -rf "$D"; [ -n "$OOT" ] && rm -rf "$OOT"; D=""; OOT=""; }
 chk() { bash "$SCRIPT" "$@" 2>/dev/null; }   # run the checker, drop stderr noise
@@ -279,6 +290,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # TOOL-aRepatriatedFork-46: a kit is named by the name its directory has in THIS install, never
 # as a literal segment: this suite's own from where it sits, a sibling's through the resolver,
 # which reads the install receipt first. A fixture mirrors that layout by the resolved NAME.
@@ -339,8 +368,16 @@ r = next((p for p in (d, *d.parents) if (p / ".git").exists()), d.anchor)
 print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
 }
 _rkd_py=$(resolve_python) || { echo "check-wiring.test: no usable python, so the sibling kits cannot be resolved"; exit 2; }
-HOOKS_DIR=$(resolve_kit_dir "$_rkd_py" hooks agent-cap.js "$HERE") || exit 2
+HOOKS_DIR=$(resolve_kit_dir "$_rkd_py" hooks scratch-guard.js "$HERE") || exit 2
 HOOKS="${HOOKS_DIR##*/}"
+# TOOL-dBoundRoles-25: the spawn guard is the roles kit's, graded from its shipped fragment, which each arm
+# seeds beside a stub pack exactly as the kit ships it, so no arm spells a second copy of the contract.
+ROLES_DIR=$(resolve_kit_dir "$_rkd_py" roles spawn-guard.fragment.json "$HERE") || exit 2
+ROLES="${ROLES_DIR##*/}"
+SPAWN_FRAG="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$ROLES_DIR/spawn-guard.fragment.json"
+seed_spawn_guard() { # <kit dir> -> the roles kit's shipped fragment there, beside a stub pack
+  mkdir -p "$1" && cp "$SPAWN_FRAG" "$1/" && printf '// stub\n' > "$1/spawn-guard.js"
+}
 MT_KIT_DIR=$(resolve_kit_dir "$_rkd_py" memory-tree merge-rows.py "$HERE") || exit 2
 MT_KIT="${MT_KIT_DIR##*/}"
 # PLAY-dOrderedCharter-17 S10: the recall kit is a declared slot. Where it does not resolve, the recall
@@ -384,7 +421,7 @@ install_driver() {
   mkdir -p "${p}memory-tree" "${p}lib" "${p}memory-recall" memory/backlog
   # A CONTINUED LINE CANNOT CARRY A COMMENT — the backslash would escape the space before it,
   # not the newline — so the list is two assignments, each of which can be marked.
-  _rels="${ROOTPFX}${MT_KIT}/merge-rows.py ${ROOTPFX}${MT_KIT}/merge-rows.sh ${ROOTPFX}${LIB}/pyrun.sh ${ROOTPFX}${LIB}/resolve-python.sh"
+  _rels="${ROOTPFX}${MT_KIT}/merge-rows.py ${ROOTPFX}${MT_KIT}/merge-rows.sh ${ROOTPFX}${LIB}/pyrun.sh ${ROOTPFX}${LIB}/resolve-python.sh ${ROOTPFX}${LIB}/refuse-wrong-shell.sh"
   for rel in $_rels; do
     src=$(src_of "$rel")
     # A NAMED cause instead of `cp: cannot stat ''`. Every file in this list is a runtime dependency
@@ -435,7 +472,17 @@ out=$(chk --check); rc=$?
 cleanup
 
 # AC5a — all wired -> exit 0
-newrepo; git config core.hooksPath .githooks; chk --check >/dev/null; [ "$?" = 0 ] && ck "AC5 all wired -> exit 0" 1 || ck "AC5 all wired -> exit 0" 0
+# TOOL-dQuietDisk-26 AC1 — the same run, traced: the checker lists the index once, reads its
+# attributes once and the hooks' HEAD entries once, so a tree tracking one hook spends one
+# `ls-files`, one `ls-tree` and one `check-attr` per `--check`. A trace that was never written
+# counts none of the three, so it fails rather than passes.
+newrepo wired; _qd_tr=$(mktemp -d)
+GIT_TRACE2_EVENT="$_qd_tr" chk --check >/dev/null; [ "$?" = 0 ] && ck "AC5 all wired -> exit 0" 1 || ck "AC5 all wired -> exit 0" 0
+_qd_n=$(cat "$_qd_tr"/* 2>/dev/null | grep '"event":"cmd_name"' \
+        | grep -oE '"name":"(ls-files|ls-tree|check-attr)"' | sort | tr -d '\n')
+ck "QD26 AC1 a wired tree spends one ls-files, one ls-tree and one check-attr per --check [$_qd_n]" \
+   "$([ "$_qd_n" = '"name":"check-attr""name":"ls-files""name":"ls-tree"' ] && echo 1 || echo 0)"
+rm -rf "$_qd_tr"
 cleanup
 # AC5b — non-git dir -> exit 0
 D=$(mktemp -d); cd "$D" || exit 2; chk --check >/dev/null; [ "$?" = 0 ] && ck "AC5 non-git -> exit 0" 1 || ck "AC5 non-git -> exit 0" 0
@@ -461,22 +508,20 @@ ck "U8 AC4 ...and a second --session over the wired tree prints ok and appends n
    "$(printf '%s\n' "$out" | grep -q '^ok       hooks' && [ "$(grep -c . "$hl" 2>/dev/null)" = "$nb" ] && echo 1 || echo 0)"
 cleanup
 
-# AC7 — agent-cap adopted but unwired -> --check UNWIRED (exit 1); --session still exits 0
+# AC7 — the spawn guard adopted but unwired -> --check UNWIRED (exit 1); --session still exits 0
+# (TOOL-dBoundRoles-25 AC10: the pack's fragment is graded, and an unwired pack is UNWIRED naming it).
 if [ -f "$SMERGE" ]; then
-  newrepo; mkdir -p $KIT_REL/${HOOKS} .claude/hooks; cp "$SMERGE" ${KP}settings-merge.py
-  # The stub goes where the FRAGMENT declares the hook, not at `.claude/hooks/`.
-  # TOOL-dRetiredFork-14 moved the shipped copy under the kit directory, so a fixture that
-  # keeps installing into `.claude/hooks/` is testing a layout the kit no longer produces --
-  # the arm then reports "not adopted" and the state it exists to catch goes ungraded.
-  printf '// stub\n' > $KIT_REL/${HOOKS}/agent-cap.js
-  git config core.hooksPath .githooks     # isolate: hooks wired, so only agent-cap can be unwired
+  newrepo; mkdir -p .claude/hooks; cp "$SMERGE" ${KP}settings-merge.py
+  # The stub goes where the FRAGMENT declares the hook, beside it in the roles kit.
+  seed_spawn_guard "${KP}${ROLES}"
+  git config core.hooksPath .githooks     # isolate: hooks wired, so only the pack can be unwired
   out=$(chk --check); rc=$?
-  { [ "$rc" = 1 ] && [[ $out == *'UNWIRED  agent-cap'* ]]; } && ck "AC7 agent-cap unwired -> UNWIRED, exit 1" 1 || ck "AC7 agent-cap unwired -> UNWIRED, exit 1" 0
-  chk --session >/dev/null; [ "$?" = 0 ] && ck "AC6 --session exit 0 despite agent-cap unwired" 1 || ck "AC6 --session exit 0 despite agent-cap unwired" 0
+  { [ "$rc" = 1 ] && [[ $out == *'UNWIRED  spawn'* ]] && [[ $out == *'spawn-guard.js'* ]]; } && ck "AC7 the spawn guard unwired -> UNWIRED naming the pack, exit 1" 1 || ck "AC7 the spawn guard unwired -> UNWIRED naming the pack, exit 1" 0
+  chk --session >/dev/null; [ "$?" = 0 ] && ck "AC6 --session exit 0 despite the spawn guard unwired" 1 || ck "AC6 --session exit 0 despite the spawn guard unwired" 0
 
   # AC7b — THE STALE MATCHER. `.claude/settings.json` carries the hook under `Workflow` alone: the
   # state where a direct `Agent` spawn meets no rule at all, and the state every repo was in before
-  # the widening. The retired predicate grepped the whole file for `agent-cap.js`, so it reported
+  # the widening. The retired predicate grepped the whole file for the hook's file name, so it reported
   # `ok` here — it could not tell a correctly-widened wiring from a stale one and never could have.
   # This arm fails against that predicate, which is what makes it a test rather than a restatement.
   cat > .claude/settings.json <<'JSON'
@@ -488,7 +533,7 @@ if [ -f "$SMERGE" ]; then
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/{KP}{HOOKS}/agent-cap.js\""
+            "command": "node \"${CLAUDE_PROJECT_DIR}/{KP}{ROLES}/spawn-guard.js\""
           }
         ]
       }
@@ -496,9 +541,9 @@ if [ -f "$SMERGE" ]; then
   }
 }
 JSON
-  sed -i "s#{KP}#${KP}#; s#{HOOKS}#${HOOKS}#" .claude/settings.json   # the quoted heredoc cannot expand either
+  sed -i "s#{KP}#${KP}#; s#{ROLES}#${ROLES}#" .claude/settings.json   # the quoted heredoc cannot expand either
   out=$(chk --check); rc=$?
-  { [ "$rc" = 1 ] && [[ $out == *'UNWIRED  agent-cap'* ]] \
+  { [ "$rc" = 1 ] && [[ $out == *'UNWIRED  spawn'* ]] \
       && printf '%s' "$out" | grep -q "wired under matcher 'Workflow'"; } \
     && ck "AC7b a stale Workflow-only matcher -> UNWIRED naming the value found" 1 \
     || ck "AC7b a stale Workflow-only matcher -> UNWIRED naming the value found" 0
@@ -508,17 +553,17 @@ JSON
   # the two-group state, which is a different fact.
   sed -i 's/"matcher": "Workflow"/"matcher": "Workflow|Agent"/' .claude/settings.json
   out=$(chk --check); rc=$?
-  { [ "$rc" = 0 ] && [[ $out == *'ok       agent-cap'* ]]; } \
+  { [ "$rc" = 0 ] && [[ $out == *'ok       spawn'* ]]; } \
     && ck "AC7b the widened matcher -> ok, exit 0" 1 || ck "AC7b the widened matcher -> ok, exit 0" 0
   # AC7d — THE --only BYPASS, and the arm that should have landed with the guard. `--only=<rule>`
-  # narrows agent-cap to one rule, so a wired command carrying `--only=join` turns the three cap
+  # narrowed the retired hook to one rule, and the pack refuses every call carrying it, so a wired `--only=join` turns the
   # rules off with no diff and a hook that still looks wired. The guard's FIRST spelling bounded
   # every character class with [^"]*, which cannot cross the escaped quote this settings.json
   # actually ships, so it matched nothing and printed `ok` over a live bypass — a check that could
   # not fail, guarding a bypass the same build introduced. This arm fails against that spelling.
-  sed -i 's|agent-cap\.js\\"|agent-cap.js\\" --only=join|' .claude/settings.json
+  sed -i 's|spawn-guard\.js\\"|spawn-guard.js\\" --only=join|' .claude/settings.json
   out=$(chk --check); rc=$?
-  { [ "$rc" = 1 ] && [[ $out == *'UNWIRED  agent-cap'* ]] \
+  { [ "$rc" = 1 ] && [[ $out == *'UNWIRED  spawn'* ]] \
       && printf '%s' "$out" | grep -q -- '--only'; } \
     && ck "AC7d a wired command carrying --only -> UNWIRED" 1 \
     || ck "AC7d a wired command carrying --only -> UNWIRED" 0
@@ -526,7 +571,7 @@ JSON
   # checker that denies every wired command there is.
   sed -i 's| --only=join||' .claude/settings.json
   out=$(chk --check); rc=$?
-  { [ "$rc" = 0 ] && [[ $out == *'ok       agent-cap'* ]]; } \
+  { [ "$rc" = 0 ] && [[ $out == *'ok       spawn'* ]]; } \
     && ck "AC7d the flag removed -> ok, exit 0" 1 || ck "AC7d the flag removed -> ok, exit 0" 0
   # BP12 AC7 — AN INHERITED VIEW IS NOT A SETTINGS READ (TOOL-aBriskPreflight-12 S5). The view is
   # captured from matchers_of's OWN flatten over this correctly wired file, lifted alone as
@@ -539,23 +584,23 @@ JSON
   # so a missing one reds there whether or not the view was inherited, and grades nothing.
   sed -i 's/"matcher": "Workflow|Agent"/"matcher": "Workflow"/' .claude/settings.json
   out=$(_SJ_RC=0 _SJ_VIEW=$_bpv chk --check); rc=$?
-  { [ "$rc" = 1 ] && ! [[ $out == *'ok       agent-cap'* ]] \
+  { [ "$rc" = 1 ] && ! [[ $out == *'ok       spawn'* ]] \
       && printf '%s' "$out" | grep -q "wired under matcher 'Workflow'"; } \
-    && ck "BP12 AC7 an inherited _SJ_RC=0 view over a stale settings file -> UNWIRED agent-cap, exit 1" 1 \
-    || ck "BP12 AC7 an inherited _SJ_RC=0 view over a stale settings file -> UNWIRED agent-cap, exit 1 [rc=$rc]" 0
+    && ck "BP12 AC7 an inherited _SJ_RC=0 view over a stale settings file -> UNWIRED spawn, exit 1" 1 \
+    || ck "BP12 AC7 an inherited _SJ_RC=0 view over a stale settings file -> UNWIRED spawn, exit 1 [rc=$rc]" 0
   # (b) an inherited EMPTY view over the correct file: the file's own wiring must still read ok.
   sed -i 's/"matcher": "Workflow"/"matcher": "Workflow|Agent"/' .claude/settings.json
   out=$(_SJ_RC=0 _SJ_VIEW= chk --check); rc=$?
-  [[ $out == *'ok       agent-cap'* ]] \
-    && ck "BP12 AC7 an inherited empty view over a correct settings file -> ok agent-cap" 1 \
-    || ck "BP12 AC7 an inherited empty view over a correct settings file -> ok agent-cap [rc=$rc]" 0
+  [[ $out == *'ok       spawn'* ]] \
+    && ck "BP12 AC7 an inherited empty view over a correct settings file -> ok spawn" 1 \
+    || ck "BP12 AC7 an inherited empty view over a correct settings file -> ok spawn [rc=$rc]" 0
   cleanup
 else
-  echo "skip agent-cap cases — settings-merge.py not found next to script"
+  echo "skip spawn guard cases — settings-merge.py not found next to script"
 fi
 
 # AC13 — the scratch-guard arm, FOUR states in one repo. Written like the recall arm rather than the
-# agent-cap one because this arm reads marker/matcher/hook_path from the shipped fragment, so a
+# retired hook's one because this arm reads marker/matcher/hook_path from the shipped fragment, so a
 # fixture that hardcodes them would be testing a second spelling of the contract instead of the one
 # the kit declares. Unlike recall the guard is NOT an opt-in, so a present-but-unwired hook is a real
 # UNWIRED and an absent hook file is "kit not adopted here".
@@ -686,6 +731,14 @@ JSON
   printf 'MEMORY_ROOT=memory\nROUTED_PATHS="%s"\nROUTED_COMMIT_CUTOFF="2026-10-10"\n' '.githooks/ memory/builds/' > .memory-tree.conf
   ck "RQ12 AC10 an entry under MEMORY_ROOT -> UNWIRED routed naming it as covering MEMORY_ROOT" \
      "$(HOME="$SGHOME" chk --check | grep -q '^UNWIRED  routed    — ROUTED_PATHS entry memory/builds/ covers MEMORY_ROOT' && echo 1 || echo 0)"
+  # TOOL-dQuietDisk-26 AC3 — a QUOTED listing is never read in-process. `ls-files` C-quotes the
+  # non-ASCII name, so a prefix test over the run's one listing would miss `docs/` and red an armed
+  # entry; the checker makes the per-site call instead, which matches the raw name.
+  mkdir -p docs; : > "docs/"$'\303\251'".md"; git add docs; git config core.quotePath true
+  printf 'MEMORY_ROOT=memory\nROUTED_PATHS="docs/"\nROUTED_COMMIT_CUTOFF="2026-10-10"\n' > .memory-tree.conf
+  ck "QD26 AC3 a directory entry whose one tracked file has a non-ASCII name reads ok routed" \
+     "$(HOME="$SGHOME" chk --check | grep -q '^ok       routed' && echo 1 || echo 0)"
+  git rm -rq --cached docs; rm -rf docs; git config --unset core.quotePath
   rm -f .memory-tree.conf
 
   # TOOL-aRoutedQuill-5 AC9 — the gate wired, and no /session-kickoff on this machine: the gate's own
@@ -748,7 +801,7 @@ fi
 
 # AC8 — the memory-recall recall-opened arm, all SIX states in one repo. The hook is copied only
 # under `adopt-memory-recall.sh --with-hook`, so an ABSENT hook file is a TRUE signal and must print
-# a skip: mirroring the agent-cap arm literally would print a permanent false UNWIRED in the repo
+# a skip: mirroring the spawn arm literally would print a permanent false UNWIRED in the repo
 # that runs check-wiring.sh as its own SessionStart hook. The fragment is resolved the way the arm
 # itself resolves it, so this test works in both layouts (adopter: <root>/memory-recall/).
 FRAG=""; for c in "$ROOT_ABS/$MEMORY_RECALL_DIR/recall-opened.fragment.json"; do
@@ -1374,12 +1427,12 @@ fi
 # So this arm does not proof-read the README. It DERIVES both spellings by running `--fix` in a
 # complete fixture of each layout, then requires the README to publish exactly those two and no
 # third one. A future prefix change moves the derived strings and reds the doc automatically.
-newrepo; git config core.hooksPath .githooks; install_driver "${KP}"
+newrepo wired; install_driver "${KP}"
 chk --fix >/dev/null; S_TOOLS=$(git config merge.rows.driver 2>/dev/null || true); cleanup
 # The ROOT layout's command comes from a checker installed AT the root. The checker finds a kit at
 # its own prefix or through the receipt and no longer guesses the root from another prefix
 # (TOOL-aRepatriatedFork-24 S8), so a root-layout fixture holds its own root copy of the checker.
-newrepo; git config core.hooksPath .githooks; install_driver ""; cp "$SCRIPT" ./check-wiring.sh
+newrepo wired; install_driver ""; cp "$SCRIPT" ./check-wiring.sh
 bash ./check-wiring.sh --fix >/dev/null 2>&1; S_ROOT=$(git config merge.rows.driver 2>/dev/null || true); cleanup
 cd "$REPO"
 # LIVENESS, before anything is compared against the doc: two layouts that produced the SAME string,
@@ -1553,7 +1606,7 @@ out=$(GOV_SETTINGS_JSON="$OOTS/settings.json" chke --check)
 ck "S4 an out-of-tree settings file is REPORTED, not failed" \
   "$(printf '%s' "$out" | grep -qF 'OUTSIDE the repo root' && echo 1 || echo 0)"
 ck "S4 ...and the wiring is still graded" \
-  "$(printf '%s' "$out" | grep -qE '^(ok|UNWIRED|note) +(hooks|agent-cap|scratch|recall|merge)' && echo 1 || echo 0)"
+  "$(printf '%s' "$out" | grep -qE '^(ok|UNWIRED|note) +(hooks|spawn|scratch|recall|merge)' && echo 1 || echo 0)"
 
 # UNRESOLVABLE: a REFUSAL, not a non-match. An empty string here is what let every arm pass by
 # absence, so this is the arm the whole unit exists for.
@@ -1570,10 +1623,10 @@ ck "S4 ...and the run names the failed resolution" \
 # THE ARM NEEDS AN ADOPTED KIT. With no kit installed every settings arm reports `skip — not
 # adopted`, which is correct and says nothing about this unit; the false-green case is a kit
 # that IS installed while the settings file cannot be found.
-mkdir -p $KIT_REL/${HOOKS} && printf '// agent-cap\n' > $KIT_REL/${HOOKS}/agent-cap.js
+seed_spawn_guard "${KP}${ROLES}"
 out=$(chke --check)
 ck "S4 an ADOPTED kit with no settings file says UNWIRED, not ok" \
-  "$(printf '%s' "$out" | grep -qE '^UNWIRED +agent-cap' && echo 1 || echo 0)"
+  "$(printf '%s' "$out" | grep -qE '^UNWIRED +spawn' && echo 1 || echo 0)"
 
 # A DECLARED path that is not there is also a refusal, never a silent fallthrough to the preference
 # rung — resolving a DIFFERENT file than the operator named would make every arm confidently wrong.
@@ -1661,19 +1714,19 @@ cp "$SCRIPT" ./check-wiring.sh
 mkdir -p scripts/gov; cp "$SCRIPT" scripts/gov/check-wiring.sh
 git add -A; git commit -q -m "installs at the root and at a two-segment prefix"
 out=$(bash ./check-wiring.sh --check 2>&1)
-ck "prefix: a ROOT install probes agent-cap at 'hooks/', carrying no prefix segment" \
-   "$(printf '%s' "$out" | grep -q 'no agent-cap.js at hooks/ or' && echo 1 || echo 0)"
+ck "prefix: a ROOT install probes the spawn guard at 'roles/', carrying no prefix segment" \
+   "$(printf '%s' "$out" | grep -q 'and none at roles/)' && echo 1 || echo 0)"
 out=$(bash ./scripts/gov/check-wiring.sh --check 2>&1)
 ck "prefix: a two-segment install still carries both segments" \
-   "$(printf '%s' "$out" | grep -q 'no agent-cap.js at scripts/gov/hooks/ or' && echo 1 || echo 0)"
+   "$(printf '%s' "$out" | grep -q 'and none at scripts/gov/roles/)' && echo 1 || echo 0)"
 # THE SECURITY SHAPE, which the path string on its own does not show: with the hook actually THERE, a
 # root install reported the fan-out guard as not adopted. A skip that reads as a pass, over the one
 # arm in this file where a false skip has a security shape.
-mkdir -p "./${ROOTPFX}${HOOKS}"; printf '// stub\n' > "${ROOTPFX}${HOOKS}/agent-cap.js"
-git add -A; git commit -q -m "ship agent-cap.js at the root install"
+seed_spawn_guard "./${ROOTPFX}${ROLES}"
+git add -A; git commit -q -m "ship the spawn guard at the root install"
 out=$(bash ./check-wiring.sh --check 2>&1)
-ck "prefix: a ROOT install FINDS a shipped agent-cap.js instead of skipping it" \
-   "$(printf '%s' "$out" | grep -q 'UNWIRED  agent-cap' && echo 1 || echo 0)"
+ck "prefix: a ROOT install FINDS a shipped spawn guard instead of skipping it" \
+   "$(printf '%s' "$out" | grep -q 'UNWIRED  spawn' && echo 1 || echo 0)"
 # TOOL-cMendedVintage-4 — AND THE REMEDY IT PRINTS HAS TO BE RUNNABLE WHERE IT IS PRINTED. `SMERGE`
 # used to fall back to a hardcoded `<prefix>/` prefix, so an install at any other prefix with no merger
 # beside it handed the operator a command naming a file their tree does not contain. The two-segment
@@ -1683,10 +1736,10 @@ ck "prefix: a ROOT install FINDS a shipped agent-cap.js instead of skipping it" 
 # That second pattern deliberately stops before the extension: spelled whole it would be a carried
 # `<prefix>/` literal in this file's own bytes, which the install-prefix ban reds on with no waiver to
 # take. Truncated it still matches the dead spelling and nothing else. Do not "complete" it.
-mkdir -p "scripts/gov/$HOOKS"; printf '// stub\n' > "scripts/gov/$HOOKS/agent-cap.js"
-git add -A; git commit -q -m "ship agent-cap.js at the two-segment install"
+seed_spawn_guard "scripts/gov/$ROLES"
+git add -A; git commit -q -m "ship the spawn guard at the two-segment install"
 out=$(bash ./scripts/gov/check-wiring.sh --check 2>&1)
-ck "prefix: the agent-cap remedy names the INSTALL PREFIX's merger" \
+ck "prefix: the spawn guard's remedy names the INSTALL PREFIX's merger" \
    "$(printf '%s' "$out" | grep -q 'scripts/gov/settings-merge.py' && echo 1 || echo 0)"
 ck "prefix: no remedy in that install still names the dead ${KP} merger" \
    "$(printf '%s' "$out" | grep -q ''"${KP}settings-merge"'' && echo 0 || echo 1)"
@@ -1694,17 +1747,17 @@ cleanup
 
 # ---- closing review round 1 M6 (TOOL-aRepatriatedFork-46): NO PYTHON, AND THE HOOK IS THERE ------
 # This runs as a SessionStart hook on a host that may have no python. The probe rung went through the
-# python resolver and was simply lost without one, so the agent-cap arm printed `not adopted` over a
+# python resolver and was simply lost without one, so the hook's arm printed `not adopted` over a
 # hook that sat beside the checker, naming a place nothing had probed. Every launcher name is
 # shadowed by a stub that exits non-zero, the way the Microsoft Store stub does.
 newrepo
 OOT=$(mktemp -d)
 for _n in python3 python py; do printf '#!/bin/sh\nexit 9\n' > "$OOT/$_n"; chmod +x "$OOT/$_n"; done
-mkdir -p "./${KP}$HOOKS"; cp "$SCRIPT" "./${KP}check-wiring.sh"; printf '// stub\n' > "${KP}$HOOKS/agent-cap.js"
-git add -A; git commit -q -m "a shipped agent-cap.js, and no usable python"
+mkdir -p "./${KP}$HOOKS"; cp "$SCRIPT" "./${KP}check-wiring.sh"; seed_spawn_guard "./${KP}$ROLES"
+git add -A; git commit -q -m "a shipped spawn guard, and no usable python"
 out=$(PATH="$OOT:$PATH" GOV_PYTHON= bash "./${KP}check-wiring.sh" --check 2>&1)
-ck "M6 with no usable python the probe rung still finds a shipped agent-cap.js" \
-   "$(printf '%s' "$out" | grep -q 'UNWIRED  agent-cap' && ! printf '%s' "$out" | grep -q 'skip     agent-cap' && echo 1 || echo 0)"
+ck "M6 with no usable python the probe rung still finds a shipped spawn guard" \
+   "$(printf '%s' "$out" | grep -q 'UNWIRED  spawn' && ! printf '%s' "$out" | grep -q 'skip     spawn' && echo 1 || echo 0)"
 cleanup
 
 # ---- Check T: local branches that still owe a backlog relocation (TOOL-dDerivedDocket-13) -------
@@ -1802,12 +1855,12 @@ cleanup
 # Every arm that needs python reads `PY_OK`, set beside `PY`, instead of RUNNING the candidates again.
 # Every launcher name is shadowed by a stub that exits 9 and GOV_PYTHON names a fourth, so a memo that
 # read a launcher as resolved hands a stub to the kit resolver and to the straggler inventory: the
-# agent-cap arm then skips a hook that is there, and the straggler line names an exit status. The
+# spawn arm then skips a hook that is there, and the straggler line names an exit status. The
 # engine is a stub too, because a run with no python stops before it starts it.
 newrepo
 OOT=$(mktemp -d)
 for _n in python3 python py gov-py; do printf '#!/bin/sh\nexit 9\n' > "$OOT/$_n"; chmod +x "$OOT/$_n"; done
-mkdir -p "./${KP}$HOOKS" "./${KP}${MT_KIT}"; cp "$SCRIPT" "./${KP}check-wiring.sh"; printf '// stub\n' > "${KP}$HOOKS/agent-cap.js"
+mkdir -p "./${KP}$HOOKS" "./${KP}${MT_KIT}"; cp "$SCRIPT" "./${KP}check-wiring.sh"; seed_spawn_guard "./${KP}$ROLES"
 printf '# a stub engine\n' > "${KP}${MT_KIT}/migrate_backlog.py"
 printf 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\nROTATION_MODE="cut"\nBACKLOG_MODE="builds"\n' > .memory-tree.conf
 git add -A; git commit -q -m "no usable python, and a builds-mode memory tree"
@@ -1816,8 +1869,8 @@ ck "BP2 AC9 no launcher runs -> stderr carries the resolver's bash-probe note" \
    "$(grep -q '^note     resolver  — no usable python' "$OOT/err" && echo 1 || echo 0)"
 ck "BP2 AC9 ...stdout says the straggler inventory did not run" \
    "$(printf '%s' "$out" | grep -q '^note     straggler — no usable python launcher resolved' && echo 1 || echo 0)"
-ck "BP2 AC9 ...and the bash probe rung still finds the shipped agent-cap.js" \
-   "$(printf '%s' "$out" | grep -q '^UNWIRED  agent-cap' && ! printf '%s' "$out" | grep -q '^skip     agent-cap' && echo 1 || echo 0)"
+ck "BP2 AC9 ...and the bash probe rung still finds the shipped spawn guard" \
+   "$(printf '%s' "$out" | grep -q '^UNWIRED  spawn' && ! printf '%s' "$out" | grep -q '^skip     spawn' && echo 1 || echo 0)"
 cleanup
 
 # ---- TOOL-aBriskPreflight-2 AC12: KIT_FILE_PAIRS lists every pair a call site passes -----------------
@@ -1837,7 +1890,7 @@ ck "BP2 AC12 LIVENESS ...and with one pair taken out of the list, the comparison
 rm -rf "$_kfd"
 
 # ---- TOOL-dFairHearing-16 AC9: the review kit's spec-audit opt-in pack, graded by the shared loop ----
-# Rule 0 left agent-cap for the review kit's spec-audit-optin.js, wired through its fragment, and the
+# Rule 0 left the agent limit hook for the review kit's spec-audit-optin.js, wired through its fragment, and the
 # scratch arm's per-fragment grading is the one function both arms call. Over THIS tree, through the
 # GOV_SETTINGS_JSON override: a copy of its settings with the pack's group removed must read UNWIRED
 # naming the pack, and the tree's own settings must read the pack ok, so the arm cannot pass on a
@@ -1872,7 +1925,7 @@ rows = [{"path": a.split("=", 1)[0], "role": "engine", "kit": "fixture", "source
 open(".governance/install.json", "w", newline="\n").write(json.dumps({"schema": 3, "prefix": "scripts", "files": rows}, indent=2) + "\n")' "$@"
 }
 if [ -f "$SMERGE" ] && [ -f "$SGFRAG" ] && [ -n "$FRAG" ]; then
-  newrepo; git config core.hooksPath .githooks   # isolate: hooks wired, so only the arms under test move
+  newrepo wired   # isolate: hooks wired, so only the arms under test move
   mkdir -p scripts/memory-recall scripts/recall .claude/hooks memory/backlog ${KIT_REL:-.}
   _flat="${ROOTPFX}${MT_KIT}/merge-rows.py ${ROOTPFX}${MT_KIT}/merge-rows.sh"  # src_of keys under the tool root; the scratch repo lays them FLAT under scripts/, where no probe looks
   for rel in $_flat; do cp "$(src_of "$rel")" "scripts/${rel#*/}"; done
@@ -1966,7 +2019,7 @@ fi
 # AC5 — the eol arm's SECOND named glob: a tracked, pinned `.claude/workflows/*.js` holding CR bytes
 # is named. The bound half rides along: a pinned `.claude/hooks/*.js` with the same CR bytes is NOT,
 # because the population is two named globs and never "every eol=lf path under .claude/".
-newrepo; git config core.hooksPath .githooks
+newrepo wired
 mkdir -p .claude/skills/y .claude/workflows .claude/hooks
 printf '.claude/skills/**/*.md eol=lf\n.claude/workflows/*.js eol=lf\n.claude/hooks/*.js eol=lf\n' > .gitattributes
 printf 'a\nb\n' > .claude/skills/y/SKILL.md
@@ -1989,7 +2042,7 @@ cleanup
 # git reads `merge.ours.driver` from them too, so a node that set it globally would make "unset"
 # unreachable here and red the arm for the machine's reasons.
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
-newrepo; git config core.hooksPath .githooks
+newrepo wired
 mkdir -p memory; printf 'x\n' > memory/LIVE.md
 out=$(chk --check); rc=$?
 ck "U22 AC3 no path declares merge=ours -> skip, exit 0" \
@@ -2044,7 +2097,7 @@ unset GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
 # example.invalid, never contacted, and nothing pushes. WANT is the definition line run alone.
 PM=$(src_of "${ROOTPFX}push-main.sh")
 seed_ssh_fixture() {  # $1 = origin URL ("" = no remote) -> a wired repo holding a copy of push-main.sh
-  newrepo; git config core.hooksPath .githooks
+  newrepo wired
   export GIT_CONFIG_GLOBAL="$D/.git/fixture-global" GIT_CONFIG_NOSYSTEM=1; : > "$GIT_CONFIG_GLOBAL"
   unset GIT_SSH GIT_SSH_VARIANT   # an operator's SSH choice makes the arm stand back (TOOL-aLevelledCopy-7 S5)
   mkdir -p "${KP:-.}"; cp "$PM" "${KP}push-main.sh"
@@ -2251,7 +2304,7 @@ fi
 # filesystem, so the fixture is the same on a core.fileMode=false host and on a POSIX one. Each arm
 # greps the `hooks` lines: other arms print their own lines in these fixtures.
 seed_mode_fixture() {   # hooks pre-commit + post-merge at 100644, pre-push 100755, two non-hooks 100644
-  newrepo; git config core.hooksPath .githooks
+  newrepo wired
   printf '#!/bin/sh\nexit 0\n' > .githooks/post-merge; printf '#!/bin/sh\nexit 0\n' > .githooks/pre-push
   printf 'x=1\n' > .githooks/gate-env.sh; printf '#!/bin/sh\nexit 0\n' > .githooks/pre-commit.test.sh
   git add --chmod=-x .githooks/post-merge .githooks/gate-env.sh .githooks/pre-commit.test.sh
@@ -2337,7 +2390,7 @@ cleanup
 ROLES_DIR=$(resolve_kit_dir "$_rkd_py" roles workflows.toml "$HERE" 2>/dev/null) || ROLES_DIR=""
 if [ -n "$ROLES_DIR" ]; then
   RL="${ROLES_DIR##*/}"
-  newrepo; git config core.hooksPath .githooks
+  newrepo wired
   mkdir -p "./${KP}$RL/agents"
   cp "$SCRIPT" "./${KP}check-wiring.sh"
   cp "$REPO/$ROLES_DIR/workflows.toml" "./${KP}$RL/"
@@ -2389,6 +2442,18 @@ if [ -n "$ROLES_DIR" ]; then
         | grep -cF "${KP}$RL/adopt-roles.sh --scaffold")" = 1 ] && echo 1 || echo 0)"
   ck "OC15 AC6 ...and no ok roles line" "$(printf '%s' "$out" | grep -q '^ok       roles' && echo 0 || echo 1)"
   mv .claude/roles.json.good .claude/roles.json
+  # TOOL-dBoundRoles-92 AC17 - the return check's fragment, graded by the arm's last branch. With that branch cut,
+  # or its fragment filter misspelled, both rows red: neither line is printed.
+  cp "$REPO/$ROLES_DIR/return-check.fragment.json" "$REPO/$ROLES_DIR/return-check.sh" "./${KP}$RL/"
+  out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null); rc=$?
+  ck "BR92 AC17 the return check present with no SubagentStop entry -> UNWIRED roles naming its fragment, exit 1" \
+     "$([ "$rc" = 1 ] && printf '%s\n' "$out" | grep '^UNWIRED  roles ' | grep -qF "${KP}$RL/return-check.fragment.json" && echo 1 || echo 0)"
+  printf '{"hooks": {"SubagentStop": [{"matcher": "*", "hooks": [{"type": "command", "command": "bash \\"${CLAUDE_PROJECT_DIR}/%s\\""}]}]}}\n' \
+    "${KP}$RL/return-check.sh" > .claude/settings.json
+  out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null); rc=$?
+  ck "BR92 AC17 ...and ok naming the entry once the settings hold it" \
+     "$([ "$rc" = 0 ] && printf '%s' "$out" | grep -q '^ok       roles .*SubagentStop entry wired' && echo 1 || echo 0)"
+  rm -f .claude/settings.json "./${KP}$RL/return-check.fragment.json" "./${KP}$RL/return-check.sh"
   printf '.claude/agents/*.md eol=lf\n.claude/roles.json eol=lf\n' > .gitattributes
   git add -A; git commit -q -m rendered
   for _a in .claude/agents/*.md; do break; done
@@ -2397,7 +2462,7 @@ if [ -n "$ROLES_DIR" ]; then
   ck "OC8 AC6 a CR-carrying pinned agent type is named by the eol arm" \
      "$(printf '%s' "$out" | grep -qF "note     eol       — $_a" && echo 1 || echo 0)"
   cleanup
-  newrepo; git config core.hooksPath .githooks; mkdir -p "./${KP}"; cp "$SCRIPT" "./${KP}check-wiring.sh"
+  newrepo wired; mkdir -p "./${KP}"; cp "$SCRIPT" "./${KP}check-wiring.sh"
   out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null)
   ck "OC8 AC6 a tree without the roles kit skips the arm" \
      "$(printf '%s' "$out" | grep -q '^skip     roles     — the roles kit is not installed here' && echo 1 || echo 0)"

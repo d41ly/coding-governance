@@ -4,6 +4,7 @@
     python <kit>/map_diff.py <base> <head>  [--verbose]
     python <kit>/map_diff.py [<base>..<head>] --stale-dossiers [--json]
     python <kit>/map_diff.py --tree
+    python <kit>/map_diff.py --list-empty-decisions
 
 Attributes every changed file to its claiming feature(s) — keyed attributors first (from
 map_extractors.KEYED_ATTRIBUTORS), then dossier path globs, then foundation globs — and rolls
@@ -17,7 +18,14 @@ prints an `undeclared` line instead, and an entry naming no tracked path a DEAD 
 record lines only, no per-feature list. Refused with a range, --stale-dossiers or
 --drop-affordance-exempt (a whole tree would clear every grace).
 
---drop-affordance-exempt (S4a): after attribution, rewrite <MAP_ROOT>/affordance-exempt.toml,
+--list-empty-decisions: one `<feature> TAB 1` row per feature dossier whose `decisions` list is empty,
+the `dossier-decisions-empty` population's seed, graded by `ratchet (both ways)` (TOOL-dWitnessedBar-17
+S1, its section 8 F10 and F12). A dossier's list starts empty and is filled as the ids governing it are
+learned, never guessed, since a guessed id resolves and is worse than a visibly empty list. Prints
+nothing over a tree holding no dossier and writes no file. Takes no range, and is refused beside
+--stale-dossiers, --tree or --drop-affordance-exempt.
+
+--drop-affordance-exempt (S4a): after attribution, rewrite <MAP_ROOT>/affordance-exempt.txt,
 dropping every feature the range TOUCHED (shrink-only). Touching a graced feature's files
 mechanically removes its grace, so the next gate run demands its `## Reuse affordance` block —
 no human remembering. Commit the rewritten file with the change.
@@ -29,6 +37,11 @@ which lists the dossiers a range touched and did not refresh. Paths under the ma
 claim, and a merge commit carries no paths (a conflict-resolution-only change is not seen). A
 shallow clone prints `live` false instead of a count over an amputated history. `--json` prints
 one object: scope, of, stale, live, note, dossiers. Exit 1 when git cannot read the range.
+A dossier whose `[paths]` carries `symbols`, `<path>::<qualified name>` keys, grades each anchored file
+by its anchored definitions' hashes: a change to that file stales it only when an anchored definition's
+body hash at HEAD differs from its hash at the dossier's last commit, read from both blobs through this
+kit's `extract_ranges`. Every other claimed path stays on commit ancestry (TOOL-dTotalRecall-125 S3). A key
+HEAD's blob does not define exits 1 naming it (TOOL-dTotalRecall-8 S12).
 
 Exit 2 is the one exception, and it is a REFUSAL rather than a result: the resolved repo root
 carries no .codebase-map.conf. At a root that was never adopted the digest would report every
@@ -57,6 +70,7 @@ try:  # a non-UTF-8 stdout (stripped CI locale) must degrade a non-ASCII print, 
 except (AttributeError, ValueError):
     pass
 
+import extract_code as xc  # noqa: E402
 import map_lib as m  # noqa: E402
 import coverage_join as cj  # noqa: E402 - memory-tree's, on the path map_lib's import appends
 
@@ -98,6 +112,12 @@ def derive_record_roots(root: Path, conf: dict[str, str]) -> tuple[list[str], st
     return roots, None
 
 
+def measure_empty_decisions(tree) -> list[str]:
+    """The features whose dossier declares an empty `decisions` list, sorted: the
+    `dossier-decisions-empty` population's measurement (TOOL-dWitnessedBar-17 S1)."""
+    return sorted(d.feature for d in tree.dossiers if not d.decisions)
+
+
 def render_coverage_line(label: str, mapped: int, total: int) -> str:
     """``# <label>: mapped <m>/<n> (<p>%)``, or ``n/a (0 files)`` over an empty population."""
     if not total:
@@ -106,17 +126,25 @@ def render_coverage_line(label: str, mapped: int, total: int) -> str:
 
 
 def _drop_affordance_exempt(touched: dict[str, list[str]]) -> None:
-    """S4a: rewrite affordance-exempt.toml, dropping every feature the range touched (shrink-only).
-    Writes only when the set actually shrinks; the dropped dossiers must carry a `## Reuse
-    affordance` block on the next gate run. LF write, matching gen_map's artifact writer."""
+    """S4a: rewrite affordance-exempt.txt, dropping every feature the range touched (shrink-only).
+    Writes only when the set actually shrinks, through the ledger factory's `write_rows`, each kept
+    row with the sha and disposition it carried (TOOL-dWitnessedBar-16); a drain to no row writes the
+    header and the factory's unarmed line. The dropped dossiers must carry a `## Reuse affordance`
+    block on the next gate run."""
     exempt = m.load_affordance_exempt()
     kept = cj.drop_touched_exemptions(exempt, touched)
     dropped = sorted(exempt - kept)
     if not dropped:
         print("\n# affordance-exempt: no touched feature was graced - unchanged")
         return
-    path = m.map_root() / "affordance-exempt.toml"
-    path.write_text(m.render_affordance_exempt(kept), encoding="utf-8", newline="\n")
+    path = m.map_root() / m.AFFORDANCE_FILE
+    rows, _bad = m.LL.read_rows(path, 1)
+    reg = m.derive_list_registration(m.AFFORDANCE_FILE)
+    if kept:
+        m.LL.write_rows(m.map_root(), reg, {k: (r[0], r[1]) for k, r in rows.items() if k[0] in kept})
+    else:
+        sha, why = m.LL.read_head_sha(m.repo_root())
+        m.LL._write_atomic(path, m.render_affordance_exempt((), sha or m.LL.NULL_SHA))
     print(
         f"\n# affordance-exempt: dropped {dropped} (touched) - {len(kept)} still graced. "
         "They must now carry a '## Reuse affordance' block (commit the rewritten file)."
@@ -181,6 +209,59 @@ def read_commit_paths(root: Path, base: str | None, head: str = "HEAD"):
     return [c for c in commits if c[0] in from_head], frozenset(from_head - from_base)
 
 
+def read_anchor_hashes(root: Path, commits, tree, map_rel: str, head: str = "HEAD") -> dict:
+    """``measure_dossier_staleness``'s ``anchors``: each anchored dossier's `(hashes at head, hashes at the
+    dossier's own last commit)`, `{symbol key: body hash, or None where that blob defines no such name}`.
+    ``head`` is a rev, or ``""`` for the index. Every blob comes from ONE `git cat-file --batch`; a dossier
+    no commit carries is left out. Raises ``MapError`` when git cannot answer."""
+    wanted = []
+    for d in tree.dossiers:
+        refreshed = m.read_refreshed(commits, map_rel, d.feature) if d.symbols else None
+        if refreshed:
+            wanted.append((d, refreshed))
+    specs = sorted({(rev, key.split("::")[0]) for d, at in wanted for key in d.symbols for rev in (head, at)})
+    if not specs:
+        return {}
+    out = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], capture_output=True,
+                         input="".join(f"{rev}:{path}\n" for rev, path in specs).encode("utf-8"))
+    if out.returncode != 0:
+        raise m.MapError("git cat-file --batch failed: "
+                         f"{(out.stderr.decode('utf-8', 'replace').strip().splitlines() or ['no output'])[-1]}")
+    held, at = {}, 0
+    for rev, path in specs:
+        end = out.stdout.find(b"\n", at)
+        if end < 0:
+            raise m.MapError(f"git cat-file --batch ended before {rev}:{path}")
+        fields = out.stdout[at:end].rsplit(b" ", 2)
+        at, held[(rev, path)] = end + 1, {}
+        if len(fields) != 3 or not fields[2].isdigit():
+            continue  # `<rev>:<path> missing`: the rev holds no such path, so it defines nothing
+        body, at = out.stdout[at:at + int(fields[2])], at + int(fields[2]) + 1
+        try:
+            got = xc.extract_ranges(body.decode("utf-8"), xc.ext_of(path))
+        except (SyntaxError, ValueError, RecursionError):
+            got = None
+        for name, _kind, _line, _end, digest in (got or {"defs": []})["defs"]:
+            held[(rev, path)].setdefault(name, digest)
+
+    def read_hashes(d, rev):
+        return {key: held[(rev, key.split("::")[0])].get(key.split("::")[1]) for key in d.symbols}
+
+    return {d.feature: (read_hashes(d, head), read_hashes(d, at)) for d, at in wanted}
+
+
+def read_unheld_anchors(root: Path, tree, map_rel: str) -> list[str] | None:
+    """The sorted `<feature>: <key>` rows, one per `[paths].symbols` key whose INDEX blob defines no such name,
+    or ``None`` on a shallow clone. The index is the tree the next commit carries, so a merge's pre-commit
+    grades the merge, not the branch's old tip (TOOL-aIndexedAnchor-1)."""
+    read = read_commit_paths(root, None)
+    if read is None:
+        return None
+    anchors = read_anchor_hashes(root, read[0], tree, map_rel, head="")  # "" = the index
+    return [f"{feature}: {key}" for feature, (now, _then) in sorted(anchors.items())
+            for key, digest in sorted(now.items()) if digest is None]
+
+
 def render_stale_dossiers(scope: str, rows: list[dict] | None, *, as_json: bool) -> str:
     """The ``--stale-dossiers`` answer as text or as one JSON object, from the measured rows.
 
@@ -217,7 +298,7 @@ def render_stale_dossiers(scope: str, rows: list[dict] | None, *, as_json: bool)
         return f"# map-diff --stale-dossiers {scope}: DEAD PROBE - {doc['note']}"
     lines = [f"# map-diff --stale-dossiers {scope}: {doc['stale']} of {doc['of']} dossiers older "
              "than their paths (report only)"]
-    lines += [f"- {r['feature']} · {r['dossier']} · {r['behind']} behind · newest {r['newest'][:8]}"
+    lines += [f"- {r['feature']} · {r['dossier']} · {r['behind']} behind · newest {(r['newest'] or 'none')[:8]}"
               for r in doc["dossiers"] if r["stale"]]
     if doc["note"]:
         lines.append(f"note: {doc['note']}")
@@ -251,7 +332,35 @@ def main() -> int:
         help="attribute every tracked file instead of a range; prints the header and the code and "
         "record coverage lines only. Takes no range, --stale-dossiers or --drop-affordance-exempt.",
     )
+    parser.add_argument(
+        "--list-empty-decisions",
+        action="store_true",
+        help="print one `<feature> TAB 1` row per dossier declaring no decisions, the "
+        "`dossier-decisions-empty` seed; writes nothing. Takes no range, --stale-dossiers, --tree or "
+        "--drop-affordance-exempt.",
+    )
     args = parser.parse_args()
+
+    if args.list_empty_decisions:
+        if args.range or args.stale_dossiers or args.tree or args.drop_affordance_exempt:
+            parser.error("--list-empty-decisions takes no range, --stale-dossiers, --tree or "
+                         "--drop-affordance-exempt")
+        try:
+            m.require_adopted_root()
+        except m.MapError as exc:
+            print(f"map-diff refused: {exc}", file=sys.stderr)
+            return 2
+        import map_extractors as ext  # project layer — the dossiers need the inventory ids
+
+        try:
+            tree = m.load_map_tree(ext.inventory_ids(), decision_id_re=getattr(
+                ext, "DECISION_ID_RE", m.DEFAULT_DECISION_ID_RE))
+        except m.MapError as exc:
+            print(f"map-diff: {exc}", file=sys.stderr)
+            return 1
+        for feature in measure_empty_decisions(tree):
+            print(f"{feature}\t1")
+        return 0
 
     if args.tree:
         if args.range or args.stale_dossiers or args.drop_affordance_exempt:
@@ -289,9 +398,17 @@ def main() -> int:
 
                 tree = m.load_map_tree(ext.inventory_ids(), root=root, decision_id_re=getattr(
                     ext, "DECISION_ID_RE", m.DEFAULT_DECISION_ID_RE))
+                map_rel = m.load_conf(root)["MAP_ROOT"]
+                anchors = read_anchor_hashes(root, read[0], tree, map_rel, head or "HEAD")
+                unheld = [(f, key) for f, (now, _then) in sorted(anchors.items()) for key in now if now[key] is None]
+                for feature, key in unheld:
+                    print(f"map-diff: dossier {feature} anchors {key}, which {head or 'HEAD'} does not define",
+                          file=sys.stderr)
+                if unheld:
+                    return 1
                 rows = m.measure_dossier_staleness(
-                    read[0], tree, m.load_conf(root)["MAP_ROOT"],
-                    keyed_attributors=getattr(ext, "KEYED_ATTRIBUTORS", ()), scope=read[1])
+                    read[0], tree, map_rel, keyed_attributors=getattr(ext, "KEYED_ATTRIBUTORS", ()),
+                    scope=read[1], anchors=anchors)
         except m.MapError as exc:
             print(f"map-diff: {exc}", file=sys.stderr)
             return 1

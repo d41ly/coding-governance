@@ -34,18 +34,18 @@ GENERATED from the status header of every spec in this folder — do not hand-ed
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 8 unit(s) · node a · opened 2026-08-09 · streams tooling+playbook
+**Build status:** SPECCED · 8 unit(s) · node a · opened 2026-08-09 · streams tooling
 ids TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 TOOL-aMendedLedger-9
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aMendedLedger-1 — finish the memory rework: drain the ledger, drive the merge, re-true the docs](spec/2026-08-09-spec-aMendedLedger-1.md) | — | 2 | SPECCED | rev-5 | 2026-08-09 |
-| [TOOL-aMendedLedger-2 — U1: the journal relocation pass, plus the three .md stub deletions](spec/units/2026-08-09-spec-aMendedLedger-2-u1-journal-relocation.md) | — | 2 | SPECCED | rev-2 | 2026-08-09 |
+| [TOOL-aMendedLedger-2 — U1: the journal relocation pass, plus the three .md stub deletions](spec/units/2026-08-09-spec-aMendedLedger-2-u1-journal-relocation.md) | — | 2 | SPECCED | rev-3 | 2026-11-22 |
 | [TOOL-aMendedLedger-3 — U2: retire the authored session ledger and resolve the drift probe](spec/units/2026-08-09-spec-aMendedLedger-3-u2-ledger-retirement.md) | — | 2 | SPECCED | rev-2 | 2026-08-09 |
 | [TOOL-aMendedLedger-4 — U3: make the hygiene gate and the adopter scaffold match the drained tree](spec/units/2026-08-09-spec-aMendedLedger-4-u3-hygiene-gate.md) | — | 2 | SPECCED | rev-2 | 2026-08-09 |
-| [TOOL-aMendedLedger-5 — U5: the row-keyed merge driver, its launcher shim and its wiring](spec/units/2026-08-09-spec-aMendedLedger-5-u5-merge-driver.md) | — | 2 | SPECCED | rev-3 | 2026-08-09 |
-| [TOOL-aMendedLedger-6 — U6: doc truth, the template edit, the residual sweep and the adopter note](spec/units/2026-08-09-spec-aMendedLedger-6-u6-doc-truth.md) | — | 2 | SPECCED | rev-2 | 2026-08-09 |
+| [TOOL-aMendedLedger-5 — U5: the row-keyed merge driver, its launcher shim and its wiring](spec/units/2026-08-09-spec-aMendedLedger-5-u5-merge-driver.md) | — | 2 | SPECCED | rev-4 | 2026-11-22 |
+| [TOOL-aMendedLedger-6 — U6: doc truth, the template edit, the residual sweep and the adopter note](spec/units/2026-08-09-spec-aMendedLedger-6-u6-doc-truth.md) | — | 2 | SPECCED | rev-3 | 2026-11-22 |
 | [TOOL-aMendedLedger-7 — U8: a fully keyed decision corpus](spec/units/2026-08-09-spec-aMendedLedger-7-u8-keyed-corpus.md) | — | 2 | SPECCED | rev-2 | 2026-08-09 |
 | [TOOL-aMendedLedger-8 — U9: the merge driver, redesigned around what git already gets right](spec/units/2026-08-10-spec-aMendedLedger-8-u9-driver-redesign.md) | — | 2 | SPECCED | rev-2 | 2026-08-10 |
 <!-- /gen:build-units -->
@@ -68,3 +68,14 @@ Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry
 
 *This build declares no parent and no build declares it as one.*
 <!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| the units | the units table above |
+| reviews | `2026-08-10-review-TOOL-aMendedLedger-1-4-u9-redesign.md`, `2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md` and 2 more under reviews/ |
+| logs | `2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md` |
+| open asks | `BACKLOG.md`, 0 open |
+| card ref | `refs/gov/builds/aMendedLedger/card` |
+<!-- /gen:build-routes -->

@@ -3,13 +3,20 @@
 # One [[namespace]] row per namespace: `ns`, the word a tag opens with; `owner`, the chain build that owns it;
 # `layer`, the layer register row it belongs to; `source`, what it is minted from; `extractor`, the
 # `<module>:<function>` that reads that source; `role`, `selects` or `describes`; `purpose-source`, where its
-# members' purposes are read; `join-armed-by`, the build that arms its joins. A namespace word is read from here
+# members' purposes are read; `join-armed-by`, the build that arms its joins; and, optional, `minted`, whose one value `anywhere` says any
+# tracked file mints the namespace's tags, so no kit's layer owns them and the `owned` arm passes over it
+# (TOOL-dTotalRecall-114 S26). A namespace word is read from here
 # and never typed beside it. PLAY-dOrderedCharter-10 adds its eight rows; PLAY-dOrderedCharter-22 grades
 # `purpose-source` and `owner`: `owner` names a `[[build]]` row of <MEMORY_ROOT>/project/chain.toml, and `purpose-source`
 # is `<path>` (path-only), `<path>#<field>` (each member at a .toml path carries the field on its row, a .py path
 # assigns it) or `#<field>` (each member's own file carries it, `h1` a Markdown member's first `# ` line). A source
 # not in the view yet prints `pending` and grades once it lands. A path spells the tool root `{prefix}/`, which the
 # arm resolves against this registry's own tool root (PLAY-dOrderedCharter-72 S7).
+#
+# One optional key (TOOL-dBoundRoles-81): `rows`, a `<module>:<function>` resolved as `extractor` is, the reader
+# overlay_rows.py's compose verb calls once per blob of a row-kind's `source` to turn it into the kind's rows; a
+# `source` holding `*` or `?` names every blob it matches one segment under its directory. A row with no `rows`
+# key has its source read as `[[<kind>]]` tables.
 
 [[namespace]]
 ns = "doc"
@@ -111,6 +118,170 @@ role = "selects"
 purpose-source = ".governance/instructions.toml"
 join-armed-by = "dOrderedCharter"
 
+[[namespace]]
+ns = "step"
+owner = "dDeclaredLoop"
+layer = "layer.flow"
+source = "each [[step]] row's tag in {prefix}/loop/loop.toml"
+extractor = "tag_index:extract_step"
+role = "selects"
+purpose-source = "{prefix}/loop/loop.toml"
+join-armed-by = "dDeclaredLoop"
+
+[[namespace]]
+ns = "item"
+owner = "dDeclaredLoop"
+layer = "layer.flow"
+source = "{prefix}/loop/loop.toml"
+extractor = "tag_index:extract_item"
+role = "selects"
+purpose-source = "{prefix}/loop/loop.toml"
+join-armed-by = "dDeclaredLoop"
+
+[[namespace]]
+ns = "scenario"
+owner = "dDeclaredLoop"
+layer = "layer.flow"
+source = "{prefix}/loop/scenarios.toml"
+extractor = "tag_index:extract_scenario"
+role = "describes"
+purpose-source = "{prefix}/loop/scenarios.toml"
+join-armed-by = "dDeclaredLoop"
+
+[[namespace]]
+ns = "policy"
+owner = "dDeclaredLoop"
+layer = "layer.instruction"
+source = "each [[key]] row's name in {prefix}/policy/catalogue.toml, policy.<name> each, and one family row per literal prefix of the names carrying a placeholder segment"
+extractor = "tag_index:extract_policy"
+role = "describes"
+purpose-source = "{prefix}/policy/catalogue.toml"
+join-armed-by = "dDeclaredLoop"
+
+[[namespace]]
+ns = "command"
+owner = "dDeclaredLoop"
+layer = "layer.distribution"
+source = "each [[command]] row's verb in a tracked kit.toml or *.kit.toml descriptor, command.<id>.<verb> each"
+extractor = "tag_index:extract_command"
+role = "describes"
+purpose-source = "{prefix}/govkit/registry.toml"
+join-armed-by = "dDeclaredLoop"
+
+[[namespace]]
+ns = "leg"
+owner = "dWitnessedBar"
+layer = "layer.flow"
+source = "each row's tag in {prefix}/gate-legs.json"
+extractor = "tag_index:extract_leg"
+role = "selects"
+purpose-source = "{prefix}/gate-legs.json"
+join-armed-by = "dWitnessedBar"
+
+[[namespace]]
+ns = "pack"
+owner = "dWitnessedBar"
+layer = "layer.flow"
+source = "each distinct pack value of the rows of {prefix}/gate-legs.json, pack.<word> each"
+extractor = "tag_index:extract_pack"
+role = "selects"
+purpose-source = "{prefix}/gate-legs.json"
+join-armed-by = "dWitnessedBar"
+
+[[namespace]]
+ns = "check"
+owner = "dWitnessedBar"
+layer = "layer.distribution"
+source = "each [[numbered_check]] row's id in a tracked kit.toml or *.kit.toml descriptor, check.<id>.<check id> each"
+extractor = "tag_index:extract_check"
+role = "describes"
+purpose-source = "{prefix}/govkit/registry.toml"
+join-armed-by = "dWitnessedBar"
+
+[[namespace]]
+ns = "role"
+owner = "dBoundRoles"
+layer = "layer.roles"
+source = "{prefix}/roles/agents/*.agent.md"
+rows = "tag_index:read_roles_rows"
+extractor = "tag_index:extract_role"
+role = "selects"
+purpose-source = "memory/builds/dClosedLoop/build/2026-10-16-build-PLAY-dClosedLoop-1-systems.md"
+join-armed-by = "dBoundRoles"
+
+[[namespace]]
+ns = "workflow"
+owner = "dBoundRoles"
+layer = "layer.roles"
+source = "{prefix}/roles/workflows.toml"
+rows = "tag_index:read_roles_rows"
+extractor = "tag_index:extract_workflow"
+role = "describes"
+purpose-source = "memory/builds/dClosedLoop/build/2026-10-16-build-PLAY-dClosedLoop-1-systems.md"
+join-armed-by = "dBoundRoles"
+
+[[namespace]]
+ns = "field"
+owner = "dBoundRoles"
+layer = "layer.roles"
+source = "{prefix}/roles/roles_lib.py, {prefix}/roles/workflows.toml"
+extractor = "tag_index:extract_field"
+role = "describes"
+purpose-source = "memory/builds/dClosedLoop/build/2026-10-16-build-PLAY-dClosedLoop-1-systems.md"
+join-armed-by = "dBoundRoles"
+
+[[namespace]]
+ns = "record"
+owner = "dTotalRecall"
+layer = "layer.memory"
+source = "each [[record-kind]] row's tag in {prefix}/memory-tree/record-kinds.toml, record.<kind> at its row, and one record row per id-anchored entry of the Markdown under MEMORY_ROOT, archive/ included, and per record file under a build's build, reviews or prompts folder, keyed by its id or its stem"
+extractor = "record_extract:extract_record"
+role = "describes"
+purpose-source = "{prefix}/playbook/record_extract.py"
+join-armed-by = "dTotalRecall"
+
+[[namespace]]
+ns = "section"
+owner = "dTotalRecall"
+layer = "layer.memory"
+source = "each heading of a record file or a spec under MEMORY_ROOT, section.<seg> from its authored tag, its kind's sections table in {prefix}/memory-tree/record-kinds.toml, or its derived anchor as memory.legacy-anchors admits"
+extractor = "record_extract:extract_section"
+role = "describes"
+purpose-source = "{prefix}/playbook/record_extract.py"
+join-armed-by = "dTotalRecall"
+
+[[namespace]]
+ns = "feature"
+owner = "dTotalRecall"
+layer = "layer.memory"
+source = "each feature-tag anchor of tracked code outside Markdown, feature.<seg> at its line"
+extractor = "record_extract:extract_feature"
+role = "describes"
+purpose-source = "{prefix}/playbook/record_extract.py"
+join-armed-by = "dTotalRecall"
+minted = "anywhere"
+
+[[namespace]]
+ns = "class"
+owner = "dTotalRecall"
+layer = "layer.memory"
+source = "each MEMORY_ROOT/gotchas/*.md record whose front matter reads kind class, class.<name> at its name line"
+extractor = "record_extract:extract_class"
+role = "describes"
+purpose-source = "{prefix}/playbook/record_extract.py"
+join-armed-by = "dTotalRecall"
+
+[[namespace]]
+ns = "marker"
+owner = "dTotalRecall"
+layer = "layer.memory"
+source = "each gov marker word of tracked text that fits seg, marker.<word> at its first line in a file"
+extractor = "record_extract:extract_marker"
+role = "describes"
+purpose-source = "{prefix}/playbook/record_extract.py"
+join-armed-by = "dTotalRecall"
+minted = "anywhere"
+
 # The native-id classes (PLAY-dOrderedCharter-28 S2), read by edge_grammar.read_native_classes: one [[native]]
 # row per class, `class`, the word an edge row's `from` or `to` names it by; `owner`, the build that registered
 # it; `pattern`, the `<module>:<name>` that compiles its ids, never a second regex; `resolver`, what prints its
@@ -128,3 +299,30 @@ class = "clause-id"
 owner = "dTrueNorth"
 pattern = "design_lib:_CL"
 resolver = "design_lib:read_design_view"
+
+[[native]]
+class = "commit"
+owner = "dDeclaredLoop"
+pattern = "commit_trailers:SHA_RE"
+resolver = "commit_trailers:--print-commits"
+
+[[native]]
+class = "gap-key"
+owner = "dTotalRecall"
+pattern = "record_kinds:GAP_KEY_RE"
+resolver = "record_kinds:--print-gap-keys"
+
+# TOOL-dTotalRecall-19 S4: a record header's `Made-by` stand-in, `owner` or `lease-<slug>`, until the
+# intake and binding kinds name who made a record.
+[[native]]
+class = "made-by-stand-in"
+owner = "dTotalRecall"
+pattern = "record_causes:STAND_IN_RE"
+resolver = "record_causes:--print-stand-ins"
+
+# TOOL-dTotalRecall-19 S5: a record's key, its file stem, so a `Caused-by` names the record it follows.
+[[native]]
+class = "record-key"
+owner = "dTotalRecall"
+pattern = "tree_lib:RECORD_KEY_RE"
+resolver = "record_causes:--print-record-keys"

@@ -88,6 +88,9 @@ SCRATCH_EXPECT = {
     "micro-format definitions": "microformats OK —",
     "micro-format gate selftest": "PASS (",
     "line length": "NOT ADOPTED — no declaration at",
+    # The install's HEAD is the governance commit, which tracks no code file, so the record has
+    # nothing to read and says so rather than grading an empty population green (TOOL-dTotalRecall-8).
+    "code record": "code-record: unarmed — the tree holds no code file the record reads",
     # `line-length gate selftest` USED to be here and its removal is the point. The suite it runs is
     # withheld from every target now: TOOL-aQuenchedHarness-6 ported it onto `<prefix>/lib/lib-selftest.sh`,
     # which is gov-internal and travels to nobody, so a shipped copy would red on arrival with
@@ -97,41 +100,11 @@ SCRATCH_EXPECT = {
     # table quietly describe a leg that had stopped being emitted.
 }
 
-#: The five answers shapes 6 and 7 fix over the stubs (PLAY-dOrderedCharter-80 S7), one constant so the
-#: default install and the aged one cannot drift apart.
-INSTALL_ANSWERS = {"memory_root": "memory", "playbook_path": "docs/PARALLEL.md", "playbook_dir": "docs",
-                   "manifest_path": "docs/SESSION-KICKOFF.md", "user_skills": "~/.claude/skills"}
-
-
-def derive_bullet_placeholders() -> set[str]:
-    """PLAY-dOrderedCharter-81 S2, PLAY-dOrderedCharter-82 S2. The lowercased keys whose token is a
-    whole line inside a one-line region of gov's charter template, as the renderer's `--bullet-keys`
-    prints them. A child process, so no import edge joins the renderer's closure to this one."""
-    kd = govkit.resolve_kit_dir("playbook", "render_playbook.py", HERE)
-    p = subprocess.run([sys.executable, str(kd / "render_playbook.py"), "--bullet-keys"], capture_output=True,
-                       text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
-    if p.returncode:
-        raise RuntimeError(f"render_playbook.py --bullet-keys exited {p.returncode}: {p.stderr.strip()}")
-    return set(p.stdout.split())
-
-
-def render_deploy_tail(kits, fixed: dict) -> str:
-    """A scratch deploy file's tail: the `kits` line, the `[answers]` header and one stub per
-    placeholder the playbook entry declares, with `fixed` over the stubs. PLAY-dOrderedCharter-80 S7.
-
-    The answers are DERIVED from the descriptor's own placeholder rows, never listed. Every key gets
-    a stub, whatever its class: for a `derived` row the probe still wins when it can see, and the stub
-    is only the override the engine already honours when it cannot. A hand list here would go stale
-    the first time the charter grew a placeholder. A placeholder whose token is a whole line inside a
-    one-line region the render grades (aDistilledCharter) takes a `- ` bullet stub: the template,
-    not the row's default, decides the bullet shape."""
-    pdesc = govkit.load_toml(ROOT / PFX / KIT_NAMES["govkit"] / "entries" / "playbook.kit.toml")
-    bullets = derive_bullet_placeholders()
-    ans = {r["key"].lower(): ("- stated" if r["key"].lower() in bullets else "stated")
-           for r in pdesc.get("placeholder", [])}
-    ans.update(fixed)
-    return ("kits = [" + ", ".join('"%s"' % k for k in kits) + "]" + NL + "[answers]" + NL
-            + NL.join('%s = "%s"' % (k, v) for k, v in sorted(ans.items())) + NL)
+#: The deploy-tail factory, `INSTALL_ANSWERS`, `derive_bullet_placeholders` and `render_deploy_tail`,
+#: lives in `fixture_target.py` beside `build_target` since its second consumer, the deployer
+#: suite's recall closure (TOOL-dTotalRecall-21 S11).
+from fixture_target import (INSTALL_ANSWERS, derive_bullet_placeholders,  # noqa: E402,F401 — re-exported
+                            render_deploy_tail)
 
 
 def check(label: str, cond: bool, detail: str = "") -> None:
@@ -341,22 +314,25 @@ def check_outcome_probes(tmp: pathlib.Path) -> None:
                           ("a declaration removed after one", [skill], True)])
 
     # AND OVER settings-merge's CODE-2 STOP (TOOL-dRedressedBar-9): the bare adopter refuses to wire
-    # an agent-cap.js that is not installed, accepted only where the adopter landed and the hook did
-    # not. Both paths are where the ENGINE lands each kit's version-carrying file in this
-    # directory's context, never typed, so a probe naming a path agent-cap does not land at reds a
-    # row here.
+    # a spawn guard the roles kit has not installed (TOOL-dBoundRoles-25 §8 F4), accepted only where the
+    # adopter landed and the hook did not. Both paths are where the ENGINE lands them in this directory's
+    # context, never typed: the adopter's version-carrying file, and the file the code-2 probe names in
+    # the roles kit, so a probe naming a path that kit does not land at reds a row here.
+    _sm_probe = next((b.get("probe") or {} for b in descs["settings-merge"][0].get("outcome", [])
+                      if b.get("code") == 2), {})
+    _hook_name = "/" + posixpath.basename(str(_sm_probe.get("must_not_resolve") or ""))
     engine, writes = {}, {}
-    for _eid in ("agent-cap", "settings-merge"):
+    for _eid in ("roles", "settings-merge"):
         _d, _p = descs[_eid]
-        _f = "/" + str((_d.get("version_from") or {}).get("file") or "")
+        _f = _hook_name if _eid == "roles" else "/" + str((_d.get("version_from") or {}).get("file") or "")
         writes[_eid] = govkit.resolve_entry(
             ROOT, _d, govkit.target_context(g, deploy, _eid, _d))["writes"]
         engine[_eid] = sorted(dest for dest, w in writes[_eid].items()
                               if w["src"] and ("/" + w["src"]).endswith(_f))
-    check("settings-merge exit 2: each kit's version-carrying file lands at exactly one path",
+    check("settings-merge exit 2: the spawn guard and the adopter each land at exactly one path",
           all(len(v) == 1 for v in engine.values()), str(engine))
     if all(len(v) == 1 for v in engine.values()):
-        hook, adopter = engine["agent-cap"][0], engine["settings-merge"][0]
+        hook, adopter = engine["roles"][0], engine["settings-merge"][0]
         # THE RESOLVER'S SECOND STATIC HOME (TOOL-dRedressedBar-10): settings-merge.py probes
         # `<here>/../hooks` after `<here>/hooks`, so a hook there is found and an exit 2 is a
         # failure. Derived from the hook's landed path, re-homed one level above settings-merge's
@@ -368,19 +344,19 @@ def check_outcome_probes(tmp: pathlib.Path) -> None:
                                              posixpath.normpath(posixpath.join(_sm, "..")))
         # A HOME ONLY THE RECEIPT RECORDS (TOOL-dRedressedBar-11): the adopter's resolver reads
         # `.governance/install.json` first, so a hook at a renamed home is found and an exit 2 is a
-        # failure, where no static term sees it. The row's `source` is agent-cap's engine source as
+        # failure, where no static term sees it. The row's `source` is the roles kit's engine source as
         # `resolve_entry` gives it, never typed; the home is a fixture value, asserted to be neither
         # static path, so the REFUSED row cannot pass on a static home. The `.git` entry stops the
         # resolver's root walk HERE, so it never reads a receipt of a repository above the scratch.
-        guard = "guard/agent-cap.js"
+        guard = "guard" + _hook_name
         check("settings-merge exit 2: the receipt-only home is neither static home the probe names",
               guard not in (hook, parent), "%s vs %s, %s" % (guard, hook, parent))
         (g / ".git").mkdir(exist_ok=True)
         receipt = {".governance/install.json": json.dumps({"files": [
-            {"path": guard, "kit": "agent-cap", "role": "engine",
-             "source": writes["agent-cap"][hook]["src"]}]}, indent=2) + NL}
+            {"path": guard, "kit": "roles", "role": "engine",
+             "source": writes["roles"][hook]["src"]}]}, indent=2) + NL}
         check_outcome_states(descs, g, "settings-merge", 2,
-                             [("an install with no hooks kit", [adopter], True),
+                             [("an install with no roles kit", [adopter], True),
                               ("an install with the hook beside it", [adopter, hook], False),
                               ("an install that landed neither", [], False),
                               ("an install with the hook at its prefix's parent home only",
@@ -861,7 +837,7 @@ def main() -> int:
         (g / ".governance").mkdir(exist_ok=True)
         (g / ".governance" / "deploy.toml").write_text(
             'gov_source = "."' + NL + f'prefix = "{PFX[:-1]}"' + NL + "drop_blocks = []" + NL
-            + render_deploy_tail(install, {"playbook_path": "docs/PARALLEL.md"}),
+            + render_deploy_tail(install, {"playbook_path": "docs/PARALLEL.md", "preset": "standard"}),
             encoding="utf-8", newline=NL)
         git(g, "add", "-A"); git(g, "commit", "-qm", "governance")
 
@@ -922,7 +898,7 @@ def main() -> int:
         # declines memory-recall's opt-in hook. EXPECTED: every gate, card and check-wiring fragment
         # the install lands is `wired`, the declined hook's fragment is `not wired` naming its hook,
         # nothing lands UNWIRED and nothing is REFUSED; then the target's own check-wiring reads
-        # `ok` for agent-cap, scratch and card. Before the unit the default carried no
+        # `ok` for the spawn guard, scratch and card. Before the unit the default carried no
         # settings-merge, so every fragment landed UNWIRED — the state this shape reds on. Its deploy
         # file names the registry's default as its `kits`, since the renderer refuses a target
         # declaring none, and stubs every placeholder (PLAY-dOrderedCharter-80 S7).
@@ -958,7 +934,7 @@ def main() -> int:
         cw = subprocess.run(govkit.resolve_shell_argv(["bash", f"{PFX}check-wiring.sh", "--check"]),
                             cwd=str(g), capture_output=True, encoding="utf-8", errors="replace",
                             stdin=subprocess.DEVNULL)
-        for arm in ("agent-cap", "scratch", "card"):
+        for arm in ("spawn", "scratch", "card"):
             check(f"default install: check-wiring reads `ok` for {arm}",
                   any(ln.startswith("ok ") and ln.split()[1] == arm for ln in cw.stdout.splitlines()),
                   cw.stdout + cw.stderr)
@@ -972,15 +948,26 @@ def main() -> int:
         # is the only order in which a default can be gained at all.
         shapes += 1
         gained_ids = ["agent-cap", "settings-merge", "check-wiring"]
+        # TOOL-dBoundRoles-25: `roles` requires `agent-cap`, so a default without the write gate's entries
+        # predates the roles kit as well; the aged vintage drops it too, and the update gains it beside them.
+        aged_ids = gained_ids + ["roles"]
         ga = tmp.resolve() / "gov-aged"
-        cl = git(tmp.resolve(), "-c", "core.autocrlf=false", "clone", "-q", "--local", str(ROOT), str(ga))
+        # --shared (TOOL-dQuietDisk-8 S2): the clone reads gov's objects through objects/info/alternates
+        # rather than hardlinking the store, and its two commits below land in its own; `tmp` removes it.
+        # S3: sparse, leaving out memory/builds/, which this shape's apply and update --write printed the
+        # same output without; so it clones --no-checkout and checks out HEAD itself, autocrlf pinned.
+        cl = git(tmp.resolve(), "-c", "core.autocrlf=false", "clone", "-q", "--local", "--shared", "--no-checkout",
+                 str(ROOT), str(ga))
+        for _argv in (("sparse-checkout", "set", "--no-cone", "/*", "!/memory/builds/"),
+                      ("-c", "core.autocrlf=false", "checkout", "-q", "HEAD")):
+            cl = cl if cl.returncode else git(ga, *_argv)
         reg = ga / PFX / KIT_NAMES["govkit"] / "registry.toml"
         reg_now = reg.read_bytes() if reg.is_file() else b""
         aged = reg_now.decode("utf-8")
-        for _e in gained_ids:
+        for _e in aged_ids:
             aged = aged.replace(f'  "{_e}",' + NL, "", 1)
         check("aged gov: the clone builds and its registry default loses the three entries",
-              cl.returncode == 0 and reg_now and all(f'"{_e}",' not in aged for _e in gained_ids),
+              cl.returncode == 0 and reg_now and all(f'"{_e}",' not in aged for _e in aged_ids),
               cl.stderr)
         reg.write_bytes(aged.encode("utf-8"))
         git(ga, "config", "user.email", "t@e"); git(ga, "config", "user.name", "t")

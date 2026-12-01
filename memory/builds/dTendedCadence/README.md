@@ -5,7 +5,6 @@ opened: 2026-10-21
 streams: tooling
 roster: TOOL
 ids: TOOL-dTendedCadence-1 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-5 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-12 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 TOOL-dTendedCadence-19 TOOL-dTendedCadence-20 TOOL-dTendedCadence-21 TOOL-dTendedCadence-22 TOOL-dTendedCadence-23 TOOL-dTendedCadence-24 TOOL-dTendedCadence-25 TOOL-dTendedCadence-26 TOOL-dTendedCadence-27 TOOL-dTendedCadence-28 TOOL-dTendedCadence-29 TOOL-dTendedCadence-30 TOOL-dTendedCadence-31 TOOL-dTendedCadence-32 TOOL-dTendedCadence-33 TOOL-dTendedCadence-34 TOOL-dTendedCadence-35 TOOL-dTendedCadence-36 TOOL-dTendedCadence-37 TOOL-dTendedCadence-38 TOOL-dTendedCadence-39 TOOL-dTendedCadence-40 TOOL-dTendedCadence-41 TOOL-dTendedCadence-42 TOOL-dTendedCadence-43 TOOL-dTendedCadence-44 TOOL-dTendedCadence-45 TOOL-dTendedCadence-46 TOOL-dTendedCadence-47 TOOL-dTendedCadence-48 TOOL-dTendedCadence-49 TOOL-dTendedCadence-50 TOOL-dTendedCadence-51 TOOL-dTendedCadence-52 TOOL-dTendedCadence-53 TOOL-dTendedCadence-54 TOOL-dTendedCadence-55 TOOL-dTendedCadence-56 TOOL-dTendedCadence-57 TOOL-dTendedCadence-58 TOOL-dTendedCadence-59 TOOL-dTendedCadence-60 TOOL-dTendedCadence-61 TOOL-dTendedCadence-62 TOOL-dTendedCadence-63 TOOL-dTendedCadence-64 TOOL-dTendedCadence-65 TOOL-dTendedCadence-66 TOOL-dTendedCadence-67 TOOL-dTendedCadence-68 TOOL-dTendedCadence-69 TOOL-dTendedCadence-70 TOOL-dTendedCadence-71 TOOL-dTendedCadence-72 TOOL-dTendedCadence-73 TOOL-dTendedCadence-74
-spec-audit: 2026-10-21
 parents: dWitnessedBar dRankedPlan dWellOiledMachine dIndexedDesign dFurnishedOrders
 may: PLAY-dClosedLoop-3
 ---
@@ -216,6 +215,8 @@ Coverage of dTendedCadence's 18 clause(s) and 24 owned node(s), over 58 spec(s) 
 | 22 | `TOOL-dTendedCadence-59`, `TOOL-dTendedCadence-64`, `TOOL-dTendedCadence-65`, `TOOL-dTendedCadence-66`, `TOOL-dTendedCadence-69`, `TOOL-dTendedCadence-70`, `TOOL-dTendedCadence-71` | no |
 | 23 | `TOOL-dTendedCadence-72`, `TOOL-dTendedCadence-73` | no |
 | 24 | `TOOL-dTendedCadence-74` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -223,3 +224,18 @@ Coverage of dTendedCadence's 18 clause(s) and 24 owned node(s), over 58 spec(s) 
 - **Parent builds:** [dFurnishedOrders](../dFurnishedOrders/README.md), [dIndexedDesign](../dIndexedDesign/README.md), [dRankedPlan](../dRankedPlan/README.md), [dWellOiledMachine](../dWellOiledMachine/README.md), [dWitnessedBar](../dWitnessedBar/README.md)
 - **Child builds:** [dCalibratedLens](../dCalibratedLens/README.md)
 <!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| run state | `RUN.md` |
+| the units | the units table above |
+| briefs | `2026-11-03-prompt-TOOL-dTendedCadence-1-parents-crosscheck.md`, `2026-11-03-prompt-TOOL-dTendedCadence-1-1-spec-reviewer.md` and 15 more under prompts/ |
+| reviews | `2026-11-01-review-TOOL-dTendedCadence-49-to-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-11-01-review-TOOL-dTendedCadence-35-to-48-spec-audit-round1.md` (BLOCKED) and 1 more under reviews/ |
+| deviation | `2026-11-01-build-TOOL-dTendedCadence-9-deviation-91.md`, `2026-11-01-build-TOOL-dTendedCadence-8-deviation-82.md` and 73 more under build/ |
+| research | `2026-11-03-build-TOOL-dTendedCadence-1-parents-crosscheck.md`, `2026-11-03-build-TOOL-dTendedCadence-1-crosscheck-returns.md` and 5 more under build/ |
+| logs | `2026-11-01-build-TOOL-dTendedCadence-1-departures-spec.md`, `2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md` |
+| open asks | `BACKLOG.md`, 0 open |
+| card ref | `refs/gov/builds/dTendedCadence/card` |
+<!-- /gen:build-routes -->

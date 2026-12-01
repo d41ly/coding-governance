@@ -30,6 +30,147 @@ import sys
 import tempfile
 import time
 import types
+import atexit
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
+# >>> owned_work_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# THE OWNED ROOT A PROCESS SITS IN: the nearest of `path` and its parents named `gate-work.*` and
+# holding an `owner` file, a bar's `$WORK` or a suite's own root (TOOL-dQuietDisk-9 S2).
+def resolve_owned_work(path):
+    """The owned `gate-work.*` directory at or above `path`, a pathlib.Path, or None."""
+    here = pathlib.Path(path).absolute()
+    for d in (here, *here.parents):
+        if d.name.startswith("gate-work.") and (d / "owner").is_file():
+            return d
+    return None
+# <<< owned_work_py
+
+# >>> owned_tempdir_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A PYTHON SUITE'S OWNED ROOT (TOOL-dQuietDisk-9 S2, S9). Nested in an owned root, a bar's or another
+# suite's, it takes that temp dir and makes nothing. Otherwise it sweeps each dead `py:` owner's root
+# of this repository, or of a common dir that names no directory, makes `gate-work.*` with an owner
+# line and `tmp`, points `tempfile` and the `TMPDIR`, `TEMP` and `TMP` its children read there, and
+# removes the whole root at exit. A kill leaves the root with its owner, for the next suite to sweep.
+def read_pid_alive(pid) -> bool:
+    """False only when `pid` is provably gone; any error reads as alive, so a sweep can only keep."""
+    if os.name == "nt":
+        # Never `os.kill` here: signal 0 on Windows is CTRL_C_EVENT, sent to the pid's console group.
+        try:
+            import ctypes
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.OpenProcess.restype = ctypes.c_void_p
+            handle = k32.OpenProcess(0x1000, False, int(pid))  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not handle:
+                return ctypes.get_last_error() != 87  # ERROR_INVALID_PARAMETER: no such process
+            try:
+                code = ctypes.c_ulong()
+                if not k32.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code)):
+                    return True
+                return code.value == 259  # STILL_ACTIVE
+            finally:
+                k32.CloseHandle(ctypes.c_void_p(handle))
+        except (OSError, AttributeError, ValueError):
+            return True
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except (OSError, ValueError):
+        return True
+    return True
+
+
+def scan_dead_scratch(ambient, common) -> list:
+    """Removes each `gate-work.*` directly under `ambient` whose owner names a dead `py:` pid and
+    `common`, or an absolute common dir that names no directory; an empty `common` removes nothing.
+    Returns the roots removed, and says one stderr line per root it sweeps."""
+    removed = []
+    if not common:
+        return removed
+    try:
+        names = sorted(os.listdir(ambient))
+    except OSError:
+        return removed
+    for name in names:
+        root = os.path.join(ambient, name)
+        if not name.startswith("gate-work.") or not os.path.isdir(root):
+            continue
+        try:
+            with open(os.path.join(root, "owner"), encoding="utf-8") as fh:
+                fields = fh.readline().rstrip("\r\n").split("\t")
+        except (OSError, UnicodeDecodeError):
+            continue
+        pid = fields[0][3:] if fields[0].startswith("py:") else ""
+        if len(fields) < 2 or not (pid.isascii() and pid.isdigit()):
+            continue
+        if fields[1] != common and (not os.path.isabs(fields[1]) or os.path.isdir(fields[1])):
+            continue
+        if read_pid_alive(int(pid)):
+            continue
+        print(f"owned-scratch: sweeping the scratch of a dead suite (pid {pid}): {root}", file=sys.stderr)
+        if remove_tree(root):
+            removed.append(root)
+    return removed
+
+
+def init_owned_tempdir() -> str:
+    """The temp dir this process's scratch lands in, owned and removed at exit; see the block's head."""
+    ambient = tempfile.gettempdir()
+    if resolve_owned_work(ambient) is not None:
+        tempfile.tempdir = ambient
+        return ambient
+    try:
+        got = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             check=False, stdin=subprocess.DEVNULL)
+        common = got.stdout.strip() if got.returncode == 0 else ""
+    except OSError:
+        common = ""
+    scan_dead_scratch(ambient, common)
+    root = tempfile.mkdtemp(prefix="gate-work.", dir=ambient)
+    atexit.register(remove_tree, root)
+    staged = os.path.join(root, f"owner.{os.getpid()}.tmp")
+    with open(staged, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"py:{os.getpid()}\t{common}\t{int(time.time())}\n")
+    os.replace(staged, os.path.join(root, "owner"))
+    tmp = os.path.join(root, "tmp")
+    os.mkdir(tmp)
+    tempfile.tempdir = tmp
+    for name in ("TMPDIR", "TEMP", "TMP"):
+        os.environ[name] = tmp
+    return tmp
+# <<< owned_tempdir_py
+
 
 
 def derive_install_prefix() -> str:
@@ -113,7 +254,7 @@ def resolve_kit_dir(home, anchor, here):
     raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
         home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
 # <<< resolve_kit_dir
-KIT_DIRS = {home: resolve_kit_dir(home, anchor, HERE) for home, anchor in (("codebase-map", "map_lib.py"), ("drift-audit", "drift_report.py"), ("hooks", "agent-cap.js"), ("lexicon", "lexicon.py"), ("memory-recall", "extract.py"), ("memory-tree", "gotchas.py"), ("playbook", "render_playbook.py"), ("policy", "policy.py"), ("process-monitor", "procmon-hook.js"), ("pytest-parallel-guardrails", "crashprobe.py"), ("roles", "roles_lib.py"), ("run-gates", "run-gates.sh"), ("runlog", "runlog.py"), ("unattended", "unattended.sh"), ("workflows", "tier2-review.js"))}
+KIT_DIRS = {home: resolve_kit_dir(home, anchor, HERE) for home, anchor in (("codebase-map", "map_lib.py"), ("drift-audit", "drift_report.py"), ("hooks", "scratch-guard.js"), ("lexicon", "lexicon.py"), ("memory-recall", "extract.py"), ("memory-tree", "gotchas.py"), ("playbook", "render_playbook.py"), ("policy", "policy.py"), ("process-monitor", "procmon-hook.js"), ("pytest-parallel-guardrails", "crashprobe.py"), ("roles", "roles_lib.py"), ("run-gates", "run-gates.sh"), ("runlog", "runlog.py"), ("unattended", "unattended.sh"), ("workflows", "tier2-review.js"))}
 KIT_DIRS["govkit"] = HERE
 KIT_NAMES = {home: d.name for home, d in KIT_DIRS.items()}
 
@@ -411,7 +552,7 @@ def check_retired_flags(module_path: pathlib.Path = GOVKIT) -> None:
           "one every assertion below is vacuously true and this arm is a DEAD PROBE reporting a "
           "clean pass over nothing", bool(RETIRED_FLAGS), "RETIRED_FLAGS is empty")
     for name, date, unit in RETIRED_FLAGS:
-        parts = name.replace("_", "-").split("-")
+        parts = name.replace("_", "-").split("-")  # census: kept slug-grammar not a unit id: a retired flag name
         # A name this engine does not spell the way it spells the others reds NAMING THE ROW, rather
         # than being quietly narrowed to whatever survives the derivation.
         spellable = all(p.isalnum() for p in parts)
@@ -713,6 +854,19 @@ def write_vintage_receipt(govroot: pathlib.Path, target: pathlib.Path,
 
 sys.path.insert(0, str(HERE))
 from fixture_target import build_scratch_gov, build_target  # noqa: E402 — TOOL-dSafePassage-5 S12, -26 S19: the factories
+from fixture_target import INSTALL_ANSWERS, render_deploy_tail  # noqa: E402 — TOOL-dTotalRecall-21 S11
+
+# TOOL-dQuietDisk-11 S1/S2: one suite template cache per run, loaded by path from gov's lib dir.
+# `main` binds it once its scratch root exists; a `build_target` call whose `(deploy, files)` text
+# recurs at another call, with a `deploy` built from module constants alone, passes
+# `template=TEMPLATES`, so each recurring target is built once and cloned per call. Left at `None`
+# (a helper driven outside `main`), and under the switch's `per-case`, every call builds as before.
+_template_cache_spec = importlib.util.spec_from_file_location(
+    "template_cache", resolve_kit_dir("lib", "template_cache.py", HERE) / "template_cache.py")
+template_cache = importlib.util.module_from_spec(_template_cache_spec)
+_template_cache_spec.loader.exec_module(template_cache)
+TemplateCache = template_cache.TemplateCache
+TEMPLATES = None
 
 
 DEPLOY_FULL = f"""gov_source = "local"
@@ -725,6 +879,7 @@ playbook_path = "docs/PARALLEL.md"
 playbook_dir = "docs"
 manifest_path = "docs/SESSION-KICKOFF.md"
 user_skills = "~/.claude/skills"
+preset = "standard"
 """
 
 # TOOL-aScouredKit-13. DEPLOY_FULL declares `kits = ["memory-tree"]`, and until that unit landed
@@ -1475,7 +1630,8 @@ def check_apply_owned(tmp: pathlib.Path) -> None:
 
     # AC1 — adopt records the owned row, then `apply --resume` must leave its bytes and role alone.
     lacking = "alpha = 1\n\nif __name__ == '__main__':\n    print('hello')\n"
-    t = build_target(tmp / "own", OWN_DEPLOY.format(path=f"{PFX}demo/run.py", impl="demo:run.py"))
+    t = build_target(tmp / "own", OWN_DEPLOY.format(path=f"{PFX}demo/run.py", impl="demo:run.py"),
+                     template=TEMPLATES)
     (t / PFX / "demo").mkdir(parents=True)
     (t / "docs").mkdir()
     for f in ("use.py", "seed.txt", "tpl.md"):
@@ -1528,7 +1684,8 @@ def check_apply_owned(tmp: pathlib.Path) -> None:
 
     # DEPL-aRepatriatedFork-21 S2, closing review round 1 residual (e). A FIRST apply over an owning
     # target has no receipt row to carry, so it builds one; the row carries every key adopt's does.
-    f1 = build_target(tmp / "first", OWN_DEPLOY.format(path=f"{PFX}demo/run.py", impl="demo:run.py"))
+    f1 = build_target(tmp / "first", OWN_DEPLOY.format(path=f"{PFX}demo/run.py", impl="demo:run.py"),
+                      template=TEMPLATES)
     (f1 / PFX / "demo").mkdir(parents=True)
     (f1 / PFX / "demo" / "run.py").write_text(lacking, encoding="utf-8", newline="\n")
     settle(f1, "the target's own program")
@@ -1540,7 +1697,7 @@ def check_apply_owned(tmp: pathlib.Path) -> None:
           and frow.get("oid") == (adopted or {}).get("oid"), json.dumps(frow) + p.stdout[-600:])
 
     # AC4 — no [[own]] rows: gov's run.py lands as `engine` and no owned skip is printed.
-    n = build_target(tmp / "non", SAFE_DEPLOY)
+    n = build_target(tmp / "non", SAFE_DEPLOY, template=TEMPLATES)
     run_govkit("apply", "--target", str(n))
     (n / "docs").mkdir()
     (n / "docs" / "tpl.md").write_text("tpl\n", encoding="utf-8", newline="\n")
@@ -1694,11 +1851,12 @@ def check_halved_install_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
 
 
 def check_benched_probe_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
-    """DEPL-aBenchedProbe-4 (closing review H-M2 and H-L1) — selfcheck 7j4 and the 7h ceiling clause
-    were observed red only by hand-staged breaks that left nothing behind. Five breaks in a COPY of gov,
-    sharing runs where the lines they red are disjoint, each asserted on the ONE line that names it:
-    the subject-pin ratchet and the stale-exemption check red on several of the same breaks, so a
-    whole-output substring could pass on the wrong line."""
+    """DEPL-aBenchedProbe-4 (closing review H-M2 and H-L1) — selfcheck 7j4 was observed red only by
+    hand-staged breaks that left nothing behind. Breaks in a COPY of gov, sharing a run where the lines
+    they red are disjoint, each asserted on the ONE line that names it: the subject-pin ratchet reds on
+    the same breaks, so a whole-output substring could pass on the wrong line. The descriptor-against-
+    manifest plants this run once held moved with their arms to `<prefix>/run-gates/leg_factory.py
+    --selftest` (TOOL-dWitnessedBar-11 §4 "The plants")."""
     desc = gcopy / PFX / KIT_NAMES["govkit"] / "entries" / "push-main.kit.toml"
     man = gcopy / PFX / "gate-legs.json"
     keep = {f: f.read_bytes() for f in (desc, man)}
@@ -1713,31 +1871,32 @@ def check_benched_probe_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
     def check_line(out: str, *parts: str) -> bool:
         return any(all(p in ln for p in parts) for ln in out.splitlines())
 
-    # Run 1: a1 (subject repo in descriptor AND manifest), a2 (a filename-shaped exempt row loses its
-    # chunk), and the 7h ceiling at 1781. Each reds a different line.
+    # Run 1: a1 (subject repo in descriptor AND manifest) and a2 (a filename-shaped exempt row loses
+    # its chunk), 7j4's two, each reds a different line.
     write_staged(desc, f'name = "{leg}"\nsubject = "kit"', f'name = "{leg}"\nsubject = "repo"', "a1 descriptor")
     write_staged(man, '"subject": "kit",\n    "ceiling": 1780', '"subject": "repo",\n    "ceiling": 1780',
           "a1 manifest")
     write_staged(man, '"chunk": "declarations",\n    "subject": "repo",\n    "ceiling": 1840',
           '"subject": "repo",\n    "ceiling": 1840', "a2 marker contracts chunk")
-    write_staged(desc, "ceiling = 1780", "ceiling = 1781", "b ceiling 1781")
     r1 = run_selfcheck(gcopy)
     o1 = r1.stdout + r1.stderr
     check("[aBP-4] a1: 7j4 reds a held self-test declared repo, naming entry and leg",
           r1.returncode != 0 and check_line(o1, "7j4:", f"entry 'push-main' gate leg '{leg}'"), o1[-1500:])
     check("[aBP-4] a2: 7j4 reds a chunkless filename-shaped leg, naming it and its argv element",
           check_line(o1, "7j4:", "'marker contracts'", "marker-contract.test.sh"), o1[-1500:])
-    check("[aBP-4] b: 7h reds a descriptor ceiling of 1781 against the manifest",
-          check_line(o1, "entry 'push-main'", f"gate leg '{leg}' with ceiling 1781"), o1[-1500:])
     for f, b in keep.items():
         f.write_bytes(b)
-    # Run 2: the 7h ceiling as a bool, which an int-only check must refuse.
-    write_staged(desc, "ceiling = 1780", "ceiling = true", "b ceiling true")
-    r2 = run_selfcheck(gcopy)
-    o2 = r2.stdout + r2.stderr
-    check("[aBP-4] b: 7h reds a descriptor ceiling of true",
-          r2.returncode != 0 and check_line(o2, "entry 'push-main'", f"gate leg '{leg}' with ceiling True"),
-          o2[-1500:])
+    # Run h (TOOL-dWitnessedBar-19 AC4): 7h's purpose presence arm, the one arm of its purpose block
+    # selfcheck keeps until TOOL-dWitnessedBar-51 S8 (TOOL-dWitnessedBar-11 §8 F8): an exempt leg with
+    # no purpose reds presence, naming it. Shape and uniqueness are the leg factory's `purpose` arm.
+    _pu = {x["name"]: x.get("purpose") for x in json.loads(man.read_text(encoding="utf-8"))}
+    _c = "build-method size"
+    write_staged(man, f'    "purpose": {json.dumps(_pu[_c])},\n', "", "h3 exempt none")
+    rh = run_selfcheck(gcopy)
+    out_h = rh.stdout + rh.stderr
+    check("[dWB-19] h3: 7h reds an exempt leg with no purpose, naming it and the presence arm",
+          rh.returncode != 0 and check_line(out_h, f"gate leg '{_c}' carries no `purpose`", "presence arm"),
+          out_h[-1500:])
     for f, b in keep.items():
         f.write_bytes(b)
     # Run 3 (c, H-L1): no manifest. 7h's block is skipped, so 7j4 must still answer for itself, and
@@ -1753,6 +1912,203 @@ def check_benched_probe_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
     r4 = run_selfcheck(gcopy)
     check("[aBP-4] ...and the restored copy is green", r4.returncode == 0,
           (r4.stdout + r4.stderr)[-1500:])
+
+
+def check_generated_attribute_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
+    """TOOL-dTotalRecall-37 AC3: selfcheck's generated-attribute parity, each side staged in a COPY of gov
+    and silent once restored. A one-direction compare passes one of the two plants. The unresolved
+    `to` token shares the first run; its line is its own."""
+    ga = gcopy / ".gitattributes"
+    kt = gcopy / PFX / KIT_NAMES["workflows"] / "kit.toml"
+    keep = {f: f.read_bytes() for f in (ga, kt)}
+    wf = f"{PFX}{KIT_NAMES['workflows']}/"
+    by_none, unmarked = "is linguist-generated but rendered by no kit", "is rendered but not linguist-generated"
+
+    def write_staged(f: pathlib.Path, new: bytes, label: str) -> None:
+        check(f"[dTR-37] {label} LIVENESS the staged edit matched", new != keep[f], f"no match in {f.name}")
+        f.write_bytes(new)
+
+    write_staged(ga, keep[ga] + f"\n{wf}*.js linguist-generated\n".encode(), "generated-glob")
+    write_staged(kt, keep[kt].replace(b'to = "{kit}/drift-audit-state.js"', b'to = "{nosuch}/state.js"', 1),
+                 "render-token")
+    out = run_selfcheck(gcopy)
+    check("[dTR-37 AC3] generated-glob: a hand-written script the glob marks is named",
+          out.returncode != 0 and f"'{wf}unattended-unit.js' {by_none}" in out.stdout,
+          (out.stdout + out.stderr)[-1500:])
+    check("[dTR-37] render-token: a rendered `to` whose token gov cannot resolve is named, never dropped",
+          "to '{nosuch}/state.js', whose token(s) {nosuch} gov cannot resolve" in out.stdout,
+          (out.stdout + out.stderr)[-1500:])
+    kt.write_bytes(keep[kt])
+    write_staged(ga, keep[ga].replace(f"{wf}tier2-review.js linguist-generated".encode(), b"", 1), "render-unmarked")
+    out = run_selfcheck(gcopy)
+    check("[dTR-37 AC3] render-unmarked: the render that lost its line is named",
+          out.returncode != 0 and f"'{wf}tier2-review.js' {unmarked}" in out.stdout,
+          (out.stdout + out.stderr)[-1500:])
+    ga.write_bytes(keep[ga])
+    out = run_selfcheck(gcopy)
+    check("[dTR-37 AC3] ...and restored, neither side prints",
+          out.returncode == 0 and by_none not in out.stdout and unmarked not in out.stdout,
+          (out.stdout + out.stderr)[-1500:])
+
+
+def check_when_forms_agree(gcopy: pathlib.Path, run_selfcheck) -> None:
+    """TOOL-dWitnessedBar-54 S3, TOOL-dWitnessedBar-62 S1 to S3 and S22 — a `[[generated]]` row's `when`
+    has three readers: run-gates' `regen.check_when` through `build_items`, the unattended kit's
+    `resolve_generated_indexes`, and selfcheck 6c. Rows are planted in a COPY of gov's run-gates
+    descriptor, one tree at a time. The ADMISSIBLE tree holds conf true, conf false, `exists:` present
+    and `exists:` absent, and TOOL-dWitnessedBar-65 S1's controls `a/b`, `a..b/c` and `.x/y`, each
+    naming no file, each carrying `write`, `check` and `stage`, and no refused form: regen reads
+    them TOGETHER, and its kept paths must equal the shell reader's kept pairs, with selfcheck refusing
+    none. Each REFUSED form, an unknown token, an empty `exists:` path, a `when` of neither form, an
+    absolute `exists:` path, one holding a `..` segment, the backslash, UNC and colon paths of
+    TOOL-dWitnessedBar-63 AC5, and TOOL-dWitnessedBar-65 S1's `a\\..\\b`, `a/..`, `x/..`, `1:x`, `C:x`,
+    `.` and `./.`, sits ALONE in its own tree beside one
+    conf-true row, because one refused row refuses its whole descriptor in regen: regen raises naming
+    the row, the shell reader names the descriptor and the `when` on stderr and keeps the conf-true
+    row, and selfcheck refuses the row. A row lacking `write`, `check` and `stage` is skipped by regen
+    before its `when` is read and kept by the shell reader, so the two cannot be compared on it: it is
+    printed `not compared <descriptor> <path>` and left out. WHAT IT DOES NOT CHECK: that disagreement
+    on such a row, which the memory-tree descriptor's own comment names (the shell readers match only
+    `path`, `generator` and `when`); and a fourth reader of the key, which this arm holds only once it
+    joins it."""
+    import tomllib  # noqa: PLC0415
+    rk = KIT_NAMES["run-gates"]
+    kit_rel = f"{PFX}{rk}"
+    desc = gcopy / kit_rel / "kit.toml"
+    here = f"{kit_rel}/kit.toml"
+    conf = gcopy / "w54.conf"
+    keep = desc.read_bytes()
+    # TOOL-dWitnessedBar-65 S1: three admitted controls, each naming no file, so a reader refusing one
+    # shows as a Refusal, a skip line or a selfcheck failure on the admissible tree.
+    admissible = {"conf-true": "w54.conf:W54=on", "conf-false": "w54.conf:W54=off",
+                  "present": f"exists:{{prefix}}/{rk}/regen.py", "absent": "exists:{kit}/w54-absent.txt",
+                  "ctl-plain": "exists:a/b", "ctl-dots-inside": "exists:a..b/c", "ctl-dot-lead": "exists:.x/y"}
+    # The `..` form names a file that exists, so a reader without the containment test KEEPS it.
+    # TOOL-dWitnessedBar-63 AC5 (S9 to S11): five Windows path forms, spelled as the TOML source text,
+    # which the shell reader reads raw and tomllib unescapes, so the shell sees `\\` where regen and
+    # selfcheck see `\`. RED against a shell reader without its backslash fold, which tests `..\\x` as a
+    # path that does not exist and skips it silently, naming nothing.
+    refused = {"unknown-token": "exists:{nope}/regen.py", "empty-path": "exists:", "no-colon": "W54=on",
+               "absolute": f"exists:/{rk}/regen.py", "dotdot": f"exists:{{kit}}/../{rk}/regen.py",
+               "bs-dotdot": r"exists:..\\x", "bs-inner": r"exists:a\\..\\..\\x", "bs-rooted": r"exists:\\x",
+               "unc": r"exists:\\\\server\\share", "colon": "exists:a:b",
+               # TOOL-dWitnessedBar-65 S1, S2: the one rule's remaining refused forms, a backslash `..`
+               # segment, a trailing `..`, a colon after a digit or a drive letter, and two paths that
+               # normalise to `.`, which the shell reader kept until S2 (§8 F5).
+               "bs-segment": r"exists:a\\..\\b", "trail-dotdot": "exists:a/..", "x-dotdot": "exists:x/..",
+               "digit-colon": "exists:1:x", "drive-rel": "exists:C:x", "dot": "exists:.", "dot-slash-dot": "exists:./."}
+    conf.write_text("W54=on\n", encoding="utf-8", newline="\n")
+
+    def render_w62_rows(forms: dict, bare: bool) -> str:
+        text = "".join(
+            f'\n[[generated]]\npath = "{{kit}}/w54-{lbl}.out"\ngenerator = "leg_factory.py"\n'
+            f'why = "the when-form parity fixture"\nwrite = ["python", "{{kit}}/leg_factory.py", "--write"]\n'
+            f'check = ["python", "{{kit}}/leg_factory.py", "--check"]\nstage = 1\nwhen = "{w}"\n'
+            for lbl, w in forms.items())
+        if bare:
+            text += ('\n[[generated]]\npath = "{kit}/w54-bare.out"\ngenerator = "leg_factory.py"\n'
+                     'why = "the when-form parity fixture, a row regen never reads"\nwhen = "w54.conf:W54=on"\n')
+        return text
+
+    def read_w62_tree(forms: dict, bare: bool = False, extra: str = ""):
+        """-> (regen's kept labels or its Refusal text, the shell run, the selfcheck run, not compared);
+        `extra` is descriptor text appended after the rows."""
+        desc.write_bytes(keep + (render_w62_rows(forms, bare) + extra).encode("utf-8"))
+        spec = importlib.util.spec_from_file_location("w54_regen", gcopy / kit_rel / "regen.py")
+        rg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rg)
+        planted = [r for r in tomllib.loads(desc.read_text(encoding="utf-8")).get("generated", [])
+                   if "/w54-" in str(r.get("path"))]
+        uncompared = [r for r in planted if not any(k in r for k in ("write", "check", "stage"))]
+        for r in uncompared:
+            print(f"      not compared {here} {r['path']}")
+        try:
+            items = rg.build_items(gcopy, PFX.rstrip("/"), [(kit_rel, {"generated": planted})], [])
+            by_regen = {o.split("/w54-", 1)[1].removesuffix(".out")
+                        for i in items for o in i["outputs"] if "/w54-" in o}
+        except rg.Refusal as e:
+            by_regen = str(e)
+        argv = govkit_module().resolve_shell_argv(
+            ["bash", "-c", f'. ./{PFX}{KIT_NAMES["unattended"]}/lib-unattended.sh && '
+             'resolve_generated_indexes "$PWD" "" memory'])
+        sh = subprocess.run(argv, cwd=str(gcopy), capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", timeout=120)
+        return by_regen, sh, run_selfcheck(gcopy), {r["path"].split("/w54-", 1)[1][:-4] for r in uncompared}
+
+    def extract_labels(sh, forms) -> set:
+        return {lbl for lbl in forms if f"{kit_rel}/w54-{lbl}.out:" in sh.stdout}
+
+    def extract_refused(sc, forms) -> set:
+        return {lbl for lbl in forms if f"[[generated]] row {{kit}}/w54-{lbl}.out:" in sc.stdout}
+    try:
+        # S2 — the admissible tree, read together, beside one row no regen reads.
+        by_regen, sh, sc, uncompared = read_w62_tree(admissible, bare=True)
+        check("[dWB-62 AC1] regen reads the admissible tree together and keeps the conf-true and "
+              "present-path rows only", by_regen == {"conf-true", "present"}, str(by_regen))
+        check("[dWB-62 AC1] the shell reader keeps the rows regen keeps",
+              extract_labels(sh, admissible) == by_regen, f"shell {extract_labels(sh, admissible)} vs "
+              f"regen {by_regen}\n{sh.stdout[-800:]}\n{sh.stderr[-800:]}")
+        check("[dWB-62 AC1] the row lacking write, check and stage is printed not compared and left out",
+              uncompared == {"bare"} and "bare" not in (by_regen if isinstance(by_regen, set) else set()),
+              str(uncompared))
+        check("[dWB-62 AC1] the shell reader names no admissible row on stderr, and selfcheck refuses none",
+              not any(f"{here} declares" in ln for ln in sh.stderr.splitlines())
+              and not extract_refused(sc, admissible), sh.stderr[-800:] + sc.stdout[-800:])
+        seen = [(lbl, w, by_regen, sh, sc) for lbl, w in admissible.items()]
+        # S3, S21, S22 — each refused form alone beside one conf-true row.
+        graded = 0
+        for lbl, w in refused.items():
+            forms = {"conf-true": admissible["conf-true"], lbl: w}
+            by_regen, sh, sc, _u = read_w62_tree(forms)
+            check(f"[dWB-62 AC2] regen raises Refusal naming the {lbl} row",
+                  isinstance(by_regen, str) and f"w54-{lbl}.out" in by_regen, str(by_regen))
+            check(f"[dWB-62 AC2] the shell reader names the descriptor and the {lbl} when on stderr and "
+                  f"keeps the conf-true row only",
+                  any(f"{here} declares" in ln and ln.endswith(f"skipped: {w}") for ln in sh.stderr.splitlines())
+                  and extract_labels(sh, forms) == {"conf-true"}, f"{sh.stdout[-600:]}\n{sh.stderr[-800:]}")
+            check(f"[dWB-62 AC2] selfcheck refuses the {lbl} row and no other planted row",
+                  sc.returncode != 0 and extract_refused(sc, forms) == {lbl}, sc.stdout[-1200:])
+            if lbl == "empty-path":
+                check("[dWB-54 AC2] selfcheck refuses the empty exists: when, naming both forms",
+                      any(f"[[generated]] row {{kit}}/w54-{lbl}.out:" in ln
+                          and "a when shaped <conf>:<KEY>=<value> or exists:<path>" in ln
+                          for ln in sc.stdout.splitlines()), sc.stdout[-1200:])
+            if lbl == "dotdot":
+                # TOOL-dWitnessedBar-65 AC2 (S20): the `a/../b` row's failure line is selfcheck's own,
+                # naming the entry, the row and the `exists:` path; `demand_contained_dest`'s Refusal,
+                # whose hint names `deploy.toml`, never reaches it.
+                check("[dWB-65 AC2] selfcheck's line for the a/../b row names the entry, the row and the "
+                      "exists: path, and no deploy.toml",
+                      any("entry 'run-gates'" in ln and f"row {{kit}}/w54-{lbl}.out:" in ln and repr(w) in ln
+                          and "deploy.toml" not in ln for ln in sc.stdout.splitlines()), sc.stdout[-1200:])
+            seen.append((lbl, w, by_regen, sh, sc))
+            graded += 1
+        check("[dWB-62 AC2] [dWB-63 AC5] [dWB-65 AC1] every refused form was read in its own tree",
+              graded == len(refused) == 17, f"{graded} of {len(refused)}")
+        # TOOL-dWitnessedBar-65 S1: one line per form, its three readers' outcomes side by side.
+        for lbl, w, by_regen, sh, sc in seen:
+            o_regen = ("refused" if isinstance(by_regen, str) and f"w54-{lbl}.out" in by_regen
+                       else "kept" if isinstance(by_regen, set) and lbl in by_regen else "not kept")
+            o_shell = ("refused" if any(f"{here} declares" in ln and ln.endswith(f"skipped: {w}")
+                                        for ln in sh.stderr.splitlines())
+                       else "kept" if lbl in extract_labels(sh, {lbl: w}) else "not kept")
+            o_self = "refused" if extract_refused(sc, {lbl: w}) else "admitted"
+            print(f"      form {lbl} {w}: regen {o_regen} · shell {o_shell} · selfcheck {o_self}")
+        # TOOL-dWitnessedBar-63 AC14 (S22): a row carrying a path and `when = "exists:"` and no generator,
+        # beside one conf-true row. The shell reader reads each row whole and grades the `when` before the
+        # generator, so it names the descriptor and the `when` and keeps the conf-true row only. RED
+        # against a TAB-IFS read, which folds the empty generator so the `when` lands in its place and
+        # the row is kept.
+        nogen = '\n[[generated]]\npath = "{kit}/w54-nogen.out"\nwhy = "a generator-less row"\nwhen = "exists:"\n'
+        forms = {"conf-true": admissible["conf-true"]}
+        _r, sh, _sc, _u = read_w62_tree(forms, extra=nogen)
+        check("[dWB-63 AC14] a generator-less row whose when is exists: alone: the shell reader names the "
+              "descriptor and the when on stderr and keeps the conf-true row only",
+              any(f"{here} declares" in ln and ln.endswith("skipped: exists:") for ln in sh.stderr.splitlines())
+              and extract_labels(sh, {**forms, "nogen": ""}) == {"conf-true"}, f"{sh.stdout[-600:]}\n{sh.stderr[-800:]}")
+    finally:
+        desc.write_bytes(keep)
+        conf.unlink(missing_ok=True)
 
 
 def check_update_safety(tmp: pathlib.Path) -> None:
@@ -1787,7 +2143,7 @@ def check_update_safety(tmp: pathlib.Path) -> None:
                               capture_output=True, text=True, encoding="utf-8", env=env)
 
     def build_target17(g: pathlib.Path, tag: str) -> pathlib.Path:
-        t = build_target(tmp / f"{tag}-t", SAFE_DEPLOY)
+        t = build_target(tmp / f"{tag}-t", SAFE_DEPLOY, template=TEMPLATES)
         p = run_gov17(g, "apply", "--target", str(t))
         check(f"[aRF-17] the {tag} fixture installs, or every arm over it grades nothing",
               p.returncode == 0, p.stdout[-900:] + p.stderr[-600:])
@@ -2427,7 +2783,7 @@ def check_update_safety(tmp: pathlib.Path) -> None:
     old = "".join(f"line {i}\n" for i in range(20))
     g, a1 = build_gov17("sp", kit_cf, {"prog.py": old, "other.py": old})
     write_gov17(g, kit_cf, {"prog.py": "".join(f"mid {i}\n" for i in range(20))}, "A2")
-    t = build_target(tmp / "sp-t", SAFE_DEPLOY)
+    t = build_target(tmp / "sp-t", SAFE_DEPLOY, template=TEMPLATES)
     (t / PFX / "demo").mkdir(parents=True)
     (t / PFX / "demo" / "prog.py").write_bytes(old.replace("line 7\n", "line seven\n").encode())
     (t / PFX / "demo" / "other.py").write_bytes(
@@ -2525,7 +2881,7 @@ def measure_mode_carry(tmp: pathlib.Path, source: str, arms: set) -> dict:
                               capture_output=True, text=True, encoding="utf-8", env=e)
 
     def build_levelled_target(g: pathlib.Path, tag: str) -> pathlib.Path:
-        t = build_target(tmp / f"{tag}-t", SAFE_DEPLOY)
+        t = build_target(tmp / f"{tag}-t", SAFE_DEPLOY, template=TEMPLATES)
         p = run_gov(g, "apply", "--target", str(t))
         add_result("LIVE", f"[aLC-1] the {tag} fixture installs", p.returncode == 0,
                    p.stdout[-900:] + p.stderr[-600:])
@@ -2719,6 +3075,48 @@ def check_ceiling_emission(tmp: pathlib.Path) -> None:
           gk.CEILING_FLOOR_RUN_GATES == (1, 2), str(gk.CEILING_FLOOR_RUN_GATES))
     check("CE2: the manifest writer routes the ceiling through its own floor",
           "floor=CEILING_FLOOR_RUN_GATES)" in GOVKIT.read_text(encoding="utf-8"), "")
+    # TOOL-dDeclaredLoop-46 AC3: the stage floor, one version below it and at it, both derived from
+    # the constant so a reconcile that raises the floor moves both sides with it.
+    _fl = gk.STAGE_FLOOR_RUN_GATES
+    for ver, want in ((".".join(map(str, _fl[:-1] + (_fl[-1] - 1,))), False), (".".join(map(str, _fl)), True)):
+        _rgs.write_text(f"#!/usr/bin/env bash\nKIT_RUN_GATES_VERSION={ver}\n",
+                        encoding="utf-8", newline="\n")
+        check(f"ST1: a target at run-gates {ver} {'gets' if want else 'does not get'} a stage",
+              gk.check_target_reads_subject(_rg, {"prefix": PFX[:-1]},
+                                            floor=gk.STAGE_FLOOR_RUN_GATES) is want, ver)
+    check("ST1: the manifest writer routes the stage through its own floor",
+          "floor=STAGE_FLOOR_RUN_GATES)" in GOVKIT.read_text(encoding="utf-8"), "")
+    # TOOL-dWitnessedBar-12 AC6: the tag's row of LEG_KEY_FLOORS, one minor below it and at it, derived
+    # from the table so a later raise moves both sides; and the writer reads that row.
+    _fl = gk.LEG_KEY_FLOORS["tag"]
+    for ver, want in ((".".join(map(str, _fl[:-1] + (_fl[-1] - 1,))), False), (".".join(map(str, _fl)), True)):
+        _rgs.write_text(f"#!/usr/bin/env bash\nKIT_RUN_GATES_VERSION={ver}\n",
+                        encoding="utf-8", newline="\n")
+        check(f"TG1: a target at run-gates {ver} {'gets' if want else 'does not get'} a tag",
+              gk.check_target_reads_subject(_rg, {"prefix": PFX[:-1]},
+                                            floor=gk.LEG_KEY_FLOORS["tag"]) is want, ver)
+    check("TG1: the manifest writer routes the tag through its row of LEG_KEY_FLOORS",
+          'floor=LEG_KEY_FLOORS["tag"])' in GOVKIT.read_text(encoding="utf-8"), "")
+    # TOOL-dWitnessedBar-19 AC8: the purpose's row of LEG_KEY_FLOORS, the same pair, and the writer reads it.
+    _fl = gk.LEG_KEY_FLOORS["purpose"]
+    for ver, want in ((".".join(map(str, _fl[:-1] + (_fl[-1] - 1,))), False), (".".join(map(str, _fl)), True)):
+        _rgs.write_text(f"#!/usr/bin/env bash\nKIT_RUN_GATES_VERSION={ver}\n",
+                        encoding="utf-8", newline="\n")
+        check(f"PU1: a target at run-gates {ver} {'gets' if want else 'does not get'} a purpose",
+              gk.check_target_reads_subject(_rg, {"prefix": PFX[:-1]},
+                                            floor=gk.LEG_KEY_FLOORS["purpose"]) is want, ver)
+    check("PU1: the manifest writer routes the purpose through its row of LEG_KEY_FLOORS",
+          'floor=LEG_KEY_FLOORS["purpose"])' in GOVKIT.read_text(encoding="utf-8"), "")
+    # TOOL-dWitnessedBar-10 AC6: the precommit's row of LEG_KEY_FLOORS, the same pair, and the writer reads it.
+    _fl = gk.LEG_KEY_FLOORS["precommit"]
+    for ver, want in ((".".join(map(str, _fl[:-1] + (_fl[-1] - 1,))), False), (".".join(map(str, _fl)), True)):
+        _rgs.write_text(f"#!/usr/bin/env bash\nKIT_RUN_GATES_VERSION={ver}\n",
+                        encoding="utf-8", newline="\n")
+        check(f"PC1: a target at run-gates {ver} {'gets' if want else 'does not get'} a precommit",
+              gk.check_target_reads_subject(_rg, {"prefix": PFX[:-1]},
+                                            floor=gk.LEG_KEY_FLOORS["precommit"]) is want, ver)
+    check("PC1: the manifest writer routes the precommit through its row of LEG_KEY_FLOORS",
+          'floor=LEG_KEY_FLOORS["precommit"])' in GOVKIT.read_text(encoding="utf-8"), "")
 
     # AC1/AC3: an applied push-main carries 1780 on the declaring leg, row and receipt, and no other.
     t = tmp / "ceiling-install"
@@ -2764,6 +3162,15 @@ def check_ceiling_emission(tmp: pathlib.Path) -> None:
     for other in ("push-main self-test", "pre-push bar self-test"):
         check(f"CE3: '{other}' declares no ceiling and its row carries none, never a fallback",
               other in rows and "ceiling" not in rows[other], str(rows.get(other)))
+    # TOOL-dDeclaredLoop-46 AC3: the reader answers True here, so every row the apply emitted
+    # carries its descriptor's stage, as the row's last key.
+    _rep = gk.Report()
+    _pm = gk.read_descriptors(GOV_ROOT, gk.load_registry(GOV_ROOT), _rep)["push-main"][0]
+    for dl in _pm.get("gate_leg", []):
+        _row = rows.get(dl.get("name"), {})
+        check(f"ST2: '{dl.get('name')}' carries its descriptor's stage as its last key",
+              dl.get("stage") is not None and _row.get("stage") == dl["stage"]
+              and list(_row)[-1:] == ["stage"], str(_row))
 
     # AC4: a hand-raised ceiling is the adopter's own, kept and reported, never refused as drift.
     settle(t, "the push-main install")
@@ -2818,8 +3225,9 @@ def check_roles_default() -> None:
     """TOOL-aOrientedCast-8 S10, AC2, over gov's OWN registry and descriptors: `roles` is a default
     and the default closes over it; without its card writer it is an unsatisfied requirement; an aged
     registry lacking it makes `update` gain it and an unmoved one gains nothing; and the descriptor
-    claims every house overlay as `seed`, the Skill as `rendered` with a re-render, and every test
-    file as `project-owned`. A module-level function, so a slice runs it without `main()`."""
+    claims its effort policy and no house text file as `seed` (TOOL-dBoundRoles-19 S5), the Skill as
+    `rendered` with a re-render, and every test file as `project-owned`. A module-level function, so a
+    slice runs it without `main()`."""
     gk = govkit_module()
     rep = gk.Report()
     reg = gk.load_registry(GOV_ROOT)
@@ -2847,6 +3255,83 @@ def check_roles_default() -> None:
     check("OC8 AC2 a registry aged before roles joined the default gains it", _gained == (["roles"], ""),
           str(_gained))
     check("OC8 AC2 LIVENESS ...and an unmoved default gains nothing", _same == ([], ""), str(_same))
+    # ---- TOOL-dDeclaredLoop-57: `update` refuses a CLAIMED kit whose `requires` it leaves unmet.
+    # AC2 and AC3 call the function; AC1 and AC4 run the verb over a committed hand-written receipt.
+    # TOOL-dDeclaredLoop-79 S4: run-gates claimed too, since the loop kit requires it, so each arm grades its pair.
+    # TOOL-dBoundRoles-92: agent-cap and policy too, which the roles kit requires beside loop since TOOL-dBoundRoles-25,
+    # and settings-merge, which agent-cap requires
+    _dl_claim = ["agent-cap", "kickoff-manifest", "memory-tree", "policy", "roles", "run-gates", "settings-merge"]
+
+    def derive_claim_refusal(claimed, gained, dd, why):
+        try:
+            gk.demand_claimed_requires(claimed, gained, dd, {"kits": list(claimed)}, why)
+        except gk.Refusal as e:
+            return str(e)
+        return ""
+
+    _dl_r = derive_claim_refusal(_dl_claim, [], descs, "registry.toml does not resolve at 00000000")
+    check("[dDL-57] AC2 a roles claim without loop refuses, carrying the unreadable vintage's reason",
+          "'roles' requires 'loop'" in _dl_r and "does not resolve" in _dl_r, _dl_r or "returned")
+    _dl_r = derive_claim_refusal(_dl_claim, ["loop"], descs, "registry.toml does not resolve at 00000000")
+    check("[dDL-57] AC2 LIVENESS ...and a gained loop satisfies the claim", _dl_r == "", _dl_r)
+    _dl_r = derive_claim_refusal(["loop"], [], {"loop": ({"requires": ["memory-tree"]}, ""),
+                                                "memory-tree": ({}, "")}, "")
+    check("[dDL-57] AC3 a claimed kit other than roles is graded, and an empty reason adds no clause",
+          "'loop' requires 'memory-tree'" in _dl_r and "default-gained did not cover it" not in _dl_r,
+          _dl_r or "returned")
+    # TOOL-dDeclaredLoop-75 AC26 (S26): the route names every kit of every unmet pair, once each, in pair order
+    _dl_r = derive_claim_refusal(["unattended"], [], {"unattended": ({"requires": ["review-harness", "settings-merge"]}, ""),
+                                                      "review-harness": ({}, ""), "settings-merge": ({}, "")}, "")
+    check("[dDL-75] AC26 two unmet pairs of one kit name both pairs and route every kit once",
+          "'unattended' requires 'review-harness'" in _dl_r and "'unattended' requires 'settings-merge'" in _dl_r
+          and "apply --kits unattended,review-harness,settings-merge" in _dl_r, _dl_r or "returned")
+    with tempfile.TemporaryDirectory(prefix="gk-dl57-") as _dl_td:
+        def build_claim_target(name, extra):
+            t = pathlib.Path(_dl_td) / name
+            (t / ".governance").mkdir(parents=True)
+            git(t, "init", "-q")
+            (t / ".governance" / "install.json").write_text(json.dumps(
+                {"kits": _dl_claim, "files": [], **extra}, indent=2) + "\n", encoding="utf-8", newline="\n")
+            settle(t, "a hand-written receipt")
+            return t
+
+        _dl_t = build_claim_target("ac1", {})
+        _dl_p = run("update", "--target", str(_dl_t))
+        _dl_st = subprocess.run(["git", "-C", str(_dl_t), "status", "--porcelain", "--untracked-files=all"],
+                                capture_output=True, text=True, encoding="utf-8").stdout
+        # Graded on the ONE refusal line, never the whole stream, so a name on another line passes nothing.
+        _dl_ln = [ln for ln in _dl_p.stderr.splitlines() if ln.startswith("govkit: update would leave")]
+        check("[dDL-57] AC1 an update over a receipt with no gov_commit refuses the roles claim before "
+              "any gain line, naming the pair, the reason and the route, and writes nothing",
+              _dl_p.returncode == 2 and len(_dl_ln) == 1 and all(n in _dl_ln[0] for n in (
+                  "'roles' requires 'loop'", "gov_commit", "apply --kits roles,loop"))
+              and "default-gained: none computed" not in _dl_p.stdout and _dl_st == "",
+              f"rc {_dl_p.returncode} · status {_dl_st!r} · {(_dl_p.stdout + _dl_p.stderr)[-900:]}")
+        # TOOL-dDeclaredLoop-75 AC14 (S14): the write path refuses the same way, the lock it took released
+        _dl_p = run("update", "--target", str(_dl_t), "--write")
+        _dl_st = subprocess.run(["git", "-C", str(_dl_t), "status", "--porcelain", "--untracked-files=all"],
+                                capture_output=True, text=True, encoding="utf-8").stdout
+        _dl_rc = subprocess.run(["git", "-C", str(_dl_t), "show", "HEAD:.governance/install.json"],
+                                capture_output=True, text=True, encoding="utf-8").stdout
+        _dl_ln = [ln for ln in _dl_p.stderr.splitlines() if ln.startswith("govkit: update would leave")]
+        _dl_lock = _dl_t.joinpath(*gk.WRITE_LOCK_REL.split("/"))
+        check("[dDL-75] AC14 update --write over the committed receipt refuses with one line, writes nothing "
+              "and leaves no lock",
+              _dl_p.returncode == 2 and len(_dl_ln) == 1 and _dl_st == "" and not _dl_lock.exists()
+              and _dl_rc == (_dl_t / ".governance" / "install.json").read_text(encoding="utf-8"),
+              f"rc {_dl_p.returncode} · status {_dl_st!r} · lock {_dl_lock.exists()} · "
+              f"{(_dl_p.stdout + _dl_p.stderr)[-900:]}")
+        _dl_p = run("update", "--target", str(_dl_t), "--kits", "roles")
+        _dl_ln = [ln for ln in _dl_p.stderr.splitlines() if ln.startswith("govkit: update would leave")]
+        check("[dDL-57] AC1 ...and a --kits-scoped update over it refuses the same pair",
+              _dl_p.returncode == 2 and len(_dl_ln) == 1 and "'roles' requires 'loop'" in _dl_ln[0],
+              f"rc {_dl_p.returncode} · {(_dl_p.stdout + _dl_p.stderr)[-900:]}")
+        # The base vintage holds roles and not loop in its registry default, so the update gains loop.
+        _dl_t = build_claim_target("ac4", {"gov_commit": run_gov_git(GOV_ROOT, "rev-parse", "ed497191^{commit}")})
+        _dl_p = run("update", "--target", str(_dl_t))
+        check("[dDL-57] AC4 LIVENESS a receipt whose default gained loop still gains it and is not refused",
+              "would gain loop" in _dl_p.stdout and "update would leave" not in _dl_p.stdout + _dl_p.stderr,
+              f"rc {_dl_p.returncode} · {(_dl_p.stdout + _dl_p.stderr)[-900:]}")
     d = descs.get("roles", ({}, ""))[0]
     rules = d.get("files") or []
 
@@ -2858,9 +3343,15 @@ def check_roles_default() -> None:
         return next((r.get("role") for r in rules if r.get("include") == "**"), None)
 
     kit = KIT_DIRS["roles"]
-    house = sorted("house/" + p.name for p in (kit / "house").glob("*.md"))
-    check("OC8 AC2 every house overlay is a seed row", house and all(
-        derive_listed_role(h) == "seed" for h in house), str({h: derive_listed_role(h) for h in house}))
+    # TOOL-dBoundRoles-19 S5: a role's own rules are the overlay's level-5 units, so the kit seeds its effort
+    # policy and no house text file, and holds none to seed.
+    seeds = [x for r in rules if r.get("role") == "seed"
+             for x in (r["include"] if isinstance(r.get("include"), list) else [r.get("include")])]
+    held = sorted("house/" + p.name for p in (kit / "house").glob("*.md"))
+    check("OC8 AC2 the roles descriptor seeds house/policy.toml and no house text file, and the kit holds none",
+          "house/policy.toml" in seeds and derive_listed_role("house/policy.toml") == "seed"
+          and not [x for x in seeds if str(x).startswith("house/") and str(x).endswith(".md")] and not held,
+          "seeds %s, house text files held %s" % (seeds, held))
     _skill = [r for r in rules if r.get("include") == ["SKILL.template.md"]]
     check("OC8 AC2 the Skill row is rendered, and the descriptor declares a [[regenerate]]",
           len(_skill) == 1 and _skill[0].get("role") == "rendered" and bool(d.get("regenerate")),
@@ -2870,11 +3361,190 @@ def check_roles_default() -> None:
         derive_listed_role(x) == "project-owned" for x in tests), str({x: derive_listed_role(x) for x in tests}))
 
 
+def load_kit_roster(kit: pathlib.Path) -> dict:
+    """The roster of the roles kit at `kit`: `{slot: {"path", "keys", "body"}}`, read by that kit's own
+    `roles_lib.load_roles` loaded by path, so the selftest carries no second front-matter grammar and
+    holds one roster loader (TOOL-dBoundRoles-37 S1, lifted by TOOL-dBoundRoles-54 S1). Runs no case."""
+    spec = importlib.util.spec_from_file_location("roles_lib_roster", pathlib.Path(kit) / "roles_lib.py")
+    rlib = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rlib)
+    return rlib.load_roles(kit)
+
+
+def derive_roles_expected(kit: pathlib.Path) -> set:
+    """TOOL-dBoundRoles-37 S1: the roster a roles install is graded against, DERIVED, never typed: the
+    slot of every `agents/*.agent.md` of `kit` whose front matter does not set `agent: false`, an absent
+    key counting true, read through `load_kit_roster`. The house overlays it also derived left the seed
+    list with TOOL-dBoundRoles-19, which moved a role's own rules into the overlay. The predicate is the
+    renderer's own, `keys.get("agent", "true") == "true"` (TOOL-dBoundRoles-50 S10). Runs no case."""
+    return {s for s, r in load_kit_roster(kit).items() if r["keys"].get("agent", "true") == "true"}
+
+
+def check_agent_default(tmp: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-50 AC10: a scratch copy of the roles kit under `tmp`, carrying one more role file whose
+    front matter names no `agent:` key, a copy of `gov-researcher`'s renamed, and `derive_roles_expected` over
+    it gains exactly that slot beside the source kit's. Staged against a predicate that needs an explicit
+    `agent: true`, the slot is missing and the case reds. WHAT IT DOES NOT CHECK: an `agent:` value other
+    than `true` or `false`, which the catalogue checker's R0 refuses before any render."""
+    kit = tmp / "agent-default" / KIT_DIRS["roles"].name
+    shutil.copytree(KIT_DIRS["roles"], kit, ignore=shutil.ignore_patterns("__pycache__"))
+    slot = "gov-zz-fixture"
+    text = (kit / "agents" / "gov-researcher.agent.md").read_text(encoding="utf-8")
+    (kit / "agents" / (slot + ".agent.md")).write_text(text.replace("name: gov-researcher", "name: " + slot),
+                                                       encoding="utf-8", newline="\n")
+    held, got = derive_roles_expected(KIT_DIRS["roles"]), derive_roles_expected(kit)
+    check("[dBR-50 AC10] a role file whose front matter omits agent: is an agent slot of derive_roles_expected",
+          "agent:" not in text.split("\n---", 1)[0] and got - held == {slot} and held <= got,
+          "gained %s over the source kit's %s" % (sorted(got - held), sorted(held)))
+
+
+def derive_seed_expected(target: pathlib.Path, descs: dict, selection: list[str]) -> list[dict]:
+    """TOOL-dBoundRoles-49 S1: the seed rows a `plan` of `target` over `selection` previews, DERIVED
+    from the plan model and never typed. The rows `planned_writes` returns from gov's root, `target`'s
+    own deploy answers and a fresh `Report`, kept by `derive_seed_writes`: the one predicate `cmd_plan`
+    prints both `write|seed` and `KEEP|seed` from, so the preview and its expectation cannot classify a
+    row two ways (TOOL-dClosedLexicon-13, TOOL-dBoundRoles-58 S31). Runs no case and writes nothing."""
+    gk = govkit_module()
+    rows = gk.planned_writes(GOV_ROOT, target, gk.load_deploy(target), descs, selection, gk.Report())
+    return gk.derive_seed_writes(rows)
+
+
+#: TOOL-dBoundRoles-40 §4 Inventory: the recorded harness stage's run id and agent id, and the bound
+#: each replayed `SubagentStop` command runs under.
+STOP_RUN_ID, STOP_AGENT_ID, STOP_REPLAY_TIMEOUT = "wf_fixture-1", "afixture000001", 30
+STOP_DIRECT_ID = "afixture000002"
+
+
+def check_stop_replay(t: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-40 S1 to S3: a recorded harness-stage stop replayed against every `SubagentStop`
+    command the default install `t` registers. S1 writes, under `t`, a session directory holding the
+    harness layout's agent transcript, its first `user` record a harness's computed task and its last an
+    assistant `StructuredOutput` call, and two payloads naming it, `stop_hook_active` false and true.
+    S2 reads the population from `t`'s `.claude/settings.json`, every command under `hooks.SubagentStop`
+    whatever its matcher, and an empty one is red. S3 runs each command once per payload through the
+    resolved bash, the payload on stdin, `t` the working directory and `CLAUDE_PROJECT_DIR`, under
+    `STOP_REPLAY_TIMEOUT` seconds: red on a non-zero exit, any stdout byte, a timeout, or a new path under
+    `t`'s `<git common dir>/return-check/`, the label naming the command, the payload and what it printed.
+    A staged command sleeping ten seconds past that bound is read red, naming it (TOOL-dBoundRoles-50 AC18).
+    Then the positive control (TOOL-dBoundRoles-92 S5): a direct spawn's stop, its first `user` record opening
+    with a `gov:handoff` marker and its return no return object, through every command again under
+    `GOV_DEFAULT_BRANCH` naming `t`'s branch. Exactly one exits 0 printing a `decision: block` object and leaves
+    the agent's record, and every other prints nothing; so an installed shim that ends in `exit 0`, or spells
+    another verb, is red.
+    WHAT THIS DOES NOT CHECK: `SubagentStart` hooks (§3), stderr, which reaches no agent on exit 0, a
+    hook wired by hand outside every kit's fragment, or the defects a direct spawn's block names, which the
+    return check's own plants grade."""
+    sdir = t / "fixture-sessions" / "fixture-session"
+    agent = sdir / "subagents" / "workflows" / STOP_RUN_ID / ("agent-%s.jsonl" % STOP_AGENT_ID)
+    agent.parent.mkdir(parents=True, exist_ok=True)
+    task = ("[Workflow harness — computed task] The task text below was computed at runtime by a workflow "
+            "script.\n  Build one unit from its brief and its spec, and return the shape the harness names.")
+    records = [
+        {"type": "user", "isSidechain": True, "agentId": STOP_AGENT_ID,
+         "message": {"role": "user", "content": task}},
+        {"type": "assistant", "isSidechain": True, "agentId": STOP_AGENT_ID,
+         "message": {"role": "assistant", "content": [
+             {"type": "tool_use", "id": "toolu_fixture000001", "name": "StructuredOutput",
+              "input": {"committed": False, "why": "a recorded fixture stop"}}]}},
+    ]
+    agent.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8",
+                     newline="\n")
+    parent = sdir.with_name(sdir.name + ".jsonl")
+    parent.write_text(json.dumps({"type": "user", "message": {"role": "user", "content": "build"}}) + "\n",
+                      encoding="utf-8", newline="\n")
+    base = {"session_id": sdir.name, "transcript_path": str(parent), "cwd": str(t),
+            "hook_event_name": "SubagentStop", "stop_hook_active": False,
+            "last_assistant_message": "The unit is built and committed.", "agent_id": STOP_AGENT_ID,
+            "agent_transcript_path": str(agent), "agent_type": "gov-builder"}
+    payloads = (("stop_hook_active false", base), ("stop_hook_active true", {**base, "stop_hook_active": True}))
+    try:
+        settings = json.loads((t / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        settings = {"unread": str(e)}
+    groups = (settings.get("hooks") or {}).get("SubagentStop") if isinstance(settings, dict) else None
+    commands = [h["command"] for g in (groups if isinstance(groups, list) else []) if isinstance(g, dict)
+                for h in (g.get("hooks") if isinstance(g.get("hooks"), list) else [])
+                if isinstance(h, dict) and isinstance(h.get("command"), str)]
+    check("[dBR-40 S2] the default install registers at least one SubagentStop command, never an empty "
+          "population", bool(commands), json.dumps(settings.get("hooks") if isinstance(settings, dict) else None))
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["CLAUDE_PROJECT_DIR"] = str(t)
+    common = subprocess.run(["git", "-C", str(t), "rev-parse", "--git-common-dir"], capture_output=True,
+                            text=True, encoding="utf-8", env=env).stdout.strip()
+    records_dir = (t / common if common else t / ".git") / "return-check"
+
+    def run_stop_hook(cmd, payload, extra=None):
+        """`(rc, stdout, stderr, new return-check paths)` of one command over one payload, run through the
+        resolved bash with `CLAUDE_PROJECT_DIR` and `extra` exported under `STOP_REPLAY_TIMEOUT` seconds."""
+        held = set(records_dir.rglob("*")) if records_dir.is_dir() else set()
+        try:
+            p = subprocess.run([govkit_module().resolve_bash(), "-c", cmd], cwd=str(t), env={**env, **(extra or {})},
+                               input=json.dumps(payload, ensure_ascii=False), capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=STOP_REPLAY_TIMEOUT)
+            rc, out, err = p.returncode, p.stdout, p.stderr
+        except subprocess.TimeoutExpired as e:
+            rc = "a timeout after %ds" % STOP_REPLAY_TIMEOUT
+            out, err = (x.decode("utf-8", "replace") if isinstance(x, bytes) else (x or "")
+                        for x in (e.stdout, e.stderr))
+        left = sorted(x.relative_to(records_dir).as_posix() for x in
+                      (set(records_dir.rglob("*")) if records_dir.is_dir() else set()) - held)
+        return rc, out, err, left
+
+    def run_stop_command(cmd, name, payload):
+        """`(red, label, stderr)` of one command over one payload through `run_stop_hook` (TOOL-dBoundRoles-50
+        S18): red on a non-zero exit, a timeout, any stdout byte or a new return-check record, the label naming
+        the command."""
+        rc, out, err, left = run_stop_hook(cmd, payload)
+        red = rc != 0 or bool(out) or bool(left)
+        said = " — it exited %s, printed %r and left %s" % (rc, out[:600], left or "nothing") if red else ""
+        return red, ("SubagentStop command %s over the %s payload exits 0, prints nothing on stdout and leaves no "
+                     "return-check record" % (cmd, name) + said), err
+
+    for cmd in commands:
+        for name, payload in payloads:
+            red, label, err = run_stop_command(cmd, name, payload)
+            check("[dBR-40 S3] " + label, not red, err[-1000:])
+    # TOOL-dBoundRoles-50 AC18: a staged hook that sleeps past the bound is red, naming the command, never
+    # recorded as named but passing; staged against an unbounded replay, the plant exits 0 and this reds
+    hung = "sleep %d" % (STOP_REPLAY_TIMEOUT + 10)
+    red, label, _err = run_stop_command(hung, payloads[0][0], payloads[0][1])
+    check("[dBR-50 AC18] a SubagentStop command that sleeps %ds is red under the %ds bound, naming it"
+          % (STOP_REPLAY_TIMEOUT + 10, STOP_REPLAY_TIMEOUT),
+          red and hung in label and "a timeout after %ds" % STOP_REPLAY_TIMEOUT in label, label)
+    # TOOL-dBoundRoles-92 S5: the positive control, without which a shim that grades nothing replays green
+    direct = sdir / "subagents" / ("agent-%s.jsonl" % STOP_DIRECT_ID)
+    sha12 = "0" * 12
+    direct.write_text(json.dumps({"type": "user", "isSidechain": True, "agentId": STOP_DIRECT_ID, "message": {
+        "role": "user", "content": "<!-- gov:handoff role=gov-builder build=fixture unit=TOOL-fixture-1 path=p.md "
+                                   "role-sha=%s task-sha=%s -->\n\nBuild one unit." % (sha12, sha12)}}) + "\n",
+                      encoding="utf-8", newline="\n")
+    branch = subprocess.run(["git", "-C", str(t), "symbolic-ref", "--short", "HEAD"], capture_output=True,
+                            text=True, encoding="utf-8", env=env).stdout.strip()
+    stops = [run_stop_hook(cmd, {**base, "agent_id": STOP_DIRECT_ID, "agent_transcript_path": str(direct)},
+                           {"GOV_DEFAULT_BRANCH": branch}) for cmd in commands]
+
+    def check_block(out):
+        try:
+            said = json.loads(out)
+        except ValueError:
+            return False
+        return isinstance(said, dict) and said.get("decision") == "block"
+    blocked = [s for s in stops if s[0] == 0 and check_block(s[1]) and s[3] == ["%s.json" % STOP_DIRECT_ID]]
+    silent = [s for s in stops if s[0] == 0 and not s[1] and not s[3]]
+    check("[dBR-92 S5] one installed SubagentStop command blocks a marked direct spawn's malformed return at exit "
+          "0 and leaves its record, every other printing nothing", len(blocked) == 1 and
+          len(silent) == len(stops) - 1, "\n".join("exit %s · %r · %s · left %s" % (rc, out[:300], err[-300:], left)
+                                                   for rc, out, err, left in stops) or "no command ran")
+
+
 def check_roles_install(tmp: pathlib.Path, charter: bool = True, runner: bool = False) -> None:
     """TOOL-aOrientedCast-8 S10, AC4 and AC6: a DEFAULT apply into a scratch target renders the roles
-    kit — the role index, nine agent types, ten seeded house overlays and the `/build` Skill — its
-    `--check` reads fresh, and the target's own wiring checker reads `ok` for roles, then `UNWIRED`
-    once the index is gone. The target holds a governing doc at the path the memory-tree seed writes
+    kit — the role index, one agent type per agent role, no house text file and the `/build`
+    Skill — its `--check` reads fresh, and the target's own wiring checker reads `ok` for roles, then
+    `UNWIRED` once the index is gone. The case expects one agent type per agent-true role, as
+    `derive_roles_expected` computes them from the source kit, and no house text file, since the house
+    overlays left the seed list with TOOL-dBoundRoles-19; no number is typed here (TOOL-dWitnessedBar-23 S6,
+    TOOL-dBoundRoles-43 S29). The target holds a governing doc at the path the memory-tree seed writes
     as `CHARTER`, copied from gov's own `AGENTS.md`, because the shape lands the playbook elsewhere.
     With `charter=False` it holds none, and this asserts AC13 instead: the apply still exits 0 through
     the adopter's accepted exit 3, the Skill alone is rendered, and check-wiring names the doc.
@@ -2938,11 +3608,27 @@ def check_roles_install(tmp: pathlib.Path, charter: bool = True, runner: bool = 
               any(("names %s, which is not a file" % doc) in ln and "CHARTER" in ln for ln in _ln),
               p.stdout[-2000:])
         return
-    agents = sorted(p.name for p in (t / ".claude" / "agents").glob("gov-*.md"))
-    check("OC8 AC4 ...renders the role index", (t / ".claude" / "roles.json").is_file(), str(agents))
-    check("OC8 AC4 ...renders nine agent types, one per agent role", len(agents) == 9, str(agents))
-    check("OC8 AC4 ...seeds ten house overlays", len(list((kit / "house").glob("*.md"))) == 10,
-          str(sorted(p.name for p in (kit / "house").glob("*.md"))))
+    agents_got = {p.stem for p in (t / ".claude" / "agents").glob("gov-*.md")}
+    check("OC8 AC4 ...renders the role index", (t / ".claude" / "roles.json").is_file(), str(sorted(agents_got)))
+    # TOOL-dWitnessedBar-23 S6, TOOL-dBoundRoles-37 S2: the roster is DERIVED from the source kit by
+    # `derive_roles_expected`, never typed beside it. Both wants are read from the gov tree and both
+    # gots from the target, so the install is graded against what it was handed.
+    agents_want = derive_roles_expected(KIT_DIRS["roles"])
+    check("OC8 AC4 ...renders one agent type per agent role (%d)" % len(agents_want), agents_got == agents_want,
+          "rendered %s, agent roles %s, differing %s" % (sorted(agents_got), sorted(agents_want),
+                                                         sorted(agents_got ^ agents_want)))
+    # TOOL-dBoundRoles-19 S5: a role's own rules are the overlay's level-5 units, so a default install seeds
+    # no house text file, renders no `## House rules` into a type, and already reads as the house step's
+    # after-state by that step's own witness.
+    house_got = sorted(p.name for p in (kit / "house").glob("*.md"))
+    headed = sorted(s for s in agents_got
+                    if "\n## House rules\n" in (t / ".claude" / "agents" / (s + ".md")).read_text(encoding="utf-8"))
+    hw = subprocess.run([sys.executable, "-I", str(HERE / "steps" / "house_overlays_to_instructions.py"), "witness",
+                         str(t), PFX], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("OC8 AC4 ...seeds no house text file, renders no House rules heading, and the house step's witness "
+          "reads it applied", bool(agents_got) and not house_got and not headed and hw.returncode == 0,
+          "house text files %s, types with the heading %s, witness exit %d: %s"
+          % (house_got, headed, hw.returncode, hw.stdout + hw.stderr))
     check("OC8 AC4 ...and renders the /build Skill", (t / ".claude" / "skills" / "build" / "SKILL.md").is_file(),
           "absent")
     ck = subprocess.run([govkit_module().resolve_bash(), str(kit / "adopt-roles.sh"), "--check"], cwd=str(t),
@@ -2961,6 +3647,9 @@ def check_roles_install(tmp: pathlib.Path, charter: bool = True, runner: bool = 
         check("OC13 AC4 ...and check_roles.py exits 0 with a note naming the lexicon leg",
               cr.returncode == 0 and any(ln.startswith("roles: note:") and "lexicon naming predicates" in ln
                                          for ln in cr.stdout.splitlines()), cr.stdout + cr.stderr)
+    else:
+        # TOOL-dBoundRoles-40: the default apply's whole `SubagentStop` population, replayed over a harness stop.
+        check_stop_replay(t)
     cw = t / PFX / "check-wiring.sh"
 
     def run_wiring():
@@ -3533,12 +4222,145 @@ def check_succession(tmp: pathlib.Path) -> None:
           all((t / r).is_file() for r in rows) and p.returncode == 0, p.stdout[-900:] + p.stderr)
 
 
+#: The scratch kits' descriptor body past its `id` line, shared by the vintage arms (TOOL-dDeclaredLoop-73, -79).
+VINTAGE_KIT_BODY = ('home = "demo"\nversion_from = { none = "fixture" }\n\n[check]\nnone = "fixture"\n\n'
+                    '[[files]]\ninclude = "**"\nrole = "engine"\n\n[adopt]\nargv = []\nmutates_index = false\n')
+
+
+def check_requires_vintage(tmp: pathlib.Path) -> None:
+    """TOOL-dDeclaredLoop-73 AC1 to AC5: `update`'s claimed-requires refusal grades each kit's
+    `requires` at `--to`, not at gov's working tree. A scratch gov's A declares `demo` with no edge;
+    B adds `other` outside the default and makes `demo` require it; C takes `demo`'s descriptor out
+    while the registry still names it. Each way across A and B is run from the other's checkout, so
+    a refusal reading the working tree reds one of the two. WHAT THIS DOES NOT CHECK: a write path's
+    bytes after the refusal; the gained-prune loop's vintage is `check_gained_prune_vintage`'s."""
+    gkn = KIT_NAMES["govkit"]
+    gk = govkit_module()
+    body = VINTAGE_KIT_BODY
+    reg = ('[selection]\ndefault = ["demo"]\n\n[surface]\nglobs = ["{prefix}/*"]\n\n'
+           '[[entry]]\nid = "demo"\ndescriptor = "{prefix}/demo/kit.toml"\n')
+    g = tmp / "rv-gov"
+    a = build_steps_gov(g, {f"{gkn}/registry.toml": reg, "demo/kit.toml": 'id = "demo"\n' + body,
+                            "demo/a.txt": "a\n"})
+    t = build_target(tmp / "rv-t", f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n',
+                     template=TEMPLATES)
+
+    def run_gk(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(g / PFX / gkn / "govkit.py"), *args],
+                              capture_output=True, text=True, encoding="utf-8", env=STEPS_ENV)
+
+    def write_file(rel: str, text: str) -> None:
+        (g / PFX / rel).parent.mkdir(parents=True, exist_ok=True)
+        (g / PFX / rel).write_bytes(text.encode("utf-8"))
+
+    p = run_gk("apply", "--target", str(t), "--kits", "demo")
+    check("[dDL-73] the fixture installs `demo` at A, or every arm over it grades nothing",
+          p.returncode == 0, p.stdout[-900:] + p.stderr[-600:])
+    settle(t, "the install")
+    write_file(f"{gkn}/registry.toml", reg + '\n[[entry]]\nid = "other"\ndescriptor = "{prefix}/other/kit.toml"\n')
+    write_file("other/kit.toml", 'id = "other"\n' + body.replace('"demo"', '"other"'))
+    write_file("demo/kit.toml", 'id = "demo"\nrequires = ["other"]\n' + body)
+    settle(g, "B: demo requires other")
+    b = run_gov_git(g, "rev-parse", "HEAD")
+    git(g, "checkout", "-q", "--detach", a)
+    p = run_gk("update", "--target", str(t), "--to", b)
+    _ln = [ln for ln in p.stderr.splitlines() if ln.startswith("govkit: update would leave")]
+    check("[dDL-73] AC1 an update to a vintage whose demo requires other refuses from A's checkout",
+          p.returncode == 2 and len(_ln) == 1 and "'demo' requires 'other'" in _ln[0],
+          f"rc {p.returncode} · {(p.stdout + p.stderr)[-900:]}")
+    git(g, "checkout", "-q", "--detach", b)
+    p = run_gk("update", "--target", str(t), "--to", a)
+    check("[dDL-73] AC2 LIVENESS ...and an update to A from B's checkout, whose newer edge A lacks, is not refused",
+          p.returncode == 0 and "update would leave" not in p.stdout + p.stderr,
+          f"rc {p.returncode} · {(p.stdout + p.stderr)[-900:]}")
+    git(g, "checkout", "-q", "main")
+    git(g, "rm", "-q", f"{PFX}demo/kit.toml")
+    settle(g, "C: the demo descriptor leaves while the registry names it")
+    c = run_gov_git(g, "rev-parse", "HEAD")
+    git(g, "checkout", "-q", "--detach", b)
+    p = run_gk("update", "--target", str(t), "--to", c)
+    _ln = [ln for ln in p.stderr.splitlines() if ln.startswith("govkit: 'demo' requires are unknown at")]
+    _at_c = gk.read_requires_at(g, c, ["demo"])
+    check("[dDL-73] AC3 a descriptor absent at --to refuses as unknown, never as requiring nothing",
+          p.returncode == 2 and len(_ln) == 1 and "does not resolve" in _ln[0] and "demo" in _at_c[1],
+          f"rc {p.returncode} · {_at_c} · {(p.stdout + p.stderr)[-900:]}")
+    _at_a = gk.read_requires_at(g, a, ["other"])
+    check("[dDL-73] AC4 an id the vintage does not declare reads as requiring nothing, not unknown",
+          _at_a == ({"other": ({"requires": []}, "")}, {}), str(_at_a))
+    _blob = gk.blob_at
+    gk.blob_at = lambda _r, _c, _p: None
+    try:
+        _why = gk.derive_default_gained(GOV_ROOT, "a" * 40, "b" * 40, {"kits": []}, {})[1]
+    finally:
+        gk.blob_at = _blob
+    check("[dDL-73] AC5 the shared registry read leaves default-gained's reason byte-identical",
+          _why == f"{PFX}{gkn}/registry.toml does not resolve at aaaaaaaa, so the default set there is unknown",
+          _why)
+
+
+def check_gained_prune_vintage(tmp: pathlib.Path) -> None:
+    """TOOL-dDeclaredLoop-79 AC19 (S19): `update`'s gained prune grades each default-gained kit's
+    `requires` at `--to`, the vintage the claimed-requires refusal grades. A scratch gov's A declares
+    `demo` in the default and `other` and `extra` outside it, none requiring anything; B adds `extra` to
+    the default and makes it require `other`; D drops that edge; E takes `extra`'s descriptor out while
+    the registry still names it. Each read-only update runs from a checkout whose working tree answers
+    otherwise, so a prune reading the working tree reds each of the three. D to E exits 2: the prune's
+    line, then `read_steps`' refusal of the absent descriptor, reached after the prune (§8 F8 (a)).
+    WHAT THIS DOES NOT CHECK: an update exiting 0 past a gained kit whose requires are unknown, which
+    the landed step reader admits no staging for; the order of the stdout line against the stderr
+    line; a write run's bytes."""
+    gkn = KIT_NAMES["govkit"]
+    kits = ("demo", "other", "extra")
+    reg = '[selection]\ndefault = [%s]\n\n[surface]\nglobs = ["{prefix}/*"]\n' + "".join(
+        '\n[[entry]]\nid = "%s"\ndescriptor = "{prefix}/%s/kit.toml"\n' % (k, k) for k in kits)
+    descs = {f"{k}/kit.toml": f'id = "{k}"\n' + VINTAGE_KIT_BODY.replace('"demo"', f'"{k}"') for k in kits}
+    g = tmp / "gp-gov"
+    a = build_steps_gov(g, {f"{gkn}/registry.toml": reg % '"demo"', **descs, **{f"{k}/a.txt": "a\n" for k in kits}})
+    t = build_target(tmp / "gp-t", f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n',
+                     template=TEMPLATES)
+    govkit = [sys.executable, str(g / PFX / gkn / "govkit.py")]
+    p = subprocess.run(govkit + ["apply", "--target", str(t), "--kits", "demo"], capture_output=True, text=True,
+                       encoding="utf-8", env=STEPS_ENV)
+    check("[dDL-79] the fixture installs `demo` at A, or every arm over it grades nothing",
+          p.returncode == 0, p.stdout[-900:] + p.stderr[-600:])
+    settle(t, "the install")
+    commits = {"A": a}
+    edge = descs["extra/kit.toml"].replace("home =", 'requires = ["other"]\nhome =')
+    for name, edits in (("B", {f"{gkn}/registry.toml": reg % '"demo", "extra"', "extra/kit.toml": edge}),
+                        ("D", {"extra/kit.toml": descs["extra/kit.toml"]}), ("E", {"extra/kit.toml": None})):
+        for rel, text in edits.items():
+            if text is None:
+                git(g, "rm", "-q", f"{PFX}{rel}")
+            else:
+                (g / PFX / rel).write_bytes(text.encode("utf-8"))
+        settle(g, name)
+        commits[name] = run_gov_git(g, "rev-parse", "HEAD")
+    for at, to, label, rc, owed, owed_err, banned in (
+            ("A", "B", "AC19 a gained extra whose requires at B are unmet is left out from A's checkout, unrefused",
+             0, "default-gained extra NOT installed", "", ("update would leave",)),
+            ("B", "D", "AC19 ...a gained extra D frees of its edge is gained from B's checkout",
+             0, "would gain extra", "", ("extra NOT installed",)),
+            ("D", "E", "AC19 ...and a gained extra whose descriptor E lacks is left out by name, then the step "
+                       "reader refuses the absent descriptor, never the requires-unknown refusal",
+             2, "default-gained extra NOT installed: its requires are unknown at",
+             "the registry names this descriptor for 'extra' and it is absent at",
+             ("update would leave", "'extra' requires are unknown"))):
+        git(g, "checkout", "-q", "--detach", commits[at])
+        p = subprocess.run(govkit + ["update", "--target", str(t), "--to", commits[to]], capture_output=True,
+                           text=True, encoding="utf-8", env=STEPS_ENV)
+        check(f"[dDL-79] {label}", p.returncode == rc and owed in p.stdout and owed_err in p.stderr
+              and not any(b in p.stdout + p.stderr for b in banned),
+              f"rc {p.returncode} · {(p.stdout + p.stderr)[-900:]}")
+    git(g, "checkout", "-q", "main")
+
+
 def check_fanout_step(tmp: pathlib.Path) -> None:
     """TOOL-dSafePassage-1 AC10 AC11 AC12 — S6's up, down and witness argvs over scratch targets,
     each run under `-I` as the runner runs it, the limit read back through gov's own policy reader."""
     step_py = HERE / "steps" / "fanout_cap.py"
     policy_py = KIT_DIRS["policy"] / "policy.py"
-    scaffold = subprocess.run([sys.executable, str(policy_py), "scaffold"], capture_output=True).stdout
+    scaffold = subprocess.run([sys.executable, str(policy_py), "scaffold", "--preset", "standard"],
+                              capture_output=True).stdout
 
     def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t)], capture_output=True,
@@ -3549,7 +4371,7 @@ def check_fanout_step(tmp: pathlib.Path) -> None:
                               cwd=str(t), capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
     def build_capped(tag: str, conf: bytes) -> pathlib.Path:
-        t = build_target(tmp / tag, None)
+        t = build_target(tmp / tag, None, template=TEMPLATES)
         (t / ".governance").mkdir(exist_ok=True)
         (t / ".governance" / "policy.toml").write_bytes(scaffold.replace(b"\r\n", b"\n"))
         (t / ".agent-cap.conf").write_bytes(conf)
@@ -3585,7 +4407,7 @@ def check_fanout_step(tmp: pathlib.Path) -> None:
     check("[dSP-1 AC11] a down after the up leaves a BOM-led CRLF conf and the policy file byte-identical",
           down.returncode == 0 and read_tree(t) == pre
           and not (t / ".governance" / "steps" / "agent-cap").exists(), down.stdout + down.stderr)
-    t = build_target(tmp / "fs-ac17", None)
+    t = build_target(tmp / "fs-ac17", None, template=TEMPLATES)
     down = run_step("down", t)
     status = run_gov_git(t, "status", "--porcelain")
     check("[dSP-17 AC5] a down on a target that never held the conf, with no image, exits 0 and writes nothing",
@@ -3661,7 +4483,7 @@ def check_fanout_step(tmp: pathlib.Path) -> None:
     check("[dSP-1 S6] a conf that is not UTF-8: the up exits 1 naming it and writes no byte",
           up.returncode == 1 and ".agent-cap.conf: not UTF-8" in up.stderr and read_tree(t) == pre,
           up.stdout + up.stderr)
-    t = build_target(tmp / "fs-badpol", None)
+    t = build_target(tmp / "fs-badpol", None, template=TEMPLATES)
     (t / ".governance").mkdir(exist_ok=True)
     (t / ".governance" / "policy.toml").write_bytes(b"[runtime\n")
     (t / ".agent-cap.conf").write_bytes(b"FANOUT_CAP=2\n")
@@ -3678,6 +4500,988 @@ def check_fanout_step(tmp: pathlib.Path) -> None:
     check("[dSP-1 S6 F10] a FANOUT_CAP that lowers nothing retires the file and leaves the policy file byte-identical",
           up.returncode == 0 and not (t / ".agent-cap.conf").exists()
           and (t / ".governance" / "policy.toml").read_bytes() == pol0, up.stdout + up.stderr)
+
+
+def check_reviewer_merge(tmp: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-18 AC1 to AC6 and AC9, the `reviewer-merge-` cases — `steps/reviewer_merge.py`'s up,
+    down and witness argvs over scratch targets, each run under `-I` as the runner runs it. A target holds
+    copies of gov's roles and loop kits, the policy kit where a case reads a policy key, under the install
+    prefix, with a conf and gov's charter. The reviewers before the merge are planted from parts: the two
+    role files cut from `gov-reviewer`'s, the house seed holding both stems where it holds `gov-reviewer`,
+    and, where a case asks, the agent types and the index a render of that kit wrote, less the merged
+    type, as an install rendered before the update holds them."""
+    import tomllib  # noqa: PLC0415
+    step_py = HERE / "steps" / "reviewer_merge.py"
+    kit_dirs = dict(KIT_DIRS, loop=resolve_kit_dir("loop", "loop_lib.py", HERE))
+    merged = "gov-reviewer"
+    rk_name, pk_name = kit_dirs["roles"].name, kit_dirs["policy"].name  # each kit home, read from its own location
+    stems = ["gov-%s-reviewer" % lens for lens in ("spec", "diff")]
+    tags = ["role." + s for s in stems]
+    seed = (KIT_DIRS["roles"] / "house" / "policy.toml").read_text(encoding="utf-8")
+    seed_row = '%s = "medium"\n' % merged
+    role_text = (KIT_DIRS["roles"] / "agents" / (merged + ".agent.md")).read_text(encoding="utf-8")
+    index_rel = pathlib.PurePosixPath(".claude", "roles.json").as_posix()
+    image_rel = pathlib.PurePosixPath(".governance", "steps", "roles", "reviewers-to-gov-reviewer.before.json").as_posix()
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), PFX], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+
+    def read_tree(t: pathlib.Path) -> dict:
+        return {p.relative_to(t).as_posix(): p.read_bytes() for p in t.rglob("*") if p.is_file()
+                and not {".git", "__pycache__"} & set(p.relative_to(t).parts)}
+
+    def read_index(t: pathlib.Path) -> list:
+        p = t / index_rel
+        return list(json.loads(p.read_text(encoding="utf-8"))["roles"]) if p.is_file() else []
+
+    def read_house(t: pathlib.Path) -> dict:
+        return tomllib.loads((t / PFX / rk_name / "house" / "policy.toml").read_text(encoding="utf-8"))
+
+    def write_old_workflows(kit: pathlib.Path) -> None:
+        # the workflow table before the merge: each finder stage held its own reviewer
+        p = kit / "workflows.toml"
+        p.write_text(_re.sub(r'(key = "(spec|diff)Finder"\nrole = )"%s"' % merged, r'\1"gov-\2-reviewer"',
+                             p.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+
+    def build_merge_target(tag: str, levels=("medium", "medium"), gates: str = "", house_stems: bool = True,
+                           texts: dict | None = None, files: dict | None = None, policy_kit: bool = False,
+                           render: bool = False, keep_roles: bool = True, old_workflows: bool = False) -> pathlib.Path:
+        t = build_target(tmp / tag, None, files={".gitignore": "__pycache__/\n", ".memory-tree.conf":
+                                                 "MEMORY_ROOT=memory\nCHARTER=AGENTS.md\n",
+                                                 "AGENTS.md": (GOV_ROOT / "AGENTS.md").read_bytes()})
+        for home in ("roles", "loop") + (("policy",) if policy_kit else ()):
+            shutil.copytree(kit_dirs[home], t / PFX / home, ignore=shutil.ignore_patterns("__pycache__"))
+        kit = t / PFX / rk_name
+        for s in stems:
+            (kit / "agents" / (s + ".agent.md")).write_text(role_text.replace("name: " + merged, "name: " + s, 1),
+                                                           encoding="utf-8", newline="\n")
+        house = seed.replace(seed_row, "".join('%s = "%s"\n' % (s, lv) for s, lv in zip(stems, levels))) \
+            if house_stems else seed
+        (kit / "house" / "policy.toml").write_text(house + gates, encoding="utf-8", newline="\n")
+        for s, body in (texts or {}).items():
+            (kit / "house" / (s + ".md")).write_text(body, encoding="utf-8", newline="\n")
+        for rel, body in (files or {}).items():
+            (t / rel).parent.mkdir(parents=True, exist_ok=True)
+            (t / rel).write_text(body, encoding="utf-8", newline="\n")
+        if old_workflows:
+            write_old_workflows(kit)
+        if render:
+            p = subprocess.run([sys.executable, str(kit / "render_agents.py"), "--write"], cwd=str(t),
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            check("reviewer-merge-%s LIVENESS the render before the merge writes both old types" % tag,
+                  p.returncode == 0 and all((t / ".claude" / "agents" / (s + ".md")).is_file() for s in stems),
+                  (p.stdout + p.stderr)[-1500:])
+            (t / ".claude" / "agents" / (merged + ".md")).unlink(missing_ok=True)
+            idx = json.loads((t / index_rel).read_text(encoding="utf-8"))
+            idx["roles"].pop(merged, None)
+            (t / index_rel).write_text(json.dumps(idx, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
+                                       encoding="utf-8", newline="\n")
+        if not keep_roles:
+            for s in stems:
+                (kit / "agents" / (s + ".agent.md")).unlink()
+        settle(t, "the reviewers before the merge")
+        return t
+
+    # ---- AC1: the rename and the re-render, with the kit's two old role files gone and with them left.
+    for tag, keep in (("rm-ac1", False), ("rm-ac1-kept", True)):
+        t = build_merge_target(tag, render=True, keep_roles=keep)
+        before = read_index(t)
+        w0, up, w1 = run_step("witness", t), None, None
+        up = run_step("up", t)
+        w1 = run_step("witness", t)
+        agents, after = t / ".claude" / "agents", read_index(t)
+        check("reviewer-merge-AC1 %s LIVENESS before the up the index lists both stems and not %s" % (tag, merged),
+              set(stems) <= set(before) and merged not in before, str(before))
+        check("reviewer-merge-AC1 %s the up writes %s.md, neither old type is left, and the index lists %s and "
+              "neither stem" % (tag, merged, merged),
+              up.returncode == 0 and (agents / (merged + ".md")).is_file()
+              and not any((agents / (s + ".md")).exists() for s in stems)
+              and merged in after and not set(stems) & set(after)
+              and not any((t / PFX / rk_name / "agents" / (s + ".agent.md")).exists() for s in stems),
+              up.stdout + up.stderr + str(after))
+        check("reviewer-merge-AC1 %s ...and the witness exits 1 before the up and 0 after it" % tag,
+              w0.returncode == 1 and w1.returncode == 0, w0.stdout + w1.stdout)
+    # ---- AC9: a second up over the applied target changes no byte; the row follows every other roles row.
+    settle(t, "the merge")
+    pre = read_tree(t)
+    up = run_step("up", t)
+    check("reviewer-merge-AC9 a second up on an applied target exits 0 and changes no byte",
+          up.returncode == 0 and read_tree(t) == pre, up.stdout + up.stderr)
+    p = subprocess.run([sys.executable, str(HERE / "upgrade_steps.py"), "list"], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    ids = [ln.split(" · ")[1] for ln in p.stdout.splitlines()
+           if ln.startswith("upgrade-steps: ") and ln.split(" · ")[-1].endswith(rk_name + "/kit.toml")]
+    check("reviewer-merge-AC9 upgrade_steps.py list orders roles/reviewers-to-gov-reviewer after every roles row "
+          "but TOOL-dBoundRoles-19's, declared after it", p.returncode == 0
+          and ids[-2:] == ["roles/reviewers-to-gov-reviewer", "roles/house-overlays-to-instructions"],
+          p.stdout[-1500:] + p.stderr)
+
+    # ---- AC2: every finder stage keeps its level, measured in the kit before the update and after the up.
+    def read_stage_efforts(t: pathlib.Path) -> dict:
+        out = {}
+        for wf in ("spec-review", "spec-write", "closing-review"):
+            p = subprocess.run([sys.executable, str(t / PFX / rk_name / "handoff.py"), "stage-efforts", wf],
+                               cwd=str(t), capture_output=True, text=True, encoding="utf-8", errors="replace")
+            out[wf] = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else p.stderr
+        return out
+
+    t = build_merge_target("rm-ac2", levels=("medium", "high"), old_workflows=True)
+    was = read_stage_efforts(t)
+    shutil.copyfile(KIT_DIRS["roles"] / "workflows.toml", t / PFX / rk_name / "workflows.toml")
+    settle(t, "the update's workflow table")
+    up = run_step("up", t)
+    now, house = read_stage_efforts(t), read_house(t)
+    check("reviewer-merge-AC2 LIVENESS before the up specFinder reads medium and diffFinder high",
+          was.get("spec-review", {}).get("specFinder") == "medium"
+          and was.get("closing-review", {}).get("diffFinder") == "high", str(was))
+    check("reviewer-merge-AC2 the up leaves every stage of spec-review, spec-write and closing-review at its level",
+          up.returncode == 0 and now == was, up.stdout + up.stderr + str(now))
+    check("reviewer-merge-AC2 ...the house file holding %s high, no old stem, and specFinder medium under both "
+          "spec tables" % merged,
+          house["effort"]["roles"].get(merged) == "high" and not set(stems) & set(house["effort"]["roles"])
+          and all(house["effort"]["stages"][wf].get("specFinder") == "medium" for wf in ("spec-review", "spec-write")),
+          str(house["effort"]))
+    t = build_merge_target("rm-ac2-seed", keep_roles=False)
+    up = run_step("up", t)
+    house = read_house(t)
+    check("reviewer-merge-AC2 both stems at medium end in one %s medium row and no stage row added" % merged,
+          up.returncode == 0 and house["effort"]["roles"].get(merged) == "medium"
+          and not set(stems) & set(house["effort"]["roles"])
+          and house["effort"]["stages"] == tomllib.loads(seed)["effort"]["stages"], up.stdout + up.stderr + str(house))
+
+    # ---- AC3: the policy file's role keys, effort by the stage rule and the model key moved whole.
+    pol = ('[roles.effort]\n%s = "xhigh"\n\n[roles.model.%s]\nclaude-code = "opus"\n\n[roles.model.%s]\n'
+           'claude-code = "opus"\n' % (stems[1], stems[0], stems[1]))
+    t = build_merge_target("rm-ac3", house_stems=False, keep_roles=False, policy_kit=True,
+                           files={".governance/policy.toml": pol})
+    up = run_step("up", t)
+    settle(t, "the merge")
+
+    def read_policy_key(key: str) -> str:
+        return subprocess.run([sys.executable, str(t / PFX / pk_name / "policy.py"), "get", key, "--rev", "HEAD"],
+                              cwd=str(t), capture_output=True, text=True, encoding="utf-8",
+                              errors="replace").stdout.strip()
+
+    held = (t / ".governance" / "policy.toml").read_text(encoding="utf-8")
+    check("reviewer-merge-AC3 the up keeps closing-review.diffFinder at xhigh, moves the model key to %s, and "
+          "leaves no old stem's key" % merged,
+          up.returncode == 0 and read_policy_key("roles.effort.closing-review.diffFinder") == "xhigh"
+          and read_policy_key("roles.model.%s.claude-code" % merged) == "opus" and not any(s in held for s in stems),
+          up.stdout + up.stderr + held)
+
+    # ---- AC4: a `[gates]` row the two stems hold differently stops the up with nothing written.
+    row = '%s = ["memory hygiene"]\n'
+    t = build_merge_target("rm-ac4", keep_roles=False, gates=row % stems[1])
+    up = run_step("up", t)
+    status = run_gov_git(t, "status", "--porcelain")
+    check("reviewer-merge-AC4 a [gates] row only the diff reviewer holds: the up exits 1 naming both stems, the "
+          "key and the remedy, and the target is clean, before-image included",
+          up.returncode == 1 and all(s in up.stderr for s in stems) and "[gates]" in up.stderr
+          and "remedy" in up.stderr and status == "", up.stdout + up.stderr + status)
+    t = build_merge_target("rm-ac4-equal", keep_roles=False, gates=row % stems[0] + row % stems[1])
+    up = run_step("up", t)
+    check("reviewer-merge-AC4 two equal [gates] rows move to one %s row, exit 0" % merged,
+          up.returncode == 0 and read_house(t).get("gates") == {merged: ["memory hygiene"]}, up.stdout + up.stderr)
+
+    # ---- AC5: the down restores every path the image names; an index edited after the up stops it.
+    t = build_merge_target("rm-ac5", render=True, texts={stems[1]: "Read each changed caller.\n"})
+    pre = read_tree(t)
+    up = run_step("up", t)
+    named = list(json.loads((t / image_rel).read_text(encoding="utf-8"))["paths"]) if (t / image_rel).is_file() else []
+    down = run_step("down", t)
+    check("reviewer-merge-AC5 LIVENESS the up's before-image names the house file, the index and the three types",
+          up.returncode == 0 and index_rel in named and len([n for n in named if n.startswith(".claude/agents/")]) == 3,
+          up.stdout + up.stderr + str(named))
+    check("reviewer-merge-AC5 a down after the up leaves every path byte-identical and the image gone",
+          down.returncode == 0 and read_tree(t) == pre and not (t / image_rel).exists(), down.stdout + down.stderr)
+    t = build_merge_target("rm-ac5-edit", render=True)
+    run_step("up", t)
+    (t / index_rel).write_bytes((t / index_rel).read_bytes() + b"\n")
+    mid = read_tree(t)
+    down = run_step("down", t)
+    check("reviewer-merge-AC5 a down over an index edited after the up exits 1 naming it and changes nothing",
+          down.returncode == 1 and index_rel in down.stderr and read_tree(t) == mid, down.stdout + down.stderr)
+
+    # ---- AC6: the overlay's values, an old-tag edge, and an old house text carried.
+    overlay = ('# %s is the spec lens, kept as written\n[[unit]]\ntag = "repo.review-lens"\nlevel = 5\n'
+               'type = "directive"\nscope = ["%s"]\ntrigger = "always"\ntext = "Read the spec whole."\n'
+               % (tags[0], tags[0]))
+    t = build_merge_target("rm-ac6", house_stems=False, keep_roles=False,
+                           files={".governance/instructions.toml": overlay})
+    w0 = run_step("witness", t)
+    up = run_step("up", t)
+    w1 = run_step("witness", t)
+    got = (t / ".governance" / "instructions.toml").read_text(encoding="utf-8")
+    check("reviewer-merge-AC6 the witness exits 1 while an overlay value is an old tag, and 0 after the up",
+          w0.returncode == 1 and w1.returncode == 0, w0.stdout + w1.stdout)
+    check("reviewer-merge-AC6 the up re-spells the unit's scope and leaves the comment line as it was",
+          up.returncode == 0 and tomllib.loads(got)["unit"][0]["scope"] == ["role." + merged]
+          and got.splitlines()[0] == overlay.splitlines()[0], up.stdout + up.stderr + got)
+    t = build_merge_target("rm-ac6-edge", house_stems=False, keep_roles=False, files={
+        ".governance/instructions.toml": '[[role]]\ntag = "repo.reviewer"\nedges = "amends=%s@0123abcd"\n' % tags[0]})
+    up = run_step("up", t)
+    status = run_gov_git(t, "status", "--porcelain")
+    check("reviewer-merge-AC6 an overlay [[role]] row whose edge amends an old tag stops the up, exit 1, naming "
+          "the row, with no byte written",
+          up.returncode == 1 and "[[role]] row 1" in up.stderr and status == "", up.stdout + up.stderr + status)
+    t = build_merge_target("rm-ac6-text", keep_roles=False, texts={stems[1]: "Read each changed caller.\n"})
+    up = run_step("up", t)
+    house_dir = t / PFX / rk_name / "house"
+    check("reviewer-merge-AC6 a non-empty old house text lands in %s.md under a line naming its stem, the old file "
+          "gone" % merged,
+          up.returncode == 0 and "Read each changed caller." in (house_dir / (merged + ".md")).read_text(encoding="utf-8")
+          and stems[1] in (house_dir / (merged + ".md")).read_text(encoding="utf-8")
+          and not (house_dir / (stems[1] + ".md")).exists(), up.stdout + up.stderr)
+
+    # ---- TOOL-dBoundRoles-43 AC17, `reviewer-merge-carriers`: the method-carriers ledger naming both old types
+    # ends holding one row for the merged type's agent file, the first replaced row's sha and disposition kept,
+    # and the down restores it byte-identical. Red against an up that leaves the ledger alone.
+    agents_rel = pathlib.PurePosixPath(".claude", "agents").as_posix()
+    carriers_rel = pathlib.PurePosixPath("memory", "project", "method-carriers.txt").as_posix()
+    ledger = ("# ledger · method-carriers · key site path · direction declared-set · drain hunk\n"
+              + "AGENTS.md\t1\t%s\tseeded\n" % ("a" * 40)
+              + "".join("%s/%s.md\t1\t%s\t%s\n" % (agents_rel, s, c * 40, d)
+                        for s, c, d in zip(stems, "bc", ("seeded", "widened:fx"))))
+    t = build_merge_target("rm-carriers", render=True, files={carriers_rel: ledger})
+    pre = read_tree(t)
+    up = run_step("up", t)
+    rows = [ln.split("\t") for ln in (t / carriers_rel).read_text(encoding="utf-8").splitlines() if "\t" in ln]
+    w1 = run_step("witness", t)
+    down = run_step("down", t)
+    check("reviewer-merge-carriers the up leaves one row for %s.md, carrying the first replaced row's sha and "
+          "disposition, and none for either old type, and the witness exits 0" % merged,
+          up.returncode == 0 and w1.returncode == 0 and [r[0] for r in rows] == ["AGENTS.md", "%s/%s.md" % (agents_rel, merged)]
+          and rows[1][2:] == ["b" * 40, "seeded"], up.stdout + up.stderr + str(rows))
+    check("reviewer-merge-carriers ...and the down restores the ledger byte-identical",
+          down.returncode == 0 and read_tree(t) == pre, down.stdout + down.stderr)
+
+    # ---- TOOL-dBoundRoles-43 AC37: the atomic up. The target's render_agents.py stubbed to exit 1 when run as
+    # `--write`, its module unchanged, so the up fails after its before-image is written: every path the image
+    # recorded is byte-identical and the up exits 1; a re-run without the stub completes. Red against an up that
+    # leaves the target half-migrated, the carriers re-keyed and the render refused.
+    t = build_merge_target("rm-atomic", render=True, texts={stems[1]: "Read each changed caller.\n"})
+    renderer = t / PFX / rk_name / "render_agents.py"
+    real = renderer.read_text(encoding="utf-8")
+    main_line = 'if __name__ == "__main__":'
+    renderer.write_text(real.replace(main_line, main_line + "\n    raise SystemExit(1)", 1), encoding="utf-8",
+                        newline="\n")
+    pre = read_tree(t)
+    up = run_step("up", t)
+    left = read_tree(t)
+    check("reviewer-merge-AC37 a render failing after the before-image is written: the up exits 1 and every "
+          "path is byte-identical, the image gone",
+          up.returncode == 1 and left == pre and not (t / image_rel).exists(),
+          up.stdout + up.stderr + " differing %s" % sorted(k for k in set(left) | set(pre) if left.get(k) != pre.get(k)))
+    renderer.write_text(real, encoding="utf-8", newline="\n")
+    up = run_step("up", t)
+    w1 = run_step("witness", t)
+    check("reviewer-merge-AC37 ...and a re-run without the stub completes, the witness exiting 0",
+          up.returncode == 0 and w1.returncode == 0, up.stdout + up.stderr + w1.stdout)
+
+
+def check_house_step(tmp: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-19 AC1 and AC2, the `house-step-` cases — `steps/house_overlays_to_instructions.py`'s
+    up, down and witness argvs over scratch targets, each run under `-I` as the runner runs it. A target holds
+    a copy of gov's roles kit under the install prefix and no overlay; its house text file for gov-builder
+    holds one line and every other roster slot's is empty, the slots read through `load_kit_roster`. Then
+    the up's two refusals each leave every file byte-identical: a body over the `block` budget, naming the
+    file, and a tag the overlay already holds. The failing case, owed at the close: an up that skips the
+    before-image, which reds the down's restore. WHAT IT DOES NOT CHECK: the render of a moved unit, which
+    the roles adopter's arm 47 reads, or a re-run over a killed up."""
+    import tomllib  # noqa: PLC0415
+    step_py = HERE / "steps" / "house_overlays_to_instructions.py"
+    rk_name = KIT_DIRS["roles"].name  # the kit's home, read from its own location
+    slot = "gov-" + "builder"
+    tag = "repo." + "house." + slot
+    line = "Run the checker before you return."
+    ov_rel = pathlib.PurePosixPath(".governance", "instructions.toml").as_posix()
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), PFX], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+
+    def read_tree(t: pathlib.Path) -> dict:
+        return {p.relative_to(t).as_posix(): p.read_bytes() for p in t.rglob("*") if p.is_file()
+                and not {".git", "__pycache__"} & set(p.relative_to(t).parts)}
+
+    def build_house_target(name: str, bodies: dict | None = None, files: dict | None = None) -> pathlib.Path:
+        t = build_target(tmp / name, None, files={".gitignore": "__pycache__/\n", **(files or {})})
+        shutil.copytree(KIT_DIRS["roles"], t / PFX / rk_name, ignore=shutil.ignore_patterns("__pycache__"))
+        house = t / PFX / rk_name / "house"
+        for s in load_kit_roster(KIT_DIRS["roles"]):
+            body = (bodies or {}).get(s, line + "\n" if s == slot else "")
+            (house / (s + ".md")).write_text(body, encoding="utf-8", newline="\n")
+        settle(t, "a roles install whose house text files hold one line")
+        return t
+
+    # ---- AC1: the up moves the one line into one level-5 unit, removes every house text file, and holds.
+    t = build_house_target("hs-ac1")
+    before = read_tree(t)
+    w0 = run_step("witness", t)
+    up = run_step("up", t)
+    units = tomllib.loads((t / ov_rel).read_text(encoding="utf-8")).get("unit", []) if (t / ov_rel).is_file() else []
+    left = sorted(p.name for p in (t / PFX / rk_name / "house").glob("*.md"))
+    w1 = run_step("witness", t)
+    check("house-step-AC1 LIVENESS the witness exits 1 over the house text files before the up",
+          w0.returncode == 1, w0.stdout + w0.stderr)
+    check("house-step-AC1 the up writes exactly one unit, %s at level 5 selecting role.%s, its text the line"
+          % (tag, slot), up.returncode == 0 and len(units) == 1 and units[0].get("tag") == tag
+          and units[0].get("level") == 5 and units[0].get("scope") == ["role." + slot]
+          and units[0].get("text") == line and units[0].get("budget") == "block", up.stdout + up.stderr + str(units))
+    check("house-step-AC1 ...no house text file remains, house/policy.toml stays, and the witness exits 0",
+          not left and (t / PFX / rk_name / "house" / "policy.toml").is_file() and w1.returncode == 0,
+          "left %s · %s" % (left, w1.stdout + w1.stderr))
+    # The witness reads the unit's tag, never its text (the main loop's decision of round two): a unit the
+    # adopter reworded since the up still holds, one re-tagged does not. The overlay is restored after.
+    ov_bytes = (t / ov_rel).read_bytes()
+    (t / ov_rel).write_bytes(ov_bytes.replace(line.encode("utf-8"), b"Reworded since the up."))
+    w_text = run_step("witness", t)
+    (t / ov_rel).write_bytes(ov_bytes.replace(tag.encode("utf-8"), ("repo." + "renamed." + slot).encode("utf-8")))
+    w_tag = run_step("witness", t)
+    (t / ov_rel).write_bytes(ov_bytes)
+    check("house-step-AC1 ...the witness holds over a unit reworded since the up, and exits 1 over one re-tagged",
+          w_text.returncode == 0 and w_tag.returncode == 1 and tag in w_tag.stdout,
+          w_text.stdout + w_text.stderr + " · " + w_tag.stdout + w_tag.stderr)
+    # ---- AC2: the down restores every house text file and the absent overlay, and the witness no longer holds.
+    down = run_step("down", t)
+    w2 = run_step("witness", t)
+    after = read_tree(t)
+    check("house-step-AC2 the down restores every house text file and the overlay byte-identical to the fixture",
+          down.returncode == 0 and after == before,
+          down.stdout + down.stderr + " differing %s" % sorted(set(after) ^ set(before)
+                                                              | {k for k in after if after.get(k) != before.get(k)}))
+    check("house-step-AC2 ...and the witness exits 1", w2.returncode == 1, w2.stdout + w2.stderr)
+    # ---- The up's refusals write nothing: a body over the block budget, and a tag the overlay holds.
+    t = build_house_target("hs-big", bodies={"gov-" + "tester": "x" * 601 + "\n"})
+    before = read_tree(t)
+    up = run_step("up", t)
+    check("house-step a body over 600 bytes refuses the up, exit 1, naming the file, with no byte written",
+          up.returncode == 1 and "gov-tester.md" in up.stderr and read_tree(t) == before, up.stdout + up.stderr)
+    held = '[[unit]]\ntag = "%s"\nlevel = 5\ntype = "adopter-rule"\nscope = ["role.%s"]\nbudget = "block"\ntext = "held"\n'
+    t = build_house_target("hs-held", files={ov_rel: held % (tag, slot)})
+    before = read_tree(t)
+    up = run_step("up", t)
+    check("house-step a tag the overlay already holds refuses the up, exit 2, both files byte-identical",
+          up.returncode == 2 and tag in up.stderr and read_tree(t) == before, up.stdout + up.stderr)
+    # ---- TOOL-dBoundRoles-43 AC38: an up killed after writing the unit and before removing its file, its image
+    # gone, is the overlay holding the unit with the file's own text beside the file: the re-run skips the
+    # byte-equal unit, removes the file and the witness exits 0. The held unit with other text is the row above.
+    # Red against an up that refuses its own partial state as a duplicate tag.
+    t = build_house_target("hs-killed", files={ov_rel: (held % (tag, slot)).replace('"held"', '"%s"' % line)})
+    ov_before = (t / ov_rel).read_bytes()
+    up = run_step("up", t)
+    w1 = run_step("witness", t)
+    left = sorted(p.name for p in (t / PFX / rk_name / "house").glob("*.md"))
+    check("house-step-AC38 a re-run over a killed up skips the byte-equal unit, removes every house text file, "
+          "leaves the overlay as it was, and the witness exits 0",
+          up.returncode == 0 and w1.returncode == 0 and not left and (t / ov_rel).read_bytes() == ov_before,
+          up.stdout + up.stderr + w1.stdout + " left %s" % left)
+
+
+def check_spawn_guard_step(tmp: pathlib.Path) -> None:
+    """TOOL-dBoundRoles-25 AC11 AC12 AC13, the `spawn-step-` cases — `steps/spawn_guard_pack.py`'s up, down and
+    witness argvs over scratch targets, each run under `-I` as the runner runs it, and the target's own
+    `settings-merge.py` run with no `--fragment`. A target holds a copy of gov's settings-merge.py at the install
+    prefix, the roles kit's pack and fragment at that kit's home under it, a stub of the retired hook at the hooks
+    kit's home, and settings wiring the stub beside a foreign command. A killed up is the target's merger made to
+    exit on its first `--unwire` of the real settings file, after its wire call ran: both commands stay wired, and
+    a re-run with the merger restored converges on the before-image's after-state. An edit after the up refuses
+    the down naming the file. Then the up's refusals each write nothing: settings that do not parse, and a target
+    holding no settings-merge.py. The failing case, owed at the close: an up that unwires before it wires, whose
+    killed up leaves no command wired and reds the killed-up row. WHAT IT DOES NOT CHECK: the hook path a receipt
+    records, which a target without a receipt reads as the bare file name `check_ours` joins on."""
+    step_py = HERE / "steps" / "spawn_guard_pack.py"
+    merger_src = HERE.parent / "settings-merge.py"
+    rk, hk = KIT_NAMES["roles"], KIT_NAMES["hooks"]
+    old = "agent-cap" + ".js"   # the retired hook's file name, spelled from parts as a fixture key is
+    pack = "spawn-guard.js"
+    frag = "spawn-guard.fragment.json"
+    sj = pathlib.PurePosixPath(".claude", "settings.json").as_posix()
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), PFX.rstrip("/")],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+    def read_wired(t: pathlib.Path) -> list[str]:
+        doc = json.loads((t / sj).read_text(encoding="utf-8"))
+        return [h.get("command", "") for gs in doc.get("hooks", {}).values() for g in gs for h in g.get("hooks", [])]
+
+    def build_wired(name: str, roles: bool = True, merger: bool = True, settings: str | None = None) -> pathlib.Path:
+        cmd = 'node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, hk, old)
+        body = settings if settings is not None else json.dumps({"model": "x", "hooks": {"PreToolUse": [
+            {"matcher": "Workflow|Agent", "hooks": [{"type": "command", "command": cmd},
+                                                     {"type": "command", "command": "node other.js"}]}]}}, indent=2) + "\n"
+        files = {sj: body, f"{PFX}{hk}/{old}": "// the retired hook\n"}
+        if merger:
+            files[f"{PFX}settings-merge.py"] = merger_src.read_bytes()
+        if roles:
+            files[f"{PFX}{rk}/{pack}"] = (KIT_DIRS["roles"] / pack).read_bytes()
+            files[f"{PFX}{rk}/{frag}"] = (KIT_DIRS["roles"] / frag).read_bytes()
+        return build_target(tmp / name, None, files=files)
+
+    # ---- AC12: the up wires the pack and unwires the old command; the witness moves from 1 to 0.
+    t = build_wired("sg-ac12")
+    before = (t / sj).read_bytes()
+    w0, up = run_step("witness", t), run_step("up", t)
+    w1 = run_step("witness", t)
+    wired = read_wired(t)
+    check("spawn-step-AC12 LIVENESS the witness exits 1 over settings wiring the retired hook",
+          w0.returncode == 1, w0.stdout + w0.stderr)
+    check("spawn-step-AC12 the up wires %s, keeps the foreign command and wires no %s, and the witness exits 0"
+          % (pack, old), up.returncode == 0 and w1.returncode == 0 and any(pack in c for c in wired)
+          and "node other.js" in wired and not any(old in c for c in wired), up.stdout + up.stderr + str(wired))
+    # ---- AC13: the down restores the file byte-identical; an edit after the up refuses it, naming the file.
+    down = run_step("down", t)
+    check("spawn-step-AC13 the down after the up leaves %s byte-identical to the before state" % sj,
+          down.returncode == 0 and (t / sj).read_bytes() == before, down.stdout + down.stderr)
+    up = run_step("up", t)
+    (t / sj).write_bytes((t / sj).read_bytes() + b" ")
+    edited = (t / sj).read_bytes()
+    down = run_step("down", t)
+    check("spawn-step-AC13 an edit after the up refuses the down, exit 1 naming %s, and the edit stays" % sj,
+          up.returncode == 0 and down.returncode == 1 and sj in down.stderr and (t / sj).read_bytes() == edited,
+          up.stdout + down.stdout + down.stderr)
+
+    # ---- AC12: an up killed after its wire call leaves both commands wired, and a re-run converges.
+    t = build_wired("sg-kill")
+    real = t / PFX / "settings-merge.py"
+    (t / PFX / "real-settings-merge.py").write_bytes(real.read_bytes())
+    real.write_text("import pathlib, runpy, sys\n"
+                    "if '--unwire' in sys.argv and sys.argv[1].replace('\\\\', '/').endswith('.claude/settings.json'):\n"
+                    "    sys.exit(9)  # killed after the wire call, before the unwire\n"
+                    "sys.argv[0] = str(pathlib.Path(__file__).with_name('real-settings-merge.py'))\n"
+                    "runpy.run_path(sys.argv[0], run_name='__main__')\n", encoding="utf-8", newline="\n")
+    up = run_step("up", t)
+    wired = read_wired(t)
+    check("spawn-step-AC12 an up killed after its wire call leaves both %s and %s wired, never neither" % (pack, old),
+          up.returncode == 1 and any(pack in c for c in wired) and any(old in c for c in wired),
+          up.stdout + up.stderr + str(wired))
+    real.write_bytes((t / PFX / "real-settings-merge.py").read_bytes())
+    up = run_step("up", t)
+    w1 = run_step("witness", t)
+    check("spawn-step-AC12 ...and a re-run with the merger restored converges: the witness exits 0",
+          up.returncode == 0 and w1.returncode == 0, up.stdout + up.stderr + w1.stdout)
+
+    # ---- a target without the roles kit's pack only unwires; the witness then holds.
+    t = build_wired("sg-noroles", roles=False)
+    up, w1 = run_step("up", t), run_step("witness", t)
+    check("spawn-step- a target with no roles kit loses the old command and wires nothing in its place",
+          up.returncode == 0 and w1.returncode == 0 and not any(old in c or pack in c for c in read_wired(t)),
+          up.stdout + up.stderr)
+    # ---- TOOL-dBoundRoles-43 AC41: the policy kit installed, which arms rule 7, and no roles kit, rule 7's home
+    # after the move: the up exits 1 naming the roles kit and govkit's install command, the settings still wire
+    # the retired hook byte for byte, and the witness exits 1 naming the same. Red against the up that unwires.
+    pk = KIT_NAMES["policy"]
+    t = build_wired("sg-policy-noroles", roles=False)
+    (t / PFX / pk).mkdir(parents=True, exist_ok=True)
+    (t / PFX / pk / "policy.py").write_bytes((KIT_DIRS["policy"] / "policy.py").read_bytes())
+    pre = (t / sj).read_bytes()
+    up, w1 = run_step("up", t), run_step("witness", t)
+    check("spawn-step-AC41 a target with the policy kit and no roles kit refuses the up, exit 1, naming the %s kit "
+          "and its install command, the retired hook still wired" % rk,
+          up.returncode == 1 and rk in up.stderr and "apply" in up.stderr and "--kits" in up.stderr
+          and (t / sj).read_bytes() == pre and any(old in c for c in read_wired(t)), up.stdout + up.stderr)
+    check("spawn-step-AC41 ...and the witness exits 1 naming the same",
+          w1.returncode == 1 and "--kits" in w1.stdout, w1.stdout + w1.stderr)
+
+    # ---- the up's refusals write nothing: settings that do not parse, and no settings-merge.py in the target.
+    t = build_wired("sg-broken", settings='{"hooks": "%s"' % old)
+    pre = (t / sj).read_bytes()
+    up = run_step("up", t)
+    check("spawn-step- settings that do not parse refuse the up, exit 1 naming %s, nothing written" % sj,
+          up.returncode == 1 and sj in up.stderr and (t / sj).read_bytes() == pre
+          and not (t / ".governance" / "steps").exists(), up.stdout + up.stderr)
+    t = build_wired("sg-nomerger", merger=False)
+    pre = (t / sj).read_bytes()
+    up = run_step("up", t)
+    check("spawn-step- a target holding no settings-merge.py refuses the up, exit 1, nothing written",
+          up.returncode == 1 and "settings-merge.py" in up.stderr and (t / sj).read_bytes() == pre
+          and not (t / ".governance" / "steps").exists(), up.stdout + up.stderr)
+
+    # ---- AC11: settings-merge with no --fragment wires the pack's fragment where the roles kit is, exits 2 where not.
+    for name, roles, want in (("sg-sm-roles", True, 0), ("sg-sm-none", False, 2)):
+        t = build_target(tmp / name, None, files={f"{PFX}settings-merge.py": merger_src.read_bytes(), **(
+            {f"{PFX}{rk}/{pack}": (KIT_DIRS["roles"] / pack).read_bytes(),
+             f"{PFX}{rk}/{frag}": (KIT_DIRS["roles"] / frag).read_bytes()} if roles else {})})
+        p = subprocess.run([sys.executable, "-I", str(t / PFX / "settings-merge.py")], cwd=str(t),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        got = read_wired(t) if (t / sj).is_file() else []
+        check("spawn-step-AC11 settings-merge with no --fragment %s" % (
+            "wires the command %s declares" % frag if roles else "exits 2 with no roles kit, wiring nothing"),
+            p.returncode == want and (got == ['node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, rk, pack)] if roles
+                                      else not got), p.stdout + p.stderr + str(got))
+
+
+#: TOOL-dTotalRecall-20's planted adopter: two `journal` records and one `log` record, the first holding two
+#: `## Notes` headings, a spec carrying a heading the retag must never touch, and a README carrying an
+#: unknown key and a typed derived one.
+MT_RECORD = "memory/builds/xOne/build/2026-01-01-build-TOOL-xOne-1-a.md"
+MT_README = "memory/builds/xOne/README.md"
+MT_SPEC = "memory/builds/xOne/spec/2026-01-01-spec-TOOL-xOne-1.md"
+MT_FILES = {
+    ".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n',
+    MT_README: "---\nslug: xOne\nopened: 2026-01-01\nids: TOOL-xOne-1\nparent: dX\nnode: d\n---\n\n# xOne\n",
+    MT_RECORD: "**Serves:** journal TOOL-xOne-1\n\n# A\n\n## Notes\n\nx\n\n## Findings\n\nz\n\n## Notes\n\ny\n",
+    "memory/builds/xOne/build/2026-01-01-build-TOOL-xOne-1-b.md": "**Serves:** journal TOOL-xOne-1\n\n# B\n\nb\n",
+    "memory/builds/xOne/build/2026-01-01-build-TOOL-xOne-1-c.md": "**Serves:** log TOOL-xOne-1\n\n# C\n\nc\n",
+    MT_SPEC: "# TOOL-xOne-1 — x\n\n**Status:** OPEN · rev-1 · 2026-01-01 · node x · Tier-1 · base 0123abcd\n\n## Notes\n\nq\n",
+}
+
+
+def check_memory_tree_steps(tmp: pathlib.Path) -> None:
+    """TOOL-dTotalRecall-20 AC1 AC4 AC5 AC6 AC7 AC8 — the three memory-tree step programs over a planted
+    adopter, each run under `-I` as the runner runs it, and the journal step over a scratch copy of gov
+    whose `gen_build_index.py` is renamed. Its RED is the retag writing under `derived`: AC6's arm reads the
+    tree changed."""
+    steps = {name: HERE / "steps" / f"memory_{name}.py" for name in ("journal_alias", "front_matter", "retag")}
+
+    def run_step(name: str, *args, prog: pathlib.Path | None = None) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(prog or steps[name]), *[str(a) for a in args]],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", env=STEPS_ENV)
+
+    def read_tree(t: pathlib.Path) -> dict:
+        return {p.relative_to(t).as_posix(): p.read_bytes() for p in t.rglob("*")
+                if p.is_file() and ".git" not in p.relative_to(t).parts}
+
+    t = build_target(tmp, None, "mt-journal", MT_FILES)
+    up = run_step("journal_alias", "up", t)
+    status = run_gov_git(t, "status", "--porcelain")
+    check("[dTR-20 AC1] the journal step counts the two `journal` records read through the alias, exits 0 and "
+          "writes nothing", up.returncode == 0 and "journal 2 record(s) read as log" in up.stdout and status == "",
+          up.stdout + up.stderr + status)
+
+    sources = {n: p.read_text(encoding="utf-8") for n, p in steps.items()}
+    banned = _re.compile(r"^\s*(import|from) +(tree_lib|gen_build_index|tag_index|policy_value)\b|spec_from_file_location", _re.M)
+    check("[dTR-20 AC8] no step imports a memory-tree or playbook module, and the retag reads its key through "
+          "govkit's own reader", not any(banned.search(s) for s in sources.values())
+          and 'read_policy_value("memory.legacy-anchors"' in sources["retag"], str({n: bool(banned.search(s))
+                                                                                   for n, s in sources.items()}))
+    gcopy = tmp / "mt-gov" / KIT_NAMES["govkit"]
+    (gcopy / "steps").mkdir(parents=True)
+    for rel in ("govkit.py", "upgrade_steps.py", "steps/memory_journal_alias.py"):
+        shutil.copyfile(HERE / rel, gcopy / rel)
+    (gcopy.parent / KIT_NAMES["memory-tree"]).mkdir()
+    shutil.copyfile(KIT_DIRS["memory-tree"] / "gen_build_index.py",
+                    gcopy.parent / KIT_NAMES["memory-tree"] / "gen_build_index.renamed.py")
+    up = run_step("journal_alias", "up", t, prog=gcopy / "steps" / "memory_journal_alias.py")
+    check("[dTR-20 AC8] with gov's gen_build_index.py renamed in a scratch copy, the journal step exits 1 naming "
+          "the memory-tree kit", up.returncode == 1 and "the memory-tree kit does not resolve" in up.stderr,
+          up.stdout + up.stderr)
+
+    readme = (t / MT_README).read_bytes()
+    up = run_step("front_matter", "up", t)
+    check("[dTR-20 AC4] unarmed, the front-matter step exits 1 naming `parent` unknown and no `node` derived, says "
+          "the population is unarmed, and leaves the README's bytes",
+          up.returncode == 1 and f"{MT_README}: parent unknown" in up.stdout and "node derived" not in up.stdout
+          and "legacy population unarmed" in up.stderr and (t / MT_README).read_bytes() == readme,
+          up.stdout + up.stderr)
+    (t / "kit").mkdir()
+    (t / "kit" / "kit.toml").write_text(
+        '[[ledger]]\npopulation = "build-readme-typed-derived"\nleg = "memory hygiene"\nseed = []\nkey = "record"\n'
+        'fields = ["path"]\ndrain = "key"\ndirection = "shrink-only"\n'
+        'home = "memory/project/build-readme-typed-derived.txt"\n', encoding="utf-8", newline="\n")
+    (t / "memory" / "project").mkdir(parents=True)
+    (t / "memory" / "project" / "build-readme-typed-derived.txt").write_text(
+        "# ledger · build-readme-typed-derived · key record path · direction shrink-only · drain key\n",
+        encoding="utf-8", newline="\n")
+    settle(t, "the legacy population armed, listing no README")
+    up = run_step("front_matter", "up", t)
+    check("[dTR-20 AC4] armed with no README listed, the front-matter step prints `node` derived too",
+          up.returncode == 1 and f"{MT_README}: parent unknown" in up.stdout and f"{MT_README}: node derived" in up.stdout,
+          up.stdout + up.stderr)
+    (t / MT_README).write_text(MT_FILES[MT_README].replace("parent: dX\nnode: d\n", ""), encoding="utf-8", newline="\n")
+    settle(t, "authored keys only")
+    up = run_step("front_matter", "up", t)
+    check("[dTR-20 AC4] over a README carrying only authored keys the front-matter step exits 0",
+          up.returncode == 0 and "0 front-matter finding(s)" in up.stdout, up.stdout + up.stderr)
+
+    t = build_target(tmp, None, "mt-retag", MT_FILES)
+    for label, policy in (("no policy row for the key", None), ("`derived`", 'legacy-anchors = "derived"')):
+        if policy:
+            (t / ".governance").mkdir(exist_ok=True)
+            (t / ".governance" / "policy.toml").write_text(f"[memory]\n{policy}\n", encoding="utf-8", newline="\n")
+            settle(t, "derived")
+        pre = read_tree(t)
+        got = {v: run_step("retag", v, t) for v in ("plan", "up", "witness")}
+        check(f"[dTR-20 AC6] under {label}, the retag's plan, up and witness exit 0 and write nothing",
+              all(p.returncode == 0 for p in got.values()) and read_tree(t) == pre,
+              " | ".join(p.stdout + p.stderr for p in got.values()))
+    (t / ".governance" / "policy.toml").write_text('[memory]\nlegacy-anchors = "retag"\n', encoding="utf-8", newline="\n")
+    settle(t, "retag")
+    pre = read_tree(t)
+    dry = run_step("retag", "up", t, "--dry-run")
+    check("[dTR-20 AC5] under `retag`, up --dry-run prints the plan, the second `## Notes` as [section.notes-2] "
+          "(dTR-43 S6), and the conservation table, and writes nothing",
+          dry.returncode == 0 and f"{MT_RECORD}:13 · ## [section.notes-2] Notes" in dry.stdout
+          and f"{MT_RECORD}:5 · ## [section.notes] Notes" in dry.stdout and f"conservation · {MT_RECORD} · 3 ·" in dry.stdout
+          and read_tree(t) == pre, dry.stdout + dry.stderr)
+    up = run_step("retag", "up", t)
+    want = MT_FILES[MT_RECORD].replace("## Notes\n\nx", "## [section.notes] Notes\n\nx").replace(
+        "## Findings", "## [section.findings] Findings").replace("## Notes\n\ny", "## [section.notes-2] Notes\n\ny")
+    wit = run_step("retag", "witness", t)
+    check("[dTR-20 AC5] up writes those bytes, the planted spec untouched, and the witness then exits 0",
+          up.returncode == 0 and (t / MT_RECORD).read_text(encoding="utf-8") == want
+          and (t / MT_SPEC).read_bytes() == pre[MT_SPEC] and wit.returncode == 0, up.stdout + up.stderr + wit.stdout)
+    down = run_step("retag", "down", t)
+    check("[dTR-20 AC5] down restores every file byte-identical", down.returncode == 0 and read_tree(t) == pre,
+          down.stdout + down.stderr)
+
+    lst = subprocess.run([sys.executable, str(HERE / "upgrade_steps.py"), "list"], capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", cwd=str(GOV_ROOT))
+    ids = [ln.split(" · ")[1] for ln in lst.stdout.splitlines() if " · memory-tree/" in ln and "retired" not in ln]
+    mine = ["memory-tree/serves-journal-read-as-log", "memory-tree/readme-front-matter-graded",
+            "memory-tree/legacy-anchors-retag"]
+    check("[dTR-20 AC7] upgrade_steps.py list prints the three memory-tree rows, in order",
+          [i for i in ids if i in mine] == mine, lst.stdout[-1500:] + lst.stderr)
+    got = {n: run_step(n, "witness", GOV_ROOT) for n in steps}
+    check("[dTR-20 AC7] each program's witness exits 0 against gov's own root",
+          all(p.returncode == 0 for p in got.values()), " | ".join(p.stdout + p.stderr for p in got.values()))
+
+
+def check_kickoff_facts_step() -> None:
+    """TOOL-dPlacedRequest-9 AC1 AC3 AC4 AC5 AC6 AC7 AC9, and the step's and the verb's refusals — the step's `--fixture --plant <case>` for every
+    case it declares, each under `-I` as the runner runs a step, each in its own throwaway repository: an
+    exit 0 and no FAIL line is the case held. The cases are read from the step's own usage refusal, so a
+    joining plant arms its own case here."""
+    step_py = HERE / "steps" / "kickoff_facts_to_overlay.py"
+    probe = subprocess.run([sys.executable, "-I", str(step_py), "--fixture", "--plant", "?"], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=120)
+    found = _re.search(r"the plants are (.+)$", probe.stderr, _re.M)
+    cases = found[1].split(", ") if found else []
+    check("[dPR-9] LIVENESS the step names its fixture's plants, sixteen of them", probe.returncode == 2
+          and len(cases) == 16, probe.stdout + probe.stderr)
+    for case in cases:
+        p = subprocess.run([sys.executable, "-I", str(step_py), "--fixture", "--plant", case], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=900)
+        check(f"[dPR-9] the step's fixture case {case} holds: exit 0 and no FAIL line",
+              p.returncode == 0 and not _re.search(r"^FAIL ", p.stdout, _re.M) and " · 0 failed" in p.stdout,
+              p.stdout + p.stderr)
+
+
+def check_review_rounds_step(tmp: pathlib.Path) -> None:
+    """TOOL-dDeclaredLoop-21 AC7 — S7's up, down and witness argvs over scratch targets, each run under
+    `-I` as the runner runs it, with every `raise Refusal` site of `review_rounds.py` and of the shared
+    `conf_to_policy.py` it loads reached: a value that is no integer of at least 1, a conf that is not
+    UTF-8, and a conf that differs from its blob at HEAD. The written keys are read back through gov's
+    own policy reader."""
+    step_py = HERE / "steps" / "review_rounds.py"
+    policy_py = KIT_DIRS["policy"] / "policy.py"
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t)], capture_output=True,
+                              text=True, encoding="utf-8")
+
+    def read_key(t: pathlib.Path, key: str) -> str:
+        return subprocess.run([sys.executable, str(policy_py), "get", key, "--rev", "HEAD"],
+                              cwd=str(t), capture_output=True, text=True, encoding="utf-8").stdout.strip()
+
+    def build_bounded(tag: str, conf: bytes) -> pathlib.Path:
+        t = build_target(tmp / tag, None, template=TEMPLATES)
+        (t / ".unattended.conf").write_bytes(conf)
+        settle(t, "a target with a round bound")
+        return t
+
+    def read_tree(t: pathlib.Path) -> dict:
+        return {q.relative_to(t).as_posix(): q.read_bytes() for q in t.rglob("*")
+                if q.is_file() and ".git" not in q.relative_to(t).parts}
+
+    # TOOL-dDeclaredLoop-56 AC35: the up never writes the policy file. A bound above 1 first reads as a
+    # proposal, one `policy_edit.py set` line per mapped key, then, with the owner's value set otherwise, as
+    # a conflict, each exiting 1 with the tree's bytes unchanged; with the mapped keys set it takes the
+    # conf line out. RED against the up that writes the keys itself.
+    for n, keys, owner in (("1", {}, ""),
+                           ("2", {"review.design.rounds": "fixed-count", "review.design.round-count": "2",
+                                  "review.max-rounds": "3"},
+                            '[review.design]\nrounds = "fixed-count"\nround-count = 2\n'),
+                           ("5", {"review.design.rounds": "fixed-count", "review.design.round-count": "5",
+                                  "review.max-rounds": "5"},
+                            '[review]\nmax-rounds = 5\n\n[review.design]\nrounds = "fixed-count"\nround-count = 5\n')):
+        t = build_bounded(f"rr-ac7-{n}", f'MEMORY_ROOT=memory\nREVIEW_ROUNDS="{n}"\nLANDER="echo land"\n'.encode())
+        if owner:
+            pre = read_tree(t)
+            up = run_step("up", t)
+            check(f"[dDL-56 AC35] REVIEW_ROUNDS={n}: with no policy key set the up exits 1 proposing "
+                  f"`policy_edit.py set review.design.rounds fixed-count` and the tree's bytes are unchanged",
+                  up.returncode == 1 and read_tree(t) == pre and any(
+                      ln.startswith("policy_edit.py set review.design.rounds fixed-count")
+                      for ln in up.stdout.splitlines()), up.stdout + up.stderr)
+            (t / ".governance").mkdir(exist_ok=True)
+            (t / ".governance" / "policy.toml").write_text('[review.design]\nrounds = "one"\n', encoding="utf-8",
+                                                           newline="\n")
+            settle(t, "the owner's other value")
+            pre = read_tree(t)
+            up = run_step("up", t)
+            check(f"[dDL-56 AC35] REVIEW_ROUNDS={n}: with review.design.rounds = \"one\" set the up exits 1 "
+                  f"printing its conflict line and the tree's bytes are unchanged",
+                  up.returncode == 1 and read_tree(t) == pre
+                  and "conflict · review.design.rounds · policy one · conf fixed-count" in up.stdout,
+                  up.stdout + up.stderr)
+            (t / ".governance" / "policy.toml").write_text(owner, encoding="utf-8", newline="\n")
+            settle(t, "the owner's keys")
+        pre = read_tree(t)
+        w0, up = run_step("witness", t), run_step("up", t)
+        w1 = run_step("witness", t)
+        settle(t, "the step")
+        got = {k: read_key(t, k) for k in keys}
+        check(f"[dDL-21 AC7] REVIEW_ROUNDS={n}: the up takes the line out of the conf, keeps the conf and writes "
+              f"no policy file{', the owner keys reading the same bound back' if keys else ''}, its witness "
+              f"exiting 1 before and 0 after",
+              up.returncode == 0 and w0.returncode == 1 and w1.returncode == 0
+              and (t / ".unattended.conf").read_bytes() == b'MEMORY_ROOT=memory\nLANDER="echo land"\n'
+              and got == keys and (t / ".governance" / "policy.toml").is_file() == bool(owner)
+              and (not owner or (t / ".governance" / "policy.toml").read_bytes() == owner.encode()),
+              up.stdout + up.stderr + repr(got))
+        run_gov_git(t, "reset", "-q", "--soft", "HEAD~1")
+        down = run_step("down", t)
+        w2 = run_step("witness", t)
+        check(f"[dDL-21 AC7] REVIEW_ROUNDS={n}: the down restores the conf and the policy file byte-identical, "
+              f"and the witness exits 1 again",
+              down.returncode == 0 and read_tree(t) == pre and w2.returncode == 1, down.stdout + down.stderr)
+
+    t = build_bounded("rr-bad", b"REVIEW_ROUNDS=abc\n")
+    pre = read_tree(t)
+    up = run_step("up", t)
+    check("[dDL-21 S8] a REVIEW_ROUNDS that is no integer: the up exits 1 naming the conf's line and writes no byte",
+          up.returncode == 1 and ".unattended.conf:1: REVIEW_ROUNDS must be an integer of at least 1" in up.stderr
+          and read_tree(t) == pre, up.stdout + up.stderr)
+    t = build_bounded("rr-utf8", b"REVIEW_ROUNDS=\xff\n")
+    pre = read_tree(t)
+    up = run_step("up", t)
+    check("[dDL-21 S8] a conf that is not UTF-8: the up exits 1 naming it and writes no byte",
+          up.returncode == 1 and ".unattended.conf: not UTF-8" in up.stderr and read_tree(t) == pre,
+          up.stdout + up.stderr)
+    t = build_bounded("rr-dirty", b"REVIEW_ROUNDS=2\n")
+    (t / ".unattended.conf").write_bytes(b"REVIEW_ROUNDS=3\n")
+    pre = read_tree(t)
+    up = run_step("up", t)
+    check("[dDL-21 S7] a conf differing from its blob at HEAD: the up exits 1 naming it and writes no byte",
+          up.returncode == 1 and ".unattended.conf: differs from its blob at HEAD" in up.stderr
+          and read_tree(t) == pre, up.stdout + up.stderr)
+    steps = govkit_module().upgrade_steps
+    got = steps.render_policy_text("[review]\nmax-rounds = 5\n", "review.design", "round-count", 5)
+    check("[dDL-21 S8] render_policy_text sets a key under a dotted table and reads it back",
+          got == "[review]\nmax-rounds = 5\n\n[review.design]\nround-count = 5\n", repr(got))
+
+
+def check_inherited_red_step(tmp: pathlib.Path) -> None:
+    """TOOL-dWitnessedBar-44 AC1 AC2 AC3 — `inherited_red.py` reads `INHERITED_RED` from both files
+    the kit before it read, the hook's `.githooks/gate-env.sh` and the driver's `GATE_POLICY_FILE`,
+    and maps every value the pre-step readers accepted: `land` alone to `own-mixed-contended`, any
+    other value and an off-tree `GATE_POLICY_FILE` to `every-red`, two files to the stricter. Each
+    verb runs under `-I` as the runner runs it. RED against the step that read the gate file alone:
+    AC1's custom file writes nothing, and an off-table value refuses. TOOL-dWitnessedBar-55 AC1 to
+    AC4 follow: the line rule of the hook's `read_policy_key`, held to a live cut of that function."""
+    import tomllib  # noqa: PLC0415
+    step_py = HERE / "steps" / "inherited_red.py"
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t)], capture_output=True,
+                              text=True, encoding="utf-8")
+
+    def read_blocks(t: pathlib.Path):
+        p = t / ".governance" / "policy.toml"
+        return tomllib.loads(p.read_text(encoding="utf-8")).get("verdict", {}).get("blocks") if p.is_file() else None
+
+    def read_tree(t: pathlib.Path) -> dict:
+        return {q.relative_to(t).as_posix(): q.read_bytes() for q in t.rglob("*")
+                if q.is_file() and ".git" not in q.relative_to(t).parts}
+
+    t = build_target(tmp, None, "ir-ac1", {".unattended.conf": 'GATE_POLICY_FILE="ops/gate-policy.sh"\n',
+                                          "ops/gate-policy.sh": "A=1\nINHERITED_RED=park  # was\n"})
+    w0, up = run_step("witness", t), run_step("up", t)
+    w1 = run_step("witness", t)
+    check("[dWB-44 AC1] a custom GATE_POLICY_FILE holding park, no gate-env.sh: the up writes "
+          "verdict.blocks every-red, takes the line out of the custom file, and its witness exits 1 "
+          "before and 0 after naming it",
+          up.returncode == 0 and read_blocks(t) == "every-red"
+          and (t / "ops" / "gate-policy.sh").read_bytes() == b"A=1\n"
+          and w0.returncode == 1 and w1.returncode == 0 and "ops/gate-policy.sh" in w1.stdout,
+          w0.stdout + up.stdout + up.stderr + w1.stdout)
+
+    for tag, value, want in (("park", "Park", "every-red"), ("land-uc", "LAND", "every-red"),
+                             ("bogus", "bogus", "every-red"), ("land", "land", "own-mixed-contended")):
+        t = build_target(tmp, None, f"ir-ac2-{tag}", {".unattended.conf": "GATE_POLICY_FILE=ops/p.sh\n",
+                                                      "ops/p.sh": f"INHERITED_RED={value}\n"})
+        up = run_step("up", t)
+        check(f"[dWB-44 AC2] INHERITED_RED={value}: the up writes {want} and its witness holds after",
+              up.returncode == 0 and read_blocks(t) == want and run_step("witness", t).returncode == 0,
+              up.stdout + up.stderr)
+    t = build_target(tmp, None, "ir-ac2-off", {".unattended.conf": "GATE_POLICY_FILE=/etc/x\n",
+                                               ".githooks/gate-env.sh": "INHERITED_RED=land\n"})
+    up = run_step("up", t)
+    check("[dWB-44 AC2] a GATE_POLICY_FILE of /etc/x beside gate-env.sh's land: the up writes every-red, "
+          "as the driver read the off-tree path",
+          up.returncode == 0 and read_blocks(t) == "every-red", up.stdout + up.stderr)
+
+    t = build_target(tmp, None, "ir-ac3", {".unattended.conf": "GATE_POLICY_FILE=ops/p.sh\n",
+                                           ".githooks/gate-env.sh": "A=1\nINHERITED_RED=land\n",
+                                           "ops/p.sh": "INHERITED_RED=park\nB=2\n"})
+    pre = read_tree(t)
+    up, w1 = run_step("up", t), run_step("witness", t)
+    lines = [ln for ln in w1.stdout.splitlines() if ln.strip()]
+    check("[dWB-44 AC3] gate-env.sh land beside a GATE_POLICY_FILE holding park: the up writes the "
+          "stricter every-red and its witness prints two lines naming both files and values",
+          up.returncode == 0 and read_blocks(t) == "every-red" and w1.returncode == 0 and len(lines) == 2
+          and ".githooks/gate-env.sh" in lines[0] and "=land" in lines[0]
+          and "ops/p.sh" in lines[1] and "=park" in lines[1], up.stdout + up.stderr + w1.stdout)
+    down = run_step("down", t)
+    check("[dWB-44 AC3] the down restores both files byte for byte",
+          down.returncode == 0 and read_tree(t) == pre, down.stdout + down.stderr)
+
+    # TOOL-dWitnessedBar-55 AC1 to AC3: the step takes the line the pre-step readers took, the last
+    # one beginning exactly `INHERITED_RED=`. RED against the reader over `build_line_re`, which
+    # read the indented and spaced lines and named no line it skipped.
+    gate = ".githooks/gate-env.sh"
+    t = build_target(tmp, None, "ir55-ac1", {gate: "INHERITED_RED=land\nINHERITED_RED=park\n"})
+    up = run_step("up", t)
+    check("[dWB-55 AC1] land then park: the up writes every-red, the last assignment, and takes both out",
+          up.returncode == 0 and read_blocks(t) == "every-red" and b"INHERITED_RED" not in (t / gate).read_bytes(),
+          up.stdout + up.stderr)
+    for tag, body in (("export", "export INHERITED_RED=park\n"),
+                      ("empty-last", "INHERITED_RED=park\nINHERITED_RED=\n")):
+        t = build_target(tmp, None, f"ir55-ac2-{tag}", {gate: body})
+        up = run_step("up", t)
+        check(f"[dWB-55 AC2] {body!r}: the up writes no verdict.blocks",
+              up.returncode == 0 and read_blocks(t) is None, up.stdout + up.stderr)
+    t = build_target(tmp, None, "ir55-ac3",
+                     {gate: "INHERITED_RED=land\nexport INHERITED_RED=park\nINHERITED_RED=park\n"})
+    up, w1 = run_step("up", t), run_step("witness", t)
+    check("[dWB-55 AC3] the up takes both assignments out and keeps the export line byte for byte; the "
+          "witness exits 0 naming that line as not an assignment",
+          up.returncode == 0 and (t / gate).read_bytes() == b"export INHERITED_RED=park\n"
+          and w1.returncode == 0 and f"not an assignment {gate}:1" in w1.stdout,
+          up.stdout + up.stderr + w1.stdout + w1.stderr)
+
+    # TOOL-dWitnessedBar-59 AC1 AC2: LF alone separates lines, as the hook's here-string read does, so
+    # a lone CR stays inside its line for every verb. RED against a step splitting its text with
+    # `str.splitlines()`: AC1's up takes the second half's land, and AC2's up keeps the indented half
+    # while its witness names that half as not an assignment. `run_step` reads stdout in text mode,
+    # which turns the CR into a line break, so the witness is graded by substring counts, not lines.
+    t = build_target(tmp, None, "ir59-ac1", {gate: b"A=1\nINHERITED_RED=park\rINHERITED_RED=land\nB=2\n"})
+    up = run_step("up", t)
+    check("[dWB-59 AC1] park<CR>INHERITED_RED=land on one LF line: the up reads the hook's one value "
+          "and writes every-red, never the land after the lone CR",
+          up.returncode == 0 and read_blocks(t) == "every-red", up.stdout + up.stderr)
+    t = build_target(tmp, None, "ir59-ac2", {gate: b"A=1\nINHERITED_RED=park\r INHERITED_RED=land\nB=2\n"})
+    w0, up = run_step("witness", t), run_step("up", t)
+    check("[dWB-59 AC2] park<CR> INHERITED_RED=land on one LF line: the witness exits 1 naming one "
+          "assignment and no stray line, and the up deletes the line whole, leaving A=1 and B=2",
+          w0.returncode == 1 and w0.stdout.count("assigns") == 1 and "not an assignment" not in w0.stdout
+          and up.returncode == 0 and (t / gate).read_bytes() == b"A=1\nB=2\n",
+          w0.stdout + up.stdout + up.stderr)
+
+    # TOOL-dWitnessedBar-57 AC12: the up reads and writes bytes, so over an LF file and a CRLF file every
+    # line it keeps is byte-identical to the before-image, line ends included, and a last line with no
+    # end stays without one. RED against a text-mode write, which turns the LF file CRLF on Windows.
+    for tag, eol in (("lf", b"\n"), ("crlf", b"\r\n")):
+        kept = [b"A=1", b"B=2  # kept", b"\tC='3'"]
+        t = build_target(tmp, None, f"ir57-ac12-{tag}",
+                         {gate: eol.join([kept[0], b"INHERITED_RED=park", kept[1], kept[2], b"D=4"])})
+        up = run_step("up", t)
+        got = (t / gate).read_bytes()
+        check(f"[dWB-57 AC12] a {tag.upper()} gate file: the up takes the assignment out and keeps every "
+              f"other line byte for byte, its {tag.upper()} line ends and its unended last line included",
+              up.returncode == 0 and got == eol.join([*kept, b"D=4"]), repr(got) + up.stdout + up.stderr)
+
+    # TOOL-dWitnessedBar-62 AC25 (S38): `witness` names a line `not an assignment` only where it opens
+    # `INHERITED_RED =`, `export` allowed, and is no assignment, so a `#`-led doc line spelling the key
+    # and an `INHERITED_RED_MAX_AGE` line are not named and an `export` line is. RED against a witness
+    # matching the key anywhere on a line, which names the doc line.
+    t = build_target(tmp, None, "ir62-ac25", {gate: "#   INHERITED_RED=park|land\nINHERITED_RED_MAX_AGE=10\n"
+                                                   "export INHERITED_RED=park\n"})
+    w62 = run_step("witness", t)
+    check("[dWB-62 AC25] the witness names the export line and neither the commented doc line nor the "
+          "INHERITED_RED_MAX_AGE line",
+          f"not an assignment {gate}:3" in w62.stdout and f"{gate}:1" not in w62.stdout
+          and f"{gate}:2" not in w62.stdout, w62.stdout + w62.stderr)
+
+    # TOOL-dWitnessedBar-55 AC4: the step's `read_value` and the hook's `read_policy_key` read one
+    # fixture set alike. The hook's function is cut by an awk range from its `read_policy_key()` line to
+    # the first column-0 `}`, UNDER the resolved bash, as the hook suite and the push-main suite's
+    # `read_parser_slice` cut it (TOOL-dWitnessedBar-62 S37): one slice rule, not a third in Python. A
+    # sentinel through the cut function proves bash ran it, and that the cut held it, before any row is
+    # graded. RED against the reader over `build_line_re` on the indented, spaced, leading-tab and BOM
+    # rows, and against a reader taking the first assignment on the first. TOOL-dWitnessedBar-59 AC3
+    # adds the `lone-cr` row, RED against a reader splitting on a lone CR. WHAT IT DOES NOT CHECK:
+    # spellings outside the set, the driver's copy of the parser (the push-main suite holds it to the
+    # hook's), and the value mapping the step applies after.
+    hook = (GOV_ROOT / ".githooks" / "pre-push").as_posix()
+    ir = importlib.util.spec_from_file_location("inherited_red_parity", step_py)
+    step = importlib.util.module_from_spec(ir)
+    ir.loader.exec_module(step)
+    d = tmp / "ir55-ac4"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "r.sh").write_bytes(rb"""eval "$(awk '/^read_policy_key\(\)/,/^}/' "$2")"
+read_policy_key "$(cat ./f)" "$1"
+""")
+
+    def read_hook_value(body: bytes, key: str) -> tuple[str | None, str]:
+        (d / "f").write_bytes(body)
+        argv = govkit_module().resolve_shell_argv(["bash", "r.sh", key, hook])
+        try:
+            p = subprocess.run(argv, cwd=str(d), capture_output=True, timeout=60)
+        except (OSError, subprocess.SubprocessError) as e:
+            return None, f"{argv!r} {e.__class__.__name__}: {e}"
+        out = p.stdout.decode("utf-8", "replace")
+        return (out if p.returncode == 0 else None), f"{argv!r} {p.stderr.decode('utf-8', 'replace')}"
+
+    got, err = read_hook_value(b"K=plain\n", "K")
+    if got != "plain":
+        check("[dWB-55 AC4] the hook's awk-cut read_policy_key reads the sentinel K=plain as plain", False,
+              f"read {got!r} {err}")
+        return
+    rows = (b"INHERITED_RED=land\nINHERITED_RED=park\n", b"export INHERITED_RED=park\n",
+            b"# INHERITED_RED=park\n", b"INHERITED_RED=park\n  INHERITED_RED=land\n",
+            b'INHERITED_RED="land"\n', b"INHERITED_RED=park  # was\n", b"INHERITED_RED=land\r\n",
+            b"INHERITED_RED=park\nINHERITED_RED=\n", b"INHERITED_RED=park\nINHERITED_RED = land\n",
+            b"INHERITED_RED=\tland\n", "﻿INHERITED_RED=land\n".encode())
+    lone_cr = b"INHERITED_RED=park\rINHERITED_RED=land\n"  # TOOL-dWitnessedBar-59 S3: one LF line
+    rows += (lone_cr,)
+    named = {lone_cr: ("lone-cr", "park\rINHERITED_RED=land")}  # row name, the hook's agreed value
+    graded = 0
+    for body in rows:
+        want, err = read_hook_value(body, "INHERITED_RED")
+        mine = step.read_value(body, gate, "INHERITED_RED") or ""
+        name, agreed = named.get(body, ("", None))
+        check(f"[dWB-55 AC4] the step's read_value and the hook's read_policy_key agree on "
+              f"{name + ' ' if name else ''}{body!r}",
+              want is not None and mine == want and (agreed is None or want == agreed),
+              f"hook {want!r} step {mine!r} {err}".strip())
+        graded += 1
+    check("[dWB-55 AC4] every row of the reader parity set was graded, lone-cr included",
+          graded == len(rows) == 12, f"{graded} of {len(rows)}")
+
+    # TOOL-dWitnessedBar-63 AC13 (S21): the step reads `.unattended.conf` as bytes, LF alone separating
+    # lines, so a conf holding `GATE_POLICY_FILE=pol-a<CR>GATE_POLICY_FILE=pol-b<LF>` resolves, byte for
+    # byte, the one path the hook's `read_policy_key` reads from it, and `pol-b`, holding land, is never
+    # read. The path is observed through `derive_reads` with the containment walk stubbed for the call,
+    # since a CR names no file on Windows and the walk refuses it there; the up then runs whole and
+    # writes no verdict.blocks. A conf naming a policy file whose INHERITED_RED holds a lone CR maps as
+    # unit 59's AC1 maps it. RED against a text-mode conf read, which splits at the CR and takes pol-b.
+    conf_cr = b"GATE_POLICY_FILE=pol-a\rGATE_POLICY_FILE=pol-b\n"
+    t = build_target(tmp, None, "ir63-ac13", {".unattended.conf": conf_cr, "pol-b": "INHERITED_RED=land\n"})
+    want, err = read_hook_value(conf_cr, "GATE_POLICY_FILE")
+    walk = step.C2P.STEPS.check_contained
+    step.C2P.STEPS.check_contained = lambda target, rel: None
+    try:
+        reads, _off = step.derive_reads(t)
+    except step.Refusal as e:
+        reads = [f"refused: {e}"]
+    finally:
+        step.C2P.STEPS.check_contained = walk
+    up = run_step("up", t)
+    check("[dWB-63 AC13] pol-a<CR>GATE_POLICY_FILE=pol-b: the step resolves the path the hook's "
+          "read_policy_key reads, byte for byte, and its up never reads pol-b",
+          want is not None and reads == [gate, want] and "pol-b" not in reads and read_blocks(t) is None
+          and (t / "pol-b").read_bytes() == b"INHERITED_RED=land\n",
+          f"hook {want!r} step {reads!r} {err} {up.stdout}{up.stderr}".strip())
+    t = build_target(tmp, None, "ir63-ac13-lone-cr", {".unattended.conf": "GATE_POLICY_FILE=ops/p.sh\n",
+                                                      "ops/p.sh": b"INHERITED_RED=park\rINHERITED_RED=land\n"})
+    up = run_step("up", t)
+    check("[dWB-63 AC13] a GATE_POLICY_FILE holding park<CR>INHERITED_RED=land: the up writes every-red, as "
+          "unit 59's AC1 maps the gate file",
+          up.returncode == 0 and read_blocks(t) == "every-red", up.stdout + up.stderr)
 
 
 def check_steps_recordable() -> None:
@@ -3753,7 +5557,7 @@ def check_staged_copies(tmp: pathlib.Path) -> None:
     # TOOL-dSafePassage-99 S3: a staged copy's own `load_govkit()` writes the copy's engine to the
     # module table, and `govkit_module()` still answers the one engine at GOVKIT afterwards.
     held99 = govkit_module()
-    shutil.rmtree(tmp / "dsp99-copy", ignore_errors=True)
+    remove_tree(tmp / "dsp99-copy")
     spec99 = importlib.util.spec_from_file_location("us99_copy", build_staged_copy(
         tmp / "dsp99-copy", (HERE / "upgrade_steps.py").read_text(encoding="utf-8")))
     us99_copy = importlib.util.module_from_spec(spec99)
@@ -4530,17 +6334,21 @@ def check_step_isolation(tmp: pathlib.Path) -> None:
 def check_floor_bash(tmp: pathlib.Path) -> None:
     """TOOL-dSafePassage-87 AC5 and TOOL-dSafePassage-91 S3, the floor row's witness on one PATH whose
     every bash is unusable: with GOV_BASH the parent's bash it holds, and with GOV_BASH unset the
-    floor stub reaches its fallback to bare `bash`, its tail graded by `test_floor_fallback`, which
-    TOOL-dSafePassage-92 grades over every host shape the bar runs on. Called from `check_step_isolation`."""
+    floor stub either spawns the bash the block finds through Git's own `bin/bash.exe`, its tail graded
+    by `test_floor_fallback`, which TOOL-dSafePassage-92 grades over every host shape the bar runs on,
+    or refuses with exit 2 naming GOV_BASH. On `path94`, which drops git too, `resolve_shell_argv`
+    raises its Refusal (TOOL-dWitnessedBar-26 §4 "The govkit floor arms"). Called from
+    `check_step_isolation`."""
     us = govkit_module().upgrade_steps
     floor_row = next(r for r in us.read_steps(GOV_ROOT, None, None) if r.id == "lib/python-floor-3.15")
     # TOOL-dSafePassage-87 S4: PATH's first bash a text file that does not run, every other PATH entry
     # holding a bash dropped but a System32 or WindowsApps launcher, which resolve_bash skips, and
     # GOV_BASH the parent's own bash: the floor stub resolves bash as the parent does, so it holds.
+    # The names planted and dropped are the block's own BASH_NAMES, the names its PATH step tries.
     bash87 = us.resolve_bash()
     fake87 = tmp / "dsp87-nobash"
     fake87.mkdir(exist_ok=True)
-    for nm in ("bash", "bash.exe"):
+    for nm in us.BASH_NAMES:
         (fake87 / nm).write_bytes(b"not a program\n")
         (fake87 / nm).chmod(0o755)
 
@@ -4548,8 +6356,13 @@ def check_floor_bash(tmp: pathlib.Path) -> None:
         return any(s in d.replace("\\", "/").lower() for s in ("/system32", "/windowsapps"))
 
     keep87 = [d for d in os.environ.get("PATH", "").split(os.pathsep) if d and (test_launcher87(d) or not any(
-        os.path.isfile(os.path.join(d, n)) for n in ("bash", "bash.exe")))]
+        os.path.isfile(os.path.join(d, n)) for n in us.BASH_NAMES))]
     path87 = os.pathsep.join([str(fake87)] + keep87)
+    # TOOL-dWitnessedBar-26: Git's `cmd` directory holds git and no bash, so it stays on path87 and
+    # the block's step 2 finds Git's own `bin/bash.exe` through it. path94 drops every directory
+    # holding git as well, so step 2 does not run and no bash resolves on any host.
+    path94 = os.pathsep.join([str(fake87)] + [d for d in keep87 if not any(
+        os.path.isfile(os.path.join(d, n)) for n in ("git", "git.exe"))])
     with set_environ({"PATH": path87, "GOV_BASH": bash87, "GOV_PYTHON": sys.executable}):
         got = us.run_step_isolated(floor_row, "witness", GOV_ROOT, GOV_ROOT)
     check("[dSP-87 AC5] the floor row's witness, PATH's bash unusable and GOV_BASH the parent's bash, is ok",
@@ -4570,7 +6383,8 @@ def check_floor_bash(tmp: pathlib.Path) -> None:
     def read_fallback_argv(steps: types.ModuleType) -> object:
         # TOOL-dSafePassage-94: what `steps` hands the stub for a bare bash, read in this process with
         # its cached bash cleared, or the exception the call raised. A spawn crash's tail cannot show
-        # which spawn crashed, so this read is what proves the call reaches its fallback.
+        # which spawn crashed, so this read is what proves where the call ends: on path94, since
+        # TOOL-dWitnessedBar-26, in its Refusal.
         try:
             held = steps._BASH
         except AttributeError as e:  # TOOL-dSafePassage-95: a copy that did not load has no memo
@@ -4583,39 +6397,48 @@ def check_floor_bash(tmp: pathlib.Path) -> None:
         finally:
             steps._BASH = held
 
-    # TOOL-dSafePassage-94: the regression that read must see, check_runs no longer catching a spawn's
-    # OSError, staged in a copy of upgrade_steps.py, so the read is seen red on every run.
+    # TOOL-dSafePassage-94: the regression that read must see, the block's probe no longer catching a
+    # spawn's OSError, staged in a copy of upgrade_steps.py, so the read is seen red on every run.
     # TOOL-dSafePassage-95: staged by build_staged_copy, its anchor replaced once, and a copy that
-    # does not load is a labelled FAIL rather than a crash of the suite.
+    # does not load is a labelled FAIL rather than a crash of the suite. TOOL-dWitnessedBar-26: the
+    # anchor is the `resolve_bash_py` block's probe catch, once in the file, since step 2's own catch
+    # is followed by a different line.
     src94 = (HERE / "upgrade_steps.py").read_text(encoding="utf-8")
-    anchor94 = "returncode == 0\n        except OSError:"
+    anchor94 = 'except (OSError, subprocess.SubprocessError):\n            return "did not run"'
     sentinel94 = "dsp95-sentinel"
     steps94 = types.ModuleType("dsp94_upgrade_steps")
-    shutil.rmtree(tmp / "dsp94-narrowed", ignore_errors=True)  # TOOL-dSafePassage-96: a reused tmp stages afresh
+    remove_tree(tmp / "dsp94-narrowed")  # TOOL-dSafePassage-96: a reused tmp stages afresh
     try:
         spec94 = importlib.util.spec_from_file_location("dsp94_upgrade_steps", build_staged_copy(
-            tmp / "dsp94-narrowed", src94.replace(anchor94, "returncode == 0\n        except ValueError:", 1)))
+            tmp / "dsp94-narrowed", src94.replace(anchor94, 'except ValueError:\n            return "did not run"', 1)))
         steps94 = importlib.util.module_from_spec(spec94)
         spec94.loader.exec_module(steps94)
         steps94._BASH = sentinel94  # TOOL-dSafePassage-95: a memo only the raise path's restore gives back
     except Exception as e:  # noqa: BLE001 - a copy that does not load is what this records
         check("[dSP-95] the staged copy of upgrade_steps.py loads", False, repr(e))
 
-    # TOOL-dSafePassage-91: the same PATH with GOV_BASH unset, so no bash resolves and the stub falls
-    # back to bare `bash` (python_floor.py:36) rather than dying on resolve_bash's Refusal. What bare
-    # `bash` resolves to (on Windows the loader's System32 WSL launcher, elsewhere PATH or nothing), and
-    # so the rc, is the node's, so only the tail is graded, by `test_floor_fallback`.
+    # TOOL-dSafePassage-91: the same PATH with GOV_BASH unset. TOOL-dWitnessedBar-26: path87 keeps
+    # git, so where the block finds a bash through Git's own `bin/bash.exe` the stub spawns it and the
+    # tail is graded by `test_floor_fallback`; where it finds none the stub refuses with exit 2 and a
+    # tail naming GOV_BASH, never a traceback. The block is read in this process under that staging.
     with set_environ({"PATH": path87, "GOV_BASH": None, "GOV_PYTHON": sys.executable}):
         got = us.run_step_isolated(floor_row, "witness", GOV_ROOT, GOV_ROOT)
+        found91 = us.scan_bash()[0]
+    check("[dSP-91 L2] the floor row's witness, PATH's bash unusable and GOV_BASH unset, spawns the bash "
+          "the block finds, else refuses naming GOV_BASH",
+          test_floor_fallback(got["tail"]) if found91 else
+          (got["rc"] == 2 and "GOV_BASH" in got["tail"] and "Traceback" not in got["tail"]),
+          f"block found {found91!r}; {got}")
+    # TOOL-dWitnessedBar-26: path94 drops git too, so no bash resolves on any host and the reads see
+    # resolve_shell_argv raise. They run in this process and need no git.
+    with set_environ({"PATH": path94, "GOV_BASH": None}):
         argv94, cut94 = read_fallback_argv(us), read_fallback_argv(steps94)
-    check("[dSP-91 L2] the floor row's witness, no bash resolving and GOV_BASH unset, falls back to bare bash",
-          test_floor_fallback(got["tail"]), str(got))
-    check("[dSP-94] resolve_shell_argv on that PATH, GOV_BASH unset and no bash cached, hands back bare bash",
-          argv94 == ["bash", "x"], repr(argv94))
-    check("[dSP-94] the same read, check_runs narrowed to catch ValueError, reads the spawn's OSError",
+    check("[dSP-94] resolve_shell_argv on path94, GOV_BASH unset and no bash cached, raises its Refusal",
+          isinstance(argv94, us.Refusal), repr(argv94))
+    check("[dSP-94] the same read, the block's probe catch narrowed to ValueError, reads the spawn's OSError",
           src94.count(anchor94) == 1 and isinstance(cut94, OSError), f"anchor count {src94.count(anchor94)}; {cut94!r}")
     check("[dSP-95] the read gives the parent's bash cache back",
-          argv94 == ["bash", "x"] and us._BASH == bash87, f"argv94 {argv94!r}; {us._BASH!r}")
+          isinstance(argv94, us.Refusal) and us._BASH == bash87, f"argv94 {argv94!r}; {us._BASH!r}")
     check("[dSP-95] the read that raises gives the copy's bash cache back",
           isinstance(cut94, OSError) and getattr(steps94, "_BASH", None) == sentinel94,
           f"cut94 {cut94!r}; {getattr(steps94, '_BASH', None)!r}")
@@ -4637,7 +6460,7 @@ def check_floor_bash(tmp: pathlib.Path) -> None:
 
     def read_stub_tail(resolve_src: str | None) -> str:
         # TOOL-dSafePassage-94: no shape runs the last one's bytecode, which the stub's loader writes
-        shutil.rmtree(stub92 / "__pycache__", ignore_errors=True)
+        remove_tree(stub92 / "__pycache__")
         if resolve_src is None:
             stand94.unlink(missing_ok=True)
         else:
@@ -4860,7 +6683,7 @@ def check_step_walk() -> None:
     clock = "        now, now_boot = time.time(), read_boot_clock()\n        rows, _counts = census.scan_processes()\n"
     late = "        rows, _counts = census.scan_processes()\n        now, now_boot = time.time(), read_boot_clock()\n"
     src = us_py.read_text(encoding="utf-8")
-    with tempfile.TemporaryDirectory(prefix="gk-judge-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-judge-") as td:
         jd = build_staged_copy(pathlib.Path(td), src.replace(clock, late))
         pm = govkit_module().resolve_kit_dir("process-monitor", "census.py", HERE)
         (pathlib.Path(td) / pm.name).mkdir()
@@ -5130,6 +6953,213 @@ def check_step_rollback() -> None:
                   needle in refused if needle else refused == "", refused or "passed")
 
 
+def check_kit_attestations(tmp: pathlib.Path) -> None:
+    """TOOL-dQuietDisk-37 S1, the review's M1: `derive_kit_attestations` against a record the RUNNER
+    wrote. One scratch gov holds `demo`, whose `kit` leg requires `dep`, `dep`, and a `run-gates`
+    home carrying the runner and `held_halves.py`; one fixture bar under `GATE_SELFTESTS=1` writes
+    `gate-selftest-last`. The manifest row carries `purpose`, a declarative key, so the first line
+    reds when either side hashes the whole row and the other leaves the key out: two copies of one
+    expression, with this the one comparison of them. Every later line is graded only where the
+    restored fixture attests again, so none passes on a fixture that never attested."""
+    G = govkit_module()
+    g = tmp / "kit-attest"
+    gk, rg = g / PFX / KIT_NAMES["govkit"], g / PFX / KIT_NAMES["run-gates"]
+    for d in (gk, rg, g / PFX / "demo", g / PFX / "dep"):
+        d.mkdir(parents=True)
+    for name in ("govkit.py", "upgrade_steps.py", "adopters.toml"):
+        shutil.copy2(GOVKIT.parent / name, gk / name)
+    # held_halves.py imports its verdict grammar from profile_bar.py, so the sibling travels with it.
+    for name in ("run-gates.sh", "gate-profiles.txt", "gate-fingerprint.sh", "held_halves.py", "profile_bar.py"):
+        shutil.copy2(KIT_DIRS["run-gates"] / name, rg / name)
+    (gk / "registry.toml").write_text(
+        '[surface]\nglobs = ["{prefix}/*"]\n\n[selection]\ndefault = ["demo"]\n\n'
+        + "".join(f'[[entry]]\nid = "{e}"\ndescriptor = "{{prefix}}/{h}/kit.toml"\n\n'
+                  for e, h in (("demo", "demo"), ("dep", "dep"), ("run-gates", KIT_NAMES["run-gates"])))
+        + '[[exempt]]\npath = "{prefix}/govkit"\nwhy = "the deployer itself"\n', encoding="utf-8", newline="\n")
+    tail = 'version_from = { none = "fixture" }\n\n[adopt]\nargv = []\nmutates_index = false\n'
+    (g / PFX / "demo" / "kit.toml").write_text(
+        'id = "demo"\nhome = "demo"\nrequires = ["dep"]\n' + tail
+        + '\n[[files]]\ninclude = ["a.sh"]\nrole = "engine"\n\n[[gate_leg]]\nname = "demo"\n'
+        f'argv = ["bash", "{PFX}demo/a.sh"]\nguard = []\nsubject = "kit"\n', encoding="utf-8", newline="\n")
+    (g / PFX / "dep" / "kit.toml").write_text(
+        'id = "dep"\nhome = "dep"\nrequires = []\n' + tail + '\n[[files]]\ninclude = ["a.sh"]\nrole = "engine"\n',
+        encoding="utf-8", newline="\n")
+    (rg / "kit.toml").write_text(f'id = "run-gates"\nhome = "{KIT_NAMES["run-gates"]}"\nrequires = []\n' + tail,
+                                 encoding="utf-8", newline="\n")
+    for e in ("demo", "dep"):
+        (g / PFX / e / "a.sh").write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8", newline="\n")
+    (g / PFX / "gate-legs.json").write_text(json.dumps(
+        [{"name": "demo", "argv": ["bash", f"{PFX}demo/a.sh"], "guard": [], "subject": "kit",
+          "purpose": "the fixture leg whose row hash leaves this key out"}], indent=2) + "\n",
+        encoding="utf-8", newline="\n")
+    pin = ("-c", "core.autocrlf=false", "-c", "core.hooksPath=", "-c", "commit.gpgsign=false",
+           "-c", "user.name=t", "-c", "user.email=t@e")
+    git(g, "init", "-q", "--template=", "--object-format=sha1", "-b", "main")
+    git(g, *pin, "add", "-A")
+    git(g, *pin, "commit", "-qm", "base")
+    (g / "README.md").write_text("fixture\n", encoding="utf-8", newline="\n")
+    git(g, *pin, "add", "README.md")
+    git(g, *pin, "commit", "-qm", "readme")
+    revs = subprocess.run(["git", "-C", str(g), "rev-list", "--reverse", "HEAD"], capture_output=True,
+                          encoding="utf-8", text=True, check=False).stdout.split()
+    first, head = (revs + ["", ""])[:2] if len(revs) == 2 else ("", "")
+    # The bar's environment: no inherited GATE_ name, and no git location or pathspec variable, so it
+    # answers about this fixture and never about an outer run or repository.
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith("GATE_") and not (k.startswith("GIT_") and not k.startswith("GIT_CONFIG"))}
+    env.update(GATE_SELFTESTS="1", GATE_FULL="1", GATE_PROFILE="minimal", GATE_TURNSTILE="0", GATE_WALL="0",
+               PYTHONDONTWRITEBYTECODE="1")
+    try:
+        bar = subprocess.run(G.resolve_shell_argv(["bash", f"{PFX}{KIT_NAMES['run-gates']}/run-gates.sh"]),
+                             cwd=str(g), env=env, capture_output=True, text=True, encoding="utf-8",
+                             errors="replace", timeout=600, check=False)
+        said, rc = bar.stdout + bar.stderr, bar.returncode
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        said, rc = str(exc), -1
+    record = g / ".git" / "gate-selftest-last" / hashlib.sha1(b"demo").hexdigest()[:16]
+    saved = record.read_bytes() if record.is_file() else b""
+    rec = dict(ln.split("\t", 1) for ln in saved.decode("utf-8", "replace").splitlines() if "\t" in ln)
+    sources = sorted(f"{PFX}{e}/a.sh" for e in ("demo", "dep"))
+
+    def read_demo_attestation(to_commit: str = "") -> dict | None:
+        return next((a for a in G.derive_kit_attestations(g, to_commit or head) if a.get("kit") == "demo"), None)
+
+    att = read_demo_attestation() if saved and head else None
+    check("[dQD-37] S1 the runner's own record attests demo, whose row carries `purpose`, and its legs row is the record's",
+          rc == 0 and rec.get("sha") == head and att is not None and [x.get("row") for x in att["legs"]] == [rec.get("row")],
+          f"bar exit {rc}, record {rec!r}, attestation {att!r}; the bar said:\n{said[-3000:]}")
+    listed = subprocess.run(["git", "-C", str(g), "ls-tree", "-r", "HEAD"], capture_output=True, encoding="utf-8", text=True,
+                            check=False).stdout.splitlines()
+    oids = {ln.split("\t", 1)[1]: ln.split()[2] for ln in listed if "\t" in ln}
+    digest = hashlib.sha256("".join(f"{s}\t{oids.get(s)}\n" for s in sources).encode("utf-8")).hexdigest()
+    check("[dQD-37] S1 the digest is the SHA-256 of demo's and dep's ls-tree lines, and the legs entry holds the record's sha",
+          att is not None and [s for s, _o in att["sources"]] == sources and att["digest"] == digest
+          and [x.get("sha") for x in att["legs"]] == [head], f"{att!r} want digest {digest}")
+
+    def check_unattested(label: str, broken) -> None:
+        try:
+            got = broken()
+        finally:
+            record.parent.mkdir(parents=True, exist_ok=True)
+            record.write_bytes(saved)
+            git(g, "reset", "-q", "--hard", head)
+        check(f"[dQD-37] S1 {label}, demo is not attested", att is not None and got is None
+              and read_demo_attestation() is not None, f"under the break {got!r}")
+
+    def write_moved_source(e: str):
+        (g / PFX / e / "a.sh").write_text("#!/usr/bin/env bash\n# moved\nexit 0\n", encoding="utf-8", newline="\n")
+        git(g, *pin, "commit", "-qm", f"move {e}", "--", f"{PFX}{e}/a.sh")
+        return read_demo_attestation(subprocess.run(["git", "-C", str(g), "rev-parse", "HEAD"], capture_output=True,
+                                                    encoding="utf-8", text=True, check=False).stdout.strip())
+
+    check_unattested("with no record file", lambda: (record.unlink(missing_ok=True), read_demo_attestation())[1])
+    check_unattested("with the record's row forty zeros", lambda: (record.write_bytes(
+        saved.replace(f"row\t{rec.get('row', '')}".encode(), b"row\t" + b"0" * 40)), read_demo_attestation())[1])
+    check_unattested("with a demo source moved after the record's sha", lambda: write_moved_source("demo"))
+    check_unattested("with a dep source moved after the record's sha", lambda: write_moved_source("dep"))
+    got7 = G.derive_kit_attestations(g, first) if first else None
+    check("[dQD-37] S1 at a to_commit that is the fixture's first commit and not HEAD, the answer is []",
+          att is not None and bool(first) and first != head and got7 == [], f"{got7!r}")
+
+
+def check_blob_batch(tmp: pathlib.Path) -> None:
+    """TOOL-dQuietDisk-37 S10, the review's L1 and L3: `blob_at`'s batch branches, each asked with
+    and without a `BlobBatch` over one scratch repository holding a committed `a`. A missing path and
+    an ambiguous commit prefix are None and keep the handle live; an `ambiguous` reply, which no
+    `<commit>:<path>` name reaches on git 2.54, comes from a stand-in process; a killed process
+    answers through the spawn and marks the handle dead; a name holding a newline or a CR never
+    reaches the batch, whose line framing would read `a` followed by a CR as `a`."""
+    us = govkit_module().upgrade_steps
+    repo = tmp / "blob-batch"
+    repo.mkdir(parents=True)
+    pin = ("-c", "core.autocrlf=false", "-c", "core.hooksPath=", "-c", "commit.gpgsign=false",
+           "-c", "user.name=t", "-c", "user.email=t@e")
+    git(repo, "init", "-q", "--object-format=sha1", "-b", "main")
+    (repo / "a").write_bytes(b"the bytes of a\n")
+    git(repo, *pin, "add", "a")
+    git(repo, *pin, "commit", "-qm", "a")
+    want = subprocess.run(["git", "-C", str(repo), "show", "HEAD:a"], capture_output=True, check=False).stdout
+
+    class SpyBatch(us.BlobBatch):
+        """A real handle that records whether `blob_at` ever started its process."""
+        started = False
+
+        def init_process(self) -> subprocess.Popen:
+            self.started = True
+            return super().init_process()
+
+    class StandInBatch(us.BlobBatch):
+        """A handle whose process answers every name `<name> ambiguous`, the reply git gives a bare prefix."""
+
+        def init_process(self) -> subprocess.Popen:
+            if self._proc is None:
+                self._proc = subprocess.Popen(
+                    [sys.executable, "-c", "import sys\nfor ln in sys.stdin.buffer:\n"
+                     "    sys.stdout.buffer.write(ln.rstrip(b'\\n') + b' ambiguous\\n'); sys.stdout.buffer.flush()\n"],
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            return self._proc
+
+    handles: list = []
+    try:
+        b1 = us.BlobBatch(repo)
+        handles.append(b1)
+        got = (us.blob_at(repo, "HEAD", "nope"), us.blob_at(repo, "HEAD", "nope", b1))
+        again = us.blob_at(repo, "HEAD", "a", b1)
+        check("[dQD-37] S10 a missing path is None both ways, and the handle stays live and answers a's bytes next",
+              bool(want) and got == (None, None) and not b1.dead and again == want, f"{got!r} dead={b1.dead} next={again!r}")
+
+        # Two commits sharing a 4-hex prefix, found by hashing what git would store and written as is.
+        tree = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD^{tree}"], capture_output=True,
+                              encoding="utf-8", text=True, check=False).stdout.strip()
+        seen: dict = {}
+        pair = None
+        for i in range(100000):
+            body = (f"tree {tree}\nauthor t <t@e> 0 +0000\ncommitter t <t@e> 0 +0000\n\nm{i}\n").encode()
+            oid = hashlib.sha1(b"commit %d\0" % len(body) + body).hexdigest()
+            if oid[:4] in seen:
+                pair = (seen[oid[:4]], body)
+                break
+            seen[oid[:4]] = body
+        if pair is None:
+            check("[dQD-37] S10 two commits sharing a 4-hex prefix were found within the 100000-try bound", False)
+        else:
+            wrote = {subprocess.run(["git", "-C", str(repo), "hash-object", "-t", "commit", "-w", "--stdin"],
+                                    input=body, capture_output=True, check=False).stdout.decode().strip()[:4]
+                     for body in pair}
+            prefix = wrote.pop() if len(wrote) == 1 else ""
+            b2 = us.BlobBatch(repo)
+            handles.append(b2)
+            got = (us.blob_at(repo, prefix, "a"), us.blob_at(repo, prefix, "a", b2)) if prefix else ("unwritten",)
+            check("[dQD-37] S10 a commit prefix naming two commits is None both ways, and the handle stays live",
+                  got == (None, None) and not b2.dead and us.blob_at(repo, "HEAD", "a", b2) == want,
+                  f"prefix={prefix!r} {got!r} dead={b2.dead}")
+
+        b3 = StandInBatch(repo)
+        handles.append(b3)
+        got3 = us.blob_at(repo, "HEAD", "a", b3)
+        check("[dQD-37] S10 an `ambiguous` reply is None, and the handle stays live",
+              got3 is None and not b3.dead and b3._proc is not None, f"{got3!r} dead={b3.dead}")
+
+        b4 = us.BlobBatch(repo)
+        handles.append(b4)
+        proc = b4.init_process()
+        proc.kill()
+        proc.wait()
+        got4 = us.blob_at(repo, "HEAD", "a", b4)
+        check("[dQD-37] S10 after the handle's process is killed the next read answers git show's bytes, and the handle is dead",
+              got4 == want and b4.dead, f"{got4!r} dead={b4.dead}")
+
+        for label, path in (("a newline", "a\nb"), ("a CR", "a\r")):
+            spy = SpyBatch(repo)
+            handles.append(spy)
+            got = (us.blob_at(repo, "HEAD", path), us.blob_at(repo, "HEAD", path, spy))
+            check(f"[dQD-37] S9 a name holding {label} is None both ways, and a spy handle never started its process",
+                  got == (None, None) and not spy.started, f"{got!r} started={spy.started}")
+    finally:
+        for h in handles:
+            h.remove_process()
+
+
 def check_receipt_schema(tmp: pathlib.Path) -> None:
     """TOOL-dSafePassage-3 AC1 AC2 AC4 AC5 AC6 AC7 AC8 AC9 AC14 — the receipt's schema 4: the
     back-fill pinned below 3, who writes 4, the step `govkit/receipt-schema-4`, and the `steps`
@@ -5147,7 +7177,7 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
         return json.loads(derive_receipt_path(t).read_text(encoding="utf-8"))
 
     def build_installed(tag: str) -> tuple[pathlib.Path, subprocess.CompletedProcess]:
-        t = build_target(tmp / tag, DEPLOY_FULL)
+        t = build_target(tmp / tag, DEPLOY_FULL, template=TEMPLATES)
         p = run("apply", "--target", str(t), "--kits", kit)
         settle(t, "the install")
         return t, p
@@ -5563,7 +7593,7 @@ def check_source_mode(tmp: pathlib.Path) -> None:
     seen = []
     for _ in ("with", "without"):
         seen.append([(r.returncode, r.stdout, r.stderr) for r in (
-            subprocess.run(["bash", str(clone / PFX / leg)], capture_output=True, text=True, encoding="utf-8",
+            subprocess.run([govkit_module().resolve_bash(), str(clone / PFX / leg)], capture_output=True, text=True, encoding="utf-8",
                            errors="replace", cwd=str(clone), timeout=900)
             for leg in ("check-wiring.sh", "check-install-prefix.sh"))])
         if rp.is_file():
@@ -5610,6 +7640,7 @@ def check_source_mode(tmp: pathlib.Path) -> None:
 
 
 def main() -> int:
+    init_owned_tempdir()
     # DEPL-dGaugedVintage-10. The measurer-currency probe reads a remote advertisement, and this
     # suite spawns a fresh `update` process dozens of times — one network round-trip each, which
     # blew the 600 s ceiling. Off for the whole suite; the probe's own arms drive the function
@@ -5625,6 +7656,9 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory() as td:
         tmp = pathlib.Path(td)
+        # TOOL-dQuietDisk-11 S1: the run's one cache, its root the face's own order and this root last.
+        global TEMPLATES
+        TEMPLATES = TemplateCache(root=tmp / "templates")
 
         # TOOL-aRepatriatedFork-11 S3/S4. Needs no git and no verb, so it runs first and cheaply.
         check_fragment_wiring(tmp)
@@ -5655,7 +7689,13 @@ def main() -> int:
         check("that refusal names the path", str(notrepo.name) in p.stderr, p.stderr)
 
         # --- plan refuses a target carrying no descriptor, and says who writes one.
-        bare = build_target(tmp / "a", None)
+        bare = build_target(tmp / "a", None, template=TEMPLATES)
+        # TOOL-dQuietDisk-11 S4: the liveness arm. A suite that passes no cache, or a cache whose
+        # `shared` clone never reached this call, leaves the target without the clone's alternates.
+        check("[dQuietDisk-11] a recurring target is a clone of its template",
+              TEMPLATES is not None
+              and (bare / ".git" / "objects" / "info" / "alternates").is_file() == (TEMPLATES.mode == "shared"),
+              f"TEMPLATES={TEMPLATES!r} mode={getattr(TEMPLATES, 'mode', None)!r}")
         p = run("plan", "--target", str(bare))
         check("plan refuses a target with no deploy.toml", p.returncode == 2)
         check("that refusal refuses to GUESS an answer",
@@ -5663,7 +7703,7 @@ def main() -> int:
 
         # --- plan over a real descriptor lists writes and WRITES NOTHING. The on-disk effect is the
         # --- assertion: a read-only verb that leaves a byte behind is the whole risk of this verb.
-        full = build_target(tmp / "b", DEPLOY_FULL)
+        full = build_target(tmp / "b", DEPLOY_FULL, template=TEMPLATES)
         before = sorted(q.relative_to(full).as_posix() for q in full.rglob("*") if q.is_file())
         p = run("plan", "--target", str(full), "--kits", "memory-tree")
         after = sorted(q.relative_to(full).as_posix() for q in full.rglob("*") if q.is_file())
@@ -5705,8 +7745,8 @@ def main() -> int:
         check("check calls that state NOT LANDED by name", "NOT LANDED" in p.stdout, p.stdout)
 
         # --- check RUNS a hole's discharge probe and reds on an undischarged one. The fixture is
-        # --- built so the probe genuinely CANNOT pass: memory-tree's measured pins are absent, which
-        # --- is the state a fresh install leaves. An arm whose fixture cannot trigger the rule
+        # --- built so the probe genuinely CANNOT pass: memory-tree's two waiver homes are absent, which
+        # --- is the state a fresh install leaves (TOOL-dWitnessedBar-17 S4). An arm whose fixture cannot trigger the rule
         # --- passes and proves nothing, so this one is asserted on the message, not the code.
         # The receipt carries a ROW, because a kit the receipt claims with NO rows is the separate
         # `not-landed` state and check reports that and stops — the hole loop is unreachable there.
@@ -5764,7 +7804,16 @@ def main() -> int:
         check_upgrade_steps(tmp / "dsp")
         check_succession(tmp / "dsc")
         check_fanout_step(tmp / "dfs")
+        check_reviewer_merge(tmp / "drm")
+        check_house_step(tmp / "dhs")
+        check_spawn_guard_step(tmp / "dsg")
+        check_memory_tree_steps(tmp / "dmt")
+        check_kickoff_facts_step()
+        check_review_rounds_step(tmp / "drr")
+        check_inherited_red_step(tmp / "dir")
         check_receipt_schema(tmp / "drs")
+        check_kit_attestations(tmp / "dka")
+        check_blob_batch(tmp / "dbb")
         check_steps_recordable()
         check_step_isolation(tmp / "dsi")
         check_step_walk()
@@ -5777,7 +7826,7 @@ def main() -> int:
         # ================= apply =================
         # `check-wiring` is the fixture kit on purpose: engine files, a flat destination, and NO
         # adopter, so these arms measure the LAND path rather than somebody else's adopter.
-        ap = build_target(tmp / "d", DEPLOY_FULL)
+        ap = build_target(tmp / "d", DEPLOY_FULL, template=TEMPLATES)
         p = run("apply", "--target", str(ap), "--kits", "check-wiring")
         check("apply exits 0 over a clean target", p.returncode == 0, p.stdout + p.stderr)
         check("apply landed the flat destination its descriptor DECLARES, not a kit-relative default",
@@ -5839,7 +7888,7 @@ def main() -> int:
         # Before precedence existed, gov's filled module landed byte-identical in the target and the
         # receipt called it `engine`. The arm asserts the BYTES, not just the role: a role that is
         # right about the wrong file is the failure this replaces.
-        cm = build_target(tmp / "u1a", DEPLOY_FULL)
+        cm = build_target(tmp / "u1a", DEPLOY_FULL, template=TEMPLATES)
         p = run("apply", "--target", str(cm), "--kits", "codebase-map,memory-tree")
         rec = json.loads((cm / ".governance" / "install.json").read_text(encoding="utf-8"))
         govroot = GOV_ROOT
@@ -5961,7 +8010,7 @@ def main() -> int:
 
         # AC10 — the playbook lands BYTES. It sits first in the default selection and, tagged
         # project-owned, landed nothing at all while its placeholder hole probed two absent paths.
-        pb = build_target(tmp / "u1b", DEPLOY_FULL)
+        pb = build_target(tmp / "u1b", DEPLOY_FULL, template=TEMPLATES)
         # THE APPLY'S OWN VERDICT IS PART OF THE ARM. This call DISCARDED the CompletedProcess, so
         # when `apply` refused, the refusal that named the cause was thrown away and the arm reported
         # the empty directory listing instead. Measured on the post-merge bar of the aFusedCharter
@@ -6082,8 +8131,8 @@ def main() -> int:
               "current" in p.stdout and "stale" not in p.stdout, p.stdout)
 
         # --- TOOL-dRedressedBar-9. A NARROW RECEIPT'S UPDATE GAINS settings-merge AND COMPLETES.
-        # --- The default set gained settings-merge since OLD and agent-cap is left out for its
-        # --- unmet `kickoff-manifest`, so the gained adopter exits 2 with no hook to wire. The
+        # --- The default set gained settings-merge since OLD and the roles kit is left out, so the
+        # --- gained adopter exits 2 with no spawn guard to wire (TOOL-dBoundRoles-25 §8 F4). The
         # --- descriptor declares that exit an accepted stop: the run exits 0, re-stamps and claims
         # --- the entry. A fixture of its own, sharing nothing with the arms above it witnesses. The
         # --- `means` is read from the descriptor's code-2 block rather than typed here, so the line
@@ -6129,109 +8178,64 @@ def main() -> int:
               " | ".join(ln for ln in p9pout if "can't open file" in ln))
 
         # --- TOOL-dRedressedBar-11. A HOOK ONLY THE RECEIPT LOCATES IS FOUND, SO ITS EXIT 2 FAILS.
-        # --- settings-merge.py finds agent-cap through the receipt before its two static homes, so
-        # --- with the hook at a renamed home and a malformed settings file it exits 2 on the PARSE,
-        # --- and a code-2 block reading the static homes alone accepted that as "no hook to wire"
-        # --- and swallowed the reason. Fixture A drives `apply`, fixture B the `update` that gains
-        # --- settings-merge with agent-cap at its per-kit prefix, and each must refuse on ONE
-        # --- problem line that carries the adopter's own `cannot read` (the line, never the whole
-        # --- output: four fragment lines in B carry it too). A-absent is the stop still accepted.
+        # --- settings-merge.py finds its default fragment, the roles kit's spawn guard since
+        # --- TOOL-dBoundRoles-25, through the receipt before its two static homes, so with the pack at a
+        # --- renamed home and a malformed settings file it exits 2 on the PARSE, and a code-2 block
+        # --- reading the static homes alone accepted that as "no hook to wire" and swallowed the
+        # --- reason. Fixture A drives `apply` and must refuse on ONE problem line that carries the
+        # --- adopter's own `cannot read`. A-absent is the stop still accepted. The `update` fixture
+        # --- that planted the hook at its OLD vintage retired with the hook: the pack has no OLD vintage.
         _rb11gk = govkit_module()
-        _rb11src = f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js"
-        _rb11a = build_target(tmp / "rq11a", DEPLOY_FULL)
+        _rb11rows = []
+        _rb11a = build_target(tmp / "rq11a", DEPLOY_FULL, template=TEMPLATES)
         run("apply", "--target", str(_rb11a), "--kits", "settings-merge")
         settle(_rb11a, "the first apply")
-        _rb11hk = idx_of(_rb11src)
         (_rb11a / "guard").mkdir()
-        (_rb11a / "guard" / "agent-cap.js").write_bytes(_rb11hk)
+        for _rb11f in ("spawn-guard.js", "spawn-guard.fragment.json"):
+            _rb11src = f"{PFX}{KIT_NAMES['roles']}/{_rb11f}"
+            _rb11hk = idx_of(_rb11src)
+            (_rb11a / "guard" / _rb11f).write_bytes(_rb11hk)
+            _rb11rows.append({"path": f"guard/{_rb11f}", "kit": "roles", "role": "engine", "source": _rb11src,
+                              "sha256": _rb11gk._sha(_rb11hk), "gov_oid": _rb11gk.blob_oid(_rb11hk)})
         _rb11rp = _rb11a / ".governance" / "install.json"
         _rb11rec = json.loads(_rb11rp.read_text(encoding="utf-8"))
-        _rb11rec["files"].append({"path": "guard/agent-cap.js", "kit": "agent-cap", "role": "engine",
-                                  "source": _rb11src, "sha256": _rb11gk._sha(_rb11hk),
-                                  "gov_oid": _rb11gk.blob_oid(_rb11hk)})
-        _rb11rec["kits"] = [*(_rb11rec.get("kits") or []), "agent-cap"]
+        _rb11rec["files"].extend(_rb11rows)
+        _rb11rec["kits"] = [*(_rb11rec.get("kits") or []), "roles"]
         _rb11rp.write_text(json.dumps(_rb11rec, indent=2) + "\n", encoding="utf-8", newline="\n")
         (_rb11a / ".claude").mkdir(exist_ok=True)
         (_rb11a / ".claude" / "settings.json").write_text("{", encoding="utf-8", newline="\n")
-        settle(_rb11a, "agent-cap at a home only the receipt records, and a malformed settings file")
+        settle(_rb11a, "the spawn guard at a home only the receipt records, and a malformed settings file")
         _rb11pa = run("apply", "--target", str(_rb11a), "--kits", "settings-merge")
         # TOOL-dRedressedBar-12 AC2. THE REFUSAL HOLDS ON THE NEXT RUN. The refused apply still writes
         # its receipt, and a receipt written from the selection alone dropped the planted row, so a
         # third identical apply found the hook nowhere and accepted the stop. The row is compared
         # whole, as planted; the third run's problem line is graded by the loop below.
         settle(_rb11a, "the refused second apply")
-        _rb11plant = [f for f in _rb11rec["files"] if f.get("path") == "guard/agent-cap.js"]
+        _rb11plant = [f for f in _rb11rec["files"] if f.get("path", "").startswith("guard/")]
         _rb11kept = [f for f in json.loads(_rb11rp.read_text(encoding="utf-8"))["files"]
-                     if f.get("path") == "guard/agent-cap.js"]
-        check("[dRB-12] AC2 fixture A's refused apply leaves the planted agent-cap row in its receipt",
-              len(_rb11plant) == 1 and _rb11kept == _rb11plant,
+                     if f.get("path", "").startswith("guard/")]
+        check("[dRB-12] AC2 fixture A's refused apply leaves the planted spawn guard rows in its receipt",
+              len(_rb11plant) == 2 and _rb11kept == _rb11plant,
               f"planted {json.dumps(_rb11plant)} · kept {json.dumps(_rb11kept)}")
         _rb11pa3 = run("apply", "--target", str(_rb11a), "--kits", "settings-merge")
         check("[dRB-12] AC2 a third identical apply over fixture A exits 1",
               _rb11pa3.returncode == 1, f"rc {_rb11pa3.returncode} · {_rb11pa3.stdout[-900:]}")
 
-        _rb11n = build_target(tmp / "rq11n", DEPLOY_FULL)
+        _rb11n = build_target(tmp / "rq11n", DEPLOY_FULL, template=TEMPLATES)
         run("apply", "--target", str(_rb11n), "--kits", "settings-merge")
         settle(_rb11n, "the first apply")
         (_rb11n / ".claude").mkdir(exist_ok=True)
         (_rb11n / ".claude" / "settings.json").write_text("{", encoding="utf-8", newline="\n")
-        settle(_rb11n, "a malformed settings file, and no agent-cap anywhere")
+        settle(_rb11n, "a malformed settings file, and no spawn guard anywhere")
         _rb11pn = run("apply", "--target", str(_rb11n), "--kits", "settings-merge")
-        check("[dRB-11] with agent-cap absent everywhere, the apply exits 0 on the declared stop",
+        check("[dRB-11] with the spawn guard absent everywhere, the apply exits 0 on the declared stop",
               _rb11pn.returncode == 0 and len(means9) == 1
               and f"CONFIGURE settings-merge: adopter exit 2 — {means9[0]} [accepted stop]"
               in _rb11pn.stdout,
               f"rc {_rb11pn.returncode} · code-2 means {means9} · {_rb11pn.stdout[-900:]}")
 
-        # [dRB-11] fixture B: begin
-        # B's hook row is an OLDER INSTALL: its bytes and both identities at OLD, as the receipt's.
-        # The row carries the source `resolve_entry` gives agent-cap's hook in B's own context, and
-        # `write_vintage_receipt` writes that source's bytes at OLD and sets its `commit`, `sha256`
-        # and `gov_oid`, so this block never derives an identity itself (TOOL-dRedressedBar-13). The
-        # helper re-sets the rows `stale_target` already rewound to the same values. The two
-        # identity checks either side of that call are TOOL-dRedressedBar-17's S3: the row is
-        # appended bare, and the helper is what gives it all three keys.
-        _rb11b = stale_target("rq11b", DEPLOY_FULL + '\n[kit.agent-cap]\nprefix = "scripts"\n')
-        _rb11dest = f"scripts/{KIT_NAMES['hooks']}/agent-cap.js"
-        _rb11d = _rb11gk.read_descriptors(govroot, _rb11gk.load_toml(
-            govroot / PFX / KIT_NAMES["govkit"] / "registry.toml"), _rb11gk.Report())["agent-cap"][0]
-        _rb11w = _rb11gk.resolve_entry(govroot, _rb11d, _rb11gk.target_context(
-            _rb11b, _rb11gk.load_toml(_rb11b / ".governance" / "deploy.toml"), "agent-cap",
-            _rb11d))["writes"]
-        (_rb11b / _rb11dest).parent.mkdir(parents=True, exist_ok=True)
-        _rb11rp = _rb11b / ".governance" / "install.json"
-        _rb11rec = json.loads(_rb11rp.read_text(encoding="utf-8"))
-        _rb11rec["files"].append({"path": _rb11dest, "kit": "agent-cap", "role": "engine",
-                                  "source": (_rb11w.get(_rb11dest) or {}).get("src")})
-        _rb11rec["kits"] = [*(_rb11rec.get("kits") or []), "agent-cap"]
-        _rb11rp.write_text(json.dumps(_rb11rec, indent=2) + "\n", encoding="utf-8", newline="\n")
-        _rb11ids = ("commit", "sha256", "gov_oid")
-        _rb11pre = [f for f in json.loads(_rb11rp.read_text(encoding="utf-8"))["files"]
-                    if f.get("path") == _rb11dest]
-        check("[dRB-11] fixture B's appended agent-cap row carries none of commit, sha256 and "
-              "gov_oid before the vintage helper runs",
-              len(_rb11pre) == 1 and not any(k in _rb11pre[0] for k in _rb11ids),
-              json.dumps(_rb11pre))
-        write_vintage_receipt(govroot, _rb11b, OLD)
-        _rb11row = [f for f in json.loads(_rb11rp.read_text(encoding="utf-8"))["files"]
-                    if f.get("path") == _rb11dest]
-        check("[dRB-11] ...and all three after it, so the helper is what gave the row its identity",
-              len(_rb11row) == 1 and all(_rb11row[0].get(k) for k in _rb11ids),
-              json.dumps(_rb11row))
-        check("[dRB-11] LIVENESS gov shipped the hook at OLD, so fixture B's row is an older install",
-              len(_rb11row) == 1 and _rb11row[0].get("commit") == OLD and (_rb11b / _rb11dest).is_file(),
-              f"{_rb11dest} at {OLD[:8]}: {json.dumps(_rb11row)}")
-        (_rb11b / ".claude").mkdir(exist_ok=True)
-        (_rb11b / ".claude" / "settings.json").write_text("{", encoding="utf-8", newline="\n")
-        settle(_rb11b, "agent-cap at its per-kit prefix at OLD, and a malformed settings file")
-        _rb11pb = run("update", "--target", str(_rb11b), "--write")
-        check("[dRB-11] update over fixture B leaves the receipt's gov_commit where it was",
-              json.loads(_rb11rp.read_text(encoding="utf-8"))["gov_commit"] == _rb11rec["gov_commit"],
-              _rb11rp.read_text(encoding="utf-8")[:300])
-        # [dRB-11] fixture B: end
         for _rb11tag, _rb11p in (("apply over fixture A", _rb11pa),
-                                 ("a third identical apply over fixture A", _rb11pa3),
-                                 ("update over fixture B", _rb11pb)):
+                                 ("a third identical apply over fixture A", _rb11pa3)):
             _rb11out = _rb11p.stdout.splitlines() + _rb11p.stderr.splitlines()
             _rb11sm = [ln for ln in _rb11out if ln.startswith("govkit: kit 'settings-merge'")]
             check(f"[dRB-11] {_rb11tag} exits non-zero", _rb11p.returncode != 0,
@@ -6251,7 +8255,7 @@ def main() -> int:
         # --- rows, and the next apply of either was refused as foreign. Every figure is read from the
         # --- receipt the narrower apply read, so nothing here pins a row count. The carry is keyed
         # --- on the claim: keyed on the selection, it also kept the prior `(govkit)` attributes row.
-        _rb12 = build_target(tmp / "rq12", DEPLOY_FULL)
+        _rb12 = build_target(tmp / "rq12", DEPLOY_FULL, template=TEMPLATES)
         _rb12rp = _rb12 / ".governance" / "install.json"
         _rb12three = "agent-cap,settings-merge,kickoff-manifest"
         _rb12keeps = "govkit apply — receipt KEEPS "
@@ -6390,19 +8394,21 @@ def main() -> int:
               _rb23gl[:900] or "no .governance/outbox/gate-legs.md")
 
         # --- TOOL-dRedressedBar-14. A FIRST APPLY AT A PER-KIT PREFIX CONFIGURES AGAINST THE HOMES IT
-        # --- JUST WROTE. settings-merge.py finds agent-cap's hook through the receipt, and `apply`
-        # --- wrote the receipt only at its last step, so on a first apply with `[kit.agent-cap]
-        # --- prefix = "scripts"` the adopter probed the two static homes alone, exited 2 for want of
-        # --- the hook, and the stop was accepted with the hook unwired. The receipt is now written
-        # --- ahead of CONFIGURE. Each fact is read on the line it names, and no exit code is
-        # --- asserted: the run's exit belongs to agent-cap's own argv (spec 14 §8 F1, unit 15).
-        _rb14 = build_target(tmp / "rq14", DEPLOY_FULL + '\n[kit.agent-cap]\nprefix = "scripts"\n')
+        # --- JUST WROTE. settings-merge.py finds its default fragment's kit through the receipt, and
+        # --- `apply` wrote the receipt only at its last step, so on a first apply at a per-kit prefix
+        # --- the adopter probed the two static homes alone, exited 2 for want of the hook, and the stop
+        # --- was accepted with the hook unwired. The receipt is now written ahead of CONFIGURE. Since
+        # --- TOOL-dBoundRoles-25 the hook is the roles kit's spawn guard, so the per-kit prefix is the
+        # --- roles kit's, `[kit.roles] prefix = "scripts"`, and the apply carries that kit's requires.
+        # --- Each fact is read on the line it names, and no exit code is asserted: the run's exit
+        # --- belongs to agent-cap's own argv (spec 14 §8 F1, unit 15).
+        _rb14 = build_target(tmp / "rq14", DEPLOY_FULL + '\n[kit.roles]\nprefix = "scripts"\n')
         _rb14p = run("apply", "--target", str(_rb14), "--kits",
-                     "agent-cap,settings-merge,kickoff-manifest")
+                     "roles,agent-cap,settings-merge,kickoff-manifest,memory-tree,loop,run-gates,policy")
         _rb14so = _rb14p.stdout.splitlines()
         _rb14out = _rb14so + _rb14p.stderr.splitlines()
-        _rb14dest = f"scripts/{KIT_NAMES['hooks']}/agent-cap.js"
-        _rb14src = f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js"
+        _rb14dest = f"scripts/{KIT_NAMES['roles']}/spawn-guard.js"
+        _rb14src = f"{PFX}{KIT_NAMES['roles']}/spawn-guard.js"
         _rb14sm = [ln for ln in _rb14out if ln.startswith("govkit apply — CONFIGURE settings-merge:")]
         check("[dRB-14] AC1 exactly one CONFIGURE settings-merge line, and it ends `adopter exit 0`",
               len(_rb14sm) == 1 and _rb14sm[0].endswith("adopter exit 0"),
@@ -6417,7 +8423,7 @@ def main() -> int:
         _rb14rp = _rb14 / ".governance" / "install.json"
         _rb14rows = [f for f in (json.loads(_rb14rp.read_text(encoding="utf-8"))["files"]
                                  if _rb14rp.is_file() else []) if f.get("path") == _rb14dest]
-        check("[dRB-14] AC1 the receipt rows the hook at its per-kit prefix, sourced from gov's hook",
+        check("[dRB-14] AC1 the receipt rows the spawn guard at its per-kit prefix, sourced from gov's",
               any(f.get("source") == _rb14src for f in _rb14rows),
               f"{_rb14dest}: {json.dumps(_rb14rows)}")
         _rb14sp = _rb14 / ".claude" / "settings.json"
@@ -6443,7 +8449,7 @@ def main() -> int:
               f"differ {sorted(p for _h, p in _rb14sums ^ _rb14want)[:4]}")
 
         # --- TOOL-dRedressedBar-15. THE SAME APPLY, READ FOR AGENT-CAP'S OWN ADOPTER. Its argv was a
-        # --- copy of settings-merge's, resolved through `[kit.agent-cap]`, so it ran
+        # --- copy of settings-merge's, resolved through the entry's own prefix, so it ran
         # --- `scripts/settings-merge.py`, a file nothing installed there, and python exited 2.
         # --- `[adopt] via = "settings-merge"` runs settings-merge's argv at settings-merge's home.
         _rb15cfg = {k: [ln for ln in _rb14out if ln.startswith(f"govkit apply — CONFIGURE {k}:")]
@@ -6737,18 +8743,12 @@ def main() -> int:
             return NL.join(lines) + NL
 
         r0 = scratch_gov(kit("demo leg"))
-        check("LIVENESS: a scratch gov whose leg names AGREE is silent",
+        check("LIVENESS: a scratch gov declaring one leg is silent",
               r0.returncode == 0, r0.stdout + r0.stderr)
 
-        r1 = scratch_gov(kit("typo leg"))
-        check("a descriptor leg absent from the manifest REDS",
-              "is in no leg of <prefix>/gate-legs.json" in r1.stdout, r1.stdout)
-        check("and the manifest leg it left unclaimed reds too — both directions, one fixture",
-              "claimed by no descriptor and carried by no [[exempt_leg]]" in r1.stdout, r1.stdout)
-
-        r2 = scratch_gov(kit("demo leg (3 checks)"))
-        check("a leg name carrying a digit-bearing parenthetical REDS",
-              "digit-bearing parenthetical" in r2.stdout, r2.stdout)
+        # The leg correspondence's typo and digit-bearing-name plants moved with their arms to
+        # `<prefix>/run-gates/leg_factory.py --selftest`, as its `fresh` and `name` arms
+        # (TOOL-dWitnessedBar-11 §4 "The plants").
 
         r3 = scratch_gov(kit("demo leg", include_all=False))
         check("a file under a non-flat home that no rule claims REDS",
@@ -6756,17 +8756,10 @@ def main() -> int:
         check("and it NAMES the file rather than reporting a count",
               "extra.sh" in r3.stdout, r3.stdout)
 
-        # Over gov itself both correspondences are COMPLETE, and every figure in the notes is
-        # derived. The positive halves matter as much as the negatives: without them these arms
-        # could be silent because the predicate is broken rather than because the tree is clean.
+        # Over gov itself the file correspondence is COMPLETE, and its note's figure is derived. The
+        # leg correspondence's positive halves and its `legs:` note are `leg_factory.py --conform`'s,
+        # whose selftest runs it over the live tree (TOOL-dWitnessedBar-11 §4 "The plants").
         ps = run("selfcheck")
-        check("over gov, every manifest leg is claimed or exempted",
-              "claimed by no descriptor" not in ps.stdout, ps.stdout)
-        check("over gov, no descriptor leg is missing from the manifest",
-              f"is in no leg of {PFX}gate-legs.json" not in ps.stdout, ps.stdout)
-        check("the leg note reports all three figures, derived",
-              "in the manifest" in ps.stdout and "claimed" in ps.stdout
-              and "exempt" in ps.stdout, ps.stdout)
         check("the per-file note reports its own derived figure",
               "unclaimed file(s) under a non-flat home" in ps.stdout, ps.stdout)
 
@@ -6776,7 +8769,7 @@ def main() -> int:
         # zeros and whose every hash was rewritten to nonsense, exited 0. `check` contained exactly
         # one filesystem test — on the receipt's own path — and never opened the file list, never
         # read the sidecar it writes, and called no hash function.
-        ev = build_target(tmp / "u5a", DEPLOY_FULL)
+        ev = build_target(tmp / "u5a", DEPLOY_FULL, template=TEMPLATES)
         run("apply", "--target", str(ev), "--kits", "check-wiring")
         pc = run("check", "--target", str(ev))
         # DEPL-dBackdatedFixture-3. THE EXPECTATION COMES FROM THE DESCRIPTOR (DEPL-aTetheredConvoy-5
@@ -6802,7 +8795,7 @@ def main() -> int:
               pc.stdout + pc.stderr)
 
         # AC2 — one modified engine file is a finding naming the path and BOTH hashes.
-        ev2 = build_target(tmp / "u5b", DEPLOY_FULL)
+        ev2 = build_target(tmp / "u5b", DEPLOY_FULL, template=TEMPLATES)
         run("apply", "--target", str(ev2), "--kits", "check-wiring")
         tgt = ev2 / PFX / "check-wiring.sh"
         tgt.write_bytes(tgt.read_bytes() + b"\n# drift\n")
@@ -6815,7 +8808,7 @@ def main() -> int:
         # AC5 — provenance at check time, plus the DEAD PROBE half. A loop that resolved zero of a
         # non-zero population measured nothing, and reporting that as clean is the failure direction
         # this repo names.
-        ev3 = build_target(tmp / "u5c", DEPLOY_FULL)
+        ev3 = build_target(tmp / "u5c", DEPLOY_FULL, template=TEMPLATES)
         run("apply", "--target", str(ev3), "--kits", "check-wiring")
         rp = ev3 / ".governance" / "install.json"
         rec = json.loads(rp.read_text(encoding="utf-8"))
@@ -6830,7 +8823,7 @@ def main() -> int:
 
         # AC4 — the sidecar and the receipt are asserted against EACH OTHER. The sidecar is the
         # artifact a target verifies with bash alone and nothing in this repo read it before.
-        ev4 = build_target(tmp / "u5d", DEPLOY_FULL)
+        ev4 = build_target(tmp / "u5d", DEPLOY_FULL, template=TEMPLATES)
         run("apply", "--target", str(ev4), "--kits", "check-wiring")
         sp = ev4 / ".governance" / "install.sums"
         lines = sp.read_text(encoding="utf-8").splitlines()
@@ -6843,7 +8836,7 @@ def main() -> int:
               and "the receipt carries" in pc.stdout, pc.stdout)
 
         # THE WHOLE HOLE, end to end. This is the fixture that exited 0 before this unit.
-        ev5 = build_target(tmp / "u5e", DEPLOY_FULL)
+        ev5 = build_target(tmp / "u5e", DEPLOY_FULL, template=TEMPLATES)
         run("apply", "--target", str(ev5), "--kits", "check-wiring")
         rp = ev5 / ".governance" / "install.json"
         rec = json.loads(rp.read_text(encoding="utf-8"))
@@ -6915,7 +8908,7 @@ user_skills = "/tmp/gk-fake-skills"
         # The [[outcome]] evaluator: six descriptors declared these blocks and ZERO code read them,
         # so an exit code shared by six unrelated branches was the whole report. A fixture asserts a
         # MEANING now, which is what the acceptance layer needs and could not have.
-        cmt = build_target(tmp / "u5g", DEPLOY_FULL)
+        cmt = build_target(tmp / "u5g", DEPLOY_FULL, template=TEMPLATES)
         pa = run("apply", "--target", str(cmt), "--kits", "memory-tree")
         check("a declared outcome is reported by its MEANING, not as a bare integer",
               "seed-and-stop" in pa.stdout or "refused-foreign-tree" in pa.stdout
@@ -6946,7 +8939,7 @@ user_skills = "/tmp/gk-fake-skills"
               _pi12.stdout)
         check("[-12] and that report does not claim an accepted stop that never happened",
               "stopped at an accepted outcome" not in _pi12.stdout, _pi12.stdout)
-        _no12 = build_target(tmp / "u12b", DEPLOY_FULL)
+        _no12 = build_target(tmp / "u12b", DEPLOY_FULL, template=TEMPLATES)
         _pn12 = run("apply", "--target", str(_no12), "--write")
         check("[-12] the same fixture WITHOUT the key still runs that kit's adopter",
               (_no12 / ".memory-tree.conf").is_file() and "DECLINED" not in _pn12.stdout,
@@ -7064,6 +9057,7 @@ user_skills = "/tmp/gk-fake-skills"
 
         check_halved_install_arms(gcopy, _run_selfcheck)
         check_benched_probe_arms(gcopy, _run_selfcheck)
+        check_generated_attribute_arms(gcopy, _run_selfcheck)
         # --- PLAY-dOrderedCharter-70 S10: a shipped engine file planted with one row citing gov's records.
         rf = gcopy / PFX / KIT_NAMES["playbook"] / "README.md"
         rkeep = rf.read_bytes()
@@ -7077,16 +9071,17 @@ user_skills = "/tmp/gk-fake-skills"
         import tomllib  # noqa: PLC0415
         _an = tomllib.loads((gcopy / PFX / KIT_NAMES["govkit"] / "adopters.toml").read_text(
             encoding="utf-8"))["adopter"][0]["names"][0]
-        pf = gcopy / PFX / KIT_NAMES["playbook"] / "instructions-legacy.txt"  # PLAY-dOrderedCharter-72
+        # The include's one file since the legacy list moved under the memory root (TOOL-dWitnessedBar-18 S5).
+        pf = gcopy / PFX / KIT_NAMES["playbook"] / "core-pending.txt"
         pkt = gcopy / PFX / KIT_NAMES["playbook"] / "kit.toml"
         pfkeep, pktkeep = pf.read_bytes(), pkt.read_text(encoding="utf-8")
         pf.write_bytes(pfkeep + f"# {_an}\n".encode("utf-8"))
-        _named = f"'{PFX}{KIT_NAMES['playbook']}/instructions-legacy.txt' names the adopter"
+        _named = f"'{PFX}{KIT_NAMES['playbook']}/core-pending.txt' names the adopter"
         rpo = _run_selfcheck(gcopy)
         check("[dOC-71 S3] a project-owned source naming an adopter passes the ban",
               rpo.returncode == 0 and _named not in rpo.stdout and "adopter names:" in rpo.stdout,
               (rpo.stdout + rpo.stderr)[-1500:])
-        _pkt = pktkeep.replace(', "instructions-legacy.txt"', "", 1)
+        _pkt = pktkeep.replace('include = ["core-pending.txt"]', "include = []", 1)
         check("[dOC-71 S3] LIVENESS the staged descriptor really ships the planted list",
               _pkt != pktkeep, "the replace matched nothing in the playbook-render descriptor")
         pkt.write_text(_pkt, encoding="utf-8")
@@ -7131,7 +9126,7 @@ user_skills = "/tmp/gk-fake-skills"
                 ("indented key", 'generator = "gotchas.py"', '  generator = "gotchas.py"',
                  "rows read by the unattended kit's shell reader"),
                 ("when with no conf part", 'when = ".memory-tree.conf:BACKLOG_MODE=builds"',
-                 'when = "BACKLOG_MODE=builds"', "a when shaped <conf>:<KEY>=<value>")):
+                 'when = "BACKLOG_MODE=builds"', "a when shaped <conf>:<KEY>=<value> or exists:<path>")):
             _m6 = mkeep.replace(_old, _new)
             check(f"[aWP r2] LIVENESS the staged memory-tree descriptor really carries a {_lbl}",
                   _m6 != mkeep, "the replace matched nothing in the memory-tree descriptor")
@@ -7141,6 +9136,7 @@ user_skills = "/tmp/gk-fake-skills"
                   r6m.returncode != 0 and "entry 'memory-tree' [[generated]] row" in r6m.stdout
                   and _want in r6m.stdout, r6m.stdout[-1200:] + r6m.stderr[-300:])
             mk.write_text(mkeep, encoding="utf-8")
+        check_when_forms_agree(gcopy, _run_selfcheck)
 
         # --- DEPL-aRepatriatedFork-14 AC4: arm 7j2, an entry declaring no `[check]` table at all.
         tc = gcopy / PFX / KIT_NAMES["govkit"] / "entries" / "check-testsuite-counts.kit.toml"
@@ -7465,7 +9461,7 @@ user_skills = "/tmp/gk-fake-skills"
                               'dedupe_key = "name"\ncommand = ["true"]\nrun_all_env = {}\n'
                               'observed_ran = ["a{name}"]\nobserved_failed = ["b{name}"]'),
                              "only 'json-array' is implemented")):
-            bt = build_target(tmp / ("u4r%d" % (abs(hash(bad)) % 9999)), None)
+            bt = build_target(tmp / ("u4r%d" % (abs(hash(bad)) % 9999)), None, template=TEMPLATES)
             (bt / ".governance").mkdir(exist_ok=True)
             (bt / ".governance" / "deploy.toml").write_text(
                 f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["check-wiring"]\n'
@@ -7476,6 +9472,79 @@ user_skills = "/tmp/gk-fake-skills"
                   needle in pa.stdout + pa.stderr, pa.stdout + pa.stderr)
             check("and nothing was installed on that refusal: " + needle[:20],
                   not (bt / ".governance" / "install.json").exists(), "")
+
+        # ---- TOOL-dQuietDisk-18 AC1 to AC5. BOTH READS THROUGH THE TARGET'S REUSE CACHE. The stub
+        # ---- runner logs the `GATE_REUSE` it was handed and prints its first call's lines, then its
+        # ---- later calls', each from a file under `.git` so the tracked tree is the same in every
+        # ---- case. A leg reused before must read as green: bypass `derive_leg_state` and the
+        # ---- all-reused baseline refuses as a DEAD PROBE, and `a`'s red after is no longer refused.
+        STUB18 = ('n=$(cat .git/stub.n 2>/dev/null || echo 0); echo $((n+1)) > .git/stub.n\n'
+                  '[ -n "${GATE_REUSE:-}" ] && echo "GATE_REUSE=$GATE_REUSE" >> .git/stub.log\n'
+                  'if [ "$n" = 0 ]; then cat .git/stub.before; else cat .git/stub.after; fi\n')
+
+        def build_reuse_target18(name: str, before: list, after: list, reused: bool = True,
+                                 policy: str = "") -> pathlib.Path:
+            g = runner_target(name, extra='observed_reused = ["GATE reuse {name}"]\n' if reused else "")
+            (g / PFX / "runner.sh").write_text(STUB18, encoding="utf-8", newline="\n")
+            if policy:
+                (g / ".governance" / "policy.toml").write_text(policy, encoding="utf-8", newline="\n")
+            git(g, "add", "-A"); git(g, "commit", "-qm", "stub runner")
+            for _k, _ls in (("before", before), ("after", after)):
+                (g / ".git" / f"stub.{_k}").write_text("".join(f"{_l}\n" for _l in _ls),
+                                                     encoding="utf-8", newline="\n")
+            return g
+
+        def run_reuse_apply18(g: pathlib.Path) -> tuple:
+            _p = run("apply", "--target", str(g), "--kits", "check-wiring")
+            _lg = g / ".git" / "stub.log"
+            return _p, _p.stdout + _p.stderr, _lg.read_text(encoding="utf-8") if _lg.is_file() else ""
+
+        _c18 = {"rb": (["GATE reuse a"], ["GATE reuse a"], True, ""),
+                "ob": (["GATE ok    a"], ["GATE ok    a"], True, ""),
+                "ac2": (["GATE reuse a", "GATE ok    b"], ["GATE reuse a", "GATE FAIL  b"], True, ""),
+                "ac3": (["GATE reuse a"], ["GATE FAIL  a"], True, ""),
+                "run": (["GATE ok    a"], ["GATE ok    a"], True, 'install.baseline = "run"\n'),
+                "bad": (["GATE ok    a"], ["GATE ok    a"], True,
+                        'policy-file.on-invalid = "refuse"\ninstall.baseline = "maybe"\n'),
+                "notm": (["GATE ok    a"], ["GATE ok    a"], False, "")}
+        _t18 = {_k: build_reuse_target18(f"u18{_k}", *_v) for _k, _v in _c18.items()}
+        import concurrent.futures as _cf18
+        with _cf18.ThreadPoolExecutor(4) as _ex18:
+            _r18 = dict(zip(_t18, _ex18.map(run_reuse_apply18, _t18.values())))
+        _p18, _o18, _l18 = _r18["rb"]
+        check("[dQuietDisk-18] AC1 both reads run with GATE_REUSE=1 under the default `reuse`",
+              _l18 == "GATE_REUSE=1\nGATE_REUSE=1\n", _l18)
+        check("[dQuietDisk-18] AC1 ...printing the argv line and the reuse line",
+              "the baseline will RUN, from this target's own" in _o18
+              and "the baseline will RUN, reusing" in _o18, _o18)
+        check("[dQuietDisk-18] AC3 an all-reused baseline is no DEAD PROBE, and the apply passes",
+              _p18.returncode == 0 and "DEAD PROBE" not in _o18, _o18)
+        _rcp18 = {_k: _t18[_k] / ".governance" / "install.json" for _k in ("rb", "ob")}
+        _d18 = (json.loads(_rcp18["rb"].read_text(encoding="utf-8"))
+                if _rcp18["rb"].is_file() else {})
+        check("[dQuietDisk-18] AC4 the receipt records a reused leg as green, before and after",
+              (_d18.get("baseline") or {}).get("legs") == {"a": "green"}
+              and _d18.get("after") == {"a": "green"}, str(_d18.get("baseline")) + str(_d18.get("after")))
+        check("[dQuietDisk-18] AC4 ...and is the same bytes as the receipt of a stub that printed ok",
+              all(_f.is_file() for _f in _rcp18.values())
+              and _rcp18["rb"].read_bytes() == _rcp18["ob"].read_bytes(), _r18["ob"][1])
+        _p18, _o18, _l18 = _r18["ac2"]
+        check("[dQuietDisk-18] AC2 a leg green before and red after is refused, the reused leg is not",
+              _p18.returncode != 0 and "leg 'b' was green before this install and is red after" in _o18
+              and not any("leg 'a'" in _ln and "REUSED after" not in _ln for _ln in _o18.splitlines()),
+              _o18)
+        _p18, _o18, _l18 = _r18["ac3"]
+        check("[dQuietDisk-18] AC3 a leg reused before and red after is refused",
+              _p18.returncode != 0 and "leg 'a' was green before this install and is red after" in _o18,
+              _o18)
+        for _k, _needle in (("run", "install.baseline = 'run'"), ("bad", "install.baseline could not be read"),
+                            ("notm", "declares no observed_reused")):
+            _p18, _o18, _l18 = _r18[_k]
+            # The reason is graded ON the mode line, never over the whole output.
+            _ml18 = [_ln for _ln in _o18.splitlines() if "the baseline reads in the `run` mode" in _ln]
+            check(f"[dQuietDisk-18] AC5 `{_k}` reads as run on one line, completes, and passes no GATE_REUSE",
+                  _p18.returncode == 0 and _l18 == "" and len(_ml18) == 1 and _needle in _ml18[0],
+                  _o18 + _l18)
 
         # ===== unit 6: the merged region =====
         NLc = chr(10)
@@ -7568,14 +9637,20 @@ user_skills = "/tmp/gk-fake-skills"
 
         # ===== unit 6, the pin block =====
         NLp = chr(10)
+        # --- TOOL-dTotalRecall-21 S4: recall requires `playbook-render`, whose own `requires` names
+        # --- `playbook`, `memory-tree` and `policy`, so `apply` refuses any recall selection short of
+        # --- that closure, and `playbook-render`'s adopter refuses DEPLOY_FULL's answers alone (F9).
+        # --- Every apply below names the closure over ONE deploy text: DEPLOY_FULL's `gov_source`
+        # --- and `prefix` lines, then the stub tail the playbook entry's placeholder rows derive.
+        RECALL_CLOSURE = "memory-recall,memory-tree,playbook-render,playbook,policy"
+        deploy_recall = ("".join(ln for ln in DEPLOY_FULL.splitlines(keepends=True)
+                                 if ln.startswith(("gov_source = ", "prefix = ")))
+                         + render_deploy_tail(RECALL_CLOSURE.split(","), INSTALL_ANSWERS))
 
         def pin_target(name: str, ga: bytes | None) -> pathlib.Path:
             g = tmp / name
             (g / ".governance").mkdir(parents=True, exist_ok=True)
-            (g / ".governance" / "deploy.toml").write_text(
-                'gov_source = "l"' + NLp + f'prefix = "{PFX[:-1]}"' + NLp +
-                'kits = ["memory-recall"]' + NLp + "[answers]" + NLp +
-                'memory_root = "memory"' + NLp, encoding="utf-8", newline=NLp)
+            (g / ".governance" / "deploy.toml").write_text(deploy_recall, encoding="utf-8", newline=NLp)
             (g / "README.md").write_text("t" + NLp, encoding="utf-8", newline=NLp)
             if ga is not None:
                 (g / ".gitattributes").write_bytes(ga)
@@ -7593,10 +9668,14 @@ user_skills = "/tmp/gk-fake-skills"
         # --- CLI it never wrote (DEPL-dGaugedVintage-3). The kit declares no forked rule now, so a
         # --- fresh target receives all three. The INCOMPLETE report that existed for that state is
         # --- graded over the synthetic `demo` fork in the DEPL-dCarriedReceipt-10 block below.
-        inc = build_target(tmp / "incomplete", DEPLOY_FULL)
-        p = run("apply", "--target", str(inc), "--kits", "memory-recall,memory-tree")
+        # --- TOOL-dTotalRecall-21 S4: every apply here names the closure over `deploy_recall`, the
+        # --- block's one deploy text, and the exit-0 checks are what let `run` write a receipt pin.
+        inc = build_target(tmp / "incomplete", deploy_recall, template=TEMPLATES)
+        p = run("apply", "--target", str(inc), "--kits", RECALL_CLOSURE)
         out = p.stdout + p.stderr
         _mr = inc / PFX / KIT_NAMES["memory-recall"]
+        check("[aRF-36] the closure's apply over the playbook entry's stubs exits 0",
+              p.returncode == 0, out[-900:])
         check("[aRF-36] apply lands memory-recall's CLI and extractor on a fresh target",
               all((_mr / f).is_file() for f in ("query.py", "extract.py")), out[-900:])
         check("[aRF-36] ...and reports no entry INCOMPLETE", "INCOMPLETE" not in out, out[-900:])
@@ -7607,13 +9686,15 @@ user_skills = "/tmp/gk-fake-skills"
         check("[aRF-36] rev-3 ...and the skip names the key that takes it",
               f"SKIPPED [opt-in       ] {PFX}{KIT_NAMES['memory-recall']}/recall-opened.js" in out
               and "with_hook" in out, out[-900:])
-        _optin = build_target(tmp / "optin36", DEPLOY_FULL + "\n[kit.memory-recall]\nwith_hook = \"yes\"\n")
-        _po = run("apply", "--target", str(_optin), "--kits", "memory-recall,memory-tree")
+        _optin = build_target(tmp / "optin36", deploy_recall + "\n[kit.memory-recall]\nwith_hook = \"yes\"\n")
+        _po = run("apply", "--target", str(_optin), "--kits", RECALL_CLOSURE)
+        check("[aRF-36] rev-3 the opt-in target's closure apply exits 0", _po.returncode == 0,
+              (_po.stdout + _po.stderr)[-900:])
         check("[aRF-36] rev-3 a target declaring [kit.memory-recall] with_hook = \"yes\" gets the hook",
               (_optin / PFX / KIT_NAMES["memory-recall"] / "recall-opened.js").is_file(),
               (_po.stdout + _po.stderr)[-900:])
-        _all = build_target(tmp / "optall36", DEPLOY_FULL + "\n[kit.memory-recall]\nopt_in_all = \"yes\"\n")
-        _pa = run("apply", "--target", str(_all), "--kits", "memory-recall,memory-tree")
+        _all = build_target(tmp / "optall36", deploy_recall + "\n[kit.memory-recall]\nopt_in_all = \"yes\"\n")
+        _pa = run("apply", "--target", str(_all), "--kits", RECALL_CLOSURE)
         check("[aRF-36] rev-3 a target spelling the canonical ctx's reserved key is refused by name",
               _pa.returncode != 0 and "reserved" in (_pa.stdout + _pa.stderr)
               and not (_all / PFX / KIT_NAMES["memory-recall"] / "recall-opened.js").exists(),
@@ -7624,7 +9705,9 @@ user_skills = "/tmp/gk-fake-skills"
               (_pr.stdout + _pr.stderr)[-900:])
 
         pg = pin_target("u6p1", b"*.sh text eol=lf")          # deliberately no trailing newline
-        run("apply", "--target", str(pg), "--kits", "memory-recall,memory-tree")
+        _p1 = run("apply", "--target", str(pg), "--kits", RECALL_CLOSURE)
+        check("the pin target's closure apply exits 0", _p1.returncode == 0,
+              (_p1.stdout + _p1.stderr)[-900:])
         lines = (pg / ".gitattributes").read_text(encoding="utf-8").split(NLp)
         check("an append to an attributes file with no trailing newline does not join two lines",
               lines[0] == "*.sh text eol=lf", str(lines[:2]))
@@ -7640,7 +9723,9 @@ user_skills = "/tmp/gk-fake-skills"
         # The block is written EARLY and the renormalize runs LAST. On a first install the pinned
         # population does not exist yet, so a one-phase design either refuses every install or
         # reports success over nothing.
-        pa = run("apply", "--target", str(pin_target("u6p2", None)), "--kits", "memory-recall,memory-tree")
+        pa = run("apply", "--target", str(pin_target("u6p2", None)), "--kits", RECALL_CLOSURE)
+        check("the virgin pin target's closure apply exits 0", pa.returncode == 0,
+              (pa.stdout + pa.stderr)[-900:])
         idx_att = pa.stdout.index("/ATTRIBUTES]")
         check("the ATTRIBUTES step runs before LAND", idx_att < pa.stdout.index("/LAND]"), pa.stdout)
         check("and the RENORMALIZE step runs after CONFIGURE",
@@ -8199,7 +10284,7 @@ user_skills = "/tmp/gk-fake-skills"
               "a graded join on a function's closing line is reported as an escape")
 
         # --- AC8 the POSITIVE half: a FOREIGN kit, one no receipt claims, refuses before writing.
-        for_ = build_target(tmp / "e", DEPLOY_FULL)
+        for_ = build_target(tmp / "e", DEPLOY_FULL, template=TEMPLATES)
         (for_ / PFX).mkdir(parents=True, exist_ok=True)
         (for_ / PFX / "check-wiring.sh").write_text("KIT_CHECK_WIRING_VERSION=9.9\n",
                                                         encoding="utf-8")
@@ -8213,7 +10298,8 @@ user_skills = "/tmp/gk-fake-skills"
         # --- TOOL-aRepatriatedFork-24 AC8: a foreign kit at the INTAKE'S OWN prefix. The probe asked
         # --- only at gov's prefix and the root, so a `scripts/` intake over a `scripts/` install read
         # --- as a clean target and the apply went ahead. Red against `2143b6d6`'s probe.
-        for_s = build_target(tmp / "e24", DEPLOY_FULL.replace(f'prefix = "{PFX[:-1]}"', 'prefix = "scripts"', 1))
+        for_s = build_target(tmp / "e24", DEPLOY_FULL.replace(f'prefix = "{PFX[:-1]}"', 'prefix = "scripts"', 1),
+                             template=TEMPLATES)
         (for_s / "scripts").mkdir(parents=True, exist_ok=True)
         (for_s / "scripts" / "check-wiring.sh").write_text("KIT_CHECK_WIRING_VERSION=9.9\n",
                                                           encoding="utf-8")
@@ -8230,7 +10316,8 @@ user_skills = "/tmp/gk-fake-skills"
         # --- over a foreign kit at GOV'S canonical prefix. The per-entry probe dropped the old pair's
         # --- canonical rung, so this target read as clean and apply installed a second copy.
         # --- Red against `7de665e5`'s probe.
-        for_c = build_target(tmp / "e24c", DEPLOY_FULL.replace(f'prefix = "{PFX[:-1]}"', 'prefix = "scripts"', 1))
+        for_c = build_target(tmp / "e24c", DEPLOY_FULL.replace(f'prefix = "{PFX[:-1]}"', 'prefix = "scripts"', 1),
+                             template=TEMPLATES)
         (for_c / PFX).mkdir(parents=True, exist_ok=True)
         (for_c / PFX / "check-wiring.sh").write_text("KIT_CHECK_WIRING_VERSION=9.9\n", encoding="utf-8")
         p = run("apply", "--target", str(for_c), "--kits", _sel24)
@@ -8245,7 +10332,7 @@ user_skills = "/tmp/gk-fake-skills"
         # --- POSITIVE on-disk assertion rather than deleted — an arm that asserts a refusal string
         # --- is the classic one that keeps passing after the string merely moves, so its
         # --- replacement has to observe an effect. The full behaviour is in the unit 6 block above.
-        p = run("apply", "--target", str(build_target(tmp / "f", DEPLOY_FULL)),
+        p = run("apply", "--target", str(build_target(tmp / "f", DEPLOY_FULL, template=TEMPLATES)),
                 "--kits", "pytest-parallel-guardrails")
         check("a merged rule now LANDS rather than refusing", p.returncode == 0, p.stdout)
         check("and it reports the mode it used, on disk",
@@ -8257,7 +10344,7 @@ user_skills = "/tmp/gk-fake-skills"
         check("that refusal calls it a stated non-goal", "stated non-goal" in p.stderr, p.stderr)
 
         # --- --resume needs an install to resume.
-        p = run("apply", "--target", str(build_target(tmp / "g", DEPLOY_FULL)),
+        p = run("apply", "--target", str(build_target(tmp / "g", DEPLOY_FULL, template=TEMPLATES)),
                 "--kits", "check-wiring", "--resume")
         check("--resume refuses with no receipt", p.returncode == 2)
         check("that refusal says there is no install to resume",
@@ -8266,7 +10353,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ================= intake =================
         # AC12: given a prepared answer stream, intake writes a descriptor `apply` accepts with no
         # further prompting. The arm is the CHAIN, not the file: intake then apply, no hand editing.
-        ik = build_target(tmp / "h", None)
+        ik = build_target(tmp / "h", None, template=TEMPLATES)
         p = run("intake", "--target", str(ik), "--kits", "check-wiring")
         check("intake exits 0 when the selection needs no answers", p.returncode == 0,
               p.stdout + p.stderr)
@@ -8276,7 +10363,7 @@ user_skills = "/tmp/gk-fake-skills"
               p.stdout + p.stderr)
 
         # --- intake refuses to invent an answer, and NAMES the ones it wants.
-        ik2 = build_target(tmp / "i", None)
+        ik2 = build_target(tmp / "i", None, template=TEMPLATES)
         p = run("intake", "--target", str(ik2), "--kits", "kickoff-manifest")
         check("intake refuses when an answer is missing", p.returncode == 2)
         check("intake names the missing answers", "manifest_path" in p.stderr, p.stderr)
@@ -8302,7 +10389,7 @@ user_skills = "/tmp/gk-fake-skills"
         # The pre-unit behaviour emitted the literal `tools` whatever was supplied, so the one
         # committed non-default descriptor in the fleet was a file the tool that owns it could not
         # have written. Each arm below fails against that draft.
-        ik3 = build_target(tmp / "i3", None)
+        ik3 = build_target(tmp / "i3", None, template=TEMPLATES)
         p = run("intake", "--target", str(ik3), "--kits", "gate-lint",
                 "--answer", "prefix=scripts")
         check("intake with --answer prefix= exits 0", p.returncode == 0, p.stdout + p.stderr)
@@ -8312,7 +10399,7 @@ user_skills = "/tmp/gk-fake-skills"
         check("the run reports the prefix and names its source",
               'prefix "scripts" (from --answer)' in p.stdout, p.stdout)
 
-        ik4 = build_target(tmp / "i4", None)
+        ik4 = build_target(tmp / "i4", None, template=TEMPLATES)
         p = run("intake", "--target", str(ik4), "--kits", "gate-lint")
         check("an OMITTED prefix still defaults to tools",
               'prefix = "tools"' in (ik4 / ".governance" / "deploy.toml").read_text(
@@ -8322,7 +10409,7 @@ user_skills = "/tmp/gk-fake-skills"
 
         # An EMPTY value is the default, never an empty prefix: `prefix = ""` would resolve every
         # destination to a bare relative path, which is a silent mis-install rather than a refusal.
-        ik5 = build_target(tmp / "i5", None)
+        ik5 = build_target(tmp / "i5", None, template=TEMPLATES)
         p = run("intake", "--target", str(ik5), "--kits", "gate-lint", "--answer", "prefix=")
         check("an EMPTY --answer prefix= falls back to tools",
               'prefix = "tools"' in (ik5 / ".governance" / "deploy.toml").read_text(
@@ -8335,7 +10422,7 @@ user_skills = "/tmp/gk-fake-skills"
         # [gate_runner] block is emitted from a seed whose {prefix} and {kit} tokens resolve here,
         # so a draft that fixes only the `prefix = ` line writes a descriptor declaring one prefix
         # whose runner paths spell another. Observed as a staged break before this arm was written.
-        ik6 = build_target(tmp / "i6", None)
+        ik6 = build_target(tmp / "i6", None, template=TEMPLATES)
         p = run("intake", "--target", str(ik6), "--kits", "run-gates",
                 "--answer", "prefix=scripts")
         check("intake emits a [gate_runner] under a non-default prefix", p.returncode == 0,
@@ -8355,7 +10442,7 @@ user_skills = "/tmp/gk-fake-skills"
         # re-stamp. So ONE `.gitattributes` row froze a target's `gov_commit` forever, and every
         # kit selection carrying an lf_pin produces exactly such a row. Reproduced on a real target
         # before the fix: `update --write` exited 1 and `gov_commit` never moved.
-        ap = build_target(tmp / "u2pins", None)
+        ap = build_target(tmp / "u2pins", None, template=TEMPLATES)
         p = run("intake", "--target", str(ap), "--kits", "push-main")
         check("[-2] intake accepts push-main", p.returncode == 0, p.stdout + p.stderr)
         p = run("apply", "--target", str(ap), "--kits", "push-main")
@@ -8555,7 +10642,7 @@ user_skills = "/tmp/gk-fake-skills"
         EDIT = "committed\nAN OPERATOR EDIT\n"
 
         # ---- AC1: `update --write` over a pinned path named with a SPACE.
-        _sp = build_target(tmp / "gs25a", DEPLOY_FULL)
+        _sp = build_target(tmp / "gs25a", DEPLOY_FULL, template=TEMPLATES)
         check("[-25] AC1 fixture: apply installs cleanly before anything is dirtied",
               run("apply", "--target", str(_sp)).returncode == 0, "")
         settle(_sp, "applied")
@@ -8580,7 +10667,7 @@ user_skills = "/tmp/gk-fake-skills"
 
         # ---- AC2: `apply` over a pinned path carrying a NON-ASCII byte. A DIFFERENT VERB and a
         # ---- different route into the same guard, which is why it is not the same fixture.
-        _na = build_target(tmp / "gs25b", DEPLOY_FULL)
+        _na = build_target(tmp / "gs25b", DEPLOY_FULL, template=TEMPLATES)
         _bad = _na / "memory" / "caf\u00e9.md"
         _bad.parent.mkdir(parents=True, exist_ok=True)
         _bad.write_text("committed\n", encoding="utf-8", newline="\n")
@@ -8764,7 +10851,7 @@ user_skills = "/tmp/gk-fake-skills"
         _j4arows = json.loads(_j4al.read_text(encoding="utf-8"))
         _j4arows[0]["chunk"] = "selftests"
         _j4al.write_text(json.dumps(_j4arows, indent=2) + "\n", encoding="utf-8", newline="\n")
-        # The unclaimed manifest row reds 7h too, so exit 1 alone cannot tell a 7j4 red from a 7j4
+        # Exit 1 alone cannot tell 7j4's red from another class's red beside a 7j4
         # note. `emit` prints every note before every problem, and 7j4's own count note follows
         # its liveness call, so the line is a PROBLEM only when it prints after that count note.
         _r4a = run_in(_j4a)
@@ -8907,27 +10994,9 @@ user_skills = "/tmp/gk-fake-skills"
               "never falling back to demo's own argv",
               _rb17got.startswith("KeyError") and "'demo'" in _rb17got, _rb17got)
 
-        # ---- D3 (TOOL-dThriftyLanding-4): 7h holds a descriptor's doc_reads and the manifest's equal
-        _d3 = scratch_gov("true", f"{PFX}demo/", tag="d3")
-        _d3k = _d3 / PFX / "demo" / "kit.toml"
-        _d3l = _d3 / PFX / "gate-legs.json"
-        _d3rows = json.loads(_d3l.read_text(encoding="utf-8"))
-        _d3rows[0]["doc_reads"] = ["memory/builds/"]
-        _d3l.write_text(json.dumps(_d3rows, indent=2) + "\n", encoding="utf-8", newline="\n")
-        _r3 = run_in(_d3)
-        check("D3: a manifest doc_reads the descriptor does not declare REDS",
-              _r3.returncode == 1 and "disagree about which doc paths" in _r3.stdout, _r3.stdout)
-        _d3k.write_text(_d3k.read_text(encoding="utf-8").replace(
-            'subject = "repo"\n', 'subject = "repo"\ndoc_reads = ["{memory_root}/builds/"]\n', 1),
-            encoding="utf-8", newline="\n")
-        _r3 = run_in(_d3)
-        check("D3 control: the same paths, spelled through {memory_root}, agree",
-              "disagree about which doc paths" not in _r3.stdout, _r3.stdout)
-        _d3k.write_text(_d3k.read_text(encoding="utf-8").replace(
-            '{memory_root}/builds/', '{memory_root}/gotchas/'), encoding="utf-8", newline="\n")
-        _r3 = run_in(_d3)
-        check("D3: a descriptor naming OTHER doc paths REDS",
-              _r3.returncode == 1 and "disagree about which doc paths" in _r3.stdout, _r3.stdout)
+        # ---- D3 (TOOL-dThriftyLanding-4)'s doc_reads plants moved with their arm to
+        # `<prefix>/run-gates/leg_factory.py --selftest`, as its `fresh` arm on `doc_reads`
+        # (TOOL-dWitnessedBar-11 §4 "The plants").
         check("that message says the taxonomy must partition its own input",
               "does not partition its own input" in bad_g.stdout, bad_g.stdout)
 
@@ -9068,17 +11137,17 @@ user_skills = "/tmp/gk-fake-skills"
               in _pol.stdout, _pol.stdout + _pol.stderr)
         check("AC2: and the refusal names the file and the kit that would ship it",
               f"'{PFX}demo/policy.sh'" in _pol.stdout and "kit 'demo'" in _pol.stdout, _pol.stdout)
-        # TOOL-dDerivedDocket-24 AC22: the inherited-red pair rides the same predicate. Gov's value is
-        # `land`, and a kit that copied the file carrying it would land every adopter over its reds.
+        # TOOL-dDerivedDocket-24 AC22: the inherited-red age bound rides the same predicate. Gov's value
+        # is 10, and a kit that copied the file carrying it would age every adopter's reds by gov's bound.
         # The trailing-comment spelling is the evasion the first predicate admitted for GATE_SELFTESTS.
-        for _line, _key in (("INHERITED_RED=land", "INHERITED_RED"),
+        for _line, _key in (("INHERITED_RED_MAX_AGE=10", "INHERITED_RED_MAX_AGE"),
                             ("export INHERITED_RED_MAX_AGE=10  # gov only", "INHERITED_RED_MAX_AGE")):
             (pg / PFX / "demo" / "policy.sh").write_text(
                 "#!/usr/bin/env sh\n" + _line + "\n", encoding="utf-8", newline="\n")
             git(pg, "add", "-A")
             git(pg, "commit", "-qm", f"{_key} in the payload")
             _irp = run_in(pg)
-            check(f"AC22: a bare {_key} assignment inside a kit's payload REDS, naming the file",
+            check(f"AC22: a bare {_key} assignment, {_line!r}, inside a kit's payload REDS, naming the file",
                   _irp.returncode == 1 and f"carries a bare {_key} assignment AND is shipped" in _irp.stdout
                   and f"'{PFX}demo/policy.sh'" in _irp.stdout, _irp.stdout + _irp.stderr)
 
@@ -9123,8 +11192,8 @@ user_skills = "/tmp/gk-fake-skills"
             if extra:
                 rows.append({"name": "demo two", "argv": ["true"], "guard": [], "subject": "repo"})
             legsf.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8", newline="\n")
-            # The DESCRIPTOR moves with it. Leaving it behind reds on the 7h agreement check, and
-            # the arm would then be green for a reason that has nothing to do with the ratchet.
+            # The DESCRIPTOR moves with it, so the fixture keeps its two spellings equal and the arm
+            # is green or red for the ratchet's reason alone.
             body = ('id = "demo"\nhome = "demo"\n'
                     'version_from = { none = "fixture" }\n\n'
                     '[check]\nnone = "a fixture kit"\n\n'
@@ -9217,7 +11286,7 @@ user_skills = "/tmp/gk-fake-skills"
         _rowsc = [l for l in pinf.read_text(encoding="utf-8").split("\n")
                   if l.strip() and not l.startswith("#")]
         # DEPL-aBenchedProbe-3 S4: the leg stays subject `repo` in chunk `selftests`, which is 7j4's
-        # red class, so `--write` writes the pin AND exits 1 on 7j4 (the write sits in 7h, before it).
+        # red class, so `--write` writes the pin AND exits 1 on 7j4 (the write sits in 7h2, before it).
         check("AC5: and moving the pin in the same commit records the chunk, while 7j4 reds the "
               "repo-subject held leg",
               _wc.returncode == 1 and _rowsc == ["demo\trepo\tselftests"]
@@ -9260,26 +11329,10 @@ user_skills = "/tmp/gk-fake-skills"
 
         _write_legs("repo")
         run_in_gov(rg, "selfcheck", "--write")
-        _write_desc("")                       # the descriptor declares no subject at all
-        _r = run_in(rg)
-        check("L1: a descriptor gate leg with NO subject REDS",
-              _r.returncode == 1 and "with no `subject`" in _r.stdout, _r.stdout + _r.stderr)
-        check("L1: and the refusal points at where the criterion is stated",
-              "ask what a FAILURE of this leg MEANS" in _r.stdout, _r.stdout)
-
-        _write_desc('subject = "Kit"\n')      # right word, wrong case: outside the closed set
-        _r = run_in(rg)
-        check("L1: a descriptor subject outside the closed set kit|repo REDS",
-              _r.returncode == 1 and "outside the closed set kit|repo" in _r.stdout,
-              _r.stdout + _r.stderr)
-
-        _write_desc('subject = "kit"\n')      # descriptor kit against a manifest that says repo
-        _r = run_in(rg)
-        check("L1: a descriptor and manifest that DISAGREE about subject RED",
-              _r.returncode == 1 and "disagree about whether this leg runs by default" in _r.stdout,
-              _r.stdout + _r.stderr)
-
-        # ...back to agreement, then the PIN's own two refusals.
+        # L1's subject plants (none, `Kit`, and a descriptor disagreeing with its manifest) moved with
+        # their arms to `<prefix>/run-gates/leg_factory.py --selftest`, as its `subject` and `fresh`
+        # arms (TOOL-dWitnessedBar-11 §4 "The plants").
+        # The fixture as written, then the PIN's own two refusals.
         _write_desc('subject = "repo"\n')
         run_in_gov(rg, "selfcheck", "--write")
         check("L1 control: the fixture is GREEN again before the pin arms below",
@@ -9334,9 +11387,8 @@ user_skills = "/tmp/gk-fake-skills"
         _gk_src = (HERE / "govkit.py").read_text(encoding="utf-8")
         check("M5: the predicate this arm grades is the one check 7h3 actually calls",
               "policy_re = build_policy_re()" in _gk_src, "")
-        check("M5: POLICY_KEYS names the self-test switch, both inherited-red keys and the doc class",
-              set(_gk_mod.POLICY_KEYS) == {"GATE_SELFTESTS", "INHERITED_RED", "INHERITED_RED_MAX_AGE",
-                                           "GATE_DOC_PATHS"},
+        check("M5: POLICY_KEYS names the self-test switch, the inherited-red age bound and the doc class",
+              set(_gk_mod.POLICY_KEYS) == {"GATE_SELFTESTS", "INHERITED_RED_MAX_AGE", "GATE_DOC_PATHS"},
               repr(_gk_mod.POLICY_KEYS))
         check("M5: a doc-class line is caught as policy — 'GATE_DOC_PATHS=\"memory/\"'",
               bool(_pol_re.match('GATE_DOC_PATHS="memory/"')), "")
@@ -9354,13 +11406,13 @@ user_skills = "/tmp/gk-fake-skills"
               not _pol_re.match('GATE_DOC_PATHS="a b" bash x'), "")
         for _s in ("export GATE_SELFTESTS=1", "GATE_SELFTESTS=1",
                    "export GATE_SELFTESTS=1  # gov only", ": ${GATE_SELFTESTS:=1}",
-                   "INHERITED_RED=land", "export INHERITED_RED_MAX_AGE=10  # gov only",
-                   ": ${INHERITED_RED:=land}"):
+                   "INHERITED_RED_MAX_AGE=10", "export INHERITED_RED_MAX_AGE=10  # gov only",
+                   ": ${INHERITED_RED_MAX_AGE:=10}"):
             check(f"M5: a policy line is caught — {_s!r}", bool(_pol_re.match(_s)), _s)
         for _s in (f"GATE_SELFTESTS=1 bash {PFX}{KIT_NAMES['run-gates']}/run-gates.sh",
                    'if [ -n "${GATE_SELFTESTS:-}" ]; then',
                    'echo "set GATE_SELFTESTS=1 to run"',
-                   "INHERITED_RED=land bash .githooks/pre-push"):
+                   "INHERITED_RED_MAX_AGE=10 bash .githooks/pre-push"):
             check(f"M5 control: an invocation is NOT a policy — {_s[:38]!r}",
                   not _pol_re.match(_s), _s)
 
@@ -9527,7 +11579,7 @@ user_skills = "/tmp/gk-fake-skills"
         # destroyed by every re-apply, silently, with the descriptor reading exactly as intended.
         with tempfile.TemporaryDirectory() as td3:
             tmp3 = pathlib.Path(td3)
-            t = build_target(tmp3, None)
+            t = build_target(tmp3, None, template=TEMPLATES)
             run("intake", "--target", str(t), "--kits", "drift-audit")
             first = run("apply", "--target", str(t), "--kits", "drift-audit,memory-tree")
             owned = t / PFX / KIT_NAMES["drift-audit"] / "drift_signals.py"
@@ -9631,7 +11683,7 @@ user_skills = "/tmp/gk-fake-skills"
             # preview agreed with it. Asserted as a SUBSET relation on the preview's write set: the
             # declared single kit's rows are a strict subset of what the registry default writes,
             # which is a property no re-baselining of a row count can accidentally satisfy.
-            t3 = build_target(tmp3 / "declared", DEPLOY_FULL)
+            t3 = build_target(tmp3 / "declared", DEPLOY_FULL, template=TEMPLATES)
             pl3 = run("plan", "--target", str(t3))
             check("a target's own `kits` list is honoured by a no---kits plan", pl3.returncode == 0,
                   pl3.stdout + pl3.stderr)
@@ -9675,7 +11727,7 @@ user_skills = "/tmp/gk-fake-skills"
             # 28 -> 29, TOOL-dDerivedDocket-9 (27 -> 28 on its own side; the two added rows summed at
             # the reconcile): memory-tree withholds `transition-audit.test.sh` by the same `project-owned` include (its spec's S12: the suite grades gov's hooks).
             # 29 -> 31, TOOL-aRoutedQuill-5 S1: `agent-cap` joined the default selection, and it
-            # withholds `agent-cap.test.sh` and `scratch-guard.test.sh` by the same mechanism.
+            # withheld its suites by the same mechanism.
             # Measured by a default `plan` into a scratch target on 2026-10-10.
             # 31 -> 32 and seed 3 -> 13, TOOL-aOrientedCast-8 S1: `roles` joined the default
             # selection; it withholds `adopt-roles.test.sh` and seeds its ten house overlays.
@@ -9687,10 +11739,33 @@ user_skills = "/tmp/gk-fake-skills"
             # `windows-only-legs.txt` and agent-cap withholds `format-guard.test.sh` by the same
             # `project-owned` mechanism; both landed after this pin and moved no row out.
             # Measured by a default `plan` into a scratch target on 2026-10-13 (TOOL-aSweptBar-1 S10).
+            # seed 14 -> 15, TOOL-dWitnessedBar-23 S6: `roles` seeds `house/gov-tester.md`; the close observes it.
+            # TOOL-dBoundRoles-49 S2: the seed half is no longer a measurement. It is the count of the
+            # rows `derive_seed_expected` reads from the plan model, over the same target and the
+            # selection `cmd_plan` resolves for it, so a roster that seeds one more file moves both
+            # sides. The `ORDER|project-owned` half stays the measurement recorded above.
+            _gk49 = govkit_module()
+            _reg49 = _gk49.load_registry(GOV_ROOT)
+            _descs49 = _gk49.read_descriptors(GOV_ROOT, _reg49, _gk49.Report())
+            _sel49 = _gk49.resolve_selection(_reg49, _descs49, "default", [], _gk49.load_deploy(t2))
+            _seed_rows = derive_seed_expected(t2, _descs49, _sel49)
+            _seed_got = marks.get("write|seed", 0) + marks.get("KEEP|seed", 0)
+            _seed_by_kit: dict[str, list[str]] = {}
+            for _sr in _seed_rows:
+                _seed_by_kit.setdefault(_sr["kit"], []).append(_sr["dest"])
             check("...and the playbook file previews as a seed WRITE, not as an order",
-                  marks.get("write|seed", 0) + marks.get("KEEP|seed", 0) == 14
-                  and marks.get("ORDER|project-owned") == 34,
-                  str(marks))
+                  _seed_got == len(_seed_rows) and marks.get("ORDER|project-owned") == 34,
+                  "previewed %d seed row(s), the plan model derives %d, by kit %s; marks %s"
+                  % (_seed_got, len(_seed_rows), _seed_by_kit, marks))
+            # TOOL-dBoundRoles-58 AC31: the seed condition is spelled once, in `derive_seed_writes`, which the
+            # preview and its expectation both call. Staged against a copy inlined in `cmd_plan`, the case
+            # reds. WHAT IT DOES NOT CHECK: a third reader of the same condition.
+            _calls58 = {f.__name__: "derive_seed_writes" in f.__code__.co_names
+                        for f in (_gk49.cmd_plan, derive_seed_expected)}
+            _inline58 = [f.__name__ for f in (_gk49.cmd_plan, derive_seed_expected)
+                         if "seed" in f.__code__.co_consts]
+            check("[dBR-58 AC31] cmd_plan and derive_seed_expected read one seed predicate, neither spelling its own",
+                  all(_calls58.values()) and not _inline58, "calls %s, spelled in %s" % (_calls58, _inline58))
             check("...and 1 COVER|project-owned row, for the path a sibling seed writes",
                   marks.get("COVER|project-owned") == 1, str(marks))
             check("...and NO project-owned row is previewed as a write",
@@ -9827,6 +11902,9 @@ user_skills = "/tmp/gk-fake-skills"
             # ---- rendered, or, with no governing doc, arrives with its Skill and names the doc.
             # ---- Module-level functions, so a slice reaches each without this block.
             check_roles_default()
+            check_agent_default(tmp3)
+            check_requires_vintage(tmp3)
+            check_gained_prune_vintage(tmp3)
             check_roles_install(tmp3)
             check_roles_install(tmp3, charter=False)
             check_roles_install(tmp3, runner=True)
@@ -9880,7 +11958,7 @@ user_skills = "/tmp/gk-fake-skills"
                 # second apply there can refuse for the pre-existing-kits reason instead of the
                 # merged-region one — and the arm would then pass or fail on fixture order rather
                 # than on the behaviour it names. `plan` above is read-only, so it can share `t2`.
-                tm = build_target(tmp3 / f"merged-{kit}", DEPLOY_FULL)
+                tm = build_target(tmp3 / f"merged-{kit}", DEPLOY_FULL, template=TEMPLATES)
                 ap = run("apply", "--target", str(tm), "--kits", kit)
                 check(f"{kit}: ...and apply refuses over it",
                       "no verb here can write a gov-owned region" in ap.stdout + ap.stderr,
@@ -9890,7 +11968,7 @@ user_skills = "/tmp/gk-fake-skills"
             # KEYED ON codebase-map, NOT ON playbook. The playbook's two rules are `seed` and LAND,
             # so it skips nothing to name — this arm was reading the role the landed-zero-bytes
             # defect wore. codebase-map's `map_extractors.py` is a real project-owned skip.
-            t3 = build_target(tmp3 / "skips", DEPLOY_FULL)
+            t3 = build_target(tmp3 / "skips", DEPLOY_FULL, template=TEMPLATES)
             sk = run("apply", "--target", str(t3), "--kits", "codebase-map,memory-tree")
             check("apply names each skipped rule, its role and its destination",
                   f"SKIPPED [project-owned] {PFX}{KIT_NAMES['codebase-map']}/map_extractors.py" in sk.stdout,
@@ -10123,7 +12201,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- AC2: a NORMAL repo whose selection declares NO lf_pin. check-wiring is the kit for
         # ---- the mirror-image reason: the path form works fine here, so the only thing this arm
         # ---- can be measuring is that the probe left `if pins:`.
-        n2 = build_target(tmp / "ac2", None)
+        n2 = build_target(tmp / "ac2", None, template=TEMPLATES)
         run("intake", "--target", str(n2), "--kits", "check-wiring")
         run("apply", "--target", str(n2), "--kits", "check-wiring")
         settle(n2, "the install")
@@ -10209,7 +12287,7 @@ user_skills = "/tmp/gk-fake-skills"
         # The loop does not sleep-and-hope: it WATCHES for the lock to appear and only then starts
         # the second run, and if three attempts never catch the first run holding it, the arm FAILS
         # rather than reporting a green it did not earn.
-        cc = build_target(tmp / "ac5", None)
+        cc = build_target(tmp / "ac5", None, template=TEMPLATES)
         run("intake", "--target", str(cc), "--kits", "memory-tree")
         run("apply", "--target", str(cc), "--kits", "memory-tree")
         settle(cc, "the install")
@@ -10293,7 +12371,7 @@ user_skills = "/tmp/gk-fake-skills"
 
         # The target installs at whatever gov's HEAD is, so it is built HERE — between B and D —
         # which is how its receipt comes to record the MIDDLE vintage with history on both sides.
-        t7 = build_target(tmp / "ac7", None)
+        t7 = build_target(tmp / "ac7", None, template=TEMPLATES)
         gov_run(gv, "intake", "--target", str(t7), "--kits", "demo")
         gov_run(gv, "apply", "--target", str(t7), "--kits", "demo")
         settle(t7, "the demo install")
@@ -10409,7 +12487,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- compares the INDEX BLOB against the oid the receipt recorded, so it excuses gov's own
         # ---- staging and nothing else. The negative half below is what makes that a carve-out and
         # ---- not a hole, and it is the reason this is asserted as a PAIR.
-        _oa = build_target(tmp / "owner-a", None)
+        _oa = build_target(tmp / "owner-a", None, template=TEMPLATES)
         run("intake", "--target", str(_oa), "--kits", "memory-tree")
         _poa = run("apply", "--target", str(_oa), "--kits", "memory-tree")
         _oarec = json.loads((_oa / ".governance" / "install.json").read_text(encoding="utf-8"))
@@ -10514,7 +12592,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ----
         # ---- BOTH VERBS ARE ARMED, because a `plan` that cheerfully previews escaping writes is its
         # ---- own defect: the preview is what an operator approves.
-        _tv = build_target(tmp / "traversal", None)
+        _tv = build_target(tmp / "traversal", None, template=TEMPLATES)
         (_tv / ".governance").mkdir(parents=True, exist_ok=True)
         (_tv / ".governance" / "deploy.toml").write_text(
             'prefix = "../../PWNED"\n', encoding="utf-8", newline="\n")
@@ -10568,7 +12646,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ----
         # ---- THE PAIR IS THE POINT: the character grader admits the drive letter, and the ESCAPE
         # ---- grader still reds a drive-lettered destination. Two guards, two jobs, asserted apart.
-        _dvt = build_target(tmp / "drive-win", None)
+        _dvt = build_target(tmp / "drive-win", None, template=TEMPLATES)
         (_dvt / ".governance").mkdir(parents=True, exist_ok=True)
         (_dvt / ".governance" / "deploy.toml").write_text(
             f'prefix = "{PFX[:-1]}"\n\n[answers]\nmanifest_path = "docs/MANIFEST.md"\n'
@@ -10614,7 +12692,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- and stopping there would have left the CLASS open at a site that fails SILENTLY,
         # ---- which is exactly the rule this build had already broken once in the same round.
         def build_gr_target(tag: str, runner_file: str) -> pathlib.Path:
-            _t = build_target(tmp / f"gr-{tag}", None)
+            _t = build_target(tmp / f"gr-{tag}", None, template=TEMPLATES)
             (_t / ".governance").mkdir(parents=True, exist_ok=True)
             (_t / ".governance" / "deploy.toml").write_text(
                 f'prefix = "{PFX[:-1]}"\n\n[gate_runner]\nkind = "manifest"\n'
@@ -10812,7 +12890,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- `attributes` row whose file is on disk, the literal form could elect it, and that row
         # ---- is now one the shadow refusal DOES cover -- so the arm would have graded the ruling
         # ---- against the one row the ruling no longer applies to.
-        _ob = build_target(tmp / "owner-b", None)
+        _ob = build_target(tmp / "owner-b", None, template=TEMPLATES)
         run("intake", "--target", str(_ob), "--kits", "memory-tree")
         run("apply", "--target", str(_ob), "--kits", "memory-tree")
         settle(_ob, "the install")
@@ -10899,7 +12977,7 @@ user_skills = "/tmp/gk-fake-skills"
             return "(no row)"
 
         MTR = f"{PFX}{KIT_NAMES['memory-tree']}/README.md"
-        i7 = build_target(tmp / "id7", DEPLOY_FULL)
+        i7 = build_target(tmp / "id7", DEPLOY_FULL, template=TEMPLATES)
         run("apply", "--target", str(i7), "--kits", "memory-tree")
         settle(i7, "the install")
         c7 = clone_crlf(i7, "id7-clone")
@@ -11082,7 +13160,7 @@ user_skills = "/tmp/gk-fake-skills"
             Run through the SCRATCH gov's own copy of the engine, which is the seam that acts —
             a break staged into this repo's `govkit.py` does not reach a copy taken before it.
             """
-            t = build_target(tmp / name, None)
+            t = build_target(tmp / name, None, template=TEMPLATES)
             for verb in ("intake", "apply"):
                 subprocess.run([sys.executable, str(g / PFX / KIT_NAMES["govkit"] / "govkit.py"), verb,
                                 "--target", str(t), "--kits", "demo"], capture_output=True)
@@ -11225,7 +13303,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- `merged` arm patched out of S9, that row's `commit`-without-`gov_oid` tripped the
         # ---- exactly-one branch and the WHOLE run refused before any row was classified — on the
         # ---- first update against any target that ever applied such a rule.
-        t11 = build_target(tmp / "id11", None)
+        t11 = build_target(tmp / "id11", None, template=TEMPLATES)
         run("intake", "--target", str(t11), "--kits", "push-main")
         run("apply", "--target", str(t11), "--kits", "push-main")
         settle(t11, "the push-main install")
@@ -11287,7 +13365,7 @@ user_skills = "/tmp/gk-fake-skills"
             guarantee under test is the one that survives a commit, and an uncommitted edit never
             reaches the classifier at all.
             """
-            t = build_target(tmp / name, DEPLOY_FULL)
+            t = build_target(tmp / name, DEPLOY_FULL, template=TEMPLATES)
             run("apply", "--target", str(t), "--kits", "check-wiring")
             # BOTH identities from the SAME vintage, or the fixture is `-7` S9's corruption rather
             # than an older install, and every run below refuses before it classifies. The SAME
@@ -11534,18 +13612,18 @@ user_skills = "/tmp/gk-fake-skills"
         #
         # The three arms below are one fixture read three ways, so the difference between them is the
         # only thing that can move: same base, same content, different needle source.
-        _f1 = [(f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js", f"scripts/{KIT_NAMES['hooks']}/agent-cap.js"),
+        _f1 = [(f"{PFX}{KIT_NAMES['hooks']}/format-guard.js", f"scripts/{KIT_NAMES['hooks']}/format-guard.js"),
                (f"{PFX}{KIT_NAMES['hooks']}/scratch-guard.js", ".claude/hooks/scratch-guard.js")]
         _nf, _pf, _df = GK9.derive_carry_map(_f1)
         check("[-1] S1 a fanned gov directory is still DROPPED from the global map",
               [d[0] for d in _df] == [f"{PFX}hooks"] and not _nf,
               f"dropped={_df} needles={_nf}")
-        _rowf = {"source": f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js",
-                 "path": f"scripts/{KIT_NAMES['hooks']}/agent-cap.js"}
+        _rowf = {"source": f"{PFX}{KIT_NAMES['hooks']}/format-guard.js",
+                 "path": f"scripts/{KIT_NAMES['hooks']}/format-guard.js"}
         _pf2 = GK9.resolve_row_needles(_nf, _rowf)
         check("[-1] S1 ...but the row's own overlay supplies the needle the map could not hold",
               _pf2.get(f"{PFX}hooks") == "scripts/hooks", repr(_pf2))
-        _base1 = f"# see {PFX}{KIT_NAMES['hooks']}/agent-cap.js for the rule".encode() + bytes([10])
+        _base1 = f"# see {PFX}{KIT_NAMES['hooks']}/format-guard.js for the rule".encode() + bytes([10])
         _ours1 = GK9.derive_carried(_base1, _pf2)
         check("[-1] S1 the rung is RELOCATE with the row's needles, where the map gave nothing",
               GK9.derive_carry_rung(_base1, _pf2, lambda: _ours1, known_equal=False) == "relocate"
@@ -12245,7 +14323,8 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- printed. The summary clause is derived from the same table now.
         _gp = fork_gov("plan", fork_kit())
         _tp = build_target(tmp / "fork-plan-t",
-                          f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n')
+                          f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n',
+                           template=TEMPLATES)
         _pp = run_in_gov(_gp, "plan", "--target", str(_tp), "--kits", "demo")
         _prows = _extract_plan_rows(_pp.stdout)
         check("[-10] AC5 plan exits 0 over a descriptor carrying a forked rule",
@@ -12275,7 +14354,8 @@ user_skills = "/tmp/gk-fake-skills"
 
         def fork_target(g: pathlib.Path, name: str) -> pathlib.Path:
             t = build_target(tmp / name,
-                            f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n')
+                            f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n',
+                             template=TEMPLATES)
             p = t / PFX / "demo" / "forked-one.py"
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(FORK_TARGET_BYTES, encoding="utf-8", newline="\n")
@@ -12319,7 +14399,8 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- never on the kit id, so this fixture grades the same branch.
         _gi = fork_gov("incomplete", fork_kit())
         _ti = build_target(tmp / "fork-incomplete-t",
-                          f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n')
+                          f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n',
+                           template=TEMPLATES)
         _ip = run_in_gov(_gi, "apply", "--target", str(_ti), "--kits", "demo")
         _io = _ip.stdout + _ip.stderr
         check("[dGV-3] apply reports an entry INCOMPLETE when its forked files are absent",
@@ -12542,7 +14623,8 @@ user_skills = "/tmp/gk-fake-skills"
             later arms are grading a broken install. The local delta is an EDIT AFTER the install, which is
             the state the three-way exists for.
             """
-            t = build_target(tmp / name, f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n')
+            t = build_target(tmp / name, f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n',
+                             template=TEMPLATES)
             (t / PFX / "demo").mkdir(parents=True, exist_ok=True)
             (t / PFX / "demo" / "rendered.txt").write_text(
                 "the adopter rendered this\n", encoding="utf-8", newline="\n")
@@ -13359,7 +15441,8 @@ user_skills = "/tmp/gk-fake-skills"
                   '[[files]]\ninclude = "**"\nrole = "engine"\n\n[adopt]\nargv = []\nmutates_index = false\n')
         _g88 = build_rename_gov("inplace", _kit88, "pinned", {"keep.txt": "one\ntwo\nthree\nfour\n"})
         _gk88 = _g88 / "pinned" / KIT_NAMES["govkit"]
-        _t88 = build_target(tmp, 'gov_source = "local"\nprefix = "pinned"\nkits = ["demo"]\n', "rn-inplace-t")
+        _t88 = build_target(tmp, 'gov_source = "local"\nprefix = "pinned"\nkits = ["demo"]\n', "rn-inplace-t",
+                            template=TEMPLATES)
         _ap88 = subprocess.run([sys.executable, str(_gk88 / "govkit.py"), "apply", "--target", str(_t88),
                                 "--kits", "demo"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         settle(_t88, "the install")
@@ -13402,7 +15485,8 @@ user_skills = "/tmp/gk-fake-skills"
         # place, and other.txt is renamed onto the adopter's own file, so the kit is rolled back. The
         # in-place row is snapshotted at its one path, so the order restores it once.
         _g91 = build_rename_gov("inplace-held", _kit88, "pinned", {"keep.txt": "one\ntwo\n", "other.txt": "other\n"})
-        _t91 = build_target(tmp, 'gov_source = "local"\nprefix = "pinned"\nkits = ["demo"]\n', "rn-inplace-held-t")
+        _t91 = build_target(tmp, 'gov_source = "local"\nprefix = "pinned"\nkits = ["demo"]\n', "rn-inplace-held-t",
+                            template=TEMPLATES)
         _ap91 = subprocess.run([sys.executable, str(_g91 / "pinned" / KIT_NAMES["govkit"] / "govkit.py"), "apply",
                                 "--target", str(_t91), "--kits", "demo"],
                                capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -13428,7 +15512,8 @@ user_skills = "/tmp/gk-fake-skills"
         # the two names must still be one file. A hard link stands in for a symlink: NTFS makes one
         # without a privilege, and `samefile` answers both alike.
         _g93 = build_rename_gov("link", _kit88, "pinned", {"keep.txt": "one\ntwo\nthree\nfour\n"})
-        _t93 = build_target(tmp, 'gov_source = "local"\nprefix = "pinned"\nkits = ["demo"]\n', "rn-link-t")
+        _t93 = build_target(tmp, 'gov_source = "local"\nprefix = "pinned"\nkits = ["demo"]\n', "rn-link-t",
+                            template=TEMPLATES)
         _ap93 = run_in_gov(_g93, "apply", "--target", str(_t93), "--kits", "demo", root="pinned")
         _keep93, _link93 = (_t93 / "pinned" / "demo" / n for n in ("keep.txt", "linked.txt"))
         try:
@@ -14776,7 +16861,8 @@ user_skills = "/tmp/gk-fake-skills"
         # this unit's widening and no arm would have noticed. `build_target` + the real `apply`, with
         # no `settle` behind it, is that state exactly: gov's block staged, nothing committed.
         _t24p = build_target(tmp / "v24-postapply",
-                            f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n')
+                            f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n',
+                             template=TEMPLATES)
         _a24p = run_in_gov(_gp, "apply", "--target", str(_t24p), "--kits", "demo")
         check("[-24] AC2 LIVENESS the post-apply fixture installed green and left gov's block "
               "STAGED rather than committed",
@@ -16038,7 +18124,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- Graded on the POPULATION rather than through a second `update` run, because the
         # ---- population IS the fix and a run would also have to clear `-7` S4 and the lock to say
         # ---- anything -- a fixture that cannot reach the case is how this build lost two rounds.
-        _mgt = build_target(tmp / 'merged-dirty', None)
+        _mgt = build_target(tmp / 'merged-dirty', None, template=TEMPLATES)
         (_mgt / 'pyproject.toml').write_text('[tool.x]\nk = 1\n', encoding='utf-8', newline='\n')
         settle(_mgt, 'a target owning a pyproject')
         run('intake', '--target', str(_mgt), '--kits', 'pytest-parallel-guardrails')
@@ -16073,7 +18159,7 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- TWO KITS, THE ESCAPE IN THE LAST ONE, and the assertion is the PROPERTY rather than
         # ---- the message: after the refusal the target holds no gov-written file at all. Measured
         # ---- with the hoist reverted, the same fixture left 33 dirty paths behind.
-        _h3t = build_target(tmp / 'h3-order', None)
+        _h3t = build_target(tmp / 'h3-order', None, template=TEMPLATES)
         (_h3t / '.governance').mkdir(parents=True, exist_ok=True)
         (_h3t / '.governance' / 'deploy.toml').write_text(
             f'gov_source = "local"\nprefix = "{PFX[:-1]}"\n'
@@ -16242,7 +18328,7 @@ user_skills = "/tmp/gk-fake-skills"
                   f"got {GK9.outcome_accepted(_rc, _oc5, _dec)!r}")
         check("[-5] R2 LIVENESS the truth table covers both verdicts",
               len({w for _r, _o, _d, w, _x in _k5truth}) == 2, "the table only asserts one answer")
-        __import__("shutil").rmtree(str(_k5r), ignore_errors=True)
+        remove_tree(str(_k5r))
 
         # ---- DEPL-dRetiredFork-6. THE CONTRIBUTION CLASSIFIER ----------------------------------
         # NAMES ARE NAMESPACED `_k6*` BECAUSE THEY ARE NOT IN A FUNCTION OF THEIR OWN.
@@ -16256,8 +18342,8 @@ user_skills = "/tmp/gk-fake-skills"
         # of 31 real NicoCares candidates as layout carriage.
         _k6GKC = govkit_module()
         # Class 4: the same line with a path rewritten, and nothing else.
-        _k6g4 = f"load('{PFX}{KIT_NAMES['hooks']}/agent-cap.js')" + chr(10) + "x = 1" + chr(10)
-        _k6a4 = f"load('scripts/{KIT_NAMES['hooks']}/agent-cap.js')" + chr(10) + "x = 1" + chr(10)
+        _k6g4 = f"load('{PFX}{KIT_NAMES['hooks']}/format-guard.js')" + chr(10) + "x = 1" + chr(10)
+        _k6a4 = f"load('scripts/{KIT_NAMES['hooks']}/format-guard.js')" + chr(10) + "x = 1" + chr(10)
         _k6c4, _k6w4 = _k6GKC.contrib_propose_class({"path": "a.js", "gov_path": "a.js"}, _k6g4, _k6a4, "nc")
         check("[-6] a change that is only a repath proposes class 4", _k6c4 == 4, f"{_k6c4}: {_k6w4}")
         # ...and the DESTINATION differing does NOT, on its own, make it class 4. This is the arm
@@ -16348,7 +18434,7 @@ user_skills = "/tmp/gk-fake-skills"
         check("[-5] S3 run_kit_check routes its exit code through classify_outcome",
               "classify_outcome(" in _rkc,
               "the probe is still dead code for `check`")
-        _sh5 = __import__("shutil"); _sh5.rmtree(str(_r5), ignore_errors=True)
+        remove_tree(str(_r5))
 
         # ---- DEPL-dRetiredFork-4 S3. A PATHSPEC LARGER THAN THE COMMAND LINE --------------------
         # The argv form died at 32 KiB with WinError 206, AFTER apply's write loop — leaving files
@@ -16356,7 +18442,9 @@ user_skills = "/tmp/gk-fake-skills"
         # and asserts the command SUCCEEDS, which is only meaningful because the same list through
         # argv is asserted to FAIL right after it.
         import tempfile as _tf4
-        _d4 = _tf4.mkdtemp()
+        # Under main's TemporaryDirectory: git's read-only objects survive the rmtree below on
+        # Windows, and that directory's own cleanup clears them.
+        _d4 = _tf4.mkdtemp(dir=td)
         _r4 = pathlib.Path(_d4)
         subprocess.run(["git", "init", "-q", str(_r4)], capture_output=True)
         subprocess.run(["git", "-C", str(_r4), "config", "user.email", "t@t"], capture_output=True)
@@ -16390,7 +18478,7 @@ user_skills = "/tmp/gk-fake-skills"
             print("skip [-4] S3 the argv form did not die on this host: its command-line limit is "
                   "above the fixture size, so the RED half is unexercised HERE. It was observed on "
                   "the reporting platform, and the stdin form is asserted above either way.")
-        _sh4 = __import__("shutil"); _sh4.rmtree(_d4, ignore_errors=True)
+        remove_tree(_d4)
 
         check("[-5] D1/M4 the announcement map covers exactly the declared `target` sites",
               set(_D1_ANNOUNCED) == set(_tgt_sites),
@@ -17480,8 +19568,8 @@ user_skills = "/tmp/gk-fake-skills"
         _pvRENDERED = (_pvT_B.replace("{{TOOL_ROOT}}", "scripts/").replace("{{MEMORY_TREE_DIR}}", "scripts")
                        .replace("{{KIT_DIR}}", "scripts/workflows"))
         _pvPROTO_T = ("# Review protocol, installed under {{TOOL_ROOT}}\n\n## The hard cap\n\n"
-                      "The bound is what {{TOOL_ROOT}}hooks/agent-cap.js resolves.\n\n"
-                      "## Concurrency\n\nSo is this one: {{TOOL_ROOT}}hooks/agent-cap.js.\n")
+                      "The bound is what {{TOOL_ROOT}}hooks/format-guard.js resolves.\n\n"
+                      "## Concurrency\n\nSo is this one: {{TOOL_ROOT}}hooks/format-guard.js.\n")
         _pvPROTO = _pvPROTO_T.replace("{{TOOL_ROOT}}", "scripts/")
         # ROUND 4: gov's protocol template moves at B, and one consumer's copy is a FORK that spelled
         # the same addition by hand, as core's `SKILL.template.md` was. `update` writes no fork, so
@@ -17598,13 +19686,13 @@ user_skills = "/tmp/gk-fake-skills"
                 shutil.copy2(KIT_DIRS["policy"] / _pf, t / "scripts" / KIT_NAMES["policy"] / _pf)
 
         def seed_pv_hook(t):
-            """The agent-cap hook where inCMS core keeps its only copy, `.claude/hooks/`, which the
-            fan-out gate's resolver probes third. The review harness requires the hook kit, so every
+            """The hooks kit's scratch-guard.js where inCMS core keeps its only copy, `.claude/hooks/`, which
+            the fan-out gate's resolver probes third, for the policy helper's locator (TOOL-dBoundRoles-25). The review harness requires the hook kit, so every
             real install holds one, and since TOOL-dGroundRules-30 the renderer asks it, through
             `check-verifier-fanout.sh`, whether it admits the writer split. A fixture without it
             renders nothing (TOOL-dGroundRules-83)."""
             (t / ".claude" / "hooks").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(KIT_DIRS["hooks"] / "agent-cap.js", t / ".claude" / "hooks" / "agent-cap.js")
+            shutil.copy2(KIT_DIRS["hooks"] / "scratch-guard.js", t / ".claude" / "hooks" / "scratch-guard.js")
 
         def build_pv_target(g, name, harness_edit=None):
             """An install `apply` wrote at vintage A, with one local delta, which both measured
@@ -18759,13 +20847,13 @@ user_skills = "/tmp/gk-fake-skills"
         # LIVENESS FIRST, because every assertion below is about ABSENCE and absence is what a
         # broken apply also produces. If the kit's engine did not land either, the withholding
         # arms are grading a target that received nothing at all.
-        _qeng = _qg / PFX / KIT_NAMES["hooks"] / "agent-cap.js"
+        _qeng = _qg / PFX / KIT_NAMES["hooks"] / "scratch-guard.js"
         check("aQuenchedHarness-3 LIVENESS: the kit's ENGINE landed, so the absence arms below "
               "are about withholding and not about an apply that did nothing",
               _qeng.is_file(), str(sorted(p.name for p in (_qg / PFX).rglob("*"))))
 
         # AC1 — the self-test FILES are withheld.
-        for _qf in ("agent-cap.test.sh", "scratch-guard.test.sh"):
+        for _qf in ("format-guard.test.sh", "scratch-guard.test.sh"):
             check(f"aQuenchedHarness-3 AC1: {_qf} is NOT in the adopter's tree",
                   not (_qg / PFX / KIT_NAMES["hooks"] / _qf).is_file(),
                   str(sorted(p.name for p in (_qg / PFX / KIT_NAMES["hooks"]).glob("*"))))
@@ -18787,7 +20875,7 @@ user_skills = "/tmp/gk-fake-skills"
         # `[[exempt_leg]]`, never in the descriptor.
         _qreg = (pathlib.Path(__file__).resolve().parent / "registry.toml").read_text(
             encoding="utf-8")
-        for _qn in ("agent-cap self-test", "scratch-guard self-test"):
+        for _qn in ("spawn-guard self-test", "scratch-guard self-test"):
             check(f"aQuenchedHarness-3 AC2b: '{_qn}' is declared [[exempt_leg]] in registry.toml, "
                   "so no descriptor claims a leg the target cannot carry",
                   f'name = "{_qn}"' in _qreg, "")
@@ -19214,6 +21302,65 @@ user_skills = "/tmp/gk-fake-skills"
               and ("agent-instructions wiring", "demo") in read_owned13(_t13c)
               and "the gate-leg step refused" not in _u13c.stdout,
               _u13c.stdout[-1400:] + _u13c.stderr[-600:])
+
+        # ---- [dHG-1 S5]. A RETIRED KIT'S LEG LEAVES WITH THE KIT. The receipt records two legs of a
+        # ---- kit no descriptor declares, both in the runner: one at its recorded argv, one the
+        # ---- target edited. `update --write` removes the first from the runner and both from the
+        # ---- receipt; the edited one stays in the runner as the target's own.
+        _g5r = build_gov13("dhg5")
+        _t5r = build_target13("dhg5")
+        run_gov13(_g5r, "apply", "--target", str(_t5r))
+        settle(_t5r, "after apply")
+        _gone = [{"name": "retired wiring", "kit": "retired-kit", "argv": ["bash", "scripts/retired/check.sh"]},
+                 {"name": "retired edited", "kit": "retired-kit", "argv": ["bash", "scripts/retired/edit.sh"]}]
+        _rc5r = read_receipt13(_t5r)
+        _rc5r["gate_runner"]["emitted"] += [dict(e, guard=[], subject="repo") for e in _gone]
+        (_t5r / ".governance" / "install.json").write_text(
+            json.dumps(_rc5r, indent=2) + NL13, encoding="utf-8", newline="\n")
+        _lg5r = json.loads((_t5r / "scripts" / "gate-legs.json").read_text(encoding="utf-8"))
+        _lg5r += [{"name": _gone[0]["name"], "argv": _gone[0]["argv"]},
+                  {"name": _gone[1]["name"], "argv": [*_gone[1]["argv"], "--theirs"]}]
+        (_t5r / "scripts" / "gate-legs.json").write_text(
+            json.dumps(_lg5r, indent=2) + NL13, encoding="utf-8", newline="\n")
+        settle(_t5r, "the receipt records a retired kit's legs")
+        write_vintage13(_g5r)
+        _u5r = run_gov13(_g5r, "update", "--target", str(_t5r), "--write")
+        _left5r = [e.get("name") for e in json.loads(
+            (_t5r / "scripts" / "gate-legs.json").read_text(encoding="utf-8"))]
+        check("[dHG-1 AC5] update --write drops a retired kit's untouched leg from the runner and keeps "
+              "the one the target edited",
+              "retired wiring" not in _left5r and "retired edited" in _left5r
+              and "dropped   leg 'retired wiring'" in _u5r.stdout
+              and "released  leg 'retired edited'" in _u5r.stdout,
+              f"{_left5r} · " + _u5r.stdout[-1400:] + _u5r.stderr[-600:])
+        check("[dHG-1 AC5] ...and the restamped receipt claims neither, while the live kit's leg stays",
+              not any(n.startswith("retired ") for n, _k in read_owned13(_t5r))
+              and any(k == "demo" for _n, k in read_owned13(_t5r)),
+              str(read_owned13(_t5r)))
+
+        # ---- [dHG-2 S1]. A RETIRED ROW A LIVE ROW SUPERSEDES LEAVES. The receipt gains a
+        # ---- `retired-edited` row at the path an `engine` row already carries, the shape a seed rule's
+        # ---- row leaves when `apply` moves its file to an engine row; `update --write` reaps it, and
+        # ---- the sums sidecar lists the path once.
+        _g2r = build_gov13("dhg2")
+        _t2r = build_target13("dhg2")
+        run_gov13(_g2r, "apply", "--target", str(_t2r))
+        settle(_t2r, "after apply")
+        _rc2r = read_receipt13(_t2r)
+        _live2r = next(f for f in _rc2r["files"] if f.get("role") == "engine" and f.get("sha256"))
+        _rc2r["files"].append(dict(_live2r, role="retired-edited", kit="retired-seed", sha256="0" * 64))
+        (_t2r / ".governance" / "install.json").write_text(
+            json.dumps(_rc2r, indent=2) + NL13, encoding="utf-8", newline="\n")
+        settle(_t2r, "the receipt carries a superseded retired row")
+        write_vintage13(_g2r)
+        _u2r = run_gov13(_g2r, "update", "--target", str(_t2r), "--write")
+        _rows2r = [f for f in read_receipt13(_t2r)["files"] if f.get("path") == _live2r["path"]]
+        _sums2r = (_t2r / ".governance" / "install.sums").read_text(encoding="utf-8")
+        check("[dHG-2 AC1] update --write reaps the retired row a live engine row supersedes",
+              [f.get("role") for f in _rows2r] == ["engine"]
+              and f"reaped    row '{_live2r['path']}'" in _u2r.stdout
+              and _sums2r.count(" " + _live2r["path"]) == 1,
+              f"{[f.get('role') for f in _rows2r]} · " + _u2r.stdout[-1200:] + _u2r.stderr[-400:])
 
         # ---- [dRB-16]. A NARROWER APPLY KEEPS THE CARRIED KIT'S LEG OWNERSHIP TOO.
         # ---- TOOL-dRedressedBar-12 keeps a kit the selection did not name in the receipt's `kits`,
@@ -19789,7 +21936,7 @@ user_skills = "/tmp/gk-fake-skills"
     import concurrent.futures as _cf
     _shim_cases = [(f"[dSafePassage-6] AC3-AC5 plant {_l} --mode {_m} forwards intact and {_m} reports as it should",
                     ["--plant", _l, "--mode", _m], 0, "observation(s) matched")
-                   for _l in ("sh", "js", "py", "module") for _m in ("warn", "journal", "unset", "bogus")]
+                   for _l in ("sh", "js", "py", "module") for _m in ("warn", "journal", "unset", "bogus")]  # census: kept alias-compare homonym: the shim install.on-shim-call mode
     # TOOL-dSafePassage-26 S9: the window plant takes the expected verdict and exits by the one plant
     # contract, 0 on a match; each pair is asserted with its case and against the other verdict.
     _shim_cases += [(f"[dSafePassage-6] AC6 window {_w} with {_n} release(s) {_v} a closed row, "
