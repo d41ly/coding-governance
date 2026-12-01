@@ -895,9 +895,9 @@ default to:
   limit's render.
 - `checklist` and `orientation` are `none` or the tag of an instruction unit; R9 joins each tag to a
   unit the playbook kit's `read_units` reads, and prints one note calling the join unarmed where that
-  kit does not resolve. This kit's `instructions.toml` holds the four gov's entries name:
-  `unit.orient.producer`, `unit.orient.verifier-cold`, `unit.checklist.for-paths` and
-  `unit.checklist.for-diff`.
+  kit does not resolve. This kit's `instructions.toml` holds the units gov's entries name:
+  `unit.orient.producer`, `unit.orient.verifier-cold`, `unit.orient.reader`,
+  `unit.checklist.for-paths` and `unit.checklist.for-diff`.
 - An `experiment` entry carries a `[workflow.experiment]` table, refused on any other: `cases`, a
   tracked file; `variants`, distinct words; `fan`, from 1 to the agent limit; exactly one of
   `scorer`, an `INSTANCES` key of the workflows kit's `replay_scorer.py` (a note where that kit does
@@ -916,15 +916,15 @@ key holds.
 
 | name | driver | harness | roles | stages | enforced-by | trigger | kind | checklist | orientation | merge | twin | of | experiment |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| orient | main-loop | /session-kickoff | gov-orienter | — | manifest-check.sh --card --append | once per session, at kickoff, before the first work-unit is opened | single | none | none | — | — | — | — |
-| reuse | agent | none | gov-reuse-scout | — | none — the scout's trigger is the kickoff opt-in that aScoutedSeam owns | before a new behaviour is designed, when kickoff asks for a scout | single | none | none | — | — | — | — |
+| orient | main-loop | /session-kickoff | gov-orienter | — | manifest-check.sh --card --append | once per session, at kickoff, before the first work-unit is opened | single | none | unit.orient.reader | — | — | — | — |
+| reuse | agent | none | gov-reuse-scout | — | none — the scout's trigger is the kickoff opt-in that aScoutedSeam owns | before a new behaviour is designed, when kickoff asks for a scout | single | none | unit.orient.reader | — | — | — | — |
 | spec-write | workflow | {prefix}/workflows/unattended-build.js | gov-spec-writer, gov-builder, gov-reviewer, gov-skeptic, gov-synthesizer | specWriter → gov-spec-writer, disposal → gov-spec-writer, builder → gov-builder, specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | scratch-guard.js role arm | once per build, after orientation, for every unit whose spec is missing or thin | per-unit | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | spec-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard, on the build harness's Workflow call whose roles carry the audit's review keys | after the spec set is written, where the build or its project declares a spec audit | panel | none | unit.orient.verifier-cold | — | — | — | — |
 | build | workflow | {prefix}/workflows/unattended-unit.js | gov-builder | builder → gov-builder | scratch-guard.js role arm, routed commits name a specced unit | once per unit, in stage order, after its spec is READY | per-unit | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | closing-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | diffFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard | once per build, after the last unit is terminal, over the cumulative diff | panel | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
 | gate-bar | program | bash {prefix}/run-gates/run-gates.sh | gov-tester | — | the pre-push hook | once, after the closing review, at the close or the push boundary | single | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
-| research | agent | none | gov-researcher | — | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | none | — | — | — | — |
-| handoff | program | python {prefix}/roles/handoff.py render | gov-prompt-writer, gov-session | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository | single | none | none | — | — | — | — |
+| research | agent | none | gov-researcher | — | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | unit.orient.reader | — | — | — | — |
+| handoff | program | python {prefix}/roles/handoff.py render | gov-prompt-writer, gov-session | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository | single | none | unit.orient.reader | — | — | — | — |
 | bookkeeping | main-loop | none | — | — | memory hygiene | any time a record, an index or the run state is updated | — | — | — | — | — | — | — |
 | plan | agent | none | gov-planner | — | spawn-guard.js spawn guard | any time a build's plan is drafted, judged or recorded, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | design | agent | none | gov-architect | — | spawn-guard.js spawn guard | any time a build's scope is inventoried or decomposed into units, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |

@@ -52,3 +52,4 @@ TOOL-dQuietDisk-11	1	b305e9c76a790481fe14ca2d0428e69a7a5f723d	widened:2026-11-22
 TOOL-aTetheredBrood-11	1	52e98b9e58f406799cb5d9d18a72b2a56540d33f	widened:2026-11-26-build-TOOL-aTetheredBrood-11-widen-7
 TOOL-aTetheredBrood-12	1	52e98b9e58f406799cb5d9d18a72b2a56540d33f	widened:2026-11-26-build-TOOL-aTetheredBrood-12-widen-8
 TOOL-aTetheredBrood-13	1	52e98b9e58f406799cb5d9d18a72b2a56540d33f	widened:2026-11-26-build-TOOL-aTetheredBrood-13-widen-9
+TOOL-dBoundRoles-111	1	8dac5193d74259821b5ab57cecdba16fa89c147e	widened:2026-12-01-build-TOOL-dBoundRoles-111-widen-59

@@ -88,7 +88,7 @@ harness = "/session-kickoff"
 roles = ["gov-orienter"]
 kind = "single"
 checklist = "none"
-orientation = "none"
+orientation = "unit.orient.reader"
 enforced-by = ["manifest-check.sh --card --append"]
 trigger = "once per session, at kickoff, before the first work-unit is opened"
 
@@ -99,7 +99,7 @@ harness = "none"
 roles = ["gov-reuse-scout"]
 kind = "single"
 checklist = "none"
-orientation = "none"
+orientation = "unit.orient.reader"
 enforced-by = "none — the scout's trigger is the kickoff opt-in that aScoutedSeam owns"
 trigger = "before a new behaviour is designed, when kickoff asks for a scout"
 
@@ -285,7 +285,7 @@ harness = "none"
 roles = ["gov-researcher"]
 kind = "single"
 checklist = "none"
-orientation = "none"
+orientation = "unit.orient.reader"
 enforced-by = ["spawn-guard.js spawn guard"]
 trigger = "any time a design must choose between candidates that no existing seam decides"
 
@@ -296,7 +296,7 @@ harness = "python {prefix}/roles/handoff.py render"
 roles = ["gov-prompt-writer", "gov-session"]
 kind = "single"
 checklist = "none"
-orientation = "none"
+orientation = "unit.orient.reader"
 enforced-by = "none — a session-to-session message is no tool call the spawn guard sees"
 trigger = "any time work passes to another session of this repository"
 

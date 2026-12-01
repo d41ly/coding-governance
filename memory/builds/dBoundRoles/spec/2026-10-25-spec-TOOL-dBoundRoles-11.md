@@ -26,7 +26,6 @@
 | [2026-11-29-build-TOOL-dBoundRoles-11-widen-24.md](../build/2026-11-29-build-TOOL-dBoundRoles-11-widen-24.md) | widen | — |
 | [2026-11-30-build-TOOL-dBoundRoles-11-override-3.md](../build/2026-11-30-build-TOOL-dBoundRoles-11-override-3.md) | override | — |
 | [2026-11-30-build-TOOL-dBoundRoles-11-red-fix-66.md](../build/2026-11-30-build-TOOL-dBoundRoles-11-red-fix-66.md) | red-fix | — |
-| [2026-11-30-build-TOOL-dBoundRoles-11-red-fix-82.md](../build/2026-11-30-build-TOOL-dBoundRoles-11-red-fix-82.md) | red-fix | — |
 | [2026-11-30-build-TOOL-dBoundRoles-11-red-fix-89.md](../build/2026-11-30-build-TOOL-dBoundRoles-11-red-fix-89.md) | red-fix | — |
 | [2026-11-30-build-TOOL-dBoundRoles-11-widen-32.md](../build/2026-11-30-build-TOOL-dBoundRoles-11-widen-32.md) | widen | — |
 | [2026-11-30-build-TOOL-dBoundRoles-11-widen-52.md](../build/2026-11-30-build-TOOL-dBoundRoles-11-widen-52.md) | widen | — |

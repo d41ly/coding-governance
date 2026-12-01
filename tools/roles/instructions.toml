@@ -44,3 +44,14 @@ budget = "line"
 text = "When a diff is judged, run `python {prefix}/memory-tree/gotchas.py --for-diff <range>` over its range."
 help = "A diff judged without its bug-class checklist misses the classes this repository has already paid for once."
 owner = "dBoundRoles"
+
+[[unit]]
+tag = "unit.orient.reader"
+level = 5
+type = "directive"
+scope = ["role.gov-orienter", "role.gov-prompt-writer", "role.gov-researcher", "role.gov-reuse-scout", "role.gov-session"]
+trigger = "When a role acts on a task it was handed and returns to its sender"
+budget = "line"
+text = "MUST act on the handed task alone, re-verify what it is handed against the tree, and return to the sender only what its return names."
+owner = "dBoundRoles"
+help = "A role that acts past the task it was handed, takes a handed fact without the tree, or returns more than its return names changes the work it only serves."
