@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.63` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.64` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -102,8 +102,10 @@ GATE_SELFTESTS=1 bash <prefix>/run-gates/run-gates.sh
 
 A kit-subject leg is a self-test of a KIT'S OWN SOURCE — it stages a break into a copy of a checker
 and asserts the checker still catches it. That job exists when the kit's source changes, and it does
-not exist in a repository that copy-installs the kit and never edits it. Run them once when you
-install or upgrade a kit, and after that only when you edit one.
+not exist in a repository that copy-installs the kit and never edits it. A person runs them when
+installing, upgrading or editing a kit; an agent never starts one on its own. Under Claude Code a slow suite
+refuses without the owner's typed opt-in, `slow suites:` in chat, which gov's help page
+`help/slow-suites.md` documents, and the agent warns that the run is owed.
 
 **`GATE_FULL=1` does NOT unlock them.** It means *ignore every leg guard*, and a kit's own tests are
 not a guard. A green bar without `GATE_SELFTESTS=1` says nothing about the kits — and the runner

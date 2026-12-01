@@ -797,6 +797,12 @@
       "source": "tools/hooks/scratch-guard-subagent.fragment.json"
     },
     {
+      "path": "tools/hooks/scratch-guard-prompt.fragment.json",
+      "kit": "agent-cap",
+      "role": "engine",
+      "source": "tools/hooks/scratch-guard-prompt.fragment.json"
+    },
+    {
       "path": "tools/hooks/format-guard.js",
       "kit": "agent-cap",
       "role": "engine",

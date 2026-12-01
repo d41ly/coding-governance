@@ -12,6 +12,58 @@
 # product, and a suite written against it here is the second adopter after the ported one — which is
 # the only way to find out whether the three verbs fit a subject nobody designed them around.
 set -u
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+check_suite_grant "${0##*/}" "the run-selftests self-test leg"
+unset CLAUDECODE
 # THE FIXTURE KEYS EVERY EVIDENCE ROW ON TAG `t` and the runner short-circuits on GOV_NODE, so an
 # inherited `GOV_NODE=a` turned 46 arms red naming node a (aBatchedArm closing review D12) — the
 # `fixture-inherits-ambient-machine-state` class; sibling suites scrub with `env -u` for the same
@@ -341,11 +393,12 @@ ATTR_BASE=fb07ca25
 # closing-fix ledger carries both counts.
 # MERGED with TOOL-dDerivedDocket-1/-23's floor: base 43, +26 from that build (69), +69 from
 # TOOL-aBatchedArm (112), so 43 + 26 + 69.
-SELFTEST_FLOOR=145
+SELFTEST_FLOOR=148
 # RAISED 138 -> 139 by the dDerivedDocket closing diff review's F5: the signalled --attribute arm.
 # RAISED 139 -> 141 by TOOL-aGraftedHelix-7: the sweep's memory pause at 95 % and at 10 % used.
 # RAISED 141 -> 144 by TOOL-aOrientedCast-12: the three row-shape arms, a hand count, not a run.
 # RAISED 144 -> 145 by TOOL-dQuietDisk-37 S11: the serial row under the runner's owned root, a hand count.
+# RAISED 145 -> 148 by TOOL-aWarnedSuite-2 S13: the three WS2 AC9 opt-in arms, a hand count, not a run.
 
 # The fixture is a MINIMAL repo the runner can root itself in: two suites it can execute, a manifest
 # with one held leg, and a declaration that covers it. Every arm below starts from this green state
@@ -376,6 +429,14 @@ build_repo() {
   # suite's stdout cannot show that -- the serial loop swallows it on a pass and the pool files
   # it. A file it leaves behind can.
   printf '#!/usr/bin/env bash\ntouch ran.marker\necho "PASS (1 assertions)"\nexit 0\n' > ${PFX}suite-mark.sh
+  # ---- TOOL-aWarnedSuite-2's carrier: THIS suite's own inline opt-in block, its call, and a body
+  # ---- that leaves a witness. Extracted from this file, which the parity table holds to the
+  # ---- canonical, so the fixture needs no gov lib dir.
+  { printf '#!/usr/bin/env bash\n'
+    sed -n '/^# >>> check_suite_grant/,/^# <<< check_suite_grant/p' "$HERE/${0##*/}"
+    printf 'check_suite_grant "${0##*/}" "a fixture carrier"\n'
+    printf 'touch optin.marker\necho "PASS (1 assertions)"\nexit 0\n'
+  } > ${PFX}suite-optin.sh
   # ---- TOOL-aBatchedArm-5's fixtures: the red-by-design shape unit 3's rows have (three FAIL
   # ---- lines, the executed-count trailer, exit 1); a suite that dies at once under `set -u` with
   # ---- no FAIL line and no trailer (the fast-red class the FAIL count exists to catch); and a
@@ -846,6 +907,24 @@ arm "a suite that overruns its declared budget reds and NAMES the number it brok
     "OVER BUDGET" \
     "sed -i 's|free one\t60|free one\t1|; s|bash ${PFX}suite-ok.sh|bash ${PFX}suite-slow.sh|' $B" \
     "$R --serial"
+
+# ---------------------------------------------------------------- the owner's opt-in, TOOL-aWarnedSuite-2 S6
+# A carrier row beside a plain one, under CLAUDECODE with no grant: the carrier is asked once at the
+# population, before any mode reads it, so its body never runs, the plain rows still run, and the
+# run exits 77, never 0. With a grant for the carrier both run and the exit is 0. The fixture's
+# session id is id-shaped and its grant file sits in the arm copy's own git dir.
+WS2_ROW="printf 'optin row\t60\tbash ${PFX}suite-optin.sh\tfixture\n' >> $B && git add -A"
+WS2_RUN="CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=ws2fixture $R --serial"
+arm "WS2 AC9 under CLAUDECODE with no grant the carrier row is skipped, its body never runs, the run exits 77" 77 \
+    "skipped — suite-optin.sh · owner opt-in absent" \
+    "$WS2_ROW" "($WS2_RUN; rc=\$?; [ ! -e optin.marker ] || exit 9; exit \$rc)"
+arm "WS2 AC9 the plain rows still run beside the skipped carrier, and the summary counts the skip" 77 \
+    "1 skipped for want of the owner's opt-in" \
+    "$WS2_ROW" "($WS2_RUN; rc=\$?; [ ! -e optin.marker ] || exit 9; exit \$rc)"
+arm "WS2 AC9 with a grant for the carrier every row runs and the exit is 0" 0 \
+    "self-tests GREEN" \
+    "$WS2_ROW && mkdir -p .git/suite-grants && printf '%s\tws2fixture\tsuite-optin.sh\n' \"\$EPOCHSECONDS\" > .git/suite-grants/ws2fixture.tsv" \
+    "($WS2_RUN; rc=\$?; [ -e optin.marker ] || exit 9; exit \$rc)"
 
 # ---------------------------------------------------------------- the state field is READ
 # The run loop used to ignore `$state` entirely, and the emitter used to accept any budget. Together

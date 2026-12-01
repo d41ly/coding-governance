@@ -1,14 +1,14 @@
-<!-- gov:kit memory-tree@2.186 -->
+<!-- gov:kit memory-tree@2.187 -->
 # The build method — how a multi-pass build runs
 
 ## M1 — What this is
 
 Binding for any build of more than one pass, attended or not. The kickoff skill defines a READY unit and the charter a DONE one;
 this is the middle. It is a PROCEDURE — nothing here grades a run, and the merge bar is {{GATE_RUNNER}}.
-**Budget: ≤30720 bytes, ≤400 lines**, a LOCAL constraint and not rule 6's — that rule gives a guide far more, and this file is stricter for its own reason: M7 re-reads it
+**Budget: ≤31744 bytes, ≤400 lines**, a LOCAL constraint and not rule 6's — that rule gives a guide far more, and this file is stricter for its own reason: M7 re-reads it
 WHOLE at every pass boundary and a method too expensive to re-read is skipped exactly when it is needed.
 It rose from ≤20 KB / ≤250 lines when M12 landed, to ≤24 KB / ≤310 on 2026-08-21, the LINE half to
-≤350 on 2026-08-25, and the BYTE half to ≤27648 on 2026-09-05, then both to ≤30720 / ≤400 on 2026-09-22 — all owner calls, because the figure is
+≤350 on 2026-08-25, and the BYTE half to ≤27648 on 2026-09-05, then both to ≤30720 / ≤400 on 2026-09-22, and the BYTE half to ≤31744 on 2026-11-17 — all owner calls, because the figure is
 a stated constraint of a document rather than a measurement of one. The 2026-08-21 raise: two builds
 added rules concurrently and both parents fitted the old cap alone, so nothing was droppable and the
 constraint moved instead of the content. The 2026-08-25 raise cleared a two-line breach; a trim was
@@ -284,7 +284,8 @@ park, not a waiver, and its unit does not close. Left-shift every confirmed find
 
 **Observe the owed arms before the bar.** The main loop sees each `New arm:` arm RED on its staged
 break, GREEN restored, and records both as a seen-red line, HYGIENE's grammar, in a `Pass: none`
-commit; `seen_red.py --build <slug>` reads it back.
+commit; `seen_red.py --build <slug>` reads it back. A slow suite's arm is observed RED by a direct
+check instead, and any slow suite's run is warned owed: only the owner's typed opt-in starts it.
 
 **Landing** — `land-once-done` and `conflicts-reconciled` between them: merge and push
 authorization, the lander, the bypass ban, additive reconciliation of a shared record, and when a

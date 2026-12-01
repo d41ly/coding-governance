@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.141 -->
+<!-- gov:kit unattended@1.142 -->
 [memory/guides/UNATTENDED-PROTOCOL.md · Level 3 · Binding for a run that merges and pushes with no owner turn; yields to levels 0 to 2]
 # Unattended runs — the protocol
 
@@ -478,7 +478,7 @@ In the repo-root `.unattended.conf`. Blank or absent turns the corresponding ass
 | `MEMORY_ROOT` | the memory tree's root, matching the memory-tree kit's conf |
 | `LANDER` | the mandated landing command |
 | `LANDER_MODE` | the landing SHAPE, closed set `primary` / `in-place`; blank reads `primary`, announced. §6 |
-| `SELFTESTS_OWED_PATHS` | path prefixes whose touch in the run's range from its pinned BASE makes the move into `VERIFYING` ANNOUNCE the flagged bar is owed, which the main loop pays by exporting `GATE_FULL=1 GATE_SELFTESTS=1` into its one `--close`. Blank means never, announced |
+| `SELFTESTS_OWED_PATHS` | path prefixes whose touch in the run's range from its pinned BASE makes the move into `VERIFYING` ANNOUNCE the flagged bar is owed, paid only on the owner's typed opt-in, by `GATE_FULL=1 GATE_SELFTESTS=1` into its `--close`. Blank means never, announced |
 | `BYPASS_BAN` | the flag the close path must never emit |
 | `GATE_CMD` · `GATE_WALL` · `GATE_PROFILE_CMD` | the full merge bar, for `gates-green`; the whole-run wall in seconds on it, and the command printing its resolved profile. The last two OPTIONAL |
 | `GATE_BOUND` | the wall-clock bound, in seconds, on `GATE_CMD` and `WIRING_CHECK`. OPTIONAL: absent takes the kit default and says so on stderr; non-numeric or zero is a refusal |

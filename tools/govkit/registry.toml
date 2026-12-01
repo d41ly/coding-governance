@@ -293,6 +293,15 @@ path = "{prefix}/check-spec-tokens.test.sh"
 why = "the red/green self-test for the above, which is itself an exemption. Exemptions are exact-path, so the gate's row does not cover its sibling."
 
 [[exempt]]
+path = "{prefix}/check-slow-suites.py"
+why = """
+derives gov's OWN slow set from gov's OWN leg manifest and self-test declaration, and reads its bound
+from check-spec-tokens.py, itself exempt above. An adopter's suites and their costs are theirs, and the
+blocks it grades travel inside the suites each kit ships, so the checker has nothing to grade there.
+Prescribed for copy nowhere. TOOL-aWarnedSuite-2.
+"""
+
+[[exempt]]
 path = "{prefix}/chain-packet.py"
 why = """
 the front door for gov's OWN chain packets: it runs the packet instrument under the dClosedLoop
@@ -638,6 +647,22 @@ reads = { history = "it dates a token by `git log -1 --pickaxe-regex` (TOOL-aSpa
 chunk = "declarations"
 subject = "repo"
 ceiling = 940
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "slow suites carry the opt-in block"
+why = """
+it runs check-slow-suites.py, a registry exemption that derives gov's OWN slow set from gov's OWN
+manifest and declaration. An adopter receives neither the script nor the leg. TOOL-aWarnedSuite-2.
+"""
+tag = "leg.gov.slow-suites-carry-the-opt-in-block"
+tests = ["feature.run-gates"]
+purpose = "requires every slow suite and runner to carry the owner's opt-in block"
+argv = ["python", "{prefix}/check-slow-suites.py"]
+chunk = "declarations"
+subject = "repo"
+ceiling = 300
+enforces = ["practice.gate"]
 stage = ["step.test"]
 
 [[exempt_leg]]

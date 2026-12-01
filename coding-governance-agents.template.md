@@ -109,6 +109,7 @@
 <!-- /kit:roles -->
 <!-- kit:unattended -->
 - `/unattended` starts, resumes or closes a run that merges and pushes with no owner turn.
+- A slow self-test suite starts under an agent only on the owner's typed `slow suites:` opt-in; without it the agent warns that the run is owed.
 <!-- /kit:unattended -->
 <!-- kit:runlog -->
 - `/runlog` answers what an unattended run did, decided or cost, and why it stopped.

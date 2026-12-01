@@ -147,6 +147,17 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\""
+          }
+        ]
+      }
+    ],
     "SubagentStop": [
       {
         "matcher": "*",

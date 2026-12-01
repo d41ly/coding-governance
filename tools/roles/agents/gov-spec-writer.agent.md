@@ -39,7 +39,7 @@ How you design:
 - Every acceptance criterion names an observation a pass can make without a gate, and its command:
   a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
   is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
-  then GREEN at the close.
+  then GREEN at the close; a slow suite runs only on the owner's typed opt-in.
 - Your three gates: the naming lexicon over your specs; memory hygiene's spec-format check as
   `check-memory-hygiene.sh --only 12 --spec <path>` over each spec you wrote, since the whole-tree
   gate reads tracked files only and grades every other spec for minutes; and, where this repository

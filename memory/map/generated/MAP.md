@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 232 · kits: 20 · git-hooks: 4 · harness-hooks: 16 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 188 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 233 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 188 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -212,6 +212,7 @@ Inventories: gate-legs: 232 · kits: 20 · git-hooks: 4 · harness-hooks: 16 · 
 | `shell hygiene (a quoting hazard)` | gate-lint |
 | `shell hygiene (a stage committed with no staged-diff test)` | gate-lint |
 | `shell-hygiene selftest` | gate-lint |
+| `slow suites carry the opt-in block` | run-gates |
 | `spawn budget (forks per hot entrypoint)` | gate-lint |
 | `spawn-guard self-test` | roles |
 | `spec tokens (a spec's own names resolve)` | spec-tokens |
@@ -297,6 +298,7 @@ Inventories: gate-legs: 232 · kits: 20 · git-hooks: 4 · harness-hooks: 16 · 
 | `StopFailure tools/unattended/stall-recorder.js` | unattended |
 | `SubagentStart tools/hooks/scratch-guard.js` | agent-cap |
 | `SubagentStop tools/roles/return-check.sh` | roles |
+| `UserPromptSubmit tools/hooks/scratch-guard.js` | agent-cap |
 
 ## workflow-scripts
 

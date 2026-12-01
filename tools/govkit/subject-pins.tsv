@@ -212,6 +212,7 @@ shell hygiene (a loop fed by a command substitution)	repo	product
 shell hygiene (a quoting hazard)	repo	product
 shell hygiene (a stage committed with no staged-diff test)	repo	product
 shell-hygiene selftest	kit	selftests
+slow suites carry the opt-in block	repo	declarations
 spawn budget (forks per hot entrypoint)	repo	product
 spawn-guard self-test	kit	selftests
 spec tokens (a spec's own names resolve)	repo	declarations

@@ -205,6 +205,7 @@
       "shell hygiene (a quoting hazard)",
       "shell hygiene (a stage committed with no staged-diff test)",
       "shell-hygiene selftest",
+      "slow suites carry the opt-in block",
       "spawn budget (forks per hot entrypoint)",
       "spawn-guard self-test",
       "spec tokens (a spec's own names resolve)",
@@ -280,7 +281,8 @@
       "Stop tools/unattended/stop-guard.js",
       "StopFailure tools/unattended/stall-recorder.js",
       "SubagentStart tools/hooks/scratch-guard.js",
-      "SubagentStop tools/roles/return-check.sh"
+      "SubagentStop tools/roles/return-check.sh",
+      "UserPromptSubmit tools/hooks/scratch-guard.js"
     ],
     "workflow-scripts": [
       "check-review-join.js",

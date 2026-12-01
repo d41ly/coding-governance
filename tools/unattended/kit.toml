@@ -239,7 +239,9 @@ means = "render-failed-half-stamped"
 # memory/builds/dScriptedRepeat/build/2026-08-23-build-TOOL-dScriptedRepeat-5-bar-cost-measurement.md.
 #
 # THE COMPENSATING CHECK, because an exemption is not coverage (charter [gate]). Work touching
-# `<prefix>/unattended/` is not done until ONE of two verdicts is in the landing report: parity GREEN
+# `<prefix>/unattended/` owes ONE of two verdicts, obtained only on the owner's typed opt-in; without
+# it the landing report names the verdict OWED, with the suites it covers and the phrase to type, and
+# an owed verdict is never read as coverage. The two: parity GREEN
 # from the pooled self-tests, or `--attribute` against the build's BASE reading `verdict clean` —
 # no NEW FAIL, no DEAD PROBE at L and no OVER BUDGET at L — with every suite reporting an INHERITED
 # FAIL or a DEAD PROBE at R named by a filed backlog record:
@@ -271,11 +273,11 @@ means = "render-failed-half-stamped"
 # repository is misconfigured. It is `kit` by that ruling and not by the criterion, for cost: 707 to
 # 3147 s on node a, the longest leg of most bars. So no merge or push bar runs it, here or in any
 # adopter. The price is TOOL-aBoundedCeiling-10: a held leg cannot notice its own drift, and this
-# one sat red on main for weeks in August 2026 (TOOL-aBoundedCeiling-9). It still runs on demand,
-# by either route: `bash {kit}/run-unattended-gates.sh --checks`, or a bar run with GATE_SELFTESTS=1.
-# GATE_SELFTESTS=changed selects it by this kit's shipped sources only, never by the records its
-# `doc_reads` names, so a change that moves only those records leaves it held: run it with the
-# variable at 1, or through `--checks`, after such a change.
+# one sat red on main for weeks in August 2026 (TOOL-aBoundedCeiling-9). It still runs on the
+# owner's typed opt-in, by either route: `bash {kit}/run-unattended-gates.sh --checks`, or a bar run
+# with GATE_SELFTESTS=1. GATE_SELFTESTS=changed selects it by this kit's shipped sources only, never
+# by the records its `doc_reads` names, so a change that moves only those records leaves it held:
+# without that opt-in the landing report names its verdict OWED after such a change.
 [[gate_leg]]
 tag = "leg.unattended.unattended-kit-gate"
 tests = ["feature.unattended"]

@@ -13,6 +13,58 @@
 # this. The fixture home is deliberately a name no machine has, in two spellings, so the 8.3
 # cross-substitution is exercised rather than assumed.
 set -u
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+check_suite_grant "${0##*/}" "the scratch-guard self-test leg"
+unset CLAUDECODE
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # >>> derive_self_rel — canonical copy: kit-rel.sh in gov's lib dir (byte-identical; gated)
 derive_self_rel() {
@@ -3013,6 +3065,62 @@ render_verdict(row.get("role") == "engine" and row.get("to", "").rpartition("/")
 WAITPY
 check_leak_lines "$sglk/wait.out" 16 "TOOL-aTetheredBrood-4 AC8-AC12"
 
+# ---- the slow-suite grant (TOOL-aWarnedSuite-1): the phrase mints what the refusal block admits ----
+# A round trip is the parity check between the writer and the reader: the phrase the canonical block
+# prints, fed to the hook, mints a grant the block admits. The block is extracted from THIS suite's own
+# inline copy (TOOL-aWarnedSuite-2), which the parity table holds to the canonical, so an install with
+# no gov lib dir still runs the arm; a missing copy is a FAIL, never a skip.
+SGG="$TMP/sgg"; SGG_CANON="$HERE/${0##*/}"
+SGG_SID=0a1b2c3d-1111-2222-3333-444455556666; SGG_SID2=9f9f9f9f-0000-0000-0000-000000000002
+git init -q "$SGG" && git -C "$SGG" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+{ echo '#!/usr/bin/env bash'; echo 'set -euo pipefail'
+  sed -n '/^# >>> check_suite_grant/,/^# <<< check_suite_grant/p' "$SGG_CANON" 2>/dev/null
+  echo 'check_suite_grant "${0##*/}" "a fixture"'; echo 'echo BODY-RAN'; } > "$SGG/fxsuite.sh"
+run_grant_hook() { # <session id> <cwd> <prompt> -> the hook's stdout; its exit in sgg_rc
+  local p
+  p=$("$TESTPY" -c 'import json,sys; print(json.dumps({"hook_event_name":"UserPromptSubmit","session_id":sys.argv[1],"cwd":sys.argv[2],"prompt":sys.argv[3]}))' "$1" "$2" "$3")
+  printf '%s' "$p" | env -u CLAUDE_PROJECT_DIR node "$HOOK" 2>/dev/null; sgg_rc=$?
+}
+check_grant_suite() { if [ "$2" = 0 ]; then echo "ok   $1"; pass=$((pass+1)); else echo "FAIL $1"; fail=$((fail+1)); fi; }
+SGG_GF="$SGG/.git/suite-grants/$SGG_SID.tsv"
+sgg_out=$(run_grant_hook "$SGG_SID" "$SGG" $'go\nslow suites: alpha-suite.sh, beta-suite.sh')
+[ "$sgg_rc" = 0 ] && [ -z "$sgg_out" ]; check_grant_suite "SGG AC1 a phrase payload -> exit 0, stdout EMPTY" $?
+IFS=$'\t' read -r _e sgg_s sgg_n 2>/dev/null < "$SGG_GF"
+[ "$(wc -l < "$SGG_GF" 2>/dev/null)" = 1 ] && [ "${sgg_s:-}" = "$SGG_SID" ] && [ "${sgg_n:-}" = "alpha-suite.sh beta-suite.sh" ]
+check_grant_suite "SGG AC1 one grant line: epoch, session id, the names space-joined" $?
+for sgg_case in "no phrase line|$SGG_SID|$SGG|go on" "a path-shaped name|$SGG_SID|$SGG|slow suites: ../x" \
+                "a quoted line|$SGG_SID|$SGG|> slow suites: all" "a ../ session id|../escape|$SGG|slow suites: all" \
+                "a cwd in no repository|$SGG_SID|$TMP|slow suites: all"; do
+  IFS='|' read -r sgg_why sgg_sid sgg_cwd sgg_prompt <<< "$sgg_case"
+  run_grant_hook "$sgg_sid" "$sgg_cwd" "$sgg_prompt" >/dev/null
+  [ "$sgg_rc" = 0 ] && [ "$(wc -l < "$SGG_GF")" = 1 ] && [ "$(ls "$SGG/.git/suite-grants")" = "$SGG_SID.tsv" ] && [ ! -e "$TMP/escape.tsv" ]
+  check_grant_suite "SGG AC2 $sgg_why -> exit 0, no grant line minted" $?
+done
+sgg_out=$(cd "$SGG" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SGG_SID2 bash fxsuite.sh 2>&1); sgg_rc=$?
+[ "$sgg_rc" = 77 ] && [ "${sgg_out%%$'\n'*}" = 'skipped — fxsuite.sh · owner opt-in absent' ] && [ "${sgg_out#*BODY-RAN}" = "$sgg_out" ]
+check_grant_suite "SGG AC5 no grant -> the block refuses with 77 and its skipped line" $?
+sgg_phrase="slow suites:${sgg_out##*slow suites:}"
+run_grant_hook "$SGG_SID2" "$SGG" "$sgg_phrase" >/dev/null
+sgg_out=$(cd "$SGG" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SGG_SID2 bash fxsuite.sh 2>&1); sgg_rc=$?
+[ "$sgg_rc" = 0 ] && [ "$sgg_out" = BODY-RAN ]
+check_grant_suite "SGG AC5 the printed phrase fed to the hook mints a grant the block admits" $?
+git -C "$SGG" worktree add -q -b sgg-wt "$TMP/sgg-wt" 2>/dev/null; cp "$SGG/fxsuite.sh" "$TMP/sgg-wt/" 2>/dev/null
+run_grant_hook "sgtest-wt" "$TMP/sgg-wt" "slow suites: fxsuite.sh" >/dev/null
+sgg_out=$(cd "$TMP/sgg-wt" 2>/dev/null && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=sgtest-wt bash fxsuite.sh 2>&1); sgg_rc=$?
+[ "$sgg_rc" = 0 ] && [ "$sgg_out" = BODY-RAN ] && [ -f "$SGG/.git/suite-grants/sgtest-wt.tsv" ]
+check_grant_suite "SGG AC5 from a linked worktree the grant lands in the common dir and the block admits it" $?
+run_grant_tool() { # <label> <want exit> <tool> <input json> -> refused writes name suite-grants
+  local p e r
+  p=$("$TESTPY" -c 'import json,sys; print(json.dumps({"tool_name":sys.argv[1],"tool_input":json.loads(sys.argv[2]),"cwd":sys.argv[3]}))' "$3" "$4" "$SGG")
+  e=$(printf '%s' "$p" | HOME="$FIX_HOME" USERPROFILE="$FIX_PROFILE" TEMP="$FIX_TEMP" TMP="$FIX_TEMP" env -u CLAUDE_PROJECT_DIR node "$HOOK" 2>&1 >/dev/null); r=$?
+  [ "$r" = "$2" ] && { [ "$2" = 0 ] || [ "${e#*suite-grants}" != "$e" ]; }
+  check_grant_suite "SGG AC9 $1 (exit $r, want $2)" $?
+}
+run_grant_tool "a Bash append to a grant file -> deny naming suite-grants" 2 Bash '{"command":"printf x >> .git/suite-grants/s"}'
+run_grant_tool "a Write under the fixture's suite-grants -> deny naming suite-grants" 2 Write \
+  "$("$TESTPY" -c 'import json,sys; print(json.dumps({"file_path":sys.argv[1]+"/.git/suite-grants/s","content":"x"}))' "$SGG")"
+run_grant_tool "  near-miss: cat of a grant file is a read -> allow" 0 Bash '{"command":"cat .git/suite-grants/s"}'
+
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. An arm stranded
 # past an early exit is invisible to grep and to a reader; only the total moves. Lower it in a
@@ -3093,8 +3201,10 @@ n=$((pass+fail))
 # 713 = 705 + the 8 RECONCILE rows, counted by hand under the same rule.
 # 871 = 713 + the 158 node-driver lines aTetheredBrood added beside them (67 of TOOL-aTetheredBrood-4,
 # 17 of -11, 9 of -12, 63 of -13 and 2 of -13's red fix), counted by hand under the same rule.
+# 884 = 871 + the 13 slow-suite grant rows of TOOL-aWarnedSuite-1 (2 for AC1, 5 for AC2, 3 for AC5
+# and 3 for AC9), counted by hand under the same rule, at aWarnedSuite's reconcile of origin/main.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=871
+FLOOR_ASSERTIONS=884
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

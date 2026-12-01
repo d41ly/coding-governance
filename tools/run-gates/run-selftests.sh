@@ -308,8 +308,13 @@ print_usage() {
               and NEVER on an inherited one. A DEAD PROBE at R alone never exits 1
               and gives S(R) no members, so every L failure over it reads NEW — the
               safe direction. The summary ends in `verdict clean` or `verdict red`,
-              which always agrees with the exit status; read the token, never the
-              NEW count alone.
+              or `verdict skipped` with exit 77 when a row was refused for want of
+              the owner's opt-in and nothing was red, which always agrees with the
+              exit status; read the token, never the NEW count alone.
+  OPT-IN      under an agent (CLAUDECODE set) a row whose script carries the
+              opt-in block runs only on the owner's grant; a refused row is
+              skipped in every mode, its two lines printed, and a run with a
+              skipped row and no red exits 77. help/slow-suites.md.
               COST: a cache miss runs the suite TWICE. The R-side set is cached per
               (R, suite, suite blob at R) under <git-common-dir>/selftest-baseline/
               and written only after an R run that COMPLETED, so a killed run can
@@ -1395,6 +1400,95 @@ if [ "$NROWS" -eq 0 ]; then
   exit 2
 fi
 
+# ---- THE OWNER'S OPT-IN, ASKED AT THE POPULATION (TOOL-aWarnedSuite-2 S6) -------------------------
+# Under an agent (`CLAUDECODE` set) each row whose script carries the opt-in block is asked ONCE, here,
+# after the liveness refusal and before any mode reads the population. A refused row is DROPPED from
+# it, so no mode runs either side of it: `--attribute` joins R's rows to L's, and R's copy of a suite
+# can predate its block and would run. The call is a subshell because the block exits 77 to refuse,
+# and its two lines print as they stand. The admitted population then runs with CLAUDECODE cleared,
+# so every suite it starts is an admitted launch and runs what it nests. With CLAUDECODE unset
+# nothing here runs. A run with a skipped row and no red exits 77, never 0. help/slow-suites.md.
+# The block, INLINED byte-identically from the canonical copy named on its marker line and gated by
+# the resolve-python self-test.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+OPTIN_K=0; OPTIN_NOTE=""
+if [ -n "${CLAUDECODE:-}" ]; then
+  awk -F'\t' '{ n = split($4, w, " "); for (j = 1; j <= n; j++) if (w[j] ~ /\//) { print w[j]; break } }' \
+    "$POP_FILE" | sort -u > "$RS_SCRATCH/optin-scripts"
+  mapfile -t _oi_sc < "$RS_SCRATCH/optin-scripts"
+  : > "$RS_SCRATCH/optin-carriers"; : > "$RS_SCRATCH/optin-refused"
+  [ "${#_oi_sc[@]}" -eq 0 ] || git grep -l -E '^# >>> (check_suite_grant|suite_grant_py) ' -- "${_oi_sc[@]}" \
+    > "$RS_SCRATCH/optin-carriers" 2>/dev/null
+  while IFS= read -r _oi_c; do
+    [ -n "$_oi_c" ] || continue
+    _oi_names=$(awk -F'\t' -v s="$_oi_c" '{ n = split($4, w, " "); for (j = 1; j <= n; j++) if (w[j] ~ /\//) {
+      if (w[j] == s) out = out (out == "" ? "" : ", ") $2; break } } END { print out }' "$POP_FILE")
+    ( check_suite_grant "${_oi_c##*/}" "the rows $_oi_names" ) || printf '%s\n' "$_oi_c" >> "$RS_SCRATCH/optin-refused"
+  done < "$RS_SCRATCH/optin-carriers"
+  if [ -s "$RS_SCRATCH/optin-refused" ]; then
+    awk -F'\t' 'NR == FNR { r[$0] = 1; next } { s = ""; n = split($4, w, " ")
+      for (j = 1; j <= n; j++) if (w[j] ~ /\//) { s = w[j]; break } } !(s in r)' \
+      "$RS_SCRATCH/optin-refused" "$POP_FILE" > "$RS_SCRATCH/population-admitted"
+    POP_FILE="$RS_SCRATCH/population-admitted"
+    POP=""; IFS= read -r -d '' POP < "$POP_FILE" || :; POP=${POP%$'\n'}
+    _oi_n=$(grep -c . "$POP_FILE" || true)
+    OPTIN_K=$((NROWS - _oi_n)); NROWS=$_oi_n
+    OPTIN_NOTE=" · $OPTIN_K skipped for want of the owner's opt-in"
+    if [ "$NROWS" -eq 0 ]; then
+      echo "run-selftests: every one of the $OPTIN_K selected row(s) lacks the owner's opt-in, so nothing ran"
+      [ -z "$ATTRIBUTE" ] || echo "attributed 0 of 0 suite(s) against $ATTRIBUTE$OPTIN_NOTE · verdict skipped"
+      exit 77
+    fi
+  fi
+  unset CLAUDECODE
+fi
+
 # ---- --sweep: the population through a bounded OUTER pool. TOOL-aPooledSweep-1 -----------------
 # ---- It answers "did every suite run to its own end and match its calibrated baseline" — PARITY,
 # ---- TOOL-aBatchedArm-5 S4 — and NOTHING about cost. The serial loop below is the only mode that
@@ -2072,7 +2166,8 @@ PY
       echo "run-selftests: the readings could NOT be written to $EVIDENCE, so this calibrate took nothing"
     fi
     if [ "$st" -eq 0 ]; then
-      echo "calibrated $calibrated row(s), $cal_red red, graded none"
+      echo "calibrated $calibrated row(s), $cal_red red, graded none$OPTIN_NOTE"
+      [ "$OPTIN_K" = 0 ] || st=77
     else
       # THE RED SUMMARY NAMES ITS ACTUAL CAUSE. An unsound run has written nothing at all; only a
       # sound one is red for the rows that took no reading.
@@ -2094,7 +2189,8 @@ PY
   echo "run-selftests: for a cost verdict, run the serial mode: bash $SELF --serial"
   counts="killed $killed · walled ${walled_n:-0} · unrun ${unrun_n:-0} · unstarted $unstarted · mismatched $mismatched"
   if [ "$st" -eq 0 ]; then
-    echo "sweep GREEN — $ran suite(s) ran concurrently, every one to its own end and matching its baseline; $counts; NO cost verdict was issued for any of them"
+    echo "sweep GREEN — $ran suite(s) ran concurrently, every one to its own end and matching its baseline; $counts; NO cost verdict was issued for any of them$OPTIN_NOTE"
+    [ "$OPTIN_K" = 0 ] || st=77
   else
     echo "sweep RED — $ran suite(s) ran concurrently; $counts; NO cost verdict was issued"
     # A POOLED RED IS A PARITY RED, and the summary says what each word means and what resolves it.
@@ -2389,8 +2485,10 @@ if [ -n "$ATTRIBUTE" ]; then
   # the verdict TOKEN and never the NEW count alone.
   a_verdict=clean; a_rc=0
   if [ "$a_new" -gt 0 ] || [ "$a_deadl" -gt 0 ] || [ "$a_over" -gt 0 ]; then a_verdict=red; a_rc=1; fi
-  printf 'attributed %s of %s suite(s) against %s · NEW %s · INHERITED %s · FIXED %s · DEAD L %s · DEAD R %s · OVER %s · verdict %s\n' \
-    "$a_n" "$a_m" "$R8" "$a_new" "$a_inh" "$a_fix" "$a_deadl" "$a_deadr" "$a_over" "$a_verdict"
+  # A ROW REFUSED FOR WANT OF THE OWNER'S OPT-IN never reads `verdict clean` (TOOL-aWarnedSuite-2 S6).
+  if [ "$a_rc" = 0 ] && [ "$OPTIN_K" -gt 0 ]; then a_verdict=skipped; a_rc=77; fi
+  printf 'attributed %s of %s suite(s) against %s · NEW %s · INHERITED %s · FIXED %s · DEAD L %s · DEAD R %s · OVER %s%s · verdict %s\n' \
+    "$a_n" "$a_m" "$R8" "$a_new" "$a_inh" "$a_fix" "$a_deadl" "$a_deadr" "$a_over" "$OPTIN_NOTE" "$a_verdict"
   exit "$a_rc"
 fi
 
@@ -2428,11 +2526,14 @@ while IFS=$'\t' read -r state name budget argv; do
 done < "$POP_FILE"
 
 echo "----"
-if [ "$st" -eq 0 ]; then
+if [ "$st" -eq 0 ] && [ "$OPTIN_K" -gt 0 ]; then
+  echo "self-tests SKIPPED — $ran ran on demand$OPTIN_NOTE"
+  st=77
+elif [ "$st" -eq 0 ]; then
   echo "self-tests GREEN — $ran ran on demand; none of them runs on the merge bar"
 elif [ "$over" -gt 0 ]; then
-  echo "self-tests RED — $ran ran on demand, $over over budget"
+  echo "self-tests RED — $ran ran on demand, $over over budget$OPTIN_NOTE"
 else
-  echo "self-tests RED — $ran ran on demand"
+  echo "self-tests RED — $ran ran on demand$OPTIN_NOTE"
 fi
 exit "$st"

@@ -215,9 +215,9 @@ had removed the fallback the break relied on, and the `-18` sweep sitting past t
 scratch it swept — grading 2 orders of the suite's 9 and, once moved, flagging a fixture the
 `-14` arm requires.
 
-**The check:** a unit that changes a contract another suite's fixture copies runs
-`GATE_SELFTESTS=1` over the kits whose fixtures FEED the changed surface, not only the kit it
-edited; and where the fixture can be replaced by a read of the product — the runlog scaffold can be
+**The check:** a unit that changes a contract another suite's fixture copies warns that the
+flagged bar over the kits whose fixtures FEED the changed surface is owed, not only over the kit it
+edited, and it runs `GATE_SELFTESTS=1` there only on the owner's typed opt-in; and where the fixture can be replaced by a read of the product — the runlog scaffold can be
 captured from the driver rather than retyped — it is.
 
 ## The roster form — a hand-kept Status column beside the generated one

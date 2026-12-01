@@ -2385,6 +2385,27 @@
     ]
   },
   {
+    "name": "slow suites carry the opt-in block",
+    "tag": "leg.gov.slow-suites-carry-the-opt-in-block",
+    "tests": [
+      "feature.run-gates"
+    ],
+    "purpose": "requires every slow suite and runner to carry the owner's opt-in block",
+    "argv": [
+      "python",
+      "{prefix}/check-slow-suites.py"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 300,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "spec tokens (the pass's own spec)",
     "pass_leg": true,
     "tag": "leg.gov.spec-tokens-the-pass-s-own-spec",

@@ -98,7 +98,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.141 # gov:kit unattended@1.141 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.142 # gov:kit unattended@1.142 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -14915,11 +14915,12 @@ for line in lines:
 }
 
 # S3 - THE SELF-TEST TERM IS DERIVED, AND WHAT THE DERIVATION PRODUCES IS AN ANNOUNCEMENT, READ AT
-# VERIFYING. TOOL-dDerivedDocket-70, OWNER RULING (2026-09-30): when the run's range touches a
-# declared self-test surface, the MAIN LOOP pays the flagged bar by exporting the flag into its one
-# `--close`, whose bar inherits it; an unattended main loop counts as the ON DEMAND use the charter's
-# merge-bar fence sanctions (owner, 2026-08-27); and no line of this driver sets the flag, adds it or
-# removes it. So the notice is read where that decision is MADE, on the move into VERIFYING and on a
+# VERIFYING. TOOL-aWarnedSuite-3, OWNER RULING (2026-11-17), superseding TOOL-dDerivedDocket-70:
+# when the run's range touches a declared self-test surface, the MAIN LOOP warns that the flagged bar
+# is owed, and pays it by exporting the flag into its one `--close`, whose bar inherits it, only on
+# the owner's typed opt-in (`slow suites:` in chat); without it the close runs the plain bar and the
+# wrap-up names the bar OWED. An unattended main loop is not that opt-in, and no line of this driver
+# sets the flag, adds it or removes it. So the notice is read where that decision is MADE, on the move into VERIFYING and on a
 # resume or take-over that finds the record there (TOOL-dAlignedCarrier-6), and never inside the
 # verb that runs the bar: printed there, it arrived after VERIFYING was over and the one close had
 # already run without it. What the derivation buys is that nobody has to REMEMBER the run is owed.
@@ -14978,7 +14979,7 @@ print_selftests_owed() { # run-state file -> announces when the run's range owes
     case " $_hit " in *" $_q "*) ;; *) _hit="$_hit $_q" ;; esac
   done < <(printf '%s\n' "$_touched")
   [ -n "$_hit" ] || return 0
-  echo "unattended: the run's range ${_b:0:8}..HEAD touches a declared self-test surface (${_hit# }), so the kit Definition of Done owes the flagged bar: export GATE_FULL=1 GATE_SELFTESTS=1 into this run's one --close, whose bar inherits both; this driver never sets GATE_SELFTESTS"
+  echo "unattended: the run's range ${_b:0:8}..HEAD touches a declared self-test surface (${_hit# }), so the kit Definition of Done owes the flagged bar: export GATE_FULL=1 GATE_SELFTESTS=1 into this run's one --close, whose bar inherits both, only on the owner's typed opt-in (slow suites: all); without it, warn the owner it is owed and close with the plain bar; this driver never sets GATE_SELFTESTS"
 }
 
 # S4 - THE CARRY CHECK, ASKED BEFORE ANY WRITE. A landing that would publish another build's

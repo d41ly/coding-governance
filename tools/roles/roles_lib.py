@@ -39,7 +39,7 @@ import pathlib
 import re
 import tomllib
 
-KIT_ROLES_VERSION = "1.27"
+KIT_ROLES_VERSION = "1.28"
 
 #: The closed `reads` vocabulary, one literal: each family and its field names. A key is
 #: `<family>:<field>`, its tag `field.<family>.<field>` (TOOL-dBoundRoles-14), either spelling legal in a

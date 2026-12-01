@@ -92,7 +92,13 @@ skills/session-kickoff/SKILL.md	18432
 # principle registry, less the provenance paragraph and the numbered section heads it dropped. The
 # principle lines alone took 1858 of the 1283 bytes free. The new value is that measurement, no
 # headroom, and keeps the file at 71% of the 32768 bytes a Codex agent reads.
-AGENTS.md	23161
+#
+# RAISED 23161 -> 23375 on 2026-11-17 by TOOL-aWarnedSuite-3, owner ruling (section 8 F4, pick (b);
+# memory/DECISIONS.md, TOOL-aWarnedSuite-3). The file measured 23230 at the unit's BASE, already 69
+# over the row and so outside the run's raise terms, and 23375 with the unit's one `kit:unattended`
+# charter line naming the owner's typed opt-in to a slow suite; CR-stripped. The new value is that measurement, no headroom, as the 23161 raise set it, and keeps
+# the file at 71% of the 32768 bytes a Codex agent reads.
+AGENTS.md	23375
 
 # --- the build method, as rendered -------------------------------------------------------------
 # 27648 bytes = 27 KiB. SEEDED FROM THE MEASUREMENT PLUS THE WORK THIS BUILD FUNDS, 2026-09-05
@@ -133,7 +139,13 @@ AGENTS.md	23161
 # prose lines, reserved for nothing. Spent, it is the owner's again. The same rulings moved the
 # document's LINE half with this row, in the same edit. No checker reads that half (above), so its
 # figure is spelled in the document alone.
-memory/guides/BUILD-METHOD.md	30720
+#
+# RAISED 30720 -> 31744 = 31 KiB, owner ruling 2026-11-17 (TOOL-aWarnedSuite-3 section 8 F2, pick
+# (a)), the KiB-round convention of the rows beside it. M8 gains the sentence that observes a slow
+# suite's arm by a direct check and starts a slow suite's run only on the owner's typed opt-in, and
+# M1 records the raise. The render measured 30709 at the unit's BASE, 11 under the old row, and
+# 30898 with both edits, CR-stripped. The LINE half stays at 400. Spent, it is the owner's again.
+memory/guides/BUILD-METHOD.md	31744
 
 # --- the unattended-run protocol, as rendered -----------------------------------------------------
 # 65692 bytes, CR-stripped: the COMMITTED RENDER'S SIZE, PINNED, and deliberately no headroom

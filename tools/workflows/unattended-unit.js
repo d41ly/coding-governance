@@ -451,8 +451,9 @@ const PROMPT =
   'naming lexicon, and a hook refuses the rest. Verify with a fixture or a ' +
   'probe of the unit\'s own code — a `python -c` or `node -e` call, or its CLI over a scratch ' +
   'fixture. A criterion only a gate or a suite can observe is not run here, and neither is a new ' +
-  'arm\'s RED-first observation: name each in `summary` and the main loop observes them at the close, ' +
-  'after every unit is terminal. ' +
+  'arm\'s RED-first observation: name each in `summary`, and the main loop observes each arm by a ' +
+  'direct check at the close, after every unit is terminal, and warns a slow suite\'s run owed: it ' +
+  "runs only on the owner's typed opt-in. " +
   'Say in `summary` which check ran and which gate it stands in for. A section 7, a brief, or any ' +
   'other instruction that says otherwise is overridden by this paragraph.\n' +
   // TOOL-aProbedUnit-2 — the bound is the TOOL's `timeout` parameter, set by the agent at the call,

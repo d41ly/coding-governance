@@ -5,6 +5,8 @@
 # HOST: every failed leg timed out twice, the second time alone, while one spawn cost more than GATE_HOST_RATIO
 # times this clone's floor. First match wins: 2 REFUSED, 1 RED, 4 HOST, 3 TREE MOVED, 0 GREEN, and exit 0 needs
 # a reported leg line AND a written verdict file (TOOL-dDerivedDocket-26).
+# 77: the held tier was asked for under an agent and a held leg lacked the owner's opt-in, with no leg
+# red; its verdict file says REFUSED and no full-green stamp is written (TOOL-aWarnedSuite-2 S7).
 # A STALE GENERATED OUTPUT IS REFUSED before the queue, exit 2 (TOOL-aPrimedIndex-3): every output a kit
 # descriptor stages is proved fresh by `regen.py --check` and none is regenerated here. GATE_REGEN_CHECK=0
 # skips it; a guard-scoped leg may then let a stale output through, so the push bar scrubs that knob.
@@ -41,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.63   # gov:kit run-gates@1.63
+KIT_RUN_GATES_VERSION=1.64   # gov:kit run-gates@1.64
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -424,7 +426,7 @@ except LookupError as e:
   SLUG_CLASS=$SLUG_LEGACY_ERE
   return 0
 }
-fails=0; n=0; skips=0; ondemands=0; HELD_KIT=0; HELD_QUARANTINE=0; HELD_LEVEL=0; HELD_KEYS=""
+fails=0; n=0; skips=0; ondemands=0; optins=0; HELD_KIT=0; HELD_QUARANTINE=0; HELD_LEVEL=0; HELD_KEYS=""
 HELD_N=0; HELD_RAN=0; HELD_RAN_FAIL=0
 
 # The leg manifest, overridable so a fixture can drive this runner without re-running the real bar.
@@ -3529,6 +3531,93 @@ fi
 # profile line, which is where an operator already reads this run's knobs. The DECLARATION
 # requirement over gov's own corpus is S9, in run-gates.gov.test.sh, which is the suite allowed to
 # hold a claim about this repository.
+# THE OWNER'S OPT-IN, ASKED IN THE HOLD PASS (TOOL-aWarnedSuite-2 S7). Under an agent (`CLAUDECODE`
+# set) with the held tier asked for, each held leg whose script carries the opt-in block is asked ONCE
+# per distinct script, here, before anything dispatches: one `git grep` over the held legs' scripts,
+# then one subshell call per carrier, because the block exits 77 to refuse. A refused leg takes the rc
+# word `optin` and `report_one` prints it as a `skip`, so it counts in `skips` and the full-green stamp
+# is withheld; its kept lines say what the owner types. The pass then clears CLAUDECODE, so every leg
+# it launches is an admitted one. With either variable empty nothing here runs. help/slow-suites.md.
+# The block, INLINED byte-identically from the canonical copy named on its marker line and gated by
+# the resolve-python self-test.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+# derive_leg_script <leg index> -> LEG_SCRIPT: the first word of the leg's argv carrying a `/`, the
+# script a carrier's marker sits in, or empty. Builtins only.
+derive_leg_script() {
+  local _dls_av _dls_w
+  LEG_SCRIPT=""
+  IFS=$'\x1f' read -ra _dls_av <<<"${argvs[$1]}"
+  for _dls_w in "${_dls_av[@]}"; do
+    case "$_dls_w" in */*) LEG_SCRIPT=$_dls_w; return 0 ;; esac
+  done
+}
+declare -A OPTIN_REFUSED=()
+if [ -n "${GATE_SELFTESTS:-}" ] && [ -n "${CLAUDECODE:-}" ]; then
+  _oi_sc=(); declare -A _oi_names=()
+  for ((i=0; i<total; i++)); do
+    [ -n "${names[$i]}" ] || continue
+    { [ "${subjects[$i]}" = kit ] || [ "${chunks[$i]}" = selftests ]; } || continue
+    derive_leg_script "$i"; [ -n "$LEG_SCRIPT" ] || continue
+    _oi_sc+=("$LEG_SCRIPT"); _oi_names[$LEG_SCRIPT]="${_oi_names[$LEG_SCRIPT]:+${_oi_names[$LEG_SCRIPT]}, }${names[$i]}"
+  done
+  : > "$WORK/optin-carriers"
+  [ "${#_oi_sc[@]}" -eq 0 ] || git grep -l -E '^# >>> (check_suite_grant|suite_grant_py) ' -- "${_oi_sc[@]}" \
+    > "$WORK/optin-carriers" 2>/dev/null
+  _oi_k=0
+  while IFS= read -r _oi_c; do
+    [ -n "$_oi_c" ] || continue
+    _oi_k=$((_oi_k + 1))
+    ( check_suite_grant "${_oi_c##*/}" "the held leg(s) ${_oi_names[$_oi_c]:-of this bar}" ) > "$WORK/optin-$_oi_k.out" 2>&1 \
+      || OPTIN_REFUSED[$_oi_c]="$WORK/optin-$_oi_k.out"
+  done < "$WORK/optin-carriers"
+  unset _oi_sc _oi_names _oi_k _oi_c
+fi
 # Guard evaluation runs SERIALLY and up front, and deciding before dispatch keeps the skip verdict
 # independent of scheduling. A leg whose every guard is plain is sliced out of the bar's one moved list
 # after the loop, by the dirt rule above, and an empty slice skips it (TOOL-dQuietDisk-5 S2). A leg with
@@ -3571,6 +3660,14 @@ for ((i=0; i<total; i++)); do
      || [ "$HOLD_SRC" = quarantine ] || [ "$HOLD_SRC" = level ]; then
     printf 'ondemand' > "$WORK/$i.rc"; continue
   fi
+  # A HELD LEG THE OWNER'S OPT-IN REFUSED (TOOL-aWarnedSuite-2 S7), asked once above: rc word `optin`.
+  if [ "${#OPTIN_REFUSED[@]}" -gt 0 ] && { [ "${subjects[$i]}" = kit ] || [ "${chunks[$i]}" = selftests ]; }; then
+    derive_leg_script "$i"
+    if [ -n "$LEG_SCRIPT" ] && [ -n "${OPTIN_REFUSED[$LEG_SCRIPT]+x}" ]; then
+      cp "${OPTIN_REFUSED[$LEG_SCRIPT]}" "$WORK/$i.optin" 2>/dev/null
+      printf 'optin' > "$WORK/$i.rc"; continue
+    fi
+  fi
   # THE DOCS MODE DECIDES A DECLARING LEG BY ITS DOC READS ALONE. Its guard is a statement about
   # every path it reads, code included, and on a doc-only push no code path moved, so the narrower
   # declaration is the one that answers. A leg that declares nothing falls through to its guard, or
@@ -3599,6 +3696,10 @@ if [ -s "$WORK/moved.guards" ]; then
   fi
   unset _mg
 fi
+# The hold pass asked the owner's opt-in of every carrier it would launch, so what runs from here on
+# is an admitted launch and runs what it nests (TOOL-aWarnedSuite-2 S5). Only under the held tier:
+# the plain bar's legs keep the caller's environment.
+[ -z "${GATE_SELFTESTS:-}" ] || unset CLAUDECODE
 
 # UNBOUNDED LEGS ARE REPORTED, NEVER REFUSED, and counted over the legs that will actually RUN.
 # The runner cannot tell a leg somebody forgot from an adopter leg the deployer has no business
@@ -4537,6 +4638,17 @@ report_one() { # leg index — emits exactly the line the serial bar has always 
     # THE FOURTH VERB, padded to the same column as the other three and following the two-space tail
     # contract: a reader splits the remainder on a double space and gets the bare leg name back.
     reuses=$((reuses+1)); c_reuse=$((c_reuse+1)); printf 'GATE reuse %s  (proven green, inputs unchanged)\n' "${names[$i]}"
+  elif [ "$rc" = optin ] || [ "$rc" = 77 ]; then
+    # THE OWNER'S OPT-IN WAS ABSENT (TOOL-aWarnedSuite-2 S7): refused in the hold pass, or a leg that
+    # exited 77, the block's status. A `skip`, so `VERDICT` and every reader of it stay unchanged, and
+    # counted in `skips`, which withholds the full-green stamp; `optins` turns the run's exit into 77.
+    skips=$((skips+1)); optins=$((optins+1)); c_skip=$((c_skip+1))
+    derive_leg_script "$i"
+    printf 'GATE skip  %s  (skipped — owner opt-in absent: %s)\n' "${names[$i]}" "${LEG_SCRIPT:-?}"
+    local kept="" _kl kf="$WORK/$i.out"
+    [ "$rc" = optin ] && kf="$WORK/$i.optin"
+    while IFS= read -r _kl; do case "$_kl" in *"slow suites: "*) kept=$_kl; break ;; esac; done < "$kf" 2>/dev/null
+    [ -z "$kept" ] || printf '    %s\n' "${kept#  }"
   elif [ "$rc" = 0 ]; then c_ran=$((c_ran+1)); printf 'GATE ok    %s%s\n' "${names[$i]}" "$rtail"
   else c_ran=$((c_ran+1))
        local fired=0 secs=""
@@ -5694,7 +5806,7 @@ if [ -n "$REUSE_CACHE" ]; then
         [ "${#_key}" -ge 3 ] && rm -f "$REUSE_CACHE/${_key:0:2}/$_key" 2>/dev/null
       fi
     else
-      case "$_rc" in ''|0|ondemand|skip|docskip|reuse) continue ;; esac
+      case "$_rc" in ''|0|ondemand|skip|docskip|reuse|optin) continue ;; esac
       _key=${INPUT_KEYS[$i]:--}
       [ "$_key" != - ] && [ "${#_key}" -ge 3 ] || continue
       _st=""; { IFS=$'\t' read -r _st _ < "$REUSE_CACHE/${_key:0:2}/$_key"; } 2>/dev/null
@@ -6067,7 +6179,7 @@ if [ -n "${GATE_SELFTESTS:-}" ] && [ -n "$HELD_DIR" ] && [ -n "$RG_HEAD" ]; then
     derive_hold_source "$i"; [ "$HOLD_SRC" = kit ] || continue
     [ -n "${heldkeys[$i]}" ] || continue
     _hrc=""; { IFS= read -r _hrc < "$WORK/$i.rc"; } 2>/dev/null
-    case "$_hrc" in ondemand|skip|docskip|reuse) continue ;; esac
+    case "$_hrc" in ondemand|skip|docskip|reuse|optin) continue ;; esac
     _hfile="$HELD_DIR/${heldkeys[$i]}"
     if [ "$_hrc" = 0 ]; then
       [ "$TREE_CLEAN" = yes ] && [ "$tree_moved" = no ] || continue
@@ -6098,7 +6210,7 @@ if [ -n "$REUSE_CACHE" ] && [ -n "$RG_HEAD" ]; then
   for ((i=0; i<total; i++)); do
     [ -z "${names[$i]}" ] && continue
     _crc=""; { IFS= read -r _crc < "$WORK/$i.rc"; } 2>/dev/null
-    case "$_crc" in ''|ondemand|skip|docskip|reuse) continue ;; esac
+    case "$_crc" in ''|ondemand|skip|docskip|reuse|optin) continue ;; esac
     [ "$_crc" = 0 ] && [ "$TREE_CLEAN" = yes ] && [ "$tree_moved" = no ] || continue
     _ck=${INPUT_KEYS[$i]:--}
     [ "$_ck" != - ] && [ "${#_ck}" -ge 3 ] || continue
@@ -6172,6 +6284,12 @@ gate_verdict=GREEN; [ "$fails" = 0 ] || gate_verdict=RED
 # manifest is the reachable case -- has graded nothing, and exit 0 over it is the zero-verdict pass
 # the push boundary cannot tell from a real one. It is REFUSED, and that outranks everything below.
 [ "$gate_verdict" = GREEN ] && [ "$n" = 0 ] && gate_verdict=REFUSED
+# A HELD TIER THE OWNER'S OPT-IN CUT SHORT IS NO GREEN (TOOL-aWarnedSuite-2 S7). The push hook and the
+# driver write `gate-bar-green` on exit 0 with `selftests` taken from the caller's GATE_SELFTESTS, so
+# a run that skipped a held leg for want of the opt-in and exited 0 would be recorded as the whole
+# held tier. It records REFUSED and exits 77; a red outranks it and exits 1 as before.
+OPTIN_CUT=0
+[ "$gate_verdict" = GREEN ] && [ "$optins" -gt 0 ] && { gate_verdict=REFUSED; OPTIN_CUT=1; }
 # A MOVED TREE OUTRANKS GREEN AND NOTHING ELSE (TOOL-dDerivedDocket-25 S5). A bar whose tree changed
 # under it graded a tree that no longer exists — it may have graded a mixture — so exit 0 over it
 # asserted something nobody observed, and until this line that is exactly what the runner did: the
@@ -6539,7 +6657,12 @@ movenote=""; [ "$tree_moved" = yes ] && movenote=" (the tree moved while the bar
 hostnote=""; [ "${HOST_N:-0}" -gt 0 ] && hostnote=" ($HOST_N HOST: $HOST_LEGS)"
 host_x="?"; [ -n "$HOST_R10" ] && host_x="$((HOST_R10 / 10)).$((HOST_R10 % 10))"
 HOST_LINE="gates HOST — $HOST_N leg(s) timed out twice while a spawn cost ${host_x}x this clone's floor; the verdict is about the host, not the subject$movenote"
-if [ "$gate_verdict" = REFUSED ]; then
+if [ "$OPTIN_CUT" = 1 ]; then
+  OPTIN_LINE="run-gates: $optins held leg(s) were skipped for want of the owner's opt-in, so this run is not the held tier GATE_SELFTESTS asked for"
+  [ -n "$sfile" ] && { printf '%s\n' "$PROF_LINE"; printf '%s\n' "$QUEUE_SUMMARY"; printf '%b' "${CHUNK_ROLLUP:-}"; printf '%s\n' "$OPTIN_LINE"; printf 'gates REFUSED — %s/%s legs passed%s\n' "$ran" "$ran" "$skipnote"; } >"$sfile" 2>/dev/null || true
+  echo "$OPTIN_LINE"
+  echo "gates REFUSED — $ran/$ran legs passed$skipnote"; exit 77
+elif [ "$gate_verdict" = REFUSED ]; then
   # EXIT 2, THE NO-LEG-LINE HALF OF S6 (TOOL-dDerivedDocket-26). Its verdict file already says REFUSED,
   # and the summary file says it too, so the previous run's `gates GREEN` does not stand there.
   [ -n "$sfile" ] && { printf '%s\n' "$PROF_LINE"; printf '%s\n' "$QUEUE_SUMMARY"; printf 'gates REFUSED — no leg line was reported, so this run has no verdict to give\n'; } >"$sfile" 2>/dev/null || true

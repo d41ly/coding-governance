@@ -10,6 +10,58 @@
 #      `*.sh`, and the population is derived by scanning, not by listing.
 #   bash <prefix>/lib/resolve-python.test.sh    # "PASS (…)" + exit 0 = good
 set -u
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+check_suite_grant "${0##*/}" "the python resolver (behaviour + inline parity + idiom ban) leg"
+unset CLAUDECODE
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # >>> derive_self_rel — canonical copy: kit-rel.sh in gov's lib dir (byte-identical; gated)
 derive_self_rel() {
@@ -460,6 +512,8 @@ remove_tree_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
 owned_work_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
 owned_tempdir_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
 owned_work_sh|$ROOT/$KIT_REL/owned-scratch.sh|$KIT_REL/owned-scratch
+check_suite_grant|$ROOT/$KIT_REL/suite-grant.sh|$KIT_REL/suite-grant
+suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 "
 # CRs are dropped before the compare: a Python copy may sit CRLF in a Windows working copy while git
 # stores it LF, and the parity asked is of the block, not of a checkout's line endings.
@@ -571,6 +625,10 @@ owned_work_sh|$ROOT/$KIT_REL/owned-scratch.sh|$KIT_REL/owned-scratch
 # each canonical in owned_scratch.py; every file that removes a scratch tree carries the first inline,
 # the template cache the first two, and each Python suite entry point all three. owned_work_sh (S4) is
 # the bar's owner record and dead-owner sweep, which both run-gates runners carry inline.
+# check_suite_grant (TOOL-aWarnedSuite-1) is the refusal block every slow shell suite and the three
+# runners that launch one carry inline; suite_grant_py (TOOL-aWarnedSuite-2 S3) is its Python twin,
+# carried by every slow Python suite, and part 2r below holds the two canonicals to one answer. Its stem
+# does not begin `check_suite_grant`: the copy grep matches a stem by prefix.
 #
 # EVERY BLOCK IN A FILE IS GRADED, not the first (TOOL-aRepatriatedFork-47 S5). `blk` takes the
 # block's ordinal: the extractor used to stop at the first closing marker, so a second copy in one
@@ -2201,6 +2259,43 @@ printf '%s\n' 'quiet() {' '  :' '}' > "$fw/quiet.sh"
 fw_got=$(. "$HERE/gov-feed.sh" && FEED_LANDING_PUSH_FNS="" && scan_feed_writers "$fw/quiet.sh" 2>&1 | tr -d '\r' | grep 'landing arm')
 [ "$fw_got" = "no line of the files read carries a landing push of the default branch, so the landing arm matched nothing and passes nothing" ] \
   || bad "the landing arm read a population holding no landing line as a pass: ${fw_got//$'\n'/ | }"; ok
+# ---- 2r. THE OPT-IN BLOCK AND ITS TWIN, ONE ANSWER (TOOL-aWarnedSuite-2 S12) -------------------------
+# Parity holds each copy to its canonical; this holds suite-grant.sh's check_suite_grant to
+# suite_grant.py's, each run as a suite runs it, over six grant files written by hand under one
+# session: a live line naming another suite, a line under another session, an epoch 43201 s old and
+# one 43199 s old, a live `all`, and no file. Each case's exits must agree and match the expected one,
+# and the refusal lines must be the same bytes. Each grant file is written immediately before its
+# launch, so the clock cannot carry the 43199 case past the lifetime. WHAT THIS DOES NOT CHECK: a
+# linked worktree's walk, which the scratch-guard self-test's round trip covers for the shell block.
+SG_FX="$TMP/sgtwin"; SG_SID=0a1b2c3d-1111-2222-3333-444455556666; SG_GF="$SG_FX/.git/suite-grants/$SG_SID.tsv"
+git init -q "$SG_FX" 2>/dev/null; mkdir -p "$SG_FX/.git/suite-grants"
+{ echo '#!/usr/bin/env bash'; blk check_suite_grant "$HERE/suite-grant.sh"
+  echo 'check_suite_grant "fxsuite" "a fixture"'; echo 'echo BODY-RAN'; } > "$SG_FX/fxsuite.sh"
+{ echo 'import os, sys'; blk suite_grant_py "$HERE/suite_grant.py"
+  echo 'check_suite_grant("fxsuite", "a fixture")'; echo 'print("BODY-RAN")'; } > "$SG_FX/fxsuite.py"
+write_grant_case() { # <case> -> the grant file for it, the epoch read at the moment of writing
+  local now=$EPOCHSECONDS
+  rm -f "$SG_GF"
+  case $1 in
+    other-suite) printf '%s\t%s\t%s\n' "$now" "$SG_SID" "nothere" > "$SG_GF" ;;
+    other-session) printf '%s\t%s\t%s\n' "$now" "zz-other" "fxsuite" > "$SG_GF" ;;
+    old-43201) printf '%s\t%s\t%s\n' "$((now - 43201))" "$SG_SID" "fxsuite" > "$SG_GF" ;;
+    new-43199) printf '%s\t%s\t%s\n' "$((now - 43199))" "$SG_SID" "fxsuite" > "$SG_GF" ;;
+    all) printf '%s\t%s\t%s\n' "$now" "$SG_SID" "all" > "$SG_GF" ;;
+  esac
+}
+for sg_case in other-suite:77 other-session:77 old-43201:77 new-43199:0 all:0 none:77; do
+  write_grant_case "${sg_case%:*}"
+  (cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID bash fxsuite.sh >/dev/null 2>&1); sg_sh=$?
+  write_grant_case "${sg_case%:*}"
+  (cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID "$REALPY" fxsuite.py >/dev/null 2>&1); sg_py=$?
+  [ "$sg_sh" = "${sg_case#*:}" ] && [ "$sg_py" = "${sg_case#*:}" ] \
+    || bad "WS2 the opt-in block and its twin disagree on case ${sg_case%:*}: shell $sg_sh, python $sg_py, want ${sg_case#*:}"; ok
+done
+rm -f "$SG_GF"
+sg_sh=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID bash fxsuite.sh 2>&1 | od -An -tx1)
+sg_py=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID "$REALPY" fxsuite.py 2>&1 | od -An -tx1)
+[ -n "$sg_sh" ] && [ "$sg_sh" = "$sg_py" ] || bad "WS2 the opt-in block and its twin print different refusal bytes"; ok
 
 # ---- 3. THE BAN ---------------------------------------------------------------------------------
 # The retired idiom, in any tracked `*.sh`. Comments are stripped first: this file and the resolver

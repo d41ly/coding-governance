@@ -18,7 +18,8 @@ gate-legs = ["run-gates gov canary", "run-gates adopter e2e", "run-gates wiring"
   "receipt sync (installed files match the receipt)", "pre-push bar self-test",
   "held-halves selftest", "measure-legs selftest",
   "python reads (a name never bound, an import outside its guard)",
-  "gate-leg conformance", "leg-factory selftest", "product-test contract (tests.product)"]
+  "gate-leg conformance", "leg-factory selftest", "product-test contract (tests.product)",
+  "slow suites carry the opt-in block"]
 kits = ["run-gates"]
 git-hooks = []
 harness-hooks = []

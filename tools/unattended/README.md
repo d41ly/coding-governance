@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.141 -->
+<!-- gov:kit unattended@1.142 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -464,9 +464,10 @@ check-playbook.sh                # playbook validity, including the fixture
 check-pass-order.sh              # refuses a unit built before it was specced
 check-brief-recorded.sh          # refuses a closed unit whose build commit records no brief
                                  # both grade only the run's commits past the remote's tip, else all
-run-unattended-gates.sh --serial # the kit's self-tests, ON DEMAND ONLY; the mode is declared,
-                                 # --pooled withholds every cost verdict, and bare REFUSES
-run-unattended-gates.sh --pooled # the DoD for work touching this kit: parity against the calibrated evidence
+run-unattended-gates.sh --serial # the kit's self-tests, only on the owner's typed opt-in; the mode
+                                 # is declared, --pooled withholds every cost verdict, bare REFUSES
+run-unattended-gates.sh --pooled # the verdict work touching this kit owes: parity against the calibrated
+                                 # evidence, run on the owner's typed opt-in, else named OWED
 ```
 
 The self-tests are deliberately **not** on the merge bar. A suite that stages breaks into a copy of
@@ -478,4 +479,6 @@ subject is the *repository* stayed on the bar, because those go stale with nobod
 bar by owner ruling (2026-11-10) for its cost, and runs only through `run-unattended-gates.sh --checks`
 or a bar run with `GATE_SELFTESTS=1`. `GATE_SELFTESTS=changed` selects it by this kit's shipped
 sources only, never by the records its `doc_reads` names, so a change that moves only those records
-leaves it held: run it with the variable at `1`, or through `--checks`, after such a change.
+leaves it held. Every route runs only on the owner's typed opt-in, `slow suites:` in chat, as gov's
+help page `help/slow-suites.md` describes; without it an agent warns that the run is owed, and the
+landing report names the verdict OWED, which is never read as coverage.

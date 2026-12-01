@@ -4,7 +4,7 @@
  * while the unattended run on the current branch is in a phase before VERIFYING, and refuses an
  * `AskUserQuestion` call from the session holding a non-terminal run's lease.
  *
- * gov:kit unattended@1.141 — a courtesy marker; the kit version gate pairs the four named `.sh`
+ * gov:kit unattended@1.142 — a courtesy marker; the kit version gate pairs the four named `.sh`
  * carriers and every `*.template.md`, and does not read this one.
  *
  * Contract: the spec for TOOL-aDeferredBar-3 under the build folder of that slug.
@@ -67,6 +67,8 @@
  *       ahead of the direct-check word, a glued variable prefix (`${DIR}<script>`), a quoted
  *       mention, a quoted operator character before a redirection (`'&'>x.log`, `'>'>x.log`),
  *       which this row keeps as an argument, and a `bash -c` body inside another.
+ *       The backstop for a launch this row cannot see is `check_suite_grant`, the refusal block
+ *       in `suite-grant.sh` in gov's lib dir that a slow suite runs first.
  * A D2, D3 or D4 token is NOT a hit when the same simple command carries one of READ_ONLY_VERBS:
  * those forms answer in seconds and one of them is how the memory-tree kit re-renders its guides.
  * Row D6 does not consult them: a command carrying one is a longer spelling and misses.
@@ -842,8 +844,9 @@ function renderDeny(hits, live) {
     `branch is at ${where}, which is before ${PHASES_ALLOW[0]}.\n\n` +
     lines +
     '\n\nInside a build pass a unit is observed by the direct check its spec names, in seconds. The\n' +
-    `flagged bar and the self-test suites run once, at ${PHASES_ALLOW[0]}, by the main loop. A quoted mention\n` +
-    'of the file is not a hit.\n'
+    `flagged bar and the self-test suites run at most once, at ${PHASES_ALLOW[0]}, by the main loop, and\n` +
+    "only on the owner's typed opt-in; without it, warn that the run is owed. A quoted mention of the\n" +
+    'file is not a hit.\n'
   )
 }
 

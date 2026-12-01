@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.141 -->
+<!-- gov:kit unattended@1.142 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -1519,8 +1519,10 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    COMMITS its own record on top of the graded merge. Under `primary` the verb stages the record and
    names the commit you owe. A resume after the prepare reads a range holding what the merge brought
    in, so it may announce one flagged bar more than owed, never one fewer.
-3. **When the `VERIFYING` notice named a surface, export `GATE_FULL=1 GATE_SELFTESTS=1` into that one
-   `--close`**, under either mode. Its bar inherits both, and gate-guard.js admits the prefix from
+3. **When the `VERIFYING` notice named a surface, warn the owner the flagged bar is owed**, and only on
+   the owner's typed opt-in export the pair `GATE_FULL=1 GATE_SELFTESTS=1` into that one `--close`,
+   under either mode; without it close with the plain bar and name the bar OWED in the wrap-up, never as coverage.
+   Its bar inherits both, and gate-guard.js admits the prefix from
    `VERIFYING` on. Under `in-place` the close adds `GATE_FULL=1` to its own bar; under `primary` it
    does not, and `GATE_SELFTESTS=1` alone leaves every guarded self-test leg the branch did not touch
    skipped. A notice saying the range cannot be read is not a no: read the range yourself.

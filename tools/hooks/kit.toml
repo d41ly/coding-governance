@@ -87,6 +87,13 @@ include = ["scratch-guard-subagent.fragment.json"]
 role = "engine"
 to = "{prefix}/hooks/scratch-guard-subagent.fragment.json"
 
+# The same script on UserPromptSubmit (TOOL-aWarnedSuite-1): the owner's typed `slow suites:` line
+# mints the grant a slow suite's refusal block reads. Safe for the reason above.
+[[files]]
+include = ["scratch-guard-prompt.fragment.json"]
+role = "engine"
+to = "{prefix}/hooks/scratch-guard-prompt.fragment.json"
+
 # format-guard — the third hook in this home, on `Stop` (TOOL-aHeardState-1). One rule per file, for
 # check 7i's reason above. It requires scratch-guard.js beside it for the card and route readers,
 # and both ship to the same directory.

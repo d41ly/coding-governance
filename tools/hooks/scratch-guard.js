@@ -148,8 +148,9 @@
  * the self-test runner, the unattended gates runner or the pass-leg runner `pass-legs.sh`
  * (TOOL-aNimbleMend-6), by basename, in any form; G3, a `*.test.sh`
  * or `*selftest.py` script, or a script carrying `--selftest`, unless it carries `--render`,
- * `--list` or `--help`. The allowlist is the index's `gates` list for that type, rendered from the
- * roles kit's policy; a type the index does not name, `workflow-subagent` among them, may run
+ * `--list` or `--help`. The backstop for a suite launch G3 cannot see is `check_suite_grant`, the
+ * refusal block in `suite-grant.sh` in gov's lib dir that a slow suite runs first. The allowlist is
+ * the index's `gates` list for that type, rendered from the roles kit's policy; a type the index does not name, `workflow-subagent` among them, may run
  * nothing. `checkRoleGate` is the predicate and its comment is the ONE evaluation order. A
  * launcher's options and a prefix word's options are stepped past by `GATE_OPTION_RULES`
  * (TOOL-aOrientedCast-14): an option that takes an argument takes it, a shell's `-n`, a Python `-c`
@@ -259,13 +260,23 @@
  * prompt-injection defences. Capped at ROUTE_CONTEXT_CAP characters, the harness's own cap: route
  * lines are cut at a line boundary and a closing line counts what was left out. It never blocks and
  * never surfaces an error: a throw prints nothing and exits 0.
+ *
+ * THE FOURTH EVENT: USERPROMPTSUBMIT (TOOL-aWarnedSuite-1). Wired by
+ * `scratch-guard-prompt.fragment.json`, `writeSuiteGrant` reads the prompt the owner typed and, on a
+ * line `slow suites: <name>[, <name>…]` or `slow suites: all` (`SUITE_PHRASE`), appends one grant
+ * line to `<common dir>/suite-grants/<session id>.tsv`, which `check_suite_grant` reads. It never
+ * blocks a prompt, prints nothing and exits 0 on a throw. `checkGrantWrite` refuses a Bash,
+ * PowerShell or write-tool write to a `suite-grants/` path, FIRST on each path, because a fixture
+ * under the temp root is a sanctioned scratch root. It stops forgetting, not evasion: a grant
+ * written by an interpreter, a heredoc or a path assembled at run time, a launch with `CLAUDECODE`
+ * cleared, and a session whose own prompt quotes the phrase on a line of its own all pass it.
  */
 'use strict'
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.55 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.56 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.55' // gov:kit agent-cap@1.55 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.56' // gov:kit agent-cap@1.56 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -1083,6 +1094,9 @@ function resolveCommonDir(hit) {
   }
 }
 
+/** The one shape a session id must have before it is joined into a path: the card's and the grant file's. */
+const SESSION_ID_SHAPE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
+
 /** The bound on the kickoff checker's `--card --path` answer, in milliseconds: on node a under bar load the answer measured 7.4 to 14.1 s (2026-11-28), and the hook's harness timeout is unset, so 60 s, and stays above it (TOOL-aIndexedAnchor-4, the owner's ask). */
 const CARD_PATH_BOUND_MS = 30000
 
@@ -1153,7 +1167,7 @@ function readCard(commonDir, sessionId, checker) {
   const { spawnSync } = require('child_process')
   const sid = String(sessionId)
   const card = { path: null, text: null, shown: '' }
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(sid)) {
+  if (!SESSION_ID_SHAPE.test(sid)) {
     card.shown = `(no card: the session id ${JSON.stringify(sid)} is not id-shaped)`
     return card
   }
@@ -2787,13 +2801,9 @@ const WRITE_TOOLS_PROSE = 'an Edit, Write, MultiEdit or NotebookEdit'
  * and last lines, its level-1 envelope (PLAY-dOrderedCharter-8 S6), counted inside ROUTE_CONTEXT_CAP.
  */
 function renderRouteContext(data, env) {
-  const path = require('path')
-  const start = env.CLAUDE_PROJECT_DIR || (typeof data.cwd === 'string' ? data.cwd : '')
-  if (!start) return ''
-  const hit = resolveToplevel(path.resolve(buildNativePath(start)))
-  const common = hit && resolveCommonDir(hit)
-  if (!common) return ''
-  const top = hit.toplevel
+  const at = resolveSessionCommon(data, env)
+  if (!at) return ''
+  const { top, common } = at
   const envelope = readCardEnvelope(top)
   const text = renderRouteText(data, top, common, envelope ? envelope.length + 2 : 0)
   if (!envelope || !text) return text
@@ -2886,6 +2896,56 @@ function renderRouteText(data, top, common, reserve) {
   const out = [head, ...kept, ...verdicts, ...tail]
   if (kept.length < route.lines.length) out.push(renderClosing(route.lines.length - kept.length))
   return out.join('\n')
+}
+
+/** The session's toplevel and common dir, `{ top, common }`, or null: `CLAUDE_PROJECT_DIR`, else the payload `cwd`, walked to its `.git`. */
+function resolveSessionCommon(data, env) {
+  const path = require('path')
+  const start = env.CLAUDE_PROJECT_DIR || (typeof data.cwd === 'string' ? data.cwd : '')
+  if (!start) return null
+  const hit = resolveToplevel(path.resolve(buildNativePath(start)))
+  const common = hit && resolveCommonDir(hit)
+  if (!common) return null
+  return { top: hit.toplevel, common }
+}
+
+// ---- the slow-suite grant (TOOL-aWarnedSuite-1) ------------------------------------------------
+
+/** The grant files' directory under the common dir; `check_suite_grant` in suite-grant.sh spells the same segment. */
+const SUITE_GRANT_DIR = 'suite-grants'
+/** One phrase line: `slow suites: all` or `slow suites: <name>[, <name>…]`, the prefix matched ignoring case. */
+const SUITE_PHRASE = /^[ \t]*slow suites:[ \t]*([A-Za-z0-9][A-Za-z0-9._-]*(?:[ \t]*,[ \t]*[A-Za-z0-9][A-Za-z0-9._-]*)*)[ \t]*$/i
+
+/** The names the prompt's phrase lines grant, their union in first-seen order, `['all']` when any is `all`, or null. */
+function extractSuiteGrant(prompt) {
+  const names = new Set()
+  for (const line of String(prompt || '').replace(/\r/g, '').split('\n')) {
+    const m = SUITE_PHRASE.exec(line)
+    if (!m) continue
+    for (const n of m[1].split(',')) names.add(n.trim().toLowerCase() === 'all' ? 'all' : n.trim())
+  }
+  if (names.size === 0) return null
+  return names.has('all') ? ['all'] : [...names]
+}
+
+/** Appends `<epoch>\t<session id>\t<names>` to `<common>/suite-grants/<session id>.tsv` when the prompt holds a phrase line. */
+function writeSuiteGrant(data, env) {
+  const fs = require('fs')
+  const path = require('path')
+  const names = extractSuiteGrant(data.prompt)
+  if (!names) return
+  const sid = typeof data.session_id === 'string' ? data.session_id : ''
+  if (!SESSION_ID_SHAPE.test(sid)) return
+  const at = resolveSessionCommon(data, env)
+  if (!at) return
+  const dir = path.join(at.common, SUITE_GRANT_DIR)
+  fs.mkdirSync(dir, { recursive: true })
+  fs.appendFileSync(path.join(dir, sid + '.tsv'), `${Math.floor(Date.now() / 1000)}\t${sid}\t${names.join(' ')}\n`)
+}
+
+/** The first target whose comparable form holds a `suite-grants/` segment, or null: only the prompt hook writes a grant. */
+function checkGrantWrite(targets) {
+  return targets.find((t) => typeof t === 'string' && /(^|\/)suite-grants\//.test(buildComparablePath(t))) || null
 }
 
 // The three read tools the main-loop read arm judges (TOOL-dBoundRoles-10 S2); `main` routes them to
@@ -3155,6 +3215,10 @@ function main() {
   } catch {
     process.exit(0)
   }
+  if (data && data.hook_event_name === 'UserPromptSubmit') {
+    try { writeSuiteGrant(data, process.env) } catch { /* never blocks a prompt */ }
+    return
+  }
   if (data && data.hook_event_name === 'SubagentStart') {
     // NEVER BLOCKS, NEVER SURFACES AN ERROR: a throw prints nothing. Returning rather than exiting
     // lets node flush a piped stdout, which process.exit does not wait for on every platform.
@@ -3183,7 +3247,17 @@ function main() {
     if (read && read.witness) process.stderr.write(`scratch-guard: ${read.witness}\n`)
     process.exit(0)
   }
+  // The grant-write refusal, FIRST on both write paths: a fixture repository under the temp root is a
+  // sanctioned scratch root, so the scratch verdict and the write gate would each admit the write.
+  const printGrantDenial = (targets) => {
+    const hit = checkGrantWrite(targets)
+    if (!hit) return
+    process.stderr.write(`BLOCKED by scratch-guard: ${hit} is a slow-suite grant file. Only the UserPromptSubmit hook writes a grant, from the owner's typed phrase; see help/slow-suites.md.\n`)
+    process.exit(2)
+  }
   if (data && WRITE_TOOLS.includes(data.tool_name)) {
+    const input = data.tool_input || {}
+    printGrantDenial([input.file_path || input.notebook_path])
     // FAILS CLOSED, unlike the two Bash checks below: a write gate that throws and admits is the
     // silent off D7 gives no bypass. spawn-guard.js keeps the same rule for its spec-audit kind (S8).
     let gate
@@ -3204,6 +3278,13 @@ function main() {
   if (!data || !TOOLS.includes(data.tool_name)) process.exit(0)
   const cmd = (data.tool_input && data.tool_input.command) || ''
   if (!cmd) process.exit(0)
+  let grantTargets = []
+  try {
+    grantTargets = scanWriteTargets(cmd).map((t) => t.value)
+  } catch {
+    grantTargets = []
+  }
+  printGrantDenial(grantTargets)
 
   // The predicate is wrapped because a hygiene guard that THROWS is worse than one that misses: an
   // uncaught error exits 1, which surfaces noise on a command that was probably fine. Fail open and

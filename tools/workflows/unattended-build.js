@@ -1075,8 +1075,8 @@ const GROUND =
   'Read `memory/guides/BUILD-METHOD.md` WHOLE before acting; it is the procedure you are bound by. ' +
   'No stage of this program runs the merge bar or a self-test suite, and neither does any agent it ' +
   'spawns: a role agent runs no gate beyond what its role allows, and a hook refuses the rest. A ' +
-  'unit verifies with a fixture or a probe of its own code, and the bar and every new arm\'s ' +
-  'RED-first observation run once at the main loop after the last unit is terminal. ' +
+  'unit verifies with a fixture or a probe of its own code. The bar runs once at the main loop after ' +
+  "the last unit is terminal; a new arm is observed RED by a direct check, and a slow suite runs only on the owner's typed opt-in. " +
   'The build is `' + slug + '` and its record is `memory/builds/' + slug + '/`. ' +
   // TOOL-aProbedUnit-4 — ONE sentence, in GROUND so it reaches every agent this file spawns and
   // every child it dispatches through `cfg.ground`. OTHER is load-bearing: the scratchpad is itself
@@ -1187,7 +1187,7 @@ const specResults = await boundedParallel(
             'command — a probe of the unit\'s own code, a fixture, a grep over a rendered file — never the ' +
             'merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, ' +
             'so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in section ' +
-            '7, and the main loop observes it at the close. ' +
+            "7, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. " +
             'DO NOT WRITE PRODUCT CODE in this stage. It authors designs and nothing else — a unit ' +
             'built here would be the exact defect this harness exists to remove. ') +
           'AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of ' +

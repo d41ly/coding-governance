@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.186 -->
+<!-- gov:kit memory-tree@2.187 -->
 [memory/TEMPLATE-SPEC.md · Level 3 · The spec format, read before writing a spec or adding a write path; yields to levels 0 to 2]
 # TEMPLATE-SPEC — the canonical spec / design-pass format (memory-tree kit)
 
@@ -536,10 +536,10 @@ self-test-suite invocation: the runner, a `*.test.sh` at command position, or a 
 `GATE_FULL=`/`GATE_SELFTESTS=` assignment. A bar or a suite is not an acceptance observation. The
 substitute is the DIRECT check: observe the checker on a staged break, a `--selftest` flag or a
 fixture, and name the suite under `New arm:` in §7, where it is a declaration and not an
-instruction. The bar and the suites run once, after the build is complete. The gate is the
-spec-token checker's `bar` join, which reads invocations as written in backticks and cannot see one
-built at runtime, inside `sh -c`, in a fenced block or in prose — those are the act, refused
-elsewhere.
+instruction. The bar runs once, after the build is complete, and a slow suite only on the
+owner's typed opt-in, its new arm observed RED by a direct check. The gate is the spec-token checker's
+`bar` join, which reads invocations as written in backticks and cannot see one built at runtime,
+inside `sh -c`, in a fenced block or in prose — those are the act, refused elsewhere.
 
 A criterion that cannot be observed for free, by this run, or against today's tree says so with the
 criterion instead of leaving the next session to discover it. Four things go unsaid and get paid for
