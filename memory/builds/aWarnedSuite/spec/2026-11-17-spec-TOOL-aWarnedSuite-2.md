@@ -12,6 +12,7 @@
 | [2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-5.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-5.md) | red-fix | — |
 | [2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-6.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-6.md) | red-fix | — |
 | [2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-7.md](../build/2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-7.md) | red-fix | — |
+| [2026-12-02-build-TOOL-aWarnedSuite-2-override-1.md](../build/2026-12-02-build-TOOL-aWarnedSuite-2-override-1.md) | override | — |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-1-brief.md) | research | TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-3 |
 | [2026-11-17-prompt-TOOL-aWarnedSuite-2-fix-brief.md](../prompts/2026-11-17-prompt-TOOL-aWarnedSuite-2-fix-brief.md) | research | — |
 | [2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md](../reviews/2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md) | diff-review | TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-3 |

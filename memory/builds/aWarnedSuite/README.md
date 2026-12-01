@@ -58,7 +58,7 @@ ids TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-2 TOOL-aWarnedSuite-3
 | [TOOL-aWarnedSuite-3 — every instruction carrier says to warn that a slow suite is owed, and to run it only on the owner's typed opt-in](spec/2026-11-17-spec-TOOL-aWarnedSuite-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-11-17 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 4 record folder(s).
+Records: 19 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -91,6 +91,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-11-17-prompt-TOOL-aWarnedSuite-3-forks-brief.md`, `2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md` and 2 more under prompts/ |
 | reviews | `2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md` (BLOCKED) |
 | deviation | `2026-11-17-build-TOOL-aWarnedSuite-2-deviation-21.md` |
+| override | `2026-12-02-build-TOOL-aWarnedSuite-2-override-1.md` |
 | red-fix | `2026-11-17-build-TOOL-aWarnedSuite-3-red-fix-8.md`, `2026-11-17-build-TOOL-aWarnedSuite-2-red-fix-7.md` and 6 more under build/ |
 | logs | `2026-11-17-build-TOOL-aWarnedSuite-3-1-acceptance-ledger.md`, `2026-11-17-build-TOOL-aWarnedSuite-2-2-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/aWarnedSuite/card` |
