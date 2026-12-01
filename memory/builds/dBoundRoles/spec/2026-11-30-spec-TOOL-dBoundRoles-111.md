@@ -9,6 +9,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-30-build-TOOL-dBoundRoles-111-change-6.md](../build/2026-11-30-build-TOOL-dBoundRoles-111-change-6.md) | change | — |
+| [2026-12-01-build-TOOL-dBoundRoles-111-widen-59.md](../build/2026-12-01-build-TOOL-dBoundRoles-111-widen-59.md) | widen | — |
 | [2026-11-30-prompt-TOOL-dBoundRoles-111-1-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-dBoundRoles-111-1-prompt-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-dBoundRoles-111-2-spec-writer.md](../prompts/2026-11-30-prompt-TOOL-dBoundRoles-111-2-spec-writer.md) | log | — |
 | [2026-11-30-prompt-TOOL-dBoundRoles-111-3-prompt-writer.md](../prompts/2026-11-30-prompt-TOOL-dBoundRoles-111-3-prompt-writer.md) | log | — |
