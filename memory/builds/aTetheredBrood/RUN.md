@@ -9,6 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+landed-by: attended
+landed-derived: 220cf5f4e7c0d8532bb8dd4dbef8374846d96093 a06b45cc2d3c813c4305a97fe3c001dd054a670e
 asks-at-landing: TOOL-aTetheredBrood-14=OPEN TOOL-aTetheredBrood-15=OPEN TOOL-aTetheredBrood-16=OPEN TOOL-aTetheredBrood-17=OPEN TOOL-aTetheredBrood-19=OPEN TOOL-aTetheredBrood-20=OPEN TOOL-aTetheredBrood-25=OPEN TOOL-aTetheredBrood-26=OPEN TOOL-aTetheredBrood-27=OPEN TOOL-aTetheredBrood-28=OPEN TOOL-aTetheredBrood-29=OPEN TOOL-aTetheredBrood-30=OPEN TOOL-aTetheredBrood-31=OPEN TOOL-aTetheredBrood-32=OPEN TOOL-aTetheredBrood-33=OPEN TOOL-aTetheredBrood-34=OPEN TOOL-aTetheredBrood-35=OPEN TOOL-aTetheredBrood-36=OPEN TOOL-aTetheredBrood-37=OPEN TOOL-aTetheredBrood-38=OPEN TOOL-aTetheredBrood-39=OPEN
 units-at-landing: TOOL-aTetheredBrood-2 TOOL-aTetheredBrood-4 TOOL-aTetheredBrood-3 TOOL-aTetheredBrood-5 TOOL-aTetheredBrood-6 TOOL-aTetheredBrood-1 TOOL-aTetheredBrood-8 TOOL-aTetheredBrood-7 TOOL-aTetheredBrood-9 TOOL-aTetheredBrood-10 TOOL-aTetheredBrood-11 TOOL-aTetheredBrood-12 TOOL-aTetheredBrood-13 TOOL-aTetheredBrood-18 TOOL-aTetheredBrood-21 TOOL-aTetheredBrood-22 TOOL-aTetheredBrood-23 TOOL-aTetheredBrood-24 TOOL-aTetheredBrood-42 TOOL-aTetheredBrood-41 TOOL-aTetheredBrood-43
 hold-run: 
@@ -24,8 +26,8 @@ gates-run: unattended-1795801130993636943-2440765 ddab0f4e
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 1470a199ad8caf260f807301f66df49f38e3a7c8
-phase: HELD
+witness: 220cf5f4e7c0d8532bb8dd4dbef8374846d96093
+phase: LANDED
 may: none
 mode: prompt
 run-branch: refs/heads/branch/unattended-aTetheredBrood
