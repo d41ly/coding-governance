@@ -655,6 +655,15 @@ why = """
 it runs check-slow-suites.py, a registry exemption that derives gov's OWN slow set from gov's OWN
 manifest and declaration. An adopter receives neither the script nor the leg. TOOL-aWarnedSuite-2.
 """
+tag = "leg.gov.slow-suites-carry-the-opt-in-block"
+tests = ["feature.run-gates"]
+purpose = "requires every slow suite and runner to carry the owner's opt-in block"
+argv = ["python", "{prefix}/check-slow-suites.py"]
+chunk = "declarations"
+subject = "repo"
+ceiling = 300
+enforces = ["practice.gate"]
+stage = ["step.test"]
 
 [[exempt_leg]]
 name = "spec tokens (the pass's own spec)"
