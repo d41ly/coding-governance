@@ -267,7 +267,7 @@
         "spec tokens (a spec's own names resolve)"
       ],
       "layer": "layer.roles",
-      "role-sha": "10523923d9c5",
+      "role-sha": "f481a5bda682",
       "shapes": [
         "per-unit"
       ],
