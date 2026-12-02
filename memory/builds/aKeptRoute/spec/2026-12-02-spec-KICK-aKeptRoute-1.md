@@ -1,6 +1,6 @@
 # KICK-aKeptRoute-1 — the stored card's one write door: a lock, a rename, and the session's own tail kept
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff · closes TOOL-aTetheredBrood-51
+**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff · closes TOOL-aTetheredBrood-51
 
 <!-- gen:spec-records -->
 
