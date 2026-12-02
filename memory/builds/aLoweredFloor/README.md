@@ -1,7 +1,6 @@
 ---
 slug: aLoweredFloor
 opened: 2026-12-02
-status: OPEN
 ids: TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6
 ---
 
@@ -62,25 +61,37 @@ None yet.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** SPECCED · 4 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves](spec/2026-12-02-spec-TOOL-aLoweredFloor-3.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aLoweredFloor-4 — the leak shapes leg's broken-copy read holds beside its pool neighbours](spec/2026-12-02-spec-TOOL-aLoweredFloor-4.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it](spec/2026-12-02-spec-TOOL-aLoweredFloor-5.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run](spec/2026-12-02-spec-TOOL-aLoweredFloor-6.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 1 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aLoweredFloor-3` | no |
+| 2 | `TOOL-aLoweredFloor-4` | no |
+| 3 | `TOOL-aLoweredFloor-5` | no |
+| 4 | `TOOL-aLoweredFloor-6` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -92,6 +103,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md` |
 | card ref | `refs/gov/builds/aLoweredFloor/card` |
 <!-- /gen:build-routes -->
