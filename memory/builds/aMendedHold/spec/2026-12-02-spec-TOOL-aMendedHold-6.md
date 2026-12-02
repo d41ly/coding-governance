@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-6 — the branch-guard suite's derived-leg fixture carries the runner kit's python files
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-1 · base 41554698 · streams tooling · order 5
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
