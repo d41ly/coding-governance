@@ -1,7 +1,7 @@
 ---
 slug: aHonedLegs
 opened: 2026-12-02
-ids: TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4
+ids: TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5
 ---
 
 # aHonedLegs — the merge bar's two costliest legs, profiled, and faster designs that grade the same
@@ -30,7 +30,8 @@ coverage. The owner ruled that out: both legs are to be sped up for the same end
 - **The fixes are built here**, on the owner's instruction of 2026-12-02, quoted in the brief
   under `prompts/`. Each is a specced unit built by its role agent.
 - **Spec set, classified 2026-12-02**: `TOOL-aHonedLegs-3` MISSING, authored and built;
-  `TOOL-aHonedLegs-4`, the acceptance-matrix unit, MISSING, to be authored.
+  `TOOL-aHonedLegs-4` MISSING, authored and built; `TOOL-aHonedLegs-5`, the shell plant rows of
+  the installed self-test, MISSING, to be authored.
 - **Same end outcome.** An alternative that holds, re-tiers, narrows, guards, waives or raises a
   ceiling is listed as a coverage trade and never recommended.
 - **Measured, not inferred.** Each leg is run alone by its manifest argv, and every figure cites
@@ -51,6 +52,7 @@ coverage. The owner ruled that out: both legs are to be sped up for the same end
 | — | `TOOL-aHonedLegs-2` | 1 | the design record: both cost profiles, the alternatives, the recommendations |
 | 1 | `TOOL-aHonedLegs-3` | 1 | the deviation join strips every revision in one awk process and runs its pickaxe logs concurrently, its lines unchanged |
 | 2 | `TOOL-aHonedLegs-4` | 1 | the render self-test starts its fixture children concurrently and reads each result in today's order |
+| 3 | `TOOL-aHonedLegs-5` | 1 | the installed self-test starts the plant rows of a table concurrently and grades them in table order |
 
 `TOOL-aHonedLegs-2` is not a code change and carries no spec: it is a research record.
 
@@ -58,7 +60,7 @@ coverage. The owner ruled that out: both legs are to be sped up for the same end
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 2 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4
+ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -67,7 +69,7 @@ ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4
 | [TOOL-aHonedLegs-4 — the render self-test starts its fixture children concurrently and reads each result in today's order](spec/2026-12-02-spec-TOOL-aHonedLegs-4.md) | 2 | 1 | CLOSED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 3 record folder(s).
+Records: 5 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -96,7 +98,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-02-prompt-TOOL-aHonedLegs-4-brief.md`, `2026-12-02-prompt-TOOL-aHonedLegs-3-brief.md` |
+| briefs | `2026-12-02-prompt-TOOL-aHonedLegs-5-brief.md`, `2026-12-02-prompt-TOOL-aHonedLegs-4-brief.md` and 1 more under prompts/ |
 | logs | `2026-12-02-build-TOOL-aHonedLegs-4-1-acceptance-ledger.md`, `2026-12-02-build-TOOL-aHonedLegs-3-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aHonedLegs/card` |

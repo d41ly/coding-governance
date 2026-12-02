@@ -25,13 +25,13 @@ No quiet reading exists yet, and the matrix was not re-run whole with the new fi
 
 ## How the self-test was run
 
-The spec's section 6 calls the self-test's own run a slow suite. The main loop ran the script
+The spec, in its gates section, names the self-test's own run a slow suite. The main loop ran the script
 directly through the profile wrapper in a scratch copy, the way the matrix's scratch install runs
 it; the bar's leg `playbook render selftest` was not started and no grant was written.
 
 ## Pass legs
 
-`bash tools/run-gates/pass-legs.sh --base feee4b32b` over `3b4af4e31`: 27 legs green and
+`bash tools/run-gates/pass-legs.sh --base feee4b32b` over `3b4af4e31`: every other leg green and
 `writing practice (records and units)` red. (DERIVED from the run's output) Three of its rows named
 this build's two specs, each a figure with no source tag; the three lines are pinned in the commit
 that carries this ledger. Its other red rows name records of aDietedBar and aTetheredBrood.
