@@ -1,6 +1,6 @@
 # TOOL-aHonedLegs-3 — the deviation join strips its texts in one awk process and runs its pickaxe logs concurrently
 
-**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-1 · base d2b98b96 · streams tooling · order 1 · closes TOOL-aHonedLegs-1
+**Status:** CLOSED · rev-1 · 2026-12-02 · node a · Tier-1 · base d2b98b96 · streams tooling · order 1 · closes TOOL-aHonedLegs-1
 
 <!-- gen:spec-records -->
 

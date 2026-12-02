@@ -56,13 +56,13 @@ coverage. The owner ruled that out: both legs are to be sped up for the same end
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aHonedLegs-3 — the deviation join strips its texts in one awk process and runs its pickaxe logs concurrently](spec/2026-12-02-spec-TOOL-aHonedLegs-3.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-02 |
+| [TOOL-aHonedLegs-3 — the deviation join strips its texts in one awk process and runs its pickaxe logs concurrently](spec/2026-12-02-spec-TOOL-aHonedLegs-3.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
 Records: 1 bound to this build, across 2 record folder(s).

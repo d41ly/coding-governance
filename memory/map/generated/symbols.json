@@ -9423,6 +9423,11 @@
       "file": "tools/loop/loop_table.py"
     },
     {
+      "id": "check_pickaxe_parity",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "check_pid_alive",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -11006,6 +11011,11 @@
       "id": "check_stream_plan",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "check_strip_parity",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "check_sub_context",
@@ -18599,6 +18609,11 @@
     },
     {
       "id": "extract_authored",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "extract_authored_set",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
     },
@@ -30834,6 +30849,11 @@
     },
     {
       "id": "read_row_commit",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "read_row_commits",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
     },
