@@ -1293,6 +1293,10 @@ stage = ["step.plan", "step.design", "step.build"]
 key = "SubagentStop {prefix}/roles/return-check.sh"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
+[[hook]]
+key = "UserPromptSubmit {prefix}/hooks/scratch-guard.js"
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
 # ---- The entry program (TOOL-dPlacedRequest-3) -------------------------------------------------------
 # The flow's router before any step (flow-steps' [entry]): orient, place by the policy key `placement`,
 # claim, and answer a question to a build. Each row sits in no step. entry.orient's placing outcome is the value `policy.py get placement`
