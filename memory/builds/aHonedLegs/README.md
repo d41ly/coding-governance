@@ -57,22 +57,23 @@ coverage. The owner ruled that out: both legs are to be sped up for the same end
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** SPECCED · 2 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aHonedLegs-3 — the deviation join strips its texts in one awk process and runs its pickaxe logs concurrently](spec/2026-12-02-spec-TOOL-aHonedLegs-3.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-02 |
+| [TOOL-aHonedLegs-4 — the render self-test starts its fixture children concurrently and reads each result in today's order](spec/2026-12-02-spec-TOOL-aHonedLegs-4.md) | 2 | 1 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
 Records: 3 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aHonedLegs-3.
+Ids no `spec-audit` record has ever named: TOOL-aHonedLegs-3 TOOL-aHonedLegs-4.
 
-Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -80,6 +81,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Step | Units | Parallel |
 |---|---|---|
 | 1 | `TOOL-aHonedLegs-3` | no |
+| 2 | `TOOL-aHonedLegs-4` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
