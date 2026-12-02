@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.65   # gov:kit run-gates@1.65
+KIT_RUN_GATES_VERSION=1.66   # gov:kit run-gates@1.66
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -3183,13 +3183,31 @@ unset _pm_args
 # An empty name is the drop-sentinel: kept in the arrays to hold the index, never run and never counted.
 names=(); guards=(); argvs=(); legreads=(); chunks=(); subjects=(); ceilings=(); signatures=(); docreads=()
 rowhashes=(); heldkeys=(); scopepars=(); ORDER=""; first=1
+# THE KEY SPECS (TOOL-aLoweredFloor-3 S1), one entry per row, read by the input key alone: for a leg
+# with a guard, its guards and then each argv word naming a regular file under the directory the legs
+# run from, joined by US (0x1f), which no word carries; empty for an unguarded leg, whose key is the
+# whole tree. So an entry point outside its guard moves the key. A builtin `-f` per word, no spawn. An
+# absolute word names no file of the tree and is left out. The guard pass and every other reader keep
+# `guards`, so what a scoped bar skips does not move.
+keyspecs=()
 while IFS= read -r line; do
   if [ "$first" = 1 ]; then IFS=$'\x1e' read -r ORDER PY_ID <<<"$line"; first=0; continue; fi
   IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ scp_ <<<"$line"
   names+=("$nm"); guards+=("$gd_"); argvs+=("$av"); legreads+=("${im:-}"); chunks+=("${ch:-default}")
   subjects+=("${sj:-repo}"); ceilings+=("${ce:-}"); signatures+=("${sg:-}"); docreads+=("${dr:-}")
   rowhashes+=("${rwh_:-}"); heldkeys+=("${hky_:-}"); scopepars+=("${scp_:-}")
+  _ks=""
+  if [ -n "$gd_" ]; then
+    _ks=${gd_//,/$'\x1f'}
+    IFS=$'\x1f' read -ra _ks_av <<<"$av"
+    for _ks_w in ${_ks_av[@]+"${_ks_av[@]}"}; do
+      case $_ks_w in ''|/*) continue ;; esac
+      [ -f "$_ks_w" ] && _ks+=$'\x1f'"$_ks_w"
+    done
+  fi
+  keyspecs+=("$_ks")
 done <<<"$legs"
+unset _ks _ks_av _ks_w
 total=${#names[@]}
 
 # ---- THE HOLD, ONE PREDICATE (TOOL-dWitnessedBar-5 S1, S2) ----------------------------------------
@@ -3740,8 +3758,10 @@ done
 # the reuse unit, which is what makes the two units' authority explicit rather than assumed —
 # that unit defines what the key means, this one is where the value is in scope to compute.
 #
-# A guarded leg is keyed on its own guard pathspecs; an unguarded leg declares by its silence
-# that it reads everything, so it is keyed on the whole-tree fingerprint. Both also take the
+# A guarded leg is keyed on its key specs, its own guard pathspecs and the files its argv names
+# (`keyspecs`, TOOL-aLoweredFloor-3 S1), so an entry point outside the guard moves the key; what that
+# entry point sources, executes or imports from outside the guard does not. An unguarded leg declares
+# by its silence that it reads everything, so it is keyed on the whole-tree fingerprint. Both also take the
 # argv, the manifest row and what the row declares it reads beyond its inputs (`build_key_text`),
 # because the same paths run by a different command, or diffed against a different baseline by a
 # leg that reads one, are not the same question.
@@ -3756,8 +3776,8 @@ done
 input_key() { # leg index -> the key, or a dash
   local i=$1 gp comp=""
   [ -n "$FPRINT_START" ] && [ "$WALK_OK" = yes ] && [ -n "$REUSE_DIGEST" ] || { printf '%s' -; return; }
-  if [ -n "${guards[$i]}" ]; then
-    IFS=, read -ra gp <<<"${guards[$i]}"
+  if [ -n "${keyspecs[$i]}" ]; then
+    IFS=$'\x1f' read -ra gp <<<"${keyspecs[$i]}"
     comp=$(git ls-files -s -- "${gp[@]}" 2>/dev/null | LC_ALL=C sort) || comp=""
   fi
   build_key_text "$i" "$comp"
@@ -3770,10 +3790,11 @@ input_key() { # leg index -> the key, or a dash
 # per-leg `input_key` above and the precompute below, so the two cannot disagree about what a key is.
 build_key_text() {
   local i=$1 comp=$2 gp dirt="" r p g
-  if [ -n "${guards[$i]}" ]; then
-    IFS=, read -ra gp <<<"${guards[$i]}"
-    # The guard's share of the dirt, matched the way the `ls-files` pathspec above matches: the path
-    # IS the guard, or sits under the directory it names, with or without its slash. A substring
+  if [ -n "${keyspecs[$i]}" ]; then
+    IFS=$'\x1f' read -ra gp <<<"${keyspecs[$i]}"
+    # The key specs' share of the dirt, the guards and the argv's file words (TOOL-aLoweredFloor-3
+    # S1), matched the way the `ls-files` pathspec above matches: the path
+    # IS the spec, or sits under the directory it names, with or without its slash. A substring
     # match also took `xga/f` for guard `ga/`. Without this share a guarded leg's key would not move
     # when a guarded file is edited but not committed, which is most of the edits a developer makes.
     # ponytail: rows x guards in builtins per leg; an index by top directory if a tree dirties thousands.
@@ -3805,7 +3826,7 @@ $dirt"
 # THE KEYS, COMPUTED ONCE BEFORE DISPATCH (TOOL-aSparedSpawn-4 S5) into `INPUT_KEYS`, which every
 # forked worker inherits, so neither the reuse block nor a ledger row asks git anything per leg. The
 # per-leg question was an `ls-files -s | sort` and a `hash-object`, asked twice for a reused leg. Here
-# it is one `ls-files -s` over the UNION of the guards, sorted once, so each leg's slice, taken in that
+# it is one `ls-files -s` over the UNION of the key specs, sorted once, so each leg's slice, taken in that
 # order, is already the sorted listing its own call printed; one `awk` pass writes each slice; and
 # one `hash-object --stdin-paths` hashes every key text. `--no-filters` because a path is hashed
 # through the attributes a `--stdin` never sees, and `--git-dir` with `-C` because the texts live in
@@ -3815,14 +3836,14 @@ $dirt"
 # THE SLICE IS THE DIRT RULE: the path IS the guard, or sits under it. That is what git's pathspec
 # does only for a PLAIN guard, so a guard holding a glob character, pathspec magic, a `..`, an absolute
 # or empty path, `.`, or any byte `ls-files` would quote, sends its leg to `input_key`, the per-leg
-# definition, unchanged. A quoted listing line is matched by its escaped text, which agrees with the raw
+# definition, unchanged; an argv file word of that kind gives the leg a dash. A quoted listing line is matched by its escaped text, which agrees with the raw
 # path on every plain prefix. Any failure in the bulk half reads as the dash `input_key` gives a
 # failed hash, never as a key: an unmeasurable input is not a reusable one. `KEYS_FAIL` names the step
 # that failed, which the caller prints (TOOL-aSparedSpawn-16 S18): a silent dash is a saving lost unseen.
 INPUT_KEYS=()
 KEYS_FAIL=""
 build_input_keys() {
-  local i g gp n_bulk=0 bulk="" union=() plain shas=() k=0 comp
+  local i g gp kp n_bulk=0 bulk="" union=() plain shas=() k=0 comp
   local -a lines=()
   for ((i=0; i<total; i++)); do
     [ -n "${names[$i]}" ] || continue
@@ -3831,10 +3852,14 @@ build_input_keys() {
       INPUT_KEYS[$i]=-; continue
     fi
     plain=1
-    if [ -n "${guards[$i]}" ]; then
+    if [ -n "${keyspecs[$i]}" ]; then
       IFS=, read -ra gp <<<"${guards[$i]}"
+      IFS=$'\x1f' read -ra kp <<<"${keyspecs[$i]}"
+      # A FILE WORD THAT IS NOT PLAIN IS A DASH (TOOL-aLoweredFloor-3 S1), never the per-leg path a
+      # non-plain guard takes: there git would read a file name carrying a glob byte as a pattern.
+      if ! check_plain_guard "${kp[@]:${#gp[@]}}"; then INPUT_KEYS[$i]=-; continue; fi
       check_plain_guard "${gp[@]}" || plain=0
-      if [ "$plain" = 1 ]; then union+=("${gp[@]}"); fi
+      if [ "$plain" = 1 ]; then union+=("${kp[@]}"); fi
     fi
     if [ "$plain" = 1 ]; then bulk+=" $i"; n_bulk=$((n_bulk + 1))
     else INPUT_KEYS[$i]=$(input_key "$i"); fi
@@ -3844,7 +3869,7 @@ build_input_keys() {
   if [ "${#union[@]}" -gt 0 ]; then
     git ls-files -s -- "${union[@]}" 2>/dev/null | LC_ALL=C sort > "$WORK/keys.listing" 2>/dev/null
     for i in $bulk; do
-      [ -n "${guards[$i]}" ] && printf '%s\t%s\n' "$i" "${guards[$i]}"
+      [ -n "${keyspecs[$i]}" ] && printf '%s\t%s\n' "$i" "${keyspecs[$i]//$'\x1f'/,}"
     done > "$WORK/keys.guards"
     # One file per guarded leg, `keys.slice.<i>`, holding its lines of the listing in listing order.
     write_guard_slices "$WORK/keys.guards" "$WORK/keys.listing" "$WORK/keys.slice." \
@@ -3852,7 +3877,7 @@ build_input_keys() {
   fi
   for i in $bulk; do
     lines=(); comp=""
-    if [ -n "${guards[$i]}" ]; then
+    if [ -n "${keyspecs[$i]}" ]; then
       { mapfile -t lines < "$WORK/keys.slice.$i"; } 2>/dev/null || { KEYS_FAIL="the guard slices"; return 0; }
       [ "${#lines[@]}" -gt 0 ] && printf -v comp '%s\n' "${lines[@]}"
       comp=${comp%$'\n'}
@@ -3906,8 +3931,9 @@ esac
 # own blob, because the runner's comments move in most builds. TOOL-aSparedSpawn-1 S5. 3 since the key
 # carries declared reads and the cache replaced the ledger as the store (TOOL-aSparedSpawn-13). 4 since
 # a push's key reads the caller's restored environment and PATH reads `/bin` as `/usr/bin`
-# (TOOL-aSparedSpawn-33).
-REUSE_SCHEMA=4
+# (TOOL-aSparedSpawn-33). 5 since a guarded leg's key takes the files its argv names and the lineage
+# mode dropped its manifest term (TOOL-aLoweredFloor-3).
+REUSE_SCHEMA=5
 # THE TOOLCHAIN, ENVIRONMENT AND HOST DIGEST, one per run, the fourth section of EVERY key
 # (TOOL-aSparedSpawn-1 S4). Two runs over identical bytes under a different git, python, bash, MSYS
 # runtime or `PYTHONUTF8` are not the same question. Every `GATE_REUSE*` knob is left out so the
@@ -4211,15 +4237,19 @@ fi
 # ---- reuse a proven green from the LEDGER: the `lineage` mode (TOOL-aFrugalTurnstile-4) ------------
 # `lineage` is what `.githooks/pre-push` asks for, by `GATE_REUSE_LINEAGE`, on its own FULL decision
 # for this runner (TOOL-aFrugalTurnstile-4, design D5, which supersedes TOOL-aPacedTurnstile-6's rule
-# that the boundary never reuses): it takes only a verdict a FULL run on a CLEAN tree earned, on this
-# same manifest blob, at an ancestor of HEAD, and a run whose every reuse is of that kind may still
+# that the boundary never reuses): it takes only a verdict a FULL run on a CLEAN tree earned, under
+# this same key, at an ancestor of HEAD, and a run whose every reuse is of that kind may still
 # stamp `gate-full-green`. It reads the ledger and never a cache entry (TOOL-aSparedSpawn-32 S6); the
 # ledger's opt-in mode is the cache's `env` mode above since TOOL-aSparedSpawn-13.
 #
 # A leg is reused when ALL of: the leg is not declared `impure`, a `remote` leg has an observed remote,
-# its ledger row says `ok`, that row carries a key, the row's `full` is `1`, its `manifest_blob` is this
-# run's, its `head` is an ancestor of HEAD, and the key equals the one computed THIS run. Any missing
+# its ledger row says `ok`, that row carries a key, the row's `full` is `1`, its earning run's base is
+# this run's, its `head` is an ancestor of HEAD, and the key equals the one computed THIS run. Any missing
 # term means execute — every failure mode of this block is "did more work", never "checked less".
+# THE ROW TERM IS THE KEY (TOOL-aLoweredFloor-3 S2): the key hashes the row hash, so a leg misses when
+# its own row moves, and the whole manifest's blob, which voided every row when any row moved, is no
+# term. The ledger still writes it in field 8. An unguarded leg still misses on any manifest edit,
+# the manifest being a file of the tree its fingerprint covers.
 #
 # WHAT LINEAGE REUSE DOES NOT CHECK: that a reused leg's guard names every input the leg reads, or
 # that its verdict depends on the tree alone. A reused verdict is only as good as its input key, so
@@ -4259,7 +4289,9 @@ if [ "$REUSE_MODE" = lineage ] && [ -n "$LEDGER" ] && [ -s "$LEDGER" ]; then
     IFS=$'\x1f' read -r _n _sec _st _key _end _run _full _blob _head _ <<<"${_row//$'\t'/$'\x1f'}"
     [ "$_st" = ok ] || continue                     # a RED row is never reusable
     [ -n "$_key" ] && [ "$_key" != "-" ] || continue # no key recorded is not a match, it is a gap
-    [ "$_full" = 1 ] && [ -n "$_blob" ] && [ "$_blob" = "$MANIFEST_BLOB" ] || continue
+    # No manifest term (TOOL-aLoweredFloor-3 S2): field 8 is read and not compared. The key hashes
+    # the row hash, so a leg misses on its own row's move and never on another row's.
+    [ "$_full" = 1 ] || continue
     # The run id names a path, so it is shape-checked first; one outside the shape is not refused,
     # it only loses the shortcut. `?` memoizes "no header", `=<base>` the base it recorded.
     case $_run in

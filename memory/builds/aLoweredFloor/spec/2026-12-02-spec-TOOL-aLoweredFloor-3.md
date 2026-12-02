@@ -1,11 +1,12 @@
 # TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves
 
-**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aLoweredFloor-3-1-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aLoweredFloor-3-1-acceptance-ledger.md) | journal | — |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md) | research | TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md) | research | TOOL-aLoweredFloor-7 |
 

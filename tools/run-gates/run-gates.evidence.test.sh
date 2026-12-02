@@ -368,7 +368,10 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=336
+FLOOR_ASSERTIONS=357
+# RAISED 336 -> 357 by TOOL-aLoweredFloor-3 on 2026-12-02: the key-spec and lineage-row arms, K1's one, K2's
+# one, K3's one, K4's three, K5's three, K6's six, K7's two and K8's six, twenty-three, less the two of the
+# retired manifest-blob arm. Counted one per executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 320 -> 336 by TOOL-aLoweredFloor-6 on 2026-12-02: the scope proof, AC2's three, AC3's six, AC5's three
 # and AC4's four. Counted one per executed `ok … || nope` pair, the stale check's five calls among them;
 # this pass runs no suite.
@@ -1960,8 +1963,9 @@ fi
 
 # =================================================================================================
 # LINEAGE REUSE (TOOL-aFrugalTurnstile-4). `GATE_FULL=1 GATE_REUSE_LINEAGE=1` reuses only a row that a
-# FULL run on a CLEAN tree earned, on this manifest blob, at an ancestor of HEAD, and a run whose every
-# reuse is of that kind may still stamp. The scratch is ru_repo's plus an unguarded leg `pu`, which
+# FULL run on a CLEAN tree earned, under this run's key, at an ancestor of HEAD, and a run whose every
+# reuse is of that kind may still stamp. The manifest blob is no term since TOOL-aLoweredFloor-3: arms
+# K1 to K8 below pin the key's row, entry-point and read-class terms in its place. The scratch is ru_repo's plus an unguarded leg `pu`, which
 # writes the three reuse knobs it sees into the git dir, and a `pb` that stays red until `gb/f` says fixed.
 # RE-STAGED BY TOOL-aSparedSpawn-32 S10: the mode is asked for by `GATE_REUSE_LINEAGE`, and the opt-in
 # control below runs the cache's `env` mode, the opt-in store since TOOL-aSparedSpawn-13.
@@ -1986,8 +1990,19 @@ read_lin_stamp() { awk -F'\t' '$1 == "reused" { print $2 }' "$RU_GD/gate-full-gr
 # check_lin_control <AC label> — prove the refusal is the named term's, not a key that never matched:
 # pa's saved row (field 4, the input key) equals the key the lineage run computed. Not the cache's env
 # mode, which runs without GATE_FULL, a key input, so its key never equals a full bar's.
+#
+# check_lin_control <label> <leg> (TOOL-aLoweredFloor-3) — the form for an arm whose refusal IS the key
+# term, where the refused leg's key moved by design and a reused leg writes no leg record to read a key
+# from: <leg>'s `GATE reuse` line in the lineage run just taken. Key equality is a lineage term, so that
+# line says the mode was matching saved keys in that run, and the refusal beside it is the moved key's.
 check_lin_control() {
   local led run
+  if [ -n "${2:-}" ]; then
+    grep -q "^GATE reuse $2  " "$REC_OUT" \
+      && ok "$1 control: $2 was reused in that run, so the mode matched a saved key and the refusal is the moved key's" \
+      || nope "$1 control: $2 was not reused in that run, so the refusal above proves nothing"
+    return
+  fi
   led=$(awk -F'\t' '$1 == "pa" { print $4; exit }' "$tmp/ru.led" 2>/dev/null); run=$(read_ru_key pa)
   [ -n "$led" ] && [ "$led" != - ] && [ "$led" = "$run" ] \
     && ok "$1 control: pa's saved row carries the key the lineage run computed, so the key matched" \
@@ -2042,17 +2057,129 @@ grep -q '^GATE reuse ' "$REC_OUT" && nope "AC3 lineage reused a row whose full i
 check_lin_control AC3
 ru_done
 
-# AC4: a row earned on another manifest blob.
-build_lin_repo
-ru_run GATE_FULL=1 >/dev/null; write_lin_fix
-sed 's#"guard": \["gb/"\]},#"guard": ["gb/"]}, {"name": "pd", "argv": ["bash", "fx/a.sh"], "guard": ["gd/"]},#' \
-  "$RU_T/${PFX}gate-legs.json" > "$tmp/ru.legs" && cp "$tmp/ru.legs" "$RU_T/${PFX}gate-legs.json"
-( cd "$RU_T" && git add -A && git commit -qm leg4 ) >/dev/null 2>&1; cp "$RU_GD/gate-ledger.tsv" "$tmp/ru.led"
+# K1 TO K6 (TOOL-aLoweredFloor-3 AC1 AC2 AC4). K1 replaces TOOL-aFrugalTurnstile-4's AC4, which pinned
+# the manifest term this unit retired: a row earned on another manifest blob is reused while its own
+# key holds. ONE LOOP, six states staged after the two earning bars on a green tree: a plain bar, which
+# writes the env mode's cache entries, then a full bar, which writes the lineage mode's `full` 1 rows.
+# Each state is then run three ways, lineage, env and with no reuse, and K6 compares the three: the
+# failing legs, each `GATE FAIL  <leg>` row cut before its tail, which carries the leg's seconds, and
+# the exit code. A REUSE that carried a planted red green would drop the row and move the exit.
+# THE CONTROLS: K2 and K3 assert the sibling's reuse beside the leg that executes. K4 and K5, the
+# planted reds, take `check_lin_control` in its two-argument form, the sibling reused in that run.
+for lin_st in same row ceiling comment exit1 broken; do
+  build_lin_repo; write_lin_fix
+  ru_run >/dev/null
+  ru_run GATE_FULL=1 >/dev/null; rm -f "$RU_GD/gate-full-green"
+  case $lin_st in
+    row) sed 's#"guard": \["gb/"\]},#"guard": ["gb/"]}, {"name": "pd", "argv": ["bash", "fx/a.sh"], "guard": ["gd/"]},#' \
+           "$RU_T/${PFX}gate-legs.json" > "$tmp/ru.legs" && cp "$tmp/ru.legs" "$RU_T/${PFX}gate-legs.json" ;;
+    ceiling) sed 's#"guard": \["ga/"\]}#"guard": ["ga/"], "ceiling": 600}#' \
+           "$RU_T/${PFX}gate-legs.json" > "$tmp/ru.legs" && cp "$tmp/ru.legs" "$RU_T/${PFX}gate-legs.json" ;;
+    comment) echo '# a comment' >> "$RU_T/fx/a.sh" ;;
+    exit1) printf '#!/usr/bin/env bash\nexit 1\n' > "$RU_T/fx/a.sh" ;;
+    broken) echo broken > "$RU_T/gb/f" ;;
+  esac
+  ( cd "$RU_T" && git add -A && git commit -qm "$lin_st" ) >/dev/null 2>&1   # `same` commits nothing
+  lin_rc=$(ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1); cp "$REC_OUT" "$tmp/ru.lin"
+  case $lin_st in
+    row)
+      grep -q '^GATE reuse pa  ' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" && grep -q '^GATE ok    pu$' "$REC_OUT" \
+        && grep -q '^GATE ok    pd$' "$REC_OUT" && [ "$(read_lin_stamp)" = 2 ] \
+        && ok "K1 a fourth row added to the manifest leaves pa and pb reused, runs pu and pd, and stamps reused 2" \
+        || { nope "K1 another row's edit voided a guarded leg's lineage row (stamp '$(read_lin_stamp)')"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+    ceiling)
+      grep -q '^GATE ok    pa$' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" \
+        && ok "K2 a ceiling added to pa's own row executes pa while pb is reused" \
+        || { nope "K2 pa's own row moved and pa did not execute beside a reused pb"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+    comment)
+      grep -q '^GATE ok    pa$' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" \
+        && ok "K3 a comment committed to pa's script, outside its guard, executes pa while pb is reused" \
+        || { nope "K3 pa's entry point moved outside its guard and pa did not execute beside a reused pb"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+    exit1)
+      grep -q '^GATE FAIL  pa  ' "$REC_OUT" && ! grep -q '^GATE reuse pa  ' "$REC_OUT" \
+        && ok "K4 lineage: pa's script rewritten to exit 1 fails pa" \
+        || { nope "K4 lineage carried a red entry point green"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+      check_lin_control K4 pb ;;
+    broken)
+      grep -q '^GATE FAIL  pb  ' "$REC_OUT" && ! grep -q '^GATE reuse pb  ' "$REC_OUT" \
+        && ok "K5 lineage: gb/f set back to broken fails pb" \
+        || { nope "K5 lineage carried a red guarded file green"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+      check_lin_control K5 pa ;;
+  esac
+  env_rc=$(ru_run GATE_REUSE=1); cp "$REC_OUT" "$tmp/ru.env"
+  case $lin_st in
+    exit1)
+      grep -q '^GATE FAIL  pa  ' "$REC_OUT" && ! grep -q '^GATE reuse pa  ' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" \
+        && ok "K4 env: the cache mode fails pa on its rewritten script, with pb reused in that run" \
+        || { nope "K4 env carried a red entry point green, or reused nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+    broken)
+      grep -q '^GATE FAIL  pb  ' "$REC_OUT" && ! grep -q '^GATE reuse pb  ' "$REC_OUT" && grep -q '^GATE reuse pa  ' "$REC_OUT" \
+        && ok "K5 env: the cache mode fails pb on the broken file, with pa reused in that run" \
+        || { nope "K5 env carried a red guarded file green, or reused nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+  esac
+  non_rc=$(ru_run GATE_FULL=1)
+  non_rows=$(awk '$1 == "GATE" && $2 == "FAIL" { print $3 }' "$REC_OUT" | LC_ALL=C sort | tr '\n' ' ')
+  lin_rows=$(awk '$1 == "GATE" && $2 == "FAIL" { print $3 }' "$tmp/ru.lin" | LC_ALL=C sort | tr '\n' ' ')
+  env_rows=$(awk '$1 == "GATE" && $2 == "FAIL" { print $3 }' "$tmp/ru.env" | LC_ALL=C sort | tr '\n' ' ')
+  [ -n "$non_rc" ] && [ "$lin_rc" = "$non_rc" ] && [ "$env_rc" = "$non_rc" ] && [ "$lin_rows" = "$non_rows" ] && [ "$env_rows" = "$non_rows" ] \
+    && grep -q '^GATE reuse ' "$tmp/ru.lin" && grep -q '^GATE reuse ' "$tmp/ru.env" \
+    && ok "K6 state $lin_st: the lineage and env runs, each reusing, fail the legs and exit as the run with no reuse does (exit $non_rc, failing '${non_rows% }')" \
+    || nope "K6 state $lin_st: no reuse exits '$non_rc' failing '$non_rows', lineage '$lin_rc' failing '$lin_rows', env '$env_rc' failing '$env_rows', or a mode reused nothing"
+  ru_done
+done
+rm -f "$tmp/ru.lin" "$tmp/ru.env"
+
+# K7 (AC3): a row earned under schema 4 is not reused. The fixture's runner copy is committed reading 4,
+# earns, and is committed back, so both bars run on a clean tree and pa's and pb's guards and scripts
+# never move: only the schema in the digest does. A runner whose schema still read 4 would make the
+# rewrite a no-op and reuse. The control is the second lineage run, which reuses what the first re-earned.
+build_lin_repo; write_lin_fix
+cp "$RU_T/${PFX}${KIT}/run-gates.sh" "$tmp/ru.runner"
+sed 's/^REUSE_SCHEMA=[0-9]*/REUSE_SCHEMA=4/' "$tmp/ru.runner" > "$RU_T/${PFX}${KIT}/run-gates.sh"
+( cd "$RU_T" && git add -A && git commit -qm schema4 ) >/dev/null 2>&1
+ru_run GATE_FULL=1 >/dev/null; rm -f "$RU_GD/gate-full-green"
+[ "$(read_lin_header reuse_schema)" = 4 ] || nope "K7 fixture: the earning bar's header reads reuse_schema '$(read_lin_header reuse_schema)', not 4"
+cp "$tmp/ru.runner" "$RU_T/${PFX}${KIT}/run-gates.sh"
+( cd "$RU_T" && git add -A && git commit -qm schema-back ) >/dev/null 2>&1
 ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
-grep -q '^GATE ok    pd$' "$REC_OUT" || nope "AC4 fixture: the fourth leg did not run, so the manifest did not move"
-grep -q '^GATE reuse ' "$REC_OUT" && nope "AC4 lineage reused a row earned on another manifest blob" \
-                                  || ok "AC4 lineage reuses nothing once the manifest blob moved"
-check_lin_control AC4
+grep -q '^GATE reuse ' "$REC_OUT" && nope "K7 lineage reused a row earned under schema 4" \
+                                  || ok "K7 lineage reuses nothing from rows earned under schema 4"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+check_lin_control K7 pa
+rm -f "$tmp/ru.runner"
+ru_done
+
+# K8 (AC5): one leg per read class, none of which the arms above pin under lineage (AC7 pins `impure`).
+# The control run moves nothing and reuses the history, clock and base legs. Then ONE run moves what
+# each names: an unrelated commit, GATE_REUSE_DAY, and GATE_BASE. THE BASE MOVE NEEDS THE EARNING
+# RECORD'S HEADER GONE: lineage compares the earning run's base with this run's before any key, so a
+# moved base refuses every leg and would show nothing about pe's key. A swept record falls through to
+# the key, which is where pe misses and pb does not. The remote leg executes on both runs: the
+# fixture's remote answers nothing, so no remote is observed and the leg is never reusable.
+build_lin_repo; write_lin_fix
+write_ru_legs '{"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]}' \
+        '{"name": "pb", "argv": ["bash", "fx/b.sh"], "guard": ["gb/"]}' \
+        '{"name": "ph", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"], "reads": {"history": "fixture"}}' \
+        '{"name": "pk", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"], "reads": {"clock": "fixture"}}' \
+        '{"name": "pe", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"], "reads": {"base": "fixture"}}' \
+        '{"name": "pr", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"], "reads": {"remote": "fixture"}}'
+ru_run GATE_FULL=1 GATE_REUSE_DAY=5 >/dev/null; rm -f "$RU_GD/gate-full-green"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 GATE_REUSE_DAY=5 >/dev/null
+grep -q '^GATE reuse ph  ' "$REC_OUT" && grep -q '^GATE reuse pk  ' "$REC_OUT" && grep -q '^GATE reuse pe  ' "$REC_OUT" \
+  && ok "K8 control: with nothing moved the history, clock and base legs are reused" \
+  || { nope "K8 control: a class leg executed with nothing moved, so the arms below prove nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+grep -q '^GATE ok    pr$' "$REC_OUT" && ok "K8 remote: with no remote observed the remote leg executes on an unmoved tree" \
+                                    || nope "K8 remote: the remote leg did not execute with no remote observed"
+echo o2 > "$RU_T/other"; ( cd "$RU_T" && git commit -qam other ) >/dev/null 2>&1
+rm -f "$RU_GD"/gate-run/*/header
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 GATE_REUSE_DAY=6 GATE_BASE="$RU_C2" >/dev/null
+grep -q '^GATE ok    ph$' "$REC_OUT" && ok "K8 history: the history leg executes after an unrelated commit" \
+                                    || nope "K8 history: the history leg was reused across a commit"
+grep -q '^GATE ok    pk$' "$REC_OUT" && ok "K8 clock: the clock leg executes on another pinned day" \
+                                    || nope "K8 clock: the clock leg was reused across days"
+grep -q '^GATE ok    pe$' "$REC_OUT" && ok "K8 base: the base leg executes once GATE_BASE moved" \
+                                    || nope "K8 base: the base leg was reused across another base"
+check_lin_control K8 pb
 ru_done
 
 # AC5: a row whose head is a SIBLING of HEAD, with the same ga/ bytes and the same base.

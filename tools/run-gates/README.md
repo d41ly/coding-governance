@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.65` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.66` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -471,7 +471,12 @@ serial retry's where it had one, and prints `cache disagreement · <leg> · <key
 The key takes the leg's argv, its manifest row (classes and row hash), the declared reads above, and
 its inputs: for a guarded leg the `git ls-files -s` of its guards plus the walk rows under them, each
 `<XY> <blob-or-dash> <path>`, the blob hashed at run start from one `--untracked-files=all` walk; for
-an unguarded leg the working-tree fingerprint. Every key also takes `REUSE_SCHEMA`, a runner constant
+an unguarded leg the working-tree fingerprint.
+A guarded leg's key also takes the files its argv names: each word that is a regular file under the
+directory the legs run from is keyed beside the guards, so an entry point outside its guard moves the
+key. What that file sources, executes or imports from outside the guard is not keyed; the `python
+reads` leg reds a walked import a guard does not cover. A file word that is no plain path makes the
+key a dash. Every key also takes `REUSE_SCHEMA`, a runner constant
 bumped when what a reusable `ok` means changes, and one digest per run of bash, the MSYS or Cygwin
 runtime, python and its UTF-8 mode, `git version` and its `core.autocrlf`/`core.eol`, the resolved
 location of every tool a leg names, and the exported `GATE_* GOV_* *_PY GIT_* PYTHON* LC_* LANG TZ
@@ -489,8 +494,11 @@ The header's `reuse_schema` and `reuse_sample` keys say how a run keyed and drew
 `GATE_REUSE_LINEAGE`, honoured only beside `GATE_FULL`, reuses a leg from `<git-dir>/gate-ledger.tsv`
 and never from the cache: the leg is not declared `impure`, a `remote` leg has an observed remote, its
 row says `ok`, the row's input key equals the one computed this run, its `full` field reads `1`,
-meaning the run that earned it set `GATE_FULL` on a clean tree, its `manifest_blob` is this run's, and
-its `head` is an ancestor of `HEAD`. A run whose every reuse meets those terms may still stamp
+meaning the run that earned it set `GATE_FULL` on a clean tree, its earning run's base is this
+run's, and its `head` is an ancestor of `HEAD`. The row term is the key, which hashes the leg's row
+hash: a guarded leg misses when its own row moves and never because another row moved, and an
+unguarded leg misses on any manifest edit, the manifest being a file of the tree its fingerprint
+covers. The ledger's eighth field is written and not compared. A run whose every reuse meets those terms may still stamp
 `gate-full-green`, which records the count as `reused`. `.githooks/pre-push` exports this mode on its
 own FULL decision for this runner, and on no other decision or bar. That FULL line ends `— reuse:
 lineage`. So after a red push, the fix push re-runs the failed legs and the legs whose key moved, and
