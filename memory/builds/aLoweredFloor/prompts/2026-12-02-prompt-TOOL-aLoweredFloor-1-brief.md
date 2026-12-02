@@ -64,6 +64,21 @@ The merge bar once at the close, push-shaped with the self-tests held. The pass 
 > Start the top five levers build. Execute all 5 suggestions you surfaced in this plan.
 — owner, in the measurement session, as relayed in the task
 
+> `leak shapes (every leftover ends within its bound)` passed alone once and failed inside the pool in three bars, each time with `the broken copy spares [pids]` in cases `sibling-session`, `owner-alive`, `reused-owner-pid`; `spawn budget (forks per hot entrypoint)` reads 0 forks for its `check-unattended` row because `tools/unattended/check-unattended.sh:114` calls `check_suite_grant`, which exits 77 under an agent with no slow-suite grant.
+— agent, the task's measured facts, to be re-verified before a spec relies on them
+
+> Diagnose first, by probe: which neighbour or shared resource makes `leak shapes` fail in the pool, and whether `spawn budget` goes green once its measured entry point is not refused.
+— owner's task, lever 4
+
+> In `run_case` of `tools/process-monitor/leak_shapes.py` the healthy dry run is read through `read_until` and settles, while the broken copy's `scan_dry_run` is read once before `the broken copy spares` is raised; the three red cases are the ones whose protected processes come from a tethered `run_call` on a live owner. Read at 33ca56dfd, not yet probed: another bar held the node, so no run was taken.
+— agent, a code reading at kickoff, a lead and not a diagnosis
+
+> The plan verified one of three `scope_of` pairs: `memory hygiene (the pass checks)` runs its parent's argv with `--only 9,21,23`. `positional (the citation check alone)` under `tags (the resolver's checks)` and `spec tokens (the pass's own spec)` under `spec tokens (a spec's own names resolve)` are declared and not verified.
+— agent, from aDietedBar's plan section 3.3
+
+> A runtime probe that needs the bar, a pass leg or a suite is the main loop's to run, once no other bar holds the node: a spec names the probe, the observation that decides it and what a negative looks like, as a FACT-QUESTION.
+— agent, the node-load constraint of the task
+
 ## Owner confirmation
 
 Asked: Go on aLoweredFloor, and declare a spec audit for it?
