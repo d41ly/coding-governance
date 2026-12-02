@@ -8,26 +8,48 @@ authorized-by: slug
 asks: TOOL-aTetheredBrood-51
 ---
 
-# aKeptRoute — the 1 filed ask(s) this build carries
+# aKeptRoute — the card's session-authored tail survives every card writer
 
 ## The problem this build exists to solve
-Read at the working tree, each ask below is filed and live in the build that raised it, and no build's roster claims it. This build is the one that answers them: TOOL-aTetheredBrood-51.
+A session's orientation card lost its `## route` four times in one run of aTetheredBrood (node a,
+2026-11-30, TOOL-aTetheredBrood-51), and each loss made the write gate refuse every product write
+until the route was appended again. Reproduced at `7c685cecc` in a scratch repository: `--card
+--replay` and `--card --lookup` replace the session card's tail with the published build card's, so a
+route appended after the last publish is lost; and a detached `--card --boundary` overlapping a
+`--card --append` lost the appended route in 1 of 8 rounds, since every writer of the stored card
+truncates it in place with no lock. The re-key on a moved view key, the filed diagnosis, did NOT
+reproduce: it carries the tail byte for byte. This build makes the session-authored tail survive
+every card writer, and makes a commit refused for a card reason name every unmet card precondition
+at once. The prompt and its brief are in `prompts/`.
 
 ## Expected improvements
-- Every ask named above has ONE build answering it, so no second build claims one.
-- What done means for each is read off its own clauses and is never re-decided here.
+- A route appended once stays on the card through every replay, lookup, boundary, follow and pointer rewrite.
+- No reader sees half a stored card, and two card writers never interleave.
+- A commit refused for a card reason lists every unmet card precondition with the command that fixes each.
 
 ## Detriments if this is not built
-- Each ask stays live in its home build with nothing carrying it to done.
-- The next run pointed at this mandate grades it and stops, because no build claims it.
+- Every compaction, resume or lookup of a build whose roster grew costs the session its route again.
+- A lost update between the boundary verb and an append stays possible on every commit.
 
 ## Build-level rules
-- Scaffolded from the `asks:` key above; the owner's commit of this folder IS the authorization a run asserts.
-- This README carries no grant key, so it grants nothing that a spec does not.
+- **Classification (M2)**: three units, all MISSING at open. Unit 1 is Tier-2, the card engine's write contract; unit 2 is Tier-2, the gate's refusal contract; unit 3 is Tier-1, a fixture.
+- **The invariant is enforced in ONE place**: the stored card's write door. A guard per writer is refused at review.
+- **The session's own tail wins**: a published build card's tail is adopted only by a card whose READY line is the sentinel `READY — none yet`. Decided 2026-12-02, from the reproduction.
+- A candidate cause that did not reproduce is not fixed: the view key and `tools/loop/claims.py` are not touched.
+- Out of scope: the route rules R1 and up, the card's cap, the pockets section, the `symbols.json` staging gate, the build-index re-render gate, a preflight over every pre-commit gate, aTetheredBrood's product code.
+- No merge and no push: the work stops committed on the session's branch, for the owner.
+- No spec audit: not declared; the cue, two or more units, is carried to the wrap-up.
+- Units 1 and 2 write disjoint files (`skills/session-kickoff/` and `tools/hooks/`) and build in parallel (M6); unit 3 reads both and builds after them.
 
 ## Parked decisions
 
 <!-- roster:units -->
+
+| # | Unit | Mechanism |
+|---|---|---|
+| 1 | `KICK-aKeptRoute-1` | the stored card's one write door in `manifest-check.sh`: a bounded lock, a temp and a rename, the session-authored tail taken from the stored card under the lock, the render written inside it; every card writer routed through it, and the published build card's tail adopted only over a sentinel card |
+| 2 | `KICK-aKeptRoute-2` | one refusal in `scratch-guard.js` listing every unmet card precondition of a commit (READY line, tree, route names a unit, item held), each with its command |
+| 3 | `KICK-aKeptRoute-3` | the incident's sequence as one fixture over the scratch repository and the real hook: one route append carries a second rostered unit through an untracked file, a tracked edit, a staged generated file, an index re-render and a commit |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
