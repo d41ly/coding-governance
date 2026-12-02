@@ -38,10 +38,11 @@ None.
 | 2 | `TOOL-aHoistedArms-2` | `KEEPALIVE_INTERVAL` defaulted in the driver's init block |
 | 3 | `TOOL-aHoistedArms-3` | hostile-value matrix cases for `--record-round` and `--wake` |
 | 4 | `TOOL-aHoistedArms-4` | the closing review's four minors: two refusal arms, the last parity row, the matrix floors, one padding |
+| 5 | `TOOL-aHoistedArms-5` | the 22 driver-population gaps main grew since 2026-11-17: twelve parity rows and ten hostile-matrix rows |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 5 unit(s) · node a · opened 2026-11-17 · streams tooling
+**Build status:** INPROGRESS · 5 unit(s) · node a · opened 2026-11-17 · streams tooling
 ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4 TOOL-aHoistedArms-5
 
 <!-- gen:build-units -->
@@ -51,7 +52,7 @@ ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArm
 | [TOOL-aHoistedArms-3 — the hostile-value matrix drives `--record-round` and `--wake`](spec/2026-11-17-spec-TOOL-aHoistedArms-3.md) | 1 | 1 | CLOSED | rev-1 | 2026-11-17 |
 | [TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg](spec/2026-11-17-spec-TOOL-aHoistedArms-1.md) | 2 | 2 | CLOSED | rev-7 | 2026-11-17 |
 | [TOOL-aHoistedArms-4 — the closing review's four minors: two refusal arms, the last parity row, the matrix floors, one padding](spec/2026-11-17-spec-TOOL-aHoistedArms-4.md) | 3 | 1 | SPECCED | rev-2 | 2026-12-02 |
-| [TOOL-aHoistedArms-5 — the merged driver's twelve unrowed verbs and ten undriven free-text verbs](spec/2026-12-02-spec-TOOL-aHoistedArms-5.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aHoistedArms-5 — the merged driver's twelve unrowed verbs and ten undriven free-text verbs](spec/2026-12-02-spec-TOOL-aHoistedArms-5.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
 Records: 27 bound to this build, across 4 record folder(s).

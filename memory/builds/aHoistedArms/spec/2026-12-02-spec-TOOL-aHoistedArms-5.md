@@ -1,6 +1,6 @@
 # TOOL-aHoistedArms-5 — the merged driver's twelve unrowed verbs and ten undriven free-text verbs
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-1 · base b87a784d3 · streams tooling · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-1 · base b87a784d3 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
