@@ -35,8 +35,9 @@ mechanism counts here only when a real bar's own output shows it acting.
   its evidence. The one skip this build adds is unit 6's, and only for a pair proven by test.
 - **Fires, or it is open.** A mechanism is on by default, or its switch and the measurement it
   waits on are listed under Parked decisions.
-- **Units 1 and 2 are built from the design session's record**, not from the plan's hold or
-  re-tier variant, and whole-history grading stays at the push.
+- **Units 1 and 2 are not built here.** The design session built both levers at their cause on
+  `branch/two-leg-speed-design-d51d7c`, as `TOOL-aHonedLegs-3` and `TOOL-aHonedLegs-4`, on the
+  owner's instruction quoted in that build's brief. Whole-history grading stays at the push.
 - **Nothing lands.** Commits stay on `branch/bar-levers-build-50ceb5`; merging and pushing `main`
   need the owner's explicit ask.
 - **Slow suites run only on the owner's typed opt-in** for this session (`help/slow-suites.md`); a
@@ -47,14 +48,15 @@ mechanism counts here only when a real bar's own output shows it acting.
 
 ## Parked decisions
 
-None yet.
+- Levers 1 and 2 reach this branch only by a merge of `refs/heads/branch/two-leg-speed-design-d51d7c`,
+  which is the owner's to ask for. Until then the closing bar here reads both legs at their old cost.
 
 <!-- roster:units -->
 
 | # | Unit | Mechanism |
 |---|---|---|
-| 1 | `TOOL-aLoweredFloor-1` | `govkit acceptance matrix` off the push floor, by the design session's recommendation |
-| 2 | `TOOL-aLoweredFloor-2` | the history legs graded cheaply at the push, whole-history verdict kept |
+| — | `TOOL-aLoweredFloor-1` | not built here: lever 1 is `TOOL-aHonedLegs-4` on the design session's branch |
+| — | `TOOL-aLoweredFloor-2` | not built here: lever 2 is `TOOL-aHonedLegs-3` on the design session's branch |
 | 3 | `TOOL-aLoweredFloor-3` | input-keyed verdict reuse for legs with a declared read set |
 | 4 | `TOOL-aLoweredFloor-4` | `leak shapes` made safe beside its pool neighbours |
 | 5 | `TOOL-aLoweredFloor-5` | `spawn budget` measuring an entry point that is not refused under an agent |
@@ -76,7 +78,7 @@ ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLowered
 | [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 7 bound to this build, across 3 record folder(s).
+Records: 8 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -110,7 +112,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md`, `2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md` |
 | red-fix | `2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-2.md`, `2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-1.md` |
-| research | `2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md` |
+| research | `2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md`, `2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md` |
 | logs | `2026-12-02-build-TOOL-aLoweredFloor-6-1-acceptance-ledger.md`, `2026-12-02-build-TOOL-aLoweredFloor-5-2-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aLoweredFloor/card` |
 <!-- /gen:build-routes -->

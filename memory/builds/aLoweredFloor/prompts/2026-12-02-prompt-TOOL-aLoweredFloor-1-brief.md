@@ -1,6 +1,6 @@
 # Brief — aLoweredFloor: levers 1 to 5 of the merge-bar redesign plan
 
-**Serves:** research TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6
+**Serves:** research TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6
 
 ## The prompt
 
@@ -51,7 +51,7 @@ The merge bar once at the close, push-shaped with the self-tests held. The pass 
 
 ### Limitations
 - No bar, pass leg or suite runs while another bar holds the node.
-- Units 1 and 2 are specced only once the design session's record exists.
+- Units 1 and 2 are not built here: the design session built both on `branch/two-leg-speed-design-d51d7c` as TOOL-aHonedLegs-3 and TOOL-aHonedLegs-4, on the owner's instruction quoted in that build's brief.
 - A build that edits `tools/run-gates/run-gates.sh` reads every red OWN under attribution, so its landing is the owner's.
 
 ### Reuse

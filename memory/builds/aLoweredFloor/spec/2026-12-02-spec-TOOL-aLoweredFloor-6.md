@@ -9,7 +9,7 @@
 | [2026-12-02-build-TOOL-aLoweredFloor-6-1-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aLoweredFloor-6-1-acceptance-ledger.md) | journal | — |
 | [2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-1.md](../build/2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-1.md) | red-fix | — |
 | [2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-2.md](../build/2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-2.md) | red-fix | — |
-| [2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md) | research | TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 |
+| [2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md) | research | TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 |
 
 <!-- /gen:spec-records -->
 
