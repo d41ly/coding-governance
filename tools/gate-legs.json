@@ -2390,7 +2390,7 @@
     "tests": [
       "feature.run-gates"
     ],
-    "purpose": "requires every slow suite and runner to carry the owner's opt-in block",
+    "purpose": "every slow suite and runner carries the owner opt-in block",
     "argv": [
       "python",
       "{prefix}/check-slow-suites.py"
