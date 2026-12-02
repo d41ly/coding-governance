@@ -10,7 +10,7 @@ decisions = ["TOOL-aOrientedCast-22"]
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [claims]
-gate-legs = ["unattended kit gate", "unattended skill wiring", "pass-order history", "brief-recorded", "unattended protocol size", "unattended skill size"]
+gate-legs = ["unattended kit gate", "unattended skill wiring", "pass-order history", "brief-recorded", "unattended protocol size", "unattended skill size", "driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)"]
 kits = ["unattended"]
 git-hooks = []
 harness-hooks = ["PostToolUse tools/unattended/mail-notice.js", "PreToolUse tools/unattended/gate-guard.js", "Stop tools/unattended/stop-guard.js", "StopFailure tools/unattended/stall-recorder.js"]

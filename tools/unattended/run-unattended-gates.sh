@@ -389,6 +389,9 @@ BUDGET_brief_recorded=900     # measured 38 s on node `a` 2026-09-05, on the day
                               # bound under the 8-wide pool, this one is a cost verdict — and the two
                               # coinciding here is arithmetic, not a claim. Moving one does not move
                               # the other, and neither should be edited to match.
+BUDGET_driver_populations=60  # AC10's PINNED 10 s bound x1.5 is 15, floored at 60, the floor
+                              # selftest-budgets.txt applies and the figure BUDGET_skill_wiring
+                              # declares (TOOL-aHoistedArms-1); measured 1 s on node `a` 2026-11-17.
 
 # ---- THE ARGV IS A LOOP, and it was a single positional. A VERB, a MODE and a baseline arrive in
 # ---- any order and compose rather than replace one another (TOOL-dDerivedDocket-1, onto
@@ -598,6 +601,7 @@ run_one "playbook validity gate"    checks bash "$HERE/check-playbook.sh"
 run_one "skill wiring"              checks bash "$HERE/adopt-unattended.sh" --check
 run_one "pass-order history"        checks bash "$HERE/check-pass-order.sh"
 run_one "brief-recorded"            checks bash "$HERE/check-brief-recorded.sh"
+run_one "driver populations"        checks bash "$HERE/check-driver-populations.sh"
 
 # THE SELF-TEST HALF IS DELEGATED. TOOL-aQuenchedHarness-4 S7. These six suites are now rows in
 # `<prefix>/run-gates/selftest-budgets.txt` alongside every other kit's, and one runner executes them

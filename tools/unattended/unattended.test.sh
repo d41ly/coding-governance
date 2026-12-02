@@ -2420,12 +2420,8 @@ same "directives() is defined" "$(grep -c '^directives()' "$SCRIPT")" "1"
 same "directives() composes core and extra" \
   "$(grep '^directives()' "$SCRIPT" | grep -c 'DIRECTIVES_CORE.*DIRECTIVES_EXTRA')" "1"
 
-# ---- S6, the SOURCE-level arm: every conf key the DRIVER reads is defaulted in its own init block.
-# ---- The population is the KIT'S SHIPPED EXAMPLE, not the fixture's conf. The first cut read
-# ---- `.unattended.conf`, which under `mkconf` omits the very key the arm was written for, so it was
-# ---- VACUOUS — observed by stripping DIRECTIVES_EXTRA from the init line and watching the suite
-# ---- stay green. The example is the kit's own declaration of the surface a project fills in, it is
-# ---- tracked, and no fixture can narrow it.
+# ---- The KIT'S SHIPPED EXAMPLE, not the fixture's conf, which `mkconf` narrows: the example is the
+# ---- kit's own declaration of the surface a project fills in, and it is tracked.
 example="$HERE/.unattended.conf.example"
 
 # ---- TOOL-aPromptedMandate-2, S5: the example's FLOORS, joined to the driver's own set sizes.
@@ -2439,29 +2435,6 @@ same "the example CORE_FLOOR equals the driver phase and DoD set sizes" \
   "$(sed -n 's/^CORE_FLOOR="\(.*\)"/\1/p' "$example" | head -1)" "$(wcw PHASES_CORE):$(wcw DOD_CORE)"
 same "the example DIRECTIVES_FLOOR equals the driver directive count" \
   "$(sed -n 's/^DIRECTIVES_FLOOR="\(.*\)"/\1/p' "$example" | head -1)" "$(wcw DIRECTIVES_CORE)"
-# THE WHOLE CONTIGUOUS BLOCK, derived rather than a fixed window. This read `grep -A1`, so the block
-# was whatever two lines happened to be there — and it silently stopped covering the block the moment
-# a third line of defaults was added, reporting the new keys as undefaulted when they were defaulted
-# one line below the window. A hardcoded window over a growing list is the same class as a count
-# written in prose.
-initblock=$(awk '/^MEMORY_ROOT=memory; /{f=1} f{ if ($0 ~ /^[A-Za-z_][A-Za-z_0-9]*=/) print; else exit }' "$SCRIPT")
-undefaulted=""
-checked=0
-for k in $(sed -n 's/^\([A-Z_][A-Z_]*\)=.*/\1/p' "$example"); do
-  # COMMENTS ARE NOT READS. The driver's headers name keys that other kit scripts own -
-  # `CORE_FLOOR` is the checker's - and a prose mention read as a use, so this arm asked the
-  # driver to default a key it never reads. Strip comment bodies before asking.
-  sed 's/[[:space:]]#.*$//; /^[[:space:]]*#/d' "$SCRIPT" | grep -q "[^A-Z_]$k" || continue
-  checked=$((checked + 1))
-  case "$initblock" in *"$k="*) ;; *) undefaulted="$undefaulted $k" ;; esac
-done
-same "every conf key the driver reads is defaulted in its init block" "$undefaulted" ""
-
-# ---- and the population is NON-EMPTY and plausible. Without this the arm above passes when the
-# ---- example cannot be read, when the reference test matches nothing, or when a path resolves
-# ---- differently for two tools — all three of which happened while this arm was being written.
-same "the arm actually checked a plausible number of keys" \
-  "$([ "$checked" -ge 8 ] && echo yes || echo no)" "yes"
 
 # ---- TOOL-cBriefedPilot-3: --waive. Five refusals, and the first is a DISPATCH guard rather than a
 # ---- precondition: verb_preflight never runs for another verb, so a guard there could never fire.
@@ -2576,6 +2549,7 @@ derive_tree_digest() { # -> one hash over the refs' names, the status, and every
     git ls-files -co --exclude-standard -z | xargs -0 -r awk 'FNR == 1 { print "== " FILENAME } { print }'
   } 2>/dev/null | render_stable | git hash-object --stdin
 }
+# check-driver-populations.sh reads this assignment as text, so its opening spelling is a contract.
 PARITY_ROWS="version | : | --version
 usage, no verb | : |
 argv refusal | : | --no-such-verb
@@ -2617,6 +2591,18 @@ lease | : | --lease acquire build tRun
 beat | : | --beat tRun
 overlaps | : | --overlaps
 path-tokens | : | --path-tokens --files-touched HEAD memory/builds/tRun/README.md
+trigger | : | --trigger tRun --subject s --cause owed
+recommend | : | --recommend tRun --stage build
+fix-pass | : | --fix-pass tRun --unit ARCH-tRun-1 --reds 1
+exhausted | : | --exhausted tRun
+register | : | --register decision tRun i F1 x.md
+mail | : | --mail post tRun --to tRun --kind note --subject s x.md
+card-ref | : | --card-ref write tRun --message x.md
+request | : | --request x.md
+request-draw | : | --request-draw 0123456789ab --cause route-back --item i
+entry-claim | : | --entry-claim tRun --request 0123456789ab
+request-consent | : | --request-consent 0123456789ab
+feed | : | --feed check
 no conf, rc 2 | rm -f .unattended.conf | --status tRun
 a conf holding declare, rc 2 | printf 'declare LANDER_MODE=\"bogus\"\\n' >> .unattended.conf | --status tRun
 a malformed GATE_BOUND, rc 2 | printf 'GATE_BOUND=\"soon\"\\n' >> .unattended.conf | --status tRun
@@ -2639,10 +2625,6 @@ rm -f .git/u6-msg
 # ...and the table is what it says: every row ran, and among them a pass, a refusal and a misconfiguration.
 same "parity: every declared row ran" "$_pt_rows" "$(printf '%s\n' "$PARITY_ROWS" | grep -c '|')"
 same "parity: the rows reach exit 0, 1 and 2" "$_pt_rc0$_pt_rc1$_pt_rc2" "111"
-# ...and every verb the dispatch carries is a row, so a verb added later is a row or a red.
-for _pt_v in $(verbs_all) --overlaps; do
-  n=$((n+1)); grep -qE -- "\| *$_pt_v( |\$)" <<< "$PARITY_ROWS" || { echo "FAIL parity: the verb $_pt_v has no row in the parity table"; st=1; }
-done
 
 # ---- TOOL-dFoldedAudit-7 AC7: THE CUTOFF'S SHAPE, read by its text and its status. The table's row
 # ---- compares its two sides alone, so deleting the shape case changes both alike and leaves that row
@@ -4756,7 +4738,19 @@ run_hostile_verb() { # verb · value
     dispatch)     run --dispatch tRun --pass ARCH-tRun-1 --writes "$2" ;;
     record-piece) run --record-piece tRun --records-root recs --path memory/builds/tRun/README.md --leg "$2" --verdict PASS ;;
     record-set)   run --record-set tRun --records-root recs2 --leg "$2" --verdict PASS ;;
-    rescope)      run --rescope tRun --act add --item ARCH-tRun-9 --reason "$2" ;;
+    record-round) run --record-round tRun --subject "$2" --audited ARCH-tRun-1 --blockers 0 --highs 0 ;;
+    wake)         run --wake tRun --keepalive-id "$2" ;;
+    trigger)      run --trigger tRun --subject "$2" --cause owed ;;
+    recommend)    run --recommend tRun --stage "$2" ;;
+    fix-pass)     run --fix-pass tRun --unit "$2" --reds 1 ;;
+    register)     run --register decision tRun "$2" F1 memory/builds/tRun/README.md ;;
+    mail)         run --mail post tRun --to tRun --kind note --subject "$2" memory/builds/tRun/README.md ;;
+    card-ref)     run --card-ref write tRun --message "$2" ;;
+    request)      run --request "$2" ;;
+    request-draw) run --request-draw 0123456789ab --cause route-back --item "$2" ;;
+    entry-claim)  run --entry-claim tRun --request 0123456789ab --pieces "$2" ;;
+    feed)         run --feed check "$2" ;;
+    rescope)     run --rescope tRun --act add --item ARCH-tRun-9 --reason "$2" ;;
     close)        run --close tRun --override closing-review-recorded --reason "$2" ;;
     abort)        run --abort tRun --code fork-unresolvable --reason "$2" ;;
     hold)         run --hold tRun --code platform-limit --until owner --reason "$2" --reaped k1 ;;
@@ -4765,18 +4759,8 @@ run_hostile_verb() { # verb · value
     preflight)    run --preflight tRun --keepalive-id k1 --waive minimal-prose --reason "$2" ;;
   esac
 }
-# THE POPULATION IS DERIVED, not typed: every verb whose line in the driver's own usage table takes a
-# free-text placeholder. A verb added there and left out of the matrix reds here, which is the half a
-# typed list cannot give (vacuous-selector-empty-population). The --attest line is the liveness: a
-# probe that stopped matching the header would otherwise return an empty set and pass.
-_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set rescope close abort hold handoff preflight"
-_rf_usage=$(sed -n 's/^#   unattended[.]sh --\([a-z-]*\) .*<\(text\|id\|path\|p\|file\|item\|n\|s\)>.*/\1/p' "$SCRIPT" | sort -u)
-n=$((n+1)); case " $(printf '%s ' $_rf_usage)" in *" attest "*) ;;
-  *) echo "FAIL the usage-table probe matched no --attest line, so the free-text verb population is read from nothing"; st=1 ;; esac
-for _rf_u in $_rf_usage; do
-  n=$((n+1)); case " $_rf_matrix " in *" $_rf_u "*) ;;
-    *) echo "FAIL --$_rf_u takes free text in the driver's usage table and the hostile-value matrix does not drive it"; st=1 ;; esac
-done
+# check-driver-populations.sh reads this assignment as text, so its opening spelling is a contract.
+_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass register mail card-ref request request-draw entry-claim feed rescope close abort hold handoff preflight"
 # THE CARRIAGE RETURN is the third form (closing review round 2 M1): a CR is a line end to the JS
 # hooks, so a verb that stores one has written a key-shaped line gate-guard.js reads. Graded on the
 # BYTE, not a phase count - `grep -c '^phase: '` splits on line feeds only and cannot see it. Carried
@@ -4826,6 +4810,11 @@ for _rf_form in $'yes\nphase: LANDED' 'yes\nphase: LANDED' "$_rf_crf"; do
       # LIVENESS: the one-line form is ACCEPTED and must land as ONE row in the file read above, or
       # the zero is a read of a file the verb never wrote.
       case "$_rf_form" in 'yes\nphase: LANDED') hit "$_rf_rec" 'leg yes\nphase: LANDED · verdict PASS' ;; esac ;;
+      # --record-round writes the chain record, never the run-state file; its liveness is the
+      # named refusal after the exemption arms below.
+      record-round)
+        same "phase lines in the chain record --record-round wrote from a hostile value" \
+          "$(cat memory/builds/tRun/build/*-chain-rounds.md 2>/dev/null | grep -c '^phase: ')" 0 ;;
     esac
     # A refusal that left no run-state file at all forged nothing: counted as the verdict it is.
     if [ ! -f memory/builds/tRun/RUN.md ]; then n=$((n+1)); continue; fi
@@ -4857,7 +4846,17 @@ done
 # ---- the list below names the verb and the reason it refuses the value ITSELF, and a listed verb that
 # ---- accepted the form reds too, so the list cannot go stale. Its members were MEASURED on a slice of
 # ---- this block, not typed from the spec.
-_rf_exempt='brief|check 49: the value is the --path, and a path that is not a file in the tree has nothing to hash'
+# ---- A verb the fixture keeps dark, or short of its record, is listed by the check that refuses it
+# ---- first, and a named `hit` after these arms pins that refusal (TOOL-aHoistedArms-5).
+_rf_exempt='brief|check 49: the value is the --path, and a path that is not a file in the tree has nothing to hash
+record-round|check 118: the --subject is the round'\''s generation key, held to [A-Za-z0-9-]+ before any byte is written, so no hostile form is a subject
+recommend|check 37: the --stage is held to plan, design, build, test and deploy before any record is written
+fix-pass|check 37: the --unit is held to the driver own unit-id spelling before any row is parked
+register|the RUN_CLAIMS switch: off in this conf, the verb prints register — off before it reads a word
+mail|the RUN_CLAIMS switch: off in this conf, the post prints mail — off before it reads a word
+request|the value is the request file path, and a path that is not a readable file has no content key to derive
+request-draw|the request it draws on has no record and no kept text, so the item is never read
+entry-claim|the RUN_CLAIMS switch: off in this conf, the claim is refused before it reads a word'
 _rf_exempt_verbs=$(printf '%s\n' "$_rf_exempt" | cut -d'|' -f1)
 for _rf_v in $_rf_matrix; do
   _rf_rc=$(printf '%s\n' $_rf_oneline | sed -n "s/^$_rf_v=//p")
@@ -4875,6 +4874,19 @@ for _rf_v in $_rf_exempt_verbs; do
   n=$((n+1)); case " $_rf_matrix " in *" $_rf_v "*) ;;
     *) echo "FAIL the exemption list names --$_rf_v, which the matrix does not drive"; st=1 ;; esac
 done
+# The --record-round exemption rests on the value's own refusal, not on a precondition the row's call
+# missed: the one-line form, through that row, on an open run, is refused by name.
+bcopen
+hit "$(run_hostile_verb record-round 'yes\nphase: LANDED')" "--subject is outside [A-Za-z0-9-]+"
+# ...and each TOOL-aHoistedArms-5 exemption by the refusal it names, with --card-ref's off line, on the same run.
+hit "$(run_hostile_verb recommend 'yes\nphase: LANDED')" "is none of plan, design, build, test and deploy"
+hit "$(run_hostile_verb fix-pass 'yes\nphase: LANDED')" "--fix-pass names a unit that is not id-shaped by the driver's own spelling"
+hit "$(run_hostile_verb register 'yes\nphase: LANDED')" "register — off"
+hit "$(run_hostile_verb mail 'yes\nphase: LANDED')" "mail — off"
+hit "$(run_hostile_verb card-ref 'yes\nphase: LANDED')" "card-ref — off"
+hit "$(run_hostile_verb request 'yes\nphase: LANDED')" "request — not written · the request file is not readable"
+hit "$(run_hostile_verb request-draw 'yes\nphase: LANDED')" "not drawn · no request record and no kept text"
+hit "$(run_hostile_verb entry-claim 'yes\nphase: LANDED')" "claim not written — RUN_CLAIMS is not on"
 # ---- ...and the two refusals by name, each form. The file is byte-identical after each (AC4's rule).
 # ---- The CR values ride variables: a `$'\r'` spelled inside a command substitution loses the byte
 # ---- on this node's bash (see the attest arm above).
@@ -25922,7 +25934,15 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # disjoint, so the pin is 4067 plus 49 and 156; each FLOOR_SHARD pin already carries its own side's move.
 # RECONCILED 4272 and 4239 -> 4288 at dBoundRoles' merge of origin/main f0320427d: the branch's 49 over 4223
 # (its pin at the merge of 3d6c1702a) and main's 16 over the same 4223 are disjoint blocks, so 4223 plus 49 and 16.
-FLOOR_ASSERTIONS=4288
+# LOWERED 4288 -> 4207 at aHoistedArms' merge of origin/main d2b98b96e: TOOL-aHoistedArms-1's three text arms
+# moved to check-driver-populations.sh, retiring on main's driver 81 executed assertions - the parity verb
+# loop's 50 (49 verbs plus --overlaps) and the init-block arm's 2 in region one, the usage probe's liveness
+# line and its 28 usage verbs in region two. Counted off main's VERBS_* lines and usage table; no suite ran.
+# RAISED 4207 -> 4358 by TOOL-aHoistedArms-5: the merged driver's twelve parity rows, 36 region-one
+# `same`, and its ten matrix verbs, 115 region-two assertions - 90 across the loop's three forms, 10
+# in the exit-status loop, 7 in the exemption-member loop and S5's 8 `hit`. Counted off the diff's
+# lines; no suite ran, and its RED-first observation is the close's.
+FLOOR_ASSERTIONS=4358
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26073,7 +26093,9 @@ PROLOGUE_ARMS=20
 # MERGED at dDeclaredLoop's reconcile of origin/main 4e6ac5f7c, 2026-11-18: the base 734, plus main's 3, plus this branch's 1 = 738.
 # RAISED 738 -> 742 by TOOL-dPlacedRequest-1: the same 4 region-one `--lease` parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 742 -> 754 by TOOL-dPlacedRequest-8: the same 12 region-one `--path-tokens` assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=754
+# LOWERED 754 -> 702 at aHoistedArms' merge of origin/main d2b98b96e: the parity loop's 50 and the init-block arm's 2.
+# RAISED 702 -> 738 by TOOL-aHoistedArms-5: the same 36 region-one parity assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=738
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
 # +61 for the TOOL-dDerivedDocket-28 process-ledger arms, all in region two - see FLOOR_ASSERTIONS.
@@ -26121,7 +26143,10 @@ FLOOR_SHARD_1=754
 # 222 -> 218 by TOOL-aSparedSpawn-14's retired arms, see FLOOR_ASSERTIONS.
 # RAISED 218 -> 223 by TOOL-dFoldedAudit-15: the same 5 region-two fifth-field assertions, see FLOOR_ASSERTIONS.
 # RAISED 223 -> 229 by TOOL-aSmoothedDispatch-3 on 2026-11-10: the same 6 region-two --help assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_2=229
+# LOWERED 229 -> 211 by TOOL-aHoistedArms-1: the usage probe's liveness line and its 17 verbs, see FLOOR_ASSERTIONS.
+# LOWERED 229 -> 200 at aHoistedArms' merge of origin/main d2b98b96e: the probe's liveness line and main's 28 usage verbs.
+# RAISED 200 -> 315 by TOOL-aHoistedArms-5: the same 115 region-two matrix assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_2=315
 # RAISED 255 -> 279 by TOOL-aQuotedBrief-1: the same 24 region-three prompt-record assertions, see FLOOR_ASSERTIONS.
 # RAISED 279 -> 295 by TOOL-aQuotedBrief-2: the same 16 region-three carried-branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 295 -> 323 by TOOL-aQuotedBrief-3: the same 28 region-three brief-item assertions, see FLOOR_ASSERTIONS.

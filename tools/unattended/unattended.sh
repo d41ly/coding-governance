@@ -98,7 +98,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.142 # gov:kit unattended@1.142 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.143 # gov:kit unattended@1.143 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -738,28 +738,28 @@ CONF="$ROOT/.unattended.conf"
 # path this kit may not presume. A project declares it; blank means the conditional half is off.
 # ANCHOR_SCOPE defaults to the STRICT anchor: a blank, a typo or a value from a newer kit all keep
 # `default-branch`, because a value-set guard falling through to the wide behaviour would let a
-# misspelling grant what nobody declared. It sits ON the second line because the source-level arm
-# greps the line below with -A1, and anything inserted between them hides it.
+# misspelling grant what nobody declared. It sits ON the block's lines because check-driver-populations.sh
+# reads the contiguous assignment lines from the one below, and a comment inserted among them ends it.
 MEMORY_ROOT=memory; LANDER=""; LANDER_MODE=""; SELFTESTS_OWED_PATHS=""; BYPASS_BAN=""; GATE_CMD=""; WIRING_CHECK=""
-KEEPALIVE_CREATE=""; KEEPALIVE_DELETE=""; PHASES_EXTRA=""; DOD_EXTRA=""; DIRECTIVES_EXTRA=""; ANCHOR_SCOPE=""; UNITS_REGION_CUTOFF=""; SHARED_RECORDS="$SHARED_RECORDS_UNDECLARED"; GENERATED_INDEXES=""; SPEC_THIN_CUTOFF=""
+KEEPALIVE_CREATE=""; KEEPALIVE_DELETE=""; KEEPALIVE_INTERVAL=""; PHASES_EXTRA=""; DOD_EXTRA=""; DIRECTIVES_EXTRA=""; ANCHOR_SCOPE=""; UNITS_REGION_CUTOFF=""; SHARED_RECORDS="$SHARED_RECORDS_UNDECLARED"; GENERATED_INDEXES=""; SPEC_THIN_CUTOFF=""
 HALT_CODES_EXTRA=""; HALT_FLOOR=""; LANDER_MARKER=""; RECALL_CLI=""; MAP_CLI=""; SPEC_TOKENS_CLI=""
 ASKS_CMD=""; HELD_CI_WORKFLOW=""; HOLD_CODES_EXTRA=""; HOLD_FLOOR=""; LANDED_FACTS_CUTOFF=""; GATE_POLICY_FILE=""; PROCMON_CMD=""; HANDOFF_CUTOFF=""
 RESUME_SCHEDULE=""; RESUME_SCHEDULE_CREATE=""; RESUME_SCHEDULE_DELETE=""; RESUME_SCHEDULE_DELAY=""; RESUME_SCHEDULE_LIMIT=""; RUN_CLAIMS=""
 GATE_BOUND=""; GATE_WALL=""; GATE_PROFILE_CMD=""; UNIT_STALL_BOUND=""; TASK_STALL_BOUND=""; RESUME_STALE_BOUND=""; RESUME_ATTEMPTS=""; RESUME_TURNS=""
 DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES=""; PROMPT_BRIEF_CUTOFF=""; PROMPT_BRIEF_SKELETON_CUTOFF=""; RUNLOG_SESSION_VARS=""; RUNLOG_SWITCH=${GOV_RUNLOG:-}
-# TOOL-dLoggedFlight-2 - the run log's two inputs, on the init block's LAST line so the suite's
-# contiguous-block read still covers them (a comment inside the block ends it). RUNLOG_SESSION_VARS
+# TOOL-dLoggedFlight-2 - the run log's two inputs, on the init block's LAST line so
+# check-driver-populations.sh's contiguous read still covers them (a comment inside the block ends it). RUNLOG_SESSION_VARS
 # is a declared key and defaults here like its neighbours. GOV_RUNLOG is the ENVIRONMENT's switch, so
 # it is copied BEFORE the conf is sourced: a tracked file the run commits itself must not be what
 # turns that run's own log off. RESUME_ATTEMPTS, RESUME_TURNS and DISPOSITION_CUTOFF default here
 # for the same reader: the tick and check 2 clause 3 read them, and the driver's --status names them.
-# SPEC_AUDIT_DEFAULT (TOOL-aBlindedTrial-7) is defaulted here like its neighbours so the source-level
-# arm sees it, but the value THIS source binds decides nothing: check_authorization re-reads the key
+# SPEC_AUDIT_DEFAULT (TOOL-aBlindedTrial-7) is defaulted here like its neighbours so
+# check-driver-populations.sh sees it, but the value THIS source binds decides nothing: check_authorization re-reads the key
 # from the conf blob at the pinned BASE, because a run could blank its working copy to opt out.
 # ASKS_CMD, the HOLD pair, LANDED_FACTS_CUTOFF and the RESUME_SCHEDULE keys sit on the block's own
 # lines as well, and the reason each carried on a comment beside its line is kept here instead: a
-# comment inside the block ends the suite's contiguous read, and every key under it would then read
-# as undefaulted.
+# comment inside the block ends check-driver-populations.sh's contiguous read, and every key under it
+# would then read as undefaulted.
 #   * ASKS_CMD (TOOL-dDerivedDocket-16) - the ASK GENERATOR, in RECALL_CLI's register: optional,
 #     blank is "not adopted" and is ANNOUNCED. A build README carrying an `asks:` key while this is
 #     blank REFUSES at preflight rather than pinning a mandate nothing in the project can grade.

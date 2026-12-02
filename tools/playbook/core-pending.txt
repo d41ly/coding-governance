@@ -89,6 +89,7 @@ leg	branch-reconcile selftest	dWitnessedBar
 leg	drift-audit records	dWitnessedBar
 leg	unattended kit gate	dWitnessedBar
 leg	brief-recorded	dWitnessedBar
+leg	driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)	dWitnessedBar
 leg	playbook validity gate	dWitnessedBar
 leg	run-gates canary	dWitnessedBar
 leg	run-gates evidence	dWitnessedBar

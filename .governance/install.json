@@ -1781,6 +1781,18 @@
       "source": "tools/unattended/check-brief-recorded.test.sh"
     },
     {
+      "path": "tools/unattended/check-driver-populations.sh",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/check-driver-populations.sh"
+    },
+    {
+      "path": "tools/unattended/check-driver-populations.test.sh",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/check-driver-populations.test.sh"
+    },
+    {
       "path": "tools/unattended/check-pass-order.sh",
       "kit": "unattended",
       "role": "engine",
