@@ -7,6 +7,9 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-02-build-KICK-aKeptRoute-1-1-acceptance-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-agent-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-1-agent-ledger.md) | log | KICK-aKeptRoute-2 KICK-aKeptRoute-3 |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-1.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-1.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-2.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-2.md) | widen | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-1-prompt-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-1-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-2-researcher.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-2-researcher.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-3-prompt-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-3-prompt-writer.md) | log | — |

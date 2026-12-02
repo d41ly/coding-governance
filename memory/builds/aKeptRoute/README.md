@@ -2,7 +2,7 @@
 slug: aKeptRoute
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-02
-ids: KICK-aKeptRoute-1 KICK-aKeptRoute-2 KICK-aKeptRoute-3
+ids: KICK-aKeptRoute-1 KICK-aKeptRoute-2 KICK-aKeptRoute-3 KICK-aKeptRoute-4 KICK-aKeptRoute-5 KICK-aKeptRoute-6 KICK-aKeptRoute-7 KICK-aKeptRoute-8 KICK-aKeptRoute-9 KICK-aKeptRoute-10 KICK-aKeptRoute-11 KICK-aKeptRoute-12 KICK-aKeptRoute-13 KICK-aKeptRoute-14 KICK-aKeptRoute-15 KICK-aKeptRoute-16
 authorized-by: slug
 asks: TOOL-aTetheredBrood-51
 ---
@@ -53,7 +53,7 @@ at once. The prompt and its brief are in `prompts/`.
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-02 · streams kickoff
-ids KICK-aKeptRoute-1 KICK-aKeptRoute-2 KICK-aKeptRoute-3
+ids KICK-aKeptRoute-1 KICK-aKeptRoute-2 KICK-aKeptRoute-3 KICK-aKeptRoute-4 KICK-aKeptRoute-5 KICK-aKeptRoute-6 KICK-aKeptRoute-7 KICK-aKeptRoute-8 KICK-aKeptRoute-9 KICK-aKeptRoute-10 KICK-aKeptRoute-11 KICK-aKeptRoute-12 KICK-aKeptRoute-13 KICK-aKeptRoute-14 KICK-aKeptRoute-15 KICK-aKeptRoute-16
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -63,7 +63,7 @@ ids KICK-aKeptRoute-1 KICK-aKeptRoute-2 KICK-aKeptRoute-3
 | [KICK-aKeptRoute-3 — the incident's sequence as one fixture over the real engine and the real hook](spec/2026-12-02-spec-KICK-aKeptRoute-3.md) | — | 1 | CLOSED | rev-3 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 4 record folder(s).
+Records: 21 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,6 +89,8 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md`, `2026-12-02-prompt-KICK-aKeptRoute-2-fix-brief.md` and 12 more under prompts/ |
 | reviews | `2026-12-02-review-KICK-aKeptRoute-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| logs | `2026-12-02-build-KICK-aKeptRoute-3-1-acceptance-ledger.md`, `2026-12-02-build-KICK-aKeptRoute-2-1-acceptance-ledger.md` and 1 more under build/ |
+| widen | `2026-12-02-build-KICK-aKeptRoute-1-widen-2.md`, `2026-12-02-build-KICK-aKeptRoute-1-widen-1.md` |
+| logs | `2026-12-02-build-KICK-aKeptRoute-3-1-acceptance-ledger.md`, `2026-12-02-build-KICK-aKeptRoute-2-1-acceptance-ledger.md` and 2 more under build/ |
+| open asks | `BACKLOG.md`, 13 open |
 | card ref | `refs/gov/builds/aKeptRoute/card` |
 <!-- /gen:build-routes -->

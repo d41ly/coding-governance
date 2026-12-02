@@ -37,6 +37,8 @@ were read. No suite, no bar and no `--selftest` ran.
 
 Fix pass, 2026-12-02, over `21f16a16e`, by fix brief `2026-12-02-prompt-KICK-aKeptRoute-2-fix-brief`: the helper `unjudged` inside `tools/hooks/scratch-guard.js#readCardPreconditions` is renamed `buildUnjudgedRow` at its definition and its twelve calls, nothing else moved; `python tools/lexicon/lexicon.py --check` read `verb offenders 1449 over pin 1448` and exit 1 before the rename (1449 and 1448 PINNED, this pass's own reading of that command at `21f16a16e`, twelve DERIVED from the rename's diff) and exit 0 with no `verb offenders` line after it, `node -e` required the hook, and `commit-item` printed its heading and `item —` row as AC2 records.
 
+- seen-red — `scratch-guard self-test` — red `7c685cecc037` — green `057db52a7` — this build's `actions-free.fixture.sh` run by direct CLI over the base's hook from a detached worktree: `commit-item`, `commit-tree`, `commit-unoriented` and `commit-unreadable` printed no `Card preconditions` heading, and each prints its list at the green commit by the builder's direct runs; the suite itself did not run
+
 ## What this ledger does not claim
 
 - No case was run against the base hook in this pass. The RED-first observation of the five rows is

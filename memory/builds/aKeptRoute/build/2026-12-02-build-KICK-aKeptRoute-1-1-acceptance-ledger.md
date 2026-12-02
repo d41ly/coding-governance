@@ -48,6 +48,8 @@ no bar and no `--selftest` ran.
   names the file with 2 lines changed. The grep for `KICK-aKeptRoute-1` printed 1, the awk printed
   6045, and the diff of `tools/gate-legs.json` against `7c685cecc` printed nothing.
 
+- seen-red — `manifest-check self-test` — red `7c685cecc037` — green `0b37e146e5c7` — this build's `card-store.fixture.sh` run by direct CLI over the base's engine and hook from a detached worktree: `tail-replay`, `tail-lookup`, `tail-pointers`, `tail-race`, `tail-lock` and `incident` each exited 1 with a MISSED line, and each held at the green commit by the builders' direct runs; the suite itself did not run
+
 ## What this ledger does not claim
 
 - No row of `tail-race` or `tail-lock` calls `check_card_kept`, so AC9 is observed over the plants
