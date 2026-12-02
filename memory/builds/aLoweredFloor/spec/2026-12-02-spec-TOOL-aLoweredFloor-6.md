@@ -1,6 +1,6 @@
 # TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 4
+**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
