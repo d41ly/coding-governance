@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aHonedLegs-3-1-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aHonedLegs-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHonedLegs-3-brief.md](../prompts/2026-12-02-prompt-TOOL-aHonedLegs-3-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

@@ -87,5 +87,5 @@ conformance`, `lexicon`, `portability`, and the arms census of `tools/memory-tre
 
 ## Owner confirmation
 
-Asked: Waiting on the node: the measurement session's full bar with self-tests had finished 2 of 233 legs at 09:24Z, so no timing has been taken yet.
+Asked: Waiting on the node: the measurement session's full bar with self-tests had finished 2 of 233 legs at 09:24Z, so no timing has been taken yet. (PINNED, run record 20261202T090059Z-1854)
 Answer: you are to build you fixes here, do not wait for the measurement session.
