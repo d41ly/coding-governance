@@ -220,6 +220,10 @@ opt-in, and a builder pass verifies with AC1 to AC4 alone.
   Recommendation: (a). It is the route the ledger provides and the only option that changes no
   line outside the brief's items. The pick is the owner's, since the brief's wording on ceilings
   can be read to cover this row.
+  RESOLVED (owner, 2026-12-03): (a). Asked "Widen the script's size-ledger row so the shell-loop
+  unit can be built?", the owner answered "Yes, widen it". The brief's wording on ceilings does not
+  cover this size-ledger row. The first builder pass counted the growth at about eleven code lines,
+  not six. (DERIVED, the builder's return of run wf_99617e63-766)
 
 ## 8. Revision log
 
