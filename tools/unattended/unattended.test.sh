@@ -2591,6 +2591,18 @@ lease | : | --lease acquire build tRun
 beat | : | --beat tRun
 overlaps | : | --overlaps
 path-tokens | : | --path-tokens --files-touched HEAD memory/builds/tRun/README.md
+trigger | : | --trigger tRun --subject s --cause owed
+recommend | : | --recommend tRun --stage build
+fix-pass | : | --fix-pass tRun --unit ARCH-tRun-1 --reds 1
+exhausted | : | --exhausted tRun
+register | : | --register decision tRun i F1 x.md
+mail | : | --mail post tRun --to tRun --kind note --subject s x.md
+card-ref | : | --card-ref write tRun --message x.md
+request | : | --request x.md
+request-draw | : | --request-draw 0123456789ab --cause route-back --item i
+entry-claim | : | --entry-claim tRun --request 0123456789ab
+request-consent | : | --request-consent 0123456789ab
+feed | : | --feed check
 no conf, rc 2 | rm -f .unattended.conf | --status tRun
 a conf holding declare, rc 2 | printf 'declare LANDER_MODE=\"bogus\"\\n' >> .unattended.conf | --status tRun
 a malformed GATE_BOUND, rc 2 | printf 'GATE_BOUND=\"soon\"\\n' >> .unattended.conf | --status tRun
@@ -4728,6 +4740,16 @@ run_hostile_verb() { # verb · value
     record-set)   run --record-set tRun --records-root recs2 --leg "$2" --verdict PASS ;;
     record-round) run --record-round tRun --subject "$2" --audited ARCH-tRun-1 --blockers 0 --highs 0 ;;
     wake)         run --wake tRun --keepalive-id "$2" ;;
+    trigger)      run --trigger tRun --subject "$2" --cause owed ;;
+    recommend)    run --recommend tRun --stage "$2" ;;
+    fix-pass)     run --fix-pass tRun --unit "$2" --reds 1 ;;
+    register)     run --register decision tRun "$2" F1 memory/builds/tRun/README.md ;;
+    mail)         run --mail post tRun --to tRun --kind note --subject "$2" memory/builds/tRun/README.md ;;
+    card-ref)     run --card-ref write tRun --message "$2" ;;
+    request)      run --request "$2" ;;
+    request-draw) run --request-draw 0123456789ab --cause route-back --item "$2" ;;
+    entry-claim)  run --entry-claim tRun --request 0123456789ab --pieces "$2" ;;
+    feed)         run --feed check "$2" ;;
     rescope)     run --rescope tRun --act add --item ARCH-tRun-9 --reason "$2" ;;
     close)        run --close tRun --override closing-review-recorded --reason "$2" ;;
     abort)        run --abort tRun --code fork-unresolvable --reason "$2" ;;
@@ -4738,7 +4760,7 @@ run_hostile_verb() { # verb · value
   esac
 }
 # check-driver-populations.sh reads this assignment as text, so its opening spelling is a contract.
-_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set record-round wake rescope close abort hold handoff preflight"
+_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass register mail card-ref request request-draw entry-claim feed rescope close abort hold handoff preflight"
 # THE CARRIAGE RETURN is the third form (closing review round 2 M1): a CR is a line end to the JS
 # hooks, so a verb that stores one has written a key-shaped line gate-guard.js reads. Graded on the
 # BYTE, not a phase count - `grep -c '^phase: '` splits on line feeds only and cannot see it. Carried
@@ -4824,8 +4846,17 @@ done
 # ---- the list below names the verb and the reason it refuses the value ITSELF, and a listed verb that
 # ---- accepted the form reds too, so the list cannot go stale. Its members were MEASURED on a slice of
 # ---- this block, not typed from the spec.
+# ---- A verb the fixture keeps dark, or short of its record, is listed by the check that refuses it
+# ---- first, and a named `hit` after these arms pins that refusal (TOOL-aHoistedArms-5).
 _rf_exempt='brief|check 49: the value is the --path, and a path that is not a file in the tree has nothing to hash
-record-round|check 118: the --subject is the round'\''s generation key, held to [A-Za-z0-9-]+ before any byte is written, so no hostile form is a subject'
+record-round|check 118: the --subject is the round'\''s generation key, held to [A-Za-z0-9-]+ before any byte is written, so no hostile form is a subject
+recommend|check 37: the --stage is held to plan, design, build, test and deploy before any record is written
+fix-pass|check 37: the --unit is held to the driver own unit-id spelling before any row is parked
+register|the RUN_CLAIMS switch: off in this conf, the verb prints register — off before it reads a word
+mail|the RUN_CLAIMS switch: off in this conf, the post prints mail — off before it reads a word
+request|the value is the request file path, and a path that is not a readable file has no content key to derive
+request-draw|the request it draws on has no record and no kept text, so the item is never read
+entry-claim|the RUN_CLAIMS switch: off in this conf, the claim is refused before it reads a word'
 _rf_exempt_verbs=$(printf '%s\n' "$_rf_exempt" | cut -d'|' -f1)
 for _rf_v in $_rf_matrix; do
   _rf_rc=$(printf '%s\n' $_rf_oneline | sed -n "s/^$_rf_v=//p")
@@ -4847,6 +4878,15 @@ done
 # missed: the one-line form, through that row, on an open run, is refused by name.
 bcopen
 hit "$(run_hostile_verb record-round 'yes\nphase: LANDED')" "--subject is outside [A-Za-z0-9-]+"
+# ...and each TOOL-aHoistedArms-5 exemption by the refusal it names, with --card-ref's off line, on the same run.
+hit "$(run_hostile_verb recommend 'yes\nphase: LANDED')" "is none of plan, design, build, test and deploy"
+hit "$(run_hostile_verb fix-pass 'yes\nphase: LANDED')" "--fix-pass names a unit that is not id-shaped by the driver's own spelling"
+hit "$(run_hostile_verb register 'yes\nphase: LANDED')" "register — off"
+hit "$(run_hostile_verb mail 'yes\nphase: LANDED')" "mail — off"
+hit "$(run_hostile_verb card-ref 'yes\nphase: LANDED')" "card-ref — off"
+hit "$(run_hostile_verb request 'yes\nphase: LANDED')" "request — not written · the request file is not readable"
+hit "$(run_hostile_verb request-draw 'yes\nphase: LANDED')" "not drawn · no request record and no kept text"
+hit "$(run_hostile_verb entry-claim 'yes\nphase: LANDED')" "claim not written — RUN_CLAIMS is not on"
 # ---- ...and the two refusals by name, each form. The file is byte-identical after each (AC4's rule).
 # ---- The CR values ride variables: a `$'\r'` spelled inside a command substitution loses the byte
 # ---- on this node's bash (see the attest arm above).
@@ -25898,7 +25938,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # moved to check-driver-populations.sh, retiring on main's driver 81 executed assertions - the parity verb
 # loop's 50 (49 verbs plus --overlaps) and the init-block arm's 2 in region one, the usage probe's liveness
 # line and its 28 usage verbs in region two. Counted off main's VERBS_* lines and usage table; no suite ran.
-FLOOR_ASSERTIONS=4207
+# RAISED 4207 -> 4358 by TOOL-aHoistedArms-5: the merged driver's twelve parity rows, 36 region-one
+# `same`, and its ten matrix verbs, 115 region-two assertions - 90 across the loop's three forms, 10
+# in the exit-status loop, 7 in the exemption-member loop and S5's 8 `hit`. Counted off the diff's
+# lines; no suite ran, and its RED-first observation is the close's.
+FLOOR_ASSERTIONS=4358
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26050,7 +26094,8 @@ PROLOGUE_ARMS=20
 # RAISED 738 -> 742 by TOOL-dPlacedRequest-1: the same 4 region-one `--lease` parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 742 -> 754 by TOOL-dPlacedRequest-8: the same 12 region-one `--path-tokens` assertions, see FLOOR_ASSERTIONS.
 # LOWERED 754 -> 702 at aHoistedArms' merge of origin/main d2b98b96e: the parity loop's 50 and the init-block arm's 2.
-FLOOR_SHARD_1=702
+# RAISED 702 -> 738 by TOOL-aHoistedArms-5: the same 36 region-one parity assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=738
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
 # +61 for the TOOL-dDerivedDocket-28 process-ledger arms, all in region two - see FLOOR_ASSERTIONS.
@@ -26100,7 +26145,8 @@ FLOOR_SHARD_1=702
 # RAISED 223 -> 229 by TOOL-aSmoothedDispatch-3 on 2026-11-10: the same 6 region-two --help assertions, see FLOOR_ASSERTIONS.
 # LOWERED 229 -> 211 by TOOL-aHoistedArms-1: the usage probe's liveness line and its 17 verbs, see FLOOR_ASSERTIONS.
 # LOWERED 229 -> 200 at aHoistedArms' merge of origin/main d2b98b96e: the probe's liveness line and main's 28 usage verbs.
-FLOOR_SHARD_2=200
+# RAISED 200 -> 315 by TOOL-aHoistedArms-5: the same 115 region-two matrix assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_2=315
 # RAISED 255 -> 279 by TOOL-aQuotedBrief-1: the same 24 region-three prompt-record assertions, see FLOOR_ASSERTIONS.
 # RAISED 279 -> 295 by TOOL-aQuotedBrief-2: the same 16 region-three carried-branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 295 -> 323 by TOOL-aQuotedBrief-3: the same 28 region-three brief-item assertions, see FLOOR_ASSERTIONS.
