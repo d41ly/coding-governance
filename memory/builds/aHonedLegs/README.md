@@ -59,7 +59,7 @@ coverage. The owner ruled that out: both legs are to be sped up for the same end
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5
 
 <!-- gen:build-units -->
@@ -67,7 +67,7 @@ ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5
 |---|---|---|---|---|---|
 | [TOOL-aHonedLegs-3 — the deviation join strips its texts in one awk process and runs its pickaxe logs concurrently](spec/2026-12-02-spec-TOOL-aHonedLegs-3.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-02 |
 | [TOOL-aHonedLegs-4 — the render self-test starts its fixture children concurrently and reads each result in today's order](spec/2026-12-02-spec-TOOL-aHonedLegs-4.md) | 2 | 1 | CLOSED | rev-1 | 2026-12-02 |
-| [TOOL-aHonedLegs-5 — the installed self-test starts the plant rows of a table concurrently and grades them in table order](spec/2026-12-02-spec-TOOL-aHonedLegs-5.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aHonedLegs-5 — the installed self-test starts the plant rows of a table concurrently and grades them in table order](spec/2026-12-02-spec-TOOL-aHonedLegs-5.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
 Records: 5 bound to this build, across 3 record folder(s).
