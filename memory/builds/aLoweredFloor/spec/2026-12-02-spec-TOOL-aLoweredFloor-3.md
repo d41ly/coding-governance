@@ -1,6 +1,6 @@
 # TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 1
+**Status:** SPECCED · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -39,8 +39,8 @@ that sits outside its guard.
 
 ## 3. Non-goals (OUT)
 
-- No path-set declaration for an unguarded leg. F1 asks the owner for it.
-- No soundness sample in the lineage mode. F2 asks the owner for it.
+- No path-set declaration for an unguarded leg. That is TOOL-aLoweredFloor-7, by F1.
+- No soundness sample in the lineage mode. F2 rules it out of this build.
 - No new guard, hold, skip, exemption or ceiling on any row, and no row of `tools/gate-legs.json`
   changes.
 - No second store: the cache under the git common dir and the ledger stay the two stores, read by
@@ -55,8 +55,8 @@ that sits outside its guard.
   import a guard does not cover. Without it a guarded Python leg's imports are not all in its key.
 - **consumes-from** external — the post-merge full bar, which runs with no reuse mode. It is the
   one execution that sees an undeclared read no key names.
-- **hands-off** external — a path set for the unguarded legs and a sample under lineage, each a
-  new unit if the owner picks it at F1 or F2.
+- **hands-off** `TOOL-aLoweredFloor-7` — the `keyspecs` array and the lineage row term, which that
+  unit reads for an unguarded leg that declares a proven path set.
 
 ## 4. Design
 
@@ -308,6 +308,8 @@ evidence suite is a slow suite that runs only on the owner's typed opt-in.
     declared set is a claim nothing proves, so that unit also owes a proof per leg.
   - Recommendation: (a). The brief's item names the `reads` key, so (a) leaves that phrase
     unbuilt, which is why this is asked. (b) is the larger saving and the lever's largest risk.
+  - RESOLVED (owner, 2026-12-02): (b). The owner's answer, asked under `/build`: "Add path sets
+    too". The new unit is TOOL-aLoweredFloor-7; this unit's own scope is unchanged.
 - **F2 — Does the lineage mode take the soundness sample the cache modes have?** The brief asks
   for a test that an undeclared input a leg reads is detected or impossible. Under lineage today
   nothing detects one before the landing. The post-merge full bar does, after it.
@@ -320,10 +322,15 @@ evidence suite is a slow suite that runs only on the owner's typed opt-in.
     post-merge full bar for every other read.
   - Recommendation: (b), with the brief's acceptance bullet read as met for imports before the
     landing and for other reads after it. That reading narrows the bullet, so it is the owner's.
+  - RESOLVED (owner, 2026-12-02): (b). The owner's answer, asked under `/build`: "No sample
+    (Recommended)".
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-02 · initial draft.
+- rev-2 · 2026-12-02 · §8 F1 and F2 resolved by the owner, both (b), and §3 Non-goals and Edges reworded to match, per
+  `2026-12-02-prompt-TOOL-aLoweredFloor-3-revision`; the hands-off edge to TOOL-aLoweredFloor-7
+  declared. No scope, design or criterion moved.
 
 ## 10. Reuse audit
 
