@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md) | research | TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 |
+| [2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md) | research | TOOL-aLoweredFloor-7 |
 
 <!-- /gen:spec-records -->
 

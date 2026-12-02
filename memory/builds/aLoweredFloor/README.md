@@ -1,7 +1,7 @@
 ---
 slug: aLoweredFloor
 opened: 2026-12-02
-ids: TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6
+ids: TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7
 ---
 
 # aLoweredFloor — the merge bar's five costliest causes, cut for the same end outcome
@@ -43,6 +43,7 @@ mechanism counts here only when a real bar's own output shows it acting.
   suite that did not run is reported as not run.
 - **No bar, pass leg or suite runs while another bar holds the node.**
 - **Spec classification at opening:** all six units MISSING.
+- **Owner rulings, 2026-12-02.** Reuse extends to unguarded legs through authored path sets, each proven (unit 7). Lineage reuse takes no soundness sample. The fork counter may strip the agent marker from the commands it traces (unit 5); the opt-in block itself is untouched. Each answer is quoted in `prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md`.
 
 ## Parked decisions
 
@@ -58,11 +59,12 @@ None yet.
 | 4 | `TOOL-aLoweredFloor-4` | `leak shapes` made safe beside its pool neighbours |
 | 5 | `TOOL-aLoweredFloor-5` | `spawn budget` measuring an entry point that is not refused under an agent |
 | 6 | `TOOL-aLoweredFloor-6` | a full bar skips a `scope_of` child proven a strict subset of its running parent |
+| 7 | `TOOL-aLoweredFloor-7` | a key-only path set under `reads` for unguarded legs, each set proven, so their verdicts reuse too |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** SPECCED · 4 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6
+ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -73,7 +75,7 @@ ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLowered
 | [TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run](spec/2026-12-02-spec-TOOL-aLoweredFloor-6.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 2 record folder(s).
+Records: 2 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,6 +106,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md` |
+| briefs | `2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md`, `2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md` |
 | card ref | `refs/gov/builds/aLoweredFloor/card` |
 <!-- /gen:build-routes -->
