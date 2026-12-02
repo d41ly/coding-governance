@@ -181,3 +181,36 @@ Still red and not fixed here: `govkit acceptance matrix` and `spawn budget` (the
 specced unit`, `portability (shell lines only shrink)`, `shell hygiene (a quoting hazard)`,
 `slow suites carry the opt-in block`, `roles catalogue`, `writing practice (records and units)`
 and `instruction envelopes`.
+
+## The final push-shaped bar, at a9625df1
+
+Run after the fixes above, the tree untouched, the same shape and node. Its rows are the table's
+`final_s` and `final_verdict` columns.
+
+| | Value | Source |
+|---|---|---|
+| Wall | 2309.9 s, queue wait 0 (DERIVED) | `gate-profile.jsonl` record 3 |
+| Legs | 127 run, 106 held, 12 red, 0 retried (DERIVED) | the run's summary line |
+| Leg-seconds | 5145.4 (DERIVED) | the same record |
+| Floor | `govkit acceptance matrix`, 1620.3 s (DERIVED) | the same record |
+| Packing | 1.43x, against 1.06x on the push run (DERIVED) | the two records |
+
+The wall is 625 s longer than the push run's on almost the same leg-seconds (DERIVED), and the packing
+ratio says the pool was fed in a worse order. Why the order differed is not established here.
+
+Twelve red. Ten are the legs the section above leaves open. Two were new, both from this
+build's own commits, and both are fixed in the commit that carries this section and read green
+alone, with no bar re-run over them:
+
+- `kickoff-manifest ratchet`: `tools/gate-legs.json` moved in 762b2570 and the manifest's
+  `last-audit` was not re-stamped. It is re-stamped, the manifest's claims about that file
+  being unchanged.
+- `memory hygiene`, check 27: this build's first decision row near-matched TOOL-aWarnedSuite-3
+  with no relation named. The row now carries `coexists-with`.
+
+`writing practice (records and units)` also gained two findings from this build: the planner's two
+prompt records quote a figure with its unit from the question they were handed, and a rendered
+prompt cannot be edited without breaking its task hash. They join that leg's owner decision.
+
+No wall is recorded in `tools/run-gates/bar-wall-evidence.txt`: no run here was the full bar with
+the self-tests, and every run here was red.
