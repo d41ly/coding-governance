@@ -1,6 +1,6 @@
 # TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 5
+**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
