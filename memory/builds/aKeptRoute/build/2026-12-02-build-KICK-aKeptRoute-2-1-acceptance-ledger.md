@@ -35,6 +35,8 @@ were read. No suite, no bar and no `--selftest` ran.
   heading under the second check, the `not listed` line beside it and the heading under the
   `actions.free` arm.
 
+Fix pass, 2026-12-02, over `21f16a16e`, by fix brief `2026-12-02-prompt-KICK-aKeptRoute-2-fix-brief`: the helper `unjudged` inside `tools/hooks/scratch-guard.js#readCardPreconditions` is renamed `buildUnjudgedRow` at its definition and its twelve calls, nothing else moved; `python tools/lexicon/lexicon.py --check` read `verb offenders 1449 over pin 1448` and exit 1 before the rename (1449 and 1448 PINNED, this pass's own reading of that command at `21f16a16e`, twelve DERIVED from the rename's diff) and exit 0 with no `verb offenders` line after it, `node -e` required the hook, and `commit-item` printed its heading and `item —` row as AC2 records.
+
 ## What this ledger does not claim
 
 - No case was run against the base hook in this pass. The RED-first observation of the five rows is

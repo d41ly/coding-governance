@@ -2958,6 +2958,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "buildUnjudgedRow",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "buildWalkFields",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -49681,11 +49686,6 @@
       "id": "units_refusal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
-    },
-    {
-      "id": "unjudged",
-      "kind": "function",
-      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "usage",

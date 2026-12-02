@@ -1309,7 +1309,7 @@ function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRe
   const want = keys || CARD_PRECONDITION_KEYS
   const sid = String(sessionId || '')
   const here = buildComparablePath(toplevel)
-  const unjudged = (what) => ({ state: 'unjudged', what, command: '' })
+  const buildUnjudgedRow = (what) => ({ state: 'unjudged', what, command: '' })
   let held = card
   const readStored = () => held || (held = readCard(common, sid))
   let engine
@@ -1331,7 +1331,7 @@ function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRe
   // like one that never kicked off (TOOL-cMendedVintage-16).
   const readReady = () => {
     const o = readOriented()
-    if (o.why) return unjudged(o.why)
+    if (o.why) return buildUnjudgedRow(o.why)
     return o.lines.some((l) => { const s = l.replace(/^- /, ''); return s.startsWith('READY — ') && s.trim() !== SENTINEL })
       ? { state: 'met', what: `the card ${o.c.shown} holds a real READY line`, command: '' }
       : { state: 'unmet', what: `the card ${o.c.shown} holds no real READY line`, command: '/session-kickoff' }
@@ -1340,7 +1340,7 @@ function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRe
     ready: readReady,
     tree: () => {
       const o = readOriented()
-      if (o.why) return unjudged(o.why)
+      if (o.why) return buildUnjudgedRow(o.why)
       const treeLine = o.lines.find((l) => l.startsWith('tree — '))
       const found = treeLine ? treeLine.slice('tree — '.length).split(' · ')[0] : ''
       return buildComparablePath(found) === here
@@ -1349,7 +1349,7 @@ function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRe
     },
     route: () => {
       const c = readStored()
-      if (c.text === null) return unjudged(`no card reads — ${c.shown}`)
+      if (c.text === null) return buildUnjudgedRow(`no card reads — ${c.shown}`)
       const n = extractRouteUnits(c.text).units.length
       if (n > 0) return { state: 'met', what: `the card ${c.shown} routes ${n} unit(s)`, command: '' }
       const command = readReady().state === 'unmet' ? '/session-kickoff'
@@ -1359,17 +1359,17 @@ function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRe
     item: () => {
       const shown = buildComparablePath(path.join(toplevel, CARD_FILE_REL))
       const ptr = readItemPointer(toplevel)
-      if (!ptr) return unjudged(`no card file at ${shown}`)
-      if (!ptr.pointers) return unjudged(`the card file ${shown} holds no ## pointers`)
-      if (!ptr.owner || ptr.owner !== sid) return unjudged(`the card file ${shown} names card-owner ${ptr.owner || '(none)'}`)
-      if (!/^[A-Za-z0-9]+$/.test(ptr.build)) return unjudged(`the card file ${shown} routes no build`)
-      if (!ptr.item) return unjudged(`the ## pointers of ${shown} carry no item — line`)
-      if (ptr.item.skipped !== undefined) return unjudged(`item pointer skipped: ${ptr.item.skipped}`)
-      if (ptr.item.malformed !== undefined) return unjudged(`item pointer malformed: ${ptr.item.malformed}`)
+      if (!ptr) return buildUnjudgedRow(`no card file at ${shown}`)
+      if (!ptr.pointers) return buildUnjudgedRow(`the card file ${shown} holds no ## pointers`)
+      if (!ptr.owner || ptr.owner !== sid) return buildUnjudgedRow(`the card file ${shown} names card-owner ${ptr.owner || '(none)'}`)
+      if (!/^[A-Za-z0-9]+$/.test(ptr.build)) return buildUnjudgedRow(`the card file ${shown} routes no build`)
+      if (!ptr.item) return buildUnjudgedRow(`the ## pointers of ${shown} carry no item — line`)
+      if (ptr.item.skipped !== undefined) return buildUnjudgedRow(`item pointer skipped: ${ptr.item.skipped}`)
+      if (ptr.item.malformed !== undefined) return buildUnjudgedRow(`item pointer malformed: ${ptr.item.malformed}`)
       if (ptr.item.key) return { state: 'met', what: `the card file ${shown} holds the item ${ptr.item.key}`, command: '' }
       if (!itemRefused) {
         const read = readPolicyValue('actions.free', toplevel)
-        if (!read.absent && read.refused === undefined && read.value === 'recorded-anything') return unjudged('actions.free reads recorded-anything, which admits a commit at item — none')
+        if (!read.absent && read.refused === undefined && read.value === 'recorded-anything') return buildUnjudgedRow('actions.free reads recorded-anything, which admits a commit at item — none')
       }
       return { state: 'unmet', what: `the card file ${shown} holds no item in flight`, command: `bash ${readChecker()} --card --boundary --build ${ptr.build} --session ${sid}, or run the act inside the item that owns it` }
     },
@@ -1378,7 +1378,7 @@ function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRe
   for (const key of CARD_PRECONDITION_KEYS) {
     if (!want.includes(key)) continue
     let row
-    try { row = reads[key]() } catch (e) { row = unjudged(String((e && e.message) || e).split(/\r?\n/)[0]) }
+    try { row = reads[key]() } catch (e) { row = buildUnjudgedRow(String((e && e.message) || e).split(/\r?\n/)[0]) }
     rows.push({ key, ...row })
   }
   return rows
