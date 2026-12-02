@@ -83,7 +83,7 @@ tools/memory-tree/marker-contract.test.sh	372	b3e896d79fd1964956961000d8bb0169b6
 tools/memory-tree/merge-rows.sh	153	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/merge-rows.test.sh	1578	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1
 tools/memory-tree/transition-audit.test.sh	483	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/playbook/adopt-playbook.sh	471	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-20-widen-33
+tools/playbook/adopt-playbook.sh	483	7980fdfe50be2e0337219e9345161b426af9c914	widened:2026-12-03-build-TOOL-aHonedLegs-5-widen-1
 tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

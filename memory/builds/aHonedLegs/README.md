@@ -70,7 +70,7 @@ ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5
 | [TOOL-aHonedLegs-5 — the installed self-test starts the plant rows of a table concurrently and grades them in table order](spec/2026-12-02-spec-TOOL-aHonedLegs-5.md) | 3 | 1 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 6 bound to this build, across 3 record folder(s).
+Records: 8 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -101,8 +101,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aHonedLegs-5-brief.md`, `2026-12-02-prompt-TOOL-aHonedLegs-4-brief.md` and 1 more under prompts/ |
+| widen | `2026-12-03-build-TOOL-aHonedLegs-5-widen-1.md` |
 | research | `2026-12-02-build-TOOL-aHonedLegs-3-2-two-leg-design.md` |
-| logs | `2026-12-02-build-TOOL-aHonedLegs-4-1-acceptance-ledger.md`, `2026-12-02-build-TOOL-aHonedLegs-3-1-acceptance-ledger.md` |
+| logs | `2026-12-03-build-TOOL-aHonedLegs-5-1-acceptance-ledger.md`, `2026-12-02-build-TOOL-aHonedLegs-4-1-acceptance-ledger.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aHonedLegs/card` |
 <!-- /gen:build-routes -->
