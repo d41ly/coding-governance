@@ -1,6 +1,6 @@
 # TOOL-aHonedLegs-4 — the render self-test starts its fixture children concurrently and reads each result in today's order
 
-**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-1 · base d2b98b96 · streams tooling · order 2 · closes TOOL-aHonedLegs-1
+**Status:** CLOSED · rev-1 · 2026-12-02 · node a · Tier-1 · base d2b98b96 · streams tooling · order 2 · closes TOOL-aHonedLegs-1
 
 <!-- gen:spec-records -->
 

@@ -41058,6 +41058,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "run_fixture_children",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "run_fixture_cli",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
