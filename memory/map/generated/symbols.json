@@ -10583,6 +10583,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_scope_rows",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
       "id": "check_scout_return",
       "kind": "function",
       "file": "tools/loop/placement.py"
@@ -10821,6 +10826,11 @@
       "id": "check_source_rows",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "check_sp_stale",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "check_sp_value",
@@ -17066,6 +17076,21 @@
       "id": "derive_scope",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
+    },
+    {
+      "id": "derive_scope_digest",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "derive_scope_root",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "derive_scope_script",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
     },
     {
       "id": "derive_scouted_evidence",
@@ -31038,9 +31063,24 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "read_scope_cases",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
       "id": "read_scope_paths",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "read_scope_proofs",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "read_scope_record",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
     },
     {
       "id": "read_scope_reds",
@@ -43373,6 +43413,16 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "run_scope_case",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "run_scope_prove",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
       "id": "run_scoped",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -43796,6 +43846,11 @@
       "id": "run_sourced",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
+    },
+    {
+      "id": "run_sp",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "run_sp_bar",
@@ -52303,6 +52358,11 @@
       "file": "tools/loop/scenario.py"
     },
     {
+      "id": "write_scope_record",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
       "id": "write_scratch_unit",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -52396,6 +52456,36 @@
       "id": "write_slug_claim",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "write_so_commit",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_sp_big",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_sp_cases",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_sp_commit",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_sp_kid",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_sp_legs",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "write_sparse_checkout",

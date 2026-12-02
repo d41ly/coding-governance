@@ -368,7 +368,10 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=320
+FLOOR_ASSERTIONS=336
+# RAISED 320 -> 336 by TOOL-aLoweredFloor-6 on 2026-12-02: the scope proof, AC2's three, AC3's six, AC5's three
+# and AC4's four. Counted one per executed `ok … || nope` pair, the stale check's five calls among them;
+# this pass runs no suite.
 # RAISED 317 -> 320 by TOOL-aTetheredBrood-5 on 2026-11-25: the post-merge bar's owner, its control and the
 # option's refusal, one assertion each. Counted one per `ok … || nope` pair; this pass runs no suite.
 # RAISED 316 -> 317 by TOOL-dWitnessedBar-67 on 2026-11-21: the runner's record reader over an unterminated
@@ -3445,6 +3448,98 @@ rk_out=$( eval "$rk_fn"; unset rk_head; read_record_keys "$tmp/rk-record-67" rk_
 [ -n "$rk_fn" ] && [ "$rk_out" = "head=[z]" ] \
   && ok "67-AC9 read_record_keys reads an unterminated last line head<TAB>z as z" \
   || nope "67-AC9 read_record_keys read an unterminated last line head<TAB>z as ${rk_out#head=}, or did not cut from the runner"
+
+# ---- TOOL-aLoweredFloor-6 AC2 AC3 AC4 AC5: THE SCOPE PROOF, the proving verb and the check ----------
+# `pass_legs.py --scope-prove` runs a `scope_of` pair's declared cases in scratch clones and writes
+# the pair's proof row only when every case holds, and `--scope-check` reads a pair proven only
+# while that row carries the digest of the two manifest rows, the case entry and both entry scripts.
+# A fixture of its own: the proof module and the three siblings it imports, the manifest as the kit
+# dir's sibling, and a stub pair. `big` prints `ROW <name>` per file under `bad/` and reds on any;
+# `kid`, carrying `scope_of` naming `big`, does the same for `bad/one` alone.
+# WHAT THIS DOES NOT CHECK: the runner's use of the proof, which is the runner suite's arm 15, and
+# the three real pairs, which the proving verb decides when the main loop runs it.
+SP_T=$(mktemp -d); SP_REL="${PFX}${KIT}"; SP_K="$SP_T/$SP_REL"
+mkdir -p "$SP_K" "$SP_T/fx"
+cp "$ROOT/$SP_REL/pass_legs.py" "$ROOT/$SP_REL/held_halves.py" "$ROOT/$SP_REL/measure_legs.py" "$ROOT/$SP_REL/profile_bar.py" "$SP_K/" \
+  || { echo "evidence-test: cannot copy the proof module and its siblings for the scope arms"; exit 2; }
+SP_M="$SP_T/${PFX}gate-legs.json"; SP_C="$SP_K/scope-cases.json"; SP_P="$SP_K/scope-proof.txt"
+SP_CASE='{"name": "two-bad", "subject": "case", "plant": {"bad/one": "x", "bad/two": "x"}, "expect": ["ROW one"]}'
+write_sp_big() { printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\nexit %s\n' "$1" > "$SP_T/fx/big.sh"; }   # its exit
+write_sp_kid() { printf '#!/usr/bin/env bash\n%b[ -e bad/one ] && { echo "ROW one"; exit 1; }\nexit 0\n' "$1" > "$SP_T/fx/kid.sh"; }   # a line ahead of its check
+write_sp_legs() { printf '[{"name": "kid", "purpose": "%s", "argv": ["bash", "fx/kid.sh"%s], "scope_of": "big", "ceiling": 60},\n {"name": "big", "argv": ["bash", "fx/big.sh"%s], "ceiling": 60}]\n' "$1" "$2" "$3" > "$SP_M"; }   # purpose · a word for kid · a word for big
+write_sp_cases() { printf '{"kid": {"rows": "^ROW ", "cases": [%s]}}\n' "$1" > "$SP_C"; }
+write_sp_commit() { ( cd "$SP_T" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
+run_sp() { # the verb and its operand -> SP_RC, and both streams in SP_OUT; GOV_NODE is `f` unless SP_NODE holds words for `env` instead
+  SP_OUT=$( cd "$SP_T" && env -u GATE_LEGS ${SP_NODE-GOV_NODE=f} "$DC_PY" "$SP_REL/pass_legs.py" "$@" 2>&1 | tr -d '\r'; exit "${PIPESTATUS[0]}" ); SP_RC=$?
+}
+write_sp_big '$rc'; write_sp_kid ''; write_sp_legs p '' ''; write_sp_cases "$SP_CASE"
+printf '__pycache__/\n' > "$SP_T/.gitignore"
+( cd "$SP_T" && git init -q --template= -b main . ) >/dev/null 2>&1; write_sp_commit "the stub pair"
+# AC2: the verb proves the pair, the record gains its row, and the check reads the digest the verb wrote.
+run_sp --scope-prove kid
+{ [ "$SP_RC" = 0 ] && printf '%s\n' "$SP_OUT" | grep -q '^scope-prove: PROVEN kid under big '; } \
+  && ok "aLF6-AC2 --scope-prove over a pair whose cases hold exits 0 on its PROVEN line" \
+  || nope "aLF6-AC2 --scope-prove did not prove the stub pair (exit $SP_RC): $SP_OUT"
+[ "$(grep -c "^kid	big	" "$SP_P" 2>/dev/null)" = 1 ] \
+  && ok "aLF6-AC2 ...and the record gains one row for the pair" \
+  || nope "aLF6-AC2 the proof record holds no single row for kid under big"
+run_sp --scope-check
+[ "$SP_OUT" = "scope: kid · proven under big" ] \
+  && ok "aLF6-AC2 ...which --scope-check reads as proven" \
+  || nope "aLF6-AC2 --scope-check did not read the proven pair: $SP_OUT"
+# AC3: each of the five declared inputs, moved alone, stales the proof; a reworded purpose does not.
+check_sp_stale() { # label -> one counted assertion that the pair now reads stale
+  run_sp --scope-check
+  [ "$SP_OUT" = "scope: kid · unproven · proof stale" ] \
+    && ok "aLF6-AC3 $1 stales the proof" \
+    || nope "aLF6-AC3 $1 left the pair reading: $SP_OUT"
+}
+write_sp_legs p ', "w"' '';  check_sp_stale "a word added to the child's argv"
+write_sp_legs p '' ', "w"';  check_sp_stale "a word added to the parent's argv"
+write_sp_legs p '' ''
+printf '#\n' >> "$SP_T/fx/kid.sh"; check_sp_stale "a byte added to the child's script"; write_sp_kid ''
+printf '#\n' >> "$SP_T/fx/big.sh"; check_sp_stale "a byte added to the parent's script"; write_sp_big '$rc'
+write_sp_cases "$SP_CASE, {\"name\": \"second\"}"; check_sp_stale "a second case added to the entry"; write_sp_cases "$SP_CASE"
+write_sp_legs reworded '' ''; run_sp --scope-check
+[ "$SP_OUT" = "scope: kid · proven under big" ] \
+  && ok "aLF6-AC3 a reworded purpose, a declarative key, leaves the pair proven" \
+  || nope "aLF6-AC3 a reworded purpose moved the proof: $SP_OUT"
+write_sp_legs p '' ''
+# AC5: a tree the clone would not read, and no node, each refuse and leave the record as it was.
+cp "$SP_P" "$SP_T.proof"
+printf '#\n' >> "$SP_T/fx/kid.sh"; run_sp --scope-prove kid; write_sp_kid ''
+{ [ "$SP_RC" = 2 ] && printf '%s\n' "$SP_OUT" | grep -q 'REFUSED — .*differs from HEAD'; } \
+  && ok "aLF6-AC5 an entry script edited and not committed refuses the proof, exit 2" \
+  || nope "aLF6-AC5 a dirty entry script was not refused (exit $SP_RC): $SP_OUT"
+SP_NODE='-u GOV_NODE' run_sp --scope-prove kid
+{ [ "$SP_RC" = 2 ] && printf '%s\n' "$SP_OUT" | grep -q 'REFUSED — .*GOV_NODE'; } \
+  && ok "aLF6-AC5 GOV_NODE unset refuses the proof, exit 2" \
+  || nope "aLF6-AC5 an unset GOV_NODE was not refused (exit $SP_RC): $SP_OUT"
+cmp -s "$SP_P" "$SP_T.proof" \
+  && ok "aLF6-AC5 ...and both refusals leave the proof record byte-identical" \
+  || nope "aLF6-AC5 a refused proof moved the record"
+rm -f "$SP_T.proof"
+# AC4: a child row the parent lacks, a case that plants nothing the child reports, and a parent
+# green under a red child each end UNPROVEN, and the first removes the row the pair held.
+write_sp_kid 'echo "ROW extra"\n'; write_sp_commit "the child prints a row of its own"
+run_sp --scope-prove kid
+{ [ "$SP_RC" = 1 ] && printf '%s\n' "$SP_OUT" | grep -q '^scope-prove: UNPROVEN kid ' && printf '%s\n' "$SP_OUT" | grep -q 'missing: ROW extra$'; } \
+  && ok "aLF6-AC4 a child row the parent lacks ends UNPROVEN naming the row, exit 1" \
+  || nope "aLF6-AC4 a child row the parent lacks was not refused (exit $SP_RC): $SP_OUT"
+[ "$(grep -c "^kid	" "$SP_P" 2>/dev/null)" = 0 ] \
+  && ok "aLF6-AC4 ...and the record no longer holds the pair's row" \
+  || nope "aLF6-AC4 an UNPROVEN pair kept its proof row"
+write_sp_kid ''; write_sp_cases "${SP_CASE/ROW one/ROW nine}"; write_sp_commit "a case expecting a row nothing prints"
+run_sp --scope-prove kid
+{ [ "$SP_RC" = 1 ] && printf '%s\n' "$SP_OUT" | grep -q 'UNPROVEN kid · case two-bad: it plants nothing the child reports'; } \
+  && ok "aLF6-AC4 a vacuous case ends UNPROVEN naming the case, exit 1" \
+  || nope "aLF6-AC4 a vacuous case was not refused (exit $SP_RC): $SP_OUT"
+write_sp_cases "$SP_CASE"; write_sp_big 0; write_sp_commit "the parent exits 0"
+run_sp --scope-prove kid
+{ [ "$SP_RC" = 1 ] && printf '%s\n' "$SP_OUT" | grep -q 'UNPROVEN kid · case two-bad: the parent is green under a red child'; } \
+  && ok "aLF6-AC4 a parent green under a red child ends UNPROVEN, exit 1" \
+  || nope "aLF6-AC4 a green parent under a red child was not refused (exit $SP_RC): $SP_OUT"
+rm -rf "$SP_T" 2>/dev/null || true
 
 echo
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "run-gates evidence: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; bad=1; }

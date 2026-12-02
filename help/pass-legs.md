@@ -122,7 +122,41 @@ place in the list. The manifest holds three, and each is declared a pass leg:
 | `spec tokens (the pass's own spec)` | `spec tokens (a spec's own names resolve)` | `check-spec-tokens.py --pass-spec` |
 | `positional (the citation check alone)` | `tags (the resolver's checks)` | `positional.py check` |
 
-The full leg still runs at the bar. A scoped leg's green says nothing about the checks it left out.
+A scoped leg's green says nothing about the checks it left out, and the full leg runs at the bar.
+
+### A proven scoped leg is skipped at the bar
+
+A bar that runs a scoped leg beside the leg it is a form of runs the same checks twice. So the bar
+skips the scoped leg when its full leg executes in the same run, and only for a pair a test has
+proven:
+
+```
+GATE skip  memory hygiene (the pass checks)  (scoped: memory hygiene runs in this bar)
+```
+
+The closing line counts these as ` (<n> scoped)`, apart from the skipped legs, so a full bar still
+stamps its green. The full leg must execute in that run. When it is held, skipped by its guard or
+the docs mode, refused for want of the owner's opt-in, or reused from the cache, the scoped leg
+runs as before. It always runs in a pass, where the full leg is not in the list.
+
+**How a pair is proven.** The main loop runs, with no other bar on the node:
+
+```bash
+GOV_NODE=<tag> python tools/run-gates/pass_legs.py --scope-prove "<scoped leg>"
+python tools/run-gates/pass_legs.py --scope-check    # which pairs are proven now, and why not
+```
+
+`--scope-prove` plants each case `tools/run-gates/scope-cases.json` declares for the leg into a
+scratch clone, runs the full leg and the scoped leg there, and writes the pair's row to
+`tools/run-gates/scope-proof.txt` only when every failing row the scoped leg prints is a row the
+full leg prints too, and the full leg is red wherever the scoped leg is. It refuses while the
+manifest, the case file or either leg's script differs from `HEAD`. Commit the row it writes.
+
+**What makes a proof stale.** The row pins both manifest rows, the leg's cases and the bytes of both
+legs' entry scripts. When any of them moves, the pair reads `proof stale`, the scoped leg runs at
+the bar again, and the bar says so on stderr: `run-gates: scope — <leg> runs: proof stale`. Nothing
+goes red; run `--scope-prove` again to get the saving back. The proof covers the declared cases
+and no other input.
 
 ## Who runs it
 

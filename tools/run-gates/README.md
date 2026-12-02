@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.64` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.65` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -257,6 +257,8 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `pass_legs.py` | the pass-leg declaration: derives which legs a unit pass runs from recorded reds per evidenced second and writes `pass_leg` onto their manifest rows; see "The pass legs" below |
 | `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
 | `pass-leg-evidence.txt` | gov's recorded reds per leg, written by `pass_legs.py --write`; withheld from the payload |
+| `scope-cases.json` | gov's authored cases per `scope_of` child, what `pass_legs.py --scope-prove` plants and expects; withheld from the payload |
+| `scope-proof.txt` | gov's proven `scope_of` pairs, one row per pair with its digest, written by `pass_legs.py --scope-prove`; withheld from the payload |
 | `kit.toml` | this entry, declared as data |
 
 ## Generated outputs — declared by the kit that writes them
@@ -1462,8 +1464,41 @@ The evidence row of a scoped leg therefore holds its own reds plus its parent's,
 reads the counts as logged, so a form of a form gains one parent's and no more. A `scope_of` naming
 no manifest row is a Refusal: exit 2, before the run log is read or a byte is written.
 
+**A proven child is skipped while its parent executes** (TOOL-aLoweredFloor-6). A bar that runs a
+`scope_of` row beside the leg it names runs the same checks twice, so the runner skips the child
+when both would execute in the same run and the pair is PROVEN. It prints
+`GATE skip  <child>  (scoped: <parent> runs in this bar)`, counts the child in ` (<n> scoped)` on the
+closing line and never among the skipped, so a clean full bar still stamps its full green. The
+parent must execute in that run: a parent held, guard-skipped, docs-skipped, refused for want of
+the opt-in, run outside the verdict or reused leaves the child running, and so does a parent that is
+itself a proven child. An unproven child that runs says why on stderr,
+`run-gates: scope — <child> runs: <reason>`, the reason one of `no parent row`, `no case entry`,
+`no proof row`, `proof stale` and `no entry script`. The pass-leg runner hands the runner the pass
+rows alone, so a child always runs there, under `no parent row`.
+
+A pair is proven by test, never by declaration. `scope-cases.json` holds, per child, an ERE `rows`
+that a failing row of the child matches and a list of cases, each naming files to `plant`, text to
+`append`, the commit `subject`, and the strings its child rows must carry in `expect`.
+`--scope-prove <child>` clones the repository at `HEAD` once per case, plants and commits the case,
+runs the parent argv and then the child's with every `GATE_` variable removed, and holds the case
+when every `expect` string occurs in a child row, the child is red where `expect` is not empty, the
+parent is red wherever the child is, and every child row is a whole line of the parent's output.
+With every case held it writes the pair's row to `scope-proof.txt`; otherwise it removes the row.
+
+The row carries a digest of five things: the child's manifest row and the parent's, each less the
+declarative keys the row hash leaves out, the child's case entry, and the bytes of each leg's entry
+script, the first argv word carrying a `/`. **A proof is stale the moment one of the five moves**,
+and a stale proof costs the saving and nothing else: the child runs again until the verb is run
+again. What the proof does not cover: an input no case plants, an import only one of the two legs
+takes, a check that reads the remote or a mainline merge-base and so behaves in a clone as it does
+not in a work tree, and a parent that stops before the shared checks, which is red without the
+child's rows while the child is still skipped. Both files are gov's own and withheld from the
+payload.
+
 | verb | what it does |
 |---|---|
+| `GOV_NODE=<tag> python pass_legs.py --scope-prove <child>` | runs the pair's cases and prints one line per case, then `scope-prove: PROVEN <child> under <parent>` with exit 0 and the row written, or `scope-prove: UNPROVEN <child>` naming the first failing case and each missing row, exit 1 and the row removed. Exit 2, nothing written, when the row, its parent, its case entry, an `expect` or `GOV_NODE` is missing, a planted path leaves the clone, or the manifest, the case file or an entry script differs from `HEAD` |
+| `python pass_legs.py --scope-check` | one line per `scope_of` row: `scope: <child> · proven under <parent>` or `scope: <child> · unproven · <reason>`. It reads the working tree, so an uncommitted edit to an entry script reads stale |
 | `GOV_NODE=<tag> python pass_legs.py --write` | distils this node's run log and ledgers into the evidence file, replacing every row, then applies. Exit 2 with `GOV_NODE` unset. A run log that is absent or holds no bar line is a `DEAD PROBE`: exit 1, nothing written |
 | `python pass_legs.py --apply` | writes the field onto each selected row and removes it from every other, from tracked files alone. It edits the manifest as text, one line after a row's `"name"` line, and refuses with exit 2 and nothing written unless the result parses to the old rows with only `pass_leg` differing |
 | `python pass_legs.py --check` | exit 0 printing `pass-legs: <n> declared, <sum>s of <budget>s` when the manifest's text, line endings apart, is what `--apply` would write; exit 1 naming each leg that carries a field the rule does not give it and each selected leg that lacks one |

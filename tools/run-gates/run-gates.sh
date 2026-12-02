@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.64   # gov:kit run-gates@1.64
+KIT_RUN_GATES_VERSION=1.65   # gov:kit run-gates@1.65
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -426,7 +426,7 @@ except LookupError as e:
   SLUG_CLASS=$SLUG_LEGACY_ERE
   return 0
 }
-fails=0; n=0; skips=0; ondemands=0; optins=0; HELD_KIT=0; HELD_QUARANTINE=0; HELD_LEVEL=0; HELD_KEYS=""
+fails=0; n=0; skips=0; scopeds=0; ondemands=0; optins=0; HELD_KIT=0; HELD_QUARANTINE=0; HELD_LEVEL=0; HELD_KEYS=""
 HELD_N=0; HELD_RAN=0; HELD_RAN_FAIL=0
 
 # The leg manifest, overridable so a fixture can drive this runner without re-running the real bar.
@@ -3080,6 +3080,23 @@ for l in data:
         reads[id(l)] = ",".join(sorted(r)) if known else "impure,remote"
     else:
         reads[id(l)] = "impure,remote" if l.get("impure") else ""
+# THE SCOPE PROOFS (TOOL-aLoweredFloor-6 S5), the twelfth field below: for a row carrying scope_of, the
+# manifest index of its parent where the pair is PROVEN, else an exclamation mark and the reason it is
+# not. The one reading is read_scope_proofs in the sibling pass_legs.py, imported as held_halves is
+# and handed the resolver above, and only when some row carries the key, so a manifest with none pays
+# no import. A sibling that is absent, older or raising leaves every pair unproven under one stderr
+# line: the child then runs, which is the reading that costs a saving and never a verdict.
+scope = {}
+if any(isinstance(l, dict) and "scope_of" in l for l in data):
+    try:
+        from pass_legs import read_scope_proofs
+        at = {l["name"]: i for i, l in enumerate(data)}
+        for child, (proven, said) in read_scope_proofs(data, troot, resolve_prefix_token).items():
+            scope[child] = str(at[said]) if proven else "!" + said
+    except Exception as e:
+        sys.stderr.write("run-gates: scope — no proof was read (%s), so every scope_of leg runs\n"
+                         % " ".join(str(e).split()))
+        scope = {l["name"]: "!no proof was read" for l in data if "scope_of" in l}
 rows = [" ".join(str(i) for i in order) + "\x1e" + sys.version.replace("\n", " ")
         + " utf8_mode=" + str(sys.flags.utf8_mode)]
 # The fourth field is the `reads` declaration (TOOL-aSparedSpawn-13 S1): the sorted, comma-joined
@@ -3142,6 +3159,10 @@ rows += [l["name"] + "\x1e" + ",".join(resolve_prefix_token(g, troot) for g in l
          + "\x1e" + hashlib.sha1(json.dumps({k: v for k, v in l.items() if k not in DECLARATIVE_LEG_KEYS},
                                              sort_keys=True).encode()).hexdigest()
          + "\x1e" + hashlib.sha1(str(l["name"]).encode()).hexdigest()[:16]
+         # THE TWELFTH FIELD, the scope proof read above, appended for the reason every field since
+         # `subject` was: the parent index of a proven pair, `!` and the reason of an unproven one, and
+         # empty for a row with no scope_of (TOOL-aLoweredFloor-6 S5).
+         + "\x1e" + scope.get(l["name"], "")
          for l in data]
 if pm is not None:
     rows = [pm] + rows
@@ -3161,13 +3182,13 @@ unset _pm_args
 # Rows stay 1:1 with the manifest so the dispatch indices address the same legs the reader reports.
 # An empty name is the drop-sentinel: kept in the arrays to hold the index, never run and never counted.
 names=(); guards=(); argvs=(); legreads=(); chunks=(); subjects=(); ceilings=(); signatures=(); docreads=()
-rowhashes=(); heldkeys=(); ORDER=""; first=1
+rowhashes=(); heldkeys=(); scopepars=(); ORDER=""; first=1
 while IFS= read -r line; do
   if [ "$first" = 1 ]; then IFS=$'\x1e' read -r ORDER PY_ID <<<"$line"; first=0; continue; fi
-  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ <<<"$line"
+  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ scp_ <<<"$line"
   names+=("$nm"); guards+=("$gd_"); argvs+=("$av"); legreads+=("${im:-}"); chunks+=("${ch:-default}")
   subjects+=("${sj:-repo}"); ceilings+=("${ce:-}"); signatures+=("${sg:-}"); docreads+=("${dr:-}")
-  rowhashes+=("${rwh_:-}"); heldkeys+=("${hky_:-}")
+  rowhashes+=("${rwh_:-}"); heldkeys+=("${hky_:-}"); scopepars+=("${scp_:-}")
 done <<<"$legs"
 total=${#names[@]}
 
@@ -4268,6 +4289,32 @@ if [ "$REUSE_MODE" = lineage ] && [ -n "$LEDGER" ] && [ -s "$LEDGER" ]; then
   unset _lrow _rbase _cls
 fi
 
+# ---- THE SCOPE PASS. TOOL-aLoweredFloor-6 S5, S7 ----------------------------------------------------
+# A row carrying `scope_of` is a cheap form of the leg it names, and a bar runs both, so the same
+# checks run twice. A PROVEN child is skipped here while its parent EXECUTES in this run: the child
+# and the parent each hold neither an `.rc` file nor a `.heldrun` marker, which is every way a leg is
+# held, guard-skipped, docs-skipped, refused for want of the opt-in, run outside the verdict or
+# reused. After both reuse blocks for that reason: a reused parent executes nothing, and its key does
+# not cover what the child reads. Which pairs are proven is the twelfth manifest field, read once by
+# `read_scope_proofs`; this pass spawns nothing. An unproven child that is about to run says why on
+# stderr, the one place a proof that went stale is named.
+# ponytail: a parent that is itself a proven child is never a reason to skip, so a form of a form
+# runs. Follow the chain to the leg that executes if a manifest ever declares one.
+# WHAT IT DOES NOT CHECK: that the parent RETURNS the child's rows. A parent that stops before the
+# shared checks is red without them, and the child is still skipped; the bar's verdict is the same.
+for ((i=0; i<total; i++)); do
+  _sp=${scopepars[$i]}
+  [ -n "$_sp" ] && [ -n "${names[$i]}" ] && [ ! -f "$WORK/$i.rc" ] || continue
+  case $_sp in
+    '!'*) echo "run-gates: scope — ${names[$i]} runs: ${_sp#!}" >&2 ;;
+    *[!0-9]*) ;;
+    *) case ${scopepars[$_sp]:-} in ''|'!'*) ;; *) continue ;; esac
+       [ -f "$WORK/$i.heldrun" ] || [ -f "$WORK/$_sp.rc" ] || [ -f "$WORK/$_sp.heldrun" ] \
+         || printf 'scoped' > "$WORK/$i.rc" ;;
+  esac
+done
+unset _sp
+
 # ---- CALIBRATION: THE SPAWN FLOOR. TOOL-dDerivedDocket-26 S5 ---------------------------------------
 # A leg killed by its ceiling on a loaded host reads FAIL exactly as a real hang does. The serial
 # retry below answers most of that; what is left is a leg that times out AGAIN, alone, and whether that
@@ -4634,6 +4681,13 @@ report_one() { # leg index — emits exactly the line the serial bar has always 
     # stamp a green it did not earn. Its tail names the mode, because `unchanged vs <branch>` would be
     # a claim about the guard this leg was NOT decided by.
     skips=$((skips+1)); c_skip=$((c_skip+1)); printf 'GATE skip  %s  (docs-only: no path it reads moved)\n' "${names[$i]}"
+  elif [ "$rc" = scoped ]; then
+    # A PROVEN CHILD WHOSE PARENT EXECUTES IN THIS BAR (TOOL-aLoweredFloor-6 S6). Printed as a skip
+    # under a tail of its own and counted in `scopeds`, NEVER in the run total of skips: the full-green
+    # stamp requires that total to be 0, so counting a scoped child there would withhold the stamp
+    # from every full bar. The parent verdict covers the child by the proof, so the green is earned.
+    scopeds=$((scopeds+1)); c_skip=$((c_skip+1))
+    printf 'GATE skip  %s  (scoped: %s runs in this bar)\n' "${names[$i]}" "${names[${scopepars[$i]}]}"
   elif [ "$rc" = reuse ]; then
     # THE FOURTH VERB, padded to the same column as the other three and following the two-space tail
     # contract: a reader splits the remainder on a double space and gets the bare leg name back.
@@ -5806,7 +5860,7 @@ if [ -n "$REUSE_CACHE" ]; then
         [ "${#_key}" -ge 3 ] && rm -f "$REUSE_CACHE/${_key:0:2}/$_key" 2>/dev/null
       fi
     else
-      case "$_rc" in ''|0|ondemand|skip|docskip|reuse|optin) continue ;; esac
+      case "$_rc" in ''|0|ondemand|skip|docskip|scoped|reuse|optin) continue ;; esac
       _key=${INPUT_KEYS[$i]:--}
       [ "$_key" != - ] && [ "${#_key}" -ge 3 ] || continue
       _st=""; { IFS=$'\t' read -r _st _ < "$REUSE_CACHE/${_key:0:2}/$_key"; } 2>/dev/null
@@ -6019,6 +6073,7 @@ fi
 printf '%s' "$WARN_LINES"
 echo "----"
 skipnote=""; [ "$skips" -gt 0 ] && skipnote=" ($skips skipped)"
+[ "${scopeds:-0}" -gt 0 ] && skipnote="$skipnote (${scopeds} scoped)"
 [ "${reuses:-0}" -gt 0 ] && skipnote="$skipnote (${reuses} reused)"
 # THE HELD LEGS ARE NAMED, exactly as a guard-skip and a reuse are, and for the same reason: a
 # total that shrank silently reads as a bar that shrank for reasons nobody recorded. Naming the
@@ -6047,7 +6102,7 @@ fi
 # Three call sites recomputing one figure is how two of them end up disagreeing, and this figure is
 # the one a reader quotes. A leg that was held did not run, so counting it in the total is the
 # green-by-absence class stated as arithmetic. TOOL-dUnstalledConvoy-31.
-ran=$((n-skips-${ondemands:-0}-${HELD_RAN:-0}))
+ran=$((n-skips-${scopeds:-0}-${ondemands:-0}-${HELD_RAN:-0}))
 
 # A BAR THAT RAN NOTHING BECAUSE EVERYTHING WAS HELD IS NOT A GREEN BAR. It is the loudest possible
 # green-by-absence: a repository whose whole manifest is kit-subject would print `gates GREEN` on
@@ -6179,7 +6234,7 @@ if [ -n "${GATE_SELFTESTS:-}" ] && [ -n "$HELD_DIR" ] && [ -n "$RG_HEAD" ]; then
     derive_hold_source "$i"; [ "$HOLD_SRC" = kit ] || continue
     [ -n "${heldkeys[$i]}" ] || continue
     _hrc=""; { IFS= read -r _hrc < "$WORK/$i.rc"; } 2>/dev/null
-    case "$_hrc" in ondemand|skip|docskip|reuse|optin) continue ;; esac
+    case "$_hrc" in ondemand|skip|docskip|scoped|reuse|optin) continue ;; esac
     _hfile="$HELD_DIR/${heldkeys[$i]}"
     if [ "$_hrc" = 0 ]; then
       [ "$TREE_CLEAN" = yes ] && [ "$tree_moved" = no ] || continue
@@ -6210,7 +6265,7 @@ if [ -n "$REUSE_CACHE" ] && [ -n "$RG_HEAD" ]; then
   for ((i=0; i<total; i++)); do
     [ -z "${names[$i]}" ] && continue
     _crc=""; { IFS= read -r _crc < "$WORK/$i.rc"; } 2>/dev/null
-    case "$_crc" in ''|ondemand|skip|docskip|reuse|optin) continue ;; esac
+    case "$_crc" in ''|ondemand|skip|docskip|scoped|reuse|optin) continue ;; esac
     [ "$_crc" = 0 ] && [ "$TREE_CLEAN" = yes ] && [ "$tree_moved" = no ] || continue
     _ck=${INPUT_KEYS[$i]:--}
     [ "$_ck" != - ] && [ "${#_ck}" -ge 3 ] || continue

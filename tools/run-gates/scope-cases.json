@@ -1,0 +1,65 @@
+{
+  "memory hygiene (the pass checks)": {
+    "rows": "^HYGIENE check [0-9]+ FAILED",
+    "cases": [
+      {
+        "name": "unbound-record",
+        "subject": "probe: scope case unbound-record",
+        "plant": {
+          "memory/builds/aLoweredFloor/prompts/2026-12-02-prompt-TOOL-aLoweredFloor-6-scope-case.md": "# A record the scope proof plants\n\nIt carries no binding line.\n"
+        },
+        "expect": [
+          "HYGIENE check 21 FAILED",
+          "HYGIENE check 9 FAILED"
+        ]
+      },
+      {
+        "name": "unevidenced-criterion",
+        "subject": "probe: scope case unevidenced-criterion",
+        "plant": {
+          "memory/builds/aLoweredFloor/spec/2026-12-02-spec-TOOL-aLoweredFloor-99.md": "# TOOL-aLoweredFloor-99 \u2014 a fixture unit the scope proof plants\n\n**Status:** CLOSED \u00b7 rev-1 \u00b7 2026-12-02 \u00b7 node a \u00b7 Tier-2 \u00b7 base d6688718 \u00b7 streams tooling \u00b7 order 9\n\n## 1. Goal\n\nA fixture. It exists only inside a scratch clone that `--scope-prove` makes, and no tree keeps it.\n\n## 2. Scope (IN)\n\n- **S1** \u2014 The fixture names `tools/run-gates/no-such-scope-fixture.py`, a path no tree holds.\n  Observed by AC1.\n\n## 3. Non-goals (OUT)\n\n- Nothing else.\n\n### Edges\n\nnone\n\n## 4. Design\n\nThe fixture designs nothing.\n\n## 5. Production-readiness checklist\n\n- testing: N/A \u2014 a fixture.\n\n## 6. Acceptance criteria\n\n- **AC1** \u2014 When the fixture is read, it names one path.\n  Red when: it names none.\n\n## 7. Gates\n\n`docs`\n\n## 8. Open questions\n\nnone\n\n## 9. Revision log\n\n- rev-1 \u00b7 2026-12-02 \u00b7 planted by the scope proof.\n\n## 10. Reuse audit\n\nNo existing seam fits: the fixture builds nothing.\n"
+        },
+        "expect": [
+          "HYGIENE check 23 FAILED"
+        ]
+      }
+    ]
+  },
+  "positional (the citation check alone)": {
+    "rows": "^tags: positional \u00b7 (unlisted|stale|listed|pin|symbol|producer) ",
+    "cases": [
+      {
+        "name": "unlisted-citation",
+        "subject": "probe: scope case unlisted-citation",
+        "plant": {
+          "memory/guides/SCOPE-CASE.md": "# A page the scope proof plants\n\nSee tools/run-gates/pass_legs.py\u003a1 for the reader.\n"
+        },
+        "expect": [
+          "tags: positional \u00b7 unlisted"
+        ]
+      }
+    ]
+  },
+  "spec tokens (the pass's own spec)": {
+    "rows": "^spec-tokens: [^ ]+ \\[[^]]+\\] ",
+    "cases": [
+      {
+        "name": "live-spec",
+        "subject": "probe(aLoweredFloor): TOOL-aLoweredFloor-99 scope case live-spec",
+        "plant": {
+          "memory/builds/aLoweredFloor/spec/2026-12-02-spec-TOOL-aLoweredFloor-99.md": "# TOOL-aLoweredFloor-99 \u2014 a fixture unit the scope proof plants\n\n**Status:** INPROGRESS \u00b7 rev-1 \u00b7 2026-12-02 \u00b7 node a \u00b7 Tier-2 \u00b7 base d6688718 \u00b7 streams tooling \u00b7 order 9\n\n## 1. Goal\n\nA fixture. It exists only inside a scratch clone that `--scope-prove` makes, and no tree keeps it.\n\n## 2. Scope (IN)\n\n- **S1** \u2014 The fixture names `tools/run-gates/no-such-scope-fixture.py`, a path no tree holds.\n  Observed by AC1.\n\n## 3. Non-goals (OUT)\n\n- Nothing else.\n\n### Edges\n\nnone\n\n## 4. Design\n\nThe fixture designs nothing.\n\n## 5. Production-readiness checklist\n\n- testing: N/A \u2014 a fixture.\n\n## 6. Acceptance criteria\n\n- **AC1** \u2014 When the fixture is read, it names one path.\n  Red when: it names none.\n\n## 7. Gates\n\n`docs`\n\n## 8. Open questions\n\nnone\n\n## 9. Revision log\n\n- rev-1 \u00b7 2026-12-02 \u00b7 planted by the scope proof.\n\n## 10. Reuse audit\n\nNo existing seam fits: the fixture builds nothing.\n"
+        },
+        "expect": [
+          "spec-tokens: "
+        ]
+      },
+      {
+        "name": "frozen-spec",
+        "subject": "probe(aLoweredFloor): TOOL-aLoweredFloor-99 scope case frozen-spec",
+        "plant": {
+          "memory/builds/aLoweredFloor/spec/2026-12-02-spec-TOOL-aLoweredFloor-99.md": "# TOOL-aLoweredFloor-99 \u2014 a fixture unit the scope proof plants\n\n**Status:** CLOSED \u00b7 rev-1 \u00b7 2026-12-02 \u00b7 node a \u00b7 Tier-2 \u00b7 base d6688718 \u00b7 streams tooling \u00b7 order 9\n\n## 1. Goal\n\nA fixture. It exists only inside a scratch clone that `--scope-prove` makes, and no tree keeps it.\n\n## 2. Scope (IN)\n\n- **S1** \u2014 The fixture names `tools/run-gates/no-such-scope-fixture.py`, a path no tree holds.\n  Observed by AC1.\n\n## 3. Non-goals (OUT)\n\n- Nothing else.\n\n### Edges\n\nnone\n\n## 4. Design\n\nThe fixture designs nothing.\n\n## 5. Production-readiness checklist\n\n- testing: N/A \u2014 a fixture.\n\n## 6. Acceptance criteria\n\n- **AC1** \u2014 When the fixture is read, it names one path.\n  Red when: it names none.\n\n## 7. Gates\n\n`docs`\n\n## 8. Open questions\n\nnone\n\n## 9. Revision log\n\n- rev-1 \u00b7 2026-12-02 \u00b7 planted by the scope proof.\n\n## 10. Reuse audit\n\nNo existing seam fits: the fixture builds nothing.\n"
+        }
+      }
+    ]
+  }
+}

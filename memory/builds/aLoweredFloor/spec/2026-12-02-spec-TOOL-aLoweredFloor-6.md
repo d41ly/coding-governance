@@ -1,11 +1,12 @@
 # TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run
 
-**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 4
+**Status:** CLOSED · rev-1 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aLoweredFloor-6-1-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aLoweredFloor-6-1-acceptance-ledger.md) | journal | — |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md) | research | TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 |
 
 <!-- /gen:spec-records -->
