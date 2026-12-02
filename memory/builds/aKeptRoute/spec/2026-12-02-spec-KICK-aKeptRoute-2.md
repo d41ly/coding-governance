@@ -1,6 +1,6 @@
 # KICK-aKeptRoute-2 — a commit refused for a card reason lists every unmet card precondition, each with its command
 
-**Status:** CLOSED · rev-2 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff
+**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-12-02-build-KICK-aKeptRoute-2-1-acceptance-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-3 |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-3 |
+| [2026-12-02-prompt-KICK-aKeptRoute-2-fix-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-2-fix-brief.md) | research | — |
+| [2026-12-02-review-KICK-aKeptRoute-1-diff-review-round1.md](../reviews/2026-12-02-review-KICK-aKeptRoute-1-diff-review-round1.md) | diff-review | KICK-aKeptRoute-1 KICK-aKeptRoute-3 |
 
 <!-- /gen:spec-records -->
 

@@ -10,6 +10,7 @@
 | [2026-12-02-prompt-KICK-aKeptRoute-1-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-2 |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-2 |
 | [2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md) | research | — |
+| [2026-12-02-review-KICK-aKeptRoute-1-diff-review-round1.md](../reviews/2026-12-02-review-KICK-aKeptRoute-1-diff-review-round1.md) | diff-review | KICK-aKeptRoute-1 KICK-aKeptRoute-2 |
 
 <!-- /gen:spec-records -->
 

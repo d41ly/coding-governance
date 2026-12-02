@@ -52,18 +52,18 @@ at once. The prompt and its brief are in `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-02 · streams kickoff
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-02 · streams kickoff
 ids KICK-aKeptRoute-1 KICK-aKeptRoute-2 KICK-aKeptRoute-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [KICK-aKeptRoute-1 — the stored card's one write door: a lock, a rename, and the session's own tail kept](spec/2026-12-02-spec-KICK-aKeptRoute-1.md) | — | 2 | CLOSED | rev-4 | 2026-12-02 |
-| [KICK-aKeptRoute-2 — a commit refused for a card reason lists every unmet card precondition, each with its command](spec/2026-12-02-spec-KICK-aKeptRoute-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-02 |
+| [KICK-aKeptRoute-2 — a commit refused for a card reason lists every unmet card precondition, each with its command](spec/2026-12-02-spec-KICK-aKeptRoute-2.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-02 |
 | [KICK-aKeptRoute-3 — the incident's sequence as one fixture over the real engine and the real hook](spec/2026-12-02-spec-KICK-aKeptRoute-3.md) | — | 1 | CLOSED | rev-3 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 16 bound to this build, across 3 record folder(s).
+Records: 18 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,7 +87,8 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md`, `2026-12-02-prompt-KICK-aKeptRoute-1-revision-brief.md` and 11 more under prompts/ |
+| briefs | `2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md`, `2026-12-02-prompt-KICK-aKeptRoute-2-fix-brief.md` and 12 more under prompts/ |
+| reviews | `2026-12-02-review-KICK-aKeptRoute-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | logs | `2026-12-02-build-KICK-aKeptRoute-3-1-acceptance-ledger.md`, `2026-12-02-build-KICK-aKeptRoute-2-1-acceptance-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/aKeptRoute/card` |
 <!-- /gen:build-routes -->
