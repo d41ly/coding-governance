@@ -358,6 +358,25 @@ stage = ["step.test"]
 chunk = "declarations"
 ceiling = 900
 
+# the driver's three derived populations, read as text (TOOL-aHoistedArms-1): verbs rowed in the
+# suite's parity table, free-text verbs driven by its hostile-value matrix, conf keys defaulted in the
+# driver's init block. Guarded on the checker and the three files it reads, so a diff touching none
+# of them skips it; it runs in seconds when one does.
+[[gate_leg]]
+tag = "leg.unattended.driver-populations"
+tests = ["feature.unattended"]
+name = "driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)"
+subject = "repo"
+purpose = "requires every driver verb rowed, every free-text verb driven and every conf key defaulted"
+argv = ["bash", "{kit}/check-driver-populations.sh"]
+guard = ["{kit}/check-driver-populations.sh", "{kit}/unattended.sh", "{kit}/unattended.test.sh", "{kit}/.unattended.conf.example"]
+red_after_land = true
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+ceiling = 300
+
 [[gate_leg]]
 tag = "leg.unattended.unattended-skill-wiring"
 tests = ["feature.unattended"]

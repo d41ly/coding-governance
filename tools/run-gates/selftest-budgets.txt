@@ -181,3 +181,4 @@ unattended runlog-writer selftest	110	bash {prefix}/unattended/runlog-writer.tes
 upgrade-walk	10770		one reading 7177s on node a 2026-10-28, the whole leg timed by date over the worktree at 83817478f, rc 0, under load from a closing review and three suite researchers, the upgrade-walk row of ceiling-evidence.txt, x1.5
 verdict-epoch self-test	390		worst of 9 readings 257s, x1.5
 verifier fan-out self-test	230		worst of 8 readings 151s, x1.5
+unattended driver-populations selftest	60	bash {prefix}/unattended/check-driver-populations.test.sh	ESTIMATE, not a reading: the pass that wrote the suite may not run it. Ten checker runs (the tracked tree, three breaks, five refusals, AC6's revision) times the builder's AC10 reading of one run, 0.6 s on node a 2026-11-17, is 6 s, x1.5 is 9, floored at 60; any reading of 4 s or under gives 60 (TOOL-aHoistedArms-1). The main loop's GREEN run of the New arm at the close re-declares this row from its reading

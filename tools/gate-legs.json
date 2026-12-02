@@ -1926,6 +1926,30 @@
     ]
   },
   {
+    "name": "driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)",
+    "tag": "leg.unattended.driver-populations",
+    "tests": [
+      "feature.unattended"
+    ],
+    "purpose": "requires every driver verb rowed, every free-text verb driven and every conf key defaulted",
+    "argv": [
+      "bash",
+      "{prefix}/unattended/check-driver-populations.sh"
+    ],
+    "guard": [
+      "{prefix}/unattended/check-driver-populations.sh",
+      "{prefix}/unattended/unattended.sh",
+      "{prefix}/unattended/unattended.test.sh",
+      "{prefix}/unattended/.unattended.conf.example"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 300,
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "unattended skill wiring",
     "tag": "leg.unattended.unattended-skill-wiring",
     "tests": [

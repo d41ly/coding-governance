@@ -331,7 +331,6 @@ Cite ids, never line numbers.
 | [TOOL-aSiftedFork-7](../builds/aSiftedFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-28 | THE RUN-GATES CANARY IS NON-DETERMINISTIC ON THIS HOST AND NAMES A… |
 | [TOOL-aSightedSkeptic-11](../builds/aSightedSkeptic/BACKLOG.md) | OPEN | HIGH | — | 2026-10-01 | inherited red: leg row-keyed merge driver replay red at ef1dcdb6,… |
 | [TOOL-aSignalledHook-2](../builds/aSignalledHook/BACKLOG.md) | OPEN | MED | — | 2026-10-11 | the unattended kit does not handle push-main's exit 4 (landed UNGATED):… |
-| [TOOL-aSmoothedDispatch-10](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | INHERITED RED: THE HOSTILE-VALUE MATRIX DOES NOT DRIVE --record-round.… |
 | [TOOL-aSmoothedDispatch-11](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | INHERITED RED: THE BAR-SCRUB PARITY ARMS NAME GATE_REGEN_CHECK. Region… |
 | [TOOL-aSmoothedDispatch-12](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | INHERITED RED: THE PROLOGUE TAMPER CHECK NAMES write_bar_green. Region… |
 | [TOOL-aSmoothedDispatch-13](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | MED | — | 2026-11-10 | INHERITED RED: FIVE REGION-FOUR DISPATCH ARMS ARE ANSWERED BY CHECK… |
