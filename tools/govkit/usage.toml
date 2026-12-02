@@ -259,7 +259,7 @@ flags = ["--base="]
 id = "script:{prefix}/run-gates/pass_legs.py"
 shape = "verb"
 entry = "{prefix}/run-gates/pass_legs.py"
-flags = ["--write", "--apply", "--check", "--report", "--budget", "--figures"]
+flags = ["--write", "--apply", "--check", "--report", "--budget", "--figures", "--scope-check", "--scope-prove="]
 
 [[usage]]
 id = "script:{prefix}/policy/policy.py#get"

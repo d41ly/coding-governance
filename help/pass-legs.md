@@ -66,7 +66,7 @@ limit, which is no finding. The last line is a manifest in which no row carries 
 ## How the list is declared
 
 A row of the leg manifest, `tools/gate-legs.json` here, is a pass leg when it carries
-`"pass_leg": true`. Nobody types the field: `pass_legs.py` derives it by one rule. Rank every <!-- usage: script:tools/run-gates/pass_legs.py 76be594d -->
+`"pass_leg": true`. Nobody types the field: `pass_legs.py` derives it by one rule. Rank every <!-- usage: script:tools/run-gates/pass_legs.py ba37082c -->
 eligible leg by its recorded reds per evidenced second of cost, then fill the budget in that order.
 A self-test leg, a leg whose subject is the kit, an end-to-end leg, the unattended kit gate, a leg
 that has never been red, a leg with no cost row and a leg over the cap are not eligible.
