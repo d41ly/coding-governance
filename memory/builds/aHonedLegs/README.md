@@ -1,7 +1,6 @@
 ---
 slug: aHonedLegs
 opened: 2026-12-02
-status: OPEN
 ids: TOOL-aHonedLegs-1 TOOL-aHonedLegs-3
 ---
 
@@ -57,25 +56,31 @@ coverage. The owner ruled that out: both legs are to be sped up for the same end
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** SPECCED · 1 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aHonedLegs-3 — the deviation join strips its texts in one awk process and runs its pickaxe logs concurrently](spec/2026-12-02-spec-TOOL-aHonedLegs-3.md) | 1 | 1 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 1 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aHonedLegs-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aHonedLegs-3` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -87,7 +92,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aHonedLegs-3-brief.md` |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aHonedLegs/card` |
 <!-- /gen:build-routes -->
