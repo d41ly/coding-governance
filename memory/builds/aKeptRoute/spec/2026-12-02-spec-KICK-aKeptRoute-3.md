@@ -1,11 +1,12 @@
 # KICK-aKeptRoute-3 — the incident's sequence as one fixture over the real engine and the real hook
 
-**Status:** INPROGRESS · rev-3 · 2026-12-02 · node a · Tier-1 · base 7c685cecc · streams kickoff
+**Status:** CLOSED · rev-3 · 2026-12-02 · node a · Tier-1 · base 7c685cecc · streams kickoff
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-KICK-aKeptRoute-3-1-acceptance-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-2 |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-2 |
 | [2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md) | research | — |

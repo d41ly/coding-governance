@@ -2601,7 +2601,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # +5: RAISED by KICK-aKeptRoute-1 S8 — the five plants it adds to `--list`, each named `tail-`: replay,
 # lookup, pointers, race and lock, one ok row each from the loop above whatever count of held lines a
 # plant prints; no suite ran in the pass, each plant was run alone by direct CLI.
-FLOOR_ASSERTIONS=449
+# +1: RAISED by KICK-aKeptRoute-3 S3 — the plant it adds to `--list` (incident), one ok row from the loop
+# above for its three held lines; no suite ran in the pass, the plant was run alone by direct CLI.
+FLOOR_ASSERTIONS=450
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

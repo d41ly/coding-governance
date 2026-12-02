@@ -40398,6 +40398,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "run_card_hook",
+      "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
       "id": "run_card_replay",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"

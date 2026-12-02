@@ -33,10 +33,13 @@
 # it where the case says so, and the cases that record one or replay a recorded pass put a stub `claude`
 # first on PATH, whose version the verdict records (KICK-dKeptSession-37) and its reader compares
 # (KICK-dKeptSession-38), so no outcome reads the version of the session or the node running the suite.
+# The `incident` case alone runs the hooks kit's scratch-guard.js as this tree holds it, over the card the
+# engine wrote: TOOL-aTetheredBrood-51's sequence with one route append (KICK-aKeptRoute-3).
 # Exit 2 is a usage error, or a fixture that could not be built.
 # WHAT THIS DOES NOT CHECK: a remote other than a local bare one; a lost compare-and-swap, which needs
 # two writers between one read and its push; the engine's other cells, which their own arms cover; the
-# real card-compaction.fixture.sh, which starts harness sessions and is never run here.
+# real card-compaction.fixture.sh, which starts harness sessions and is never run here; under `incident`,
+# the spawn guard, a second session, the build index generator, the policy kit's own file and a role index.
 set -u
 case "$0" in */*) HERE=${0%/*} ;; *) HERE=. ;; esac
 HERE=$(CDPATH= cd -- "$HERE" && pwd) || exit 2
@@ -51,7 +54,7 @@ budget-open budget-spent budget-unfrozen budget-omitted budget-no-kit
 position-act position-awaiting position-disagrees position-skips lead-compact lead-resume
 fill-fresh-past fill-under fill-compact fill-replay fill-slow
 mail-open mail-none mail-off mail-boundary mail-notice-boundary
-tail-replay tail-lookup tail-pointers tail-race tail-lock"
+tail-replay tail-lookup tail-pointers tail-race tail-lock incident"
 REF=refs/gov/builds/tFix/card
 SPEC=memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix-1.md
 BRIEF=memory/builds/tFix/prompts/2026-01-01-prompt-TOOL-tFix-1-brief.md
@@ -327,6 +330,19 @@ run_card_replay() {
   if [ -n "${1:-}" ]; then printf -v payload '{"session_id":"t1","cwd":"%s","source":"%s"%s}' "$R" "$1" "$tx"
   else printf -v payload '{"session_id":"t1","cwd":"%s"%s}' "$R" "$tx"; fi
   (cd "$R" && printf '%s' "$payload" | bash "$CHECK" --card --replay) > "$OUT" 2>&1
+}
+# run_card_hook <tool> <a Bash command, or a Write's or an Edit's target> — one PreToolUse payload of the
+# main loop's session t1, piped to the hooks kit's scratch-guard.js as this tree holds it ($HOOK), its
+# `cwd` and CLAUDE_PROJECT_DIR both the scratch toplevel as git spells it; the hook's stderr to $OUT, and
+# the hook's exit (KICK-aKeptRoute-3 S2). The payload's shape is actions-free.fixture.sh's run_fixture_call.
+run_card_hook() {
+  local payload
+  payload=$(node -e '
+    const [tool, arg, cwd] = process.argv.slice(1)
+    const d = { hook_event_name: "PreToolUse", tool_name: tool, session_id: "t1", cwd }
+    d.tool_input = tool === "Bash" ? { command: arg } : tool === "Edit" ? { file_path: arg, old_string: "a", new_string: "b" } : { file_path: arg, content: "b" }
+    process.stdout.write(JSON.stringify(d))' "$1" "$2" "$RT") || return 2
+  printf '%s' "$payload" | (cd "$R" && env -u GOV_SETTINGS_JSON CLAUDE_PROJECT_DIR="$RT" node "$HOOK" 2>&1 >/dev/null) > "$OUT"
 }
 # set_card_answer <answer> <next item, empty for null> [rc] — the stub engine's `--json` answer, in the
 # engine's own spelling, a frontier row naming another item ahead of `next`, so a match not anchored on
@@ -1160,5 +1176,60 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     run_card_route TOOL-tFix-1; rc=$?
     print_card_held "AC11 dead: a lock left by an ended process is broken: the append exits 0, its route written, and health.log holds card-lock-broken" \
       "$([ "$rc" = 0 ] && [ "$(measure_card_units "$T1")" = 1 ] && grep -q 'card-lock-broken' "$R/.git/health.log" 2>/dev/null && [ ! -d "$lk" ]; echo $?)" ;;
+  incident)
+    # KICK-aKeptRoute-3 AC1, AC2: TOOL-aTetheredBrood-51's sequence, once, over the real card engine and
+    # the real scratch-guard.js. The kickoff routes one unit and publishes; a second unit is rostered and
+    # the first closed; then THE ONE route-only append, step 3, naming both. From there on only the second
+    # unit is buildable, so a writer that swaps the route for the published one unit is refused by the
+    # write gate. Each later step moves the tree as the incident did, runs the card writer the session met
+    # there, and asks the hook. Staged against a replay or a lookup adopting the published tail, the second
+    # and third rows red at step 6; against a commit refusal with no list, the first. The steps are an
+    # if chain, never a case: AC2 reads this plant to the first line that ends a case arm.
+    # WHAT THIS DOES NOT CHECK: the spawn guard; a second session; the build index generator, whose
+    # re-render step 9 stands in for with a tracked file under the build's folder left modified; the policy
+    # kit's own file, absent here, so actions.free reads its default; a role index, absent here too, so
+    # the role arm admits the main loop's write.
+    command -v node >/dev/null 2>&1 || { echo "card-store: no node on PATH, so the hook cannot run"; exit 2; }
+    HOOK=$(ROOT="$GOVROOT" MC_DIR="$HERE" resolve_kit_file hooks scratch-guard.js)
+    [ -n "$HOOK" ] && [ -f "$HOOK" ] || { echo "card-store: no hooks kit scratch-guard.js resolves over $GOVROOT"; exit 2; }
+    CF="$R/.claude/orientation-card.md"; refused=0; lost=0; : > "$S/trace"
+    # Step 1: the routed path, and the kickoff's READY append, which publishes a route of one unit.
+    printf 'ROUTED_PATHS="src/"\n' >> "$R/.memory-tree.conf"; mkdir -p "$R/src"; printf 'a\n' > "$R/src/a.txt"
+    git -C "$R" add .memory-tree.conf src/a.txt && git -C "$R" commit -q -m "fixture: the routed path" && run_card_append \
+      || { echo "card-store: the kickoff over the routed path could not be built"; sed 's/^/    /' "$OUT"; exit 2; }
+    # Step 2: the second unit rostered and the first closed, in one commit.
+    sed -i 's/INPROGRESS/CLOSED/' "$R/$SPEC"; write_card_records \
+      || { echo "card-store: the second unit could not be rostered"; exit 2; }
+    for step in 3 4 5 6 7 8 9 10; do
+      rc=0
+      if [ "$step" = 3 ]; then run_card_route TOOL-tFix-1 TOOL-tFix-2
+      elif [ "$step" = 4 ]; then
+        run_card_engine "$R" --card --boundary --build tFix --session t1
+        run_card_hook Bash 'git commit -m x'; rc=$?
+        print_card_held "the commit at item none is refused once, listing item and its command" \
+          "$([ "$rc" = 2 ] && grep -q '^Card preconditions' "$OUT" && grep '^  item — ' "$OUT" | grep -qF -- '--card --boundary --build tFix' \
+            && ! grep -q '^  route — ' "$OUT"; echo $?)"
+        rc=0
+      elif [ "$step" = 5 ]; then
+        set_card_position key "$K1"; run_card_engine "$R" --card --pointers --build tFix --session t1
+        read_card_section "$T1" | grep -q "^item — $K1 · at " || { refused=1; echo "step 5: the item — line does not name $K1" >> "$S/trace"; }
+      elif [ "$step" = 6 ]; then : > "$R/src/new.txt"; run_card_replay; run_card_hook Write "$RT/src/b.txt"; rc=$?
+      elif [ "$step" = 7 ]; then printf 'b\n' >> "$R/src/a.txt"; run_card_replay; run_card_hook Edit "$RT/src/a.txt"; rc=$?
+      elif [ "$step" = 8 ]; then
+        git -C "$R" add src/new.txt; run_card_engine "$R" --card --lookup --build tFix --session t1; run_card_hook Write "$RT/src/b.txt"; rc=$?
+      elif [ "$step" = 9 ]; then printf 'a re-rendered line\n' >> "$R/$BRIEF"; run_card_replay; run_card_hook Write "$RT/src/b.txt"; rc=$?
+      else
+        run_card_hook Bash 'git commit -m x'; rc=$?
+        [ "$rc" = 0 ] || { refused=1; { echo "step 10: the hook over the commit exited $rc"; cat "$OUT"; } >> "$S/trace"; }
+        git -C "$R" commit -q -m x; run_card_engine "$R" --card --boundary --build tFix --session t1
+        run_card_replay; run_card_hook Write "$RT/src/b.txt"; rc=$?
+      fi
+      [ "$rc" = 0 ] || { refused=1; { echo "step $step: the hook exited $rc"; cat "$OUT"; } >> "$S/trace"; }
+      n="$(measure_card_units "$T1") $(measure_card_units "$CF")"
+      [ "$step" = 4 ] || [ "$n" = "2 2" ] || { lost=1; echo "step $step: the stored card and the card file route $n unit(s)" >> "$S/trace"; }
+    done
+    cp "$S/trace" "$OUT"
+    print_card_held "every later hook call is admitted" "$refused"
+    print_card_held "the stored card and the card file route two units after every step" "$lost" ;;
 esac
 exit "$MISSED"

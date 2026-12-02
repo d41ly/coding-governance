@@ -188,7 +188,9 @@ tool call to the `actions.free` policy key: <!-- usage: policy:actions.free c578
 
 Once the line names an item, every call is admitted under all three values. A refusal names the
 value, the call and the build, and gives the remedy: run the act inside the item that owns it, or
-file it as an intake. A card file with no `## pointers` section holds no call to the key.
+file it as an intake. A refused commit also lists every card precondition it does not meet (a real
+READY line, the card's tree, a route naming a buildable unit, an item held), each with the command
+that meets it. A card file with no `## pointers` section holds no call to the key.
 
 ## Finding the card on another session or machine
 
