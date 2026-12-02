@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aHonedLegs-4-1-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aHonedLegs-4-1-acceptance-ledger.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHonedLegs-4-brief.md](../prompts/2026-12-02-prompt-TOOL-aHonedLegs-4-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -33,7 +34,7 @@ prints, their order and its exit stay byte-identical.
 
 - No change to any plant row, expected exit or needle, to `tools/playbook/fixtures/row_kind.py`,
   `tools/playbook/fixtures/composition.py`, `tools/playbook/overlay.py` or `tools/playbook/pins.py`.
-- No change to a child's argv, encoding, stdin or its 600 s timeout.
+- No change to a child's argv, encoding, stdin or its 600 s timeout. (PINNED, `timeout=600` in the self-test)
 - No cache, hold, guard, waiver, exemption, skipped plant, narrowed population or moved ceiling.
 - No edit of `tools/govkit/matrix.py` or `tools/gate-legs.json`.
 - No in-process call in place of a child process.
@@ -171,7 +172,7 @@ ends before the process exits; stdout and the exit code are as today.
   Red when: a kind's count moves, or the wall does not fall.
   permission: the main loop's observation, from the wrapper that produced the brief's profile.
   figure: both are DERIVED at observation time against the old run in the same copy; the brief's
-  profile counted 53, 11, 1 and 1 in 2125 s.
+  profile counted 53, 11, 1 and 1 in 2125 s. (PINNED, the brief's profile)
 
 ## 6. Gates
 

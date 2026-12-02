@@ -206,7 +206,7 @@ write leaves the view as it is.
   and the same command with `--plant gen-text` run after the change, each prints the bytes, and
   exits with the code, that it printed before the unit's first edit.
   Red when: a member's `sha` moves to another row's, or a stripped text changes.
-  cost: about 40 s per run; the builder captures both outputs under the run's scratch directory
+  cost: about 40 s per run (DERIVED, the spec writer's estimate); the builder captures both outputs under the run's scratch directory
   before its first edit.
 - **AC4** — When `python tools/memory-tree/routed_commits.py` runs over this repository at one
   commit with the old and with the new `deviation_join.py`, with and without `GATE_PUSH_BASE`, the

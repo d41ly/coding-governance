@@ -67,7 +67,7 @@ ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4
 | [TOOL-aHonedLegs-4 — the render self-test starts its fixture children concurrently and reads each result in today's order](spec/2026-12-02-spec-TOOL-aHonedLegs-4.md) | 2 | 1 | CLOSED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 3 record folder(s).
+Records: 4 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -97,7 +97,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aHonedLegs-4-brief.md`, `2026-12-02-prompt-TOOL-aHonedLegs-3-brief.md` |
-| logs | `2026-12-02-build-TOOL-aHonedLegs-3-1-acceptance-ledger.md` |
+| logs | `2026-12-02-build-TOOL-aHonedLegs-4-1-acceptance-ledger.md`, `2026-12-02-build-TOOL-aHonedLegs-3-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aHonedLegs/card` |
 <!-- /gen:build-routes -->
