@@ -1,6 +1,6 @@
 # KICK-aKeptRoute-1 — the stored card's one write door: a lock, a rename, and the session's own tail kept
 
-**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff · closes TOOL-aTetheredBrood-51
+**Status:** INPROGRESS · rev-3 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff · closes TOOL-aTetheredBrood-51
 
 <!-- gen:spec-records -->
 
@@ -10,7 +10,10 @@
 | [2026-12-02-prompt-KICK-aKeptRoute-1-2-researcher.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-2-researcher.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-3-prompt-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-3-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-4-spec-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-4-spec-writer.md) | log | — |
+| [2026-12-02-prompt-KICK-aKeptRoute-1-5-prompt-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-5-prompt-writer.md) | log | — |
+| [2026-12-02-prompt-KICK-aKeptRoute-1-6-spec-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-6-spec-writer.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-brief.md) | research | KICK-aKeptRoute-2 KICK-aKeptRoute-3 |
+| [2026-12-02-prompt-KICK-aKeptRoute-1-revision-2-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-revision-2-brief.md) | research | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-revision-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-revision-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -49,14 +52,16 @@ the session-authored tail from the stored card under that lock, and renames a te
   with the card byte-identical, and every other writer prints one line and leaves the card as it
   was. A lock whose recorded process is gone is broken by the seam's own staleness rule. Observed by
   AC10 and AC11.
-- **S7** — Twelve plants in `skills/session-kickoff/card-store.fixture.sh`, §4's plant table, one
-  per writer and per lock outcome, and the stub `budget.py` gains a planted `budget-delay`. Two
+- **S7** — Five plants in `skills/session-kickoff/card-store.fixture.sh`, §4's plant table. Each
+  builds its scratch repository once and prints one `held` line per observation the table lists for
+  it, and the stub `budget.py` gains a planted `budget-delay`. Two
   plants already there, `follow-foreign-after-cached` and `follow-foreign-after-offline`, assert the
   tail replacement S4 forbids and are revised as §4 states. Observed by AC4 to AC11.
-- **S8** — `FLOOR_ASSERTIONS` in the kickoff suite rises by twelve, one per plant, under a RAISED
-  line naming this unit. The `manifest-check self-test` row of
-  `tools/run-gates/selftest-budgets.txt` is re-priced by that file's own rule. Observed by AC12 and
-  AC14.
+- **S8** — `FLOOR_ASSERTIONS` in the kickoff suite rises by five, the one ok row the suite's loop
+  counts per plant, under a RAISED line naming this unit. The loop's per-plant bound of 300 s is not
+  edited, and every plant runs under it. The `manifest-check self-test` row of
+  `tools/run-gates/selftest-budgets.txt` is re-priced by that file's own rule and stays at or under
+  that leg's ceiling in `tools/gate-legs.json`, which is not edited. Observed by AC12 and AC14.
 - **S9** — `help/orientation-card.md` states what a rewrite keeps, the adoption rule and the lock.
   The `last-audit` line of `memory/guides/SESSION-KICKOFF.md` is re-stamped in the unit's commit.
   Observed by AC13.
@@ -117,7 +122,7 @@ write_session_card <startup file, or - for the stored card's> <mode> [<arg>]
 Under the lock, in this order: read the stored card into scratch files by `extract_card_parts`;
 compose the tail by the mode; join the startup lines and the tail through `derive_pockets_block`;
 refuse past `CARD_CAP_BYTES`; write `mktemp "$CARD_DIR/.session.XXXXXX"`; `mv -f` it onto
-`$CARD_FILE`; call `write_card_file` with its lines sent to `$CARD_TMP/door.said`; release.
+`$CARD_FILE`; call `write_card_file` with its lines appended to `$CARD_TMP/door.said`; release.
 
 The `injected — breach` lines stay outside the cap check and outside the pockets room, as
 `write_card` holds them today (`:1015` to `:1017`, and the comment at `:1079`). In every mode the
@@ -173,40 +178,64 @@ Every derivation that can take seconds runs before the door is called: `render_c
 called `write_card_file`, so the replay order I10 and every verb's last line stay where they are.
 `write_card_pointers` and `run_card_boundary` print it directly after each door call that returns 0,
 where `write_card_parts` called `write_card_file` (`:2582`), so `--card --pointers --session` and
-`--card --boundary` lose no `card-file —` line. Each door call writes `door.said` afresh.
+`--card --boundary` lose no `card-file —` line.
+
+`door.said` accumulates across the door calls of one process. The door appends each line
+`write_card_file` prints that the file does not hold yet, and nothing empties the file. A print site
+prints the lines the file gained since the process's last print, counted in `CARD_DOOR_PRINTED`, so
+a verb prints each line once. A `card-file — took over:` line from a first door call is therefore
+carried to the verb's output: a replay or a lookup whose `adopt` or re-key wrote before the
+dispatcher's `render`, and a `--card --write` whose breach file takes the second `keep`. A skipped
+line two door calls both say is printed once.
+
 `--card --write` joins the verbs that create `CARD_TMP`. `add_card_body` keeps its read of the
 stored tail before the lock for R6 and for the shape refusal's place in the order.
 
 ### The plants
 
-Each plant builds on `run_card_append`, then `write_card_records`, then a route-only append naming
-`TOOL-tFix-1` and `TOOL-tFix-2`. The published card then routes one unit and the session's two.
-`check_card_kept` compares the authored tail to a snapshot byte for byte, and the card file's body
-to the stored card.
+Each plant builds its scratch repository once: `run_card_append`, then `write_card_records`, then a
+route-only append naming `TOOL-tFix-1` and `TOOL-tFix-2`. The published card then routes one unit
+and the session's two. `check_card_kept` compares the authored tail to a snapshot byte for byte, and
+the card file's body to the stored card. A plant runs its observations in the table's order over
+that one repository and prints one `held` line for each.
 
-| Plant | Writer run | Holds when |
-|---|---|---|
-| `tail-replay-fresh` | a replay, nothing moved | tail kept, card file agrees |
-| `tail-replay-untracked` | a new untracked file, then a replay | the same, and `now —` reads `keys view re-derived` |
-| `tail-replay-commit` | a commit, then a replay | tail kept, card file agrees |
-| `tail-lookup` | `--card --lookup` | tail kept, and the `card —` line ends S4's clause |
-| `tail-lookup-sentinel` | a second session's fresh card, then its lookup | that card routes the published one unit |
-| `tail-boundary` | a commit, a planted crossing, `--card --boundary` | tail kept, `item —` names the planted key |
-| `tail-follow` | `--card --follow` | the stored card is byte-identical |
-| `tail-pointers` | `--card --pointers --session` | tail kept, card file agrees |
-| `tail-write` | `--card --write`, then again over a tail planted with a second READY line | tail kept, header names `--card --write`; the planted tail reads the sentinel alone |
-| `tail-race` | below | the route names both units and `item —` the planted key |
-| `tail-lock-held` | an append under a planted live lock, `CARD_LOCK_WAIT=1` | exit 2, `nothing was appended`, card byte-identical |
-| `tail-lock-dead` | an append under a lock whose `pid.door` names an ended process | exit 0, and `health.log` holds `card-lock-broken` |
+| Plant | Observation | Writer run | Holds when |
+|---|---|---|---|
+| `tail-replay` | fresh | a replay, nothing moved | tail kept, card file agrees |
+| | untracked | a new untracked file, then a replay | the same, and `now —` reads `keys view re-derived` |
+| | commit | a commit, then a replay | tail kept, card file agrees |
+| `tail-lookup` | oriented | `--card --lookup` | tail kept, and the `card —` line ends S4's clause |
+| | sentinel | a second session's fresh card, then its lookup | that card routes the published one unit |
+| `tail-pointers` | boundary | a commit, a planted crossing, `--card --boundary` | tail kept, `item —` names the planted key |
+| | pointers verb | `--card --pointers --session` | tail kept, card file agrees |
+| | follow | `--card --follow` | the stored card is byte-identical |
+| | write | `--card --write` | tail kept, header names `--card --write` |
+| | write, planted | `--card --write` over a tail planted with a second READY line | the tail reads the sentinel alone |
+| `tail-race` | staged | below | the route names both units and `item —` the planted key |
+| | unstaged | below, 4 rounds | the same after every round |
+| `tail-lock` | held | an append under a planted live lock, `CARD_LOCK_WAIT=1` | exit 2, `nothing was appended`, card byte-identical |
+| | dead | an append under a lock whose `pid.door` names an ended process | exit 0, and `health.log` holds `card-lock-broken` |
 
-`tail-race` starts from a route of one unit. It plants a crossing and `budget-delay=3`, starts
-`--card --boundary` in the background, waits up to 20 s for the stub to log `budget`, then appends
-the two-unit route and waits. That is the one staged interleaving, an append inside the pointer
-derivation. It then runs 8 unstaged rounds, the reproduction's count, PINNED: a HEAD move, a
-boundary, and an append 0.7 s later. A window that never opens is MISSED, never held.
+`tail-race` starts from a route of one unit and plants `card.pointers` as `at-transitions` through
+the fixture's `set_card_policy`, so a crossing publishes no build card. The boundary still derives
+and writes the session card's section under that policy: the policy gates the build card's publish
+alone (`skills/session-kickoff/manifest-check.sh@128a3021:2626`). It plants a crossing and
+`budget-delay=3`, starts `--card --boundary` in the background, waits up to 20 s for the stub to log
+`budget`, then appends the two-unit route and waits. That is the one staged interleaving, an append
+inside the pointer derivation, and it is the proof. It then runs 4 unstaged rounds, PINNED on
+2026-12-02 by the revision brief's ruling: a HEAD move, a boundary, and an append 0.7 s later. They
+are a smoke over the staged round. A window that never opens is MISSED, never held.
 
-`tail-replay-fresh`, `tail-replay-untracked`, `tail-replay-commit`, `tail-lookup`, `tail-write` and
-`tail-race` are MISSED at the base. The other six hold there and pin.
+The builder read rev-2's twelve single cases at `7c685cecc` on 2026-12-02, on a detached worktree
+holding this unit's fixture. Seven observations of the table were MISSED there: the fresh replay,
+the replay after an untracked file, the oriented lookup, `--card --write`, the staged race round
+under `every-item`, the held lock and the dead lock. The base has no lock, so the append writes past
+the planted one and logs no `card-lock-broken`. The sentinel lookup held. Not run at the base, and
+so neither MISSED nor held there: the replay after a commit, the boundary, the pointers verb and the
+follow. The race run was killed at 570 s under load, so its unstaged rounds have no reading. Each of
+the five plants holds an observation seen MISSED, so each is expected red at the base. None of the
+five was run there in its folded shape, nor `tail-race` under `at-transitions`: the close's staging
+run is the first such reading.
 
 Three plants already in the fixture run a lookup or a replay over an oriented session card.
 `position-disagrees` reads the replayed card's `## pointers` section, which `adopt` still takes from
@@ -215,12 +244,17 @@ the published card, so it holds as it stands. `follow-foreign-after-cached` and
 (`skills/session-kickoff/card-store.fixture.sh@7c685cecc:656` to `:661`). That row is rewritten in
 place, one row for one: `check_card_kept` over t1's authored tail against a snapshot taken before
 the lookup, and `read_card_section` of t1's card equal to `read_card_section` of the published one.
-Both plants are MISSED at the base under the revised row and hold after.
+`follow-foreign-after-cached` was seen MISSED at the base under the revised row.
+`follow-foreign-after-offline` was not run there. Both hold after.
 
 ### What it does not check
 
-- The unstaged rounds cannot show that no interleaving loses a write. The staged round shows one,
-  and the lock covers the rest only while AC1's count stays 0.
+- The staged round proves one interleaving, an append inside the pointer derivation, loses no
+  write. The 4 unstaged rounds are a smoke over it: they cannot show that no interleaving loses a
+  write, and a pass of all 4 proves nothing the staged round did not. The lock covers the rest only
+  while AC1's count stays 0.
+- `tail-race` runs under `at-transitions`, so no round overlaps an append with the build card's
+  publish.
 - A holder alive past `CARD_LOCK_HOLD` is broken while it writes. The rename keeps the card whole.
 - A process killed between `mktemp` and `mv` leaves one `.session.*` file in the card directory.
 - Two sessions in one tree, and the header line read before the lock, which only a concurrent
@@ -233,9 +267,10 @@ Both plants are MISSED at the base under the revised row and hold after.
 | `write_session_card` | shell function, `sh.function` snake |
 | `CARD_LOCK_HOLD`, `CARD_LOCK_WAIT` | bounds, environment-overridable as their siblings are |
 | `CARD_DOOR_WHY`, `CARD_DOOR_ADOPTED` | the door's two result variables |
+| `CARD_DOOR_PRINTED` | the count of `door.said` lines the process has printed |
 | `check_card_kept` | fixture function |
 | `budget-delay` | planted key of the fixture's stub |
-| the twelve `tail-` plant names | members of `PLANTS` |
+| the five `tail-` plant names | members of `PLANTS` |
 | `card-lock-broken`, `card-guard-cleared` | health events, named by the block from the stem `card` |
 
 ### Migration
@@ -254,6 +289,11 @@ and `--card --write` no longer resets a tail holding one READY line. The help pa
 - `tools/run-gates/selftest-budgets.txt`, its `manifest-check self-test` row re-priced by that
   file's own rule
 
+The file holding that leg's ceiling is not among these, by S8: the ceiling of 6480 s stays. The
+row's r is 3514.5 s today, and 6480 over the rule's 1.5 is 4320 s, so the five plants' summed
+readings fit in 805 s, DERIVED from the row and the ceiling. The builder reads each of the five once
+alone and states the sum in the row. A sum over 805 s is a divergence, never a moved ceiling.
+
 ### Alternatives rejected
 
 - **A guard in each writer.** Refused by the build's rule: the invariant is enforced in one place.
@@ -271,7 +311,8 @@ and `--card --write` no longer resets a tail holding one READY line. The help pa
 - error / empty / loading states: `CARD_DOOR_WHY`'s five values, each mapped by §4's caller table.
 - observability: a broken lock appends one health event; a refused write prints one line.
 - risks: the carried block adds about 495 lines to an adopter-shipped script; parity is gated.
-- testing: twelve plants, six of them red at the base.
+- testing: five plants, each holding an observation seen MISSED at the base; none was run there
+  in its folded shape.
 - migration: none; two behaviours change, named under Migration.
 - user docs: `help/orientation-card.md`.
 
@@ -290,49 +331,62 @@ and `--card --write` no longer resets a tail holding one READY line. The help pa
   <(sed -n '/^# >>> gov_feed_sh/,/^# <<< gov_feed_sh/p' skills/session-kickoff/manifest-check.sh)`
   runs, it prints nothing and exits 0.
   Red when: the block is absent, edited or cut short.
-- **AC4** — When `bash skills/session-kickoff/card-store.fixture.sh --plant <case>` runs for each of
-  `tail-replay-fresh`, `tail-replay-untracked` and `tail-replay-commit`, each exits 0 and every
-  line it prints ends `held`.
+- **AC4** — When `bash skills/session-kickoff/card-store.fixture.sh --plant <case>` runs for
+  `tail-replay`, it exits 0, every line it prints ends `held`, and it prints one or more for each of
+  the fresh, untracked and commit observations.
   Red when: the replay's lookup writes the published tail, and the route reads one unit.
-- **AC5** — When the same command runs for `tail-lookup`, `tail-lookup-sentinel`,
-  `position-disagrees`, `follow-foreign-after-cached` and `follow-foreign-after-offline`, each exits
+- **AC5** — When the same command runs for `tail-lookup`, which holds the oriented and the sentinel
+  observation, and for `position-disagrees`, `follow-foreign-after-cached` and `follow-foreign-after-offline`, each exits
   0 with every line `held`.
   Red when: an oriented card's authored tail is replaced, a sentinel card adopts nothing, or an
   oriented card is left without the published `## pointers` section.
-- **AC6** — When the same command runs for `tail-write`, it exits 0 with every line `held`.
+- **AC6** — When the same command runs for `tail-pointers`, its two write observations each print
+  a `held` line.
   Red when: `--card --write` resets a tail holding one READY line to the sentinel, or keeps a tail
   holding two.
-- **AC7** — When the same command runs for `tail-boundary`, `tail-pointers` and `tail-follow`, each
-  exits 0 with every line `held`.
+- **AC7** — When the same command runs for `tail-pointers`, it exits 0 with every line `held`, and
+  it prints one or more for each of the boundary, pointers verb and follow observations.
   Red when: a pointer write alters a line outside its section, or a follow writes the session card.
 - **AC8** — When the same command runs for `tail-race`, it exits 0 and prints one `held` line for
-  the staged round and one for the 8 unstaged rounds.
+  the staged round and one for the 4 unstaged rounds.
   Red when: the boundary writes a tail it read before the append, and the route reads one unit.
-  cost: about a minute, UNVERIFIED.
-  figure: 8 is PINNED, the reproduction's round count.
+  cost: under 300 s, the suite loop's per-plant bound
+  (`skills/session-kickoff/manifest-check.test.sh@600a1243:2488`), UNVERIFIED for this shape, which
+  has no run yet. The one reading is the builder's of rev-2's shape, 9 rounds each publishing the
+  build card: 382 s alone by direct CLI on node a, 2026-12-02, about 37 s a round. The pass reads
+  this shape once alone and states the seconds. A reading at or over 300 s is a divergence, never a
+  moved bound.
+  figure: 4 is PINNED on 2026-12-02 by the revision brief's ruling, down from the reproduction's 8.
 - **AC9** — When any plant of AC4 to AC8 holds, its `check_card_kept` line also compared the card
   file's body to the stored card, and printed `held`.
   Red when: the door writes the stored card and leaves an older render in place.
-- **AC10** — When the same command runs for `tail-lock-held`, it exits 0 with every line `held`.
+- **AC10** — When the same command runs for `tail-lock`, it exits 0 and its held observation
+  prints a `held` line.
   Red when: the append writes past a live lock, or waits without bound.
-- **AC11** — When the same command runs for `tail-lock-dead`, it exits 0 with every line `held`.
+- **AC11** — When the same command runs for `tail-lock`, its dead observation prints a `held` line.
   Red when: a lock left by an ended process refuses the append until its deadline.
 - **AC12** — When `grep -n -B3 '^FLOOR_ASSERTIONS=' skills/session-kickoff/manifest-check.test.sh`
-  runs, the pin reads twelve above the pin it found, under a RAISED line naming `KICK-aKeptRoute-1`.
+  runs, the pin reads five above the pin it found, under a RAISED line naming `KICK-aKeptRoute-1`.
   Red when: the pin is unmoved, so a later edit can delete the plants and red nothing.
-  figure: the pin was 444 at `7c685cecc`; twelve is DERIVED from the plant table.
+  figure: the pin was 444 at `7c685cecc`; five is DERIVED from the plant table and the loop's one ok
+  row per plant (`skills/session-kickoff/manifest-check.test.sh@600a1243:2490`).
 - **AC13** — When `grep -c 'published tail not adopted' help/orientation-card.md` runs, it prints 1
   or more, and `git show --stat HEAD -- memory/guides/SESSION-KICKOFF.md` names the file.
   Red when: the page still says a lookup writes the build card into the session's card.
 - **AC14** — When `git show --stat HEAD -- tools/run-gates/selftest-budgets.txt` runs, it names the
-  file, and `grep -c 'KICK-aKeptRoute-1' tools/run-gates/selftest-budgets.txt` prints 1.
-  Red when: the `manifest-check self-test` row keeps a price that leaves the new plants out.
+  file, and `grep -c 'KICK-aKeptRoute-1' tools/run-gates/selftest-budgets.txt` prints 1. When
+  `awk -F'\t' '$1 == "manifest-check self-test" { print $2 }' tools/run-gates/selftest-budgets.txt`
+  runs, it prints a number at or under 6480, and `git diff --stat 7c685cecc -- tools/gate-legs.json`
+  prints nothing.
+  Red when: the `manifest-check self-test` row keeps a price that leaves the new plants out, the
+  price passes the leg's ceiling, or the ceiling moved.
+  figure: 6480 is DERIVED, the `ceiling` of that leg in `tools/gate-legs.json`.
 
 ## 7. Gates
 
 `manifest-check self-test` · `scratch-guard self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `leak shapes (every leftover ends within its bound)` · `lexicon naming predicates` · `kickoff-manifest ratchet` · `recall floor` · `recall floor arms`
 
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC4 AC5 AC6 AC7 AC8 AC10 AC11 · the twelve `tail-` plants, run by the suite's own loop over the fixture's list; staged RED by running the six base-red plants from a detached worktree of `7c685cecc` holding this unit's fixture file · `FLOOR_ASSERTIONS` 444 -> 456
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC4 AC5 AC6 AC7 AC8 AC10 AC11 · the five `tail-` plants, run by the suite's own loop over the fixture's list, each under its 300 s bound; staged RED by running the five from a detached worktree of `7c685cecc` holding this unit's fixture file · `FLOOR_ASSERTIONS` 444 -> 449
 
 The kickoff suite and the scratch-guard suite are slow: neither runs in the pass, and each runs at
 the close only on the owner's typed opt-in. The close runs the bar once.
@@ -353,6 +407,14 @@ none
   Files touched gains `tools/run-gates/selftest-budgets.txt`, AC14. `write_card_pointers` and
   `run_card_boundary` print `door.said`. The breach lines stay outside the cap check and the
   pockets room.
+- rev-3 · 2026-12-02 · §2 S7 S8 · §4 · §5 · AC4 AC5 AC6 AC7 AC8 AC10 AC11 AC12 AC14 · §7 · folded the
+  four rulings of revision brief `2026-12-02-prompt-KICK-aKeptRoute-1-revision-2-brief`, the second
+  build pass's divergence on the plants' cost. `tail-race` plants `at-transitions` and runs 4
+  unstaged rounds, down from 8, and AC8's cost is restated from the 382 s reading. The base-red
+  count is corrected: seven observations seen MISSED, the two lock ones among them, and the ones not
+  run named not run. `door.said` accumulates and a verb prints each line once, so a first door
+  call's `card-file — took over:` line is carried. The twelve cases fold into five plants, the floor
+  rises by five, and the re-priced row stays under the leg's ceiling, which is not touched.
 
 ## 10. Reuse audit
 
