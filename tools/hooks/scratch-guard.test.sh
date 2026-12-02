@@ -2617,7 +2617,7 @@ for sgib_i in 1 2 3 4 5 6 7 8; do [ -f "$sgib/done-stale" ] && [ -f "$sgib/done-
 # WHAT THIS DOES NOT CHECK: the real policy reader, the real kickoff checker, or a card file the card
 # engine wrote; rule 9's spawn rows are the spawn guard's own suite's.
 sgaf="$TMP/sgaf"; mkdir -p "$sgaf"
-for sgaf_p in probes-none probes-item reads-none anything-none no-pointers no-route other-owner throw no-helper refusal item-skipped item-malformed; do
+for sgaf_p in probes-none probes-item reads-none anything-none no-pointers no-route other-owner throw no-helper refusal item-skipped item-malformed commit-item commit-tree commit-unoriented commit-unreadable; do
   bash "$HERE/actions-free.fixture.sh" --plant "$sgaf_p" > "$sgaf/$sgaf_p" 2>&1
 done
 # check_free_line <name> <case> <value> <call> <what follows the call: exit <code>, or the log's count> [needle ...]:
@@ -2674,6 +2674,18 @@ check_free_line "KICK-dKeptSession-8 AC7 a refused read reads the default, refus
 check_free_line "KICK-dKeptSession-43 AC1 echo x > f at a skipped item pointer admits with the unarmed line" item-skipped read-only-probes 'echo x > f' "exit 0" 'scratch-guard: actions.free unarmed — item pointer skipped: no loop kit position.py resolves in this tree'
 check_free_line "KICK-dKeptSession-43 AC2 git commit at a skipped item pointer admits with the unarmed line" item-skipped read-only-probes 'git commit -m x' "exit 0" 'scratch-guard: actions.free unarmed — item pointer skipped: no loop kit position.py resolves in this tree'
 check_free_line "KICK-dKeptSession-43 AC3 a malformed item pointer refuses, naming the line" item-malformed read-only-probes 'echo x > f' "exit 2" 'the actions.free arm threw' 'item pointer malformed: item — ???'
+# KICK-aKeptRoute-2 AC2-AC5: a commit refused for a card reason ends with every unmet card precondition,
+# one `  <key> — <what>: <command>` line each under one heading. Each of the four commit- cases plants its
+# own stored card and card file; a row's needle opens with the fixture's line joint, so the arm's own
+# `item — none` is no item row. Staged against the base hook every commit exits 2 with no heading, so
+# all five rows red. WHAT THIS DOES NOT CHECK: a card the real engine wrote (KICK-aKeptRoute-3), or
+# that a listed command succeeds.
+sgaf_h='Card preconditions this commit does not meet, each with the command that meets it:'
+check_free_line "KICK-aKeptRoute-2 AC2 a commit refused at item none lists the item row and its command" commit-item read-only-probes 'git commit -m x' "exit 2" 'actions.free (read-only-probes) refuses this Bash commit' 'Run the act inside the item that owns it, or file it as an intake.' "$sgaf_h" ' ¶   item — ' '--card --boundary --build tFix' '! ¶   ready — ' '! ¶   tree — ' '! ¶   route — '
+check_free_line "KICK-aKeptRoute-2 AC2 a write refused at item none carries no list" commit-item read-only-probes 'echo x > f' "exit 2" 'this Bash write' '!Card preconditions'
+check_free_line "KICK-aKeptRoute-2 AC3 a commit from another tree lists the tree and the item together" commit-tree read-only-probes 'git commit -m x' "exit 2" 'BLOCKED by scratch-guard: orientation card' 'the card was written in another tree' "$sgaf_h" ' ¶   tree — ' ' ¶   item — ' '! ¶   ready — ' '! ¶   route — '
+check_free_line "KICK-aKeptRoute-2 AC4 an un-oriented card in another tree lists READY, the tree and the route" commit-unoriented read-only-probes 'git commit -m x' "exit 2" 'BLOCKED by scratch-guard: orientation card' 'this session has not kicked off' "$sgaf_h" ' ¶   ready — ' ' ¶   tree — ' ' ¶   route — ' 'under ## route: /session-kickoff' '! ¶   item — '
+check_free_line "KICK-aKeptRoute-2 AC5 a card file that does not read leaves the refusal standing, the item unjudged" commit-unreadable read-only-probes 'git commit -m x' "exit 2" 'BLOCKED by scratch-guard: orientation card' ' ¶   ready — ' ' ¶   route — ' '! ¶   item — ' '! ¶   tree — '
 
 # ---- TOOL-aTetheredBrood-4: the leak rows of leak-rows.js and the wait that replaces them ---------
 # Two drivers print `ok   <name>` and `FAIL <name>` lines, read by check_leak_lines, which reds on any
@@ -3203,8 +3215,10 @@ n=$((pass+fail))
 # 17 of -11, 9 of -12, 63 of -13 and 2 of -13's red fix), counted by hand under the same rule.
 # 884 = 871 + the 13 slow-suite grant rows of TOOL-aWarnedSuite-1 (2 for AC1, 5 for AC2, 3 for AC5
 # and 3 for AC9), counted by hand under the same rule, at aWarnedSuite's reconcile of origin/main.
+# 889 = 884 + 5: RAISED by KICK-aKeptRoute-2 S6, the 5 check_free_line rows over the four commit- cases (2 for
+# commit-item, 1 each for commit-tree, commit-unoriented and commit-unreadable), counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=884
+FLOOR_ASSERTIONS=889
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

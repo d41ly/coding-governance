@@ -1,11 +1,12 @@
 # KICK-aKeptRoute-2 — a commit refused for a card reason lists every unmet card precondition, each with its command
 
-**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff
+**Status:** CLOSED · rev-2 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-KICK-aKeptRoute-2-1-acceptance-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-3 |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-3 |
 

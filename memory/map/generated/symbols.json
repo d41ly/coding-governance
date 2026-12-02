@@ -25003,9 +25003,19 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readCardPreconditions",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readCharterShapes",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
+    },
+    {
+      "id": "readChecker",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "readConfKey",
@@ -25153,6 +25163,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readOriented",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readOutputTokens",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -25181,6 +25196,11 @@
       "id": "readQuotedSubstitutions",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
+    },
+    {
+      "id": "readReady",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "readRegion",
@@ -25271,6 +25291,11 @@
       "id": "readStdin",
       "kind": "function",
       "file": "tools/unattended/run-lease.js"
+    },
+    {
+      "id": "readStored",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "readSuiteLegs",
@@ -34331,6 +34356,11 @@
       "id": "renderCanonical",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "renderCardPreconditions",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "renderCauseLine",
@@ -49648,6 +49678,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "unjudged",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "usage",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -50921,6 +50956,11 @@
       "id": "write_fixture_schema_step",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "write_fixture_stored",
+      "kind": "function",
+      "file": "tools/hooks/actions-free.fixture.sh"
     },
     {
       "id": "write_fixture_tree",

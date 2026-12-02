@@ -1,0 +1,50 @@
+**Serves:** log KICK-aKeptRoute-2
+**Caused-by:** KICK-aKeptRoute-2
+
+# Acceptance ledger — KICK-aKeptRoute-2, the list a refused commit ends with
+
+Node `a`, 2026-12-02. Every observation below was made in the unit's first build pass, on the
+working tree over `603073a46` holding the unit's whole change, before its commit. Each case was run
+alone by direct CLI, `bash tools/hooks/actions-free.fixture.sh --plant <case>`, and its printed lines
+were read. No suite, no bar and no `--selftest` ran.
+
+**Evidences:** KICK-aKeptRoute-2
+
+- AC1 — `probes-item` — exit 0, and every line it printed ends `exit 0 · (empty stderr)`, the
+  `git commit -m x` line under each value of `actions.free` among them.
+- AC2 — `commit-item` — the commit's line reads `exit 2`, the arm's `actions.free (read-only-probes)
+  refuses this Bash commit` line and its remedy line, the heading, and one row, `item —`, whose
+  command holds `--card --boundary --build tFix --session tFixSession-1`; it holds no `ready —`,
+  `tree —` or `route —` row. The `echo x > f` line reads `exit 2` and no `Card preconditions`.
+- AC3 — `commit-tree` — the line reads `exit 2`, the orientation refusal ending `the card was written
+  in another tree`, the heading, a `tree —` row with `cd <tree> && /session-kickoff` and an `item —`
+  row, and no `ready —` or `route —` row.
+- AC4 — `commit-unoriented` — the line reads `exit 2`, the orientation refusal naming the sentinel,
+  the heading, and `ready —`, `tree —` and `route —` rows, the route's command `/session-kickoff`;
+  it holds no `item —` row.
+- AC5 — `commit-unreadable` — the line reads `exit 2`, the orientation refusal, and `ready —` and
+  `route —` rows; it holds no `item —` and no `tree —` row, the directory at the card file's path
+  leaving the item unjudged.
+- AC6 — `tools/hooks/scratch-guard.js#checkOriented` — the sed over the function printed its first
+  `readCardPreconditions` call with `keys: ['ready', 'tree']`, the `checkAuthorizedReadme` call below
+  it, and the second `readCardPreconditions` call below that, inside a `try`.
+- AC7 — `FLOOR_ASSERTIONS` — the grep printed the pin at 889 under a line reading
+  `889 = 884 + 5: RAISED by KICK-aKeptRoute-2 S6`; the pin the pass found was 884, PINNED by the
+  spec's AC7, and five is DERIVED from the spec's case table.
+- AC8 — `tools/hooks/README.md` — the grep for `Card preconditions` printed 3, DERIVED from the
+  heading under the second check, the `not listed` line beside it and the heading under the
+  `actions.free` arm.
+
+## What this ledger does not claim
+
+- No case was run against the base hook in this pass. The RED-first observation of the five rows is
+  the close's, by the spec's `New arm:` line.
+- The scratch-guard suite did not run, so the five `check_free_line` rows were read against the
+  fixture's printed lines by eye and the floor of 889 has no reading against the suite's own count.
+  Whether an older row of that suite pins the end of an orientation refusal is unobserved too.
+- The `tree` row carries one field beyond the spec's row shape, `found`, the card's tree cell as
+  written: `renderOrientationDeny` prints that cell, and the check reads it through the row.
+- An `item —` line absent under `## pointers` reads `unjudged`, beside the skipped and malformed
+  lines the spec's row table names.
+- The naming lexicon, run bare, exited 1 on the tree's standing offenders; none of the lines it
+  printed names a file this unit touches.
