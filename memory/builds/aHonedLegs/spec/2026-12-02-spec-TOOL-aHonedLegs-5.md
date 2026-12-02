@@ -21,7 +21,7 @@ every line the script prints, their order and its exit stay byte-identical.
 
 ## 2. Scope (IN)
 
-- **S1** — A function `plant_setup` in `tools/playbook/adopt-playbook.sh` derives the job bound
+- **S1** — A function `init_plant_rows` in `tools/playbook/adopt-playbook.sh` derives the job bound
   from the host, never above eight and one where no count reads, makes one directory, and leaves
   none behind on any exit path. Observed by AC3 and AC4.
 - **S2** — `run_plant_rows` starts one child per row in batches of the job bound, each child's
@@ -80,7 +80,7 @@ The script sets no trap today and makes no directory of its own.
 
 ### The setup
 
-`plant_setup` is called once, on the line after the `render_playbook.py` call at line 219, so the
+`init_plant_rows` is called once, on the line after the `render_playbook.py` call at line 219, so the
 paths that `exec` the engine never reach it. It does four things.
 
 1. It reads the host count from `nproc`, else `getconf _NPROCESSORS_ONLN`, else
@@ -125,7 +125,7 @@ line reads `_tf`. The function's definition moves above the layer block, with it
 
 | Name | Kind | Where |
 |---|---|---|
-| `plant_setup` | function | `tools/playbook/adopt-playbook.sh` |
+| `init_plant_rows` | function | `tools/playbook/adopt-playbook.sh` |
 | `_pj`, `_pd`, `_pt` | shell variables | `tools/playbook/adopt-playbook.sh` |
 
 ### The probe a builder runs
@@ -136,8 +136,8 @@ The builder writes two files in the run's scratch folder and commits neither.
   appends its own arguments to a log, sleeps for the seconds its second argument names, prints
   `row <plant>` on stdout and `err <plant>` on stderr, and exits with the plant's digit modulo 3.
 - A harness, `plant-probe.sh <jobs> <rows file>`: it sets `PY_BIN`, evaluates the text of
-  `plant_setup` and `run_plant_rows` cut from the script by
-  `sed -n '/^plant_setup() {/,/^}/p; /^run_plant_rows() {/,/^}/p'`, calls `plant_setup`, sets `_pj`
+  `init_plant_rows` and `run_plant_rows` cut from the script by
+  `sed -n '/^init_plant_rows() {/,/^}/p; /^run_plant_rows() {/,/^}/p'`, calls `init_plant_rows`, sets `_pj`
   to its first argument where one is given, calls `run_plant_rows probe stub.py p0` over the rows
   file, then prints `failed=<_tf>`, `seconds=<SECONDS>` and `dir=<_pd>`. It exports `TMPDIR` as the
   scratch folder first.
@@ -174,7 +174,7 @@ Both functions therefore open at column 0 as `<name>() {` and close with a `}` a
   less than the first's.
   Red when: the bound is not read, and the run under 1 finishes in under 8 seconds. (DERIVED)
   figure: the three thresholds are DERIVED from the stub's sleep and the batch count.
-- **AC4** — When the harness shadows `nproc` with a function that prints 64, `plant_setup` leaves
+- **AC4** — When the harness shadows `nproc` with a function that prints 64, `init_plant_rows` leaves
   `_pj` at 8; with `nproc` and `getconf` shadowed to fail and `NUMBER_OF_PROCESSORS` unset it
   leaves 1; and after a harness that ends in `exit 1`, `test -d` on the printed `dir=` path fails
   and the harness's own exit code is 1.
@@ -228,6 +228,7 @@ opt-in, and a builder pass verifies with AC1 to AC4 alone.
 ## 8. Revision log
 
 - rev-1 · 2026-12-02 · initial draft.
+- rev-1 · 2026-12-03 · the setup function is named `init_plant_rows`: the second builder pass found the naming lexicon refuses the first name, whose leading word is no declared verb.
 
 ## 9. Reuse audit
 
