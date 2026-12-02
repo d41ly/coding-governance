@@ -889,6 +889,12 @@ def main() -> int:
             lp = subprocess.run(govkit.resolve_shell_argv(argv), cwd=str(g), capture_output=True,
                                 encoding="utf-8", errors="replace")
             out = (lp.stdout or "") + (lp.stderr or "")
+            if "owner opt-in absent" in out:
+                # Under an agent a slow suite's opt-in block skips it: no verdict was printed, so none
+                # is graded, and the line says so rather than reading as a pass (KICK-aKeptRoute-1 red fix).
+                print("skipped — scratch install: leg '%s' · the owner's opt-in block skipped it, "
+                      "so its stated verdict was not graded" % name)
+                continue
             check("scratch install: leg '%s' prints its stated verdict where it was installed"
                   % name, want in out, out)
             check("scratch install: leg '%s' answers with a message, not a traceback" % name,
