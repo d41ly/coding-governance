@@ -55,7 +55,7 @@ ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArm
 | [TOOL-aHoistedArms-5 — the merged driver's twelve unrowed verbs and ten undriven free-text verbs](spec/2026-12-02-spec-TOOL-aHoistedArms-5.md) | 3 | 1 | CLOSED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 30 bound to this build, across 4 record folder(s).
+Records: 31 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,6 +87,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aHoistedArms-5-brief.md`, `2026-12-02-prompt-TOOL-aHoistedArms-5-5-builder.md` and 22 more under prompts/ |
 | reviews | `2026-11-17-review-TOOL-aHoistedArms-1-implementation-diff-round1.md` (CLEAN WITH FIXES) |
+| override | `2026-12-02-build-TOOL-aHoistedArms-5-override-1.md` |
 | red-fix | `2026-11-17-build-TOOL-aHoistedArms-1-red-fix-3.md`, `2026-11-17-build-TOOL-aHoistedArms-1-red-fix-2.md` and 1 more under build/ |
 | logs | `2026-12-02-build-TOOL-aHoistedArms-5-1-close-observations.md`, `2026-11-17-build-TOOL-aHoistedArms-1-2-close-observations.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/aHoistedArms/card` |

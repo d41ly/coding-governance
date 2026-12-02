@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-02-build-TOOL-aHoistedArms-5-1-close-observations.md](../build/2026-12-02-build-TOOL-aHoistedArms-5-1-close-observations.md) | journal | — |
+| [2026-12-02-build-TOOL-aHoistedArms-5-override-1.md](../build/2026-12-02-build-TOOL-aHoistedArms-5-override-1.md) | override | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-5-1-spec-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-1-spec-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-5-2-prompt-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-2-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-5-3-spec-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-3-spec-writer.md) | log | — |
