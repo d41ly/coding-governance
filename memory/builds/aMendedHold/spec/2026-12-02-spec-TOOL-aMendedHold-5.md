@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-5 — the loop definition pins no version for the flake record kind its own item returns
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-1 · base 41554698 · streams tooling · order 4
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 

@@ -81,7 +81,7 @@ ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 
 | [TOOL-aMendedHold-1 — the suite-grants pocket is a registered record kind](spec/2026-12-02-spec-TOOL-aMendedHold-1.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-02 |
 | [TOOL-aMendedHold-3 — the review-join suite's empty fixtures are empty again](spec/2026-12-02-spec-TOOL-aMendedHold-3.md) | 2 | 1 | SPECCED | rev-1 | 2026-12-02 |
 | [TOOL-aMendedHold-4 — the check-arms self-test builds two fixture trees under names it already used](spec/2026-12-02-spec-TOOL-aMendedHold-4.md) | 3 | 1 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aMendedHold-5 — the loop definition pins no version for the flake record kind its own item returns](spec/2026-12-02-spec-TOOL-aMendedHold-5.md) | 4 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-5 — the loop definition pins no version for the flake record kind its own item returns](spec/2026-12-02-spec-TOOL-aMendedHold-5.md) | 4 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-6 — the branch-guard suite's derived-leg fixture carries the runner kit's python files](spec/2026-12-02-spec-TOOL-aMendedHold-6.md) | 5 | 1 | SPECCED | rev-1 | 2026-12-02 |
 | [TOOL-aMendedHold-7 — the dead-read resume arm stages the Git Bash rows its every-start case walks](spec/2026-12-02-spec-TOOL-aMendedHold-7.md) | 6 | 1 | SPECCED | rev-1 | 2026-12-02 |
 | [TOOL-aMendedHold-8 — the edge resolver derives its namespace state on a connection its caller supplied](spec/2026-12-02-spec-TOOL-aMendedHold-8.md) | 7 | 1 | SPECCED | rev-1 | 2026-12-02 |
