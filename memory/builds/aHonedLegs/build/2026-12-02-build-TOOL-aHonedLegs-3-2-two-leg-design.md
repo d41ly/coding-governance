@@ -165,3 +165,10 @@ With both subjects at their expected walls, `memory hygiene` at 316.3 s is the l
 - Build concurrent install shapes, alternative 2 of subject 2.
 - The worker bound is eight in all three units; the bar's own pool width may call for less.
 - The builders' commits carry the charter's trailer and the main loop's carry the harness's; one of the two is to be made the rule.
+
+## Note of 2026-12-03
+
+- TOOL-aHonedLegs-5 is built at `7980fdfe5`, the owner having answered its open question with a widen of the size-ledger row. The whole installed self-test printed identical output before and after and went from 2463.8 s to 612.6 s in one scratch copy, contended. (PINNED, the unit's acceptance ledger) The lines above that call the shell half specced and unmeasured describe 2026-12-02.
+- The same command took 5028.6 s inside the matrix profile before any fix. (PINNED, `matrix-2.live.jsonl`) The matrix has not been re-run whole.
+- A correction to subject 1, alternative 1: the strip-parity arm plants the texts that leak awk state and plants no text holding the sentinel. Such a text is stripped by its own process, and no arm observes that path.
+- The closing review of 2026-12-03 confirmed no blocker; its medium and low items are filed as one ask in the build's backlog.

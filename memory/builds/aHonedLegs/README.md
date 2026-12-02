@@ -1,7 +1,7 @@
 ---
 slug: aHonedLegs
 opened: 2026-12-02
-ids: TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5
+ids: TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5 TOOL-aHonedLegs-6
 ---
 
 # aHonedLegs — the merge bar's two costliest legs, profiled, and faster designs that grade the same
@@ -31,13 +31,14 @@ coverage. The owner ruled that out: both legs are to be sped up for the same end
   under `prompts/`. Each is a specced unit built by its role agent.
 - **Spec set, classified 2026-12-02**: `TOOL-aHonedLegs-3` MISSING, authored and built;
   `TOOL-aHonedLegs-4` MISSING, authored and built; `TOOL-aHonedLegs-5`, the shell plant rows of
-  the installed self-test, MISSING, to be authored.
+  the installed self-test, MISSING, authored and built.
 - **Same end outcome.** An alternative that holds, re-tiers, narrows, guards, waives or raises a
   ceiling is listed as a coverage trade and never recommended.
 - **Measured, not inferred.** Each leg is run alone by its manifest argv, and every figure cites
   its command and run. The owner ruled the readings be taken beside the measurement session's
   running bar, so each is labelled contended.
-- **Nothing lands.** Commits stay on `branch/two-leg-speed-design-d51d7c`.
+- **Nothing lands in this session.** Commits stay on `branch/two-leg-speed-design-d51d7c`; a
+  landing is a later request of the owner's and runs the bar.
 - **Slow suites run only on the owner's typed opt-in** for this session (`help/slow-suites.md`); a
   refused suite is reported as not measured.
 
@@ -60,7 +61,7 @@ record under `build/` that serves the three units.
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5
+ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5 TOOL-aHonedLegs-6
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -70,7 +71,7 @@ ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5
 | [TOOL-aHonedLegs-5 — the installed self-test starts the plant rows of a table concurrently and grades them in table order](spec/2026-12-02-spec-TOOL-aHonedLegs-5.md) | 3 | 1 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 3 record folder(s).
+Records: 10 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -101,9 +102,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aHonedLegs-5-brief.md`, `2026-12-02-prompt-TOOL-aHonedLegs-4-brief.md` and 1 more under prompts/ |
+| reviews | `2026-12-03-review-TOOL-aHonedLegs-3-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | widen | `2026-12-03-build-TOOL-aHonedLegs-5-widen-1.md` |
 | research | `2026-12-02-build-TOOL-aHonedLegs-3-2-two-leg-design.md` |
-| logs | `2026-12-03-build-TOOL-aHonedLegs-5-1-acceptance-ledger.md`, `2026-12-02-build-TOOL-aHonedLegs-4-1-acceptance-ledger.md` and 1 more under build/ |
+| logs | `2026-12-03-build-TOOL-aHonedLegs-5-1-acceptance-ledger.md`, `2026-12-03-build-TOOL-aHonedLegs-3-agent-ledger.md` and 2 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aHonedLegs/card` |
 <!-- /gen:build-routes -->

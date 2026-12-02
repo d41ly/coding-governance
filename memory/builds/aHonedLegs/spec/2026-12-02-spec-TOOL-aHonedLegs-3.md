@@ -8,7 +8,9 @@
 |---|---|---|
 | [2026-12-02-build-TOOL-aHonedLegs-3-1-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aHonedLegs-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-02-build-TOOL-aHonedLegs-3-2-two-leg-design.md](../build/2026-12-02-build-TOOL-aHonedLegs-3-2-two-leg-design.md) | research | TOOL-aHonedLegs-4 TOOL-aHonedLegs-5 |
+| [2026-12-03-build-TOOL-aHonedLegs-3-agent-ledger.md](../build/2026-12-03-build-TOOL-aHonedLegs-3-agent-ledger.md) | log | TOOL-aHonedLegs-4 TOOL-aHonedLegs-5 |
 | [2026-12-02-prompt-TOOL-aHonedLegs-3-brief.md](../prompts/2026-12-02-prompt-TOOL-aHonedLegs-3-brief.md) | research | — |
+| [2026-12-03-review-TOOL-aHonedLegs-3-closing-diff-review-round1.md](../reviews/2026-12-03-review-TOOL-aHonedLegs-3-closing-diff-review-round1.md) | diff-review | TOOL-aHonedLegs-4 TOOL-aHonedLegs-5 |
 
 <!-- /gen:spec-records -->
 
