@@ -4,7 +4,7 @@
  * final message lacks the charter's BUILD/SPEC pair, breaks rule r1, leaves a new commit unreported, or
  * leaves out the `agent` or `returned` line of an agent its turn dispatched or received.
  *
- * gov:kit agent-cap@1.57 — ships inside the hooks kit entry; the kit version is scratch-guard.js's KIT_AGENT_CAP_VERSION.
+ * gov:kit agent-cap@1.58 — ships inside the hooks kit entry; the kit version is scratch-guard.js's KIT_AGENT_CAP_VERSION.
  *
  * Contract: the spec for TOOL-aHeardState-1 under the build folder of that slug.
  *
