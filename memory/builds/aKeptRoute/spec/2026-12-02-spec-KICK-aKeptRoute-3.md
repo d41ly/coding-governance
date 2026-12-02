@@ -1,6 +1,6 @@
 # KICK-aKeptRoute-3 — the incident's sequence as one fixture over the real engine and the real hook
 
-**Status:** SPECCED · rev-2 · 2026-12-02 · node a · Tier-1 · base 7c685cecc · streams kickoff
+**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-1 · base 7c685cecc · streams kickoff
 
 <!-- gen:spec-records -->
 
