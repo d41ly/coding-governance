@@ -10,6 +10,7 @@ scope = "repo"
 # exists from the first commit.
 version_from = { file = "branch_reconcile.py", pattern = "^KIT_BRANCH_RECONCILE_VERSION = " }
 requires = []
+requires_if = [{ kit = "memory-tree", why = "TOOL-dTotalRecall-5 S8: branch_reconcile.py's unit-id and commit-scope readers read the memory-tree kit's slug grammar, its id_grammar.py found through the inline resolve_kit_dir block and bound at first use. Where the kit does not resolve, the inline slug_legacy_py block, the legacy shape, applies and one stderr line says so. This row is a DECLARATION `govkit selfcheck` grades and nothing else: it SELECTS no kit, since a plain `requires` would add an install dependency to a kit an adopter may run alone (§8 F2 of that spec)" }]
 
 [[files]]
 include = "**"
@@ -55,10 +56,20 @@ means = "adopted"
 # THE SKILL'S WIRING LEG SHIPS: its subject is the target's own rendered Skill, which goes stale when
 # the template is edited or the kit moves, with nobody touching the adopter.
 [[gate_leg]]
+tag = "leg.branch-reconcile.cleanup-skill-wiring"
+tests = ["feature.branch-reconcile"]
 name = "cleanup skill wiring"
 subject = "repo"
+purpose = "checks the rendered cleanup Skill has not gone stale"
 argv = ["bash", "{kit}/adopt-branch-reconcile.sh", "--check"]
 guard = []
+stage = ["step.test"]
+enforces = ["practice.derive"]
+
+[gate_leg.gov]
+guard = []
+chunk = "wiring"
+ceiling = 300
 
 # ONE [[lf_pin]], for the rendered Skill, which its own leg byte-compares.
 [[lf_pin]]

@@ -10,3 +10,12 @@ on-invalid = "last-valid"
 
 [runtime]
 agents-in-flight = 6
+
+[memory]
+staged-render = "on"
+
+[verdict]
+blocks = "own-mixed-contended"
+
+[actions]
+free = "read-only-probes"

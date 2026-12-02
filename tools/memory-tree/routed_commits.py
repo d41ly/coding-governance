@@ -7,7 +7,8 @@ behind it. This leg grades the COMMITS: every non-merge commit touching a path u
 must name a unit id whose spec existed at that commit's first parent.
 
     python routed_commits.py                          # grade the range, print the summary
-    python routed_commits.py --newest-unit <range>    # the newest unit id <range>'s commits attribute
+    python routed_commits.py --newest-unit <range> [<path>]  # the newest unit id <range>'s commits
+                                                      # attribute, those touching <path> alone if named
     python routed_commits.py --red-fix-limits <rev>   # one `Red-fix:` commit against the lane's limits
     python routed_commits.py --selftest               # the arms, over scratch repositories
 
@@ -21,8 +22,9 @@ nothing excuses a pushed commit; `ROUTED_COMMIT_WAIVED` is read wherever WHOLE i
 boundary's WHOLE half included, and a listed sha that is not a violation there reds as stale.
 
 ATTRIBUTION is the UNION of the ids among the subject's whole tokens and the ids a `Pass:` trailer
-names; `Pass: none` adds none and keeps the subject's. That deliberately differs from
-`read_attribution_tokens` in the unattended kit, where a trailer REPLACES the subject: that reader
+names; `Pass: none` adds none and keeps the subject's. It is the `union` view of the kit's one trailer
+reader, `commit_trailers.py` (TOOL-dDeclaredLoop-23), and deliberately not its `replace` view, which
+`read_attribution_tokens` in the unattended kit names, where a trailer REPLACES the subject: that reader
 decides which commit is a unit's pass, this leg only whether a commit is attributed to any unit.
 Which spec defines an id is `tree_lib.parse_spec_h1` over every spec at HEAD.
 
@@ -41,16 +43,33 @@ THE LANE'S LIMITS (TOOL-aNimbleMend-10). Every non-merge commit of each populati
 `Red-fix:` trailer, whether or not it names a unit, is graded against four limits, and a finding
 moves the exit to 1. L1 size: at most RED_FIX_MAX_PATHS paths under `ROUTED_PATHS` and at most
 RED_FIX_MAX_LINES lines over them, added plus deleted, a binary path over the bound. L2: no path the
-policy kit's `guarded-paths.txt` lists, read as the working tree holds it; where no policy kit
-resolves, no path under `.governance/`. L3: no path under any build's `spec/` folder. L4: no path
-added under `ROUTED_PATHS`, a rename read as a deletion and an addition. `ROUTED_COMMIT_WAIVED`
-excuses a finding in WHOLE and never in RANGE, and the stale rule counts a finding as a violation.
-One `red-fix limits` line per population says how many were graded; a population holding no fix
-commit costs no git call, any other exactly one. `--red-fix-limits <rev>` grades the one commit
-`<rev>` names, merge or not, with no waiver: exit 0 inside the limits, 1 over one, 2 when the rev
-names no commit or the commit carries no trailer. NOT checked: whether the change is a fix, a new
-surface made inside an existing file, a deleted path, any record outside `spec/`, and a guarded
-list the fix commit itself shortened.
+policy kit's `guarded-paths.txt` lists in the tree of the commit's first parent, at the path the list
+has in the working tree (TOOL-aTemperedLane-2); the working tree's list where that parent holds none,
+the commit has no parent, or the list lies outside the repository; where the working tree's list does
+not resolve, no path under `.governance/`. L3: no path under any build's `spec/` folder, less a plain
+modification, its mode unchanged, confined to the spec's one `gen:spec-records` region: each side
+holds exactly one marker pair in order and every byte outside it, both marker lines included, is
+unchanged (TOOL-aTemperedLane-1). L4: no path added under `ROUTED_PATHS`, a rename read as a deletion
+and an addition. `ROUTED_COMMIT_WAIVED` excuses a finding in WHOLE and never in RANGE, and the stale
+rule counts a finding as a violation. One `red-fix limits` line per population says how many were
+graded. A population holding no fix commit costs no git call. Any other costs one log, plus one read
+of the parents' lists where a fix commit has a parent and the list lies inside the repository, plus
+one read of spec blobs where a fix commit plainly modifies a spec: three calls at most, whatever the
+count of fix commits. `--red-fix-limits <rev>` grades the one commit `<rev>` names,
+merge or not, with no waiver: exit 0 inside the limits, 1 over one, 2 when the rev names no commit
+or the commit carries no trailer. NOT checked: whether the change is a fix, a new surface made
+inside an existing file, a deleted path, and any record outside `spec/`. L2 does not check a path the
+list gained after the commit or in it, whenever the commit lands; nor a path an earlier commit took
+off the list, so a path unlisted in one commit, fixed in the next and relisted later passes; nor an
+edit of the list alone, since the list does not name itself; nor a list that has moved, a parent
+holding none at its present path being graded by the working tree's, which the graded run controls;
+nor the list's file mode, a symbolic link there read as its target text. A guarded list
+absent from the working tree, deleted by the fix commit or by any later one, leaves only the
+`.governance/` prefix, whatever the first parent's list holds (TOOL-aTemperedLane-3).
+L3 no longer checks what a fix commit writes between two unchanged marker lines: whether it is the generator's row is `gen_build_index.py --check`'s answer, at the graded tip
+and never per commit, so a hand-written line there that a later commit removes is seen by nothing.
+Nor where the pair sits: the region's extent is the parent's, so a pair an earlier commit widened
+widens what a fix commit may write.
 
 Exit 0 clean · 1 a violation or a stale waiver · 2 REFUSED, the leg cannot give an answer worth
 reading (an unarmed conf, a shallow clone, an empty id map, a truncated log stream).
@@ -80,12 +99,29 @@ deviation`, and it runs the chain's `report` value, so it never moves the exit. 
 declares all four DESIGN_* keys, in one line and with no git call, so the
 constant spawn count holds there; armed, its spawns grow with the chain-build specs' revisions. A
 declared design it cannot measure is REFUSED, exit 2.
+
+THE HISTORY VERDICT STORE (TOOL-dQuietDisk-4). A commit's log record never changes once its id exists,
+so the leg keeps the parsed records in TOOL-dQuietDisk-1's history verdict store, through this kit's
+copy of `history_store.py`, under the leg name `routed-commits`. An item is one bucket: the records of
+every commit of HEAD's history whose id opens with the same RECORD_BUCKET_HEX hex digits, a JSON array
+sorted by id, keyed by the prefix and a digest of its member ids, and by the working bytes of this
+file, the trailer reader, `tree_lib.py` and the trailer key table, so an edit to any of them misses
+every bucket. A run reads each bucket, recovers a moved bucket's old members through this worktree's
+last filled tip, and logs only the commits no bucket holds: by id, or over `HEAD` past
+LOG_BATCH_BOUND. Each population's order is one `git rev-list`, so a warm run with no new commit runs
+no `log --name-only` and still pays the store's resolve, the switch's policy read and one `rev-parse`,
+which are not in the counted spawns above. A torn, foreign or misshapen bucket is logged again, and a
+fill that leaves a commit unread writes nothing. The policy key `tests.history-verdicts` is the switch:
+at `regraded`, or where the store cannot resolve, each population is read by its one log pass and
+nothing is written. No verdict is stored: every commit is graded on every run, against HEAD's id map.
 """
 from __future__ import annotations
 
 import contextlib
 import datetime
+import hashlib
 import io
+import json
 import os
 import pathlib
 import re
@@ -100,14 +136,24 @@ sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).resolve().parent
 if str(KIT) not in sys.path:
     sys.path.append(str(KIT))
-from tree_lib import (GIT_ENV_LEAKS, RED_FIX_TRAILER, build_git_env, build_spec_path_re, parse_conf,  # noqa: E402
-                      parse_leg_names, parse_spec_h1, read_policy_value)
+from tree_lib import read_slug_class  # noqa: E402  the slug grammar's class
+from tree_lib import (GIT_ENV_LEAKS, RED_FIX_TRAILER, SPEC_RECORDS_CLOSE, SPEC_RECORDS_OPEN,  # noqa: E402
+                      build_git_env, build_spec_path_re, check_marker_line, parse_conf, parse_leg_names,
+                      parse_spec_h1, read_policy_value)
+from commit_trailers import derive_attribution, read_commits, read_key_table  # noqa: E402  the kit's one trailer reader
+from history_store import HistoryStore, resolve_store  # noqa: E402  the kit's copy of the history verdict store
 
 SAY = "routed-commits"
+#: TOOL-dQuietDisk-4: the most commit ids one log reads by id; past it the fill logs `HEAD` whole.
+#: 500 ids at 41 bytes hold the argv near 21 KB, under the 32,767-character command line of Windows.
+LOG_BATCH_BOUND = 500
+#: TOOL-dQuietDisk-4: the hex digits of a commit id that name its bucket, so 256 buckets.
+RECORD_BUCKET_HEX = 2
 #: TOOL-aNimbleMend-10 F1: the most paths under ROUTED_PATHS one `Red-fix:` commit may change.
 RED_FIX_MAX_PATHS = 3
-#: TOOL-aNimbleMend-10 F1: the most lines, added plus deleted, it may change over those paths.
-RED_FIX_MAX_LINES = 60
+#: TOOL-aNimbleMend-10 F1: the most lines, added plus deleted, it may change over those paths. Raised from
+#: 60 on the owner's word, 2026-11-26, to admit d0e02120b's 69 lines rather than rewrite pushed history.
+RED_FIX_MAX_LINES = 69
 ZERO_SHA_RE = re.compile(r"^0+$")
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 #: Every git process this module starts, counted so the self-test can hold it constant (AC6).
@@ -133,7 +179,10 @@ def run_git(repo, *args, stdin: bytes | None = None, may_fail: bool = False):
         if may_fail:
             return None
         detail = proc.stderr.decode("utf-8", "replace").strip()
-        raise Refusal(f"`git {' '.join(args)}` failed: {detail}")
+        refusal = Refusal(f"`git {' '.join(args)}` failed: {detail}")
+        # TOOL-dDeclaredLoop-37 S5: a caller whose verb answers through its status reads it here.
+        refusal.status, refusal.out = proc.returncode, proc.stdout
+        raise refusal
     return proc.stdout
 
 
@@ -148,7 +197,8 @@ def load_conf(repo: pathlib.Path) -> dict:
 def build_id_re(families):
     """A unit id as a whole token, over the declared family prefixes."""
     alt = "|".join(sorted(set(families))) or "(?!)"
-    return re.compile(r"(?<![A-Za-z0-9-])(?:" + alt + r")-[A-Za-z0-9]+-\d+(?![A-Za-z0-9-])")
+    slug = read_slug_class()   # the slug grammar's class (TOOL-dTotalRecall-5 S7)
+    return re.compile(r"(?<![A-Za-z0-9-])(?:" + alt + r")-(?:" + slug + r")-\d+(?![A-Za-z0-9-])")
 
 
 def extract_unit_ids(text: str, id_re) -> list:
@@ -221,6 +271,33 @@ def test_routed_path(path: str, entries: list):
     return None
 
 
+def read_blob_batch(repo, names: list) -> dict:
+    """`{name: the blob's bytes, or None}` for every object name of `names`, in ONE `git cat-file --batch`
+    and no call for an empty list. None where the answer is not a blob with a size, a body of another
+    type skipped so the next header is read where it starts. A stream that ends early is a Refusal
+    (TOOL-aTemperedLane-1 S3)."""
+    names = list(dict.fromkeys(names))
+    if not names:
+        return {}
+    raw = run_git(repo, "cat-file", "--batch", stdin="".join(f"{n}\n" for n in names).encode("utf-8"))
+    got, pos = {}, 0
+    for name in names:
+        end = raw.find(b"\n", pos)
+        if end < 0:
+            raise Refusal(f"`git cat-file --batch` ended before it answered {name}")
+        head, pos = raw[pos:end].split(), end + 1
+        got[name] = None
+        if len(head) != 3 or not head[2].isdigit():
+            continue                            # `missing`, `ambiguous`: no body follows
+        size = int(head[2])
+        if pos + size >= len(raw):              # the body and the LF that closes it
+            raise Refusal(f"`git cat-file --batch` ended inside {name}")
+        if head[1] == b"blob":
+            got[name] = raw[pos:pos + size]
+        pos += size + 1
+    return got
+
+
 def load_spec_paths(repo, tracked: list, memory_root: str, families: list) -> tuple:
     """`({id: [spec paths]}, specs tracked)`: which spec defines each id at HEAD, in ONE read."""
     spec_re = build_spec_path_re(memory_root)
@@ -228,18 +305,12 @@ def load_spec_paths(repo, tracked: list, memory_root: str, families: list) -> tu
     id_map: dict = {}
     if not specs:
         return id_map, 0
-    raw = run_git(repo, "cat-file", "--batch", stdin="".join(f"HEAD:{p}\n" for p in specs).encode("utf-8"))
-    pos = 0
+    bodies = read_blob_batch(repo, [f"HEAD:{p}" for p in specs])
     for path in specs:
-        end = raw.index(b"\n", pos)
-        head = raw[pos:end].split()
-        pos = end + 1
-        if len(head) != 3 or head[-1] == b"missing":
+        body = bodies[f"HEAD:{path}"]
+        if body is None:
             continue
-        size = int(head[2])
-        text = raw[pos:pos + size].decode("utf-8", "replace").replace("\r\n", "\n")
-        pos += size + 1
-        hit = parse_spec_h1(path, text, memory_root, families)
+        hit = parse_spec_h1(path, body.decode("utf-8", "replace").replace("\r\n", "\n"), memory_root, families)
         if hit:
             id_map.setdefault(hit[1], []).append(path)
     return id_map, len(specs)
@@ -260,22 +331,120 @@ def derive_commit_range(repo, env) -> tuple:
     return "RANGE", [f"{sha}..{head}"], f"RANGE {sha[:8]}..{head[:8]}"
 
 
-def read_routed_commits(repo, rev_args: list) -> list:
+def read_routed_commits(repo, rev_args: list, held: dict | None = None) -> list:
     """Every commit in the range, newest first, from ONE log pass (S6): sha, parents, committer date,
     subject, `Pass:` trailer and the paths it touches, renames read as a deletion plus an addition.
     `red_fix` is the list of its `Red-fix:` trailer values (TOOL-aNimbleMend-8 S5), one leg name per
-    trailer line: a leg name holds spaces, commas and parentheses, so a value is its whole line."""
-    fmt = ("%x1e%H%x1f%P%x1f%cI%x1f%s%x1f%(trailers:key=Pass,valueonly,separator=%x20)%x1f"
-           "%(trailers:key=" + RED_FIX_TRAILER + ",valueonly,unfold,separator=%x1d)%x1f")
-    raw = run_git(repo, "log", "-z", "--root", "--no-renames", "--name-only", "--no-color",
-                  f"--format={fmt}", *rev_args, "--").decode("utf-8", "replace")
-    commits = []
-    for rec in raw.split("\x1e")[1:]:
-        sha, parents, date, subject, trailer, red_fix, rest = rec.split("\x1f", 6)
-        commits.append({"sha": sha, "parents": parents.split(), "date": date, "subject": subject,
-                        "trailer": trailer.strip(), "red_fix": [v.strip() for v in red_fix.split("\x1d") if v.strip()],
-                        "paths": [p for p in re.split(r"[\0\n]", rest) if p]})
-    return commits
+    trailer line: a leg name holds spaces, commas and parentheses, so a value is its whole line.
+    The pass is the one trailer reader's, run through this module's pinned, counted runner
+    (TOOL-dDeclaredLoop-23 S5); a key the trailer table does not register and a stream that ends
+    mid-record are each a Refusal. Where no playbook kit resolves, or its table holds no row, the
+    reader reads its floor keys, which hold both keys read here (TOOL-dDeclaredLoop-40).
+
+    `held` is the leg's one dict per run (TOOL-dQuietDisk-4 S1). Given, the first call fills it from
+    the history verdict store over `git rev-list HEAD`, and each population's order is one `rev-list`
+    over its revision arguments, `HEAD` reusing the fill's, its records taken from the fill's map. A
+    commit no record holds is skipped, so a short log yields a short list. With the store off, and
+    with `held` absent, the read is the one log pass above."""
+    def read_logged_commits(revs) -> list:
+        try:
+            return read_commits(repo, revs, ("Pass", RED_FIX_TRAILER), files=True,
+                                run=lambda at, argv: run_git(at, *argv))
+        except (LookupError, ValueError) as exc:
+            raise Refusal(f"the commit log cannot be read: {exc}") from None
+
+    def derive_routed_record(c) -> dict:
+        c["trailer"] = " ".join(c["trailers"]["Pass"]).strip()
+        c["red_fix"] = [v for v in c["trailers"][RED_FIX_TRAILER] if v]
+        return c
+
+    def derive_bucket_fields(prefix, members) -> list:
+        return [prefix, hashlib.sha256("\n".join(sorted(members)).encode("ascii")).hexdigest()]
+
+    def parse_bucket(body, members) -> dict:
+        """`{sha: record}` from a bucket's body; ValueError on a body that does not parse, a record
+        of another shape, or a set of ids other than `members` (S4)."""
+        rows = json.loads(body)
+        strs = (lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v))
+        got = {}
+        for row in rows if isinstance(rows, list) else [None]:
+            if not (isinstance(row, dict)
+                    and set(row) == {"sha", "parents", "date", "subject", "trailers", "paths"}
+                    and isinstance(row["sha"], str) and isinstance(row["date"], str)
+                    and isinstance(row["subject"], str) and strs(row["parents"]) and strs(row["paths"])
+                    and isinstance(row["trailers"], dict) and set(row["trailers"]) == {"Pass", RED_FIX_TRAILER}
+                    and all(strs(v) for v in row["trailers"].values())):
+                raise ValueError("a bucket record is not the reader's shape")
+            got[row["sha"]] = row
+        if len(got) != len(rows) or set(got) != set(members):
+            raise ValueError("a bucket holds ids other than its members")
+        return got
+
+    def render_bucket(members, records) -> str:
+        keys = ("sha", "parents", "date", "subject", "trailers", "paths")
+        rows = [{k: records[sha][k] for k in keys} for sha in sorted(members)]
+        return json.dumps(rows, sort_keys=True, separators=(",", ":"))
+
+    def read_bucket(store, prefix, members):
+        body = store.read(derive_bucket_fields(prefix, members))
+        try:
+            return None if body is None else parse_bucket(body, members)
+        except ValueError:
+            return None
+
+    def load_record_map() -> None:
+        """S2, S3: open the store once, then fill `held` over HEAD's whole order, logging only the
+        commits no bucket holds, and write only when every commit of the order has its record."""
+        try:
+            _keys, table = read_key_table()
+        except (LookupError, ValueError) as exc:
+            raise Refusal(f"the commit log cannot be read: {exc}") from None
+        code = [KIT / name for name in ("routed_commits.py", "commit_trailers.py", "tree_lib.py")]
+        store = held["store"] = resolve_store(repo, SAY, code + ([pathlib.Path(table).resolve()] if table else []))
+        if not store.stored:
+            return
+        order = held["order"] = run_git(repo, "rev-list", "HEAD").decode("ascii").split()
+        buckets: dict = {}
+        for sha in order:
+            buckets.setdefault(sha[:RECORD_BUCKET_HEX], []).append(sha)
+        records, missed = {}, []
+        for prefix, members in buckets.items():
+            got = read_bucket(store, prefix, members)
+            if got is None:
+                missed.append(prefix)
+            else:
+                records.update(got)
+        tip = store.read_tip()
+        if missed and tip and tip != order[0]:
+            # A moved bucket's old members, through the last filled tip; a tip naming no commit gives none.
+            old: dict = {}
+            moved = set(missed)
+            for sha in (run_git(repo, "rev-list", tip, may_fail=True) or b"").decode("ascii", "replace").split():
+                if sha[:RECORD_BUCKET_HEX] in moved:
+                    old.setdefault(sha[:RECORD_BUCKET_HEX], []).append(sha)
+            for prefix, members in old.items():
+                records.update(read_bucket(store, prefix, members) or {})
+        lack = [sha for sha in order if sha not in records]
+        if len(lack) > LOG_BATCH_BOUND:
+            records.update((c["sha"], c) for c in read_logged_commits(["HEAD"]))
+        elif lack:
+            records.update((c["sha"], c) for c in read_logged_commits(["--no-walk=unsorted", *lack]))
+        held["records"] = records
+        if all(sha in records for sha in order):     # S5: a short log writes nothing
+            for prefix in missed:
+                store.write(derive_bucket_fields(prefix, buckets[prefix]), render_bucket(buckets[prefix], records))
+            if tip != order[0]:
+                store.write_tip(order[0])
+            store.remove_aged()
+
+    if held is None:
+        return [derive_routed_record(c) for c in read_logged_commits(rev_args)]
+    if not held:
+        load_record_map()
+    if not held["store"].stored:
+        return [derive_routed_record(c) for c in read_logged_commits(rev_args)]
+    order = held["order"] if rev_args == ["HEAD"] else run_git(repo, "rev-list", *rev_args).decode("ascii").split()
+    return [derive_routed_record(dict(held["records"][sha])) for sha in order if sha in held["records"]]
 
 
 def read_lane_state(repo) -> tuple:
@@ -321,7 +490,61 @@ def read_guarded_paths():
         text = (resolve_kit_dir("policy", "guarded-paths.txt", KIT) / "guarded-paths.txt").read_text(encoding="utf-8")
     except (LookupError, OSError, ValueError):
         return None
+    return parse_guarded_paths(text)
+
+
+def parse_guarded_paths(text: str) -> list:
+    """The paths a guarded list's text names: its lines, less `#` comments and blank ones."""
     return [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+
+
+def resolve_guarded_path(repo) -> str:
+    """The policy kit's `guarded-paths.txt` as a path relative to `repo`, the kit found as
+    `read_guarded_paths` finds it; the empty string where it does not resolve or lies outside `repo`
+    (TOOL-aTemperedLane-2 S1)."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    try:
+        listed = resolve_kit_dir("policy", "guarded-paths.txt", KIT) / "guarded-paths.txt"
+        return listed.resolve().relative_to(pathlib.Path(repo).resolve()).as_posix()
+    except (LookupError, OSError, ValueError):
+        return ""
+
+
+def read_parent_lists(repo, fixes: list) -> dict:
+    """`{sha: the paths its first parent's guarded list names}`, in ONE batched read, holding only the
+    commits of `fixes` whose first parent holds a UTF-8 list at the path it has in the working tree.
+    No git call where that path is not inside `repo`, or no commit has a parent (TOOL-aTemperedLane-2
+    S3)."""
+    path = resolve_guarded_path(repo)
+    if not path:
+        return {}
+    names = {c["sha"]: f"{c['parents'][0]}:{path}" for c in fixes if c["parents"]}
+    bodies = read_blob_batch(repo, list(names.values()))
+    got = {}
+    for sha, name in names.items():
+        if bodies[name] is None:
+            continue
+        try:
+            got[sha] = parse_guarded_paths(bodies[name].decode("utf-8"))
+        except UnicodeDecodeError:
+            pass                                # no list reads there: the caller's fallback answers
+    return got
+
+
+def extract_outside_records(body):
+    """A spec blob's text outside its one `gen:spec-records` region, both marker lines kept; None where
+    `body` is None or does not hold exactly one open and one close marker line, the open first.
+
+    latin-1 is lossless over any bytes and the split is on LF alone, so nothing is folded: a line ending
+    that moved outside the region, a marker line's included, is a difference (TOOL-aTemperedLane-1)."""
+    if body is None:
+        return None
+    lines = body.decode("latin-1").split("\n")
+    opens = [n for n, ln in enumerate(lines) if check_marker_line(ln, SPEC_RECORDS_OPEN)]
+    closes = [n for n, ln in enumerate(lines) if check_marker_line(ln, SPEC_RECORDS_CLOSE)]
+    if len(opens) != 1 or len(closes) != 1 or opens[0] > closes[0]:
+        return None
+    return "\n".join(lines[:opens[0] + 1] + lines[closes[-1]:])
 
 
 def check_red_fix_limits(repo, fixes: list, entries: list, memory_root: str, guarded: list) -> dict:
@@ -331,42 +554,60 @@ def check_red_fix_limits(repo, fixes: list, entries: list, memory_root: str, gua
 
     L1 size: more than RED_FIX_MAX_PATHS paths under ROUTED_PATHS, more than RED_FIX_MAX_LINES lines
     added plus deleted over them, or a binary one. L2 guarded policy file: a path the policy kit's
-    list names. L3 spec edit: a path under any build's `spec/` folder. L4 new surface: a path added
-    under ROUTED_PATHS, a rename read as a deletion and an addition.
+    list names in the tree of the commit's first parent, else in the working tree, else any path under
+    `.governance/` (TOOL-aTemperedLane-2 S1 S2). L3 spec edit: a path under any build's `spec/` folder, less a plain modification, its
+    status `M` and its mode unchanged, whose two blobs are byte-identical outside their one
+    `gen:spec-records` region (TOOL-aTemperedLane-1 S1). L4 new surface: a path added under
+    ROUTED_PATHS, a rename read as a deletion and an addition.
 
-    No git call where `fixes` is empty, and ONE otherwise whatever its length (S9): a `git log` over
-    those commits alone, the shas on stdin, carrying the numeric and the raw status form. A merge is
-    read against its first parent. `guarded` is the caller's one-slot cache of `read_guarded_paths`,
-    filled here on the first fix commit of the run and never before."""
+    No git call where `fixes` is empty, else THREE at most, whatever the commit count: `read_parent_lists`'s
+    batched read where one is owed, a `git log` over those commits alone, the shas on stdin, carrying
+    the numeric and the raw status form, then, where a fix commit plainly modifies a spec, one batched
+    read of those specs' blobs by the ids its raw lines carry. A merge is read against its first parent.
+    `guarded` is the caller's one-slot cache of `read_guarded_paths`, filled here on the first fix
+    commit of the run and never before."""
     if not fixes:
         return {}
     if not guarded:
         guarded.append(read_guarded_paths())
+    parent_lists = read_parent_lists(repo, fixes)
     spec_re = build_spec_path_re(memory_root)
     raw = run_git(repo, "log", "--no-walk=unsorted", "--stdin", "--root", "--no-renames", "--raw", "--numstat",
-                  "-z", "--no-color", "--diff-merges=first-parent", "--format=%x1e%H%x1f",
+                  "-z", "--no-abbrev", "--no-color", "--diff-merges=first-parent", "--format=%x1e%H%x1f",
                   stdin="".join(c["sha"] + "\n" for c in fixes).encode("utf-8")).decode("utf-8", "replace")
-    found = {}
+    graded = []
     for rec in raw.split("\x1e")[1:]:
         sha, rest = rec.split("\x1f", 1)
         tokens = iter(rest.split("\0"))
-        paths, added, lines, binary = [], [], 0, False
+        paths, added, moved, lines, binary = [], [], {}, 0, False
         for tok in tokens:
             tok = tok.lstrip("\n")
             stat = re.match(r"(\d+|-)\t(\d+|-)\t(.+)$", tok, re.S)
             if tok.startswith(":"):                 # the raw form: `:modes shas STATUS`, then its path
                 path = next(tokens, "")
                 paths.append(path)
-                if tok.split()[-1].startswith("A") and test_routed_path(path, entries):
+                old_mode, new_mode, old_id, new_id, status = tok[1:].split()
+                if status.startswith("A") and test_routed_path(path, entries):
                     added.append(path)
+                if status == "M" and old_mode == new_mode and spec_re.match(path):
+                    moved[path] = (old_id, new_id)
             elif stat and test_routed_path(stat.group(3), entries):
                 if stat.group(1) == "-":
                     binary = True
                 else:
                     lines += int(stat.group(1)) + int(stat.group(2))
+        graded.append((sha, paths, added, moved, lines, binary))
+    bodies = read_blob_batch(repo, [i for _s, _p, _a, moved, _l, _b in graded for pair in moved.values() for i in pair])
+    found = {}
+    for sha, paths, added, moved, lines, binary in graded:
+        kept = {}                                   # the spec paths whose change is inside the records region
+        for path, pair in moved.items():
+            old, new = (extract_outside_records(bodies[i]) for i in pair)
+            kept[path] = old is not None and old == new
         routed_n = sum(1 for p in paths if test_routed_path(p, entries))
-        held = [p for p in paths if (p.startswith(".governance/") if guarded[0] is None else p in guarded[0])]
-        specs = [p for p in paths if spec_re.match(p)]
+        listed = parent_lists.get(sha, guarded[0])
+        held = [p for p in paths if (p.startswith(".governance/") if listed is None else p in listed)]
+        specs = [p for p in paths if spec_re.match(p) and not kept.get(p)]
         out = []
         if routed_n > RED_FIX_MAX_PATHS or lines > RED_FIX_MAX_LINES or binary:
             out.append(f"L1 size: {routed_n} path(s), {lines} line(s){', a binary one' if binary else ''}; "
@@ -410,8 +651,10 @@ def check_routed_commits(repo, env) -> tuple:
     manifest = resolve_leg_manifest(repo, conf)
     # TOOL-aNimbleMend-10: the limits pass's lines, its listed shas, and its one-slot guarded-list cache.
     limit_lines, limit_shas, guarded = [], set(), []
+    # TOOL-dQuietDisk-4 S1: the store, the WHOLE order and the record map, filled once for both populations.
+    held: dict = {}
     for mode, rev_args, label, tag in populations:
-        commits = read_routed_commits(repo, rev_args)
+        commits = read_routed_commits(repo, rev_args, held)
         read.append((mode, label.split(" (")[0], commits))
         total = int(run_git(repo, "rev-list", "--count", *rev_args).decode("utf-8").strip())
         if total != len(commits):
@@ -428,7 +671,7 @@ def check_routed_commits(repo, env) -> tuple:
                 not_routed += 1
             else:
                 graded += 1
-                ids = extract_unit_ids(c["subject"] + " " + c["trailer"], id_re)
+                ids = derive_attribution(c, "union", id_re)
                 pairs = [(i, p) for i in ids for p in id_map.get(i, [])]
                 if not ids and c["red_fix"] and mode == "RANGE" and not lane:
                     lane.append(read_lane_state(repo))
@@ -455,16 +698,11 @@ def check_routed_commits(repo, env) -> tuple:
             # candidate exists. Every value a leg name at its own commit admits; anything else says so.
             legs = {}
             if manifest:
-                raw = run_git(repo, "cat-file", "--batch",
-                              stdin="".join(f"{c['sha']}:{manifest}\n" for c in candidates).encode("utf-8"))
-                pos = 0
+                bodies = read_blob_batch(repo, [f"{c['sha']}:{manifest}" for c in candidates])
                 for c in candidates:
-                    end = raw.index(b"\n", pos)
-                    head = raw[pos:end].split()
-                    pos = end + 1
-                    if len(head) != 3 or not head[2].isdigit():
+                    body = bodies[f"{c['sha']}:{manifest}"]
+                    if body is None:
                         continue                # `missing`: no manifest at that commit
-                    body, pos = raw[pos:pos + int(head[2])], pos + int(head[2]) + 1
                     try:
                         legs[c["sha"]] = parse_leg_names(body.decode("utf-8", "replace"))
                     except ValueError:
@@ -554,10 +792,12 @@ def check_deviation_join(repo, conf, read) -> list:
         raise Refusal(f"the deviation join is armed and measures nothing: {exc}") from None
 
 
-def read_newest_unit(repo, rev_range: str) -> str:
+def read_newest_unit(repo, rev_range: str, path: str | None = None) -> str:
     """The first id, walking the non-merge commits of `rev_range` newest first, that a spec at HEAD
     defines, by the union reading; '' when none does. The attended lander's mint names this unit (S11),
-    so an unspecced id or a merge's id would name one the leg cannot grade (TOOL-aRoutedQuill-12 S2)."""
+    so an unspecced id or a merge's id would name one the leg cannot grade (TOOL-aRoutedQuill-12 S2).
+    `path` limits the walk to the commits touching it, `git log ... <range> -- <path>`, read as a
+    literal pathspec: the runner's size-warning attribution (TOOL-dWitnessedBar-29 S4, S5)."""
     repo = pathlib.Path(repo)
     conf = load_conf(repo)
     families = extract_families(conf)
@@ -567,14 +807,101 @@ def read_newest_unit(repo, rev_range: str) -> str:
     tracked = [p for p in run_git(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD").decode("utf-8", "replace").split("\0") if p]
     id_map, _ = load_spec_paths(repo, tracked, memory_root, families)
     id_re = build_id_re(families)
-    raw = run_git(repo, "log", "--no-merges", "--no-color",
-                  "--format=%s%x1f%(trailers:key=Pass,valueonly,separator=%x20)%x1e",
-                  rev_range, "--").decode("utf-8", "replace")
-    for rec in raw.split("\x1e"):
-        for uid in extract_unit_ids(rec.replace("\x1f", " "), id_re):
+    try:
+        # The path rides after its own `--`; the reader's trailing `--` is then one more literal
+        # pathspec, `--`, which names no file.
+        revs = ["--no-merges", rev_range] + (["--", f":(literal){path}"] if path else [])
+        commits = read_commits(repo, revs, ("Pass",), run=lambda at, argv: run_git(at, *argv))
+    except (LookupError, ValueError) as exc:
+        raise Refusal(f"the commit log cannot be read: {exc}") from None
+    for c in commits:
+        for uid in derive_attribution(c, "union", id_re):
             if uid in id_map:
                 return uid
     return ""
+
+
+#: TOOL-dDeclaredLoop-37 S5: the two spellings of a consumer's own trailer parse, each a case-insensitive
+#: extended pattern (TOOL-dDeclaredLoop-67 S54) split inside its literal, so the probe never reads this line
+#: as a hit. S19 cuts the REGION of the reader's inline block, from its opening marker line to its closing
+#: one, never the carrier file: the same spelling below the closing marker, or in a carrier holding no
+#: block, is graded like any other line. A comment line is cut wherever it sits.
+TRAILER_PARSE_NEEDLES = ("trailers:[^)]*key=" "pass", "interpret-trailers " "--parse")
+#: The inline block whose region the scan cuts, by its marker lines.
+TRAILER_BLOCK = "commit_trailers_py"
+
+
+def read_marker_ranges(text: str, block: str = TRAILER_BLOCK) -> list:
+    """`[(first, last)]`, the 1-based line numbers of each `# >>> <block>` line and the `# <<< <block>`
+    line closing it in `text`, both included; a region left open runs to the last line."""
+    ranges, start = [], None
+    lines = text.split("\n")
+    for n, line in enumerate(lines, 1):
+        bare = line.strip()
+        if start is None and bare.startswith("# >>> " + block):
+            start = n
+        elif start is not None and bare.startswith("# <<< " + block):
+            ranges.append((start, n))
+            start = None
+    if start is not None:
+        ranges.append((start, len(lines)))
+    return ranges
+
+
+def check_trailer_parses(root, rev=None) -> list:
+    """Every code line under `root` that spells its own trailer parse, as `<path>:<line>` relative to
+    `root`: ONE `git grep -n -z -i -E` for the two patterns, run in `root`, over its tracked files, or
+    over the tree of `rev` when given, less `*.test.sh`. A hit inside a reader block's marker region,
+    or on a line whose first non-blank characters are `#` or `//`, is cut, each hit's file read once
+    at the same revision, or from the working tree. [] where git greps and finds none; Refusal where
+    git cannot grep `root` or read a hit's file at `rev`.
+
+    It does not read a parse spelled another way, a key other than `Pass`, or an untracked file."""
+    argv = ["grep", "-n", "-z", "-i", "-E"]
+    for needle in TRAILER_PARSE_NEEDLES:
+        argv += ["-e", needle]
+    argv += ([rev] if rev else []) + ["--", ".", ":!*.test.sh"]
+    try:
+        out = run_git(root, *argv)
+    except Refusal as exc:
+        # git grep exits 1 for no match; any other failure is git unable to grep, never an empty answer.
+        if exc.status == 1 and not exc.out.strip():
+            return []
+        raise
+    hits, texts = [], {}
+    for line in out.decode("utf-8", "replace").split("\n"):
+        if not line:
+            continue
+        path, num = line.split("\0")[:2]
+        path = path[len(rev) + 1:] if rev else path
+        if path not in texts:
+            raw = run_git(root, "show", f"{rev}:{path}") if rev else (pathlib.Path(root) / path).read_bytes()
+            text = raw.decode("utf-8", "replace").replace("\r\n", "\n")
+            texts[path] = (text.split("\n"), read_marker_ranges(text))
+        lines, ranges = texts[path]
+        n = int(num)
+        code = lines[n - 1].lstrip() if n <= len(lines) else ""
+        if code.startswith(("#", "//")) or any(a <= n <= b for a, b in ranges):
+            continue
+        hits.append(f"{path}:{num}")
+    return hits
+
+
+def check_lf_lines(out: bytes, shas: list) -> list:
+    """TOOL-dDeclaredLoop-58 S2: the findings of a `tokens` run's bytes `out` against `shas`, the
+    commits git lists for the same revisions; [] when clean. Each non-empty line must open with the
+    next sha and a space, none missing or extra, before a CR is looked for, so an empty or short
+    output is named as such and never passes on nothing. An empty `shas` is a finding of its own.
+
+    It splits on LF alone, so a CR stays on its line and is named by the CR read, not the match."""
+    if not shas:
+        return ["no commit to compare against: git listed no sha"]
+    lines = [line for line in out.split(b"\n") if line]
+    if ([line[:40].decode("ascii", "replace") for line in lines] != list(shas)
+            or any(line[40:41] != b" " for line in lines)):
+        return [f"{len(lines)} sha-led lines read, {len(shas)} expected: "
+                f"read {[line[:41].decode('ascii', 'replace') for line in lines]!r}, git lists {list(shas)!r}"]
+    return ["a CR reached the output"] if b"\r" in out else []
 
 
 # ------------------------------------------------------------------------------------- self-test
@@ -587,8 +914,9 @@ SPEC2 = "memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix-2.md"
 def build_fixture(root: pathlib.Path, name: str, commits: list) -> tuple:
     """A scratch repository from ONE `git fast-import`: `(repo, [sha per commit])`.
 
-    Each commit is `{msg, files: {path: text | None}, date?, parent?, merge?}`, parents named by their
-    1-based position; a commit's first parent defaults to the one before it."""
+    Each commit is `{msg, files: {path: text | bytes | None}, date?, parent?, merge?, exec?}`, parents
+    named by their 1-based position; a commit's first parent defaults to the one before it. A path
+    `exec` lists is written at mode 100755, every other at 100644."""
     repo = root / name
     repo.mkdir()
     run_git(repo, "init", "-q", "--template=")      # no template seeds node state (TOOL-dTrueNorth-32 S7)
@@ -609,8 +937,9 @@ def build_fixture(root: pathlib.Path, name: str, commits: list) -> tuple:
             if text is None:
                 out += b"D %s\n" % path.encode("utf-8")
             else:
-                body = text.encode("utf-8")
-                out += b"M 100644 inline %s\ndata %d\n%s\n" % (path.encode("utf-8"), len(body), body)
+                body = text if isinstance(text, bytes) else text.encode("utf-8")
+                mode = b"100755" if path in c.get("exec", []) else b"100644"
+                out += b"M %s inline %s\ndata %d\n%s\n" % (mode, path.encode("utf-8"), len(body), body)
     marks = repo / ".git" / "fixture-marks"
     run_git(repo, "fast-import", "--quiet", f"--export-marks={marks.as_posix()}", stdin=bytes(out))
     by_mark = dict(line.split(" ", 1) for line in marks.read_text(encoding="utf-8").split("\n") if line)
@@ -642,6 +971,10 @@ def run_selftest() -> int:
         return rc, "\n".join(lines)
 
     root = pathlib.Path(tempfile.mkdtemp(prefix="rc-"))
+    # TOOL-dQuietDisk-4 S7: every arm runs the store off, so each keeps the one log pass and its spawn
+    # count; the record-store arm alone restores the real resolver.
+    real_store = globals()["resolve_store"]
+    globals()["resolve_store"] = lambda _repo, leg, _paths: HistoryStore(None, leg, "", "", False)
     try:
         # ---- AC1 AC2 AC3 AC8: one history, graded whole, by range and with waivers
         repo, s = build_fixture(root, "main", [
@@ -850,6 +1183,33 @@ def run_selftest() -> int:
         set_fixture_conf(repo)
         newest = read_newest_unit(repo, f"{s[1]}..HEAD")
         print_arm(newest == "TOOL-tFix-1", f"AC11 --newest-unit skips a newest merge commit's id (got '{newest}')")
+        # TOOL-dWitnessedBar-29 AC5: a path walks only the commits touching it, so the newest unit, which
+        # never touched it, is passed over for the one that did; with no path the newest is named.
+        repo, s = build_fixture(root, "newestpath", [
+            {"msg": "init", "files": {"README.md": "x\n"}},
+            {"msg": "spec TOOL-tFix-1 and TOOL-tFix-2", "files": {SPEC1: "# TOOL-tFix-1 — one\n", SPEC2: "# TOOL-tFix-2 — two\n"}},
+            {"msg": "TOOL-tFix-1: grows the guide", "files": {"src/guide.md": "grown\n"}},
+            {"msg": "TOOL-tFix-2: elsewhere, newest", "files": {"src/other.txt": "o\n"}},
+        ])
+        set_fixture_conf(repo)
+        newest = read_newest_unit(repo, "HEAD", "src/guide.md")
+        print_arm(newest == "TOOL-tFix-1", f"dWB29 AC5 --newest-unit with a path names the unit that touched it (got '{newest}')")
+        newest = read_newest_unit(repo, "HEAD")
+        print_arm(newest == "TOOL-tFix-2", f"dWB29 AC5 --newest-unit with no path names the newest unit (got '{newest}')")
+
+        # ---- TOOL-aWrappedRoster-1 AC1: the manifest parser reads both shapes an adopter commits, a
+        # bare list of rows and an object holding them under `legs`, and still refuses an object without.
+        def read_shape(text):
+            try:
+                return parse_leg_names(text)
+            except ValueError:
+                return None
+
+        print_arm(read_shape('[{"name": "leg one"}]') == {"leg one"}
+            and read_shape('{"_doc": "x", "legs": [{"name": "leg one"}]}') == {"leg one"}
+            and read_shape('{"_doc": "x"}') is None and read_shape('"legs"') is None,
+            "TOOL-aWrappedRoster-1 AC1 parse_leg_names reads a bare row list and an object's `legs` list, "
+            "and refuses an object with no `legs` list and a scalar")
 
         # ---- TOOL-aNimbleMend-8 AC4 AC5 AC6: the red-fix lane. Four commits, graded WHOLE and RANGE with
         # the lane key stubbed on and then off, then a trailer-free twin for the spawn count. Against a
@@ -1017,8 +1377,10 @@ def run_selftest() -> int:
             return rc, said.getvalue()
 
         fix_msg = "TOOL-tFix-1: fix {}\n\nRed-fix: leg one"
-        rows = [f"a{k}\n" for k in range(40)]
-        big = ["A0\n"] + [f"B{k}\n" for k in range(1, 31)] + rows[31:] + ["c2\n", "c3\n", "c4\n"]
+        # c4 swaps `half` rows and appends one: 2 * half + 1 lines, one or two over the bound, whatever it is.
+        half = (RED_FIX_MAX_LINES + 1) // 2
+        rows = [f"a{k}\n" for k in range(half + 10)]
+        big = ["A0\n"] + [f"B{k}\n" for k in range(1, half + 1)] + rows[half + 1:] + ["c2\n", "c3\n", "c4\n"]
         policy_toml = ".governance/policy.toml"
         repo, s = build_fixture(root, "limits", [
             {"msg": "init", "date": OLD_EPOCH, "files": {
@@ -1038,11 +1400,11 @@ def run_selftest() -> int:
         bound = f"; the bound is {RED_FIX_MAX_PATHS} and {RED_FIX_MAX_LINES}"
         print_arm(got[1][0] == 0 and "is inside all four" in got[1][1]
             and got[2][0] == 1 and f"L1 size: 4 path(s), 4 line(s){bound}" in got[2][1]
-            and got[3][0] == 1 and f"L1 size: 1 path(s), 61 line(s){bound}" in got[3][1]
+            and got[3][0] == 1 and f"L1 size: 1 path(s), {2 * half + 1} line(s){bound}" in got[3][1]
             and "L1" not in got[4][1] + got[5][1] + got[6][1],
             "TOOL-aNimbleMend-10 AC1 the verb exits 0 for a 3-line fix, and 1 naming L1, both counts and the bound "
-            "for four routed paths and for 30 lines deleted with 31 added; a path outside ROUTED_PATHS counts "
-            "toward neither", "\n".join(out for _rc, out in got))
+            f"for four routed paths and for {half} lines deleted with {half + 1} added; a path outside ROUTED_PATHS "
+            "counts toward neither", "\n".join(out for _rc, out in got))
         orig_guarded = globals()["read_guarded_paths"]
         try:
             globals()["read_guarded_paths"] = lambda: None
@@ -1069,13 +1431,13 @@ def run_selftest() -> int:
         rc, out = run_check(repo)
         under = out.split(limits_head)[-1]
         print_arm(rc == 1 and out.count(limits_head) == 1 and all(f"  {x[:8]} " in under for x in s[2:])
-            and f"  {s[1][:8]} " not in out and "red-fix limits · graded 6 · bound 3 path(s), 60 line(s) · 0 waived" in out
+            and f"  {s[1][:8]} " not in out and f"red-fix limits · graded 6 · bound 3 path(s), {RED_FIX_MAX_LINES} line(s) · 0 waived" in out
             and f"{SAY} FAILED — a commit touching" not in out,
             "TOOL-aNimbleMend-10 AC5 the leg exits 1 listing c3 to c7 under the limits header and not c2, the "
             "routing half green", out)
         set_fixture_conf(repo, ROUTED_COMMIT_WAIVED=" ".join(x[:12] for x in s[2:]))
         rc, out = run_check(repo)
-        print_arm(rc == 0 and "red-fix limits · graded 6 · bound 3 path(s), 60 line(s) · 5 waived" in out
+        print_arm(rc == 0 and f"red-fix limits · graded 6 · bound 3 path(s), {RED_FIX_MAX_LINES} line(s) · 5 waived" in out
             and limits_head not in out and "stale" not in out,
             "TOOL-aNimbleMend-10 AC5 the five shas waived, the leg exits 0, counts them, and reads none as stale", out)
         rc, out = run_check(repo, {"GATE_PUSH_BASE": s[0]})
@@ -1086,18 +1448,214 @@ def run_selftest() -> int:
         rc, out = run_check(repo)
         print_arm(rc == 1 and f"lists {s[1][:12]}" in out and out.count("stale") == 1,
             "TOOL-aNimbleMend-10 AC5 the sha of a fix inside every limit added, the leg reds it alone as stale", out)
-        sixty = "".join(f"n{k}\n" for k in range(20))
-        repo, s = build_fixture(root, "limit60", [
+        # The bound split over three paths, the remainder to the first ones: exactly RED_FIX_MAX_LINES lines.
+        third, extra = divmod(RED_FIX_MAX_LINES, 3)
+        added = ["".join(f"n{k}\n" for k in range(third + (1 if i < extra else 0))) for i in range(3)]
+        repo, s = build_fixture(root, "limitbound", [
             {"msg": "init", "date": OLD_EPOCH, "files": {"src/a.txt": "a\n", "src/b.txt": "b\n", "src/c.txt": "c\n",
                                                          SPEC1: "# TOOL-tFix-1 — one\n"}},
-            {"msg": fix_msg.format("at the bound"), "files": {"src/a.txt": "a\n" + sixty, "src/b.txt": "b\n" + sixty,
-                                                              "src/c.txt": "c\n" + sixty, "README.md": "x\n"}},
+            {"msg": fix_msg.format("at the bound"), "files": {"src/a.txt": "a\n" + added[0], "src/b.txt": "b\n" + added[1],
+                                                              "src/c.txt": "c\n" + added[2], "README.md": "x\n"}},
         ])
         set_fixture_conf(repo)
         rc, out = run_limits_verb(repo, s[1])
         print_arm(rc == 0 and "is inside all four" in out,
-            "TOOL-aNimbleMend-10 AC1 three routed paths and 60 changed lines are at the bound and not over it, a "
-            "fourth path outside ROUTED_PATHS beside them", out)
+            f"TOOL-aNimbleMend-10 AC1 three routed paths and {RED_FIX_MAX_LINES} changed lines are at the bound and "
+            "not over it, a fourth path outside ROUTED_PATHS beside them", out)
+
+        # ---- TOOL-aTemperedLane-1 AC2-AC7: the L3 exemption. Each r commit is one child of one pre-cutoff
+        # commit holding two specs. r1 is the one exempt change; every other stands on one test of S1.
+        head, rows, tail = "# TOOL-tFix-{} — spec\n\nintro\n\n", "\n| row 0 |\n\n", "\n## 1. Goal\n\nbody\n"
+        more = rows + "| row 1 |\n"
+        m_open, m_close = SPEC_RECORDS_OPEN + "\n", SPEC_RECORDS_CLOSE + "\n"
+        one, two = head.format(1), head.format(2)
+        index = "\n<!-- gen:build-index -->\nunits\n<!-- /gen:build-index -->\n"
+        spec_one = one + m_open + rows + m_close + tail
+        spec_two = two + m_open + rows + m_close + tail + index
+        grown = one + m_open + more + m_close + tail
+        moved_to = SPEC1.replace("tFix-1.md", "tFix-9.md")
+        cases = [
+            ({"files": {SPEC1: grown, "src/a.txt": "a\nr1\n"}}, None),
+            ({"files": {SPEC1: grown.replace("body", "edited")}}, SPEC1),
+            ({"files": {SPEC1: grown.replace("intro", "edited")}}, SPEC1),
+            ({"files": {SPEC1: one.replace("\n", "\r\n") + m_open + rows + m_close + tail.replace("\n", "\r\n")}}, SPEC1),
+            ({"files": {SPEC1: one + tail + m_open + rows + m_close}}, SPEC1),
+            ({"files": {SPEC1: one + tail}}, SPEC1),
+            ({"files": {SPEC1: one + m_open + rows + m_close + m_open + rows + m_close + tail}}, SPEC1),
+            ({"files": {SPEC1: spec_one.replace(m_close, SPEC_RECORDS_CLOSE + " \n")}}, SPEC1),
+            ({"files": {SPEC1: spec_one.replace(m_open, SPEC_RECORDS_OPEN + "\r\n")
+                        .replace(m_close, SPEC_RECORDS_CLOSE + "\r\n")}}, SPEC1),
+            ({"files": {moved_to: spec_one}}, moved_to),
+            ({"files": {SPEC1: None}}, SPEC1),
+            ({"files": {SPEC1: None, moved_to: spec_one}}, f"{SPEC1}, {moved_to}"),
+            ({"files": {SPEC1: grown}, "exec": [SPEC1]}, SPEC1),
+            ({"files": {SPEC1: grown, SPEC2: spec_two.replace("body", "edited")}}, SPEC2),
+            ({"files": {SPEC2: spec_two.replace("units", "edited")}}, SPEC2),
+        ]
+        repo, s = build_fixture(root, "region", [
+            {"msg": "init", "date": OLD_EPOCH, "files": {"src/a.txt": "a\n", SPEC1: spec_one, SPEC2: spec_two}},
+            *({"msg": fix_msg.format(f"r{n}"), "parent": 1, **c} for n, (c, _named) in enumerate(cases, 1))])
+        set_fixture_conf(repo)
+        got = [run_limits_verb(repo, sha) for sha in s[1:]]
+        wrong = [f"r{n}: {rc} {out}" for n, ((rc, out), (_c, named)) in enumerate(zip(got, cases), 1)
+                 if (rc, "L3" in out) != ((0, False) if named is None else (1, True))
+                 or (named and f"L3 spec edit: {named}\n" not in out)]
+        print_arm(len(got) == 15 and not [w for w in wrong if w.startswith("r1:")],
+            "TOOL-aTemperedLane-1 AC2 the verb exits 0 for a row added inside the records region", "".join(wrong))
+        for ac, names, what in (
+                ("AC3", (2, 3, 4, 15), "an edit outside the region, a line ending's and another generated region's included"),
+                ("AC4", (5, 6, 7, 8, 9), "a marker pair moved, removed, doubled or altered"),
+                ("AC5", (10, 11, 12, 13), "a spec added, deleted, renamed or given another mode"),
+                ("AC6", (14,), "the edited spec alone where a second one holds only a row")):
+            print_arm(not [w for w in wrong if w.startswith(tuple(f"r{n}:" for n in names))],
+                f"TOOL-aTemperedLane-1 {ac} the verb exits 1 naming L3 and exactly the path for {what}", "".join(wrong))
+        rooted, r = build_fixture(root, "regionroot", [
+            {"msg": fix_msg.format("root"), "files": {"src/a.txt": "a\n", SPEC1: spec_one}}])
+        set_fixture_conf(rooted)
+        rc, out = run_limits_verb(rooted, r[0])
+        print_arm(rc == 1 and f"L3 spec edit: {SPEC1}\n" in out,
+            "TOOL-aTemperedLane-1 AC5 a parentless fix commit that adds a spec is an L3 finding", out)
+        cost = []
+        for shas in ([], s[11:14], s[1:2], s[1:]):
+            before = GIT_SPAWNS[0]
+            check_red_fix_limits(repo, [{"sha": sha} for sha in shas], ["src/"], "memory", [[]])
+            cost.append(GIT_SPAWNS[0] - before)
+        print_arm(cost == [0, 1, 2, 2],
+            f"TOOL-aTemperedLane-1 AC7 the limits cost 0, 1, 2 and 2 git calls over no fix commit, commits that "
+            f"plainly modify no spec, r1, and r1 to r15 ({cost})")
+
+        # ---- TOOL-aTemperedLane-2 AC2-AC8: L2 reads the first parent's list. One line of history beside a
+        # policy kit inside the fixture, this module's location stubbed as the `lanebeside` arm stubs it.
+        # The disk copy of the list names src/a.txt alone, so every verdict says which list was read.
+        home, anchor = "policy", "guarded-paths.txt"
+        list_path, agent = f"kits/{home}/{anchor}", ".claude/agents/gov-x.md"
+        long_list, short_list = f"# a note\nsrc/b.txt\n\n{agent}\n", f"{agent}\n"
+        repo, s = build_fixture(root, "parentlist", [
+            {"msg": "init", "date": OLD_EPOCH, "files": {"src/a.txt": "a\n", "src/b.txt": "b\n", agent: "x\n",
+                                                         policy_toml: "x = 1\n", SPEC1: "# TOOL-tFix-1 — one\n"}},
+            {"msg": fix_msg.format("g2"), "files": {"src/a.txt": "a\ng2\n"}},
+            {"msg": "chore: the list", "files": {list_path: long_list}},
+            {"msg": fix_msg.format("g4"), "files": {"src/a.txt": "a\ng4\n"}},
+            {"msg": fix_msg.format("g5"), "files": {"src/b.txt": "b\ng5\n"}},
+            {"msg": fix_msg.format("g6"), "files": {agent: "x\nby hand\n"}},
+            {"msg": fix_msg.format("g7"), "files": {list_path: short_list, "src/b.txt": "b\ng7\n"}},
+            {"msg": fix_msg.format("g8"), "files": {"src/b.txt": "b\ng8\n"}},
+            {"msg": fix_msg.format("g9"), "files": {list_path: short_list + "src/a.txt\n", "src/a.txt": "a\ng9\n"}},
+            {"msg": fix_msg.format("g10"), "files": {policy_toml: "x = 2\n"}},
+        ])
+        rooted, r = build_fixture(root, "parentroot", [
+            {"msg": fix_msg.format("root"), "files": {"src/a.txt": "a\n", SPEC1: "# TOOL-tFix-1 — one\n"}},
+            *({"msg": fix_msg.format(n), "files": {"src/a.txt": f"a\n{n}\n"}} for n in range(30))])
+        # TOOL-aTemperedLane-3: a list that is not UTF-8, a directory at its path, and the list deleted by
+        # the fix commit itself; then a trailered merge whose two parents hold different lists.
+        started = {"msg": "init", "date": OLD_EPOCH, "files": {"src/a.txt": "a\n", "src/b.txt": "b\n",
+                                                               SPEC1: "# TOOL-tFix-1 — one\n"}}
+        odd, h = build_fixture(root, "parentodd", [
+            started,
+            {"msg": "chore: the list, not UTF-8", "files": {list_path: b"src/b.txt\n\xff\n"}},
+            {"msg": fix_msg.format("h3"), "files": {"src/a.txt": "a\nh3\n"}},
+            {"msg": "chore: a directory there", "files": {list_path: None, f"{list_path}/x": "x\n"}},
+            {"msg": fix_msg.format("h5"), "files": {"src/a.txt": "a\nh5\n"}},
+            {"msg": "chore: the list again", "files": {f"{list_path}/x": None, list_path: "src/b.txt\n"}},
+            {"msg": fix_msg.format("h7"), "files": {list_path: None, "src/b.txt": "b\nh7\n"}},
+        ])
+        joined, m = build_fixture(root, "parentmerge", [
+            started,
+            {"msg": "side: the list", "files": {list_path: "src/a.txt\n"}},
+            {"msg": "chore: the list", "files": {list_path: "src/b.txt\n"}, "parent": 1},
+            {"msg": fix_msg.format("m4"), "files": {"src/b.txt": "b\nm4\n"}, "parent": 3, "merge": [2]},
+        ])
+        for at in (repo, rooted, odd, joined):
+            set_fixture_conf(at)
+            (at / list_path).parent.mkdir(parents=True)
+            (at / list_path).write_bytes(b"src/a.txt\n")
+        try:
+            globals()[const] = repo / "kits" / orig_kit.name
+            got = dict(enumerate((run_limits_verb(repo, sha) for sha in s), 1))
+            whole = run_check(repo)
+            # AC7: the leg reads newest first, so g2's absent answer is its last and shifts nothing after
+            # it. Oldest first it is the first, and an answer paired with its commit by position shows.
+            first_up = [c for c in reversed(read_routed_commits(repo, ["HEAD"])) if c["red_fix"]]
+            oldest = check_red_fix_limits(repo, first_up, ["src/"], "memory", [])
+            # AC8: g5's parent list replaced in this clone by a blob with no lines.
+            listed = run_git(repo, "rev-parse", f"{s[3]}:{list_path}").decode("ascii").strip()
+            blank = run_git(repo, "hash-object", "-w", "--stdin", stdin=b"# none\n").decode("ascii").strip()
+            run_git(repo, "replace", listed, blank)
+            swapped = run_limits_verb(repo, s[4])
+            (repo / list_path).unlink()
+            bare = run_limits_verb(repo, s[9])
+            globals()[const] = rooted / "kits" / orig_kit.name
+            parentless = run_limits_verb(rooted, r[0])
+            population, cost = read_routed_commits(rooted, ["HEAD"]), []
+            for inside, fixes in ((True, []), (True, population[-1:]), (True, population[:1]), (True, population[:30]),
+                                  (False, population[:30])):
+                globals()[const] = rooted / "kits" / orig_kit.name if inside else orig_kit
+                before = GIT_SPAWNS[0]
+                check_red_fix_limits(rooted, fixes, ["src/"], "memory", [])
+                cost.append(GIT_SPAWNS[0] - before)
+            globals()[const] = odd / "kits" / orig_kit.name
+            torn, dirred, deleted = (run_limits_verb(odd, h[n - 1]) for n in (3, 5, 7))
+            (odd / list_path).unlink()
+            unlisted = run_limits_verb(odd, h[6])
+            globals()[const] = joined / "kits" / orig_kit.name
+            merged = run_limits_verb(joined, m[3])
+        finally:
+            globals()[const] = orig_kit
+        l2 ="L2 guarded policy file: {}\n".format
+        detail = "".join(f"g{n}: {rc} {out}" for n, (rc, out) in got.items())
+        print_arm(all(got[n][0] == 1 and l2(p) in got[n][1] for n, p in ((5, "src/b.txt"), (6, agent))),
+            "TOOL-aTemperedLane-2 AC2 the verb exits 1 naming L2 and the path the first parent's list names and the "
+            "working list does not, a rendered agent file edited by hand included", detail)
+        print_arm(all(got[n][0] == 0 for n in (4, 8, 9)),
+            "TOOL-aTemperedLane-2 AC3 the verb exits 0 where only the working list names the path, where an earlier "
+            "commit took it off the list, and where the commit itself adds it", detail)
+        print_arm(got[7][0] == 1 and l2("src/b.txt") in got[7][1],
+            "TOOL-aTemperedLane-2 AC4 the verb exits 1 naming L2 and the path whose line the commit removed", detail)
+        print_arm(got[2][0] == 1 and l2("src/a.txt") in got[2][1]
+            and parentless[0] == 1 and l2("src/a.txt") in parentless[1],
+            "TOOL-aTemperedLane-2 AC5 a parent with no list, and no parent, are graded by the working tree's list",
+            got[2][1] + parentless[1])
+        print_arm(got[10][0] == 0 and bare[0] == 1 and l2(policy_toml) in bare[1],
+            "TOOL-aTemperedLane-2 AC6 the verb exits 0 for the policy file while the list resolves, and 1 naming L2 "
+            "and that file once it does not", got[10][1] + bare[1])
+        red = {sha[:8] for sha in s if any(f"  {sha[:8]} " in ln and "L2 " in ln for ln in whole[1].split("\n"))}
+        early = {sha[:8] for sha, found in oldest.items() if any(f.startswith("L2 ") for f in found)}
+        print_arm(whole[0] == 1 and len(first_up) == 8 and red == early == {s[n - 1][:8] for n in (2, 5, 6, 7)},
+            "TOOL-aTemperedLane-2 AC7 the history graded whole, newest first and oldest first, names L2 for g2, g5, "
+            "g6 and g7 alone", f"{whole[1]}\n{early}")
+        print_arm(len(population) == 31 and cost == [0, 1, 2, 2, 1],
+            f"TOOL-aTemperedLane-2 AC7 the limits cost 0, 1, 2, 2 and 1 git calls over no fix commit, a parentless "
+            f"one, one, 30, and 30 with the list outside the repository ({cost})")
+        print_arm(listed != blank and swapped[0] == 1 and l2("src/b.txt") in swapped[1],
+            "TOOL-aTemperedLane-2 AC8 a replace ref over the parent's list blob is not read", swapped[1])
+
+        # ---- TOOL-aTemperedLane-3 AC3-AC6, over the two fixtures graded above.
+        print_arm(deleted[0] == 1 and l2("src/b.txt") in deleted[1] and unlisted[0] == 0 and "L2" not in unlisted[1],
+            "TOOL-aTemperedLane-3 AC3 a fix commit that deletes the list is graded by its parent's while the working "
+            "tree holds one, and by the .governance/ prefix alone once it holds none", deleted[1] + unlisted[1])
+        for ac, (rc, out), what in (("AC4", torn, "a first parent's list that is not UTF-8"),
+                                    ("AC5", dirred, "a directory at the first parent's list path")):
+            print_arm(rc == 1 and l2("src/a.txt") in out,
+                f"TOOL-aTemperedLane-3 {ac} {what} leaves the working tree's list to grade", out)
+        print_arm(merged[0] == 1 and l2("src/b.txt") in merged[1],
+            "TOOL-aTemperedLane-3 AC6 a merge is graded by its first parent's list and not the side lineage's", merged[1])
+
+        # ---- TOOL-aTemperedLane-3 AC7: `read_blob_batch` over a stubbed stream cut before a header, one cut
+        # inside a body, and one whose tree body holds an LF before the blob asked for next.
+        run_name, answers = "run_git", []
+        real_git = globals()[run_name]
+        for stream in (b"n1 blob 2\nok\n", b"n1 blob 2\nok\nn2 blob 3\nxy", b"n1 tree 3\nx\ny\nn2 blob 2\nok\n"):
+            globals()[run_name] = lambda *_a, stream=stream, **_k: stream
+            try:
+                answers.append(read_blob_batch(root, ["n1", "n2"]))
+            except Refusal as exc:
+                answers.append(str(exc))
+            finally:
+                globals()[run_name] = real_git
+        print_arm(answers == ["`git cat-file --batch` ended before it answered n2",
+                              "`git cat-file --batch` ended inside n2", {"n1": None, "n2": b"ok"}],
+            "TOOL-aTemperedLane-3 AC7 a stream cut before a header and one cut inside a body are refused, and a body "
+            "that is not a blob is skipped whole", repr(answers))
 
         # ---- TOOL-dTrueNorth-4 AC1-AC7 AC10 AC13: the deviation join's fixture over every plant, each
         # plant's failing case staged by the plant itself, and the record-late plant through this host.
@@ -1191,20 +1749,290 @@ def run_selftest() -> int:
             subprocess.run = real_run
         print_arm("the spec revision log failed" in seen and "fatal: the stub refuses git log" in seen,
             "TOOL-dTrueNorth-20 AC17 a revision log exiting 128 raises the named refusal, its stderr line in it", seen)
+
+        # ---- TOOL-dDeclaredLoop-37 AC3 (S5): no consumer spells its own trailer parse. The live arm
+        # reads the tracked files of the tool root this kit sits in; the planted arm a scratch
+        # repository, by revision, since the fixture checks nothing out. Both sit outside every
+        # counted GIT_SPAWNS window.
+        try:
+            hits = check_trailer_parses(KIT.parent)
+            print_arm(not hits, "TOOL-dDeclaredLoop-37 AC3 no tracked file under the tool root spells its own "
+                "trailer parse", "\n".join(hits))
+        except Refusal:
+            print("  ok   — TOOL-dDeclaredLoop-37 AC3 NOT GRADED: the tool root is not in a git work tree, so no "
+                  "file was read for a trailer parse")
+        planted = "fmt = '" "%(trailers:key=" "Pass,valueonly)'\n"
+        repo, s = build_fixture(root, "parses", [{"msg": "plant", "files": {
+            "kit/consumer.sh": "# a consumer\n" + planted, "kit/consumer.test.sh": planted,
+            # TOOL-dDeclaredLoop-67 S19: the reader's own spelling sits inside its block, which is cut
+            "kit/commit_trailers.py": "# >>> commit_trailers_py\n" + planted + "# <<< commit_trailers_py\n"}}])
+        hits = check_trailer_parses(repo, s[0])
+        try:
+            seen = f"returned {check_trailer_parses(repo, '0' * 40)!r}"
+        except Refusal as exc:
+            seen = f"Refusal {exc}"
+        print_arm(hits == ["kit/consumer.sh" + ":" + "2"] and seen.startswith("Refusal "),
+            "TOOL-dDeclaredLoop-37 AC3 a planted consumer's trailer parse is named by path and line, the suite "
+            "and the reader beside it are not, and a revision git cannot grep is a Refusal",
+            f"hits {hits!r}\nan unreadable revision: {seen}")
+
+        # ---- TOOL-dDeclaredLoop-67 AC13 (S19, S20, S40, S41, S54): five plants, one scratch commit. The
+        # reordered lowercase spelling on a code line is a hit; on a comment line it is not; inside a
+        # carrier's block it is cut and below the block's closing marker it is graded; a file named for
+        # the reader that carries no block is graded like any other.
+        spelt = "fmt = '%(trailers:valueonly,key=" "pass)'\n"
+        block = "# >>> commit_trailers_py\n" + spelt + "# <<< commit_trailers_py\n"
+        repo, s = build_fixture(root, "parses67", [{"msg": "plant", "files": {
+            "kit/code.py": spelt, "kit/comment.py": "# " + spelt, "kit/carrier.py": block + spelt,
+            "kit/commit_trailers.py": spelt}}])
+        hits = check_trailer_parses(repo, s[0])
+        owed = ["kit/carrier.py" + ":" + "4", "kit/code.py" + ":" + "1", "kit/commit_trailers.py" + ":" + "1"]
+        print_arm(sorted(hits) == owed,
+            "TOOL-dDeclaredLoop-67 AC13 a lowercase reordered spelling on a code line, the line below a carrier's "
+            "block and a blockless reader file are named; the comment line and the in-block literal are not",
+            f"hits {hits!r}, owed {owed!r}")
+
+        # ---- TOOL-dDeclaredLoop-67 AC9 (S52): the reader's `tokens` verb over a trailer key table that does
+        # not parse, then one whose [[trailer]] row has no key: each refused naming the table, exit 2,
+        # never the floor. The reader is copied beside a scratch table its resolver finds as a sibling kit,
+        # the table's folder named as the tree's own table's is.
+        import commit_trailers  # noqa: E402  the kit's one trailer reader
+        table_home = commit_trailers.read_key_table()[1].parent.name
+        fix52 = commit_trailers.build_fixture(root / "keys52")
+        (fix52 / "kit" / "reader").mkdir(parents=True)
+        (fix52 / "kit" / table_home).mkdir()
+        shutil.copyfile(KIT / "commit_trailers.py", fix52 / "kit" / "reader" / "commit_trailers.py")
+        seen52 = []
+        for label, table, needle in (("does not parse", "[[trailer]\nkey = 1\n", "does not parse"),
+                                     ("a keyless row", '[[trailer]]\nkey = "Pass"\n[[trailer]]\ntype = "x"\n',
+                                      "holds a [[trailer]] row 2 with no key")):
+            (fix52 / "kit" / table_home / "edges.toml").write_text(table, encoding="utf-8")
+            p52 = subprocess.run([sys.executable, str(fix52 / "kit" / "reader" / "commit_trailers.py"), "tokens",
+                                  "HEAD"], cwd=fix52, capture_output=True, text=True, encoding="utf-8",
+                                 errors="replace",
+                                 env={k: v for k, v in build_git_env().items() if k not in GIT_ENV_LEAKS})
+            said = p52.stdout + p52.stderr
+            seen52.append(f"{label}: exit {p52.returncode} · {said.strip()[:300]}")
+            print_arm(p52.returncode == 2 and "commit_trailers: refused · the trailer key table " in said
+                      and needle in said and "edges.toml" in said,
+                "TOOL-dDeclaredLoop-67 AC9 a trailer key table that " + label.replace("a keyless row", "holds a "
+                "keyless row") + " is refused naming the table, exit 2", seen52[-1])
+
+        # ---- TOOL-dDeclaredLoop-38 AC1, TOOL-dDeclaredLoop-58 AC1: the trailer CLI's stdout over the
+        # planted fixture holds one sha-led line per commit `git rev-list HEAD` lists, then no CR.
+        # The CR half is live on win32 only: where the default newline is LF it cannot turn red.
+        import commit_trailers  # noqa: E402  already imported above; build_fixture is the reader's own
+        fix38 = commit_trailers.build_fixture(root / "lf38")
+        out38 = subprocess.run([sys.executable, str(KIT / "commit_trailers.py"), "tokens", "HEAD"], cwd=fix38,
+                               capture_output=True,
+                               env={k: v for k, v in build_git_env().items() if k not in GIT_ENV_LEAKS}).stdout
+        shas38 = run_git(fix38, "rev-list", "HEAD").decode("ascii").split()
+        lf38 = check_lf_lines(out38, shas38)
+        print_arm(not lf38,
+            "TOOL-dDeclaredLoop-38 AC1 TOOL-dDeclaredLoop-58 AC1 `tokens HEAD` over the planted fixture writes "
+            f"one line per listed commit, LF only, on {sys.platform}"
+            + ("" if sys.platform == "win32" else " (the CR half is not live here: the default newline is LF;"
+               " the count half is)"), "\n".join(lf38) + f"\n{out38!r}")
+
+        # ---- TOOL-dDeclaredLoop-39 AC4: this kit's copy of the reader drops tree_lib's leak list, the
+        # canonical's copy compared with the kit's own tuple, member for member and in order.
+        import tree_lib  # noqa: E402
+        print_arm(pathlib.Path(commit_trailers.__file__).resolve().parent == KIT
+                  and commit_trailers.GIT_ENV_LEAKS == tree_lib.GIT_ENV_LEAKS,
+            "TOOL-dDeclaredLoop-39 AC4 this kit's commit_trailers.GIT_ENV_LEAKS equals tree_lib.GIT_ENV_LEAKS",
+            f"reader {commit_trailers.__file__}: {commit_trailers.GIT_ENV_LEAKS!r}\ntree_lib: {tree_lib.GIT_ENV_LEAKS!r}")
+
+        # ---- TOOL-dDeclaredLoop-40 AC2 AC3 AC5 AC6: this kit's copy of the reader in a scratch tree with
+        # no trailer key table, then with a table of no rows, reads the floor keys, refuses any other by
+        # name, and notes the skipped check once per process on stderr, never on stdout.
+        top40 = root / "floor40"
+        (top40 / "kit").mkdir(parents=True)
+        shutil.copy(KIT / "commit_trailers.py", top40 / "kit")
+        fix40 = commit_trailers.build_fixture(top40)
+        env40 = {k: v for k, v in build_git_env().items() if k not in GIT_ENV_LEAKS}
+        read40 = ("import sys; sys.path.insert(0, sys.argv[1]); import commit_trailers as ct\n"
+                  "for keys, files in ((('Pass',), 0), (('Pass',), 0), (('Pass', 'Red-fix'), 1), (('Gov-Nope',), 0)):\n"
+                  "    try: print([c['trailers'] for c in ct.read_commits('.', ['-1', 'HEAD'], keys, files)])\n"
+                  "    except ValueError as exc: print('ValueError', exc)\n")
+
+        def run40(*argv):
+            return subprocess.run([sys.executable, *argv], cwd=fix40, capture_output=True, text=True, encoding="utf-8", env=env40)
+
+        note40 = "unregistered-key check skipped: no edges.toml"
+        want40 = ["[{'Pass': ['TOOL-tFix-2']}]"] * 2 + ["[{'Pass': ['TOOL-tFix-2'], 'Red-fix': []}]"]
+        got = run40("-c", read40, str(top40 / "kit"))
+        lines = got.stdout.splitlines()
+        print_arm(lines[:3] == want40 and len(lines) > 3 and "'Gov-Nope'" in lines[3] and lines[3].startswith("ValueError")
+                  and got.stderr.count(note40) == 1,
+            "TOOL-dDeclaredLoop-40 AC2 AC3 AC6 with no trailer key table the reader reads Pass and Red-fix, "
+            "refuses Gov-Nope by name, and notes the skipped check once", f"{got.stdout}\n{got.stderr}")
+        tok = run40(str(top40 / "kit" / "commit_trailers.py"), "tokens", "-1", "HEAD")
+        print_arm(tok.returncode == 0 and "PASSTRAILER TOOL-tFix-2" in tok.stdout and note40 not in tok.stdout
+                  and note40 in tok.stderr,
+            "TOOL-dDeclaredLoop-40 AC3 `tokens` with no trailer key table exits 0, its note on stderr only",
+            f"exit {tok.returncode}\n{tok.stdout}\n{tok.stderr}")
+        edge_kit = "playbook"   # the trailer key table's kit folder, named once, never joined as a literal
+        (top40 / edge_kit).mkdir()
+        (top40 / edge_kit / "edges.toml").write_text("# no [[trailer]] row\n", encoding="utf-8")
+        got = run40("-c", read40, str(top40 / "kit"))
+        print_arm(got.stdout.splitlines()[:1] == want40[:1] and note40 in got.stderr,
+            "TOOL-dDeclaredLoop-40 AC5 a trailer key table of no rows reads the floor keys, with the note",
+            f"{got.stdout}\n{got.stderr}")
+
+        # ---- TOOL-dQuietDisk-4 AC4 AC5: the record store against this module's own store-off read, over
+        # one history holding a lane commit, a merge and an unattributed routed commit: cold, warm, after
+        # one added commit and after one torn bucket. The bound is patched to 2, so the cold fill logs
+        # HEAD and the later ones log by id. Staged by a fill that reads the buckets and logs no lack:
+        # the added commit and the torn bucket's members then go unread, and the leg refuses at exit 2.
+        repo, s = build_fixture(root, "stored", [
+            {"msg": "init", "date": OLD_EPOCH,
+             "files": {"README.md": "x\n", "legs.json": '[{"name": "leg one"}]\n', "src/a.txt": "0\n"}},
+            {"msg": "spec TOOL-tFix-1", "files": {SPEC1: "# TOOL-tFix-1 — one\n"}},
+            {"msg": "fix: clear leg one\n\nRed-fix: leg one\nPass: none", "files": {"src/a.txt": "a\n"}},
+            {"msg": "side: docs", "files": {"README.md": "side\n"}},
+            {"msg": "TOOL-tFix-1: main step", "files": {"src/m.txt": "m\n"}, "parent": 3},
+            {"msg": "Merge side", "files": {"README.md": "side\n"}, "parent": 5, "merge": [4]},
+            {"msg": "chore: no id", "files": {"src/c.txt": "c\n"}},
+        ])
+        set_fixture_conf(repo, LEG_MANIFEST="legs.json")
+        items = repo / ".git" / "history-verdicts" / "v1" / SAY / "items"
+        bound_name, logged, seen4 = "LOG_BATCH_BOUND", [], []
+        off_store, real_read, real_bound = globals()["resolve_store"], globals()["read_commits"], globals()[bound_name]
+
+        def read_spied_commits(at, revs, *a, **kw):
+            logged.append(list(revs))
+            return real_read(at, revs, *a, **kw)
+
+        def check_stored_read(what, owed_logs) -> None:
+            globals()["resolve_store"] = off_store
+            want = run_check(repo)
+            globals()["resolve_store"] = real_store
+            logged.clear()
+            got = run_check(repo)
+            files = sorted(p for p in items.rglob("*") if p.is_file()) if items.is_dir() else []
+            seen4.append(f"{what}: logs {logged} · {len(files)} item(s)")
+            print_arm(got == want and logged == owed_logs and bool(files),
+                f"TOOL-dQuietDisk-4 AC4 AC5 {what}: the store-on read prints the store-off read's bytes and exit, "
+                f"logging {owed_logs}", f"{seen4[-1]}\nwant {want!r}\ngot  {got!r}")
+
+        def add_fixture_commit(msg, path) -> str:
+            head = run_git(repo, "rev-parse", "HEAD").decode("ascii").strip()
+            data, when = msg.encode("utf-8"), BASE_EPOCH + 3600
+            run_git(repo, "fast-import", "--quiet", stdin=b"commit refs/heads/main\ncommitter T <t@e> %d +0000\n"
+                    b"data %d\n%s\nfrom %s\nM 100644 inline %s\ndata 2\nn\n\n"
+                    % (when, len(data), data, head.encode("ascii"), path.encode("utf-8")))
+            return run_git(repo, "rev-parse", "HEAD").decode("ascii").strip()
+
+        globals()["read_commits"], globals()[bound_name] = read_spied_commits, 2
+        try:
+            check_stored_read("cold", [["HEAD"]])
+            check_stored_read("warm at an unmoved HEAD", [])
+            added = add_fixture_commit("chore: added, no id", "src/n.txt")
+            check_stored_read("after one added commit", [["--no-walk=unsorted", added]])
+            # A LIVE bucket: one whose members are every commit under its prefix, never the item the added
+            # commit's bucket left behind, which no run reads again.
+            order = run_git(repo, "rev-list", "HEAD").decode("ascii").split()
+            for torn in sorted(p for p in items.rglob("*") if p.is_file()):
+                data = torn.read_bytes()
+                members = [row["sha"] for row in json.loads(data.partition(b"\n")[2].decode("utf-8"))]
+                if sorted(members) == sorted(x for x in order if x[:RECORD_BUCKET_HEX] == members[0][:RECORD_BUCKET_HEX]):
+                    break
+            torn.write_bytes(data[: len(data) // 2])
+            lack = [x for x in order if x in members]
+            check_stored_read("after one torn bucket", [["HEAD"] if len(lack) > 2 else ["--no-walk=unsorted", *lack]])
+        finally:
+            globals()["read_commits"], globals()[bound_name] = real_read, real_bound
+            globals()["resolve_store"] = off_store
     finally:
-        shutil.rmtree(root, ignore_errors=True)
+        globals()["resolve_store"] = real_store
+        import deviation_join  # noqa: E402  its remover: git's objects are read-only on Windows
+        deviation_join.remove_tree(root)
     print(f"{SAY} selftest: {'all arms held' if not failed else f'{len(failed)} arm(s) FAILED'}")
     return 1 if failed else 0
+
+
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> suite_grant_py — canonical copy: suite_grant.py in gov's lib dir (byte-identical; gated)
+def check_suite_grant(name, covers):
+    """Return when this launch may run the suite <name>; else print the refusal and exit 77."""
+    import os
+    import re
+    import sys
+    import time
+    if not os.environ.get("CLAUDECODE"):
+        return
+    life = 43200
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", sid):
+        sid = ""
+    now = int(time.time())
+    common = ""
+    if sid:
+        # walk up from the suite's own directory to the nearest .git; a FILE means a linked
+        # worktree: its gitdir line, then the commondir file beside it, relative to the file's dir
+        d = os.path.abspath(os.path.dirname(sys.argv[0]) or ".")
+        while True:
+            dot = os.path.join(d, ".git")
+            if os.path.isdir(dot):
+                common = dot
+                break
+            if os.path.isfile(dot):
+                try:
+                    with open(dot, encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                if not line.startswith("gitdir: ") or len(line) == len("gitdir: "):
+                    break
+                g = line[len("gitdir: "):]
+                if not re.match(r"/|[A-Za-z]:", g):
+                    g = os.path.join(d, g)
+                try:
+                    with open(os.path.join(g, "commondir"), encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                common = g if not line else line if re.match(r"/|[A-Za-z]:", line) else os.path.join(g, line)
+                break
+            up = os.path.dirname(d)
+            if up == d:
+                break
+            d = up
+    if common:
+        try:
+            with open(os.path.join(common, "suite-grants", sid + ".tsv"), encoding="utf-8",
+                      errors="replace", newline="") as fh:
+                for raw in fh:
+                    at, s, names = (re.split(r"\t+", raw.rstrip("\n").strip("\t"), maxsplit=2) + ["", ""])[:3]
+                    names = names.rstrip("\r")
+                    if not at.isdigit() or not at.isascii():
+                        continue
+                    if s == sid and 0 <= now - int(at) <= life:
+                        if (" %s " % name) in (" %s " % names) or " all " in (" %s " % names):
+                            return
+        except OSError:
+            pass
+    sys.stdout.flush()
+    sys.stdout.buffer.write(("skipped — %s · owner opt-in absent\n  %s covers %s. To let an agent run it "
+                             "in this session, the owner types this line in chat: slow suites: %s\n"
+                             % (name, name, covers, name)).encode("utf-8"))
+    sys.stdout.buffer.flush()
+    sys.exit(77)
+# <<< suite_grant_py
 
 
 def main(argv: list) -> int:
     args = argv[1:]
     if args == ["--selftest"]:
+        check_suite_grant(os.path.basename(sys.argv[0]), "the routed-commits selftest leg")
+        os.environ.pop("CLAUDECODE", None)
         return run_selftest()
     try:
         repo = pathlib.Path(run_git(os.getcwd(), "rev-parse", "--show-toplevel").decode("utf-8").strip())
-        if len(args) == 2 and args[0] == "--newest-unit":
-            unit = read_newest_unit(repo, args[1])
+        if len(args) in (2, 3) and args[0] == "--newest-unit":
+            unit = read_newest_unit(repo, args[1], args[2] if len(args) == 3 else None)
             if unit:
                 print(unit)
             return 0
@@ -1231,7 +2059,7 @@ def main(argv: list) -> int:
                 print(f"  {fix['sha'][:8]} {fix['subject']} — {found}")
             return 1
         if args:
-            print(f"{SAY}: unknown arguments {' '.join(args)}; the verbs are none, --newest-unit <range>, "
+            print(f"{SAY}: unknown arguments {' '.join(args)}; the verbs are none, --newest-unit <range> [<path>], "
                   f"--red-fix-limits <rev> and --selftest")
             return 2
         rc, lines = check_routed_commits(repo, os.environ)

@@ -1,9 +1,9 @@
 {
-  "catalogue_blob": "9d43738cca727d03cb43c81c40e059ef74c8cd50",
+  "catalogue_blob": "0b5d861a04c085c95cfc82c8dcb7e9f0c9261ee4",
   "keys": {
     "actions.free": {
-      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
-      "source": "default",
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
       "value": "read-only-probes"
     },
     "annotations.delivery": {
@@ -359,6 +359,11 @@
       "source": "default",
       "value": "allowed"
     },
+    "install.baseline": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": "reuse"
+    },
     "install.deprecation-window": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
@@ -679,9 +684,9 @@
       "value": "structural-roles"
     },
     "memory.staged-render": {
-      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
-      "source": "default",
-      "value": "off"
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
+      "value": "on"
     },
     "memory.superseded-slices": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -1231,6 +1236,16 @@
       "source": "default",
       "value": "leaf"
     },
+    "tests.fixture-templates": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": "shared"
+    },
+    "tests.history-verdicts": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": "stored"
+    },
     "tests.landing-levels": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
@@ -1284,9 +1299,9 @@
       "value": "local-hook"
     },
     "verdict.blocks": {
-      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
-      "source": "default",
-      "value": "own-only"
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
+      "value": "own-mixed-contended"
     },
     "verdict.flakes": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -1331,7 +1346,8 @@
   },
   "legacy_blobs": {
     ".agent-cap.conf": null,
-    ".governance/instructions.toml": "9a0e827adc3598ff86ae582b76b5a457990dc90d"
+    ".governance/instructions.toml": "fdaa9842408427fd8a85ac2e7dd51191973749eb",
+    "tools/policy/presets.toml": "cc6a780995f324914a6b65164b3b53f7b82e7fa9"
   },
-  "policy_blob": "43fa1bb1dbe35b80a185cc5c1c452285b74086c0"
+  "policy_blob": "870f631f049b3737c90d600a617c204a36971c61"
 }

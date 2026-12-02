@@ -8,6 +8,8 @@ streams = ["tooling"]
 decisions = ["TOOL-aLeasedGauntlet-1", "TOOL-dLoggedFlight-4", "TOOL-dDerivedDocket-26",
   "TOOL-aSignalledHook-1"]
 
+stage = ["step.test"]
+
 [claims]
 gate-legs = ["pre-push self-test", "push-main self-test"]
 kits = []
@@ -16,7 +18,7 @@ harness-hooks = []
 workflow-scripts = []
 skill-engines = []
 rendered-skills = []
-gotcha-classes = ["signal-killed-hook-reads-as-success.md"]
+gotcha-classes = ["signal-killed-hook-reads-as-success.md", "failed-stage-reads-as-nothing-staged.md"]
 guides = []
 backlog-shards = []
 lexicon-verbs = []

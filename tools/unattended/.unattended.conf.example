@@ -43,8 +43,9 @@ LANDER_MODE=""
 
 # THE SELF-TEST SURFACE, as repo-relative path PREFIXES, space separated. Under every LANDER_MODE,
 # when the run's range from its pinned BASE touches a path starting with one of these, the move
-# into VERIFYING ANNOUNCES that the kit Definition of Done owes the flagged bar, and the main loop
-# pays it by exporting GATE_FULL=1 GATE_SELFTESTS=1 into its one `--close`, whose bar inherits both.
+# into VERIFYING ANNOUNCES that the kit Definition of Done owes the flagged bar. The main loop warns
+# that it is owed, and pays it only on the owner's typed opt-in, by exporting the pair
+# GATE_FULL=1 GATE_SELFTESTS=1 into its one `--close`, whose bar inherits both.
 # The driver never sets GATE_SELFTESTS; under `in-place` the close adds GATE_FULL=1 to its own bar,
 # so the exported GATE_FULL is redundant there and is the half `primary` needs, whose bar carries
 # none. Nothing is announced at `--close`. Blank or absent means no range here
@@ -109,14 +110,6 @@ RESUME_ATTEMPTS="6"
 # one resumed turn budget; a run that needs more is resumed again by the next tick. The resume tick reads the root's copy of this line. OPTIONAL, on GATE_BOUND's terms.
 RESUME_TURNS="40"
 
-# The round bound a spec-audit subject -- any `--review` subject that is not the build slug -- takes
-# before it exits BOUNDED; the build slug keeps the runaway ceiling. OPTIONAL, on GATE_BOUND's terms:
-# absent takes the kit default of 1 and says so on stderr; non-numeric, zero, or above the runaway
-# ceiling is a refusal.
-#
-# 1 is the owner ruling: a spec subject takes one round, and a blocker it confirms is disposed.
-REVIEW_ROUNDS="1"
-
 # REPLACE. The NON-repairing wiring check `--preflight` delegates to. Only read-only flags are
 # accepted (--check, --dry-run, --verify, -n): a repairing mode sets git config and rewrites tracked
 # bytes, and the run's first act must not be that.
@@ -156,11 +149,12 @@ RESUME_SCHEDULE_DELAY="1800"
 RESUME_SCHEDULE_LIMIT="6"
 
 # THE RUN CLAIM (TOOL-aGraftedHelix-1): every run claims its slug on the remote the landing push
-# goes to, as the ref `refs/gov/runs/<slug>` written by compare-and-swap, so a second node's
-# `--preflight` of the same slug is refused before it starts rather than met at the merge.
+# goes to, as the ref `refs/gov/leases/<slug>/build` written by compare-and-swap, so a second
+# node's `--preflight` of the same slug is refused before it starts rather than met at the merge.
 # `on` or `off`; absent or blank is `off`, and `--preflight` says so on stderr; any other spelling
 # is a refusal. On, a remote that refuses the push refuses `--preflight` with check 109.
-# The kit ships it OFF: turn it on once your remote accepts a push to `refs/gov/runs/<slug>`.
+# The kit ships it OFF: turn it on once your remote accepts a push to
+# `refs/gov/leases/<slug>/build`.
 RUN_CLAIMS="off"
 
 # MEASURE, do not copy. `<phases>:<dod>` — the SIZE of the kit's core sets as your installed copy
@@ -211,14 +205,14 @@ MAP_CLI=""
 # so the dispatch is the one point that sees a spec while it can still be changed.
 SPEC_TOKENS_CLI=""
 
-# OPTIONAL. The repo-relative GATE POLICY FILE `gates-green` reads `INHERITED_RED=park|land` and
-# `INHERITED_RED_MAX_AGE=<n>` from, when the bar is red only on legs the landing base already carries.
+# OPTIONAL. The repo-relative GATE POLICY FILE `gates-green` reads the age bound
+# `INHERITED_RED_MAX_AGE=<n>` from, which escalates the ask of a red the landing base carries.
 # Both this key and the file it names are read AS COMMITTED AT the tip the remote advertises and are
-# PARSED, never sourced, so a run cannot grant itself a landing by editing either. BLANK names no
-# policy file, so the pre-push hook's own .githooks/gate-env.sh is read at that tip instead, exactly
-# as the hook reads it; where that is absent too, the kit default `land` applies with no age bound,
-# announced: every inherited red lands, and nothing is escalated (ruling TOOL-dUnstuckLanding-22).
-# Declare `park` in the file to hold.
+# PARSED, never sourced, so a run cannot loosen anything by editing either. BLANK names no policy
+# file, so the pre-push hook's own .githooks/gate-env.sh is read at that tip instead, exactly as the
+# hook reads it; where that is absent too, no leg is aged and nothing is escalated, announced. Which
+# red blocks a landing is the policy key `verdict.blocks` in .governance/policy.toml, read at the same
+# tip (TOOL-dWitnessedBar-3); declare `every-red` there to hold on every red.
 GATE_POLICY_FILE=""
 
 # OPTIONAL, the same shape again, and the one key an ASK-DRIVEN run needs. The generator the driver

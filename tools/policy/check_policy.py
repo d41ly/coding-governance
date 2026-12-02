@@ -17,18 +17,44 @@ list: `arm_schema` grades each file key with the value check, `arm_shape` audits
 rows, `arm_summaries` grades the list as `policy.py lists --check` does, `arm_direction` reds a
 loop bound or deadline row that does not declare `direction = "raise-loosens"` (TOOL-dGroundRules-11),
 and `arm_on_invalid` reds what `policy.py check` refuses at HEAD (TOOL-dGroundRules-4).
-`arm_reader_coverage` reds a catalogue key whose owner build has landed, every spec in its build
-folder terminal at the landed revision, and that no call of READER_SHAPES in the tracked code reads
-(TOOL-dGroundRules-8); it grades nothing until an owner lands, and announces so. The mirror's
+`arm_reader_coverage` reds a catalogue key whose owner build has landed by `derive_landed_builds`
+(every spec's status header terminal, read at the landed revision, or a build-kind run record with a
+first-parent landing merge, TOOL-dLandedOwners-1), and that no call of READER_SHAPES in the tracked code reads,
+by a literal or by a name bound in the same file: a module constant (TOOL-dGroundRules-8, TOOL-dLandedOwners-2),
+a Python LOCAL_BINDING or a Python FOR_BINDING over a tuple of literals (TOOL-aDeferredReader-3); it
+grades nothing until an owner lands, and announces so. A key whose consumer sits outside the scanned
+code is declared in this kit's authored `unscanned-readers.txt`, one row `<key> <path> <reason>`
+(TOOL-dLandedOwners-3): a graded, unread, declared key whose path is a tracked file the scan does not
+open prints `reader coverage: <key> (owner <o>) declared outside the scan at <path>: <reason>` and
+is never counted as read. A graded, unread, undeclared key that tracked specs of its owner's spec
+folder carry as `**Carries:** node:policy-key.<key>`, every one reading DEFERRED in the working tree,
+prints `reader coverage: <key> (owner <o>) has no reader, and every spec carrying it is DEFERRED:
+<paths>` instead of a finding (TOOL-aDeferredReader-1). Findings keep the list true: a line that is not a row, a key no
+catalogue row names, a key on a second row, and, for a graded key, a row the scan now reads, a path
+not tracked, or a path the scan reads. The list is withheld from installs, where it is absent and
+reads as no rows. The mirror's
 three (TOOL-dGroundRules-5): `arm_mirror_parity` reds a working-tree `.governance/policy.json` that
 differs from its render at HEAD, or is absent where HEAD carries the policy file or a mirror, and
 announces otherwise (TOOL-dGroundRules-21 S15); `arm_mirror_landed` reds a key the policy file at
 the landed revision sets that the helper `policy-mirror.js` and the reader answer differently, one
 `node` call per key; `arm_mirror_readers` reds a tracked code file outside this kit, the memory root,
 `help/` and the self-tests that READS `policy.json`, by `arm_single_reader`. `arm_legacy_homes` reds
-each report `policy.py lists --check` makes on the legacy-homes list (TOOL-dGroundRules-7); where
-this kit holds no list, as in every install, it prints `policy-check: arm_legacy_homes · not graded
-· <why>` (TOOL-dGroundRules-17).
+each report `policy.py lists --check` makes on the legacy-homes list (TOOL-dGroundRules-7), a ledger
+population gov's govkit registry registers at `memory/project/legacy-homes.txt` (TOOL-dWitnessedBar-20);
+in any tree but gov's source tree, as in every install, it prints `policy-check: arm_legacy_homes ·
+not graded · <why>` (TOOL-dGroundRules-17). `arm_reader_join` grades the shrink-only `unnamed-keys`
+population, the catalogue keys no clause on their owner build's row of the design view names, as
+`policy.py lists --check` does (KICK-dKeptSession-19), a gov-own ledger population at
+`memory/project/unnamed-keys.txt` (KICK-dKeptSession-69); where every `DESIGN_*` key is blank, as in
+every adopter, or the tree is not gov's source tree, it prints `policy-check: arm_reader_join · not
+graded · <why>`. `arm_purposes` grades the catalogue's `[[namespace]]` rows and the shrink-only
+`unpurposed-namespaces` population, the policy namespaces no row purposes, a gov-own ledger
+population at `memory/project/unpurposed-namespaces.txt` (KICK-dKeptSession-69), as
+`memory.map-purpose`'s default `review` says (KICK-dKeptSession-16): a new namespace that declares
+no purpose reds, a listed one prints `policy purposes: <a> awaiting review · <names>`, and any other
+value of the key prints that it is dTotalRecall's to arm and is graded as `review`; in any tree but
+gov's source tree the population is not graded and every unpurposed namespace prints as awaiting
+review.
 
 THE FIXTURE makes one git repository per case under the system temp directory, with a short prefix
 because a long path fails a Windows clone: a copy of this kit's catalogue and list at the kit's own
@@ -56,9 +82,19 @@ read as a value.
 
 `resolution-order` is an outcome case (TOOL-dGroundRules-3), one repository per scenario read at
 `--rev HEAD`: it reds a default read over a key the file sets, an unset key or an absent file that
-refuses or reads anything but the catalogue default with its case's reason, a named preset missing
-from the reason, and a row with no default that prints a value; that row is planted in a copy of
-this kit, never in the tracked catalogue.
+refuses or reads anything but the catalogue default with its case's reason, and a row with no
+default that prints a value; that row is planted in a copy of this kit, never in the tracked
+catalogue. Its preset scenarios (KICK-dKeptSession-2) red a file naming `strict` whose
+`hooks.bypass` reads anything but `refused` from `preset` in `get` and in the mirror, a preset
+winning over the file's own `hooks.bypass`, a declared `[presets.ours]` whose own key or `strict`
+base is not read, and a kit copy carrying `presets.py` and no store that reads a value or escapes
+its refusal. `preset-every-key` reads every key each shipped preset assigns, which must answer its
+preset value from `preset`, every `never` key but `preset`, which must answer as the absent
+file's does, and every derived row the preset leaves unassigned, which must raise the absent file's
+`DerivedDefault` refusal (KICK-dKeptSession-34), in process, one line per preset; any other key the
+preset leaves unassigned reds naming it. `preset-derived-cap` runs `budgets.py resolve --explain`
+for one derived switch cap over an empty file and under `strict`, and reds a value or source the
+two rows do not share, or a mode that is not `warn` and strict's `refuse`.
 
 `on-invalid-classes` and `on-invalid-strict` are outcome cases (TOOL-dGroundRules-4). The first plants
 each failure class of the invalid-file branch in its own repository, and reds a default or the invalid
@@ -76,8 +112,13 @@ reads policy through the helper, and the mirror rendered at its commit in the wo
 parity and readers arms. `mirror-worktree-loosened`, `mirror-stale-last-valid`, `mirror-stale-refuse`
 and `mirror-absent-refuse` are outcome cases (TOOL-dGroundRules-5): each copies policy.py,
 policy-mirror.js and policy-shim.sh into the kit copy, pushes a landed revision L to a bare remote,
-and asserts what the helper, the hooks kit's agent-cap.js and `arm_mirror_landed` answer there.
+and asserts what the helper, the roles kit's spawn-guard.js and `arm_mirror_landed` answer there.
 `mirror-landed-parity` holds the shim's `landed` to `derive_landed_revision` in six ladder states.
+`mirror-input-parity` (KICK-dKeptSession-59, KICK-dKeptSession-62) holds policy-mirror.js's `MIRROR_KIT_INPUTS`, each
+name spelled by `derive_kit_rel`, joined with its `MIRROR_LEGACY_INPUTS`, to `derive_mirror_inputs`
+in one join, each list read by its one `const`, `let` or `var` declaration, and stages three plants
+of its own: a header comment spelling a list, a doubled declaration and an absent one
+(KICK-dKeptSession-63).
 `mirror-commit-rewrite` (TOOL-dGroundRules-65) commits the mirror rendered at its parent, rewrites
 that commit with `git commit-tree` as the lander does, and reds a `mirror --check` that is not fresh
 at either commit, or a helper reading the rewrite that leaves the render's `{rev}` unfilled.
@@ -100,18 +141,46 @@ and reads `mirror --check` fresh at the new HEAD. The live run's three (PLAY-dOr
 the deploy and instructions edits on a branch `run/t` whose committed run-state record and driver
 decide: `guard-run-live` exits 0 in either `run-branch` spelling, `guard-run-terminal` exits 1 on
 `LANDED`, `ABORTED` and a removed driver, and `guard-run-other-branch` exits 1 on a branch no record
-at HEAD names, a record only staged, and a detached HEAD.
+at HEAD names, a record only staged, and a detached HEAD; none stages the policy file. The policy file's
+own four on that branch (TOOL-dBoundRoles-95), a tracking ref naming the landed file: `guard-run-policy`
+exits 1 on the file alone under either `run-branch` spelling, beside `.governance/deploy.toml`, deleted,
+retyped, renamed away and added, with `policy-file.guard` switched in the commit or in an earlier one of
+the run, with the catalogue's default moved by the run over a valid and an invalid landed file, with the cap
+census and then a catalogue row moved by the run so that a landed `owner-only` reads invalid over an older
+opened revision (TOOL-dBoundRoles-96), and with no landed revision; `guard-run-policy-open` exits 0 under each value that opens the file and, under
+`owner-only`, on the argued raise; `guard-run-policy-merge` exits 0 on a merge taking the branch's side and 1
+on a third text; `guard-run-policy-reader` (TOOL-dBoundRoles-96) exits 1 on each output of a stub reader that
+is no answer, and reads no value from a reader that does not start. The rendered-paths shape's six
+(TOOL-dBoundRoles-6 S2) commit a `.claude/roles.json` the list names and stage one change of it, the
+renderer a stub beside the kit copy exiting as its `rc` file says: `guard-render-admitted` exits 0 on a
+stub exiting 0; `guard-render-drift` exits 1 naming the stub's drift line; `guard-render-unstaged` exits
+1 on a working tree moved after staging; `guard-render-deleted` on the index removed;
+`guard-render-no-kit` on no renderer to find; and `guard-render-beside` on the index staged beside
+`.governance/deploy.toml`, which leaves the shape.
 
 `legacy-homes` is an outcome case (TOOL-dGroundRules-7): per case, a repository holding a copy of
-policy.py, a `.unattended.conf`, a gate file and a house file where the copy resolves HOUSE_HOME,
-pushed to one bare remote with the legacy list seeded, so the landed revision resolves. Each case
-plants its break and judges the copy's `lists --check` and `lists --write` by exit code and exact
-reports, printing `case <name>: red|green`.
+policy.py, gov's govkit registry, the memory-tree kit's ledger factory, a `.unattended.conf`, a gate
+file and a house file where the copy resolves HOUSE_HOME, pushed to one bare remote with the legacy
+list seeded by the factory's `seed` (TOOL-dWitnessedBar-20 S8), so the landed revision resolves. Each
+case plants its break and judges the copy's `lists --check` and `lists --write` by exit code and
+exact reports, printing `case <name>: red|green`; `drain-merge` merges two drains through the row driver.
 
 `reader-coverage` is an outcome case (TOOL-dGroundRules-8): per case of RC_CASES, a repository holding
 a kit copy whose catalogue carries the planted key, a planted spec under `bPlanted`'s build folder and
 the planted consumers, pushed to one bare remote, then the spec's working-tree token; it judges
 `check_reader_coverage` by the key it reds and the count it grades, printing `case <name>: red|green`.
+`reader-coverage-declared` (TOOL-dLandedOwners-3) builds that repository per case of RD_CASES with the
+case's list written to `unscanned-readers.txt` in the kit copy, and judges its findings' texts, its
+graded count and the disposition or announce line its stdout must hold.
+`reader-coverage-deferred` (TOOL-aDeferredReader-1) builds `reader-coverage-carried`'s
+`carried-landed` repository per sub-case of RC_DEFERRED, its listed units carrying RC_CARRIES and
+unit 2's working-tree token rewritten where the sub-case names one, and its plant, where it names
+one, written in the working tree after the push and `git add`-ed where staged (TOOL-aDeferredReader-2
+S3). It judges whether the planted key is disposed, every carrier DEFERRED, or stays the one finding,
+a disposed sub-case by one stdout line equal to the disposition naming its carriers in the order the
+fixture spells. Each sub-case of the six runners that build a kit copy runs inside
+`read_import_state`'s hold, so `sys.modules` and `sys.path` are put back after it, and `run_fixture`'s
+module-state arm reds a case that leaves a memory-tree module bound outside the real kit.
 
 The `limit-` cases are outcome cases of the agent limit (TOOL-dGroundRules-10), one repository each
 with no remote, so local main is its landed revision. `limit-conf-lowers`, `limit-conf-no-raise` and
@@ -121,10 +190,10 @@ last `policy.py mirror --print` too, which must refuse at the same line;
 over a malformed file whose last valid revision sets 6, render the mirror and red a `get` or a
 helper reading the fresh mirror that does not answer the lowered value;
 `limit-settings-render` commits two policy values and runs `policy.py settings`; the seven `limit-hook-`
-cases copy the hooks kit's agent-cap.js and scratch-guard.js beside a copy of this kit, so rule 7 reads
+cases copy the roles kit's spawn-guard.js and the hooks kit's scratch-guard.js beside a copy of this kit, so rule 7 reads
 the fixture's own limit, and judge each call by its exit code and the text its criterion names;
 `limit-hook-writer-split` (TOOL-dGroundRules-18) runs the workflows kit's build-harness template,
-rendered at 6, through that kit's `check-verifier-fanout.js` over the hook copy, which holds rule 2
+rendered at 6, through that kit's `check-verifier-fanout.js`, given the scratch-guard.js copy, which holds rule 2
 since TOOL-dFairHearing-16, so rule 2 judges its `gov:fixed-writers` split by that limit, and runs
 that kit's `check-review-join.js`, which holds rule 5, over a case holding a ref-keyed verdict join.
 
@@ -144,8 +213,10 @@ family runs a third time with its value at 0 in the policy file, which must pass
 answer the same under both, and the reader must refuse to answer it.
 
 WHAT SHIPS (TOOL-dGroundRules-17) adds two cases that read only this kit and its source repository,
-so they hold on gov's tree alone. `legacy-homes-present` reds this kit's directory without
-`legacy-homes.txt`, or a `kit.toml` with no `project-owned` rule naming it. `budgets-ships-join` reds a
+so they hold on gov's tree alone. `legacy-homes-present` reds a govkit registry that does not register
+`legacy-homes` once with its home a file, or a `legacy-homes.txt` in this kit's directory
+(TOOL-dWitnessedBar-20 S8), or a `kit.toml` whose `project-owned` rules do not name
+`unscanned-readers.txt` (TOOL-dLandedOwners-4 S3). `budgets-ships-join` reds a
 census row whose `ships = false` disagrees with the deployer registry's `[[exempt]]` paths either way,
 naming the row, and a registry that exempts no census enforcer.
 
@@ -197,6 +268,27 @@ each run's peak overlap. It costs real sessions, so no leg runs it.
 installed scratch adopter and in a clone of the tree under test, with `bar.inline-red-fixes` and
 `pass.fast-legs` each on and off. Its docstring holds the steps and what neither case checks.
 
+`arm_presets` (KICK-dKeptSession-1 S5) grades the shipped preset store beside the kit,
+`presets.check_presets`' findings, then two halves comparing each preset's load, `presets.load_preset`
+through the loop kit's `guard.py --expansion`, with that rule run on each `[[selects]]` pair the preset
+assigns: the by-key half reds a refusal whose key and value no `[[selects]]` row names, the row-named half
+a row-named pair the rule refuses and the load admits; a pair the rule admits is named `presets-core-only ·
+not graded` until TOOL-dDeclaredLoop-101's judgement refuses it, and a loop kit that does not resolve
+announces both halves. Its cases are outcome cases: `presets-complete` plants a cut key, a refused value,
+the default preset off a default and a fifth table on a copy of the store; `presets-derived`
+(KICK-dKeptSession-33) a key on a derived row the store leaves unassigned, a derived default's text as a
+value, a stage key one preset lacks, a literal-default row in the `literal` list and the default preset's
+`review.build` off the member its row's text names for that stage (KICK-dKeptSession-56); `presets-pairs` a broken pair in
+a preset, which the arm and `presets.py check` both red, then `policy.py check` admitting a file whose one
+revision sets a round count past its preset's ceiling, since the pair rules judge the store alone (§8
+F10); `presets-repo` a repository preset admitted and refused; and `presets-core-only` copies this kit,
+the loop kit whole and the playbook kit's `layers.toml`, its core rows stripped of the release slot,
+loads `standard` and `strict` there and reds a load refusing by key or admitting every value. WHAT THEY
+DO NOT CHECK: a core-only install's own refusal of `after-release-verifies`, which the register copy
+stands in for until that ask lands; the four loads over the shipped register, which `policy check`
+grades over the real tree; and a repository file's round count above its ceiling, which the loop kit's
+`review_bounds.py` refuses and its own fixture plants.
+
 Later units add arms to ARMS and cases to CASES.
 """
 import ast
@@ -215,12 +307,156 @@ import sys
 import tempfile
 import time
 import tomllib
+import unittest.mock
 from collections import namedtuple
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # a gate leg leaves no bytecode cache in an adopter's kit dir
 import policy  # noqa: E402  (the module beside this file)
 import budgets  # noqa: E402  (the size caps' module beside this file, TOOL-dGroundRules-9)
+import presets  # noqa: E402  (the named presets' module beside this file, KICK-dKeptSession-1)
+import atexit
+import pathlib
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
+# >>> owned_work_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# THE OWNED ROOT A PROCESS SITS IN: the nearest of `path` and its parents named `gate-work.*` and
+# holding an `owner` file, a bar's `$WORK` or a suite's own root (TOOL-dQuietDisk-9 S2).
+def resolve_owned_work(path):
+    """The owned `gate-work.*` directory at or above `path`, a pathlib.Path, or None."""
+    here = pathlib.Path(path).absolute()
+    for d in (here, *here.parents):
+        if d.name.startswith("gate-work.") and (d / "owner").is_file():
+            return d
+    return None
+# <<< owned_work_py
+
+# >>> owned_tempdir_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A PYTHON SUITE'S OWNED ROOT (TOOL-dQuietDisk-9 S2, S9). Nested in an owned root, a bar's or another
+# suite's, it takes that temp dir and makes nothing. Otherwise it sweeps each dead `py:` owner's root
+# of this repository, or of a common dir that names no directory, makes `gate-work.*` with an owner
+# line and `tmp`, points `tempfile` and the `TMPDIR`, `TEMP` and `TMP` its children read there, and
+# removes the whole root at exit. A kill leaves the root with its owner, for the next suite to sweep.
+def read_pid_alive(pid) -> bool:
+    """False only when `pid` is provably gone; any error reads as alive, so a sweep can only keep."""
+    if os.name == "nt":
+        # Never `os.kill` here: signal 0 on Windows is CTRL_C_EVENT, sent to the pid's console group.
+        try:
+            import ctypes
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.OpenProcess.restype = ctypes.c_void_p
+            handle = k32.OpenProcess(0x1000, False, int(pid))  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not handle:
+                return ctypes.get_last_error() != 87  # ERROR_INVALID_PARAMETER: no such process
+            try:
+                code = ctypes.c_ulong()
+                if not k32.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code)):
+                    return True
+                return code.value == 259  # STILL_ACTIVE
+            finally:
+                k32.CloseHandle(ctypes.c_void_p(handle))
+        except (OSError, AttributeError, ValueError):
+            return True
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except (OSError, ValueError):
+        return True
+    return True
+
+
+def scan_dead_scratch(ambient, common) -> list:
+    """Removes each `gate-work.*` directly under `ambient` whose owner names a dead `py:` pid and
+    `common`, or an absolute common dir that names no directory; an empty `common` removes nothing.
+    Returns the roots removed, and says one stderr line per root it sweeps."""
+    removed = []
+    if not common:
+        return removed
+    try:
+        names = sorted(os.listdir(ambient))
+    except OSError:
+        return removed
+    for name in names:
+        root = os.path.join(ambient, name)
+        if not name.startswith("gate-work.") or not os.path.isdir(root):
+            continue
+        try:
+            with open(os.path.join(root, "owner"), encoding="utf-8") as fh:
+                fields = fh.readline().rstrip("\r\n").split("\t")
+        except (OSError, UnicodeDecodeError):
+            continue
+        pid = fields[0][3:] if fields[0].startswith("py:") else ""
+        if len(fields) < 2 or not (pid.isascii() and pid.isdigit()):
+            continue
+        if fields[1] != common and (not os.path.isabs(fields[1]) or os.path.isdir(fields[1])):
+            continue
+        if read_pid_alive(int(pid)):
+            continue
+        print(f"owned-scratch: sweeping the scratch of a dead suite (pid {pid}): {root}", file=sys.stderr)
+        if remove_tree(root):
+            removed.append(root)
+    return removed
+
+
+def init_owned_tempdir() -> str:
+    """The temp dir this process's scratch lands in, owned and removed at exit; see the block's head."""
+    ambient = tempfile.gettempdir()
+    if resolve_owned_work(ambient) is not None:
+        tempfile.tempdir = ambient
+        return ambient
+    try:
+        got = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             check=False, stdin=subprocess.DEVNULL)
+        common = got.stdout.strip() if got.returncode == 0 else ""
+    except OSError:
+        common = ""
+    scan_dead_scratch(ambient, common)
+    root = tempfile.mkdtemp(prefix="gate-work.", dir=ambient)
+    atexit.register(remove_tree, root)
+    staged = os.path.join(root, f"owner.{os.getpid()}.tmp")
+    with open(staged, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"py:{os.getpid()}\t{common}\t{int(time.time())}\n")
+    os.replace(staged, os.path.join(root, "owner"))
+    tmp = os.path.join(root, "tmp")
+    os.mkdir(tmp)
+    tempfile.tempdir = tmp
+    for name in ("TMPDIR", "TEMP", "TMP"):
+        os.environ[name] = tmp
+    return tmp
+# <<< owned_tempdir_py
+
 
 KIT = policy.KIT
 POLICY_FILE = (".governance", "policy.toml")
@@ -325,9 +561,11 @@ def arm_on_invalid(repo, kit):
 
 MIRROR_FILE = tuple(policy.MIRROR_REL.split("/"))
 # The reader and what `validate` reads beside it: the caps module and its census (TOOL-dGroundRules-9).
-# Every kit copy that runs the reader carries all three.
+# Every kit copy that runs the reader carries all three. A mirror kit copy carries the preset store
+# and its module too: a stale read falls through to the copy's shim, whose reader refuses a file
+# naming a preset with no `presets.py` beside it (KICK-dKeptSession-49 S3).
 READER_FILES = ("policy.py", "budgets.py", budgets.CENSUS)
-MIRROR_KIT_FILES = (*READER_FILES, "policy-mirror.js", "policy-shim.sh")
+MIRROR_KIT_FILES = (*READER_FILES, "policy-mirror.js", "policy-shim.sh", "presets.py", presets.STORE)
 CODE_PATHSPECS = ("*.js", "*.mjs", "*.cjs", "*.py", "*.sh", ".githooks/*")
 MIRROR_REMEDY = "run: python <this kit>/policy.py mirror --write"
 
@@ -411,15 +649,18 @@ def read_memory_root(repo):
 
 def arm_legacy_homes(repo, kit):
     """Each report `policy.py lists --check` makes on the legacy-homes list (TOOL-dGroundRules-7): the
-    rows derived from the repository's legacy policy homes against this kit's list and the list at the
-    landed revision. A Refusal, an unreadable landed revision or house file, is the one finding. Where
-    `kit` holds no list, the arm grades nothing and says so: the list is gov's own, withheld from
-    installs by this kit's descriptor (TOOL-dGroundRules-17), and the `legacy-homes-present` case holds
-    gov's own copy present. It says the same, and grades nothing, wherever `derive_census_tree` answers
-    `adopter` or `invalid` (TOOL-dGroundRules-32 S11), a list at the installed kit's directory included: an adopter's list cannot hold gov's
-    rows, so grading one would red every adopter (TOOL-dGroundRules-25 S11). A source-mode receipt,
-    gov's own, is read as no receipt is (TOOL-dSafePassage-103). A receipt that does not read, one
-    whose `mode` is `source` with no registry beside it, or two registries, is the one finding."""
+    rows derived from the repository's legacy policy homes graded against the `legacy-homes` ledger
+    population by the baseline ledger factory, its base included (TOOL-dWitnessedBar-20 S5). A
+    Refusal, an unreadable house file or a refused registration, is the one finding. The arm grades
+    only where `check_legacy_graded` holds: the census answers `source`, gov's govkit registry
+    registers the population and its home holds the file, `memory/project/legacy-homes.txt` on gov's
+    tree, which the `legacy-homes-present` case holds registered. Everywhere else it grades nothing
+    and says so: the list is gov's own and no install holds it, and wherever `derive_census_tree`
+    answers `adopter` or `invalid` (TOOL-dGroundRules-32 S11), a list at the installed kit's directory
+    included, an adopter's list cannot hold gov's rows, so grading one would red every adopter
+    (TOOL-dGroundRules-25 S11). A source-mode receipt, gov's own, is read as no receipt is
+    (TOOL-dSafePassage-103). A receipt that does not read, one whose `mode` is `source` with no
+    registry beside it, or two registries, is the one finding."""
     try:
         graded = policy.check_legacy_graded(repo, kit)
     except policy.Refusal as exc:
@@ -427,9 +668,7 @@ def arm_legacy_homes(repo, kit):
     if not graded:
         return None, policy.LEGACY_WITHHELD, []
     try:
-        with policy.run_without_git_env():  # the base `lists --check` reads, by the one comparison
-            compare = policy.resolve_compare_base(kit)
-        reports, notes, rows, _new = policy.check_legacy_homes(repo, kit, compare)
+        reports, notes, rows, _refused = policy.check_legacy_homes(repo, kit)
     except policy.Refusal as exc:
         return 0, "the legacy homes were not graded", [(f"{exc.path}:{exc.line}", exc.why)]
     population = " · ".join([f"{len(rows)} row(s) derived from the legacy homes", *notes])
@@ -438,86 +677,347 @@ def arm_legacy_homes(repo, kit):
 
 # ---- reader coverage (TOOL-dGroundRules-8) -----------------------------------------------------
 
+# The files a call shape reads: Python and JavaScript (TOOL-aDeferredReader-3 S1).
+CALL_SUFFIXES = (".py", ".js", ".mjs", ".cjs")
 # The reader shapes, one row per consumer shape: (the files the row reads, a suffix or a directory
 # ending `/`, and its pattern). Group 2 is the key text the call passes; a new shape is one row.
 READER_SHAPES = (
     # a call whose first argument is the key as a string literal: resolve("k"), mirror.get('k'), and
     # a literal holding the other quotes inside it, resolve(f'budgets."{cap}"') (TOOL-dGroundRules-21 S27)
-    ((".py", ".js", ".mjs", ".cjs"),
+    (CALL_SUFFIXES,
      re.compile(r"[A-Za-z_$][\w$]*\([ \t]*(?:[fFrRbB]{1,2})?(['\"`])((?:(?!\1)[^\n\\])*)\1")),
     # a key joined around a name inside a quoted segment: resolve('budgets."' + name + '"'), read as
     # `budgets."{name}"` (S27)
-    ((".py", ".js", ".mjs", ".cjs"),
+    (CALL_SUFFIXES,
      re.compile(r"[A-Za-z_$][\w$]*\([ \t]*(['\"])([^'\"\n]*\.\")\1[ \t]*\+[ \t]*([A-Za-z_$][\w$.]*)[ \t]*\+[ \t]*(['\"])\"\4")),
     # the reader CLI's get: policy.py get k, "$kit/policy.py" get "k" | ...
     ((".sh", ".githooks/"),
      re.compile(r"policy\.py[\"']?[ \t]+get[ \t]+([\"']?)([^\s'\"]+?)\1(?=[ \t;)|&]|$)")),
+    # a key passed by a bound name: resolve(KEY), read(root, resolve(root, KEY)), f(rev=KEY) and
+    # require(helper).readPolicy(KEY, ...), each argument a name MODULE_CONSTANT, LOCAL_BINDING or
+    # FOR_BINDING binds in the same file. The name opens after no word character, `$` or `.`, or
+    # right after `).`. Zero-width, so an outer call never consumes an inner call's name; `args` runs
+    # to the first `(`, `)` or end of line (TOOL-dLandedOwners-2, TOOL-aDeferredReader-3 S1)
+    (CALL_SUFFIXES,
+     re.compile(r"(?:(?<![\w$.])|(?<=\)\.))(?=[A-Za-z_][\w.]*\((?P<args>[^()\n]*))")),
+    # the reader CLI's get in an argv list, its key the name of a module constant: [sys.executable,
+    # str(policy), "get", KEY], as history_store.py and template_cache.py read theirs (KICK-dKeptSession-80)
+    ((".py",),
+     re.compile(r"[\"']get[\"'][ \t]*,[ \t]*(?P<args>[A-Za-z_]\w*)")),
+    # the same argv list with the key a string literal: ["get", "orient.budget"], as runlog.py reads it
+    ((".py",),
+     re.compile(r"[\"']get[\"'][ \t]*,[ \t]*(['\"])((?:(?!\1)[^\n\\])*)\1")),
 )
+# a module constant: a column-0 line binding one name to one string literal, `KEY = "flow.adapt"` or
+# JavaScript's `const KEY = 'flow.adapt';`, an optional `#` or `//` comment after it; group 1 the
+# name, group 3 the literal's text (TOOL-dLandedOwners-2, TOOL-aDeferredReader-3 S2)
+MODULE_CONSTANT = re.compile(
+    r"^(?:const[ \t]+)?([A-Za-z_]\w*)[ \t]*=[ \t]*(['\"])((?:(?!\2)[^\n\\])*)\2[ \t]*;?[ \t]*(?:(?:#|//).*)?$", re.M)
+# a Python local: an indented line binding one name to one string literal, which may carry an `f`, `r`
+# or `b` prefix, or to the literal joined with a name, `source = "roles.effort." + slot`, an optional
+# `#` comment after it; group 1 the name, group 3 the literal's text, group 4 the joined name
+# (TOOL-aDeferredReader-3 S3)
+LOCAL_BINDING = re.compile(
+    r"^[ \t]+([A-Za-z_]\w*)[ \t]*=[ \t]*(?:[fFrRbB]{1,2})?(['\"])((?:(?!\2)[^\n\\])*)\2"
+    r"(?:[ \t]*\+[ \t]*([A-Za-z_]\w*))?[ \t]*(?:#.*)?$", re.M)
+# a Python `for name in (...):` over one line's tuple; group 1 the name, group 2 the tuple's inside,
+# whose every string literal the name binds (TOOL-aDeferredReader-3 S4)
+FOR_BINDING = re.compile(r"^[ \t]*for[ \t]+([A-Za-z_]\w*)[ \t]+in[ \t]*\(([^()\n]*)\)[ \t]*:", re.M)
 READER_SKIPPED = re.compile(r"(?:^|/)(?:[^/]*\.test\.(?:sh|js)|selftest[^/]*\.py|test_[^/]*\.py)$")
 # a `*` or `<name>` segment: a quoted segment, which may hold `.` and an interpolated name, or one
 # run of no quote, space, `.`, `(` or `)` (TOOL-dGroundRules-21 S27)
 PATTERN_SEGMENT = r"(?:\"[^\"\n]*\"|[^'\"`\s.()]+)"
+# The memory-tree modules the run-record half of `derive_landed_builds` loads beside `tree_lib`:
+# `design_lib` because `gen_build_index` imports it at module scope (TOOL-dLandedOwners-1).
+RUN_READER_MODULES = ("gen_build_index", "backlog", "row_grammar", "design_lib")
+RUN_RECORD = re.compile(r"^RUN(?:\.LANDED\.[0-9a-f]{8})?\.md$")  # a build's run record, live or rotated
+# The authored list of keys read only outside the scanned code, in this kit's directory and withheld
+# from installs by its kit.toml (TOOL-dLandedOwners-3 S1).
+UNSCANNED_LIST = "unscanned-readers.txt"
+CARRIED_KEY_NODE = "policy-key"  # the design view's node namespace for a catalogue key (TOOL-aDeferredReader-1)
 
 
-def derive_landed_owners(repo, kit=KIT):
-    """-> the catalogue owners whose build has landed: at the landed revision `policy.py get` reads,
-    the build folder `<memory root>/builds/<owner>/spec/` holds at least one spec and every spec's
-    status header carries a token in tree_lib's TERMINAL, the memory root read from that revision's
-    `.memory-tree.conf`. The landed revision's Refusal passes through. `tree_lib` is reached as the
-    recall kit reaches it, through the inlined `resolve_kit_dir` from `kit`'s own location, the
-    memory-tree kit named in this kit's `requires`, so a miss is a Refusal naming where the resolver
-    looked, never "no build landed" (TOOL-dGroundRules-21 S26). A git read that fails is a Refusal
-    naming it."""
-    rows = policy.load_catalogue(kit)
-    sha, _how = policy.derive_landed_revision(repo)
+def load_or_refuse(load, kit=KIT):
+    """`load(kit)`, a LookupError or ImportError the Refusal naming where the resolver looked
+    (TOOL-dGroundRules-21 S26, TOOL-aDeferredReader-1 S2)."""
     try:
-        tree_lib = load_tree_lib(kit)
+        return load(kit)
     except (LookupError, ImportError) as exc:
         raise policy.Refusal("kit.toml", 0, f"requires memory-tree, which does not resolve: {exc}") from None
-    owners = sorted({str(r["owner"]) for r in rows if r.get("owner")})
-    if not owners:  # an ls-tree with no pathspec would list the whole revision
-        return set()
+
+
+def load_tree_lib_or_refuse(kit=KIT):
+    """`load_tree_lib(kit)`, its miss a Refusal naming where the resolver looked (TOOL-dGroundRules-21 S26)."""
+    return load_or_refuse(load_tree_lib, kit)
+
+
+def read_spec_token(tree_lib, text):
+    """The token of the status header in `text`'s first five unfenced lines, else None: the rule
+    gen_build_index.parse_spec_head owns, so a spec's status has one reading (TOOL-aDeferredReader-1 S6).
+    The five-line bound is spelled here and there, and no gate compares the two."""
+    return next((m["token"] for m in map(tree_lib.HDR_RE.match, list(tree_lib.unfenced(text))[:5]) if m), None)
+
+
+def read_key_carriers(repo, owner, kit=KIT):
+    """-> {key: {path: token}} over the tracked spec files of the owner's spec folder, read from disk:
+    each `**Carries:** node:policy-key.<key>` binding outside a fence, read by `design_lib` with
+    `strict=False`, so a malformed line carries nothing, and each spec's status token by
+    `read_spec_token`. A tracked spec the working tree lacks carries nothing. A memory-tree kit that
+    does not resolve, or a failed `ls-files`, is a Refusal (TOOL-aDeferredReader-1 S2)."""
+    tree_lib = load_or_refuse(load_tree_lib, kit)
+    design_lib = load_or_refuse(policy.load_design_lib, kit)
+    root = read_memory_root(repo)
+    is_spec = design_lib.build_spec_file_re(root).fullmatch
+    paths = read_git_or_refuse(repo, "--literal-pathspecs", "ls-files", "-z", "--", f"{root}/builds/{owner}/spec/")
+    carriers, prefix = {}, CARRIED_KEY_NODE + "."
+    for p in (p for p in paths.split("\0") if p and is_spec(p)):
+        try:
+            text = Path(repo, p).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        token = read_spec_token(tree_lib, text)
+        for b in design_lib.parse_binding_lines(text, p, strict=False):
+            if b["kind"] == "carries" and (b["node"] or "").startswith(prefix):
+                carriers.setdefault(b["node"][len(prefix):], {})[p] = token
+    return carriers
+
+
+def load_run_readers(kit=KIT):
+    """-> (gen_build_index, backlog, row_grammar) from the memory-tree kit `resolve_kit_dir` finds from
+    `kit`. The directory must hold `<module>.py` for each of RUN_READER_MODULES before anything is
+    imported, since an import answers from `sys.modules` or from anywhere on the import path and so
+    never misses in a process that loaded them once. A missing file, or an import that fails, is the
+    Refusal `load_tree_lib`'s miss raises (TOOL-dLandedOwners-1 S4)."""
     try:
-        conf = tree_lib.read_blobs_at(repo, [(sha, ".memory-tree.conf")])[(sha, ".memory-tree.conf")]
-        root = tree_lib.parse_conf(conf or "", {"MEMORY_ROOT": "memory"})["MEMORY_ROOT"].strip("/")
+        lib = resolve_kit_dir("memory-tree", "tree_lib.py", kit)
+        absent = [m for m in RUN_READER_MODULES if not Path(lib, f"{m}.py").is_file()]
+        if absent:
+            raise LookupError(f"{Path(lib).as_posix()} holds no {absent[0]}.py")
+        if str(lib) not in sys.path:
+            sys.path.insert(0, str(lib))
+        import backlog
+        import gen_build_index
+        import row_grammar
+    except (LookupError, ImportError) as exc:
+        raise policy.Refusal("kit.toml", 0, f"requires memory-tree, which does not resolve: {exc}") from None
+    return gen_build_index, backlog, row_grammar
+
+
+def read_run_base(text):
+    """The first `base:` value of a run record's `## Run facts` section, else None."""
+    section = text.split("\n## Run facts", 1)[1].split("\n## ", 1)[0] if "\n## Run facts" in text else ""
+    m = re.search(r"^base:[ \t]*(.*?)[ \t]*$", section, flags=re.M)
+    return (m[1] or None) if m else None
+
+
+def derive_run_kind(repo, build, base, conf, families, readers):
+    """-> "spec" or "build": README rule 1 at `base`, a commit the caller has resolved, as the
+    dClosedLoop instrument's `derive_run_kind` and `unattended.sh#check_spec_run` read it. "spec" when
+    `<memory root>/builds/<build>/BACKLOG.md` holds an id-led row whose id's slug is `build` and no
+    status row disposes of that id, AND the README's `roster:units` pair holds a row whose first id no
+    spec under the build's `spec/` defines; else "build". `conf` is the memory-tree conf as parsed,
+    `families` its prefixes. `readers` is `(tree_lib, gen_build_index, backlog, row_grammar)`, the
+    modules the caller loaded from its own kit root; this function resolves no kit, so the caller's
+    root is the only one read (TOOL-dLandedOwners-4 S1). A git read that fails is a Refusal naming it
+    (TOOL-dLandedOwners-1 S3)."""
+    tree_lib, gbi, backlog, row_grammar = readers
+    m = conf["MEMORY_ROOT"].strip("/")
+    folder = f"{m}/builds/{build}"
+    try:
+        listed = tree_lib.read_git_output(repo, ("ls-tree", "-r", "--name-only", base, "--", f"{folder}/spec/"))
+        specs = [p for p in listed.decode("utf-8", "replace").split("\n") if p.endswith(".md")]
+        texts = tree_lib.read_blobs_at(repo, [(base, p) for p in (f"{folder}/README.md", f"{folder}/BACKLOG.md", *specs)])
+    except OSError as exc:
+        raise policy.Refusal(".memory-tree.conf", 0, f"the run base {base[:8]} of {build} does not read: {exc}") from None
+    try:
+        rowre, grammar = row_grammar.derive_row_re(conf), backlog.build_grammar(families)
+        id_re = gbi.build_roster_id_re(set(families))
+    except (gbi.Problem, row_grammar.Problem) as exc:
+        raise policy.Refusal(".memory-tree.conf", 0, str(exc)) from None
+    asks, disposed = [], set()
+    for ln in (texts[(base, f"{folder}/BACKLOG.md")] or "").split("\n"):
+        hit = rowre.match(ln)
+        if hit:
+            asks.append(hit[1])
+            continue
+        row = backlog.extract_row(ln, grammar)
+        if row is not None and row.cls == "status" and row.verb in tree_lib.TERMINAL:
+            disposed.add(row.target)
+    # Each open ask's slug is the id parser's, any family, under the default tree's slug class the row
+    # regex bound; an ask id the parser refuses matches no build (TOOL-dTotalRecall-45 S5).
+    parse_id_parts, homed = backlog.load_id_grammar().parse_id_parts, False
+    for a in asks:
+        if a in disposed:
+            continue
+        try:
+            homed = parse_id_parts(a, None, alt=backlog.ANY_FAMILY)[1] == build
+        except ValueError:
+            continue
+        if homed:
+            break
+    if not homed:
+        return "build"
+    roster, inside = [], False
+    for ln in (texts[(base, f"{folder}/README.md")] or "").split("\n"):
+        if ln.strip() == gbi.PLAN_OPEN:
+            inside = True
+        elif ln.strip() == gbi.PLAN_CLOSE:
+            break
+        elif inside and ln.startswith("|"):
+            ids = gbi.extract_roster_ids(ln, id_re)
+            if ids:
+                roster.append(ids[0][0])
+    hits = (tree_lib.parse_spec_h1(p, texts[(base, p)] or "", m, families) for p in specs)
+    defined = {h[1] for h in hits if h}
+    return "spec" if any(u not in defined for u in roster) else "build"
+
+
+def derive_landed_builds(repo, builds, kit=KIT):
+    """-> the members of `builds` landed at the landed revision L `policy.py get` reads, the memory root
+    and FAMILIES read from L's `.memory-tree.conf` (TOOL-dLandedOwners-1). A build has landed when
+    either half holds. (1) Its folder `<memory root>/builds/<build>/spec/` holds at least one spec and
+    every spec's status header carries a token in tree_lib's TERMINAL. (2) For a build (1) leaves
+    unlanded that holds a run record at L, `RUN.md` or a rotated `RUN.LANDED.<8 hex>.md`: one record's
+    `base:` names a commit, `derive_run_kind` answers "build" there, and a merge on L's first-parent
+    history touches the build's `RUN.md` with the `RUN.md` at that merge carrying the same base, the
+    dTrackedAtlas build-state instrument's landing. An empty `builds` answers `set()` with no git call.
+    The landed revision's Refusal passes through; `tree_lib` is reached through the inlined
+    `resolve_kit_dir` from `kit`, so a miss is a Refusal naming where the resolver looked, never "no
+    build landed" (TOOL-dGroundRules-21 S26), and half 2 refuses as `load_run_readers` does. Both loads
+    run once per call, from `kit`, and half 2 hands the four modules to every `derive_run_kind` call
+    (TOOL-dLandedOwners-4 S1). A git read that fails, or a conf declaring no FAMILIES when half 2 runs,
+    is a Refusal naming it.
+
+    It does not see a landing this clone has not fetched; it reads a merge touching RUN.md with a run's
+    base for another reason as that run's landing; it lists no record rotated outside the driver; and
+    under BACKLOG_MODE="shards" no build folder holds a BACKLOG, so every run reads build-kind."""
+    builds = sorted({str(b) for b in builds})
+    if not builds:  # an ls-tree with no pathspec would list the whole revision
+        return set()
+    sha, _how = policy.derive_landed_revision(repo)
+    tree_lib = load_tree_lib_or_refuse(kit)
+    try:
+        text = tree_lib.read_blobs_at(repo, [(sha, ".memory-tree.conf")])[(sha, ".memory-tree.conf")]
+        conf = tree_lib.parse_conf(text or "", {"MEMORY_ROOT": "memory", "FAMILIES": ""})
+        root = conf["MEMORY_ROOT"].strip("/")
         listed = tree_lib.read_git_output(repo, ("ls-tree", "-r", "--name-only", sha, "--",
-                                                 *(f"{root}/builds/{o}/spec/" for o in owners)))
+                                                 *(f"{root}/builds/{b}/spec/" for b in builds)))
         specs = [p for p in listed.decode("utf-8", "replace").split("\n") if p.endswith(".md")]
         texts = tree_lib.read_blobs_at(repo, [(sha, p) for p in specs])
+        landed = set()
+        for b in builds:
+            mine = [p for p in specs if p.startswith(f"{root}/builds/{b}/spec/")]
+            tokens = [read_spec_token(tree_lib, texts[(sha, p)] or "") for p in mine]
+            if tokens and all(t in tree_lib.TERMINAL for t in tokens):
+                landed.add(b)
+        rest = [b for b in builds if b not in landed]
+        listed = tree_lib.read_git_output(repo, ("ls-tree", "--name-only", sha, "--",
+                                                 *(f"{root}/builds/{b}/" for b in rest))) if rest else b""
+        runs = [p for p in listed.decode("utf-8", "replace").split("\n") if RUN_RECORD.match(p.rsplit("/", 1)[-1])]
+        if not runs:
+            return landed
+        gbi, backlog, row_grammar = load_run_readers(kit)
+        try:
+            families = row_grammar.derive_families(conf)
+        except row_grammar.Problem as exc:
+            raise policy.Refusal(".memory-tree.conf", 0, f"the run records at {sha[:8]} cannot be read: {exc}") from None
+        records = tree_lib.read_blobs_at(repo, [(sha, p) for p in runs])
+        bases = {}  # build -> the bases its run records carry
+        for p in runs:
+            base = read_run_base(records[(sha, p)] or "")
+            if base:
+                bases.setdefault(p.split("/")[-2], set()).add(base)
+        merges = {b: tree_lib.read_git_output(repo, ("log", "--first-parent", "--merges", "--format=%H", sha, "--",
+                                                     f"{root}/builds/{b}/RUN.md")).decode("utf-8").split()
+                  for b in bases}
+        at = tree_lib.read_blobs_at(repo, [(h, f"{root}/builds/{b}/RUN.md") for b in merges for h in merges[b]])
+        landing = {b: bases[b] & {read_run_base(at[(h, f"{root}/builds/{b}/RUN.md")] or "") for h in merges[b]}
+                   for b in merges}  # build -> each run base a landing merge's RUN.md carries
+        wanted = sorted(set().union(*landing.values()))
+        # a base that names no commit lands nothing: unchecked, its README would read empty and answer "build"
+        found = tree_lib.read_git_output(repo, ("cat-file", "--batch-check"),
+                                         "".join(f"{x}^{{commit}}\n" for x in wanted).encode("utf-8")) if wanted else b""
+        commits = {x for x, ln in zip(wanted, found.decode("utf-8", "replace").split("\n"))
+                   if ln.split(" ")[1:2] == ["commit"]}
     except OSError as exc:
         raise policy.Refusal(".memory-tree.conf", 0, f"the landed builds at {sha[:8]} do not read: {exc}") from None
-    landed = set()
-    for owner in owners:
-        mine = [p for p in specs if p.startswith(f"{root}/builds/{owner}/spec/")]
-        tokens = [next((m["token"] for m in map(tree_lib.HDR_RE.match, (texts[(sha, p)] or "").split("\n")) if m), None)
-                  for p in mine]
-        if tokens and all(t in tree_lib.TERMINAL for t in tokens):
-            landed.add(owner)
+    readers = (tree_lib, gbi, backlog, row_grammar)  # loaded once above, from `kit`
+    for b in sorted(landing):
+        if any(derive_run_kind(repo, b, x, conf, families, readers) == "build" for x in sorted(landing[b] & commits)):
+            landed.add(b)
     return landed
 
 
-def scan_reader_keys(repo, kit=KIT):
-    """-> every key text a call of READER_SHAPES passes in the tracked code of `repo`, read from disk:
-    `git ls-files` with a row's suffix or under its directory, outside the memory root and `help/`,
-    never a `*.test.sh`, `*.test.js`, `selftest*.py` or `test_*.py`, nor this module at `kit`'s path,
-    whose fixtures name keys without consuming them. A line opening `#` or `//` is a comment."""
-    own = (policy.run_git(kit, "rev-parse", "--show-prefix") or "").strip() + Path(__file__).name
+def derive_landed_owners(repo, kit=KIT):
+    """-> the catalogue owners whose build has landed: `derive_landed_builds` over the catalogue's
+    owners, its Refusals passing through (TOOL-dLandedOwners-1 S2)."""
+    rows = policy.load_catalogue(kit)
+    return derive_landed_builds(repo, {str(r["owner"]) for r in rows if r.get("owner")}, kit)
+
+
+def read_git_or_refuse(repo, *args):
+    """-> git's stdout for `args` run in `repo`, by `policy.run_git`; where that answers None, a
+    non-zero exit or an OSError, a Refusal naming the read, so reader coverage never grades a tree it
+    could not list. Empty output is valid and returned as it is (TOOL-dLandedOwners-4 S7)."""
+    out = policy.run_git(repo, *args)
+    if out is None:
+        raise policy.Refusal(Path(repo).as_posix(), 0,
+                             f"git {' '.join(args)} failed, so reader coverage cannot read the tree")
+    return out
+
+
+def derive_scanned_files(repo, kit=KIT):
+    """-> the tracked paths of `repo` the reader scan opens: `git ls-files` over CODE_PATHSPECS with a
+    READER_SHAPES row's suffix or under its directory, outside the memory root and `help/`, never a
+    `*.test.sh`, `*.test.js`, `selftest*.py` or `test_*.py`, nor this module at `kit`'s path, whose
+    fixtures name keys without consuming them. The one file selection `scan_reader_keys` reads and a
+    declared row's path is judged against (TOOL-dLandedOwners-3 S4). Both git reads go through
+    `read_git_or_refuse`, so a failed one is a Refusal (TOOL-dLandedOwners-4 S7)."""
+    own = read_git_or_refuse(kit, "rev-parse", "--show-prefix").strip() + Path(__file__).name
     skip = (read_memory_root(repo) + "/", "help/")
+    return [f for f in read_git_or_refuse(repo, "ls-files", "-z", "--", *CODE_PATHSPECS).split("\0")
+            if f and not f.startswith(skip) and f != own and not READER_SKIPPED.search(f)
+            and any(any(f.startswith(p) if p.endswith("/") else f.endswith(p) for p in files)
+                    for files, _rx in READER_SHAPES)]
+
+
+def scan_reader_keys(repo, kit=KIT):
+    """-> every key text a call of READER_SHAPES passes in the tracked code of `repo`, read from disk,
+    in each file `derive_scanned_files` selects. A line opening `#` or `//` is a comment. A row
+    naming an `args` group reads each argument that is a name, or `<keyword>=<name>`, as every text
+    a binding gives that name in the same file, never its own match (TOOL-dLandedOwners-2):
+    MODULE_CONSTANT in a CALL_SUFFIXES file, and in a `.py` file LOCAL_BINDING, a joined local
+    spelled `text{name}`, and FOR_BINDING, each literal of its tuple (TOOL-aDeferredReader-3). A
+    binding answers every call in its file, whichever function holds either."""
     spelled = set()
-    for f in (policy.run_git(repo, "ls-files", "-z", "--", *CODE_PATHSPECS) or "").split("\0"):
-        if not f or f.startswith(skip) or f == own or READER_SKIPPED.search(f):
-            continue
+    for f in derive_scanned_files(repo, kit):
         shapes = [rx for files, rx in READER_SHAPES
                   if any(f.startswith(p) if p.endswith("/") else f.endswith(p) for p in files)]
         try:
-            text = Path(repo, f).read_text(encoding="utf-8", errors="replace") if shapes else ""
+            text = Path(repo, f).read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
+        consts = {}  # name -> every text a binding gives it in this file
+        if f.endswith(CALL_SUFFIXES):
+            for m in MODULE_CONSTANT.finditer(text):
+                consts.setdefault(m[1], set()).add(m[3])
+        if f.endswith(".py"):
+            for m in LOCAL_BINDING.finditer(text):
+                consts.setdefault(m[1], set()).add(m[3] + ("{" + m[4] + "}" if m[4] else ""))
+            for m in FOR_BINDING.finditer(text):
+                consts.setdefault(m[1], set()).update(t for _q, t in re.findall(r"(['\"])((?:(?!\1)[^\n\\])*)\1", m[2]))
         for line in text.splitlines():
-            if not line.lstrip().startswith(("#", "//")):
-                # a joined key's text is its literal with the name spliced in as `{name}"`
-                spelled.update(m[2] + ("{" + m[3] + "}\"" if m.re.groups == 4 else "")
-                               for rx in shapes for m in rx.finditer(line))
+            if line.lstrip().startswith(("#", "//")):
+                continue
+            for rx in shapes:
+                for m in rx.finditer(line):
+                    if "args" in m.re.groupindex:
+                        for piece in m["args"].split(","):
+                            # a name, or `<keyword>=<name>`; group 1 the name
+                            arg = re.fullmatch(r"(?:[A-Za-z_]\w*[ \t]*=[ \t]*)?([A-Za-z_]\w*)", piece.strip())
+                            spelled.update(consts.get(arg[1], ()) if arg else ())
+                    else:  # a joined key's text is its literal with the name spliced in as `{name}"`
+                        spelled.add(m[2] + ("{" + m[3] + "}\"" if m.re.groups == 4 else ""))
     return spelled
 
 
@@ -535,21 +1035,88 @@ def check_key_read(key, spelled, names):
     return any(s not in names and rx.fullmatch(s) for s in spelled)
 
 
+def read_unscanned_readers(kit, names):
+    """-> ({key: (line, path, reason)}, [finding]) from UNSCANNED_LIST in `kit`'s directory, the
+    authored rows `<key> <path> <reason>` of a key whose consumer sits outside the code the reader
+    scan reads (TOOL-dLandedOwners-3 S2). A line opening `#` and a blank line are skipped; a row is
+    split on its first two runs of whitespace, the reason the rest of the line. An absent list is no
+    rows and no finding. A line that is not a row, a key no catalogue row of `names` names, and a key
+    on a second row are each one finding naming the line; the first row of a key is the one kept."""
+    path = Path(kit, UNSCANNED_LIST)
+    if not path.is_file():
+        return {}, []
+    rows, findings = {}, []
+    for n, line in enumerate(path.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        cells = line.split(None, 2)
+        at = f"reader coverage: {UNSCANNED_LIST}:{n}"
+        if len(cells) < 3 or not cells[2].strip():
+            findings.append(f"{at} is not a row: a row is <key> <path> <reason>")
+        elif cells[0] not in names:
+            findings.append(f"{at} names {cells[0]}, which no catalogue row names")
+        elif cells[0] in rows:
+            findings.append(f"{at} declares {cells[0]} a second time, first at line {rows[cells[0]][0]}")
+        else:
+            rows[cells[0]] = (n, cells[1], cells[2].strip())
+    return rows, findings
+
+
 def check_reader_coverage(repo, landed=None, kit=KIT):
     """-> (the count of keys graded, one finding per graded key with no reader): a key is graded when
     its catalogue owner has landed, `derive_landed_owners` unless `landed` names the set, and read
-    when `scan_reader_keys` finds a call passing it. Prints the summary line on every run, and the
-    announce line when it graded nothing. A Refusal reading the landed revision passes through."""
+    when `scan_reader_keys` finds a call passing it. A graded key with no reader that a row of
+    `read_unscanned_readers` declares is disposed instead: one line naming its path and reason, printed
+    after the summary, and no finding, where the path is a tracked file `derive_scanned_files` does
+    not select; a declared key the scan reads, at an untracked path or at a scanned file is a finding
+    (TOOL-dLandedOwners-3 S3), and so is each finding of the list's shape, graded or not. A graded,
+    unread, undeclared key that `read_key_carriers` finds carried by at least one spec of its owner,
+    every carrier's working-tree token `DEFERRED`, is disposed too, one line naming the carriers'
+    paths, and any other carrier token, or no carrier, leaves the finding (TOOL-aDeferredReader-1). Prints the
+    summary line on every run, and the announce line when it graded nothing. A Refusal reading the
+    landed revision passes through, and so does a git read of this check that fails, by
+    `read_git_or_refuse` (TOOL-dLandedOwners-4 S7)."""
     rows = policy.load_catalogue(kit)
     sha, _how = policy.derive_landed_revision(repo)
     owners = derive_landed_owners(repo, kit) if landed is None else set(landed)
     graded = [r for r in rows if r.get("owner") in owners]
     spelled = scan_reader_keys(repo, kit) if graded else set()
     names = {str(r.get("name")) for r in rows}
-    findings = [f"reader coverage: {r['name']} (owner {r['owner']}, landed at {sha[:8]}) has no reader"
-                for r in graded if not check_key_read(str(r["name"]), spelled, names)]
+    declared, findings = read_unscanned_readers(kit, names)
+    paths = sorted({declared[str(r["name"])][1] for r in graded if str(r["name"]) in declared})
+    scanned = set(derive_scanned_files(repo, kit)) if paths else set()
+    tracked = set(read_git_or_refuse(repo, "--literal-pathspecs", "ls-files", "-z", "--", *paths).split("\0")
+                  if paths else ())
+    disposed = []
+    carriers = {}  # owner -> {key: {path: token}}, read on the owner's first unread, undeclared key
+    for r in graded:
+        key, owner = str(r["name"]), r["owner"]
+        said = f"reader coverage: {key} (owner {owner}, landed at {sha[:8]})"
+        read = check_key_read(key, spelled, names)
+        if key not in declared:
+            if not read:
+                if owner not in carriers:
+                    carriers[owner] = read_key_carriers(repo, owner, kit)
+                held = carriers[owner].get(key, {})
+                if held and all(t == "DEFERRED" for t in held.values()):
+                    disposed.append(f"reader coverage: {key} (owner {owner}) has no reader, and every spec "
+                                    f"carrying it is DEFERRED: {', '.join(sorted(held))}")
+                else:
+                    findings.append(f"{said} has no reader")
+            continue
+        _n, path, reason = declared[key]
+        if read:
+            findings.append(f"{said} is declared outside the scan, and the scan reads it: drop its row")
+        elif path not in tracked:
+            findings.append(f"{said} is declared read at {path}, which is not a tracked file")
+        elif path in scanned:
+            findings.append(f"{said} is declared read at {path}, which the scan reads: give the scan its shape instead")
+        else:
+            disposed.append(f"reader coverage: {key} (owner {owner}) declared outside the scan at {path}: {reason}")
     print(f"reader coverage: graded {len(graded)} of {len(rows)} catalogue key(s); "
           f"landed owners: {', '.join(sorted(owners)) or 'none'}")
+    for line in disposed:
+        print(line)
     if not graded:
         print(f"reader coverage: graded 0, so this arm checked nothing at {sha[:8]}")
     return len(graded), findings
@@ -559,8 +1126,8 @@ def arm_reader_coverage(repo, kit):
     """`check_reader_coverage` over the repository: its population the catalogue's keys whose owner
     has landed, so before any Owner build lands it is 0, which this arm announces, never a finding
     (TOOL-dGroundRules-21 S5), and so is a landed revision that does not resolve, before any landing
-    (TOOL-dGroundRules-25 S26). A Refusal, a landed build or memory-tree kit that does not read, is the
-    one finding."""
+    (TOOL-dGroundRules-25 S26). A Refusal, a landed build, a memory-tree kit or a git read of reader
+    coverage that does not read, is the one finding."""
     rows, bad = load_rows(kit)
     if bad:
         return 0, "the catalogue did not parse", [bad]
@@ -574,6 +1141,85 @@ def arm_reader_coverage(repo, kit):
         return len(rows), "no landed owners to grade", [(f"{exc.path}:{exc.line}", exc.why)]
     return (n, f"{n} of {len(rows)} catalogue key(s) graded for a reader" + ("" if n else ", no owner build landed"),
             [tuple(f.split(": ", 1)) for f in findings])
+
+
+def arm_reader_join(repo, kit):
+    """The catalogue's reader join (KICK-dKeptSession-19 S5): `policy.check_unnamed_list` over the
+    design `policy.load_design` reads from `repo`, the one grade `policy.py lists --check` makes of
+    the `unnamed-keys` ledger population (KICK-dKeptSession-69 S6). Where the repository's conf leaves
+    every DESIGN_* key blank, as in every adopter, or `policy.check_legacy_graded` does not hold for
+    the population, the list being gov's own and never installed, it grades nothing and says so. A
+    memory-tree kit that does not resolve, or any other DesignRefusal, is the one finding where the
+    population is graded, as `arm_reader_coverage` reds a memory-tree miss, and so is a Refusal of
+    the census or the registration."""
+    rows, bad = load_rows(kit)
+    if bad:
+        return 0, "the catalogue did not parse", [bad]
+    design, miss = None, None
+    try:
+        design = policy.load_design(kit, repo)
+    except LookupError as exc:
+        miss = ("kit.toml", f"requires memory-tree, which does not resolve: {exc}")
+    except ValueError as exc:
+        if policy.check_design_blank(exc):
+            return None, str(exc), []
+        miss = (".memory-tree.conf", str(exc))
+    try:
+        if not policy.check_legacy_graded(repo, kit, policy.UNNAMED_POPULATION):
+            return None, f"{policy.UNNAMED_LIST} · {policy.LEGACY_WITHHELD}", []
+        if miss is not None:
+            return len(rows), "the design was not read", [miss]
+        findings, note = policy.check_unnamed_list(repo, kit, design)
+    except policy.Refusal as exc:
+        return 0, f"population {policy.UNNAMED_POPULATION} was not graded", [(f"{exc.path}:{exc.line}", exc.why)]
+    m = sum(1 for r in rows if r.get("name"))
+    n = m - len(policy.derive_unnamed_keys(rows, design))
+    return m, f"{n} of {m} catalogue key(s) named on their owner's row · population {policy.UNNAMED_POPULATION} · {note}", findings
+
+
+def arm_purposes(repo, kit):
+    """The policy namespaces' purposes (KICK-dKeptSession-16 S5 to S7), graded as `memory.map-purpose`'s
+    default, `review`, says: `policy.check_namespaces` over the catalogue's `[[namespace]]` rows, and
+    `policy.check_unpurposed_list`, the one grade `policy.py lists --check` makes of the
+    `unpurposed-namespaces` ledger population (KICK-dKeptSession-69 S6), so a namespace the list does
+    not carry, or carries above its compare base, reds. The namespaces with no row that the list
+    carries print as one `awaiting review` line and are no finding. Where `policy.check_legacy_graded`
+    does not hold for the population, the list being gov's own and never installed, one `not graded`
+    line prints and every unpurposed namespace prints as awaiting review with no finding; a Refusal of
+    the census or the registration is a finding. The key is read through `policy.resolve` at the
+    landed revision: any value but `review` is dTotalRecall's to arm and prints one line, graded as
+    `review`; a read the reader refuses prints one NOTE line and takes the catalogue default. The
+    population is the derived namespaces, and the arm prints its lines itself, as `arm_cap_census` does."""
+    rows, bad = load_rows(kit)
+    if bad:
+        return 0, "the catalogue did not parse", [bad]
+    purposed = policy.load_namespaces(kit)
+    namespaces = policy.derive_policy_namespaces(rows)
+    findings = policy.check_namespaces(purposed, namespaces)
+    more, note = [], f"not graded · {policy.LEGACY_WITHHELD}"
+    try:
+        if policy.check_legacy_graded(repo, kit, policy.UNPURPOSED_POPULATION):
+            more, note = policy.check_unpurposed_list(repo, kit)
+        else:
+            print(f"policy purposes: {policy.UNPURPOSED_LIST} · {note}")
+    except policy.Refusal as exc:
+        more, note = [(f"{exc.path}:{exc.line}", exc.why)], "not graded · refused"
+    unpurposed = policy.derive_unpurposed(purposed, namespaces)
+    red = {n for n, _why in more}
+    awaiting = [n for n in unpurposed if n not in red]
+    if awaiting:
+        print(f"policy purposes: {len(awaiting)} awaiting review · {', '.join(awaiting)}")
+    key = "memory.map-purpose"
+    try:
+        value = policy.resolve(key, repo).value
+        if value != "review":
+            print(f"policy purposes: {key} {value} is dTotalRecall's to arm; graded as review until it lands")
+    except (policy.Refusal, UnicodeDecodeError) as exc:
+        why = getattr(exc, "why", None) or str(exc)
+        print(f"policy purposes: NOTE - {key} did not read ({why}); graded as review, its catalogue default")
+    n = len(namespaces)
+    return n, (f"{n} namespace(s), {n - len(unpurposed)} purposed, {len(awaiting)} awaiting review"
+               f" · population {policy.UNPURPOSED_POPULATION} · {note}"), findings + more
 
 
 # ---- the size caps (TOOL-dGroundRules-9) --------------------------------------------------------
@@ -716,6 +1362,17 @@ def arm_cap_census(repo, kit):
         else:
             rel = budgets.resolve_prefix_token(cap.installed, held.get("prefix"))
             missing = f"its enforcer is not a file at {rel}, where kit {cap.kit} installs it"
+            # A KIT HOMED ELSEWHERE IS FOUND THROUGH THE RECEIPT (TOOL-dHomeGraded-1 S4). The prefix
+            # path is the default home; an adopter that installs the memory-tree kit flat under its
+            # prefix has the enforcer one directory up, and the receipt's `source` column is the only
+            # record of where it went. `resolve_kit_dir` reads that column, as the readers above do.
+            _home = cap.installed.split("/")
+            if not Path(repo, rel).is_file() and len(_home) == 3 and _home[0] == "{prefix}":
+                try:
+                    found = resolve_kit_dir(_home[1], _home[2], repo) / _home[2]
+                    rel = found.relative_to(Path(repo).absolute()).as_posix()
+                except (LookupError, ValueError):
+                    pass
         path = Path(repo, rel) if rel else None
         if path and not path.is_file():
             out.append((cap.name, missing))
@@ -749,6 +1406,89 @@ def arm_cap_census(repo, kit):
                          f"· {asked} request(s) in {len(files)} tracked code file(s) · {len(lrows)} row(s) of {lrel}"), out
 
 
+# ---- the named presets (KICK-dKeptSession-1) ----------------------------------------------------
+
+LOOP_UNRESOLVED = "not graded · the loop kit does not resolve"
+
+
+def read_selects(loop):
+    """{(key, the value as compact JSON)} of the `[[selects]]` rows of `loop.toml` in the loop kit's
+    directory `loop`; a Refusal naming the file where it does not read."""
+    path = Path(loop) / "loop.toml"
+    try:
+        rows = tomllib.loads(path.read_text(encoding="utf-8")).get("selects") or []
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+        raise policy.Refusal(path.as_posix(), 0, f"does not read: {exc}") from None
+    return {(r["key"], policy.render_json(r["value"])) for r in rows if isinstance(r, dict) and "key" in r and "value" in r}
+
+
+def check_preset_loads(store, kit, repo, loader):
+    """-> (the two halves' note, findings) for each shipped preset of `store`: its load by `loader`,
+    `presets.load_preset`'s signature, against the expansion rule run once on the `[[selects]]` pairs it
+    assigns. The by-key half reds a refusal whose key and value no `[[selects]]` row names; the
+    row-named half reds a row-named pair the rule refuses and the load admits, and names the pairs the
+    rule admits, which it cannot grade until TOOL-dDeclaredLoop-101's judgement refuses one. Where the
+    loop kit does not resolve from `kit`, both halves announce and nothing is a finding (§8 F7)."""
+    try:
+        loop = policy.resolve_kit_dir("loop", "guard.py", kit)
+    except LookupError:
+        return f"by-key half {LOOP_UNRESOLVED} · row-named half {LOOP_UNRESOLVED}", []
+    try:
+        named = read_selects(loop)
+    except policy.Refusal as exc:
+        return "the [[selects]] rows did not read", [(f"{exc.path}:{exc.line}", exc.why)]
+    findings, loads, graded, admitted = [], 0, 0, set()
+    for name in store.get("preset") or {}:
+        try:
+            load = loader(name, None, presets=store, here=kit, top=repo)
+        except policy.Refusal as exc:
+            findings.append((f"preset.{name}", f"the load did not answer: {exc.path}:{exc.line} · {exc.why}"))
+            continue
+        loads += 1
+        refused = {(k, policy.render_json(v)) for k, v, _w in load.refusals}
+        findings += [(f"preset.{name} · {k}", f"the load refuses {k} = {policy.render_toml_value(v)}, which no "
+                      f"[[selects]] row names: {why}") for k, v, why in load.refusals if (k, policy.render_json(v)) not in named]
+        pairs = [(policy.render_dotted(k), v) for k, v in load.assignment.items()
+                 if (policy.render_dotted(k), policy.render_json(v)) in named]
+        if not pairs:
+            continue
+        try:
+            rule = {i for i, _w in presets.run_expansion_verb(loop / "guard.py", pairs, repo)[0]}
+        except policy.Refusal as exc:
+            findings.append((f"preset.{name}", f"the expansion rule did not answer: {exc.why}"))
+            continue
+        for i, (k, v) in enumerate(pairs):
+            if i not in rule:
+                admitted.add(policy.render_toml_value(v).strip('"'))
+                continue
+            graded += 1
+            if (k, policy.render_json(v)) not in refused:
+                findings.append((f"preset.{name} · {k}", f"the expansion rule refuses {k} = "
+                                 f"{policy.render_toml_value(v)} and the load admits it"))
+    note = f"by-key half {loads} load(s) · row-named half {graded} refused pair(s) graded"
+    if admitted:
+        note += f" · presets-core-only · not graded · TOOL-dDeclaredLoop-2 S8 admits {', '.join(sorted(admitted))}"
+    return note, findings
+
+
+def arm_presets(repo, kit, loader=presets.load_preset):
+    """The shipped preset store beside `kit` (KICK-dKeptSession-1 S5): `presets.check_presets`' findings,
+    then the two load halves of `check_preset_loads`, the loads run in `repo`. A store that does not
+    read is the one finding; a store holding no preset is a population of 0, a finding."""
+    rows, bad = load_rows(kit)
+    if bad:
+        return 0, "the catalogue did not parse", [bad]
+    try:
+        store = presets.load_presets(kit)
+    except policy.Refusal as exc:
+        return 0, f"{presets.STORE} did not read", [(f"{exc.path}:{exc.line}", exc.why)]
+    findings = presets.check_presets(rows, store)
+    shipped = store.get("preset") if isinstance(store.get("preset"), dict) else {}
+    note, more = check_preset_loads(store, kit, repo, loader) if shipped else ("no load ran", [])
+    n = len(presets.derive_presettable(rows, presets.derive_never(store), presets.derive_literal(store)))
+    return len(shipped), f"{len(shipped)} preset(s), {n} presettable key(s) each · {note}", findings + more
+
+
 # One row per arm: its name, its function (repo, kit) -> (population, why, findings), what a
 # population of 0 means, `finding` or `announce` (TOOL-dGroundRules-21 S5), the choice the README's
 # "Each arm in an adopter" table opens its last column with, and the reason for that choice. Every row
@@ -773,9 +1513,14 @@ ARMS = [
         why="gov's own list derives rows; with no list, or in an adopter's tree, it is announced"),
     Arm("arm_reader_coverage", arm_reader_coverage, empty="announce",
         why="no owner build landed, or no landed revision, is legal"),
+    Arm("arm_reader_join", arm_reader_join, empty="announce",
+        why="every DESIGN_* key blank, as in every adopter, or the list withheld from installs, is legal"),
     Arm("arm_limits_readers", lambda repo, kit: arm_single_reader(repo, budgets.LIMITS_NAME, kit, "LIMITS_NAME"),
         empty="announce", why="a tree with no tracked code is legal"),
     Arm("arm_cap_census", arm_cap_census, empty="finding", why="the census ships in the kit, so it always has rows"),
+    Arm("arm_presets", arm_presets, empty="finding", why="the presets ship in the kit, so the store always holds them"),
+    Arm("arm_purposes", arm_purposes, empty="finding",
+        why="the catalogue ships in the kit, so its dotted keys always derive a namespace"),
 ]
 ARM = {a.name: a for a in ARMS}
 
@@ -888,6 +1633,13 @@ def seed_direction_wrong_value(repo, kit, rows):
     return name, "must be raise-loosens"
 
 
+def seed_namespace_new(repo, kit, rows):
+    """`purposes-new` (KICK-dKeptSession-16 AC1): the planted key opens the namespace `zz`, which no
+    `[[namespace]]` row purposes and the list at the compare base does not carry."""
+    write_edit(kit / policy.CATALOGUE, lambda t: t + render_planted_row(None))
+    return PLANTED.split(".", 1)[0], "declares no purpose"
+
+
 # ---- the adopter's fresh target (TOOL-dGroundRules-16) ------------------------------------------
 
 FRESH_TARGET = "adopter-fresh-target"
@@ -908,30 +1660,106 @@ def load_tree_lib(kit=KIT):
     return tree_lib
 
 
-# The run-gates kit's rule, profile_bar.py's `resolve_bash` (TOOL-dGroundRules-21 S14), inlined from
-# its canonical block (TOOL-dGroundRules-25 S28).
+# The one bash rule, the `resolve_bash_py` block inlined from its canonical (TOOL-dGroundRules-25 S28,
+# rewritten by TOOL-dWitnessedBar-26), and `resolve_bash`, this kit's `path or None` adapter over it.
 # >>> resolve_bash_py -- canonical copy: resolve_bash.py in the gov lib dir (byte-identical; gated)
-def resolve_bash(script):
-    r"""The bash that can SEE `script`, by RUNNING each candidate, or None. GOV_BASH first, then the
-    bash PATH names, then Git for Windows' two paths, each kept only when `test -f` on the script
-    exits 0 under it. On Windows PATH order commonly puts the System32 WSL launcher first, which
-    cannot open a `C:/` path, and a stub that exits 127 can sit there too (gotcha
-    subprocess-resolves-a-different-shell); being on PATH is not evidence."""
-    cands = [os.environ.get("GOV_BASH", ""), shutil.which("bash") or "",
-             "C:/Program Files/Git/bin/bash.exe", "C:/Program Files/Git/usr/bin/bash.exe", "bash"]
-    tried = []
-    for c in cands:
-        if not c or c in tried:
-            continue
-        tried.append(c)
+BASH_NAMES = ("bash.exe", "bash")
+
+
+def wrong_shell_at(path, wsl):
+    """True when `path` is a Windows checkout under WSL: `wsl` set and `path` under a single-letter
+    `/mnt/<drive>/`, WSL's mount of a Windows drive (TOOL-dWitnessedBar-27). The twin of the shell
+    block `refuse_wrong_shell`'s `wrong_shell_at` in `refuse-wrong-shell.sh` in the gov lib dir; a
+    WSL path on its own disk, and any path where no WSL marker is set, is green."""
+    p = str(path)
+    return bool(wsl) and len(p) > 6 and p.startswith("/mnt/") and "a" <= p[5] <= "z" and p[6] == "/"
+
+
+def scan_bash(script="", host=""):
+    r"""`(found, tried, refusal)`: the bash to run, found by RUNNING each candidate, never by its name.
+
+    GOV_BASH first, and when it is set nothing after it is tried; then Git's own `bin/bash.exe`, the
+    third parent of `git --exec-path`; then each PATH directory's BASH_NAMES, a System32 or
+    WindowsApps launcher reported and never run. A candidate passes when one run prints `uname -s` as
+    its first line and exits 0, `test -f` on `script` included when one is given; on a `windows` host
+    the answer must start MINGW or MSYS, so WSL's launcher, which answers `Linux` and drops `$1`, is
+    refused under any name (gotcha subprocess-resolves-a-different-shell). Past GOV_BASH every
+    candidate is run, `tried` holding one `<candidate>: <why>` for each and a repeat never twice;
+    `found` is the first that passed, or "" with `refusal` naming every `tried` line, and the bare name
+    `bash` is never returned. `host` is `windows` or `posix`, this host's when empty. No memo: an
+    adapter keeps its own, so this stays a function a truth table can call twice. On a `posix` host
+    the hosting file is judged first: WSL running it from a Windows checkout under `/mnt/` returns
+    no `found`, an empty `tried` and the wrong-shell refusal, before any candidate is tried."""
+    host = host or ("windows" if os.name == "nt" else "posix")
+    if host == "posix":
+        here = os.path.abspath(__file__)
+        wsl = bool(os.environ.get("WSL_DISTRO_NAME")) or os.path.exists("/proc/sys/fs/binfmt_misc/WSLInterop")
+        if wrong_shell_at(here, wsl):
+            return "", [], ("WSL is running " + here + " from a Windows checkout under /mnt/; "
+                            "run it with Git's bash (C:/Program Files/Git/bin/bash.exe)")
+    tried, seen = [], set()
+
+    def run_probe(cand):
         try:
-            r = subprocess.run([c, "-c", 'test -f "$1"', "_", str(script)], capture_output=True, timeout=20)
+            r = subprocess.run([cand, "-c", 'uname -s && { [ -z "$1" ] || test -f "$1"; }', "_", str(script)],
+                               stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
         except (OSError, subprocess.SubprocessError):
-            continue
-        if r.returncode == 0:
-            return c
-    return None
+            return "did not run"
+        u = r.stdout.decode("utf-8", "replace").replace("\x00", "").split("\n")[0].strip()
+        if not u:
+            return "did not run"
+        if host == "windows" and not u.startswith(("MINGW", "MSYS")):
+            return "answered " + u
+        return "runs" if r.returncode == 0 else "cannot see " + str(script)
+
+    def check_candidate(cand):
+        key = cand.lower() if host == "windows" else cand
+        if key in seen:
+            return False
+        seen.add(key)
+        low = cand.lower()
+        why = "a launcher" if "/system32/" in low or "/windowsapps/" in low else run_probe(cand)
+        tried.append(cand + ": " + why)
+        return why == "runs"
+
+    gov = os.environ.get("GOV_BASH", "")
+    if gov:
+        why = run_probe(gov)
+        tried.append(gov + ": " + why)
+        if why == "runs":
+            return gov, tried, ""
+        return "", tried, ("GOV_BASH is set to '" + gov + "' and " + why + ", so nothing after it is tried: "
+                           "an override that is set and unusable is refused, never a fall-through")
+    try:
+        r = subprocess.run(["git", "--exec-path"], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
+        ex = r.stdout.decode("utf-8", "replace").strip().replace("\\", "/") if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        ex = ""
+    found = ""
+    if not ex:
+        tried.append("git --exec-path: did not run")
+    else:
+        cand = "/".join(ex.rstrip("/").split("/")[:-3]) + "/bin/bash.exe"
+        if not os.path.isfile(cand):
+            tried.append(cand + ": absent")
+        elif check_candidate(cand):
+            found = cand
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        for name in BASH_NAMES:
+            cand = (d.rstrip("/\\") + "/" + name).replace("\\", "/")
+            if d and os.path.isfile(cand) and check_candidate(cand):
+                found = found or cand
+    if found:
+        return found, tried, ""
+    return "", tried, ("no bash runs" + (" that can see " + str(script) if script else "") + ": "
+                       + "; ".join(tried) + "; set GOV_BASH to Git's bash")
 # <<< resolve_bash_py
+
+
+def resolve_bash(script):
+    """The bash that can SEE `script`, or None: the one `resolve_bash_py` block above, run with it,
+    its refusal read as None (TOOL-dWitnessedBar-26)."""
+    return scan_bash(script)[0] or None
 
 
 def run_adopter_suite(name):
@@ -1034,6 +1862,11 @@ def build_source_snapshot(source_root):
         run("add", *(("-c", f"core.excludesFile={xf}") if xf else ()), "add", "-A", cwd=source, **env)
         tree = run("write-tree", "write-tree", **env)
         commit = run("commit-tree", "commit-tree", tree, "-p", "HEAD", "-m", "the working tree under test", **env)
+        # TOOL-dQuietDisk-8 S3: sparse, leaving out memory/builds/ but each build's README.md, which the loop
+        # gate reads for a DOD_CORE list row's build, and its red-fix records, which the red-fix join reads;
+        # set after commit-tree, so the snapshot's tree is the working tree's, every path in it
+        run("sparse", "-C", s.as_posix(), "sparse-checkout", "set", "--no-cone", "/*", "!/memory/builds/*/*",
+            "/memory/builds/*/README.md", "/memory/builds/*/build/*-red-fix-*.md")
         run("checkout", "-C", s.as_posix(), "checkout", "--quiet", "--detach", commit)
         links = [{ln.split("\t", 1)[1] for ln in run(step, "-C", repo.as_posix(), *argv).splitlines()
                   if ln.startswith("160000 ")} for step, repo, argv in
@@ -1140,12 +1973,13 @@ def remove_gate_runner(desc):
     desc.write_text(text, encoding="utf-8", newline="")
 
 
-def build_install_target(name, ids):
+def build_install_target(name, ids, answers=None):
     """A fresh target ready for the deployer (TOOL-dGroundRules-24, -26): `build_source_snapshot`'s
     clone of the tree under test, and beside it `git init` with a pinned autocrlf and a one-line README,
     over which the snapshot's deployer runs `intake` (TOOL-dGroundRules-34 S22): `ids` as `--kits`,
-    this kit's tool root's name as the `prefix` answer, and one `--answer` per key of
-    `read_deploy_answers`, so `intake` writes `.governance/deploy.toml`, the answers the closure needs
+    this kit's tool root's name as the `prefix` answer, and one `--answer` per key of `answers`,
+    `read_deploy_answers`'s where None, the one override the `intake-preset` case passes
+    (KICK-dKeptSession-4 S4), so `intake` writes `.governance/deploy.toml`, the answers the closure needs
     and its `[gate_runner]` seed, and this builder types no descriptor and no answer list; the seed is
     then stripped (`remove_gate_runner`), and the target committed once, through `run_fixture_git`.
     Prints the snapshot line, with the snapshot's file count and the seconds it took (S27). -> (target, snapshot), which `run_govkit` installs from; the caller removes
@@ -1163,7 +1997,7 @@ def build_install_target(name, ids):
     took = time.monotonic() - began
     t = Path(tempfile.mkdtemp(prefix="pol-"))
     try:
-        answers = read_deploy_answers(top)
+        answers = read_deploy_answers(top) if answers is None else answers
         snap, over = (policy.run_git(s, "rev-parse", "HEAD", "HEAD^") or "? ?").split()
         files = len((policy.run_git(s, "ls-tree", "-r", "HEAD") or "").splitlines())
         print(f"{name}: installing from snapshot {snap[:8]} of the working tree over HEAD {over[:8]} · "
@@ -1216,13 +2050,23 @@ def read_receipt_rows(t):
             if isinstance(r, dict)]
 
 
+def derive_withheld_names(kit):
+    """-> the file names `kit`'s `kit.toml` withholds from installs: each `include` of each `[[files]]`
+    rule whose `role` is `project-owned`, in rule order, a string include read as a one-name list
+    (TOOL-dLandedOwners-4 S3). A `kit.toml` that does not read raises as `open` and `tomllib` raise."""
+    rules = tomllib.loads(Path(kit, "kit.toml").read_text(encoding="utf-8")).get("files", [])
+    return [n for r in rules if r.get("role") == "project-owned"
+            for n in (r.get("include") if isinstance(r.get("include"), list) else [r.get("include")])]
+
+
 def run_fresh_target(name):
     """This kit installed by the deployer into a fresh target (TOOL-dGroundRules-24, -26): by
     `build_install_target`, then the deployer's `apply` through `run_govkit` with this kit's id and `run-gates`, and the closure
     of their `requires` read as registry ids (TOOL-dGroundRules-25 S6, S7). Every file under the
     target's tool root must be a receipt row's `path`, the deployer's `check` must print no `is in the
     receipt and not on disk` line (TOOL-dGroundRules-32 S18), the receipt's `gov_source` must be the
-    snapshot root (TOOL-dGroundRules-34 S29), and no `legacy-homes.txt` may be installed (S5). Then the installed `adopt-policy.sh`, found through
+    snapshot root (TOOL-dGroundRules-34 S29), and no withheld file, each name `derive_withheld_names`
+    reads, may be installed (S5, TOOL-dLandedOwners-4 S3). Then the installed `adopt-policy.sh`, found through
     its receipt row: `--scaffold`, exit 0 printing `mirror deferred` and writing no mirror, the
     install being staged (TOOL-dGroundRules-31); `--check` with the install staged; the install
     committed; `--scaffold` again, which renders the mirror once its inputs are committed, and the
@@ -1248,12 +2092,20 @@ def run_fresh_target(name):
         asserted += 1
         if not verdict.startswith(want):
             wrong.append(f"an Arm planted with population 0 under `{empty}` printed {verdict!r}, not {want!r}")
-    keys = sum(1 for _ in policy.scan_keys(tomllib.loads(policy.render_scaffold(policy.load_catalogue(KIT))), []))
+    # KICK-dKeptSession-4 S4: the installed file carries the `preset` key the install answered, so the
+    # count is the scaffold's under that answer; a failed read is the install's own WRONG below.
+    try:
+        preset = read_deploy_answers(derive_source_top()).get("preset")
+    except RuntimeError:
+        preset = None
+    keys = sum(1 for _ in policy.scan_keys(tomllib.loads(policy.render_scaffold(policy.load_catalogue(KIT),
+                                                                                 preset=preset)), []))
     lines = {"arm_schema": re.compile(rf"0 finding\(s\) · {keys} key\(s\) of "),
              "arm_mirror_readers": re.compile(r"0 finding\(s\) · [1-9][0-9]* tracked code file\(s\)"),
              "arm_reader_coverage": re.compile(r"not graded · "),
              "arm_legacy_homes": re.compile(r"not graded · the list is gov's own")}
     desc = tomllib.loads((KIT / "kit.toml").read_text(encoding="utf-8"))
+    withheld = derive_withheld_names(KIT)
     ids, missed = derive_requires_closure([desc["id"], "run-gates"])
     wrong += missed
     root, rows, t, s = KIT.parent, None, None, None
@@ -1281,14 +2133,14 @@ def run_fresh_target(name):
             # TOOL-dGroundRules-32 S18: a receipt row missing from disk is the deployer's own check's to say.
             _rc, said = run_govkit(s, derive_source_top(), "check", "--target", t.as_posix())
             stray += [ln.strip() for ln in said.split("\n") if "is in the receipt and not on disk" in ln]
-            stray += [f"{f} is installed, and the list is gov's own, withheld from every install (S5)"
-                      for f in held if posixpath.basename(f) == policy.LEGACY_LIST]
+            stray += [f"{f} is installed, and kit.toml withholds it from every install (S5)"
+                      for f in held if posixpath.basename(f) in withheld]
             asserted += len(held) + 2
             wrong += stray
             if not stray:
                 print(f"policy-fixture: {name} · apply --kits {','.join(ids)} exited 0 into its target · the "
                       f"{len(held)} file(s) under {root.name}/ are each a receipt row's path, and govkit check "
-                      f"finds every receipt row on disk · no {policy.LEGACY_LIST} installed")
+                      f"finds every receipt row on disk · no withheld file installed: {', '.join(withheld)}")
             adopter = next((r["path"] for r in rows if r.get("kit") == desc["id"]
                             and str(r.get("path")).endswith("/adopt-policy.sh")), None)
             regen = next((r["path"] for r in rows if r.get("kit") == "run-gates"
@@ -1407,32 +2259,109 @@ PLAN_LINE = re.compile(r"^\s*(\S+)\s+\[([^\]]*)\]\s+(\S+)")  # a `plan` row: its
 
 
 def run_legacy_withheld_install(name):
-    """`legacy-homes-withheld-install` (TOOL-dGroundRules-25 S9): the target `build_install_target`
-    makes for this kit and its `requires` closure, the deployer's `plan` over it through `run_govkit`,
-    then `apply`. The plan
-    must hold the legacy-home list as one `ORDER [project-owned]` row and as no `write` or `SIDE`
-    row, and the applied target must hold no file of that name; a refused `apply` is a WRONG carrying
-    its output (TOOL-dGroundRules-32 S16)."""
+    """`legacy-homes-withheld-install` (TOOL-dGroundRules-25 S9, re-pointed by TOOL-dWitnessedBar-20 S8):
+    the target `build_install_target` makes for this kit and its `requires` closure, the deployer's
+    `plan` over it through `run_govkit`, then `apply`. For every withheld file, each name the
+    `project-owned` rules of this kit's `kit.toml` include (`derive_withheld_names`, TOOL-dLandedOwners-4
+    S3), the plan must hold exactly one row ending `/<name>`, an `ORDER [project-owned]` row, and the
+    applied target no file of that name; the plan must also hold no row naming the legacy-home list,
+    which lives outside every kit at its ledger home. The receipt must hold this kit and `apply` exit 0,
+    each checked once. A refused `apply` is a WRONG carrying its output (TOOL-dGroundRules-32 S16), and a
+    `kit.toml` withholding nothing is one WRONG, since the case would check nothing."""
     ids, missed = derive_requires_closure([tomllib.loads((KIT / "kit.toml").read_text(encoding="utf-8"))["id"]])
+    withheld = derive_withheld_names(KIT)
     checks = [("the selection", "every id resolves in the registry", False, m) for m in missed]
+    if not withheld:
+        checks.append(("the descriptor", "kit.toml's project-owned includes", False,
+                       "kit.toml withholds nothing, so this case checks nothing"))
+        return print_checks(name, checks)
     t = s = None
     try:
         t, s = build_install_target(name, ids)
         args = ("--target", t.as_posix(), "--kits", ",".join(ids))
         rc, out = run_govkit(s, derive_source_top(), "plan", *args)
-        rows = [m.groups() for m in map(PLAN_LINE.match, out.split("\n")) if m and m[3].endswith("/" + policy.LEGACY_LIST)]
-        said = "; ".join(f"{k} [{r.strip()}] {d}" for k, r, d in rows) or "no row"
-        checks.append(("plan", f"exit 0, one ORDER [project-owned] row for {policy.LEGACY_LIST} and no write or SIDE row",
-                       rc == 0 and [(k, r.strip()) for k, r, _d in rows] == [("ORDER", "project-owned")], f"exit {rc} · {said}"))
+        for withheld_name in withheld:
+            rows = [m.groups() for m in map(PLAN_LINE.match, out.split("\n")) if m and m[3].endswith("/" + withheld_name)]
+            said = "; ".join(f"{k} [{r.strip()}] {d}" for k, r, d in rows) or "no row"
+            checks.append(("plan", f"exit 0, one ORDER [project-owned] row for {withheld_name} and no write or SIDE row",
+                           rc == 0 and [(k, r.strip()) for k, r, _d in rows] == [("ORDER", "project-owned")],
+                           f"exit {rc} · {said}"))
+        planned = [m.groups() for m in map(PLAN_LINE.match, out.split("\n")) if m]
+        rows = [g for g in planned if g[2].endswith("/" + policy.LEGACY_LIST)]
+        said = "; ".join(f"{k} [{r.strip()}] {d}" for k, r, d in rows) or "no row naming it"
+        checks.append(("plan", f"exit 0 with rows, none naming {policy.LEGACY_LIST}",
+                       rc == 0 and bool(planned) and not rows, f"exit {rc} · {len(planned)} row(s) · {said}"))
         rc, out = run_govkit(s, derive_source_top(), "apply", *args)
         # The install is read from its receipt, never from apply's exit alone: an adopter step that
         # refuses after the files land still leaves them, and an empty target would hold no list.
         installed = Path(t, RECEIPT_REL).is_file() and any(r.get("kit") == ids[0] for r in read_receipt_rows(t))
-        held = sorted(f.relative_to(t).as_posix() for f in t.rglob(policy.LEGACY_LIST))
-        checks.append(("apply", f"the receipt holds kit {ids[0]}'s rows and the target no {policy.LEGACY_LIST}",
-                       installed and not held, f"apply exit {rc} · receipt {'holds' if installed else 'LACKS'} "
-                       f"{ids[0]} · {held or 'none held'}"))
+        checks.append(("apply", f"the receipt holds kit {ids[0]}'s rows", installed,
+                       f"apply exit {rc} · receipt {'holds' if installed else 'LACKS'} {ids[0]}"))
+        for withheld_name in withheld:
+            held = sorted(f.relative_to(t).as_posix() for f in t.rglob(withheld_name))
+            checks.append(("apply", f"the target holds no {withheld_name}", not held, f"{held or 'none held'}"))
         checks.append(("apply", "exit 0 with DEPLOY_FULL's answers", rc == 0, f"exit {rc} · {out.strip().replace(chr(10), ' · ') if rc else 'ok'}"))
+    except (RuntimeError, OSError, subprocess.CalledProcessError) as exc:
+        checks.append((name, "the target", False, f"{type(exc).__name__}: {exc}"))
+    finally:
+        for d in (t, s):
+            if d is not None:
+                remove_repo(d)
+    return print_checks(name, checks)
+
+
+def run_intake_preset(name):
+    """`intake-preset` (KICK-dKeptSession-4 AC1, AC2, AC3): this kit and its `requires` closure, with
+    every `read_deploy_answers` answer but `preset`, must make `build_install_target` raise intake's
+    exit 2 naming the missing `preset` and `Refusing to invent one`. With `preset = "strict"` added, the
+    target's `.governance/deploy.toml` must carry it under `[answers]`, its `[policy]` table only the
+    deployer's two switches; then `apply` through `run_govkit`, the install committed, the line after
+    the policy file's header must be `preset = "strict"`, and the installed `policy.py get hooks.bypass
+    --rev HEAD --explain` must print `refused` on stdout and the strict preset as its source on stderr."""
+    ids, missed = derive_requires_closure([tomllib.loads((KIT / "kit.toml").read_text(encoding="utf-8"))["id"]])
+    checks = [("the selection", "every id resolves in the registry", False, m) for m in missed]
+    t = s = None
+    try:
+        answers = {k: v for k, v in read_deploy_answers(derive_source_top()).items() if k != "preset"}
+        try:
+            made = build_install_target(name, ids, answers=answers)
+            for d in made:
+                remove_repo(d)
+            checks.append(("no preset answer", "intake refuses, exit 2", False, "intake exited 0 and the target was built"))
+        except RuntimeError as exc:
+            said = str(exc)
+            checks.append(("no preset answer", "intake refuses, exit 2, naming the missing preset",
+                           "exited 2" in said and "the selected kits need answer(s) preset" in said
+                           and "Refusing to invent one" in said, said.replace("\n", " · ")))
+        t, s = build_install_target(name, ids, answers=dict(answers, preset="strict"))
+        deploy = tomllib.loads(Path(t, ".governance", "deploy.toml").read_text(encoding="utf-8"))
+        switches = sorted((deploy.get("policy") or {}).keys())
+        checks.append(("preset strict", "deploy.toml's [answers] carries preset = \"strict\", its [policy] only the two switches",
+                       (deploy.get("answers") or {}).get("preset") == "strict"
+                       and switches == ["on_baseline_red", "on_hook_block"],
+                       f"answers.preset {(deploy.get('answers') or {}).get('preset')!r} · [policy] {switches}"))
+        rc, out = run_govkit(s, derive_source_top(), "apply", "--target", t.as_posix(), "--kits", ",".join(ids))
+        checks.append(("preset strict", f"apply --kits {','.join(ids)} exits 0", rc == 0,
+                       f"exit {rc}" + (f" · {out.strip()}" if rc else "")))
+        if rc == 0:
+            run_fixture_git(t, "add", "-A")
+            run_fixture_git(t, "commit", "-q", "-m", "install the policy kit")
+            lines = Path(t, *POLICY_FILE).read_text(encoding="utf-8").split("\n")
+            first = lines[policy.SCAFFOLD_HEADER.count("\n")] if len(lines) > policy.SCAFFOLD_HEADER.count("\n") else None
+            checks.append(("preset strict", "the line after the policy file's header is preset = \"strict\"",
+                           first == 'preset = "strict"', repr(first)))
+            installed = next((r["path"] for r in read_receipt_rows(t) if r.get("kit") == ids[0]
+                              and str(r.get("path")).endswith("/policy.py")), None)
+            if installed is None:
+                checks.append(("preset strict", "the receipt has the installed policy.py", False, "no such row"))
+            else:
+                env = {k: v for k, v in os.environ.items() if k not in policy.GIT_ENV_LEAKS}
+                p = subprocess.run([sys.executable, (t / installed).as_posix(), "get", "hooks.bypass", "--rev", "HEAD",
+                                    "--explain"], cwd=t, capture_output=True, text=True, encoding="utf-8",
+                                   errors="replace", env=env)
+                checks.append(("preset strict", "get hooks.bypass --rev HEAD --explain reads refused from the preset",
+                               p.stdout.strip() == "refused" and "policy: hooks.bypass · preset · preset strict at " in p.stderr,
+                               f"exit {p.returncode} · stdout {p.stdout.strip()!r} · stderr {p.stderr.strip()!r}"))
     except (RuntimeError, OSError, subprocess.CalledProcessError) as exc:
         checks.append((name, "the target", False, f"{type(exc).__name__}: {exc}"))
     finally:
@@ -1469,6 +2398,34 @@ def run_census_default_adopter(name):
                            bool(dest) and want in said.getvalue().splitlines()
                            and "cap census: manifest-bytes ·" not in said.getvalue() and not found,
                            f"{render_said(said.getvalue(), 'line-length ·')} · {found or 'no finding'}"))
+            # TOOL-dHomeGraded-1 S4: an enforcer an adopter homes flat, one directory above its kit's
+            # default home, is found through the receipt row that records where it went; with that row
+            # gone too, the census names the default path it looked at.
+            prefix = json.loads(Path(t, RECEIPT_REL).read_text(encoding="utf-8")).get("prefix")
+            census = budgets.read_cap_census(t)
+            cap = next((c for c in census.values() if c.ships and c.installed.count("/") == 2
+                        and Path(t, budgets.resolve_prefix_token(c.installed, prefix)).is_file()), None)
+            checks.append(("the flat-home plant", "an installed census enforcer under a kit home", cap is not None,
+                           cap.name if cap else "none"))
+            if cap is not None:
+                home_rel = budgets.resolve_prefix_token(cap.installed, prefix)
+                flat_rel = posixpath.join(posixpath.dirname(posixpath.dirname(home_rel)), posixpath.basename(home_rel))
+                Path(t, home_rel).rename(Path(t, flat_rel))
+                rec = json.loads(Path(t, RECEIPT_REL).read_text(encoding="utf-8"))
+                for row in rec.get("files") or []:
+                    if row.get("path") == home_rel:
+                        row["path"] = flat_rel
+                Path(t, RECEIPT_REL).write_text(json.dumps(rec), encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    _n, _pop, found = arm_cap_census(t, KIT)
+                checks.append(("a flat-homed enforcer", f"{cap.name} found at {flat_rel} through the receipt",
+                               not any(k == cap.name for k, _w in found), f"{found or 'no finding'}"))
+                rec["files"] = [row for row in rec.get("files") or [] if row.get("path") != flat_rel]
+                Path(t, RECEIPT_REL).write_text(json.dumps(rec), encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    _n, _pop, found = arm_cap_census(t, KIT)
+                checks.append(("...with its receipt row gone", f"{cap.name} named at {home_rel}",
+                               any(k == cap.name and home_rel in w for k, w in found), f"{found or 'no finding'}"))
     except (RuntimeError, OSError, subprocess.CalledProcessError) as exc:
         checks.append((name, "the target", False, f"{type(exc).__name__}: {exc}"))
     finally:
@@ -1516,8 +2473,8 @@ def run_arms_empty_target(name):
             said = render_said(out, f"policy-check: {arm} · ")
             checks.append(("the empty target", arm, said.startswith(f"policy-check: {arm} · not graded · "), said))
         rows = policy.load_catalogue(KIT)
-        keys = sum(1 for _ in policy.scan_keys(tomllib.loads(policy.render_scaffold(rows)), []))
-        write_policy(t, policy.render_scaffold(rows))
+        keys = sum(1 for _ in policy.scan_keys(tomllib.loads(policy.render_scaffold(rows, None)), []))
+        write_policy(t, policy.render_scaffold(rows, None))
         _rc, out = run_case_argv(t, [sys.executable, str(KIT / "check_policy.py"), "--repo", t.as_posix()])
         said = render_said(out, "policy-check: arm_schema · ")
         checks.append(("the scaffolded target", f"arm_schema grades the scaffold's {keys} key(s) with no finding",
@@ -1660,18 +2617,22 @@ def run_reader_parsed(name):
 
 def run_resolution_order(name):
     """One repository per case, each read at `--rev HEAD`: a key the file sets and one it does not, an
-    absent file, a file naming `strict` without and with an override, and a copy of this kit whose
-    `budgets.enforce` row carries no default, read where the file does not set the key."""
+    absent file, a file naming `strict` without and with an override of `hooks.bypass`, its mirror, a
+    file declaring `[presets.ours]` over `strict` and naming it, and a copy of this kit carrying
+    `presets.py` and no store, whose `budgets.enforce` row carries no default, read where the file
+    does not set the key and where it names `strict` (KICK-dKeptSession-2)."""
     t = Path(tempfile.mkdtemp(prefix="pol-"))
     try:
         sets = build_reader_repo(t / "sets", '[budgets]\nenforce = "refuse"\n')
         absent = build_reader_repo(t / "absent", None)
         named = build_reader_repo(t / "named", 'preset = "strict"\n')
-        over = build_reader_repo(t / "over", 'preset = "strict"\n\n[budgets]\nenforce = "refuse"\n')
+        over = build_reader_repo(t / "over", 'preset = "strict"\n\n[hooks]\nbypass = "allowed"\n')
+        ours = build_reader_repo(t / "ours", 'preset = "ours"\n\n[presets.ours]\nextends = "strict"\n'
+                                             '"hooks.bypass" = "allowed"\n')
         other = build_reader_repo(t / "other", "[runtime]\nagents-in-flight = 3\n")
         kit = t / "kit"
         kit.mkdir()
-        for f in (*READER_FILES, policy.CATALOGUE):
+        for f in (*READER_FILES, "presets.py", policy.CATALOGUE):  # presets.py and no store, for `preset-store-absent`
             (kit / f).write_bytes((KIT / f).read_bytes().replace(b"\r\n", b"\n"))
         write_edit(kit / policy.CATALOGUE, lambda text: set_row_block(
             text, "budgets.enforce", lambda b: re.sub(r"^default = .*\n", "", b, flags=re.M)))
@@ -1683,15 +2644,128 @@ def run_resolution_order(name):
                       lambda rc, o, e: rc == 0 and o == "6\n" and " · default · not set in " in e),
             check_get("file-absent", absent, ["budgets.enforce", *get],
                       lambda rc, o, e: rc == 0 and o == "warn\n" and f" · default · {POLICY_REL} is absent at " in e),
-            check_get("preset-named", named, ["budgets.enforce", *get],
-                      lambda rc, o, e: rc == 0 and o == "warn\n" and " · default · " in e
-                      and "preset strict, not applied until dKeptSession" in e),
-            check_get("preset-overridden", over, ["budgets.enforce", *get],
-                      lambda rc, o, e: rc == 0 and o == "refuse\n" and " · file · " in e),
+            check_get("preset-named", named, ["hooks.bypass", *get],
+                      lambda rc, o, e: rc == 0 and o == "refused\n" and " · preset · preset strict at " in e),
+            check_get("preset-named", named, ["--print"], lambda rc, o, e: rc == 0 and json.loads(o)["keys"].get(
+                      "hooks.bypass") == {"reason": "preset strict at {rev}", "source": "preset", "value": "refused"},
+                      verb="mirror"),
+            check_get("preset-overridden", over, ["hooks.bypass", *get],
+                      lambda rc, o, e: rc == 0 and o == "allowed\n" and " · file · " in e),
+            check_get("preset-declared", ours, ["hooks.bypass", *get],
+                      lambda rc, o, e: rc == 0 and o == "allowed\n" and " · preset · preset ours at " in e),
+            check_get("preset-declared", ours, ["leases", *get],
+                      lambda rc, o, e: rc == 0 and o == "refuse\n" and " · preset · preset ours at " in e),
+            check_get("preset-store-absent", named, ["hooks.bypass", "--rev", "HEAD"],
+                      lambda rc, o, e: rc == 2 and not o and len(e.splitlines()) == 1
+                      and e.startswith("policy: refused · ") and presets.STORE in e, kit=kit),
             check_get("no-default", other, ["budgets.enforce", "--rev", "HEAD"],
                       lambda rc, o, e: rc == 2 and not o and "catalogue.toml" in e
                       and "the row budgets.enforce carries no default" in e, kit=kit),
         ]
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
+def run_preset_every_key(name):
+    """`preset-every-key` (KICK-dKeptSession-2 S3), DA-M10's resolution-order check per shipped preset:
+    one repository whose policy file sets only `preset = "<name>"` per preset of the shipped store,
+    beside one with no policy file, each read once through `policy.read_revision` at HEAD. Every key
+    the preset's assignment holds must read in process through `policy.resolve_read` at its preset
+    value with source `preset`; every `never` key but `preset`, which the file sets, must read what
+    the absent file reads, value and source, or the same refusal, a placeholder or `*` segment read
+    at the concrete segment `fixture`. Its third class (KICK-dKeptSession-34 S2): each row
+    `presets.derive_derived_rows` returns whose concrete key the assignment does not hold, `budgets.*`
+    read at the census's first cap as one quoted segment as `budgets.resolve_caps` spells it, must
+    raise the absent file's `DerivedDefault` refusal, type and reason, never a value or a `preset`
+    source; whether the preset assigns such a row is decided at that concrete key, never by its
+    name. Any other catalogue row whose concrete key the assignment does not hold is a WRONG naming
+    the preset and the key. One line per preset; an empty assignment, an empty `never` list, no
+    unassigned derived row or a store holding no preset is a WRONG, never a pass. WHAT IT DOES NOT
+    CHECK: a placeholder row at any concrete segment but `fixture`, a cap but the census's first, a
+    repository's declared preset, which `resolution-order`'s `preset-declared` reads, and what `get`
+    prints; `preset-derived-cap` reads a derived cap through `budgets.py`."""
+
+    def read_outcome(path, read):
+        try:
+            hit = policy.resolve_read(path, policy.read_catalogue_row(path, read["rows"]), read)
+        except policy.Refusal as exc:
+            return ("refused", type(exc).__name__, exc.path, exc.line, exc.why)
+        return (hit.source, policy.render_json(hit.value))
+
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    checks = []
+    try:
+        store = presets.load_presets(KIT)
+        rows = policy.load_catalogue(KIT)
+        held = presets.derive_never(store)
+        never = [n for n in held if n != presets.PRESET_KEY[0]]
+        paths = [tuple("fixture" if policy.check_pattern_name(s) else s for s in n.split(".")) for n in never]
+        derived = {r["name"] for r in presets.derive_derived_rows(rows, held)}
+        cap = policy.render_json(next(iter(budgets.read_cap_census(t)), "fixture"))  # one quoted segment, as resolve_caps reads it
+        concrete = {r["name"]: policy.parse_key(f"budgets.{cap}") if r["name"] == "budgets.*" else
+                    tuple("fixture" if policy.check_pattern_name(s) else s for s in r["name"].split(".")) for r in rows
+                    if r["name"] not in held}
+        absent = policy.read_revision(build_reader_repo(t / "absent", None), "HEAD")
+        shipped = store.get("preset") if isinstance(store.get("preset"), dict) else {}
+        for preset in shipped:
+            read = policy.read_revision(build_reader_repo(t / preset, f'preset = "{preset}"\n'), "HEAD")
+            assignment = presets.derive_preset_assignment(preset, store, None)
+            wrong = [f"{policy.render_dotted(p)} read {seen}" for p, want in assignment.items()
+                     if (seen := read_outcome(p, read)) != ("preset", policy.render_json(want))]
+            wrong += [f"{policy.render_dotted(p)} read {seen}, the absent file {base}" for p in paths
+                      if (seen := read_outcome(p, read)) != (base := read_outcome(p, absent))]
+            unheld = {n: p for n, p in concrete.items() if p not in assignment}
+            unassigned = [p for n, p in unheld.items() if n in derived]
+            wrong += [f"{policy.render_dotted(p)} read {seen}, the absent file {base}" for p in unassigned
+                      if (seen := read_outcome(p, read)) != (base := read_outcome(p, absent))
+                      or seen[:2] != ("refused", policy.DerivedDefault.__name__)]
+            wrong += [f"preset {preset} leaves {n} unassigned, and it is neither a never key nor a derived row"
+                      for n in unheld if n not in derived]
+            if not assignment or not paths or not unassigned:
+                wrong.append(f"a population of 0: {len(assignment)} assigned key(s), {len(paths)} never key(s), "
+                             f"{len(unassigned)} unassigned derived row(s)")
+            checks.append((preset, f"{len(assignment)} assigned key(s) from the preset, {len(paths)} never key(s) "
+                           f"as the absent file, {len(unassigned)} unassigned derived row(s) refused as the absent file",
+                           not wrong, "; ".join(wrong[:3]) or "every read as wanted"))
+        if not shipped:
+            checks.append(("store", "the shipped presets", False, f"{presets.STORE} holds no [preset.<name>] table"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
+def run_preset_derived_cap(name):
+    """`preset-derived-cap` (KICK-dKeptSession-34 S3): a derived cap read through the caps module, its
+    one reader, under a preset. Two repositories on `main`, one whose policy file is empty and one
+    whose file is `preset = "strict"`, each running this kit's own `budgets.py resolve --explain
+    <cap>` for the census's first `switch` row that is no family and whose home is not `limits:`. Each
+    must exit 0 with one `<cap>\\t<value>\\t<mode>\\t<source>` row and one `budgets: <cap> ·
+    budgets.enforce is <mode> · <reason>` line, the mode `warn` with no preset and `refuse` under
+    strict, whose `budgets.enforce` is `refuse`; the two rows must carry one value and one source, so
+    the preset writes no value over the cap's derived default. A census holding no such row is a
+    WRONG, never a pass. WHAT IT DOES NOT CHECK: any other cap, preset or pinned cap, and a cap's
+    value where the file or a home sets one."""
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    checks, seen = [], {}
+    try:
+        cap = next((c.name for c in budgets.read_cap_census(t).values() if c.cls == "switch" and not c.family
+                    and c.home.partition(":")[0] != "limits"), None)
+        if cap is None:
+            checks.append(("census", "a switch cap that is no family and has no limits: home", False,
+                           f"{budgets.CENSUS} holds none"))
+        for scenario, text, mode in ([] if cap is None else [("empty", "", "warn"), ("strict", 'preset = "strict"\n', "refuse")]):
+            repo = build_reader_repo(t / scenario, text)
+            checks.append(check_run(
+                scenario, f"budgets.py resolve --explain {cap}", [sys.executable, str(KIT / "budgets.py"), "resolve", "--explain", cap],
+                lambda rc, o, e, scenario=scenario, mode=mode: seen.setdefault(scenario, o.rstrip("\n").split("\t")) is not None
+                and rc == 0 and len(o.splitlines()) == 1 and len(seen[scenario]) == 4 and seen[scenario][0] == cap
+                and seen[scenario][2] == mode and len(e.splitlines()) == 1
+                and e.startswith(f"budgets: {cap} · budgets.enforce is {mode} · "), repo))
+        if cap is not None:
+            pair = [seen.get(s, [])[1::2] for s in ("empty", "strict")]
+            checks.append(("strict", "the empty file's value and source", pair[0] == pair[1] and len(pair[0]) == 2,
+                           f"value and source {pair[1]}, the empty file's {pair[0]}"))
     finally:
         remove_repo(t)
     return print_checks(name, checks)
@@ -1791,11 +2865,7 @@ def derive_strict_value(row, cell):
     return next((m for m in members if (m if isinstance(m, str) else policy.render_toml_value(m)) == cell), cell)
 
 
-def check_same_value(a, b):
-    """True when two policy values are one: a set-valued pair compared as a set, else type and value."""
-    if isinstance(a, list) and isinstance(b, list):
-        return {policy.render_json(m) for m in a} == {policy.render_json(m) for m in b}
-    return policy.check_member(a, [b])
+check_same_value = presets.check_same_value  # the one comparison of two policy values, the presets' module's
 
 
 def derive_strict_population(text, rows):
@@ -2021,8 +3091,9 @@ def seed_mirror_direct_reader(repo, kit, rows):
 
 
 def build_landed_repo(rows):
-    """build_repo's fixture with this kit's policy.py, policy-mirror.js and policy-shim.sh copied beside
-    its catalogue and committed with no mirror, its remote moved to a bare repository. -> (repo, kit, bare)."""
+    """build_repo's fixture with this kit's MIRROR_KIT_FILES, the reader, policy-mirror.js, policy-shim.sh
+    and the preset store with its module, copied beside its catalogue and committed with no mirror, its
+    remote moved to a bare repository. -> (repo, kit, bare)."""
     repo, kit = build_repo(rows)
     for f in MIRROR_KIT_FILES:
         (kit / f).write_bytes((KIT / f).read_bytes().replace(b"\r\n", b"\n"))
@@ -2061,7 +3132,18 @@ def run_mirror_landed(name):
     setting budgets.enforce, b merged --no-ff onto main detached, `mirror --write` over the merge, and
     `commit-tree` over the written tree with parents main and b, pushed as main: at that rewrite
     `mirror --check` is fresh, `arm_mirror_parity` finds nothing, and the helper reads the key from
-    the mirror with no `mirror stale at`. A failed git step is a WRONG naming the step."""
+    the mirror with no `mirror stale at`. `mirror-presets-stale` (KICK-dKeptSession-40): the copy given
+    this kit's store and its module, a policy file naming strict under `last-valid`, its fresh mirror
+    pushed as L, then strict's `hooks.bypass` set to `allowed` in the store alone and pushed: the helper
+    reads the mirror stale and answers `allowed`, and the copy's `mirror --print` records the store
+    under `legacy_blobs`. `mirror-pre-unit-stale` (KICK-dKeptSession-49): a policy file naming strict
+    under `last-valid` and, pushed as L, a mirror rendered at HEAD with the store's key taken out of
+    `legacy_blobs`, as a render before the store joined writes it: the helper reads it stale and
+    answers `refused` with the store unchanged, then `allowed` once strict's `hooks.bypass` is set so
+    in the store alone and pushed. `mirror-legacy-expected` (KICK-dKeptSession-62 S24): the same policy
+    file and, pushed as L, a mirror rendered at HEAD with `.agent-cap.conf`'s key taken out of
+    `legacy_blobs`: the helper reads it stale, never fresh, and answers `refused` through the reader.
+    A failed git step is a WRONG naming the step."""
     rows = policy.load_catalogue(KIT)
     repo, kit, bare = build_landed_repo(rows)
     try:
@@ -2076,15 +3158,11 @@ def run_mirror_landed(name):
             doc = json.loads(mirror.read_bytes())
             doc["keys"][AGENTS_KEY]["value"] = 8
             mirror.write_bytes((json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii"))
-            # The hooks kit's agent-cap.js beside the kit copy, its settings at 3 (TOOL-dGroundRules-10):
-            # rule 7 must read L's limit of 2, never the working-tree mirror's 8.
-            hooks = resolve_kit_dir("hooks", "agent-cap.js", KIT)
-            hook = repo / (policy.run_git(hooks, "rev-parse", "--show-prefix") or "").strip() / "agent-cap.js"
-            hook.parent.mkdir(parents=True, exist_ok=True)
-            for f in HOOK_FILES:
-                (hook.parent / f).write_bytes((hooks / f).read_bytes().replace(b"\r\n", b"\n"))
+            # The roles kit's spawn-guard.js beside the kit copy, its settings at 3 (TOOL-dGroundRules-10):
+            # rule 7 must read L's limit of 2, never the working-tree mirror's 8 (TOOL-dBoundRoles-25 moved it).
+            hook = write_hook_copies(repo)
             write_settings(repo, render_limit_env(3))
-            checks += [check_hook_call(at_l, "agent-cap.js rule 7 with settings at 3", hook, render_spawn(repo, "u3"),
+            checks += [check_hook_call(at_l, "spawn-guard.js rule 7 with settings at 3", hook, render_spawn(repo, "u3"),
                                        lambda rc, err: rc == 2 and "above runtime.agents-in-flight 2" in err),
                        check_run(at_l, what, helper, lambda rc, o, e: rc == 0 and o == "2\n")]
         elif name == "mirror-stale-last-valid":
@@ -2189,6 +3267,80 @@ def run_mirror_landed(name):
             at = run_fixture_git(repo, "rev-parse", "HEAD")[:8]
             checks.append(check_run(at_l, what + " --explain", helper + ["--explain"], lambda rc, o, e: rc == 0
                                     and o == "2\n" and f" · mirror stale at {at}; " in e))
+        elif name == "mirror-presets-stale":
+            # KICK-dKeptSession-40 S2: the preset store a recorded input. The copy carries the store and
+            # its module, MIRROR_KIT_FILES, its policy file names strict, and the mirror is fresh at L;
+            # then a landing that changes strict's hooks.bypass in the store alone.
+            write_policy(repo, 'preset = "strict"\n' + LANDED_POLICY.format(on="last-valid", n=3))
+            run_fixture_git(repo, "add", "-A")
+            run_fixture_git(repo, "commit", "-q", "-m", "the store, and a policy file naming strict")
+            Path(repo, *MIRROR_FILE).write_bytes(policy.render_mirror(repo, "HEAD"))
+            run_fixture_git(repo, "add", "--", policy.MIRROR_REL)
+            run_fixture_git(repo, "commit", "-q", "-m", "the mirror, fresh")
+            run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+            write_edit(kit / presets.STORE, lambda t: set_preset_block(t, "strict", lambda b: re.sub(
+                r'(?m)^"hooks\.bypass" = .*$', '"hooks.bypass" = "allowed"', b)))
+            run_fixture_git(repo, "add", "-A")
+            run_fixture_git(repo, "commit", "-q", "-m", "a store-only landing")
+            run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+            at = run_fixture_git(repo, "rev-parse", "HEAD")[:8]
+            bypass = ["node", str(kit / "policy-mirror.js"), "get", "hooks.bypass", "--repo", str(repo), "--explain"]
+            checks.append(check_run(at_l, "policy-mirror.js get hooks.bypass --explain", bypass, lambda rc, o, e: rc == 0
+                                    and o == "allowed\n" and f"policy: hooks.bypass · preset · mirror stale at {at}; " in e))
+            # AC3: the render the copy's own CLI prints records the store beside the two legacy inputs;
+            # the line names the recorded inputs, never the render's whole bytes.
+            inputs, recorded = {policy.LEGACY_FANOUT, policy.OVERLAY_REL, policy.derive_kit_rel(presets.STORE)}, []
+            scenario, what, ok, seen = check_run(
+                at_l, "policy.py mirror --print", [sys.executable, str(kit / "policy.py"), "mirror", "--print"],
+                lambda rc, o, e: rc == 0 and not recorded.extend(sorted(json.loads(o).get("legacy_blobs") or {}))
+                and inputs <= set(recorded), cwd=repo)
+            checks.append((scenario, what, ok, seen.split(" · stdout ")[0] + " · legacy_blobs " + ", ".join(recorded)
+                           if recorded else seen))
+        elif name == "mirror-pre-unit-stale":
+            # KICK-dKeptSession-49 S1: the reader takes the inputs it compares from its own code. A
+            # mirror rendered before the store joined its inputs records no store key, so it reads stale
+            # whether or not the store moved; a reader listing the mirror's own keys reads it fresh.
+            write_policy(repo, 'preset = "strict"\n' + LANDED_POLICY.format(on="last-valid", n=3))
+            run_fixture_git(repo, "add", "-A")
+            run_fixture_git(repo, "commit", "-q", "-m", "a policy file naming strict")
+            doc = json.loads(policy.render_mirror(repo, "HEAD"))
+            del doc["legacy_blobs"][policy.derive_kit_rel(presets.STORE)]
+            Path(repo, *MIRROR_FILE).write_bytes(
+                (json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii"))
+            run_fixture_git(repo, "add", "--", policy.MIRROR_REL)
+            run_fixture_git(repo, "commit", "-q", "-m", "a pre-unit mirror, the store's key omitted")
+            run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+            bypass = ["node", str(kit / "policy-mirror.js"), "get", "hooks.bypass", "--repo", str(repo), "--explain"]
+            for store, value in (("the store unchanged", "refused"), ("the store changed", "allowed")):
+                if value == "allowed":
+                    write_edit(kit / presets.STORE, lambda t: set_preset_block(t, "strict", lambda b: re.sub(
+                        r'(?m)^"hooks\.bypass" = .*$', '"hooks.bypass" = "allowed"', b)))
+                    run_fixture_git(repo, "add", "-A")
+                    run_fixture_git(repo, "commit", "-q", "-m", "a store-only landing")
+                    run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+                at = run_fixture_git(repo, "rev-parse", "HEAD")[:8]
+                checks.append(check_run(f"{at_l}, {store}", "policy-mirror.js get hooks.bypass --explain", bypass,
+                                        lambda rc, o, e, value=value, at=at: rc == 0 and o == f"{value}\n"
+                                        and f"policy: hooks.bypass · preset · mirror stale at {at}; " in e))
+        elif name == "mirror-legacy-expected":
+            # KICK-dKeptSession-62 S24: the repository-relative inputs are the reader's own list too. A
+            # mirror whose `legacy_blobs` lacks `.agent-cap.conf` reads stale with nothing changed since its
+            # render; a reader comparing only the keys the mirror records reads it fresh.
+            write_policy(repo, 'preset = "strict"\n' + LANDED_POLICY.format(on="last-valid", n=3))
+            run_fixture_git(repo, "add", "-A")
+            run_fixture_git(repo, "commit", "-q", "-m", "a policy file naming strict")
+            doc = json.loads(policy.render_mirror(repo, "HEAD"))
+            del doc["legacy_blobs"][policy.LEGACY_FANOUT]
+            Path(repo, *MIRROR_FILE).write_bytes(
+                (json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii"))
+            run_fixture_git(repo, "add", "--", policy.MIRROR_REL)
+            run_fixture_git(repo, "commit", "-q", "-m", "a mirror missing its .agent-cap.conf key")
+            run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+            at = run_fixture_git(repo, "rev-parse", "HEAD")[:8]
+            bypass = ["node", str(kit / "policy-mirror.js"), "get", "hooks.bypass", "--repo", str(repo), "--explain"]
+            checks.append(check_run(at_l, "policy-mirror.js get hooks.bypass --explain", bypass,
+                                    lambda rc, o, e: rc == 0 and o == "refused\n"
+                                    and f"policy: hooks.bypass · preset · mirror stale at {at}; " in e))
         elif name == "mirror-shim-exit-one":
             # TOOL-dGroundRules-21 S16: every shim outcome but exit 0 and its own refusal is a PolicyRefusal
             # naming the status, never an undefined value or another throw.
@@ -2231,7 +3383,7 @@ def run_mirror_absent_adopter(name):
     try:
         carried = t / "carried"
         build_reader_repo(carried, None)
-        write_policy(carried, policy.render_scaffold(policy.load_catalogue(KIT)))
+        write_policy(carried, policy.render_scaffold(policy.load_catalogue(KIT), None))
         (t / "bare").mkdir()
         run_fixture_git(t / "bare", "init", "-q")
         for target, repo in (("HEAD carries neither", carried), ("no commit", t / "bare")):
@@ -2258,8 +3410,8 @@ def run_mirror_landed_parity(name):
     try:
         bash = resolve_bash((kit / "policy-shim.sh").as_posix())
         if bash is None:
-            print(f"policy-fixture: {name} · WRONG: no bash can see the shim: GOV_BASH, PATH's bash and Git for "
-                  "Windows' two were each tried; set GOV_BASH")
+            print(f"policy-fixture: {name} · WRONG: no bash can see the shim: GOV_BASH, Git's own "
+                  "bin/bash.exe and each bash on PATH were each tried; set GOV_BASH")
             return 1, 1
         print(f"policy-fixture: {name} · the shim runs under {bash}")
         run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
@@ -2295,12 +3447,165 @@ def run_mirror_landed_parity(name):
     return print_checks(name, checks)
 
 
+def run_mirror_upgrade(name):
+    """`mirror-upgrade` (KICK-dKeptSession-50 S1, S2): a pre-unit mirror, the render at HEAD with the
+    store's key taken out of `legacy_blobs`, committed in `build_landed_repo`'s repository, read by
+    this kit's own adopter with `--target`, each path forward-slashed. First the skipped upgrade, as an
+    update with `GOVKIT_RERENDER=0` exported leaves the mirror unrendered: `adopt-policy.sh --check`
+    must print `arm_mirror_parity` with 1 finding naming `legacy_blobs`. Its exit is 1 whatever the
+    mirror holds, since `arm_legacy_homes` finds gov's list against the scratch tree, so the line is
+    what is read. Then the `[[regenerate]]` row's argv, `adopt-policy.sh --scaffold`, must exit 0
+    printing `kept` and `policy: mirror written`, the written mirror's `legacy_blobs` naming the
+    store, and `policy.py mirror --check` there must print `policy: mirror fresh`."""
+    repo, kit, bare = build_landed_repo(policy.load_catalogue(KIT))
+    adopter = (KIT / "adopt-policy.sh").as_posix()
+    checks = []
+    try:
+        bash = resolve_bash(adopter)
+        if bash is None:
+            return print_checks(name, [(name, "a bash that can see the adopter", False, "none: set GOV_BASH")])
+        store = policy.derive_kit_rel(presets.STORE)
+        doc = json.loads(policy.render_mirror(repo, "HEAD"))
+        del doc["legacy_blobs"][store]
+        Path(repo, *MIRROR_FILE).write_bytes(
+            (json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii"))
+        run_fixture_git(repo, "add", "--", policy.MIRROR_REL)
+        run_fixture_git(repo, "commit", "-q", "-m", "a pre-unit mirror, the store's key omitted")
+        # The arm's own line and its first finding line, never the other arms' findings over the scratch tree.
+        wants, said = ("policy-check: arm_mirror_parity · 1 finding(s) · ", "  legacy_blobs: differs from the render at HEAD"), []
+        scenario, what, ok, seen = check_run(
+            "the pre-unit mirror kept", "adopt-policy.sh --check", [bash, adopter, "--check", "--target", repo.as_posix()],
+            lambda rc, o, e: not said.extend(next((ln for ln in o.split("\n") if ln.startswith(w)), "(no line)")
+                                             for w in wants) and rc == 1 and "(no line)" not in said)
+        checks.append((scenario, what, ok, seen.split(" · stdout ")[0] + " · " + " · ".join(s.strip() for s in said)))
+        checks.append(check_run("the pre-unit mirror", "adopt-policy.sh --scaffold", [bash, adopter, "--scaffold",
+                                "--target", repo.as_posix()], lambda rc, o, e: rc == 0 and o.startswith("kept ")
+                                and any(ln.startswith("policy: mirror written") for ln in o.split("\n"))))
+        recorded = sorted(json.loads(Path(repo, *MIRROR_FILE).read_bytes()).get("legacy_blobs") or {})
+        checks.append(("the written mirror", f"legacy_blobs names {store}", store in recorded,
+                       "legacy_blobs " + (", ".join(recorded) or "(none)")))
+        checks.append(check_get("the written mirror", repo, ["--check"], lambda rc, o, e: rc == 0
+                                and o == "policy: mirror fresh\n", kit=KIT, verb="mirror"))
+    except subprocess.CalledProcessError as exc:
+        checks.append((name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
+    finally:
+        remove_repo(repo)
+        remove_repo(bare)
+    return print_checks(name, checks)
+
+
+# Each JS list is found by its DECLARATION, a line opening `const`, `let` or `var` (KICK-dKeptSession-63
+# S8), so a header comment spelling a list is neither counted nor graded; the brackets span newlines.
+MIRROR_KIT_INPUTS_RX = re.compile(r"^(?:const|let|var)\s+MIRROR_KIT_INPUTS\s*=\s*(\[[^\]]*\])", re.M)
+MIRROR_LEGACY_INPUTS_RX = re.compile(r"^(?:const|let|var)\s+MIRROR_LEGACY_INPUTS\s*=\s*(\[[^\]]*\])", re.M)
+# A name no input of the kit carries, which the comment plant's declaration adds.
+MIRROR_PLANTED_NAME = "planted-input.toml"
+
+
+def read_mirror_literal(text, const, rx):
+    """`(names, seen)`: the one `<const> = [...]` declaration `rx` takes from policy-mirror.js's
+    `text`, parsed as JSON, or `(None, <why>)` where it is absent, doubled, unparseable or no list of
+    names (KICK-dKeptSession-63 S26: each list must have exactly one declaration)."""
+    found = rx.findall(text)
+    if len(found) != 1:
+        return None, f"policy-mirror.js holds {len(found)} {const} declaration(s), not one"
+    try:
+        names = json.loads(found[0])
+    except ValueError as exc:  # a JSONDecodeError is a ValueError
+        return None, f"policy-mirror.js's {const} did not read: {type(exc).__name__}: {exc}"
+    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+        return None, f"policy-mirror.js's {const} literal is no list of names: {found[0]}"
+    return names, ""
+
+
+def check_mirror_inputs(text):
+    """`(ok, seen)` for policy-mirror.js's `text` (KICK-dKeptSession-63 S21): its two lists, each read
+    by its one declaration, held to `policy.derive_mirror_inputs()` in ONE join,
+    `{derive_kit_rel(n) for n in MIRROR_KIT_INPUTS} | set(MIRROR_LEGACY_INPUTS)`, so a legacy name is
+    never spelled by the kit's prefix. A declaration absent, doubled, unparseable or no list of names,
+    or a name `derive_kit_rel` refuses, is not ok; unequal sets name each input on one side only."""
+    kit, why_kit = read_mirror_literal(text, "MIRROR_KIT_INPUTS", MIRROR_KIT_INPUTS_RX)
+    legacy, why_legacy = read_mirror_literal(text, "MIRROR_LEGACY_INPUTS", MIRROR_LEGACY_INPUTS_RX)
+    if kit is None or legacy is None:
+        return False, "; ".join(w for w in (why_kit, why_legacy) if w)
+    try:
+        js = {policy.derive_kit_rel(n) for n in kit} | set(legacy)
+        want = set(policy.derive_mirror_inputs())
+    except policy.Refusal as exc:
+        return False, f"derive_kit_rel refused: {exc}"
+    only = [f"{r} in derive_mirror_inputs alone" for r in sorted(want - js)]
+    only += [f"{r} in the JS lists alone" for r in sorted(js - want)]
+    return not only, "; ".join(only) or f"{len(js)} input(s) on each side: {', '.join(sorted(js)) or '(none)'}"
+
+
+def derive_mirror_plants(text):
+    """`(label, planted text, what its seen must name)` per plant of `mirror-input-parity`'s own arm
+    (KICK-dKeptSession-63 AC8, AC21, AC26), each staged on `text`: a header comment spelling
+    `MIRROR_KIT_INPUTS` as the list stood while the declaration gains MIRROR_PLANTED_NAME, a second
+    `MIRROR_KIT_INPUTS` declaration, and `MIRROR_LEGACY_INPUTS` declared nowhere. A plant whose
+    declaration is absent from `text` stages nothing and is returned as `text` itself."""
+    kit = MIRROR_KIT_INPUTS_RX.search(text)
+    legacy = MIRROR_LEGACY_INPUTS_RX.search(text)
+    plants = []
+    try:
+        names = json.loads(kit[1]) if kit else None
+    except ValueError:
+        names = None
+    if isinstance(names, list):
+        grown = json.dumps([*names, MIRROR_PLANTED_NAME])
+        commented = (f"// MIRROR_KIT_INPUTS = {json.dumps(names)};\n" + text[:kit.start(1)] + grown + text[kit.end(1):])
+        plants.append(("a header comment spelling the list while the declaration holds a second name",
+                       commented, MIRROR_PLANTED_NAME))
+    else:
+        plants.append(("a header comment spelling the list while the declaration holds a second name", text,
+                       MIRROR_PLANTED_NAME))
+    plants.append(("MIRROR_KIT_INPUTS declared twice",
+                   text + (f"\n{kit[0]};\n" if kit else ""), "2 MIRROR_KIT_INPUTS declaration(s)"))
+    plants.append(("MIRROR_LEGACY_INPUTS declared nowhere",
+                   (text[:legacy.start()] + text[legacy.end():]) if legacy else text,
+                   "0 MIRROR_LEGACY_INPUTS declaration(s)"))
+    return plants
+
+
+def run_mirror_input_parity(name):
+    """`mirror-input-parity` (KICK-dKeptSession-59 S1, KICK-dKeptSession-62 S24): this kit's
+    policy-mirror.js, its `MIRROR_KIT_INPUTS` and `MIRROR_LEGACY_INPUTS` each read by its one
+    declaration (KICK-dKeptSession-63 S8, S26) and held together to `policy.derive_mirror_inputs()`
+    read live from the kit's own policy.py, by `check_mirror_inputs`' one join (S21). Beside it the
+    case's own arm: each of `derive_mirror_plants`' texts, staged on the file as read, reds naming
+    what it planted, so a reader grading a comment's literal, a second declaration or an absent one
+    is a WRONG here and never a pass."""
+    try:
+        text = (KIT / "policy-mirror.js").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return print_checks(name, [("the JS literals", "policy-mirror.js read", False,
+                                    f"policy-mirror.js did not read: {type(exc).__name__}: {exc}")])
+    ok, seen = check_mirror_inputs(text)
+    checks = [("the kit's two lists", "MIRROR_KIT_INPUTS by derive_kit_rel and MIRROR_LEGACY_INPUTS against "
+               "derive_mirror_inputs", ok, seen)]
+    for label, planted, needle in derive_mirror_plants(text):
+        pok, pseen = check_mirror_inputs(planted)
+        staged = planted != text
+        checks.append(("a planted policy-mirror.js", label, staged and not pok and needle in pseen,
+                       pseen if staged else "the plant did not stage: its declaration is absent"))
+    return print_checks(name, checks)
+
+
 # ---- the minimal guard (TOOL-dGroundRules-6) ----------------------------------------------------
 
 GUARD_FILES = ("guard.py", "guarded-paths.txt", *READER_FILES)  # the reader: the mirror shape's `mirror --print`
 GUARD_MIRROR = ("guard-mirror-render", "guard-mirror-beside-catalogue", "guard-mirror-branch-green")
 GUARD_INPUTS = ("guard-mirror-beside-conf", "guard-mirror-inputs-join")  # TOOL-dGroundRules-25 S19, S21
 GUARD_RUN = ("guard-run-live", "guard-run-terminal", "guard-run-other-branch")  # PLAY-dOrderedCharter-84
+GUARD_RUN_POLICY = ("guard-run-policy", "guard-run-policy-open", "guard-run-policy-merge",  # TOOL-dBoundRoles-95
+                    "guard-run-policy-reader")  # TOOL-dBoundRoles-96
+# TOOL-dBoundRoles-6 S2: the rendered-paths shape over the role index the list names, judged against a
+# stub renderer the guard finds where `resolve_kit_dir` probes, beside the kit copy; its exit is a file.
+GUARD_RENDER = ("guard-render-admitted", "guard-render-drift", "guard-render-unstaged", "guard-render-deleted",
+                "guard-render-no-kit", "guard-render-beside")
+RENDER_STUB = ('import pathlib, sys\nrc = int((pathlib.Path(__file__).parent / "rc").read_text())\n'
+               'print("render_agents: 0 agent type(s) and 1 index graded")\n'
+               'if rc:\n    print("render_agents: drift .claude/roles.json")\nsys.exit(rc)\n')
 DEPLOY_REL = ".governance/deploy.toml"
 DECISIONS_REL = "memory/DECISIONS.md"
 # A measured-file cap whose key carries slashes and a leading dot, and the spec folder's class row, so
@@ -2312,10 +3617,10 @@ BIG_FILE = ".claude/skills/x/SKILL.md"
 GUARD_POLICY = f'[runtime]\nagents-in-flight = 4\n\n[budgets]\n"{BIG_FILE}" = 100\n"small.md" = 50\n"memory/builds/*/spec/" = 10\n'
 BIG, SMALL, CLASS = f'"{BIG_FILE}" = 100\n', '"small.md" = 50\n', '"memory/builds/*/spec/" = 10\n'
 FLIGHT = "agents-in-flight = 4\n"
-RAISED = (POLICY_REL, lambda t: t.replace(BIG, '# RAISED 100 -> 120, 2026-10-23, TOOL-x-1, measured 118 bytes\n'
+RAISED = (POLICY_REL, lambda t: t.replace(BIG, '# RAISED 100 -> 120, 2026-10-23, TOOL-xFix-1, measured 118 bytes\n'
                                                  f'"{BIG_FILE}" = 120\n'))
 UNARGUED = (POLICY_REL, lambda t: t.replace(BIG, f'"{BIG_FILE}" = 120\n'))
-ROW = (DECISIONS_REL, lambda t: t + f"- TOOL-x-1 · {BIG_FILE} raised to 120\n")
+ROW = (DECISIONS_REL, lambda t: t + f"- TOOL-xFix-1 · {BIG_FILE} raised to 120\n")
 NO_RAISED, NO_ROW = "no RAISED", f"no {DECISIONS_REL} row"
 # case -> [(scenario, [(path, edit of its text, "" when absent)], the exit wanted, needles stdout
 # must carry, needles it must not)]; each scenario is staged alone over a fresh commit.
@@ -2365,7 +3670,7 @@ def build_guard_repo():
     for f in GUARD_FILES:
         (kit / f).write_bytes((KIT / f).read_bytes().replace(b"\r\n", b"\n"))
     for rel, text in ((BIG_FILE, "big\n"), ("small.md", "small\n"), (DEPLOY_REL, 'deployer = "fixture"\n'),
-                      (DECISIONS_REL, "# decisions\n\n- TOOL-x-0 · the first row\n"), (POLICY_REL, GUARD_POLICY)):
+                      (DECISIONS_REL, "# decisions\n\n- TOOL-xFix-0 · the first row\n"), (POLICY_REL, GUARD_POLICY)):
         Path(repo, rel).parent.mkdir(parents=True, exist_ok=True)
         Path(repo, rel).write_text(text, encoding="utf-8", newline="\n")
     run_fixture_git(repo, "add", "-A")
@@ -2501,6 +3806,42 @@ def run_guard_case(name):
                 run_fixture_git(repo, "reset", "-q", "--hard")
                 run_fixture_git(repo, "checkout", "-q", "run/t")
                 run_fixture_git(repo, "reset", "-q", "--hard", base)
+        if name in GUARD_RENDER:
+            # TOOL-dBoundRoles-6 S2: a role index committed under the list's render line, then one staged
+            # change of it per case. The renderer is a stub beside the kit copy, where the guard's
+            # `resolve_kit_dir` probes, exiting as its `rc` file says; `-no-kit` writes none.
+            import guard as mguard
+            index = mguard.RENDER_INDEX
+            write_fixture = lambda rel, text: Path(repo, rel).write_text(text, encoding="utf-8", newline="\n")  # noqa: E731
+            Path(repo, index).parent.mkdir(parents=True, exist_ok=True)
+            write_fixture(index, '{"roles": {}}\n')
+            run_fixture_git(repo, "add", "--", index)
+            run_fixture_git(repo, "commit", "-q", "-m", "a role index")
+            if name != "guard-render-no-kit":
+                stub = kit.parent / mguard.RENDERER[0]
+                stub.mkdir(parents=True, exist_ok=True)
+                (stub / mguard.RENDERER[1]).write_text(RENDER_STUB, encoding="utf-8", newline="\n")
+                (stub / "rc").write_text("1" if name == "guard-render-drift" else "0", encoding="utf-8")
+            if name == "guard-render-deleted":
+                run_fixture_git(repo, "rm", "-q", "--", index)
+            else:
+                write_fixture(index, '{"roles": {"r": {}}}\n')
+                run_fixture_git(repo, "add", "--", index)
+            if name == "guard-render-unstaged":
+                write_fixture(index, '{"roles": {"r": {"agent": true}}}\n')
+            if name == "guard-render-beside":
+                write_fixture(DEPLOY_REL, 'deployer = "planted"\n')
+                run_fixture_git(repo, "add", "--", DEPLOY_REL)
+            want, needle = {
+                "guard-render-admitted": (0, f"policy-guard: admitted · {index} · each equals its render"),
+                "guard-render-drift": (1, f"refused · {index} · render_agents.py --check exited 1: render_agents: drift {index}"),
+                "guard-render-unstaged": (1, f"refused · {index} · the staged bytes are not its working-tree bytes"),
+                "guard-render-deleted": (1, f"refused · {index} · deleted or retyped"),
+                "guard-render-no-kit": (1, f"refused · {index} · no roles kit to re-render it"),
+                "guard-render-beside": (1, f"refused · {index} · an agent's commit may change {POLICY_REL} alone"),
+            }[name]
+            checks.append(check_run(name[len("guard-render-"):], "guard.py --staged", guard,
+                                    lambda rc, o, e: rc == want and needle in o, cwd=repo))
         for scenario, edits, want, present, absent in GUARD_PLANTS.get(name, []):
             for rel, edit in edits:
                 path = Path(repo, rel)
@@ -2516,26 +3857,241 @@ def run_guard_case(name):
     return print_checks(name, checks)
 
 
+def run_guard_run_policy(name):
+    """The GUARD_RUN_POLICY cases (TOOL-dBoundRoles-95): `guard.py --staged` over build_guard_repo on the live
+    run's branch `run/t`, the tracking ref at a landed policy file that sets no `policy-file.guard`, each
+    scenario over a reset of both. `guard-run-policy` stages a change of the policy file in each shape, then
+    after a commit of the run moving the key, the catalogue's default, the cap census or a catalogue row the
+    landed file sets, and with no landed revision, exit 1 each; `guard-run-policy-open` lands each value that opens the file, exit 0, then the argued raise under
+    `owner-only`, exit 0 by its own line; `guard-run-policy-merge` concludes a conflicted merge with the
+    branch's side, exit 0, then with a third text, exit 1; `guard-run-policy-reader` (TOOL-dBoundRoles-96)
+    overwrites the kit copy's `policy.py` with a stub printing each output that is no answer, exit 1 each, then
+    reads the key under an interpreter that does not start. Each moved default, census and row is read back
+    through `policy.py get` first, so the plant is seen to move what the reader prints."""
+    repo, kit = build_guard_repo()
+    env = {**os.environ, "GOV_REMOTE": "", "GOV_DEFAULT_BRANCH": ""}
+    guard = [sys.executable, str(kit / "guard.py"), "--staged"]
+    tracking, run_rel = f"refs/remotes/{FIXTURE_REMOTE}/main", "memory/builds/tRun/RUN.md"
+    driver_rel = "vendor/gov/run/unattended.sh"
+    opened = '\n[policy-file]\nguard = "{}"\n'
+    admitted = f"policy-guard: admitted · {POLICY_REL} · the run-branch of {run_rel}, phase BUILDING"
+    leaves = f"leaves {POLICY_REL} to the owner, who commits it from a terminal"
+    held = f"policy-guard: no run admits it · {run_rel}, phase BUILDING, names this branch, and policy-file.guard "
+    # A landed file `validate` passes: GUARD_POLICY's cap names no census row, so it reads by its last valid one.
+    valid, unset = f"[runtime]\n{FLIGHT}", f"(not set in {POLICY_REL} at "
+    closed = [f"refused · {POLICY_REL} · ", f"{held}= owner-only {leaves}", "committed from a terminal."]
+    checks = []
+
+    def write_record(branch):
+        Path(repo, run_rel).parent.mkdir(parents=True, exist_ok=True)
+        Path(repo, run_rel).write_text(f"## Run facts\nphase: BUILDING\nrun-branch: {branch}\n", encoding="utf-8", newline="\n")
+        run_fixture_git(repo, "add", "--", run_rel)
+        run_fixture_git(repo, "commit", "-q", "-m", f"the run-state record names {branch}")
+
+    def write_landed(text):
+        run_fixture_git(repo, "checkout", "-q", "--detach", tracking)
+        write_policy(repo, text)
+        run_fixture_git(repo, "commit", "-q", "-am", "a landed policy file")
+        run_fixture_git(repo, "update-ref", tracking, "HEAD")
+        run_fixture_git(repo, "checkout", "-q", "run/t")
+
+    def write_staged(text=GUARD_POLICY.replace(FLIGHT, "agents-in-flight = 6\n")):
+        write_policy(repo, text)
+        run_fixture_git(repo, "add", "--", POLICY_REL)
+
+    def write_commit(text=None):
+        if text is not None:
+            write_policy(repo, text)
+        run_fixture_git(repo, "commit", "-q", "-am", "the run's own commit")
+
+    def write_moved_default():
+        write_edit(kit / policy.CATALOGUE, lambda t: t.replace('"agents-within-mandate"]\ndefault = "owner-only"',
+                                                               '"agents-within-mandate"]\ndefault = "agents-within-mandate"'))
+        write_commit()
+
+    def add_get(scenario, value, source=None):
+        args = ["policy-file.guard", *(["--json"] if source else [])]
+        checks.append(check_get(f"{scenario}, the reader", repo, args, lambda rc, o, e: rc == 0 and (
+            (json.loads(o)["value"], json.loads(o)["source"]) == (value, source) if source else o == f"{value}\n"),
+            env=env, kit=kit))
+
+    def add_judged(scenario, want, needles):
+        checks.append(check_run(scenario, "guard.py --staged", guard, lambda rc, o, e: rc == want
+                                and all(n in o for n in needles), cwd=repo, env=env))
+
+    def run_reset():
+        run_fixture_git(repo, "reset", "-q", "--hard", base)
+        run_fixture_git(repo, "clean", "-qfd", "--", POLICY_FILE[0])
+        run_fixture_git(repo, "update-ref", tracking, landed)
+
+    try:
+        run_fixture_git(repo, "checkout", "-q", "-b", "run/t")
+        write_landed(valid)
+        landed = run_fixture_git(repo, "rev-parse", tracking)
+        Path(repo, driver_rel).parent.mkdir(parents=True, exist_ok=True)
+        Path(repo, driver_rel).write_text('PHASES_TERMINAL="LANDED ABORTED"\n', encoding="utf-8", newline="\n")
+        run_fixture_git(repo, "add", "--", driver_rel)
+        write_record("refs/heads/run/t")
+        base = run_fixture_git(repo, "rev-parse", "HEAD")
+        if name == "guard-run-policy":
+            write_staged()
+            add_judged("the policy file alone", 1, [*closed, unset])
+            run_reset()
+            write_record("run/t")
+            write_staged()
+            add_judged("run-branch with no refs/heads/", 1, closed)
+            run_reset()
+            write_staged()
+            Path(repo, DEPLOY_REL).write_text('deployer = "planted"\n', encoding="utf-8", newline="\n")
+            run_fixture_git(repo, "add", "--", DEPLOY_REL)
+            add_judged("beside the answers", 1, [*closed, f"refused · {DEPLOY_REL} · ", f"apart from {POLICY_REL}"])
+            run_reset()
+            run_fixture_git(repo, "rm", "-q", "--", POLICY_REL)
+            add_judged("deleted", 1, closed)
+            run_reset()
+            blob = run_fixture_git(repo, "rev-parse", f"HEAD:{POLICY_REL}")
+            run_fixture_git(repo, "update-index", "--cacheinfo", f"120000,{blob},{POLICY_REL}")
+            add_judged("retyped", 1, closed)
+            run_reset()
+            run_fixture_git(repo, "mv", POLICY_REL, f"{POLICY_FILE[0]}/moved.toml")
+            add_judged("renamed away", 1, closed)
+            run_reset()
+            run_fixture_git(repo, "rm", "-q", "--", POLICY_REL)
+            write_commit()
+            write_staged()
+            add_judged("added", 1, [*closed, "added, not a cap raised"])
+            for value in ("agents-with-reason", "agents-within-mandate"):
+                run_reset()
+                write_staged(valid + opened.format(value))
+                add_judged(f"{value} in the same commit", 1, closed)
+                run_reset()
+                write_commit(valid + opened.format(value))
+                write_staged(valid.replace("= 4", "= 6") + opened.format(value))
+                add_judged(f"{value} after a commit of the run", 1, closed)
+            run_reset()
+            write_moved_default()
+            add_get("the default moved", "agents-within-mandate")
+            write_staged()
+            add_judged("the default moved", 1, [*closed, unset])
+            run_reset()
+            write_landed(valid + opened.format("nobody"))
+            write_moved_default()
+            add_get("the default moved, the landed file invalid", "agents-within-mandate")
+            write_staged()
+            add_judged("the default moved, the landed file invalid", 1, [*closed, "is invalid"])
+            # TOOL-dBoundRoles-96: a landed owner-only over an older opened revision, made invalid by the run's own
+            # edit of a file that decides validity, so the reader falls back to the opened one.
+            cap = next(c.name for c in budgets.read_cap_census(repo).values() if not c.family)
+            for what, newest, rel, edit, why in (
+                    ("the census moved", f"\n[budgets]\n{json.dumps(cap)} = 100\n", budgets.CENSUS,
+                     lambda t: "[[cap]]\n".join(r for r in t.split("[[cap]]\n") if f'name = "{cap}"\n' not in r),
+                     "names no row of the cap census"),
+                    ("the catalogue row moved", "\n[review]\nmax-rounds = 4\n", policy.CATALOGUE,
+                     lambda t: t.replace('name = "review.max-rounds"\n', 'name = "review.max-planted"\n'), "is invalid")):
+                run_reset()
+                write_landed(valid + opened.format("agents-within-mandate"))
+                write_landed(valid + opened.format("owner-only") + newest)
+                add_get(f"before {what}", "owner-only", "file")
+                write_edit(kit / rel, edit)
+                write_commit()
+                add_get(what, "agents-within-mandate", "last-valid")
+                write_staged()
+                add_judged(what, 1, [*closed, "is invalid", why])
+            run_reset()
+            run_fixture_git(repo, "update-ref", "-d", tracking)
+            write_staged()
+            add_judged("no landed revision", 1, [f"refused · {POLICY_REL} · ", f"{held}does not read, so it {leaves}", tracking])
+        if name == "guard-run-policy-open":
+            for value in ("agents-with-reason", "agents-within-mandate"):
+                write_landed(valid + opened.format(value))
+                write_staged()
+                add_judged(value, 0, [admitted])
+                run_reset()
+            for rel, edit in (RAISED, ROW):
+                write_edit(Path(repo, rel), edit)
+                run_fixture_git(repo, "add", "--", rel)
+            add_judged("the argued raise", 0, [f'policy-guard: admitted · budgets."{BIG_FILE}" 100 -> 120'])
+        if name == "guard-run-policy-merge":
+            run_fixture_git(repo, "checkout", "-q", "-b", "side")
+            write_commit(GUARD_POLICY.replace(SMALL, '"small.md" = 60\n'))
+            run_fixture_git(repo, "checkout", "-q", "run/t")
+            write_commit(GUARD_POLICY.replace(SMALL, '"small.md" = 55\n'))
+            try:
+                run_fixture_git(repo, "merge", "-q", "side")
+            except subprocess.CalledProcessError:
+                pass  # the conflict is the point; MERGE_HEAD says whether it happened
+            merging = bool((policy.run_git(repo, "rev-parse", "-q", "--verify", "MERGE_HEAD") or "").strip())
+            checks.append(("merge", "a conflicted merge of side is in progress", merging,
+                           "MERGE_HEAD " + ("resolves" if merging else "does not resolve")))
+            run_fixture_git(repo, "checkout", "--theirs", "--", POLICY_REL)
+            run_fixture_git(repo, "add", "--", POLICY_REL)
+            add_judged("merge, the branch's side", 0, [])
+            write_staged(GUARD_POLICY.replace(SMALL, '"small.md" = 70\n'))
+            add_judged("merge, a third text", 1, closed)
+        if name == "guard-run-policy-reader":
+            answer = {"value": "agents-within-mandate", "source": "file", "reason": "planted"}
+            for said in ("no json", "[]", "{}", *(json.dumps({**answer, **wrong}) for wrong in (
+                    {"value": [answer["value"]]}, {"source": 1}, {"reason": 1}))):
+                (kit / "policy.py").write_text(f"print({said!r})\n", encoding="utf-8", newline="\n")
+                write_staged()
+                add_judged(f"the reader prints {said}", 1, [f"refused · {POLICY_REL} · ",
+                                                            f"{held}does not read, so it {leaves}"])
+                run_reset()
+            spec = importlib.util.spec_from_file_location("planted_guard", kit / "guard.py")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            try:
+                with unittest.mock.patch.object(sys, "executable", str(kit / "no-such-python")):
+                    answered = module.read_guard_value("policy-file.guard")
+            except OSError as exc:
+                answered = exc, "uncaught"
+            checks.append(("the reader does not start", "read_guard_value", answered[0] is None
+                           and answered[1].startswith("policy.py did not start: "), repr(answered)))
+    finally:
+        remove_repo(repo)
+    return print_checks(name, checks)
+
+
 # ---- the legacy policy homes (TOOL-dGroundRules-7) ----------------------------------------------
 
-LEGACY_CONF = 'REVIEW_ROUNDS="3"\nKEPT_KEY="1"\n'
-LEGACY_GATE = "#!/usr/bin/env sh\n# The fixture's gate file.\n#   GOV_PYTHON=<launcher>  a documented key\nINHERITED_RED=land\n"
+LEGACY_CONF = 'GATE_BOUND="3"\nKEPT_KEY="1"\n'
+LEGACY_GATE = "#!/usr/bin/env sh\n# The fixture's gate file.\n#   GOV_PYTHON=<launcher>  a documented key\nINHERITED_RED_MAX_AGE=10\n"
 LEGACY_HOUSE = '[effort]\ndefault = "medium"\n\n[gates]\n'
 LEGACY_REPORT = "  legacy homes: "
-LEGACY_CASES = ("today", "planted-row", "growth", "shrink", "retrofit", "unmarked", "absent-homes", "withheld")
+LEGACY_CASES = ("today", "planted-row", "growth", "widened", "shrink", "retrofit", "unmarked", "absent-homes",
+                "withheld", "drain-merge")
+LEGACY_WIDEN = "widened:TOOL-bPlanted-1"  # the `widened` case's disposition, the widen route's row
+TREE_KIT = "memory-tree"  # the sibling kit the legacy-homes fixture copies the factory from and into
+LEGACY_FACTORY = ("legacy_ledger.py", "coverage_join.py", "backlog.py")  # the memory-tree copy and its two imports
 
 
-def build_legacy_repo(t, gate, house):
+def build_legacy_repo(t, gate, house, also=()):
     """A repository at `t`/r holding a copy of this kit's policy.py, catalogue and summary list at the
-    kit's own path, a `.unattended.conf`, the gate file's text `gate` (none where None) and, where
-    `house`, a house file where the copy resolves HOUSE_HOME; committed on main and pushed to one bare
-    remote, then the copy's `lists --write` seeding the legacy list over a header-only one, committed
-    and pushed, so the landed list is that seed. -> the kit copy."""
+    kit's own path; gov's own govkit registry under the copy's tool root, found as
+    `derive_registry_tree` finds it from gov's top, so the copy's census answers `source` and its
+    `legacy-homes` registration is gov's, never retyped; the memory-tree kit's LEGACY_FACTORY files,
+    from the kit `resolve_kit_dir` finds, in the `memory-tree` directory the copy's probe reads; an
+    empty `memory/project/`; a `.unattended.conf`, the gate file's text `gate` (none where None) and,
+    where `house`, a house file where the copy resolves HOUSE_HOME. Committed on main and pushed to one
+    bare remote, then the copy's `legacy_ledger.py seed --population legacy-homes` runs the
+    registration's seed argv against the kit copy and writes the list, committed and pushed, so the
+    landed list is that seed (TOOL-dWitnessedBar-20 §4 "The fixture"); each population `also` names,
+    gov's registration again, is seeded alike in that commit (KICK-dKeptSession-69 S6). -> the kit copy."""
     repo = t / "r"
     kit = repo / (policy.run_git(KIT, "rev-parse", "--show-prefix") or "").strip()  # derived, never spelled
     kit.mkdir(parents=True)
     for f in (*READER_FILES, policy.CATALOGUE, policy.LIST):
         (kit / f).write_bytes((KIT / f).read_bytes().replace(b"\r\n", b"\n"))
+    top = derive_source_top()
+    _tree, troot = policy.derive_registry_tree(top)
+    if troot is None:
+        raise RuntimeError(f"no {policy.REGISTRY_REL} in gov's tree, so the fixture has no registration to copy")
+    lib = resolve_kit_dir(TREE_KIT, LEGACY_FACTORY[0], KIT)
+    copies = {kit.parent / policy.REGISTRY_REL: Path(top, troot, policy.REGISTRY_REL)}
+    copies.update({kit.parent / TREE_KIT / f: lib / f for f in LEGACY_FACTORY})
+    for dest, src in copies.items():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(src.read_bytes().replace(b"\r\n", b"\n"))
     homes = {repo / ".unattended.conf": LEGACY_CONF}
     if gate is not None:
         homes[Path(repo, policy.GATE_FILE)] = gate
@@ -2544,18 +4100,34 @@ def build_legacy_repo(t, gate, house):
     for path, text in homes.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
+    (repo / "memory" / "project").mkdir(parents=True)
     run_fixture_git(t, "init", "-q", "--bare", "b.git")
     run_fixture_git(repo, "init", "-q")
     run_fixture_git(repo, "symbolic-ref", "HEAD", "refs/heads/main")
     run_fixture_git(repo, "remote", "add", FIXTURE_REMOTE, (t / "b.git").as_posix())
     for msg in ("the legacy homes", "the legacy list, seeded"):
-        if msg.endswith("seeded"):  # `lists --write` updates a list and never creates one (TOOL-dGroundRules-17)
-            (kit / policy.LEGACY_LIST).write_text(policy.LEGACY_HEADER, encoding="utf-8", newline="\n")
-            run_legacy_lists(kit, "--write")
+        for population in (policy.LEGACY_POPULATION, *also) if msg.endswith("seeded") else ():
+            # `lists --write` never creates a list: the factory's seed does
+            rc, out = run_case_argv(repo, [sys.executable, str(kit.parent / TREE_KIT / LEGACY_FACTORY[0]),
+                                           "seed", "--population", population])
+            if rc != 0 or not out.startswith(f"armed {population} "):
+                raise RuntimeError(f"the seed exited {rc}: {out.strip()}")
         run_fixture_git(repo, "add", "-A")
         run_fixture_git(repo, "commit", "-q", "-m", msg)
         run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
     return kit
+
+
+def derive_legacy_home(repo):
+    """The `legacy-homes` registration's home in the fixture repository `repo`, read from its own copy
+    of the registry, so this module spells no path for the list -> the absolute path."""
+    _ll, reg = policy.read_legacy_registration(repo)
+    return Path(repo, reg.home)
+
+
+def render_legacy_row(conf, key, sha, disposition="seeded"):
+    """One ledger row of the list: the key's fields, the count 1, the sha and the disposition, TAB-separated."""
+    return "\t".join((conf, key, "1", sha, disposition)) + "\n"
 
 
 def run_legacy_lists(kit, verb):
@@ -2576,55 +4148,108 @@ def check_legacy_lists(case, kit, verb, want_rc, want_reports, label=None):
             seen + ("" if ok else f" · output {out.strip()!r}")), out
 
 
+def check_legacy_drain_merge(kit, repo, listed):
+    """`drain-merge` (TOOL-dWitnessedBar-20 S8, AC9): the row-keyed driver gov wires, `merge-rows.py`,
+    configured as `merge.rows.driver` with the list's `merge=rows` attribute in the repository's own
+    attributes file; branch `x` drains the gate key INHERITED_RED_MAX_AGE and branch `y` the conf key
+    GATE_BOUND, two adjacent rows of the list, each by `lists --write`; `y` merged into `x` must exit 0
+    with no conflict marker and both rows gone, every other row as seeded, and `lists --check` green
+    after it. -> [checks]."""
+    case = "drain-merge"
+    mt = resolve_kit_dir("memory-tree", "merge-rows.py", KIT)
+    run_fixture_git(repo, "config", "merge.rows.driver",
+                    f'"{Path(sys.executable).as_posix()}" "{(mt / "merge-rows.py").as_posix()}" %O %A %B %P')
+    rel = listed.relative_to(repo).as_posix()
+    Path(repo, ".git", "info").mkdir(parents=True, exist_ok=True)
+    Path(repo, ".git", "info", "attributes").write_text(f"{rel} merge=rows\n", encoding="utf-8", newline="\n")
+    before = listed.read_text(encoding="utf-8").split("\n")
+    for branch, path, line in (("x", Path(repo, policy.GATE_FILE), "INHERITED_RED_MAX_AGE=10\n"),
+                               ("y", repo / ".unattended.conf", 'GATE_BOUND="3"\n')):
+        run_fixture_git(repo, "checkout", "-q", "-b", branch, "main")
+        write_edit(path, lambda s, line=line: s.replace(line, ""))
+        run_legacy_lists(kit, "--write")
+        run_fixture_git(repo, "commit", "-q", "-am", f"{branch} drains a key and its row")
+    run_fixture_git(repo, "checkout", "-q", "x")
+    try:
+        run_fixture_git(repo, "merge", "-q", "--no-edit", "y")
+        said = "merged"
+    except subprocess.CalledProcessError as exc:
+        said = f"merge exited {exc.returncode}: {(exc.stdout or '').strip()} {(exc.stderr or '').strip()}".strip()
+    after = listed.read_text(encoding="utf-8")
+    drained = {f"{policy.GATE_FILE}\tINHERITED_RED_MAX_AGE\t", ".unattended.conf\tGATE_BOUND\t"}
+    want = "\n".join(ln for ln in before if not any(ln.startswith(d) for d in drained))
+    ok = said == "merged" and "<<<<<<<" not in after and after == want
+    checks = [(f"case {case}: {'green' if ok else 'red'}", "two drains merged by the row driver", ok,
+               f"{said} · {'both rows gone, every other row as seeded' if after == want else 'the list ' + repr(after)}")]
+    checks.append(check_legacy_lists(case, kit, "--check", 0, [], label=f"case {case}, after the merge: green")[0])
+    return checks
+
+
 def run_legacy_homes(name):
     """The legacy-homes list over a planted repository per case, each judged by the copy's `lists`
-    verbs: `today` green unplanted; `planted-row` a typed row appended, red with the typed-row report
-    alone; `growth` a conf key added and its row typed into the list, red with the new-home report
-    alone, and `lists --write` exiting 1 with the list unchanged; `shrink` a conf key removed, red
-    with the stale-list report alone, then green after `lists --write` with the row gone; `retrofit`
-    a cutoff and a pin added, green with no row for either; `unmarked` a gate key GATE_ENV_MARKS
-    lacks in the landed list, red with the no-mark report; `absent-homes` no gate file and no house
-    file, green with one announce line for each; `withheld` the list deleted, the install shape,
-    green with the not-graded line and no report (TOOL-dGroundRules-76)."""
+    verbs: `today` green unplanted; `planted-row` a row typed for a key no home holds, red naming it as
+    an unmeasured row no scan finds and as a row the base lacks; `growth` a conf key added and its row
+    typed `seeded`, red with the new-home report alone, and `lists --write` exiting 1 with the list
+    unchanged; `widened` the same row typed `widened:<record>`, the widen route's row, green; `shrink` a
+    conf key removed, red with the unmeasured-row report alone, then green after `lists --write` with
+    that row gone and every other line byte-equal; `retrofit` a cutoff and a pin added, green with no
+    row for either; `unmarked` a gate key GATE_ENV_MARKS lacks in the landed list, red with the no-mark
+    report, and `lists --marks legacy-homes` printing it `unmarked`; `absent-homes` no gate file and no
+    house file, green with one announce line for each; `withheld` the list deleted at its home, the
+    shape of every tree but gov's, green with the not-graded line and no report (TOOL-dGroundRules-76);
+    `drain-merge` two branches draining adjacent rows, merged by the row driver
+    (`check_legacy_drain_merge`)."""
     checks = []
     for case in LEGACY_CASES:
         t = Path(tempfile.mkdtemp(prefix="pol-"))
         try:
             gate = None if case == "absent-homes" else LEGACY_GATE + ("GATE_PLANTED=1\n" if case == "unmarked" else "")
             kit = build_legacy_repo(t, gate, case != "absent-homes")
-            conf, listed = t / "r" / ".unattended.conf", kit / policy.LEGACY_LIST
+            repo = t / "r"
+            conf, listed = repo / ".unattended.conf", derive_legacy_home(repo)
+            sha = run_fixture_git(repo, "rev-parse", "HEAD")
             if case == "planted-row":
-                write_edit(listed, lambda s: s + ".unattended.conf PLANTED_KEY owner-policy\n")
-                checks.append(check_legacy_lists(case, kit, "--check", 1, ["typed row .unattended.conf PLANTED_KEY owner-policy"])[0])
-            elif case == "growth":
+                write_edit(listed, lambda s: s + render_legacy_row(".unattended.conf", "PLANTED_KEY", sha))
+                checks.append(check_legacy_lists(case, kit, "--check", 1, [
+                    "unmeasured row .unattended.conf PLANTED_KEY: no scan of the legacy homes finds it, re-run lists --write",
+                    "gained .unattended.conf PLANTED_KEY: a row the list at the base lacks"])[0])
+            elif case in ("growth", "widened"):
                 write_edit(conf, lambda s: s + 'PLANTED_NEW="1"\n')
-                write_edit(listed, lambda s: s + ".unattended.conf PLANTED_NEW owner-policy\n")
-                held = listed.read_bytes()
+                disposition = "seeded" if case == "growth" else LEGACY_WIDEN
+                write_edit(listed, lambda s: s + render_legacy_row(".unattended.conf", "PLANTED_NEW", sha, disposition))
                 new = [f".unattended.conf PLANTED_NEW is a new legacy home and the list is shrink-only; carry it as a key "
-                       f"in {policy.derive_catalogue_rel()} instead"]
-                checks.append(check_legacy_lists(case, kit, "--check", 1, new)[0])
-                check = check_legacy_lists(case, kit, "--write", 1, new, label=f"case {case}: lists --write")[0]
-                same = listed.read_bytes() == held
-                checks.append(check[:2] + (check[2] and same, check[3] + f" · the list {'unchanged' if same else 'CHANGED'}"))
+                       f"in {policy.derive_catalogue_rel()} instead"] if case == "growth" else []
+                checks.append(check_legacy_lists(case, kit, "--check", 1 if new else 0, new)[0])
+                if case == "growth":
+                    held = listed.read_bytes()
+                    check = check_legacy_lists(case, kit, "--write", 1, new, label=f"case {case}: lists --write")[0]
+                    same = listed.read_bytes() == held
+                    checks.append(check[:2] + (check[2] and same, check[3] + f" · the list {'unchanged' if same else 'CHANGED'}"))
             elif case == "shrink":
                 write_edit(conf, lambda s: s.replace('KEPT_KEY="1"\n', ""))
                 checks.append(check_legacy_lists(case, kit, "--check", 1, [
-                    "stale list at .unattended.conf KEPT_KEY owner-policy, re-run lists --write"])[0])
+                    "unmeasured row .unattended.conf KEPT_KEY: no scan of the legacy homes finds it, re-run lists --write"])[0])
+                before = listed.read_bytes().split(b"\n")
                 checks.append(check_legacy_lists(case, kit, "--write", 0, [], label=f"case {case}: lists --write")[0])
-                gone = " KEPT_KEY " not in listed.read_text(encoding="utf-8")
+                after = listed.read_bytes().split(b"\n")
+                kept = [ln for ln in before if not ln.startswith(b".unattended.conf\tKEPT_KEY\t")]
+                exact = after == kept and len(before) == len(after) + 1
                 check = check_legacy_lists(case, kit, "--check", 0, [], label=f"case {case}, after lists --write: green")[0]
-                checks.append(check[:2] + (check[2] and gone, check[3] + f" · the row {'gone' if gone else 'STILL LISTED'}"))
+                checks.append(check[:2] + (check[2] and exact, check[3] + (
+                    " · the row gone, every other line byte-equal" if exact else f" · the list {b'|'.join(after)!r}")))
             elif case == "retrofit":
                 write_edit(conf, lambda s: s + 'PLANTED_CUTOFF="2026-11-01"\nPLANTED_PIN="3"\n')
                 checks.append(check_legacy_lists(case, kit, "--check", 0, [])[0])
                 check = check_legacy_lists(case, kit, "--write", 0, [], label=f"case {case}: lists --write")[0]
-                rows = [r for r in policy.parse_list(listed.read_text(encoding="utf-8")) if " PLANTED_" in r]
+                rows = [r for r in listed.read_text(encoding="utf-8").split("\n") if "\tPLANTED_" in r]
                 checks.append(check[:2] + (check[2] and not rows, check[3] + f" · {len(rows)} PLANTED_ row(s) listed"))
             elif case == "withheld":
-                listed.unlink()  # the install shape: kit.toml withholds the list (TOOL-dGroundRules-17)
+                listed.unlink()  # the shape of every tree but gov's, whose home holds the list
                 check, out = check_legacy_lists(case, kit, "--check", 0, [])
                 told = f"policy lists: {policy.LEGACY_LIST} · not graded · {policy.LEGACY_WITHHELD}" in out.split("\n")
                 checks.append(check[:2] + (check[2] and told, check[3] + f" · {'announced not graded' if told else 'NO not-graded line'}"))
+            elif case == "drain-merge":
+                checks += check_legacy_drain_merge(kit, repo, listed)
             else:
                 check, out = check_legacy_lists(case, kit, "--check", 1 if case == "unmarked" else 0,
                                                 [f"GATE_PLANTED in {policy.GATE_FILE} has no mark in GATE_ENV_MARKS"]
@@ -2634,9 +4259,15 @@ def run_legacy_homes(name):
                             if sum(ln.startswith(f"legacy homes: no {h} ") for ln in out.split("\n")) == 1]
                     check = check[:2] + (check[2] and len(told) == 2, check[3] + f" · announced: {', '.join(told) or 'none'}")
                 checks.append(check)
-        except subprocess.CalledProcessError as exc:
-            checks.append((f"case {case}: not built", "the fixture's git", False,
-                           f"git exited {exc.returncode}: {(exc.stderr or '').strip() or '(no stderr)'}"))
+                if case == "unmarked":
+                    rc, out = run_case_argv(kit, [sys.executable, str(kit / "policy.py"), "lists", "--marks",
+                                                  policy.LEGACY_POPULATION])
+                    row = f"{policy.GATE_FILE}\tGATE_PLANTED\tunmarked"
+                    checks.append((f"case {case}: lists --marks", f"exit 0 and the row {row!r}",
+                                   rc == 0 and row in out.split("\n"), f"exit {rc} · {out.strip()!r}"))
+        except (subprocess.CalledProcessError, RuntimeError, OSError, policy.Refusal) as exc:
+            checks.append((f"case {case}: not built", "the fixture", False,
+                           f"{type(exc).__name__}: {(getattr(exc, 'stderr', '') or '').strip() or exc}"))
         finally:
             remove_repo(t)
     return print_checks(name, checks)
@@ -2665,31 +4296,45 @@ def run_legacy_main_dropped(name):
         check, out = check_legacy_lists("main-dropped", kit, "--check", 0, [], label="the branch after main dropped KEPT_KEY")
         grew = "is a new legacy home" in out
         checks.append(check[:2] + (check[2] and not grew, check[3] + f" · {'a NEW LEGACY HOME reported' if grew else 'no new legacy home'}"))
-    except subprocess.CalledProcessError as exc:
-        checks.append((name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
+    except (subprocess.CalledProcessError, RuntimeError, OSError) as exc:
+        checks.append((name, "the fixture", False, f"{type(exc).__name__}: {(getattr(exc, 'stderr', '') or '').strip() or exc}"))
     finally:
         remove_repo(t)
     return print_checks(name, checks)
 
 
 def run_legacy_present(name):
-    """`legacy-homes-present` (TOOL-dGroundRules-17): this kit's own directory holds the legacy list,
-    and its `kit.toml` withholds the list from installs by a `project-owned` rule naming it. Where the
-    list is absent `arm_legacy_homes` announces itself not graded, so on gov's tree this case is what
-    reds a list deleted there; the leg running it is gov's alone."""
-    held = (KIT / policy.LEGACY_LIST).is_file()
+    """`legacy-homes-present` (TOOL-dGroundRules-17, re-pointed by TOOL-dWitnessedBar-20 S8): gov's own
+    govkit registry, found as `derive_registry_tree` finds it, holds one `[[ledger]]` table whose
+    `population` is `legacy-homes` and whose `home` is a file, and this kit's directory holds no
+    `legacy-homes.txt`. Where the list is absent `arm_legacy_homes` announces itself not graded, so on
+    gov's tree this case is what reds a list deleted or unregistered there; the leg running it is gov's
+    alone. It reads that registry with tomllib, never `read_registrations`, so the guard trace sees no
+    read of the descriptors it does not guard. Its `kit.toml` withholds UNSCANNED_LIST from installs by a
+    `project-owned` rule naming it, keyed on the reader's constant (TOOL-dLandedOwners-4 S3)."""
+    top = derive_source_top()
     try:
-        rules = tomllib.loads((KIT / "kit.toml").read_text(encoding="utf-8")).get("files", [])
-        seen = "no such rule"
+        _tree, troot = policy.derive_registry_tree(top)
+        tables = [] if troot is None else tomllib.loads(
+            Path(top, troot, policy.REGISTRY_REL).read_text(encoding="utf-8")).get("ledger", [])
+        named = [r for r in tables if isinstance(r, dict) and r.get("population") == policy.LEGACY_POPULATION]
+        seen = f"{len(named)} [[ledger]] table(s) name {policy.LEGACY_POPULATION}"
+    except (OSError, tomllib.TOMLDecodeError, policy.Refusal) as exc:
+        named, seen = [], f"the registry does not read: {exc}"
+    home = named[0].get("home") if len(named) == 1 else None
+    held = isinstance(home, str) and Path(top, home).is_file()
+    stray = (KIT / policy.LEGACY_LIST).exists()
+    try:
+        withheld, wseen = derive_withheld_names(KIT), "no such rule"
     except (OSError, tomllib.TOMLDecodeError) as exc:
-        rules, seen = [], f"kit.toml does not read: {exc}"
-    withheld = any(r.get("role") == "project-owned" and policy.LEGACY_LIST in
-                   (r.get("include") if isinstance(r.get("include"), list) else [r.get("include")]) for r in rules)
+        withheld, wseen = [], f"kit.toml does not read: {exc}"
     return print_checks(name, [
-        ("the list", f"{policy.LEGACY_LIST} in this kit's directory", held,
-         f"{'present' if held else 'absent'} in {KIT.as_posix()}"),
-        ("the descriptor", f"a project-owned kit.toml rule naming {policy.LEGACY_LIST}", withheld,
-         "withheld from installs" if withheld else seen)])
+        ("the registration", f"gov's govkit registry registers {policy.LEGACY_POPULATION} once, its home a file", held,
+         seen + (f" · home {home} {'present' if held else 'ABSENT'}" if home is not None else "")),
+        ("the kit", f"no {policy.LEGACY_LIST} in this kit's directory", not stray,
+         f"{'a STRAY list' if stray else 'none'} in {KIT.as_posix()}"),
+        ("the descriptor", f"a project-owned kit.toml rule naming {UNSCANNED_LIST}", UNSCANNED_LIST in withheld,
+         "withheld from installs" if UNSCANNED_LIST in withheld else wseen)])
 
 
 # ---- reader coverage (TOOL-dGroundRules-8) -----------------------------------------------------
@@ -2720,7 +4365,66 @@ RC_CASES = {
                      {"consumer.sh": 'python policy.py get "fixture.$name"\n'}, None, 1),
     "pattern-only-sibling": ([("fixture.*", RC_OWNER), ("fixture.exact", RC_OWNER)], "CLOSED", "CLOSED",
                              {"consumer.sh": "python policy.py get fixture.exact\n"}, "fixture.*", 2),
+    # a module constant passed by name to a nested call, and three shapes that must not read it: the
+    # name only in a message tuple, a name bound in another file (TOOL-dLandedOwners-2), and the name
+    # passed to a method opened after a quote and `.`, "%s".format(KEY) (TOOL-aDeferredReader-3 S1)
+    "reader-constant": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                        {"consumer.py": 'KEY = "fixture.planted"\n\n\ndef read_value(root):\n'
+                                        "    value = read(root, resolve(root, KEY))\n    return value\n"}, None, 1),
+    "constant-unread": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                        {"consumer.py": 'KEY = "fixture.planted"\nprint("%s" % (KEY,))\nmsg = "%s".format(KEY)\n',
+                         "other.py": "value = resolve(KEY)\n"},
+                        RC_KEY, 1),
+    # a key passed by a JavaScript const after `).`, the same const ending in `;` and a `//` comment, a
+    # Python local, a local with an `r` prefix and a `#` comment, a local joined with a name, and a
+    # `for` over a tuple whose second literal is the key (TOOL-aDeferredReader-3 S5)
+    "reader-js-constant": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                           {"consumer.js": "const KEY = 'fixture.planted'\n\nfunction readValue (root) {\n"
+                                           "  return require(helper).readPolicy(KEY, { repo: root }).value\n}\n"},
+                           None, 1),
+    "reader-js-constant-commented": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                                     {"consumer.js": "const KEY = 'fixture.planted'; // the key\n\n"
+                                                     "function readValue (root) {\n"
+                                                     "  return require(helper).readPolicy(KEY, { repo: root }).value\n}\n"},
+                                     None, 1),
+    "reader-local": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                     {"consumer.py": 'def read_value():\n    key = "fixture.planted"\n    return resolve(key)\n'},
+                     None, 1),
+    "reader-local-prefixed": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                              {"consumer.py": 'def read_value():\n    key = r"fixture.planted"  # the key\n'
+                                              "    return resolve(key)\n"},
+                              None, 1),
+    "reader-local-joined": ([("fixture.<name>", RC_OWNER)], "CLOSED", "CLOSED",
+                            {"consumer.py": 'def read_value(name):\n    key = "fixture." + name\n    return resolve(key)\n'},
+                            None, 1),
+    "reader-for-tuple": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                         {"consumer.py": 'def read_value(slot):\n    for key in (f"fixture.{slot}", "fixture.planted"):\n'
+                                         "        value = resolve(key)\n        if value is not None:\n"
+                                         "            return value\n"},
+                         None, 1),
+    # the CLI's get in an argv list by a module constant, and a list whose name no constant binds
+    "reader-argv": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                    {"consumer.py": 'KEY = "fixture.planted"\n\n\ndef read_value(policy):\n'
+                                    '    return run([PY, str(policy), "get", KEY])\n'}, None, 1),
+    "argv-unbound": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                     {"consumer.py": 'def read_value(policy, key):\n    return run([PY, str(policy), "get", key])\n',
+                      "other.py": 'KEY = "fixture.planted"\n'}, RC_KEY, 1),
+    # the argv list with the key a literal
+    "reader-argv-literal": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                            {"consumer.py": 'got = run_kit_verb("policy", "policy.py", ["get", "fixture.planted"], repo)\n'},
+                            None, 1),
 }
+
+
+def read_import_state():
+    """-> an ExitStack whose close() puts sys.modules and sys.path back as they stand now:
+    every entry evicted or rebound restored, every module first imported since dropped. Each
+    runner that builds a kit copy takes it once per sub-case, so the modules a sub-case imports
+    from its copy never outlive it (TOOL-aDeferredReader-2 S1)."""
+    held = contextlib.ExitStack()
+    held.enter_context(unittest.mock.patch.dict(sys.modules))
+    held.enter_context(unittest.mock.patch.object(sys, "path", list(sys.path)))
+    return held
 
 
 def build_reader_coverage_repo(t, name, spec=None, prefix=None, tree_lib=True):
@@ -2750,20 +4454,24 @@ def build_reader_coverage_repo(t, name, spec=None, prefix=None, tree_lib=True):
     run_fixture_git(repo, "commit", "-q", "-m", "the landed state")
     run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
     Path(repo, RC_SPEC).write_text(RC_HEADER.format(in_tree), encoding="utf-8", newline="\n")
-    if tree_lib:
+    if tree_lib:  # design_lib beside it, which `read_key_carriers` loads for a red case (TOOL-aDeferredReader-1)
         lib = Path(load_tree_lib().__file__)
         (kit.parent / lib.parent.name).mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(lib, kit.parent / lib.parent.name / lib.name)
+        for module in (lib.name, "design_lib.py"):
+            shutil.copyfile(lib.parent / module, kit.parent / lib.parent.name / module)
     return kit
 
 
 def run_reader_coverage(name):
     """`check_reader_coverage` over one repository per RC_CASES case, printing `case <name>: red|green`:
     a red case must find exactly one key with no reader, its key and owner named; a green case none;
-    each must grade its count of keys, and a case grading none must print the announce line."""
+    each must grade its count of keys, and a case grading none must print the announce line. Each
+    case runs inside `read_import_state`'s hold, closed first in its `finally`, so the `design_lib`
+    a red case imports from the kit copy is dropped with it (TOOL-aDeferredReader-2 S1)."""
     checks = []
     for case, (_rows, _at, _in, _plants, red, want_n) in RC_CASES.items():
         t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
         try:
             kit = build_reader_coverage_repo(t, case)
             out = io.StringIO()
@@ -2780,6 +4488,7 @@ def run_reader_coverage(name):
         except policy.Refusal as exc:
             checks.append((f"case {case}: refused", "check_reader_coverage", False, str(exc)))
         finally:
+            held.close()
             remove_repo(t)
     return print_checks(name, checks)
 
@@ -2794,11 +4503,14 @@ def run_reader_relocated(name):
     """`reader-coverage-relocated` (TOOL-dGroundRules-21 S25, S26): `landed-no-reader`'s repository with
     the kits at RELOCATED_PREFIX's tool root, the memory-tree kit's `tree_lib.py` beside the policy kit
     there. The reader-coverage arm must grade the landed owner, 1 key, and red it; with `tree_lib.py`
-    absent it must refuse, one finding naming where the resolver looked. Never a population of 0."""
+    absent it must refuse, one finding naming where the resolver looked. Never a population of 0.
+    Each scenario runs inside `read_import_state`'s hold, closed first in its `finally`
+    (TOOL-aDeferredReader-2 S1)."""
     checks = []
     for present in (True, False):
         t = Path(tempfile.mkdtemp(prefix="pol-"))
         scenario = "memory-tree beside it" if present else "memory-tree absent"
+        held = read_import_state()
         try:
             kit = build_reader_coverage_repo(t, "landed-no-reader", prefix=RELOCATED_PREFIX, tree_lib=present)
             with contextlib.redirect_stdout(io.StringIO()):
@@ -2811,6 +4523,7 @@ def run_reader_relocated(name):
         except subprocess.CalledProcessError as exc:
             checks.append((scenario, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
         finally:
+            held.close()
             remove_repo(t)
     return print_checks(name, checks)
 
@@ -2818,11 +4531,13 @@ def run_reader_relocated(name):
 def run_reader_quoted(name):
     """`reader-quoted-pattern` (TOOL-dGroundRules-21 S27): a catalogue row `budgets.*` whose owner has
     landed, read by each of QUOTED_READS in a tracked consumer, must grade 1 key and find no reader
-    missing; with neither planted it must red `budgets.*`."""
+    missing; with neither planted it must red `budgets.*`. Each read runs inside
+    `read_import_state`'s hold, closed first in its `finally` (TOOL-aDeferredReader-2 S1)."""
     checks = []
     for what, plant in (*QUOTED_READS.items(), ("no reader", None)):
         t = Path(tempfile.mkdtemp(prefix="pol-"))
         spec = ([("budgets.*", RC_OWNER)], "CLOSED", "CLOSED", {"consumer.py": plant} if plant else {}, None, 1)
+        held = read_import_state()
         try:
             kit = build_reader_coverage_repo(t, name, spec=spec)
             with contextlib.redirect_stdout(io.StringIO()):
@@ -2832,25 +4547,420 @@ def run_reader_quoted(name):
         except (subprocess.CalledProcessError, policy.Refusal) as exc:
             checks.append((what, "the fixture", False, str(exc)))
         finally:
+            held.close()
             remove_repo(t)
+    return print_checks(name, checks)
+
+
+# `reader-coverage-carried` (TOOL-dLandedOwners-1): a build run that landed with a unit carried forward.
+RC_FOLDER = "memory/builds/bPlanted"
+RC_UNIT_SPEC = RC_FOLDER + "/spec/2026-10-23-spec-TOOL-bPlanted-{}.md"
+RC_UNIT_HEADER = "# TOOL-bPlanted-{} — a planted spec\n\n**Status:** {} · rev-1 · 2026-10-23 · node d · Tier-1 · base 0123abcd\n"
+RC_ROSTER = ("# bPlanted\n\n<!-- roster:units -->\n\n| # | Unit |\n|---|---|\n| 1 | `TOOL-bPlanted-1` |\n"
+             "| 2 | `TOOL-bPlanted-2` |\n\n<!-- /roster:units -->\n")
+RC_ASK = "- TOOL-bPlanted-9 · filed 2026-10-23 · build every roster unit of this build from its spec\n"
+RC_CONF = 'MEMORY_ROOT="memory"\nFAMILIES="tooling:TOOL"\n'
+RC_RUN = "# bPlanted - run state\n\n## Run facts\nbase: {}\n"
+# the status row disposing of RC_ASK: backlog.py's `extract_row` reads it as class status, verb WONTDO
+RC_DISPOSAL = "- WONTDO · TOOL-bPlanted-9 · the ask is withdrawn\n"
+# sub-case -> the count of keys graded, or the text the Refusal must name where it refuses. The last
+# five each give one arm of the landed predicate a case that fails without it (TOOL-dLandedOwners-4).
+RC_CARRIED = {"carried-landed": 1, "spec-run-landed": 0, "run-unlanded": 0, "base-unresolved": 0,
+              "kit-modules-absent": "gen_build_index.py", "kit-root-threaded": 1, "landing-other-base": 0,
+              "rotated-landed": 1, "disposed-ask-landed": 1, "roster-specced-landed": 1}
+# `reader-coverage-deferred` (TOOL-aDeferredReader-1): the literal binding, deliberately not built from
+# CARRIED_KEY_NODE, so a renamed constant reds the fixture instead of moving with the code.
+RC_CARRIES = "**Carries:** node:policy-key.fixture.planted\n"
+RC_DEFERRED_LINE = RC_UNIT_HEADER.format(2, "DEFERRED").split("\n\n", 1)[1]  # a bare status line reading DEFERRED
+# a DEFERRED spec carrying the key, and a carry line `design_lib.CARRY` refuses: its node form needs a
+# non-space character after the dot (TOOL-aDeferredReader-2 S3)
+RC_PARKED = RC_UNIT_HEADER.format(3, "DEFERRED") + RC_CARRIES
+RC_MALFORMED = "**Carries:** node:policy-key.\n"
+# sub-case -> (units carrying RC_CARRIES, unit 2's working-tree token or None, the plant (path, text,
+# staged) written after the push or None, the carriers the disposition line names in printed order, or
+# () for the finding). Each sub-case after `carrier-mixed` gives one carrier rule a spec that is the
+# key's only carrier, its plant or, for `carrier-unparsed-header`, unit 2's working-tree token, and
+# `carriers-both-deferred` gives the sorted order two carriers print in.
+RC_DEFERRED = {
+    "carrier-deferred": ((2,), None, None, (RC_UNIT_SPEC.format(2),)),
+    "carrier-inprogress": ((2,), "INPROGRESS", None, ()),
+    "carrier-mixed": ((1, 2), None, None, ()),
+    "carrier-untracked": ((), None, (RC_UNIT_SPEC.format(3), RC_PARKED, False), ()),
+    "carrier-unmatched-name": ((), None, (RC_FOLDER + "/spec/notes.md", RC_PARKED, True), ()),
+    "carrier-fenced": ((), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "DEFERRED") + "```\n" + RC_CARRIES + "```\n", False), ()),
+    "carrier-malformed": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "DEFERRED") + RC_CARRIES + RC_MALFORMED, False), (RC_UNIT_SPEC.format(2),)),
+    "carrier-unparsed-header": ((2,), "PARKED", None, ()),
+    # an unparsed header, then a DEFERRED status line that is not the status, one per clause of
+    # read_spec_token (S7): fenced on raw line 5 pins the fence rule, unfenced on the sixth unfenced
+    # line pins the five-line bound
+    "carrier-fenced-header": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "PARKED") + "```\n"
+                              + RC_DEFERRED_LINE + "```\n" + RC_CARRIES, False), ()),
+    "carrier-late-header": ((2,), None, (RC_UNIT_SPEC.format(2), RC_UNIT_HEADER.format(2, "PARKED") + RC_CARRIES
+                            + "\n" + RC_DEFERRED_LINE, False), ()),
+    "carrier-other-build": ((), None, ("memory/builds/bOther/spec/2026-10-23-spec-TOOL-bOther-1.md", RC_PARKED, True), ()),
+    "carriers-both-deferred": ((1, 2), None, (RC_UNIT_SPEC.format(1), RC_UNIT_HEADER.format(1, "DEFERRED") + RC_CARRIES, False), (RC_UNIT_SPEC.format(1), RC_UNIT_SPEC.format(2))),
+}
+
+
+def build_carried_repo(t, case, carries=(), in_tree=None):
+    """`case`'s repository at `t`/r: a kit copy whose catalogue holds RC_KEY owned by RC_OWNER and no
+    consumer, a `.memory-tree.conf` declaring FAMILIES, the build README's `roster:units` pair at the
+    base commit B on main, then a branch `run` committing `RUN.md` with `base: <B>` and the spec edits,
+    merged into main with `--no-ff` (`run-unlanded` fast-forwarded) and pushed to one bare remote; then
+    `tree_lib.py` and each of RUN_READER_MODULES (`kit-modules-absent` `tree_lib.py` alone) copied
+    untracked beside the kit copy from the memory-tree kit `resolve_kit_dir` finds. -> the kit copy.
+
+    By sub-case (TOOL-dLandedOwners-4 S4 to S6): `spec-run-landed`, `roster-specced-landed` and
+    `disposed-ask-landed` hold `BACKLOG.md` with RC_ASK at B, the last with RC_DISPOSAL after it;
+    `spec-run-landed` and `disposed-ask-landed` hold no unit 2 spec at B and carry both units
+    `DEFERRED` on `run`. After the landing merge, `landing-other-base` commits `RUN.md` with `base:`
+    the merge itself, and `rotated-landed` renames `RUN.md` to `RUN.LANDED.<B's first 8 hex>.md`.
+
+    Each unit in `carries` carries RC_CARRIES after its header on `run`; where `in_tree` names a token,
+    unit 2's spec is rewritten with it in the working tree after the push, its RC_CARRIES line kept, so
+    L still carries `DEFERRED` (TOOL-aDeferredReader-1 S3). At their defaults nothing changes."""
+    repo = t / "r"
+    own = (policy.run_git(KIT, "rev-parse", "--show-prefix") or "").strip()  # derived, never spelled
+    kit = repo / own
+    unspecced = case in ("spec-run-landed", "disposed-ask-landed")  # unit 2 has no spec at B
+    files = {(kit / policy.CATALOGUE).relative_to(repo).as_posix():
+             f'[[key]]\nname = "{RC_KEY}"\nallowed = ["a"]\ndefault = "a"\nowner = "{RC_OWNER}"\n\n',
+             ".memory-tree.conf": RC_CONF, f"{RC_FOLDER}/README.md": RC_ROSTER,
+             RC_UNIT_SPEC.format(1): RC_UNIT_HEADER.format(1, "OPEN")}
+    if case in ("spec-run-landed", "roster-specced-landed", "disposed-ask-landed"):
+        files[f"{RC_FOLDER}/BACKLOG.md"] = ("# bPlanted backlog\n\n" + RC_ASK
+                                            + (RC_DISPOSAL if case == "disposed-ask-landed" else ""))
+    if not unspecced:
+        files[RC_UNIT_SPEC.format(2)] = RC_UNIT_HEADER.format(2, "OPEN")
+
+    def write_files(plants):
+        for rel, text in plants.items():
+            Path(repo, rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(repo, rel).write_text(text, encoding="utf-8", newline="\n")
+        run_fixture_git(repo, "add", "-A")
+
+    run_fixture_git(t, "init", "-q", "--bare", "b.git")
+    repo.mkdir(parents=True)
+    run_fixture_git(repo, "init", "-q")
+    run_fixture_git(repo, "symbolic-ref", "HEAD", "refs/heads/main")
+    run_fixture_git(repo, "remote", "add", FIXTURE_REMOTE, (t / "b.git").as_posix())
+    write_files(files)
+    run_fixture_git(repo, "commit", "-q", "-m", "the run's base")
+    base = "e" * 40 if case == "base-unresolved" else run_fixture_git(repo, "rev-parse", "HEAD")
+    run_fixture_git(repo, "checkout", "-q", "-b", "run")
+    write_files({f"{RC_FOLDER}/RUN.md": RC_RUN.format(base),
+                 RC_UNIT_SPEC.format(1): RC_UNIT_HEADER.format(1, "DEFERRED" if unspecced else "CLOSED")
+                 + (RC_CARRIES if 1 in carries else ""),
+                 RC_UNIT_SPEC.format(2): RC_UNIT_HEADER.format(2, "DEFERRED") + (RC_CARRIES if 2 in carries else "")})
+    run_fixture_git(repo, "commit", "-q", "-m", "the run")
+    run_fixture_git(repo, "checkout", "-q", "main")
+    run_fixture_git(repo, "merge", "-q", *(("--ff-only",) if case == "run-unlanded" else ("--no-ff", "-m", "land the run")), "run")
+    if case == "landing-other-base":  # L's record carries the merge, the only landing merge's carries B
+        write_files({f"{RC_FOLDER}/RUN.md": RC_RUN.format(run_fixture_git(repo, "rev-parse", "HEAD"))})
+        run_fixture_git(repo, "commit", "-q", "-m", "the record names another base")
+    elif case == "rotated-landed":  # L holds the rotated record alone
+        run_fixture_git(repo, "mv", f"{RC_FOLDER}/RUN.md", f"{RC_FOLDER}/RUN.LANDED.{base[:8]}.md")
+        run_fixture_git(repo, "commit", "-q", "-m", "rotate the run record")
+    run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+    if in_tree:  # the working tree moves unit 2 out of DEFERRED, L does not
+        Path(repo, RC_UNIT_SPEC.format(2)).write_text(RC_UNIT_HEADER.format(2, in_tree) + (RC_CARRIES if 2 in carries else ""),
+                                                      encoding="utf-8", newline="\n")
+    lib = resolve_kit_dir("memory-tree", "tree_lib.py", KIT)
+    (kit.parent / lib.name).mkdir(parents=True, exist_ok=True)
+    # A lone case resolves from this copy: gen_build_index imports legacy_ledger and its two imports
+    # (LEGACY_FACTORY) and backlog's id_grammar at load (TOOL-aDeferredReader-1 S3).
+    modules = ("tree_lib", *(() if case == "kit-modules-absent" else
+                             (*RUN_READER_MODULES, *(f.removesuffix(".py") for f in LEGACY_FACTORY), "id_grammar")))
+    for module in dict.fromkeys(modules):
+        sys.modules.pop(module, None)  # the next import in this sub-case reads this copy
+        shutil.copyfile(lib / f"{module}.py", kit.parent / lib.name / f"{module}.py")
+    return kit
+
+
+def run_reader_carried(name):
+    """`check_reader_coverage` over one repository per RC_CARRIED sub-case, printing `case <name>: red|green`:
+    `carried-landed` must grade RC_KEY and red it; `spec-run-landed`, `run-unlanded` and `base-unresolved`
+    must grade nothing and print the announce line; `kit-modules-absent` must refuse, naming the
+    memory-tree kit, `gen_build_index.py` and the kit copy's memory-tree directory as a POSIX path.
+    Of TOOL-dLandedOwners-4's five, `landing-other-base` must grade nothing and the other four grade
+    RC_KEY and red it; `kit-root-threaded` runs with check_policy's and policy's `resolve_kit_dir`
+    swapped, for its one `check_reader_coverage` call and restored in a `finally`, for
+    `resolve_copy_only`, which refuses every root but the kit copy's, so a load resolved from any
+    other root, `policy.load_design_lib`'s included, is a Refusal and a WRONG (TOOL-aDeferredReader-1 S9). Each sub-case runs inside `read_import_state`'s hold, closed first in its `finally`, so the
+    modules `build_carried_repo` evicts are put back and those read from the copy dropped
+    (TOOL-aDeferredReader-2 S1)."""
+    global resolve_kit_dir
+    checks = []
+    for case, want in RC_CARRIED.items():
+        t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
+        try:
+            kit = build_carried_repo(t, case)
+            copy = (kit.parent / resolve_kit_dir("memory-tree", "tree_lib.py", KIT).name).as_posix()
+            saved, saved_policy = resolve_kit_dir, policy.resolve_kit_dir
+
+            def resolve_copy_only(home, anchor, here):
+                """`saved` from the kit copy alone: any other root is a LookupError naming it."""
+                if Path(here).absolute() != Path(kit).absolute():
+                    raise LookupError(f"{Path(here).absolute().as_posix()} is not the kit copy's root, "
+                                      f"{Path(kit).absolute().as_posix()}")
+                return saved(home, anchor, here)
+
+            out = io.StringIO()
+            try:
+                if case == "kit-root-threaded":
+                    resolve_kit_dir = policy.resolve_kit_dir = resolve_copy_only
+                with contextlib.redirect_stdout(out):
+                    n, findings = check_reader_coverage(t / "r", kit=kit)
+            finally:
+                resolve_kit_dir, policy.resolve_kit_dir = saved, saved_policy
+            told = "so this arm checked nothing at" in out.getvalue()
+            ok = n == want and (told or n) and (
+                len(findings) == 1 and f": {RC_KEY} (owner {RC_OWNER}, landed at " in findings[0] if n else not findings)
+            checks.append((f"case {case}: {'red' if findings else 'green'}", "check_reader_coverage", bool(ok),
+                           f"graded {n} · " + ("; ".join(findings) or out.getvalue().strip().replace("\n", " · "))))
+        except subprocess.CalledProcessError as exc:
+            checks.append((f"case {case}: not built", "the fixture's git", False,
+                           f"git exited {exc.returncode}: {(exc.stderr or '').strip() or '(no stderr)'}"))
+        except policy.Refusal as exc:
+            ok = isinstance(want, str) and "memory-tree" in exc.why and want in exc.why and copy in exc.why
+            checks.append((f"case {case}: refused", "check_reader_coverage", ok, str(exc)))
+        finally:
+            held.close()
+            remove_repo(t)
+    return print_checks(name, checks)
+
+
+def run_reader_deferred(name):
+    """`check_reader_coverage` over `carried-landed` built per RC_DEFERRED sub-case, printing
+    `case <name>: red|green` (TOOL-aDeferredReader-1 S3): each grades RC_KEY; a disposed sub-case has
+    no finding and prints the disposition naming the carriers its `RC_DEFERRED` entry lists, the
+    others hold the one no-reader finding and print no disposition. `carrier-mixed` separates `all` from `any`, `carrier-inprogress`
+    reading the token from ignoring it. A sub-case's plant is written in the working tree after the
+    push, and `git add`-ed where staged, so the landed revision never holds it. A disposed sub-case is
+    judged by one line of stdout equal to the disposition naming its carriers in the order the
+    fixture spells, never sorted here, so a third path or a reversed pair is a WRONG. A ValueError,
+    `design_lib.DesignRefusal` among them, is a `case <name>: raised` WRONG and the run goes on. Each
+    sub-case runs inside `read_import_state`'s hold, closed first in its `finally`
+    (TOOL-aDeferredReader-2 S1, S3)."""
+    checks = []
+    for case, (carries, in_tree, plant, disposed) in RC_DEFERRED.items():
+        t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
+        try:
+            kit = build_carried_repo(t, "carried-landed", carries=carries, in_tree=in_tree)
+            if plant:
+                rel, text, staged = plant
+                Path(t, "r", rel).parent.mkdir(parents=True, exist_ok=True)
+                Path(t, "r", rel).write_text(text, encoding="utf-8", newline="\n")
+                if staged:
+                    run_fixture_git(t / "r", "add", "--", rel)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                n, findings = check_reader_coverage(t / "r", kit=kit)
+            told = out.getvalue()
+            if disposed:
+                ok = not findings and (f"reader coverage: {RC_KEY} (owner {RC_OWNER}) has no reader, and every spec "
+                                       f"carrying it is DEFERRED: {', '.join(disposed)}") in told.splitlines()
+            else:
+                ok = (len(findings) == 1 and f": {RC_KEY} (owner {RC_OWNER}, landed at " in findings[0]
+                      and findings[0].endswith("has no reader") and "every spec carrying it is DEFERRED" not in told)
+            checks.append((f"case {case}: {'red' if findings else 'green'}", "check_reader_coverage", bool(ok and n == 1),
+                           f"graded {n} · " + ("; ".join(findings) or told.strip().replace("\n", " · "))))
+        except subprocess.CalledProcessError as exc:
+            checks.append((f"case {case}: not built", "the fixture's git", False,
+                           f"git exited {exc.returncode}: {(exc.stderr or '').strip() or '(no stderr)'}"))
+        except policy.Refusal as exc:
+            checks.append((f"case {case}: refused", "check_reader_coverage", False, str(exc)))
+        except ValueError as exc:
+            checks.append((f"case {case}: raised", "check_reader_coverage", False, f"{type(exc).__name__}: {exc}"))
+        finally:
+            held.close()
+            remove_repo(t)
+    return print_checks(name, checks)
+
+
+# `reader-coverage-declared` (TOOL-dLandedOwners-3): a key read only outside the scanned code, declared
+# in UNSCANNED_LIST. The planted instrument sits under the memory root, which the scan never reads.
+RD_INSTRUMENT = "memory/builds/bPlanted/build/instrument.py"
+# case -> (the planted spec's token, landed and in the tree, the tracked files planted {path: text},
+# the list's text, the texts each one finding holds, the count of keys graded, the text stdout holds)
+RD_CASES = {
+    "declared-outside": ("CLOSED", {RD_INSTRUMENT: 'APPROVAL = "author-recorded"\n'},
+                         f"# a planted list\n\n{RC_KEY} {RD_INSTRUMENT} the instrument applies the value\n", (), 1,
+                         f"declared outside the scan at {RD_INSTRUMENT}: the instrument applies the value"),
+    "declared-unlanded": ("OPEN", {}, f"{RC_KEY} {RD_INSTRUMENT} the instrument applies the value\n", (), 0,
+                          "so this arm checked nothing at"),
+    "declared-and-read": ("CLOSED", {RD_INSTRUMENT: 'APPROVAL = "author-recorded"\n', "consumer.py": RC_CALL},
+                          f"{RC_KEY} {RD_INSTRUMENT} the instrument applies the value\n", ("and the scan reads it",), 1, ""),
+    "declared-untracked": ("CLOSED", {}, f"{RC_KEY} {RD_INSTRUMENT} the instrument applies the value\n",
+                           ("which is not a tracked file",), 1, ""),
+    "declared-scanned": ("CLOSED", {"consumer.py": "value = 1\n"}, f"{RC_KEY} consumer.py the consumer applies the value\n",
+                         ("which the scan reads",), 1, ""),
+    "declared-malformed": ("CLOSED", {RD_INSTRUMENT: 'APPROVAL = "author-recorded"\n'}, f"{RC_KEY} {RD_INSTRUMENT}\n",
+                           ("is not a row", "has no reader"), 1, ""),
+    "declared-unknown": ("CLOSED", {RD_INSTRUMENT: 'APPROVAL = "author-recorded"\n', "consumer.py": RC_CALL},
+                         f"fixture.absent {RD_INSTRUMENT} the instrument applies the value\n",
+                         ("which no catalogue row names",), 1, ""),
+    "declared-twice": ("CLOSED", {RD_INSTRUMENT: 'APPROVAL = "author-recorded"\n'},
+                       f"{RC_KEY} {RD_INSTRUMENT} the instrument applies the value\n" * 2,
+                       ("a second time, first at line",), 1, ""),
+}
+
+
+def run_reader_declared(name):
+    """`check_reader_coverage` over one repository per RD_CASES case, `build_reader_coverage_repo`'s with
+    the case's list written to UNSCANNED_LIST in the kit copy, printing `case <name>: red|green`: a case
+    passes when its findings are as many as its texts, each text is held by one finding, it grades its
+    count of keys, and its stdout holds its text, the disposition line or the announce line. Each case
+    runs inside `read_import_state`'s hold, closed first in its `finally` (TOOL-aDeferredReader-2 S1)."""
+    checks = []
+    for case, (token, plants, listed, texts, want_n, told) in RD_CASES.items():
+        t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
+        try:
+            kit = build_reader_coverage_repo(t, name, spec=([(RC_KEY, RC_OWNER)], token, token, plants, None, want_n))
+            (kit / UNSCANNED_LIST).write_text(listed, encoding="utf-8", newline="\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                n, findings = check_reader_coverage(t / "r", kit=kit)
+            ok = (n == want_n and len(findings) == len(texts) and told in out.getvalue()
+                  and all(any(x in f for f in findings) for x in texts))
+            checks.append((f"case {case}: {'red' if findings else 'green'}", "check_reader_coverage", ok,
+                           f"graded {n} · " + ("; ".join(findings) or out.getvalue().strip().replace("\n", " · "))))
+        except subprocess.CalledProcessError as exc:
+            checks.append((f"case {case}: not built", "the fixture's git", False,
+                           f"git exited {exc.returncode}: {(exc.stderr or '').strip() or '(no stderr)'}"))
+        except policy.Refusal as exc:
+            checks.append((f"case {case}: refused", "check_reader_coverage", False, str(exc)))
+        finally:
+            held.close()
+            remove_repo(t)
+    return print_checks(name, checks)
+
+
+# ---- the catalogue's reader join (KICK-dKeptSession-19) -----------------------------------------
+
+RJ_OWNER = "dKeptSession"
+RJ_ROW = f'\n[[key]]\nname = "{PLANTED}"\nallowed = ["a"]\ndefault = "a"\nowner = "{RJ_OWNER}"\n'
+RJ_BLANK_CONF = 'DESIGN_RECORD=""\nDESIGN_BASELINE=""\nDESIGN_VIEW=""\nDESIGN_NODES=""\n'
+RJ_ARM_LINE = "policy-check: arm_reader_join · not graded · "
+
+
+def render_join_design(named):
+    """A design of `read_design`'s shape, `{"builds": ...}`, holding one clause per (owner, key) pair
+    of `named`, the clause naming that key in backticks, and a clause on RJ_OWNER's row naming no
+    catalogue key, so the planted row's owner is a build of the view."""
+    builds = {RJ_OWNER: {"cl-dFixture-0000": ("the fixture's clause names `zz.nothing`", "", "baseline")}}
+    for n, (owner, key) in enumerate(named, 1):
+        builds.setdefault(owner, {})[f"cl-dFixture-{n:04d}"] = (f"the fixture's clause names `{key}`", "", "baseline")
+    return {"builds": builds}
+
+
+def run_reader_join(name):
+    """`reader-join` (KICK-dKeptSession-19 AC2, AC3): `build_legacy_repo`'s copy, gov's registration of
+    the `unnamed-keys` population among its registry's, a design the case builds naming the
+    catalogue's first row on its owner's row, and the population's home seeded by the factory's
+    `seed_population` over that design, its seed argv printing the case's derivation, committed and
+    pushed as its base (KICK-dKeptSession-69 S6). `check_unnamed_list` must be green unplanted; red naming a planted RJ_OWNER row no clause names `unnamed and not listed`; red naming a
+    listed key `stale` once a clause on its owner's row names it; and red naming the planted row `added
+    to a shrink-only list above the base` once its name is added to the list copy. `reader-join-blank`
+    (AC6): `check_policy.py --repo` over a scratch repository whose `.memory-tree.conf` leaves every
+    DESIGN_* key blank prints `arm_reader_join · not graded` naming the blank keys, no finding under it."""
+    if name == "reader-join-blank":
+        t = Path(tempfile.mkdtemp(prefix="pol-"))
+        try:
+            Path(t, ".memory-tree.conf").write_text(RJ_BLANK_CONF, encoding="utf-8", newline="\n")
+            run_fixture_git(t, "init", "-q")
+            run_fixture_git(t, "add", "-A")
+            run_fixture_git(t, "commit", "-q", "-m", "a conf leaving every DESIGN_* key blank")
+            rc, out = run_case_argv(t, [sys.executable, KIT / "check_policy.py", "--repo", t])
+            lines = out.split("\n")
+            at = next((i for i, ln in enumerate(lines) if ln.startswith(RJ_ARM_LINE)), None)
+            told = at is not None and "DESIGN_" in lines[at]
+            under = at is not None and at + 1 < len(lines) and lines[at + 1].startswith("  ")
+            seen = lines[at] if at is not None else f"no {RJ_ARM_LINE.strip()} line (exit {rc})"
+            checks = [("blank DESIGN_* keys", "check_policy.py --repo", told and not under,
+                       seen + (" · a finding under it" if under else ""))]
+        except subprocess.CalledProcessError as exc:
+            checks = [(name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}")]
+        finally:
+            remove_repo(t)
+        return print_checks(name, checks)
+    import dataclasses
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    checks = []
+    try:
+        kit = build_legacy_repo(t, LEGACY_GATE, True)
+        repo = t / "r"
+        rows = policy.load_catalogue(kit)
+        first = next(r for r in rows if r.get("name") and r.get("owner"))
+        design = render_join_design([(first["owner"], first["name"])])
+        ll, reg = policy.read_legacy_registration(repo, kit, policy.UNNAMED_POPULATION)
+        derived = t / "derived.txt"  # the seed's rows over the case's design, outside the repository
+        derived.write_text("".join(f"{n}\t1\n" for n in policy.derive_unnamed_keys(rows, design)),
+                           encoding="utf-8", newline="\n")
+        argv = (sys.executable, "-c", "import sys; sys.stdout.write(open(sys.argv[1], encoding='utf-8').read())",
+                str(derived))
+        sha = run_fixture_git(repo, "rev-parse", "HEAD")
+        said, armed = ll.seed_population(repo, dataclasses.replace(reg, seed=argv), sha)
+        if not armed or not said.startswith(f"armed {policy.UNNAMED_POPULATION} "):
+            raise RuntimeError(f"the seed said {said!r}")
+        run_fixture_git(repo, "add", "-A")
+        run_fixture_git(repo, "commit", "-q", "-m", "the unnamed-keys list, seeded over the case's design")
+        run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+        cat, listed = kit / policy.CATALOGUE, Path(repo, reg.home)
+        saved = {p: p.read_bytes() for p in (cat, listed)}
+        names = {k[0] for k in ll.read_ledger(repo, reg)[0]}
+        stale = next(r for r in rows if r.get("name") in names and r.get("owner"))
+
+        def check_join_case(scenario, key, needle, plant_design=design):
+            findings, note = policy.check_unnamed_list(repo, kit, plant_design)
+            ok = (not findings) if key is None else any(k == key and needle in why for k, why in findings)
+            seen = "; ".join(f"{k}: {why}" for k, why in findings) or f"no finding · {note}"
+            checks.append((scenario, "check_unnamed_list", ok, seen))
+            for p, b in saved.items():
+                p.write_bytes(b)
+
+        check_join_case("unplanted: green", None, "")
+        write_edit(cat, lambda s: s + RJ_ROW)
+        check_join_case(f"a {RJ_OWNER} row no clause names", PLANTED, policy.UNNAMED_WHY)
+        check_join_case("a clause naming a listed key", stale["name"], "stale",
+              render_join_design([(first["owner"], first["name"]), (stale["owner"], stale["name"])]))
+        write_edit(cat, lambda s: s + RJ_ROW)
+        write_edit(listed, lambda s: s + f"{PLANTED}\t1\t{sha}\tseeded\n")
+        check_join_case("the list grown above its base", PLANTED, "added to a shrink-only list above the base")
+        check_join_case("put back: green", None, "")
+    except subprocess.CalledProcessError as exc:
+        checks.append((name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
+    except (RuntimeError, policy.Refusal) as exc:
+        checks.append((name, "the population's seed", False, str(exc)))
+    finally:
+        remove_repo(t)
     return print_checks(name, checks)
 
 
 # ---- the agent limit (TOOL-dGroundRules-10) ------------------------------------------------------
 
 LIMIT_POLICY = "[runtime]\nagents-in-flight = {n}\n"
-HOOK_FILES = ("agent-cap.js", "scratch-guard.js")
+# TOOL-dBoundRoles-25: the rules the hook cases judge are the roles kit's spawn guard's, which reads the hooks
+# kit's scratch-guard.js exports; each is copied to its own kit's path, so the pack finds the hooks kit and the
+# hooks kit this kit's copy, as they find each other in gov's tree.
+HOOK_FILES = (("roles", "roles_lib.py", "spawn-guard.js"), ("hooks", "scratch-guard.js", "scratch-guard.js"))
 SETTINGS_FILE = (".claude", "settings.json")
 SETTINGS_LOCAL = (".claude", "settings.local.json")
 # The retired print mode's flag in two halves, so the grep `limit-hook-env-cap` runs over the tool root
 # finds no carrier of it here either.
 RETIRED_FLAG = "--print" + "-cap"
 HANDOFF_ROLE = "## Role\n\nYou research.\n\n"
-HANDOFF_TASK = "## Task\n\nThis handoff is for build `bx`, unit `T-1`.\n"
-HANDOFF_FILE = "memory/builds/bx/prompts/2026-10-24-prompt-T-1-researcher.md"
+HANDOFF_TASK = "## Task\n\nThis handoff is for build `bxFix`, unit `T-1`.\n"
+HANDOFF_FILE = "memory/builds/bxFix/prompts/2026-10-24-prompt-T-1-researcher.md"
 HARNESS_FILE = "harness/h.js"
 HARNESS_TEXT = "export const meta = { name: 'h', description: 'one agent' }\nconst s = await agent('one')\n"
-LIMIT_ROLES = {"roles": {"gov-researcher": {"agent": True, "workflow": "research", "writes": "none"}},
+# The role carries the `role-sha` of HANDOFF_ROLE, which the spawn guard compares with the marker's
+# (TOOL-dBoundRoles-6 S6), so the admitted spawn is one rule 6 admits on the role text too.
+LIMIT_ROLES = {"roles": {"gov-researcher": {"agent": True, "workflow": "research", "writes": "none",
+                                            "role-sha": hashlib.sha256(HANDOFF_ROLE.encode("utf-8")).hexdigest()[:12]}},
                "harnesses": [HARNESS_FILE]}
 # A verifier split at 6 (TOOL-dGroundRules-18 AC3), which rule 2 judges against MAX_VERIFIERS whatever the limit.
 VERIFIER_SPLIT = ("const K = 6\nconst g = chunk(all, Math.ceil(all.length / K)) // gov:fixed-verifiers\n"
@@ -2868,21 +4978,32 @@ def render_limit_env(n):
     return {v: str(n) for v in policy.SETTINGS_VARS}
 
 
+def write_hook_copies(repo):
+    """The spawn guard and scratch-guard.js copied into `repo` at their kits' own paths, CRLF folded;
+    -> the spawn guard's copy."""
+    hook = None
+    for home, anchor, name in HOOK_FILES:
+        src = resolve_kit_dir(home, anchor, KIT)
+        dst = Path(repo) / (policy.run_git(src, "rev-parse", "--show-prefix") or "").strip()
+        dst.mkdir(parents=True, exist_ok=True)
+        (dst / name).write_bytes((Path(src) / name).read_bytes().replace(b"\r\n", b"\n"))
+        hook = hook or dst / name
+    return hook
+
+
 def build_limit_repo(path, policy_text, conf=None, mirror=True):
     """A git repository at `path` on `main`, no remote, so local main is its landed revision: this
-    kit's reader, mirror helper and shim beside its catalogue at the kit's own path, the hooks kit's
-    agent-cap.js and scratch-guard.js at theirs, `policy_text` as the policy file (None: none) and
+    kit's reader, mirror helper and shim beside its catalogue at the kit's own path, the roles kit's
+    spawn-guard.js and the hooks kit's scratch-guard.js at theirs, `policy_text` as the policy file (None: none) and
     `conf` as `.agent-cap.conf`, committed; then, when `mirror`, the mirror rendered at that commit,
     committed over it: a malformed conf refuses the render (TOOL-dGroundRules-15), so its case has none.
     -> (repo, kit copy, hook copy)."""
-    hooks = resolve_kit_dir("hooks", "agent-cap.js", KIT)
     path.mkdir()
     kit = path / (policy.run_git(KIT, "rev-parse", "--show-prefix") or "").strip()
-    hook_dir = path / (policy.run_git(hooks, "rev-parse", "--show-prefix") or "").strip()
-    for src, dst, names in ((KIT, kit, (policy.CATALOGUE, *MIRROR_KIT_FILES)), (hooks, hook_dir, HOOK_FILES)):
-        dst.mkdir(parents=True, exist_ok=True)
-        for f in names:
-            (dst / f).write_bytes((Path(src) / f).read_bytes().replace(b"\r\n", b"\n"))
+    kit.mkdir(parents=True, exist_ok=True)
+    for f in (policy.CATALOGUE, *MIRROR_KIT_FILES):
+        (kit / f).write_bytes((Path(KIT) / f).read_bytes().replace(b"\r\n", b"\n"))
+    hook = write_hook_copies(path)
     if policy_text is not None:
         write_policy(path, policy_text)
     if conf is not None:
@@ -2892,12 +5013,12 @@ def build_limit_repo(path, policy_text, conf=None, mirror=True):
     run_fixture_git(path, "add", "-A")
     run_fixture_git(path, "commit", "-q", "-m", "the agent limit's fixture")
     if not mirror:
-        return path, kit, hook_dir / "agent-cap.js"
+        return path, kit, hook
     Path(path, *MIRROR_FILE).parent.mkdir(exist_ok=True)
     Path(path, *MIRROR_FILE).write_bytes(policy.render_mirror(path, "HEAD"))
     run_fixture_git(path, "add", "-A")
     run_fixture_git(path, "commit", "-q", "-m", "its mirror")
-    return path, kit, hook_dir / "agent-cap.js"
+    return path, kit, hook
 
 
 def check_hook_call(scenario, what, hook, payload, want, env=None, args=(), cwd=None):
@@ -2927,19 +5048,19 @@ def write_handoff_fixture(repo):
     """The roles index, one handoff prompt file and one harness of `limit-hook-admits-eight`, the marker
     and digest computed as the renderer defines them. -> the Agent call's `tool_input`."""
     digest = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()[:12]  # noqa: E731
-    marker = (f"<!-- gov:handoff role=gov-researcher build=bx unit=T-1 path={HANDOFF_FILE} "
+    marker = (f"<!-- gov:handoff role=gov-researcher build=bxFix unit=T-1 path={HANDOFF_FILE} "
               f"role-sha={digest(HANDOFF_ROLE)} task-sha={digest(HANDOFF_TASK)} -->")
-    for rel, text in ((HANDOFF_FILE, f"**Serves:** journal T-1\n\n# a handoff\n\n{marker}\n\n{HANDOFF_ROLE}{HANDOFF_TASK}"),
+    for rel, text in ((HANDOFF_FILE, f"**Serves:** journal T-1\n\n# a handoff\n\n{marker}\n\n{HANDOFF_ROLE}{HANDOFF_TASK}"),  # census: kept cause-writer fixture: the handoff record its fixture plants
                       (HARNESS_FILE, HARNESS_TEXT), (".claude/roles.json", json.dumps(LIMIT_ROLES))):
         Path(repo, rel).parent.mkdir(parents=True, exist_ok=True)
         Path(repo, rel).write_text(text, encoding="utf-8", newline="\n")
-    return {"subagent_type": "gov-researcher", "description": "bx · T-1 · research", "prompt": f"{marker}\n\n{HANDOFF_TASK}"}
+    return {"subagent_type": "gov-researcher", "description": "bxFix · T-1 · research", "prompt": f"{marker}\n\n{HANDOFF_TASK}"}
 
 
 def run_limit_case(name):
     """One planted repository per `limit-` case (TOOL-dGroundRules-10), judged by exit code and the
     text each criterion names. The conf cases read `policy.py get` at the landed revision; the render
-    case commits two policy values; the hook cases run the hooks kit's agent-cap.js beside a copy of
+    case commits two policy values; the hook cases run the roles kit's spawn-guard.js beside a copy of
     this kit, so rule 7 reads the fixture's own landed limit, with each payload's cwd the fixture."""
     t = Path(tempfile.mkdtemp(prefix="pol-"))
     checks = []
@@ -3005,6 +5126,10 @@ def run_limit_case(name):
             repo, kit, hook = build_limit_repo(t / "r", LIMIT_POLICY.format(n=8), "FANOUT_CAP=8\n")
             checks.append(check_get("at 8", repo, ["--write"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
             spawn = write_handoff_fixture(repo)
+            # TOOL-dBoundRoles-25 S3: a declared harness is admitted only at its landed blob, and local main is
+            # this repository's landed revision, so the harness the fixture wrote is committed before it is called.
+            run_fixture_git(repo, "add", "-A")
+            run_fixture_git(repo, "commit", "-q", "-m", "the handoff and the registered harness")
             checks += [check_hook_call(name, "a handoff-valid Agent call", hook,
                                        {**render_spawn(repo, "u8"), "tool_input": spawn}, admits),
                        check_hook_call(name, "the registered harness", hook, {
@@ -3104,8 +5229,10 @@ def run_limit_case(name):
             def check_case(repo, hook, script, what, want, checker="check-verifier-fanout.js"):
                 case = Path(repo, "fanout-case.js")
                 case.write_text(script, encoding="utf-8", newline="\n")
-                return check_run(name, what, ["node", str(wf / checker), "--hook", str(hook), str(case)],
-                                 want, cwd=repo)
+                # TOOL-dBoundRoles-25 §8 F8: the fan-out check's --hook is the hooks kit's scratch-guard.js copy,
+                # whose policy helper locator a writer split's bound reads; the join check takes no hook.
+                guard = ["--hook", str(next(Path(repo).rglob("scratch-guard.js")))] if checker == "check-verifier-fanout.js" else []
+                return check_run(name, what, ["node", str(wf / checker), *guard, str(case)], want, cwd=repo)
             for i, (n, script, what, want) in enumerate((
                     (6, render, "the render at 6 under a landed limit of 6", lambda rc, o, e: rc == 0),
                     (4, render, "the render at 6 under a landed limit of 4",
@@ -3223,7 +5350,8 @@ def run_limit_case(name):
             # spawns on install day without running the render by hand.
             repo, kit, hook = build_limit_repo(t / "r", None, mirror=False)
             (kit / "adopt-policy.sh").write_bytes((KIT / "adopt-policy.sh").read_bytes().replace(b"\r\n", b"\n"))
-            rc, out = run_case_argv(repo, ["bash", (kit / "adopt-policy.sh").as_posix(), "--scaffold", "--target", repo.as_posix()])
+            rc, out = run_case_argv(repo, ["bash", (kit / "adopt-policy.sh").as_posix(), "--scaffold", "--preset", "standard",
+                                           "--target", repo.as_posix()])
             checks.append(("--scaffold over a committed target", "exit 0, the settings written", rc == 0
                            and Path(repo, *SETTINGS_FILE).is_file(), f"exit {rc} · {render_said(out, 'settings')}"))
             checks.append(check_hook_call(name, "the first Agent call", hook, render_spawn(repo, "u-first"), admits))
@@ -3337,11 +5465,15 @@ def render_said(out, mark):
 
 
 def run_case_argv(cwd, argv, env=None, stdin=None):
-    """-> (exit code, stdout and stderr with CR stripped); a `bash` argv[0] is `resolve_bash`'s, an
-    `env` value of None drops that variable, and `stdin` is the text piped in."""
+    """-> (exit code, stdout and stderr with CR stripped); a `bash` argv[0] is `scan_bash`'s, and none
+    resolving is `(None, <its refusal>)`, the shape a spawn that did not run returns; an `env` value of
+    None drops that variable, and `stdin` is the text piped in."""
     add_argv_reads(argv, cwd)
     if argv[0] == "bash":
-        argv = [resolve_bash(Path(cwd, str(argv[1])).as_posix()) or "bash", *argv[1:]]
+        found, _tried, refusal = scan_bash(Path(cwd, str(argv[1])).as_posix())
+        if not found:
+            return None, f"bash did not run: {refusal}"
+        argv = [found, *argv[1:]]
     merged = {**os.environ, **(env or {})}
     try:
         p = subprocess.run([str(a) for a in argv], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
@@ -3390,7 +5522,7 @@ def derive_hygiene_plant(cap):
     v, extra = read_source_number(rel, cap.home.rpartition(":")[2]), ""
     if v == 0:
         v, extra = 10, f'"{cap.name}" = 10\n'
-    kind, axis = cap.name.rsplit("-", 1)
+    kind, axis = cap.name.rsplit("-", 1)  # census: kept slug-grammar a cap's name, not an id
     files = {".memory-tree.conf": HYGIENE_CONF, "memory/backlog/ARCH.md": "# ARCH\n"}
     path, head, width = {"guide": ("memory/guides/g.md", "", 199), "index": ("memory/backlog/ARCH.md", "# ARCH\n", 250),
                          "entry": ("memory/backlog/ARCH.md", "# ARCH\n", 0), "dossier": ("memory/map/features/d.md", "", 120),
@@ -3419,7 +5551,10 @@ def derive_readme_slot_plant(cap):
               "<!-- /gen:build-index -->\n")
     readme_rel = "memory/builds/tOne/README.md"
     return {"files": {".memory-tree.conf": "MEMORY_ROOT=memory\n", readme_rel: readme,
-                      "memory/project/readme-contract.txt": f"exempt-pin: 0\n{readme_rel}\n"},
+                      # A ledger population since TOOL-dWitnessedBar-16 S7: its header, then one bound row.
+                      "memory/project/readme-contract.txt":
+                          "# ledger \u00b7 readme-contract \u00b7 key site path,binding \u00b7 direction declared-set "
+                          f"\u00b7 drain hunk\n{readme_rel}\tbound\t1\tabcdef12\tseeded\n"},
             "argv": [sys.executable, derive_enforcer_path(cap), "--check-format"],
             "warn": f"BUDGET WARN — readme-slot · {readme_rel} `{heads[0][0]}` · {v + 1} bytes over {v}",
             "refuse": "over its declared ceiling"}
@@ -3567,6 +5702,17 @@ def derive_outside_probe_plant(cap):
     if cap.name == "orientation-card":
         return derive_manifest_plant(cap, body="", env={key: "1"}, argv_tail=(
             "--card", "--write", "--session", "00000000-0000-4000-8000-000000000000")) | {"warn": "over the 1-byte cap"}
+    if cap.name == "memory-slices":  # TOOL-dTotalRecall-9 AC10: an over-cap read set, reported under either mode
+        kit_dir, tool_dir = posixpath.dirname(rel), posixpath.dirname(posixpath.dirname(rel))
+        record = "2026-01-01-build-TOOL-bFix-1-deviation-1"
+        body = "# big\n\n**Serves:** deviation TOOL-bFix-1\n\n" + ("x" * 99 + "\n") * 1300  # census: kept cause-writer fixture: the handoff record its fixture plants
+        return {"files": {".memory-tree.conf": 'MEMORY_ROOT="memory"\nFAMILIES="tooling:TOOL"\n',
+                          "memory/README.md": "# r\n", "memory/builds/bFix/README.md": "# bFix\n",
+                          f"memory/builds/bFix/build/{record}.md": body},
+                "copies": (kit_dir, *(posixpath.join(tool_dir, k) for k in ("playbook", "memory-recall")),
+                           budgets.derive_kit_rel().rstrip("/")),
+                "argv": [sys.executable, posixpath.join(kit_dir, "gov_record.py"), "budget", "--role", "gov-builder", record],
+                "warn": "memory over budget: gov-builder"}
     src = derive_enforcer_path(cap)
     if cap.name == "cited-file-cap":  # a waiver list, no number: a charter cites a file no cap covers
         return {"files": {".memory-tree.conf": HYGIENE_CONF + "CHARTER=AGENTS.md\n", "memory/README.md": "# r\n",
@@ -3580,8 +5726,8 @@ def derive_outside_probe_plant(cap):
         def write_card(t):
             card = Path(run_fixture_git(t, "rev-parse", "--path-format=absolute", "--git-common-dir"), "orientation", "case.md")
             card.parent.mkdir(parents=True, exist_ok=True)
-            card.write_text("## route\n- build: bX\n" + "".join(
-                f"- unit: TOOL-bX-{i} · spec memory/builds/bX/spec/2026-01-01-spec-TOOL-bX-{i}.md\n"
+            card.write_text("## route\n- build: bXFix\n" + "".join(
+                f"- unit: TOOL-bXFix-{i} · spec memory/builds/bXFix/spec/2026-01-01-spec-TOOL-bXFix-{i}.md\n"
                 for i in range(v // 50)), encoding="utf-8", newline="\n")
         return {"files": {".memory-tree.conf": 'MEMORY_ROOT=memory\nROUTED_PATHS="tools/"\n'}, "post": write_card,
                 "argv": ["node", src], "env": {"CLAUDE_PROJECT_DIR": None},
@@ -3590,6 +5736,40 @@ def derive_outside_probe_plant(cap):
     mod = Path(rel).stem
     return {"files": {}, "argv": [sys.executable, "-B", "-c", f"import sys; sys.path.insert(0, {posixpath.dirname(src)!r}); "
                                   f"import {mod}; print({mod}.{key})"], "warn": str(v)}
+
+
+def derive_orient_calls_plant(cap):
+    """The enforcer's kit and the policy kit copied in, so the copy finds `policy.py` and `budgets.py` beside
+    it and the census it reads holds the row, and one planted projects dir: a main transcript running the
+    driver's preflight for `fx`, then more tool calls than `budgets.orient-calls`, then one `Edit`
+    (KICK-dKeptSession-9 S10). The cap's value is the plant's `extra`; `orient.budget = "owner-ceiling"`
+    is its `post`, appended and committed, because `derive_zero_plant` replaces `extra` whole and keeps
+    `post`, so the zero mode reads the cap too. The window variable is set, so no context read scans
+    the host's transcripts."""
+    rel = derive_enforcer_rel(cap)
+    v, sid = 2, "00000000-0000-4000-8000-00000000000a"
+
+    def render_turn(i, name, args):
+        return json.dumps({"type": "assistant", "uuid": f"o-a{i}", "timestamp": f"2026-01-01T00:00:{i:02d}.000Z",
+                           "requestId": f"req-o{i}", "message": {
+                               "id": f"msg-o{i}", "role": "assistant", "model": "fixture-model",
+                               "content": [{"type": "tool_use", "id": f"toolu_o{i}", "name": name, "input": args}],
+                               "usage": {"input_tokens": 1, "output_tokens": 1, "cache_read_input_tokens": 0,
+                                         "cache_creation_input_tokens": 0}}})
+    lines = [json.dumps({"type": "user", "uuid": "o-u0", "timestamp": "2026-01-01T00:00:00.000Z",
+                         "message": {"role": "user", "content": "go"}}),
+             render_turn(1, "Bash", {"command": "bash unattended.sh --preflight fx"})]
+    lines += [render_turn(i, "Read", {"file_path": "notes.txt"}) for i in range(2, v + 2)]
+    lines.append(render_turn(v + 2, "Edit", {"file_path": "notes.txt", "old_string": "a", "new_string": "b"}))
+
+    def write_owner_ceiling(t):
+        with open(Path(t, *POLICY_FILE), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write('\n[orient]\nbudget = "owner-ceiling"\n')
+    return {"files": {f"projects/case/{sid}.jsonl": "\n".join(lines) + "\n"}, "extra": f'"{cap.name}" = {v}\n',
+            "post": write_owner_ceiling, "copies": (posixpath.dirname(rel), budgets.derive_kit_rel().rstrip("/")),
+            "env": {"CLAUDE_CODE_MAX_CONTEXT_TOKENS": "200000"},
+            "argv": [sys.executable, rel, "extract", "--orient", "projects", "--slug", "fx"],
+            "warn": f"BUDGET WARN — {cap.name}", "refuse": "budgets.enforce is refuse"}
 
 
 def derive_zero_plant(cap, p):
@@ -3625,6 +5805,8 @@ CAP_CASES = {
     "orientation-card": derive_outside_probe_plant, "cited-file-cap": derive_outside_probe_plant,
     "codex-instructions": derive_outside_probe_plant, "runlog-record": derive_outside_probe_plant,
     "feature-card": derive_outside_probe_plant, "hook-context": derive_outside_probe_plant,
+    "memory-slices": derive_outside_probe_plant,
+    "orient-calls": derive_orient_calls_plant,
 }
 
 
@@ -4445,7 +6627,11 @@ def run_census_source_receipt(name):
     source-mode update writes, in one scratch repository. Beside one registry it must answer ("source",
     this kit's tool root) with the legacy list graded; with its `mode` removed it must read as an
     adopter, the list not graded; with the registry deleted it must refuse naming the receipt; and
-    with two registries it must refuse naming both, the search's own Refusal and not the receipt's."""
+    with two registries it must refuse naming both, the search's own Refusal and not the receipt's.
+    The registry is tracked and the list's home, read from its `legacy-homes` registration there,
+    holds an empty file, so `check_legacy_graded`'s rule, a `source` census, a registration and its
+    home a file (TOOL-dWitnessedBar-20 §8 F8), can answer true; each refusing scenario refuses at the
+    census, before the registration is read."""
     written, planted = derive_window_edge_paths()
     checks, t = [], Path(tempfile.mkdtemp(prefix="pol-"))
 
@@ -4458,6 +6644,10 @@ def run_census_source_receipt(name):
                    "kits": list(ADOPTER_KITS), "files": []}
         run_fixture_git(t, "init", "-q")
         write_case_file(t, written[0], registry)
+        run_fixture_git(t, "add", "--", written[0])  # `read_registrations` reads tracked files alone
+        found = policy.read_legacy_registration(t)  # read from the scratch tree, never gov's descriptors
+        if found is not None:
+            write_case_file(t, found[1].home, b"")
         write_case_file(t, RECEIPT_REL, json.dumps(receipt))
         want, got = (("source", budgets.derive_tool_root()), True), ask(derive_answer)
         checks.append(("source-mode receipt", f"{want}", got == want, f"{got}"))
@@ -4472,10 +6662,52 @@ def run_census_source_receipt(name):
         write_case_file(t, planted, registry)
         want, got = f"refused {', '.join(sorted((written[0], planted)))}", ask(derive_answer)
         checks.append(("source-mode receipt, two registries", want, got == want, f"{got}"))
-    except (subprocess.CalledProcessError, OSError) as exc:
+    except (subprocess.CalledProcessError, OSError, policy.Refusal) as exc:
         checks.append((name, "the fixture", False, f"{type(exc).__name__}: {getattr(exc, 'stderr', '') or exc}"))
     finally:
         remove_repo(t)
+    return print_checks(name, checks)
+
+
+# ---- the retry bound against the harnesses that refuse above it (TOOL-dBoundRoles-92 S4) ----------------
+
+RETRIES_KEY = "roles.retries"
+#: each harness source of the workflows kit, and whether it must declare the literal the join reads
+RETRIES_SOURCES = {"unattended-build.template.js": True, "tier2-review.template.js": True, "unattended-unit.js": False}
+ATTEMPTS_RE = re.compile(r"^const ATTEMPTS = \[([^\]\n]*)\]", re.M)
+
+
+def derive_retries_join(maximum, sources):
+    """[(source, ok, seen)] of the join: each `const ATTEMPTS = [...]` literal of a source's text spawns a stage
+    once more than the retries it admits, so its length less one is `maximum`, the row's `max`; a source of
+    RETRIES_SOURCES that must declare one and declares none is wrong, and any other is named."""
+    out = []
+    for source, text in sources.items():
+        admits = [len([v for v in m.split(",") if v.strip()]) - 1 for m in ATTEMPTS_RE.findall(text)]
+        out += [(source, n == maximum, f"admits {n} retries, {RETRIES_KEY} declares max {maximum}") for n in admits]
+        if not admits:
+            out.append((source, not RETRIES_SOURCES[source], "declares no ATTEMPTS literal"))
+    return out
+
+
+def run_retries_join(name):
+    """The `max` of the RETRIES_KEY row joined to every ATTEMPTS literal of the workflows kit's harness sources,
+    each of which throws on a larger value; then the same join over planted copies, each of which must red
+    naming what moved: a literal one longer and one shorter in each declaring source, every literal gone, and
+    a row with no maximum. WHAT IT DOES NOT CHECK: that a harness compares its argument with the literal."""
+    maximum = next(r for r in policy.load_catalogue(KIT) if r["name"] == RETRIES_KEY)["allowed"].get("max")
+    texts = {s: (resolve_kit_dir("workflows", s, KIT) / s).read_text(encoding="utf-8") for s in RETRIES_SOURCES}
+    checks = [("live", source, ok, seen) for source, ok, seen in derive_retries_join(maximum, texts)]
+
+    def check_plant(what, top, sources, *named):
+        red = [s for s, ok, _seen in derive_retries_join(top, sources) if not ok]
+        checks.append(("planted", what, red == list(named), f"red on {', '.join(red) or 'nothing'}"))
+    declared = [s for s, must in RETRIES_SOURCES.items() if must]
+    for source in declared:
+        for what, value in (("gains an element", "[0, 1, 2, 3, 4, 5]"), ("loses one", "[0, 1, 2, 3]")):
+            check_plant(f"{source} {what}", 4, {**texts, source: ATTEMPTS_RE.sub("const ATTEMPTS = " + value, texts[source])}, source)
+    check_plant("no literal left", 4, {s: ATTEMPTS_RE.sub("", text) for s, text in texts.items()}, *declared)
+    check_plant("a row with no maximum", None, texts, *declared)
     return print_checks(name, checks)
 
 
@@ -4800,7 +7032,7 @@ def run_pass_lane_case(name):
 
         def write_lane_commit(why, *more):
             """Everything in the target committed under `why` and each further paragraph -> its sha."""
-            run_fixture_git(t, "add", "-A")
+            run_fixture_git(t, "add", "-A", "--sparse")  # the snapshot is sparse over memory/builds/ (TOOL-dQuietDisk-8)
             run_fixture_git(t, "commit", "-q", "-m", why, *(a for m in more for a in ("-m", m)))
             return run_fixture_git(t, "rev-parse", "HEAD")
 
@@ -4917,6 +7149,512 @@ def run_pass_lane_case(name):
     return print_checks(name, checks)
 
 
+# ---- the named presets' cases (KICK-dKeptSession-1) ------------------------------------------------
+
+def set_preset_block(text, name, edit):
+    """The store's `text` with the `[preset.<name>]` table's body passed through `edit`."""
+    head = f"\n[preset.{name}]\n"
+    at = text.index(head) + len(head)
+    end = text.find("\n[", at)
+    end = len(text) if end < 0 else end + 1
+    return text[:at] + edit(text[at:end]) + text[end:]
+
+
+def render_fifth_preset(text):
+    """The store's `text` with a fifth table, the default preset's keys under a name the `preset` row lacks."""
+    body = []
+    set_preset_block(text, presets.derive_default_preset(policy.load_catalogue(KIT))[0], lambda b: body.append(b) or b)
+    return text.rstrip("\n") + "\n\n[preset.extra]\n" + body[0]
+
+
+# Each `presets-complete` plant (AC2) and the `presets-pairs` store plant (AC3): (edit of the store's
+# text, the preset and the key its finding must name, a needle of its why).
+PRESET_PLANTS = {
+    "key-cut": (lambda t: set_preset_block(t, "strict", lambda b: re.sub(r'(?m)^"hooks\.bypass" = .*\n', "", b)),
+                "strict", "hooks.bypass", "lacks"),
+    "value-refused": (lambda t: set_preset_block(t, "guarded", lambda b: re.sub(
+        r'(?m)^"hooks\.bypass" = .*$', '"hooks.bypass" = "maybe"', b)), "guarded", "hooks.bypass", "maybe"),
+    "default-moved": (lambda t: set_preset_block(t, "standard", lambda b: re.sub(
+        r'(?m)^"leases\.expiry-hours" = .*$', '"leases.expiry-hours" = 25', b)), "standard", "leases.expiry-hours",
+        "is not the row's default"),
+    "fifth-table": (render_fifth_preset, "extra", "preset", "`of` lacks"),
+}
+PAIR_PLANT = (lambda t: set_preset_block(t, "velocity", lambda b: re.sub(
+    r'(?m)^"review\.design\.round-count" = .*$', '"review.design.round-count" = 5', b)),
+    "velocity", "review.design.round-count", "review.max-rounds")
+
+
+def check_store_plant(scenario, repo, kit, plant):
+    """`plant` written over the kit copy's store, `arm_presets` run, then the store put back and run
+    again -> the two checks: red naming the plant's preset and key, then green. A plant whose preset is
+    None names a place of the store's own lists, its key spelled whole."""
+    edit, name, key, needle = plant
+    at = key if name is None else f"preset.{name} · {key}"
+    store = kit / presets.STORE
+    shipped = store.read_bytes()
+    write_edit(store, edit)
+    _v, findings = run_arm(ARM["arm_presets"], repo, kit)
+    hit = any(k == at and needle in why for k, why in findings)
+    store.write_bytes(shipped)
+    verdict, clean = run_arm(ARM["arm_presets"], repo, kit)
+    seen = "; ".join(f"{k}: {w}" for k, w in findings) or "no finding"
+    return [(scenario, f"arm_presets names {at}", hit, seen),
+            (scenario + ", unplanted", "arm_presets", not clean, "; ".join(f"{k}: {w}" for k, w in clean) or verdict)]
+
+
+def build_presets_repo(rows):
+    """`build_repo`'s repository with this kit's store copied beside its catalogue, and the three
+    modules `presets.py check` runs on there."""
+    repo, kit = build_repo(rows)
+    for name in (presets.STORE, "presets.py", "policy.py", "budgets.py"):
+        (kit / name).write_bytes((KIT / name).read_bytes().replace(b"\r\n", b"\n"))
+    return repo, kit
+
+
+def run_presets_complete(name):
+    """`presets-complete` (AC2): each plant of PRESET_PLANTS on a copy of the shipped store reds
+    `arm_presets` naming its preset and key, and the copy put back is green. The repository holds no
+    loop kit, so the load halves announce."""
+    repo, kit = build_presets_repo(policy.load_catalogue(KIT))
+    try:
+        checks = [c for plant, p in PRESET_PLANTS.items() for c in check_store_plant(plant, repo, kit, p)]
+    finally:
+        remove_repo(repo)
+    return print_checks(name, checks)
+
+
+def run_presets_derived(name):
+    """`presets-derived` (KICK-dKeptSession-33 AC2): five plants on a copy of the shipped store, each
+    red in `arm_presets` naming its place, the copy put back green: `5` on the census's first cap in
+    `strict`, a row the store leaves unassigned; `velocity`'s `maintain.fixes` set to the one member
+    equal to its row's derived text; `review.test` cut from `guarded`, a stage key the other presets
+    assign; `hooks.bypass`, a row whose default is literal, added to `literal`; and `standard`'s
+    `review.build` set to `off`, the default preset off the member its row's text names for that stage
+    (KICK-dKeptSession-56 AC6). The repository holds no loop kit, so the load halves announce."""
+    rows = policy.load_catalogue(KIT)
+    cap = next(iter(budgets.read_cap_census(KIT)))
+    text = policy.read_catalogue_row(("maintain", "fixes"), rows)["default"]["derived"]
+    plants = {
+        "budget-cap": (lambda t: set_preset_block(t, "strict", lambda b: policy.render_toml_value(
+            policy.render_dotted(("budgets", cap))) + " = 5\n" + b), "strict", policy.render_dotted(("budgets", cap)),
+            "not a presettable key"),
+        "derived-text": (lambda t: set_preset_block(t, "velocity", lambda b: re.sub(
+            r'(?m)^"maintain\.fixes" = .*$', lambda _m: '"maintain.fixes" = ' + policy.render_toml_value([text]), b)),
+            "velocity", "maintain.fixes", "derived default text"),
+        "stage-cut": (lambda t: set_preset_block(t, "guarded", lambda b: re.sub(r'(?m)^"review\.test" = .*\n', "", b)),
+                      "guarded", "review.test", "lacks this key"),
+        "literal-widened": (lambda t: re.sub(r'(?m)^literal = \[', 'literal = ["hooks.bypass", ', t),
+                            None, "literal · hooks.bypass", "names no catalogue row"),
+        # KICK-dKeptSession-56 AC6: the default preset's stage key off the member its row's text names for
+        # that stage, `owed` for build, which `check_value` alone admits
+        "stage-default": (lambda t: set_preset_block(t, "standard", lambda b: re.sub(
+            r'(?m)^"review\.build" = .*$', '"review.build" = "off"', b)), "standard", "review.build",
+            "is not the row's default"),
+    }
+    repo, kit = build_presets_repo(rows)
+    try:
+        checks = [c for plant, p in plants.items() for c in check_store_plant(plant, repo, kit, p)]
+    finally:
+        remove_repo(repo)
+    return print_checks(name, checks)
+
+
+def run_presets_pairs(name):
+    """`presets-pairs` (AC3, AC4): `velocity`'s `review.design.round-count` set past its
+    `review.max-rounds` on a copy of the store reds `arm_presets` naming the pair and the preset, and
+    `presets.py check` over that planted copy exits 1 naming `velocity` and both keys; and `policy.py
+    check` over a file whose only revision sets the round count past `standard`'s ceiling exits 0
+    valid, since the pair rules judge the store alone (§8 F10)."""
+    edit, preset, key, needle = PAIR_PLANT
+    repo, kit = build_presets_repo(policy.load_catalogue(KIT))
+    try:
+        checks = check_store_plant("velocity-pair", repo, kit, PAIR_PLANT)
+        store = kit / presets.STORE
+        shipped = store.read_bytes()
+        write_edit(store, edit)
+        checks.append(check_run("velocity-pair", "presets.py check", [sys.executable, str(kit / "presets.py"), "check"],
+                                lambda rc, o, e: rc == 1 and any(f"preset.{preset} · {key}" in ln and needle in ln
+                                                                 for ln in o.splitlines()), repo))
+        store.write_bytes(shipped)
+    finally:
+        remove_repo(repo)
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    try:
+        over = build_reader_repo(t / "over", 'preset = "standard"\nreview.design.round-count = 4\n')
+        checks.append(check_get("override-past-ceiling", over, [], lambda rc, o, e: rc == 0 and "is valid" in o,
+                                verb="check"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
+def run_presets_repo(name):
+    """`presets-repo` (AC5): a `[presets.ours]` table extending `strict` with one override, named by
+    `preset`, reads valid; committed alone extending `lax`, or setting a key presets never touch, it is
+    refused naming the key; and a `[presets.strict]` table, a shipped name, is refused at its line
+    naming `strict` (KICK-dKeptSession-44 S32, AC29)."""
+    ours = 'preset = "ours"\n\n[presets.ours]\nextends = "{base}"\n{key} = {value}\n'
+    cases = (("extends-strict", ours.format(base="strict", key='"leases.expiry-hours"', value="12"), 0, "is valid"),
+             ("extends-lax", ours.format(base="lax", key='"leases.expiry-hours"', value="12"), 2, "presets.ours.extends"),
+             ("never-key", ours.format(base="strict", key='"policy-file.guard"', value='"owner-only"'), 2,
+              'presets.ours."policy-file.guard"'),
+             ("shipped-name", ours.replace("ours", "strict").format(base="standard", key='"leases.expiry-hours"',
+                                                                    value="12"), 2,
+              f'{POLICY_REL}:3 · presets.strict: "strict" is a shipped preset'))
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    checks = []
+    try:
+        for scenario, text, want, needle in cases:
+            repo = build_reader_repo(t / scenario, text)
+            checks.append(check_get(scenario, repo, [], lambda rc, o, e, want=want, needle=needle: rc == want and (
+                needle in o if want == 0 else e.startswith(f"policy: refused · {POLICY_REL}:") and needle in e), verb="check"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
+def derive_preset_overrides(name, n):
+    """`n` top-level dotted assignments, each moving one key of the shipped preset `name` off its value
+    to another member of the key's closed list, sorted by key, no key a prefix of another; fewer
+    where the store holds fewer such keys."""
+    rows = policy.load_catalogue(KIT)
+    assignment = presets.derive_preset_assignment(name, presets.load_presets(KIT), None, rows)
+    out, held = [], []
+    for path in sorted(assignment, key=policy.render_dotted):
+        allowed = policy.read_catalogue_row(path, rows).get("allowed")
+        members = allowed if isinstance(allowed, list) else allowed.get("of", []) if allowed.get("type") == "enum" else []
+        other = next((m for m in members if not presets.check_same_value(m, assignment[path])), None)
+        if other is None or any(p[:len(path)] == path or path[:len(p)] == p for p in held):
+            continue
+        held.append(path)
+        out.append(f"{policy.render_dotted(path)} = {policy.render_toml_value(other)}\n")
+        if len(out) == n:
+            break
+    return out
+
+
+def run_preset_diff(name):
+    """`preset-diff` (KICK-dKeptSession-3 AC1, AC2): `policy.py preset --diff --rev HEAD` over a file
+    naming `strict` and setting `hooks.bypass = "allowed"` prints the preset line and that one key
+    line, and its `--line` form one line within PRESET_DIFF_LINE_CHARS bytes naming `strict` and
+    `1 key(s) differ`; over a file declaring `[presets.ours]` over `strict` with its own
+    `leases.expiry-hours` and naming it, `- preset — ours` and `- no key differs`; and over a file
+    naming `strict` with PRESET_DIFF_LINES + 1 keys moved off it, `--section` prints
+    PRESET_DIFF_LINES key lines and a `(+1)` line naming the verb. WHAT IT DOES NOT CHECK: a file
+    naming no preset, which the map arms read, and the charter render, which the playbook kit's
+    selftest reads."""
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    checks = []
+    try:
+        over = build_reader_repo(t / "over", 'preset = "strict"\n\n[hooks]\nbypass = "allowed"\n')
+        ours = build_reader_repo(t / "ours", 'preset = "ours"\n\n[presets.ours]\nextends = "strict"\n'
+                                             '"leases.expiry-hours" = 12\n')
+        planted = derive_preset_overrides("strict", policy.PRESET_DIFF_LINES + 1)
+        many = build_reader_repo(t / "many", 'preset = "strict"\n' + "".join(planted))
+        diff = ["--diff", "--rev", "HEAD"]
+        key_line = "- `hooks.bypass` — allowed (strict: refused)"
+        checks += [
+            check_get("strict-override", over, diff, lambda rc, o, e: rc == 0 and o.splitlines() == [
+                "- preset — strict", key_line], verb="preset"),
+            check_get("strict-override", over, ["--diff", "--line", "--rev", "HEAD"], lambda rc, o, e: rc == 0 and len(
+                o.splitlines()) == 1 and len(o.splitlines()[0].encode("utf-8")) <= policy.PRESET_DIFF_LINE_CHARS
+                and "strict" in o and "1 key(s) differ" in o, verb="preset"),
+            check_get("declared-preset", ours, diff, lambda rc, o, e: rc == 0 and o.splitlines() == [
+                "- preset — ours", "- no key differs"], verb="preset"),
+            check_get(f"{len(planted)}-overrides", many, ["--diff", "--section", "--rev", "HEAD"],
+                      lambda rc, o, e: rc == 0 and len(planted) == policy.PRESET_DIFF_LINES + 1
+                      and sum(ln.startswith("- `") for ln in o.splitlines()) == policy.PRESET_DIFF_LINES
+                      and o.splitlines()[-1] == f"- … (+1) — `{policy.PRESET_DIFF_VERB}`"
+                      and all(len(ln) <= policy.PRESET_DIFF_LINE_CHARS for ln in o.splitlines()), verb="preset"),
+        ]
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
+def run_scaffold_preset(name):
+    """`scaffold-preset` (KICK-dKeptSession-32 S3, AC1, AC2): per shipped preset, the stdout of this
+    kit's `policy.py scaffold --preset <name>`, exit 0 and nothing on stderr, committed as the policy
+    file of a `build_reader_repo` repository on `main`. There this kit's `policy.py get <key>
+    --explain`, for every key the preset's assignment holds, must exit 0 printing the assignment's
+    value as `get` spells it and `· preset · preset <name> at ` on stderr, so no literal the scaffold
+    writes beats the preset it names; and `policy.py preset --diff` must print `- no key differs`.
+    The presets run concurrently, one repository each. A store holding no preset, or a preset
+    assigning no key, is a WRONG, never a pass. WHAT IT DOES NOT CHECK: a scaffold naming no preset,
+    a repository's declared preset, and the adopter's write of the file, which `adopter-fresh-target`
+    and `intake-preset` read."""
+    import concurrent.futures
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    checks = []
+
+    def check_preset_scaffold(preset):
+        held = {}
+        made = check_run(preset, f"policy.py scaffold --preset {preset} exits 0 printing the file",
+                         [sys.executable, str(KIT / "policy.py"), "scaffold", "--preset", preset],
+                         lambda rc, o, e: held.update(text=o) is None and rc == 0 and bool(o) and not e.strip())
+        if not made[2]:
+            return [made]
+        repo = build_reader_repo(t / preset, held["text"])
+        assignment = presets.derive_preset_assignment(preset, presets.load_presets(KIT), None)
+        wrong = []
+        for path, value in assignment.items():
+            key = policy.render_dotted(path)
+            want = [v if isinstance(v, str) else policy.render_toml_value(v)
+                    for v in (value if isinstance(value, list) else [value])]
+            got = check_get(preset, repo, [key, "--explain"], lambda rc, o, e, want=want, key=key: rc == 0 and
+                            o.splitlines() == want and f"policy: {key} · preset · preset {preset} at " in e)
+            if not got[2]:
+                wrong.append(f"{key}: {got[3]}")
+        reads = (preset, f"get <key> --explain reads each of the {len(assignment)} assigned key(s) from the preset",
+                 bool(assignment) and not wrong, "; ".join(wrong[:3]) or (f"{len(assignment)} read from preset {preset}"
+                                                                         if assignment else "a population of 0"))
+        diff = check_get(preset, repo, ["--diff"], lambda rc, o, e: rc == 0 and o.splitlines() == [
+            f"- preset — {preset}", "- no key differs"], verb="preset")
+        return [made, reads, diff]
+
+    try:
+        store = presets.load_presets(KIT)
+        shipped = list(store.get("preset") or {}) if isinstance(store.get("preset"), dict) else []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            for got in pool.map(check_preset_scaffold, shipped):
+                checks += got
+        if not shipped:
+            checks.append(("store", "the shipped presets", False, f"{presets.STORE} holds no [preset.<name>] table"))
+    except subprocess.CalledProcessError as exc:
+        checks.append((name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
+CORE_FLOW_POINT ="point.flow.release"  # the release slot `build.closes = after-release-verifies` selects
+
+
+def build_core_only_repo(t):
+    """A repository at `t` holding this kit's files, the loop kit whole and the playbook kit's
+    `layers.toml` at their own paths under the tool root, committed on main, the register copy's core
+    rows declaring no CORE_FLOW_POINT. -> (repo, kit copy)."""
+    repo = t / "core"
+    prefix = (policy.run_git(KIT, "rev-parse", "--show-prefix") or "").strip()  # derived, never spelled
+    kit = repo / prefix if prefix else repo
+    kit.mkdir(parents=True)
+    for p in KIT.iterdir():
+        if p.is_file() and p.suffix in (".py", ".toml", ".txt"):
+            (kit / p.name).write_bytes(p.read_bytes())
+    loop = policy.resolve_kit_dir("loop", "guard.py", KIT)
+    shutil.copytree(loop, kit.parent / loop.name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    layers = policy.resolve_kit_dir("playbook", "layers.toml", loop) / "layers.toml"
+    register = kit.parent / layers.parent.name / layers.name
+    register.parent.mkdir()
+    register.write_bytes(re.sub(rb'(?m)^(declares = \[.*?)"%s", ' % CORE_FLOW_POINT.encode(), rb"\1", layers.read_bytes()))
+    run_fixture_git(repo, "init", "-q")
+    run_fixture_git(repo, "symbolic-ref", "HEAD", "refs/heads/main")
+    run_fixture_git(repo, "add", "-A")
+    run_fixture_git(repo, "commit", "-q", "-m", "a core-only register")
+    return repo, kit
+
+
+def load_absent_by_key(name, table, presets=None, here=KIT, top="."):
+    """`absent-by-key`: a loader refusing every key a `[[selects]]` row names, whatever its value."""
+    keys = {k for k, _v in read_selects(policy.resolve_kit_dir("loop", "guard.py", here))}
+    assignment = presets_module.derive_preset_assignment(name, presets, table)
+    return presets_module.Load(assignment, [(policy.render_dotted(k), v, "planted: its key is a [[selects]] key")
+                                            for k, v in assignment.items() if policy.render_dotted(k) in keys], [])
+
+
+def load_accept_all(name, table, presets=None, here=KIT, top="."):
+    """`accept-all`: a loader admitting every value."""
+    return presets_module.Load(presets_module.derive_preset_assignment(name, presets, table), [], [])
+
+
+presets_module = presets  # the plants' own parameter shadows the module's name
+
+
+def run_presets_core_only(name):
+    """`presets-core-only` (AC6, AC7): in a scratch tree whose register copy's core rows declare no
+    CORE_FLOW_POINT, `presets.py load` exits 0 for a preset whose `build.closes` selects nothing and 2
+    for one selecting the release slot, naming that key, its value and the point and no other key;
+    `arm_presets` prints no finding there, its row-named half grading each preset's refused pair, and
+    it reds the `absent-by-key` plant naming `standard` and the `accept-all` plant naming `strict`.
+    Only `standard` and `strict` load here; the four loads over the shipped register are `policy
+    check`'s, over the real tree (AC9)."""
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    checks = []
+    try:
+        repo, kit = build_core_only_repo(t)
+        store = presets.load_presets(kit)
+        selects = {n: any(policy.render_dotted(k) == "build.closes" and v == "after-release-verifies"
+                          for k, v in presets.derive_preset_assignment(n, store, None).items()) for n in store["preset"]}
+        want = {n: selects[n] for n in ("standard", "strict")}
+
+        def derive_load_check(refuses):
+            def check_load(rc, o, e):
+                said = [ln for ln in o.splitlines() if " · refused · " in ln]
+                if not refuses:
+                    return rc == 0 and not said and " · loaded · " in o
+                return rc == 2 and len(said) == 1 and all(n in said[0] for n in (
+                    "build.closes", "after-release-verifies", CORE_FLOW_POINT))
+            return check_load
+        argv = [sys.executable, str(kit / "presets.py"), "load"]
+        checks += [check_run(f"register without {CORE_FLOW_POINT}", f"presets.py load {n}", argv + [n], derive_load_check(r), repo)
+                   for n, r in want.items()]
+        verdict, findings = run_arm(ARM["arm_presets"], repo, kit)
+        graded = f"row-named half {sum(selects.values())} refused pair(s) graded"
+        checks.append((f"register without {CORE_FLOW_POINT}", f"arm_presets unplanted, {graded}",
+                       not findings and graded in verdict, "; ".join(f"{k}: {w}" for k, w in findings) or verdict))
+        for plant, loader, preset in (("absent-by-key", load_absent_by_key, "standard"),
+                                      ("accept-all", load_accept_all, "strict")):
+            _v, findings = run_arm(Arm(plant, lambda r, k, loader=loader: arm_presets(r, k, loader), "finding"), repo, kit)
+            checks.append((plant, f"arm_presets names preset.{preset} · build.closes",
+                           any(k == f"preset.{preset} · build.closes" for k, _w in findings),
+                           "; ".join(f"{k}: {w}" for k, w in findings) or "no finding"))
+    except subprocess.CalledProcessError as exc:
+        checks.append((name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
+# ---- the policy namespaces' purposes (KICK-dKeptSession-16) -------------------------------------
+
+def run_purposes_case(name):
+    """The outcome cases of `arm_purposes` (KICK-dKeptSession-16 S7). `purposes-new`, `purposes-listed`
+    and `purposes-drain` run over `build_legacy_repo`'s copy, pushed to one bare remote, with the
+    `unpurposed-namespaces` population seeded there by the factory's seed (KICK-dKeptSession-69 S6).
+    `purposes-new`: the planted key's namespace, which no `[[namespace]]` row purposes and the seeded
+    list lacks, is the arm's finding `declares no purpose`, and the arm is green with it removed.
+    `purposes-listed`: every namespace the seeded list carries prints on the `awaiting review` line and
+    the arm is green; over `build_repo`'s copy, which holds no registry, the arm prints the population
+    `not graded`, every derived unpurposed namespace awaiting review, and is green. `purposes-drain`: a
+    row given to a listed namespace makes the copy's `lists --check` exit 1 naming it stale, `lists
+    --write` drains it alone, and `--check` then exits 0.
+    `purposes-shape`: four planted `[[namespace]]` rows, one naming no namespace, a second row for a
+    purposed namespace, an empty purpose and an unknown field, give `check_namespaces` four
+    findings, one per row, and leave the `[[key]]` rows and each `[[key]]` arm's verdict as they were.
+    `purposes-map-purpose`: `memory.map-purpose = "refuse"` committed at the landed revision prints
+    the stand-in line naming `refuse` with the unplanted verdict; with no landed revision the NOTE
+    line prints, the verdict the same again."""
+    rows, checks = policy.load_catalogue(KIT), []
+
+    def run_arm_quietly(repo, kit, arm=ARM["arm_purposes"]):
+        """-> (verdict, findings, the lines the arm printed), its stdout held."""
+        held = io.StringIO()
+        with contextlib.redirect_stdout(held):
+            verdict, findings = run_arm(arm, repo, kit)
+        return verdict, findings, held.getvalue().replace("\r", "").split("\n")
+
+    t = repo = None
+    try:
+        if name in ("purposes-new", "purposes-listed", "purposes-drain"):
+            t = Path(tempfile.mkdtemp(prefix="pol-"))
+            kit = build_legacy_repo(t, LEGACY_GATE, True, also=(policy.UNPURPOSED_POPULATION,))
+            ll, reg = policy.read_legacy_registration(t / "r", kit, policy.UNPURPOSED_POPULATION)
+            before = sorted(k[0] for k in ll.read_ledger(t / "r", reg)[0])
+        if name == "purposes-new":
+            cat = kit / policy.CATALOGUE
+            saved = cat.read_bytes()
+            key, needle = seed_namespace_new(t / "r", kit, rows)
+            verdict, findings, _lines = run_arm_quietly(t / "r", kit)
+            checks.append((f"the namespace {key}, unlisted", f"arm_purposes names {key} with '{needle}'",
+                           any(k == key and needle in why for k, why in findings),
+                           f"{verdict} · {'; '.join(f'{k}: {w}' for k, w in findings) or 'no finding'}"))
+            cat.write_bytes(saved)
+            verdict, findings, _lines = run_arm_quietly(t / "r", kit)
+            checks.append(("put back", "arm_purposes green", not findings, f"{verdict} · findings {findings or 'none'}"))
+            return print_checks(name, checks)
+        if name == "purposes-drain":
+            ns = before[0] if before else "(none listed)"
+            write_edit(kit / policy.CATALOGUE, lambda s: s + f'\n[[namespace]]\nname = "{ns}"\npurpose = "A planted purpose."\n')
+            rc, out = run_legacy_lists(kit, "--check")
+            stale = f"  {ns}: stale: drain it with `lists --write`"
+            checks.append((f"{ns} given a row", "lists --check", rc == 1 and stale in out.split("\n"),
+                           f"exit {rc} · {render_said(out, f'  {ns}: ')}"))
+            rc, out = run_legacy_lists(kit, "--write")
+            after = sorted(k[0] for k in ll.read_ledger(t / "r", reg)[0])
+            wrote = f"policy lists: wrote {policy.UNPURPOSED_LIST} · drained 1: {ns}"
+            checks.append((f"{ns} given a row", "lists --write", rc == 0 and wrote in out.split("\n") and after == before[1:],
+                           f"exit {rc} · {render_said(out, f'wrote {policy.UNPURPOSED_LIST}')} · {len(after)} of {len(before)} kept"))
+            rc, out = run_legacy_lists(kit, "--check")
+            checks.append(("after lists --write", "lists --check", rc == 0,
+                           f"exit {rc} · {render_said(out, f'policy lists: {policy.UNPURPOSED_LIST} · ')}"))
+            return print_checks(name, checks)
+
+        def read_awaiting(lines):
+            told = next((ln for ln in lines if ln.startswith("policy purposes: ") and " awaiting review · " in ln), "")
+            return told, told.split(" awaiting review · ", 1)[1].split(", ") if told else []
+        if name == "purposes-listed":
+            verdict, findings, lines = run_arm_quietly(t / "r", kit)
+            told, names = read_awaiting(lines)
+            checks.append(("the seeded list", f"{len(before)} listed namespace(s) printed awaiting review, the arm green",
+                           bool(before) and not findings and names == before,
+                           f"{verdict} · {told[:200] or 'no awaiting line'} · findings {findings or 'none'}"))
+        repo, kit = build_repo(rows)
+        if name == "purposes-listed":
+            free = policy.derive_unpurposed(policy.load_namespaces(kit), policy.derive_policy_namespaces(rows))
+            verdict, findings, lines = run_arm_quietly(repo, kit)
+            told, names = read_awaiting(lines)
+            said = f"policy purposes: {policy.UNPURPOSED_LIST} · not graded · "
+            ungraded = any(ln.startswith(said) for ln in lines)
+            checks.append(("no registry", f"not graded, {len(free)} derived namespace(s) awaiting review, the arm green",
+                           ungraded and bool(free) and not findings and names == free,
+                           f"{verdict} · {'not graded' if ungraded else 'NO not-graded line'} · {told[:200] or 'no awaiting line'}"
+                           f" · findings {findings or 'none'}"))
+        elif name == "purposes-shape":
+            arms = [ARM[a] for a in ("arm_schema", "arm_shape", "arm_summaries", "arm_direction")]  # the [[key]] arms
+            was = [run_arm_quietly(repo, kit, a)[:2] for a in arms]
+            held = policy.load_namespaces(kit)
+            free = policy.derive_unpurposed(held, policy.derive_policy_namespaces(rows))
+            if not held or len(free) < 2:
+                checks.append(("the kit copy", "a purposed namespace and two awaiting ones to plant over", False,
+                               f"{len(held)} row(s), {len(free)} awaiting"))
+                return print_checks(name, checks)
+            plants = [("zz-none", 'purpose = "A planted purpose."\n', "names no policy namespace"),
+                      (held[0]["name"], 'purpose = "A planted purpose."\n', "is written twice"),
+                      (free[0], 'purpose = ""\n', "empty or absent `purpose`"),
+                      (free[1], 'purpose = "A planted purpose."\nowner = "dKeptSession"\n', "unknown field `owner`")]
+            write_edit(kit / policy.CATALOGUE,
+                       lambda s: s + "".join(f'\n[[namespace]]\nname = "{n}"\n{body}' for n, body, _w in plants))
+            found = policy.check_namespaces(policy.load_namespaces(kit),
+                                            policy.derive_policy_namespaces(policy.load_catalogue(kit)))
+            for n, _body, needle in plants:
+                hits = [why for k, why in found if k == n]
+                checks.append((f"the planted row {n}", needle, len(hits) == 1 and needle in hits[0], f"{hits or 'no finding'}"))
+            checks.append(("the four planted rows", "four findings, one per row", len(found) == 4, f"{len(found)} finding(s)"))
+            keys = len(policy.load_catalogue(kit))
+            checks.append(("the [[key]] rows", "load_catalogue reads no [[namespace]] row as a key", keys == len(rows),
+                           f"{keys} of {len(rows)} row(s)"))
+            for a, (verdict, findings) in zip(arms, was):
+                now = run_arm_quietly(repo, kit, a)[:2]
+                checks.append(("the [[key]] arms", f"{a.name} keeps its verdict", now == (verdict, findings), f"{now[0]}"))
+        elif name == "purposes-map-purpose":
+            stand = "policy purposes: memory.map-purpose refuse is dTotalRecall's to arm; graded as review until it lands"
+            was = run_arm_quietly(repo, kit)
+            said = [ln for ln in was[2] if ln.startswith(("policy purposes: memory.map-purpose", "policy purposes: NOTE"))]
+            checks.append(("the scaffold landed", "no stand-in line under the default review", not said, f"{was[0]} · {said or 'none'}"))
+            write_edit(Path(repo, *POLICY_FILE), lambda s: s + '\n[memory]\nmap-purpose = "refuse"\n')
+            run_fixture_git(repo, "add", POLICY_REL)
+            run_fixture_git(repo, "commit", "-q", "-m", "memory.map-purpose refuse")
+            run_fixture_git(repo, "update-ref", f"refs/remotes/{FIXTURE_REMOTE}/main", "HEAD")
+            now = run_arm_quietly(repo, kit)
+            checks.append(("refuse at the landed revision", "the stand-in line names refuse, the verdict unplanted's",
+                           stand in now[2] and now[:2] == was[:2], f"{now[0]} · stand-in {'printed' if stand in now[2] else 'ABSENT'}"))
+            run_fixture_git(repo, "update-ref", "-d", f"refs/remotes/{FIXTURE_REMOTE}/main")
+            now = run_arm_quietly(repo, kit)
+            note = next((ln for ln in now[2] if ln.startswith("policy purposes: NOTE - memory.map-purpose did not read (")), "")
+            checks.append(("no landed revision", "the NOTE line, graded as review, the verdict unplanted's",
+                           note.endswith("; graded as review, its catalogue default") and now[:2] == was[:2],
+                           f"{now[0]} · {note[:200] or 'no NOTE line'}"))
+        else:
+            checks.append((name, "a purposes case", False, "no such case"))
+    except subprocess.CalledProcessError as exc:
+        checks.append((name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
+    finally:
+        for root in (t, repo):
+            if root is not None:
+                remove_repo(root)
+    return print_checks(name, checks)
+
+
 CASES = [
     ("shape-no-empty", ARM["arm_shape"], seed_no_empty),
     ("shape-unknown-field", ARM["arm_shape"], seed_unknown_field),
@@ -4929,14 +7667,17 @@ CASES = [
     ("direction-wrong-value", ARM["arm_direction"], seed_direction_wrong_value),
     (FRESH_TARGET, None, run_fresh_target),  # an outcome case: no plant and no one arm
     ("adopter-suite", None, run_adopter_suite),  # the adopter's sibling suite, which arms its refusals
-    ("legacy-homes-withheld-install", None, run_legacy_withheld_install),  # the plan's row and the applied target (TOOL-dGroundRules-25)
+    ("legacy-homes-withheld-install", None, run_legacy_withheld_install),  # no plan row and no applied file names the list (TOOL-dWitnessedBar-20)
     ("census-default-adopter", None, run_census_default_adopter),  # the census over a real install without check-line-length
+    ("intake-preset", None, run_intake_preset),  # intake asks for the preset and the scaffold writes it (KICK-dKeptSession-4)
     ("govkit-source-root-refused", None, run_govkit_source_root_refused),  # run_govkit refuses the tree under test's own root
     ("arms-empty-declared", None, run_arms_empty_declared),  # every ARMS row declares its empty and why
     ("arms-empty-target", None, run_arms_empty_target),  # the announcing arms over an empty target, arm_schema over its scaffold
     ("reader-landed", None, run_reader_landed),  # outcome cases: the reader over its own repositories
     ("reader-parsed", None, run_reader_parsed),
     ("resolution-order", None, run_resolution_order),
+    ("preset-every-key", None, run_preset_every_key),  # every assigned, `never` and unassigned derived key per shipped preset (KICK-dKeptSession-2, -34)
+    ("preset-derived-cap", None, run_preset_derived_cap),  # a derived cap through budgets.py, empty file and strict (KICK-dKeptSession-34)
     ("on-invalid-classes", None, run_on_invalid_classes),
     ("on-invalid-strict", None, run_on_invalid_strict),
     *((c, None, run_reader_refusals) for c in READER_REFUSAL_CASES),  # the reader's refusals (TOOL-dGroundRules-21)
@@ -4950,16 +7691,28 @@ CASES = [
     ("mirror-commit-rewrite", None, run_mirror_landed),
     ("mirror-landed-merge", None, run_mirror_landed),
     ("mirror-stale-legacy", None, run_mirror_landed),
+    ("mirror-presets-stale", None, run_mirror_landed),  # the preset store a recorded input (KICK-dKeptSession-40)
+    ("mirror-pre-unit-stale", None, run_mirror_landed),  # the reader's own expected inputs (KICK-dKeptSession-49)
+    ("mirror-legacy-expected", None, run_mirror_landed),  # the repository-relative inputs expected too (KICK-dKeptSession-62)
     ("mirror-shim-exit-one", None, run_mirror_landed),
     ("mirror-absent-adopter", None, run_mirror_absent_adopter),
     ("mirror-landed-parity", None, run_mirror_landed_parity),
-    *((g, None, run_guard_case) for g in [*GUARD_PLANTS, "guard-merge-side", *GUARD_MIRROR, *GUARD_INPUTS, *GUARD_RUN]),  # outcome cases: guard.py --staged
+    ("mirror-upgrade", None, run_mirror_upgrade),  # a pre-unit mirror through the adopter's check and scaffold (KICK-dKeptSession-50)
+    ("mirror-input-parity", None, run_mirror_input_parity),  # the JS reader's kit inputs against policy.py's (KICK-dKeptSession-59)
+    *((g, None, run_guard_case) for g in [*GUARD_PLANTS, "guard-merge-side", *GUARD_MIRROR, *GUARD_INPUTS, *GUARD_RUN,
+                                          *GUARD_RENDER]),  # outcome cases: guard.py --staged
+    *((g, None, run_guard_run_policy) for g in GUARD_RUN_POLICY),  # a live run's own write of the policy file
     ("legacy-homes", None, run_legacy_homes),  # an outcome case: one planted repository per case
     ("legacy-homes-main-dropped", None, run_legacy_main_dropped),  # the base is the merge-base, not the tip
-    ("legacy-homes-present", None, run_legacy_present),  # gov's own list held and withheld from installs
+    ("legacy-homes-present", None, run_legacy_present),  # gov's registry registers the list at its home, and no kit holds it
     ("reader-coverage", None, run_reader_coverage),  # an outcome case: one planted repository per case
     ("reader-coverage-relocated", None, run_reader_relocated),  # the kits at a tool root unlike gov's
+    ("reader-coverage-declared", None, run_reader_declared),  # a key read only outside the scan, declared in the list
     ("reader-quoted-pattern", None, run_reader_quoted),  # a pattern key read through a quoted segment
+    ("reader-coverage-carried", None, run_reader_carried),  # a build run landed with a unit carried forward
+    ("reader-coverage-deferred", None, run_reader_deferred),  # a key every carrying spec of its owner defers
+    ("reader-join", None, run_reader_join),  # an outcome case: the unnamed-keys list over the case's own design
+    ("reader-join-blank", None, run_reader_join),  # arm_reader_join over a conf leaving every DESIGN_* key blank
     *((c, None, run_limit_case) for c in LIMIT_CASES),  # outcome cases: the agent limit, one repository each
     *((c, ARM["arm_schema"], s) for c, s in BUDGET_SCHEMA_SEEDS.items()),  # the size switch's schema plants
     *((c, None, run_budget_case) for c in BUDGET_CASES),  # outcome cases: the size switch
@@ -4973,6 +7726,19 @@ CASES = [
     ("census-source-receipt", None, run_census_source_receipt),  # gov's source-mode receipt read as no receipt is
     *((CAP_CASE_PREFIX + n, None, run_cap_case) for n in CAP_CASES),  # one per census row
     *((c, None, run_pass_lane_case) for c in PASS_LANE_CASES),  # a pass-leg run and an inline red fix, end to end
+    ("retries-attempts-join", None, run_retries_join),  # the retry key's maximum against the harnesses' own bound
+    ("presets-complete", None, run_presets_complete),  # the named presets (KICK-dKeptSession-1): the store's plants
+    ("presets-derived", None, run_presets_derived),  # the derived-default rows (KICK-dKeptSession-33): five store plants
+    ("presets-pairs", None, run_presets_pairs),  # a pair broken in a preset and over a repository's override
+    ("presets-repo", None, run_presets_repo),  # a repository preset admitted and refused
+    ("presets-core-only", None, run_presets_core_only),  # the load over a core-only register, and its two planted loaders
+    ("preset-diff", None, run_preset_diff),  # the preset and its differing keys, three forms (KICK-dKeptSession-3)
+    ("scaffold-preset", None, run_scaffold_preset),  # each shipped preset's scaffold reads its preset (KICK-dKeptSession-32)
+    ("purposes-new", None, run_purposes_case),  # outcome cases: a new namespace with no purpose (KICK-dKeptSession-16),
+    ("purposes-listed", None, run_purposes_case),  # a listed namespace awaiting review,
+    ("purposes-drain", None, run_purposes_case),  # a purposed one drained, the row shape,
+    ("purposes-shape", None, run_purposes_case),
+    ("purposes-map-purpose", None, run_purposes_case),  # and memory.map-purpose's other values
 ]
 
 
@@ -4989,9 +7755,10 @@ def run_fixture_git(repo, *args):
 
 
 def build_repo(rows):
-    """A committed copy of this kit's catalogue and list at the kit's own path, the scaffold beside it,
-    a consumer outside the kit that reads policy through the helper, and a remote-tracking ref at that
-    commit; then the mirror rendered at it, in the working tree. -> (repo, kit copy)."""
+    """A committed copy of this kit's catalogue, its summary list and its cap census at the kit's own
+    path, the scaffold beside it, a consumer outside the kit that reads policy
+    through the helper, and a remote-tracking ref at that commit; then the mirror rendered at it, in
+    the working tree. -> (repo, kit copy)."""
     repo = Path(tempfile.mkdtemp(prefix="pol-"))
     prefix = (policy.run_git(KIT, "rev-parse", "--show-prefix") or "").strip()  # derived, never spelled
     kit = repo / prefix if prefix else repo
@@ -4999,7 +7766,7 @@ def build_repo(rows):
     for name in (policy.CATALOGUE, policy.LIST, budgets.CENSUS):
         (kit / name).write_bytes((KIT / name).read_bytes().replace(b"\r\n", b"\n"))
     Path(repo, POLICY_FILE[0]).mkdir()
-    Path(repo, *POLICY_FILE).write_bytes(policy.render_scaffold(rows).encode("utf-8"))
+    Path(repo, *POLICY_FILE).write_bytes(policy.render_scaffold(rows, None).encode("utf-8"))
     Path(repo, *CONSUMER_FILE[:-1]).mkdir()
     Path(repo, *CONSUMER_FILE).write_text(CONSUMER_TEXT.replace("@helper@", json.dumps(f"../{prefix}policy-mirror.js")),
                                           encoding="utf-8", newline="\n")
@@ -5014,13 +7781,42 @@ def build_repo(rows):
 
 
 def remove_repo(repo):
-    def set_writable(func, path, _exc):
-        os.chmod(path, stat.S_IWRITE)
-        func(path)
-    shutil.rmtree(repo, **({"onexc": set_writable} if sys.version_info >= (3, 12) else {"onerror": set_writable}))
+    remove_tree(repo)
+
+
+def read_kit_modules(stems):
+    """{name: __file__} of each sys.modules entry named in `stems`, a `__file__`-less entry as None."""
+    return {n: getattr(sys.modules[n], "__file__", None) for n in stems if n in sys.modules}
+
+
+def check_module_state(name, before, after, lib):
+    """One WRONG line per module case `name` left bound to a path that no longer exists or whose
+    directory is not `lib`, where `after` differs from `before`. -> (1, 1 if any else 0)."""
+    norm = lambda p: os.path.normcase(os.path.abspath(p))  # noqa: E731  (a case-folded drive is no difference)
+    left = 0
+    for module, path in sorted(after.items()):
+        if path is None or (before.get(module) is not None and norm(before[module]) == norm(path)):
+            continue
+        shown = Path(path).as_posix()
+        if not os.path.exists(path):
+            print(f"policy-fixture: module-state · WRONG: {name} left {module} at {shown}, which no longer exists")
+        elif norm(os.path.dirname(path)) != norm(lib):
+            print(f"policy-fixture: module-state · WRONG: {name} left {module} at {shown}, outside {Path(lib).as_posix()}")
+        else:
+            continue
+        left = 1
+    return 1, left
 
 
 def run_fixture(only=None):
+    """Every case of `derive_cases`, or the one named `only`, then the guard-trace and guard-line
+    checks; -> 1 on any WRONG or no assertion. The module-state arm (TOOL-aDeferredReader-2 S2) takes
+    `read_kit_modules` of the real memory-tree kit's module stems before and after each case, outcome
+    and seeded alike, and `check_module_state` blames the case for any it left bound to a path absent
+    from disk or outside that kit; one `module-state` summary line follows the loop. It reads
+    `__file__` and the disk, never the objects `read_import_state` holds, and does not check
+    `sys.path`, another kit's modules, a leak the case undoes itself, a rebind between two real-kit
+    objects, a child process's imports, or an entry that is None or has no `__file__`."""
     for var in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GOV_REMOTE", "GOV_DEFAULT_BRANCH"):
         os.environ.pop(var, None)  # the fixture's own repository and remote, whatever the caller exported
     if sys.pycache_prefix is not None:  # TOOL-dGroundRules-52 S15: a prefixed cache read has no `__pycache__` parent to map
@@ -5043,52 +7839,141 @@ def run_fixture(only=None):
         TRACE_ROOTS[:] = [top, None if os.path.normcase(top).startswith(os.path.normcase(tmp) + os.sep) else tmp, git_dirs]
         sys.addaudithook(add_source_read)
     asserted, wrong = 0, 0
+    try:
+        lib = resolve_kit_dir("memory-tree", "tree_lib.py", KIT)
+        stems = {p.stem for p in Path(lib).glob("*.py")}
+    except LookupError as exc:
+        print(f"policy-fixture: module-state · WRONG: {exc}, so no case was fingerprinted")
+        lib, asserted, wrong = None, 1, 1
+    printed, left = 0, 0
     for name, arm, seed in cases:
+        before = read_kit_modules(stems) if lib else {}
         if arm is None:  # an outcome case runs itself
             a, w = seed(name)
             asserted += a
             wrong += w
-            continue
-        repo, kit = build_repo(rows)
-        try:
-            files = [kit / policy.CATALOGUE, kit / policy.LIST, kit / budgets.CENSUS, Path(repo, *POLICY_FILE),
-                     Path(repo, *MIRROR_FILE), Path(repo, *CONSUMER_FILE)]
-            saved = {p: p.read_bytes() for p in files}
-            held = set(repo.rglob("*"))
-            key, needle = seed(repo, kit, rows)
-            _pop, findings = run_arm(arm, repo, kit)
-            hit = any(k == key and needle in why for k, why in findings)
-            asserted += 1
-            wrong += not hit
-            print(f"policy-fixture: {name} · " + ("RED as planted" if hit else
-                  f"WRONG: no finding names {key} with '{needle}'; it found {findings or 'nothing'}"))
-            if name == "summary-new-key":
-                # The list never gains a name: `lists --write` over the planted copy leaves it out,
-                # and `lists --check` stays red.
-                policy.write_list(kit)
-                kept = PLANTED in policy.parse_list((kit / policy.LIST).read_text(encoding="utf-8"))
-                still = any(k == PLANTED for k, _w in policy.check_list(kit, policy.resolve_compare_base(kit))[0])
-                asserted += 2
-                wrong += kept + (not still)
-                print(f"policy-fixture: {name} · lists --write " + ("WRONG: it added the planted row" if kept else
-                      "left the planted row out") + " · lists --check " + ("still red" if still else "WRONG: green"))
-            for p, b in saved.items():
-                p.write_bytes(b)
-            for p in set(repo.rglob("*")) - held:  # a file the seed added is no part of the unplanted copy
-                if p.is_file() and ".git" not in p.relative_to(repo).parts:
-                    p.unlink()
-            _pop, findings = run_arm(arm, repo, kit)
-            asserted += 1
-            wrong += bool(findings)
-            print(f"policy-fixture: {name} · " + (f"WRONG: unplanted reds {findings}" if findings else "green unplanted"))
-        finally:
-            remove_repo(repo)
+        else:
+            repo, kit = build_repo(rows)
+            try:
+                files = [kit / policy.CATALOGUE, kit / policy.LIST, kit / budgets.CENSUS,
+                         Path(repo, *POLICY_FILE), Path(repo, *MIRROR_FILE), Path(repo, *CONSUMER_FILE)]
+                saved = {p: p.read_bytes() for p in files}
+                held = set(repo.rglob("*"))
+                key, needle = seed(repo, kit, rows)
+                _pop, findings = run_arm(arm, repo, kit)
+                hit = any(k == key and needle in why for k, why in findings)
+                asserted += 1
+                wrong += not hit
+                print(f"policy-fixture: {name} · " + ("RED as planted" if hit else
+                      f"WRONG: no finding names {key} with '{needle}'; it found {findings or 'nothing'}"))
+                if name == "summary-new-key":
+                    # The list never gains a name: `lists --write` over the planted copy leaves it out,
+                    # and `lists --check` stays red.
+                    policy.write_list(kit)
+                    kept = PLANTED in policy.parse_list((kit / policy.LIST).read_text(encoding="utf-8"))
+                    still = any(k == PLANTED for k, _w in policy.check_list(kit, policy.resolve_compare_base(kit))[0])
+                    asserted += 2
+                    wrong += kept + (not still)
+                    print(f"policy-fixture: {name} · lists --write " + ("WRONG: it added the planted row" if kept else
+                          "left the planted row out") + " · lists --check " + ("still red" if still else "WRONG: green"))
+                for p, b in saved.items():
+                    p.write_bytes(b)
+                for p in set(repo.rglob("*")) - held:  # a file the seed added is no part of the unplanted copy
+                    if p.is_file() and ".git" not in p.relative_to(repo).parts:
+                        p.unlink()
+                _pop, findings = run_arm(arm, repo, kit)
+                asserted += 1
+                wrong += bool(findings)
+                print(f"policy-fixture: {name} · " + (f"WRONG: unplanted reds {findings}" if findings else "green unplanted"))
+            finally:
+                remove_repo(repo)
+        if lib:
+            a, w = check_module_state(name, before, read_kit_modules(stems), lib)
+            asserted += a
+            wrong += w
+            printed += 1
+            left += w
+    if lib:
+        print(f"policy-fixture: module-state · {printed} case(s) fingerprinted, {left} left a kit module "
+              f"outside {Path(lib).as_posix()}")
     for check in (check_guard_trace, check_guard_lines):
         a, w = check()
         asserted += a
         wrong += w
     print(f"policy-fixture: {asserted} assertion(s) executed · {wrong} wrong")
     return 1 if wrong or not asserted else 0
+
+
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> suite_grant_py — canonical copy: suite_grant.py in gov's lib dir (byte-identical; gated)
+def check_suite_grant(name, covers):
+    """Return when this launch may run the suite <name>; else print the refusal and exit 77."""
+    import os
+    import re
+    import sys
+    import time
+    if not os.environ.get("CLAUDECODE"):
+        return
+    life = 43200
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", sid):
+        sid = ""
+    now = int(time.time())
+    common = ""
+    if sid:
+        # walk up from the suite's own directory to the nearest .git; a FILE means a linked
+        # worktree: its gitdir line, then the commondir file beside it, relative to the file's dir
+        d = os.path.abspath(os.path.dirname(sys.argv[0]) or ".")
+        while True:
+            dot = os.path.join(d, ".git")
+            if os.path.isdir(dot):
+                common = dot
+                break
+            if os.path.isfile(dot):
+                try:
+                    with open(dot, encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                if not line.startswith("gitdir: ") or len(line) == len("gitdir: "):
+                    break
+                g = line[len("gitdir: "):]
+                if not re.match(r"/|[A-Za-z]:", g):
+                    g = os.path.join(d, g)
+                try:
+                    with open(os.path.join(g, "commondir"), encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                common = g if not line else line if re.match(r"/|[A-Za-z]:", line) else os.path.join(g, line)
+                break
+            up = os.path.dirname(d)
+            if up == d:
+                break
+            d = up
+    if common:
+        try:
+            with open(os.path.join(common, "suite-grants", sid + ".tsv"), encoding="utf-8",
+                      errors="replace", newline="") as fh:
+                for raw in fh:
+                    at, s, names = (re.split(r"\t+", raw.rstrip("\n").strip("\t"), maxsplit=2) + ["", ""])[:3]
+                    names = names.rstrip("\r")
+                    if not at.isdigit() or not at.isascii():
+                        continue
+                    if s == sid and 0 <= now - int(at) <= life:
+                        if (" %s " % name) in (" %s " % names) or " all " in (" %s " % names):
+                            return
+        except OSError:
+            pass
+    sys.stdout.flush()
+    sys.stdout.buffer.write(("skipped — %s · owner opt-in absent\n  %s covers %s. To let an agent run it "
+                             "in this session, the owner types this line in chat: slow suites: %s\n"
+                             % (name, name, covers, name)).encode("utf-8"))
+    sys.stdout.buffer.flush()
+    sys.exit(77)
+# <<< suite_grant_py
 
 
 USAGE = "usage: python check_policy.py [--repo <dir>] | --fixture [--strict-from <dir>] [<case>] | --live"
@@ -5099,10 +7984,14 @@ def main(argv):
     if argv == ["--live"]:
         return run_live()
     if argv[:1] == ["--fixture"]:
+        init_owned_tempdir()
         rest = argv[1:]
         if rest[:1] == ["--strict-from"] and len(rest) >= 2:
             STRICT_FROM, rest = rest[1], rest[2:]
         if len(rest) <= 1 and rest[:1] != ["--strict-from"]:
+            if not rest:
+                check_suite_grant(os.path.basename(sys.argv[0]), "the policy fixtures leg")
+                os.environ.pop("CLAUDECODE", None)
             return run_fixture(*rest)
         print(USAGE, file=sys.stderr)
         return 2

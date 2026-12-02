@@ -10,6 +10,8 @@ decisions = ["TOOL-dLoggedFlight-1", "TOOL-dLoggedFlight-2", "TOOL-dLoggedFlight
   "TOOL-dLoggedFlight-10", "TOOL-dLoggedFlight-12", "TOOL-dLoggedFlight-14", "TOOL-dLoggedFlight-16",
   "TOOL-dLoggedFlight-21", "TOOL-dLoggedFlight-24"]
 
+stage = ["step.test"]
+
 [claims]
 gate-legs = ["runlog selftest", "pre-push run-log line", "runlog record schema",
   "runlog skill wiring"]
@@ -23,7 +25,7 @@ gotcha-classes = ["nt-against-a-missing-file-is-true.md",
   "trapped-signal-waits-for-the-foreground-child.md", "fixed-sleep-does-not-place-a-signal.md",
   "staged-break-runs-stale-bytecode.md", "withheld-value-recovered-from-a-derived-one.md",
   "join-key-widened-by-a-shared-location.md",
-  "retirement-inventory-misses-readers-by-value.md"]
+  "retirement-inventory-misses-readers-by-value.md", "docstring-misnames-a-returned-value.md"]
 guides = []
 backlog-shards = []
 lexicon-verbs = []

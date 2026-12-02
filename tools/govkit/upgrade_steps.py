@@ -4,6 +4,7 @@ frozen-row check, and the two helpers a step program writes through (TOOL-dSafeP
 
     python <prefix>/govkit/upgrade_steps.py list               # every row, ordered, with its commit
     python <prefix>/govkit/upgrade_steps.py list --window      # each translation-window member
+    python <prefix>/govkit/upgrade_steps.py list --ids         # every declared step id, the `landed-steps` seed
     python <prefix>/govkit/upgrade_steps.py frozen [--base <rev>]   # the `step-rows-frozen` leg
     python <prefix>/govkit/upgrade_steps.py fixture isolation [--plant <case>]   # the contract, observed
     python <prefix>/govkit/upgrade_steps.py fixture walk|update [--plant <case>]  # the walk, observed
@@ -130,6 +131,39 @@ import tempfile
 import time
 import tomllib
 from typing import NamedTuple
+import contextlib
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 # Run as a program, this module is `__main__`; registering it under its own name means govkit,
@@ -363,6 +397,100 @@ OPT_IN_ALL = "opt_in_all"
 TOKEN_RX = re.compile(r"(?<!\$)\{([a-z_]+)\}")
 
 
+# >>> resolve_bash_py -- canonical copy: resolve_bash.py in the gov lib dir (byte-identical; gated)
+BASH_NAMES = ("bash.exe", "bash")
+
+
+def wrong_shell_at(path, wsl):
+    """True when `path` is a Windows checkout under WSL: `wsl` set and `path` under a single-letter
+    `/mnt/<drive>/`, WSL's mount of a Windows drive (TOOL-dWitnessedBar-27). The twin of the shell
+    block `refuse_wrong_shell`'s `wrong_shell_at` in `refuse-wrong-shell.sh` in the gov lib dir; a
+    WSL path on its own disk, and any path where no WSL marker is set, is green."""
+    p = str(path)
+    return bool(wsl) and len(p) > 6 and p.startswith("/mnt/") and "a" <= p[5] <= "z" and p[6] == "/"
+
+
+def scan_bash(script="", host=""):
+    r"""`(found, tried, refusal)`: the bash to run, found by RUNNING each candidate, never by its name.
+
+    GOV_BASH first, and when it is set nothing after it is tried; then Git's own `bin/bash.exe`, the
+    third parent of `git --exec-path`; then each PATH directory's BASH_NAMES, a System32 or
+    WindowsApps launcher reported and never run. A candidate passes when one run prints `uname -s` as
+    its first line and exits 0, `test -f` on `script` included when one is given; on a `windows` host
+    the answer must start MINGW or MSYS, so WSL's launcher, which answers `Linux` and drops `$1`, is
+    refused under any name (gotcha subprocess-resolves-a-different-shell). Past GOV_BASH every
+    candidate is run, `tried` holding one `<candidate>: <why>` for each and a repeat never twice;
+    `found` is the first that passed, or "" with `refusal` naming every `tried` line, and the bare name
+    `bash` is never returned. `host` is `windows` or `posix`, this host's when empty. No memo: an
+    adapter keeps its own, so this stays a function a truth table can call twice. On a `posix` host
+    the hosting file is judged first: WSL running it from a Windows checkout under `/mnt/` returns
+    no `found`, an empty `tried` and the wrong-shell refusal, before any candidate is tried."""
+    host = host or ("windows" if os.name == "nt" else "posix")
+    if host == "posix":
+        here = os.path.abspath(__file__)
+        wsl = bool(os.environ.get("WSL_DISTRO_NAME")) or os.path.exists("/proc/sys/fs/binfmt_misc/WSLInterop")
+        if wrong_shell_at(here, wsl):
+            return "", [], ("WSL is running " + here + " from a Windows checkout under /mnt/; "
+                            "run it with Git's bash (C:/Program Files/Git/bin/bash.exe)")
+    tried, seen = [], set()
+
+    def run_probe(cand):
+        try:
+            r = subprocess.run([cand, "-c", 'uname -s && { [ -z "$1" ] || test -f "$1"; }', "_", str(script)],
+                               stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            return "did not run"
+        u = r.stdout.decode("utf-8", "replace").replace("\x00", "").split("\n")[0].strip()
+        if not u:
+            return "did not run"
+        if host == "windows" and not u.startswith(("MINGW", "MSYS")):
+            return "answered " + u
+        return "runs" if r.returncode == 0 else "cannot see " + str(script)
+
+    def check_candidate(cand):
+        key = cand.lower() if host == "windows" else cand
+        if key in seen:
+            return False
+        seen.add(key)
+        low = cand.lower()
+        why = "a launcher" if "/system32/" in low or "/windowsapps/" in low else run_probe(cand)
+        tried.append(cand + ": " + why)
+        return why == "runs"
+
+    gov = os.environ.get("GOV_BASH", "")
+    if gov:
+        why = run_probe(gov)
+        tried.append(gov + ": " + why)
+        if why == "runs":
+            return gov, tried, ""
+        return "", tried, ("GOV_BASH is set to '" + gov + "' and " + why + ", so nothing after it is tried: "
+                           "an override that is set and unusable is refused, never a fall-through")
+    try:
+        r = subprocess.run(["git", "--exec-path"], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
+        ex = r.stdout.decode("utf-8", "replace").strip().replace("\\", "/") if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        ex = ""
+    found = ""
+    if not ex:
+        tried.append("git --exec-path: did not run")
+    else:
+        cand = "/".join(ex.rstrip("/").split("/")[:-3]) + "/bin/bash.exe"
+        if not os.path.isfile(cand):
+            tried.append(cand + ": absent")
+        elif check_candidate(cand):
+            found = cand
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        for name in BASH_NAMES:
+            cand = (d.rstrip("/\\") + "/" + name).replace("\\", "/")
+            if d and os.path.isfile(cand) and check_candidate(cand):
+                found = found or cand
+    if found:
+        return found, tried, ""
+    return "", tried, ("no bash runs" + (" that can see " + str(script) if script else "") + ": "
+                       + "; ".join(tried) + "; set GOV_BASH to Git's bash")
+# <<< resolve_bash_py
+
+
 _BASH: str | None = None
 
 
@@ -382,7 +510,9 @@ def resolve_bash() -> str:
     because govkit is COPY-INSTALLED as a standalone directory and cannot reach that module.
 
     A candidate is accepted only if it RUNS — existing on disk is not evidence, the same mistake
-    <prefix>/lib/resolve-python.sh documents for the Microsoft Store python3 stub.
+    <prefix>/lib/resolve-python.sh documents for the Microsoft Store python3 stub. The rule is the
+    one `resolve_bash_py` block above (TOOL-dWitnessedBar-26): GOV_BASH, Git's own `bin/bash.exe`,
+    then PATH, each RUN and a WSL launcher refused under any name; this adapter keeps the memo.
 
     WHAT THIS DOES NOT DO: it does not make a target's own scripts portable, and it does not
     check the interpreter those scripts then pick. It fixes which SHELL runs them and nothing
@@ -392,34 +522,11 @@ def resolve_bash() -> str:
     global _BASH
     if _BASH:
         return _BASH
-
-    def check_runs(cand: str) -> bool:
-        try:
-            return subprocess.run([cand, "-c", ":"], capture_output=True).returncode == 0
-        except OSError:
-            return False
-
-    override = os.environ.get("GOV_BASH")
-    if override:
-        if check_runs(override):
-            _BASH = override
-            return _BASH
-        raise Refusal(f"govkit: GOV_BASH is set to {override!r} and does not run. An override "
-                      f"that is set and unusable is this failure, not a fall-through.")
-    for d in os.environ.get("PATH", "").split(os.pathsep):
-        for name in ("bash.exe", "bash"):
-            cand = os.path.join(d, name)
-            if not os.path.isfile(cand):
-                continue
-            low = cand.replace("\\", "/").lower()
-            if "/system32/" in low or "/windowsapps/" in low:
-                continue          # a launcher for a DIFFERENT filesystem
-            if not check_runs(cand):
-                continue          # on disk, cannot execute
-            _BASH = cand
-            return _BASH
-    raise Refusal("govkit: no usable bash on PATH that shares this filesystem — every candidate "
-                  "was either a System32/WindowsApps launcher or did not run. Set GOV_BASH.")
+    found, _tried, refusal = scan_bash()
+    if not found:
+        raise Refusal(f"govkit: {refusal}")
+    _BASH = found
+    return _BASH
 
 
 def resolve_shell_argv(argv: list[str]) -> list[str]:
@@ -429,15 +536,12 @@ def resolve_shell_argv(argv: list[str]) -> list[str]:
     target chose and is none of govkit's business, and `sh` is left alone because substituting
     bash for it would change the language a target asked for.
 
-    Falls back to the argv unchanged when no bash resolves, so a machine with none behaves
-    exactly as it does today instead of newly refusing on a path that never needed this.
+    Raises `resolve_bash`'s Refusal when no bash resolves (TOOL-dWitnessedBar-26 S7): the argv
+    unchanged would hand the bare name to the loader, which on Windows answers with WSL's launcher.
     """
-    if not argv or argv[0] not in ("bash", "bash.exe"):
+    if not argv or argv[0] not in BASH_NAMES:
         return list(argv)
-    try:
-        return [resolve_bash()] + list(argv[1:])
-    except Refusal:
-        return list(argv)
+    return [resolve_bash()] + list(argv[1:])
 
 
 def resolve_tokens(s: str, ctx: dict[str, str]) -> tuple[str, list[str]]:
@@ -945,8 +1049,7 @@ def derive_introduced(root, landed_ref: str, files: list[str], table: str,
     if not (landed_ref and want and files):
         return found
     declared, walked = set(files), list(files)
-    cat = subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"],
-                           stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    cat = build_blob_batch(root)
     try:
         if registry:
             reg_rel, tr = registry
@@ -994,8 +1097,7 @@ def derive_introduced(root, landed_ref: str, files: list[str], table: str,
             if not want:
                 break
     finally:
-        cat.stdin.close()
-        cat.wait()
+        cat.remove_process()
     return found
 
 
@@ -1111,7 +1213,7 @@ def read_git_dir(target: pathlib.Path) -> pathlib.Path | None:
     under `build_step_env` as `read_target_repositories` runs it (TOOL-dSafePassage-76 S1); None where
     git names none, a target outside any repository."""
     # ponytail: a target whose git directory moves mid-process reads the old one; no step moves it
-    with tempfile.TemporaryDirectory(prefix="gk-gitdir-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-gitdir-") as td:
         p = subprocess.run(["git", "-C", str(target), "rev-parse", "--absolute-git-dir"], env=build_step_env(td),
                            stdin=subprocess.DEVNULL, capture_output=True)
     out = p.stdout.decode("utf-8", "replace").strip()
@@ -1362,20 +1464,32 @@ def render_toml_scalar(value) -> str:
     raise Refusal(f"no TOML scalar spelling for {value!r}")
 
 
-def render_policy_text(text: str | None, table: str, key: str, value) -> str:
+def render_policy_text(text: str | None, table: str, key: str, value, unset: bool = False) -> str:
     """`text`, a policy file's, with `key` set to `value` in `[table]`, every other byte kept.
 
     A line editor: the key's line in the table is rewritten, else one line is added after the
     table's last non-blank line, else the table is appended; the file's line ending and any BOM are
     kept. It refuses its own output unless tomllib reads `value` back at `table.key`, so a key held
-    elsewhere (a dotted key, an inline table) is refused rather than shadowed."""
+    elsewhere (a dotted key, an inline table) is refused rather than shadowed. `table` may be a
+    dotted table name, `review.design`, read back segment by segment (TOOL-dDeclaredLoop-21). A
+    `value` may be a list of scalars, spelled on one line (TOOL-dBoundRoles-18: a `[gates]` row).
+
+    UNSET (TOOL-dBoundRoles-18 S2): `unset` takes the key's line out of `[table]` and ignores
+    `value`; a table left holding no key loses its header line too, its comments kept, so no empty
+    table still spells the name. It refuses its own output unless tomllib reads no `key` at `table`,
+    so a key held elsewhere is refused rather than left behind. A key the text does not hold is no
+    edit."""
     text = text or ""
     nl = "\r\n" if "\r\n" in text else "\n"
     kspell = key if re.fullmatch(r"[A-Za-z0-9_-]+", key) else json.dumps(key)
-    line = f"{kspell} = {render_toml_scalar(value)}"
     lines = text.splitlines(keepends=True)
     header = next((i for i, ln in enumerate(lines)
                    if re.fullmatch(rf"\ufeff?[ \t]*\[[ \t]*{re.escape(table)}[ \t]*\][ \t]*(?:#.*)?", ln.rstrip("\r\n"))), None)
+    if unset:
+        return render_policy_unset(text, lines, header, table, key)
+    spelled = ("[" + ", ".join(render_toml_scalar(v) for v in value) + "]" if isinstance(value, list)
+               else render_toml_scalar(value))
+    line = f"{kspell} = {spelled}"
     if header is None:
         if lines and not lines[-1].endswith("\n"):
             lines[-1] += nl
@@ -1395,12 +1509,41 @@ def render_policy_text(text: str | None, table: str, key: str, value) -> str:
             lines.insert(last + 1, f"{line}{nl}")
     out = "".join(lines)
     try:
-        got = tomllib.loads(out.removeprefix("\ufeff")).get(table, {}).get(key)
+        got = tomllib.loads(out.removeprefix("\ufeff"))
+        for seg in table.split("."):  # a dotted table, `[review.design]`, is read back segment by segment
+            got = got.get(seg, {})
+        got = got.get(key)
     except (tomllib.TOMLDecodeError, AttributeError) as e:
         raise Refusal(f"setting {table}.{key} leaves text tomllib does not read: {e}") from None
     if got != value or type(got) is not type(value):
-        raise Refusal(f"setting {table}.{key} to {render_toml_scalar(value)} does not read back "
+        raise Refusal(f"setting {table}.{key} to {spelled} does not read back "
                       f"(tomllib reads {got!r}), so the edit is refused rather than written")
+    return out
+
+
+def render_policy_unset(text: str, lines: list[str], header: int | None, table: str, key: str) -> str:
+    """`render_policy_text`'s unset mode over `text` split into `lines`, `header` the index of the
+    `[table]` line or None: the key's line taken out, the header too where no key line is left in
+    the table, then read back so `key` is absent at `table`."""
+    if header is not None:
+        end = next((i for i in range(header + 1, len(lines)) if re.match(r"[ \t]*\[", lines[i])), len(lines))
+        keyed = re.compile(rf"[ \t]*(?:{re.escape(key)}|{re.escape(json.dumps(key))})[ \t]*=")
+        hit = next((i for i in range(header + 1, end) if keyed.match(lines[i])), None)
+        if hit is not None:
+            del lines[hit]
+            end -= 1
+            if not any(ln.strip() and not ln.lstrip().startswith("#") for ln in lines[header + 1:end]):
+                del lines[header]
+    out = "".join(lines)
+    try:
+        got = tomllib.loads(out.removeprefix("\ufeff"))
+        for seg in table.split("."):
+            got = got.get(seg, {}) if isinstance(got, dict) else {}
+    except tomllib.TOMLDecodeError as e:
+        raise Refusal(f"unsetting {table}.{key} leaves text tomllib does not read: {e}") from None
+    if isinstance(got, dict) and key in got:
+        raise Refusal(f"unsetting {table}.{key} leaves it set: the text holds it as a dotted key or an "
+                      f"inline table, not as a line of [{table}], so the edit is refused rather than written")
     return out
 
 
@@ -1513,7 +1656,7 @@ def read_target_repositories(target, read_config) -> list[dict[str, str]] | str:
     `.gitmodules` maps the name to, or the name and `, by name` where none does (S22). Every git
     call runs under `build_step_env`'s environment; one that fails, or a `Refusal` `read_config`
     raises, returns the call and git's exit as a string, never an empty population."""
-    with tempfile.TemporaryDirectory(prefix="gk-repos-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-repos-") as td:
         env = build_step_env(td)
 
         def run_repo_git(cwd, *args, ok=(0,), reads: str = "") -> str:
@@ -1648,7 +1791,7 @@ def read_target_local_config(target, refused) -> list[tuple[str, str, str | None
     (TOOL-dSafePassage-42 S8). A git dir under the target is passed relative to it, so its origin
     reads `.git/...`. A read that fails returns git's exit and stderr as a string."""
     root, rows = pathlib.Path(target).resolve(), []
-    with tempfile.TemporaryDirectory(prefix="gk-cfg-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-cfg-") as td:
         def read(d: pathlib.Path, via: str) -> bool:
             gd = d.relative_to(root).as_posix() if d.is_relative_to(root) else d.as_posix()
             p = subprocess.run(["git", "-C", str(target), f"--git-dir={gd}", "config", "--list", "--show-scope",
@@ -1786,7 +1929,7 @@ def run_step_isolated(row: StepRow, phase: str, target, gov_root, to: str | None
                       f"or run the step attended")
     gov_root = pathlib.Path(gov_root).resolve()
     ctx = derive_step_context(row, target, gov_root, to if phase == "down" else None)
-    with tempfile.TemporaryDirectory(prefix="gk-step-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-step-") as td:
         for d in ("home", "tmp", STEP_HOOKS_DIR):
             (pathlib.Path(td) / d).mkdir()
         try:
@@ -1863,7 +2006,7 @@ def check_needs_target(row: StepRow, tree, gov_root) -> str:
         print(f"isolation: {row.id} · attended · it declares needs-target = true, so nothing ran")
         return "attended"
     canaries = pathlib.Path(tree) / CANARY_DIR
-    shutil.rmtree(canaries, ignore_errors=True)
+    remove_tree(canaries)
     write_target_plants(tree, canaries)
     failed = None
     for phase in ("up", "witness"):
@@ -2616,20 +2759,74 @@ def blob_at(root, commit: str, path: str, batch=None) -> bytes | None:
     say "these bytes came from <commit>" about bytes that came from whatever the operator had
     checked out and half-edited at the time.
 
-    THE ONE revision-blob reader (TOOL-dSafePassage-26 S14). `batch` is an open
-    `git cat-file --batch` process a caller reading many blobs passes, `derive_introduced` among
-    them, so a history walk asks one process rather than spawning one `git show` per blob.
+    THE ONE revision-blob reader (TOOL-dSafePassage-26 S14). `batch` is a `BlobBatch` from
+    `build_blob_batch` that a caller reading many blobs passes, `derive_introduced` and `update`
+    among them, so a run asks one `git cat-file --batch` process rather than spawning one
+    `git show` per blob. TOOL-dQuietDisk-16 S2: a `missing` or `ambiguous` reply is None, as the
+    spawn is; an end of stream or a header that does not parse answers through the spawn and
+    marks the handle dead, so a dead process never reads as a missing blob, and a name holding a
+    newline or a CR, which the line-framed protocol cannot carry, is a spawn too, as
+    `BatchReader.read_reply` sends it: the batch reads a name ending in a CR as the name without it,
+    so it would answer one file's bytes for another file's name (TOOL-dQuietDisk-37 S9).
     """
-    if batch is None:
-        out = subprocess.run(["git", "-C", str(root), "show", f"{commit}:{path}"],
-                             capture_output=True, check=False)
-        return out.stdout if out.returncode == 0 else None
-    batch.stdin.write(f"{commit}:{path}\n".encode("utf-8"))
-    batch.stdin.flush()
-    head = batch.stdout.readline().split()
-    if len(head) < 3:
-        return None  # `<name> missing`: no such blob at that commit
-    return batch.stdout.read(int(head[2]) + 1)[:-1]
+    name = f"{commit}:{path}"
+    if batch is not None and not batch.dead and "\n" not in name and "\r" not in name:
+        proc = batch.init_process()
+        try:
+            proc.stdin.write(f"{name}\n".encode("utf-8"))
+            proc.stdin.flush()
+            line = proc.stdout.readline()
+        except (OSError, ValueError):
+            line = b""
+        if line.rstrip(b"\n").endswith((b" missing", b" ambiguous")):
+            return None  # no such blob at that commit, or a commit naming more than one object
+        head = line.split()
+        if len(head) == 3 and head[2].isdigit():
+            size = int(head[2])
+            try:
+                data = proc.stdout.read(size + 1)
+            except (OSError, ValueError):
+                data = b""
+            if len(data) == size + 1:
+                return data[:-1]
+        batch.dead = True
+    out = subprocess.run(["git", "-C", str(root), "show", name], capture_output=True, check=False)
+    return out.stdout if out.returncode == 0 else None
+
+
+class BlobBatch:
+    """TOOL-dQuietDisk-16 S1. One `git -C <root> cat-file --batch` process `blob_at` reads through,
+    started on the first request and stopped by `remove_process()`. `dead` is set by `blob_at` on
+    an end of stream or a bad header, and every later request on the handle is a spawn."""
+
+    def __init__(self, root):
+        self.root = root
+        self.dead = False
+        self._proc = None
+
+    def init_process(self) -> subprocess.Popen:
+        """The process, started on the first call, so a run refused before its first read starts
+        none; it inherits the caller's environment, as the spawn branch's `git show` does."""
+        if self._proc is None:
+            self._proc = subprocess.Popen(["git", "-C", str(self.root), "cat-file", "--batch"],
+                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        return self._proc
+
+    def remove_process(self) -> None:
+        """Close the process's stdin and wait for it; a no-op on a handle never started."""
+        if self._proc is None:
+            return
+        try:
+            self._proc.stdin.close()
+        except OSError:
+            pass  # a process already gone leaves a pipe that refuses the close
+        self._proc.wait()
+        self._proc.stdout.close()
+
+
+def build_blob_batch(root) -> BlobBatch:
+    """TOOL-dQuietDisk-16 S1. A `BlobBatch` over gov's object store at `root`, no process yet."""
+    return BlobBatch(root)
 
 
 def write_atomic(dest, text: str) -> None:
@@ -2729,6 +2926,17 @@ def cmd_list(root, window: bool) -> int:
         print(f"upgrade-steps: {i} · {r.id} · {r.introduced} · {r.file}")
     for r in retired:
         print(f"upgrade-steps: retired · {r.id} -> {r.successor} · {r.retired} · {r.file}")
+    return 0
+
+
+def cmd_list_ids(root) -> int:
+    """`list --ids`, the `landed-steps` population's seed (TOOL-dWitnessedBar-18 S4): each step id the
+    working tree declares, an `[[upgrade]]` row's or a `[[retired]]` row's holding `/`, as `read_retired`
+    reads a step id, then the count `1`, TAB-separated. It reads no landed ref, so a step row and its
+    ledger row added together are measured in the commit that adds them."""
+    ids = [r.id for r in read_steps(root, None, None)] + [r.id for r in read_retired(root, None, None) if "/" in r.id]
+    for sid in dict.fromkeys(ids):
+        print(f"{sid}\t1")
     return 0
 
 
@@ -2867,7 +3075,7 @@ def run_isolation_fixture(plant: str | None) -> int:
               and k.upper() not in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM")]:
         del os.environ[k]
     try:
-        with tempfile.TemporaryDirectory(prefix="gk-iso-", ignore_cleanup_errors=True) as td:
+        with build_scratch_dir(prefix="gk-iso-") as td:
             return run_isolation_case(pathlib.Path(td), plant)
     finally:
         g.update(saved)
@@ -3324,7 +3532,7 @@ def run_isolation_case(tmp: pathlib.Path, plant: str | None) -> int:
             # same size, new mtime: git cannot tell it changed without the clean filter
             (deep / "a.txt").write_text("b\n", encoding="utf-8", newline="\n")
             os.utime(deep / "a.txt", (1, 1))
-        shutil.rmtree(canaries, ignore_errors=True)
+        remove_tree(canaries)
         canaries.mkdir()
         if kind in ("config-malformed", "gitmodules-malformed"):
             broken = target / ".git" / "modules" / "sub" / "config" if kind == "config-malformed" else target / ".gitmodules"
@@ -3352,7 +3560,9 @@ def run_isolation_case(tmp: pathlib.Path, plant: str | None) -> int:
                       "modules-link-dangling"):
             mods = target / ".git" / "modules"
             if kind == "modules-link-loop":
-                loop, to = mods / "a" / "loop", mods
+                # the link is named `loop`, the kind's last word: spelt here it reads as a kit path,
+                # since a kit of that name landed (TOOL-dDeclaredLoop-1)
+                loop, to = mods / "a" / kind.rsplit("-", 1)[-1], mods
                 loop.parent.mkdir()
             elif kind == "modules-root-link":
                 loop, to = mods, tmp / "modules-root"
@@ -3842,7 +4052,7 @@ def run_walk_fixture(plant: str | None) -> int:
     """`fixture walk [--plant <case>]` (S9): AC1 to AC5 over a scratch gov and target under the temp
     root. An unmet expectation prints `walk: FAILED`; otherwise the exit is the walk's own,
     `fail-k`'s and `attended`'s 1 by design."""
-    with tempfile.TemporaryDirectory(prefix="gk-walk-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-walk-") as td:
         tmp = pathlib.Path(td)
         gov, sha = build_walk_gov(tmp, plant)
         env = build_fixture_env()
@@ -4134,7 +4344,7 @@ def run_lock_fixture(plant: str) -> int:
     """`fixture lock --plant <case>` (S9): AC7 and AC8, each take a child process calling govkit's
     `take_write_lock` over a scratch target whose lock the plant wrote. An unmet expectation prints
     `lock: FAILED`; otherwise the exit is the take's, the refusing plants' 1 by design."""
-    with tempfile.TemporaryDirectory(prefix="gk-lock-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-lock-") as td:
         tmp = pathlib.Path(td)
         t = tmp / "t"
         gk = load_govkit()
@@ -4408,7 +4618,7 @@ def run_update_fixture(plant: str | None) -> int:
     this checkout's `govkit.py`, `upgrade_steps.py` and the process-monitor census, a `demo` kit, and
     at B the steps `fx/s1` and `fx/s2`; a target installed at A is moved to B. An unmet expectation
     prints `update: FAILED`; otherwise the exit is `update`'s, `update-fail`'s 1 by design."""
-    with tempfile.TemporaryDirectory(prefix="gk-upd-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-upd-") as td:
         tmp = pathlib.Path(td)
         fails: list[str] = []
         gov, targets, sha_a, sha_b, env = build_update_gov(
@@ -4632,7 +4842,7 @@ def run_rollback_fixture(plant: str | None) -> int:
             print("rollback: FAILED · callers · a planted second caller does not read red")
             return 1
         return rc
-    with tempfile.TemporaryDirectory(prefix="gk-rb-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-rb-") as td:
         tmp = pathlib.Path(td)
         gov, sha = build_walk_gov(tmp, plant)
         env = build_fixture_env()
@@ -4939,7 +5149,7 @@ def run_rollback_update_fixture(plant: str | None) -> int:
     unmet expectation prints `rollback-update: FAILED`; otherwise the exit is `update`'s, and 1 for
     a refusing plant whose refusal held. `retired-step` (TOOL-dSafePassage-76) lands `fx/s2` at B,
     retires it at C, and rolls back to B, which passes, then to A, which refuses."""
-    with tempfile.TemporaryDirectory(prefix="gk-rbu-", ignore_cleanup_errors=True) as td:
+    with build_scratch_dir(prefix="gk-rbu-") as td:
         tmp = pathlib.Path(td)
         fails: list[str] = []
         schema = plant in ROLLBACK_UPDATE_SCHEMA_PLANTS
@@ -5193,6 +5403,8 @@ def main(argv: list[str]) -> int:
     try:
         if argv and argv[0] == "list" and argv[1:] in ([], ["--window"]):
             return cmd_list(root, argv[1:] == ["--window"])
+        if argv == ["list", "--ids"]:
+            return cmd_list_ids(root)
         if argv and argv[0] == "frozen" and (argv[1:] == [] or (len(argv) == 3 and argv[1] == "--base")):
             return cmd_frozen(root, argv[2] if len(argv) == 3 else None)
         if argv[:2] == ["fixture", "isolation"] and (
@@ -5206,7 +5418,7 @@ def main(argv: list[str]) -> int:
             if argv[:2] == ["fixture", family] and ((bare and len(argv) == 2) or (
                     len(argv) == 4 and argv[2] == "--plant" and argv[3] in plants)):
                 return run(argv[3] if len(argv) == 4 else None)
-        sys.stderr.write(f"usage: python upgrade_steps.py list [--window] | frozen [--base <rev>] | "
+        sys.stderr.write(f"usage: python upgrade_steps.py list [--window | --ids] | frozen [--base <rev>] | "
                          f"fixture isolation [--plant {'|'.join(FIXTURE_PLANTS)}] | "
                          f"fixture walk [--plant {'|'.join(WALK_PLANTS)}] | "
                          f"fixture lock --plant {'|'.join(LOCK_PLANTS)} | "

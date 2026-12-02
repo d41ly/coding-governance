@@ -43,6 +43,16 @@ usage = "page"
 why = "a role agent is graded for presence on a page"
 
 [[class]]
+class = "role"
+usage = "page"
+why = "a composed role tag is graded for presence on a page, as its agent is"
+
+[[class]]
+class = "workflow"
+usage = "page"
+why = "a composed workflow tag is graded for presence on a page"
+
+[[class]]
 class = "conf"
 usage = "key"
 rows = "usage.toml"
@@ -93,6 +103,21 @@ class = "module-export"
 usage = "none"
 why = "an import name a module keeps for older callers has no verb, key, hook, leg or page"
 
+[[class]]
+class = "item"
+usage = "none"
+why = "an item is a definition row, used by no verb, key, hook, leg or page of its own (TOOL-dDeclaredLoop-24)"
+
+[[class]]
+class = "stage"
+usage = "none"
+why = "a gov stage is a definition row, used by no verb, key, hook, leg or page of its own; a repository's stage is written by the stage kind's factory, documented under its own script rows (TOOL-dDeclaredLoop-25)"
+
+[[class]]
+class = "record-kind-schema"
+usage = "none"
+why = "a record-kind schema member is one field of a record-kinds.toml row, used by no verb, key, hook, leg or page of its own; the record door renders it (TOOL-dTotalRecall-1)"
+
 [[usage]]
 id = "command:build"
 shape = "verb"
@@ -104,7 +129,7 @@ id = "script:{prefix}/roles/handoff.py#render"
 shape = "verb"
 entry = "{prefix}/roles/handoff.py"
 verb = "render"
-flags = ["--role=", "--build=", "--unit=", "--card=", "--input=", "--out=", "--stdout", "--stand-in", "--part="]
+flags = ["--role=", "--build=", "--unit=", "--item=", "--allowance=", "--card=", "--input=", "--upstream=", "--out=", "--stdout", "--stand-in", "--part="]
 
 [[usage]]
 id = "script:{prefix}/roles/handoff.py#roster"
@@ -112,6 +137,12 @@ shape = "verb"
 entry = "{prefix}/roles/handoff.py"
 verb = "roster"
 flags = []
+
+[[usage]]
+id = "script:{prefix}/roles/check_roles.py"
+shape = "verb"
+entry = "{prefix}/roles/check_roles.py"
+flags = ["--root=", "--write", "--legacy-rows", "--out=", "--print-tag-rows=", "--print-rows=", "--check-actor-patch=", "--scenario-rows="]
 
 [[usage]]
 id = "script:{prefix}/roles/render_agents.py"
@@ -130,7 +161,7 @@ id = "script:{prefix}/memory-tree/build_records.py#new"
 shape = "verb"
 entry = "{prefix}/memory-tree/build_records.py"
 verb = "new"
-flags = ["--build=", "--unit=", "--root=", "--principle=", "--excuses=", "--reason=", "--expires=", "--tag=", "--action=", "--mark=", "--before=", "--after=", "--successor=", "--promoted-from=", "--rule=", "--words=", "--session=", "--leg=", "--red-line=", "--commit=", "--rerun="]
+flags = ["--build=", "--unit=", "--root=", "--principle=", "--excuses=", "--reason=", "--expires=", "--tag=", "--action=", "--mark=", "--before=", "--after=", "--successor=", "--promoted-from=", "--rule=", "--words=", "--session=", "--leg=", "--red-line=", "--commit=", "--rerun=", "--item=", "--disposition=", "--channel="]
 
 [[usage]]
 id = "script:{prefix}/memory-tree/build_records.py#join"
@@ -204,7 +235,7 @@ flags = ["--rebuild", "--gc", "--list-positional", "--fixture", "--plant=", "--s
 id = "script:{prefix}/playbook/edge_grammar.py"
 shape = "verb"
 entry = "{prefix}/playbook/edge_grammar.py"
-flags = ["--list", "--parse=", "--check", "--base=", "--fixture", "--plant="]
+flags = ["--list", "--parse=", "--check", "--base=", "--fixture", "--plant=", "--cardinality", "--registry"]
 
 [[usage]]
 id = "script:{prefix}/run-gates/measure_legs.py"
@@ -235,7 +266,7 @@ id = "script:{prefix}/policy/policy.py#get"
 shape = "verb"
 entry = "{prefix}/policy/policy.py"
 verb = "get"
-flags = ["--rev=", "--explain", "--json"]
+flags = ["--rev=", "--build=", "--explain", "--json"]
 
 [[usage]]
 id = "script:{prefix}/policy/policy.py#check"
@@ -266,6 +297,13 @@ verb = "settings"
 flags = ["--write", "--check"]
 
 [[usage]]
+id = "script:{prefix}/policy/policy.py#preset"
+shape = "verb"
+entry = "{prefix}/policy/policy.py"
+verb = "preset"
+flags = ["--diff", "--section", "--line", "--rev="]
+
+[[usage]]
 id = "script:{prefix}/policy/check_policy.py"
 shape = "verb"
 entry = "{prefix}/policy/check_policy.py"
@@ -275,7 +313,462 @@ flags = ["--repo=", "--fixture", "--strict-from=", "--live"]
 id = "script:{prefix}/policy/adopt-policy.sh"
 shape = "verb"
 entry = "{prefix}/policy/adopt-policy.sh"
-flags = ["--scaffold", "--check", "--target="]
+flags = ["--scaffold", "--check", "--target=", "--preset="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_lib.py"
+shape = "verb"
+entry = "{prefix}/loop/loop_lib.py"
+flags = ["--check", "--steps", "--scopes", "--selftest", "--fixture", "--plant=", "--grade-site="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_lib.py#declaration"
+shape = "verb"
+entry = "{prefix}/loop/loop_lib.py"
+verb = "declaration"
+flags = ["--item=", "--json"]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_witness.py"
+shape = "verb"
+entry = "{prefix}/loop/loop_witness.py"
+flags = ["--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_witness.py#acceptance"
+shape = "verb"
+entry = "{prefix}/loop/loop_witness.py"
+verb = "acceptance"
+flags = ["--build=", "--unit=", "--sha=", "--cmd=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_witness.py#rerun"
+shape = "verb"
+entry = "{prefix}/loop/loop_witness.py"
+verb = "rerun"
+flags = ["--sha=", "--cmd=", "--expect="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_checklist.py"
+shape = "verb"
+entry = "{prefix}/loop/loop_checklist.py"
+flags = ["--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_checklist.py#check"
+shape = "verb"
+entry = "{prefix}/loop/loop_checklist.py"
+verb = "check"
+flags = ["--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_checklist.py#show"
+shape = "verb"
+entry = "{prefix}/loop/loop_checklist.py"
+verb = "show"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/loop/claims.py"
+shape = "verb"
+entry = "{prefix}/loop/claims.py"
+flags = ["--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/claims.py#key"
+shape = "verb"
+entry = "{prefix}/loop/claims.py"
+verb = "key"
+flags = ["--stdin"]
+
+[[usage]]
+id = "script:{prefix}/loop/claims.py#verdict"
+shape = "verb"
+entry = "{prefix}/loop/claims.py"
+verb = "verdict"
+flags = ["--stored=", "--class=", "--recomputed=", "--at=", "--bound="]
+
+[[usage]]
+id = "script:{prefix}/loop/claims.py#card-keys"
+shape = "verb"
+entry = "{prefix}/loop/claims.py"
+verb = "card-keys"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/loop/position.py"
+shape = "verb"
+entry = "{prefix}/loop/position.py"
+flags = ["--json", "--next-line", "--frontier", "--check-refusal=", "--mail-interrupts", "--local", "--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/stage_coverage.py"
+shape = "verb"
+entry = "{prefix}/loop/stage_coverage.py"
+flags = ["--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_table.py"
+shape = "verb"
+entry = "{prefix}/loop/loop_table.py"
+flags = ["--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_table.py#move"
+shape = "verb"
+entry = "{prefix}/loop/loop_table.py"
+verb = "move"
+flags = ["--level=", "--from=", "--item=", "--outcome=", "--fact="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_table.py#check"
+shape = "verb"
+entry = "{prefix}/loop/loop_table.py"
+verb = "check"
+flags = ["--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_table.py#phase"
+shape = "verb"
+entry = "{prefix}/loop/loop_table.py"
+verb = "phase"
+flags = ["--from=", "--to=", "--fact=", "--extra="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_parents.py"
+shape = "verb"
+entry = "{prefix}/loop/loop_parents.py"
+flags = ["--selftest", "--fixture", "--plant=", "--value=", "--state="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_parents.py#route"
+shape = "verb"
+entry = "{prefix}/loop/loop_parents.py"
+verb = "route"
+flags = ["--build=", "--state=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_transition.py"
+shape = "verb"
+entry = "{prefix}/loop/loop_transition.py"
+flags = ["--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_transition.py#record"
+shape = "verb"
+entry = "{prefix}/loop/loop_transition.py"
+verb = "record"
+flags = ["--build=", "--from=", "--item=", "--outcome=", "--witness=", "--fact=", "--field=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_transition.py#check"
+shape = "verb"
+entry = "{prefix}/loop/loop_transition.py"
+verb = "check"
+flags = ["--build=", "--root=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_transition.py#dependents"
+shape = "verb"
+entry = "{prefix}/loop/loop_transition.py"
+verb = "dependents"
+flags = ["--build=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_transition.py#progress"
+shape = "verb"
+entry = "{prefix}/loop/loop_transition.py"
+verb = "progress"
+flags = ["--build=", "--event=", "--detail=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/loop/policy_edit.py#set"
+shape = "verb"
+entry = "{prefix}/loop/policy_edit.py"
+verb = "set"
+flags = ["--build=", "--unit="]
+
+[[usage]]
+id = "script:{prefix}/loop/policy_edit.py#raise"
+shape = "verb"
+entry = "{prefix}/loop/policy_edit.py"
+verb = "raise"
+flags = ["--build=", "--unit=", "--argument="]
+
+[[usage]]
+id = "script:{prefix}/loop/policy_edit.py#propose"
+shape = "verb"
+entry = "{prefix}/loop/policy_edit.py"
+verb = "propose"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/loop/floor.py#get"
+shape = "verb"
+entry = "{prefix}/loop/floor.py"
+verb = "get"
+flags = ["--root="]
+
+[[usage]]
+id = "script:{prefix}/loop/adopt-loop.sh"
+shape = "verb"
+entry = "{prefix}/loop/adopt-loop.sh"
+flags = ["--check"]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_items.py"
+shape = "verb"
+entry = "{prefix}/loop/loop_items.py"
+flags = ["--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_items.py#check"
+shape = "verb"
+entry = "{prefix}/loop/loop_items.py"
+verb = "check"
+flags = ["--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/loop_items.py#new"
+shape = "verb"
+entry = "{prefix}/loop/loop_items.py"
+verb = "new"
+flags = ["--step=", "--actor=", "--witness-by=", "--owner=", "--input=", "--allowance=", "--returns="]
+
+[[usage]]
+id = "script:{prefix}/loop/splice.py"
+shape = "verb"
+entry = "{prefix}/loop/splice.py"
+flags = ["--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/loop/splice.py#check"
+shape = "verb"
+entry = "{prefix}/loop/splice.py"
+verb = "check"
+flags = ["--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/splice.py#new"
+shape = "verb"
+entry = "{prefix}/loop/splice.py"
+verb = "new"
+flags = ["--after=", "--before=", "--actor=", "--witness-by=", "--owner=", "--input=", "--allowance=", "--returns="]
+
+[[usage]]
+id = "script:{prefix}/loop/upstream.py"
+shape = "verb"
+entry = "{prefix}/loop/upstream.py"
+flags = ["--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/review_bounds.py"
+shape = "verb"
+entry = "{prefix}/loop/review_bounds.py"
+flags = ["--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/loop/composition.py"
+shape = "verb"
+entry = "{prefix}/loop/composition.py"
+flags = ["--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/adapt.py"
+shape = "verb"
+entry = "{prefix}/loop/adapt.py"
+flags = ["--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/budget.py"
+shape = "verb"
+entry = "{prefix}/loop/budget.py"
+flags = ["--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/budget.py#draw"
+shape = "verb"
+entry = "{prefix}/loop/budget.py"
+verb = "draw"
+flags = ["--build=", "--cause=", "--item="]
+
+[[usage]]
+id = "script:{prefix}/loop/budget.py#value"
+shape = "verb"
+entry = "{prefix}/loop/budget.py"
+verb = "value"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/loop/budget.py#target"
+shape = "verb"
+entry = "{prefix}/loop/budget.py"
+verb = "target"
+flags = ["--build=", "--item="]
+
+[[usage]]
+id = "script:{prefix}/loop/budget.py#origin"
+shape = "verb"
+entry = "{prefix}/loop/budget.py"
+verb = "origin"
+flags = ["--build="]
+
+[[usage]]
+id = "script:{prefix}/loop/budget.py#ending"
+shape = "verb"
+entry = "{prefix}/loop/budget.py"
+verb = "ending"
+flags = ["--build=", "--explain"]
+
+[[usage]]
+id = "script:{prefix}/loop/budget.py#state"
+shape = "verb"
+entry = "{prefix}/loop/budget.py"
+verb = "state"
+flags = ["--build="]
+
+[[usage]]
+id = "script:{prefix}/loop/breakpoints.py"
+shape = "verb"
+entry = "{prefix}/loop/breakpoints.py"
+flags = ["--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/breakpoints.py#list"
+shape = "verb"
+entry = "{prefix}/loop/breakpoints.py"
+verb = "list"
+flags = ["--build=", "--spec-audit", "--delegated-fork"]
+
+[[usage]]
+id = "script:{prefix}/loop/breakpoints.py#stage"
+shape = "verb"
+entry = "{prefix}/loop/breakpoints.py"
+verb = "stage"
+flags = ["--stage=", "--build=", "--rev="]
+
+[[usage]]
+id = "script:{prefix}/loop/termination.py"
+shape = "verb"
+entry = "{prefix}/loop/termination.py"
+flags = ["--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/loop/termination.py#check"
+shape = "verb"
+entry = "{prefix}/loop/termination.py"
+verb = "check"
+flags = ["--build=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/scenario.py"
+shape = "verb"
+entry = "{prefix}/loop/scenario.py"
+flags = ["--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/loop/scenario.py#select"
+shape = "verb"
+entry = "{prefix}/loop/scenario.py"
+verb = "select"
+flags = ["--fact="]
+
+[[usage]]
+id = "script:{prefix}/loop/scenario.py#check"
+shape = "verb"
+entry = "{prefix}/loop/scenario.py"
+verb = "check"
+flags = ["--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/upstream.py#rows"
+shape = "verb"
+entry = "{prefix}/loop/upstream.py"
+verb = "rows"
+flags = ["--return="]
+
+[[usage]]
+id = "script:{prefix}/loop/upstream.py#join"
+shape = "verb"
+entry = "{prefix}/loop/upstream.py"
+verb = "join"
+flags = ["--rows=", "--return=", "--write", "--build=", "--unit="]
+
+[[usage]]
+id = "script:{prefix}/loop/review_bounds.py#show"
+shape = "verb"
+entry = "{prefix}/loop/review_bounds.py"
+verb = "show"
+flags = ["--rev="]
+
+[[usage]]
+id = "script:{prefix}/loop/factories.py"
+shape = "verb"
+entry = "{prefix}/loop/factories.py"
+flags = ["--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/loop/factories.py#check-commands"
+shape = "verb"
+entry = "{prefix}/loop/factories.py"
+verb = "check-commands"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/loop/factories.py#command"
+shape = "verb"
+entry = "{prefix}/loop/factories.py"
+verb = "command"
+flags = ["--kit=", "--run="]
+
+[[usage]]
+id = "script:{prefix}/loop/factories.py#policy-key"
+shape = "verb"
+entry = "{prefix}/loop/factories.py"
+verb = "policy-key"
+flags = ["--allowed=", "--default=", "--summary=", "--usage=", "--owner="]
+
+[[usage]]
+id = "script:{prefix}/loop/factories.py#preset"
+shape = "verb"
+entry = "{prefix}/loop/factories.py"
+verb = "preset"
+flags = ["--from="]
+
+[[usage]]
+id = "script:{prefix}/loop/factories.py#hook"
+shape = "verb"
+entry = "{prefix}/loop/factories.py"
+verb = "hook"
+flags = ["--kit=", "--event=", "--matcher="]
+
+[[usage]]
+id = "script:{prefix}/loop/factories.py#role"
+shape = "verb"
+entry = "{prefix}/loop/factories.py"
+verb = "role"
+flags = ["--workflow=", "--writes=", "--description=", "--reads=", "--never=", "--return=", "--output=", "--ceiling=", "--layer=", "--acts-as="]
+
+[[usage]]
+id = "script:{prefix}/loop/factories.py#workflow"
+shape = "verb"
+entry = "{prefix}/loop/factories.py"
+verb = "workflow"
+flags = ["--driver=", "--harness=", "--roles=", "--enforced-by=", "--trigger=", "--order=", "--step="]
+
+[[usage]]
+id = "script:{prefix}/loop/factories.py#scenario"
+shape = "verb"
+entry = "{prefix}/loop/factories.py"
+verb = "scenario"
+flags = ["--extends=", "--admit=", "--entry="]
+
+[[usage]]
+id = "script:{prefix}/playbook/overlay_rows.py#compose"
+shape = "verb"
+entry = "{prefix}/playbook/overlay_rows.py"
+verb = "compose"
+flags = ["--kind=", "--rows="]
 
 [[usage]]
 id = "script:{prefix}/policy/budgets.py#resolve"
@@ -283,6 +776,20 @@ shape = "verb"
 entry = "{prefix}/policy/budgets.py"
 verb = "resolve"
 flags = ["--explain"]
+
+[[usage]]
+id = "script:{prefix}/policy/presets.py#check"
+shape = "verb"
+entry = "{prefix}/policy/presets.py"
+verb = "check"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/policy/presets.py#load"
+shape = "verb"
+entry = "{prefix}/policy/presets.py"
+verb = "load"
+flags = ["--repo="]
 
 [[usage]]
 id = "script:{prefix}/lib/python_floor.py#check"
@@ -374,6 +881,48 @@ verb = "down"
 flags = []
 
 [[usage]]
+id = "script:{prefix}/govkit/steps/review_rounds.py#up"
+shape = "verb"
+entry = "{prefix}/govkit/steps/review_rounds.py"
+verb = "up"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/review_rounds.py#witness"
+shape = "verb"
+entry = "{prefix}/govkit/steps/review_rounds.py"
+verb = "witness"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/review_rounds.py#down"
+shape = "verb"
+entry = "{prefix}/govkit/steps/review_rounds.py"
+verb = "down"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/inherited_red.py#up"
+shape = "verb"
+entry = "{prefix}/govkit/steps/inherited_red.py"
+verb = "up"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/inherited_red.py#witness"
+shape = "verb"
+entry = "{prefix}/govkit/steps/inherited_red.py"
+verb = "witness"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/inherited_red.py#down"
+shape = "verb"
+entry = "{prefix}/govkit/steps/inherited_red.py"
+verb = "down"
+flags = []
+
+[[usage]]
 id = "script:{prefix}/govkit/docs_leg.py"
 shape = "verb"
 entry = "{prefix}/govkit/docs_leg.py"
@@ -405,3 +954,37 @@ shape = "verb"
 entry = "{prefix}/playbook/overlay.py"
 verb = "check"
 flags = []
+
+[[usage]]
+id = "script:{prefix}/memory-tree/ratchet.py#widen"
+shape = "verb"
+entry = "{prefix}/memory-tree/ratchet.py"
+verb = "widen"
+flags = ["--key=", "--reason=", "--unit="]
+
+[[usage]]
+id = "script:{prefix}/process-monitor/tether.py#sweep"
+shape = "verb"
+entry = "{prefix}/process-monitor/tether.py"
+verb = "sweep"
+flags = ["--dry-run", "--session=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/process-monitor/tether.py#status"
+shape = "verb"
+entry = "{prefix}/process-monitor/tether.py"
+verb = "status"
+flags = ["--check-conf", "--root="]
+
+[[usage]]
+id = "script:{prefix}/process-monitor/wait.py"
+shape = "verb"
+entry = "{prefix}/process-monitor/wait.py"
+flags = ["--bound=", "--every=", "--exists=", "--matches"]
+
+[[usage]]
+id = "script:{prefix}/runlog/runlog.py#memory"
+shape = "verb"
+entry = "{prefix}/runlog/runlog.py"
+verb = "memory"
+flags = ["--from=", "--to=", "--landed=", "--transcripts=", "--fixture", "--plant="]

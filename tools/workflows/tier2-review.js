@@ -1,6 +1,6 @@
 export const meta = {
   name: 'tier2-review',
-  version: '1.65', // gov:kit tier2-review@1.65 // gov:kit review-harness@1.65 — BOTH ids: the
+  version: '1.72', // gov:kit tier2-review@1.72 // gov:kit review-harness@1.72 — BOTH ids: the
   // second is this entry's REGISTRY id, and without it a deployer grepping the id the
   // registry uses finds nothing. DEPL-dGaugedVintage-5. — engine identity (deployed verbatim; this field is the deployer's version marker)
   description:
@@ -77,11 +77,16 @@ function buildKeyedSchema(schema, extra) {
 // null or absent and prints `-`, never `0`: a zero is a result and an absence is not. `key=value`
 // fields and no head from the chat micro-format set, because this is a RECORD line.
 // TOOL-dFairHearing-5 S4 - `merged` after `refuted`, so a stage before verify prints `merged=-`.
+// TOOL-dDeclaredLoop-20 S3 - `review.cost`'s four fields after `out-tokens=`, so a reader of the older line reads
+// every field it read before: `trigger=` the cause the trigger fired on, and `shape=`, `efforts=` and `role-sha=`,
+// which print `-` until a shape registry supplies them. An absent value is `-`, never `0`.
 function renderShapeLine(fields) {
   return `review-shape kind=${fields.kind} round=${fields.round} intensity=${fields.intensity} at=${fields.at} ` +
     ['raw', 'confirmed', 'refuted', 'merged', 'unverified', 'blocker', 'high', 'medium', 'low']
       .map((k) => `${k}=${fields[k] === null || fields[k] === undefined ? '-' : fields[k]}`).join(' ') +
-    ` agents=${fields.agents} out-tokens=${fields.outTokens === null || fields.outTokens === undefined ? 'unknown' : fields.outTokens}`
+    ` agents=${fields.agents} out-tokens=${fields.outTokens === null || fields.outTokens === undefined ? 'unknown' : fields.outTokens} ` +
+    [['trigger', 'trigger'], ['shape', 'shape'], ['efforts', 'efforts'], ['role-sha', 'roleSha']]
+      .map((k) => `${k[0]}=${fields[k[1]] === null || fields[k[1]] === undefined ? '-' : fields[k[1]]}`).join(' ')
 }
 // TOOL-dFairHearing-17 S1 - THE ROUND STATE, pure: this round's blocker-and-high count against the rounds
 // before it, in the driver's `review_state` test order — zero, then the non-decrease test against the round
@@ -178,6 +183,9 @@ function readOutputTokens() {
 //                                         // the set, and it joins the review key under "class" only
 //   unclassed: "refuse" | "reason" | "owner-rules", // DEFAULTS to "refuse": the `review.unclassed` key, passed
 //                                         // as a pin argument, naming which `none` dispositions the check admits
+//   trigger: "owed" | "opt-in" | "recommendation" | "placement", // optional: the cause `--trigger` printed
+//                                         // (TOOL-dDeclaredLoop-20), recorded as the review-shape line's
+//                                         // `trigger=`; absent prints `-`; refused outside the set
 //   gateManifest: "<repo-relative path>",  // DEFAULTS to "tools/gate-legs.json": the leg manifest the resume
 //                                         // probe reads the `gate:` leg names from; refused on the `specs` rule
 //                                         // (TOOL-dFairHearing-8)
@@ -203,11 +211,16 @@ function readOutputTokens() {
 //                                         // names; the synthesis takes its key or PLATFORM_TYPE, and the resume probe
 //                                         // its key or Plan (TOOL-dFairHearing-11). Only this kind's finder key is
 //                                         // read. Any judge off PLATFORM_TYPE makes the run not durable.
-//   efforts: { probe, diffFinder, specFinder, skeptic, synthesis } } // TOOL-aOrientedCast-10: each a reasoning
+//   efforts: { probe, diffFinder, specFinder, skeptic, synthesis }, // TOOL-aOrientedCast-10: each a reasoning
 //                                         // effort level, lower-case letters; absent -> {}. A key sets ITS stage's
 //                                         // `effort` option, independent of `roles`; an unnamed stage runs at its
 //                                         // agent type's level, else the session's. The caller passes what
 //                                         // `handoff.py stage-efforts <workflow>` prints.
+//   retries: <integer 0..4> }             // TOOL-dBoundRoles-5 S6: how often a single-call stage, the checklist
+//                                         // agent, the resume probe or the synthesis, is spawned again when it
+//                                         // returns nothing; a finder or skeptic inside its fan is never re-run.
+//                                         // The caller passes what `policy.py get roles.retries` prints; absent -> 0,
+//                                         // logged. Anything but an integer in range refuses before any agent.
 // D9 - `kind` and `subjects` were added without extending this block, and BUILD-METHOD M4 sends a
 // reader HERE for the spec-audit spelling. An absent `kind` does not refuse - it defaults - so a
 // header missing the field buys exactly the failure M4 exists to prevent: a code-shaped review of a
@@ -343,6 +356,12 @@ const UNCLASSED = ['refuse', 'reason', 'owner-rules']
 const unclassed = a.unclassed === undefined ? 'refuse' : a.unclassed
 if (typeof unclassed !== 'string' || UNCLASSED.indexOf(unclassed) === -1)
   throw new Error('tier2-review: `unclassed` must be one of ' + UNCLASSED.join(' | ') + '. Got ' + JSON.stringify(a.unclassed) + '.')
+// TOOL-dDeclaredLoop-20 S3 - `trigger`, the cause the driver's `--trigger` fired the review on, checked beside
+// `unclassed` in the same shape. It reaches the review-shape line alone and joins no review key.
+const TRIGGERS = ['owed', 'opt-in', 'recommendation', 'placement']
+const trigger = a.trigger === undefined ? null : a.trigger
+if (trigger !== null && (typeof trigger !== 'string' || TRIGGERS.indexOf(trigger) === -1))
+  throw new Error('tier2-review: `trigger` must be one of ' + TRIGGERS.join(' | ') + '. Got ' + JSON.stringify(a.trigger) + '.')
 // TOOL-dFairHearing-2 S1 - `preset`, the CALLER's choice of a spec audit's lens literal, in the shape of
 // `intensity` above: a closed set refused by name outside it, and refused beside the diff kind, which
 // has one literal and so no preset. Each member but the default names the `gov:lens-slots` literal it
@@ -568,6 +587,29 @@ const findOpts = renderStageOpts(findType, finderKey)
 const verifyOpts = renderStageOpts(verifyType, 'skeptic')
 const synthOpts = renderStageOpts(synthType, 'synthesis')
 const probeOpts = renderStageOpts(probeType, 'probe')
+// TOOL-dBoundRoles-5 S6 - `retries`, how often a single-call stage whose `agent()` returns null or undefined
+// is spawned again: the checklist agent, the resume probe and the synthesis. Refused before any agent
+// unless an integer from 0 to `ATTEMPTS.length - 1`, so a string is never coerced; absent, it is 0, logged.
+const ATTEMPTS = [0, 1, 2, 3, 4]
+const retries = a.retries === undefined ? 0 : a.retries
+if (typeof retries !== 'number' || !Number.isInteger(retries) || retries < 0 || retries > ATTEMPTS.length - 1)
+  throw new Error('tier2-review: `retries` must be an integer from 0 to ' + (ATTEMPTS.length - 1) + ', how often a ' +
+    'single-call stage returning nothing is spawned again, as `policy.py get roles.retries` prints it. Got ' +
+    JSON.stringify(a.retries) + '. Omit the key and a stage returning nothing is not spawned again.')
+// THE ONE MARKED LOOP OF THIS FILE: a single-call stage's spawn, run once and re-run while it returns
+// nothing. A finder or skeptic keeps its direct `agent()` call inside its fan and is never re-run: a
+// helper called from a fan would hide that fan's `agent()` from the fan-out rule. WHAT THE RULE DOES NOT
+// CHECK: this helper's call sites, so each stage that calls it spawns up to `ATTEMPTS.length` agents.
+async function runWithRetries(prompt, opts) {
+  let r = null
+  for (const n of ATTEMPTS) { // gov:sequential-agents(5)
+    if (n > retries) break
+    r = await agent(prompt, opts)
+    if (r !== null && r !== undefined) break
+    if (n < retries) log(`re-run ${n + 1} of ${retries}: ${(opts && opts.label) || 'a stage'} returned nothing`)
+  }
+  return r
+}
 // TOOL-aMendedFleet-111 S6 - whether the judges' results outlive this run. Under a named type no judge
 // writes its file, so every deferred note says a re-run dispatches every finder and skeptic again, and
 // every return carrying `pending` carries `durable` too, so a caller reads the fact, not the prose.
@@ -610,11 +652,12 @@ function deriveRoundFields(count) {
 }
 const reviewDir = a.reviewDir || 'reviews/'
 // TOOL-aOrientedCast-27 S3/S9 - every agent's label and the run's identity, `<slug> · <scope> · <stage>`.
-// The slug is the segment after a `builds/` segment of `reviewDir` when it is letters only, else none,
+// The slug is the segment after a `builds/` segment of `reviewDir` when the slug grammar admits it
+// (`[a-z][A-Za-z]{2,}|[a-z]([A-Z][a-z]+){1,3}`, rendered from the memory-tree kit, TOOL-dTotalRecall-5 S5), else none,
 // so a review outside a build folder carries no slug part. The stage is the label a spawn carried
 // before, so `pending`, the log lines and every reader of a stage keep their spelling. The build
 // harness holds its own copy of the function, because a workflow script imports nothing.
-const reviewSlug = (/(?:^|\/)builds\/([A-Za-z]+)(?:\/|$)/.exec(String(reviewDir).replace(/\\/g, '/')) || [])[1] || ''
+const reviewSlug = (/(?:^|\/)builds\/([a-z][A-Za-z]{2,}|[a-z]([A-Z][a-z]+){1,3})(?:\/|$)/.exec(String(reviewDir).replace(/\\/g, '/')) || [])[1] || ''
 const reviewScope = kind + ' round ' + round
 function renderAgentLabel(scope, stage) {
   return [reviewSlug, scope, stage].filter(Boolean).join(' · ')
@@ -636,9 +679,15 @@ function renderAuditBinding(subjects) {
     if (SPEC_SUBJECT_PATH.test(String(x.path))) pins[x.id] = x.rev
     if (ids.indexOf(x.id) === -1) ids.push(x.id)
   })
-  return '**Serves:** spec-audit ' + ids.map(function (id) {
+  return '**Serves:** spec-audit ' + ids.map(function (id) {  // census: kept cause-writer its cause line is renderCauseLine, written under it
     return Object.prototype.hasOwnProperty.call(pins, id) ? id + '@rev-' + pins[id] : id
   }).join(' ')
+}
+// TOOL-dTotalRecall-36 S1 - the record's CAUSE line, the second line under the binding: the first id,
+// bare, its `@rev-<n>` pin cut, since a cause resolves as a family id or a record key and a pinned
+// token is neither. The memory tree's causes check reds a new record that names no resolving cause.
+function renderCauseLine(ids) {
+  return '**Caused-by:** ' + String(ids[0]).replace(/@rev-\d+$/, '')
 }
 // TOOL-dTrueNorth-13 S3 - the record's SUBJECTS line, rendered here too, so its reader has one spelling
 // to read: `Reviewed: <path>@<blob>, ...` in subject order. The memory tree's pin grading reads which
@@ -737,6 +786,10 @@ for (const k of ['probe', finderKey, 'skeptic', 'synthesis'])
   log(efforts[k] ? `effort ${k}: ${efforts[k]} — efforts.${k}` : `effort ${k}: the agent type's own, else the session's — no efforts.${k}`)
 if (efforts[otherFinderKey] !== undefined)
   log(`effort ${otherFinderKey}: efforts.${otherFinderKey} is not read on a ${kind}`)
+// TOOL-dBoundRoles-5 S6 - the re-run count, said once before the first agent.
+log(a.retries === undefined
+  ? 'retries: 0 — no retries was passed, so a stage returning nothing is not spawned again'
+  : `retries: ${retries} — the checklist agent, the resume probe and the synthesis are spawned again up to ${retries} time(s) while they return nothing`)
 // S7 - the context default is per-kind, and each is wrong if the other kind inherits it.
 const context = a.context || (isSpec ? 'the spec set under audit' : 'the cumulative diff landing on main')
 // `byDesign` is RESOLVED below, after the checklist's by-design block is cut out (TOOL-aGraftedHelix-3).
@@ -756,7 +809,8 @@ const context = a.context || (isSpec ? 'the spec set under audit' : 'the cumulat
 // `base` sha are "an immutable 7-40 hex object id", which is one question with one answer.
 const PINNED_SHA = /^[0-9a-f]{7,40}$/
 // `expand_id_runs`' id grammar, anchored: a subject's pin below and a finding's address in the tally.
-const PIN_ID = /^[A-Z]+-[A-Za-z0-9]+-[0-9]+$/
+// A pinned unit id; its slug is the slug grammar's class, rendered as `[a-z][A-Za-z]{2,}|[a-z]([A-Z][a-z]+){1,3}` (TOOL-dTotalRecall-5 S5).
+const PIN_ID = /^[A-Z]+-([a-z][A-Za-z]{2,}|[a-z]([A-Z][a-z]+){1,3})-[0-9]+$/
 const subjects = Array.isArray(a.subjects) ? a.subjects : []
 if (isSpec) {
   // D6 - `find(pred) || null` collapsed a FALSY offender back onto the pass sentinel, so the `!x`
@@ -1528,7 +1582,7 @@ phase('Resume')
 let acquiredChecklist = null
 let checklistWhy = null
 if (!isSpec && a.checklist === undefined) {
-  const res = await agent(
+  const res = await runWithRetries(
     `You are the CHECKLIST AGENT of a Tier-2 review. You run one command and report its output. You judge ` +
       `nothing, review nothing and write nothing.\n\n` +
       `1. Run \`git -C "${repo}" ls-files --error-unmatch tools/memory-tree/gotchas.py\`; when it fails, run ` +
@@ -1693,10 +1747,10 @@ const tokensAtStart = readOutputTokens()
 function renderStageShape(at, counts, agents) {
   const now = readOutputTokens()
   return renderShapeLine(Object.assign({ kind: kind, round: round, intensity: intensity, at: at, agents: agents,
-    outTokens: tokensAtStart === null || now === null ? null : now - tokensAtStart }, counts))
+    outTokens: tokensAtStart === null || now === null ? null : now - tokensAtStart, trigger: trigger }, counts))
 }
 // `phase('Resume')` opened above the checklist agent (TOOL-dFairHearing-15 S1).
-const probe = await agent(
+const probe = await runWithRetries(
   `You are the RESUME PROBE of a Tier-2 review. You read files and report them. You judge nothing, ` +
     `review nothing and write nothing.\n\n` +
     `1. Run \`git -C "${repo}" rev-parse --git-common-dir\`. Turn the answer into an ABSOLUTE path with ` +
@@ -2670,7 +2724,7 @@ const preSynthYield = deriveLensYield(ledger, null)
 phase('Synthesize')
 // TOOL-dFairHearing-18 S4/S5 - the walk's red is the harness's computed fact, and the agent states it.
 const walkTableText = isWalk ? renderWalkTable(walk, walkRows) : ''
-const synth = await agent(
+const synth = await runWithRetries(
   `Write the Tier-2 review report for: ${context}\n\n` +
     (walkRed
       ? `WALK GAPS - the harness checked each walker's walk table against its slice, and the walk table has ${walkGaps.length} gap(s): ` +
@@ -2900,8 +2954,11 @@ const synth = await agent(
     // S4b - the token set is READ from the carrier that ENFORCES it on a diff-review record, which
     // is hygiene check 22 in check-memory-hygiene.sh (gated by REVIEW_VERDICT_CUTOFF). It is not a
     // new rule invented here, and the build method is not the enforcing carrier for this kind.
-    `THE RECORD'S OPENING IS ORDERED, and these four things precede the body, in this order. ` +
-    `First the \`**Serves:**\` binding line described below. Then the report's title and provenance. ` +
+    // TOOL-dTotalRecall-36 S1 - the cause line is counted here, the second of the five, directly under
+    // the binding line, so both sit inside the memory tree's header window.
+    `THE RECORD'S OPENING IS ORDERED, and these five things precede the body, in this order. ` +
+    `First the \`**Serves:**\` binding line described below. Directly under it the \`**Caused-by:**\` ` +
+    `cause line described below. Then the report's title and provenance. ` +
     `Then the range line named above. Then, as a heading of its own, the literal \`## Verdict: \` ` +
     `followed by exactly ONE token from the CLOSED set CLEAN, CLEAN WITH FIXES, BLOCKED. ` +
     `The set is closed: no fourth token, no tally appended to the line, no qualifier on it. ` +
@@ -2922,12 +2979,16 @@ const synth = await agent(
     // synthesis (the TOOL-dMergedTally-1 note below). The diff kind keeps its sentence.
     (isSpec
       ? `The report's FIRST line must be the record's binding line, which the harness rendered from each ` +
-        `subject's pinned revision: copy the line between the two marker lines below VERBATIM, alone on its ` +
-        `own line, neither marker line copied, and add, drop or reorder no id on it.\n` +
-        `<<<SERVES\n${renderAuditBinding(subjects)}\nSERVES>>>\n`
+        `subject's pinned revision, and its SECOND line the record's \`**Caused-by:**\` cause line, rendered ` +
+        `from the first subject's id: copy the two lines between the two marker lines below VERBATIM, each ` +
+        `alone on its own line and in this order, neither marker line copied, and add, drop or reorder no id ` +
+        `on either.\n` +
+        `<<<SERVES\n${renderAuditBinding(subjects)}\n${renderCauseLine(subjects.map(function (x) { return x.id }))}\nSERVES>>>\n`
       : `The report's FIRST line must be the record's binding line, exactly: **Serves:** ${kind} ` +
         `followed by every unit id in the diff, space-separated. A kind with no id is malformed under the ` +
-        `project's record-binding grammar, so never emit the kind alone. `) +
+        `project's record-binding grammar, so never emit the kind alone. Its SECOND line must be the ` +
+        `record's cause line, exactly: **Caused-by:** followed by the FIRST unit id of that binding line, ` +
+        `bare, with no @rev pin, so the record names a cause the project's causes check resolves. `) +
     // TOOL-dMergedTally-1 - THE AGENT RETURNS IDS AND THIS FILE COUNTS THEM. TOOL-dTieredTribunal-1
     // S5 defined `blockers` and `highs` as the CONFIRMED findings at each severity and had the agent
     // type both integers, and its own note said the agreement was a property of this prompt and not

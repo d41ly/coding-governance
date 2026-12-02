@@ -54,6 +54,8 @@
 - `READY — <slug> · node <tag> · <branch> · base <sha> · Tier-<n> · gates <list>`
 - `BUILD — <slug> · Tier-<n> · <done>/<total> <step> · left <ids|none|unspecced>`
 - `SPEC — [<unit-id>](<path>) · review <ids|none>[ · open <ids|none>]`
+- `transition — <slug> · <from> → <to> · <item tag> · <sha>`
+- `progress — <slug> · <event> · <detail>`
 <!-- kit:roles -->
 - `agent — <role> · effort <level> · model <model> · <unit-id|label> · prompt [<name>](<path>) · writes <class> · gates <legs|none> · run <run-id|direct>/<agent-id>`
 - `returned — <role> · <outcome> · <wall> · <tokens> out · run <run-id|direct>/<agent-id>`
@@ -64,7 +66,7 @@
 
 <!-- one-line -->
 - [never-omit] Every final message ends with the state block, short answers and conversation included; repeating it is not saying a thing twice, and omitting it is a defect.
-- [events] Each event in the turn gets its shape: a commit `committed`, a push `pushed`, a merge `merged`, a bar run `gates` or `skipped`, a server `up`, a kickoff `READY`, a long run `⏳`.
+- [events] Each event gets its shape: a commit `committed`, a push `pushed`, a merge `merged`, a bar run `gates` or `skipped`, a server `up`, a kickoff `READY`, progress `progress`, a long run `⏳`.
 <!-- kit:roles -->
 - [agents] Every agent a turn dispatches gets its `agent` line and every agent it receives its `returned` line, both derived by the roles kit and never typed.
 <!-- /kit:roles -->
@@ -99,14 +101,15 @@
 - `<prefix>/workflows/tier2-review.js` runs a Tier-2 review as one bounded `Workflow`.
 <!-- /kit:review-harness -->
 <!-- kit:agent-cap -->
-- The agent-cap hook refuses an unbounded fan-out at the tool call; consolidate the fan-out rather than routing around it.
 - The write gate refuses a product-code write that no specced unit owns; route the unit through `/session-kickoff` first.
 <!-- /kit:agent-cap -->
 <!-- kit:roles -->
 - An attended code build runs through `/build`.
+- The spawn guard refuses an agent prompt that is not a rendered handoff, and a harness that differs from its landed blob; land the harness, or render the handoff, rather than routing around it.
 <!-- /kit:roles -->
 <!-- kit:unattended -->
 - `/unattended` starts, resumes or closes a run that merges and pushes with no owner turn.
+- A slow self-test suite starts under an agent only on the owner's typed `slow suites:` opt-in; without it the agent warns that the run is owed.
 <!-- /kit:unattended -->
 <!-- kit:runlog -->
 - `/runlog` answers what an unattended run did, decided or cost, and why it stopped.
@@ -133,6 +136,14 @@
 <!-- /one-line -->
 
 <!-- /kit:roles -->
+<!-- kit:policy -->
+## Policy preset — the posture and its exceptions
+
+<!-- one-line -->
+{{PRESET_SECTION}}
+<!-- /one-line -->
+
+<!-- /kit:policy -->
 ## Drive — how to start and advance the loop
 
 <!-- one-line -->

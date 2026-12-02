@@ -82,7 +82,7 @@ esac
 # no key at all, which the bar reads as a probe that could not answer rather than as a clean set.
 OFFENDERS=0; OFFENDER_KEYS=""
 if [ "${1:-}" = "--offenders" ]; then OFFENDERS=1; exec 3>&1 1>/dev/null; fi
-KIT_MEMORY_TREE_VERSION=2.165   # gov:kit memory-tree@2.165 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
+KIT_MEMORY_TREE_VERSION=2.187   # gov:kit memory-tree@2.187 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
 ROOT="$(git rev-parse --show-toplevel)" || exit 2
 cd "$ROOT" || exit 2
 MEMORY_ROOT=memory
@@ -101,6 +101,10 @@ FORK_MARK_CUTOFF=""   # date; at/after it a terminal spec's §8 SECTION must car
 # At/after it §8 is F-item shaped and each F-item carries its own mark; it SUPERSEDES the key above for
 # the specs it reaches. The unattended planning verb reads this ONE declaration as text.
 FORK_ITEM_CUTOFF=""   # date; specs dated >= this grade §8 PER F-ITEM, and a Tier-2 §8 must be F-item shaped (check 12); blank = never required
+# TOOL-dBoundRoles-11, same RULE semantics: at/after it an F-item an `agent` mark resolves carries the fork
+# RECORD in its span, its ranked options, its pick and the principle admitting them. Graded inside the
+# per-item reading, so it reaches only specs FORK_ITEM_CUTOFF reaches too. The planning verb reads it as text.
+FORK_RECORD_CUTOFF="" # date; specs dated >= this grade each agent-resolved F-item's fork record (check 12); blank = never required
 REVIEW_VERDICT_CUTOFF="" # date; review records whose filename date >= this MUST carry one `## Verdict: <member>` line from the closed set (check 22); blank = never required
 # The FOURTH cutoff, and the only one that ships WITH a value. Its three siblings above are rules
 # that can be absent, so blank turns each of them off; this one SELECTS between two section canons
@@ -180,11 +184,11 @@ ENTRY_CAP_CHARS=300           ; BUILD_README_ENTRY_CAP_CHARS=350
 # .memory-tree.conf sees a byte-identical run.
 #
 # SOME OF THESE NARROW WHAT IS GRADED and are therefore validated below rather than merely read.
-# BUILD_SLUG_RE is a predicate; RECORD_SERVES_CUTOFF and RECORD_UNDATED_ARTIFACTS are population filters: a bad value does not
+# RECORD_SERVES_CUTOFF and RECORD_UNDATED_ARTIFACTS are population filters: a bad value does not
 # red, it silently grades NOTHING and reports green. A regex matching the empty string admits every
 # folder name; a cutoff dated in the future excludes every record. That is the difference between a
 # declared key and a hole with a name.
-BUILD_SLUG_RE=""              # blank = ^[A-Za-z][A-Za-z0-9-]*$ ; must be anchored and must not match ""
+BUILD_SLUG_RE=""              # RETIRED as an input (TOOL-dTotalRecall-5 S6): a non-blank value refuses, naming the policy keys
 PROJECT_REGISTRY_EXTRA=""     # whitespace-separated extra filenames legal under <M>/project/
 RECORD_SERVES_CUTOFF=""       # blank = grade every record; else ISO date, records BEFORE it are exempt
 ENTRY_CAP_UNIT=""             # blank = today's locale-decided counting; or `chars` / `bytes`
@@ -230,20 +234,11 @@ done
 # behaviour"; invalid is "this configuration cannot be graded", and a checker that treats the second
 # as the first reports green over a population it silently emptied.
 _cfgbad=""
+# BUILD_SLUG_RE IS RETIRED AS AN INPUT (TOOL-dTotalRecall-5 S6, §8 F3): check 4's pattern is derived from
+# the policy keys by the slug grammar, so the slug grammar has one carrier, and a set conf value is a
+# second one. It refuses by name rather than being read or ignored.
 if [ -n "$BUILD_SLUG_RE" ]; then
-  case "$BUILD_SLUG_RE" in
-    "^"*) ;; *) _cfgbad="$_cfgbad BUILD_SLUG_RE='$BUILD_SLUG_RE' (not anchored at ^: an unanchored slug pattern matches inside any name)" ;;
-  esac
-  case "$BUILD_SLUG_RE" in
-    *"$") ;; *) _cfgbad="$_cfgbad BUILD_SLUG_RE='$BUILD_SLUG_RE' (not anchored at \$: an unanchored slug pattern matches any suffix)" ;;
-  esac
-  # THE EMPTY-STRING TEST IS THE LOAD-BEARING ONE. A pattern that matches "" matches every folder
-  # name, so check 4 passes everything and reports a clean tree. Asked of awk, which is the engine
-  # that will actually apply it -- asking `grep` a question awk answers is two dialects and one
-  # assumption.
-  if printf '' | awk -v re="$BUILD_SLUG_RE" '{ } END { exit ("" ~ re) ? 0 : 1 }' 2>/dev/null; then
-    _cfgbad="$_cfgbad BUILD_SLUG_RE='$BUILD_SLUG_RE' (matches the EMPTY string, so check 4 would admit every folder name)"
-  fi
+  _cfgbad="$_cfgbad BUILD_SLUG_RE='$BUILD_SLUG_RE' (retired: the slug grammar is the policy keys builds.slug-words, builds.slug-style and builds.slug-date in .governance/policy.toml; move the value there and delete this key)"
 fi
 if [ -n "$RECORD_SERVES_CUTOFF" ]; then
   case "$RECORD_SERVES_CUTOFF" in
@@ -302,7 +297,7 @@ BMODE="${BACKLOG_MODE:-}"; [ -n "$BMODE" ] || BMODE=shards
 # `memory/archive/…`, so the append-only exemption had been silently dead for as long as any project
 # key was set. A print mode that prepends prose to its value is a delegate answering a question it
 # was not asked, and the consumer cannot tell. Found by the Tier-2 review of TOOL-cSpliceWarden.
-for _dk in BUILD_SLUG_RE PROJECT_REGISTRY_EXTRA RECORD_SERVES_CUTOFF RECORD_UNDATED_ARTIFACTS ENTRY_CAP_UNIT ROTATION_MODE BACKLOG_MODE; do
+for _dk in PROJECT_REGISTRY_EXTRA RECORD_SERVES_CUTOFF RECORD_UNDATED_ARTIFACTS ENTRY_CAP_UNIT ROTATION_MODE BACKLOG_MODE; do
   eval "_dv=\${$_dk}"
   [ -n "$_dv" ] && echo "memory-hygiene: project key $_dk='$_dv' (gov's default is blank)" >&2
 done
@@ -405,15 +400,11 @@ case "${1:-}" in
     [ -n "${2:-}" ] || { echo "HYGIENE — cannot run: --print-live-index-home takes a stem"; exit 2; }
     resolve_live_index_home "$2"; exit 0 ;;
 esac
-LEGACY=$(grep -vE '^\s*(#|$)' "$M/project/legacy-files.txt" 2>/dev/null || true)
-DEBT=$(grep -vE '^\s*(#|$)' "$M/project/curation-debt.txt" 2>/dev/null || true)
 # Membership via associative arrays, NOT `grep -qxF <<<"$LIST"` — the here-string forks a grep per
 # call, and these run once per scanned file (minutes on a large adopter tree; a fork is ~50-100ms
 # under MSYS/Windows). Exact-key lookup is semantically identical (fixed string, whole line) and
 # costs zero processes. (Upstream: adopter ic ARCH-aFencedNamespace-3.)
 declare -A LEGACY_SET DEBT_SET
-while IFS= read -r _l; do [ -n "$_l" ] && LEGACY_SET["$_l"]=1; done <<<"$LEGACY"
-while IFS= read -r _l; do [ -n "$_l" ] && DEBT_SET["$_l"]=1; done <<<"$DEBT"
 in_legacy() { [ -n "${LEGACY_SET[$1]+x}" ]; }
 in_debt()   { [ -n "${DEBT_SET[$1]+x}" ]; }
 fail() { if [ "$OFFENDERS" = 1 ]; then add_offender_keys "$1" "$2"; else echo "HYGIENE check $1 FAILED — $2"; fi; status=1; }
@@ -639,7 +630,135 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 _PY=$(resolve_python) || { echo "HYGIENE — no usable python; checks 9 and 13-19 delegate to sibling modules"; exit 2; }
+# ---- THE SLUG GRAMMAR (TOOL-dTotalRecall-5 S5, S6) ------------------------------------------------
+# Derived ONCE, by this kit's `id_grammar.py` through the resolved python, never re-derived here: the
+# two print modes below are the shell and JavaScript readers' export, and `read_slug_ere` the class
+# checks 4, 5, 12 and 21 splice. The policy reader refusing is not a module failure: the module applies
+# the defaults, exits 0 and writes its `fallback` line on stderr, which SLUG_NOTE keeps and check 4
+# prints once beside its first finding, as CAP_NOTE is printed beside the first size breach. A module
+# run that exits non-zero refuses the run at exit 2 with its last line, never a fallback pattern.
+# The block is the legacy shape, the answer of a kit that cannot reach this one, which carries it inline.
+# >>> slug_legacy_sh — canonical copy: check-memory-hygiene.sh in the memory-tree kit (byte-identical; gated)
+SLUG_LEGACY_ERE='[a-z][A-Za-z]{2,}'
+# <<< slug_legacy_sh
+case "${1:-}" in
+  --print-slug-re|--print-slug-class) exec "$_PY" "$HERE/id_grammar.py" --print "${1#--print-}" "$ROOT" ;;
+esac
+SLUG_ERE="" SLUG_NOTE=""
+read_slug_ere() {
+  [ -n "$SLUG_ERE" ] && return 0
+  local _out _rc
+  _out=$("$_PY" "$HERE/id_grammar.py" --print slug-class "$ROOT" 2>&1); _rc=$?
+  _out=${_out//$'\r'/}
+  if [ "$_rc" != 0 ] || [ -z "${_out##*$'\n'}" ]; then
+    echo "HYGIENE — cannot run: the slug grammar did not derive, id_grammar.py --print slug-class exited $_rc: ${_out##*$'\n'}"
+    exit 2
+  fi
+  SLUG_ERE=${_out##*$'\n'}
+  case "$_out" in *$'\n'*) SLUG_NOTE=${_out%$'\n'*} ;; esac
+  return 0
+}
+# THE TWO GRANDFATHER LISTS, read through the ledger factory this kit carries (TOOL-dWitnessedBar-16 S4):
+# `legacy-files.txt` and `curation-debt.txt` are ledger populations keyed by `path`, one row per listed
+# file, so no line of either is parsed here. ONE python spawn reads both, and an absent list is an empty
+# one. A row the factory refuses is listed as its whole text, a path no tree tracks, so the stale-line
+# guard of check 5 or 6 names it rather than reading it as unlisted.
+_LD=$("$_PY" -I -c '
+import sys
+sys.path.insert(0, sys.argv[1])
+import legacy_ledger as LL
+for tag, path in (("L", sys.argv[2]), ("D", sys.argv[3])):
+    try:
+        rows, bad = LL.read_rows(path, 1)
+    except FileNotFoundError:
+        continue
+    for entry in bad:
+        print("%s\t%s" % (tag, LL.render_malformed(entry).replace("\t", " ")))
+    for key in rows:
+        print("%s\t%s" % (tag, key[0]))' "$HERE" "$M/project/legacy-files.txt" "$M/project/curation-debt.txt" | tr -d '\r'; exit "${PIPESTATUS[0]}") \
+  || { echo "HYGIENE — cannot run: the ledger factory did not read legacy-files.txt and curation-debt.txt"; exit 2; }
+LEGACY=""; DEBT=""
+while IFS=$'\t' read -r _t _l; do
+  case "$_t" in
+    L) LEGACY="$LEGACY$_l"$'\n'; LEGACY_SET["$_l"]=1 ;;
+    D) DEBT="$DEBT$_l"$'\n'; DEBT_SET["$_l"]=1 ;;
+  esac
+done <<<"$_LD"
+LEGACY=${LEGACY%$'\n'}; DEBT=${DEBT%$'\n'}
+# CHECK 21'S ONE POPULATION FILTER (TOOL-aRepatriatedFork-32). A record the grandfather registry lists,
+# or one dated before RECORD_SERVES_CUTOFF, is exempt from every branch of check 21, not only the
+# missing-Serves one: an adopter declaring the cutoff still redded 55 legacy names in branch 4 and two
+# reviews in the id branch. Rows are `  <path> — <detail>`. Defined HERE, above the `--list-unbound`
+# print mode, which reads the unbound branch through it (TOOL-dWitnessedBar-17 §8 F6).
+#
+# The legacy half: the registry reaches this population as it reaches check 5, and costs no
+# process per row -- `in_legacy` is an array lookup. TOOL-aRepatriatedFork-10 S2.
+#
+# The cutoff half, S3 of that unit. A project adopting this kit mid-life has landed records that
+# predate the Serves grammar; adopter nc measured 549 of them. A cutoff is one value where a
+# grandfather list would be 549 rows. THIS NARROWS A POPULATION, which is why the preset block
+# refuses a cutoff dated after today: a future date exempts every record and the check reports
+# clean over nothing. Blank grades everything, which is what gov does.
+extract_graded_rows() {
+  local _r21 _p21
+  while IFS= read -r _r21; do
+    [ -n "$_r21" ] || continue
+    _p21=${_r21#"  "}; _p21=${_p21%% *}
+    in_legacy "$_p21" || printf '%s\n' "$_r21"
+  done | if [ -n "$RECORD_SERVES_CUTOFF" ]; then
+    awk -v cut="$RECORD_SERVES_CUTOFF" '
+    # the record date is the basename prefix the naming grammar already pins. A row whose
+    # name carries no date is KEPT: unparseable is not the same answer as old, and only one
+    # of them is an exemption.
+    {
+      # LEADING SPACES COME OFF FIRST. The row is `  <path> — <detail>`, so cutting at the
+      # first space before trimming the indent leaves an EMPTY path and the filter matches
+      # nothing -- the cutoff then silently exempts no record while appearing to work.
+      p = $0; sub(/^ +/, "", p); sub(/ .*$/, "", p)
+      b = p; sub(/^.*\//, "", b)
+      if (b ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-/) {
+        d = substr(b, 1, 10)
+        if (d < cut) next
+      }
+      print
+    }'
+  else
+    cat
+  fi
+}
+# --list-unbound — the `unbound-records` seed's measurement (TOOL-dWitnessedBar-17 §8 F6): one
+# `<record> TAB 1` row per unbound record check 21 grades, the bindings parse's U rows through the one
+# population filter above. It exits before check 1, as every print mode does, and `corpus_ids.py
+# --list-unbound` asks for it, so no seed carries a `bash` head. A parse that did not complete prints
+# no row and exits 2, so the seed reads unarmed rather than an empty population.
+case "${1:-}" in --list-unbound)
+  _lu=$("$_PY" "$HERE/gen_build_index.py" --print-bindings 2>&1); _lurc=$?
+  if [ "$_lurc" -ne 0 ] || ! printf '%s\n' "$_lu" | grep -q $'^N\t'; then
+    echo "memory-hygiene: --list-unbound: gen_build_index.py --print-bindings exited $_lurc without its N row" >&2; exit 2
+  fi
+  printf '%s\n' "$_lu" | tr -d '\r' | sed -n 's/^U\t\(.*\)$/  \1 — unbound/p' | extract_graded_rows \
+    | sed 's/^  \(.*\) — unbound$/\1\t1/'
+  exit 0 ;;
+esac
 # TOOL-aWitnessedCrash-1: the crash witness. Bash 5.3 runs on past some runtime errors under
 # `set -u` (an unset map's `${#X[@]}` fails its command and the script continues), so the exit
 # status cannot see a check that stopped part-way. This engine's stderr is kept and replayed at
@@ -717,6 +836,8 @@ check_cap_findings() {
     _r=${CAP_RULE[$_cap]-}
     if [ "$_mode" = warn ]; then
       printf 'BUDGET WARN — %s · %s · %s %s over %s · %s · check %s\n' "$_cap" "${_t%%[ :]*}" "$_n" "$_u" "$_v" "$_r" "$1"
+      # The runner's marker on the next line (TOOL-dWitnessedBar-29 S2), so a passing bar shows it.
+      _t=${_t%%[ :]*}; printf 'gate-warn\tsize\t%s\t%s · %s %s over %s\n' "${_t//[$'\t\r\n']/ }" "$_cap" "$_n" "$_u" "$_v"
     else
       _CAP_REFUSED="$_CAP_REFUSED$_t${_r:+ · $_r}"$'\n'
     fi
@@ -1004,6 +1125,29 @@ bp=$(printf '%s\n' "$p1" | grep . | while IFS= read -r e; do case "$e" in
   # The same class again: the roles kit's catalogue checker reads the owner's stand-in waivers at
   # this DEFAULT path under <M>/project/ (TOOL-aOrientedCast-19 S5).
   F:role-stand-in-waiver.txt) ;;
+  # The same class: the roles kit ships this one too. Its catalogue checker's R16 reads the work-order
+  # legacy population at this DEFAULT path under <M>/project/, and its adopter seeds it there once,
+  # absent-only, at every target (TOOL-dBoundRoles-17 S6).
+  F:work-order-legacy.txt) ;;
+  # The same class: this kit's two record censuses read their keep rows at this DEFAULT path, at every
+  # adopter that keeps a hit in its build folders (TOOL-dTotalRecall-70 S12, TOOL-bQuiltedLantern-3).
+  F:census-kept-paths.txt) ;;
+  # The same class: the drift-audit kit's populations, its pins and its baselines, which its
+  # `[[upgrade]]` steps write at this DEFAULT path at every adopter (TOOL-dWitnessedBar-16 S14).
+  F:drift-pins.txt|F:drift-baselines.txt) ;;
+  # The same class: this kit's `conf-scalar-pins` ledger, which its adopter seeds at this path at
+  # `--scaffold` and at every update's `--seed-pins` (TOOL-dWitnessedBar-46 S4).
+  F:conf-scalar-pins.txt) ;;
+  # The same class: the memory-tree and codebase-map kits' keyed pin populations and the date
+  # cutoffs, which their adopter seeds at these paths (TOOL-dWitnessedBar-17 S7). The two unseeded
+  # homes, `live-rows.txt` and `severity-unlabelled.txt`, are never written while their seed is
+  # empty, so the unit giving either a seed adds its name here.
+  F:row-duplicates.txt|F:unbound-records.txt|F:dossier-decisions-empty.txt|F:date-cutoffs.txt) ;;
+  # The same class: the gate-lint kit's portability ledgers, which its `[[ledger]]` tables register and its
+  # seed writes at these paths at every adopter (TOOL-dWitnessedBar-24 S13), named here and not in a
+  # project's PROJECT_REGISTRY_EXTRA, the rule TOOL-dWitnessedBar-17 S7 follows (TOOL-dWitnessedBar-51 S13).
+  F:encoding-stdout-sites.txt|F:encoding-js-sites.txt|F:path-literal-sites.txt|F:quoting-sites.txt) ;;
+  F:shell-role.txt) ;;
   # S2 — PROJECT_REGISTRY_EXTRA. A project may ADD registries under <M>/project/ without
   # forking this whitelist, which is what adopter nc carved this file out to do.
   #
@@ -1030,7 +1174,7 @@ bm=""
 if [ -n "$MAP_SUB" ]; then
   m1=$(printf '%s\n' "$FILES" | grep "^$M/$MAP_SUB/" | awk -F/ '{ if (NF==3) print "F:"$3; else print "D:"$3 }' | LC_ALL=C sort -u)
   bm=$(printf '%s\n' "$m1" | grep . | while IFS= read -r e; do case "$e" in
-    F:README.md|F:FOUNDATION.md|F:baseline.toml|F:affordance-exempt.toml|D:features|D:generated) ;;
+    F:README.md|F:FOUNDATION.md|F:baseline.txt|F:affordance-exempt.txt|D:features|D:generated) ;;
     *) echo "$M/$MAP_SUB/${e#*:}";; esac; done)
 fi
 bad3=$(printf '%s\n%s\n%s\n' "$bad3" "$bp" "$bm" | grep . || true)
@@ -1073,17 +1217,17 @@ BUILD_N=$(printf '%s\n' "$FILES" | awk -F/ -v m="$M" '$0 ~ "^" m "/builds/" && N
 # Passed as ONE binding and split in BEGIN rather than filtered by a shell loop: check 4 runs
 # over every tracked file under builds/, and a per-file `in_legacy` call would trade one awk
 # for thousands of subshells.
+read_slug_ere
 bad4=$(printf '%s\n' "$FILES" | grep -E "^$M/builds/[^/]+/" \
-  | LC_ALL=C awk -F/ -v m="$M" -v famalt="$FAM_ALT" -v slugre="$BUILD_SLUG_RE" -v legacy="$LEGACY" -v bmode="$BMODE" '
+  | LC_ALL=C awk -F/ -v m="$M" -v famalt="$FAM_ALT" -v slugre="^($SLUG_ERE)$" -v slug="$SLUG_ERE" -v legacy="$LEGACY" -v bmode="$BMODE" '
       BEGIN {
         n_m = split(m, _seg, "/"); fidx = n_m + 2    # <m>/builds/<folder>
-        # S1 — the slug pattern is a PROJECT value now. Blank keeps the gov default. Any override was
-        # validated in the preset block before this ran: anchored at both ends, and NOT matching
-        # the empty string, because a pattern matching "" admits every folder name silently.
-        vre = (slugre != "") ? slugre : "^[A-Za-z][A-Za-z0-9-]*$"
+        # The slug pattern is BUILD_SLUG_RE of the slug grammar (TOOL-dTotalRecall-5 S6), the union of
+        # every grammar a build was minted under, derived by the module and never blank.
+        vre = slugre
         _nleg = split(legacy, _lg, "\\n")
         for (_i = 1; _i <= _nleg; _i++) if (_lg[_i] != "") LEG[_lg[_i]] = 1
-        rre = "^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-(prompt|spec|build|review)-((" famalt ")-)?[A-Za-z0-9]+-[0-9]+\\.md$"
+        rre = "^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-(prompt|spec|build|review)-((" famalt ")-)?(" slug ")-[0-9]+\\.md$"
         # An ARCHIVED run-state file (2.18). A GRAMMAR, because the whitelist above it is string
         # equality and a family of names cannot be spelled that way. SHAPE, not vocabulary: a phase
         # token and a content hash. `RUN\\..*\\.md` would admit `RUN.notes.md` and `RUN.md.bak` at
@@ -1124,6 +1268,7 @@ bad4=$(printf '%s\n' "$FILES" | grep -E "^$M/builds/[^/]+/" \
 bad4=$(printf '%s\n' "$bad4" | grep . || true)
 [ -n "$bad4" ] && fail 4 "build-folder naming/shape:
 $bad4"
+[ -n "$bad4" ] && [ -n "$SLUG_NOTE" ] && { echo "$SLUG_NOTE"; SLUG_NOTE=""; }
 fi
 
 
@@ -1140,6 +1285,7 @@ if [ "$NAMES_GRADED" = 1 ]; then
 c5_sel=$(printf '%s\n' "$FILES" | grep -E "^$M/builds/[^/]+/(prompts|spec|build|reviews)/(.+/)?[^/]+\.md$" || true)
 [ "$STAGED" = 1 ] || pop_guard 5 "no recording file under $M/builds/*/{prompts,spec,build,reviews}/" \
   "$(printf '%s\n' "$c5_sel" | grep -c . || true)" "$PRE_RECORD"
+read_slug_ere
 bad5=$(printf '%s\n' "$c5_sel" | grep . | while IFS= read -r f; do
   in_legacy "$f" && continue
   # Fork-free basename + SUBFOLDER extraction (was basename + awk + grep = 3 forks per recording file).
@@ -1147,7 +1293,7 @@ bad5=$(printf '%s\n' "$c5_sel" | grep . | while IFS= read -r f; do
   # immediate parent: `spec/units/x.md` is a spec, and `units` is not a kind.
   base=${f##*/}; rest=${f#"$M"/builds/}; rest=${rest#*/}; sub=${rest%%/*}
   case "$sub" in prompts) kind=prompt;; spec) kind=spec;; build) kind=build;; reviews) kind=review;; esac
-  [[ $base =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}-$kind-(($FAM_ALT)-)?[A-Za-z0-9]+-[0-9]+$REC_TAIL\.md$ ]] || echo "$f"
+  [[ $base =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}-$kind-(($FAM_ALT)-)?($SLUG_ERE)-[0-9]+$REC_TAIL\.md$ ]] || echo "$f"
 done)
 # The DEPTH is not the problem, and the message says so on a CONTINUATION line — the first line is
 # this branch's check-arms signature and its arm sits exactly at the armed floor with no slack.
@@ -1656,46 +1802,8 @@ if [ "$STAGED" = 0 ] && printf '%s\n' "$c21_sel" | grep -q .; then
 $(printf '%s\n' "$b21" | tail -n 5 | sed 's/^/  /')"
     b21=""
   fi
-  # ONE POPULATION FILTER FOR EVERY BRANCH (TOOL-aRepatriatedFork-32). A record the grandfather
-  # registry lists, or one dated before RECORD_SERVES_CUTOFF, is exempt from all four branches of
-  # this check, not only the missing-Serves one: an adopter declaring the cutoff still redded 55
-  # legacy names in branch 4 and two reviews in the id branch. Rows are `  <path> — <detail>`.
-  #
-  # The legacy half: the registry reaches this population as it reaches check 5, and costs no
-  # process per row -- `in_legacy` is an array lookup. TOOL-aRepatriatedFork-10 S2.
-  #
-  # The cutoff half, S3 of that unit. A project adopting this kit mid-life has landed records that
-  # predate the Serves grammar; adopter nc measured 549 of them. A cutoff is one value where a
-  # grandfather list would be 549 rows. THIS NARROWS A POPULATION, which is why the preset block
-  # refuses a cutoff dated after today: a future date exempts every record and the check reports
-  # clean over nothing. Blank grades everything, which is what gov does.
-  extract_graded_rows() {
-    local _r21 _p21
-    while IFS= read -r _r21; do
-      [ -n "$_r21" ] || continue
-      _p21=${_r21#"  "}; _p21=${_p21%% *}
-      in_legacy "$_p21" || printf '%s\n' "$_r21"
-    done | if [ -n "$RECORD_SERVES_CUTOFF" ]; then
-      awk -v cut="$RECORD_SERVES_CUTOFF" '
-      # the record date is the basename prefix the naming grammar already pins. A row whose
-      # name carries no date is KEPT: unparseable is not the same answer as old, and only one
-      # of them is an exemption.
-      {
-        # LEADING SPACES COME OFF FIRST. The row is `  <path> — <detail>`, so cutting at the
-        # first space before trimming the indent leaves an EMPTY path and the filter matches
-        # nothing -- the cutoff then silently exempts no record while appearing to work.
-        p = $0; sub(/^ +/, "", p); sub(/ .*$/, "", p)
-        b = p; sub(/^.*\//, "", b)
-        if (b ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-/) {
-          d = substr(b, 1, 10)
-          if (d < cut) next
-        }
-        print
-      }'
-    else
-      cat
-    fi
-  }
+  # ONE POPULATION FILTER FOR EVERY BRANCH: `extract_graded_rows`, defined above the print modes
+  # because `--list-unbound` reads the unbound branch through it (TOOL-dWitnessedBar-17 §8 F6).
   miss21=$(printf '%s\n' "$b21" | sed -n 's/^A\t\([^\t]*\)\t\(.*\)$/  \1 — \2/p' | extract_graded_rows)
   # RECORD_UNDATED_ARTIFACTS=exempt — a JSON result or an HTML report cannot carry a Serves line at
   # any date, so a DATE is not what decides it (the owner ruled this independent of the cutoff). The
@@ -1746,33 +1854,50 @@ $bad21"
   apin21=$(printf '%s\n' "$b21" | sed -n 's/^P\t\([^\t]*\)\t\(.*\)$/  \1 — \2/p' | extract_graded_rows)
   [ -n "$apin21" ] && fail 21 "spec-audit records at or after SPEC_AUDIT_PIN_CUTOFF whose Serves line leaves an id unpinned or pins it past its spec's header revision:
 $apin21"
-  # The unbound escape. An UNDECLARED pin is a refusal, not a disabled check: `none` is a deliberate
-  # declaration and the number of them is the thing a reader is entitled to see bounded. `n21` was
-  # read above, where its absence is the parse's liveness test.
-  # The pin counts the U rows the population filter keeps, so an exempt record no longer spends it;
-  # `n21` stays the liveness total. TOOL-aRepatriatedFork-32.
-  pin21=${RECORD_UNBOUND_PIN-}
+  # The unbound escape, a KEYED population (TOOL-dWitnessedBar-17 S1). `none` is a deliberate
+  # declaration and WHICH records carry it is the thing a reader is entitled to see bounded, so each
+  # graded U row is a key of `unbound-records.txt`: a record with no row reds, and a row no graded
+  # record matches reds as stale, so a bound record and a new unbound one never net to zero. An absent
+  # home is the empty population, the strictest one. `n21` was read above, where its absence is the
+  # parse's liveness test; the population filter's exempt records are no keys (TOOL-aRepatriatedFork-32).
   u21=$(printf '%s\n' "$b21" | sed -n 's/^U\t\(.*\)$/  \1 — unbound/p')
-  g21=$(printf '%s\n' "$u21" | extract_graded_rows | grep -c . || true)
-  # A generator predating the U row prints N and no U, which would make the pin unreachable.
+  g21=$(printf '%s\n' "$u21" | extract_graded_rows | tr -d '\r' | sed -n 's/^  \(.*\) — unbound$/\1/p')
+  # A generator predating the U row prints N and no U, which would make the population unreachable.
   if [ -n "$b21" ] && [ "$(printf '%s\n' "$u21" | grep -c . || true)" != "${n21:-0}" ]; then
-    fail 21 "the bindings parse printed N ${n21:-0} but $(printf '%s\n' "$u21" | grep -c . || true) U row(s) — a generator without the U row leaves RECORD_UNBOUND_PIN ungraded"
+    fail 21 "the bindings parse printed N ${n21:-0} but $(printf '%s\n' "$u21" | grep -c . || true) U row(s) — a generator without the U row leaves the unbound-records population ungraded"
   fi
-  # THE MEASUREMENT PRINTS ON EVERY RUN, and SLACK REDS (TOOL-aRepatriatedFork-32 rev-3, the closing
-  # review's C1). Since the pin began counting the graded rows, an adopter who set it to `N` as the
-  # runbook said held slack equal to its exempt records, and that many new unbound records then
-  # landed green: a shrink-only pin satisfied vacuously. The line names all three numbers, because
-  # the one to set the pin to is the graded count, and a reader shown only `N` sets the wrong one.
-  [ -n "$b21" ] && echo "memory-hygiene: check 21: the unbound pin grades ${g21:-0} of N ${n21:-0} unbound record(s), $(( ${n21:-0} - ${g21:-0} )) exempt by RECORD_SERVES_CUTOFF or legacy-files.txt, against RECORD_UNBOUND_PIN=${pin21:-<undeclared>}" >&2
-  if [ -z "$pin21" ]; then
-    fail 21 "RECORD_UNBOUND_PIN is undeclared, so the count of records that serve no spec is unbounded — declare it in .memory-tree.conf, measured against this corpus"
-  elif [ "${g21:-0}" -gt "$pin21" ]; then
-    over21="  measured ${g21:-0} against the pin $pin21"
-    fail 21 "records carrying the unbound Serves form outnumber their pin — bind them, or move the pin in the same commit recording the old and new values beside it:
-$over21"
-  elif [ -n "$b21" ] && [ "$pin21" -gt "${g21:-0}" ]; then
-    fail 21 "RECORD_UNBOUND_PIN carries slack — the pin is shrink-only, and this much headroom lets as many new unbound records land green:
-  the pin $pin21 against a graded count of ${g21:-0} — lower it to ${g21:-0} in .memory-tree.conf"
+  # THE MEASUREMENT PRINTS ON EVERY RUN, naming graded, total and exempt, because the population holds
+  # the graded records and a reader shown only `N` would key the exempt ones too.
+  _gn21=$(printf '%s\n' "$g21" | grep -c . || true)
+  [ -n "$b21" ] && echo "memory-hygiene: check 21: the unbound population grades ${_gn21:-0} of N ${n21:-0} unbound record(s), $(( ${n21:-0} - ${_gn21:-0} )) exempt by RECORD_SERVES_CUTOFF or legacy-files.txt, against $M/project/unbound-records.txt" >&2
+  if [ -n "$b21" ]; then
+    # The compare is the ledger factory's, read through this kit's copy: one `<finding> TAB <path>`
+    # line per key `compare_counts` names, or `malformed TAB <text>` for a row the factory refuses.
+    _uc21=$(printf '%s\n' "$g21" | "$_PY" -I -c '
+import sys
+sys.path.insert(0, sys.argv[1])
+import legacy_ledger as LL
+try:
+    rows, bad = LL.read_rows(sys.argv[2], 1)
+except FileNotFoundError:
+    rows, bad = {}, []
+for entry in bad:
+    print("malformed\t%s" % LL.render_malformed(entry).replace("\t", " "))
+measured = {(p,): 1 for p in sys.stdin.read().split("\n") if p.strip()}
+for name, key, _have, _want in LL.compare_counts(measured, {k: r[0] for k, r in rows.items()}, "shrink-only"):
+    print("%s\t%s" % (name, key[0]))' "$HERE" "$M/project/unbound-records.txt" 2>&1) \
+      || fail 21 "the ledger factory did not read $M/project/unbound-records.txt, so no unbound record was graded:
+$(printf '%s\n' "$_uc21" | tail -n 3 | sed 's/^/  /')"
+    _uc21=${_uc21//$'\r'/}
+    new21=$(printf '%s\n' "$_uc21" | sed -n 's/^undeclared site\t\(.*\)$/  \1/p')
+    [ -n "$new21" ] && fail 21 "records carrying the unbound Serves form with no row in $M/project/unbound-records.txt — bind them, or widen the population through a widen record:
+$new21"
+    stale21=$(printf '%s\n' "$_uc21" | sed -n 's/^unmeasured row\t\(.*\)$/  \1/p')
+    [ -n "$stale21" ] && fail 21 "rows of $M/project/unbound-records.txt that no graded unbound record matches — stale rows; the population is shrink-only, so delete each to lock the binding in:
+$stale21"
+    bad21u=$(printf '%s\n' "$_uc21" | sed -n 's/^\(malformed\|count rose\|count fell\)\t\(.*\)$/  \1: \2/p')
+    [ -n "$bad21u" ] && fail 21 "rows of $M/project/unbound-records.txt the ledger factory refuses or whose count is not 1:
+$bad21u"
   fi
   # Branch 4 — the filename PROJECTS the header. Its input is the S row, because a conformant record
   # is not a finding and nothing else in the mode's output describes one. The projection is a WHOLE
@@ -1788,7 +1913,8 @@ $over21"
   # `FAM_ALT` arrives by `-v`, as check 12's driver does it, rather than being interpolated into
   # the program text: a shell-expanded alternation inside an awk program is the class this corpus
   # records as `heredoc-escape-reaches-the-regex`.
-  proj21=$(printf '%s\n' "$b21" | awk -F'\t' -v famalt="$FAM_ALT" '
+  read_slug_ere
+  proj21=$(printf '%s\n' "$b21" | awk -F'\t' -v famalt="$FAM_ALT" -v slug="$SLUG_ERE" '
     $1 != "S" || NF < 4 { next }        # the retired `sed` required all four fields; so does this
     {
       p = $2; ids = $4
@@ -1797,9 +1923,9 @@ $over21"
         print "  " p " — the name carries no date, so no id can be read from it"; next
       }
       rest = substr(base, 12)           # past the date prefix the test above proved is there
-      sub(/^[^-]*-/, "", rest)          # drop the kind, exactly as `${stem#*-}` did
+      sub(/^[^-]*-/, "", rest)          # drop the kind, exactly as `${stem#*-}` did  # census: kept slug-grammar not a unit id: the awk comment naming the stem expansion
       claimed = ""
-      if (match(rest, "^(" famalt ")-[A-Za-z0-9]+-[0-9]+")) claimed = substr(rest, RSTART, RLENGTH)
+      if (match(rest, "^(" famalt ")-(" slug ")-[0-9]+")) claimed = substr(rest, RSTART, RLENGTH)
       if (claimed == "") {
         print "  " p " — bound, but the name carries no family-qualified id"; next
       }
@@ -2144,7 +2270,8 @@ SPEC_CANON10="$SPEC_CANON
 # `P` = analyse. `[ -f ]` stays a bash builtin so the absent-file finding keeps its position in the
 # stream. The canon rides in on `-v canon=`: this kit has ONE nine-line canon and one equality, so it
 # needs no canon records in the driver and therefore has no TAB-truncation hazard to guard against.
-c12_all=$(printf '%s\n' "$FILES" | grep -E "^$M/builds/[^/]+/spec/(.+/)?[0-9]{4}-[0-9]{2}-[0-9]{2}-spec-(($FAM_ALT)-)?[A-Za-z0-9]+-[0-9]+$REC_TAIL\.md$" || true)
+read_slug_ere
+c12_all=$(printf '%s\n' "$FILES" | grep -E "^$M/builds/[^/]+/spec/(.+/)?[0-9]{4}-[0-9]{2}-[0-9]{2}-spec-(($FAM_ALT)-)?($SLUG_ERE)-[0-9]+$REC_TAIL\.md$" || true)
 [ "$STAGED" = 1 ] || pop_guard 12 "no spec file under $M/builds/*/spec/" "$(printf '%s\n' "$c12_all" | grep -c . || true)" "$PRE_SPEC"
 # TOOL-dPavedRoad-4: `J` = a sibling read for its EDGES only, so the joins see both ends of a pair.
 # The build set is the staged SPECS' folders, never FILES, which is the whole listing when the conf
@@ -2181,6 +2308,35 @@ if [ "$SCOPED" = 1 ]; then
   fi
   case $'\n'"$c12_sel" in *$'\n'P$'\t'*) ;; *) echo "HYGIENE — cannot run: --$SCOPE_KIND '$SCOPE_ARG' leaves check 12 no spec to grade: every one is dated before SPEC_FORMAT_CUTOFF $SPEC_FORMAT_CUTOFF or absent from the worktree"; exit 2 ;; esac
 fi
+# TOOL-dBoundRoles-11 S2 - THE PRINCIPLE REGISTRY the fork record's `admitted-by` tag is graded against,
+# read as TEXT from the playbook kit's `principles.toml`, found through the kit resolver this engine's
+# sibling module carries, since a kit imports no sibling kit. Read only when a graded spec reaches
+# FORK_RECORD_CUTOFF, so a corpus the cutoff does not reach spawns nothing. Where no registry resolves,
+# an adopter without the playbook kit, the grade checks the tag's SHAPE alone and says so on one line,
+# never green silence. The tags ride into the awk space-delimited, so a membership test is one index().
+PRINCIPLE_TAGS=""
+if [ -n "$FORK_RECORD_CUTOFF" ] && [ -n "$c12_sel" ]; then
+  _fr_n=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v e="$FORK_RECORD_CUTOFF" \
+    '$1 == "P" { b = $2; sub(/.*\//, "", b); if (substr(b, 1, 10) >= e) c++ } END { print c + 0 }')
+  if [ "${_fr_n:-0}" -gt 0 ]; then
+    if _fr_tags=$("$_PY" -B -c '
+import re, sys
+sys.path.insert(0, sys.argv[1])
+import backlog
+try:
+    kit = backlog.resolve_kit_dir("playbook", "principles.toml", sys.argv[1])
+except LookupError as e:
+    sys.exit(str(e))
+tags = re.findall(r"(?m)^tag = \"(principle\.[^\"]+)\"", (kit / "principles.toml").read_text(encoding="utf-8"))
+if not tags:
+    sys.exit("%s holds no principle tag" % (kit / "principles.toml").as_posix())
+print(" ".join(tags))' "$HERE" 2>&1); then
+      PRINCIPLE_TAGS=" ${_fr_tags%$'\r'} "
+    else
+      echo "memory-hygiene: note — the §8 fork records' admitted-by tags are graded by SHAPE alone, principle.<seg>, because no principle registry was read: ${_fr_tags//$'\n'/ }"
+    fi
+  fi
+fi
 bad12_raw=""
 if [ -n "$c12_sel" ]; then
 # Every array below is read only up to its own counter (n, ng, q), so entries left from a previous
@@ -2188,7 +2344,7 @@ if [ -n "$c12_sel" ]; then
 # portability would have to be argued rather than read. Interval expressions are spelled out
 # character by character for the same reason: on a build that does not honour `{8}` the header regex
 # would demand those literal bytes and never match, redding every post-cutoff spec.
-bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" '
+bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
   # ---- The §8 grammar, ONCE for this program (TOOL-dDerivedDocket-31): the documented mark, the
   # ---- F-item opener, and a span resolved by its own mark. Removing code spans and double-quoted
   # ---- spans only DELETES text, so a stray delimiter pairing with a later one can hide a real mark,
@@ -2197,6 +2353,32 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
   function check_mark(s) { return (s ~ /RESOLVED \((owner|agent), [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9](, delegated)?\)/) }
   function check_fitem_open(s) { return (s ~ /^- \*\*(FACT-QUESTION[^A-Za-z0-9]+)?F[0-9]+(\*\*| )/ || s ~ /^### (FACT-QUESTION[^A-Za-z0-9]+)?F[0-9]+([^A-Za-z0-9]|$)/) }
   function check_span_mark(s) { gsub(/`[^`]*`/, "", s); gsub(/"[^"]*"/, "", s); gsub(/[[:space:]]+/, " ", s); return check_mark(s) }
+  # ---- TOOL-dBoundRoles-11 S1 S2 - THE FORK RECORD, the tail an F-item an `agent` mark resolves carries:
+  # ---- `options: <o1> > <o2> · pick: <oN> · admitted-by: <tag>`, read from the span as `check_span_mark`
+  # ---- reads it, so a record quoted as an example records nothing. The LAST `options: ` before the first
+  # ---- ` · pick: ` opens it, so prose naming options earlier in the span cannot. `ok<TAB>tag` is a record
+  # ---- that holds; else `none`, `out<TAB>pick`, `first<TAB>pick<TAB>first option` or `tag<TAB>tag`, the
+  # ---- tag graded by SHAPE here and against the registry by the caller. The planning verb spells the
+  # ---- same two functions; the marker-contract table is what proves the two agree.
+  function check_agent_mark(s) { gsub(/`[^`]*`/, "", s); gsub(/"[^"]*"/, "", s); gsub(/[[:space:]]+/, " ", s); return (s ~ /RESOLVED \(agent, [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9](, delegated)?\)/) }
+  function check_fork_record(s,    p, k, o, pre, opts, rest, pick, tag, n, i, hit, opt) {
+    gsub(/`[^`]*`/, "", s); gsub(/"[^"]*"/, "", s); gsub(/[[:space:]]+/, " ", s)
+    p = index(s, " · pick: "); if (p == 0) return "none"
+    pre = substr(s, 1, p - 1); o = 0
+    while ((k = index(substr(pre, o + 1), "options: ")) > 0) o += k
+    if (o == 0) return "none"
+    opts = substr(pre, o + length("options: ")); rest = substr(s, p + length(" · pick: "))
+    k = index(rest, " · admitted-by: "); if (k == 0) return "none"
+    pick = substr(rest, 1, k - 1); tag = substr(rest, k + length(" · admitted-by: ")); sub(/ .*/, "", tag)
+    if (index(opts, " · ") || index(pick, " > ") || pick == "" || tag == "") return "none"
+    n = split(opts, opt, / > /)
+    for (i = 1; i <= n; i++) if (opt[i] == "") return "none"
+    hit = 0; for (i = 1; i <= n; i++) if (opt[i] == pick) hit = 1
+    if (!hit) return "out\t" pick
+    if (opt[1] != pick) return "first\t" pick "\t" opt[1]
+    if (tag !~ /^principle\.[a-z0-9][a-z0-9-]*$/) return "tag\t" tag
+    return "ok\t" tag
+  }
   # ---- TOOL-dGatedProse-1, CHECK 25: the TRIGGER, as two functions, because the arm calls it once
   # ---- per item and the word test once per stem. Both read the tables the arm builds ONCE from its
   # ---- literals, so the verb list and the kind nouns have one spelling in this file.
@@ -2236,7 +2418,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       if (tok ~ /^[A-Za-z]+$/) bare = 1
       if (tok ~ /[ \t]/) continue
       sub(/:[0-9]+(-[0-9]+)?$/, "", tok)
-      if (tok ~ /^[A-Z]+-[A-Za-z]+-[0-9]+$/ || tok ~ /^[-0-9]+$/) continue
+      if (tok ~ ("^[A-Z]+-(" slug ")-[0-9]+$") || tok ~ /^[-0-9]+$/) continue
       if (index(tok, "_") > 0 || index(tok, "/") > 0 || tok ~ /[.][A-Za-z0-9_]+$/ \
           || tok ~ /[a-z][A-Z]/ || tok ~ /--[A-Za-z]/) return 1
     }
@@ -2760,6 +2942,24 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
             if (!check_span_mark(fi_sp[k])) { fi_nb++; fi_bad = (fi_nb == 1) ? fi_id[k] : fi_bad ", " fi_id[k] }
           if (fi_nb > 0)
             print f " (terminal Status, §8 F-items carrying no conforming resolution mark in their own span, at/after FORK_ITEM_CUTOFF " icut "): " fi_bad
+          # ---- TOOL-dBoundRoles-11 S2: THE FORK RECORD, from FORK_RECORD_CUTOFF, over each span an
+          # ---- `agent` mark resolves. An `owner` mark is never graded: the pick of the owner is theirs.
+          if (frcut != "" && fdate >= frcut) {
+            for (k = 1; k <= fi_n; k++) {
+              if (!check_agent_mark(fi_sp[k])) continue
+              fr = check_fork_record(fi_sp[k]); split(fr, frf, "\t")
+              if (fr == "none")
+                print f " (terminal Status, §8 " fi_id[k] " carries an agent mark and no fork record, at/after FORK_RECORD_CUTOFF " frcut ": the span owes options: <o1> > <o2> · pick: <o1> · admitted-by: principle.<tag>)"
+              else if (frf[1] == "out")
+                print f " (terminal Status, §8 " fi_id[k] " fork record, at/after FORK_RECORD_CUTOFF " frcut "): pick " frf[2] " is not an admitted option"
+              else if (frf[1] == "first")
+                print f " (terminal Status, §8 " fi_id[k] " fork record, at/after FORK_RECORD_CUTOFF " frcut "): pick " frf[2] " is not the first of its ranking " frf[3]
+              else if (frf[1] == "tag")
+                print f " (terminal Status, §8 " fi_id[k] " fork record, at/after FORK_RECORD_CUTOFF " frcut "): admitted-by " frf[2] " is not a principle.<seg> tag"
+              else if (preg != "" && index(preg, " " frf[2] " ") == 0)
+                print f " (terminal Status, §8 " fi_id[k] " fork record, at/after FORK_RECORD_CUTOFF " frcut "): admitted-by " frf[2] " is no tag the principle registry holds"
+            }
+          }
         }
       }
       else if (fcut != "" && fdate != "" && fdate >= fcut) {
@@ -3237,6 +3437,11 @@ if [ "$STAGED" = 0 ] && [ "$SCOPED" = 0 ] && [ -n "$FORK_ITEM_CUTOFF" ]; then
     '$1 == "P" { b = $2; sub(/.*\//, "", b); if (substr(b, 1, 10) >= e) c++ } END { print c + 0 }')
   [ "${_fi_n:-0}" -gt 0 ] || echo "memory-hygiene: the §8 F-item arms graded NO spec — FORK_ITEM_CUTOFF is $FORK_ITEM_CUTOFF and every tracked spec predates it. That is the intended state at adoption; their coverage is the self-test fixtures and the marker-contract table, not this corpus."
 fi
+# Same notice, same footing, for the §8 fork-record arm (TOOL-dBoundRoles-11), counted by the
+# `_fr_n` the registry read above already took over the same selection.
+if [ "$STAGED" = 0 ] && [ "$SCOPED" = 0 ] && [ -n "$FORK_RECORD_CUTOFF" ]; then
+  [ "${_fr_n:-0}" -gt 0 ] || echo "memory-hygiene: the §8 fork-record arm graded NO spec — FORK_RECORD_CUTOFF is $FORK_RECORD_CUTOFF and every tracked spec predates it. That is the intended state at adoption; its coverage is the self-test fixtures and the marker-contract table, not this corpus."
+fi
 # Same notice, same footing, for the Tier-1 micro-spec arm (TOOL-aRoutedQuill-1). Counted by date
 # alone, so Tier-2 specs inflate it: the safe direction, since it can only stay silent too OFTEN.
 if [ "$STAGED" = 0 ] && [ "$SCOPED" = 0 ] && [ -n "$SPEC_TIER1_CUTOFF" ]; then
@@ -3264,10 +3469,10 @@ fi
 
 _onepy=""   # 1 once the 13-16 block ran 17-19 in the same interpreter (TOOL-aHastenedSweep-4)
 if check_selected 13 14 15 16; then
-# 13-15 (pinned) + 16 (structural) — id + path corpus classification (delegates to the sibling classifier). ONE grammar and ONE
+# 13-15 (waived) + 16 (structural) — id + path corpus classification (delegates to the sibling classifier). ONE grammar and ONE
 # walk: this script owns the append-only and index sets and PRINTS them on demand; the classifier
-# owns the id grammar it imports from the recall kit. Neither transcribes the other. Every pin the
-# classifier reads is measured per corpus, and checks 13-15 are behind DEAD_PATH_PIN / ORPHAN_ID_PIN; check 16 is STRUCTURAL and behind none.
+# owns the id grammar it imports from the recall kit. Neither transcribes the other. Every waiver the
+# classifier reads is keyed per corpus, and checks 13-15 are armed by the presence of id-orphan-waiver.txt / corpus-path-unresolved.txt; check 16 is STRUCTURAL and behind none.
 # When this script's own checks 1 to 5 ran clean it hands --print-index-set's answer down on stdin
 # under GOV_INDEX_SET_STDIN=1 instead (TOOL-aHastenedSweep-3).
 if [ "$STAGED" = 0 ]; then
@@ -3507,7 +3712,7 @@ alcut="${ACCEPTANCE_LEDGER_CUTOFF:-}"
 # ----
 # ---- NARROWED, NO LONGER HELD (TOOL-dPavedRoad-4). Under `--staged` both listings keep only the
 # ---- build folders a staged path sits in (`_SBUILD`), and the units graded are those whose spec is
-# ---- staged or whose id a staged journal record's `**Evidences:**` line names, each against every
+# ---- staged or whose id a staged log record's `**Evidences:**` line names, each against every
 # ---- record in its own build folder, as the full run grades it. A unit the commit names nowhere stays
 # ---- silent, and a record in another build evidencing a graded unit is read only by the full run.
 # ---- The announce line counts the graded units, so an empty selection reads 0 rather than a pass.
@@ -3535,11 +3740,15 @@ if [ -n "$alcut" ]; then
       while ((getline line < f) > 0) {    # from a fresh process per file, and losing it would
         sub(/\r$/, "", line)              # a CRLF worktree on Linux delivers the CR into awk
         $0 = line                         # attribute one record'"'"'s criteria to the next
-        if ($0 ~ /^\*\*Serves:\*\*/) j = ($0 ~ /\*\*Serves:\*\* *journal/)
+        if ($0 ~ /^\*\*Serves:\*\*/) j = ($0 ~ /\*\*Serves:\*\* *(log|journal) /)  # census: kept alias-compare both tokens: the pattern reads log and its alias as one kind
         if ($0 ~ /^\*\*Evidences:\*\* /) { if (pu != "") { print pu " " plab " " pform "	" ptok; pu = "" }
           u = (j ? $2 : ""); continue }
         if ($0 ~ /^#/) { if (pu != "") { print pu " " plab " " pform "	" ptok; pu = "" }
           u = ""; continue }
+        # TOOL-dWitnessedBar-7 S8: a seen-red line is no answer, so it CLOSES the open one and its
+        # tokens join no criterion; the block stays open for the answers after it.
+        if ($0 ~ /^- seen-red/) { if (pu != "") { print pu " " plab " " pform "	" ptok; pu = "" }
+          continue }
         if (u != "" && $0 ~ /^- *(\*\*)?AC[0-9]+/) {
           if (pu != "") { print pu " " plab " " pform "	" ptok; pu = "" }
           lab = $2; gsub(/\*/, "", lab); sub(/[^A-Za-z0-9].*$/, "", lab)
@@ -3752,13 +3961,13 @@ if [ -n "$alcut" ]; then
     [ -n "$_uuid" ] || continue
     [ -n "${ALHASLAB[$_useq]+x}" ] || alnolab="$alnolab $_uuid"
   done <<<"$alU"
-  [ -z "$algap" ] || fail 23 "a CLOSED unit numbers an acceptance criterion that no journal record evidences, so nothing says which observation answered it and conformance is unreadable:$algap"
+  [ -z "$algap" ] || fail 23 "a CLOSED unit numbers an acceptance criterion that no log record evidences, so nothing says which observation answered it and conformance is unreadable:$algap"
   [ -z "$albad" ] || fail 23 "an acceptance-ledger line is in neither legal form, and there is no third: OBSERVED carries a backticked token, AMENDED names the revision, and anything else is a checkbox:$albad"
   [ -z "$alnolab" ] || fail 23 "a CLOSED Tier-2 spec carries an acceptance-criteria section that numbers no criterion, so every claim about its coverage is vacuously true:$alnolab"
-  [ -z "$alorph" ] || fail 23 "a journal record evidences a criterion label its own spec does not number, so the answer satisfies nothing and reads as coverage:$alorph"
+  [ -z "$alorph" ] || fail 23 "a log record evidences a criterion label its own spec does not number, so the answer satisfies nothing and reads as coverage:$alorph"
   [ -z "$altokbad" ] || fail 23 "a ledger answer shares no backticked token with the criterion it claims to answer, so the two are joined by label alone and may describe different things:$altokbad"
   if [ "$STAGED" = 1 ]; then
-    printf 'memory-hygiene: check 23 graded %s unit(s) that a staged spec or journal record names, against the records of their own build folders; the push-boundary run grades every closed unit\n' "$alpop"
+    printf 'memory-hygiene: check 23 graded %s unit(s) that a staged spec or log record names, against the records of their own build folders; the push-boundary run grades every closed unit\n' "$alpop"
   else
   [ "$alpop" -gt 0 ] || printf 'memory-hygiene: check 23 measured NO unit — every closed Tier-2 spec predates ACCEPTANCE_LEDGER_CUTOFF, so a green verdict here is coverage of nothing\n'
   # TOOL-aJoinedCanon-6: each new arm announces its OWN empty population. Both cutoffs ship ahead of

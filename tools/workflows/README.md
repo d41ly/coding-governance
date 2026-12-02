@@ -130,11 +130,14 @@ the population is then every `*.js` the repo holds.
   whose own ban tables trip the predicate — measured, and it reds the bar. It keeps the derived prefix
   and ADDS `.claude/workflows/` as a literal, the harness's own convention. `.claude/hooks/` stays out.
 
-**The predicate.** Three rungs, tried in order, then a refusal:
+**The hook the fan-out gate names.** Since TOOL-dBoundRoles-25 the predicate's views, `MAX_VERIFIERS` and the
+writer bound are this kit's `script-views.js`, beside both gates, and the one thing the fan-out gate asks a hook for
+is the policy helper a writer split's bound reads (§8 F8 of that unit): the hooks kit's `scratch-guard.js`, found by
+three rungs, tried in order, then a refusal. The join gate reads nothing from a hook and probes none.
 
-1. `agent-cap.js` in `$HERE/hooks/`
-2. `agent-cap.js` in `$HERE/../hooks/` — gov and adopter nc both resolve here
-3. `$ROOT/.claude/hooks/agent-cap.js` — adopter ic has no sibling `hooks/` at all, and this is its only copy
+1. `scratch-guard.js` in `$HERE/hooks/`
+2. `scratch-guard.js` in `$HERE/../hooks/` — gov and adopter nc both resolve here
+3. `$ROOT/.claude/hooks/scratch-guard.js` — adopter ic has no sibling `hooks/` at all, and this is its only copy
 
 The third rung is not a fallback for tidiness; a two-rung chain strands a real adopter, which was
 found by testing the derivation against both trees rather than by reasoning about one. A gate that
@@ -161,7 +164,7 @@ acceptance criterion, so diagnostics that would change them live behind the flag
 ## The rules that left the hook — `TOOL-dFairHearing-16`
 
 Three of the agent-cap hook's rules are this kit's since the owner's NT-27, each seen red at its new
-home before the hook stopped carrying it. The hook keeps rules 6, 8 and 7, which judge the call, and
+home before the hook stopped carrying it. The hook keeps rules 6, 8, 7 and 9, which judge the call, and
 exports the readers these homes share with it: its views, `runBothViews`, `MAX_VERIFIERS`, the
 writer bound, the args reader and the slug walk. Rule 2's lens-literal bound is `LENS_SLOTS` in
 `check-verifier-fanout.js`, the same number the slot count holds every marked literal to, so it has
@@ -174,15 +177,15 @@ given before now refuses, exit 2, naming the two script homes.
 | the ref-keyed verdict join ban | `check-review-join.js` | `check-review-join.sh` alone, per script |
 | the spec-audit opt-in | `spec-audit-optin.js` | the `PreToolUse` wiring, on `Workflow` calls |
 
-The two script homes are CLIs as well as modules, and take the hook as `--hook`:
+The two script homes are CLIs as well as modules; the fan-out one takes the hooks kit's scratch-guard.js as `--hook`:
 
 ```bash
-node <prefix>/workflows/check-verifier-fanout.js --hook <prefix>/hooks/agent-cap.js <file>…
-node <prefix>/workflows/check-review-join.js --hook <prefix>/hooks/agent-cap.js <file>…
+node <prefix>/workflows/check-verifier-fanout.js --hook <prefix>/hooks/scratch-guard.js <file>…
+node <prefix>/workflows/check-review-join.js <file>…
 ```
 
 Each prints a finding as the hook printed it and exits 1, exits 0 clean, and exits 2 when it cannot
-load the hook's exports or read a file. A writer split's bound is read at the working directory. An
+load `script-views.js` beside it, the fan-out one the hook's `resolvePolicyHelper` too, or read a file. A writer split's bound is read at the working directory. An
 inline `script` on a `Workflow` call is no longer judged at the tool call: the harness's own
 concurrency settings bound it, and the gates judge every harness that lands.
 
@@ -194,9 +197,8 @@ python <prefix>/settings-merge.py --fragment <prefix>/workflows/spec-audit-optin
 
 A default install wires it through govkit, and `<prefix>/check-wiring.sh` grades it with the same
 per-fragment loop that grades the hooks kit's fragments, reporting it UNWIRED in a tree that unwired
-it. It reads `extractWorkflowArgs` and `extractBuildSlug` from the hook and `readFrontMatterKey` and
-`readConfKey` from scratch-guard.js, both in the directory its inline `resolveKitDir`, agent-cap's
-resolver, finds the hooks kit in: the install receipt's row, then the two sibling probes. A copy that
+it. It reads `extractWorkflowArgs`, `extractBuildSlug`, `readFrontMatterKey` and `readConfKey` from
+scratch-guard.js, in the directory its inline `resolveKitDir`, the hooks kit's resolver, finds that kit in: the install receipt's row, then the two sibling probes. A copy that
 finds no hooks kit denies a call whose args may be a spec audit, naming the three places it looked, and
 admits every other; one that cannot load a reader from there denies naming that reader. What the rule
 denies is stated in `<prefix>/hooks/README.md`.
@@ -557,8 +559,27 @@ printed as `twin` when given and checked against the four values only; absent, n
 `--unclassed` is the `review.unclassed` value, printed as `unclassed` the same way and checked against
 the three values only.
 `unattended-build.js` forwards a
-caller's `optIn`, `preset`, `lensNotes`, `twin`, `unclassed`, `fixJudge` and `walk` to its audit stage's
-review call unchanged, and unchecked.
+caller's `optIn`, `preset`, `lensNotes`, `twin`, `unclassed`, `fixJudge`, `walk` and `trigger` to its audit
+stage's review call unchanged, and unchecked.
+
+The unattended driver's `--trigger` prints these lines for the caller (TOOL-dDeclaredLoop-20): it runs
+`review_pin.py` with the five pin values the policy file sets and adds `trigger`, the cause the review fired
+on, and `reviewPolicy`, `{findings, unverified, leftShift, blocks}`. The review harness checks `trigger`
+beside `unclassed` against `TRIGGERS`, `owed`, `opt-in`, `recommendation` and `placement`, and records it as
+the review-shape line's `trigger=`; it joins no review key. `unattended-build.js` takes `reviewPolicy`, refusing
+an object missing a key or carrying a value outside its set by the key's name, and an absent one reads the four
+defaults and logs that it did. `findings` sets the DISPOSAL stage's unit bounds through `deriveUnitBounds` and
+its batching sentences; `unverified` routes an UNVERIFIED finding: `ask` files it as an ask in the build's
+`BACKLOG.md`, `record` lists it in the summary, each counted as the return's `routed`, which joins the
+reconciling sum and, beside `refuted`, is bounded by the unverified count, a promotion above `confirmed`
+refused by name; `block` adjudicates it as before, `routed` 0. `leftShift` is the value the stage passes to
+`review_dispose.py classes`, which counts each `class:<slug>` of the report's appendix once per other
+review under `--builds`, a review being a record's file stem less a leading `<date>-review-` and a
+trailing `-round<n>` and every round of `--record`'s own review skipped, read through `replay_scorer.py`'s `parse_appendix_rows`, and prints one
+`review-dispose: gate <slug> · prior <n> · <value>[ · owner]` line per earned gate, which the stage files as an
+ask, and one `review-dispose: skipped <path> · <why>` line per record the parser refuses; it exits 2 on a
+`--record` it cannot read. `blocks` `no` hands the roster out on the CONVERGING return, which logs the review
+as running alongside; `yes` holds it as before.
 
 Every finding carries `lens`, the key of the lens the harness dispatched, never the label the agent
 echoed back, and every finding line in a skeptic prompt, the synthesis prompt and the run log names
@@ -600,9 +621,15 @@ Every return carries seven fields beside the counts:
   `count=- state=-` (TOOL-dFairHearing-20): a gapped walk's count is no clean reading, so no caller routing on
   the counts may take its `0` and `CONVERGED` as one.
 
-- `shape` — one record line, also logged, in this fixed grammar:
-  `review-shape kind=<diff-review|spec-audit> round=<n> intensity=<full|light> at=<find|verify|synth> raw=<n|-> confirmed=<n|-> refuted=<n|-> merged=<n|-> unverified=<n|-> blocker=<n|-> high=<n|-> medium=<n|-> low=<n|-> agents=<n> out-tokens=<n|unknown>`.
-  `at` is the stage the exit reached; a count that stage has not produced is `-`, never `0`, and the
+- `shape` — one record line, also logged, opening `review-shape` and carrying, in this order, `kind`,
+  `round`, `intensity`, `at`, `raw`, `confirmed`, `refuted`, `merged`, `unverified`, `blocker`, `high`,
+  `medium`, `low`, `agents`, `out-tokens`, `trigger`, `shape`, `efforts` and `role-sha`, each as
+  `<field>=<value>`. Its grammar is `SHAPE_RE` in the memory-tree kit's `shape_run.py`, the one spelling of
+  it (TOOL-dTotalRecall-11): the suite's shape arm parses each exit's line through `shape_run.py
+  --parse-line`, and `gov_record.py new shape-run --review <path>` files a review record's line as a
+  typed record.
+  `trigger`, `shape`, `efforts` and `role-sha` are `review.cost`'s fields (TOOL-dDeclaredLoop-20): the cause the
+  caller passed, and three a shape registry will supply, each `-` while absent. `at` is the stage the exit reached; a count that stage has not produced is `-`, never `0`, and the
   every-lens-dead exit prints `raw=-`. `merged` counts the findings a skeptic refuted as `duplicate of
   id=<n>` of a confirmed finding in the same batch: they leave `refuted`, count as confirmations in
   `precision`, `(confirmed + merged) / (confirmed + merged + refuted)`, and never join the confirmed
@@ -766,11 +793,11 @@ under `workerType` in the review harness, and each harness logs one line per sta
 // unattended-build.js: specWriter, committer and disposal spawn here; builder travels in
 // dispatch.args to each unit; specFinder, skeptic and synthesis are forwarded to the audit's review call
 args: { repo, slug, scratch, units, roles: { specWriter: 'gov-spec-writer', disposal: 'gov-spec-writer',
-        builder: 'gov-builder', specFinder: 'gov-spec-reviewer', skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
-// unattended-unit.js: its one key
-args: { ..., roles: { builder: 'gov-builder' } }
+        builder: 'gov-builder', specFinder: 'gov-reviewer', skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
+// unattended-unit.js: its one key, with the `facts` list `handoff.py facts` prints beside it
+args: { ..., roles: { builder: 'gov-builder' }, facts: [{ name: 'input:prompt', ... }, { name: 'input:spec', ... }] }
 // tier2-review.js: its four keys, only the running kind's finder key read
-args: { repo, base, head, reviewDir, roles: { diffFinder: 'gov-diff-reviewer', specFinder: 'gov-spec-reviewer',
+args: { repo, base, head, reviewDir, roles: { diffFinder: 'gov-reviewer', specFinder: 'gov-reviewer',
         skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
 ```
 
@@ -783,6 +810,19 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns `diverged: true`
   exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
   dispatches the unit again. Untyped, the builder keeps today's order to change the spec first.
+- **The builder's facts** (TOOL-dBoundRoles-13 S6). Wherever `roles.builder` travels, the unit harness
+  requires `facts`: the one JSON list `python <prefix>/roles/handoff.py facts --build <slug> --unit
+  <unitId> --input prompt=<briefPath> --input spec=<specPath>` prints, `[{name, key, class, text}]`. Its
+  prompt then hands the brief and the spec as their content, each under its `### input:<name>` heading
+  and its `<!-- gov:fact key=<key> class=<class> -->` line, in place of the two paths. The harness
+  refuses, before any spawn, a typed call carrying no `facts`, naming the cut; a list missing either
+  input or malformed; and one whose `record:` keys name a brief or spec other than `briefPath` and
+  `specPath`, naming both. A workflow script cannot read a file, so it compares the paths and trusts the
+  cut, as it trusts `briefPath`, which stays because the `--brief` order hashes the brief at it. The
+  build harness's hand-out adds `facts` to `dispatch.perUnit` and names the cut in `dispatch.cutFacts`,
+  beside `declare` and `resolvePathsWith`, only where it carries a builder role: the main loop runs it
+  immediately before each unit's call, after `declare`'s `--dispatch`, so the call is the unit's act
+  launch. Untyped, the prompt and options are those of the file before `facts`.
 - **The audit's roles.** The review keys reach the review harness's `roles` beside `workerType: 'none'`,
   which then governs only a judge stage no role names. A judge run under a role writes no lens or verify
   file, so a deferred-platform return whose review says `durable: false` tells the caller the re-run
@@ -814,6 +854,24 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   `<prefix>/roles/handoff.py stage-efforts <workflow> --model <id>`, keyed by WORKFLOW: the review
   harness serves spec review and closing review, which run one role at two levels. What `<id>` is,
   the roles README's "The effort policy" says.
+- **The harnesses' retries** (TOOL-dBoundRoles-5, amended by TOOL-dBoundRoles-90). The build harness and
+  the review harness take `retries` beside `efforts`: an integer from 0 to 4, how often a stage that only
+  reads, whose `agent()` returns null or undefined, is spawned again, each re-run logged on one line naming
+  the stage and `re-run <n> of <retries>`. The caller passes what `policy.py get roles.retries` prints. The
+  stages re-run are the build harness's subject resolver, and the review harness's checklist agent, resume
+  probe and synthesis, which writes one report file and whose repeat appends nothing. **Spawned once** are
+  the build harness's spec commit, round record and disposal, and the unit harness's builder: an agent that
+  wrote and then died returns nothing too, so a second spawn could repeat its write. Their null takes the
+  stop each already has, and the caller reads the run state before it re-invokes. A stage inside a fan is
+  never re-run either: the build harness's spec writers and the review harness's finders and skeptics keep
+  their direct `agent()` calls, since a helper called from a fan would hide that fan's spawn from the
+  fan-out rule. The re-run is the template's one loop marked `gov:sequential-agents(5)`, over the
+  five-element literal `ATTEMPTS`, the body of `runWithRetries(prompt, opts)`; so a `retries` above
+  `ATTEMPTS.length - 1`, a negative one or a string refuses before any spawn. Absent, it is 0 and one
+  `retries: 0` line says so. The build harness forwards it in the audit's review call where the caller
+  passed it. What the fan-out rule does not check is the helper's call sites: each stage that calls it
+  spawns up to five agents, a total read off the stages, not off the marker. The build suite holds those
+  call sites to a declared set and to prompts naming no write, by text.
 - **The parity arm.** A workflow script cannot import, so each harness that tests an agent type keeps its
   own copy of the shape. The protocol-parity leg's agent-type shape arm compares every copy in this kit
   with the one `tier2-review.template.js` owns, and reds on a difference or on an owner yielding none.
@@ -914,8 +972,13 @@ does a lens set or a prompt change find MORE of what a previous review proved re
 lives there as its `review-replay` instance, and this file is that instance's adapter: its CLI, its
 printer, its corpus listing and its arms. The second instance, `scouted-seam`, is aScoutedSeam's
 reuse grader (`check_hit`, `check_case` and the `grade`, `compare` and `judged` readings), ported from
-its grader blob at `b0fe68f30`. Both sit in one `INSTANCES` table, and `check_instances` reds when it
-lacks either. Every population arrives as a `<src>`: a working-tree path, a 40-hex blob or
+its grader blob at `b0fe68f30`. The third, `map-replay` (`TOOL-dTotalRecall-17`), is a project map's
+losing test: past audits replayed with the map handed and without, run only as `--experiment`. Its
+known set is each audit's `### <item>.` headings, read by `extract_item_findings` into the confirmed
+appendix findings each names, and its lens transcripts are read through the runlog kit, reached in
+process by the inline `resolve_kit_dir` under a `requires_if` row; where no runlog kit resolves it
+exits 2 `unarmed`. All three sit in one `INSTANCES` table, and `check_instances` reds when it
+lacks one. Every population arrives as a `<src>`: a working-tree path, a 40-hex blob or
 `<rev>:<path>`, read by one `git cat-file blob`, and an object git cannot read is refused, never an
 empty arm. `derive_paired_cases` is the one place variants are paired with cases: it refuses an
 answer outside the population, a variant that answered nothing and an empty pairing, and each figure
@@ -945,8 +1008,22 @@ of how they were measured, and `check_experiment` makes that method a rule where
 show it and a recorded line where they cannot. The manifest, read through `read_raw_output`, names
 `instance`, `cases`, `results` and `arms`, each arm `{name, base, settings, dispatched}`, and may name
 `heldOut`, `judge {verdicts, key}` and `union {tuning, heldOut}`; the `review-replay` instance takes
-`known` and `candidates` in place of `cases` and `results`. An unknown key is refused,
-so a misspelt rule is never skipped. Every rule runs before the first figure line, and a broken one
+`known` and `candidates` in place of `cases` and `results`. The `map-replay` instance takes `known`,
+`candidates`, `arms` and `map`: `known` one `{case, record, items}` per audit, refused on an item no
+heading names or a heading naming a finding id no confirmed appendix row holds; each candidate a
+`{case, arm, report, matched, transcripts}`, `transcripts` naming every scored lens's transcript; two
+arms varying `map`; and `map` the map file, whose bytes are the allowance. It prints each audit's
+`known` line, each run's recall, the three terms' figures and `verdict win`, `verdict lose <terms>` or
+`verdict unarmed bytes`, where every lens run read zero bytes before its first act and no term lost,
+read by `derive_map_verdict`: the recall rise below the noise `measure_rise_noise` answers plus 5, the median
+existence-search fall below 1, or the median bytes before the first act rising past the map's bytes,
+the first act being the first call `check_read_call` does not read as a read: a read or search tool,
+`ToolSearch`, or a shell call running only its closed set of reading programs and writing no file, less what
+`check_read_call`'s docstring lists as not read. The noise is two standard errors of the recall rise
+(`NOISE_FACTOR` times the root of the summed sample variance over n of each arm's counts on each audit), so
+more runs lower the line (`TOOL-dTotalRecall-123`). The run count per audit and arm is each arm's `dispatched`
+over the number of audits: refused are two arms with different counts, a count the audits do not divide, fewer
+than two runs, and any audit and arm whose parsed runs are not exactly that count. An unknown key is refused, so a misspelt rule is never skipped. Every rule runs before the first figure line, and a broken one
 exits 2 naming the rule, the arm or case, and the value:
 
 - **evidence** — each instance's `case_evidence` hook: a `scouted-seam` case's `sha` and every

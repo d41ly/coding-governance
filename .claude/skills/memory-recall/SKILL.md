@@ -9,8 +9,8 @@ description: >-
   find the records that bind the change. Routes through python3 tools/memory-recall/query.py, which needs the question
   in plain English AND 8-14 --terms in this corpus's own jargon, which you write.
   Do NOT use for ordinary code search — a symbol, a caller, a config key, a filename or a string
-  in code. Grep and Glob own those, and this skill never replaces them: it ADDS retrieval as one
-  more way to find a record. While /session-kickoff is running, run the probes that skill itself
+  in code. Shell `grep` and `git grep`, run through Bash, own those, and this skill never
+  replaces them: it ADDS retrieval as one more way to find a record. While /session-kickoff is running, run the probes that skill itself
   asks for rather than pre-empting them.
 ---
 [.claude/skills/memory-recall/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
@@ -26,12 +26,13 @@ python3 tools/memory-recall/query.py "<the question, in plain English>" --terms 
 
 Run it from the root of the tree you are **working in** — your worktree, not the primary tree.
 The corpus is the tracked `memory/` of `git rev-parse --show-toplevel` from the cwd, so
-it includes notes you have staged but not committed, and the cache is keyed per worktree. It
+it includes notes you have staged but not committed, and an untracked note is served to its own
+worktree alone. It
 ALSO carries the declarations of any file named in `RECALL_EXTRA_SOURCES` — a constraint set in
 a conf is an answer, and confs sit outside `memory` by construction, so a question about
 a declared budget used to return everything that mentioned it and never the declaration itself. It
 writes nothing inside the worktree: the index, the query log and every aggregate live under the
-common git dir.
+common git dir, the rows in the one tag index every worktree shares.
 
 ## Writing the terms — the half that does the work
 
@@ -60,8 +61,8 @@ you act on it. Two tags, on a snippet or a pointer line, tell you a record has b
 
 **A miss is ordinary, and it is usually a vocabulary miss.** When the hits are thin or wrong,
 re-query ONCE with terms in the vocabulary the missing record would use: an id family, a flag
-or conf key, a file name. Only then fall back to `Grep` over `memory/`. That is not a
-failure mode, it is the other tool.
+or conf key, a file name. Only then fall back to shell `grep` or `git grep` over
+`memory/`, run through Bash. That is not a failure mode, it is the other tool.
 
 ## Record which hit you opened — one flag, and it is the point
 
@@ -86,11 +87,10 @@ does write, so a hand record is never lost or double-counted.
 - `--k <n>` — depth PER SOURCE (default 20); the merged pool is up to 2×.
 - `--budget <bytes>` — the output size cap.
 - `--no-terms` — the un-rewritten baseline, logged as such.
-- `--rebuild` — force a cold index, ignoring the freshness manifest. This is the escape hatch the
-  zero-records diagnosis names.
-- `--stats` — print the **cache manifest** (version, chunk max, file count, record and chunk
-  counts, corpus digest, alias digest, supersession map, build seconds, build timestamp). It does
-  not read the query log.
+- `--rebuild` — re-extract every file the query serves, ignoring the rows the index already
+  holds. This is the escape hatch the zero-records diagnosis names.
+- `--stats` — print the **served set** as JSON: the tree, the extraction digest, the record and
+  chunk counts, the alias join counts and the supersession counts. It does not read the query log.
 - `--export --tag <letter>` — aggregate the query log into a readable table **beside the log,
   under the common git dir**, never into the worktree unless `.memory-tree.conf` declares
   `RECALL_EXPORT_DIR`. `--tag` is required: the log is per node and so is its aggregate.

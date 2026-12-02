@@ -1,6 +1,6 @@
 # runlog — one line grammar for run logs, and one reader for them
 
-<!-- gov:kit runlog@1.16 -->
+<!-- gov:kit runlog@1.20 -->
 
 Three producers append one line per act to a machine-local journal: the unattended driver, the gate
 runner and the pre-push hook. Several consumers read those lines. This kit gives all of them ONE
@@ -45,6 +45,13 @@ Under `runlog/` in the git COMMON dir: `driver.log`, `gates.log` and `pushes.log
 shared by the primary tree and every linked worktree of one clone, so all of them write and read the
 same three files. It is a data location, not a kit path, it is never pushed, and nothing in it is
 tracked.
+
+`pushes.log` also carries one `ev=once` line, `decision=bypass`, for each hook bypass
+(TOOL-dWitnessedBar-2), written by `write_bypass_line`, byte-identical in the pre-push hook and the
+lander: `bypass=ungated-landing` when the lander reports a push landed UNGATED, its `tree_verdict` the
+pushed tree's per-tree verdict (`GREEN`, `RED` or `none`), and `bypass=unwitnessed-commit` for each
+pushed pass commit with no `Commit-Checked:` trailer, each with `sha=<40 hex>` and `policy=`, the
+`hooks.bypass` value it was recorded under. The line is evidence: nothing branches on it.
 
 `resolve_journal_root` finds it with ONE `git rev-parse --path-format=absolute --git-common-dir`.
 Both halves of that spelling matter: the bare `--git-common-dir` prints a RELATIVE `.git` in the
@@ -142,7 +149,10 @@ python <this kit>/runlog.py extract --session <sid>          # one session, attr
 python <this kit>/runlog.py extract --discover [--slug <s>]  # runs with no journal: a heuristic
 python <this kit>/runlog.py extract --measure <projects dir>  # rate and peak memory, writes nothing
 python <this kit>/runlog.py extract --ready <projects dir>    # spend before READY, writes nothing
+python <this kit>/runlog.py extract --orient <projects dir> --slug <slug> [--repo <dir>]
+                                        # spend before the first item action, per stage
 python <this kit>/runlog.py narration --session <sid> --from <t> --to <t>
+python <this kit>/runlog.py context <transcript>               # how full the main context window is
 ```
 
 **Where it reads.** A session id is any UUID-shaped `sess.*` value on the slug's `start` lines,
@@ -202,6 +212,69 @@ session is a `DEAD PROBE`, exit 2. What `--ready` cannot see: a session that rea
 neither witness, which it counts as not ready, and a READY line quoted inside a longer message, which
 it counts as the witness.
 
+**`--orient`** reports what each session of one build spent before its first item action, per stage
+of the build, and holds the report as the `orient.budget` policy key says (KICK-dKeptSession-9). Its
+sessions are the ones the two attributions name for `--slug`: a preflight call under the projects
+dir, a heuristic, and the driver journal of `--repo` (the working directory by default). It prints
+one `orient row` per file, the main file and each agent file, with its `attribution`, its `source`
+(`main` or the agent file's stem), its `stage`, its `action`, the class of its first `edit`, `write`
+or `git-commit` tool event or `none`, its `calls`, the tool events before that action, its
+`tokens`, the four counts of the usage before it, and its `context`, the main file's last main
+usage before it as `context` reads it. The stage is the step whose state the build entered at the
+newest transition at or before the session's first timed record, read with git in `--repo` on the
+channels `transitions.record` selects and mapped through the loop kit's `--steps` verb; `none` where
+no transition precedes it, and every row `none`, with one NOTE, where nothing is stored or the
+policy or loop kit does not answer. Per stage it prints the quartiles of `calls` over the rows with
+an action and their evidence ceiling, the nearest-rank 90th percentile, derived at every run; a
+stage with fewer than `ORIENT_CEILING_FLOOR` such rows has none and prints `orient — no ceiling`.
+The key's three values:
+
+- `record-only`, the catalogue default and what an unreadable policy reads, with one NOTE: the rows
+  and the quartiles, no warning.
+- `warn-at-evidence-ceiling`: also one `orient WARN` per row whose `calls` pass its stage's ceiling.
+- `owner-ceiling`: also one `orient WARN` per row whose `calls` pass the owner's cap,
+  `budgets.orient-calls` in the policy kit's cap census, each row judged by that kit's `budgets.py
+  check` and followed by its verdict line. Where `budgets.enforce` or `budgets.pinned` makes the cap
+  refuse, the row prints `orient REFUSED` and the report exits 1. An unset cap, or 0, is no owner
+  number: one NOTE, read as `record-only`.
+
+It exits 0 otherwise, writes nothing, and a projects dir with no session of the slug is a `DEAD
+PROBE`, exit 2. What `--orient` cannot see: which file an action wrote, since the extract keeps no
+path, so a session whose first write is its card route counts that write as its action; a session
+neither attribution names; and an agent file's own context, since `context` is always the main file's.
+
+**`context`** prints how full one session's main context window is (KICK-dKeptSession-14): `<n>%`, the
+`in`, `cache_read` and `cache_write` of the transcript's last `usage` event with `src` `main`, summed by
+`derive_context_tokens` (the one such sum, which `--ready` calls too), over the window
+`derive_context_window` derives for the event's model (KICK-dKeptSession-30), times 100 rounded down,
+with `context: window <tokens> · <source>` on stderr; or `none` when the transcript holds no main
+usage, and nothing on stderr. It parses the main file alone, so no subagent's request can decide the
+share, keeps no text, writes nothing and exits 0, or 2 when the path names no file. The window is the
+harness's `CLAUDE_CODE_MAX_CONTEXT_TOKENS` where it is set to a positive integer, source `env`, or
+`env, advisory` for a model id starting `claude-`, since the harness honours the variable only where its
+own gate passes and never for a first-party model, so the figure is the owner's declaration and not a
+window the harness enforces (KICK-dKeptSession-56 S14); else
+the smallest `CONTEXT_WINDOW_RUNGS` rung at or above the largest context the node has observed for
+that model, source `observed <n> on <model>`: the largest main `usage` sum on the model and the
+largest `preTokens` of a main compaction whose newest earlier main usage in the same transcript is on
+that model (KICK-dKeptSession-47), a sidechain record in the main file read as `agent` and joining no
+model (KICK-dKeptSession-62), across the newest `CONTEXT_WINDOW_SCAN` main transcripts under the
+read transcript's own projects root, none linked from outside it, each parsed as its main file alone, the read transcript's own
+parse standing in for its file; else the bottom rung, source `no observation`. An observation past
+the top rung is its own window. No transcript record names the window a session runs, so every
+session of a model observed past 200000 under the root reads the 1M rung, a 200k session of that
+model included; that session reads its own window only with `CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000`
+set (KICK-dKeptSession-48). The share passes 100% only where the variable is set below the
+context read or the transcript is outside the scan. `measure_context_fill(transcript, until=None)` is
+the same read for a caller, `(share, window, source)` at or before an epoch second, `(None, None,
+None)` with no main usage, and `derive_context_fill(ev, *, window=None, root=None)` the share of one
+event a caller already holds, over `window` or, when it is None, the window derived for the event's
+model under `root`, the projects root the caller resolved (KICK-dKeptSession-46); with neither it
+raises `ValueError`, and it never derives a window under a root no caller passed. `--orient` derives
+each model's window once under the dir it reads, so a transcript under `<dir>/<project>/` reads the
+same share from its row as from `context`. The kickoff engine's
+`context —` line reads it, as the `context.on-full` and `context.threshold` policy keys decide.
+
 **The self-test never reads or writes a real store.** Its `main` aims `HOME`, `USERPROFILE`,
 `LOCALAPPDATA`, `XDG_STATE_HOME` and `CLAUDE_CONFIG_DIR` at a decoy tree holding a canary transcript
 before any arm runs, and after EVERY arm compares the decoy's listing and searches the arm's output
@@ -225,6 +298,38 @@ by `prose.py`, which re-implements the hooks kit's `format-guard.js` predicate; 
 hook's suite holds the two to one verdict. A charter with no fence prints `pair — unknown`, never a
 zero. A session with no transcript exits 2. It cannot know whether a turn ran under a routed build,
 so the pair count covers every final message.
+
+## The memory re-measure
+
+```bash
+python <this kit>/runlog.py memory [--from <utc>] [--to <utc>] | --landed <rev> [--transcripts <dir>]
+python <this kit>/runlog.py memory --fixture --plant <case>
+```
+
+Memory bytes per memory-reading agent over every read channel (`TOOL-dTotalRecall-12`), printed and
+never written. `memory_measure.py` holds it, reading transcripts through `extract.py`'s reader and
+keeping counts only. Three channels: `read`, the result bytes of a call `TOOL_CLASSES` classes `read`
+whose `file_path`, `notebook_path` or `path` names a memory path; `shell`, the output of a shell call
+naming a memory path in any word or running a read verb (`READ_VERBS`: `record show`, `record find`,
+`gov tag`, `gov_record.py show` and `find`, `gov_tag.py`, and the memory-recall kit's `query.py`);
+and `slice`, the work order's inlined slices, read by the stand-in `read_slice_bytes`, which returns
+None and so prints `unarmed` until the executor that writes the slice manifest gives it a body. A
+memory path is a word that, `\` folded to `/`, starts `<root>/` or carries `/<root>/`, the root
+`resolve_memory_root`'s.
+
+The population is every subagent transcript, direct and workflow, under the project directories the
+harness names for this clone's main worktree and its `.claude/worktrees/` children; an agent is in the
+window by its first timestamp, typed by its `.meta.json`'s `agentType`, and reads memory when its total
+is above zero. The report prints a window line with the session, agent, torn-line and unreadable
+counts, then per agent type and pooled the agents, the agents reading memory, the median and p90 of the
+total and of each channel, and each channel's bytes. `--landed` makes the window the thirty days from
+that commit's committer time, refusing a commit that is no ancestor of `HEAD`, and prints the verdict:
+`pass` (0) only when the window has closed, the slice channel is armed and the median, the
+`[ms2-instrument]`'s `sorted(v)[min(len(v) - 1, int(len(v) * 0.5))]`, is below 33,000 B; `fail` (1)
+when the first two hold and it is not; else `not-due`, `unarmed` or `empty`, exit 3. Exit 2 refuses an
+argument. `--fixture --plant <case>` plants one case's transcripts in a scratch root and measures it,
+the only caller that hands the measure a slice reader returning bytes. The module docstring states what
+it does not check; the user page is `help/memory-measure.md` in gov's checkout.
 
 ## The run model
 
@@ -366,9 +471,13 @@ python <this kit>/runlog.py verify <record> [--journals <dir>]
 **Where it goes.** `<memory root>/builds/<slug>/build/<date>-build-<lowest unit id>-runlog-<key>.md`,
 where the key is the first 8 hex of the commit that started the run, read from the model and never
 re-derived. A re-render finds the run's existing file by that key, whatever its date, so a run has one
-record. The head is `**Serves:** journal <ids>`: the units the run dispatched, or closed with a commit
-naming them, among those a spec in the build defines, in ranges where contiguous. A run that served no
-such unit gets a `no spec-defined unit` line and no file, because an unbound record moves a pin.
+record. The head is `**Serves:** log <ids>`: the units the run dispatched, or closed with a commit
+naming them, among those a spec in the build defines, in ranges where contiguous. Its optional fourth
+line is a cause line, `**Caused-by:** <target>`, graded for shape and never for absence. A run that
+served no such unit gets a `no spec-defined unit` line and no file, because an unbound record moves a
+pin. A committed record headed `journal`, the kind's name before it became `log`, still binds:
+`SERVES_ALIASES` beside `SERVES_KIND` in `record.py` admits it read-only, and the memory-tree kit's
+`record_kinds.py --check` holds that tuple to its own alias table, read by `ast`.
 
 **What it holds.** Eight sections in a fixed order: Summary, Timeline, Units, Decisions, Conformance,
 Anomalies, Coverage and Data. Each carries only the fact lines and tables `RECORD_SCHEMA` declares
@@ -512,7 +621,8 @@ The record's second enforcement point, `TOOL-dLoggedFlight-10`, on the bar as `r
 renderer that honours the schema proves nothing about a record edited afterwards, so this reads every
 tracked `<memory root>/builds/*/build/*-runlog-*.md` from the INDEX and grades its bytes against
 `RECORD_SCHEMA`, compiling the schema's data itself rather than calling the renderer. It checks the fixed
-head and its `**Serves:**` ids, the eight headings in order, each section's declared facts against
+head and its `**Serves:**` ids, its optional fourth line, a cause line `**Caused-by:** <target>` graded
+for shape and never for absence, the eight headings in order, each section's declared facts against
 their templates, its declared tables against their column classes, and the Data twin's keys and
 values. A row that renders a time AND states its own source is held to `sources` under the `source`
 rule: a row a journal timed is refused for naming that journal, not for a layout somebody could

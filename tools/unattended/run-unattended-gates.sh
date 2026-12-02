@@ -227,6 +227,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
 # table. A shell consumer runs it with the python it already resolved, so the receipt rung is
@@ -444,12 +462,16 @@ case "$1" in
     echo "               each suite at this tree AND at R and reports NEW, INHERITED and FIXED"
     echo "               failure sets. It exists because this kit's suites are red at their base"
     echo "               for causes filed elsewhere, so an unqualified green is unreachable. The"
-    echo "               run ends in 'verdict clean' or 'verdict red'; a DEAD PROBE at L and an"
+    echo "               run ends in 'verdict clean' or 'verdict red', or 'verdict skipped' when a"
+    echo "               suite was refused for want of the owner's opt-in; a DEAD PROBE at L and an"
     echo "               L-side OVER BUDGET red it, an inherited failure never does. --pooled"
     echo "               takes no baseline: its parity against the calibrated evidence is the"
     echo "               same question asked another way. The --checks half is NOT attributed:"
     echo "               those are repository checks, run here on demand; the kit gate"
     echo "               among them is held off every automatic bar."
+    echo "  OPT-IN       under an agent (CLAUDECODE set) a slow suite, the kit gate included, runs"
+    echo "               only on the owner's grant; a refused one prints a 'skipped' line, and a run"
+    echo "               with one and no red ends 'unattended gates SKIPPED' with exit 77."
     echo ""
     echo "The gate selftest and the driver suite are each declared as --shard rows, one per region;"
     echo "a --shard run is evidence about its region and nothing else, and the whole-suite claim"
@@ -536,6 +558,9 @@ fi
 st=0
 ran=0
 over=0
+# `sk` IS SET, NEVER `st`, by a check or a delegated run that exited 77: the owner's opt-in was
+# absent (TOOL-aWarnedSuite-2 S8). It is neither green nor red, and the run's exit says so with 77.
+sk=0
 MODE_TOKEN=""
 run_one() { # label · kind · argv...
   local label=$1 kind=$2; shift 2
@@ -548,7 +573,12 @@ run_one() { # label · kind · argv...
   took=$((e - s))
   bkey="BUDGET_$(printf '%s' "$label" | tr ' -' '__')"
   eval "budget=\${$bkey:-}"
-  if [ "$rc" -eq 0 ]; then
+  if [ "$rc" -eq 77 ]; then
+    sk=1
+    printf 'skipped %-30s %5ss  (owner opt-in absent)\n' "$label" "$took"
+    [ -z "$out" ] || printf '        %s\n' "${out//$'\n'/$'\n'        }"
+    return 0
+  elif [ "$rc" -eq 0 ]; then
     printf 'ok    %-30s %5ss  %s\n' "$label" "$took" "$(printf '%s\n' "$out" | grep -E '^PASS' | tail -1)"
   else
     st=1
@@ -613,7 +643,7 @@ if [ "$ONLY" = selftests ] || [ -z "$ONLY" ]; then
   if [ "$MODE" = pooled ]; then
     _pf=$(mktemp) || { echo "run-unattended-gates: cannot create a scratch file for the pooled withheld count" >&2; exit 2; }
     bash "$RUNNER" --kit "$KIT_REL" --pooled | tee "$_pf"
-    [ "${PIPESTATUS[0]}" -eq 0 ] || st=1
+    case "${PIPESTATUS[0]}" in 0) ;; 77) sk=1 ;; *) st=1 ;; esac
     _k=$(sed -n 's/^run-selftests: \([0-9][0-9]*\) cost verdict(s) WITHHELD .*/\1/p' "$_pf" | head -1)
     rm -f "$_pf"
     # AN UNPARSED COUNT IS SAID, NOT ZEROED. The runner refuses before that line on a missing
@@ -621,10 +651,12 @@ if [ "$ONLY" = selftests ] || [ -z "$ONLY" ]; then
     [ -n "$_k" ] || _k="an UNPARSED number of"
     MODE_TOKEN=" · pooled, $_k cost verdicts withheld"
   elif [ -n "$ATTRIBUTE" ]; then
-    bash "$RUNNER" --kit "$KIT_REL" --serial --attribute "$ATTRIBUTE" || st=1
+    bash "$RUNNER" --kit "$KIT_REL" --serial --attribute "$ATTRIBUTE"
+    case $? in 0) ;; 77) sk=1 ;; *) st=1 ;; esac
     MODE_TOKEN=" · serial, attributed against $ATTRIBUTE"
   else
-    bash "$RUNNER" --kit "$KIT_REL" --serial || st=1
+    bash "$RUNNER" --kit "$KIT_REL" --serial
+    case $? in 0) ;; 77) sk=1 ;; *) st=1 ;; esac
     MODE_TOKEN=" · serial"
   fi
 fi
@@ -640,7 +672,10 @@ echo "----"
 # ONE MODE TOKEN, APPENDED, whenever the self-test half ran: ` · serial`, or ` · pooled, <k> cost
 # verdicts withheld` so neither GREEN can be read as a cost claim. `--checks` ran no suite under
 # any mode and carries none.
-if [ "$st" -eq 0 ]; then
+if [ "$st" -eq 0 ] && [ "$sk" = 1 ]; then
+  echo "unattended gates SKIPPED — $ran ran on demand, some refused for want of the owner's opt-in$MODE_TOKEN"
+  st=77
+elif [ "$st" -eq 0 ]; then
   echo "unattended gates GREEN — $ran ran on demand; no self-test here runs on the merge bar$MODE_TOKEN"
 elif [ "$over" -gt 0 ]; then
   echo "unattended gates RED — $ran ran on demand, $over over budget$MODE_TOKEN"

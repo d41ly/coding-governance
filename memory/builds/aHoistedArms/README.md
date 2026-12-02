@@ -1,9 +1,6 @@
 ---
 slug: aHoistedArms
-node: a
 opened: 2026-11-17
-streams: tooling
-roster: TOOL
 ids: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
 ---
 
@@ -69,9 +66,22 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 |---|---|---|
 | 1 | `TOOL-aHoistedArms-2`, `TOOL-aHoistedArms-3` | yes |
 | 2 | `TOOL-aHoistedArms-1` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
 
 *This build declares no parent and no build declares it as one.*
 <!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| the units | the units table above |
+| briefs | `2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md`, `2026-11-17-prompt-TOOL-aHoistedArms-1-revision-6.md` and 11 more under prompts/ |
+| red-fix | `2026-11-17-build-TOOL-aHoistedArms-1-red-fix-3.md`, `2026-11-17-build-TOOL-aHoistedArms-1-red-fix-2.md` and 1 more under build/ |
+| logs | `2026-11-17-build-TOOL-aHoistedArms-1-2-close-observations.md`, `2026-11-17-build-TOOL-aHoistedArms-1-1-acceptance-ledger.md` |
+| card ref | `refs/gov/builds/aHoistedArms/card` |
+<!-- /gen:build-routes -->

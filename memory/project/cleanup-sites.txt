@@ -1,0 +1,6 @@
+# ledger · cleanup-sites · key site path,arm · direction shrink-only · drain hunk
+tools/govkit/steps/conf_pins_to_ledger.py	cleanup	1	0a155e5fdf69c5ecabc0e62f47dbd1ec609b5760	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-14
+tools/govkit/steps/registry_to_ledger.py	cleanup	1	0a155e5fdf69c5ecabc0e62f47dbd1ec609b5760	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-14
+tools/govkit/steps/reviewer_merge.py	cleanup	2	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-18-widen-46
+tools/govkit/steps/spawn_guard_pack.py	cleanup	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-47
+tools/roles/render_agents.py	cleanup	4	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-5-widen-48

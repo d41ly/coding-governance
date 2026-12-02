@@ -42,6 +42,20 @@ plant = "{prefix}/govkit/step_gate.py:write_agent_plant"
 summary = "each role agent an adopter's roles kit renders, by its stem"
 
 [[class]]
+id = "role"
+reader = "{prefix}/govkit/step_gate.py:read_role_members"
+plant = "{prefix}/govkit/step_gate.py:write_role_plant"
+summary = "each gov role row of the composition, by its tag role.<name> (TOOL-dBoundRoles-20)"
+witness = "{prefix}/playbook/pins.py:read_change_successors"
+
+[[class]]
+id = "workflow"
+reader = "{prefix}/govkit/step_gate.py:read_workflow_members"
+plant = "{prefix}/govkit/step_gate.py:write_workflow_plant"
+summary = "each gov [[workflow]] entry of the composition, by its tag workflow.<name> (TOOL-dBoundRoles-20)"
+witness = "{prefix}/playbook/pins.py:read_change_successors"
+
+[[class]]
 id = "conf"
 reader = "{prefix}/govkit/step_gate.py:read_conf_members"
 plant = "{prefix}/govkit/step_gate.py:write_conf_plant"
@@ -96,3 +110,23 @@ id = "module-export"
 reader = "{prefix}/codebase-map/map_lib.py:read_module_export_members"
 plant = "{prefix}/codebase-map/map_lib.py:write_module_export_plant"
 summary = "each name map_lib re-exports from the join factory, held for install.deprecation-window (PLAY-dOrderedCharter-31)"
+
+[[class]]
+id = "item"
+reader = "{prefix}/loop/loop_items.py:read_item_members"
+plant = "{prefix}/loop/loop_items.py:write_item_plant"
+summary = "each gov [[item]] tag of the loop definition, by its tag (TOOL-dDeclaredLoop-24)"
+witness = "{prefix}/playbook/pins.py:read_change_successors"
+
+[[class]]
+id = "stage"
+reader = "{prefix}/loop/splice.py:read_stage_members"
+plant = "{prefix}/loop/splice.py:write_stage_plant"
+summary = "each gov [[step]] tag of the loop definition, the tags a repository stage names in after and before (TOOL-dDeclaredLoop-25)"
+witness = "{prefix}/playbook/pins.py:read_change_successors"
+
+[[class]]
+id = "record-kind-schema"
+reader = "{prefix}/memory-tree/record_kinds.py:read_kind_schema_members"
+plant = "{prefix}/memory-tree/record_kinds.py:write_kind_schema_plant"
+summary = "each field of every record-kind row, as <kind>.<field>, the schemas the record door renders and refuses against (TOOL-dTotalRecall-1)"

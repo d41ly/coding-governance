@@ -21,7 +21,7 @@
 # WHAT IT HOLDS: `GIT` and its two pins; `resolve_sidecar_dir`, the one derivation of the sidecar
 # root the driver and the resume tick both read; `read_bound_key`, the one reader of a bound conf
 # key both of them call; `read_fork_cutoff`, the one TEXT read of the memory kit's FORK_ITEM_CUTOFF
-# the driver and the pass-order leg share; `read_host_name`, `read_pid_image` and `check_pid_alive`, the one reading
+# and FORK_RECORD_CUTOFF the driver and the pass-order leg share; `read_host_name`, `read_pid_image` and `check_pid_alive`, the one reading
 # of "which node, which process" the lease writer and both pid probes share; `read_user_name`,
 # `resolve_landing_tag` and `scan_landing_nodes`, the one reading of which node may land, the driver
 # and the gate leg both ask; `parse_gate_profile` and
@@ -197,6 +197,82 @@ resolve_index_generator() {
   esac
 }
 
+# THE SLUG GRAMMAR (TOOL-dTotalRecall-5 S7). Every slug and id reader of this kit splices the memory-tree
+# kit's slug class, which that kit's hygiene script prints as `--print-slug-re`, `^(<class>)$`: asked
+# once per shell and kept, SLUG_RE_ERE for a slug reader and SLUG_CLASS for an id reader, which wraps it
+# in a group of its own, and UNIT_ID_ERE the unit id they share. Called at the top of each reader, so a
+# caller that loaded it first pays nothing in the subshells below it. This kit requires memory-tree, so
+# a miss is a named refusal, status 2, never a guessed shape.
+SLUG_CLASS="" SLUG_RE_ERE="" UNIT_ID_ERE=""
+load_slug_class() {
+  [ -n "$SLUG_CLASS" ] && return 0
+  local py="" here d top re=""
+  declare -F resolve_python >/dev/null && py=$(resolve_python 2>/dev/null) || py=""
+  case "${BASH_SOURCE[0]}" in */*) here=${BASH_SOURCE[0]%/*} ;; *) here=. ;; esac
+  # Anchored on the module, and asked of it: the hygiene script's `--print-slug-re` is an exec of this very
+  # command, so its bytes are these, and its prologue's forks are not spent here (TOOL-dTotalRecall-5 AC5, -114 S19).
+  if [ -n "$py" ] && d=$(resolve_kit_dir "$py" memory-tree id_grammar.py "$here" 2>/dev/null); then
+    top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$here" rev-parse --show-toplevel 2>/dev/null) || top=$here
+    re=$("$py" "$top/$d/id_grammar.py" --print slug-re "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null) || re=""
+    re=${re%$'\r'}
+  fi
+  case "$re" in
+    '^('*')$') ;;
+    *) printf '%s\n' "lib-unattended: the memory-tree kit's slug grammar did not answer --print-slug-re, so no slug or id is read: ${re:-no answer}" >&2
+       return 2 ;;
+  esac
+  SLUG_RE_ERE=$re; SLUG_CLASS=${re#'^('}; SLUG_CLASS=${SLUG_CLASS%')$'}
+  UNIT_ID_ERE="[A-Z]+-($SLUG_CLASS)-[0-9]+"
+  return 0
+}
+
+# A LEDGER'S RECORD KEYS AT A REVISION, read through the memory-tree kit's ledger factory, this kit's
+# required sibling (TOOL-dWitnessedBar-16 S4): the waiver registries of the pass-order and brief-recorded
+# legs are ledger populations, keyed by unit, and no leg here parses their grammar itself.
+# `read_record_keys <rev> <repo-relative path>` prints each row's first key field, one per line; a row
+# the factory refuses is named on stderr and never waives. An absent blob prints nothing, the empty set.
+# -> 0, or 2 with a named refusal where no launcher or no factory resolves, since an empty answer would
+# read as nothing waived.
+read_record_keys() {
+  local py="" here d top
+  declare -F resolve_python >/dev/null && py=$(resolve_python 2>/dev/null) || py=""
+  [ -n "$py" ] || { printf '%s\n' "lib-unattended: read_record_keys found no python launcher, so $2 was not read" >&2; return 2; }
+  here=$(dirname -- "${BASH_SOURCE[0]}")
+  d=$(resolve_kit_dir "$py" memory-tree legacy_ledger.py "$here") || { printf '%s\n' "lib-unattended: read_record_keys found no memory-tree ledger factory, so $2 was not read" >&2; return 2; }
+  top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$here" rev-parse --show-toplevel 2>/dev/null) || top=$here
+  GIT show "$1:$2" 2>/dev/null | "$py" -I -c '
+import sys
+sys.path.insert(0, sys.argv[1])
+import legacy_ledger as LL
+rows, bad = LL._parse_rows(sys.stdin.read().split("\n"), 1, ("sha", "disposition"), ())
+for entry in bad:
+    print("%s: %s" % (sys.argv[2], LL.render_malformed(entry)), file=sys.stderr)
+for key in rows:
+    print(key[0])' "$top/$d" "$2" | tr -d '\r'
+  return "${PIPESTATUS[1]}"
+}
+
+# THIS NODE'S FLEET TAG (TOOL-dPlacedRequest-1 S11), asked of the playbook kit's one fleet reader
+# through `render_playbook.py --fleet-tag`, found by the same `resolve_kit_dir` call as the generator
+# above, so no second parser of `fleet.toml` exists. The user is USERNAME, else USER; the row is
+# matched by the user alone, case-folded, never the host (TOOL-dPlacedRequest-34 S30), as every reader
+# of the registry matches it; a GOV_NODE naming a tag of the registry names this node outright. -> the
+# tag on stdout, or status 1 with the cause on stdout: no python, no playbook kit, no row naming this
+# user, or a GOV_NODE the registry does not hold.
+resolve_fleet_tag() {
+  local d="" py="" u="${USERNAME:-${USER:-}}" out
+  declare -F resolve_python >/dev/null && py=$(resolve_python 2>/dev/null) || py=""
+  [ -n "$py" ] || { printf '%s\n' "no python resolves, so fleet.toml cannot be read"; return 1; }
+  local here=${BASH_SOURCE[0]}; case $here in */*) here=${here%/*} ;; *) here=. ;; esac
+  d=$(resolve_kit_dir "$py" playbook render_playbook.py "$here" 2>/dev/null) || d=""
+  [ -n "$d" ] || { printf '%s\n' "no playbook kit resolves beside this one, so fleet.toml cannot be read"; return 1; }
+  # repo-relative to the kit's own checkout, so a driver run over another tree reads it under that one
+  [ -f "$d/render_playbook.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; git -C "$here" rev-parse --show-toplevel 2>/dev/null)/$d"
+  out=$("$py" "$d/render_playbook.py" --fleet-tag --user "$u" --node "${GOV_NODE:-}" 2>&1) || { printf '%s\n' "${out##*REFUSED — }"; return 1; }
+  out=${out%$'\r'}
+  case "$out" in [a-z]) printf '%s\n' "$out" ;; *) printf '%s\n' "fleet.toml answered no tag for user ${u:-<none>}: $out"; return 1 ;; esac
+}
+
 # The REPAIR POINTER for a missing or stale units region (TOOL-aRepatriatedFork-2 S6): the
 # generator's `--write` mode. Both the driver and the gate leg print it, so it is spelled once, here.
 # -> the hint text; a miss says what was not found, never a guess.
@@ -220,7 +296,7 @@ derive_index_repair() {
 # library from an unsourced shell refuses on its first run instead of taking the defaults silently.
 # A BOUND KEY: DEFAULTED, VALIDATED, AND ANNOUNCED. TOOL-aBoundedCeiling-6, hoisted at its second
 # instance by TOOL-aProbedUnit-3 — the charter's section 12 extracts the shared contract when the
-# second caller arrives, and the third (`REVIEW_ROUNDS`) is a call, never a third `case`.
+# second caller arrives, and a later one is a call, never a third `case`.
 #
 # A conf that declares nothing still gets a bound, because the population that produced the observed
 # 3h19m hang is exactly the one that never edits this key. What it does NOT get is silence: the line
@@ -264,10 +340,13 @@ read_bound_key() { # NAME · DEFAULT · UNIT · NOTE — the caller sourced the 
 # assignment inside a conditional, a value followed by a command — and a resolved value that is
 # neither blank nor a date. An absent file, or one that never names the key, resolves blank.
 # It takes the conf PATH, so the memory kit's file name is spelled by each caller, not here.
-read_fork_cutoff() { # conf file -> the cutoff on stdout, blank when off; rc 2 with the reason on stdout
+# TOOL-dBoundRoles-11 S3 - THE KEY IS THE OPTIONAL SECOND ARGUMENT, FORK_ITEM_CUTOFF by default, so the
+# fork RECORD's cutoff, FORK_RECORD_CUTOFF, is read by this same re-parse under the same guards and the
+# same test-time comparison with sourcing, never by a second reader.
+read_fork_cutoff() { # conf file · [key, FORK_ITEM_CUTOFF] -> the cutoff on stdout, blank when off; rc 2 with the reason on stdout
   [ -f "$1" ] || return 0
-  awk -v sq="'" -v conf="$1" '
-    BEGIN { key = "FORK_ITEM_CUTOFF"; kl = length(key); val = ""; bad = 0; badtxt = "" }
+  awk -v sq="'" -v conf="$1" -v want="${2:-FORK_ITEM_CUTOFF}" '
+    BEGIN { key = want; kl = length(key); val = ""; bad = 0; badtxt = "" }
     { line = $0 }
     line ~ /^[ \t]*#/ { next }
     substr(line, 1, kl + 1) == key "=" {
@@ -301,7 +380,7 @@ read_fork_cutoff() { # conf file -> the cutoff on stdout, blank when off; rc 2 w
     }
     END {
       if (bad) {
-        printf "%s names %s on line %d in a spelling this text reader does not resolve: %s -- resolving it blank would turn per-item fork grading OFF on the planning side while the hygiene engine, which sources the file, keeps its own value\n", conf, key, bad, badtxt
+        printf "%s names %s on line %d in a spelling this text reader does not resolve: %s -- resolving it blank would turn its fork grading OFF on the planning side while the hygiene engine, which sources the file, keeps its own value\n", conf, key, bad, badtxt
         exit 2
       }
       if (val != "" && val !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) {
@@ -350,7 +429,8 @@ read_consumes_from() { # spec file -> the unit ids its §3 Edges block consumes 
   local mode=ids
   if [ "${1:-}" = --scan ]; then mode=scan; shift; else [ -r "${1:-}" ] || return 0; fi
   [ "$#" -gt 0 ] || return 0
-  awk -v mode="$mode" '
+  load_slug_class || return 2
+  awk -v mode="$mode" -v slug="$SLUG_CLASS" '
     # The held `none` bullet ends here: unreadable when a backtick follows the word anywhere in it.
     function print_held() {
       if (held && mode == "scan" && rest ~ /`/) printf "%s\t\n", heldfile
@@ -376,7 +456,7 @@ read_consumes_from() { # spec file -> the unit ids its §3 Edges block consumes 
         }
         if (t ~ /^`/) {
           sub(/^`/, "", t); sub(/`.*$/, "", t)
-          if (t ~ /^[A-Z]+-[A-Za-z0-9]+-[0-9]+$/) id = t
+          if (t ~ ("^[A-Z]+-(" slug ")-[0-9]+$")) id = t
         }
       }
       if (mode == "ids") { if (id != "") print id; next }
@@ -839,6 +919,14 @@ derive_self_rel() {
 # that conf, at the repo root, assigns KEY exactly that value. memory-tree's backlog rows carry one,
 # because the backlog is GENERATED only under `BACKLOG_MODE=builds`; under the default it is authored,
 # is correctly a shared record, and an unconditional row refused every adopter's conf at load.
+# OR `when = "exists:<path>"` (TOOL-dWitnessedBar-54 S1): it applies only when that path exists under
+# the repo root, its `{prefix}`, `{kit}`, `{memory_root}` and `{map_root}` resolved as `regen.py`'s
+# `resolve_argv` resolves them, `{prefix}` being this reader's tool root or `.`. A `when` of neither
+# shape, an `exists:` with an empty path, one left holding a token, and one whose resolved path is
+# absolute (`/…`, `X:…`) or holds a `..` segment, by `read_gate_policy`'s containment pattern
+# (TOOL-dWitnessedBar-62 S22), is named on stderr with its descriptor and its `when` and skipped, as
+# `regen.py` and govkit selfcheck refuse it. A false conf `when`, and an `exists:` path absent from
+# the tree, is a silent skip: the row does not apply, which is no reader failure.
 #
 # WHAT IT DOES NOT CHECK: that a declared generator really writes the declared path — govkit selfcheck
 # grades the row's shape and that the generator ships, and no reader here runs a generator. A row whose
@@ -884,14 +972,46 @@ resolve_generated_indexes() { # repo root · declared GENERATED_INDEXES · memor
       t && /^when[ \t]*=/         { w = val($0) }
       END { flush() }' "${_rg_fs[@]}" >"$_rg_rf" 2>/dev/null
   [ "${#_rg_fs[@]}" -gt 0 ] || : >"$_rg_rf"
+  # Each row is read WHOLE and cut at its TABs by expansion (TOOL-dWitnessedBar-63 S22): a TAB IFS is
+  # whitespace to `read`, so it folds an empty generator and the `when` would land in its place. The
+  # `when` is graded on every row carrying a path, BEFORE the generator test, so a generator-less row
+  # with a malformed `when` is named too. An `exists:` path has every `\` folded to `/` before the
+  # containment test, and a colon anywhere refuses it (S9, §8 F6): `..\x`, `\\server\share` and `a:b`
+  # are skipped with the line, as govkit's `derive_contained_rel` and regen's `check_when` refuse them.
+  # So is a path this kit's `normpath` reads as `.`, such as `.` or `./.` (TOOL-dWitnessedBar-65 S2,
+  # §8 F5): the Python readers refuse a normal form of `.`, and `[ -e "$root/." ]` would keep it. A
+  # pattern refusal sets `_np` to `.` so both reach the one skip line.
+  local _rg_ln
   {
-    while IFS=$'\t' read -r _rg_d _rg_p _rg_g _rg_w; do
+    while IFS= read -r _rg_ln; do
+      _rg_d=${_rg_ln%%$'\t'*}; _rg_ln=${_rg_ln#*$'\t'}
+      _rg_p=${_rg_ln%%$'\t'*}; _rg_ln=${_rg_ln#*$'\t'}
+      _rg_g=${_rg_ln%%$'\t'*}; _rg_w=${_rg_ln#*$'\t'}
       _rg_d=${_rg_d#"$_rg_root/"}; _rg_krel=${_rg_d%/kit.toml}
-      [ -n "$_rg_p" ] && [ -n "$_rg_g" ] || continue
-      if [ -n "$_rg_w" ]; then
-        _rg_kv=${_rg_w#*:}
-        [ "$(read_conf_value "$_rg_root/${_rg_w%%:*}" "${_rg_kv%%=*}")" = "${_rg_kv#*=}" ] || continue
-      fi
+      [ -n "$_rg_p" ] || continue
+      case "$_rg_w" in
+        "") ;;
+        exists:?*)
+          _rg_kv=${_rg_w#exists:}
+          _rg_kv=${_rg_kv//\{prefix\}/${_rg_tool:-.}}; _rg_kv=${_rg_kv//\{kit\}/$_rg_krel}
+          _rg_kv=${_rg_kv//\{memory_root\}/$_rg_mem}; _rg_kv=${_rg_kv//\{map_root\}/$_rg_map}
+          _rg_kv=${_rg_kv//\\//}
+          case "$_rg_kv" in
+            *"{"*|*"}"*) printf 'lib-unattended: %s declares a [[generated]] when with a token this reader cannot resolve, so it is skipped: %s\n' "$_rg_d" "$_rg_w" >&2; continue ;;
+            /*|*:*|..|../*|*/..|*/../*) _np=. ;;
+            *) normpath "$_rg_kv" >/dev/null ;;
+          esac
+          [ "$_np" != . ] || { printf 'lib-unattended: %s declares a [[generated]] when this reader cannot evaluate, so it is skipped: %s\n' "$_rg_d" "$_rg_w" >&2; continue; }
+          [ -e "$_rg_root/$_rg_kv" ] || continue ;;
+        *:*=*)
+          _rg_kv=${_rg_w#*:}
+          case "${_rg_w%%:*}:${_rg_kv%%=*}" in
+            :*|*:) printf 'lib-unattended: %s declares a [[generated]] when this reader cannot evaluate, so it is skipped: %s\n' "$_rg_d" "$_rg_w" >&2; continue ;;
+          esac
+          [ "$(read_conf_value "$_rg_root/${_rg_w%%:*}" "${_rg_kv%%=*}")" = "${_rg_kv#*=}" ] || continue ;;
+        *) printf 'lib-unattended: %s declares a [[generated]] when this reader cannot evaluate, so it is skipped: %s\n' "$_rg_d" "$_rg_w" >&2; continue ;;
+      esac
+      [ -n "$_rg_g" ] || continue
       [ -n "$_rg_map" ] || _rg_p=${_rg_p//\{map_root\}\//}
       _rg_p=${_rg_p//\{memory_root\}/$_rg_mem}; _rg_p=${_rg_p//\{map_root\}/$_rg_map}
       _rg_p=${_rg_p//\{kit\}/$_rg_krel}
@@ -1069,21 +1189,17 @@ pass_commit() {  # anchor · unit · run-state-path · [upper-bound, default HEA
   # nothing and its subject is never read; a commit with no trailer keeps the subject match a landed
   # record was graded by. Before this a records commit whose subject named a unit, or a range such as
   # `-1..4`, was taken as that unit's pass.
-  GIT log --reverse --format="%H%x09%s%x1f%(trailers:key=Pass,valueonly,separator=%x20)" "$_pa..$_pto" >"$_pf" 2>/dev/null || :
-  # It reads LINES rather than word-splitting because a subject holds spaces, and the possibly-empty
-  # field is LAST for the reason memory/gotchas/empty-field-collapses-unless-it-is-last.md states.
-  while IFS=$'\t' read -r _pc _psub; do
+  # THE WALK IS THE ONE TRAILER READER'S (TOOL-dDeclaredLoop-23 S5): `read_attribution_tokens` below
+  # prints one tokenised line per commit, `<sha> PASSTRAILER <ids>` for a trailered commit and
+  # `<sha> <subject tokens>` otherwise, with the one token rule applied and a `none` already cleared,
+  # so the unit is matched here as a whole token of the line. A reader that cannot answer says why on
+  # stderr, and that is rc 2 for the reason the scratch-file refusal above gives.
+  read_attribution_tokens --reverse "$_pa..$_pto" >"$_pf" || { rm -f "$_pf"; return 2; }
+  # It reads LINES rather than word-splitting because a subject holds spaces: the sha is the first
+  # word and everything after it is the line's tokens.
+  while read -r _pc _psub; do
     [ -n "$_pc" ] || continue
-    _ptr=${_psub#*$'\x1f'}; [ "$_ptr" = "$_psub" ] && _ptr=""; _psub=${_psub%%$'\x1f'*}
-    if [ -n "$_ptr" ]; then
-      # ONE TOKEN RULE for every trailer reader (closing review r1, M2/L2): ids split on any character
-      # an id cannot hold, so `A, B` names both, and a `none` anywhere attributes the commit to nothing.
-      _ptr=" ${_ptr//[^A-Za-z0-9-]/ } "
-      case "$_ptr" in *" none "*) continue ;; esac
-      case "$_ptr" in *" $_pu "*) ;; *) continue ;; esac
-    else
-      id_in "$_psub" "$_pu" || continue
-    fi
+    case " $_psub " in *" $_pu "*) ;; *) continue ;; esac
     _ptouch=$(GIT diff-tree --no-commit-id --name-only -r "$_pc" 2>/dev/null | grep -vxF -- "$_prel" || true)
     [ -n "$_ptouch" ] || continue
     # EXACT membership against the newline-wrapped set, deliberately not `covers`: a row naming a
@@ -1170,12 +1286,23 @@ check_gen_region_only() { # before object · after object -> 0 when both exist a
 # everywhere: a commit carrying a `Pass:` trailer yields `PASSTRAILER <its ids>` and NOT its subject,
 # so `Pass: none` names no unit; one with no trailer yields its subject's tokens, as before. Tokens
 # are runs of `[A-Za-z0-9-]`, the shape a whole-token `case " $id "` match reads.
+#
+# THE LINES ARE THE KIT'S ONE TRAILER READER'S (TOOL-dDeclaredLoop-23 S5): the `tokens` verb of
+# `commit_trailers.py` beside this library, its `replace` view, run with the launcher the caller's own
+# inline `resolve_python` answers, as `resolve_index_generator` asks it. NO LAUNCHER IS A NAMED
+# REFUSAL, status 2 with nothing printed, never an empty answer: an empty answer reads every unit as
+# unbuilt and looks like a correct one. An install holding no trailer key table reads the reader's
+# floor keys, `Pass` among them, and its one note goes to stderr (TOOL-dDeclaredLoop-40); the
+# reader's own refusal reaches stderr and is this function's status. The CRs a Windows interpreter ends its
+# lines with are dropped here. The pins `GIT` carries are the reader's own runner's, for every caller
+# (TOOL-dDeclaredLoop-39), so this call sets none.
 read_attribution_tokens() { # git-log revision arguments -> one tokenised line per commit
-  GIT log --format='%H %s%x1f%(trailers:key=Pass,valueonly,separator=%x20)' "$@" 2>/dev/null \
-    | awk -F '\037' '{ if ($2 != "") { split($1, h, " "); t = $2; gsub(/[^A-Za-z0-9-]/, " ", t)
-                                        if ((" " t " ") ~ / none /) t = ""; print h[1] " PASSTRAILER " t }
-                       else print $1 }' \
-    | tr -c 'A-Za-z0-9\n-' ' '
+  local _rt_py="" _rt_d
+  declare -F resolve_python >/dev/null && _rt_py=$(resolve_python 2>/dev/null) || _rt_py=""
+  [ -n "$_rt_py" ] || { printf '%s\n' 'lib-unattended: read_attribution_tokens found no python launcher, so no commit is attributed' >&2; return 2; }
+  case "${BASH_SOURCE[0]}" in */*) _rt_d=${BASH_SOURCE[0]%/*} ;; *) _rt_d=. ;; esac
+  "$_rt_py" "$_rt_d/commit_trailers.py" tokens "$@" | tr -d '\r'
+  return "${PIPESTATUS[0]}"
 }
 
 # ------------------------------------------------------------- which commit BUILT this unit, once
@@ -1207,13 +1334,20 @@ read_attribution_tokens() { # git-log revision arguments -> one tokenised line p
 # in a shared shard or as an ask in the run's own build. `GENERATED_INDEXES` arrives as
 # `index:generator` pairs; the generator half is never excluded, because a commit touching the
 # GENERATOR is touching product code.
+#
+# EVERY BUILD'S `BACKLOG.md` AND `README.md` DIRECTLY UNDER THE BUILDS ROOT IS RECORD SURFACE TOO
+# (TOOL-aIndexedAnchor-2), the root being the parent of the build folder handed in. The ask door
+# `gov_record.py new build-readme --asks` refuses an ask filed in the new build's own `BACKLOG.md`,
+# so a build opened for an ask writes its row into the build that raised it, and the index render
+# rewrites that build's README, both in the new build's spec commit. The two patterns are quoted on
+# the grep line, never appended to `$_bc_ex`, whose unquoted expansion would glob `[^/]*`.
 build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · shared-records · [cap] · [order]
   _bc_range=$1; _bc_id=$2; _bc_dir=$3; _bc_gen=$4; _bc_shared=$5
   _bc_cap=${6:-}
   # `$#` AND NOT `${7:-...}`: the pre-anchor caller passes an EMPTY order deliberately, meaning
   # newest-first, and a `:-` default cannot tell that from an absent argument.
   if [ "$#" -ge 7 ]; then _bc_ord=$7; else _bc_ord=--reverse; fi
-  _bc_ex=""
+  _bc_ex=""; _bc_root=${_bc_dir%/*}
   for _bc_i in $_bc_gen; do
     _bc_p=${_bc_i%%:*}
     [ -n "$_bc_p" ] && _bc_ex="$_bc_ex -e ^$_bc_p"
@@ -1271,6 +1405,19 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
   else
     _bc_list=$(GIT rev-list $_bc_ord $_bc_mc $_bc_range 2>/dev/null)
   fi
+  # NO CALLER CACHE, ONE READ (TOOL-dDeclaredLoop-56 S42): a caller that declares no `_SUBJ`, the
+  # driver's DoD read among them, gets a map local to this call, filled from ONE
+  # `read_attribution_tokens` over the walk's own revision arguments before the walk, so no commit
+  # starts an interpreter of its own. The per-commit read below runs only for a commit a caller's
+  # declared `_SUBJ` lacks.
+  local -A _bc_tok=()
+  local _bc_lines _bc_l
+  if [ "$_bc_cache" = 0 ]; then
+    mapfile -t _bc_lines < <(read_attribution_tokens $_bc_ord $_bc_mc $_bc_range 2>/dev/null)
+    for _bc_l in "${_bc_lines[@]}"; do
+      case "$_bc_l" in *" "*) _bc_tok[${_bc_l%% *}]=" ${_bc_l#* } " ;; ?*) _bc_tok[$_bc_l]="  " ;; esac
+    done
+  fi
   for _bc_c in $_bc_list; do
     _bc_n=$((_bc_n+1))
     # the (cap+1)-th commit is the SENTINEL: proof that more exists, never graded.
@@ -1289,7 +1436,7 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
     #
     # THE PROBE IS DECLARED-ONCE, not per commit: `declare -p` is a builtin but this loop runs tens of
     # thousands of times, and a caller that declares no `_SUBJ` must not error under `set -u`.
-    if [ "$_bc_cache" = 1 ]; then _bc_subj=${_SUBJ[$_bc_c]-}; else _bc_subj=""; fi
+    if [ "$_bc_cache" = 1 ]; then _bc_subj=${_SUBJ[$_bc_c]-}; else _bc_subj=${_bc_tok[$_bc_c]-}; fi
     # A cached value is ALREADY tokenised and space-padded on both ends, so an empty read is a MISS
     # and nothing else — an empty subject caches as two spaces. A miss falls back to the pair of
     # processes the cache replaced rather than reading as "this commit does not name the id", which
@@ -1297,11 +1444,12 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
     #
     # THE WHOLE-TOKEN MATCH is `memory/gotchas/id-matched-as-a-substring`: every id ending in a 1-up
     # sequence is a prefix of nine others, so an unanchored `TOOL-x-1` matches `TOOL-x-19`'s commit.
-    [ -n "$_bc_subj" ] || _bc_subj=" $(read_attribution_tokens -1 "$_bc_c" | cut -d' ' -f2-) "
+    [ -n "$_bc_subj" ] || [ "$_bc_cache" = 0 ] || _bc_subj=" $(read_attribution_tokens -1 "$_bc_c" | cut -d' ' -f2-) "
     case "$_bc_subj" in *" $_bc_id "*) ;; *) continue ;; esac
     # Did it touch anything outside this build's own record surface?
     if GIT show --pretty=format: --name-only "$_bc_c" 2>/dev/null \
-       | grep -v '^$' | grep -qv -e "^$_bc_dir/" $_bc_ex; then
+       | grep -v '^$' | grep -qv -e "^$_bc_dir/" -e "^$_bc_root/[^/]*/BACKLOG\.md\$" \
+           -e "^$_bc_root/[^/]*/README\.md\$" $_bc_ex; then
       _BC_OUT=$_bc_c; printf '%s' "$_bc_c"; return 0
     fi
   done
@@ -1576,13 +1724,14 @@ check_touching_commit_reachable() { # commit · base · path -> status 0 yes · 
 # be a glob is refused as the token it is rather than expanded into file names.
 parse_grants() { # may: value -> status 0 the grants (or `none`) · status 1 the refused token
   local _pg_w _pg_t _pg_s _pg_out=""
+  load_slug_class || return 2
   read -r -a _pg_w <<<"$1"
   [ "${#_pg_w[@]}" -gt 0 ] || return 1
   if [ "${#_pg_w[@]}" = 1 ] && [ "${_pg_w[0]}" = none ]; then printf 'none'; return 0; fi
   for _pg_t in "${_pg_w[@]}"; do
     _pg_s=$_pg_t
     case $_pg_s in \`?*\`) _pg_s=${_pg_s#\`}; _pg_s=${_pg_s%\`} ;; esac
-    if ! [[ $_pg_s =~ ^[A-Z]+-[A-Za-z0-9]+-[0-9]+$ ]]; then
+    if ! [[ $_pg_s =~ ^${UNIT_ID_ERE}$ ]]; then
       case $_pg_s in
         /*|*\\*|*\`*|..|../*|*/..|*/../*) printf '%s' "$_pg_t"; return 1 ;;
         */*|*?.?*) ;;
@@ -2140,6 +2289,7 @@ next_anchor() {  # anchor · newline-separated candidate anchors
 # header records from an empty base turning a provenance test into a read of the git index.
 pinned_units() {  # commit · build-README-path · [cutoff-date]
   _pu_c=$1; _pu_bre=$2; _pu_cut=${3:-}
+  load_slug_class || return 1
   command -v region >/dev/null 2>&1 || {
     echo "pinned_units needs a region() in the calling shell and this one has none, so the units region would read as empty and be reported as an empty roster"
     return 1
@@ -2178,7 +2328,7 @@ pinned_units() {  # commit · build-README-path · [cutoff-date]
   # state at ed281374b (2026-08-31).
   # Counting the two functions' refusal branches would NOT catch this: both have seven,
   # and the sets differ rather than the sizes.
-  _pu_ids=$(printf '%s\n' "$_pu_was" | grep -oE '[A-Z]+-[A-Za-z0-9]+-[0-9]+' | sort -u)
+  _pu_ids=$(printf '%s\n' "$_pu_was" | grep -oE "$UNIT_ID_ERE" | sort -u)
   if [ -z "$_pu_ids" ]; then
     echo "the roster at the pinned commit names no unit, so every membership test against it answers absent and the comparison would be vacuous rather than clean"
     return 1
@@ -2196,6 +2346,7 @@ extract_run_facts() { awk '/^## /{ sec = (index($0, "## Run facts") == 1); next 
 
 baseline_units() {  # run-state-path · build-README-path · [cutoff-date] · [fallback-commit]
   _bu_rel=$1; _bu_bre=$2; _bu_cut=${3:-}; _bu_fb=${4:-}
+  load_slug_class || return 1
   # IT CALLS `region`, WHICH THIS LIBRARY DOES NOT DEFINE. Both current callers define their own —
   # two spellings, in the driver and in the checker, and the legs that compare them are the marker
   # contract's, which this build moved off and back onto the automatic bar. A third caller that
@@ -2255,7 +2406,7 @@ baseline_units() {  # run-state-path · build-README-path · [cutoff-date] · [f
   # The ids are derived only to decide EMPTINESS. An empty baseline is not a comparison and is not
   # vacuously true either — it is vacuously accusatory, because every unit the build has would read
   # as added.
-  _bu_ids=$(printf '%s\n' "$_bu_was" | grep -oE '[A-Z]+-[A-Za-z0-9]+-[0-9]+' | sort -u)
+  _bu_ids=$(printf '%s\n' "$_bu_was" | grep -oE "$UNIT_ID_ERE" | sort -u)
   if [ -z "$_bu_ids" ]; then
     # S2 - the authored pair at the SAME commit, ids one per line (the header above says why).
     if _bu_rr=$(read_roster_at "$_bu_base" "$_bu_bre"); then
@@ -2343,15 +2494,17 @@ ask_filed_in() { # BACKLOG.md text · ask id -> 0 when that text FILES the ask
 # the SET (the asks filed in a build's own folder), and deriving it by calling the match above once
 # per candidate id would need a candidate list, which is the thing this answers.
 asks_filed_in() { # BACKLOG.md text -> every filed ask id, one per line, in file order
+  load_slug_class || return 2
   printf '%s\n' "$1" \
-    | sed -n 's/^- \([A-Z][A-Z]*-[A-Za-z0-9][A-Za-z0-9]*-[0-9][0-9]*\) · filed .*/\1/p'
+    | sed -nE "s/^- ($UNIT_ID_ERE) · filed .*/\\1/p"
 }
 # ...and the `unit` SUBSET. `- <ID> · filed <DATE> · unit · <TEXT>` is an ask that IS a unit of the
 # build whose folder files it, so design section 19.4 makes it roster. `unit` is recognised as the
 # WHOLE field after the date and never as a prefix of the text, which is the memory kit's own rule.
 asks_unit_in() { # BACKLOG.md text -> every filed `unit` ask id, one per line, in file order
+  load_slug_class || return 2
   printf '%s\n' "$1" \
-    | sed -n 's/^- \([A-Z][A-Z]*-[A-Za-z0-9][A-Za-z0-9]*-[0-9][0-9]*\) · filed [0-9][0-9-]* · unit · .*/\1/p'
+    | sed -nE "s/^- ($UNIT_ID_ERE) · filed [0-9][0-9-]* · unit · .*/\\1/p"
 }
 # ------------------------------------------------------------ the id-run expander, and the home
 # MOVED HERE FROM THE DRIVER by TOOL-dDerivedDocket-18, unchanged, for the reason the ask match
@@ -2370,19 +2523,32 @@ asks_unit_in() { # BACKLOG.md text -> every filed `unit` ask id, one per line, i
 # this corpus: 18 of 123 tracked `spec-audit` binding lines use the range form. A join that does not
 # expand blocks a unit that WAS audited under `TOOL-x-1..5`; a join that matches as a SUBSTRING lets
 # `TOOL-x-19` satisfy `TOOL-x-1`. This emits whole tokens, one per line, for a `grep -qxF` join.
-expand_id_runs() { # stdin: binding-line text -> stdout: ids, ranges expanded, one per line
-  awk '{
-    n = split($0, w, /[ \t]+/)
+# `--keyed` (TOOL-dDeclaredLoop-112) reads `<a> TAB <b> TAB <words>` rows and prints `<a> TAB <b> TAB
+# <id>` per id the words name, through this same program, so a batched reader of many specs' headers
+# expands exactly as the per-spec one does. A keyed row with fewer than two TABs prints nothing.
+expand_id_runs() { # [--keyed] · stdin: binding-line text, or keyed rows -> stdout: ids, ranges expanded, one per line
+  local _keyed=""
+  [ "${1:-}" != --keyed ] || _keyed=1
+  load_slug_class || return 2
+  awk -v keyed="$_keyed" -v idre="^$UNIT_ID_ERE\$" -v runre="^$UNIT_ID_ERE[.][.][0-9]+\$" '{
+    s = $0; pre = ""
+    if (keyed) {
+      p = index(s, "\t"); if (p == 0) next
+      pre = substr(s, 1, p); s = substr(s, p + 1)
+      p = index(s, "\t"); if (p == 0) next
+      pre = pre substr(s, 1, p); s = substr(s, p + 1)
+    }
+    n = split(s, w, /[ \t]+/)
     for (i = 1; i <= n; i++) {
       t = w[i]
       sub(/@rev-[0-9]+$/, "", t)
-      if (t ~ /^[A-Z]+-[A-Za-z0-9]+-[0-9]+\.\.[0-9]+$/) {
+      if (t ~ runre) {
         p = index(t, "..")
         head = substr(t, 1, p - 1); hi = substr(t, p + 2) + 0
         match(head, /[0-9]+$/); lo = substr(head, RSTART) + 0
         stem = substr(head, 1, RSTART - 1)
-        for (k = lo; k <= hi; k++) print stem k
-      } else if (t ~ /^[A-Z]+-[A-Za-z0-9]+-[0-9]+$/) print t
+        for (k = lo; k <= hi; k++) print pre stem k
+      } else if (t ~ idre) print pre t
     }
   }'
 }
@@ -2429,7 +2595,8 @@ read_spec_audit_ids() { # build folder -> stdout: ids its tracked spec-audit bin
 # returns the owner's own listing, and a caller that needs a set collapses it (`read_ask_scope` does).
 # The parity arm compares the two after that collapse.
 read_id_tokens() { # stdin: an IDLIST value -> `id<TAB><id>` and `bad<TAB><token><TAB><why>` lines, in token order
-  awk '
+  load_slug_class || return 2
+  awk -v idre="^$UNIT_ID_ERE(@rev-[0-9]+)?\$" -v runre="^$UNIT_ID_ERE[.][.][0-9]+\$" '
     function refuse(t, why) { printf "bad\t%s\t%s\n", t, why }
     {
       n = split($0, w, /[ \t\r]+/)
@@ -2447,13 +2614,13 @@ read_id_tokens() { # stdin: an IDLIST value -> `id<TAB><id>` and `bad<TAB><token
           for (k = lo + 0; k <= hi + 0; k++) printf "id\t%s-%d\n", stem, k
           continue
         }
-        if (t ~ /^[A-Z]+-[A-Za-z0-9]+-[0-9]+(@rev-[0-9]+)?$/) {
+        if (t ~ idre) {
           sub(/@rev-[0-9]+$/, "", t)
           printf "id\t%s\n", t
           stem = t; sub(/-[0-9]+$/, "", stem)
           continue
         }
-        if (t ~ /^[A-Z]+-[A-Za-z0-9]+-[0-9]+\.\.[0-9]+$/) {
+        if (t ~ runre) {
           p = index(t, ".."); head = substr(t, 1, p - 1); hi = substr(t, p + 2) + 0
           match(head, /[0-9]+$/); lo = substr(head, RSTART) + 0; s = substr(head, 1, RSTART - 2)
           if (hi < lo) { refuse(t, "a range that counts backwards"); continue }
@@ -2482,5 +2649,73 @@ read_id_list_refusals() { # IDLIST value -> every refused token and why, on ONE 
 # from the driver with the expander above, and for the same reason: the leg reads the same blob per
 # home and a second spelling of "which folder" would send the two readers at different files.
 ask_home_of() { # ask id -> the slug segment, printed and left in `_ask_home` (TOOL-aSparedSpawn-8)
-  local _t="${1#*-}"; _ask_home=${_t%-*}; printf '%s' "$_ask_home"
+  local _t="${1#*-}"; _ask_home=${_t%-*}; printf '%s' "$_ask_home"  # census: kept slug-grammar the first and the last segment stripped
 }
+# The history store's bash face and its one `cat-file --batch` coprocess (TOOL-dQuietDisk-1 S8, S10),
+# inline because `<prefix>/lib/` travels to nobody: the store's items and tip through this kit's own
+# history_store.py beside this file, one python process per call, and the reader's four verbs. Usage
+# and return codes are the canonical's header; the history legs that source this library carry
+# resolve_python, which init_hs calls.
+# >>> history_store_sh — canonical copy: history-store.sh in gov's lib dir (byte-identical; gated)
+init_hs() { # <leg> <code path>... -> 0 with HS_PY, HS_MODULE, HS_ARGS and HS_RESOLVED set; 2 with no python or no code path
+  local _hs_p _hs_d
+  [ "$#" -ge 2 ] || { echo "init_hs: a leg and at least one code path" >&2; return 2; }
+  HS_ARGS=(--leg "$1"); shift
+  for _hs_p in "$@"; do HS_ARGS+=(--code "$_hs_p"); done
+  case ${BASH_SOURCE[0]} in */*) _hs_d=${BASH_SOURCE[0]%/*} ;; *) _hs_d=. ;; esac
+  case $_hs_d in /*|[A-Za-z]:*) ;; *) _hs_d=$PWD/$_hs_d ;; esac
+  HS_MODULE=$_hs_d/history_store.py
+  HS_PY=$(resolve_python) || return 2
+  if HS_RESOLVED=$("$HS_PY" "$HS_MODULE" "${HS_ARGS[@]}" resolve 2>/dev/null) && [ -n "$HS_RESOLVED" ]
+  then export HS_RESOLVED; else unset HS_RESOLVED; fi
+}
+read_hs_tip() { # -> the leg's last graded tip in this worktree, or nothing
+  "$HS_PY" "$HS_MODULE" "${HS_ARGS[@]}" tip
+}
+read_hs_items() { # <file> -> one <item id>TAB<hit|miss>TAB<body> line per line of the file
+  "$HS_PY" "$HS_MODULE" "${HS_ARGS[@]}" lookup < "$1"
+}
+write_hs_items() { # <file> [<tip>] -> each line's item written, then the tip, then the daily prune
+  if [ -n "${2:-}" ]; then
+    "$HS_PY" "$HS_MODULE" "${HS_ARGS[@]}" store --tip "$2" < "$1"
+  else
+    "$HS_PY" "$HS_MODULE" "${HS_ARGS[@]}" store < "$1"
+  fi
+}
+init_bh() { # [<repo>] -> 0 with the coprocess BH running; 2 where it did not start
+  remove_bh
+  coproc BH { exec git -C "${1:-.}" cat-file --batch 2>/dev/null; }
+  [ -n "${BH_PID:-}" ] || return 2
+}
+read_bh_info() { # <name> -> 0 with BH_OID BH_TYPE BH_SIZE BH_TEXT set; 1 missing or ambiguous; 2 dead
+  local LC_ALL=C _bh_line _bh_rest _bh_chunk _bh_left
+  BH_OID="" BH_TYPE="" BH_SIZE="" BH_TEXT=""
+  case $1 in *$'\n'*) return 2 ;; esac
+  [ -n "${BH_PID:-}" ] && [ -n "${BH[1]:-}" ] && kill -0 "$BH_PID" 2>/dev/null || return 2
+  printf '%s\n' "$1" >&"${BH[1]}" || return 2
+  IFS= read -r _bh_line <&"${BH[0]}" || return 2
+  case $_bh_line in *' missing'|*' ambiguous') return 1 ;; esac
+  BH_OID=${_bh_line%% *}; _bh_rest=${_bh_line#* }; BH_TYPE=${_bh_rest%% *}; BH_SIZE=${_bh_rest#* }
+  [[ $BH_OID =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ && $BH_SIZE =~ ^[0-9]+$ ]] || return 2
+  _bh_left=$BH_SIZE
+  while [ "$_bh_left" -gt 0 ]; do
+    IFS= read -r -d '' -n "$_bh_left" _bh_chunk <&"${BH[0]}" || return 2
+    BH_TEXT+=$_bh_chunk
+    if [ "${#_bh_chunk}" -lt "$_bh_left" ]; then _bh_left=$((_bh_left - ${#_bh_chunk} - 1)); else _bh_left=0; fi
+  done
+  IFS= read -r -d '' -n 1 _bh_chunk <&"${BH[0]}" || return 2
+  [ "$_bh_chunk" = $'\n' ] || return 2
+}
+read_bh_blob() { # <name> -> read_bh_info's answer; 3 where BH_TEXT holds fewer bytes than BH_SIZE
+  local LC_ALL=C
+  read_bh_info "$1" || return
+  [ "${#BH_TEXT}" -eq "$BH_SIZE" ] || return 3
+}
+remove_bh() { # -> the coprocess BH closed and reaped, if one runs
+  local _bh_pid=${BH_PID:-}
+  [ -n "$_bh_pid" ] || return 0
+  [ -z "${BH[1]:-}" ] || exec {BH[1]}>&-
+  wait "$_bh_pid" 2>/dev/null
+  return 0
+}
+# <<< history_store_sh

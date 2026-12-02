@@ -1,6 +1,6 @@
 ---
 name: criterion-asserts-what-its-own-command-cannot-show
-description: an acceptance criterion names a command and then asserts a figure that command never prints, a field nothing the change moves, a state that holds when the scope item is skipped, an absence its own records break by quoting the pattern, an input respelled shorter to pass a join so it no longer probes what its scope item names, or an error text its tool never emits
+description: an acceptance criterion names a command and then asserts a figure that command never prints, a field nothing the change moves, a state that holds when the scope item is skipped, an absence its own records break by quoting the pattern, an input respelled shorter to pass a join so it no longer probes what its scope item names, an error text its tool never emits, a base run compared with a built run when the two read different HEADs, or a phrase-absence grep that cannot see a phrase wrapped across a line
 kind: class
 universal: false
 ---
@@ -10,7 +10,8 @@ universal: false
 ## Symptom
 
 An acceptance criterion looks rigorous — it names a real command, gives a real number, reads like an
-observation. It cannot fail, or cannot pass. Eight ways, and a spec set usually has more than one:
+observation. It cannot fail, or cannot pass, in the ways below, and a spec set usually has more than
+one:
 
 - **The command does not print that.** The criterion asserts on a per-subject set or a breakdown the
   named invocation never emits, so nobody can run it as written and the nearest printed total moves
@@ -40,6 +41,13 @@ observation. It cannot fail, or cannot pass. Eight ways, and a spec set usually 
   named tool never produces, often borrowed from a library the tool does not use: a parser's
   "unrecognized arguments" from a tool that reads its arguments by hand. No line emits the text, so
   the criterion cannot pass on a correct build and cannot tell a shipped flag from an absent one.
+- **The base run and the built run read different HEADs.** A criterion compares a checker at the
+  base with the built checker and wants only the unit's lines to move, but never says what each run
+  resolves HEAD to. Run from two checkouts, each grades its own HEAD, so every HEAD-derived line
+  moves too and the criterion cannot pass on a correct build.
+- **The phrase wraps across a line.** A criterion wants a phrase-absence `grep -c` over a
+  hard-wrapped file to print 0 once the phrase is dropped. Wherever the phrase wraps across a line,
+  the grep prints 0 at the base as at the build, so the criterion cannot go red.
 
 ## Where it bit
 
@@ -110,6 +118,24 @@ the `--for-diff` branch of its `main`, lines 1335 to 1339, reads one argument an
 it, so the call exits 0 and nothing prints the text. `TOOL-dFairHearing-38` repaired the criterion
 to observe what the parser does.
 
+The two HEADs bit aDeferredReader at its closing diff review, round 1, as item M2.
+`TOOL-aDeferredReader-1` AC1 ran the base checker in a worktree of the base commit and the built
+checker in the built one, and wanted only the `reader coverage` lines to differ. Each run graded its
+own checkout's HEAD, so the `arm_summaries` line differed as well and the criterion could not pass as
+written. Its spec closed frozen, so `TOOL-aDeferredReader-2` re-observed it with both checkers
+reading one repository. That re-observation's `arm_summaries` red-when tripped: `arm_summaries`
+resolves its compare base from the kit root, so the base checker still read its own checkout's HEAD
+and printed `(origin/main tip)` where the built run printed `(merge-base of HEAD and origin/main)`.
+Rev-3 of its spec excluded the `arm_summaries` line by name, left to the `kit-root-threaded`
+follow-up.
+
+The wrapped phrase bit aDeferredReader at its closing diff review, round 3, as item 5.
+`TOOL-aDeferredReader-3` AC7 at rev-1 wanted `grep -c "one of three shapes"` over `help/policy.md`
+and `grep -c "a key passed through any other variable reads as unread"` over the kit README to print
+0. Both phrases wrapped across a line, so both greps printed 0 at `915b31f13` too, and the
+acceptance ledger counted the phrases over joined lines instead. Rev-2 of its spec restated both
+greps over whitespace-collapsed text with a base reading.
+
 ## The fix
 
 Make the criterion DERIVE rather than ASSERT. Name the invocation that enumerates the set and have
@@ -144,6 +170,17 @@ and never stands in for it.
 
 A criterion that quotes a tool's error text or exit status cites the line of that tool that emits it
 at the spec's base, or the scope item that adds it.
+
+A criterion comparing a base run with a built run names what each run resolves HEAD to. Pointing
+the base checker at the built repository fixes only the lines derived from the repository. A line
+derived from the kit root, such as `arm_summaries`' compare base
+(`tools/policy/check_policy.py@24351f3a:510`), still resolves the checker's own checkout. So the
+criterion excludes such a line by name, or runs both checkers from one checkout. It compares only
+the lines the unit moves, and says which lines it does not compare.
+
+A phrase-absence grep runs over whitespace-collapsed joined lines, as
+`tr -s ' \n' ' ' < <file> | grep -c "<phrase>"`, and names its base reading, the same command over
+the file at the base, which prints 1.
 
 ## Related
 

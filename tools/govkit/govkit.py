@@ -49,13 +49,14 @@ KIT_GOVKIT_VERSION = "1.14"  # gov:kit govkit@1.14 — kit identity; set HERE, n
 RECEIPT_SCHEMA = 4  # readers accept 1 to 4; 4 is reached by the step govkit/receipt-schema-4, or by a first install's apply or adopt
 
 # The REPO-LOCAL GATE POLICY keys, one tuple that check 7h3's predicate compiles its alternation from
-# (TOOL-dDerivedDocket-24 S14). `GATE_SELFTESTS` is TOOL-dUnstalledConvoy-28's; `INHERITED_RED` and
-# `INHERITED_RED_MAX_AGE` are the inherited-red policy, whose gov value is `land` — a choice no
-# adopter may inherit by a kit copying the file that makes it. A key typed into the pattern instead
+# (TOOL-dDerivedDocket-24 S14). `GATE_SELFTESTS` is TOOL-dUnstalledConvoy-28's; `INHERITED_RED_MAX_AGE`
+# is the inherited-red age bound, whose gov value is 10 — a choice no adopter may inherit by a kit
+# copying the file that makes it. Which red blocks moved to the policy key `verdict.blocks`
+# (TOOL-dWitnessedBar-3), which no gate file assigns. A key typed into the pattern instead
 # would be a second list of what a policy is, and the one a new key forgets.
 # `GATE_DOC_PATHS` joined with TOOL-dThriftyLanding-3: which paths a repository calls non-code decides
 # which legs its doc-only pushes skip, so it is that repository's answer and no kit may carry gov's.
-POLICY_KEYS = ("GATE_SELFTESTS", "INHERITED_RED", "INHERITED_RED_MAX_AGE", "GATE_DOC_PATHS")
+POLICY_KEYS = ("GATE_SELFTESTS", "INHERITED_RED_MAX_AGE", "GATE_DOC_PATHS")
 
 
 def build_policy_re() -> "re.Pattern[str]":
@@ -379,6 +380,16 @@ def load_toml(path: pathlib.Path) -> dict:
         raise Refusal(f"no such descriptor: {path.as_posix()}") from e
     except tomllib.TOMLDecodeError as e:
         raise Refusal(f"{path.as_posix()} is not valid TOML: {e}") from e
+
+
+def derive_withheld_names(kit_dir: pathlib.Path) -> list[str]:
+    """The file names the kit at `kit_dir` withholds from installs: each `include` of each `[[files]]`
+    rule of its `kit.toml` whose `role` is `project-owned`, in rule order, a string include read as a
+    one-name list, read through `load_toml`. A fixture copying a kit source spreads these into its
+    ignore list, so no copy restates a withheld name (TOOL-dLandedOwners-4 S9)."""
+    rules = load_toml(pathlib.Path(kit_dir) / "kit.toml").get("files", [])
+    return [n for r in rules if r.get("role") == "project-owned"
+            for n in (r.get("include") if isinstance(r.get("include"), list) else [r.get("include")])]
 
 
 def surface_paths(root: pathlib.Path, globs: list[str]) -> set[str]:
@@ -786,7 +797,7 @@ def resolve_measurer_currency(root: pathlib.Path, to_commit: str) -> tuple[str, 
                                    f"advertises {head[:8]}"))
 
 
-def resolve_entry_version_at(root: pathlib.Path, desc: dict, commit: str) -> str:
+def resolve_entry_version_at(root: pathlib.Path, desc: dict, commit: str, batch=None) -> str:
     """`entry_version`, resolved AT A COMMIT rather than in the working tree.
 
     DEPL-dGaugedVintage-9 S1. `update --to <rev>` can name a commit that is not HEAD, and stamping a
@@ -798,7 +809,7 @@ def resolve_entry_version_at(root: pathlib.Path, desc: dict, commit: str) -> str
         return "(none declared)"
     home = (desc.get("home") or "").rstrip("/")
     src = f"{home}/{vf['file']}" if home else vf["file"]
-    data = blob_at(root, commit, src)
+    data = blob_at(root, commit, src, batch=batch)
     if data is None:
         return "(unresolvable)"
     try:
@@ -1001,6 +1012,57 @@ def all_kits(descs: dict[str, tuple[dict, str]]) -> list[str]:
     return sorted(e for e, (d, _) in descs.items() if d.get("selectable") != "conditional")
 
 
+# The order a needs graph allows, and its cycles: `derive_install_order` orders a selection through it.
+# >>> needs_graph_py -- canonical copy: needs_graph.py in the gov lib dir (byte-identical; gated)
+class NeedsCycle(ValueError):
+    """No order exists. `stuck` holds the nodes left unplaced, sorted: every node on a cycle and every
+    node that needs one, so `scan_cycles` is what names the cycles themselves."""
+
+    def __init__(self, stuck):
+        super().__init__("a needs cycle among %s" % ", ".join(stuck))
+        self.stuck = stuck
+
+
+def derive_needs_order(nodes, needs):
+    """`nodes` in an order where each follows every node `needs[node]` names: Kahn, each ready tier
+    sorted, so the order is sorted order wherever no edge applies. A need outside `nodes` constrains
+    nothing, and a node needing itself is a cycle. NeedsCycle where no order exists."""
+    want = set(nodes)
+    deps = {n: {d for d in needs.get(n, ()) if d in want} for n in nodes}
+    out, placed = [], set()
+    while len(out) < len(nodes):
+        ready = sorted(n for n in nodes if n not in placed and deps[n] <= placed)
+        if not ready:
+            raise NeedsCycle(sorted(n for n in nodes if n not in placed))
+        out.extend(ready)
+        placed.update(ready)
+    return out
+
+
+def scan_cycles(edges, live=None):
+    """Every cycle of `edges`, `{node: the nodes it points at}`, each reported ONCE and rotated to its
+    smallest member, in sorted order; a node pointing at itself is a cycle of one. `live`, a predicate
+    over a node, leaves out each node it answers False for, as a start and as a step; None keeps all.
+    Once and rotated, because a cycle found from each of its members is one finding."""
+    keep = live if live is not None else (lambda node: True)
+    found = {}
+    for start in [a for a in sorted(edges) if keep(a)]:
+        stack = [(start, (start,))]
+        while stack:
+            node, path = stack.pop()
+            for nxt in sorted(edges.get(node, ())):
+                if not keep(nxt):
+                    continue
+                if nxt == start:
+                    low = path.index(min(path))
+                    key = path[low:] + path[:low]
+                    found.setdefault(key, key)
+                elif nxt not in path:
+                    stack.append((nxt, path + (nxt,)))
+    return [found[k] for k in sorted(found)]
+# <<< needs_graph_py
+
+
 def derive_install_order(ids: list[str], descs: dict[str, tuple[dict, str]]) -> list[str]:
     """Order a selection so a kit follows everything it `requires`. Alphabetical within a tier.
 
@@ -1020,24 +1082,18 @@ def derive_install_order(ids: list[str], descs: dict[str, tuple[dict, str]]) -> 
     Kahn with an alphabetical ready-queue, so the result is deterministic and reduces to today's
     alphabetical order whenever no edge applies. A cycle REFUSES rather than falling back to
     alphabetical: an install order nobody can satisfy is not an order, and silently picking one is
-    how this class returns.
+    how this class returns. The order is the gov lib's needs-graph helper, carried inline above.
     """
     want = set(ids)
     deps = {i: sorted({d for d in (descs[i][0].get("requires") or []) if d in want and d != i})
             for i in ids}
-    out, placed = [], set()
-    while len(out) < len(ids):
-        ready = sorted(i for i in ids
-                       if i not in placed and all(d in placed for d in deps[i]))
-        if not ready:
-            stuck = sorted(i for i in ids if i not in placed)
-            raise Refusal(
-                f"`requires` has a cycle among {', '.join(stuck)} — refusing to invent an install "
-                f"order. Break the cycle in the descriptors; an order nobody can satisfy is not one"
-            )
-        out.extend(ready)
-        placed.update(ready)
-    return out
+    try:
+        return derive_needs_order(ids, deps)
+    except NeedsCycle as e:
+        raise Refusal(
+            f"`requires` has a cycle among {', '.join(e.stuck)} — refusing to invent an install "
+            f"order. Break the cycle in the descriptors; an order nobody can satisfy is not one"
+        ) from None
 
 
 def derive_unsatisfied_requires(selection: list[str], descs: dict[str, tuple[dict, str]],
@@ -1079,20 +1135,88 @@ def derive_default_gained(root: pathlib.Path, base_commit: str | None, to_commit
     """
     if not base_commit:
         return [], "the receipt records no gov_commit, so there is no vintage to compare the default set against"
-    tr = derive_tool_root(root)
-    rel = "/".join(([tr] if tr else []) + [GOVKIT_DIR.name, REGISTRY_NAME])
     sets = []
     for commit in (base_commit, to_commit):
-        blob = blob_at(root, commit, rel)
-        if blob is None:
-            return [], f"{rel} does not resolve at {commit[:8]}, so the default set there is unknown"
-        try:
-            sets.append(default_kits(tomllib.loads(blob.decode("utf-8"))))
-        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
-            return [], f"{rel} at {commit[:8]} does not parse ({e}), so the default set there is unknown"
+        reg, why = read_registry_at(root, commit)
+        if reg is None:
+            return [], f"{why}, so the default set there is unknown"
+        sets.append(default_kits(reg))
     was, now = sets
     claimed = set(receipt.get("kits") or [])
     return [e for e in now if e not in was and e not in claimed and e in descs], ""
+
+
+def read_registry_at(root: pathlib.Path, commit: str) -> tuple[dict | None, str]:
+    """TOOL-dDeclaredLoop-73 S1: gov's registry parsed AT `commit`, and '' — or None and why not.
+
+    The one read both vintage readers make, through the module name `blob_at` with three positional
+    arguments so a selftest stand-in for it still answers. The path is built from the tool root as
+    the working tree's is, never spelled."""
+    tr = derive_tool_root(root)
+    rel = "/".join(([tr] if tr else []) + [GOVKIT_DIR.name, REGISTRY_NAME])
+    blob = blob_at(root, commit, rel)
+    if blob is None:
+        return None, f"{rel} does not resolve at {commit[:8]}"
+    try:
+        return tomllib.loads(blob.decode("utf-8")), ""
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+        return None, f"{rel} at {commit[:8]} does not parse ({e})"
+
+
+def read_requires_at(root: pathlib.Path, commit: str, ids: list[str],
+                     batch=None) -> tuple[dict[str, tuple[dict, str]], dict[str, str]]:
+    """TOOL-dDeclaredLoop-73 S2: each id's `requires` as gov holds it AT `commit`, `(descs_at, unknown)`.
+
+    The descriptor path is the registry's at that commit, so a descriptor that moved is read where
+    that vintage keeps it. An id that registry does not declare has no edge there and maps to an
+    empty `requires`; a declared descriptor absent or unparseable there, or every id when the
+    registry itself is, goes to `unknown` with its reason, never graded as requiring nothing."""
+    reg, why = read_registry_at(root, commit)
+    if reg is None:
+        return {}, {e: why for e in ids}
+    tr = derive_tool_root(root)
+    paths = {e.get("id"): e.get("descriptor") for e in reg.get("entry", [])}
+    out: dict[str, tuple[dict, str]] = {}
+    unknown: dict[str, str] = {}
+    for eid in ids:
+        if eid not in paths:
+            out[eid] = ({"requires": []}, "")
+            continue
+        dpath = resolve_prefix_token(paths[eid] or "", tr)
+        try:
+            desc = read_descriptor_at(root, commit, dpath, batch=batch)
+        except Refusal as e:
+            unknown[eid] = str(e)
+            continue
+        if desc is None:
+            unknown[eid] = f"{dpath} does not resolve at {commit[:8]}"
+            continue
+        out[eid] = ({"requires": list(desc.get("requires") or [])}, dpath)
+    return out, unknown
+
+
+def demand_claimed_requires(claimed: list[str], gained: list[str], descs: dict[str, tuple[dict, str]],
+                            receipt: dict, why: str) -> None:
+    """TOOL-dDeclaredLoop-57 S1, S2: `update` refuses a claimed kit whose `requires` it leaves unmet.
+
+    The claimed kits plus the gained ones go through `derive_unsatisfied_requires`, the predicate
+    `apply` refuses by, so the update and the install answer one question one way. `why` is the
+    reason `derive_default_gained` returned for gaining nothing; it rides in the refusal so "no
+    vintage" and "registry unreadable at a vintage" read differently from "the default never held
+    it", which carries no reason clause. The text names every pair, and the route every kit of every
+    pair, once each, in the order the pairs are listed (TOOL-dDeclaredLoop-75 S26).
+
+    THE POPULATION IS EVERY CLAIMED KIT'S `requires` AT `to_commit`, accepted and stated: a receipt
+    that predates an edge its kit gained since, such as the ones the unattended kit's descriptor
+    gained, is refused here until `apply --kits` installs the kits the route names.
+    """
+    unmet = derive_unsatisfied_requires(list(claimed) + list(gained), descs, receipt)
+    if unmet:
+        pairs = ", ".join(f"'{k}' requires '{d}'" for k, d in unmet)
+        kits = ",".join(dict.fromkeys(k for pair in unmet for k in pair))
+        raise Refusal(f"update would leave {pairs} unmet"
+                      + (f"; default-gained did not cover it: {why}" if why else "")
+                      + f"; `apply --kits {kits}` installs them")
 
 
 def add_deploy_kits(target: pathlib.Path, ids: list[str]) -> str:
@@ -1669,6 +1793,43 @@ def check_source_rows(root: pathlib.Path, descs: dict, r: "Report") -> None:
         r.fail(f"'{src}' ships as an engine file holding {n} row(s) whose first cell cites gov's own records "
                f"under memory/builds/ — withhold it as `project-owned`, or drop the rows")
     r.note(f"source rows: {len(hits)} shipped engine file(s) citing gov's records")
+
+
+def check_generated_attributes(root: pathlib.Path, descs: dict, r: "Report") -> None:
+    """TOOL-dTotalRecall-37 S2: under the tool root, the paths git reads `linguist-generated` as `set` on
+    are the kits' rendered outputs that are no Markdown, both ways. The code record leaves out what
+    carries the attribute, so a source marked is a source no reader sees and a render unmarked enters
+    it twice. Only `set` counts, the value that record reads. DOES NOT CHECK: a generated path outside
+    the tool root; a rendered `.md`; a render written outside a `role = "rendered"` row, or by a row
+    whose include is a glob; whether the record honours the attribute."""
+    tr = derive_tool_root(root)
+    head = f"{tr}/" if tr else ""
+    rendered: set[str] = set()
+    for eid, (d, _p) in descs.items():
+        ctx = derive_home_ctx(root, eid, d)
+        for rule in d.get("files", []):
+            if rule.get("role") != "rendered":
+                continue
+            for src in rule_sources(d, rule):
+                for dest, missing in resolve_dests(d, rule, src, ctx, (d.get("home") or "").rstrip("/")):
+                    if dest.endswith(".md"):
+                        continue
+                    if missing:
+                        r.fail(f"entry '{eid}' renders '{src}' to '{dest}', whose token(s) "
+                               f"{', '.join('{' + m + '}' for m in missing)} gov cannot resolve, so no "
+                               f"linguist-generated line can be held against it")
+                    elif dest.startswith(head):
+                        rendered.add(dest)
+    marked = {p for p, v in read_attr_population(root, "linguist-generated").items()
+              if v == "set" and p.startswith(head)}
+    for p in sorted(rendered - marked):
+        r.fail(f"'{p}' is rendered but not linguist-generated — name it in .gitattributes, or its "
+               f"definitions enter the code record beside its source's")
+    for p in sorted(marked - rendered):
+        r.fail(f"'{p}' is linguist-generated but rendered by no kit — unmark it in .gitattributes, or "
+               f"the code record holds nothing of it")
+    r.note(f"generated attributes: {len(rendered)} non-Markdown render output(s), {len(marked)} "
+           f"linguist-generated path(s) under the tool root")
 
 
 def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int:
@@ -2269,7 +2430,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     #          exists in its kit.
     #          The path is graded AS THE READER RESOLVES IT (closing review r1, M9): the three tokens are
     #          removed and any brace left is a row the reader skips, whatever its case or balance. A
-    #          `when` is `<conf file>:<KEY>=<value>`, the one shape the reader evaluates.
+    #          `when` is `<conf file>:<KEY>=<value>` or `exists:<path>`, the two shapes the readers
+    #          evaluate (TOOL-dWitnessedBar-54 S2).
     #          AND THE ROWS THEMSELVES ARE THE ONES THE SHELL READER SEES (closing review r2, M2). The reader
     #          is a column-0, double-quote-only awk in `resolve_generated_indexes`; a single-quoted or
     #          indented value parses in tomllib and is mangled or dropped there, so its rows - ported line
@@ -2295,6 +2457,34 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
             rows.append((cur["p"], cur["g"], cur["w"]))
         return rows
     _gen_tokens = {"memory_root", "map_root", "kit"}
+    # An `exists:<path>` when (TOOL-dWitnessedBar-54 S2) is graded by run-gates' `regen.py`, the reader
+    # that runs it: its path is admitted when `regen.resolve_argv` leaves no token in it, so the three
+    # readers share regen's TOKENS rather than a third list. No regen to load refuses every such row.
+    # Imported HERE: the function-local import further down makes `importlib` local to all of it.
+    import importlib.util
+    _rg_home = (descs.get("run-gates", ({}, ""))[0].get("home") or "").rstrip("/")
+    _rg_spec = importlib.util.spec_from_file_location("gov_regen", str(root / _rg_home / "regen.py")) \
+        if _rg_home and (root / _rg_home / "regen.py").is_file() else None
+    _regen = importlib.util.module_from_spec(_rg_spec) if _rg_spec and _rg_spec.loader else None
+    if _regen is not None:
+        _rg_spec.loader.exec_module(_regen)
+
+    # A resolved path is graded by govkit's one containment rule, `derive_contained_rel`, which folds
+    # every `\` to `/` and refuses a `.`, `..` or `../` climb, a rooted, UNC or drive-absolute path and a
+    # colon anywhere, with unit 62 S22's `..`-segment refusal kept on the folded path
+    # (TOOL-dWitnessedBar-63 S10): regen's `check_when` and the shell reader apply the same rule.
+    # The other Python spelling admits `1:x`: <prefix>/memory-tree/gen_build_index.py's `--asks --path` check,
+    # memory-tree's `read_asks_args`, whose `^[A-Za-z]:` tests the first character alone. It is not imported,
+    # because kits are copy-installed. This rule refuses a colon anywhere, as unit 65 S1's table and
+    # lib-unattended's `*:*` do, so it refuses `1:x` (TOOL-dWitnessedBar-67 S15).
+    def _check_exists_refused(w):
+        if _regen is None or not w:
+            return True
+        try:
+            rel = _regen.resolve_argv([w], {t: "x" for t in _regen.TOKENS}, "when")[0]
+        except _regen.Refusal:
+            return True
+        return upgrade_steps.derive_contained_rel(rel) is None or ".." in rel.replace("\\", "/").split("/")
     _n_gen = 0
     for eid, (d, _dpath) in sorted(descs.items()):
         _gtoml = [(str(_r.get("path") or ""), str(_r.get("generator") or ""), str(_r.get("when") or ""))
@@ -2309,13 +2499,18 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
             _gp, _gg = str(_gr.get("path") or ""), str(_gr.get("generator") or "")
             _gleft = re.sub(r"\{(memory_root|map_root|kit)\}", "", _gp)
             _gw = _gr.get("when")
-            _gwbad = _gw is not None and not re.fullmatch(r"[^:\s]+:[A-Z_][A-Z0-9_]*=\S+", str(_gw))
+            _gwbad = _gw is not None and (
+                _check_exists_refused(str(_gw)[len("exists:"):]) if str(_gw).startswith("exists:")
+                else not re.fullmatch(r"[^:\s]+:[A-Z_][A-Z0-9_]*=\S+", str(_gw)))
             _gsrc = (root / _dpath).parent / _gg if _gg else None
             if not _gp or not _gg or "{" in _gleft or "}" in _gleft or _gwbad \
                     or not (_gsrc and _gsrc.is_file()) or not str(_gr.get("why") or "").strip():
                 r.fail(f"entry '{eid}' [[generated]] row {_gp or '(no path)'}: needs a path whose only "
                        f"tokens are {sorted(_gen_tokens)} (left after them: '{_gleft}'), a generator "
                        f"file beside the descriptor (got '{_gg}'), a when shaped <conf>:<KEY>=<value> "
+                       f"or exists:<path>, its path non-empty, repo-relative with no '..' segment and "
+                       f"with no token outside run-gates' "
+                       f"regen.TOKENS{'' if _regen is not None else ' (no regen.py to read them from)'}, "
                        f"if any (got {_gw!r}), and a why")
     r.note(f"generated outputs: {_n_gen} [[generated]] row(s) declared across the descriptors")
 
@@ -2461,6 +2656,9 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
         graded = readers = 0
         for leg in json.loads(legs_path.read_text(encoding="utf-8")):
             guard = [g for g in (leg.get("guard") or []) if g]
+            # The KIT hold, `derive_hold_source`'s `kit` word, restated and kept: govkit cannot import the
+            # run-gates kit, and a selection-held leg is still guarded in the manifest, so it is graded
+            # here as the row it is (TOOL-dWitnessedBar-51 S21).
             if not guard or leg.get("subject") == "kit" or leg.get("chunk") == "selftests":
                 continue
             graded += 1
@@ -2627,11 +2825,12 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
                f"something gov did not ship, so that cell silently destroys it — the defect "
                f"DEPL-dCarriedReceipt-8 closed. A delta row routes to the three-way merge, always")
 
-    # ---- 7h: LEG correspondence, BOTH directions. The descriptors and
-    #          gov's own leg manifest are two spellings of one fact, and before this nothing asserted
-    #          they agree — the deployer's whole thesis, unapplied to the deployer. An exemption is
-    #          the escape, on the same reason-and-staleness rule as the path exemptions, and S6
-    #          refuses a leg that is BOTH claimed and exempted.
+    # ---- 7h: THE LEG MANIFEST'S READ, and the purpose presence arm it still holds. Each leg is
+    #          declared ONCE, as a descriptor's [[gate_leg]] row or a registry [[exempt_leg]] row,
+    #          and <prefix>/run-gates/leg_factory.py renders the manifest from them; its `--conform`
+    #          (the `gate-leg conformance` leg) grades the population both ways and every field, so
+    #          no comparison of two spellings is left here (TOOL-dWitnessedBar-11 S7). The read stays
+    #          because 7h2 and 7j4 below read `manifest`, `manifest_subject` and `manifest_chunk`.
     legs_path = resolve_tool_path(root, "gate-legs.json")
     if legs_path.is_file():
         _legs_json = json.loads(legs_path.read_text(encoding="utf-8"))
@@ -2643,154 +2842,24 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
         # legs — both run-gates canaries among them, which the runner itself calls the bar's own
         # liveness assertion — held off every bar while this file reported them running.
         manifest_chunk = {leg.get("name"): leg.get("chunk") for leg in _legs_json}
-        manifest_doc_reads = {leg.get("name"): leg.get("doc_reads") for leg in _legs_json}
-        manifest_impure = {leg.get("name"): leg.get("impure") for leg in _legs_json}
-        manifest_reads = {leg.get("name"): leg.get("reads") for leg in _legs_json}
-        manifest_ceiling = {leg.get("name"): leg.get("ceiling") for leg in _legs_json}
-        claimed_legs: dict[str, str] = {}
-        for eid, (d, _dpath) in descs.items():
-            for leg in d.get("gate_leg", []):
-                nm = leg.get("name")
-                if not nm:
-                    r.fail(f"entry '{eid}' declares a gate leg with no name")
-                    continue
-                if nm in claimed_legs:
-                    r.fail(f"leg '{nm}' is claimed by both '{claimed_legs[nm]}' and '{eid}'")
-                claimed_legs[nm] = eid
-                if nm not in manifest:
-                    r.fail(f"entry '{eid}' declares gate leg '{nm}', which is in no leg of "
-                           f"<prefix>/gate-legs.json — a descriptor and the manifest are two spellings "
-                           f"of one fact and this is the direction that deploys a leg a target's "
-                           f"runner will never match")
-                else:
-                    # AND THEY MUST AGREE ABOUT SUBJECT. The name check above proves the leg exists
-                    # in both; it says nothing about whether they agree on which side of the bar it
-                    # sits. A descriptor saying `kit` against a manifest saying `repo` deploys a leg
-                    # that is held in the target and run here, or the reverse — two spellings of one
-                    # fact, drifting exactly where nobody is reading. TOOL-dUnstalledConvoy-26.
-                    d_sub = leg.get("subject")
-                    m_sub = manifest_subject.get(nm)
-                    if d_sub is None:
-                        r.fail(f"entry '{eid}' declares gate leg '{nm}' with no `subject` — a leg "
-                               f"that does not say whose subject it is cannot be held or run "
-                               f"deliberately, and defaulting it here would hide the omission. "
-                               f"The criterion is stated once, at the `subject` field declaration "
-                               f"in <prefix>/run-gates/run-gates.sh: ask what a FAILURE of this leg "
-                               f"MEANS, not what it tests")
-                    elif d_sub not in ("kit", "repo"):
-                        r.fail(f"entry '{eid}' declares gate leg '{nm}' with subject '{d_sub}', "
-                               f"which is outside the closed set kit|repo — an unrecognised value "
-                               f"would be defaulted by every reader to whichever side it assumed")
-                    elif m_sub is None:
-                        # THE ONE CASE THE FIRST DRAFT EXEMPTED, and it is the case that drifts
-                        # SILENTLY and then permanently. Guarding the comparison on
-                        # `m_sub is not None` meant a manifest row with no key never disagreed with
-                        # anything — while the runner defaults it to `repo` and the emitter ships
-                        # the DESCRIPTOR's value to every adopter. Reproduced end to end: gov runs
-                        # the leg on every bar and every adopter holds it forever, with this check
-                        # green. Worse, -29's ratchet reds once and its own remediation
-                        # (`selfcheck --write`) then pins the DERIVED default and the disagreement
-                        # is green for good. The sibling exempt-leg path already refused exactly
-                        # this; the two paths agree now.
-                        r.fail(f"entry '{eid}' declares gate leg '{nm}' as subject '{d_sub}' and "
-                               f"<prefix>/gate-legs.json declares none — every reader defaults a "
-                               f"missing key to 'repo', so an omission here is a silent "
-                               f"disagreement that the subject pin will then make permanent")
-                    elif d_sub != m_sub:
-                        r.fail(f"entry '{eid}' declares gate leg '{nm}' as subject '{d_sub}' while "
-                               f"<prefix>/gate-legs.json says '{m_sub}' — the descriptor and the "
-                               f"manifest disagree about whether this leg runs by default")
-                    # AND ABOUT DOC READS (TOOL-dThriftyLanding-4), presence included: a descriptor
-                    # that declares none ships a leg that runs on every adopter's doc push while gov
-                    # skips it, and the reverse ships a skip gov never exercised. Both sides are
-                    # resolved through gov's own ctx, so `{memory_root}/builds/` equals `memory/builds/`.
-                    _dctx = canonical_ctx(eid)
-                    d_dr = leg.get("doc_reads")
-                    m_dr = manifest_doc_reads.get(nm)
-                    _d = None if d_dr is None else [resolve_tokens(str(x), _dctx)[0] for x in d_dr]
-                    _m = None if m_dr is None else [resolve_tokens(str(x), _dctx)[0] for x in m_dr]
-                    if _d != _m:
-                        r.fail(f"entry '{eid}' declares gate leg '{nm}' with doc_reads {_d!r} while "
-                               f"<prefix>/gate-legs.json says {_m!r} — the descriptor and the "
-                               f"manifest disagree about which doc paths this leg reads, so a doc-only "
-                               f"push skips it in one tree and runs it in the other")
-                    # AND ABOUT IMPURITY (TOOL-aRoutedQuill-12 S5), presence included: the row builder
-                    # copies a descriptor's `impure` into a target, so a manifest row carrying it that
-                    # its kit leg lacks ships a leg whose verdict a target's runner may cache on a tree.
-                    if leg.get("impure") != manifest_impure.get(nm):
-                        r.fail(f"entry '{eid}' declares gate leg '{nm}' with impure "
-                               f"{leg.get('impure')!r} while <prefix>/gate-legs.json says "
-                               f"{manifest_impure.get(nm)!r} — the descriptor and the manifest "
-                               f"disagree about whether a verdict cached on a tree may be reused")
-                    # AND ABOUT THE READ CLASSES, where the descriptor declares them, as with ceiling
-                    # (TOOL-aSparedSpawn-13 S1): the classes decide what enters a leg's reuse key, so a
-                    # descriptor and a manifest that disagree key one leg two ways. A descriptor that
-                    # declares none is not compared: the manifest may declare classes the emitter
-                    # never carries, since an adopter row takes the legacy `impure` below instead.
-                    if "reads" in leg and leg.get("reads") != manifest_reads.get(nm):
-                        r.fail(f"entry '{eid}' declares gate leg '{nm}' with reads "
-                               f"{leg.get('reads')!r} while <prefix>/gate-legs.json says "
-                               f"{manifest_reads.get(nm)!r} — the descriptor and the manifest "
-                               f"disagree about what this leg reads beyond its inputs")
-                    # AND ABOUT CEILING, where the descriptor declares one (DEPL-aBenchedProbe-2 S5):
-                    # the emitter carries the descriptor's value verbatim into adopters, so it must
-                    # be a positive int (a bool is an int to Python, and not a bound) equal to the
-                    # one gov's own bar runs under. A descriptor declaring none is not compared;
-                    # that is TOOL-aBoundedCeiling-13's remainder, not this clause.
-                    if "ceiling" in leg:
-                        d_ce, m_ce = leg.get("ceiling"), manifest_ceiling.get(nm)
-                        if (isinstance(d_ce, bool) or not isinstance(d_ce, int) or d_ce <= 0
-                                or d_ce != m_ce):
-                            r.fail(f"entry '{eid}' declares gate leg '{nm}' with ceiling {d_ce!r} "
-                                   f"while <prefix>/gate-legs.json says {m_ce!r} — a descriptor "
-                                   f"ceiling must be a positive integer equal to the manifest's, "
-                                   f"because the deployer writes it into every adopter's runner")
-                # AC1b: a name that travels. A digit inside a parenthetical is a COUNT, and a count
-                # in a leg name goes stale exactly where nobody is reading — in somebody else's repo.
-                if re.search(r"\([^)]*\d[^)]*\)", nm):
-                    r.fail(f"entry '{eid}' declares leg name '{nm}', which carries a digit-bearing "
-                           f"parenthetical; the emitter writes this name into a target, where a "
-                           f"count nobody maintains is worse than no name at all")
 
-        exempt_legs: dict[str, str] = {}
-        for x in reg.get("exempt_leg", []):
-            nm, why = x.get("name"), str(x.get("why", "")).strip()
-            if not nm:
-                r.fail(f"an exempt_leg row carries no name: {x!r}")
+        # ---- 7h: THE LEG'S PURPOSE PRESENCE (TOOL-dWitnessedBar-19 S5) and its `purposes:` note, read
+        #          from the MANIFEST, so an [[exempt_leg]] leg is graded as a claimed one is. The shape
+        #          and the uniqueness of a purpose are `leg_factory.py --conform`'s `purpose` arm
+        #          (TOOL-dWitnessedBar-11 §8 F8); presence and this note stay here until
+        #          TOOL-dWitnessedBar-51 S8 moves presence to `--conform`. PRESENCE admits no exception:
+        #          the review that derived every purpose left no leg underived, so no pending population
+        #          exists (TOOL-dWitnessedBar-19 S6), and a row with no purpose is a new leg that owes one.
+        _purposes = 0
+        for leg in _legs_json:
+            if "purpose" not in leg:
+                r.fail(f"gate leg '{leg.get('name')}' carries no `purpose` in <prefix>/gate-legs.json — "
+                       f"the purpose presence arm: a leg must say what it is for")
                 continue
-            if not why:
-                r.fail(f"exempt_leg '{nm}' carries an empty reason — an exemption without one is an "
-                       f"omission wearing a label")
-            if nm not in manifest:
-                r.fail(f"exempt_leg '{nm}' names a leg that is no longer in the manifest — a stale "
-                       f"exemption silently widens the surface it was written to narrow")
-            if nm in claimed_legs:
-                r.fail(f"leg '{nm}' is exempted AND claimed by entry '{claimed_legs[nm]}' — an "
-                       f"exemption and a claim for one fact is the two-spellings class arriving "
-                       f"through the escape hatch built to prevent it")
-            # AND ITS SUBJECT IS READ HERE, because this is the only path that reaches it.
-            # An exempted leg is claimed by no descriptor, so every subject arm above — presence,
-            # closed set, descriptor-vs-manifest agreement — quantifies over a population these
-            # rows are not in. Without this the check silently covers less than its name claims,
-            # which is the exact wording TOOL-dUnstalledConvoy-26 S8 used and the exact item its
-            # build left unfinished. Read from the MANIFEST, since that is where an exempt leg's
-            # subject is written and where the runner reads it from.
-            _x_sub = manifest_subject.get(nm)
-            if _x_sub is None:
-                r.fail(f"exempt_leg '{nm}' is a leg in <prefix>/gate-legs.json that declares no "
-                       f"`subject` — an exempted leg is reachable by no descriptor, so this is the "
-                       f"only check that can see it, and a defaulted subject is a side of the bar "
-                       f"nobody chose")
-            elif _x_sub not in ("kit", "repo"):
-                r.fail(f"exempt_leg '{nm}' declares subject '{_x_sub}', outside the closed set "
-                       f"kit|repo — an unrecognised value is defaulted by every reader to whichever "
-                       f"side it assumed")
-            exempt_legs[nm] = why
-        for nm in sorted(manifest - set(claimed_legs) - set(exempt_legs)):
-            r.fail(f"gate leg '{nm}' is claimed by no descriptor and carried by no [[exempt_leg]] — "
-                   f"a new leg must red until a declaration says whether an adopter receives it")
-        r.note(f"legs: {len(manifest)} in the manifest · {len(claimed_legs)} claimed · "
-               f"{len(exempt_legs)} exempt")
+            _purposes += 1
+        # `pending` is the exception list's size, which is empty while no pending population exists.
+        _purpose_pending: set[str] = set()
+        r.note(f"purposes: {_purposes} declared · {len(_purpose_pending)} pending")
 
         # ---- 7h2: THE SUBJECT RATCHET. TOOL-dUnstalledConvoy-29.
         #
@@ -2801,8 +2870,9 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
         # subject cannot move without the move appearing in a diff somebody reviews. A green row here
         # is evidence that nobody flipped a value quietly, never that the value is correct.
         #
-        # PINNED OVER THE MANIFEST, not over the descriptors. 7h above already asserts the two agree
-        # in both directions, so pinning the manifest pins every descriptor leg transitively AND
+        # PINNED OVER THE MANIFEST, not over the descriptors. The leg factory's gate renders the
+        # manifest from every declaration and reds a stale one (`leg_factory.py --conform`), so pinning
+        # the manifest pins every descriptor leg transitively AND
         # covers the [[exempt_leg]] rows, which no descriptor claims and a descriptor-derived pin
         # would therefore leave free to move. The spec asked for the descriptors; this is the amended
         # answer and -29 rev-2 records why.
@@ -2867,7 +2937,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
                        f"whose side of the bar nobody chose. Regenerate with "
                        f"`{regen}`")
             for nm in sorted(set(pinned) - set(live)):
-                r.fail(f"{pin_rel} pins '{nm}', which is in no leg of "
+                r.fail(f"{pin_rel} pins '{nm}', which names no leg of "
                        f"{legs_rel} — a stale pin row is a pin for nothing, and it hides "
                        f"the next leg that arrives under that name")
             for nm in sorted(set(live) & set(pinned)):
@@ -2921,9 +2991,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     # form (`: ${GATE_SELFTESTS:=1}`), which assigns exactly as hard as `=`. Re-run over the tracked
     # tree after widening: still one hit, still no invocation matched.
     # THE KEYS ARE `POLICY_KEYS`, compiled into one alternation (TOOL-dDerivedDocket-24 S14), so the
-    # inherited-red pair is caught in every spelling `GATE_SELFTESTS` is. Re-run over the tracked tree
-    # after widening: one policy file, `.githooks/gate-env.sh`, now assigning two of the three keys,
-    # and still no invocation matched. The first capture that matched names the key in the refusal.
+    # inherited-red age bound is caught in every spelling `GATE_SELFTESTS` is. Re-run over the tracked
+    # tree after widening: one policy file, `.githooks/gate-env.sh`, and still no invocation matched. The first capture that matched names the key in the refusal.
     policy_re = build_policy_re()
     # THE SHIPPED SET, resolved the way `apply` resolves it. `claims` covers only 13 of 58 file
     # rules in this tree, so deriving from that key alone would have quantified over a third of the
@@ -3331,8 +3400,9 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     #          right; a self-test whose file name matches none of the globs or that runs indirectly,
     #          e.g. through `sh -c`; that an exempt leg is cheap.
     #          TWO STAND-DOWNS (DEPL-aBenchedProbe-3). An absent manifest is a note, not a refusal,
-    #          because 7h grades no leg at all without one. The zero-graded and zero-shaped liveness
-    #          reds bind only while the manifest holds at least one row in chunk `selftests`; with
+    #          because the leg factory's gate has rendered no leg here without one. The zero-graded and
+    #          zero-shaped liveness reds bind only while the manifest holds at least one row in chunk
+    #          `selftests`; with
     #          none, a zero is TRUE rather than a broken predicate (7c2's rule), and the note says the
     #          reds stood down. On gov's tree, 7h2's chunk pins red every `selftests` chunk that
     #          vanishes from the manifest, so the case this gives up is covered there.
@@ -3622,6 +3692,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     r.note(f"adopter names: {len(_anames)} from {len(_adopters)} adopters.toml row(s) over "
            f"{len(_shipped)} shipped file(s) · {sum(_measured.values())} site(s)")
     check_source_rows(root, descs, r)
+    check_generated_attributes(root, descs, r)
 
     # ---- 11: TOOL-dSafePassage-6. EVERY FORWARDER IS ITS RENDER, AND NONE CLOSES BEFORE ITS WINDOW.
     #          `shims.py`'s parity over `shims.toml` (each open row's forwarder equals its render,
@@ -4082,13 +4153,152 @@ ADOPTER_BAR_PATHS = ('gr["file"]', 'receipt_path', '"install.sums"')
 write_atomic = upgrade_steps.write_atomic
 
 
-def write_install_receipt(target: pathlib.Path, receipt_path: pathlib.Path, doc: dict) -> None:
+def derive_kit_attestations(root: pathlib.Path, to_commit: str) -> list[dict]:
+    """TOOL-dQuietDisk-14 S1 to S4. Which kits gov's own green held runs proved, by content.
+
+    One `{"kit", "digest", "gov_commit", "sources", "legs"}` per entry whose every `subject = "kit"`
+    `[[gate_leg]]` holds a held-tier record, `<git common dir>/gate-selftest-last/<name key>`, the
+    file `run-gates.sh` writes after a first-attempt green on a clean, unmoved tree. The record's
+    `row` must equal the runner's row hash of the leg's current manifest row, and every attested
+    `(source, gov_oid)` pair, the entry's `EPOCH_ROLES` survivors and those of every entry it
+    requires transitively, must name the same blob at the record's `sha` as at `to_commit`. The
+    digest is the SHA-256 of the sorted `<source>TAB<gov_oid>LF` lines; `sources` is that list.
+
+    The record's `sha` is read for blob identity only, never as a verdict. The survivors come from
+    the working tree's descriptors, as `cmd_shipped` resolves them, so a `to_commit` other than
+    HEAD answers `[]`. A failure at any step costs that entry its attestation, never the caller's
+    write, and every blob is asked through one `git cat-file --batch-check`.
+    """
+    root = pathlib.Path(root)
+    try:
+        if git(root, "rev-parse", "HEAD").strip() != to_commit:
+            return []
+        descs = read_shipped_descriptors(root)
+        manifest = json.loads(resolve_tool_path(root, "gate-legs.json").read_text(encoding="utf-8"))
+        common = pathlib.Path(git(root, "rev-parse", "--git-common-dir").strip())
+    except (Refusal, OSError, ValueError):
+        return []
+    rows = {str(m.get("name")): m for m in manifest if isinstance(m, dict)} \
+        if isinstance(manifest, list) else {}
+    held = (common if common.is_absolute() else root / common) / "gate-selftest-last"
+    # THE RUNNER'S ROW HASH, its declarative keys read from their one home beside the runner, loaded
+    # by path as `regen.py` is. Where that file will not load, the whole row is hashed, the runner's
+    # own fallback, so a record earned under the tuple reads stale rather than attesting.
+    keys: tuple = ()
+    rg_home = (descs.get("run-gates", ({}, ""))[0].get("home") or "").rstrip("/")
+    if rg_home and (root / rg_home / "held_halves.py").is_file():
+        saved = list(sys.path)
+        try:
+            spec = importlib.util.spec_from_file_location(
+                "gov_held_halves", str(root / rg_home / "held_halves.py"))
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            keys = tuple(mod.DECLARATIVE_LEG_KEYS)
+        except Exception:
+            keys = ()
+        finally:
+            sys.path[:] = saved
+    legs = {eid: [g for g in (d.get("gate_leg") or []) if isinstance(g, dict) and g.get("subject") == "kit"]
+            for eid, (d, _p) in descs.items()}
+    legs = {eid: gs for eid, gs in legs.items() if gs}
+    # The `requires` closure at `to_commit`, through the one vintage reader; `None` is unknown.
+    requires: dict[str, list[str] | None] = {}
+    frontier = sorted(legs)
+    while frontier:
+        try:
+            at, unknown = read_requires_at(root, to_commit, frontier)
+        except Refusal:
+            at, unknown = {}, {e: "" for e in frontier}
+        for e in frontier:
+            requires[e] = None if e in unknown or e not in at else [str(x) for x in at[e][0]["requires"]]
+        frontier = sorted({x for e in frontier for x in (requires[e] or []) if x not in requires})
+    survivors: dict[str, set[str] | None] = {}
+    candidates: dict[str, tuple[set[str], list[dict]]] = {}
+    for eid in sorted(legs):
+        members, todo = {eid}, [eid]
+        while todo:
+            nxt = requires.get(todo.pop())
+            if nxt is None:
+                members = set()
+                break
+            todo += [x for x in nxt if x not in members]
+            members |= set(nxt)
+        srcs: set[str] = set()
+        for m in sorted(members):
+            if m not in survivors:
+                try:
+                    survivors[m] = {row["src"] for row in resolve_entry(
+                        root, descs[m][0], canonical_ctx(m))["survivors"]
+                        if row.get("src") and row["role"] in EPOCH_ROLES} if m in descs else None
+                except Refusal:
+                    survivors[m] = None
+            if survivors[m] is None:
+                srcs = set()
+                break
+            srcs |= survivors[m]
+        evidence: list[dict] = []
+        for g in legs[eid] if srcs else []:
+            name = str(g.get("name"))
+            try:
+                lines = (held / hashlib.sha1(name.encode()).hexdigest()[:16]).read_text(
+                    encoding="utf-8").splitlines()
+            except OSError:
+                break
+            rec = dict(ln.rstrip("\r").split("\t", 1) for ln in lines if "\t" in ln)
+            row = rows.get(name)
+            if row is None or not rec.get("sha") or rec.get("row") != hashlib.sha1(json.dumps(
+                    {k: v for k, v in row.items() if k not in keys}, sort_keys=True).encode()).hexdigest():
+                break
+            evidence.append({"name": name, "sha": rec["sha"], "row": rec["row"]})
+        else:
+            if srcs and evidence:
+                candidates[eid] = (srcs, evidence)
+    asks = sorted({f"{c}:{s}" for srcs, ev in candidates.values()
+                   for c in {to_commit, *(e["sha"] for e in ev)} for s in srcs if "\n" not in s})
+    if not asks:
+        return []
+    out = subprocess.run(["git", "-C", str(root), "cat-file", "--batch-check"], capture_output=True,
+                         input="".join(f"{a}\n" for a in asks).encode("utf-8"), check=False)
+    answers = out.stdout.decode("utf-8", "replace").splitlines() if out.returncode == 0 else []
+    oids = {a: ans.split()[0] for a, ans in zip(asks, answers)
+            if len(ans.split()) == 3 and ans.split()[1] == "blob"}
+    attestations: list[dict] = []
+    for eid, (srcs, ev) in sorted(candidates.items()):
+        pairs = sorted((s, oids.get(f"{to_commit}:{s}")) for s in srcs)
+        if any(o is None for _s, o in pairs) or any(
+                oids.get(f"{e['sha']}:{s}") != o for e in ev for s, o in pairs):
+            continue
+        attestations.append({
+            "kit": eid,
+            "digest": hashlib.sha256("".join(f"{s}\t{o}\n" for s, o in pairs).encode("utf-8")).hexdigest(),
+            "gov_commit": to_commit, "sources": [[s, o] for s, o in pairs], "legs": ev})
+    return attestations
+
+
+def write_install_receipt(target: pathlib.Path, receipt_path: pathlib.Path, doc: dict,
+                          attest: tuple[pathlib.Path, str] | None = None) -> list[dict] | None:
     """Write `.governance/install.sums` from every `doc["files"]` row carrying `sha256`, then the
     receipt `doc` at `receipt_path`, each through `write_atomic` and in that order
-    (TOOL-dRedressedBar-19 S40). The one writer of the pair (TOOL-dSafePassage-62 S2)."""
+    (TOOL-dRedressedBar-19 S40). The one writer of the pair (TOOL-dSafePassage-62 S2).
+
+    TOOL-dQuietDisk-14 S5. With `attest=(root, to_commit)` the top-level `attestations` key is set
+    from `derive_kit_attestations` before the write, replacing any the document held, and the list
+    is returned for the caller's count line. A key new to the document goes before `steps`, which
+    stays the receipt's last key. Without it the document is written as given and None returned;
+    `install.sums` is derived from `files` alone either way."""
+    att = None
+    if attest is not None:
+        att = derive_kit_attestations(*attest)
+        if "attestations" not in doc and "steps" in doc:
+            steps = doc.pop("steps")
+            doc["attestations"] = att
+            doc["steps"] = steps
+        else:
+            doc["attestations"] = att
     write_atomic(target / ".governance" / "install.sums",
                  "".join(f"{f['sha256']}  {f['path']}\n" for f in doc["files"] if "sha256" in f))
     write_atomic(receipt_path, json.dumps(doc, indent=2) + "\n")
+    return att
 
 
 def derive_receipt_schema(prior) -> dict:
@@ -4295,6 +4505,11 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
                 # deployer breaking a target's gate while installing something else.
                 # The floor is read from the TARGET's installed runner, not assumed.
                 row = {"name": nm, "argv": argv}
+                # THE TAG TRAVELS verbatim beside the name, and only into a runner whose canary's
+                # `LEG_KEYS` admits it, at LEG_KEY_FLOORS' row for it (TOOL-dWitnessedBar-12 S5).
+                if leg.get("tag") is not None and check_target_reads_subject(
+                        target, deploy, descs, floor=LEG_KEY_FLOORS["tag"]):
+                    row["tag"] = leg["tag"]
                 if check_target_reads_subject(target, deploy, descs):
                     row["subject"] = leg.get("subject") or "repo"
                     # IMPURE TRAVELS under the same reader check (TOOL-aRoutedQuill-12 S5): the
@@ -4320,10 +4535,32 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
                 elif _dr_why:
                     print(f"govkit {verb} — gate leg '{nm}': doc_reads omitted ({_dr_why}), so it "
                           f"runs on every doc-only push")
+                # THE PURPOSE TRAVELS verbatim, and only into a runner whose canary's `LEG_KEYS`
+                # admits it, at LEG_KEY_FLOORS' row for it (TOOL-dWitnessedBar-19 S8).
+                if leg.get("purpose") is not None and check_target_reads_subject(
+                        target, deploy, descs, floor=LEG_KEY_FLOORS["purpose"]):
+                    row["purpose"] = leg["purpose"]
+                # THE COMMIT-TIME ARGV TRAVELS, each element resolved as `argv`'s is, and only into a
+                # runner whose `LEG_KEYS` admits it, at LEG_KEY_FLOORS' row (TOOL-dWitnessedBar-10 S1).
+                # An element left unresolved is a named problem and the key is not written, so the hook
+                # never runs a literal token at every commit; the row's bar half still lands.
+                if leg.get("precommit") is not None and check_target_reads_subject(
+                        target, deploy, descs, floor=LEG_KEY_FLOORS["precommit"]):
+                    _pc, _pc_miss = [], []
+                    for a in leg["precommit"]:
+                        s, m = resolve_tokens(a, ctx)
+                        _pc.append(s)
+                        _pc_miss += m
+                    if _pc_miss:
+                        r.fail(f"leg '{nm}' precommit still carries {_pc_miss[0]} after rendering — a "
+                               f"commit-time argv wired to an unresolved token fails every commit")
+                    else:
+                        row["precommit"] = _pc
                 # THE CEILING TRAVELS where the descriptor declares one and the target's runner is
                 # at CEILING_FLOOR_RUN_GATES or later, carried verbatim: the descriptor is
-                # gov-authored and selfcheck 7h grades its shape. No fallback to gov's manifest,
-                # which would bound every leg rather than the declaring ones. DEPL-aBenchedProbe-2.
+                # gov-authored and the leg factory's gate (`--conform`, its `ceiling` arm) grades its
+                # shape. No fallback to gov's manifest, which would bound every leg rather than the
+                # declaring ones. DEPL-aBenchedProbe-2.
                 _ce = leg.get("ceiling") if check_target_reads_subject(
                     target, deploy, descs, floor=CEILING_FLOOR_RUN_GATES) else None
                 if _ce is not None:
@@ -4379,6 +4616,12 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
                     existing[by_name[nm]] = row
                 else:
                     existing.append(row)
+                # THE STAGE CLAIM TRAVELS like the ceiling, verbatim with no fallback and silent
+                # below STAGE_FLOOR_RUN_GATES, and is set on the placed row after the keep rule,
+                # which can append `ceiling`, so it stays the row's last key. TOOL-dDeclaredLoop-46.
+                if leg.get("stage") is not None and check_target_reads_subject(
+                        target, deploy, descs, floor=STAGE_FLOOR_RUN_GATES):
+                    row["stage"] = leg["stage"]
                 # THE RECEIPT CARRIES SUBJECT TOO, and not only so the caller's summary can count
                 # it. The receipt is what a later run reads to decide what this deployer owns; a
                 # field that reaches the target's manifest but not the receipt is a field no drift
@@ -4404,6 +4647,28 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
                 if dropped and not guards:
                     print(f"govkit {verb} — gate leg '{nm}': UNGUARDED "
                           f"({len(dropped)} guard(s) dropped: {dropped[0][1]})")
+        # A RETIRED KIT'S LEG LEAVES WITH THE KIT (TOOL-dHomeGraded-1 S5). The carry below keeps every
+        # prior row whose kit is outside this run's scope, and a retired kit is outside every scope,
+        # so its row stayed in the runner after its files were withdrawn and ran a deleted script:
+        # agent-instructions' wiring leg exited 127 on every adopter that took its retirement. A row
+        # is ORPHANED when its kit is in no descriptor gov reads AND no descriptor declares a leg of
+        # its name, so a renamed kit whose successor carries the leg keeps it through the claim path
+        # above. An orphan whose runner row still holds the recorded argv is gov's and is removed;
+        # one the target changed is left in the runner as theirs. Either way the receipt stops
+        # claiming it, since gov no longer ships anything that could stand behind it.
+        _declared = {leg.get("name") for _d, _p in descs.values() for leg in _d.get("gate_leg", [])}
+        _orphaned = {e.get("name") for e in prior
+                     if e.get("kit") and e.get("kit") not in descs and e.get("name") not in _declared}
+        for _e in (e for e in prior if e.get("name") in _orphaned):
+            _at = next((i for i, row in enumerate(existing) if row.get("name") == _e.get("name")), None)
+            if _at is not None and existing[_at].get("argv") == _e.get("argv"):
+                del existing[_at]
+                print(f"  dropped   leg '{_e.get('name')}' — kit {_e.get('kit')} is in no descriptor "
+                      f"gov reads and no descriptor declares the leg")
+            elif _at is not None:
+                print(f"  released  leg '{_e.get('name')}' — kit {_e.get('kit')} is in no descriptor, "
+                      f"and the runner's row differs from the one recorded, so it stays as the "
+                      f"target's own")
         if len(r.problems) == _legs_problems_before:
             rf.parent.mkdir(parents=True, exist_ok=True)
             # S6, AND SINCE DEPL-cMendedVintage-21 IT IS ONE HELPER RATHER THAN THIS SITE'S OWN
@@ -4427,7 +4692,8 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
             # carried too, which is the safe direction: this run cannot prove it owns one.
             if carry_out_of_scope:
                 _scope = set(selection)
-                emitted = [e for e in prior if e.get("kit") not in _scope] + emitted
+                emitted = [e for e in prior if e.get("kit") not in _scope
+                           and e.get("name") not in _orphaned] + emitted
         else:
             # WITHHELD IS SAID OUT LOUD. Silence here is what let a target end up with no manifest
             # and a receipt claiming N emitted legs it never wrote.
@@ -4894,6 +5160,13 @@ def decline_findings(root: pathlib.Path, target: pathlib.Path, deploy: dict,
         out[(kit, dest)] = state
     return out
 
+def derive_seed_writes(rows: list[dict]) -> list[dict]:
+    """The seed rows of a `planned_writes` list a plan previews as `write` or `KEEP`: kind `write`, role `seed`,
+    no token missing. The one predicate `cmd_plan` and the self-test's `derive_seed_expected` read
+    (TOOL-dBoundRoles-58 S31)."""
+    return [x for x in rows if x["kind"] == "write" and x["role"] == "seed" and not x["missing"]]
+
+
 def cmd_plan(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str],
              coverage: bool = False, emit_declines: bool = False,
              run_discharge: bool = False) -> int:
@@ -4915,6 +5188,7 @@ def cmd_plan(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str
           "path · BLOCK = apply refuses the install over it · FORK = gov's copy is a derivative of "
           "the target's, reported and never written · UNRES. = unresolved token, not a path")
     n_keep = 0
+    seeds = {id(x) for x in derive_seed_writes(rows)}
     for row in rows:
         # A destination still carrying a brace is NOT a path, and printing it under `write` would
         # promise a write this tool cannot perform — the row is marked UNRESOLVED so the plan never
@@ -4922,8 +5196,7 @@ def cmd_plan(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str
         mark = "UNRES." if row["missing"] else KIND_MARKS.get(row["kind"], "?????")
         # DEPL-aRepatriatedFork-17 S6. `apply` leaves a seed that already exists in place, so the
         # plan says KEEP there rather than promising a write `apply` will not make.
-        if (not row["missing"] and row["kind"] == "write" and row["role"] == "seed"
-                and os.path.lexists(target / row["dest"])):
+        if id(row) in seeds and os.path.lexists(target / row["dest"]):
             mark = "KEEP  "
             n_keep += 1
         print(f"  {mark} [{row['role']:<13}] {row['dest']}   <- {row['kit']}")
@@ -5100,13 +5373,15 @@ def read_conf_key_gaps(target: pathlib.Path, desc: dict,
 def run_probe_in_empty_dir(argv: list[str]) -> int | None:
     """Run one ALREADY-RESOLVED probe argv in a fresh empty directory; its exit, or None when it
     could not launch or ran past 120 s. Selfcheck 6b's only spawn (DEPL-aHalvedInstall-2), kept apart
-    so the site that runs gov's own probes never reaches a target's tokens."""
+    so the site that runs gov's own probes never reaches a target's tokens. `resolve_shell_argv` RAISES
+    `Refusal` where a `bash` head finds no bash that runs; that is a probe that could not launch, so it
+    is caught here and read as None, never let escape selfcheck (TOOL-dWitnessedBar-51 S25)."""
     with tempfile.TemporaryDirectory(prefix="govkit-6b-") as empty:
         try:
             return subprocess.run(resolve_shell_argv(argv), cwd=empty, capture_output=True,
                                   text=True, encoding="utf-8", errors="replace",
                                   timeout=120).returncode
-        except (OSError, subprocess.TimeoutExpired):
+        except (OSError, subprocess.TimeoutExpired, Refusal):
             return None
 
 
@@ -5749,7 +6024,12 @@ def lf_pin_block(pins: list[tuple[str, str, str]]) -> tuple[str, str, str]:
 
 
 def eol_population(target: pathlib.Path) -> dict[str, str]:
-    """Ask GIT which tracked paths resolve to which `eol` value. Never a pattern match.
+    """Which tracked paths resolve to which `eol` value, by git's own answer."""
+    return read_attr_population(target, "eol")
+
+
+def read_attr_population(target: pathlib.Path, attr: str) -> dict[str, str]:
+    """Ask GIT which tracked paths resolve to which value of `attr`. Never a pattern match.
 
     An attributes PATTERN and a git PATHSPEC are different languages, and feeding one string to both
     is wrong in BOTH directions on the exact patterns this seeds: `memory/**/*.md` as an attribute
@@ -5762,7 +6042,7 @@ def eol_population(target: pathlib.Path) -> dict[str, str]:
     files = [f for f in files if f]
     if not files:
         return {}
-    out = subprocess.run(["git", "-C", str(target), "check-attr", "--stdin", "-z", "eol"],
+    out = subprocess.run(["git", "-C", str(target), "check-attr", "--stdin", "-z", attr],
                          input="\0".join(files), capture_output=True, text=True, encoding="utf-8")
     fields, res = out.stdout.split("\0"), {}
     for i in range(0, len(fields) - 2, 3):
@@ -5904,6 +6184,18 @@ DOC_READS_FLOOR_RUN_GATES = (1, 25)
 # while the runner still read 1.1, and 836e4e27b is the first commit at 1.2, so 1.1 is ambiguous and
 # 1.2 is the first version that cannot red a target's canary on the key. DEPL-aBenchedProbe-2.
 CEILING_FLOOR_RUN_GATES = (1, 2)
+# The run-gates version that first admits `stage`. TOOL-dDeclaredLoop-4 put the key in the canary's
+# key set with no version move, and origin/main had already shipped 1.48 without it, so the first
+# runner certainly carrying the admission is one above both. TOOL-dDeclaredLoop-46.
+STAGE_FLOOR_RUN_GATES = (1, 49)
+# ONE TABLE from a row key to the run-gates version whose canary admits it, read by the emitter the way
+# the four constants above are, through `check_target_reads_subject`'s `floor`. A later key is a row
+# here, never a fifth constant. `tag`: 1.51, where `LEG_KEYS` gained it (TOOL-dWitnessedBar-12 S5).
+# `purpose`: 1.52, where `LEG_KEYS` gained it (TOOL-dWitnessedBar-19 S1).
+# `precommit`: 1.53, where `LEG_KEYS` gained it and `--precommit` reads it (TOOL-dWitnessedBar-10 S1).
+# `level`: 1.54, where `LEG_KEYS` gained it (TOOL-dWitnessedBar-9 S1). No descriptor row carries it, so
+# the emitter writes none: a runner adapter's rows reach a manifest through the leg factory alone.
+LEG_KEY_FLOORS = {"tag": (1, 51), "purpose": (1, 52), "precommit": (1, 53), "level": (1, 54)}
 
 
 def derive_doc_reads(leg: dict, ctx: dict[str, str], have: set[str]) -> tuple[list[str] | None, str]:
@@ -6095,12 +6387,15 @@ def remove_wired_fragments(target: pathlib.Path, rows: list[dict], frags: list[s
     return unwired
 
 
-def read_gate_verdicts(target: pathlib.Path, gr: dict) -> dict[str, str]:
-    """Parse the target's runner output into leg name -> green|red|skipped.
+def read_gate_verdicts(target: pathlib.Path, gr: dict, reuse: bool = False) -> dict[str, str]:
+    """Parse the target's runner output into leg name -> one of the OBSERVED_STATES.
 
     Run WITHOUT the run-everything escape, deliberately. Running both reads with it doubles the
     target's whole bar AND makes the dead-probe check unreachable, because with every guard
     overridden no leg can report skipped — a liveness half the regime forbids is not one.
+
+    TOOL-dQuietDisk-18 S1: with `reuse` the runner also gets `GATE_REUSE=1`, so a leg whose input key
+    holds an `ok` in the target's reuse cache prints as `reused` rather than executing again.
     """
     cmd = gr.get("command") or []
     if not cmd:
@@ -6114,7 +6409,7 @@ def read_gate_verdicts(target: pathlib.Path, gr: dict) -> dict[str, str]:
     # leg line when a declared output is stale, and both reads then parsed an empty map, with which apply
     # could certify an install it never compared. Skipped, a stale output reads as its own leg's red.
     out = subprocess.run(resolve_shell_argv(list(cmd)), cwd=str(target), capture_output=True, text=True,
-                         env=dict(os.environ, GATE_REGEN_CHECK="0"))
+                         env=dict(os.environ, GATE_REGEN_CHECK="0", **({"GATE_REUSE": "1"} if reuse else {})))
     verdicts: dict[str, str] = {}
     for state, key in OBSERVED_STATES:
         for tmpl in (gr.get(key) or []):
@@ -6126,6 +6421,38 @@ def read_gate_verdicts(target: pathlib.Path, gr: dict) -> dict[str, str]:
                 if line.startswith(head) and len(line) > len(head):
                     verdicts.setdefault(line[len(head):].strip().split("  ")[0].strip(), state)
     return verdicts
+
+
+def derive_leg_state(state: str | None) -> str | None:
+    """TOOL-dQuietDisk-18 S3, S4: a leg the runner REUSED is a green one, and every other state is
+    itself. The reuse cache holds only `ok` entries, so a reused leg was proven green under the same
+    input key; every test of a before state, and the receipt's two maps, read through this."""
+    return "green" if state == "reused" else state
+
+
+def read_baseline_mode(target: pathlib.Path, gr: dict) -> str:
+    """TOOL-dQuietDisk-18 S5: `reuse` when the target's `install.baseline` answers `reuse` and its
+    `[gate_runner]` declares a non-empty `observed_reused`, else `run`, with one line naming why.
+
+    A failed read costs a saving and never a verdict, so unlike `read_retired_edits_mode` nothing
+    here refuses. The template is tested first: a runner whose reused legs cannot be parsed would
+    drop them from both maps, and a leg skipped after a green one would no longer be refused."""
+    if not gr.get("observed_reused"):
+        print("govkit apply — the baseline reads in the `run` mode: this target's [gate_runner] "
+              "declares no observed_reused, so a reused leg could not be parsed")
+        return "run"
+    try:
+        value, source, reason = read_policy_value("install.baseline", target)
+    except (LookupError, Refusal) as exc:
+        why = (str(exc).strip().splitlines() or [""])[0]
+        print(f"govkit apply — the baseline reads in the `run` mode: install.baseline could not be "
+              f"read: {why}")
+        return "run"
+    if value == "reuse":
+        return "reuse"
+    print(f"govkit apply — the baseline reads in the `run` mode: install.baseline = {value!r} "
+          f"({source}: {reason})")
+    return "run"
 
 
 def resolve_stand_down(hole: dict, selection: list[str], owned: frozenset | set = frozenset(),
@@ -7615,23 +7942,31 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # ---- came from are printed and recorded, and a CHANGE to either re-prompts.
     before_map: dict[str, str] = {}
     baseline = {"kind": gr.get("kind", "absent")}
+    # TOOL-dQuietDisk-18 S2: ONE mode, read once, for both reads, so the two maps stay comparable.
+    reuse = False
     if gr.get("kind") == "manifest":
         print(f"govkit apply — the baseline will RUN, from this target's own .governance/deploy.toml:"
               f"\n                 {' '.join(gr.get('command') or [])}")
+        reuse = read_baseline_mode(target, gr) == "reuse"
+        if reuse:
+            print("govkit apply — the baseline will RUN, reusing each leg the target's reuse cache "
+                  "holds green")
         step(STEP_BASELINE, "reading the target's own runner")
-        before_map = read_gate_verdicts(target, gr)
-        baseline["legs"] = before_map
+        before_map = read_gate_verdicts(target, gr, reuse=reuse)
+        # S4: the receipt's copy says `green` for a reused leg; `before_map` keeps the runner's word.
+        baseline["legs"] = {n: derive_leg_state(v) for n, v in before_map.items()}
         # A map with nothing green or red carries no information — every leg after the install
         # would land in the row that carries the exemptions. `held` joins `skipped` here by being
         # absent from the green/red test, which is what makes an all-held baseline refuse rather
-        # than sail through on an empty map. TOOL-dUnstalledConvoy-26.
-        if before_map and not any(v in ("green", "red") for v in before_map.values()):
+        # than sail through on an empty map. TOOL-dUnstalledConvoy-26. A REUSED leg is green
+        # (TOOL-dQuietDisk-18 S3), so an all-reused baseline is no dead probe.
+        if before_map and not any(derive_leg_state(v) in ("green", "red") for v in before_map.values()):
             raise Refusal(
                 "DEAD PROBE: the baseline read parsed legs but not one of them is green or red — a "
                 "map that is entirely skipped carries no information, and every leg after the "
                 "install would land in the row that carries the exemptions. Refusing rather than "
                 "rerouting the whole install into its most forgiving branch")
-        reds = [n for n, v in before_map.items() if v == "red"]
+        reds = [n for n, v in before_map.items() if derive_leg_state(v) == "red"]
         if reds and (deploy.get("policy") or {}).get("on_baseline_red") == "refuse":
             raise Refusal(f"on_baseline_red = refuse and these legs are already red before this "
                           f"install: {', '.join(sorted(reds))}")
@@ -7917,7 +8252,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # ---- agent-cap's hook, lexicon finding codebase-map, unattended finding memory-tree. Written only
     # ---- at RECEIPT, a first apply's adopters read no receipt and probed the two static homes alone,
     # ---- so a kit landed at a per-kit prefix was invisible to them. Measured: `[kit.agent-cap]
-    # ---- prefix = "scripts"` landed the hook at agent-cap's `{prefix}/hooks/agent-cap.js` with
+    # ---- prefix = "scripts"` landed the hook at agent-cap's `{prefix}/hooks/` hook file with
     # ---- `{prefix}` resolved to `scripts`, and settings-merge exited 2 for want of it on the
     # ---- first apply and wired it on the second. So the file is on
     # ---- disk before any adopter runs, from the lists RECEIPT writes: this run's selection and rows,
@@ -8321,9 +8656,11 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     after_map: dict[str, str] = {}
     if gr.get("kind") == "manifest":
         step(STEP_AFTER, "re-reading the target's runner")
-        after_map = read_gate_verdicts(target, gr)
+        after_map = read_gate_verdicts(target, gr, reuse=reuse)
         for nm in sorted(set(before_map) | set(after_map)):
-            b, a2 = before_map.get(nm), after_map.get(nm)
+            # TOOL-dQuietDisk-18 S3: a leg reused before is green before; the after side keeps the
+            # runner's own word, so a reuse after still prints the carried note below.
+            b, a2 = derive_leg_state(before_map.get(nm)), after_map.get(nm)
             if b == "green" and a2 == "red":
                 r.fail(f"leg '{nm}' was green before this install and is red after")
             elif b == "green" and a2 == "held":
@@ -8363,11 +8700,15 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # alone, a narrower apply dropped a carried kit's hole and machine orders while keeping its claim,
     # so `check` stopped reporting its machine destination and verifying its outbox files.
     _rcpt_doc.update({
-        "files": rows + _carried_rows, "orders": orders + _carried_orders, "after": after_map,
+        # TOOL-dQuietDisk-18 S4: `after` records a reused leg as `green`, so the receipt is the same
+        # bytes whichever legs the runner's sample drew, and the same a `run` apply writes.
+        "files": rows + _carried_rows, "orders": orders + _carried_orders,
+        "after": {n: derive_leg_state(v) for n, v in after_map.items()},
         "gate_runner": {"kind": gr.get("kind", "absent"), "file": gr.get("file"),
                         "emitted": emitted, "legs_withheld": _legs_withheld}})
     # TOOL-dRedressedBar-19 S40: the sidecar first, the receipt last, each through `write_atomic`.
-    write_install_receipt(target, receipt_path, _rcpt_doc)
+    _att = write_install_receipt(target, receipt_path, _rcpt_doc, attest=(root, commit))
+    print(f"govkit apply — attestations: {len(_att)} kit(s) attested at {commit[:8]}")
     if _carried_kits:
         print(f"govkit apply — receipt KEEPS {len(_carried_kits)} kit(s) this selection did not "
               f"name, with their {len(_carried_rows)} row(s) verbatim: {', '.join(_carried_kits)}")
@@ -9061,7 +9402,7 @@ def derive_rename_map(root: pathlib.Path, base_commit: str | None, to_commit: st
 def classify_row(root: pathlib.Path, target: pathlib.Path, row: dict, to_commit: str,
                  index: dict[str, tuple[str, str]],
                  needles: dict[str, str] | None = None,
-                 rename=None, *, gov_absent: bool = False) -> dict:
+                 rename=None, *, gov_absent: bool = False, batch=None) -> dict:
     """One receipt row's verdict, from three identities. TWO of them are git blob OIDs.
 
     `gov_absent` reads gov's side absent whatever gov holds at the row's `source`: a `seed` row whose kit
@@ -9100,8 +9441,8 @@ def classify_row(root: pathlib.Path, target: pathlib.Path, row: dict, to_commit:
     three are `None` on every other verdict.
     """
     src, base_commit = row.get("source"), row.get("commit")
-    theirs = None if gov_absent else (blob_at(root, to_commit, src) if src else None)
-    base = blob_at(root, base_commit, src) if (src and base_commit) else None
+    theirs = None if gov_absent else (blob_at(root, to_commit, src, batch=batch) if src else None)
+    base = blob_at(root, base_commit, src, batch=batch) if (src and base_commit) else None
     entry = index.get(row["path"])
     ours_oid = entry[1] if entry else None
     gov_oid = row.get("gov_oid")
@@ -9161,7 +9502,7 @@ def classify_row(root: pathlib.Path, target: pathlib.Path, row: dict, to_commit:
     # registry and no target descriptor, and giving it one would make it a second resolver.
     moved = rename(row) if (rename is not None and src
                             and t_state == "absent" and o_state != "absent") else None
-    theirs_new = blob_at(root, to_commit, moved[0]) if moved else None
+    theirs_new = blob_at(root, to_commit, moved[0], batch=batch) if moved else None
     if moved and theirs_new is None:
         moved = None          # git named the pair and gov's tree has no blob there: not actionable
     if moved and carry != "verbatim" and read_ours() is None:
@@ -9312,7 +9653,7 @@ def write_conflict_candidate(outbox: pathlib.Path, row: dict, base: bytes, ours:
 
 
 def measure_rendered_rows(root: pathlib.Path, target: pathlib.Path, rows: list[dict],
-                          to_commit: str, resolve_version) -> list[tuple[dict, str | None]]:
+                          to_commit: str, resolve_version, batch=None) -> list[tuple[dict, str | None]]:
     """Re-measure each `rendered` receipt row from the bytes its render left on disk, in place.
 
     DEPL-dRemeasuredRender-1 S1. `update` caps a rendered row at `re-rendered` and lets the kit's
@@ -9346,7 +9687,7 @@ def measure_rendered_rows(root: pathlib.Path, target: pathlib.Path, rows: list[d
             continue
         row["sha256"] = _sha(dp.read_bytes())
         row["oid"] = oid
-        tmpl = blob_at(root, to_commit, str(row["source"])) if row.get("source") else None
+        tmpl = blob_at(root, to_commit, str(row["source"]), batch=batch) if row.get("source") else None
         if tmpl is not None:
             row["gov_oid"] = blob_oid(tmpl)
             row["commit"] = to_commit
@@ -9522,18 +9863,22 @@ def cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: boo
                write_withdrawals: bool = False,
                kits: list[str] | None = None, accept_role_moves: bool = False,
                rollback: bool = False) -> int:
-    """The verb. Its BODY is `_cmd_update`; see `cmd_apply` for why the split exists."""
+    """The verb. Its BODY is `_cmd_update`; see `cmd_apply` for why the split exists. One gov blob
+    handle serves every receipt-row read the run makes, and the `finally` that releases the lock
+    stops its process (TOOL-dQuietDisk-16 S3)."""
+    batch = upgrade_steps.build_blob_batch(root)
     try:
         return _cmd_update(root, target, to_rev, write, write_withdrawals, kits, accept_role_moves,
-                           rollback)
+                           rollback, batch=batch)
     finally:
+        batch.remove_process()
         release_write_lock()
 
 
 def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bool,
                 write_withdrawals: bool = False,
                 kits: list[str] | None = None, accept_role_moves: bool = False,
-                rollback: bool = False) -> int:
+                rollback: bool = False, *, batch=None) -> int:
     """Move an installed target forward to a newer gov commit. READ-ONLY unless `--write`.
 
     The default is read-only because this verb's failure mode is silent data loss in a repository the
@@ -9643,7 +9988,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # refreshed to new bytes kept the version it landed at — reproduced by aTetheredConvoy F6.
     def _resolve_ver_at(_row: dict) -> str:
         _d = descs.get(_row.get("kit") or "")
-        return resolve_entry_version_at(root, _d[0], to_commit) if _d else _row.get("version", "")
+        return resolve_entry_version_at(root, _d[0], to_commit, batch=batch) if _d else _row.get("version", "")
 
     if base_commit:
         chk = subprocess.run(["git", "-C", str(root), "cat-file", "-e", f"{base_commit}^{{commit}}"],
@@ -9710,8 +10055,21 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # ---- this target cannot satisfy is named and left out, never pulled in after it.
     gained, _gained_why = ([], "") if kits else derive_default_gained(root, base_commit, to_commit,
                                                                       receipt, descs)
+    # TOOL-dDeclaredLoop-73 S3, S4: the `requires` graded are each kit's AT `to_commit`, the bytes this
+    # run installs, and a claimed kit whose requires that vintage cannot answer is refused, never read as
+    # none. TOOL-dDeclaredLoop-79 S19: the one read feeds the gained prune too, so it grades the vintage
+    # the refusal grades; a gained kit that vintage cannot answer is left out by name, never pulled in.
+    _req_at, _unknown_at = read_requires_at(root, to_commit, list(claimed) + list(gained), batch=batch)
+    _unknown_claimed = {k: why for k, why in _unknown_at.items() if k in claimed}
+    if _unknown_claimed:
+        raise Refusal("; ".join(f"'{k}' requires are unknown at {to_commit[:8]}: {why}"
+                                for k, why in sorted(_unknown_claimed.items())))
+    for _ge in [g for g in gained if g in _unknown_at]:
+        gained.remove(_ge)
+        print(f"govkit update — default-gained {_ge} NOT installed: its requires are unknown at "
+              f"{to_commit[:8]}: {_unknown_at[_ge]}")
     while True:
-        _unmet_g = derive_unsatisfied_requires(gained, descs, receipt)
+        _unmet_g = derive_unsatisfied_requires(gained, _req_at, receipt)
         if not _unmet_g:
             break
         for _ge, _gd in _unmet_g:
@@ -9720,6 +10078,9 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                 print(f"govkit update — default-gained {_ge} NOT installed: it requires '{_gd}', which "
                       f"this receipt does not claim and the default did not gain; `apply --kits` "
                       f"both is the route")
+    # TOOL-dDeclaredLoop-57 S1: the CLAIMED kits' edges too, on every non-source run, before any
+    # gain line prints and before anything is written, so a refused run reports no gain it never made.
+    demand_claimed_requires(claimed, gained, _req_at, receipt, _gained_why)
     if _gained_why:
         print(f"govkit update — default-gained: none computed — {_gained_why}")
     for _ge in gained:
@@ -9802,7 +10163,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                 continue
             if not (row.get("source") and row.get("commit")):
                 continue
-            was = blob_at(root, row["commit"], row["source"])
+            was = blob_at(root, row["commit"], row["source"], batch=batch)
             if was is not None:
                 row["gov_oid"] = blob_oid(was)
 
@@ -9833,7 +10194,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             # classification loop, not this preamble's.
             continue
         if has_commit and has_gov:
-            was = blob_at(root, row["commit"], row["source"]) if row.get("source") else None
+            was = blob_at(root, row["commit"], row["source"], batch=batch) if row.get("source") else None
             now = blob_oid(was) if was is not None else None
             if now != row["gov_oid"]:
                 raise Refusal(
@@ -10176,7 +10537,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                 # fetched tip) resolves each role from the descriptor and pool AT `--to`, the vintage
                 # whose bytes this run moves to; a kit gained after it resolves as the working tree does.
                 d, dpath = descs[row["kit"]]
-                d_at = (read_descriptor_at(root, to_commit, dpath)
+                d_at = (read_descriptor_at(root, to_commit, dpath, batch=batch)
                         if to_commit != _head_commit else None)
                 at = to_commit if d_at is not None else None
                 d = d_at if d_at is not None else d
@@ -10239,7 +10600,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                         _src6 = (w or {}).get("src") or row.get("source")
                         _ent6 = index0.get(row["path"])
                         _ours6 = index_blob(target, _ent6[1]) if _ent6 else None
-                        _hit6 = (derive_attribution(root, _src6, _ours6, to_commit, needles)
+                        _hit6 = (derive_attribution(root, _src6, _ours6, to_commit, needles, batch=batch)
                                  if (_src6 and _ours6 is not None) else None)
                         if _src6:
                             row["source"] = _src6
@@ -10290,8 +10651,9 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             # The block's own hash, not the file's. `check` owns the drift verdict; `update` reports
             # whether gov's block MOVED, and never merges: a gov-owned region has an owner.
             src2 = row.get("source")
-            theirs2 = blob_at(root, to_commit, src2) if src2 else None
-            base2 = blob_at(root, row.get("commit"), src2) if (src2 and row.get("commit")) else None
+            theirs2 = blob_at(root, to_commit, src2, batch=batch) if src2 else None
+            base2 = (blob_at(root, row.get("commit"), src2, batch=batch)
+                     if (src2 and row.get("commit")) else None)
             v = "current" if _sha(theirs2) == _sha(base2) else "block-moved"
             tally[v] = tally.get(v, 0) + 1
             print(f"  {v:<18} [{role:<13}] {row['path']}")
@@ -10460,7 +10822,8 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         # retired seed row, while gov still ships the bytes at its `source` for another kit. What it does
         # not see: a seed row whose recorded path an answer has since moved also finds no rule.
         seed_gone = role == "seed" and row.get("kit") in descs and now is None
-        c = classify_row(root, target, row, to_commit, index0, needles, resolve_renamed, gov_absent=seed_gone)
+        c = classify_row(root, target, row, to_commit, index0, needles, resolve_renamed, gov_absent=seed_gone,
+                         batch=batch)
 
         # DEPL-aRepatriatedFork-17 S4. LONE-CR LOSS IS A FINDING. Counted against gov's blob at the
         # row's own `commit`, on the target's worktree copy. Not a ROW line: this is a second line
@@ -10628,7 +10991,8 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
               f"{to_commit[:8]}); EQUALITY, not ordering:")
         for _k in sorted(_by_kit):
             _d = descs.get(_k)
-            _live = resolve_entry_version_at(root, _d[0], to_commit) if _d else "(unresolvable)"
+            _live = (resolve_entry_version_at(root, _d[0], to_commit, batch=batch) if _d
+                     else "(unresolvable)")
             _stored = _by_kit[_k]
             # DEPL-aRepatriatedFork-17 S7. THE TARGET'S OWN CONSTANT DECIDES, where it can be read. A
             # pinned row carries its BASE vintage's version, so a kit merged forward read MIXED
@@ -11773,7 +12137,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             if not write:
                 _landed_new.append(_dest)
                 continue
-            _blob0 = blob_at(root, to_commit, _src0)
+            _blob0 = blob_at(root, to_commit, _src0, batch=batch)
             if _blob0 is None:
                 _refused_new.append((_dest, f"gov declares it at {_src0}, which does not resolve "
                                             f"at {to_commit[:8]}"))
@@ -11892,8 +12256,8 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         # resolves gov's descriptor as it stands, so an `update --to` an older vintage meets sources
         # that do not exist there at all — refused as unresolvable, and nothing that could land. The
         # whole suite's [-8] arms found the first cut, which read absent-at-base alone, holding them.
-        if (base_commit and _rs and blob_at(root, base_commit, _rs) is None
-                and blob_at(root, to_commit, _rs) is not None):
+        if (base_commit and _rs and blob_at(root, base_commit, _rs, batch=batch) is None
+                and blob_at(root, to_commit, _rs, batch=batch) is not None):
             _add_held(_rk, _rd)
     # ---- HOLD REGION END
     for _eid_h, _paths_h in sorted(_held_kits.items()):
@@ -11958,7 +12322,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         # S1), so a step killed here left a receipt naming the old bytes for every file the loop moved,
         # and a rollback read each one as an adopter's edit and kept it. Above schema 4 the walk's
         # first record writes the same receipt; this closes the window before it.
-        write_install_receipt(target, receipt_path, receipt)
+        write_install_receipt(target, receipt_path, receipt, attest=(root, to_commit))
         _sw_walk = upgrade_steps.run_step_walk(root, target, receipt_path, receipt, _sw_pending)
         print(f"govkit update — steps: {_sw_walk['pending']} pending · {_sw_walk['applied']} applied "
               f"· {_sw_walk['skipped']} skipped · stopped at {_sw_walk['stopped'] or 'none'}")
@@ -12772,7 +13136,8 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             else:
                 _rm_why = None
             _rm_out = ([(_rm_row, _rm_why) for _rm_row in _rm_rows] if _rm_why else
-                       measure_rendered_rows(root, target, _rm_rows, to_commit, _resolve_ver_at))
+                       measure_rendered_rows(root, target, _rm_rows, to_commit, _resolve_ver_at,
+                                             batch=batch))
             for _rm_row, _rm_w in _rm_out:
                 if _rm_w:
                     _rm_kept += 1
@@ -12960,12 +13325,29 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     if withdrawn_rows:
         receipt["files"] = [f for f in receipt["files"] if f not in withdrawn_rows]
 
+    # A RETIRED ROW A LIVE ROW SUPERSEDES LEAVES (TOOL-dHomeGraded-2 S1). `apply --kits playbook-render`
+    # writes the charter template as an `engine` row at the path the retired `playbook` seed rule
+    # wrote, and the seed's row stays, so the receipt carries two rows for one path and
+    # `install.sums` two hashes for one file, one of them for bytes the tree no longer holds. A
+    # `retired-edited` row only keeps the target's bytes while nothing else claims them; once a row of
+    # another role owns the path, those bytes are that row's, and the retired row is dropped.
+    if write:
+        _live_paths = {f.get("path") for f in receipt["files"] if f.get("role") != "retired-edited"}
+        _superseded = [f for f in receipt["files"]
+                       if f.get("role") == "retired-edited" and f.get("path") in _live_paths]
+        for _f in _superseded:
+            print(f"  reaped    row '{_f.get('path')}' (retired-edited, kit {_f.get('kit')}) — a live "
+                  f"row claims the same path, so the retired row describes bytes the tree no longer holds")
+        if _superseded:
+            receipt["files"] = [f for f in receipt["files"] if f not in _superseded]
+
     # The receipt is re-stamped ONLY on a clean run. Stamping it on a run that REFUSED rows is how a
     # schema-1 receipt whose role-distrust arm fired gets promoted to schema 2 — and the next run then
     # skips that guard entirely and overwrites the project-owned file the first run refused to touch.
     # A partial update leaves the receipt describing what it did, at the commit it came from.
     if r.problems:
-        write_install_receipt(target, receipt_path, receipt)
+        _att = write_install_receipt(target, receipt_path, receipt, attest=(root, to_commit))
+        print(f"govkit update — attestations: {len(_att)} kit(s) attested at {to_commit[:8]}")
         print(f"govkit update — wrote {len(changed)}, moved {len(renamed) // 2}, "
               f"deleted {len(deleted)}, withheld {withheld}, "
               f"{conflicts} conflict(s). The receipt is NOT re-stamped: this run had findings, and a "
@@ -13008,12 +13390,14 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
               f"and this run graded none of them, so advancing gov_commit would move the base they "
               f"must be attributed from. Clear them with "
               f"`govkit adopt --re-adopt --pin <path>=<rev> --write`")
-        write_install_receipt(target, receipt_path, receipt)
+        _att = write_install_receipt(target, receipt_path, receipt, attest=(root, to_commit))
+        print(f"govkit update — attestations: {len(_att)} kit(s) attested at {to_commit[:8]}")
         _write_rb_finish(f"not moved, {ungraded} row(s) carry evidence unattributed")
         return r.emit()
 
     receipt["gov_commit"] = to_commit
-    write_install_receipt(target, receipt_path, receipt)
+    _att = write_install_receipt(target, receipt_path, receipt, attest=(root, to_commit))
+    print(f"govkit update — attestations: {len(_att)} kit(s) attested at {to_commit[:8]}")
     # DEPL-cMendedVintage-4 S3. dGaugedVintage-8 S2's "what it overrode" clause went with the
     # override: reaching here now proves `ungraded` is 0, so the clause could only ever render empty.
     print(f"govkit update — wrote {len(changed)}, moved {len(renamed) // 2}, "
@@ -13063,7 +13447,7 @@ def carry_matches(rung: str, ours: bytes, base: bytes, needles: dict[str, str]) 
 
 
 def derive_attribution(root: pathlib.Path, src: str, ours: bytes, to_commit: str,
-                       needles: dict[str, str]) -> tuple[str, str, str] | None:
+                       needles: dict[str, str], batch=None) -> tuple[str, str, str] | None:
     """S3 + S4. The vintage the target's bytes came from, as `(commit, gov_oid, rung)`, or `None`.
 
     RUNG-MAJOR, NOT RECENCY-MAJOR, and it is load-bearing rather than a preference. Every commit is
@@ -13088,7 +13472,7 @@ def derive_attribution(root: pathlib.Path, src: str, ours: bytes, to_commit: str
 
     def base_at(c: str) -> bytes | None:
         if c not in cache:
-            cache[c] = blob_at(root, c, src)
+            cache[c] = blob_at(root, c, src, batch=batch)
         return cache[c]
 
     for rung in CARRY_RUNGS:
@@ -13647,7 +14031,7 @@ def _cmd_adopt(root: pathlib.Path, target: pathlib.Path, to_rev: str,
     # TOOL-dSafePassage-3 S5: `schema` in place and, where it is given, `steps` as the last key —
     # carried verbatim from the receipt `--re-adopt` replaces, for D2's reason, or a first install's.
     envelope.update(derive_receipt_schema(_prior))
-    write_install_receipt(target, receipt_path, envelope)
+    write_install_receipt(target, receipt_path, envelope, attest=(root, commit))
     print(f"govkit adopt — receipt written: {len(rows)} row(s), {len(selection)} kit(s), "
           f"schema {envelope['schema']}, gov_commit {commit[:8]}")
     if staged:
@@ -13831,10 +14215,10 @@ def read_descriptors(root: pathlib.Path, reg: dict, r: Report) -> dict[str, tupl
     return descs
 
 
-def read_descriptor_at(root: pathlib.Path, commit: str, dpath: str) -> dict | None:
+def read_descriptor_at(root: pathlib.Path, commit: str, dpath: str, batch=None) -> dict | None:
     """TOOL-dSafePassage-65 S1. The descriptor at `dpath` as gov holds it AT `commit`, joined as
     `read_descriptors` joins the working tree's. None where the blob is absent there."""
-    blob = blob_at(root, commit, dpath)
+    blob = blob_at(root, commit, dpath, batch=batch)
     if blob is None:
         return None
     try:
@@ -13935,14 +14319,18 @@ def derive_version_value(desc: dict, line: str) -> str:
     return v.group(0) if v else line
 
 
+def derive_home_ctx(root: pathlib.Path, eid: str, desc: dict) -> dict[str, str]:
+    """`canonical_ctx` with `{kit}` the entry's own home, else the tool root: where the kit sits in gov."""
+    return {**canonical_ctx(eid), "kit": (desc.get("home") or "").rstrip("/") or derive_tool_root(root)}
+
+
 def derive_regenerate_argvs(root: pathlib.Path, eid: str, desc: dict) -> list[list[str]]:
     """An entry's declared `[[regenerate]]` argvs, tokens resolved, duplicates dropped, in order.
 
-    `{kit}` is the entry's home, else the tool root, and every other token comes from
-    `canonical_ctx`, so each argv runs from the repo root. `selfcheck --fix` prints these and
-    `mint` runs them: one resolution, so the command printed is the command a landing runs.
+    The ctx is `derive_home_ctx`'s, so each argv runs from the repo root. `selfcheck --fix` prints
+    these and `mint` runs them: one resolution, so the command printed is the command a landing runs.
     """
-    ctx = {**canonical_ctx(eid), "kit": (desc.get("home") or "").rstrip("/") or derive_tool_root(root)}
+    ctx = derive_home_ctx(root, eid, desc)
     out: list[list[str]] = []
     for g in desc.get("regenerate") or []:
         argv = [resolve_tokens(str(a), ctx)[0] for a in (g.get("argv") or [])]

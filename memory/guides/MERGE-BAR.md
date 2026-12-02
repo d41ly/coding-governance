@@ -41,8 +41,9 @@ clock only. **A KIT'S SELF-TESTS ARE NOT ON THIS BAR.** Owner ruling, 2026-08-23
 `unattended`: why, and what left its descriptor, is `tools/unattended/README.md`.
 What stayed are the legs whose subject is the REPOSITORY rather than the
 kit, because those go stale with nobody editing it; which, and how many, are its
-`tools/unattended/` rows in `tools/gate-legs.json`. On demand:
-`bash tools/unattended/run-unattended-gates.sh --serial`. The compensating check is written into that kit's
+`tools/unattended/` rows in `tools/gate-legs.json`. On the owner's typed opt-in only (`slow suites:`,
+`help/slow-suites.md`): `bash tools/unattended/run-unattended-gates.sh --serial`; without it an agent
+warns that the run is owed. The compensating check is written into that kit's
 descriptor, because an exemption is not coverage (charter `[gate]`).
 
 Do not read a leg COUNT out of this paragraph; `tools/gate-legs.json` owns it and prose beside a
@@ -78,7 +79,7 @@ and no job is a required check.
 **Two protocols are BINDING, and they are rules rather than leg descriptions.**
 
 - `memory/guides/REVIEW-PROTOCOL.md` — a review's verify stage spawns **at most the total
-  `tools/hooks/agent-cap.js` resolves** (the batch grows, the agent count never does), and how many
+  `tools/workflows/script-views.js` resolves** (the batch grows, the agent count never does), and how many
   run at once is a **second bound held as its own constant in that same file**. Both are file
   constants there and are written nowhere else, so this line points instead of restating. Enforced
   at the tool call by that hook, which sees the inline script where the rule actually gets

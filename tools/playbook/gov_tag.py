@@ -2,6 +2,7 @@
 
     python gov_tag.py show|where|refs|check <address> [--json]
     python gov_tag.py bundle <address> [--inline --bytes <n>] [--under <dir>] [--json]
+    python gov_tag.py anchors <path>
     python gov_tag.py check [--base <rev>] [--only type-registered|target-resolves]
     python gov_tag.py --rebuild | --gc | --list-positional
     python gov_tag.py --fixture --plant <case> [--set <key>=<value>]
@@ -14,9 +15,13 @@ name-check slot (PLAY-dOrderedCharter-10), and the `purpose` arm, the namespace 
 `purpose-source` and the chain registry joined to the design view (PLAY-dOrderedCharter-22), and the `positional` arm, the
 tree's positional references against `positional-refs.txt` with every pinned line and symbol citation resolved
 (PLAY-dOrderedCharter-26, `positional.py`), the list under `<MEMORY_ROOT>/project/` (PLAY-dOrderedCharter-72).
-`bundle` prints the node and every inbound edge as ranges to pull, and `check --only` runs one edge arm alone (PLAY-dOrderedCharter-25, `tag_bundle.py`). An address is a tag, `doc.<name>#<seg>`, or a
+`bundle` prints the node and every inbound edge as ranges to pull, and `check --only` runs one edge arm alone (PLAY-dOrderedCharter-25, `tag_bundle.py`). `anchors`
+prints each untagged `##` heading of one file outside fences and generated regions with its derived anchor,
+`tags: anchor <line> <anchor>`, opening no index (TOOL-dTotalRecall-20). An address is a tag, `doc.<name>#<seg>`, or a
 positional label `aliases.toml` maps. `--gc` collects the index rows of every extractor version no live
-worktree derives (PLAY-dOrderedCharter-51 S5). Every line opens `tags:`; `--json` is the index's only JSON.
+worktree derives (PLAY-dOrderedCharter-51 S5); it skips, naming it, a worktree that predates the registry,
+holding none on disk or in its HEAD tree, and refuses when any other worktree's registry or conf cannot be
+read (TOOL-aPrunedIndex-4). Every line opens `tags:`; `--json` is the index's only JSON.
 Exit 0 green, 1 red, 2 a refusal (an unreadable registry, a refused policy read, a locked index).
 
 The policy keys are read through `policy_value.read_policy_value`, the committed policy at its landed
@@ -25,6 +30,7 @@ revision. `--set` is honoured under `--fixture` only, so the leg cannot be relax
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import pathlib
@@ -35,6 +41,7 @@ import subprocess
 import sys
 import tempfile
 import types
+import unittest.mock
 
 KIT_DIR = pathlib.Path(os.path.abspath(__file__)).parent
 sys.path.insert(0, str(KIT_DIR))
@@ -42,6 +49,39 @@ sys.path.insert(0, str(KIT_DIR))
 import instruction_units  # noqa: E402  PLAY-dOrderedCharter-72: the fixture's kit at this install's layout
 import tag_index as ti  # noqa: E402
 from policy_value import PolicyRefused, read_policy_value  # noqa: E402
+import contextlib
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
 
 POSITIONAL_RE = re.compile(r"\b(BUILD-METHOD)(?:\.md)?`? (M\d+)\b|\b(HYGIENE)(?:\.md)?`? (check \d+)\b")
 
@@ -102,6 +142,26 @@ def run_bundle_verb(con, root, kit_rel, address, aliases, *, sets, opts, as_json
                                  under=opts.get("under"), as_json=as_json)
 
 
+def run_record_show(root, address, as_json) -> int:
+    """`show <id>#<tag>` (TOOL-dTotalRecall-9 S5): the section memory-tree's `record_find.read_section`
+    slices, the reader `record show` runs, printed as `show` prints a row."""
+    ti.load_memory_tree()  # puts memory-tree, the finder's kit, on the path
+    import record_find
+    try:
+        sec = record_find.read_section(root, address)
+    except record_find.FindError as exc:
+        print(f"tags: {address} resolves to no row ({exc})")
+        return 1
+    if as_json:
+        print(json.dumps([{k: sec[k] for k in ("key", "tag", "path", "line", "end_line", "text")}], indent=2,
+                         sort_keys=True))
+        return 0
+    print(f"tags: {address} · {sec['path']}:{sec['line']}-{sec['end_line']} · section")
+    for ln in sec["text"].splitlines():
+        print(f"tags:   {ln}")
+    return 0
+
+
 def run_kit_verb(root, verb, address, *, sets, as_json=False, base=None, kit_rel=None, opts=None) -> int:
     kit_rel = kit_rel or derive_kit_rel(root)
     opts = opts or {}
@@ -116,6 +176,9 @@ def run_kit_verb(root, verb, address, *, sets, as_json=False, base=None, kit_rel
         if verb in ("show", "where", "refs", "bundle") and not address:
             print(f"tags: {verb} needs an address", file=sys.stderr)
             return 2
+        head, hashed, _seg = address.partition("#") if verb == "show" else ("", "", "")
+        if hashed and ti.parse_tag(head, {r["ns"] for r in ctx["namespaces"]})[1] is not None:
+            return run_record_show(root, address, as_json)
         if verb == "show":
             slice_ = read_key("tags.slice", root, sets, lambda: read_policy_value("tags.slice", root)[0][0])
             rows = (ti.resolve_address(con, address, slice_, aliases)
@@ -159,12 +222,15 @@ def run_kit_verb(root, verb, address, *, sets, as_json=False, base=None, kit_rel
 
 def run_gc(root, kit_rel) -> int:
     """`--gc`: the rows of every extractor version no live worktree derives leave the index, one line
-    saying how many; a worktree whose registry cannot be read refuses it, a TagError (exit 2)."""
+    saying how many, after one line naming each worktree skipped as predating the registry; a worktree whose
+    registry cannot be read refuses it, a TagError (exit 2), and so does a set no worktree yields a version to."""
     con = ti.load_index(root)
     try:
-        rows, versions = ti.remove_dead_versions(con, root, kit_rel)
+        rows, versions, skipped = ti.remove_dead_versions(con, root, kit_rel)
     finally:
         con.close()
+    for top in skipped:
+        print(f"tag-index — skipped: worktree {top} predates {pathlib.PurePosixPath(kit_rel, 'namespaces.toml')}")
     print(f"tag-index — collected: {rows} rows of {versions} versions")
     return 0
 
@@ -218,6 +284,51 @@ def run_purpose_check(con, root, ctx, chain, chain_rel) -> tuple[list, list, dic
     return reds + c_reds, lines, counts
 
 
+def check_role_bindings(con, ctx) -> tuple[list, list]:
+    """The role binding join (TOOL-dBoundRoles-14 S5): layer-roles widens the `rules:` binding both ways,
+    so a unit's `role.` scope and each role's `rules` agree. The index holds no grouping of a unit's
+    selectors, so each unit manifest the view's `tag` and `selector` rows name, by an extractor of
+    UNIT_EXTRACTORS, is re-parsed through `parse_unit_rows` from `read_served_text`, one `Unit` one group.
+    Red: a unit naming `role.<slot>` and `practice.<tag>` whose role's `rules` does not cite `<tag>`; and a
+    role citing `<tag>` that no unit among those naming `practice.<tag>` and any `role.` selector selects.
+    A unit naming a practice and no role binds every reader, so it is never a disagreement. While no unit
+    read names a `role.` selector, one `unarmed` line and nothing graded. -> (reds, lines)."""
+    paths = sorted({path for _t, path, _n, _k, _b, ex in ti.read_rows(con, ("tag", "selector"))
+                    if ex in ti.UNIT_EXTRACTORS})
+    bound = []  # (unit's name, its path:line, its role slots, its practice tags)
+    for path in paths:
+        for u in instruction_units.parse_unit_rows(ti.read_served_text(ctx, path), path)[0]:
+            slots = {s[len("role."):] for s in u.scope if s.startswith("role.")}
+            tags = {s[len("practice."):] for s in u.scope if s.startswith("practice.")}
+            bound.append((u.tag or f"unit row {u.index}", f"{u.path}:{u.line}", slots, tags))
+    if not any(slots for _u, _at, slots, _p in bound):
+        return [], ["tags: join role bindings · unarmed: no unit read names a role. selector, so no binding "
+                    "is graded"]
+    extractor = next((r["extractor"] for r in ctx["namespaces"] if r["ns"] == "role"), None)
+    roles = {}  # slot -> (path, line, its rules tags, ? stripped)
+    for tag, path, line, kind, blob, ex in ti.read_rows(con, ("tag",), like="role.%"):
+        if ex == extractor and tag not in roles:
+            rules = ti.read_text_of(con, blob, ex, kind, line)[1]
+            roles[tag[len("role."):]] = (path, line, {e.strip().rstrip("?") for e in rules.split(",") if e.strip()})
+    reds, unit_pairs, role_pairs = [], 0, 0
+    for name, at, slots, tags in bound:
+        for slot in sorted(slots):
+            for tag in sorted(tags):
+                unit_pairs += 1
+                if tag not in roles.get(slot, (None, None, set()))[2]:
+                    reds.append(f"tags: {at} · role binding · unit {name} binds {tag} to role.{slot}, whose rules "
+                                "does not cite it")
+    for slot, (path, line, cites) in sorted(roles.items()):
+        for tag in sorted(cites):
+            role_pairs += 1
+            held = [slots for _u, _at, slots, tags in bound if tag in tags and slots]
+            if held and not any(slot in slots for slots in held):
+                reds.append(f"tags: {path}:{line} · role binding · role.{slot} cites {tag}, and no role-bound unit "
+                            f"of it selects role.{slot}")
+    return reds, [f"tags: join role bindings · {unit_pairs} unit pairs and {role_pairs} role pairs graded over "
+                  f"{len(bound)} units and {len(roles)} roles, {len(reds)} red"]
+
+
 def run_check(con, root, ctx, kit_rel, *, sets, base, as_json, state) -> int:
     counts = ti.derive_namespace_state(con, ctx)
     armed = counts  # ns -> defined-tag count; 0 is unarmed
@@ -226,8 +337,12 @@ def run_check(con, root, ctx, kit_rel, *, sets, base, as_json, state) -> int:
                             lambda: read_policy_value("tags.retired-cites", root)[0][0])
     file_names = ti.read_view_file_names(con)
     reds, shaped = ti.check_tag_shape(con, ctx)
-    j_reds, j_lines = ti.check_namespace_joins(con, ctx, file_names, every=instruction_units.EVERY)
-    s_reds, c = ti.check_resolves(con, ctx, bare_mode, armed, file_names)
+    family, f_lines = ti.derive_family_tags(con, ctx)  # TOOL-dDeclaredLoop-18 S5: one derivation, two readers
+    j_reds, j_lines = ti.check_namespace_joins(con, ctx, file_names, every=instruction_units.EVERY, family=family)
+    b_reds, b_lines = check_role_bindings(con, ctx)  # TOOL-dBoundRoles-14 S5: beside the joins, its reds the run's
+    j_reds += b_reds
+    j_lines += b_lines + f_lines
+    s_reds, c = ti.check_resolves(con, ctx, bare_mode, armed, file_names, family=family)
     reds += j_reds + s_reds
     base_spans, base_sections, base_why = None, None, ""
     has_retired = con.execute(ti.VIEW_ROWS + " WHERE p.kind='retired' LIMIT 1").fetchone()
@@ -393,7 +508,51 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "retired-section-aliased", "retired-section-reminted", "reference-row", "reference-no-h1",
           "foreign-native", "held-native", "positional-no-tree", "positional-absent", "dirty-revert",
           "worktree-recreate", "helper-edit", "held-open", "extractor-removed", "worktree-spelling",
-          "positional-spec-revbump", "positional-bulk-move", "queued-writers")
+          "positional-spec-revbump", "positional-bulk-move", "positional-archived", "queued-writers",
+          "policy-ns-word", "policy-catalogue", "policy-family", "loop-rows", "loop-bad-seg", "command-rows",
+          "ns-word-leaf", "leg-rows", "pack-rows", "check-rows", "role-rows", "role-binding", "field-rows",
+          "workflow-rows", "role-rows-adopter", "dead-versions", "named-probe", "released-rows",
+          "released-cost", "gc-predates", "held-key", "repeat-heading",
+          "memory-records")
+#: TOOL-aPrunedIndex-17 S3: the plants `run_fixture` runs inside `set_git_held`; every other asks git each time
+HELD_PLANTS = ("dead-versions", "named-probe", "released-rows", "released-cost", "gc-predates")
+#: S1: the one full object id a held read names, alone or naming its tree, and every flag it may carry before its paths
+HELD_ID_RE = re.compile(r"[0-9a-f]{40}(\^\{tree\})?")
+HELD_FLAGS = frozenset({"--full-tree", "--name-only", "-r", "-z"})
+#: TOOL-dTotalRecall-9's `memory-records`: a build record whose untagged `## Findings` repeats, a legacy spec, a class
+#: record, a marker, and a guide citing a pocket kind no record file holds; `feature` declares nothing. The legacy
+#: spec's third heading derives a tag over TAG_MAX_BYTES, which the shape arm passes over (TOOL-dTotalRecall-114 S26)
+MEMORY_BUILD = "memory/builds/bFix"
+MEMORY_RECORD = "2026-01-01-build-TOOL-bFix-1-research-1"
+MEMORY_FILES = {
+    f"{MEMORY_BUILD}/README.md": "# bFix\n",
+    f"{MEMORY_BUILD}/build/{MEMORY_RECORD}.md": ("# research\n\n**Serves:** research TOOL-bFix-1\n\n## Findings\n\n"  # census: kept cause-writer fixture: a record head its fixture plants
+                                                "the first findings\n\n## Findings\n\nthe second findings\n"),
+    f"{MEMORY_BUILD}/spec/2026-01-01-spec-TOOL-bFix-1.md": ("# TOOL-bFix-1 — a fixture spec\n\n## 1. Goal\n\nthe goal\n\n"
+                                                           "## 2. Scope (IN)\n\nthe scope\n\n## A heading whose derived anchor runs "
+                                                           "past the byte cap the shape arm holds tags to\n\nlong\n"),
+    "memory/gotchas/fixture-class.md": "---\nname: fixture-class\ndescription: a planted class\nkind: class\n---\n# c\n",
+    "tools/corekit/marked.py": "# gov:fixture-mark\nx = 1\n",
+}
+
+
+def derive_memory_files() -> tuple[dict, str]:
+    """`memory-records`' files: the plant's records and memory-tree's record-kind registry at the fixture's
+    tool root, and the five memory namespace rows read from this kit's own registry (TOOL-dTotalRecall-9 S1)."""
+    tree_lib, _ = ti.load_memory_tree()
+    mt = pathlib.Path(tree_lib.__file__).parent
+    text = (KIT_DIR / "namespaces.toml").read_bytes().decode("utf-8").replace("\r\n", "\n")
+    rows = ["[[namespace]]" + r for r in text.split("[[namespace]]")[1:] if 'extractor = "record_extract:' in r]
+    rows = [r.split("\n# ")[0].rstrip("\n") + "\n" for r in rows]
+    files = dict(MEMORY_FILES)
+    files[instruction_units.derive_tool_rel(mt.name, "record-kinds.toml")] = (
+        (mt / "record-kinds.toml").read_bytes().decode("utf-8").replace("\r\n", "\n"))
+    return files, "\n" + "\n".join(rows)
+
+
+#: TOOL-dTotalRecall-10 S4's `repeat-heading`: one H2 repeated, then a heading whose own fold is the repeat's suffix
+REPEAT_GUIDE = ("# Repeat\n\n## Findings\n\nthe first findings\n\n## Findings\n\nthe second findings\n\n"
+                "## Findings 2\n\nthe third findings\n")
 #: PLAY-dOrderedCharter-78 S4's two plants: a `family-id` native class over the fixture's own id grammar,
 #: owned by a build the chain registry lacks, and by the one it holds
 NATIVE_OWNERS = {"foreign-native": "dGhost", "held-native": "fixture"}
@@ -422,6 +581,26 @@ def derive_fixture_row(ns, extractor, role="describes", layer="layer.instruction
             f'extractor = "{extractor}"\nrole = "{role}"\npurpose-source = "{purpose}"\njoin-armed-by = "fixture"\n')
 
 
+#: TOOL-dDeclaredLoop-18 S6: the policy catalogue and the loop definition as a fixture tree holds them
+FIXTURE_CATALOGUE = instruction_units.derive_tool_rel("policy", "catalogue.toml")
+FIXTURE_LOOP = instruction_units.derive_tool_rel("loop", "loop.toml")
+#: TOOL-dWitnessedBar-12 S8: the leg manifest and two descriptors as a fixture tree holds them
+FIXTURE_LEGS = instruction_units.derive_tool_rel("gate-legs.json")
+FIXTURE_CHECK_KITS = {k: instruction_units.derive_tool_rel(k, "kit.toml") for k in ("memory-tree", "unattended")}
+NUMBERED_CHECK = '\n[[numbered_check]]\nid = "23"\nleg = "{leg}"\n'
+#: TOOL-dBoundRoles-14 S8: the roles kit's role files, read-key literal and workflow table as a fixture tree holds them
+FIXTURE_AGENTS = instruction_units.derive_tool_rel("roles", "agents")
+FIXTURE_ROLES_KIT = {k: instruction_units.derive_tool_rel("roles", k) for k in ("roles_lib.py", "workflows.toml")}
+
+
+def derive_role_file(name, rules) -> str:
+    """A fixture role file: its front matter's `name` and `rules`, the keys the extractor and the join read."""
+    return f"---\nname: {name}\nrules: {rules}\n---\n\nthe {name} body\n"
+
+
+#: the role binding plant's one manifest: `unit.beta` its `tag` line first, `unit.alpha` its `scope` first
+BINDING_UNITS = ('[[unit]]\ntag = "unit.beta"\nscope = ["practice.verify", "role.gov-skeptic"]\n\n'
+                 '[[unit]]\nscope = ["role.gov-builder", "practice.yagni"]\ntag = "unit.alpha"\n')
 #: PLAY-dOrderedCharter-10 S8: each plant's registry rows and the files it adds to the base fixture
 SHAPE_PLANTS = {
     "bad-ns": (FIXTURE_UNIT_ROW, {"tools/corekit/instructions.toml": '[[unit]]\ntag = "step.build"\n'}),
@@ -457,6 +636,59 @@ SHAPE_PLANTS = {
     "reference-row": ("", {f"{FIXTURE_KIT}/references.toml": REFERENCE_ROW}),
     "reference-no-h1": ("", {f"{FIXTURE_KIT}/references.toml": REFERENCE_ROW.replace(
         'h1 = "The fixture\'s reference page"\n', "")}),
+    # TOOL-dDeclaredLoop-18 S6: the four namespaces' plants, each sibling kit's file at this install's layout
+    "policy-ns-word": (derive_fixture_row("policy", "tag_index:extract_policy")
+                       + derive_fixture_row("step", "tag_index:extract_step", "selects"),
+                       {FIXTURE_CATALOGUE: '[[key]]\nname = "step.timeout"\n'}),
+    "policy-catalogue": (derive_fixture_row("policy", "tag_index:extract_policy"), {}),  # the file: build_tags_fixture
+    "policy-family": (derive_fixture_row("policy", "tag_index:extract_policy"), {
+        FIXTURE_CATALOGUE: '[[key]]\nname = "tags.slice"\n\n[[key]]\nname = "review.<stage>"\n',
+        "memory/guides/ALPHA.md": "+\nsee `policy.review.build` and `policy.review.build.nope`\n"}),
+    "loop-rows": (derive_fixture_row("step", "tag_index:extract_step", "selects")
+                  + derive_fixture_row("item", "tag_index:extract_item", "selects"),
+                  {FIXTURE_LOOP: '[[step]]\ntag = "step.plan"\n\n[[item]]\ntag = "item.plan.exit"\n'}),
+    "loop-bad-seg": (derive_fixture_row("step", "tag_index:extract_step", "selects"),
+                     {FIXTURE_LOOP: '[[step]]\ntag = "step.Plan"\n'}),
+    "command-rows": (derive_fixture_row("command", "tag_index:extract_command"), {
+        "tools/corekit/kit.toml": '+\n[[command]]\nverb = "new"\nrun = "core.py new"\n',
+        "memory/guides/ALPHA.md": "+\nsee `command.corekit.new` and `command.corekit.old`\n"}),
+    # S10: the `ns-word` plant's name cut to one segment, legal in both twins
+    "ns-word-leaf": (derive_fixture_row("repo", "fixture_tags:extract_declared"),
+                     {"tools/corekit/core.tags": "+practice.repo\n"}),
+    # TOOL-dWitnessedBar-12 S8: the leg manifest's tags, its pack values, and two kits' numbered checks
+    "leg-rows": (derive_fixture_row("leg", "tag_index:extract_leg", "selects"), {FIXTURE_LEGS: json.dumps([
+        {"name": "shell hygiene", "argv": ["bash", "a.sh"], "tag": "leg.gate-lint.shell-hygiene"},
+        {"name": "memory hygiene", "argv": ["bash", "b.sh"], "tag": "leg.gov.memory-hygiene"}], indent=2)}),
+    "pack-rows": (derive_fixture_row("pack", "tag_index:extract_pack", "selects"), {FIXTURE_LEGS: json.dumps([
+        {"name": "a", "argv": ["bash", "a.sh"], "pack": "tags"}, {"name": "b", "argv": ["bash", "b.sh"], "pack": "tags"},
+        {"name": "c", "argv": ["bash", "c.sh"], "pack": "ratchet"}], indent=2)}),
+    "check-rows": (derive_fixture_row("check", "tag_index:extract_check"), {
+        rel: f'id = "{kid}"\n\n[check]\nargv = ["bash", "check.sh"]\n' + NUMBERED_CHECK.format(leg=f"{kid} leg")
+        for kid, rel in FIXTURE_CHECK_KITS.items()}),
+    # TOOL-dBoundRoles-14 S8: two role files and a guide citing one and a misspelling; the binding join's two
+    # directions over one manifest; the installed read-key literal and workflow table, a guide citing a misspelling
+    "role-rows": (derive_fixture_row("role", "tag_index:extract_role", "selects"), {
+        f"{FIXTURE_AGENTS}/gov-builder.agent.md": derive_role_file("gov-builder", "verify"),
+        f"{FIXTURE_AGENTS}/gov-skeptic.agent.md": derive_role_file("gov-skeptic", "verify"),
+        "memory/guides/ALPHA.md": "+\nsee `role.gov-builder` and `role.gov-buildr`\n"}),
+    "role-binding": (FIXTURE_UNIT_ROW + derive_fixture_row("role", "tag_index:extract_role", "selects"), {
+        f"{FIXTURE_AGENTS}/gov-builder.agent.md": derive_role_file("gov-builder", "verify"),
+        f"{FIXTURE_AGENTS}/gov-skeptic.agent.md": derive_role_file("gov-skeptic", "verify"),
+        f"{FIXTURE_KIT}/instructions.toml": BINDING_UNITS,
+        "tools/corekit/core.tags": "+practice.verify\npractice.yagni\n"}),
+    "field-rows": (derive_fixture_row("field", "tag_index:extract_field"),
+                   {"memory/guides/ALPHA.md": "+\nsee `field.task.title` and `field.task.titel`\n"}),
+    # TOOL-dBoundRoles-20 S1: the installed workflow table byte for byte beside an overlay holding one
+    # repository entry, and a guide citing one gov entry and a misspelling
+    "workflow-rows": (derive_fixture_row("workflow", "tag_index:extract_workflow"), {
+        ti.OVERLAY_PATH: '[[workflow]]\ntag = "workflow.adopter.triage"\nname = "triage"\n',
+        "memory/guides/ALPHA.md": "+\nsee `workflow.spec-write` and `workflow.spec-wrte`\n"}),
+    # TOOL-dBoundRoles-43 S24 S25: one gov role file beside an overlay holding one repository role row, and an
+    # actor patch's citation of that row's tag; the run then takes the overlay row out
+    "role-rows-adopter": (derive_fixture_row("role", "tag_index:extract_role", "selects"), {
+        f"{FIXTURE_AGENTS}/gov-builder.agent.md": derive_role_file("gov-builder", "verify"),
+        ti.OVERLAY_PATH: '[[role]]\ntag = "role.adopter.' + 'triager"\nname = "triager"\n',
+        "memory/guides/ALPHA.md": "+\nthe actor patch cites `role.adopter." + "triager`\n"}),
 }
 #: PLAY-dOrderedCharter-22's registry plants: each edits the base registry's first row, `doc`'s
 PURPOSE_PLANTS = {
@@ -558,6 +790,12 @@ def build_tags_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
         # PLAY-dOrderedCharter-26: present and empty, so the arm is unarmed; under the memory root (dOC-72)
         "memory/project/positional-refs.txt": "",
     }
+    if plant.startswith("positional-"):  # TOOL-dWitnessedBar-18 S5: both lists as gov registers them, no row
+        import positional as pos
+        files[instruction_units.derive_tool_rel("govkit", "registry.toml")] = pos.derive_fixture_ledger(
+            ["positional-refs", "positional-producers"])
+        files["memory/project/positional-refs.txt"] = pos.derive_fixture_list("positional-refs", [])
+        files["memory/project/positional-producers.txt"] = pos.derive_fixture_list("positional-producers", [])
     if plant in PURPOSE_PLANTS:
         old, new = PURPOSE_PLANTS[plant]
         files[f"{kit}/namespaces.toml"] = files[f"{kit}/namespaces.toml"].replace(old, new, 1)
@@ -588,6 +826,14 @@ def build_tags_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
             files["memory/guides/ALPHA.md"] += "\nand [doc.nope]\n"
     if plant == "two-paths":
         files["memory/guides/BETA.md"] = GUIDE
+    if plant == "repeat-heading":
+        files["memory/guides/REPEAT.md"] = REPEAT_GUIDE
+    if plant == "memory-records":
+        extra, rows = derive_memory_files()
+        files.update(extra)
+        files[f"{kit}/namespaces.toml"] += rows
+        files[".memory-tree.conf"] += 'FAMILIES="tooling:TOOL"\n'
+        files["memory/guides/ALPHA.md"] = GUIDE + "\nthe pocket `record.witness` holds no record file\n"
     if plant == "unclosed-fence":
         files["memory/guides/ALPHA.md"] = GUIDE + UNCLOSED
     if plant == "unclosed-record":
@@ -607,10 +853,71 @@ def build_tags_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
         files[f"{kit}/namespaces.toml"] += rows
         for rel, text in extra.items():  # a leading `+` appends to the base file
             files[rel] = files[rel] + text[1:] if text.startswith("+") else text
+    if plant == "field-rows":  # TOOL-dBoundRoles-14: the installed workflow table byte for byte, and the read-key
+        import ast            # literal cut whole out of the installed library, so no other line of it is graded
+        from policy_value import resolve_kit_dir
+        for name, rel in FIXTURE_ROLES_KIT.items():
+            files[rel] = (resolve_kit_dir("roles", name, KIT_DIR) / name).read_bytes().decode("utf-8")
+        lib = files[FIXTURE_ROLES_KIT["roles_lib.py"]].splitlines()
+        node = next(n for n in ast.parse("\n".join(lib)).body if isinstance(n, ast.Assign)
+                    and any(getattr(t, "id", None) == "READ_FAMILIES" for t in n.targets))
+        files[FIXTURE_ROLES_KIT["roles_lib.py"]] = "\n".join(lib[node.lineno - 1:node.end_lineno]) + "\n"
+    if plant == "workflow-rows":  # TOOL-dBoundRoles-20 S1: the installed workflow table, byte for byte
+        from policy_value import resolve_kit_dir
+        rel = FIXTURE_ROLES_KIT["workflows.toml"]
+        files[rel] = (resolve_kit_dir("roles", "workflows.toml", KIT_DIR) / "workflows.toml").read_bytes().decode("utf-8")
+    if plant == "policy-catalogue":  # TOOL-dDeclaredLoop-18: the installed policy kit's catalogue, byte for byte
+        from policy_value import resolve_kit_dir
+        files[FIXTURE_CATALOGUE] = (resolve_kit_dir("policy", "catalogue.toml", KIT_DIR)
+                                    / "catalogue.toml").read_bytes().decode("utf-8")
     write_commit(root, files, "base")
     if plant in CHAIN_PLANTS:
         write_chain_fixture(root, plant)
     return root
+
+
+def derive_held_key(repo, args):
+    """The key a git read's answer is held under for one plant run, or None where that answer can move
+    (TOOL-aPrunedIndex-17 S1): the common dir or top of a worktree whose `.git` entry stands at `repo`, or a
+    `rev-parse` or `ls-tree` whose one revision is a full object id, every other element an allow-listed flag
+    or a path after `--`."""
+    args = tuple(args)
+    if args in (("rev-parse", "--git-common-dir"), ("rev-parse", "--show-toplevel")):
+        return (str(repo), args) if os.path.lexists(os.path.join(repo, ".git")) else None
+    if not args or args[0] not in ("rev-parse", "ls-tree"):
+        return None
+    ids, paths = 0, False
+    for arg in args[1:]:
+        if paths:
+            continue
+        if arg == "--":
+            paths = True
+        elif HELD_ID_RE.fullmatch(arg):
+            ids += 1
+        elif arg not in HELD_FLAGS:
+            return None
+    return (str(repo), args) if ids == 1 else None
+
+
+def read_held_git(repo, *args, held, reader):
+    """`reader(repo, *args)`, answered from `held` where `derive_held_key` gives the read a key and stored there
+    on its first success; a read that raises stores nothing, so it asks git again (S2)."""
+    key = derive_held_key(repo, args)
+    if key is None:
+        return reader(repo, *args)
+    if key not in held:
+        held[key] = reader(repo, *args)
+    return held[key]
+
+
+@contextlib.contextmanager
+def set_git_held():
+    """`tag_index`'s two git readers, `read_git_stdout` and `git`, set to one `read_held_git` over a store the
+    block owns, both put back on every exit by `patch.object`, the swap the loop kit's `guard.py` makes (S2);
+    `tag_index.py` itself is never edited (section 3)."""
+    held = functools.partial(read_held_git, held={}, reader=ti.read_git_stdout)
+    with unittest.mock.patch.object(ti, "read_git_stdout", held), unittest.mock.patch.object(ti, "git", held):
+        yield
 
 
 def run_fixture(plant: str, sets: dict) -> int:
@@ -622,14 +929,12 @@ def run_fixture(plant: str, sets: dict) -> int:
     from tree_lib import GIT_ENV_LEAKS
     top = pathlib.Path(tempfile.mkdtemp(prefix="gt"))
     try:
-        with set_env_aside(GIT_ENV_LEAKS):
+        held = set_git_held() if plant in HELD_PLANTS else contextlib.nullcontext()
+        with set_env_aside(GIT_ENV_LEAKS), held:
             root = build_tags_fixture(top, plant)
             return run_plant(root, top, plant, sets)
     finally:
-        def remove_readonly(fn, path, _exc):
-            os.chmod(path, stat.S_IWRITE)
-            fn(path)
-        shutil.rmtree(top, onerror=remove_readonly)
+        remove_tree(top)
 
 
 def read_dump(root) -> list[str]:
@@ -647,6 +952,19 @@ def remove_index(root) -> None:
     """The index's tables reset in place through `load_index`'s one transaction, the file never unlinked
     (PLAY-dOrderedCharter-55 S16)."""
     ti.load_index(root, reset=True).close()
+
+
+def read_step_count(con, read) -> tuple:
+    """(the virtual-machine steps of `read()`, its result), counted on a second run: the progress handler
+    fires while a statement compiles too, and the first run takes that cost (TOOL-aPrunedIndex-1)."""
+    read()
+    ticks = []
+    con.set_progress_handler(lambda: ticks.append(1), 1)  # a falsy answer lets the statement run on
+    try:
+        result = read()
+    finally:
+        con.set_progress_handler(None, 1)
+    return len(ticks), result
 
 
 def run_plant(root, top, plant, sets) -> int:
@@ -941,6 +1259,304 @@ def run_plant(root, top, plant, sets) -> int:
         say(f"two parsed {parsed[0]} blobs on the tree one built; served {served[0]} rows of one's version,",
             f"and one serves {served[1]}")
         return 0 if parsed[0] and not served[0] and served[1] else 1
+    # TOOL-aPrunedIndex-4: `--gc` skips a worktree that predates the registry, naming it, and refuses a registry or
+    # conf that should be there and cannot be read, and a set no worktree yields a version to
+    if plant == "gc-predates":
+        import contextlib
+        import io
+        edited, reg, conf = "fixture_tags:extract_declared", f"{FIXTURE_KIT}/namespaces.toml", ".memory-tree.conf"
+        other, third, fourth = top / "wt2", top / "wt3", top / "wt4"
+
+        def measure_version(version=None, key=None):  # the rows of one version in the three tables, or of one conf
+            con = ti.load_index(root)
+            try:
+                if key:
+                    return con.execute("SELECT COUNT(*) FROM path_row WHERE conf=?", (key,)).fetchone()[0]
+                return sum(con.execute(f"SELECT COUNT(*) FROM {t} WHERE extractor=? AND version=?", (edited, version))
+                           .fetchone()[0] for t in ("blob_row", "path_row", "blob_parsed"))
+            finally:
+                con.close()
+
+        def run_collect(kit=FIXTURE_KIT):  # -> (the exit, or the refusal's text, the skipped lines), echoed
+            buf = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(buf):
+                    rc = run_gc(root, kit)
+            except ti.TagError as exc:
+                rc = str(exc)
+            print(buf.getvalue(), end="")
+            return rc, [ln for ln in buf.getvalue().splitlines() if ln.startswith("tag-index — skipped:")]
+
+        def check_refused(rc, name):  # a refusal's text naming `name`
+            return isinstance(rc, str) and name in rc
+        run_verb(root, "rebuild", None, sets=sets)
+        for where, branch in ((other, "two"), (third, "three"), (fourth, "four")):
+            run_git(root, "worktree", "add", "-q", str(where), "-b", branch)
+        write_commit(other, {f"{FIXTURE_KIT}/fixture_tags.py": EDITED_EXTRACTOR}, "edit the extractor in two")
+        run_verb(other, "rebuild", None, sets=sets)
+        dead = ti.derive_context(other, other / reg)["versions"][edited]
+        before = read_dump(root)
+        run_git(root, "worktree", "remove", "--force", str(other))
+        run_git(root, "worktree", "prune")
+        held = measure_version(dead)
+        ok = held > 0
+        say(f"step 1: two removed and pruned, {held} rows of its version dead")
+        write_commit(third, {reg: None}, "three drops the registry")
+        write_files(fourth, {reg: None})
+        rc, _ = run_collect()
+        ok2 = check_refused(rc, "/wt4 cannot be read") and measure_version(dead) == held
+        say(f"step 2: {rc}; {measure_version(dead)} dead rows of {held};", "held" if ok2 else "FAILED")
+        run_git(fourth, "checkout", "-q", "--", reg)
+        write_files(third, {reg: (root / reg).read_text(encoding="utf-8"),
+                            f"{FIXTURE_KIT}/fixture_tags.py": THIRD_EXTRACTOR})
+        run_verb(third, "rebuild", None, sets=sets)
+        own = ti.derive_context(third, third / reg)["versions"][edited]
+        mine = measure_version(own)
+        rc, skipped = run_collect()
+        ok3 = rc == 0 and not skipped and measure_version(dead) == 0 and mine > 0 and measure_version(own) == mine
+        say(f"step 3: rc={rc}, {len(skipped)} skipped, {measure_version(dead)} dead rows,",
+            f"{measure_version(own)} rows of three's of {mine};", "held" if ok3 else "FAILED")
+        write_files(third, {reg: None})
+        rc, skipped = run_collect()
+        kept = read_dump(root) == before
+        ok4 = (rc == 0 and len(skipped) == 1 and "/wt3 predates" in skipped[0] and measure_version(own) == 0
+               and kept)
+        say(f"step 4: rc={rc}, {len(skipped)} skipped, {measure_version(own)} rows of three's version;",
+            "the live dump unchanged" if kept else "the live dump CHANGED", "held" if ok4 else "FAILED")
+        live = ti.derive_context(root, root / reg)["versions"][edited]
+        rows = measure_version(live)
+        rc, _ = run_collect("tools/nokit")
+        ok5 = check_refused(rc, "tools/nokit/namespaces.toml") and rows > 0 and measure_version(live) == rows
+        say(f"step 5: {rc}; {measure_version(live)} rows of one's version of {rows};", "held" if ok5 else "FAILED")
+        write_commit(fourth, {conf: 'MEMORY_ROOT=memory\nCHARTER="CHARTER.md"\n',
+                              "CHARTER.md": "# Charter\n\n## Practices\n\nfour's own charter\n"}, "four's charter")
+        run_verb(fourth, "rebuild", None, sets=sets)
+        key = ti.derive_context(fourth, fourth / reg)["conf"]
+        named = measure_version(key=key)
+        path, refusals, counts = fourth / conf, [], []
+        for act in (path.unlink, path.mkdir, lambda: (path.rmdir(), path.write_bytes(b"CHARTER=\xff\xfe\n"))):
+            act()  # deleted from disk, then a directory at its path, then bytes that do not decode
+            refusals.append(run_collect()[0])
+            counts.append(measure_version(key=key))
+        run_git(fourth, "checkout", "-q", "--", conf)
+        rc, _ = run_collect()
+        counts.append(measure_version(key=key))
+        on_four = sum(check_refused(r, "/wt4 cannot be read") for r in refusals)
+        ok6 = named > 0 and on_four == 3 and rc == 0 and counts == [named] * 4
+        say(f"step 6: {on_four} of 3 conf breaks refused on four, rc={rc} once restored;",
+            f"{counts} rows of its conf key of {named};", "held" if ok6 else "FAILED")
+        # an orphan worktree's listed HEAD is the all-zero sha, so each HEAD probe's `git ls-tree` fails
+        fifth, counted = top / "wt5", (measure_version(live), measure_version(key=key))
+        run_git(root, "worktree", "add", "-q", "--orphan", "-b", "five", str(fifth))
+        rc, _ = run_collect()  # no registry and no conf on disk: the registry probe's git call fails
+        moved = (measure_version(live), measure_version(key=key))
+        ok7 = (check_refused(rc, "/wt5 cannot be read") and check_refused(rc, "namespaces.toml") and min(counted) > 0
+               and moved == counted)
+        say(f"step 7: {rc}; {moved} rows of one's version and four's conf key of {counted};",
+            "held" if ok7 else "FAILED")
+        shutil.copytree(root / FIXTURE_KIT, fifth / FIXTURE_KIT)  # the registry reads, uncommitted; still no conf
+        rc, _ = run_collect()
+        moved = (measure_version(live), measure_version(key=key))
+        ok8 = check_refused(rc, "/wt5 cannot be read") and check_refused(rc, conf) and moved == counted
+        say(f"step 8: {rc}; {moved} rows of one's version and four's conf key of {counted};",
+            "held" if ok8 else "FAILED")
+        if ok and ok2 and ok3 and ok4 and ok5 and ok6 and ok7 and ok8:
+            say("refused on wt4, wt3 read and then skipped by name, refused on none, refused on a conf")
+            return 0
+        return 1
+    # TOOL-aPrunedIndex-1: a whole-view read costs its own version's rows, a tag read its own tag's. What it does
+    # not check: wall time, disk reads, and a planner holding `sqlite_stat` tables
+    if plant == "dead-versions":
+        import contextlib
+        import io
+        tag, row = "layer.memory", "INSERT INTO path_row VALUES (?,?,?,?,?,?,?,?)"
+        write_commit(root, {"memory/guides/ALPHA.md": GUIDE + f"\nsee `{tag}`\n"}, "cite a declared tag")
+
+        def read_building(act):  # -> (what `act` returns, its stderr's building lines)
+            buf = io.StringIO()
+            with contextlib.redirect_stderr(buf):
+                out = act()
+            return out, [ln for ln in buf.getvalue().splitlines() if ln.startswith("tag-index — building:")]
+        _parsed, first = read_building(lambda: run_verb(root, "rebuild", None, sets=sets))
+        ctx = ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml")
+        con = ti.load_index(root)
+        try:
+            ti.load_view(con, root, ctx)
+            reads = {
+                "read_defined": lambda: ti.read_defined(con),
+                "definitions": lambda: ti.read_rows(con, ti.DEFINE_KINDS),
+                "like": lambda: ti.read_rows(con, ti.DEFINE_KINDS, like="layer.%"),
+                "namespace state": lambda: {ns: n for ns, n in ti.derive_namespace_state(con, ctx).items() if n},
+                "span population": lambda: ti.read_population(con, ctx, namespaces=["layer"])[0],
+            }
+            before = {name: read_step_count(con, read) for name, read in reads.items()}
+            con.execute("DROP INDEX IF EXISTS path_row_version")
+            bare = read_step_count(con, reads["read_defined"])[0]
+            con.executescript(ti.SCHEMA)
+            con.execute("BEGIN IMMEDIATE")  # the dead pad: every stored row under 40 versions nothing derives
+            own = con.execute("SELECT * FROM path_row").fetchall()
+            con.executemany(row, [(p, b, ex, f"dead{n}-{v}", *rest) for n in range(40) for p, b, ex, v, *rest in own])
+            padded = con.execute("SELECT COUNT(*) FROM path_row").fetchone()[0]
+            con.execute("COMMIT")
+            say(f"path rows: {len(own)} before the dead pad, {padded} after")
+            ok = bool(own) and padded == 41 * len(own)
+            after = {name: read_step_count(con, read) for name, read in reads.items()}
+            for name, (steps, got) in before.items():
+                held = bool(got) and after[name][1] == got and after[name][0] <= 2 * steps
+                ok = ok and held
+                say(f"{name}: {steps} steps before, {after[name][0]} after;", "held" if held else "FAILED")
+            con.execute("DROP INDEX IF EXISTS path_row_version")
+            scan = read_step_count(con, reads["read_defined"])[0]
+            held = scan > 2 * bare and scan > 2 * after["read_defined"][0]
+            ok = ok and held
+            say(f"read_defined with no version index: {bare} steps before the dead pad, {scan} after;",
+                "held" if held else "FAILED")
+            con.close()
+            con, reopened = read_building(lambda: ti.load_index(root))
+            back = con.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name='path_row_version'").fetchone()
+            rows = con.execute("SELECT COUNT(*) FROM path_row").fetchone()[0]
+            stamp = con.execute("PRAGMA user_version").fetchone()[0]
+            held = bool(back) and rows == padded and stamp == ti.INDEX_SCHEMA
+            ok = ok and held
+            say(f"reopened: the version index {'back' if back else 'MISSING'}, {rows} path rows, stamp {stamp};",
+                "held" if held else "FAILED")
+            con.close()
+            con, again = read_building(lambda: ti.load_index(root))
+            held = [len(first), len(reopened), len(again)] == [0, 1, 0] and "path_row_version" in reopened[0]
+            ok = ok and held
+            say(f"building lines: {len(first)} at the first build, {len(reopened)} at the reopen,",
+                f"{len(again)} on the complete file;", "held" if held else "FAILED")
+            ti.load_view(con, root, ctx)
+            steps, got = read_step_count(con, lambda: ti.read_rows(con, ("tag",), tag=tag))
+            _tag, path, line, kind, blob, ex = got[0]
+            con.execute("BEGIN IMMEDIATE")  # last, since these rows alone would carry `scan` past twice `bare`
+            con.executemany(row, [(path, blob, ex, ctx["versions"][ex], ctx["conf"], f"layer.pad-{n}", kind, line)
+                                  for n in range(500)])
+            con.execute("COMMIT")
+            more, same = read_step_count(con, lambda: ti.read_rows(con, ("tag",), tag=tag))
+            held = same == got and more <= 2 * steps
+            ok = ok and held
+            say(f"one tag: {steps} steps before 500 rows of its own version, {more} after;",
+                "held" if held else "FAILED")
+        finally:
+            con.close()
+        if ok:
+            say("reads cost their own version's rows")
+        return 0 if ok else 1
+    # TOOL-aPrunedIndex-2: a build's name probe is one seek under a dead pad and an own pad, and an overlay with no
+    # blob reads no parse ledger. What it does not check: wall time, and a planner holding `sqlite_stat` tables
+    if plant == "named-probe":
+        import collections
+        row = "INSERT INTO path_row VALUES (?,?,?,?,?,?,?,?)"
+        run_verb(root, "rebuild", None, sets=sets)
+        ctx = ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml")
+        versions, tree = ctx["versions"], ti.read_git(root, "rev-parse", "HEAD^{tree}").strip()
+        drops = {"": (), "named": ("path_row_named",), "both": ("path_row_named", "path_row_version")}
+        steps, written = {}, {}
+        con = ti.load_index(root)
+        try:
+            pairs = ti._derive_applicable(ctx, con.execute("SELECT path, blob FROM tree_path WHERE tree=?",
+                                                           (tree,)).fetchall())
+            for pad in ("no", "dead", "own"):
+                if pad != "no":
+                    con.execute("BEGIN IMMEDIATE")
+                    stored = con.execute("SELECT * FROM path_row").fetchall()
+                    if pad == "dead":  # the fixture's own rows under 50 versions nothing derives, on the probed paths
+                        padded = [(p, b, ex, f"dead{n}-{v}", *rest) for n in range(50) for p, b, ex, v, *rest in stored]
+                    else:  # the reading versions' rows at 20 new paths each, which only `path_row_named` hides
+                        padded = [(f"pad{n}/{p}", b, ex, v, *rest) for n in range(20)
+                                  for p, b, ex, v, *rest in stored if versions.get(ex) == v]
+                    con.executemany(row, padded)
+                    con.execute("COMMIT")
+                    written[pad] = len(padded)
+                for drop, names in drops.items():  # a count without an index drops it, and SCHEMA puts it back
+                    for name in names:
+                        con.execute(f"DROP INDEX IF EXISTS {name}")
+                    steps[pad, drop] = read_step_count(con, lambda: ti._write_path_rows(con, pairs, versions,
+                                                                                         ctx["conf"]))[0]
+                    con.executescript(ti.SCHEMA)
+                    say(f"{len(pairs)} probes, {pad} pad, without {' and '.join(names) or 'no index'}:",
+                        f"{steps[pad, drop]} steps")
+            first = steps["no", ""]
+            ok = (first > 0 and written["dead"] > 0 and written["own"] > 0
+                  and steps["dead", ""] <= 1.1 * first and steps["own", ""] <= 1.1 * first
+                  and steps["dead", "both"] > 2 * steps["no", "both"]
+                  and steps["own", "named"] > 2 * steps["no", "named"] and steps["own", "named"] > 2 * first)
+            say(f"pads: {written['dead']} dead rows, {written['own']} own rows;", "held" if ok else "FAILED")
+            rows = con.execute("SELECT COUNT(*) FROM path_row").fetchone()[0]
+            con.execute("DROP INDEX path_row_named")
+            con.close()
+            con = ti.load_index(root)
+            back = con.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name='path_row_named'").fetchone()
+            again = con.execute("SELECT COUNT(*) FROM path_row").fetchone()[0]
+            stamp = con.execute("PRAGMA user_version").fetchone()[0]
+            held = bool(back) and again == rows and stamp == ti.INDEX_SCHEMA
+            ok = ok and held
+            say(f"reopened: the named index {'back' if back else 'MISSING'}, {again} path rows of {rows},",
+                f"stamp {stamp};", "held" if held else "FAILED")
+            ledger = []
+            for edit in (None, GUIDE + "\nedited\n"):  # a clean worktree, then one with one guide edited
+                if edit:
+                    write_files(root, {"memory/guides/ALPHA.md": edit})
+                traced = []
+                con.set_trace_callback(traced.append)
+                try:
+                    ti.build_overlay(root, ctx, con, {"parsed": 0, "runs": collections.Counter(),
+                                                      "skipped": collections.Counter()})
+                finally:
+                    con.set_trace_callback(None)
+                ledger.append(sum(1 for sql in traced if sql.lstrip().upper().startswith("SELECT")
+                                  and "blob_parsed" in sql))
+            held = ledger == [0, 1]
+            ok = ok and held
+            say(f"the overlay read blob_parsed {ledger[0]} time(s) clean, {ledger[1]} with one guide edited;",
+                "held" if held else "FAILED")
+        finally:
+            con.close()
+        if ok:
+            say(f"ledger reads {ledger[0]} and {ledger[1]}; the probe within a tenth under every pad")
+        return 0 if ok else 1
+    # TOOL-aPrunedIndex-24: unit 17's held-answer rules, each read through the module's globals at run time. What
+    # it does not check: a held read spec 17's eleven do not list, and a held answer going stale inside a plant
+    if plant == "held-key":
+        oid, sub = ti.read_git(root, "rev-parse", "HEAD").strip(), root / "memory"  # `memory` holds no `.git`
+        reads = [(root, ("rev-parse", "--git-common-dir")), (sub, ("rev-parse", "--git-common-dir")),
+                 (root, ("rev-parse", "--show-toplevel")), (sub, ("rev-parse", "--show-toplevel")),
+                 (root, ("rev-parse", "HEAD^{tree}")), (root, ("worktree", "list", "--porcelain")),
+                 (root, ("ls-tree", "--full-tree", "--name-only", oid, "--", "x")),
+                 (root, ("rev-parse", oid + "^{tree}")), (root, ("diff", "--name-only", "HEAD")),
+                 (root, ("hash-object", oid)), (root, ("rev-parse", oid, "HEAD"))]
+        keys = [derive_held_key(at, args) is not None for at, args in reads]
+        ok = keys == [True, False, True, False, False, False, True, True, False, False, False]
+        say(f"keys: {keys};", "held" if ok else "FAILED")
+        bad, good = ("rev-parse", "0" * 40 + "^{tree}"), ("rev-parse", oid + "^{tree}")
+        before = (ti.read_git_stdout, ti.git)
+        with set_git_held(), unittest.mock.patch.object(subprocess, "Popen", wraps=subprocess.Popen) as popen:
+            keyed = all(derive_held_key(root, args) is not None for args in (bad, good))  # before any spawn
+            raised = 0
+            for _ in range(2):
+                try:
+                    ti.read_git(root, *bad)
+                except ti.TagError:
+                    raised += 1
+            failing = popen.call_count
+            answers = {ti.read_git(root, *good) for _ in range(2)}
+            spawned = popen.call_count - failing
+        back = (ti.read_git_stdout, ti.git) == before
+        held = keyed and raised == 2 and failing == 2 and spawned == 1 and len(answers) == 1 and back
+        ok = ok and held
+        say(f"a failing read: {raised} reads, {failing} spawn{'s' * (failing != 1)};",
+            f"a held read: 2 reads, {spawned} spawn{'s' * (spawned != 1)},",
+            f"{'one answer' if len(answers) == 1 else 'answers DIFFER'};",
+            f"readers {'put back' if back else 'LEFT SWAPPED'};", "held" if held else "FAILED")
+        flags = sorted(HELD_FLAGS)
+        held = (flags == ["--full-tree", "--name-only", "-r", "-z"]
+                and all(derive_held_key(root, ("ls-tree", f, oid)) is not None for f in flags))
+        ok = ok and held
+        say(f"flags read: {' '.join(flags)};", "held" if held else "FAILED")
+        if ok:
+            say("held keys as listed, failures asked again, every flag read")
+        return 0 if ok else 1
     # PLAY-dOrderedCharter-70's four: a TOML row placed on its own line, a staged rename, and a conf edit
     if plant == "toml-row":
         rows = [r[:4] for r in ti.derive_tag_rows(TOML_ROWS, "practice")]
@@ -962,6 +1578,279 @@ def run_plant(root, top, plant, sets) -> int:
             return "\n".join(r["text"] for r in ti.resolve_address(con, address))
         finally:
             con.close()
+    # TOOL-aPrunedIndex-3: a build clears only the rows of what it let go of, an overlay keys an edit by the
+    # bytes it parses, and a replaced edit's rows wait for `--gc`. What the two do not check: wall time, disk
+    # reads, and a planner holding `sqlite_stat` tables
+    if plant in ("released-rows", "released-cost"):
+        tables = ("path_row", "blob_row", "blob_parsed")
+        alpha, beta = "memory/guides/ALPHA.md", "memory/guides/BETA.md"
+        ctx = ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml")
+
+        def measure_rows(con, where="", args=()):
+            return [con.execute(f"SELECT COUNT(*) FROM {t} {where}", args).fetchone()[0] for t in tables]
+
+        def derive_texts(files):  # {path: the word its intro holds}
+            return {p: GUIDE.replace("the intro text", w) for p, w in files.items()}
+    if plant == "released-rows":
+        import functools
+        other, gone, zero, bad = top / "wt2", top / "wt3", [0, 0, 0], []
+        add = lambda *v: [sum(x) for x in zip(*v)]  # noqa: E731
+        lost_queries = (  # a held pair's path rows with no parse ledger row, and a held guide's ledger row unnamed
+            "SELECT COUNT(*) FROM path_row p JOIN (SELECT path, blob FROM tree_path UNION SELECT path, blob FROM "
+            "dirty_path) h ON h.path=p.path AND h.blob=p.blob WHERE NOT EXISTS (SELECT 1 FROM blob_parsed b "
+            "WHERE b.blob=p.blob AND b.extractor=p.extractor AND b.version=p.version)",
+            "SELECT COUNT(*) FROM (SELECT path, blob FROM tree_path UNION SELECT path, blob FROM dirty_path) h "
+            "JOIN blob_parsed b ON b.blob=h.blob WHERE h.path LIKE 'memory/guides/%' AND NOT EXISTS (SELECT 1 "
+            "FROM path_row p WHERE p.path=h.path AND p.blob=h.blob AND p.extractor=b.extractor AND "
+            "p.version=b.version)")
+
+        def read_left():  # -> (the rows of each table the full sweep would clear now, the two lost counts)
+            con = ti.load_index(root)
+            try:
+                con.execute("BEGIN IMMEDIATE")
+                lost = [con.execute(q).fetchone()[0] for q in lost_queries]
+                before = measure_rows(con)
+                ti.remove_unheld_rows(con)
+                left = [b - a for b, a in zip(before, measure_rows(con))]
+                con.rollback()
+                return left, lost
+            finally:
+                con.close()
+
+        def check_step(step, want=zero, rebuild=(root,)):  # a step's line; `want` None reads `lost` alone
+            for where in rebuild:
+                run_verb(where, "rebuild", None, sets=sets)
+            left, lost = read_left()
+            ok = (want is None or left == want) and not any(lost)
+            bad.extend([] if ok else [step])
+            say(f"step {step}:", "left not read" if want is None else f"left {left}, wanted {want};",
+                f"lost {lost}", "" if ok else "FAILED")
+
+        def read_edit(where):  # the rows of each table held by the blob ALPHA holds in `where` now
+            blob = ti.read_git(where, "hash-object", "--", alpha).strip()
+            con = ti.load_index(root)
+            try:
+                return measure_rows(con, "WHERE blob=?", (blob,))
+            finally:
+                con.close()
+
+        def read_intro(con):
+            return [(r["path"], r["text"]) for r in ti.resolve_address(con, "doc.alpha#intro")]
+        write_text = lambda where, word, path=alpha: write_files(where, derive_texts({path: word}))  # noqa: E731
+
+        def write_commit_texts(files):
+            return write_commit(root, derive_texts(files), "texts")
+        write_commit(root, {beta: GUIDE}, "a twin")
+        run_verb(root, "rebuild", None, sets=sets)
+        write_commit_texts({alpha: "apart"})
+        check_step(1)
+        for where, branch in ((other, "two"), (gone, "three")):
+            run_git(root, "worktree", "add", "-q", str(where), "-b", branch)
+        write_commit_texts({alpha: "e1"})
+        check_step(2)
+        write_text(other, "e1")
+        write_text(gone, "f1", beta)
+        check_step(3, rebuild=(other, gone))
+        write_commit_texts({alpha: "f1"})
+        check_step(4)
+        write_commit_texts({alpha: "f2"})
+        check_step(5)
+        run_git(root, "worktree", "remove", "--force", str(gone))
+        run_git(root, "worktree", "prune")
+        write_commit_texts({alpha: "c6"})
+        check_step(6)
+        write_text(root, "g1")
+        run_verb(root, "rebuild", None, sets=sets)
+        reader = ti.load_index(root)
+        try:
+            ti.load_view(reader, root, ctx)
+            served = read_intro(reader)
+            check_step(7, rebuild=())
+            g1, e1 = read_edit(root), read_edit(other)
+            write_text(root, "g2")
+            check_step(8, g1)
+            g2 = read_edit(root)
+            run_git(other, "checkout", "-q", "--", alpha)
+            write_commit(other, {"AGENTS.md": "# Charter\n\n## Practices\n\nchanged in two\n"}, "two commits")
+            check_step(9, add(g1, e1), rebuild=(other,))
+            still = read_intro(reader)
+        finally:
+            reader.close()
+        kept = bool(served) and "g1" in served[0][1] and still == served
+        bad.extend([] if kept else ["the open view"])
+        say("the open view of step 7", "still served g1" if kept else f"served {still}, not {served}")
+        run_git(root, "checkout", "-q", "--", alpha)
+        write_commit_texts({beta: "g1"})
+        check_step(10, add(g2, e1, [g1[0], 0, 0]))
+        write_commit_texts({beta: "b11"})
+        check_step(11, add(g2, e1, [g1[0], 0, 0]))
+        write_text(root, "g1")
+        check_step(12, add(g2, e1))
+        run_git(root, "checkout", "-q", "--", alpha)
+        con = ti.load_index(root)
+        with con:  # one row in each table at the live version, for a blob nothing holds
+            con.execute("BEGIN IMMEDIATE")
+            for t, c in (("path_row", "'no/where.md','nohold',extractor,version,conf,tag,kind,line"),
+                         ("blob_row", "'nohold',extractor,version,tag,kind,line,end_line,text"),
+                         ("blob_parsed", "'nohold',extractor,version")):
+                con.execute(f"INSERT INTO {t} SELECT {c} FROM {t} LIMIT 1")
+        con.close()
+        write_commit_texts({alpha: "c13"})
+        check_step(13, add(g1, g2, e1, [1, 1, 1]))
+        run_git(other, "checkout", "-q", "--detach", "main")
+        run_gc(root, FIXTURE_KIT)
+        check_step(14)
+        dumps = [print_equal(read_dump(root), read_cold_dump())]
+        # steps 15 and 16: a save staged before the read, after it and at the write lock, then a read that fails
+        hook, fired, real_read, target = [None], [], pathlib.Path.read_bytes, root / alpha
+
+        def read_bytes(self):
+            act = hook[0]
+            if act is None or self != target:
+                return real_read(self)
+            if act[0] == "fail":
+                raise PermissionError(13, "held by another process (planted)", str(self))
+            if act[0] == "before the read":
+                hook[0] = None
+                act[1]()
+                return real_read(self)
+            if act[0] == "after the read":
+                hook[0] = None
+                data = real_read(self)
+                act[1]()
+                return data
+            return real_read(self)
+
+        def run_lock_save(sql):  # the trace callback: the staged save as the overlay takes the write lock
+            if hook[0] and hook[0][0] == "at the lock" and sql.strip() == "BEGIN IMMEDIATE":
+                act, hook[0] = hook[0], None
+                act[1]()
+        pathlib.Path.read_bytes = read_bytes
+        texts, races = {}, []
+        try:
+            for i, kind in enumerate(("before the read", "after the read", "at the lock")):
+                first, second = f"race{i}a", f"race{i}b"
+                write_text(root, first)
+                hook[0] = (kind, functools.partial(lambda k, w: (write_text(root, w), fired.append(k)), kind, second))
+                con = ti.load_index(root)
+                con.set_trace_callback(run_lock_save)
+                try:
+                    ti.load_view(con, root, ctx)
+                finally:
+                    hook[0] = None
+                    con.close()
+                for word, rival in ((first, second), (second, first)):
+                    write_text(root, word)
+                    text = read_served(root, "doc.alpha#intro")
+                    texts[word] = read_edit(root)
+                    races.append(word in text and rival not in text)
+                    say(f"step 15: the save {kind}, {word} put back:", "served as itself" if races[-1] else
+                        f"SERVED {text!r}")
+            check_step(15, None, rebuild=())
+            write_text(root, "k1")
+            hook[0] = ("fail", None)
+            con = ti.load_index(root)
+            try:
+                before = measure_rows(con) + con.execute("SELECT * FROM dirty_path ORDER BY 1, 2").fetchall()
+                try:
+                    ti.load_view(con, root, ctx)
+                    refused = ""
+                except ti.TagError as exc:
+                    refused = str(exc)
+                moved = before != measure_rows(con) + con.execute("SELECT * FROM dirty_path ORDER BY 1, 2").fetchall()
+            finally:
+                hook[0] = None
+                con.close()
+        finally:
+            pathlib.Path.read_bytes = real_read
+        failed = alpha in refused and not moved
+        say("step 16: the failed read", f"refused, naming {alpha}," if alpha in refused else "NOT REFUSED,",
+            "no row moved" if not moved else "ROWS MOVED")
+        target.write_bytes(GUIDE.encode("utf-8").replace(b"the intro text", b"bytes \xff here"))
+        try:
+            run_verb(root, "rebuild", None, sets=sets)
+            raw = read_edit(root)
+        except ti.TagError as exc:
+            say(f"step 16: the bytes that are not UTF-8 REFUSED: {exc}")
+            raw = [0, 0, 0]
+        say(f"step 16: the bytes that are not UTF-8 hold {raw} rows")
+        write_text(root, "h3")
+        check_step(16, add(*texts.values(), raw))
+        run_git(root, "checkout", "-q", "--", alpha)
+        write_commit_texts({alpha: "race2a", beta: "k1"})
+        run_git(other, "checkout", "-q", "--detach", "main")
+        run_verb(root, "rebuild", None, sets=sets)  # the revert recorded first, so its edit is one `--gc` collects
+        run_gc(root, FIXTURE_KIT)
+        check_step(17)
+        dumps.append(print_equal(read_dump(root), read_cold_dump()))
+        counted = all(all(n) for n in (g1, g2, e1, *texts.values())) and raw[0] and raw[2] and not raw[1]
+        ok = (not bad and all(dumps) and len(races) == 6 and all(races) and len(fired) == 3 and failed
+              and counted)
+        if ok:
+            say("only replaced edits left, and nothing lost")
+        else:
+            say(f"FAILED: steps {bad}, dumps {dumps}, races {races} of saves {fired}, failed read {failed},",
+                f"counts g1 {g1} g2 {g2} e1 {e1} raw {raw}")
+        return 0 if ok else 1
+    if plant == "released-cost":
+
+        def measure_window(con, run):  # -> (steps from the tree_built insert to its COMMIT, tables deleted from)
+            on, n, seen = [False], [0], set()
+
+            def read_statement(sql):  # the trace callback: the window opens at the tree_built insert
+                sql = " ".join(sql.split())
+                if sql.startswith("INSERT OR REPLACE INTO tree_built"):
+                    on[0] = True
+                elif sql == "COMMIT":
+                    on[0] = False
+                if on[0]:
+                    seen.update(t for t in tables if sql.startswith(f"DELETE FROM {t} "))
+
+            def add_step():
+                n[0] += on[0]
+                return 0
+            con.set_trace_callback(read_statement)
+            con.set_progress_handler(add_step, 1)
+            try:
+                run()
+            finally:
+                con.set_trace_callback(None)
+                con.set_progress_handler(None, 1)
+            return n[0], len(seen)
+
+        def measure_full_sweep(con):  # the full sweep's steps, in a block rolled back
+            con.execute("BEGIN IMMEDIATE")
+            try:
+                return read_step_count(con, lambda: ti.remove_unheld_rows(con))[0]
+            finally:
+                con.rollback()
+        run_verb(root, "rebuild", None, sets=sets)
+        out, full, pad = [], [], 0
+        for word in ("one", "two"):
+            write_commit(root, derive_texts({alpha: word}), word)
+            con = ti.load_index(root)
+            try:
+                if word == "two":  # one held file's rows under 40 further version names, in all three tables
+                    with con:
+                        con.execute("BEGIN IMMEDIATE")
+                        for i in range(40):
+                            for t, c in (("path_row", "path,blob,extractor,?,conf,tag,kind,line"),
+                                         ("blob_row", "blob,extractor,?,tag,kind,line,end_line,text"),
+                                         ("blob_parsed", "blob,extractor,?")):
+                                pad += con.execute(f"INSERT INTO {t} SELECT {c} FROM {t} WHERE blob IN (SELECT blob "
+                                                   "FROM tree_path WHERE path='AGENTS.md') AND version NOT LIKE "
+                                                   "'dead%'", (f"dead{i}",)).rowcount
+                full.append(measure_full_sweep(con))
+                out.append(measure_window(con, lambda: ti.load_view(con, root, ctx)))
+            finally:
+                con.close()
+        ok = (out[0][1] == out[1][1] == 3 and 0 < out[1][0] <= 2 * out[0][0] and full[1] > 2 * full[0] and pad > 0)
+        say(f"the build's sweep: {out[0][0]} steps, then {out[1][0]} after {pad} padded rows; tables deleted from:",
+            f"{out[0][1]} and {out[1][1]}; the full sweep: {full[0]} steps, then {full[1]};",
+            "held" if ok else "FAILED")
+        if ok:
+            say("a sweep costs what was released")
+        return 0 if ok else 1
     # PLAY-dOrderedCharter-49 AC41: a dirty row leaves with its edit, and a worktree re-created at a gone
     # one's path inherits none of its rows
     if plant == "dirty-revert":
@@ -1058,6 +1947,41 @@ def run_plant(root, top, plant, sets) -> int:
         same = print_equal(read_dump(root), read_cold_dump())
         rc = run_verb(root, "where", "doc.alpha#intro", sets=sets)
         return 0 if same and rc == 0 else 1
+    if plant == "memory-records":  # TOOL-dTotalRecall-9 AC1, AC2: the five namespaces over the fixture's records
+        run_verb(root, "rebuild", None, sets=sets)
+        con = ti.load_index(root)
+        try:
+            ti.load_view(con, root, ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml"))
+            state = ti.derive_namespace_state(con, ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml"))
+            goal = [r[1] for r in ti.read_rows(con, ("section",), tag="section.goal")]
+            keyed = [f"{t}={x}" for t, x in con.execute(
+                "SELECT p.tag, b.text " + ti.VIEW_JOIN + " JOIN blob_row b ON b.blob=p.blob AND b.extractor=p.extractor "
+                "AND b.version=p.version AND b.kind=p.kind AND b.line=p.line WHERE p.kind='record' AND p.path LIKE ?",
+                (f"{MEMORY_BUILD}/build/%",))]
+        finally:
+            con.close()
+        say("state", *(f"{ns} {state.get(ns, 0)}" for ns in ("record", "section", "feature", "class", "marker")))
+        say("section.goal", *goal)
+        say("record rows", *keyed)
+        rc = run_verb(root, "show", f"{MEMORY_RECORD}#section.findings-2", sets=sets)
+        rc |= run_verb(root, "show", "record.witness", sets=sets)
+        return rc | run_verb(root, "check", None, sets=sets)
+    if plant == "repeat-heading":  # TOOL-dTotalRecall-10 S4: each repeat its own address, none graded unique
+        run_verb(root, "rebuild", None, sets=sets)
+        con = ti.load_index(root)
+        try:
+            ti.load_view(con, root, ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml"))
+            rows = sorted(ti.read_rows(con, ("section",), like="doc.repeat#%"), key=lambda r: r[2])
+        finally:
+            con.close()
+        segs = [r[0].split("#", 1)[1] for r in rows]
+        served = read_served(root, "doc.repeat#findings-2")
+        body = [line for line in served.splitlines() if line.strip() and not line.startswith("#")]
+        say("sections", *segs)
+        say("findings-2 serves", *body)
+        rc = run_verb(root, "check", None, sets=sets)
+        ok = segs == ["findings", "findings-2", "findings-2-2"]
+        return 0 if ok and "the second findings" in served and "the first findings" not in served and rc == 0 else 1
     if plant == "dirty":
         other = top / "wt2"
         run_git(root, "worktree", "add", "-q", str(other), "-b", "two")
@@ -1118,6 +2042,79 @@ def run_plant(root, top, plant, sets) -> int:
         checked = run_verb(root, "check", None, sets=sets)
         say(f"show: rc={rc}, check: rc={checked}")
         return 1 if rc or checked else 0
+    if plant == "loop-rows":  # TOOL-dDeclaredLoop-18: each loop tag resolves to its own table's row, the check green
+        rcs = [run_verb(root, "where", t, sets=sets) for t in ("step.plan", "item.plan.exit")]
+        checked = run_verb(root, "check", None, sets=sets)
+        say(f"where: rc={rcs[0]} {rcs[1]}, check: rc={checked}")
+        return 1 if any(rcs) or checked else 0
+    if plant == "leg-rows":  # TOOL-dWitnessedBar-12 AC3: a leg tag resolves to its manifest row, the check green
+        rc = run_verb(root, "where", "leg.gate-lint.shell-hygiene", sets=sets)
+        checked = run_verb(root, "check", None, sets=sets)
+        say(f"where: rc={rc}, check: rc={checked}")
+        return 1 if rc or checked else 0
+    if plant == "role-rows-adopter":  # TOOL-dBoundRoles-43 AC24 AC25: the overlay row a member, the citation green,
+        adopter = "role.adopter." + "triager"  # then the row taken out and the citation red naming its path and line
+        con = ti.load_index(root)
+        try:
+            ti.load_view(con, root, ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml"))
+            members = sorted({r[0] for r in ti.read_rows(con, ("tag",), like="role.%")})
+        finally:
+            con.close()
+        checked = run_verb(root, "check", None, sets=sets)
+        say(f"members {' '.join(members)}, check: rc={checked}")
+        write_commit(root, {ti.OVERLAY_PATH: "# no repository role\n"}, "the overlay row taken out")
+        removed = run_verb(root, "check", None, sets=sets)
+        say(f"with the overlay row taken out: rc={removed}")
+        return 1 if adopter not in members or checked or not removed else 0
+    if plant == "role-binding":  # TOOL-dBoundRoles-14 AC2: both directions red, then gov-builder citing yagni alone
+        rc = run_verb(root, "check", None, sets=sets)
+        write_commit(root, {f"{FIXTURE_AGENTS}/gov-builder.agent.md": derive_role_file("gov-builder", "yagni")},
+                     "gov-builder cites yagni alone")
+        say(f"with gov-builder citing yagni alone: rc={run_verb(root, 'check', None, sets=sets)}")
+        return rc
+    if plant in ("pack-rows", "check-rows", "role-rows", "field-rows", "workflow-rows"):  # the members, then the check
+        ns = plant.split("-")[0]
+
+        def read_members(rows=False):  # the namespace's defined tags in the fixture's view, distinct or every row
+            con = ti.load_index(root)
+            try:
+                ti.load_view(con, root, ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml"))
+                tags = [r[0] for r in ti.read_rows(con, ("tag",), like=f"{ns}.%")]
+                return tags if rows else sorted(set(tags))
+            finally:
+                con.close()
+        checked = run_verb(root, "check", None, sets=sets)
+        members = read_members()
+        say(f"members {' '.join(members)}, check: rc={checked}")
+        if plant == "field-rows":  # TOOL-dBoundRoles-14 AC3: each member once, a key several workflows share too
+            every = read_members(rows=True)
+            say(" · ".join(f"{t} {every.count(t)}" for t in ("field.task.title", "field.input.spec",
+                                                            "field.stage.spec-writer", "field.stage.skeptic")))
+        if plant in ("role-rows", "field-rows", "workflow-rows"):  # TOOL-dBoundRoles-14 AC1 AC3, -20 AC1: the check's exit
+            return checked
+        if plant == "pack-rows":
+            return 1 if checked or members != ["pack.ratchet", "pack.tags"] else 0
+        write_commit(root, {rel: (root / rel).read_text(encoding="utf-8").split("\n[[numbered_check]]")[0]
+                            for rel in FIXTURE_CHECK_KITS.values()}, "no numbered check")
+        empty = run_verb(root, "check", None, sets=sets)
+        left = read_members()
+        say(f"without [[numbered_check]]: {len(left)} members, check: rc={empty}")
+        return 1 if checked or empty or left or members != ["check.memory-tree.23", "check.unattended.23"] else 0
+    if plant == "policy-catalogue":  # the index's members and families against this plant's own parse of the bytes
+        import tomllib
+        checked = run_verb(root, "check", None, sets=sets)
+        names = [r["name"] for r in tomllib.loads((root / FIXTURE_CATALOGUE).read_text(encoding="utf-8"))["key"]]
+        held = [n for n in names if "<" in n or "*" in n]
+        literal, prefixes = len(names) - len(held), len({re.split(r"\.(?:<|\*)", n)[0] for n in held})
+        con = ti.load_index(root)
+        try:
+            ti.load_view(con, root, ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml"))
+            members = len(ti.read_rows(con, ("tag",), like="policy.%"))
+            families = len(ti.read_rows(con, ("family",), like="policy.%"))
+        finally:
+            con.close()
+        say(f"{members} members of {literal} literal names, {families} families of {prefixes} prefixes")
+        return 0 if members == literal > 0 and families == prefixes > 0 and not checked else 1
     if plant in ("pending-source", "new-no-purpose"):  # PLAY-dOrderedCharter-22: the source lands, the row gains a purpose
         rc = run_verb(root, "check", None, sets=sets)
         if plant == "pending-source":
@@ -1168,7 +2165,7 @@ def run_positional_plant(root, top, plant, say, check) -> int:
     list_path = pos.derive_list_path(root, mem)
 
     def read_rows():
-        return pos.read_list(list_path) or []
+        return pos.read_list(root, list_path) or []
     if plant in ("positional-no-tree", "positional-absent"):  # PLAY-dOrderedCharter-78 S5
         gone = list_path.parent.glob("*") if plant == "positional-no-tree" else [list_path]
         write_commit(root, {p.relative_to(root).as_posix(): None for p in gone}, "the list removed")
@@ -1179,7 +2176,8 @@ def run_positional_plant(root, top, plant, say, check) -> int:
         write_commit(root, {POS_CODE: POS_MOD, "AGENTS.md": "# Charter\n\nsee HYGIENE check 5\n",
                             guide: GUIDE + f"\nsee {derive_cite(1)}, {derive_cite('2-3')} and {derive_cite(1)} again\n",
                             "memory/guides/BETA.md": f"# Beta\n\nread BUILD-METHOD M5, and {derive_cite(1)}\n",
-                            "memory/project/positional-refs.txt": "AGENTS.md\tHYGIENE check 5\n"}, "citations")
+                            "memory/project/positional-refs.txt": pos.derive_fixture_list(
+                                "positional-refs", ["AGENTS.md\tHYGIENE check 5"])}, "citations")
         pos.run_seed(root, mem)
         want = {"AGENTS.md\tHYGIENE check 5", f"{guide}\t{derive_cite(1)}", f"{guide}\t{derive_cite('2-3')}",
                 f"memory/guides/BETA.md\t{derive_cite(1)}", "memory/guides/BETA.md\tBUILD-METHOD M5"}
@@ -1248,6 +2246,9 @@ def run_positional_plant(root, top, plant, say, check) -> int:
         spec = "memory/builds/x/spec/spec.md"
         write_forked_record(root, kit, {spec: cite.format(1)})
         write_commit(root, {spec: cite.format(1) + cite.format(3)}, "the spec's rev bump cites a line")
+        return check()
+    if plant == "positional-archived":  # TOOL-aFlattenedSeed-4: archive/ is frozen as builds/ is
+        write_forked_record(root, kit, {"memory/archive/x/record.md": cite.format(1)})
         return check()
     if plant == "positional-bulk-move":  # PLAY-dOrderedCharter-55 S25: three records moved, a line edited in each
         filler = "".join(f"a line of record {{n}} that the move keeps, the {w}\n" for w in
@@ -1318,9 +2319,45 @@ def run_positional_plant(root, top, plant, say, check) -> int:
     return 0 if ok and out_rc == 1 and kept else 1
 
 
+#: TOOL-dTotalRecall-20 §4 "The anchors verb": a heading already carrying an authored `[<tag>] `, and the two
+#: marker lines of a generated region, whose headings a writer re-renders and so are never tagged
+AUTHORED_TAG_RE = re.compile(r"\[[^\]\s]+\] ")
+GEN_REGION_RE = re.compile(r"<!-- (/?)gen:(\S+) -->")
+
+
+def print_heading_anchors(path) -> int:
+    """`anchors <path>` (TOOL-dTotalRecall-20 §4): one `tags: anchor <line> <anchor>` line per unfenced `##`
+    heading of the file at `path` outside a generated region whose text opens no `[<tag>] `, its anchor the
+    one `derive_anchor` gives it with one `seen` set, seeded with the authored `[section.<seg>]` tags'
+    anchors (TOOL-dTotalRecall-43 S44), over every unfenced `##` heading in document order, as
+    `extract_doc` walks them, so a repeated heading takes `-2` and `-3`. It opens no index and reads no
+    policy key. Exit 0, or 2 with a `tags: refused` line where the path does not read."""
+    try:
+        text = pathlib.Path(path or "").read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"tags: refused · anchors {path}: {exc}", file=sys.stderr)
+        return 2
+    # TOOL-dTotalRecall-43 S44: the authored tags' anchors seed `seen` before any heading derives one
+    seen = ti.read_authored_anchors(line[3:].strip() for _n, line in ti.scan_unfenced(text) if line.startswith("## "))
+    region = None
+    for n, line in ti.scan_unfenced(text):
+        hit = GEN_REGION_RE.fullmatch(line.strip())
+        if hit and region is None and not hit[1]:
+            region = hit[2]
+        elif hit and hit[1] and hit[2] == region:
+            region = None
+        if not line.startswith("## "):
+            continue
+        head = line[3:].strip()
+        anchor = ti.derive_anchor(head, seen)
+        if anchor and region is None and not AUTHORED_TAG_RE.match(head):
+            print(f"tags: anchor {n} {anchor}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="gov_tag.py", description="the tag resolver (gov tag)")
-    ap.add_argument("verb", nargs="?", choices=("show", "where", "refs", "check", "bundle"))
+    ap.add_argument("verb", nargs="?", choices=("show", "where", "refs", "check", "bundle", "anchors"))
     ap.add_argument("address", nargs="?")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--base")
@@ -1347,6 +2384,8 @@ def main(argv=None) -> int:
     try:
         if a.fixture:
             return run_fixture(a.plant, sets)
+        if a.verb == "anchors":
+            return print_heading_anchors(a.address)
         root = resolve_repo_root()
         if a.list_positional:
             for row in read_positional(root):

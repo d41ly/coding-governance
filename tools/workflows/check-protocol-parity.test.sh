@@ -264,6 +264,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
 # table. A shell consumer runs it with the python it already resolved, so the receipt rung is
@@ -595,6 +613,27 @@ else
   done
   [ -n "$MTD" ] || MTD_SKIP="neither the memory-tree kit's gotchas.py (through the install receipt, or beside this kit) nor ${TOOLROOT}gotchas.py is tracked in this repo"
 fi
+# {{SLUG_CLASS}} (TOOL-dTotalRecall-5 S5): the slug grammar's ERE class, which the two harness templates
+# splice into their id and slug patterns, answered by `--print-slug-class` of the memory-tree kit's
+# hygiene script beside the gotchas.py the probe above found, as {{FANOUT_CAP}} is answered by the
+# policy reader. Where the probe found no memory-tree kit it renders the inline legacy shape and says
+# so, as it skips the MEMORY_TREE_DIR pairs out loud; a kit found that answers nothing refuses.
+# >>> slug_legacy_sh — canonical copy: check-memory-hygiene.sh in the memory-tree kit (byte-identical; gated)
+SLUG_LEGACY_ERE='[a-z][A-Za-z]{2,}'
+# <<< slug_legacy_sh
+SLUG_CLASS=""
+if [ -n "$MTD" ]; then
+  SLUG_CLASS=$("${BASH:-bash}" "$MTD/check-memory-hygiene.sh" --print-slug-class 2>/dev/null | tr -d '\r')
+  if [ -z "$SLUG_CLASS" ]; then
+    echo "protocol-parity: the memory-tree kit's check-memory-hygiene.sh beside '$MTD/gotchas.py' printed no"
+    echo "  slug class, so {{SLUG_CLASS}} cannot be rendered. Nothing was written."
+    exit 2
+  fi
+else
+  SLUG_CLASS=$SLUG_LEGACY_ERE
+  echo "protocol-parity: SKIP the slug grammar — $MTD_SKIP — so {{SLUG_CLASS}} renders the legacy shape"
+fi
+
 # AN UNSUPPORTED CHARACTER IS A REFUSAL. Both values land inside a single-quoted JS string in the
 # harness and inside a shell command an agent runs, so a quote ends the string early and a space
 # splits the command. The set is a path's, and no install measured so far needs more. A citation's
@@ -621,6 +660,7 @@ render() { # template -> stdout
   render_kit_cites
   out=${out//\{\{TOOL_ROOT\}\}/"$TOOLROOT"}
   out=${out//\{\{MEMORY_TREE_DIR\}\}/"$MTD"}
+  out=${out//\{\{SLUG_CLASS\}\}/"$SLUG_CLASS"}
   # THE VERIFIER-BOUNDED FALLBACK (TOOL-dGroundRules-30 S3), when the hook's verdict below set
   # WRITER_SPLIT=0: three spans of the build harness's template, before the cap token, so the fallback
   # is this one template rendered and never a second copy. A span a template edit moved keeps the agent
@@ -873,15 +913,18 @@ LIVE="$M/guides/REVIEW-PROTOCOL.md"
 #
 # A PROTOCOL PAIR --tracked-only SKIPPED has no live copy to read, and this arm says so rather than
 # redding an install that never took the document or passing by reading nothing.
-_p_bad=0; _secs='The hard cap
-Concurrency'
+_p_bad=0; _secs='The hard cap~script-views.js
+Concurrency~spawn-guard.js'
 case "$skipped_live" in
   *" $LIVE "*) echo "protocol-parity: the pointer arm over $LIVE did NOT run — that pair was skipped above"; _secs="" ;;
 esac
 while IFS= read -r _sec; do
   [ -n "$_sec" ] || continue
+  # TOOL-dBoundRoles-25: each section names the file that RESOLVES its bound, the verify total the review kit's
+  # script-views.js and the settings in force the roles kit's spawn-guard.js, read off the pair's second half.
+  _want=${_sec#*~}; _sec=${_sec%%~*}
   # `next` DROPS the heading from the body. Without it this arm graded the heading line, and both
-  # headings already contain the literal `agent-cap.js` -- so `grep -qF` passed on the heading no
+  # headings already contained the file's literal -- so `grep -qF` passed on the heading no
   # matter what the body said, and the arm could not detect the body losing its pointer. A predicate
   # that reads its own subject line is this repo's vacuity class wearing the shape of a section scan.
   _body=$(awk -v want="$_sec" '
@@ -891,8 +934,8 @@ while IFS= read -r _sec; do
     echo "protocol-parity: $LIVE has no '## $_sec ...' section, so this pointer arm would pass by finding nothing"
     _p_bad=1; continue
   fi
-  printf '%s\n' "$_body" | grep -qF 'agent-cap.js' \
-    || { echo "protocol-parity: $LIVE's '$_sec' section states a bound without naming the file that RESOLVES it (expected 'agent-cap.js' inside that section) — a bound an agent cannot look up"; _p_bad=1; }
+  printf '%s\n' "$_body" | grep -qF "$_want" \
+    || { echo "protocol-parity: $LIVE's '$_sec' section states a bound without naming the file that RESOLVES it (expected '$_want' inside that section) — a bound an agent cannot look up"; _p_bad=1; }
 done <<EOF
 $_secs
 EOF

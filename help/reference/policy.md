@@ -29,11 +29,118 @@ Which exception records excuse a core red: any well-formed record a session wrot
 core.exceptions = "owner-only-expiring"
 ```
 
+## `attendance`
+Documented on [help/loop.md](../loop.md).
+
 ## `policy-file.on-invalid`
 Documented on [help/policy.md](../policy.md).
 
+## `hooks.bypass`
+<!-- usage: policy:hooks.bypass c687519d -->
+Whether a hook bypass is only recorded or also refused. Under both values each one is recorded as a decision=bypass line in the git common dir's runlog/pushes.log: a landing the pre-push hook never allowed, which the lander reports landed UNGATED, and a pushed pass commit with no Commit-Checked: trailer, which the unattended commit check never saw. Under allowed the push proceeds and the pass-order leg lists such commits as a note. Under refused the pre-push hook refuses them, the pass-order leg reds on them, and the lander and the hook refuse every landing until verdict names an off-node backend, since a hook on the bypassing node cannot refuse its own bypass. Read at the default branch's tip by the hook, at the landed revision by the lander, and at the graded commit by the leg.
+
+```text
+hooks.bypass = "refused"
+```
+
+## `deps.messaging`
+Documented on [help/loop.md](../loop.md).
+
+## `actions.free`
+Documented on [help/orientation-card.md](../orientation-card.md).
+
+## `roles.effort.<role>`
+<!-- usage: policy:roles.effort.<role> 1369dc13 -->
+The reasoning effort one role's agent runs at, the second step of the effort order: it beats roles.effort.default and the roles kit's house file, and loses only to a harness stage's own key. Unset, the level falls to roles.effort.default, the house file, then the role's declared effort.
+
+```text
+roles.effort.gov-builder = "high"
+```
+
+## `roles.effort.<workflow>.<stage>`
+<!-- usage: policy:roles.effort.<workflow>.<stage> 28a188d0 -->
+The reasoning effort one stage of a harness workflow runs at, the first step of the effort order: it beats the stage's role key, roles.effort.default and the roles kit's house file. Unset, the stage takes its role's level.
+
+```text
+roles.effort.spec-review.skeptic = "medium"
+```
+
+## `roles.effort.default`
+<!-- usage: policy:roles.effort.default 894f4c65 -->
+The reasoning effort every role agent runs at, the third step of the effort order: it beats the roles kit's house file and the role's declared effort, and loses to a role's or a stage's own key. Unset, the house file's levels apply, then each role's declared effort.
+
+```text
+roles.effort.default = "medium"
+```
+
+## `roles.model.<role>.<harness>`
+<!-- usage: policy:roles.model.<role>.<harness> 29078b7c -->
+The model one role's agent runs on one harness, keyed by the harness so a key for another harness never moves this one's; the claude-code render writes it as the agent type's model. Unset, the role's declared model applies.
+
+```text
+roles.model.gov-builder.claude-code = "opus"
+```
+
+## `asks.acceptance`
+<!-- usage: policy:asks.acceptance 4225e190 -->
+Whether the record door files an ask whose clauses state no acceptance, neither an accept clause nor a seen clause with a run command: refuse it unwritten, or file it and report it not ready, the memory hygiene check grading it after.
+
+```text
+asks.acceptance = "grade"
+```
+
+## `builds.slug-words`
+<!-- usage: policy:builds.slug-words 849f618e -->
+How many capitalised words a new build slug carries after its node letter, as lo-hi; a changed range binds new mints only, and every slug minted before it still reads.
+
+```text
+builds.slug-words = "2-2"
+```
+
+## `builds.slug-style`
+<!-- usage: policy:builds.slug-style b3a295eb -->
+Where a new build slug's words come from, a humorous pick or a description of the build; the style is recorded with the slug and never changes its shape.
+
+```text
+builds.slug-style = "descriptive"
+```
+
+## `builds.slug-date`
+<!-- usage: policy:builds.slug-date 643d0750 -->
+Whether a build's opened date is left out, shown beside its slug in the generated views, or written into a new slug after the node letter, as eight digits or a hyphenated date.
+
+```text
+builds.slug-date = "shown"
+```
+
 ## `runtime.agents-in-flight`
 Documented on [help/agent-limit.md](../agent-limit.md).
+
+## `notify.owner`
+<!-- usage: policy:notify.owner 42cdf26c -->
+Which events report the build's progress to the owner as one progress line.
+
+```text
+notify.owner = "park-and-landing"
+```
+
+## `mailbox.reads`
+Documented on [help/loop.md](../loop.md).
+
+## `mailbox.notice`
+Documented on [help/loop.md](../loop.md).
+
+## `mailbox.fetch-seconds`
+Documented on [help/loop.md](../loop.md).
+
+## `context.on-full`
+Documented on [help/orientation-card.md](../orientation-card.md).
+
+## `context.threshold`
+Documented on [help/orientation-card.md](../orientation-card.md).
+
+## `card.pointers`
+Documented on [help/orientation-card.md](../orientation-card.md).
 
 ## `instructions.checks`
 <!-- usage: policy:instructions.checks 24ae9920 -->
@@ -93,6 +200,126 @@ Documented on [help/pass-legs.md](../pass-legs.md).
 ## `memory.staged-render`
 Documented on [help/commit-render.md](../commit-render.md).
 
+## `tests.without-cadence`
+<!-- usage: policy:tests.without-cadence e2b76654 -->
+What a landing does with the product-test levels outside tests.landing-levels where no cadence runs them: runs them at landing anyway, reports them unrun, or waits for a cadence to be set up.
+
+```text
+tests.without-cadence = "report-unrun"
+```
+
+## `verdict`
+<!-- usage: policy:verdict 0427cc96 -->
+Which backend's verdict a landing stands on, a name a [[verdict_backend]] row in a kit descriptor declares: local-hook, this node's own hook's full per-tree verdict; peer-node, a second node's verify-peer tag for the commit's own tree; or remote-ci, a push run of the remote CI workflow under verdict.remote.trust. Read at the landed revision by the lander before each landing push, which under any backend but local-hook lands only on GREEN; a value no row declares refuses before any push.
+
+```text
+verdict = "peer-node"
+```
+
+## `verdict.blocks`
+<!-- usage: policy:verdict.blocks 2f0b7c25 -->
+Which red of a red bar blocks its landing, by the class the runner's attribution reads each red at: under own-only an OWN or DEAD PROBE red blocks, under own-mixed-contended a MIXED or CONTENDED red blocks too, and under every-red an INHERITED red blocks as well. Read at the default branch's tip by the pre-push hook and the unattended driver; a red bar lands only when every red passes.
+
+```text
+verdict.blocks = "own-mixed-contended"
+```
+
+## `verdict.held`
+<!-- usage: policy:verdict.held dff3fa99 -->
+When a held leg runs, read at the default branch's tip: under on-demand it is held at every bar unless GATE_SELFTESTS asks for it; under push-selected the pre-push hook exports GATE_SELFTESTS=changed for its bar when the pusher set nothing, so the held legs the push moved run; under peer-or-cadence it is held at the push and runs elsewhere, a HELD_CI_WORKFLOW in .unattended.conf or a registered peer backend, and the selection refuses where neither is declared.
+
+```text
+verdict.held = "push-selected"
+```
+
+## `verdict.flakes`
+<!-- usage: policy:verdict.flakes cbd3373b -->
+What a red bar's flakes do, read by the run-gates kit's `verdict_flow.py flakes` after a bar run under GATE_RERUN=1, which re-runs each red leg once on the same tree: under retry-only nothing is written; under record each such run writes one `flake` record, a row per executed leg with its first rc and its re-run rc; under quarantine it also holds each leg whose flakes reach verdict.flakes.entry and no OPEN held-flaky-leg ask names, and the unattended close files that ask, which holds the leg through the selection's quarantine row: the held leg still runs at least once a day, outside the verdict, so its greens accrue in the flake records, and it is released, its ask closed, after verdict.flakes.release consecutive greens.
+
+```text
+verdict.flakes = "record"
+```
+
+## `verdict.flakes.entry`
+<!-- usage: policy:verdict.flakes.entry abdb1ee4 -->
+How many flakes in a leg's last window of verdicts hold it under verdict.flakes quarantine, counted across the tracked flake records, newest first and after the leg's last release: a declared count/window such as 3/10, or measured, the Measured field of the newest gate-health record, and 2/10 until one exists.
+
+```text
+verdict.flakes.entry = "3/10"
+```
+
+## `verdict.flakes.release`
+<!-- usage: policy:verdict.flakes.release 81b1e216 -->
+How many consecutive greens release a leg held under verdict.flakes quarantine, read at the default branch's tip by the run-gates kit's `verdict_flow.py select`: the leg's executed rows in the tracked flake records since its held-flaky-leg ask was filed, newest first, must open with this many greens, a red resetting the count; a leg whose manifest row changed since that filing is released too. The unattended close then writes the ask's CLOSED row.
+
+```text
+verdict.flakes.release = 5
+```
+
+## `tests.product`
+<!-- usage: policy:tests.product a994fddb -->
+Which product-test legs, the legs carrying a level, the manifest holds: the repository's own declared ones, those plus one leg per level each detected runner adapter declares, or none at all.
+
+```text
+tests.product = "declared"
+```
+
+## `tests.landing-levels`
+<!-- usage: policy:tests.landing-levels a3cbde00 -->
+Which product-test levels a landing runs, from unit, integration, e2e and performance, or every level the manifest declares; the slower levels left out are tests.without-cadence's.
+
+```text
+tests.landing-levels = ["unit", "integration", "e2e"]
+```
+
+## `verdict.tree`
+<!-- usage: policy:verdict.tree e2b80358 -->
+Which tree Test verifies: the merge `push-main.sh --prepare` makes of the build onto the advertised tip, or the build's own tip pinned with no merge, `--land` then making the landing merge.
+
+```text
+verdict.tree = "build-tip"
+```
+
+## `verdict.red-route`
+<!-- usage: policy:verdict.red-route ad9f8979 -->
+Where the tester's judgment of a blocking OWN or MIXED red sends it: under fix-pass-or-design a code-miss goes to a fix pass and a spec-wrong to a new unit through Design, and under always-new-unit both go to a new unit. Read by run-gates' verdict_flow.py judge.
+
+```text
+verdict.red-route = "always-new-unit"
+```
+
+## `verdict.remote.trust`
+<!-- usage: policy:verdict.remote.trust 562844dc -->
+What the remote-ci backend does with the source check of its witness rule: under pinned-workflow pinned files that differ from verdict.remote.pin read HELD and an owner item asks to re-pin or to refuse; under owner-reviews-workflow-change the owner item opens at the first differing read and the slot stays HELD until the owner re-pins; under app-only the source check is skipped and a passing run reads GREEN with witness claimed, never witnessed.
+
+```text
+verdict.remote.trust = "owner-reviews-workflow-change"
+```
+
+## `verdict.remote.pin-scope`
+<!-- usage: policy:verdict.remote.pin-scope 48608634 -->
+Which files verdict.remote.pin pins for the remote-ci backend: workflow, the declared workflow .github/workflows/remote-ci.yml; or dispatch-closure, that workflow, the run-gates kit's run-gates.sh, the leg manifest and .githooks/gate-env.sh, the files that decide the bar's dispatch, never every script the bar job runs.
+
+```text
+verdict.remote.pin-scope = "dispatch-closure"
+```
+
+## `verdict.remote.pin`
+<!-- usage: policy:verdict.remote.pin fc4016ee -->
+The pin the remote-ci backend's source check compares against: one object id, git hash-object --stdin over one &lt;path&gt; &lt;blob id&gt; line per file verdict.remote.pin-scope names, sorted by path, each ending LF, which the run-gates kit's remote_verdict.py pin prints at HEAD. The owner's: set from a terminal, or by policy_edit.py set on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, and the loop guard refuses an agent's change to it anywhere else. Unset, remote-ci reads HELD, no pin.
+
+```text
+verdict.remote.pin = "1fe706824a048fd582f17ef18b4ec6b2d9898d46"
+```
+
+## `verdict.peer.signers`
+<!-- usage: policy:verdict.peer.signers 6c292dc2 -->
+Which node keys may sign a peer-node verdict: one allowed-signers line per node, its node tag, its SSH key type and its base64 public key, with no options field. The peer-node reader reads it at the landed revision, verifies the refs/gov/verdict/&lt;sha&gt; tag with git verify-tag against it, and lets the verdict stand only when the signing key's node tag is the tag's node line and not the reading node's own. The owner's: set from a terminal, or by policy_edit.py set on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, and the loop guard refuses an agent's change to it anywhere else. Unset, every peer-node read is NONE, no signer table.
+
+```text
+verdict.peer.signers = ["b ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA01XHzWJLfi5hyD6zkT39tg7Apyf1k93ZQ2h2VvlYuK"]
+```
+
 ## `help.enforce`
 Documented on [help/docs-leg.md](../docs-leg.md).
 
@@ -143,6 +370,70 @@ What the render gate does with the list of instruction files not yet rendered fr
 instructions.legacy = "refuse"
 ```
 
+## `memory.code-languages`
+<!-- usage: policy:memory.code-languages f7fa6adb -->
+Which extractors the code record reads a tree with: builtin takes Python, shell and JavaScript definitions and calls and every other file at file level, builtin+ctags adds the definitions of every other language from the ctags on PATH, and ctags takes every language's definitions from it, the built-in extractors still giving calls; under either ctags value a missing ctags stops the run.
+
+```text
+memory.code-languages = "builtin+ctags"
+```
+
+## `memory.load-budget`
+<!-- usage: policy:memory.load-budget 263be443 -->
+The bytes the default load's memory share may take at session start, the card and the auto-memory index each measured against it as its own figure on the card's memory cell, a k being 1,000 bytes.
+
+```text
+memory.load-budget = "16k"
+```
+
+## `memory.item-budget`
+<!-- usage: policy:memory.item-budget aecb5081 -->
+The KB of memory slices one work order may hand a role, summed over its read keys: measured reads 96 for every role until 30 sliced work orders per role are measured, or 96 or 128 for every role.
+
+```text
+memory.item-budget = 128
+```
+
+## `memory.over-budget`
+<!-- usage: policy:memory.over-budget 9ad9f9d3 -->
+What a work order's memory slices over memory.item-budget do, outside budgets.enforce: refuse the render naming role, bytes and cap, report one line and render, or off, render with nothing said.
+
+```text
+memory.over-budget = "refuse"
+```
+
+## `memory.map-purpose`
+<!-- usage: policy:memory.map-purpose be71b553 -->
+How a record kind with no declared purpose is graded: review, each derived with its source or put to the owner in one ask per namespace; ledger, listed on the purpose-pending ledger; derive, derived with no ask; or refuse, record-kinds red while any lacks one.
+
+```text
+memory.map-purpose = "review"
+```
+
+## `memory.legacy-anchors`
+<!-- usage: policy:memory.legacy-anchors 1d907930 -->
+How a record written before every record named its cause is read: derived, its Serves lines as its cause and an anchor derived for each untagged heading, no file rewritten; none, no anchor and the record read as reached; or retag, its authored tags alone, once the retag step has rewritten it.
+
+```text
+memory.legacy-anchors = "none"
+```
+
+## `memory.superseded-slices`
+<!-- usage: policy:memory.superseded-slices 063bfca6 -->
+What a read key whose record another supersedes does: refuse the render naming its successor, or mark, the key handed with a superseded-by line naming it.
+
+```text
+memory.superseded-slices = "mark"
+```
+
+## `trace.leg-output`
+<!-- usage: policy:trace.leg-output b5f47620 -->
+Where a failing leg's output tail lives: kept by its hash in the common dir and named in the verdict under either value, and under `tail-by-hash` also committed as a `leg-tail` record by the run-gates kit's `keep_tails.py`.
+
+```text
+trace.leg-output = "node-local"
+```
+
 ## `platforms.provision`
 Documented on [help/python-floor.md](../python-floor.md).
 
@@ -155,17 +446,39 @@ Documented on [help/shims.md](../shims.md).
 ## `install.retired-edits`
 Documented on [help/update-edits.md](../update-edits.md).
 
-## Not yet summarised (242)
+## `install.baseline`
+<!-- usage: policy:install.baseline aefb04bc -->
+Whether govkit apply's two reads of your runner, before and after it writes, reuse each leg your runner's reuse cache holds green for unchanged inputs, or execute every leg as before; a runner with no observed_reused template reads as run.
+
+```text
+install.baseline = "run"
+```
+
+## `tests.history-verdicts`
+<!-- usage: policy:tests.history-verdicts 67c74b61 -->
+Whether a history leg keeps each item's verdict in a store under the git common dir, keyed by the commit and blob ids the item reads and by the grading code's bytes, so a run grades only what is new, or regrades all of history on every run.
+
+```text
+tests.history-verdicts = "regraded"
+```
+
+## `tests.fixture-templates`
+<!-- usage: policy:tests.fixture-templates 5d36c962 -->
+Whether a self-test that opts into the template cache builds each base repository once per run, keyed by its builder and its inputs, and gives each case a shared clone of it, or builds and copies a fixture per case as before the cache.
+
+```text
+tests.fixture-templates = "per-case"
+```
+
+## Not yet summarised (201)
 - `preset`
 - `design.forks`
 - `design.reentry`
 - `autonomy`
-- `attendance`
 - `attendance.scope`
 - `policy-file.guard`
 - `policy-file.proof`
 - `floor`
-- `hooks.bypass`
 - `transitions.record`
 - `leases`
 - `leases.granularity`
@@ -177,7 +490,6 @@ Documented on [help/update-edits.md](../update-edits.md).
 - `leases.offer-seconds`
 - `deps.coordination`
 - `deps.early-build`
-- `deps.messaging`
 - `landing.order`
 - `card.follows`
 - `placement`
@@ -185,7 +497,6 @@ Documented on [help/update-edits.md](../update-edits.md).
 - `kickoff.runs`
 - `card.store`
 - `card.snapshot`
-- `actions.free`
 - `resume.partial`
 - `resume.context`
 - `orient.budget`
@@ -197,21 +508,13 @@ Documented on [help/update-edits.md](../update-edits.md).
 - `roles.answered-calls`
 - `roles.verifier-context`
 - `roles.on-contradiction`
-- `roles.effort.<role>`
-- `roles.effort.<workflow>.<stage>`
-- `roles.effort.default`
-- `roles.model.<role>.<harness>`
 - `roles.harness.<role>`
 - `roles.auth.<role>`
 - `reuse.delivery`
 - `reuse.propose`
 - `annotations.grammar`
 - `builds.agent-root`
-- `asks.acceptance`
 - `decisions.major`
-- `builds.slug-words`
-- `builds.slug-style`
-- `builds.slug-date`
 - `lexicon.pin`
 - `lexicon.forced`
 - `lexicon.at-commit`
@@ -235,21 +538,14 @@ Documented on [help/update-edits.md](../update-edits.md).
 - `runtime.secret-scan`
 - `plan.ratification`
 - `run.host`
-- `notify.owner`
 - `notify.channel`
 - `notify.owner-items`
 - `run.owner-deadline`
 - `run.on-owner-silence`
 - `run.on-owner-question`
 - `deps.landing`
-- `mailbox.reads`
-- `mailbox.notice`
-- `mailbox.fetch-seconds`
 - `review.follow-up`
 - `prompts.batch`
-- `context.on-full`
-- `context.threshold`
-- `card.pointers`
 - `notices.record`
 - `review.breakpoints`
 - `probe.points`
@@ -273,20 +569,6 @@ Documented on [help/update-edits.md](../update-edits.md).
 - `flow.adapt`
 - `flow.promote`
 - `policy-file.on-missing-expansion`
-- `tests.without-cadence`
-- `verdict`
-- `verdict.blocks`
-- `verdict.held`
-- `verdict.flakes`
-- `verdict.flakes.entry`
-- `verdict.flakes.release`
-- `tests.product`
-- `tests.landing-levels`
-- `verdict.tree`
-- `verdict.red-route`
-- `verdict.remote.trust`
-- `verdict.remote.pin-scope`
-- `verdict.remote.pin`
 - `plan.authority`
 - `plan.unplaced`
 - `plan.triage`
@@ -361,19 +643,12 @@ Documented on [help/update-edits.md](../update-edits.md).
 - `memory.default-load`
 - `memory.code-budget`
 - `memory.code-roles`
-- `memory.code-languages`
 - `memory.code-enrich`
-- `memory.load-budget`
-- `memory.item-budget`
-- `memory.over-budget`
 - `memory.mirror`
 - `memory.project-map`
 - `memory.map-budget`
 - `memory.map-overflow`
 - `memory.map-unfold`
-- `memory.map-purpose`
-- `memory.legacy-anchors`
-- `memory.superseded-slices`
 - `retrofit.drain`
 - `retrofit.drain-cap`
 - `retrofit.claim-on-touch`
@@ -389,7 +664,6 @@ Documented on [help/update-edits.md](../update-edits.md).
 - `commits.squash`
 - `trace.identity`
 - `trace.cost`
-- `trace.leg-output`
 - `trace.rows`
 - `runtime.binary`
 - `runtime.owner-harness`

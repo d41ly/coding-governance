@@ -4,7 +4,7 @@ node: a
 opened: 2026-11-14
 streams: tooling
 roster: TOOL
-ids: TOOL-aTrimmedWait-1 TOOL-aTrimmedWait-2 TOOL-aTrimmedWait-3 TOOL-aTrimmedWait-4 TOOL-aTrimmedWait-5 TOOL-aTrimmedWait-6 TOOL-aTrimmedWait-7 TOOL-aTrimmedWait-8 TOOL-aTrimmedWait-9 TOOL-aTrimmedWait-10 TOOL-aTrimmedWait-11 TOOL-aTrimmedWait-12 TOOL-aTrimmedWait-13 TOOL-aTrimmedWait-14 TOOL-aTrimmedWait-15 TOOL-aTrimmedWait-16 TOOL-aTrimmedWait-17 TOOL-aTrimmedWait-18
+ids: TOOL-aTrimmedWait-1 TOOL-aTrimmedWait-2 TOOL-aTrimmedWait-3 TOOL-aTrimmedWait-4 TOOL-aTrimmedWait-5 TOOL-aTrimmedWait-6 TOOL-aTrimmedWait-7 TOOL-aTrimmedWait-8 TOOL-aTrimmedWait-9 TOOL-aTrimmedWait-10 TOOL-aTrimmedWait-11 TOOL-aTrimmedWait-12 TOOL-aTrimmedWait-13 TOOL-aTrimmedWait-14 TOOL-aTrimmedWait-15 TOOL-aTrimmedWait-16 TOOL-aTrimmedWait-17 TOOL-aTrimmedWait-18 TOOL-aTrimmedWait-19
 ---
 
 # aTrimmedWait — builds stop waiting on checks that grade more than the caller needs, without moving any verdict
@@ -68,12 +68,13 @@ None.
 | 12 | `TOOL-aTrimmedWait-12` | Reconcile with local main at `5d48501da` before the landing merge: eight conflicts resolved, `derive_partition_lines` kept over main's `extract_hs_lines` (owner, 2026-11-16) |
 | 13 | `TOOL-aTrimmedWait-13` | Close repair: the driver suite's parity table gains the `--check-specs` row unit 1 owed (owner, 2026-11-16) |
 | 14 | `TOOL-aTrimmedWait-18` | Reconcile with local main at `8eda4a5a0` before the landing merge: five conflicts resolved, the summed floors restored where both sides read one number (owner, 2026-11-17) |
+| 15 | `TOOL-aTrimmedWait-19` | Landing repair: the hygiene suite's partition helper takes back main's name `extract_hs_lines`, so the push's merge-loss check clears (owner, 2026-11-18) |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 14 unit(s) · node a · opened 2026-11-14 · streams tooling
+**Build status:** CLOSED · 15 unit(s) · node a · opened 2026-11-14 · streams tooling
 ids TOOL-aTrimmedWait-1 TOOL-aTrimmedWait-2 TOOL-aTrimmedWait-3 TOOL-aTrimmedWait-4 TOOL-aTrimmedWait-5 TOOL-aTrimmedWait-6 TOOL-aTrimmedWait-7 TOOL-aTrimmedWait-8 TOOL-aTrimmedWait-9 TOOL-aTrimmedWait-10 TOOL-aTrimmedWait-11 TOOL-aTrimmedWait-12 TOOL-aTrimmedWait-13 TOOL-aTrimmedWait-14
-ids TOOL-aTrimmedWait-15 TOOL-aTrimmedWait-16 TOOL-aTrimmedWait-17 TOOL-aTrimmedWait-18
+ids TOOL-aTrimmedWait-15 TOOL-aTrimmedWait-16 TOOL-aTrimmedWait-17 TOOL-aTrimmedWait-18 TOOL-aTrimmedWait-19
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -92,16 +93,17 @@ ids TOOL-aTrimmedWait-15 TOOL-aTrimmedWait-16 TOOL-aTrimmedWait-17 TOOL-aTrimmed
 | [TOOL-aTrimmedWait-12 — the reconcile with local main at 5d48501da: its eight conflicts resolved so the landing merge is clean](spec/2026-11-16-spec-TOOL-aTrimmedWait-12.md) | 11 | 2 | CLOSED | rev-2 | 2026-11-16 |
 | [TOOL-aTrimmedWait-13 — close repair: the driver suite's parity table gains the `--check-specs` row unit 1 owed](spec/2026-11-16-spec-TOOL-aTrimmedWait-13.md) | 12 | 1 | CLOSED | rev-1 | 2026-11-16 |
 | [TOOL-aTrimmedWait-18 — the reconcile with local main at 8eda4a5a0: its five conflicts resolved and the coincident floor summed, so the landing merge is clean](spec/2026-11-17-spec-TOOL-aTrimmedWait-18.md) | 13 | 2 | CLOSED | rev-2 | 2026-11-17 |
+| [TOOL-aTrimmedWait-19 — the hygiene suite's partition helper takes back main's name, so the landing's merge-loss check clears](spec/2026-11-18-spec-TOOL-aTrimmedWait-19.md) | 14 | 1 | CLOSED | rev-1 | 2026-11-18 |
 <!-- /gen:build-units -->
 
-Records: 72 bound to this build, across 4 record folder(s).
+Records: 75 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
 Ids no `spec-audit` record has ever named: TOOL-aTrimmedWait-1 TOOL-aTrimmedWait-2 TOOL-aTrimmedWait-3 TOOL-aTrimmedWait-4 TOOL-aTrimmedWait-5 TOOL-aTrimmedWait-6 TOOL-aTrimmedWait-7 TOOL-aTrimmedWait-8 TOOL-aTrimmedWait-9 TOOL-aTrimmedWait-10 TOOL-aTrimmedWait-11 TOOL-aTrimmedWait-12
-TOOL-aTrimmedWait-13 TOOL-aTrimmedWait-18.
+TOOL-aTrimmedWait-13 TOOL-aTrimmedWait-18 TOOL-aTrimmedWait-19.
 
-Ids whose spec moved past its audited revision: none — 0 of 14 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 15 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -121,9 +123,24 @@ Ids whose spec moved past its audited revision: none — 0 of 14 unit id(s) carr
 | 11 | `TOOL-aTrimmedWait-12` | no |
 | 12 | `TOOL-aTrimmedWait-13` | no |
 | 13 | `TOOL-aTrimmedWait-18` | no |
+| 14 | `TOOL-aTrimmedWait-19` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
 
 *This build declares no parent and no build declares it as one.*
 <!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| the units | the units table above |
+| briefs | `2026-11-18-prompt-TOOL-aTrimmedWait-19-brief.md`, `2026-11-18-prompt-TOOL-aTrimmedWait-19-1-spec-writer.md` and 56 more under prompts/ |
+| reviews | `2026-11-14-review-TOOL-aTrimmedWait-1-diff-review-round1.md` (CLEAN WITH FIXES) |
+| logs | `2026-11-18-build-TOOL-aTrimmedWait-19-1-acceptance-ledger.md`, `2026-11-17-build-TOOL-aTrimmedWait-18-1-acceptance-ledger.md` and 14 more under build/ |
+| open asks | `BACKLOG.md`, 4 open |
+| card ref | `refs/gov/builds/aTrimmedWait/card` |
+<!-- /gen:build-routes -->

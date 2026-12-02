@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.126 -->
+<!-- gov:kit unattended@1.142 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -33,7 +33,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `UNATTENDED-STOPS.md` §7 is the contract; undeclared, the switch is `off` and one NOTE says so.
 - `--phase` — writes a phase and its witness. Without it the vocabulary is decorative: only
   `--preflight` and `--close` ever wrote one, so every member between them entered the file only by
-  hand-editing an artifact this kit calls generated.
+  hand-editing an artifact this kit calls generated. A move past a step exit is held, before anything is
+  written, while an owner gate at that exit reads `held` in the loop kit's breakpoint list, or while
+  that kit's phase map refuses either phase; the refusal names the gate and the act that releases it,
+  as at `--close`. Where the loop kit does not resolve, nothing is read and the move goes on.
 - `--park` — writes a decision the run REFUSED to take: the question, the options seen, the reason.
   Refused on a terminal record, and with no run-state file: a park minted for a run that never
   started records nothing about a run. **A fork with no delegated resolver is parked THROUGH THE
@@ -52,6 +55,29 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   rewrites the checklist it is graded by has no rules left. It reuses `--park`'s newline, separator,
   bypass and terminal refusals over the new step field, and its exact-line idempotence — with the
   step inside the identity, so one amendment at two steps is two rows.
+- `--refused` — records a REFUSED item, the default failure route: `--refused <slug> --item <tag>
+  --key <instance key> --reason <text>` writes one `refusal` row through `park()`, the key in the step
+  field, a `history` kind nothing blocks on and the owner is not asked about. It shares `--propose`'s
+  field guards, terminal refusal and exact-line idempotence, and records nothing unless the loop kit's
+  position engine holds the tag as one the composition declares and the key as that tag's instance
+  shape. `--plan` then prints the frontier on a `frontier:` line beneath `next:`: the unwitnessed items
+  of the build's step whose needs are witnessed, the refused instance still among them.
+  Beneath `frontier:`, `--plan <slug>` prints the build's breakpoints, the loop kit's
+  `breakpoints.py list` verbatim (`TOOL-dDeclaredLoop-19`): one
+  `breakpoint: <name> · <before|at|after> <item tag> · <reviewer|owner> · <cause>[ · <release>]` line each,
+  the reviews `review.<stage>` places, the owner gates `autonomy` and `attendance` place, each `review.breakpoints`
+  member, and under `decisions.major = "author-owner-ratifies"` the owner item at `item.build.ratify`
+  where a tracked spec carries a fork resolved `(agent, <date>, delegated)`. An owner line's release is
+  `authorization`, `held` or `released <record> <word>`, and `passed before placement` on each owner gate
+  of a build whose README's first commit does not contain the loop kit's placement of the module
+  (`TOOL-dDeclaredLoop-53`), which no hold reads as `held`. Under an `attendance` value that adds an
+  interaction, a `breakpoints: attendance · <value> · adds <members>` line follows the breakpoint lines, before
+  any `breakpoints: held` line, naming each interaction still a stand-in (`KICK-dKeptSession-17`); no hold
+  reads it. Beside an owner gate reading `held` where no
+  commit adds the build's README under the memory root, a last `breakpoints: held · no commit adds <path> ·
+  root from <conf>` line names the path looked for and the conf its root came from, `.unattended.conf`,
+  `.memory-tree.conf` or `default` (`TOOL-dDeclaredLoop-64`, `TOOL-dDeclaredLoop-75`); no hold reads it. Fire a review line through `--trigger` with its
+  cause. None print under `--paths` or `--framed`, nor where the loop kit does not resolve.
 - `--attest` — **the two agent-attested items have a VERB, and it is the only way to write one.**
   `--attest <slug> --item <item> [--value <text>]` derives the record key so no operator spells
   one, and REFUSES a machine-checked item by reading its declared CHECKER — so a project
@@ -86,7 +112,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   skips any line with fewer than four fields. The `roster:` and `next:` lines are unchanged, which is
   what makes one `--paths` invocation the resume path's single source for both "which unit is next" and
   "where is its spec". A `spec-disposal:` line sits between those two, carries no TAB and holds the value
-  a caller copies as `disposal`.
+  a caller copies as `disposal`. The `next:` line is the loop kit's position engine's, `position.py
+  <slug> --next-line`, handed this verb's rows, the first undecided ask, each `parents:` or `depends-on:`
+  build's derived phase, `RESUME_STALE_BOUND` and the owed park sets in `GOV_POSITION_STATES`. It names the
+  LEAST-ADVANCED unit, a unit's step read from witnesses — its pass commit and acceptance record, the
+  bar's `gates-run` tip, the remote-tracking tip — and never from a typed status word, so a MISSING,
+  THIN or FORKED unit beside a READY one takes the line and the loop holds on it. A build whose
+  least-advanced unit is built and waiting on its bar prints the terminal shape, or the ask's where one
+  is undecided; any answer the five shapes do not carry prints `none - <answer>: <reason>`, a
+  stale remote-tracking tip among them, which no reader matches as an all-clear.
   SEVERAL SLUGS may be given, and the single-slug form is then byte-identical to what it always
   was, because the framing appears only for two or more. Each build's output is opened by
   `unattended-plan-open: <slug>` and closed by `unattended-plan-rc: <slug> <rc>`, and each runs in
@@ -107,14 +141,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   exits 0. No unit given is check 14, and an unreadable fork cutoff, check 86, stops it. It is what the
   spec stage runs before the spec commit, so a spec defect is refused while its author can fix it. It
   does not make a refusal `--dispatch` reads from run state, the README or the whole tree.
-- `--status` — ONE line, opened by `unattended: <slug>`, with every field after it joined by ` · `
-  in the order this entry names them. The phase, the witness and the next unit print on every line:
+- `--status` — ONE status line, then the position engine's `position —`, `unit —`, `next —` and
+  `interrupt —` lines for the slug. The status line is opened by `unattended: <slug>`, with every
+  field after it joined by ` · ` in the order this entry names them. The phase, the witness and the next unit print on every line:
   `phase <phase>`, where a LANDED an owner's hand-off made, derived or settled, reads
   `LANDED (attended)`, any other derived LANDED reads `LANDED (derived: <sha8> on <ref> at <tip8>)`,
   and a LANDING the derivation explains reads `LANDING (not on the remote: <reason>)`;
   `witness <sha>`, the sha reading `NONE` on a record that names none, which the verb then refuses;
-  and `next <unit>`, the link label of the first non-terminal row in the generated units region, or
-  `(no non-terminal unit)`. Every other field is OPTIONAL and prints only under the condition named
+  and `next <unit>`, the position engine's least-advanced unit, or `(no non-terminal unit)` where the
+  build is terminal, every unit is deployed or the engine does not resolve. Every other field is OPTIONAL and prints only under the condition named
   beside it, so a record none of them applies to prints only the fields above. Between the witness
   and `next`: `halt-code <code>` when the record carries one, then `spec-audit <date>` when it pins
   one. After `next`, in order: `parked <n>` when owed parked rows exist; `noted <n>` when rows the
@@ -136,7 +171,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   refusals use, so neither refuses anything here. LAST,
   `keepalive <id> present|absent in the harness listing at <utc>` from the stop-guard's newest
   sidecar line, whatever its phase, when the record names a keepalive id and that line exists. The
-  line stays ONE line: a field joins it or does not print, and the suite arms that.
+  status line stays ONE line: a field joins it or does not print, and the engine's lines follow it.
 - `--audit` — one line per unit whose dispatch rows at their newest anchor, taken together, are still
   open and whose spec is neither terminal nor deferred (DEFERRED, with its latest rescope defer row
   after every dispatch row naming it): how long the TREE has been idle (newest write, newest commit)
@@ -195,6 +230,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   Where `RUN_CLAIMS` is `on`, before any item is graded, a run that does not hold its claim
   on the remote is check 108 and a claim that cannot be read or renewed is check 109: a close
   that lands a claim it never read is a double landing.
+  An owner breakpoint the policy file places holds the close before the anchor round-trip, check 82,
+  while its `breakpoint:` line reads `held`, naming each item: park the question with `--park <slug>
+  --item <tag> --reason <question>`, hand over with `--handoff <slug> --code owner-decision`, and the
+  owner's disposition record whose `Item` is that tag releases it at the next `--close`. A list that
+  refuses is relayed through the same check; where the loop kit does not resolve nothing is read.
 - `--authorization` — `--authorization <slug>` grades `authorization-reachable` alone, by the arm
   `--close` grades it with, so it answers what the close would from the same tree. Run it after any
   merge of the remote's default branch into the run branch, mid-build included, and under
@@ -225,6 +265,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   reason and lands. It parses nothing beyond a substring test for the id, and it does not check that
   the id was ever this run's job. Where `RUN_CLAIMS` is `on` it writes `landed` into the run's claim
   once the record is staged; a claim it may not write is announced on one line and never fails it.
+  On both success exits, with `RUN_CLAIMS` `on`, it posts one `landed` message, subject `landing
+  <slug>` and the landed sha as its body, to each build the loop kit's `loop_transition.py dependents`
+  lists as naming the slug in `parents:`, printing each post's line; a failed post, or a dependents
+  read that does not answer (one `NOTE — no landed notice` line), never moves its exit
+  (KICK-dKeptSession-7).
 - `--rescope` — records an AMENDMENT to the build's own scope: `--act retire|supersede|add|defer`, the
   unit as `--item`, an optional `--successor`, and a reason. M3 delegates that scope and M2 names the
   first three acts; this verb is the record. `defer` sets a roster unit aside against an open ask so
@@ -234,6 +279,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   checking it. Nothing forces the call to precede the edit, so the row is a declaration in shape
   rather than in enforced ordering: the pair catches an amendment made with NO record, never a
   truthful-looking row attached to a different edit.
+  With `--flow <tag>` it records a change of the build's own FLOW instead (TOOL-dDeclaredLoop-28):
+  `--act add|amend|exclude|supersede`, the proposing unit as `--item`, the row file as `--row` on every
+  act but `exclude`, and a reason. The loop kit's `adapt.py propose` makes every check of the proposal and
+  writes its change record and its `rescope · flow` row; this verb stages the run-state file, and any
+  refusal of that verb is its one refusal, naming the verb's first line. The change applies, waits for
+  the owner or is refused at the build's next step boundary under `flow.adapt`.
 - `--dispatch` — records the WRITE-SET DECLARATION a concurrent dispatch owes: `--pass <unit-id>`
   and `--writes`, which takes every path up to the next flag: a whitespace-joined value splits into
   its paths, and the flag may repeat. The build method requires two path
@@ -275,14 +326,33 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   A blank or absent key is an ANNOUNCED skip on stdout,
   never a silent pass. Where `RUN_CLAIMS` is `on` it reads the run's claim as the holder after every
   local refusal and before the row: another session's claim is check 108 and no row is written.
+  A FIX PASS KEEPS ITS CHECK: `--fix-of <red>`, `<red>` one of `leg:<leg name>` or `acceptance`,
+  declares the pass a fix of that red. The kit's `fix_keeps.py` derives the red check's own files:
+  for a leg, every word of its manifest `argv`, `{prefix}` resolved, that names a tracked file, its
+  gate script first; for `acceptance`, the check files (`*.test.sh`, a name ending `selftest.py`,
+  `test_*.py`, a file under `fixtures/`) the unit spec's acceptance commands name. Every `--writes`
+  path that covers or sits under a kept file is refused under check 49, after the per-path shape
+  refusals and before the rework budget's draw and the row, so a refused fix pass draws and records
+  nothing; so is a red of any other shape and a red the module cannot read, an unknown leg among
+  them. On success one `fix-of` row records the red at the pass's key, a history kind, and a later
+  `--dispatch` of that key without `--fix-of` is held to the same keeps, as `--check-commit` is: it
+  refuses a staged kept file before its undeclared-path refusal. Both refusals print the route: a
+  red check's own files change only through the tester, `gov-tester`, judging the red `spec-wrong`,
+  which routes to Design as a new unit whose own `--dispatch` is no fix pass; for a leg they also
+  name the `feature.<f>` targets of its `tests` edge, where a `code-miss` fix belongs. An empty keep
+  set prints `fix-of: no kept file` and admits every path. A leg whose gate script is also product
+  code keeps that file out of a fix pass too, so a code miss there goes to a new unit.
 - `--review` — records ONE review round for a subject and reports what the loop is doing:
   `CONVERGING`, `CONVERGED`, `NON-CONVERGENT`, `CEILING` or `BOUNDED`. The round is an append-only
   `review` line in the parked region, a `history` kind, so it never inflates the count of decisions
   the owner must be shown. A round re-arms the loop only if its confirmed-blocker count is STRICTLY
   smaller than the round before — and a subject that is NOT the build slug, a spec audit, takes at
-  most the declared `REVIEW_ROUNDS` rounds (kit default 1) before it exits `BOUNDED`; the build slug
-  is the closing diff review and its bound is the runaway ceiling, so it converges or backstops as it
-  always did. At a TERMINAL exit — `CONVERGED`, `NON-CONVERGENT`, `CEILING` or `BOUNDED` — on EVERY
+  most its spec bound before it exits `BOUNDED`, and the build slug, the closing diff review, its
+  closing bound: both are policy keys, read by the loop kit's `review_bounds.py show` (one round under
+  the default `review.design.rounds`, `review.max-rounds` under the default `review.follow-up`), and a
+  round one past `review.max-rounds`, default 3, reads `CEILING`. Where that module or the policy kit
+  does not resolve, the driver takes its four `REVIEW_*_DEFAULT` constants and says so on stderr; a
+  bound the module refuses refuses the round, writing nothing. At a TERMINAL exit — `CONVERGED`, `NON-CONVERGENT`, `CEILING` or `BOUNDED` — on EVERY
   subject, spec subjects included, the round REQUIRES `--highs <n>` and `--minors <n>`, the confirmed
   HIGH and MEDIUM-plus-LOW findings standing at the exit, and writes them before the disposition.
   The build slug, and a spec subject before `SPEC_FOLD_CUTOFF` or under a blank one, write
@@ -315,6 +385,83 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   or no disposition and, on `promote`, one per blocker and high its folds cannot account for plus one
   for its minors, at least one, and reds a short sum or a disposition its counts do not derive; every
   other row keeps the floor of one.
+  THE ROUND COUNT (TOOL-dDeclaredLoop-32) is blockers plus THIS round's highs: `--round-highs <n>` and
+  `--round-minors <n>`, optional on every round of every subject and held to the canonical decimal,
+  write ` · round-highs <n>` and ` · round-minors <n>` directly after `blockers <b>`, and a round
+  recorded without them reads as its blockers alone. They are not `--highs` and `--minors`, which keep
+  their meaning and their terminal-only refusal. Each subject converges at its TARGET count reading
+  zero: `review_bounds.py show` prints `spec-target=` and `closing-target=`, each `blockers`, `highs`
+  (plus round-highs) or `all` (plus round-minors too). The build slug also ends `NON-CONVERGENT` once its
+  rounds before this one are past `flow.route-backs`, default 3; a spec subject takes no strict-fall
+  rule and ends at its target or its bound. Every exit row recording `disposition promote` records
+  its target before it: ` · to units`, or on the build slug ` · to asks` once `budget.py target`, read
+  after the round's draw, answers `on-exhausted`. Check 2 reads a ` · to asks` exit as owing its floor in
+  asks the build's `BACKLOG.md` gained since BASE, never unit ids.
+  THE COUNT'S RULE (TOOL-dDeclaredLoop-20) is `review.findings`, read with the bounds: `blocker-high-own`, the
+  default, owes the floors above; `all-own` one unit per confirmed finding, the promoted count past
+  `SPEC_FOLD_CUTOFF`; `blocker-own` one per blocker plus one for the highs and minors when any stood. A terminal
+  row under a value other than the default records ` · findings <value>` after its counts and before
+  ` · to <target>`, the exit note names that value's clause, and check 2 computes the row's floor from the field,
+  an absent one reading the default.
+- `--trigger` — `--trigger <slug> --subject <s> --cause owed|opt-in|recommendation|placement [--pin <path>]...`
+  fires ONE review (TOOL-dDeclaredLoop-20) and prints what its call takes, so no caller types a pin value. It
+  refuses a cause outside `TRIGGER_CAUSES` and a subject whose review loop already ended, by `--review`'s own
+  terminal predicate, and relays a review policy or pin that does not read. It reads the four `review.dispose`
+  keys through `review_bounds.py show` and the five pin values through `review_bounds.py pin`, refusing a
+  non-empty `review.opt-in`. With a `--pin`, it runs the workflows kit's `review_pin.py` with one `--subject` per
+  path and prints each line that prints with `"trigger"` and `"reviewPolicy"` added; with none, a diff
+  review's call, it prints one line of `unclassed`, `twin`, `trigger` and `reviewPolicy`. `reviewPolicy` is
+  `{findings, unverified, leftShift, blocks}`, `blocks` `yes` under `review.blocks every-review`, under
+  `owed-only` when the cause is `owed`, else `no`. It writes no row: a non-round `review` row would hide the
+  subject's terminal token. The build harness takes the `trigger` and `reviewPolicy` it prints.
+- `--recommend` — `--recommend <slug> --stage <s> [--reason <text> --verdict review|no-review]` scores ONE
+  stage exit's review recommendation (TOOL-dDeclaredLoop-22), `item.<stage>.recommend`, and records Design's
+  reason, `item.design.reason`. The SCORE form reads `review.recommendation` and
+  `review.recommendation.source` through the policy kit, scores the stage from the build README's generated
+  units region (`unarmed` for `plan`, `test` and `deploy`, which hold no signal source; `none` for `design`
+  under `agent-judgment`; else `review` on any signal and `no-review` on none, the signals two or more units,
+  a spec grading `FORKED` for `design` and a Tier-2 row for `build`) and binds it (`no` under `advice`, `yes`
+  under `binding`, under `binding-above-tier` `yes` where a row reads Tier 2). It writes a score record
+  through the record factory's `new recommendation` door under the build's lowest-numbered unit and stages
+  it; a build with no unit gets the line and no record. The main loop calls it at each stage exit, Design's
+  once the spec set is committed. The REASON form, `design` alone, writes the role's answer as a reason
+  record answering the stage's newest score record. THE DECIDING RECORD is the score record under
+  `signals-only` and for every stage but `design`; for `design` under the other two sources it is the reason,
+  and the score line then names the spawn: the main loop runs `handoff.py render --role gov-spec-writer`,
+  hands it the score line and one question, should this be reviewed and why, and records its `review` or
+  `no-review` with the reason form. Where the deciding record reads `review` and binds, it prints
+  `unattended.sh --trigger <slug> --subject <s> --cause recommendation`, `<s>` `<slug>-specs` for `design`
+  and `<slug>` for `build`. It refuses, writing nothing, a stage outside the five, one of `--reason` and
+  `--verdict` alone, a verdict outside the two, a reason for any stage but `design` or under `signals-only`,
+  and a reason with no score record to answer; and it relays the policy reader's or the factory's refusal,
+  or names the kit that did not resolve. It needs no run-state file and writes no row; the answer is
+  recorded, never acted on, since the spec audit's opt-in is the owner's.
+- `--fix-pass` — `--fix-pass <slug> --unit <id> --reds <n>` records ONE fix pass against a unit's
+  acceptance, `<n>` its criteria still red after the pass, as a `fix-pass` row
+  `reds <n>[ · <EXIT>][ · to <target>]`, a history kind like `review`. Its state is the review loop's
+  over the unit's earlier passes, the count and the target both the reds, under `flow.route-backs`
+  and the strict-fall rule, so an acceptance red that never greens records `reds 1` twice and the
+  second pass reads `NON-CONVERGENT`. A terminal pass with reds standing records ` · to units` while
+  the rework budget remains and ` · to on-exhausted` once it is spent, the build then ending as
+  `flow.on-exhausted` says. It draws nothing: the dispatch before a pass draws it. A unit whose last
+  `fix-pass` row is terminal takes no further `--fix-pass` and no `--dispatch`. It refuses a unit that
+  is not id-shaped or a reds count off the canonical decimal, and relays a review bound or budget
+  target that does not read. Check 2 reds a unit whose passes stay flat with no exit token.
+- `--exhausted` — `--exhausted <slug>` ends a build whose rework budget is spent (TOOL-dDeclaredLoop-31).
+  It reads `budget.py ending`, whose ending `flow.on-exhausted` names: `best-effort-ending`, the
+  default, reads `land-green` where every unit not `WONTDO` is `CLOSED`, `descope` where some unit is,
+  else `close-incomplete`; `park-for-owner` and `close-incomplete` read themselves. It parks ONE
+  `decision · item flow.on-exhausted · reason ending <e> · spent <s>/<t> · open <ids>` row, owed at the
+  wrap-up, stages it, and prints the act that ending owes: `close-incomplete` files each open unit with
+  `--rescope --act defer`, then `--abort --code budget-exhausted`; `park-for-owner` reaps the keepalive,
+  then `--handoff --code owner-decision`, the row its parked decision; `land-green` and `descope` go on
+  to `--close`, a descope first deferring each open unit against an ask. It prints that only the owner
+  raises `flow.rework-budget`. A standing exhaustion row is printed and nothing is written, and a
+  budget that is not spent, or a module that does not answer, is refused writing nothing. Once the
+  budget is spent, a refused round or dispatch names `--exhausted <slug>`, or the recorded ending once
+  the row stands. A hold under `owner-decision` whose exhaustion row reads `park-for-owner` is refused
+  by `--resume` until the owner's newest disposition record of the item `flow.on-exhausted` names reads
+  `continue`; it releases on `continue`, and on `none` the abort above ends the build.
 - `--record-round` — `--record-round <slug> --subject <s> --audited "<ids>" --blockers <b> --highs <h>`
   with a repeatable `--finding <id>/<severity>/<nature>/<spec>[,<spec>]/<unit>/<rev>` and a repeatable
   `--sibling <unit>@rev-<n>`: appends ONE spec-audit round to the build's one tracked chain record,
@@ -368,25 +515,353 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   run-state file, the unit's brief rows, the generated outputs and gen-region-only changes, must sit
   inside that pass's declarations; otherwise it refuses, naming each path and printing the
   `--dispatch` that widens the declaration while widening is still legal. No trailer on a subject
-  naming an open pass is refused too, asking for `Pass: <unit-id>` or `Pass: none`. It writes
+  naming an open pass is refused too, asking for `Pass: <unit-id>` or `Pass: none`. It also refuses a
+  `Decided:` line outside the message's final trailer block, where git reads no trailer. It writes
   nothing; a `--no-verify` commit skips it, and check 23 still grades that pass at the close. An
   AMEND of a pass commit is graded too, but an undeclared path in it is refused with no widening:
   a `--dispatch` would anchor at the commit the amend replaces, which check 23 never grades.
-- `--claims` — every run claim on the remote, one TAB-separated row each: slug, node, status,
-  beat age in seconds and verdict, `live`, `stale`, `held`, `terminal` or `unknown`, sorted by slug;
+- `--claims` — every run claim and lease on the remote, one TAB-separated row each: name, node or
+  fleet tag, status, beat age in seconds and verdict, `live`, `stale`, `held`, `terminal` or
+  `unknown`, sorted by name. The name is the slug of a build lease or a legacy claim and the tail
+  of a unit or cadence lease; the second field is a lease's `fleet-tag` and a legacy
+  `refs/gov/runs/<slug>` claim's `node`. `--with-key` adds a sixth field, the claim's key, a `k1:`
+  key over its ref, `refs/gov/leases/<tail>` or the legacy one, and its run
+  record's blob at the default branch's tracking ref (`k1:?` where that record is absent or the lease
+  is a cadence run's; `-` where python or the loop kit does not resolve), and only that form spends
+  the key's one python spawn; a driver released before the flag ignores it and prints five;
   `claims: none` when there is none, and exit 2 with check 109 when the remote does not answer, never
   an empty list. Where `RUN_CLAIMS` is not `on` it prints the single line `claims: off`, exits 0
   and reads nothing, since no verb writes or reads a claim then; `git ls-remote <remote>
-  'refs/gov/runs/*'` still shows a leftover one. It takes no slug and decides nothing about who
+  'refs/gov/*'` still shows a leftover one. It takes no slug and decides nothing about who
   drives: `UNATTENDED-STOPS.md` §7 is what the verdicts mean.
+- `--lease` — one lease of a build, a unit, a cadence run or a request: `--lease acquire|renew|release|take-over
+  build <slug>`, `unit <slug> <id>`, `run <cadence> <period>` or `request <content key>`, the key twelve
+  lower-case hex digits (PINNED) that `--request` printed, `--witness <sha>` on a renewal and
+  `--as landed|aborted|withdrawn` on a release; `--lease flush` pushes this node's queued offline
+  writes. `--lease offer <kind> <name> [<sub>] --to <fleet tag>` offers an absent or `released`
+  lease to one node for `leases.offer-seconds`, printing `lease — <tail> · offer <target> · epoch <n>`,
+  and `--to <fleet tag>/<session>` to one session of it; inside the window every other node, and
+  every other session of the named one, is refused `offered`. A tag `fleet.toml` does not hold, or
+  a session half that is empty, `absent` or no legal segment, exits 2 before any read. Each reads
+  the remote's leases, derives its row through the stops guide's `lease` column,
+  writes by compare-and-swap and prints ONE line: `lease — <tail> · <act> · epoch <n>` (exit 0),
+  `lease refused — <cause> · <tail> · <holder>` (exit 1; `live-holder`, `tombstone`, `epoch-fence`,
+  `overlap`, `offline`, or an offer's `offered`, naming its target, and `terminal`), or
+  `lease not written — <why>` (exit 2: no session, `CLAUDE_CODE_SESSION_ID` unset, empty or
+  `absent`, at a holder act, `acquire`, `take-over`, `renew`, `release` or `offer`, before any read,
+  while `flush`, `prune` and `fence` run with no session; a bad segment, a level `leases.granularity` excludes, a refused policy key, a node with no `fleet.toml` row, a witness
+  that records no transition and is no open question, or an offline write whose ref's newest queued
+  line is no readable queued commit, `<tail> · queued commit unreadable; nothing queued`, nothing
+  queued). An acquisition runs the overlap probe first.
+  An acquisition of a request lease first reads `refs/gov/requests/<content key>` alone, one bounded
+  `ls-remote` that fetches nothing: a remote holding no such record refuses it `no-record` (exit 1)
+  and writes nothing, and a read that does not answer is `lease not written` (exit 2). Its record
+  carries `kind: request` and `slug: -`, any node may claim it, and its overlap probe names no build.
+  `--lease fence build <slug>` is the fence an effect push carries, and it writes nothing: one read,
+  then `fence — <lease ref> <tip> <beat>` (exit 0) where this session holds the lease, the beat a
+  commit on the tip with a fresh `beat-utc` and `renews: no` that the lander pushes with `--atomic`
+  under `--force-with-lease=<lease ref>:<tip>` beside the branch; `fence — none · <why>` (exit 0)
+  with `RUN_CLAIMS` off or no lease on the remote; or the `lease refused` line above (exit 1).
+  `--lease fence build <slug> --after <tip>` is the re-fence the lander asks for when its fenced
+  push failed on a lease tip that moved from `<tip>`, the full sha its fence read: the fence line on
+  the new tip only where this session holds the lease, `<tip>` is on the new tip's first-parent
+  chain and the new tip's `epoch` is `<tip>`'s; a later epoch, a tip off that chain, leases off and
+  no lease on the remote are each `lease refused — epoch-fence` (exit 1), a foreign holder keeping
+  its own cause word, and a read that does not answer `lease refused — offline` (exit 1), which the
+  lander reads `unreachable`. `--after` on any other act, or no full sha, exits 2.
+  `--lease status <kind> <name> [<sub>]` reads one lease and writes nothing: one TAB-separated line,
+  `<tail> <fleet tag> <session> <status> <verdict> <epoch>`, or `lease — none · <tail>` (exit 0); a
+  read that does not answer is `lease not written` (exit 2). `placement.py check` reads it, never
+  `--claims`, which names no session. `--lease show build <slug>` reads one build lease and writes
+  nothing: its `witness` alone, or `-` where it holds none or no lease exists (exit 0), `lease — off ·
+  <slug>/build` with `RUN_CLAIMS` off, `lease not written` for a read that does not answer or any
+  other shape (exit 2); a dependent build's engine reads its parent's witness with it
+  (KICK-dKeptSession-7). An offer is refused `offered` over an offer still open, whoever
+  it names, and when `--to` names the caller's own tag or its own session on it, and `tombstone` over
+  a build or unit tombstone, `terminal` kept for a cadence or legacy claim. A create whose feed commit
+  git cannot read is refused `epoch-fence` for a build or unit lease and is a plain create at epoch 1
+  for a cadence run (TOOL-dPlacedRequest-34).
+  Dark behind `RUN_CLAIMS` like every claim: while it is not `on` every act but `fence` prints
+  `lease — off · <tail>` and exits 0, writing nothing; `UNATTENDED-STOPS.md` §7 is the grammar, the
+  record, the epoch and the four `leases.*` keys.
+- `--register` — two create-only registers on the remote, each entry ONE parentless commit written
+  by compare-and-swap with an empty expected sha, so a second write of one ref is refused, never
+  written beside the first. `--register decision <build> <item> <fork> <file>` writes
+  `refs/gov/decisions/<build>/<key>`, the key the item and the fork each encoded and joined by `+`,
+  never the decision's wording; `--register problem <subject> <item> <file>` writes
+  `refs/gov/problems/<encoded subject>/<id>`, the id the first 12 hex digits (PINNED) of `git hash-object`
+  over the filer's session, the item it filed from (`none` outside one), the raw subject and the
+  body's bytes, each followed by a NUL, so new text on one subject lands beside and a retried filing
+  is refused. The encoding writes every byte outside `[A-Za-z0-9_-]` as `%` and two upper-case hex
+  digits, so a subject is one legal ref component and an empty text is refused; the encoded subject,
+  or the joined key, is refused over `REF_COMPONENT_CEILING` (200 bytes, PINNED) before any commit. The
+  record is `gov-decision <build>/<key>` or `gov-problem <encoded subject>/<id>`, a blank line, the
+  `key: value` lines (`build`, `item`, `fork`, `session`; or `subject`, `item`, `session`), a blank
+  line and the body, which is refused over 4096 bytes (PINNED) or carrying a NUL or a control byte other than
+  tab and newline. It prints ONE line: `register — written <ref>` (exit 0); `register — exists
+  <ref>` and then the first entry's record, read by one bounded fetch (exit 1); or
+  `register — not written · <why>`, `register — refused <subject|decision key> over <n> bytes
+  encoded` or `register — off` (exit 2). Dark behind `RUN_CLAIMS` like every claim; no entry is
+  ever deleted or rewritten. It takes no slug.
+- `--mail` — the mailbox per build, five verbs. `--mail post <slug> --to <recipient> --kind <kind>
+  --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>]
+  [--default <text>] <body file>` appends ONE message to this session's own ref,
+  `refs/gov/mail/<slug>/<fleet tag>/<session>`, the slug the sender's build, so writers never
+  contend: one commit per post on the
+  ref's previous tip under the `gov-claim` identity, a session's first post parentless, written by
+  compare-and-swap. The kind is one of the loop kit's closed `[mail]` set, `confirm-request`,
+  `confirmed`, `changed`, `overlap`, `takeover`, `landed`, `question`, `answer`, `ack`, `intake`,
+  `withdrawn` and `superseded`, as its `loop_lib.py --mail-kinds` prints them; the recipient is one
+  of four forms, `build:<slug>`, `unit:<id>`, `node:<fleet tag>` or the bare word `project`. A
+  post of kind `ack` or `answer` is refused, `mail — not written · --mail post takes no --kind <kind>:
+  post it with --mail <kind>, which reads the row it replies to` (exit 2), since `--mail ack` and
+  `--mail answer` post those kinds after reading the row they reply to (KICK-dKeptSession-44 S28). A
+  `confirmed` or `changed` post names the file of the interface it announces with `--interface`,
+  and no other kind names one. A `question` or a `confirm-request` declares the answer it takes if
+  nobody answers in time with `--default`; any other kind may, and records `ack` where it does not.
+  Every message records as its `deadline` the hours `flow.wait-ceiling` reads at the post, through
+  the driver's one policy reader, a refused read writing nothing. Each refusal exits 2 before the
+  remote is read. The id is `derive_message_id` called over eight fields in order: the build, the item's instance key, the
+  pass, the kind, the subject, the id it answers, the recipient and the content key, each absent one
+  `none`; no session and no time is a field, so a retried post carries the id of the post it retries
+  and is refused as a duplicate across the build's session refs. An act, once dWellOiledMachine's
+  Runtime mints one, joins as the ninth field, after the recipient and the content key. The record
+  is `gov-mail <slug>/<id>`, a blank line, the keys `id`, `build`, `from-tag`, `from-session`, `to`,
+  `kind`, `item`, `pass`, `subject`, `answers`, `seq`, `after`, `content-key`, `deadline` and
+  `default`, a blank line and the body; neither `deadline` nor `default` is a field of the id.
+  `seq` is the message's place on its session's ref, 1 for the first; `after`, on a
+  session's first message, the id of the newest tip of the build's other session refs by this
+  node's first sighting, so a take-over names the last message its predecessor wrote, and `none`
+  otherwise; `content-key` the 12 hex digits `derive_gov_id --file` prints over the interface file,
+  `none` on any other kind. The body is refused over
+  4096 bytes (PINNED) or carrying a NUL or a control byte other than tab and newline, or holding a
+  line the record factory would read as a field or its `~~~~` fence. It prints one outcome line:
+  `mail — posted <id> · <ref>` (exit 0), followed by one `ring —` line; `mail — duplicate <id> ·
+  <ref>` or `mail — lost <id> · <ref> · <why>` (exit 1); or `mail — not written · <why>`, `mail — not
+  written: no session id` or `mail — off` (exit 2). The ring comes only after the message is
+  written, so the mailbox is written first under every value of the `deps.messaging` policy key,
+  which picks the live channels it rings with the message's two fields, its mail ref and its id, and
+  nothing else: `live-and-mailbox` (the default) and `live-only` ring each live channel the harness
+  offers, none in this one, and print `ring — none · no live channel in this harness (stand-in
+  dWellOiledMachine)` until dWellOiledMachine's Runtime declares its doorbell point;
+  `mailbox-only` rings nothing and prints `ring — off (deps.messaging: mailbox-only)`. A
+  `deps.messaging` that does not read rings as `live-and-mailbox` under one `unattended: NOTE -`
+  line on stderr, and a ring never changes the post's exit. `--mail read <who> [--open] [--ids] [--local] [--sent]` reads a build's mailbox, `<who>` a slug, read
+  as `build:<slug>`, or one of the recipient forms: one bounded, pruned fetch of every build's mail
+  refs into this node's cache, then one TAB row per message addressed to `<who>`, a build reading
+  its units' messages too: `id`, `kind`, `to`, `state`, `first-seen`, `from-build`, `subject`,
+  `answers`, `ref`, `commit`, `reply`, `seq`, `after`, `content-key`, `deadline` and `default`, the
+  last five `-` on a record that carries none, one id held on two refs shown once at its earliest
+  sighting. A record whose `id` is not twelve lower-case hex digits, whose `kind` is none of the loop
+  kit's `[mail]` set or whose `build` is not the slug its ref names, and every record on a ref whose
+  build segment is no build's slug, is not read, so no reader of the rows sees it; a kind set that
+  does not read prints `mail — not read · <why>` (exit 2) before any fetch. A
+  dependent acts on the `confirmed` or `changed` row whose `content-key` equals the key it
+  recomputes from the interface's text, the lesser id where two do, never on arrival order, so a
+  lost or reordered relay costs latency and never correctness. The five states: `reply` for an `answer` or an `ack`, which never waits; `answered`
+  where an `answer` names the id; `acked` where an `ack` does and no `answer`; `expired` for an
+  `open` message this node first saw more than its `deadline` hours ago, by its own clock, its
+  `default` the answer, a message this node has not sighted never expiring; `open` otherwise;
+  `reply` names the message that decided the state. `--open` prints only the open rows and `--ids`
+  their ids on one line, or `none`. A failed fetch prints `mail — local copy: <why>` and reads the
+  cache (exit 0); `--local` reads the cache with no fetch and prints no cause; a refused read exits
+  2. `--sent` takes a build's slug alone and prints instead one row per message on that build's own
+  mail refs, `refs/gov/mail/<slug>/`, whoever it was addressed to, each state read as in the build's
+  own mailbox; a recipient form prints `mail — not read · --sent reads one build's own mail refs, and
+  '<who>' is no build's slug` (exit 2), and `post`, `ack`, `answer` and `notice` refuse the flag.
+  `--mail ack <slug> [<id> ...]` posts an `ack` from `<slug>`
+  answering each `<id>` to its sender's build, with its subject and an empty body, an id named twice
+  acked once, the first kept (KICK-dKeptSession-63). A list given empty exits 0 before anything is
+  read. The batch then reads the mailbox once with one bounded fetch of every mail ref, and a remote
+  that does not answer prints `mail — not read · <why>` and refuses the ack, exit 2, nothing built
+  (KICK-dKeptSession-65); then `<slug>`'s own sent messages once from the cache that fetch filled.
+  Per id, in order (KICK-dKeptSession-64): an `<id>` that is no row addressed to `<slug>` refuses the
+  batch, exit 2, before anything is written; an id an `ack` sent by `<slug>` already answers,
+  whatever its row's state, is skipped and named on stderr as `mail — already acked <id>`, never
+  reaching the duplicate check; and a list emptied by the skip exits 0 and writes nothing. Every ack
+  left is one message of one chain on the session's ref, each parented on the one
+  before, its `seq` one past the one before's, and the chain lands in one ref update, so every ack is
+  posted or none is, a duplicate, a refused record or a lost update leaving every row open
+  (KICK-dKeptSession-62), and a landed chain appends one feed line per ack, oldest first. One id
+  prints the post's lines, several one line per ack. The ack's exits: 0 every ack posted, or every
+  id skipped; 1 a lost write; 2 a refusal, an unreachable remote and a duplicate of an id no ack from
+  `<slug>` answers among them, the duplicate one `--mail post` exits 1 on. `--mail answer <slug> <question id> <body file>
+  [--cite <path>@<sha>]...` answers a `question` addressed to `<slug>`, the answering build, the loop
+  kit's item `item.entry.mailbox-answer` while no `next` dispatches it: each `--cite` splits at its
+  last `@` into a non-empty path and a sha of 7 to 40 lower-case hex digits before anything is read,
+  else `mail — not written · --cite takes <path>@<sha>, not <value>`; one mailbox read; an id naming
+  no `question` row addressed to `<slug>` is `mail — not written · <id> is no question addressed to
+  <slug>`; a question reading `answered`, `acked` or `expired` prints `answer — <id> · <state>` (exit
+  1); a cite `git cat-file -e <sha>:<path>` does not find is `mail — not written · the cite
+  <path>@<sha> names no file this clone holds at that commit`, and an unreadable body file `mail —
+  not written · the body file cannot be read: <file>`. Then it posts as an ack does, of kind `answer`
+  to the asker's build with the question's subject, its body the file and one `cites <path>@<sha>`
+  line per cite in flag order, so the post's lines and exits are the answer's. Each refusal exits 2
+  writing nothing. `--cite` with no value prints `mail — not written · --cite takes a value`, the
+  `post`, `read` and `ack` forms refuse it, and an `answer` with any other flag, or other than three
+  words, prints its form. `--mail notice <slug> [--item <instance key>] [--local] [--ring <ref>
+  <id>]` shows the build's unread mail as the `mailbox.notice` policy key says, the one reader of
+  that key and of `mailbox.fetch-seconds`, each read through the driver's policy reader, a refused
+  read taking its catalogue default, `every-item` and 60, under one `unattended: NOTE -` line naming
+  the key. Under `off` it fetches nothing, rewrites its stamp's first line alone and prints `mail —
+  notice off for <slug> (mailbox.notice: off)`. Otherwise it is one mailbox read, its one bounded
+  fetch, and ONE line over the `open` rows: `mail — <n> unread for <slug> · <id> <id> …` or `mail —
+  none for <slug>`, then ` · fetched`; or, where the fetch failed, its `mail — local copy: <why>`
+  passed through on stderr, ` · local copy <age>s old (<why>)`, the age its stamp's, ` · local copy
+  age unknown (<why>)` with no stamp; `--local` reads the cache with no fetch and ends ` · local copy
+  <age>s old (--local)`; `--item` appends ` · item <instance key>`. THE STAMP is
+  `<git-dir>/unattended/mail-notice.<slug>.log`, rewritten whole through a temp file renamed into place
+  after every notice that fetched, and after an `off` one: its first line `{"notice": <value>,
+  "fetch-seconds": <n>, "bash": <path>}`, the bash that ran the driver, then one `{"id": …, "kind": …,
+  "to": …}` line per unread row; its mtime is the local copy's age, and a failed or `--local` notice
+  leaves it untouched. The kit's `PostToolUse` hook `mail-notice.js` reads it at every tool call under
+  `every-tool-call`, the session's build the route's `- build:` of the tree's card file
+  `.claude/orientation-card.md` whose `card-owner —` line names the session, else its run lease's, and adds `mail — <n> unread for <slug> · <ids> · local copy <age>s old` to the
+  session's context, with no git, policy or network call; past `fetch-seconds` it creates
+  `<stamp>.fetching` exclusively and, only then, starts this verb detached with the stamp's bash. A
+  notice that fetched, an `off` notice and a `--local` notice remove the marker; a notice whose fetch
+  failed, the local copy or a refused read, keeps it, touched at its end, so the hook starts no fetch
+  until it is older than twice the interval, when it is replaced. `--ring <ref>
+  <id>`, the live channel's receiver, is held before any read to a ref of
+  `refs/gov/mail/<build>/<tag>/<segment>` as the post writes it and an id of twelve lower-case hex
+  digits, else `mail — not read · --ring takes a mail ref and a twelve-hex-digit id` (exit 2); then
+  the notice runs and reads the mailbox, never the ring. A refused read exits 2. Only `read` and
+  `notice` take `--local`, only `notice` takes `--ring`, and a notice with any other flag, or other
+  than one word, prints its form. A build's transition is refused while a
+  message addressed to it reads `open`, and the move disposes each answered, acknowledged or expired
+  message once (the loop kit's `loop_transition.py`). Dark behind `RUN_CLAIMS`: a post, an ack or an
+  answer prints `mail — off` and exits 2, a read or a notice prints it and exits 0.
+- `--card-ref` — `--card-ref write <slug> --message <file>`, the build card's ref on the remote,
+  written for the kickoff engine's `remote-ref` card store, which calls it bounded with the commit
+  message it rendered in the file (TOOL-dPlacedRequest-33). Dark behind `RUN_CLAIMS`: while the
+  switch is not `on` it prints `card-ref — off` and exits 0, reading and writing nothing, so an
+  adopter that leaves it off publishes its card to the clone and the build folder only. With it on,
+  the slug is held to the build-folder grammar, the clone's one remote is resolved (check 24),
+  `refs/gov/builds/<slug>/card` is read by one bounded fetch into this node's cache, and one commit
+  on the tip read is written by compare-and-swap, joining the change feed. It prints ONE line:
+  `card-ref — builds/<slug>/card · <sha8>` (exit 0); `card-ref lost — <sha8 of the remote tip,
+  re-read once>` (exit 1), on which the engine re-renders once and calls again; or `card-ref not
+  written — <why>` (exit 2). Neither refusal is a numbered one. `--card-ref lookup <slug>` is the
+  engine's one read of that ref, read-only: one bounded, pruned fetch from the remote the claims
+  resolve, never a literal `origin`, into this node's cache `refs/gov/remote/builds/<slug>/card`,
+  with `--no-write-fetch-head`, its sightings appended to the feed; it prints `card-ref — <commit>`
+  and the commit's message, `card-ref — none` where the remote holds no card, `card-ref — off`, or
+  `card-ref not read — <why>` (exit 2). The engine reads that cache ref and no local card ref.
+- `--request` — `--request <file>`, an owner's request that is not yet a build, recorded by its
+  content key: the first 12 hex digits (PINNED) of the SHA-256 over the loop kit's `request.py key`
+  normalisation of the text, case, whitespace, ISO dates, emphasis and links folded, the file
+  decoded strictly as UTF-8 with any byte-order mark dropped. A file that is empty once normalised
+  or not UTF-8 is refused before any write. The words stay on this node: the file's bytes are copied
+  unchanged to `<git-common-dir>/requests/<content key>.md`, the first copy kept for the same words
+  again (a CRLF, byte-order-mark, final-newline or re-wrapped copy included), and a line of this
+  session's id, a tab and the `git hash-object --no-filters` blob of the bytes it submitted, which no
+  node's line-ending config moves, is added once to `<git-common-dir>/requests/<content key>.typed`; nothing under `requests/` is tracked or pushed. The remote gains only `refs/gov/requests/<content key>`, one parentless commit
+  `gov-request <content key>` carrying exactly three lines, `content-key`, `fleet-tag` (this node's
+  `fleet.toml` row) and `session`, written by compare-and-swap with an empty expected sha. It prints
+  ONE line: `request — <key> · recorded <ref>` (exit 0); `request — <key> · already recorded <ref>`
+  (exit 0, another session recorded the same words first); `request — <key> · not written · <why>`
+  or `request — refused: <why>` (exit 2: no `fleet.toml` row, a session id other than letters,
+  digits and dashes, or a push not completed, the text kept and a re-run retrying); or `request not
+  written — <key> · collision: a different text keys alike, the stored copy is <path>` (exit 2): the
+  stored copy's words differ from the file's once both are folded as the key folds whitespace, a
+  leading byte-order mark dropped, so two texts differing only in an ISO date, case or a link are
+  refused, nothing copied, added or pushed, and the owner rewords and re-runs. The fold compare, the
+  copy and the `.typed` append run under the node lock `<git-common-dir>/requests.lock`, waited on
+  for 5 s (PINNED), so a racing second call compares against the first's copy; a lock still busy
+  prints `request — <key> · not written · requests.lock busy` (exit 2), nothing written. A key that
+  reached a session from another is data with provenance, never the owner's consent: the
+  breakpoint disposition asks `check_request_consent`, which holds only for a session whose line in
+  this node's `.typed` file names the blob the stored copy hashes to now, `--no-filters`: consent is
+  bound to the stored bytes, so a copy replaced after the fact, an end-of-line rewrite of it included,
+  or a line written for other words, is no consent.
+  With no session, `CLAUDE_CODE_SESSION_ID` unset, empty or `absent`, the record names `session:
+  absent` as provenance, `.typed` gains no line, and the predicate prints `request — <key> · no
+  session` and holds for nobody. It takes no slug.
+- `--request-draw` — `--request-draw <content key> --cause <cause> --item <item>`, one draw on a
+  request's pre-claim budget, the laps it loops at entry before any build exists: a placement after a
+  refused check or a probe round trip, and a claim retried under a fresh slug. The rows live on the
+  request record `refs/gov/requests/<content key>`, one commit per row parented on the tip read, its
+  message `gov-request <content key>` and the row. A key with no record is recorded first from this
+  clone's kept copy `<git-common-dir>/requests/<content key>.md` as `--request` records it, under no
+  session, so a draw never adds consent; with neither a record nor that copy it exits 2 naming
+  `--request <file>`, and a copy keying to another key exits 2 naming both, nothing written. One bounded fetch reads the ref's first-parent messages, and the loop kit's
+  `budget.py draw --request <key> --rows <file>` counts them against the base of `flow.rework-budget`,
+  writing nothing: it prints `draw · <cause> · <item> · <spent>/<total>`, pushed by compare-and-swap
+  with the tip read expected (exit 0), or `exhausted · <spent>/<total>` (exit 3), or refuses a cause
+  outside the closed set (exit 2). A lost race prints `lost the race, re-read <n> of 3` (PINNED) and
+  draws again, at most three times (PINNED); an unreachable remote, a bound that fired and a fourth
+  lost race print `not drawn, contention` and draw nothing (exit 2). It takes no slug.
+- `--entry-claim` — `--entry-claim <slug> --request <content key> [--pieces <n>]`, the act that makes a
+  placed `new`, `patch` or `repeat` request a build (TOOL-dPlacedRequest-21). The loop kit's `claim.py`
+  reads the placement's claim lines and refuses another disposition (exit 1), a slug `--new-build` would
+  refuse and, on a repeat, a missing or non-positive `--pieces`, the count the owner asked for (exit 2,
+  one line), before any remote read. One bounded `ls-remote --exit-code` of `refs/gov/claims/<slug>`
+  follows: where it exists, one bounded fetch reads its `claimant-key`, this claimant's (`<fleet
+  tag>:<session>`) resuming at the first step not witnessed with no slug pre-check, another key drawing
+  `route-back` on `item.entry.claim` through `--request-draw` and exiting 5, a fresh slug owed (3 once
+  the request's budget is spent); with none, the memory-tree kit's `check_slug_claimed` runs as the local
+  pre-check and the claim is created by compare-and-swap with an empty expected sha, its body the
+  claimant key, session, content key, disposition, reason, scenarios and facts, and on a patch the origin
+  slug and its newest default-branch commit. A read or create that does not answer takes
+  `leases.offline`: `refuse` exit 1, any other value exit 4, no claim queued and no folder written. A
+  patch or a repeat then takes its build lease (`--lease acquire build <slug>`),
+  and a stale build lease is taken over (TOOL-dPlacedRequest-100): an acquire refusal ending with the stale hint runs `--lease
+  take-over build <slug>` once, a take-over written printing `take-announced` and proceeding as an acquire
+  does, one refused routed by its own cause as below, one not written exit 2. Otherwise: `tombstone`, `terminal`
+  and `epoch-fence` print one `ask:` line and exit 1 whatever `leases` says, never retried;
+  `live-holder`, `offered` and an `overlap` under `leases: refuse` add `wait-since:` to the claim by a
+  parented commit and exit 4 until `flow.wait-ceiling` has passed by this node's clock, then print an
+  owner item and exit 1; an overlap noted under `warn` adds `overlap:` and proceeds. It commits the
+  derived plan record alone, the memory-tree kit's `--placed-build` README (`parents:` on a patch,
+  `authorized-by: recipe`, `playbook:` and `pieces:` on a repeat) and its contract row, refusing an index
+  holding any other staged path, then writes the build's first transition record from `none`: a `new`
+  into planning and a `repeat` into designing as `item.entry.claim` `claimed`, a `patch` into designing
+  as `item.plan.dedupe` `patch` under its stand-in, held under `patch.ratify` = `owner` until the owner
+  disposes `item.entry.claim` `ratified` on `<FAMILY>-<slug>-1`. It takes no run-state file; exit 2
+  names why nothing was written.
+- `--request-consent` — `--request-consent <content key>`, the consent predicate `check_request_consent`
+  as a verb, read-only, which `placement.py check` runs for a `breakpoint` placement
+  (`TOOL-dPlacedRequest-5`): `request — <key> · typed here: this session's own words` (exit 0) where
+  this session's line in this node's `.typed` file names the blob the kept copy hashes to now, else
+  `request — <key> · relayed: data with provenance, never consent` or the `no session` line (exit 1),
+  and the form (exit 2) for any other argument count. It reads no remote and writes nothing. It takes
+  no slug.
 - `--overlaps` — the overlap probe for a session that never preflights, which the orientation
   card calls: it joins the specs this branch's diff changed against the unmerged remote refs as of
   the last fetch, read from the LOCAL `refs/remotes/<remote>/HEAD`, so no network. It takes no slug,
   writes nothing and always exits 0; other than one remote, or no symref, is one UNAVAILABLE line.
+- `--path-tokens` — the one path-token rule, read-only: with no flag it prints each backticked span of
+  the text on stdin that is one word of letters, digits, dot, underscore, slash and dash holding a `/`
+  or ending in an extension, one per line; `--path-tokens --files-touched <rev> <spec> ...` prints
+  instead what the overlap and dispatch reads take from those specs, each `### Files touched` path at
+  `<rev>`, a CLOSED or WONTDO spec skipped. The loop kit's seed resolver calls it for an item's
+  `write-set` and `question-paths` (TOOL-dPlacedRequest-8). It takes no slug, writes nothing, and exits
+  0, or 2 with one `path-tokens not read` line on another flag, a missing spec, or a revision or spec
+  git cannot read.
 - `--beat` — `--beat <slug>`, the resume tick's heartbeat for a run `--liveness` reads `LIVE` on this
   host: it renews that run's own claim when due and prints exactly one `beat —` line, `renewed` or
-  `skipped: <why>`. It writes only a claim that is absent or the run's own, and refuses nothing but a
+  `skipped: <why>`; a renewal resting on an open `question` to the build, under `leases.renewal:
+  progress` where no transition differing from the record's `witness` is found, ends `renewed <utc>
+  · wait question <id>`. It writes only a claim that is absent or the run's own, and refuses nothing but a
   missing record; `RUN_CLAIMS` off is a skip naming the switch.
+- `--feed` — this node's change feed, `<git-common-dir>/gov-feed.log`: one line per governance ref
+  write the node made or saw, six TAB fields, `seq`, ref, kind, the commit's tree (`-` on a
+  deletion), the commit (40 zeros on a deletion) and `seen-utc`. Every write through the one
+  compare-and-swap writer appends once, and every claim read appends the cached commits it has not
+  seen, oldest first. `--feed check [<file>]` holds the feed, or `<file>`, to what the governance
+  refs this clone holds under `refs/gov/remote/` derive: exit 1 with one `missing`, `duplicate`,
+  `extra`, `order` or `torn` line per finding, 0 otherwise. `--feed rebuild` writes the derived feed
+  where none is present, `seq` from 1, and exits 2 naming one that is. `--feed print [--from <seq>]`
+  replays every event at or after `<seq>`, in file order. It takes no slug and reads no remote;
+  `UNATTENDED-STOPS.md` §7 is what the feed records. Every landing the lander makes also appends a
+  `record` event per distinct key of each landed commit touching a record under `MEMORY_ROOT`: ref
+  `refs/heads/<default>`, the record file's blob, `-` where it is absent after the commit, and the
+  commit, each key once: one the feed already holds is left out. `--feed check` also walks from every
+  such event's commit that any branch or remote-tracking branch reaches and holds the events to those
+  walks' keys, as sets, naming `missing`, `extra`, `duplicate` for a key a second line holds, or
+  `unread` for a `MEMORY_ROOT` that is no plain relative path or a walk git refuses; `--feed rebuild`
+  then appends the record events of the remote default branch's tracking ref, and exits 2 with
+  `feed: no record events were rebuilt: <why>` where none resolves.
 - `--version` — prints the kit's own version and exits, touching no record. It is here because it is
   DECLARED, and a declared verb nobody documents is one nobody uses to answer the question this kit
   cannot answer for them: which build of it they are talking to. It takes no slug and no run, so it
@@ -401,7 +876,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   any write: an already-HELD record, a dirty tree, an unpublished tip under `ANCHOR_SCOPE=published`,
   a code or condition outside its grammar, a keepalive neither reaped nor recorded unreachable,
   because a job still firing into a held run re-dispatches its units at the next tick, and a
-  process the slug's driver recorded still alive once its orphans are reaped. One
+  process the slug's driver recorded still alive once its orphans are reaped. `--code inherited-red`
+  is the red attribution's to decide, never the run's: it is refused, check 83, unless the attribution
+  record of the bar the `gates-run` fact names reads every red leg INHERITED on this tree, the
+  run-state file and the paths that close staged excepted, as `--handoff --code owner-landing` is. One
   exception to the published-tip clause: under `--code platform-unavailable`, and only when the
   remote does not ANSWER, it accepts the unpublished tip and records it as `hold-unpushed`. In the
   SAME write it decides whether a DURABLE restart is owed and records `resume-owed` and
@@ -444,7 +922,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   With both attested items met it makes `--park`'s refresh and records `refreshed-at` beside the phase.
   Where `RUN_CLAIMS` is `on` it writes `aborted` into the run's claim once the record is staged;
   a claim another session holds is announced and the abort still lands, which is how a run
-  that lost its claim ends: `--abort <slug> --code claim-lost`.
+  that lost its claim ends: `--abort <slug> --code claim-lost`. `budget-exhausted` ends a build whose
+  spent budget's exhaustion row reads `close-incomplete`, or `park-for-owner` with the owner's
+  disposition `none`, and is refused without that row or while an open unit has no defer row in force.
 
 ## The paths, in order
 
@@ -575,7 +1055,16 @@ one are two acts with two authorizations.
    `unattended: spec-audit — opted in by README spec-audit: <date>`;
    `unattended: spec-audit — opted in by project default SPEC_AUDIT_DEFAULT: <date>` when the README
    declares no key (`TOOL-aBlindedTrial-7`; the README key wins whatever it says); or
-   `unattended: spec-audit — not owed (opt-in)`. The audit is OPT-IN per build (owner ruling of
+   `unattended: spec-audit — not owed (opt-in)`; or, where the policy key `review.design` read at the
+   default-branch side of BASE decides (`TOOL-dDeclaredLoop-19`), `unattended: spec-audit — opted in
+   by policy review.design: <value> · <date>` under `owed` or a Tier-2 spec under `owed-above-tier`,
+   the date BASE's, and `unattended: spec-audit — not owed by policy review.design: <value>` under
+   `off` or `owed-above-tier` with no Tier-2 spec; a policy file that does not read there is check 55.
+   Where none of those owes it and the build's folder at BASE holds the owner's placed `spec audit`, a
+   disposition record of `item.entry.place` disposed `breakpoint` that `placement.py breakpoint`
+   writes (`TOOL-dPlacedRequest-5`), the line reads `unattended: spec-audit — opted in by placement,
+   the owner's placed spec audit at BASE, so it is owed: <date>`, the date BASE's; it only adds.
+   The audit is OPT-IN per build (owner ruling of
    2026-09-20, `TOOL-aBlindedTrial-6`); the README key is read at BASE and the project default at
    the default-branch side of it, so a working-copy edit opts nothing in or out, and a value that is
    not a date is a refusal. **The opt-in is the OWNER's, never yours** (`TOOL-aWardedAudit-4`): do
@@ -694,6 +1183,12 @@ the run, which makes "the owner was asked at the start" a property of the commit
    `not asked — the brief draws on nothing outside the prompt`. From `PROMPT_BRIEF_CUTOFF`,
    the first preflight refuses a record that breaks this shape and a build with no such record.
    A `spec-audit:` ask counts only inside `## The prompt`, never in a section the run wrote.
+   **Before writing the build folder, place the prompt**: record it with `--request <file>`, place it
+   under the content key that prints with the loop kit's `placement.py place` and `check`, and write
+   the passed block under a `## Placement` section of the record, its `request: <content key>` line
+   first. From `PROMPT_BRIEF_CUTOFF` the first preflight refuses at check 119 a record with no such
+   section, a disposition that opens no build (anything but `new`, `patch` and `repeat`) and a block
+   `check` refuses, so a prompt that continues or amends a live build is routed there instead.
 4. **Commit, then PUSH THE BRANCH**, in that order, under `published`. Skip the push and preflight
    refuses with `the remote advertises no tip for the branch this run is on, so nothing published
    authorizes it`. Under `local` the commit is enough and no push is owed.
@@ -829,7 +1324,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   SPEC, then — only where the build or its project declares the audit — AUDIT and DISPOSAL, and hands
   back the ordered roster on a terminal `--review` verdict, or at SPEC completion when the audit is
   off. Pass `specAudit: <date>` when the preflight line read `opted in by README spec-audit: <date>`
-  or `opted in by project default SPEC_AUDIT_DEFAULT: <date>`, and omit it on `not owed (opt-in)`;
+  or `opted in by project default SPEC_AUDIT_DEFAULT: <date>`, or any other `opted in by` line, and omit
+  it on `not owed (opt-in)`;
   the fan-out hook compares the value with the run's pinned `spec-audit` fact and refuses any other.
   A caller passes `disposal`, the value of the `spec-disposal:` line `--plan <slug> --paths` prints,
   and omits the arg on `absent`. That line is the one answer `SPEC_FOLD_CUTOFF`, the run's first-commit
@@ -850,10 +1346,16 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   or, for the closing review M8 composes, `tier2-review`. **It also carries `efforts`**: the JSON
   `handoff.py stage-efforts <workflow> --model <id>` prints for the workflow that call runs —
   `spec-write` for the build harness, `build` for the unit harness, `closing-review` for the closing
-  review. `<id>` is the model in use: the session's own model id, exactly as the session's
+  review. **The build and review harness calls also carry `retries`** beside `efforts`: the integer
+  `policy.py get roles.retries` prints, how often a stage that only reads and returns nothing is spawned
+  again; the build harness forwards it to the audit. A stage that writes is spawned once. `<id>` is the model in use: the session's own model id, exactly as the session's
   environment states it, read again at each call. A direct role spawn's `Agent` call carries `effort`
   too, its role's value in the JSON `handoff.py role-efforts --model <id>` prints; the roles kit's
-  README states the limits. With no
+  README states the limits. **A unit harness call whose `roles` names a `builder` also carries
+  `facts`**: the JSON list `handoff.py facts --build <slug> --unit <unit-id> --input prompt=<briefPath>
+  --input spec=<specPath>` prints, cut immediately before that call, after its `--dispatch`, which the
+  hand-out's `dispatch.cutFacts` names. The child hands the brief and the spec as that content, and
+  refuses a typed call without `facts` or with a list cut from another brief or spec. With no
   `.claude/roles.json` the roles kit is not installed: pass no `roles` and no `efforts`, and each
   harness logs its per-stage fallback. A session started
   before the rendered agent types existed cannot spawn them: it passes none too, and once the spawn
@@ -898,7 +1400,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
 
 ### Review rounds, and the loop that ends itself
 
-Record EVERY round: `--review <slug> --subject <id-or-slug> --verdict <verdict> --blockers <N>`.
+Record EVERY round: `--review <slug> --subject <id-or-slug> --verdict <verdict> --blockers <N>`,
+with `--round-highs <H> --round-minors <M>` where the round's highs and minors are known.
 `--subject` is the spec for a spec audit and the BUILD SLUG for the closing diff review; the verdict
 is `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`; `--blockers` is THIS round's confirmed count. Act on the
 state it answers (the rule is M4 and M8; the verb entry above states the recording):
@@ -920,7 +1423,7 @@ state it answers (the rule is M4 and M8; the verb entry above states the recordi
   run added only from a spec run whose `--rescope --act add` row stands, and the build run after it
   must build it. Record `--highs`, `--minors` and `--disposition promote`; `fold` is refused at this
   exit. A spec subject past `SPEC_FOLD_CUTOFF` takes **BOUNDED**'s disposal instead.
-- **BOUNDED** — `REVIEW_ROUNDS` (kit default 1) reached on a subject that is not the build slug.
+- **BOUNDED** — the subject's bound reached: the spec bound on a spec subject, the closing bound on the build slug.
   Before `SPEC_FOLD_CUTOFF`, disposed exactly as `NON-CONVERGENT`, recorded with both counts and
   `promote`. Past it the build harness's DISPOSAL stage disposes by nature: a LOCAL finding, a BLOCKER
   too, folds into each spec it touches, a NEW MECHANISM finding is PROMOTED, and a repair's sibling
@@ -931,7 +1434,7 @@ state it answers (the rule is M4 and M8; the verb entry above states the recordi
   declared `disposal` the ids `--chain-verdict` names, and no `subjectRound`, a fold re-invoke copies
   the `subjectRound` the CONVERGING return handed back, and `auditIds` and `subjects` are never
   passed together. Skip it and `specs-audited` refuses at `--close` where an audit is declared.
-- **CEILING** — the runaway backstop fired: a defect in the predicate. Promote, land anyway, and
+- **CEILING** — a round one past `review.max-rounds`: a defect in the predicate. Promote, land anyway, and
   record it in the build README. A chain's `review.spec-audit.chain-ceiling` is another bound, which
   HOLDs a chain of subjects for the owner and is a `--chain-verdict` word, never this state.
 
@@ -946,6 +1449,20 @@ spec subject recorded by hand they are that exit round's `highs`, and its `confi
 highs` plus every UNVERIFIED finding the disposal promoted, with no summing, because a spec round's
 fold fixes everything that round confirmed. Strictly smaller, never merely different: 2, 1, 2
 changes forever. A subject whose loop ended takes no further round.
+
+**The count is blockers plus the round's highs, and each subject has a target** (TOOL-dDeclaredLoop-32).
+Every state above reads `blockers + round-highs` where it says blockers, and `CONVERGED` is the
+subject's TARGET count at zero: `blockers` under `review.design.rounds` `one`, `fixed-count` and
+`until-no-blocker` and under `review.follow-up` `never`; `highs`, blockers plus round-highs, under
+`until-no-high` and `after-high`; `all`, every confirmed finding, under `until-clean` and
+`while-finding`. A spec subject's loop never ends on a flat count; it ends at its target or its bound.
+The build slug's ends `NON-CONVERGENT` too once its earlier rounds are past `flow.route-backs`. Its
+promoting exit goes ` · to units` while the rework budget remains and ` · to asks` once it is spent, an
+ask per BLOCKER and HIGH and one for the minors, filed in the build's `BACKLOG.md`; a spec subject's
+always goes ` · to units`. The build harness passes the round flags on every round it records and
+reads its `specTarget` arg, the `spec-target=` word `show` prints, default `blockers`, so a spec
+target of `highs` or `all` is never predicted converged at zero blockers. A fix pass ends the same
+way through `--fix-pass`, its count the unit's reds.
 
 **A spec subject past `SPEC_FOLD_CUTOFF` COUNTS its disposal.** Its terminal round also carries
 `--folded <F> --promoted <P>`, and the build harness, given `disposal`, records the exit after the
@@ -1002,8 +1519,10 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    COMMITS its own record on top of the graded merge. Under `primary` the verb stages the record and
    names the commit you owe. A resume after the prepare reads a range holding what the merge brought
    in, so it may announce one flagged bar more than owed, never one fewer.
-3. **When the `VERIFYING` notice named a surface, export `GATE_FULL=1 GATE_SELFTESTS=1` into that one
-   `--close`**, under either mode. Its bar inherits both, and gate-guard.js admits the prefix from
+3. **When the `VERIFYING` notice named a surface, warn the owner the flagged bar is owed**, and only on
+   the owner's typed opt-in export the pair `GATE_FULL=1 GATE_SELFTESTS=1` into that one `--close`,
+   under either mode; without it close with the plain bar and name the bar OWED in the wrap-up, never as coverage.
+   Its bar inherits both, and gate-guard.js admits the prefix from
    `VERIFYING` on. Under `in-place` the close adds `GATE_FULL=1` to its own bar; under `primary` it
    does not, and `GATE_SELFTESTS=1` alone leaves every guarded self-test leg the branch did not touch
    skipped. A notice saying the range cannot be read is not a no: read the range yourself.
@@ -1059,9 +1578,16 @@ render that refuses blocks nothing; say so in the wrap-up.
 
 ### Land
 
-Under `primary`, run `LANDER` from the primary tree; under `in-place`, `LANDER --land --slug <slug>`
-from this worktree, then `--landed`, which there OBSERVES and writes nothing — commit nothing after
-the push. Never with a hook-bypass flag: the lander reconciles the remote BEFORE the gate, and the
+Under `primary`, run `LANDER --slug <slug>` from the primary tree; under `in-place`, `LANDER --land
+--slug <slug>` from this worktree, then `--landed`, which there OBSERVES and writes nothing — commit
+nothing after the push. The slug fences the push on the build's lease (`--lease fence` above): the
+lander exits 1 pushing nothing on a `lease refused` line or a fence read it cannot parse, `fenced`
+when the lease was taken after the read, so end the run `--abort <slug> --code claim-lost`, and
+`unfenced` when the remote refuses `--atomic`. A lease moved by this holder's own write at the same
+epoch, the tick's `--beat` during the bar among them, is `refenced` by `--lease fence --after`: the
+lander retries within its attempt bound without re-preparing, on a fence read from the new tip; a
+re-fence read that does not answer is `unreachable`, exit 1 with no abort remedy: retry the landing
+once the remote answers. Never with a hook-bypass flag: the lander reconciles the remote BEFORE the gate, and the
 gate greps the run-state file for the flag. Reconcile from the remote's own default branch onto the
 run branch: on a `--prepare` conflict, `git merge <remote>/<default-branch>`, resolve, commit and
 prepare again. After ANY merge of the remote's default branch into the run branch, mid-build
@@ -1130,7 +1656,9 @@ landed `abandoned`, and refuses anything git does not prove.
 `--abort <slug> --code <halt-code> --reason "<what stopped it, and what you refused to decide>"`.
 Both are required: the reason is prose for the owner, the code is what the status line, the resume
 path and the gate leg join on. No catch-all member exists: take the closest code, put the specifics
-in the reason, and say so. Both attestations come first. An abort neither merges nor pushes, and the
+in the reason, and say so. A build whose rework budget is spent ends through `--exhausted <slug>`
+first, and its `close-incomplete` ending through `--code budget-exhausted`, once every open unit is
+filed with `--rescope --act defer`. Both attestations come first. An abort neither merges nor pushes, and the
 verb stages the run record beside the ABORTED record, so commit them together.
 
 ### Reap

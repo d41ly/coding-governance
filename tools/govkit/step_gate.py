@@ -59,6 +59,39 @@ if __name__ == "__main__":
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import govkit as gk  # noqa: E402  the deployer beside this file, whose readers every class reuses
+import contextlib
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
 
 Refusal = gk.Refusal
 CLASSES_FILE = "surface-classes.toml"
@@ -181,10 +214,7 @@ def write_sparse_checkout(tree, sha: str) -> None:
 
 def remove_scratch_tree(path) -> None:
     """`path` removed, a read-only file (git's objects on Windows) made writable first."""
-    def remove_read_only(func, p, _exc):
-        os.chmod(p, 0o700)
-        func(p)
-    shutil.rmtree(path, onexc=remove_read_only)
+    remove_tree(path)
 
 
 def read_base_population(root, sha: str, classes: list[dict]) -> set[str]:
@@ -307,6 +337,23 @@ def read_agent_members(root) -> set[str]:
     return {pathlib.PurePosixPath(p).name[:-len(".agent.md")]
             for p in run_git_text(root, "ls-files", "-z", "--", f"{rel}/*.agent.md").stdout.split("\0")
             if p and (root / p).is_file()}
+
+
+def read_role_members(root) -> set[str]:
+    """The `role` class (TOOL-dBoundRoles-20 S9): `role.<name>` for each of gov's role rows the composition
+    reads, its tracked role files, so a member is the tag a change record ends and names a successor of."""
+    return {f"role.{name}" for name in read_agent_members(root)}
+
+
+def read_workflow_members(root) -> set[str]:
+    """The `workflow` class (TOOL-dBoundRoles-20 S9): `workflow.<name>` for each `[[workflow]]` entry of the
+    roles kit's tracked `workflows.toml`, its tag derived from its `name` as the composition derives it; an
+    empty set where the tree holds no such file."""
+    path = gk.resolve_tool_path(root, "roles", "workflows.toml")
+    if not path.is_file():
+        return set()
+    rows = tomllib.loads(path.read_text(encoding="utf-8")).get("workflow") or []
+    return {f"workflow.{r['name']}" for r in rows if isinstance(r, dict) and isinstance(r.get("name"), str)}
 
 
 def read_conf_members(root) -> set[str]:
@@ -444,6 +491,31 @@ def write_agent_plant(clone) -> str:
     rel = gk.resolve_tool_path(clone, "roles", "agents").relative_to(clone).as_posix()
     run_git_staged(clone, "mv", f"{rel}/{names[0]}.agent.md", f"{rel}/{names[0]}-moved.agent.md")
     return f"agent:{names[0]}"
+
+
+def write_role_plant(clone) -> str:
+    """Removes one tracked role file of the roles kit, staged, so its `role.<name>` tag vanishes."""
+    clone = pathlib.Path(clone)
+    names = sorted(read_agent_members(clone))
+    if not names:
+        raise Refusal("the role plant found no tracked role file")
+    rel = gk.resolve_tool_path(clone, "roles", "agents").relative_to(clone).as_posix()
+    run_git_staged(clone, "rm", "-q", "--", f"{rel}/{names[0]}.agent.md")
+    return f"role:role.{names[0]}"
+
+
+def write_workflow_plant(clone) -> str:
+    """Takes the first `[[workflow]]` entry, its `[[workflow.stages]]` rows with it, out of the roles kit's
+    `workflows.toml` in the clone, staged, so its `workflow.<name>` tag vanishes."""
+    clone = pathlib.Path(clone)
+    rel = gk.resolve_tool_path(clone, "roles", "workflows.toml").relative_to(clone).as_posix()
+    entry = re.compile(r"^\[\[workflow\]\]\r?\n.*?(?=^\[\[workflow\]\]\r?\n|\Z)", re.M | re.S)
+    m = entry.search((clone / rel).read_bytes().decode("utf-8"))
+    if m is None:
+        raise Refusal(f"the workflow plant found no [[workflow]] entry in {rel}")
+    name = tomllib.loads(m.group(0).replace("\r\n", "\n"))["workflow"][0]["name"]
+    write_plant_edit(clone, rel, lambda t: entry.sub("", t, count=1))
+    return f"workflow:workflow.{name}"
 
 
 def write_conf_plant(clone) -> str:

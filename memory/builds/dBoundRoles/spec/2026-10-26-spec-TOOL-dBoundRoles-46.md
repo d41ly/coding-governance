@@ -1,6 +1,6 @@
 # TOOL-dBoundRoles-46 — the spawn guard holds a typed block to the authored-line rule: a fact, marker or `Framed by:` line in `input:question` or `input:diff`, or a fence left open there, is denied
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 462d20f3 · streams tooling · order 12 · advances TOOL-dBoundRoles-27
+**Status:** CLOSED · rev-6 · 2026-11-22 · node d · Tier-2 · base 462d20f3 · streams tooling · order 12 · advances TOOL-dBoundRoles-27
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,10 +8,18 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dBoundRoles-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dBoundRoles-1-agent-ledger.md) | journal | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 |
+| [2026-10-26-build-TOOL-dBoundRoles-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dBoundRoles-1-agent-ledger.md) | log | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89 TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96 |
 | [2026-10-26-build-TOOL-dBoundRoles-46-deviation-461.md](../build/2026-10-26-build-TOOL-dBoundRoles-46-deviation-461.md) | deviation | — |
 | [2026-10-26-build-TOOL-dBoundRoles-46-deviation-462.md](../build/2026-10-26-build-TOOL-dBoundRoles-46-deviation-462.md) | deviation | — |
+| [2026-11-22-build-TOOL-dBoundRoles-46-1-acceptance-ledger.md](../build/2026-11-22-build-TOOL-dBoundRoles-46-1-acceptance-ledger.md) | journal | — |
+| [2026-11-22-build-TOOL-dBoundRoles-46-deviation-463.md](../build/2026-11-22-build-TOOL-dBoundRoles-46-deviation-463.md) | deviation | — |
+| [2026-11-29-build-TOOL-dBoundRoles-1-runlog-062906ff.md](../build/2026-11-29-build-TOOL-dBoundRoles-1-runlog-062906ff.md) | log | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 TOOL-dBoundRoles-86 TOOL-dBoundRoles-87 TOOL-dBoundRoles-88 TOOL-dBoundRoles-89 TOOL-dBoundRoles-90 TOOL-dBoundRoles-91 TOOL-dBoundRoles-92 TOOL-dBoundRoles-93 TOOL-dBoundRoles-95 TOOL-dBoundRoles-96 |
+| [2026-11-22-prompt-TOOL-dBoundRoles-1-pins-brief.md](../prompts/2026-11-22-prompt-TOOL-dBoundRoles-1-pins-brief.md) | journal | TOOL-dBoundRoles-1 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-10 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-20 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-58 |
+| [2026-11-22-prompt-TOOL-dBoundRoles-17-spec-tokens-b-brief.md](../prompts/2026-11-22-prompt-TOOL-dBoundRoles-17-spec-tokens-b-brief.md) | journal | TOOL-dBoundRoles-17 TOOL-dBoundRoles-6 TOOL-dBoundRoles-13 TOOL-dBoundRoles-3 TOOL-dBoundRoles-38 TOOL-dBoundRoles-45 TOOL-dBoundRoles-48 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-7 |
+| [2026-11-22-prompt-TOOL-dBoundRoles-3-reground-h-brief.md](../prompts/2026-11-22-prompt-TOOL-dBoundRoles-3-reground-h-brief.md) | journal | TOOL-dBoundRoles-3 TOOL-dBoundRoles-38 TOOL-dBoundRoles-45 |
+| [2026-11-22-prompt-TOOL-dBoundRoles-46-build-brief.md](../prompts/2026-11-22-prompt-TOOL-dBoundRoles-46-build-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dBoundRoles-45-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dBoundRoles-45-spec-audit-round1.md) | spec-audit | TOOL-dBoundRoles-49 TOOL-dBoundRoles-45 TOOL-dBoundRoles-48 TOOL-dBoundRoles-47 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 |
+| [2026-11-24-review-TOOL-dBoundRoles-1-closing-diff-review-round1.md](../reviews/2026-11-24-review-TOOL-dBoundRoles-1-closing-diff-review-round1.md) | diff-review | TOOL-dBoundRoles-1 TOOL-dBoundRoles-2 TOOL-dBoundRoles-3 TOOL-dBoundRoles-4 TOOL-dBoundRoles-5 TOOL-dBoundRoles-6 TOOL-dBoundRoles-7 TOOL-dBoundRoles-8 TOOL-dBoundRoles-9 TOOL-dBoundRoles-10 TOOL-dBoundRoles-11 TOOL-dBoundRoles-12 TOOL-dBoundRoles-13 TOOL-dBoundRoles-14 TOOL-dBoundRoles-15 TOOL-dBoundRoles-16 TOOL-dBoundRoles-17 TOOL-dBoundRoles-18 TOOL-dBoundRoles-19 TOOL-dBoundRoles-20 TOOL-dBoundRoles-21 TOOL-dBoundRoles-22 TOOL-dBoundRoles-23 TOOL-dBoundRoles-24 TOOL-dBoundRoles-25 TOOL-dBoundRoles-26 TOOL-dBoundRoles-37 TOOL-dBoundRoles-38 TOOL-dBoundRoles-39 TOOL-dBoundRoles-40 TOOL-dBoundRoles-41 TOOL-dBoundRoles-42 TOOL-dBoundRoles-43 TOOL-dBoundRoles-44 TOOL-dBoundRoles-45 TOOL-dBoundRoles-47 TOOL-dBoundRoles-48 TOOL-dBoundRoles-49 TOOL-dBoundRoles-50 TOOL-dBoundRoles-51 TOOL-dBoundRoles-52 TOOL-dBoundRoles-53 TOOL-dBoundRoles-54 TOOL-dBoundRoles-55 TOOL-dBoundRoles-56 TOOL-dBoundRoles-57 TOOL-dBoundRoles-58 TOOL-dBoundRoles-59 TOOL-dBoundRoles-60 TOOL-dBoundRoles-61 TOOL-dBoundRoles-62 TOOL-dBoundRoles-63 TOOL-dBoundRoles-64 TOOL-dBoundRoles-65 TOOL-dBoundRoles-66 TOOL-dBoundRoles-67 TOOL-dBoundRoles-68 TOOL-dBoundRoles-69 TOOL-dBoundRoles-81 TOOL-dBoundRoles-82 TOOL-dBoundRoles-83 TOOL-dBoundRoles-84 TOOL-dBoundRoles-85 |
 
 <!-- /gen:spec-records -->
 
@@ -38,12 +46,15 @@ rule the render applies. It repairs `TOOL-dBoundRoles-38`'s spawn half and build
 ## 2. Scope (IN)
 
 - **S1** — The typed set, `TYPED_INPUTS` in `tools/hooks/agent-cap.js`: `question` and `diff`, with a
-  comment naming `tools/roles/handoff.py:98-99`, whose `INPUT_NAMES` less `PATH_INPUTS` it equals.
+  comment naming `handoff.py`'s `INPUT_NAMES` less `PATH_INPUTS` (`tools/roles/handoff.py#INPUT_NAMES`,
+  `tools/roles/handoff.py#PATH_INPUTS`), which it equals, the renderer named by its bare file name as
+  rule 6's own comment names it (`tools/hooks/agent-cap.js@935a910d:642-644`).
   Observed by AC3.
 - **S2** — The rule at spawn. `checkHandoffSpawn` splits the prompt file's task section into blocks at
   each line that begins `### `. In each block whose heading is `### input:<name>` with `<name>` in
   `TYPED_INPUTS`, every line after the block's own fact line that matches the guard's `FACT_RE` copy,
-  `MARKER_RE`'s copy or `^Framed by:` denies the spawn, naming the block and the line; so does a block
+  `MARKER_RE`'s copy `HANDOFF_MARK_RE` (`tools/hooks/agent-cap.js@935a910d:646`, in the named-group
+  form TOOL-dBoundRoles-17 S1 gives it) or `^Framed by:` denies the spawn, naming the block and the line; so does a block
   whose own walk by `readUnfencedLines` ends on its open-fence yield. A heading line is not graded
   here: at spawn it is a block boundary, and a forged one opens a block the guard's other checks read.
   Observed by AC1 and AC2.
@@ -71,14 +82,18 @@ rule the render applies. It repairs `TOOL-dBoundRoles-38`'s spawn half and build
 
 ### Evidence
 
-Read at base `462d20f3` on 2026-10-26:
+Read at base `462d20f3` on 2026-10-26, the `agent-cap.js` line numbers re-pointed to HEAD on
+2026-11-22 over code unchanged since, and the `handoff.py` citations re-grounded at HEAD `a3efb1d5`:
 
-- `tools/hooks/agent-cap.js:2048-2056` walks every line of a prompt for its marker, and
-  `checkHandoffSpawn` counts markers on the prompt (`:2102-2103`) and on the file (`:2116-2117`);
+- `tools/hooks/agent-cap.js@935a910d:650-658` walks every line of a prompt for its marker, and
+  `checkHandoffSpawn` counts markers on the prompt (`:704-705`) and on the file (`:718-719`);
   `TOOL-dBoundRoles-38` S4 makes both fence-aware and adds the fact re-cut's fence-aware read.
-- `tools/roles/handoff.py:98-99` declares the four input names and the two path inputs; a kit file may
-  not import another kit's code, so the hooks kit spells the two typed names once, with the source cited.
-- The guard compares the file's task-sha with its marker (`agent-cap.js:2135-2136`), which proves the
+- `tools/roles/handoff.py#INPUT_NAMES` declares five input names and
+  `tools/roles/handoff.py#PATH_INPUTS` three path inputs (PINNED at HEAD `a3efb1d5`, `code` added to
+  both after base), so the typed names are still `question` and `diff`. The guard is JavaScript and
+  cannot import the Python constants, so the hooks kit spells the two typed names once, with the source
+  cited.
+- The guard compares the file's task-sha with its marker (`tools/hooks/agent-cap.js@935a910d:737-738`), which proves the
   file is unedited since its marker was written, not that the render wrote it.
 
 ### Why the same rule twice
@@ -103,7 +118,7 @@ is the render's own refusal from `TOOL-dBoundRoles-45` on.
 ### Rollout
 
 Live at landing, at order 12. Dispatch is strictly sequential within a shared order
-(`tools/workflows/unattended-build.js:76-80`), and this unit consumes from no unit at its order.
+(`tools/workflows/unattended-build.js@9da9556b:78-82`), and this unit consumes from no unit at its order.
 `TOOL-dBoundRoles-48` and `TOOL-dBoundRoles-8` also write `agent-cap.js` at order 12, and `--dispatch`
 refuses a pass whose declared write set meets an open one's.
 
@@ -138,7 +153,7 @@ refuses a pass whose declared write set meets an open one's.
 - **AC1** — When an `Agent` payload is piped to `node tools/hooks/agent-cap.js` whose prompt file's
   `### input:question` block holds, one case each, a whole `gov:fact` line, a whole `gov:handoff` marker
   line and a `Framed by:` line, with the marker's task-sha recomputed over the edited section by
-  `handoff.derive_section_sha`, each exits 2 naming `input:question` and the line; the same file with a
+  `roles_lib.derive_section_sha`, which TOOL-dBoundRoles-6 S4 moves into the library, each exits 2 naming `input:question` and the line; the same file with a
   plain value exits 0.
   Red when: the guard reads the typed block's forged line as a fact or a second marker.
   fixture: a rendered handoff in a scratch adopter under `%TEMP%`, short-pathed, hand-edited by the case.
@@ -156,7 +171,7 @@ refuses a pass whose declared write set meets an open one's.
 
 ## 7. Gates
 
-`agent-cap self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`agent-cap self-test` · `format-guard self-test` · `policy fixtures` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/hooks/agent-cap.test.sh · covers AC1 AC2 AC3 · a rule-6 payload whose typed question block holds a forged fact line, a marker, a `Framed by:` line and an open fence, staged by a `checkHandoffSpawn` that skips the typed-block check · none
 
@@ -177,12 +192,32 @@ New arm: tools/hooks/agent-cap.test.sh · covers AC1 AC2 AC3 · a rule-6 payload
   (HIGH, item H1, shared with ids 9 and 17), on the report's option (a).
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullet mirroring TOOL-dBoundRoles-58, the minors batch of the round-1 audit of units 45 to 51; nothing else moved.
 - rev-3 · 2026-10-26 · §3 · the Edges block gains the bullet mirroring TOOL-dBoundRoles-60, the minors batch of the round-1 audit of units 52 to 58; nothing else moved.
+- rev-4 · 2026-11-22 · §4 · §7 · §10 · re-grounded by `2026-11-22-prompt-TOOL-dBoundRoles-17-spec-tokens-b-brief`:
+  the `tools/hooks/agent-cap.js` citations re-pointed from the chain baseline `59ff8f2ac` to HEAD, after
+  TOOL-dFairHearing-16 moved rules 0, 2 and 5 to the review kit: `extractHandoffMarker` 2048-2056 to
+  650-658, the marker counts 2102-2103 and 2116-2117 to 704-705 and 718-719, the task-sha compare
+  2135-2136 to 737-738, each unchanged in behaviour, and §4's evidence line says so. §10's
+  `scratch-guard.js` require moves from 1887, `readSpecAuditDefault`'s, which left for
+  `tools/workflows/spec-audit-optin.js`, to 788, so agent-cap still requires scratch-guard's exports.
+  The §7 leg line gains `format-guard self-test` and `policy fixtures`, the legs whose guards the Files
+  touched path `tools/hooks/agent-cap.js` trips.
+- rev-5 · 2026-11-22 · §4 · §10 · pinned by `2026-11-22-prompt-TOOL-dBoundRoles-1-pins-brief`: each line citation of tools/hooks/agent-cap.js the re-ground wrote is pinned to the blob it was read at, 935a910d, which HEAD 52f769c24 and 062906ffd hold alike, a basename citation gaining its full path; nothing else moved.
+- rev-6 · 2026-11-22 · S1 · S2 · §4 · AC1 · re-grounded at HEAD `a3efb1d5` by
+  `2026-11-22-prompt-TOOL-dBoundRoles-3-reground-h-brief`. `INPUT_NAMES` and `PATH_INPUTS` both gained
+  `code` after base, so §4's evidence counts five names and three path inputs, pinned, and the typed
+  set is still `question` and `diff`; S1's comment names `handoff.py` by its bare file name, as rule
+  6's comment does, and §4 gives the JavaScript guard's real reason for spelling the names again. S2
+  names `HANDOFF_MARK_RE`, checked against TOOL-dBoundRoles-17 S1. AC1 re-hashes through
+  `roles_lib.derive_section_sha`, checked against TOOL-dBoundRoles-6 S4, which moves it out of
+  `handoff.py` at order 9. The dispatch note is a pinned line. `tools/hooks/agent-cap.js` is still blob
+  `935a910d`, and `readUnfencedLines` and the fence-aware readers were checked against
+  TOOL-dBoundRoles-38's spec.
 
 ## 10. Reuse audit
 
 The seams are `checkHandoffSpawn` in `tools/hooks/agent-cap.js` and `TOOL-dBoundRoles-38`'s
 `readUnfencedLines` in `scratch-guard.js`'s exports, which `agent-cap.js` already requires
-(`agent-cap.js:1887`). `python tools/codebase-map/reuse_lookup.py "spawn guard denies a prompt file block carrying a forged line"`
+(`tools/hooks/agent-cap.js@935a910d:788`). `python tools/codebase-map/reuse_lookup.py "spawn guard denies a prompt file block carrying a forged line"`
 ranked `check_line`, `render_line`, `corpus_files` and `parse_conf_line`, none a block check in the hooks
 kit, so no existing seam fits beyond the guard and the walker.
 

@@ -18,10 +18,235 @@ import contextlib
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+import atexit
+import pathlib
+import time
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
+# >>> owned_work_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# THE OWNED ROOT A PROCESS SITS IN: the nearest of `path` and its parents named `gate-work.*` and
+# holding an `owner` file, a bar's `$WORK` or a suite's own root (TOOL-dQuietDisk-9 S2).
+def resolve_owned_work(path):
+    """The owned `gate-work.*` directory at or above `path`, a pathlib.Path, or None."""
+    here = pathlib.Path(path).absolute()
+    for d in (here, *here.parents):
+        if d.name.startswith("gate-work.") and (d / "owner").is_file():
+            return d
+    return None
+# <<< owned_work_py
+
+# >>> owned_tempdir_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A PYTHON SUITE'S OWNED ROOT (TOOL-dQuietDisk-9 S2, S9). Nested in an owned root, a bar's or another
+# suite's, it takes that temp dir and makes nothing. Otherwise it sweeps each dead `py:` owner's root
+# of this repository, or of a common dir that names no directory, makes `gate-work.*` with an owner
+# line and `tmp`, points `tempfile` and the `TMPDIR`, `TEMP` and `TMP` its children read there, and
+# removes the whole root at exit. A kill leaves the root with its owner, for the next suite to sweep.
+def read_pid_alive(pid) -> bool:
+    """False only when `pid` is provably gone; any error reads as alive, so a sweep can only keep."""
+    if os.name == "nt":
+        # Never `os.kill` here: signal 0 on Windows is CTRL_C_EVENT, sent to the pid's console group.
+        try:
+            import ctypes
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.OpenProcess.restype = ctypes.c_void_p
+            handle = k32.OpenProcess(0x1000, False, int(pid))  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not handle:
+                return ctypes.get_last_error() != 87  # ERROR_INVALID_PARAMETER: no such process
+            try:
+                code = ctypes.c_ulong()
+                if not k32.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code)):
+                    return True
+                return code.value == 259  # STILL_ACTIVE
+            finally:
+                k32.CloseHandle(ctypes.c_void_p(handle))
+        except (OSError, AttributeError, ValueError):
+            return True
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except (OSError, ValueError):
+        return True
+    return True
+
+
+def scan_dead_scratch(ambient, common) -> list:
+    """Removes each `gate-work.*` directly under `ambient` whose owner names a dead `py:` pid and
+    `common`, or an absolute common dir that names no directory; an empty `common` removes nothing.
+    Returns the roots removed, and says one stderr line per root it sweeps."""
+    removed = []
+    if not common:
+        return removed
+    try:
+        names = sorted(os.listdir(ambient))
+    except OSError:
+        return removed
+    for name in names:
+        root = os.path.join(ambient, name)
+        if not name.startswith("gate-work.") or not os.path.isdir(root):
+            continue
+        try:
+            with open(os.path.join(root, "owner"), encoding="utf-8") as fh:
+                fields = fh.readline().rstrip("\r\n").split("\t")
+        except (OSError, UnicodeDecodeError):
+            continue
+        pid = fields[0][3:] if fields[0].startswith("py:") else ""
+        if len(fields) < 2 or not (pid.isascii() and pid.isdigit()):
+            continue
+        if fields[1] != common and (not os.path.isabs(fields[1]) or os.path.isdir(fields[1])):
+            continue
+        if read_pid_alive(int(pid)):
+            continue
+        print(f"owned-scratch: sweeping the scratch of a dead suite (pid {pid}): {root}", file=sys.stderr)
+        if remove_tree(root):
+            removed.append(root)
+    return removed
+
+
+def init_owned_tempdir() -> str:
+    """The temp dir this process's scratch lands in, owned and removed at exit; see the block's head."""
+    ambient = tempfile.gettempdir()
+    if resolve_owned_work(ambient) is not None:
+        tempfile.tempdir = ambient
+        return ambient
+    try:
+        got = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             check=False, stdin=subprocess.DEVNULL)
+        common = got.stdout.strip() if got.returncode == 0 else ""
+    except OSError:
+        common = ""
+    scan_dead_scratch(ambient, common)
+    root = tempfile.mkdtemp(prefix="gate-work.", dir=ambient)
+    atexit.register(remove_tree, root)
+    staged = os.path.join(root, f"owner.{os.getpid()}.tmp")
+    with open(staged, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"py:{os.getpid()}\t{common}\t{int(time.time())}\n")
+    os.replace(staged, os.path.join(root, "owner"))
+    tmp = os.path.join(root, "tmp")
+    os.mkdir(tmp)
+    tempfile.tempdir = tmp
+    for name in ("TMPDIR", "TEMP", "TMP"):
+        os.environ[name] = tmp
+    return tmp
+# <<< owned_tempdir_py
+
+
+# This suite's scratch lands in an owned root, swept if a kill leaves it (TOOL-dQuietDisk-9 S3).
+init_owned_tempdir()
+
+
+
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> suite_grant_py — canonical copy: suite_grant.py in gov's lib dir (byte-identical; gated)
+def check_suite_grant(name, covers):
+    """Return when this launch may run the suite <name>; else print the refusal and exit 77."""
+    import os
+    import re
+    import sys
+    import time
+    if not os.environ.get("CLAUDECODE"):
+        return
+    life = 43200
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", sid):
+        sid = ""
+    now = int(time.time())
+    common = ""
+    if sid:
+        # walk up from the suite's own directory to the nearest .git; a FILE means a linked
+        # worktree: its gitdir line, then the commondir file beside it, relative to the file's dir
+        d = os.path.abspath(os.path.dirname(sys.argv[0]) or ".")
+        while True:
+            dot = os.path.join(d, ".git")
+            if os.path.isdir(dot):
+                common = dot
+                break
+            if os.path.isfile(dot):
+                try:
+                    with open(dot, encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                if not line.startswith("gitdir: ") or len(line) == len("gitdir: "):
+                    break
+                g = line[len("gitdir: "):]
+                if not re.match(r"/|[A-Za-z]:", g):
+                    g = os.path.join(d, g)
+                try:
+                    with open(os.path.join(g, "commondir"), encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                common = g if not line else line if re.match(r"/|[A-Za-z]:", line) else os.path.join(g, line)
+                break
+            up = os.path.dirname(d)
+            if up == d:
+                break
+            d = up
+    if common:
+        try:
+            with open(os.path.join(common, "suite-grants", sid + ".tsv"), encoding="utf-8",
+                      errors="replace", newline="") as fh:
+                for raw in fh:
+                    at, s, names = (re.split(r"\t+", raw.rstrip("\n").strip("\t"), maxsplit=2) + ["", ""])[:3]
+                    names = names.rstrip("\r")
+                    if not at.isdigit() or not at.isascii():
+                        continue
+                    if s == sid and 0 <= now - int(at) <= life:
+                        if (" %s " % name) in (" %s " % names) or " all " in (" %s " % names):
+                            return
+        except OSError:
+            pass
+    sys.stdout.flush()
+    sys.stdout.buffer.write(("skipped — %s · owner opt-in absent\n  %s covers %s. To let an agent run it "
+                             "in this session, the owner types this line in chat: slow suites: %s\n"
+                             % (name, name, covers, name)).encode("utf-8"))
+    sys.stdout.buffer.flush()
+    sys.exit(77)
+# <<< suite_grant_py
+
+
+if __name__ == "__main__":
+    check_suite_grant(os.path.basename(sys.argv[0]), "the lexicon selftest leg")
+    os.environ.pop("CLAUDECODE", None)
 
 
 def derive_install_prefix() -> str:
@@ -46,74 +271,120 @@ os.environ.update(GIT_AUTHOR_NAME="lexicon selftest", GIT_AUTHOR_EMAIL="selftest
                   GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="false")
 
 
+# >>> resolve_bash_py -- canonical copy: resolve_bash.py in the gov lib dir (byte-identical; gated)
+BASH_NAMES = ("bash.exe", "bash")
+
+
+def wrong_shell_at(path, wsl):
+    """True when `path` is a Windows checkout under WSL: `wsl` set and `path` under a single-letter
+    `/mnt/<drive>/`, WSL's mount of a Windows drive (TOOL-dWitnessedBar-27). The twin of the shell
+    block `refuse_wrong_shell`'s `wrong_shell_at` in `refuse-wrong-shell.sh` in the gov lib dir; a
+    WSL path on its own disk, and any path where no WSL marker is set, is green."""
+    p = str(path)
+    return bool(wsl) and len(p) > 6 and p.startswith("/mnt/") and "a" <= p[5] <= "z" and p[6] == "/"
+
+
+def scan_bash(script="", host=""):
+    r"""`(found, tried, refusal)`: the bash to run, found by RUNNING each candidate, never by its name.
+
+    GOV_BASH first, and when it is set nothing after it is tried; then Git's own `bin/bash.exe`, the
+    third parent of `git --exec-path`; then each PATH directory's BASH_NAMES, a System32 or
+    WindowsApps launcher reported and never run. A candidate passes when one run prints `uname -s` as
+    its first line and exits 0, `test -f` on `script` included when one is given; on a `windows` host
+    the answer must start MINGW or MSYS, so WSL's launcher, which answers `Linux` and drops `$1`, is
+    refused under any name (gotcha subprocess-resolves-a-different-shell). Past GOV_BASH every
+    candidate is run, `tried` holding one `<candidate>: <why>` for each and a repeat never twice;
+    `found` is the first that passed, or "" with `refusal` naming every `tried` line, and the bare name
+    `bash` is never returned. `host` is `windows` or `posix`, this host's when empty. No memo: an
+    adapter keeps its own, so this stays a function a truth table can call twice. On a `posix` host
+    the hosting file is judged first: WSL running it from a Windows checkout under `/mnt/` returns
+    no `found`, an empty `tried` and the wrong-shell refusal, before any candidate is tried."""
+    host = host or ("windows" if os.name == "nt" else "posix")
+    if host == "posix":
+        here = os.path.abspath(__file__)
+        wsl = bool(os.environ.get("WSL_DISTRO_NAME")) or os.path.exists("/proc/sys/fs/binfmt_misc/WSLInterop")
+        if wrong_shell_at(here, wsl):
+            return "", [], ("WSL is running " + here + " from a Windows checkout under /mnt/; "
+                            "run it with Git's bash (C:/Program Files/Git/bin/bash.exe)")
+    tried, seen = [], set()
+
+    def run_probe(cand):
+        try:
+            r = subprocess.run([cand, "-c", 'uname -s && { [ -z "$1" ] || test -f "$1"; }', "_", str(script)],
+                               stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            return "did not run"
+        u = r.stdout.decode("utf-8", "replace").replace("\x00", "").split("\n")[0].strip()
+        if not u:
+            return "did not run"
+        if host == "windows" and not u.startswith(("MINGW", "MSYS")):
+            return "answered " + u
+        return "runs" if r.returncode == 0 else "cannot see " + str(script)
+
+    def check_candidate(cand):
+        key = cand.lower() if host == "windows" else cand
+        if key in seen:
+            return False
+        seen.add(key)
+        low = cand.lower()
+        why = "a launcher" if "/system32/" in low or "/windowsapps/" in low else run_probe(cand)
+        tried.append(cand + ": " + why)
+        return why == "runs"
+
+    gov = os.environ.get("GOV_BASH", "")
+    if gov:
+        why = run_probe(gov)
+        tried.append(gov + ": " + why)
+        if why == "runs":
+            return gov, tried, ""
+        return "", tried, ("GOV_BASH is set to '" + gov + "' and " + why + ", so nothing after it is tried: "
+                           "an override that is set and unusable is refused, never a fall-through")
+    try:
+        r = subprocess.run(["git", "--exec-path"], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
+        ex = r.stdout.decode("utf-8", "replace").strip().replace("\\", "/") if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        ex = ""
+    found = ""
+    if not ex:
+        tried.append("git --exec-path: did not run")
+    else:
+        cand = "/".join(ex.rstrip("/").split("/")[:-3]) + "/bin/bash.exe"
+        if not os.path.isfile(cand):
+            tried.append(cand + ": absent")
+        elif check_candidate(cand):
+            found = cand
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        for name in BASH_NAMES:
+            cand = (d.rstrip("/\\") + "/" + name).replace("\\", "/")
+            if d and os.path.isfile(cand) and check_candidate(cand):
+                found = found or cand
+    if found:
+        return found, tried, ""
+    return "", tried, ("no bash runs" + (" that can see " + str(script) if script else "") + ": "
+                       + "; ".join(tried) + "; set GOV_BASH to Git's bash")
+# <<< resolve_bash_py
+
+
 def resolve_bash() -> str:
     """The bash that shares THIS filesystem, by absolute path — never the bare name `bash`.
 
     On a Windows host the loader resolves a bare `bash` from System32 BEFORE PATH, and what sits
     there is the WSL launcher: with no distribution behind it every arm reds on "no installed
     distributions", and with one it runs a bash that sees `/mnt/c/` rather than this tree. So the
-    override `GOV_BASH` is taken when set, else PATH is walked with System32 and WindowsApps
-    skipped, and a candidate is accepted only when it can `test -f` this file by its absolute
-    forward-slashed path — starting is not evidence, since a WSL bash starts fine. Nothing accepted,
-    or an override that cannot see the tree, is exit 2 naming the remedy, never a fall-through to
-    the bare name, which is the defect itself made silent.
+    one `resolve_bash_py` block above (TOOL-dWitnessedBar-26) runs each candidate against this file
+    by its absolute forward-slashed path — starting is not evidence, since a WSL bash starts fine.
+    Nothing accepted, or an override that cannot see the tree, is exit 2 naming the refusal, never a
+    fall-through to the bare name, which is the defect itself made silent.
     """
-    me = os.path.abspath(__file__).replace("\\", "/")
-    override = os.environ.get("GOV_BASH")
-    cands, tried = ([override] if override else []), []
-    for d in ([] if override else os.environ.get("PATH", "").split(os.pathsep)):
-        for name in ("bash.exe", "bash"):
-            cand = os.path.join(d, name)
-            if not os.path.isfile(cand):
-                continue
-            low = cand.replace("\\", "/").lower()
-            if "/system32/" in low or "/windowsapps/" in low:
-                tried.append(f"{cand} (a launcher, skipped)")
-            else:
-                cands.append(cand)
-    for cand in cands:
-        try:
-            sees = subprocess.run([cand, "-c", 'test -f "$1"', "_", me], capture_output=True).returncode == 0
-        except OSError:
-            sees = False
-        if sees:
-            return cand
-        tried.append(f"{cand} (cannot see {me})")
-    if override:
-        print(f"lexicon selftest: GOV_BASH is set to '{override}', an override that cannot see the tree "
-              f"(`test -f {me}` failed there); point GOV_BASH at a bash sharing this filesystem",
-              file=sys.stderr)
-    else:
-        print(f"lexicon selftest: no bash on PATH can see this tree, tried: {'; '.join(tried) or 'none found'}; "
-              "set GOV_BASH to a bash sharing this filesystem", file=sys.stderr)
+    found, _tried, refusal = scan_bash(os.path.abspath(__file__).replace("\\", "/"))
+    if found:
+        return found
+    print(f"lexicon selftest: {refusal}", file=sys.stderr)
     raise SystemExit(2)
 
 
 BASH = resolve_bash()
 
-
-
-@contextlib.contextmanager
-def build_tempdir():
-    """A temp dir whose CLEANUP cannot fail this program.
-
-    WINDOWS, and measured on this repo's own bar: a scanner or a lingering git child can still hold
-    a handle when the block exits, and `TemporaryDirectory` then raises PermissionError
-    [WinError 32] AFTER every arm has already passed. The leg reports exit 1 while its own output
-    says "OK - 80 arm(s)", and at width 8 it blocked a push whose bar had been green in another
-    worktree minutes earlier. A green selftest reported as a red gate is worse than a leaked
-    directory in the OS temp dir, which the OS reclaims.
-
-    `shutil.rmtree(ignore_errors=True)` rather than
-    `TemporaryDirectory(ignore_cleanup_errors=True)`: the latter is newer than some interpreters
-    this kit meets in an adopter's tree, whose floor is not gov's python-floor.txt, and guessing
-    wrong is a TypeError on an adopter first run.
-    """
-    td = tempfile.mkdtemp()
-    try:
-        yield td
-    finally:
-        shutil.rmtree(td, ignore_errors=True)
 
 
 KIT = Path(__file__).resolve().parent
@@ -315,7 +586,7 @@ def run_case(files: dict, conf: str | None, waivers: dict | None = None, args: t
     is an ABSENT subject rather than a wrong one. Like `patch`, the deletion is ASSERTED: naming a
     file that is not there would leave the arm grading an untouched kit and scoring a pass.
     """
-    with build_tempdir() as td:
+    with build_scratch_dir() as td:
         root = Path(td)
         shutil.copytree(KIT, root / PFX / KIT_NAME,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -372,6 +643,25 @@ check("P1 red: an undeclared leading token reds", code != 0 and "P1 verb" in out
 check("P1 red names the file", "core/a.py" in out, out)
 check("P1 red names the identifier", "frobnicate_index" in out, out)
 check("P1 red names the offending token", "'frobnicate'" in out, out)
+
+# ---- HOME-GRADED (TOOL-dHomeGraded-1 S2) --------------------------------------------------------
+# The same offender, claimed by a receipt `engine` row at gov's bytes, is gov's to grade and leaves
+# the corpus; the receipt itself sits in the deployer's state dir, whose `json` LANGS never declares.
+# Then the row records other bytes than the file holds, and the offender is graded again. One line,
+# no newline: the fixture writes text mode, and a line end would move the blob's bytes per platform.
+import hashlib  # noqa: E402 — the blob id a receipt row records
+import json  # noqa: E402
+
+_kit_src = "def frobnicate_index(): pass"
+_kit_oid = hashlib.sha1(f"blob {len(_kit_src)}\0{_kit_src}".encode()).hexdigest()
+for _label, _oid, _red in (("at gov's bytes leaves the corpus", _kit_oid, False),
+                           ("recording other bytes is graded", "0" * 40, True)):
+    code, out = run_case({"core/a.py": _kit_src, "core/b.py": "def build_index(): pass",
+                          ".governance/install.json": json.dumps({"files": [
+                              {"path": "core/a.py", "role": "engine", "oid": _oid, "gov_oid": _oid}]})},
+                         BASE_CONF)
+    check(f"home-graded: a receipt engine row {_label}",
+          (code != 0, "frobnicate_index" in out, "UNDECLARED EXTENSIONS" in out) == (_red, _red, False), out)
 
 # ---- P2: the banned-suffix predicate ------------------------------------------------------------
 code, out = run_case({"core/a.py": "def build_x():\n    pass\n\n\nclass ThingManager:\n    pass\n"}, BASE_CONF)
@@ -452,7 +742,7 @@ check("self-containment: ...over a NON-EMPTY population, or the green above mean
 
 # RED — a foreign import. `map_lib` is the real one this rule exists to forbid: `subtokens.py` is a
 # PORT of a `codebase-map` function precisely so this import never has to exist.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _kit = build_kit_copy(Path(_td) / KIT_NAME, {"scaffold_lexicon.py": "\nimport map_lib\n"})
     _probs, _mods, _imps = _lex.check_self_containment(_kit)
     _hit = [x for x in _probs if "NOT SELF-CONTAINED" in x]
@@ -463,7 +753,7 @@ with build_tempdir() as _td:
 
 # THE DEDUPE, and it is a real shape rather than a hypothetical: `_python_defs` emits BOTH `map_lib`
 # and `map_lib._STOPWORDS` for this statement, so an undeduped refusal names one import twice.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _kit = build_kit_copy(Path(_td) / KIT_NAME,
                           {"scaffold_lexicon.py": "\nfrom map_lib import _STOPWORDS\n"})
     _probs, _, _ = _lex.check_self_containment(_kit)
@@ -472,7 +762,7 @@ with build_tempdir() as _td:
 
 # A RELATIVE import cannot leave the directory, so it is not judged. Without this arm the predicate
 # could red every `from . import x` in an adopter's kit and no fixture would say so.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _kit = build_kit_copy(Path(_td) / KIT_NAME,
                           {"scaffold_lexicon.py": "\nfrom . import canon\nimport subprocess\n"})
     _probs, _, _ = _lex.check_self_containment(_kit)
@@ -482,7 +772,7 @@ with build_tempdir() as _td:
 # THE LIVENESS ARM. Zero offenders over zero imports is exactly the clean green a broken probe
 # prints, which is what the deleted `P3 NOT ARMED` refusal was bought to keep distinguishable. Both
 # empty shapes are staged: no modules at all, and modules that yield no imports.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _empty = Path(_td) / "nothing"
     _empty.mkdir()
     _probs, _mods, _imps = _lex.check_self_containment(_empty)
@@ -498,7 +788,7 @@ with build_tempdir() as _td:
 # END TO END, and through BOTH modes. The refusal sits above the `measure_mode` return so `--check`
 # and `--measure` see the same thing; this file's own history has three refusals that landed on the
 # wrong side of it, each armed and unreachable from one mode.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _r = Path(_td)
     build_kit_copy(_r / PFX / KIT_NAME, {"scaffold_lexicon.py": "\nimport map_lib\n"})
     (_r / "core").mkdir(parents=True, exist_ok=True)
@@ -859,7 +1149,7 @@ check("S4: every SEED_SELECTORS row names a known kind, a known literal, a conve
 # refuses went unnoticed: `leading_verb` can return a digit run (`2fa_check` -> `2`) and the conf
 # reader requires an alphabetic verb. A kit whose first command writes a file its second command
 # rejects has no working adoption path at all.
-with build_tempdir() as td:
+with build_scratch_dir() as td:
     root = Path(td)
     shutil.copytree(KIT, root / PFX / KIT_NAME,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -1182,7 +1472,7 @@ with build_tempdir() as td:
 # block above observes the row PRESENT over a fixture whose `Card` returns an element; this one
 # observes it ABSENT, and an arm with only the first half passes on a seed that emits the row
 # unconditionally.
-with build_tempdir() as td:
+with build_scratch_dir() as td:
     root = Path(td)
     shutil.copytree(KIT, root / PFX / KIT_NAME,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -1221,7 +1511,7 @@ with build_tempdir() as td:
 # table holds it exactly when the declaration was read. Both revert flavours red here: dropping
 # `declared` leaves `.ts` unarmed, and dropping `sets` alone makes `scan_corpus` refuse `ts-regex` as
 # an unshipped set one line earlier, which is why the NOT EXTRACTED assertion rides along.
-with build_tempdir() as td:
+with build_scratch_dir() as td:
     root = Path(td)
     shutil.copytree(KIT, root / PFX / KIT_NAME,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -1336,7 +1626,7 @@ check("coverage: a fenced code block in PROSE does not join the denominator",
 
 # S6 — the liveness. What it asserts is AGREEMENT: every file an armed extractor found a definition
 # in must also sniff positive. Staged by blinding the sniffer inside a fixture copy of the kit.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _r = Path(_td)
     shutil.copytree(KIT, _r / PFX / KIT_NAME, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     _eng = _r / PFX / KIT_NAME / "lexicon.py"
@@ -1445,7 +1735,7 @@ check("canon: every row can render a negative",
 # ARM (a) — VOLUME CANNOT PROMOTE. Five hundred sites of a token in no cluster must not enter.
 _many = {"core/a%d.py" % i: "def frobnicate_thing%d():\n    pass\n" % i for i in range(60)}
 _many["core/z.py"] = "def build_it():\n    pass\n"
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _r = Path(_td)
     shutil.copytree(KIT, _r / PFX / KIT_NAME, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     for _rel, _b in _many.items():
@@ -1465,7 +1755,7 @@ with build_tempdir() as _td:
 # live site and `load` has NONE, so a count-based rule proposes get or fetch. The first-element rule
 # proposes `load`, which is in neither file.
 _pol = {"core/a.py": "def get_row():\n    pass\n", "core/b.py": "def fetch_row():\n    pass\n"}
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _r = Path(_td)
     shutil.copytree(KIT, _r / PFX / KIT_NAME, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     for _rel, _b in _pol.items():
@@ -1484,7 +1774,7 @@ with build_tempdir() as _td:
 
 # S8 — `conf` is seeded whether or not the corpus contains one, because the scaffold runs before the
 # file it writes is tracked.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _r = Path(_td)
     shutil.copytree(KIT, _r / PFX / KIT_NAME, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     (_r / "core").mkdir(parents=True, exist_ok=True)
@@ -1513,7 +1803,7 @@ with build_tempdir() as _td:
 # ZeroDivisionError, which is the class this file already carries two scars from — a flag taken as a
 # destination and a `CELLS` block nobody emitted. The branch says the share is UNDEFINED rather than
 # printing a reassuring `0.0%`, because zero offenders out of zero definitions is not a clean tree.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _r = Path(_td)
     shutil.copytree(KIT, _r / PFX / KIT_NAME, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     (_r / "docs").mkdir(parents=True, exist_ok=True)
@@ -1817,7 +2107,7 @@ _rows = _lc._parse_rows([(5, "a.b  x y"), (7, "c")], Path("x"))
 check("_parse_rows keeps a DOTTED row key and carries the line number",
       _rows == {"a.b": (5, "x y"), "c": (7, "")}, repr(_rows))
 
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _cp = Path(_td) / "c.conf"
 
     # AC1 — the CELLS row parses, and `--print-rows CELLS` emits it.
@@ -2090,7 +2380,7 @@ check("AC10 fall: ...and prints the exact replacement row to paste",
 # one-time measurement -- but its INPUT is a block this arm writes, so it merges clean however dense
 # the tracked declaration becomes and it can never observe a later tidying edit. That hazard is
 # S10's refusal above, over the tracked file, on a leg with no guard.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _r = Path(_td)
     _base = ("CELLS:\n"
              "  py.file  kebab\n\n  py.function  snake\n\n  py.type  pascal\n\n"
@@ -2541,7 +2831,7 @@ for _rows, _label, _needle in (
 
 # AC6, through the CLI the bash adopter uses. One reader, two output shapes — a refusal that only
 # fired on the engine path would leave `adopt-lexicon.sh` green over a declaration the engine reds.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _conf = Path(_td) / ".lexicon.conf"
     _conf.write_text(_TS_BASE + "\nPATTERNS:\n"
                      r"  ts-regex.functions  ^\s*function\s+[A-Za-z_]\w*" "\n", encoding="utf-8")
@@ -2660,7 +2950,7 @@ for _key, _frag in (("py.function+wiggly:load", "a CELLS selector is"),
 # AND the mode, rather than a subset that is empty because nothing could ever fill it.
 _JSCONF = BASE_CONF.replace('LANGS="py:python-ast:parser conf::dark"',
                             'LANGS="py:python-ast:parser js:js-regex:probe conf::dark"')
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _cp = Path(_td) / "c.conf"
     _cp.write_text(_JSCONF + "\nCELLS:\n  js.function+decorator:route  camel\n",
                    encoding="utf-8", newline="\n")
@@ -3412,7 +3702,7 @@ if _PREC_PATH.exists():
               "declares already carries a `function` row, so the precedence arm has no cell to ask "
               "through", True)
     elif _DISAGREE:
-        with build_tempdir() as _ptd:
+        with build_scratch_dir() as _ptd:
             _proot = Path(_ptd)
             subprocess.run(["git", "init", "-q", "--template="], cwd=_proot, check=True, capture_output=True)
             (_proot / ".lexicon.conf").write_text(_prec_text, encoding="utf-8", newline="\n")
@@ -3767,7 +4057,7 @@ for _label, _tail in (
         ("stamped", '\ncanon_unfrozen="2026-09-05 node a — our stores are `hydrate`"\n'
                     "\nCANON:\n  load  hydrate\n"),
         ("frozen", "\n")):
-    with build_tempdir() as _td:
+    with build_scratch_dir() as _td:
         _sroot = Path(_td)
         shutil.copytree(KIT, _sroot / PFX / KIT_NAME,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -4178,7 +4468,7 @@ _c, _o = run_case({"bin/x.sh": _L1_SH}, _L1_CONF)
 check("L1: a `<<-` heredoc with a TAB-indented terminator parses, and the definition after it is "
       "reached", _c == 0 and "does not parse" not in _o, _o)
 _c, _o = run_case({"bin/x.sh": _L1_SH}, _L1_CONF,
-                  patch=("lexicon.py", r'(raw.lstrip("\t") if strip else raw) == delim',
+                  patch=("extract_code.py", r'(raw.lstrip("\t") if strip else raw) == delim',
                          "raw == delim"))
 check("STAGED: dropping the tab strip turns that file into an unterminated heredoc refusal",
       _c != 0 and "does not parse" in _o, _o)
@@ -4186,7 +4476,7 @@ check("STAGED: dropping the tab strip turns that file into an unterminated hered
 # L3 — `check_self_containment`'s UNJUDGED branch. Every SIBLING branch is staged; this one reads as
 # covered by association and its failing case had never been observed. It decides whether a broken
 # sibling module degrades the walk silently or reds.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _kit = build_kit_copy(Path(_td) / "kitL3")
     _victim = _kit / "subtokens.py"
     _victim.write_text(_victim.read_text(encoding="utf-8") + "\ndef (:\n",
@@ -4198,7 +4488,7 @@ with build_tempdir() as _td:
 # L4 — the `cannot be read as source` refusal, split from the SyntaxError one precisely because the
 # two say different things. Nothing exercised the distinction, so a future edit re-merging them reds
 # nothing. Reachable in the wild: `tracked_files` does not filter for existence.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _rr = Path(_td)
     shutil.copytree(KIT, _rr / PFX / KIT_NAME,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -4321,7 +4611,7 @@ _ROUTED_CONF = ('BANNED_SUFFIXES="Manager"\n'
                 '  py.file+prefix:check  kebab\n\n'
                 'VERBS:\n'
                 '  build   create a new value and return it - NOT `create`\n')
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _rr = Path(_td)
     shutil.copytree(KIT, _rr / PFX / KIT_NAME,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -4602,7 +4892,7 @@ check("...and points at the wrapper, which is where --stamp actually lives",
       "adopt-lexicon.sh" in _o, _o)
 
 # ---- the SHELL surface: the guard, the stamp, and the CRLF inversion -----------------------------
-with build_tempdir() as td:
+with build_scratch_dir() as td:
     _root = Path(td)
     shutil.copytree(KIT, _root / PFX / KIT_NAME,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -4714,7 +5004,7 @@ with build_tempdir() as td:
 # once-refusal's promise of "a visible edit in a tracked file" was false. It is the natural first
 # adoption path — scaffold, curate, expand — and no existing fixture could see it, because every one
 # of them stages the conf.
-with build_tempdir() as td:
+with build_scratch_dir() as td:
     _u = Path(td)
     shutil.copytree(KIT, _u / PFX / KIT_NAME,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -5255,7 +5545,7 @@ check("AC7: ...and the printed coverage line COUNTS the fixture's .ts and .tsx f
 # is an assertion about nothing.
 code, out = run_case(
     TS_FILES, TS_CONF,
-    patch=("    if pset in PARSERS:\n        return PARSERS[pset]\n",
+    patch=("extract_code.py", "    if pset in PARSERS:\n        return PARSERS[pset]\n",
            '    if pset in PARSERS and mode == "parser":\n        return PARSERS[pset]\n'))
 check("AC7 red: with the DISPATCH half of F1 reverted, the run refuses the row by name",
       code != 0 and "does not ship" in out, out)
@@ -5894,6 +6184,81 @@ check("AC6: ...and a refusal-blown reading earns `probe` too, so F2 reaches the 
       f"{read_ts_mode(_ts_all)} clears_f1={_ts_all['clears_f1']}")
 
 
+# ---- TOOL-dTotalRecall-13 S2: `read_defs_at`, the shared block's state reader --------------------
+#
+# ONE scratch repository whose `a.py` defines `f` at HEAD, `g` in the staged index and `h` in the
+# working tree, so each state must read its OWN text, under its own blob id, the worktree's being
+# git's own as `git hash-object` computes it. Then the two failure cases: a revision that does not
+# exist answers `None`, never an empty tree, and a blob holding a syntax error maps its path to the
+# EMPTY triple rather than dropping it, beside the same path parsing at HEAD so the empty triple is
+# the parse error's and not the reader's. The staged break is the index read through the worktree
+# branch, which reds the first arm with `h` where `g` stood.
+with build_scratch_dir() as _td:
+    _r = Path(_td)
+    _git = lambda *a: subprocess.run(["git", "-c", "core.autocrlf=false", *a], cwd=_r,  # noqa: E731
+                                     capture_output=True, text=True, encoding="utf-8")
+    _git("init", "-q", "--template=")
+    _git("config", "user.email", "selftest@example.invalid")
+    _git("config", "user.name", "selftest")
+    (_r / "a.py").write_text("def f():\n    return 1\n", encoding="utf-8", newline="\n")
+    (_r / "bad.py").write_text("def ok():\n    pass\n", encoding="utf-8", newline="\n")
+    _git("add", "-A")
+    _git("commit", "-qm", "head")
+    (_r / "a.py").write_text("def g():\n    return 2\n", encoding="utf-8", newline="\n")
+    _git("add", "a.py")
+    (_r / "a.py").write_text("def h():\n    return 3\n", encoding="utf-8", newline="\n")
+    (_r / "bad.py").write_text("def (:\n", encoding="utf-8", newline="\n")
+    _rd = {_st: lex.read_defs_at(_r, _st) for _st in ("HEAD", "index", "worktree")}
+    _rd_names = {_st: [_n for _n, _ln in _got["a.py"][1][0]] if _got and "a.py" in _got else None
+                 for _st, _got in _rd.items()}
+    _rd_blobs = {_st: _got["a.py"][0] if _got and "a.py" in _got else None for _st, _got in _rd.items()}
+    _rd_hash = _git("hash-object", "a.py").stdout.strip()
+    _rd_missing = lex.read_defs_at(_r, "no-such-revision")
+check("read_defs_at: HEAD, the staged index and the worktree each read their own text — f, g and h",
+      _rd_names == {"HEAD": ["f"], "index": ["g"], "worktree": ["h"]}, str(_rd_names))
+check("read_defs_at: ...each under its own blob id, the worktree's equal to `git hash-object`'s",
+      len(set(_rd_blobs.values())) == 3 and _rd_blobs["worktree"] == _rd_hash, f"{_rd_blobs} {_rd_hash}")
+check("read_defs_at: a revision that does not exist answers None, which is not an empty tree",
+      _rd_missing is None, repr(_rd_missing))
+check("read_defs_at: a blob holding a syntax error maps its path to the EMPTY triple, never a drop, "
+      "where the same path parses at HEAD",
+      bool(_rd["worktree"]) and _rd["worktree"].get("bad.py", (None, None))[1] == ([], [], [])
+      and bool(_rd["HEAD"]) and [_n for _n, _ln in _rd["HEAD"]["bad.py"][1][0]] == ["ok"],
+      f"{(_rd['worktree'] or {}).get('bad.py')} {(_rd['HEAD'] or {}).get('bad.py')}")
+
+
+# ---- TOOL-dTotalRecall-43 S15, S36: the armed set's parity and the worktree's ids -----------------
+#
+# S15: the shared block's `BUILTIN_ARMED` mirrors `KNOWN_EXTS`, `js` the `js-regex` probe; the staged
+# break arms `js` under `ts-tokens`. S36: under `core.autocrlf=true` with a CRLF checkout, each worktree
+# id is `git hash-object <path>`'s, not the raw bytes' sha1; a tracked path deleted on disk is counted
+# `missing`; a mode-120000 entry, checked out as its link text, is that text's blob.
+_armed = sys.modules["extract_code"].BUILTIN_ARMED   # the block lexicon.py imports its reader from
+check("BUILTIN_ARMED mirrors KNOWN_EXTS, js armed as the js-regex probe (dTR-43 S15)",
+      _armed == lex.KNOWN_EXTS and _armed.get("js") == ("js-regex", "probe"), f"{_armed} {lex.KNOWN_EXTS}")
+with build_scratch_dir() as _td:
+    _r = Path(_td)
+    _git = lambda *a, **k: subprocess.run(["git", *a], cwd=_r, capture_output=True, **k)  # noqa: E731
+    _git("init", "-q", "--template=")
+    for _k, _v in (("core.autocrlf", "true"), ("user.email", "selftest@example.invalid"), ("user.name", "selftest")):
+        _git("config", _k, _v)
+    (_r / "a.py").write_bytes(b"def f():\r\n    return 1\r\n")
+    (_r / "gone.py").write_bytes(b"def g():\r\n    return 2\r\n")
+    _git("add", "-A")
+    _link = _git("hash-object", "-w", "--stdin", input=b"a.py").stdout.decode().strip()
+    _git("update-index", "--add", "--cacheinfo", f"120000,{_link},link.py")
+    _git("commit", "-qm", "head")
+    (_r / "link.py").write_bytes(b"a.py")
+    (_r / "gone.py").unlink()
+    _missing = []
+    _wt = lex.read_defs_at(_r, "worktree", missing=_missing) or {}
+    _wt_hash = _git("hash-object", "a.py").stdout.decode().strip()
+check("read_defs_at: under core.autocrlf=true a CRLF worktree file's id is `git hash-object`'s (dTR-43 S36)",
+      _wt.get("a.py", (None,))[0] == _wt_hash and [_n for _n, _ln in _wt["a.py"][1][0]] == ["f"], f"{_wt} {_wt_hash}")
+check("read_defs_at: a tracked path deleted on disk is counted missing, and a symlink reads as its link text's blob",
+      _missing == ["gone.py"] and _wt.get("link.py", (None,))[0] == _link, f"{_missing} {_wt.get('link.py')} {_link}")
+
+
 # ---- TOOL-aMendedFleet-3: `--merge-losses`, a merge that LOSES a definition a parent carried ------
 #
 # ONE fixture history, several resolutions of the same conflicting merge. The base defines `fa`,
@@ -5902,7 +6267,7 @@ check("AC6: ...and a refusal-blown reading earns `probe` too, so F2 reaches the 
 # committing, WRITES the resolution, and commits — so the resolution is the case, not git's choice.
 # The stub is the rev-4 class: merge `01c22e155` lost `write_ask_views` while a suite stub of the
 # same name stood in another file, and a check clearing by bare name passed it.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _r = Path(_td)
     _git = lambda *a: subprocess.run(["git", *a], cwd=_r, capture_output=True, text=True, encoding="utf-8")  # noqa: E731
     _git("init", "-q", "--template=", "-b", "main")
@@ -5997,7 +6362,7 @@ if _cx_probe.stdout.strip().lower().replace(b"-", b"") in (b"utf8", b"utf_8"):
           f"already {_cx_probe.stdout.strip().decode('ascii', 'replace')} on this host, so "
           "`lexicon_conf.py`'s UTF-8 reconfigure is UNEXERCISED here. One arm unexercised.")
 else:
-    with build_tempdir() as _td:
+    with build_scratch_dir() as _td:
         _cx_conf = Path(_td) / ".lexicon.conf"
         _cx_conf.write_text(BASE_CONF, encoding="utf-8", newline="\n")
         _cx = subprocess.run([sys.executable, str(KIT / "lexicon_conf.py"), "--print-rows", str(_cx_conf)],
@@ -6014,7 +6379,7 @@ else:
 # A kit copy beside a FIXTURE registry whose words are not the live one's: `kit` is no word here, so
 # `layer.kit.x` passing and `practice.repo.x` refusing show the words came from the fixture, and the
 # malformed `a.b` row reaching no word shows it was validated before use.
-with build_tempdir() as _td:
+with build_scratch_dir() as _td:
     _tr = Path(_td)
     (_tr / ".git").mkdir()
     shutil.copytree(KIT, _tr / PFX / KIT_NAME, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))

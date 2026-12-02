@@ -3,6 +3,14 @@
 
 # Execution-sensitive scripts must be LF (run in bash/CI). Covers the relocated tools/ kits.
 *.sh text eol=lf
+# The rest of the execution-sensitive class (TOOL-dWitnessedBar-24 S2): every file an interpreter or a
+# parser reads, pinned by CLASS so a new file lands LF with no edit here. The gate-lint kit's
+# `eol_class.py` grades the class from the attribute and the index, never the worktree. The committed
+# blobs were already LF under `* text=auto`; these lines move only a worktree, on its next checkout.
+*.py text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
 
 # The gate leg manifest is runtime-read by run-gates.sh (a stray CR would corrupt leg names/argv).
 tools/gate-legs.json text eol=lf
@@ -86,6 +94,62 @@ memory/builds/*/BACKLOG.md merge=rows
 # `[[unit]]` table by its `tag`, so two nodes adding a unit merge with both tags once.
 **/instructions.toml merge=rows
 .governance/instructions.toml merge=rows
+# The baseline ledgers (TOOL-dWitnessedBar-13 §3 leaves this line to each unit adding one): the driver
+# reads a ledger's rendered header and keys its TAB rows, so two branches draining one population merge
+# with the lower count. `conf-scalar-pins` is TOOL-dWitnessedBar-14's.
+memory/project/conf-scalar-pins.txt merge=rows
+# TOOL-dWitnessedBar-17 S7: the keyed pin populations, the date cutoffs and the converted dead-path registry.
+memory/project/row-duplicates.txt merge=rows
+memory/project/unbound-records.txt merge=rows
+memory/project/dossier-decisions-empty.txt merge=rows
+memory/project/date-cutoffs.txt merge=rows
+memory/project/corpus-path-unresolved.txt merge=rows
+# The registries converted onto the ledger grammar (TOOL-dWitnessedBar-16 S9): a concurrent drain of
+# one reaches the row-keyed driver's ledger class rather than conflicting on the whole file.
+memory/map/affordance-exempt.txt merge=rows
+memory/map/baseline.txt merge=rows
+memory/project/brief-recorded-waiver.txt merge=rows
+memory/project/curation-debt.txt merge=rows
+memory/project/docs-undocumented.txt merge=rows
+memory/project/encoding-posture-sites.txt merge=rows
+memory/project/fork-ceilings.txt merge=rows
+memory/project/id-orphan-waiver.txt merge=rows
+memory/project/legacy-files.txt merge=rows
+memory/project/location-probe-waivers.txt merge=rows
+memory/project/method-carriers.txt merge=rows
+memory/project/pass-order-waiver.txt merge=rows
+memory/project/readme-contract.txt merge=rows
+memory/project/refusal-retirements.txt merge=rows
+memory/project/spawn-idiom-sites.txt merge=rows
+memory/project/spec-token-waivers.txt merge=rows
+memory/project/stale-header-waiver.txt merge=rows
+memory/project/substitution-fed-loops.txt merge=rows
+memory/project/temp-name-sites.txt merge=rows
+memory/project/trace-waiver.txt merge=rows
+memory/project/unarmed-branches.txt merge=rows
+memory/project/dead-path-waivers.txt merge=rows
+memory/project/playbook-kit-waivers.txt merge=rows
+memory/project/drift-pins.txt merge=rows
+memory/project/drift-baselines.txt merge=rows
+# TOOL-dWitnessedBar-18 S6: dOrderedCharter's keyed lists and dSafePassage's landed step rows, registered.
+memory/project/positional-refs.txt merge=rows
+memory/project/positional-producers.txt merge=rows
+memory/project/unpinned-facts.txt merge=rows
+# TOOL-dWitnessedBar-108 S7: the params arm's kept parameters, a shrink-only ledger keyed by path, function and parameter.
+memory/project/unread-params.txt merge=rows
+memory/project/instructions-legacy.txt merge=rows
+memory/project/landed-steps.txt merge=rows
+# TOOL-dWitnessedBar-20 S7: the legacy policy homes list, a ledger keyed by conf and key.
+memory/project/legacy-homes.txt merge=rows
+# KICK-dKeptSession-69 S5: the policy kit's two plain-name lists, ledgers keyed by name and by namespace.
+memory/project/unnamed-keys.txt merge=rows
+memory/project/unpurposed-namespaces.txt merge=rows
+# TOOL-dWitnessedBar-24 S13: the portability pack's five populations.
+memory/project/encoding-stdout-sites.txt merge=rows
+memory/project/encoding-js-sites.txt merge=rows
+memory/project/path-literal-sites.txt merge=rows
+memory/project/quoting-sites.txt merge=rows
+memory/project/shell-role.txt merge=rows
 
 # Wholly GENERATED views: a merge takes this side, and check 9 (gen_build_index.py --check) or
 # check 17 (gotchas.py --check) then reds the stale result until `--write` re-renders it.
@@ -106,6 +170,18 @@ memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md 
 # lander's `regen.py --write` re-renders it through the playbook kit's `[[regenerate]]` row, which names it
 # in `writes`, so the merged lock is the render's and never a line merge of two.
 .governance/instructions.lock merge=ours
+# The loop kit's transition records (TOOL-dDeclaredLoop-49 S3): a record only gains rows, so two
+# worktrees drawing on one build's budget each append a row at its end, where a text merge
+# conflicts. `union` is git's built-in driver and needs no per-node config: it keeps both sides'
+# appended rows, ours first, and the budget's reader re-derives the count from them. It keeps two
+# byte-identical appended rows once, and every draw row ends in its own draw id
+# (TOOL-dDeclaredLoop-61), so no two draws are byte-identical. Weighed against the two drivers
+# above (TOOL-dDeclaredLoop-62): `merge=rows` conflicts on every such pair, since a draw row is no
+# `- ` bullet and the row driver merges it as text; and `union` introduced a duplicate in 147 of
+# 151 DECISIONS.md conflicts, while a draw row is only appended. The budget's plant
+# `parallel-append-uneven` observes each draw keeping the record's bytes before it as a prefix,
+# and one draw merged against two keeping all three rows, none twice.
+memory/builds/*/build/*-transition-*.md merge=union
 
 # The governance template is under a STRICT byte gate — pin it (+ companions) to LF so a CRLF
 # checkout can't inflate the count past the limit. (The gate also normalizes, belt-and-suspenders.)
@@ -118,7 +194,7 @@ AGENTS.md text eol=lf
 tools/line-length-limits.txt text eol=lf
 # TOOL-dHonouredPark-3: the dead-path registry became TAB-separated, so its bytes are load-bearing
 # in a way they were not while a row was `<path>:<line>` plus free whitespace.
-tools/dead-path-waivers.txt text eol=lf
+memory/project/dead-path-waivers.txt text eol=lf
 
 # The rendered recall Skill is compared to a fresh render with plain `diff` by
 # `adopt-memory-recall.sh --check`. The renderer always emits LF, so without this pin a Windows
@@ -167,6 +243,13 @@ skills/session-kickoff/SKILL.md text eol=lf
 # core.autocrlf smudged every unpinned path on the way out.
 tools/hooks/*.js text eol=lf
 tools/workflows/*.js text eol=lf
+# The rendered workflow scripts, which the code record leaves out (TOOL-dTotalRecall-37). Named one by
+# one, never by a glob, since their sources sit beside them; `govkit selfcheck` holds this list equal
+# to the kits' `role = "rendered"` rows, both ways.
+tools/workflows/tier2-review.js linguist-generated
+tools/workflows/unattended-build.js linguist-generated
+tools/workflows/drift-audit-code.js linguist-generated
+tools/workflows/drift-audit-state.js linguist-generated
 # The remote-CI workflow, TOOL-dDerivedDocket-32. GitHub runs the committed blob, whose `run:` bodies
 # are bash; the pin keeps this fleet's working copy LF too, so the bytes a person verifies before
 # staging are the bytes GitHub runs. A CLASS, so a second workflow file lands LF without an edit.
@@ -214,8 +297,8 @@ tools/unattended/*.md text eol=lf
 tools/memory-tree/*.template.md text eol=lf
 
 memory/map/generated/* text eol=lf
-memory/map/baseline.toml text eol=lf
-memory/map/affordance-exempt.toml text eol=lf
+memory/map/baseline.txt text eol=lf
+memory/map/affordance-exempt.txt text eol=lf
 
 # govkit — the deployer's registry and its per-entry descriptors. Pinned for the same reason every
 # other declaration file here is: these are READ by a tool, and a CR byte in a conf or a descriptor

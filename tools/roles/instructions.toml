@@ -1,0 +1,57 @@
+# instructions.toml: the roles kit's instruction units, one [[unit]] row each, in the grammar
+# <prefix>/playbook/instruction_units.py reads (PLAY-dOrderedCharter-40). They are the orientations and
+# checklists the entries of workflows.toml name (TOOL-dBoundRoles-16 S6), each scoped to the roles that
+# run in an entry naming it; check_roles.py's R9 joins every such tag to a row here.
+
+[[unit]]
+tag = "unit.orient.producer"
+level = 5
+type = "directive"
+scope = ["role.gov-planner", "role.gov-architect", "role.gov-spec-writer", "role.gov-builder", "role.gov-reviewer", "role.gov-skeptic", "role.gov-synthesizer"]
+trigger = "Before a producing role makes its first change"
+budget = "line"
+text = "MUST read the spec and every file it names before the first change, and build from them."
+help = "A producing role that changes code before it reads the spec and every file it names builds from memory, not from the contract."
+owner = "dBoundRoles"
+
+[[unit]]
+tag = "unit.orient.verifier-cold"
+level = 5
+type = "directive"
+scope = ["role.gov-reviewer", "role.gov-skeptic", "role.gov-synthesizer", "role.gov-tester"]
+trigger = "When a role verifies work it did not write"
+budget = "line"
+text = "MUST judge only what is handed, each item against its evidence, never the author's intent."
+help = "A verifier that weighs the author's intent over the evidence it was handed confirms what it was told, not what is there."
+owner = "dBoundRoles"
+
+[[unit]]
+tag = "unit.checklist.for-paths"
+level = 5
+type = "pointer"
+scope = ["role.gov-planner", "role.gov-architect", "role.gov-spec-writer", "role.gov-builder", "role.gov-reviewer", "role.gov-skeptic", "role.gov-synthesizer"]
+budget = "line"
+text = "Before the first change, run `python {prefix}/memory-tree/gotchas.py --for-paths <paths>` over the paths the work names."
+help = "The bug classes a change's paths have met are read before the first change, while they can still steer it."
+owner = "dBoundRoles"
+
+[[unit]]
+tag = "unit.checklist.for-diff"
+level = 5
+type = "pointer"
+scope = ["role.gov-reviewer", "role.gov-skeptic", "role.gov-synthesizer", "role.gov-tester"]
+budget = "line"
+text = "When a diff is judged, run `python {prefix}/memory-tree/gotchas.py --for-diff <range>` over its range."
+help = "A diff judged without its bug-class checklist misses the classes this repository has already paid for once."
+owner = "dBoundRoles"
+
+[[unit]]
+tag = "unit.orient.reader"
+level = 5
+type = "directive"
+scope = ["role.gov-orienter", "role.gov-prompt-writer", "role.gov-researcher", "role.gov-reuse-scout", "role.gov-session"]
+trigger = "When a role acts on a task it was handed and returns to its sender"
+budget = "line"
+text = "MUST act on the handed task alone, re-verify what it is handed against the tree, and return to the sender only what its return names."
+owner = "dBoundRoles"
+help = "A role that acts past the task it was handed, takes a handed fact without the tree, or returns more than its return names changes the work it only serves."

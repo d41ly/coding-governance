@@ -7,6 +7,8 @@ status = "shipped"
 streams = ["tooling"]
 decisions = []
 
+stage = ["step.test"]
+
 [claims]
 gate-legs = ["row-grammar selftest", "marker contracts"]
 kits = []
@@ -15,7 +17,7 @@ harness-hooks = []
 workflow-scripts = []
 skill-engines = []
 rendered-skills = []
-gotcha-classes = ["append-without-an-idempotence-key.md"]
+gotcha-classes = ["append-without-an-idempotence-key.md", "content-key-omits-a-supplied-input.md"]
 guides = []
 backlog-shards = []
 lexicon-verbs = []
@@ -69,10 +71,11 @@ dash segments, because inCMS's frozen legacy ids (`ABL-015`) sat between the for
 shard closes a row that way. The age walk keys on the same shape behind the declared families, so
 every row the census calls live and keyed is one it can date.
 
-THE TWO SHARD PINS POINT THE OTHER WAY from `ROW_DUPLICATE_PIN`. Zero is honest for a young tree's
-duplicate count; no default ceiling is honest over an inherited backlog, so `SEVERITY_UNLABELLED_PIN`
-and `LIVE_ROW_PIN` are UNARMED when blank and say so in every green run. The hygiene gate prints
-check 20's capture on green for that reason, since swallowing it would silence the announcement.
+THE TWO SHARD POPULATIONS POINT THE OTHER WAY from `row-duplicates`. An absent duplicates home, the
+empty population, is honest for a young tree; no default is honest over an inherited backlog, so
+`live-rows` and `severity-unlabelled` are registered unseeded and check 20 says so in every green
+run (TOOL-dWitnessedBar-17 S1, S2). The hygiene gate prints check 20's capture on green for that
+reason, since swallowing it would silence the announcement.
 
 ## Shared seams
 
@@ -104,7 +107,7 @@ check 20's capture on green for that reason, since swallowing it would silence t
 `--check-relations [<base>]` is hygiene check 27, `TOOL-aGraftedHelix-9`. `scan_records` enumerates
 the population once: every decision row the grammar keys, then every gotcha under `gotchas/`. The
 records whose identity is absent at the mainline merge-base are ranked with the memory-recall kit's
-own `bench.build_index`. The base is `origin/<branch>`, then `<branch>`, read the way
+own `bench.build_fts_rows`. The base is `origin/<branch>`, then `<branch>`, read the way
 `check-verdict-epoch.sh` reads it. A top hit clearing `NEAR_MATCH_GATE`'s floor that shares a
 four-character term must be named, have a named successor, or be answered with a relation token.
 The predicate is pinned rather than tuned, because the floor was measured with exactly this

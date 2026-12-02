@@ -1,0 +1,42 @@
+# TOOL-aTetheredBrood-1 leg-tail 17 — ratchet (never gains) failed in run unattended-1795801130993636943-2440765
+
+**Serves:** leg-tail TOOL-aTetheredBrood-1
+
+- **Leg:** ratchet (never gains)
+- **Hash:** 6899ef48efb8271ee8c6bb2efb97706fa86f129a
+- **Run:** unattended-1795801130993636943-2440765
+- **Sha:** ddab0f4e147392bcf007ed415055c4bff22c6dae
+- **Cause:** run:aTetheredBrood
+
+```
+TotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-21-build-TOOL-dDerivedDocket-11-same-id.tsv	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-21-build-TOOL-dDerivedDocket-11-status.tsv	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-21-build-TOOL-dDerivedDocket-11-triage.tsv	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-22-build-TOOL-dDerivedDocket-33-signer.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-28-build-TOOL-dDerivedDocket-34-same-id.tsv	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-28-build-TOOL-dDerivedDocket-34-status.tsv	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-28-build-TOOL-dDerivedDocket-34-triage.tsv	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-29-build-TOOL-dDerivedDocket-34-same-id.tsv	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-29-build-TOOL-dDerivedDocket-34-status.tsv	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dDerivedDocket/build/2026-09-29-build-TOOL-dDerivedDocket-34-triage.tsv	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-25-replay-1-manifest.json	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-30-replay-manifest.json	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-30-ungated.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dMuffledSentinel/build/2026-09-12-build-TOOL-dMuffledSentinel-2-1-pass-order-probe.sh	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dSealedTally/build/2026-09-04-build-TOOL-dSealedTally-1-1-landed-ordering-probe.sh	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTracedLattice/build/2026-09-05-build-TOOL-dTracedLattice-1-baseline_ranks.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTracedLattice/build/2026-09-05-build-TOOL-dTracedLattice-1-build_scen3.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTracedLattice/build/2026-09-05-build-TOOL-dTracedLattice-1-grade.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTracedLattice/build/2026-09-05-build-TOOL-dTracedLattice-1-harness.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTracedLattice/build/2026-09-05-build-TOOL-dTracedLattice-1-harvest.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTracedLattice/build/2026-09-05-build-TOOL-dTracedLattice-1-resolver.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTracedLedger/build/2026-10-14-build-TOOL-dTracedLedger-1-pairs.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-1-build-state.py	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · widened · memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.json	-	causes · not admitted: memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-51-widen-7.md names population legacy-records, not record-kinds-legacy
+ratchet (never gains) · record-kinds-legacy · 83558 rows
+ratchet (never gains) · build-readme-typed-derived · 226 rows
+ratchet (never gains) · census-kept-paths · 10 rows
+ratchet (never gains) · red · 52 populations graded against a9dcf9393441 (merge-base of HEAD and origin/main)
+```

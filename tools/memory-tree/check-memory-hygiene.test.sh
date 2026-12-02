@@ -12,6 +12,58 @@
 # The tree is FLAT (kit 1.5): builds/<slug>/, backlog/<FAMILY>.md, one root DECISIONS.md. The
 # discipline is a value in the spec status header, not a directory.
 set -u
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+check_suite_grant "${0##*/}" "the memory-hygiene self-test leg"
+unset CLAUDECODE
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SCRIPT="$HERE/check-memory-hygiene.sh"
 # THIS SUITE'S OWN DIRECTORY, DERIVED (TOOL-aRepatriatedFork-18 S2). It ships beside its gate, so a
@@ -210,6 +262,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 _PY=$(resolve_python) || { echo "check-memory-hygiene.test: no usable python"; exit 2; }
 # TOOL-aRepatriatedFork-46: a kit is named by the name its directory has in THIS install, never
 # as a literal segment: this suite's own from where it sits, a sibling's through the resolver,
@@ -722,15 +792,15 @@ printf 'x\n' > "$D/spec/units/scratch-notes.md"                      # free-name
 # 14 real files. Silent only because check 5's name ERE and check 12's selector now share one tail.
 printf 'x\n' > "$D/spec/units/2026-08-01-spec-tFixture-31-u2-tail-ok.md"
 mkdir -p memory/project memory/guides
-# ---- CHECK 3: `project/` holds the five waiver registries and NOTHING else — no catch-all. The
+# ---- CHECK 3: `project/` holds the waiver registries and NOTHING else — no catch-all. The
 # ---- `.md` on the stray is load-bearing rather than decoration: a stray `.txt`, an extensionless
 # ---- file or a subdirectory already fell through to the reporting `*)` arm on the PRE-tightening
-# ---- engine, so only a `.md` tells the two engines apart. These five are also the population the
+# ---- engine, so only a `.md` tells the two engines apart. These three are also the population the
 # ---- selector-integrity guard measures — the half-migrated tree below is the same guard's red half.
+# ---- `id-orphan-waiver.txt` and `corpus-path-unresolved.txt` are NOT written: each arms checks 13-15
+# ---- by being present (TOOL-dWitnessedBar-17 S4), and this tree keeps them off as its blank pins did.
 printf '# legacy\n' > memory/project/legacy-files.txt
 printf '# debt\n' > memory/project/curation-debt.txt
-printf '# orphan waiver\n' > memory/project/id-orphan-waiver.txt
-printf '# unresolved repo-path citations\n' > memory/project/corpus-path-unresolved.txt
 printf '# unarmed branches\n' > memory/project/unarmed-branches.txt
 printf '# stray\n' > memory/project/tstray.md          # a .md under project/ -> RED
 
@@ -899,6 +969,19 @@ mkdir -p "$D/build"
   printf '**Evidences:** ARCH-tFixture-72\n- AC1 — it just works.\n\n'
   printf '**Evidences:** ARCH-tFixture-73\n- AC1 — `x` — observed.\n'
 } > "$D/build/2026-08-20-build-ARCH-tFixture-70-1-ledger.md"
+# ---- TOOL-dTotalRecall-18 S7: the ledger set is read by kind through the alias. 150 is evidenced by a
+# ---- `log` record, its AC1 answered and its AC2 in neither form; 151 by a `journal` record, the
+# ---- kind's read-only alias, its AC1 answered. A ledger read matching `journal` alone leaves 150's
+# ---- AC1 unevidenced, so the miss on it is the arm.
+ledspec 150 CLOSED 20 2 '6. Acceptance criteria' '- **AC1** — a thing, observed by `x`.
+- **AC2** — another thing, observed by `y`.'
+ledspec 151 CLOSED 20 2 '6. Acceptance criteria' '- **AC1** — a thing, observed by `x`.'
+{ printf '# ledger\n\n**Serves:** log ARCH-tFixture-150\n\n'
+  printf '**Evidences:** ARCH-tFixture-150\n- AC1 — `x` — observed.\n- AC2 — it just works.\n'
+} > "$D/build/2026-08-20-build-ARCH-tFixture-150-1-ledger.md"
+{ printf '# ledger\n\n**Serves:** journal ARCH-tFixture-151\n\n'
+  printf '**Evidences:** ARCH-tFixture-151\n- AC1 — `x` — observed.\n'
+} > "$D/build/2026-08-20-build-ARCH-tFixture-151-1-ledger.md"
 
 # ---- TOOL-aJoinedCanon-6: the two ledger-JOIN arms. LEDGER_LABEL_CUTOFF and LEDGER_TOKEN_CUTOFF are
 # ---- both 2026-08-20 in the shared conf, so these four specs are in the graded era; what each
@@ -921,6 +1004,10 @@ ledspec 147 CLOSED 20 2 '6. Acceptance criteria' '- **AC1** — when `bash alpha
   --list etc/beta.toml` runs, `gamma` prints nothing.'
 ledspec 148 CLOSED 20 2 '6. Acceptance criteria' '- **AC1** — when `bash alpha.sh
   --list etc/beta.toml` runs, `gamma` prints nothing.'
+# 149 — TOOL-dWitnessedBar-7 S8 (AC5): the answer shares nothing with its criterion, and the seen-red line
+#       after it names the criterion's token. The line closes the answer, so the answer still reds; read
+#       as the answer's continuation, its `alpha.sh` would join the two and silence it.
+ledspec 149 CLOSED 20 2 '6. Acceptance criteria' '- **AC1** — a thing, observed by `alpha.sh`.'
 
 # ---- TOOL-aJoinedCanon-8: the four §3 EDGE arms. SPEC_EDGES_CUTOFF is 2026-08-20 in the shared
 # ---- conf. These are Tier-2 by construction: the arm sits BELOW the `hdr ~ /Tier-1/ next` cut,
@@ -1051,13 +1138,17 @@ write_rows_spec 182 10 '- security
 # names nothing the criterion holds.
 printf '# ledger three
 
-**Serves:** journal ARCH-tFixture-147 ARCH-tFixture-148
+**Serves:** journal ARCH-tFixture-147 ARCH-tFixture-148 ARCH-tFixture-149
 
 **Evidences:** ARCH-tFixture-147
 - AC1 — `etc/beta.toml` — observed.
 
 **Evidences:** ARCH-tFixture-148
 - AC1 — `zulu.py` — observed.
+
+**Evidences:** ARCH-tFixture-149
+- AC1 — `zulu.py` — observed.
+- seen-red — `alpha.sh` — red `3f2b31b5` — green `3f2b31b5` — the suite with its assertion inverted
 ' > "$D/build/2026-08-20-build-ARCH-tFixture-147-1-ledger.md"
 # CHECK 22's FIXTURES SIT ABOVE THE COMMIT, and that is load-bearing rather than tidy: the hygiene
 # engine selects its population with `git ls-files`, so a fixture written after this commit is
@@ -1183,7 +1274,7 @@ printf '\nQuoted here and nowhere else: `tQuotedInDecisions`.\n' >> memory/DECIS
 printf '\nQuoted here and nowhere else: `tQuotedInBacklog`.\n' >> memory/backlog/ARCH.md
 printf -- '---\nname: treader-quote\ndescription: a fixture note that quotes one name\nkind: note\n---\n\nQuoted here and nowhere else: `tQuotedInGotcha`.\n' \
   > memory/gotchas/treader-quote.md
-printf '# quoted here and nowhere else: tQuotedInWaiver\n' >> memory/project/id-orphan-waiver.txt
+printf '# quoted here and nowhere else: tQuotedInWaiver\n' >> memory/project/unarmed-branches.txt
 "$_PY" "$HERE/gotchas.py" --write >/dev/null 2>&1
 # 217 -- a strict phrase and a kind noun, each wrapped across a line inside one item
 write_readers_spec 217 SPECCED '- **S1** — the `shard_arity` pin no longer
@@ -1217,8 +1308,8 @@ rm -f "$D/spec/2026-08-01-spec-tFixture-13.md"   # tracked-but-absent only exist
 
 out=$(bash "$SCRIPT" 2>/dev/null); mainrc=$?
 st=0; n=0
-hit()  { n=$((n+1)); grep -qF "$1" <<<"$out" || { echo "FAIL missing: $1"; st=1; }; }
-miss() { n=$((n+1)); if grep -qF "$1" <<<"$out"; then echo "FAIL unexpected: $1"; st=1; fi; }
+hit()  { n=$((n+1)); grep -qF -- "$1" <<<"$out" || { echo "FAIL missing: $1"; st=1; }; }
+miss() { n=$((n+1)); if grep -qF -- "$1" <<<"$out"; then echo "FAIL unexpected: $1"; st=1; fi; }
 hitl() { n=$((n+1)); grep -qxF "$1" <<<"$out" || { echo "FAIL missing exact line: $1"; st=1; }; }
 lineno()  { grep -nF "$1" <<<"$out" | head -1 | cut -d: -f1; }
 before()  { local a b; n=$((n+1)); a=$(lineno "$1"); b=$(lineno "$2")
@@ -1403,7 +1494,7 @@ rm -rf "$SC"
 # ---- AC8: the PARTITION. Over this red tree the SET of lines the unscoped run printed (`out`, above)
 # ---- equals the union of the scoped runs' lines, liveness lines set aside, over one selection per
 # ---- `check_selected` call, named by its first id. The list is this suite's pin of the population.
-derive_partition_lines() { printf '%s\n' "$1" | grep . | sed -E -e '/^memory-hygiene: check 26 cache recomputed /d' -e 's/^(memory-hygiene: check 26 transitions examined .* cache hits )[0-9]+/\1<n>/' | sort -u; }
+extract_hs_lines() { printf '%s\n' "$1" | grep . | sed -E -e '/^memory-hygiene: check 26 cache recomputed /d' -e 's/^(memory-hygiene: check 26 transitions examined .* cache hits )[0-9]+/\1<n>/' | sort -u; }
 _hs_union=""
 for _hs_s in 1 2 3 4 5 6 9 10 11 12 13 17 20 21 22 23 24 26 27 28 29 30 31; do
   run_scoped "$_hs_s"
@@ -1411,21 +1502,21 @@ for _hs_s in 1 2 3 4 5 6 9 10 11 12 13 17 20 21 22 23 24 26 27 28 29 30 31; do
 done
 # TOOL-aTrimmedWait-11: check 26's cache-hit count and its `cache recomputed` lines are what the
 # cache's state moves (the unscoped run reads it cold, the scoped one warm), so both sides set them aside.
-n=$((n+1)); [ "$(derive_partition_lines "$_hs_union")" = "$(derive_partition_lines "$out")" ] \
-  || { echo "FAIL the scoped runs do not partition the unscoped run's lines:"; diff <(derive_partition_lines "$out") <(derive_partition_lines "$_hs_union") | head -20; st=1; }
+n=$((n+1)); [ "$(extract_hs_lines "$_hs_union")" = "$(extract_hs_lines "$out")" ] \
+  || { echo "FAIL the scoped runs do not partition the unscoped run's lines:"; diff <(extract_hs_lines "$out") <(extract_hs_lines "$_hs_union") | head -20; st=1; }
 n=$((n+1)); grep -qF 'HYGIENE --only' <<<"$out" && { echo "FAIL the unscoped run printed a liveness line"; st=1; }
 # ---- TOOL-aTrimmedWait-11: the set-aside, over lines the producer itself renders.
 mapfile -t _hs_c26 < <("$_PY" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import transition_audit as t
 r = lambda m, h: t.render_liveness({"registry": [], "transitions": ["a"] * 4, "merges": m, "hits": h}, True)
 print(r(9, 0)); print(r(9, 4)); print(r(8, 4)); t.print_recomputed({"recomputed": {"foreign inputs": 1}})' "$HERE")
 _hs_cr=$'\r'; _hs_c26=("${_hs_c26[@]%"$_hs_cr"}")
-n=$((n+1)); [ "$(derive_partition_lines "${_hs_c26[0]-}")" = "$(derive_partition_lines "${_hs_c26[1]-}")" ] \
-  || { echo "FAIL check 26's cold and warm liveness lines compare unequal through derive_partition_lines"; st=1; }
-n=$((n+1)); [ "$(derive_partition_lines "${_hs_c26[0]-}")" != "$(derive_partition_lines "${_hs_c26[2]-}")" ] \
-  || { echo "FAIL check 26's liveness lines differing in merges walked compare equal through derive_partition_lines"; st=1; }
-n=$((n+1)); [ "$(derive_partition_lines "${_hs_c26[0]+${_hs_c26[0]/check 26/check 12}}")" != "$(derive_partition_lines "${_hs_c26[1]+${_hs_c26[1]/check 26/check 12}}")" ] \
+n=$((n+1)); [ "$(extract_hs_lines "${_hs_c26[0]-}")" = "$(extract_hs_lines "${_hs_c26[1]-}")" ] \
+  || { echo "FAIL check 26's cold and warm liveness lines compare unequal through extract_hs_lines"; st=1; }
+n=$((n+1)); [ "$(extract_hs_lines "${_hs_c26[0]-}")" != "$(extract_hs_lines "${_hs_c26[2]-}")" ] \
+  || { echo "FAIL check 26's liveness lines differing in merges walked compare equal through extract_hs_lines"; st=1; }
+n=$((n+1)); [ "$(extract_hs_lines "${_hs_c26[0]+${_hs_c26[0]/check 26/check 12}}")" != "$(extract_hs_lines "${_hs_c26[1]+${_hs_c26[1]/check 26/check 12}}")" ] \
   || { echo "FAIL a line outside check 26 had its cache-hit count set aside"; st=1; }
-n=$((n+1)); [ -n "${_hs_c26[3]-}" ] && [ "$(derive_partition_lines "${_hs_c26[0]-}"$'\n'"${_hs_c26[3]-}")" = "$(derive_partition_lines "${_hs_c26[0]-}")" ] \
+n=$((n+1)); [ -n "${_hs_c26[3]-}" ] && [ "$(extract_hs_lines "${_hs_c26[0]-}"$'\n'"${_hs_c26[3]-}")" = "$(extract_hs_lines "${_hs_c26[0]-}")" ] \
   || { echo "FAIL check 26's cache recomputed line was not set aside, or the producer rendered none"; st=1; }
 # ---- check 22: the acceptance ledger (TOOL-dUnstalledConvoy-12).
 hit  'ARCH-tFixture-70/AC2'                    # numbered, unevidenced — the defect this exists for
@@ -1436,10 +1527,13 @@ miss 'ARCH-tFixture-73'                        # grandfathered BY ID, with its r
 miss 'ARCH-tFixture-74'                        # WONTDO owes nothing
 miss 'ARCH-tFixture-75'                        # Tier-1 whose section 6 is Gates: legal, and located by HEADING
 miss 'ARCH-tFixture-76'                        # dated before the cutoff
-hit  'a CLOSED unit numbers an acceptance criterion that no journal record evidences, so nothing says which observation answered it and conformance is unreadable'
+hit  'a CLOSED unit numbers an acceptance criterion that no log record evidences, so nothing says which observation answered it and conformance is unreadable'
+miss 'ARCH-tFixture-150/AC1'                   # TOOL-dTotalRecall-18: a `log` record is a ledger
+hit  'ARCH-tFixture-150/AC2'                   # ...and its line in neither form reds
+miss 'ARCH-tFixture-151/AC1'                   # a `journal` record, the alias, is graded as one
 
 # ---- TOOL-aJoinedCanon-6: the two ledger-join arms, and the two `fail 23` branches they add.
-hit  'a journal record evidences a criterion label its own spec does not number, so the answer satisfies nothing and reads as coverage'
+hit  'a log record evidences a criterion label its own spec does not number, so the answer satisfies nothing and reads as coverage'
 hit  'ARCH-tFixture-140/AC9'                   # the answer labels a criterion §6 does not number
 miss 'ARCH-tFixture-140/AC1'                   # ...and its properly-labelled sibling is silent
 hit  'a ledger answer shares no backticked token with the criterion it claims to answer, so the two are joined by label alone and may describe different things'
@@ -1449,6 +1543,7 @@ hit  'ARCH-tFixture-144/AC1'                   # ...and deleting that continuati
 miss 'ARCH-tFixture-146/AC1'                   # the CRITERION names its token in its own wrap
 miss 'ARCH-tFixture-147/AC1'                   # a wrapped span is one token, joined (PLAY-dOrderedCharter-77 S16)
 hit  'ARCH-tFixture-148/AC1'                   # ...and its control, sharing nothing, still reds
+hit  'ARCH-tFixture-149/AC1'                   # a seen-red line closes the answer: its tokens join no criterion (TOOL-dWitnessedBar-7 S8)
 
 # ---- TOOL-aJoinedCanon-8: the four §3 edge arms and the three `fail 12` branches the joins add.
 hit  'tFixture-160.md (§3 carries no `### Edges` block'
@@ -1680,10 +1775,10 @@ hit  'memory/backlog/notes.md'
 # ---- an ABSENCE assertion satisfies it too. Every unarmed branch is listed in
 # ---- memory/project/unarmed-branches.txt and that pin is shrink-only.
 hit  'unexpected entries (structure)'
-# `project/` is defined as five named registries, so a stray `.md` there is check 3's finding and
+# `project/` is defined as named registries, so a stray `.md` there is check 3's finding and
 # nobody else's — attributed through the slice, because checks 1, 2, 5, 9 and 12 also print bare paths.
 chit 3 'memory/project/tstray.md'
-# ...and the selector-integrity guard's GREEN half, on this tree: the five registries sit at exactly
+# ...and the selector-integrity guard's GREEN half, on this tree: the three registries sit at exactly
 # the depth the path expression expects, so check 3's population is non-empty and the
 # empty-population report must NOT name it. Silence from check 3 itself would prove nothing — a
 # mis-segmented selector is silent for the same reason a clean one is.
@@ -1752,8 +1847,8 @@ cblock "$out" 7 | grep -qF 'memory/builds/tRunBig/RUN.LANDED.b2c3d4e5.md' \
 cnot 8 'memory/builds/tRunBig/RUN.md'
 # ---- (e) the anchor ban — the reason the authored region cites ids inline in prose — is armed in
 # ----     its own scratch tree at the bottom of this file, NOT here. `armed()` in corpus_ids.py
-# ----     turns checks 13-16 off outright when every pin is blank, and this conf deliberately sets
-# ----     none, so a check-13 arm placed here would pass by exercising a disabled check. Measured:
+# ----     turns checks 13-15 off outright when both waiver homes are absent, and this tree
+# ----     deliberately writes neither, so a check-13 arm placed here would pass by exercising a disabled check. Measured:
 # ----     `def_builds` held both slugs and `--check` still returned 0.
 # check 9's green half is the freshly-scaffolded tree at the bottom of this file, which renders the
 # index and then asserts the WHOLE gate exits 0. This tree never renders it, so it drifts.
@@ -1854,7 +1949,7 @@ grep -qF 'memory/archive/DECISIONS.2026-08-01.md' <<<"$outnr" \
 # AC6 — the stale-line guard is HELD when neither list is staged, even with a dead entry on disk.
 git reset -q && git checkout -q -- "$D/spec/2026-08-01-spec-tFixture-4.md"
 cp memory/project/legacy-files.txt "$TMP/legacy.keep"
-printf '# legacy\nmemory/project/gone-forever.md\n' > memory/project/legacy-files.txt
+printf '# legacy\nmemory/project/gone-forever.md\t1\tabcdef12\tseeded\n' > memory/project/legacy-files.txt
 printf 'y\n' >> "$D/spec/2026-08-01-spec-tFixture-4.md"
 git add "$D/spec/2026-08-01-spec-tFixture-4.md"
 outnl=$(bash "$SCRIPT" --staged 2>/dev/null)
@@ -1907,7 +2002,7 @@ git config core.autocrlf false; git config user.email t@t.test; git config user.
 _u6base=$(git rev-parse HEAD)
 # AC1 (M1) — dropping a grandfather row is a staged edit that makes a committed name wrong.
 printf '# free\n' > "$D/build/free-notes.md"
-printf '# legacy\n%s\n' "$D/build/free-notes.md" > memory/project/legacy-files.txt
+printf '# legacy\n%s\t1\tabcdef12\tseeded\n' "$D/build/free-notes.md" > memory/project/legacy-files.txt
 git add -A >/dev/null 2>&1; git commit -q -m u6legacy --no-verify
 printf '# legacy\n' > memory/project/legacy-files.txt
 git add memory/project/legacy-files.txt
@@ -1921,7 +2016,7 @@ grep -qF 'grades the whole tree on this commit' <<<"$outu1" \
 git reset -q --hard "$_u6base"
 # AC2 (M2) — a rename of a listed file, with the list itself unstaged, runs the stale-line guard.
 printf '# old\n' > "$D/build/legacy-old.md"
-printf '# legacy\n%s\n' "$D/build/legacy-old.md" > memory/project/legacy-files.txt
+printf '# legacy\n%s\t1\tabcdef12\tseeded\n' "$D/build/legacy-old.md" > memory/project/legacy-files.txt
 git add -A >/dev/null 2>&1; git commit -q -m u6rename --no-verify
 git mv "$D/build/legacy-old.md" "$D/build/2026-08-01-build-tFixture-90.md"
 outu2=$(bash "$SCRIPT" --staged 2>/dev/null)
@@ -2210,7 +2305,7 @@ mkdir -p "$RT"
   printf '# r\n' > memory/README.md
   printf '# ARCH backlog\n' > memory/backlog/ARCH.md
   printf '# stale-header-waiver.txt -- EMPTY is the expected state; the file must exist.\n' > memory/project/stale-header-waiver.txt
-  for r in legacy-files.txt curation-debt.txt id-orphan-waiver.txt corpus-path-unresolved.txt unarmed-branches.txt method-carriers.txt; do : > "memory/project/$r"; done
+  for r in legacy-files.txt curation-debt.txt unarmed-branches.txt method-carriers.txt; do : > "memory/project/$r"; done
   printf -- '---\nslug: tDone\nnode: a\nopened: 2026-08-25\nstreams: architecture\nroster: ARCH\nids: ARCH-tDone-1\n---\n\n# tDone\n' > memory/builds/tDone/README.md
   printf '# ARCH-tDone-1 — a landed unit\n\n**Status:** CLOSED · rev-1 · 2026-08-25 · node a · Tier-1 · base 0123abcd · streams architecture\n\n## 2. Scope (IN)\n\n- **S1** — retire the `shard_arity` pin.\n\n## 8. Open questions\n\nnone\n\n## 9. Revision log\n\n- rev-1 · 2026-08-25 · initial draft.\n' \
     > memory/builds/tDone/spec/2026-08-25-spec-tDone-1.md
@@ -2227,7 +2322,7 @@ printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:A
 # ---- the legacy grandfather, BOTH STATES. Silence alone proves nothing here: an unwidened selector
 # ---- is silent for exactly the same file. Listed -> silent; the line removed -> the same file reds.
 n=$((n+1))
-printf '# legacy\n%s\n' "$D/spec/units/scratch-notes.md" > memory/project/legacy-files.txt
+printf '# legacy\n%s\t1\tabcdef12\tseeded\n' "$D/spec/units/scratch-notes.md" > memory/project/legacy-files.txt
 git add -A >/dev/null 2>&1; git commit -q -m legacy --no-verify
 outl=$(bash "$SCRIPT" 2>/dev/null)
 awk '/^HYGIENE check 5 FAILED/{g=1} g&&/^HYGIENE check [0-9]+ FAILED/&&!/check 5 FAILED/{g=0} g' <<<"$outl" \
@@ -2246,8 +2341,8 @@ awk '/^HYGIENE check 5 FAILED/{g=1} g&&/^HYGIENE check [0-9]+ FAILED/&&!/check 5
 # ---- nothing ever says why. Each list gets a dead line AND a live one in the same run: the live one
 # ---- must stay unreported, or the guard is merely "the list is non-empty".
 n=$((n+1))
-printf '# legacy\n%s\nmemory/project/gone-forever.md\n' "$D/spec/units/scratch-notes.md" > memory/project/legacy-files.txt
-printf '# debt\nmemory/backlog/ARCH.md\nmemory/project/also-gone.md\n' > memory/project/curation-debt.txt
+printf '# legacy\n%s\t1\tabcdef12\tseeded\nmemory/project/gone-forever.md\t1\tabcdef12\tseeded\n' "$D/spec/units/scratch-notes.md" > memory/project/legacy-files.txt
+printf '# debt\nmemory/backlog/ARCH.md\t1\tabcdef12\tseeded\nmemory/project/also-gone.md\t1\tabcdef12\tseeded\n' > memory/project/curation-debt.txt
 git add -A >/dev/null 2>&1; git commit -q -m stale --no-verify
 outst=$(bash "$SCRIPT" 2>/dev/null)
 grep -qF 'legacy-files.txt lists paths that no longer exist (stale-line guard)' <<<"$outst" \
@@ -2281,7 +2376,7 @@ cblock "$outst" 6 \
 # ---- SILENT on a listed ARCH.md, which is equally true of a file earning nothing, so resting this
 # ---- arm on it would rest it on a property that arm never established. Measured: it earns none.
 n=$((n+1))
-printf '# debt\nmemory/builds/tRunBig/RUN.LANDED.b2c3d4e5.md\nmemory/builds/tRunOk/README.md\n' > memory/project/curation-debt.txt
+printf '# debt\nmemory/builds/tRunBig/RUN.LANDED.b2c3d4e5.md\t1\tabcdef12\tseeded\nmemory/builds/tRunOk/README.md\t1\tabcdef12\tseeded\n' > memory/project/curation-debt.txt
 git add -A >/dev/null 2>&1; git commit -q -m stalerow --no-verify
 outsr=$(bash "$SCRIPT" 2>/dev/null)
 # THE WHOLE LITERAL SIGNATURE, not a readable prefix. `check-arms.py` reads a branch's signature up
@@ -2322,7 +2417,7 @@ grep -qF '#rows ' <<<"$outsr" \
 # ---- The stale-LINE guard must stay silent too: the path IS still tracked, so neither guard owns
 # ---- this state and a run that names it under either one is naming the wrong defect.
 n=$((n+1))
-printf '# debt\nmemory/builds/tRunBig/RUN.LANDED.b2c3d4e5.md\n' > memory/project/curation-debt.txt
+printf '# debt\nmemory/builds/tRunBig/RUN.LANDED.b2c3d4e5.md\t1\tabcdef12\tseeded\n' > memory/project/curation-debt.txt
 git add -A >/dev/null 2>&1; git commit -q -m debtworktree --no-verify
 rm memory/builds/tRunBig/RUN.LANDED.b2c3d4e5.md      # NOT `git rm` — still in the index
 outwt=$(bash "$SCRIPT" 2>/dev/null)
@@ -2419,11 +2514,12 @@ grep -qF 'selected an EMPTY population' <<<"$outy" \
 n=$((n+1))
 [ "$rcy" = 0 ] || { echo "FAIL a freshly scaffolded tree is not clean (rc=$rcy):"; printf '%s\n' "$outy" | sed 's/^/      /'; st=1; }
 # TOOL-aRepatriatedFork-9 S6: check 20's capture reaches the operator on a GREEN run. This tree
-# declares no LIVE_ROW_PIN, so row_grammar.py announces the unarmed shard inside its green output,
-# and a gate that printed the capture only on failure turned that announcement back into silence.
+# seeds no `live-rows` population (registered unseeded, TOOL-dWitnessedBar-17 S2), so row_grammar.py
+# announces the unarmed shard inside its green output, and a gate that printed the capture only on
+# failure turned that announcement back into silence.
 n=$((n+1))
-grep -qF 'row-grammar: NOT MEASURED — memory/backlog/ARCH.md has no LIVE_ROW_PIN entry' <<<"$outy" \
-  || { echo "FAIL a green check 20 run swallowed its NOT MEASURED line, so an unarmed live-row pin is silent again"; st=1; }
+grep -qF 'row-grammar: NOT MEASURED — memory/backlog/ARCH.md: ' <<<"$outy" \
+  || { echo "FAIL a green check 20 run swallowed its NOT MEASURED line, so an unarmed live-row population is silent again"; st=1; }
 # TOOL-aWitnessedCrash-1: the crash witness. A copy of this kit runs `--only 1` over the young tree
 # above, with the shipped defect's own shape injected at the tail, outside every check block: an
 # unset map's count, which bash 5.3 reports under `set -u` and runs on past with exit 0. The
@@ -2544,7 +2640,7 @@ cblock "$outn" 6 | grep -qF 'memory/backlog/ARCH.md' \
   && { echo "FAIL check 6 applied the DOSSIER bound to a row document in a tree with no codebase map — the dossier selector is missing its emptiness guard"; st=1; }
 
 # ---- (d) THE RUN.md ANCHOR BAN (kit 2.3), in its OWN tree because `armed()` in corpus_ids.py turns
-# ----     checks 13-16 off outright when every pin is blank, and the main fixture conf sets none.
+# ----     checks 13-15 off outright when both waiver homes are absent, and the main fixture writes neither.
 # ----     Measured before writing this: on that tree `def_builds` held BOTH slugs and `--check`
 # ----     still returned 0 — an arm placed there would have passed against a disabled check.
 # ----
@@ -2572,7 +2668,9 @@ mkdir -p "$A/memory/builds/tRot/spec" "$A/memory/archive" "$A/memory/backlog" "$
   # DEPL is declared and has NO live shard, deliberately: the archive below is named for it, so its
   # stem resolves to ZERO live indexes. That branch is the one whose `continue` made check 10 inert
   # for every backlog archive, and until this fixture existed it shipped unobserved.
-  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH deployer:DEPL"\nORPHAN_ID_PIN="0"\nDEAD_PATH_PIN="0"\n' > .memory-tree.conf
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH deployer:DEPL"\n' > .memory-tree.conf
+  # The two waiver homes, empty, arm checks 13-15 as the two zero pins did (TOOL-dWitnessedBar-17 S4).
+  : > memory/project/id-orphan-waiver.txt; : > memory/project/corpus-path-unresolved.txt
   # The PRESENT-tense citation of the moved id. Check 14 grades present-tense files only
   # (TOOL-aRepatriatedFork-39), so the spec's citation below alone would leave the unstaged-archive
   # arm with no citation to orphan and it would pass by finding nothing.
@@ -2656,7 +2754,9 @@ HM=$TMP/homed
 mkdir -p "$HM/memory/builds/tHome/spec" "$HM/memory/builds/tHome/build/ledger" "$HM/memory/archive" \
          "$HM/memory/backlog" "$HM/memory/project"
 ( cd "$HM" && git init -q . && git config user.email t@t.test && git config user.name t && git config core.autocrlf false
-  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH deployer:DEPL"\nORPHAN_ID_PIN="0"\nDEAD_PATH_PIN="0"\n' > .memory-tree.conf
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH deployer:DEPL"\n' > .memory-tree.conf
+  # The two waiver homes, empty, arm checks 13-15 as the two zero pins did (TOOL-dWitnessedBar-17 S4).
+  : > memory/project/id-orphan-waiver.txt; : > memory/project/corpus-path-unresolved.txt
   printf '# r\n' > memory/README.md
   printf '# legacy\n' > memory/project/legacy-files.txt
   printf '# decisions\n\n> Rotated 2026-08-01 to [archive/DECISIONS.2026-08-01.md](archive/DECISIONS.2026-08-01.md).\n\n- ARCH-tHome-2 · a live decision\n' > memory/DECISIONS.md
@@ -2690,8 +2790,10 @@ R=$TMP/runanchor
 mkdir -p "$R/memory/builds/tOwner/spec" "$R/memory/builds/tRunBig" "$R/memory/builds/tRunOk" \
          "$R/memory/backlog" "$R/memory/project"
 ( cd "$R" && git init -q --template= .
-  # ORPHAN_ID_PIN is what ARMS the unit; 0 is legal because every id below is defined.
-  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nORPHAN_ID_PIN="0"\nDEAD_PATH_PIN="0"\n' > .memory-tree.conf
+  # The two waiver homes, empty, are what ARM the unit (TOOL-dWitnessedBar-17 S4); an empty orphan
+  # waiver is legal because every id below is defined.
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\n' > .memory-tree.conf
+  : > memory/project/id-orphan-waiver.txt; : > memory/project/corpus-path-unresolved.txt
   printf '# r\n' > memory/README.md
   printf '# ARCH backlog\n' > memory/backlog/ARCH.md
   printf '# stale-header-waiver.txt -- EMPTY is the expected state; the file must exist.\n' > memory/project/stale-header-waiver.txt
@@ -2747,12 +2849,66 @@ n=$((n+1))
 for p in MEMORY.md IN-FLIGHT.md README.md in-flight journal; do
   [ -e "$A/memory/project/$p" ] && { echo "FAIL adopt-memory-tree.sh still scaffolds memory/project/$p, which check 3 now rejects"; st=1; }
 done
-# ...and all FIVE registries, not two. Three of them are NAMED by gates and were created by nothing;
+# ...and all THREE registries, not two. They are NAMED by gates and were created by nothing;
 # "absent" and "present and empty" read identically to every consumer, which is what hid it.
 n=$((n+1))
-for r in legacy-files.txt curation-debt.txt id-orphan-waiver.txt corpus-path-unresolved.txt unarmed-branches.txt; do
+for r in legacy-files.txt curation-debt.txt unarmed-branches.txt; do
   [ -f "$A/memory/project/$r" ] || { echo "FAIL adopt-memory-tree.sh did not scaffold memory/project/$r"; st=1; }
 done
+# ...and NEITHER waiver home of checks 13-15, where "absent" and "present" are NOT the same answer:
+# each arms its checks by being present, and a fresh tree's own rendered documents cite kit paths it
+# does not hold, so a home written here reds check 15 on the adopter's first run
+# (TOOL-dWitnessedBar-17 S4, its section 8 F11). The clean-run arm below is the other half.
+n=$((n+1))
+for r in id-orphan-waiver.txt corpus-path-unresolved.txt; do
+  [ -e "$A/memory/project/$r" ] && { echo "FAIL adopt-memory-tree.sh --scaffold wrote memory/project/$r, which arms checks 13-15 on a fresh tree"; st=1; }
+done
+# ...and NO SCAFFOLDED HOME OWES A CONVERSION IT NEVER NEEDED (TOOL-dWitnessedBar-108 S5). Every
+# `*-to-ledger` [[upgrade]] of this kit's descriptor runs its `witness` argv over the scaffolded tree
+# and owes exit 0, and every [[ledger]] table whose home the scaffold wrote owes that home's first
+# line equal to `render_header` of the table, read through the kit's own `legacy_ledger` and never
+# through the adopter's `render_ledger_header`. Both populations are ENUMERATED from the descriptor,
+# so a later registration is covered with no edit here, and an empty one is a FAIL, never coverage.
+# WHAT IT DOES NOT CHECK: a home the scaffold leaves absent, which the witness answers as applied,
+# and the rows of a seeded home, which the seed-across arms grade.
+n=$((n+1))
+_swo=$("$_PY" -I -c '
+import pathlib, subprocess, sys, tomllib, types
+here, target, py = sys.argv[1:4]
+sys.path.insert(0, here)
+import legacy_ledger
+def write_line(text):
+    sys.stdout.buffer.write((text + "\n").encode("utf-8"))
+data = tomllib.loads(pathlib.Path(here, "kit.toml").read_text(encoding="utf-8"))
+ran = compared = failed = 0
+for up in data.get("upgrade", []):
+    if not str(up.get("id", "")).endswith("-to-ledger"):
+        continue
+    ran += 1
+    argv = [py if a == "python" else a.replace("{gov}", here + "/..").replace("{target}", target) for a in up["witness"]]
+    p = subprocess.run(argv, capture_output=True, stdin=subprocess.DEVNULL, timeout=300)
+    if p.returncode:
+        failed += 1
+        said = (p.stdout + p.stderr).decode("utf-8", "replace").strip().splitlines()
+        write_line("FAIL scaffold ledger · %s · its witness exited %d: %s" % (up["id"], p.returncode, said[-1] if said else "(silent)"))
+for table in data.get("ledger", []):
+    home = pathlib.Path(target, table["home"])
+    if not home.is_file():
+        continue
+    compared += 1
+    first = home.read_bytes().decode("utf-8", "replace").split("\n")[0].rstrip("\r")
+    want = legacy_ledger.render_header(types.SimpleNamespace(**table))
+    if first != want:
+        failed += 1
+        write_line("FAIL scaffold ledger · %s · its first line is %r, not the rendered header %r" % (table["home"], first[:100], want))
+if not ran:
+    failed += 1
+    write_line("FAIL scaffold ledger · (no upgrade) · the descriptor read no -to-ledger [[upgrade]] row: an empty population is not coverage")
+if not compared:
+    failed += 1
+    write_line("FAIL scaffold ledger · (no home) · no [[ledger]] home of the descriptor was scaffolded: an empty population is not coverage")
+sys.exit(1 if failed else 0)
+' "$HERE" "$A" "$_PY" 2>&1) || { printf '%s\n' "$_swo" | grep . || echo "FAIL scaffold ledger · the arm itself exited non-zero and printed nothing"; st=1; }
 n=$((n+1))
 # TOOL-dFramedEntrypoint, round-2 M1/B1 — the KIT COPY the scaffolder writes into, which nothing
 # asserted. The block above runs the adopter with the kit OUTSIDE the target tree, which is the flow
@@ -2786,6 +2942,133 @@ fi
 n=$((n+1))
 _src_valued=$(awk -F'\t' '/^## /{ if ($2 ~ /^[0-9]+$/) c++ } END{ print c+0 }' "$HERE/build-readme-slot-limits.txt" 2>/dev/null || echo 0)
 [ "$_src_valued" -gt 0 ] || { echo "FAIL adopt --scaffold blanked the SOURCE kit's ceilings; the only write in that script may land under \$ROOT and this one did not"; st=1; }
+
+# ---- TOOL-dWitnessedBar-46 AC2 AC3 AC4, TOOL-dWitnessedBar-53 AC1 AC2 AND TOOL-dWitnessedBar-62 AC3 AC4 — ONE
+# ---- SCAFFOLD SERVES BOTH (62 S36). A tree is made from the EXAMPLE conf, the kit staged as `govkit apply`
+# ---- leaves it and the planted conf left UNTRACKED, as the adopter's seed-and-stop leaves it; nothing is
+# ---- committed before the scaffold. The example assigns no pin since TOOL-dWitnessedBar-17 S3, so the
+# ---- copied conf gains one planted `FOO_PIN="3"` (that unit's section 8 F7). The kit sits where the
+# ---- registration's seed argv names it, read from the descriptor rather than spelled here. Beside it the
+# ---- fixture tracks one registration no adopter seeds, `seed-across-fixture`, homed under memory/project/,
+# ---- whose seed lists the root confs tracked AND untracked (62 S6), so a seed reading tracked files only
+# ---- re-seeds it unequal after the commit (62 S7).
+# ---- BEFORE THE COMMIT: the scaffold arms conf-scalar-pins and `keys-not-scalar` holds FOO_PIN; a `seed
+# ---- --all` listing run then arms what the scaffold did not. P is every population an `armed
+# ---- <population> <n>` line of the scaffold or of the listing run names (62 S5), so a registration
+# ---- either seeds joins P with no edit here; `present` lines stay out, because a read-back registration
+# ---- cannot rebuild a removed home (53 §8 F4, 62 §8 F4). Each home of P is saved; the tree is committed.
+# ---- AFTER IT: `keys-not-scalar` holds FOO_PIN, asserted once for both units, and check 3 is quiet on the
+# ---- seeded home (46 AC2); the home removed reads unarmed naming the seed (46 AC3); `--seed-pins`
+# ---- re-seeds it and a second run leaves it byte-identical (46 AC4). Then every home of P is cleared,
+# ---- re-seeded by `seed --population` and compared on its key and count columns (53 AC1), each saved row
+# ---- carrying the null SHA of TOOL-dWitnessedBar-61 and each re-seeded row the commit's HEAD (62 S4), the
+# ---- fixture registration among them (62 AC4). An empty P fails. WHAT IT DOES NOT CHECK: a home the
+# ---- scaffold writes by a shell block, which no `armed` line names (53 §8 F4).
+n=$((n+1))
+W=$TMP/seed-across
+_sk=$(sed -n 's/^seed = \["python", "\([^"]*\)\/ratchet\.py", "keys-not-scalar".*/\1/p' "$HERE/kit.toml")
+mkdir -p "$W/$_sk" "$W/fx" "$TMP/seed-across.keep"
+cp -r "$HERE/." "$W/$_sk/" 2>/dev/null; rm -rf "${W:?}/${_sk:?}/__pycache__"
+printf '[[ledger]]\npopulation = "seed-across-fixture"\nleg = "the seed-across fixture"\nseed = ["python", "fx/seed.py"]\nkey = "site"\nfields = ["path"]\ndrain = "hunk"\ndirection = "shrink-only"\nhome = "memory/project/seed-across-fixture.txt"\n' > "$W/fx/kit.toml"
+printf '%s\n' 'import subprocess' \
+  'out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", ":(glob)*.conf"],' \
+  '                     capture_output=True, text=True).stdout' \
+  'for p in out.split():' '    print(p + "\t1")' > "$W/fx/seed.py"
+_wo=$(cd "$W" && git init -q --template= . && git config core.autocrlf false && git add -- "$_sk" fx &&
+  cp "$_sk/.memory-tree.conf.example" .memory-tree.conf && printf 'FOO_PIN="3"\n' >> .memory-tree.conf &&
+  bash "$_sk/adopt-memory-tree.sh" --scaffold 2>&1) || { echo "FAIL AC1 the uncommitted example-made tree did not scaffold: $_wo"; st=1; }
+_wa=$(printf '%s\n' "$_wo" | tr -d '\r' | sed -n 's/^armed \([^ ]*\) [0-9][0-9]*$/\1/p')
+_wu=$(cd "$W" && git status --porcelain -- .memory-tree.conf)
+{ printf '%s\n' "$_wa" | grep -qx 'conf-scalar-pins' && [ "$_wu" = '?? .memory-tree.conf' ] \
+  && ! (cd "$W" && git rev-parse -q --verify HEAD >/dev/null); } \
+  || { echo "FAIL AC1 the scaffold over an uncommitted tree with an untracked conf armed {$(printf '%s' "$_wa" | tr '\n' ' ')}, not conf-scalar-pins (conf: $_wu): $_wo"; st=1; }
+run_across_leg() { ( cd "$W" && "$_PY" "$_sk/ratchet.py" keys-not-scalar 2>&1 ); }
+n=$((n+1))
+_ko=$(run_across_leg); _krc=$?
+{ [ "$_krc" = 0 ] && printf '%s\n' "$_ko" | grep -q 'held · \.memory-tree\.conf	FOO_PIN	'; } \
+  || { echo "FAIL AC2 keys-not-scalar before the first commit exited $_krc or did not hold FOO_PIN: $_ko"; st=1; }
+n=$((n+1))
+_wl=$(cd "$W" && "$_PY" "$_sk/legacy_ledger.py" seed --all 2>&1 | tr -d '\r')
+_wp=$(printf '%s\n%s\n' "$_wa" "$(printf '%s\n' "$_wl" | sed -n 's/^armed \([^ ]*\) [0-9][0-9]*$/\1/p')" | sed '/^$/d' | sort -u)
+{ printf '%s\n' "$_wl" | grep -qx 'armed seed-across-fixture [0-9]*' && printf '%s\n' "$_wl" | grep -qx 'present conf-scalar-pins' \
+  && printf '%s\n' "$_wp" | grep -qx 'seed-across-fixture' && printf '%s\n' "$_wp" | grep -qx 'conf-scalar-pins'; } \
+  || { echo "FAIL 62 AC3 the listing run before the commit did not arm seed-across-fixture beside the scaffold's conf-scalar-pins, or P left one out {$(printf '%s' "$_wp" | tr '\n' ' ')}: $_wl"; st=1; }
+# One reader for save, clear and compare: the kit copy's own factory, through the registrations the
+# target tracks, so a home is the one its descriptor declares and a row is what `read_rows` reads. The
+# compare also prints, per population, whether every saved row carries the null SHA and every re-seeded
+# row HEAD (62 S4), the SHA column being the one the key and count compare drops.
+_wpy='import pathlib, shutil, sys
+sys.path.insert(0, sys.argv[2]); import legacy_ledger as L
+mode, keep = sys.argv[1], pathlib.Path(sys.argv[3])
+regs = {r.population: r for r in L.read_registrations(".")}
+head = L.read_head_sha(".")[0]  # the factory drops an inherited GIT_DIR, as the seed it compares does
+bad = 0
+for p in sys.argv[4:]:
+    reg = regs[p]
+    if mode == "save":
+        shutil.copyfile(reg.home, keep / p)
+    elif mode == "clear":
+        pathlib.Path(reg.home).unlink()
+    else:
+        at = tuple(i for i, f in enumerate(reg.fields) if f in reg.verbatim)
+        new_rows = L.read_ledger(".", reg)[0]
+        old_rows = L.read_rows(keep / p, len(reg.fields), verbatim=at)[0]
+        new = {k: v[0] for k, v in new_rows.items()}
+        old = {k: v[0] for k, v in old_rows.items()}
+        print("compared %s %d rows" % (p, len(old)))
+        if new != old:
+            print("unequal %s: saved %r, re-seeded %r" % (p, sorted(old.items()), sorted(new.items())))
+            bad = 1
+        shas = all(v[1][0] == "0" * 40 for v in old_rows.values()) and all(v[1][0] == head for v in new_rows.values())
+        print("shas %s %s" % (p, "null-then-head" if shas else "wrong"))
+sys.exit(bad)'
+# shellcheck disable=SC2086  # P is one population name per word, the factory's own token
+( cd "$W" && "$_PY" -c "$_wpy" save "$_sk" "$TMP/seed-across.keep" $_wp ) \
+  || { echo "FAIL AC1 could not save the seeded homes of {$_wp}"; st=1; }
+( cd "$W" && git add -A && git commit -q -m scaffolded --no-verify ) || { echo "FAIL AC1 the scaffolded tree did not commit"; st=1; }
+n=$((n+1))
+_npins=$(grep -cE '^[A-Z_]+_PIN=' "$W/.memory-tree.conf")
+_ko=$(run_across_leg); _krc=$?
+_held=$(printf '%s\n' "$_ko" | grep -c ' · held · \.memory-tree\.conf	[A-Z_]*_PIN	' || true)
+{ [ "$_krc" = 0 ] && [ "$_held" = "$_npins" ] && [ "$_npins" = 1 ] \
+  && printf '%s\n' "$_ko" | grep -q 'held · \.memory-tree\.conf	FOO_PIN	'; } \
+  || { echo "FAIL AC2 keys-not-scalar after the first commit exited $_krc holding $_held of $_npins pins, not FOO_PIN alone: $_ko"; st=1; }
+_h3=$(cd "$W" && bash "$SCRIPT" 2>&1)
+{ [ -f "$W/memory/project/conf-scalar-pins.txt" ] && ! printf '%s\n' "$_h3" | grep -q 'memory/project/conf-scalar-pins\.txt'; } \
+  || { echo "FAIL AC2 the seeded conf-scalar-pins.txt is absent or check 3 names it"; st=1; }
+n=$((n+1))
+rm -f "$W/memory/project/conf-scalar-pins.txt"
+_ko=$(run_across_leg); _krc=$?
+{ [ "$_krc" = 1 ] && printf '%s\n' "$_ko" | grep -q 'unarmed conf-scalar-pins' \
+  && printf '%s\n' "$_ko" | grep -q 'legacy_ledger\.py seed --population conf-scalar-pins'; } \
+  || { echo "FAIL AC3 keys-not-scalar over an absent conf-scalar-pins exited $_krc, not 1 naming the seed: $_ko"; st=1; }
+n=$((n+1))
+( cd "$W" && bash "$_sk/adopt-memory-tree.sh" --seed-pins >/dev/null 2>&1 )
+cp "$W/memory/project/conf-scalar-pins.txt" "$TMP/scalar-pins.keep" 2>/dev/null
+_ko=$(run_across_leg); _krc=$?
+{ grep -q '^\.memory-tree\.conf	FOO_PIN	' "$W/memory/project/conf-scalar-pins.txt" 2>/dev/null && [ "$_krc" = 0 ]; } \
+  || { echo "FAIL AC4 --seed-pins did not reseed the home, or keys-not-scalar then exited $_krc: $_ko"; st=1; }
+( cd "$W" && bash "$_sk/adopt-memory-tree.sh" --seed-pins >/dev/null 2>&1 )
+cmp -s "$W/memory/project/conf-scalar-pins.txt" "$TMP/scalar-pins.keep" \
+  || { echo "FAIL AC4 a second --seed-pins rewrote an armed conf-scalar-pins home"; st=1; }
+n=$((n+1))
+# shellcheck disable=SC2086
+( cd "$W" && "$_PY" -c "$_wpy" clear "$_sk" "$TMP/seed-across.keep" $_wp ) \
+  || { echo "FAIL AC1 could not remove the seeded homes of {$_wp}"; st=1; }
+for _p in $_wp; do
+  ( cd "$W" && "$_PY" "$_sk/legacy_ledger.py" seed --population "$_p" >/dev/null 2>&1 ) \
+    || { echo "FAIL AC1 seed --population $_p after the first commit failed"; st=1; }
+done
+# shellcheck disable=SC2086
+_wc=$(cd "$W" && "$_PY" -c "$_wpy" compare "$_sk" "$TMP/seed-across.keep" $_wp 2>&1); _wrc=$?
+_wc=$(printf '%s\n' "$_wc" | tr -d '\r')
+printf '%s\n' "$_wc" | grep '^compared ' | sed 's/^/      seed-across: /'
+{ [ "$_wrc" = 0 ] && [ -n "$_wp" ]; } \
+  || { echo "FAIL AC1 a population the uncommitted scaffold or the listing run armed re-seeds unequal after the first commit: $_wc"; st=1; }
+n=$((n+1))
+{ printf '%s\n' "$_wc" | grep -q '^compared seed-across-fixture ' && ! printf '%s\n' "$_wc" | grep -q '^shas .* wrong$' \
+  && [ "$(printf '%s\n' "$_wc" | grep -c '^shas .* null-then-head$')" = "$(printf '%s\n' "$_wp" | grep -c .)" ]; } \
+  || { echo "FAIL 62 AC3 AC4 the fixture registration was not compared, or a saved row lacks the null SHA or a re-seeded row HEAD: $_wc"; st=1; }
 
 # ---- TOOL-aRoutedQuill-5 AC5 + AC6 — the two routed keys the adopter APPENDS, derived from the tree
 # ---- it runs in. The fixture tracks two product directories, a dot-directory and the memory root,
@@ -2828,13 +3111,13 @@ outa=$(cd "$A" && bash "$SCRIPT" 2>/dev/null); rca=$?
 K=$TMP/c21
 mkdir -p "$K"
 ( cd "$K" && git init -q --template= .
-  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nRECORD_UNBOUND_PIN="1"\n' > .memory-tree.conf
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\n' > .memory-tree.conf
   mkdir -p memory/backlog memory/project memory/builds/tOne/spec memory/builds/tOne/reviews \
            memory/builds/tOne/build memory/builds/tTwo/spec memory/builds/tTwo/reviews
   printf '# r\n' > memory/README.md
   printf '# ARCH backlog\n' > memory/backlog/ARCH.md
   printf '# stale-header-waiver.txt -- EMPTY is the expected state; the file must exist.\n' > memory/project/stale-header-waiver.txt
-  for r in legacy-files.txt curation-debt.txt id-orphan-waiver.txt corpus-path-unresolved.txt unarmed-branches.txt method-carriers.txt; do : > "memory/project/$r"; done
+  for r in legacy-files.txt curation-debt.txt unarmed-branches.txt method-carriers.txt; do : > "memory/project/$r"; done
   rk() { printf -- '---\nslug: %s\nnode: a\nopened: 2026-08-01\nstreams: architecture\nroster: ARCH\nids: ARCH-%s-1\n---\n\n# %s\n' "$1" "$1" "$1"; }
   rk tOne > memory/builds/tOne/README.md
   rk tTwo > memory/builds/tTwo/README.md
@@ -2846,9 +3129,12 @@ mkdir -p "$K"
   printf '# r\n\n**Serves:** spec-audit ARCH-tGhost-9\n' > memory/builds/tOne/reviews/2026-08-01-review-ARCH-tOne-1-b.md
   # branch 5 — the filename claims a real id the header does not list
   printf '# r\n\n**Serves:** spec-audit ARCH-tOne-1\n' > memory/builds/tOne/reviews/2026-08-01-review-ARCH-tTwo-1-c.md
-  # branch 4 — two unbound records against a pin of 1
+  # branch 4 — two unbound records, one keyed in the `unbound-records` population and one planted with
+  # no row (TOOL-dWitnessedBar-17 S1, AC3): the planted record is named by its path, never counted.
   printf '# r\n\n**Serves:** none — nothing to serve\n' > memory/builds/tOne/build/2026-08-01-build-ARCH-tOne-1-d.md
   printf '# r\n\n**Serves:** none — nothing to serve either\n' > memory/builds/tOne/build/2026-08-01-build-ARCH-tOne-1-e.md
+  printf '# ledger · unbound-records · key record path · direction shrink-only · drain key\nmemory/builds/tOne/build/2026-08-01-build-ARCH-tOne-1-d.md\t1\tabcdef12\tseeded\n' \
+    > memory/project/unbound-records.txt
   # the GREEN control — a CROSS-BUILD record, housed under tTwo, named for the id it SERVES
   printf '# r\n\n**Serves:** diff-review ARCH-tOne-1\n' > memory/builds/tTwo/reviews/2026-08-01-review-ARCH-tOne-1-f.md
   git add -A && "$_PY" "$HERE/gen_build_index.py" --write >/dev/null 2>&1; git add -A
@@ -2856,16 +3142,22 @@ mkdir -p "$K"
 out=$(cd "$K" && bash "$SCRIPT" 2>/dev/null)
 chit 21 'records under build/, prompts/ or reviews/ whose head carries no conformant Serves line'
 chit 21 'Serves or Commissions lines naming an id that no spec in this tree defines'
-chit 21 'records carrying the unbound Serves form outnumber their pin — bind them, or move the pin in the same commit recording the old and new values beside it'
+chit 21 'records carrying the unbound Serves form with no row in memory/project/unbound-records.txt — bind them, or widen the population through a widen record'
+chit 21 'memory/builds/tOne/build/2026-08-01-build-ARCH-tOne-1-e.md'
+cnot 21 'that no graded unbound record matches'
 chit 21 'record filenames whose family, slug and ordinal name an id their own Serves line does not list'
 cblock "$out" 21 | grep -qF '2026-08-01-review-ARCH-tOne-1-f.md' \
   && { echo "FAIL check 21 flagged a CROSS-BUILD record correctly named for the id it serves"; st=1; }
 # the parse-refusal branch is SILENT while the real generator answers — its green control.
 cnot 21 'the bindings parse did not complete'
-# branch 3 — the pin UNDECLARED is a refusal, not a disabled check.
-( cd "$K" && printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\n' > .memory-tree.conf )
+# branch 3 — a row no graded unbound record matches is STALE: the record was bound, and a scalar pin
+# would have netted it against a new unbound one. Both records keyed, plus a ghost's row.
+( cd "$K" && printf '# ledger · unbound-records · key record path · direction shrink-only · drain key\nmemory/builds/tOne/build/2026-08-01-build-ARCH-tOne-1-d.md\t1\tabcdef12\tseeded\nmemory/builds/tOne/build/2026-08-01-build-ARCH-tOne-1-e.md\t1\tabcdef12\tseeded\nmemory/builds/tOne/build/2026-08-01-build-ARCH-tOne-1-g.md\t1\tabcdef12\tseeded\n' \
+    > memory/project/unbound-records.txt )
 out=$(cd "$K" && bash "$SCRIPT" 2>/dev/null)
-chit 21 'RECORD_UNBOUND_PIN is undeclared, so the count of records that serve no spec is unbounded — declare it in .memory-tree.conf, measured against this corpus'
+chit 21 'rows of memory/project/unbound-records.txt that no graded unbound record matches — stale rows; the population is shrink-only, so delete each to lock the binding in'
+chit 21 'memory/builds/tOne/build/2026-08-01-build-ARCH-tOne-1-g.md'
+cnot 21 'with no row in memory/project/unbound-records.txt'
 # branch 0 — the PARSE itself did not answer (TOOL-dMuffledSentinel-1). Reproduced as an adopter
 # meets it: a COPY of the kit whose sibling generator lacks the mode, run over the fixture above,
 # which still holds the no-Serves record branch 1 names. Two stubs, because the two ways a delegate
@@ -2881,6 +3173,36 @@ for _stub in 'import sys; print("usage: gen_build_index.py [--check|--write]", f
   chit 21 'the bindings parse did not complete, so no record was graded and every branch below would read as a clean corpus — gen_build_index.py --print-bindings exited'
   cnot 21 '2026-08-01-review-ARCH-tOne-1-a.md'
 done
+
+# ---- CHECK 20 — the duplicates a row document carries, against the `row-duplicates` population
+# ---- (TOOL-dWitnessedBar-17 S1, AC2). The control is green with its one duplicate keyed; a planted new
+# ---- duplicate is named by its key, and with the keyed duplicate repaired its row is named stale. A
+# ---- scalar pin of 1 reads the second run green, a new duplicate and a repaired one netting to zero.
+D20=$TMP/c20
+mkdir -p "$D20"
+( cd "$D20" && git init -q --template= .
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\n' > .memory-tree.conf
+  mkdir -p memory/backlog memory/project
+  printf '# r\n' > memory/README.md
+  printf '# ARCH backlog\n' > memory/backlog/ARCH.md
+  printf '# d\n\n- ARCH-tOne-1 · one\n- ARCH-tOne-1 · the same id again\n- ARCH-tOne-2 · two\n' > memory/DECISIONS.md
+  printf '# ledger · row-duplicates · key record shard,row-key · direction shrink-only · drain key\nmemory/DECISIONS.md\tARCH-tOne-1\t2\tabcdef12\tseeded\n' \
+    > memory/project/row-duplicates.txt
+  printf '# stale-header-waiver.txt -- EMPTY is the expected state; the file must exist.\n' > memory/project/stale-header-waiver.txt
+  for r in legacy-files.txt curation-debt.txt unarmed-branches.txt method-carriers.txt; do : > "memory/project/$r"; done
+  git add -A && "$_PY" "$HERE/gen_build_index.py" --write >/dev/null 2>&1; git add -A
+  git commit -q -m c20 --no-verify )
+out=$(cd "$D20" && bash "$SCRIPT" --only 20 2>&1; echo "exit=$?")
+hitl 'exit=0'
+( cd "$D20" && printf -- '- ARCH-tOne-2 · two, planted twice\n' >> memory/DECISIONS.md )
+out=$(cd "$D20" && bash "$SCRIPT" --only 20 2>&1; echo "exit=$?")
+hitl 'exit=1'
+chit 20 'with no row in memory/project/row-duplicates.txt'
+chit 20 'memory/DECISIONS.md: ARCH-tOne-2 at lines'
+( cd "$D20" && printf '# d\n\n- ARCH-tOne-1 · one\n- ARCH-tOne-2 · two\n- ARCH-tOne-2 · two, planted twice\n' > memory/DECISIONS.md )
+out=$(cd "$D20" && bash "$SCRIPT" --only 20 2>&1; echo "exit=$?")
+hitl 'exit=1'
+chit 20 'memory/project/row-duplicates.txt holds the row memory/DECISIONS.md ARCH-tOne-1, which no duplicate matches'
 
 # ---- CHECK 6 — the per-class caps are DECLARATIONS (TOOL-aLoosenedCeiling-2).
 # ---- Every arm runs BOTH DIRECTIONS OVER ONE FIXTURE: the same file is silent at a loose cap and
@@ -2903,7 +3225,7 @@ c6run() {  # $1 = extra conf lines (%b, so \n works); leaves $out set and assert
 ( cd "$C6" && git init -q --template= .
   mkdir -p memory/backlog memory/project memory/guides memory/builds/tBig memory/builds/tLong memory/builds/tWide
   printf '# r\n' > memory/README.md
-  for r in legacy-files.txt curation-debt.txt id-orphan-waiver.txt corpus-path-unresolved.txt unarmed-branches.txt method-carriers.txt; do : > "memory/project/$r"; done
+  for r in legacy-files.txt curation-debt.txt unarmed-branches.txt method-carriers.txt; do : > "memory/project/$r"; done
   # ONE seq, reused. Building each line with its own command substitution cost this suite minutes.
   # 250 chars keeps every row under check 7's 300-char budget, so only check 6 speaks.
   R=$(printf 'y%.0s' $(seq 1 246))
@@ -3254,7 +3576,7 @@ s10conf() {
 ( cd "$S10" && git init -q --template= .
   mkdir -p memory/builds/tTen/spec memory/backlog memory/project
   printf '# r\n' > memory/README.md
-  for r in legacy-files.txt curation-debt.txt id-orphan-waiver.txt corpus-path-unresolved.txt unarmed-branches.txt method-carriers.txt; do : > "memory/project/$r"; done
+  for r in legacy-files.txt curation-debt.txt unarmed-branches.txt method-carriers.txt; do : > "memory/project/$r"; done
   printf -- '---\nslug: tTen\nnode: a\nopened: 2026-08-01\nstreams: architecture\nroster: ARCH\nids: ARCH-tTen-1\n---\n\n# tTen\n' > memory/builds/tTen/README.md
   { printf '# ARCH-tTen-1 — fixture\n\n**Status:** SPECCED · rev-1 · 2026-08-01 · node a · Tier-2 · base 0123abcd\n\n'
     for h in '1. Goal' '2. Scope (IN)' '3. Non-goals (OUT)' '4. Design' '5. Production-readiness checklist' \
@@ -3300,11 +3622,563 @@ cnot 12 'memory/builds/tTen/spec/2026-08-01-spec-tTen-1.md'
 out=$("$_PY" "$HERE/build_records.py" --fixture --plant typed-kinds 2>&1)
 hit 'build-records: PASS typed-kinds'
 
+# --- TOOL-dWitnessedBar-7 (AC1 AC2 AC3 AC4 AC6) — `test.seen-red`: each plant of `seen_red.py --fixture` is a
+# --- scratch repository the join runs over, its exit the join's. Red on a reader that does not parse the
+# --- seen-red line, an owed set missing an added manifest row or a `New arm:` line, an empty owed set
+# --- printed as nothing, and a malformed line skipped rather than refused. TOOL-dWitnessedBar-51 (AC2): a
+# --- `New arm:` first field carrying a flag resolves to the leg whose argv holds the path and the flag, and
+# --- a line quoted outside the Gates section owes nothing.
+for _sr in 'seen:0:seen-red: fix added leg · ' 'unseen-gate:1:seen-red: fix added leg · NO RECORD' \
+           'unseen-arm:1:seen-red: fix base leg · NO RECORD' \
+           'unseen-arm-with-args:1:seen-red: fix args leg · NO RECORD' \
+           'arm-outside-gates:0:seen-red: dFix adds or changes no gate · nothing joined' \
+           'bad-line:2:2026-01-01-build-TOOL-dFix-1-1-acceptance-ledger.md:7: a seen-red line outside its grammar' \
+           'empty:0:seen-red: dFix adds or changes no gate · nothing joined'; do
+  _srp=${_sr%%:*}; _srw=${_sr#*:}; _srn=${_srw#*:}; _srw=${_srw%%:*}
+  out=$("$_PY" "$HERE/seen_red.py" --fixture --plant "$_srp" 2>&1); _src=$?
+  n=$((n+1)); [ "$_src" = "$_srw" ] || { echo "FAIL seen_red.py --fixture --plant $_srp exited $_src, expected $_srw:"; printf '%s\n' "$out" | sed 's/^/      /'; st=1; }
+  hit "$_srn"
+  [ "$_srp" != seen ] || hit ' · memory/builds/dFix/build/2026-01-01-build-TOOL-dFix-1-1-acceptance-ledger.md'   # AC1: its record named
+done
+
+# --- TOOL-dDeclaredLoop-22 S1 (AC1) — the recommendation door: a score record and the reason answering it,
+# --- each read back with every field, five refusals naming their field and writing nothing, and both
+# --- bound. Red on a factory that writes a score outside its set or a reason answering no record.
+out=$("$_PY" "$HERE/build_records.py" --fixture --plant recommendation 2>&1)
+hit 'build-records: PASS recommendation'
+
 # --- PLAY-dOrderedCharter-55 S8 (AC8) — a pending kind: a copy of the record factory with one kind's
 # --- entry declared pending imports, `read` exits 2 naming the unit, and `write_record` refuses it
 # --- naming the unit with no file written. Red on a write_record that writes a pending kind.
 out=$("$_PY" "$HERE/build_records.py" --fixture --plant pending-kind 2>&1)
 hit 'build-records: PASS pending-kind'
+
+# --- TOOL-dTotalRecall-2 (AC1 to AC10) — the record door, `gov_record.py new <kind>`, each call in a clone of a
+# --- seed repository holding this kit's registry, over a bare remote, AC7's twin clones among them. Red on
+# --- a door writing a kind with no row or another door (AC1, AC9), a value reaching disk past the kind's check
+# --- (AC2), a replay writing twice or a changed value overwriting (AC3, AC4), a mint that misses the build's
+# --- lease or claim (AC5), a counter mint not keyed by the content key (AC6), a scaffold copied or its claim
+# --- skipped (AC7), a template its own check refuses (AC8) and a name the door invented or a typed kind's
+# --- (AC10). The lease and the counter arms need the unattended kit beside this one and skip ALOUD without it.
+GRD="$TMP/grd"; GRS="$GRD/seed"
+run_record_door() { (cd "$GRD/$1" && CLAUDE_CODE_SESSION_ID="${GR_SESSION-s-mine}" "$_PY" "$HERE/gov_record.py" new "${@:2}" 2>&1); }
+run_record_deviation() { run_record_door "$1" deviation --build "$2" --unit "TOOL-$2-2" --title t --field "Departs from=TOOL-$2-2@rev-1" \
+  --field 'Hand-off=spec-to-code' --field 'Before=b' --field 'After=a' --field 'Cause=builder discovery' \
+  --field "Reason=$3" --field 'Evidence=e' --field "Risk=${4:-additive}" --field 'Approver=p' --field 'Follow-through=gap x' \
+  --field "Caused-by=TOOL-$2-2"; }
+mkdir -p "$GRS/$KIT_REL" "$GRS/memory/builds/dTotalRecall/spec" "$GRS/memory/builds/xLeased" "$GRS/memory/builds/xNew"
+{ cat "$HERE/record-kinds.toml"
+  printf '\n[[record-kind]]\nname = "planted"\nwriter = "runlog"\n'
+  printf '\n[[record-kind]]\nname = "planted-ask"\nhome = "memory/builds/*/asks/*.md"\nid-rule = "<FAMILY>-<slug>-<seq>.md"\n'
+  printf 'schema = { form = "fields", fields = ["Serves", "Text"] }\nwriter = "gov_record.py new planted-ask"\n'; } > "$GRS/$KIT_REL/record-kinds.toml"
+printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n' > "$GRS/.memory-tree.conf"
+printf 'RUN_CLAIMS="on"\n' > "$GRS/.unattended.conf"
+cp "$HERE/SPEC-TEMPLATE.template.md" "$GRS/memory/TEMPLATE-SPEC.md"
+for _gb in dTotalRecall xLeased xNew; do printf -- '---\nslug: %s\n---\n\n# %s\n' "$_gb" "$_gb" > "$GRS/memory/builds/$_gb/README.md"; done
+printf '# TOOL-dTotalRecall-2 — the record door\n\n**Status:** INPROGRESS · rev-1 · 2026-09-01 · node d · Tier-2 · base 0123abcd\n' \
+  > "$GRS/memory/builds/dTotalRecall/spec/2026-09-01-spec-TOOL-dTotalRecall-2.md"
+mkdir -p "$GRS/memory/builds/xLeased/spec"   # TOOL-dTotalRecall-19: a deviation's Caused-by names a unit the corpus defines
+printf '# TOOL-xLeased-2 — the leased unit\n\n**Status:** INPROGRESS · rev-1 · 2026-09-01 · node d · Tier-2 · base 0123abcd\n' \
+  > "$GRS/memory/builds/xLeased/spec/2026-09-01-spec-TOOL-xLeased-2.md"
+git -C "$GRS" init -q --template= . && git -C "$GRS" add -A && git -C "$GRS" commit -qm seed
+git init -q --bare --template= "$GRD/r.git" && git -C "$GRS" push -q "$GRD/r.git" HEAD:refs/heads/main
+git -C "$GRD/r.git" symbolic-ref HEAD refs/heads/main
+git clone -q "$GRD/r.git" "$GRD/a" && git clone -q "$GRD/r.git" "$GRD/b"
+git clone -q "$GRD/r.git" "$GRD/nr" && git -C "$GRD/nr" remote remove origin
+
+out=$(run_record_door a nosuch); hit 'refused nosuch: no [[record-kind]] row of record-kinds.toml names nosuch'   # AC1
+out=$(run_record_door a planted --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t); hit 'refused planted: its door is runlog'
+out=$(run_record_deviation a dTotalRecall r1 bogus; git -C "$GRD/a" status --porcelain)   # AC2: the kind's check names Risk, nothing on disk
+hit 'refused deviation: Risk bogus is outside'; miss 'deviation-1.md'
+out=$(run_record_deviation a dTotalRecall r1); hit 'minted under the session rule: no claim or lease for dTotalRecall'   # AC3, AC5's neither
+hit 'wrote memory/builds/dTotalRecall/build/'; _grk=$(printf '%s\n' "$out" | sed -n 's/^wrote .* key //p')
+out=$(run_record_deviation a dTotalRecall r1; echo "files $(git -C "$GRD/a" status --porcelain | wc -l | tr -d ' ')")
+printf -v _grd_day '%(%Y-%m-%d)T' -1
+hit "exists memory/builds/dTotalRecall/build/$_grd_day-build-TOOL-dTotalRecall-2-deviation-1.md key ${_grk:-NONE}"
+hit 'files 1'
+out=$(run_record_deviation a dTotalRecall r2); hit "TOOL-dTotalRecall-2-deviation-2.md key"   # AC4: a changed field writes the next <n>
+out=$(run_record_door a spec TOOL-dTotalRecall-2 --tier 2); hit 'refused spec: --new-spec: memory/builds/dTotalRecall/spec/2026-09-01-spec-TOOL-dTotalRecall-2.md already carries'
+out=$("$_PY" "$HERE/build_records.py" read "$GRD/a/memory/builds/dTotalRecall/build/$_grd_day-build-TOOL-dTotalRecall-2-deviation-1.md" >/dev/null 2>&1; echo "rc=$?"
+      grep -m1 '^\*\*Serves:\*\*' "$GRD/a/memory/builds/dTotalRecall/build/"*-deviation-1.md)   # AC8
+hit 'rc=0'; hit '**Serves:** deviation TOOL-dTotalRecall-2'
+out=$("$_PY" -c 'import sys, tomllib
+rows = tomllib.load(open(sys.argv[1], "rb"))["record-kind"]
+print("hand fields:", [r["name"] for r in rows if r["schema"]["form"] == "fields" and r["writer"] == "hand"])
+print("doors:", " ".join(r["name"] + "=" + r["writer"] for r in rows if r["name"] in ("research", "log", "deviation")))' "$HERE/record-kinds.toml")
+hit 'hand fields: []'; hit 'log=gov_record.py new log'; hit 'research=gov_record.py new research'; hit 'deviation=gov_record.py new deviation'   # AC9
+out=$(run_record_door a exception --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t); hit 'refused exception: its door is build_records.py new exception'
+out=$(run_record_door a research --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --name 2026-11-22-build-TOOL-dTotalRecall-2-probe --caused-by TOOL-dTotalRecall-2)   # AC10
+hit 'wrote memory/builds/dTotalRecall/build/2026-11-22-build-TOOL-dTotalRecall-2-probe.md key'
+out=$(grep -m1 '^\*\*Serves:\*\*' "$GRD/a/memory/builds/dTotalRecall/build/2026-11-22-build-TOOL-dTotalRecall-2-probe.md"); hit '**Serves:** research TOOL-dTotalRecall-2'
+out=$(run_record_door a research --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --caused-by TOOL-dTotalRecall-2); hit 'refused research: --name <stem> is required'
+out=$(run_record_door a research --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --caused-by TOOL-dTotalRecall-2 --name 2026-11-22-build-TOOL-dTotalRecall-2-deviation-9)
+hit 'is a deviation record'"'"'s name, graded by that kind alone'
+run_record_door a spec TOOL-xNew-1 --tier 2 >/dev/null; (cd "$GRD/b" && "$_PY" "$HERE/gen_build_index.py" --new-spec TOOL-xNew-1 --tier 2 >/dev/null 2>&1)   # AC7, the twins
+out=$(cmp "$GRD/a/memory/builds/xNew/spec/"*-spec-TOOL-xNew-1.md "$GRD/b/memory/builds/xNew/spec/"*-spec-TOOL-xNew-1.md 2>&1 && echo twins-equal); hit 'twins-equal'
+out=$("$_PY" - "$HERE" "$GRD/rd" 2>&1 <<'PY'
+import os, subprocess, sys
+kit, base = sys.argv[1], sys.argv[2]
+sys.path.insert(0, kit)
+import backlog, gen_build_index as g
+seed, remote, home = os.path.join(base, "seed"), os.path.join(base, "r.git"), "memory/builds/aFoo/README.md"
+os.makedirs(seed)
+asks = [backlog.render_ask_row(f"EXMP-aFoo-{n}", "2026-09-01", f"the mandated ask {n}", clauses=(
+    ("seen", "`memory/builds/aFoo/README.md`@abc1234"), ("accept", "the row says what done looks like"))) for n in (3, 4)]
+g._build_backlog_fixture(seed, {
+    home: ("---\nslug: aFoo\nnode: a\nopened: 2026-09-01\nstreams: tool\nroster: EXMP\nids: EXMP-aFoo-1\n---\n\n# aFoo\n\n"
+           + g.PLAN_OPEN + "\n" + g.PLAN_CLOSE + "\n\n" + g.MARK_OPEN + "\n" + g.MARK_CLOSE + "\n"),
+    "memory/builds/aFoo/spec/2026-09-01-spec-aFoo-90.md": g._render_backlog_spec("EXMP-aFoo-90"),
+    "memory/builds/aFoo/BACKLOG.md": g._render_backlog_file("aFoo", asks),
+    "memory/" + g.CONTRACT_REGISTRY: g._render_contract_fixture([(home, "exempt")], "# the fixture registry\n"),
+    g.kit_rel() + "/record-kinds.toml": '[[record-kind]]\nname = "build-readme"\nwriter = "gov_record.py new build-readme"\n',
+    ".unattended.conf": 'RUN_CLAIMS="off"\n'})
+run = lambda cwd, *a: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)
+run(seed, "commit", "-q", "-m", "home", "--no-verify"); run(base, "init", "-q", "--bare", remote)
+run(seed, "push", "-q", remote, "HEAD:refs/heads/main"); run(remote, "symbolic-ref", "HEAD", "refs/heads/main")
+run(seed, "remote", "add", "origin", remote)
+p = subprocess.run([sys.executable, os.path.join(kit, "gov_record.py"), "new", "build-readme", "dLoop", "--asks", "EXMP-aFoo-3",
+                    "-4"], cwd=seed, capture_output=True, text=True, encoding="utf-8")
+readme = os.path.join(seed, "memory/builds/dLoop/README.md")
+print("rc", p.returncode, "slug-grammar", os.path.isfile(readme) and any(ln.startswith("slug-grammar:") for ln in open(readme, encoding="utf-8")),
+      "claim", bool(subprocess.run(["git", "rev-parse", "-q", "--verify", "refs/gov/claims/dLoop"], cwd=remote,
+                                   capture_output=True).stdout.strip()))
+PY
+)
+hit 'rc 0 slug-grammar True claim True'   # AC7: the scaffold's README, its claim on the remote
+_gru=$(resolve_kit_dir "$_PY" unattended unattended.sh "$HERE" 2>/dev/null) || _gru=""
+if [ -n "$_gru" ]; then
+  _grt=$(cd "$GRD/a" && bash -c '. "$1" >/dev/null 2>&1 || exit 2; load_driver_conf >/dev/null 2>&1; resolve_fleet_tag 2>/dev/null' _ \
+         "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$_gru/unattended.sh")
+  write_record_lease() { # fleet tag · session -> the lease of xLeased on the remote, held live by them
+    local now m; TZ=UTC0 printf -v now '%(%Y-%m-%dT%H:%M:%SZ)T' -1
+    printf -v m 'gov-claim xLeased/build\n\nslug: xLeased\nnode: %s\nhost: h\nsession: %s\nkeepalive: k\nstatus: live\nlease-utc: %s\nbeat-utc: %s\nepoch: 1\nkind: build\nfleet-tag: %s\nrenews: yes' "$1" "$2" "$now" "$now" "$1"
+    git -C "$GRD/a" push -q -f origin "$(git -C "$GRD/a" commit-tree "$(git -C "$GRD/a" mktree </dev/null)" -m "$m"):refs/gov/leases/xLeased/build"; }
+  write_record_lease z s-other; out=$(run_record_deviation a xLeased r1); hit 'refused deviation: the build lease of xLeased reads live, held by z session s-other'   # AC5
+  (cd "$GRD/a" && CLAUDE_CODE_SESSION_ID=s-other bash "$HERE/gov-claim.sh" slug xLeased --claimant aaaaaaaaaaaa >/dev/null 2>&1)
+  write_record_lease "${_grt:-NONE}" s-mine; out=$(run_record_deviation a xLeased r2); hit 'wrote memory/builds/xLeased/build/'
+  out=$(grep -h '^- \*\*Made-by:\*\*' "$GRD/a/memory/builds/xLeased/build/"*-deviation-1.md); hit '- **Made-by:** lease-xLeased'   # TOOL-dTotalRecall-19 AC2
+  git -C "$GRD/a" push -q origin :refs/gov/leases/xLeased/build
+  out=$(run_record_deviation a xLeased r3); hit 'refused deviation: the claim of xLeased (refs/gov/remote/claims/xLeased) is held by session s-other'
+  out=$(GR_SESSION=s-other run_record_deviation a xLeased r4); hit 'wrote memory/builds/xLeased/build/'
+  # TOOL-dTotalRecall-121 AC2: an unnamed holder is never this session, and a named one refuses an absent caller
+  out=$(GR_SESSION='' run_record_deviation a xLeased r5)
+  hit 'refused deviation: the claim of xLeased (refs/gov/remote/claims/xLeased) is held by session s-other, not this session absent'
+  (cd "$GRD/a" && CLAUDE_CODE_SESSION_ID='' bash "$HERE/gov-claim.sh" slug dTotalRecall --claimant bbbbbbbbbbbb >/dev/null 2>&1)
+  out=$(GR_SESSION='' run_record_deviation a dTotalRecall r5); hit 'minted under the session rule: the claim of dTotalRecall names no session'
+  out=$(run_record_deviation a dTotalRecall r6); hit 'minted under the session rule: the claim of dTotalRecall names no session'
+  out=$(run_record_door a planted-ask --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --field Text=hello --caused-by TOOL-dTotalRecall-2)   # AC6, over the remote
+  _grc=$(git -C "$GRD/r.git" rev-parse -q --verify refs/gov/claims/asks/TOOL-dTotalRecall)
+  _gri=$(printf '%s\n' "$out" | sed -n 's|^wrote memory/builds/dTotalRecall/asks/\(TOOL-dTotalRecall-[0-9]*\)\.md key .*|\1|p')
+  out=$(run_record_door a planted-ask --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --field Text=hello --caused-by TOOL-dTotalRecall-2
+        echo "tip $(git -C "$GRD/r.git" rev-parse -q --verify refs/gov/claims/asks/TOOL-dTotalRecall)")
+  hit "exists memory/builds/dTotalRecall/asks/${_gri:-NONE}.md"; hit "tip ${_grc:-NONE}"
+  _grn=$(git -C "$GRD/nr" grep -h -o -w -I -E 'TOOL-dTotalRecall-[0-9]+' HEAD | sed 's/.*-//' | sort -n | tail -1)
+  out=$(run_record_door nr planted-ask --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --field Text=hello --caused-by TOOL-dTotalRecall-2
+        run_record_door nr planted-ask --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --field Text=hello --caused-by TOOL-dTotalRecall-2)
+  hit "wrote memory/builds/dTotalRecall/asks/TOOL-dTotalRecall-$((${_grn:-0} + 1)).md"
+  hit "exists memory/builds/dTotalRecall/asks/TOOL-dTotalRecall-$((${_grn:-0} + 1)).md"
+else
+  echo "skip the record door's lease and counter arms: no unattended kit beside this one, so its 12 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+12))
+fi
+
+# --- TOOL-dTotalRecall-9 (AC3, AC4, AC5, AC7, AC8, AC9) — the record finder and the read budget, each plant of
+# --- `record_find.py --fixture --plant <case>` a scratch repository with this kit, the playbook-render, memory-recall
+# --- and policy kits copy-installed, run through its own door: a 41-record build prints 40 rows and a total line
+# --- naming --kind (AC4); a question whose only answer is an archived decision returns its key, and with a
+# --- successor beside it only the successor prints (AC5); a blob no tree holds is read from git and sectioned
+# --- (AC7); an over-cap read set under each `memory.over-budget` value (AC8); a superseded decision handed to a
+# --- builder refused, then marked (AC9); and the door's `new spec` over a skeleton lacking `## 6. Acceptance
+# --- criteria` refused by tag, no file written (AC3). Red on the cap line cut, on `memory.superseded-slices`
+# --- read and ignored, and on `check_sections` skipped.
+# --- TOOL-dTotalRecall-116 (AC1, AC2): an address pinned to a blob that is not the key's is refused: an unknown key,
+# --- and a file-name key over a file that is no record and over another record the index holds. Red on the
+# --- whole-blob fallback; the second and third red on `check_blob_path` cut.
+run_find_plant() { out=$("$_PY" "$HERE/record_find.py" --fixture --plant "$1" 2>&1); }
+run_find_plant cap; hit '41 rows match; narrow with --kind, --build or --paths'; hit 'record-find: fixture cap · exit 0'
+out_rows=$(grep -c ' · deviation · bFix · ' <<<"$out"); n=$((n+1)); [ "$out_rows" = 40 ] || { echo "FAIL record find printed $out_rows rows, not 40"; st=1; }
+run_find_plant archive; hit 'DEC-tFix-1 · - · - · '; hit 'memory/archive/2025-01-01-decisions.md:3'
+run_find_plant superseded; hit 'DEC-tFix-2 · - · - · '; miss 'DEC-tFix-1 · '
+run_find_plant unheld-blob; hit 'the second'; miss 'the third'; hit 'record-find: fixture unheld-blob · exit 0'
+run_find_plant blob-unknown-key; hit 'refused show: key NO-SUCH-KEY names no record of the served view'; hit 'record-find: fixture blob-unknown-key · exit 2'
+run_find_plant blob-foreign-text; hit ' is no version of 2026-01-01-build-TOOL-bFix-1-deviation-1'; hit 'record-find: fixture blob-foreign-text · exit 2'
+run_find_plant blob-foreign-record; hit ' is no version of 2026-01-01-build-TOOL-bFix-1-deviation-1'; hit 'record-find: fixture blob-foreign-record · exit 2'
+run_find_plant over-report; hit 'memory over budget: gov-builder 130000 B > 96000 B'; hit 'record-find: fixture over-report · exit 0'
+run_find_plant over-refuse; hit 'refused budget: memory over budget: gov-builder 130000 B > 96000 B'; hit 'record-find: fixture over-refuse · exit 2'
+run_find_plant over-off; hit 'read 2026-01-01-build-TOOL-bFix-1-deviation-big 130000 B'; miss 'memory over budget'; hit 'fixture over-off · exit 0'
+run_find_plant superseded-refuse; hit 'refused budget: DEC-tFix-1 is superseded by DEC-tFix-2'; hit 'fixture superseded-refuse · exit 2'
+run_find_plant superseded-mark; hit 'read DEC-tFix-1 '; hit ' B superseded-by DEC-tFix-2'; hit 'fixture superseded-mark · exit 0'
+run_find_plant missing-section; hit 'lacks the required section(s) section.acceptance-criteria; nothing was written'
+hit 'record-find: fixture missing-section · spec files 0'; hit 'record-find: fixture missing-section · exit 2'
+# --- TOOL-dTotalRecall-121 AC5: a section outside the addressed record is refused, and the file's stem reaches it. Red
+# --- on the pick that falls back to any section of the tag.
+run_find_plant section-outside; hit 'refused show: tag section.outcome names no section of TOOL-bFix-11'
+hit "the second's outcome"; hit 'record-find: fixture section-outside · file stem · exit 0'; hit 'record-find: fixture section-outside · exit 2'
+# --- TOOL-dTotalRecall-122 AC2: a file defining its id twice answers the row whose extent holds the section, unpinned,
+# --- pinned and at a blob no tree holds, and a pinned read with no tag the first row. Red on the one-row pinned read.
+run_find_plant section-later-row; hit "read unpinned · the later row's outcome"; hit "read pinned · the later row's outcome"
+hit "read unheld · the later row's outcome"; hit 'read no tag · ## TOOL-bFix-21 — the first row'
+hit 'record-find: fixture section-later-row · exit 0'; hit 'record-find: fixture section-later-row · pinned · exit 0'
+hit 'record-find: fixture section-later-row · unheld · exit 0'; hit 'record-find: fixture section-later-row · no tag · exit 0'
+# --- TOOL-dTotalRecall-122 AC5: an id two files define answers the file whose own extent holds the section. Red on the
+# --- candidate loop's containment cut.
+run_find_plant section-second-file; hit "the second file's outcome"; hit 'record-find: fixture section-second-file · exit 0'
+# --- TOOL-dTotalRecall-122 AC6: a blob only another worktree's tree holds, at two paths, answers the record's own path,
+# --- and with no path row left is refused. Red on the path lookup cut, on a plain `min` and on the refusal cut.
+run_find_plant other-tree; hit "the other tree's"; hit 'record-find: fixture other-tree · exit 0'
+hit 'fixture other-tree · path memory/builds/bFix/build/2026-01-01-build-TOOL-bFix-1-deviation-1.md'
+run_find_plant other-tree-unpathed; hit 'stands at no path the index holds'; hit 'record-find: fixture other-tree-unpathed · exit 2'
+
+# --- TOOL-dTotalRecall-121 AC7 — the shape-run check's plants, one per red branch of `check_shape_runs` and a green
+# --- one, each `<case>|<exit>|<a line it must print>`. Red on each branch's red cut, whose plant then exits 0.
+if command -v git >/dev/null 2>&1; then
+  while IFS='|' read -r _srp _srx _srw; do
+    out=$("$_PY" "$HERE/shape_run.py" --fixture --plant "$_srp" 2>&1); _brc=$?
+    n=$((n+1)); [ "$_brc" = "$_srx" ] || { echo "FAIL shape_run.py --fixture --plant $_srp exited $_brc, expected $_srx"; st=1; }
+    hit "$_srw"; hit "shape-run: fixture $_srp · exit $_srx"
+  done <<'SRP'
+equal|0|shape-run: green
+malformed|1|-shape-run-1.md · Round is
+cause-none|1|-shape-run-1.md · Caused-by 2026-01-01-review-TOOL-bFix-19 names no tracked
+cause-two|1|names 2 tracked review records, memory/builds/bFix/reviews/2026-01-01-review-TOOL-bFix-1.md, memory/builds/bOther/reviews/
+review-no-line|1|gives no parsed line: no column-0 review-shape line
+review-refused-line|1|gives no parsed line: round
+field-differs|1|-shape-run-1.md · Raw · record 4 · line 3
+field-absent|1|-shape-run-1.md · Merged · record absent · line 0
+SRP
+else
+  echo "skip the shape-run plants: no git on this host, so their 24 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+24))
+fi
+
+# --- TOOL-dTotalRecall-19 (AC1 to AC8) — every record names its cause. The door's header plant: a `log` with
+# --- no `--caused-by` refused naming `Caused-by`, nothing written; an undefined cause refused; `Made-by`
+# --- `owner` and, under this session's build lease, `lease-<slug>`, each read back by `read_header_edges`;
+# --- one `--edge` line under its heading and the unregistered-type, missing-anchor and second-line refusals;
+# --- `root = true` on the `log` row admitting no cause. Then the causes and orphan checks over a seeded
+# --- legacy population: a legacy record read green, a causeless new record named, a typed kind declaring
+# --- no `Caused-by` graded on its Serves unit, a two-record cause cycle both orphans, a claim-rooted build's
+# --- record reached, and `none` seeding no section row; and `root = "yes"` red in the registry check. Red
+# --- on the cause refusal cut and on the walk seeded from the records instead of the roots.
+out=$("$_PY" "$HERE/build_records.py" --fixture --plant door-header 2>&1)
+if grep -q 'build-records: SKIP door-header' <<<"$out"; then
+  echo "skip the door-header plant: $out"; n_skip=$((${n_skip:-0}+1))
+else
+  hit 'build-records: PASS door-header — 26 cases'
+fi
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant legacy 2>&1); hit 'record causes: 0 causeless · 0 orphan(s)'   # AC4
+hit '2026-01-01-build-TOOL-fRoot-1-notes.md findings causes'; hit '2026-01-01-build-TOOL-fRoot-1-notes.md findings-2 causes'   # AC8
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant causeless 2>&1)   # AC6
+hit 'record causes: causes · memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-new.md · names no Caused-by'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant legacy-drained 2>&1); _brc=$?   # TOOL-dTotalRecall-120 AC1
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant legacy-drained exited $_brc, expected 0"; st=1; }
+hit 'record causes: causes · memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-new.md · names no Caused-by'
+hit 'record causes: cause-writer · 0 code files under tools'; hit 'record causes: 3 backfilled · 0 not backfilled'
+hit 'record causes: fixture legacy-drained · PASS'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant typed-causeless 2>&1); hit 'record causes: 0 causeless · 0 orphan(s)'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant orphan 2>&1)   # AC7
+hit 'record causes: orphans · memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-cycle-a.md'
+hit 'record causes: orphans · memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-cycle-b.md'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant claim-root 2>&1); hit 'record causes: 0 causeless · 0 orphan(s)'
+hit 'record causes: fixture claim-root · claim · refs/gov/remote/claims/fClaim'   # TOOL-dTotalRecall-119 AC2: the CLI's cache ref
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant none 2>&1)   # AC8's none
+hit 'record causes: record-kinds-legacy · 2 record row(s) (-), 0 section row(s) · memory.legacy-anchors none'; miss 'findings causes'
+# --- TOOL-dTotalRecall-36 AC6 — the writer census: a code file under the fixture's tool root spelling a Serves
+# --- literal and no cause is red at its line, and the legacy plant's census holds no file. Red on
+# --- `check_cause_writers` cut from `--check`.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant writer-without-cause 2>&1)
+hit 'planted/writer.py:2 · red'; hit '1 census file(s) · 0 kept · 1 red'; hit 'record causes: RED'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant legacy 2>&1); hit '0 census file(s) · 0 kept · 0 red'
+# --- TOOL-dTotalRecall-49 AC3 — the as-built view's renderer is kept because its one output is a pinned
+# --- instrument's legacy record, and the census reds that reason where DESIGN_VIEW's `-` row is cut. Red on
+# --- S3's legacy-row test skipped for the reason.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant kept-instrument-not-legacy 2>&1); _brc=$?
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant kept-instrument-not-legacy exited $_brc, expected 1"; st=1; }
+hit '/asbuilt_view.py:2 · red · kept renders a pinned instrument'; hit '1 census file(s) · 0 kept · 1 red'
+# --- TOOL-dTotalRecall-39 AC2 AC3 — one header reader: a typed record's bulleted `- **Caused-by:**` is read
+# --- by the causes check and by the playbook kit's edge walk alike, and two such fields are one refusal of
+# --- the walk naming both lines, no edge read. Red on the edge grammar's header site reading the column-0
+# --- form only, its own reader instead of `tree_lib.read_header_edges`.
+_bcr='memory/builds/tFix/build/2026-01-02-build-TOOL-tFix-1-deviation-1.md'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant bulleted-cause 2>&1); _brc=$?
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant bulleted-cause exited $_brc, expected 0"; st=1; }
+hit 'record causes: 0 causeless · 0 orphan(s)'; hit "walk · caused-by $_bcr -> TOOL-tFix-1"
+hit 'record causes: fixture bulleted-cause · PASS'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant bulleted-twice 2>&1); _brc=$?
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant bulleted-twice exited $_brc, expected 0"; st=1; }
+hit "walk · refused · $_bcr: Caused-by is given twice, at lines 5 and 6"; miss "walk · caused-by $_bcr"
+hit 'record causes: fixture bulleted-twice · PASS'
+out=$("$_PY" - "$HERE" 2>&1 <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1])
+import record_kinds
+row = {"name": "log", "tag": "record.log", "root": "yes"}
+print(*[r for r in record_kinds.check_row(row, 1, set(), ".", "") if "root" in r])
+PY
+)
+hit "row log: the column \`root\` 'yes' is not a boolean"   # AC5
+# --- TOOL-dTotalRecall-51 (AC1 AC2 AC3) — a non-Markdown record's cause line wears its Serves line's comment
+# --- prefix: the reader reads a `#`-prefixed cause in a `.py` record, refuses a bare cause under a `#` Serves
+# --- line and a `#` cause under a Markdown record's bare one, each naming both lines; the causes check grades
+# --- the prefixed `.py` record green, names the bare-cause `.sh` refused and the causeless `.sh` causeless,
+# --- and leaves an `.html` record with a bare head ungraded. Red on the reader taking the column-0 form only
+# --- and on the graded set kept to the Markdown members.
+out=$("$_PY" - "$HERE" 2>&1 <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1])
+import tree_lib
+print(tree_lib.read_header_edges("# **Serves:** log TOOL-dFix-1\n# **Caused-by:** TOOL-dFix-1\nprint(1)\n", "x.py"))
+for path, text in (("x.sh", "# **Serves:** log TOOL-dFix-1\n**Caused-by:** TOOL-dFix-1\n"),
+                   ("x.md", "**Serves:** log TOOL-dFix-1\n# **Caused-by:** TOOL-dFix-1\n")):
+    try:
+        print("read", path, tree_lib.read_header_edges(text, path))
+    except ValueError as exc:
+        print("refused", exc)
+PY
+)
+hit "'type': 'caused-by', 'targets': ['TOOL-dFix-1']"   # AC1
+hit 'refused x.sh: Caused-by line 2 `**Caused-by:** TOOL-dFix-1` wears a prefix other than its Serves line 1 `# **Serves:** log TOOL-dFix-1`'   # AC2
+hit 'refused x.md: Caused-by line 2 `# **Caused-by:** TOOL-dFix-1` wears a prefix other than its Serves line 1 `**Serves:** log TOOL-dFix-1`'
+_scr='memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-probe'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant script-cause-prefixed 2>&1)   # AC1
+hit 'record causes: 2 Markdown record(s) · 1 comment-headed'; hit 'record causes: 0 causeless · 0 orphan(s)'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant script-cause-bare 2>&1)   # AC2
+hit "record causes: causes · $_scr.sh · its header is refused: $_scr.sh: Caused-by line 2"
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant script-causeless 2>&1)   # AC3
+hit "record causes: causes · $_scr.sh · names no Caused-by"; miss 'atlas.html'
+# --- TOOL-dTotalRecall-47 (AC1 AC3) — the cause backfill, `record_causes.py --backfill`: over a seeded legacy
+# --- population it writes the cause line into the causeless new records only, a `.sh` record's behind its
+# --- Serves line's prefix (TOOL-dTotalRecall-60 AC11 AC20), leaving the legacy records, the root kind's record
+# --- and a no-id record, the last listed `not backfilled`; `--check` then names exactly that one and a second
+# --- run writes nothing. A typed `-deviation-1.md` record and one whose Serves line is the head window's last
+# --- line are refused, the fixture's status clean. Red on the verb writing a legacy record, on it writing a
+# --- typed record and on the `not markdown` refusal restored. TOOL-dTotalRecall-66 AC18: a `.json` and a `.js`
+# --- record under `//` gain a `//` cause line, and a bare-headed `.html` record, never graded, is in no line. Red
+# --- on a lead of `# ` whatever the Serves line wears.
+_bfr='memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant backfill-selection 2>&1); _brc=$?   # AC1
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant backfill-selection exited $_brc, expected 0"; st=1; }
+hit "backfill 1 · record causes: backfilled · $_bfr-new.md · Caused-by TOOL-fRoot-1"
+hit "backfill 1 · record causes: backfilled · $_bfr-probe.sh · Caused-by TOOL-fRoot-1"
+hit "$_bfr-probe.sh"":2:# **Caused-by:** TOOL-fRoot-1"
+hit "$_bfr-json-prefixed.json"":2:// **Caused-by:** TOOL-fRoot-1"; hit "$_bfr-js-prefixed.js"":2:// **Caused-by:** TOOL-fRoot-1"
+miss 'html-bare'
+hit "backfill 1 · record causes: not backfilled · $_bfr-unbound.md · no id"
+hit 'backfill 2 · record causes: 0 backfilled'; hit 'record causes: fixture backfill-selection · PASS'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant backfill-refusals 2>&1); _brc=$?   # AC3
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant backfill-refusals exited $_brc, expected 0"; st=1; }
+hit "not backfilled · $_bfr-deviation-1.md · typed kind"; hit "not backfilled · $_bfr-late.md · head window"
+miss 'fixture backfill-refusals · status'; hit 'record causes: fixture backfill-refusals · PASS'
+# --- TOOL-dTotalRecall-60 AC13 — `--backfill --build fRoot` writes fRoot's causeless record and lists fClaim's
+# --- `not backfilled`, the fixture's status naming the first alone. Red on the folder test skipped.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant other-build-causeless 2>&1); _brc=$?   # AC13
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant other-build-causeless exited $_brc, expected 0"; st=1; }
+hit "backfill 1 · record causes: not backfilled · memory/builds/fClaim/build/2026-01-02-build-TOOL-fClaim-1-new.md · another build's record"
+hit "backfill 1 · record causes: backfilled · $_bfr-new.md · Caused-by TOOL-fRoot-1"
+hit 'record causes: fixture other-build-causeless · PASS'
+# --- TOOL-dTotalRecall-66 AC19 — `--backfill --build` refuses a value that is no build slug whole, and one that
+# --- names no tracked build README, with exit 2 naming it, the fixture's status clean. Red on the slug test and on
+# --- the README test skipped.
+for _bsp in 'build-slug-traversal:--build .. is no build slug' 'build-slug-absent:--build absentBuild names no tracked build README'; do
+  out=$("$_PY" "$HERE/record_causes.py" --fixture --plant "${_bsp%%:*}" 2>&1); _brc=$?   # AC19
+  n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant ${_bsp%%:*} exited $_brc, expected 0"; st=1; }
+  hit "backfill 1 · record causes: refused · ${_bsp#*:}"; hit "record causes: fixture ${_bsp%%:*} · PASS"
+  miss "fixture ${_bsp%%:*} · status"
+done
+# --- TOOL-dTotalRecall-50 (AC2 AC3) — the pinned writer: a pinned row of the fixture's own
+# --- census-kept-paths.txt, TOOL-dTotalRecall-66 S36, is red, named, once its instrument spells the cause past its binding window and once its ask row leaves the backlog; a causeless
+# --- departures record its glob reads passes causes and orphans while the row stands, its cause its first Serves
+# --- unit, and is named once the row is cut. Red on the row's drain and filed-ask tests skipped and on S3's
+# --- interim read skipped.
+_pwr='census-kept-paths.txt memory/builds/fRoot/build/2026-01-01-build-TOOL-fRoot-1-deviations.py (ask TOOL-fRoot-2)'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant pinned-writer-drained 2>&1); _brc=$?   # AC2
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant pinned-writer-drained exited $_brc, expected 0"; st=1; }
+hit "check 1 · record causes: RED cause-writer $_pwr: spells Caused-by past its binding window"
+hit "check 2 · record causes: RED cause-writer $_pwr: names ask TOOL-fRoot-2, which is not a filed ask"
+hit 'check 1 exit 1 · check 2 exit 1'; hit 'record causes: fixture pinned-writer-drained · PASS'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant departures-pinned 2>&1); _brc=$?   # AC3
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant departures-pinned exited $_brc, expected 0"; st=1; }
+hit 'check 1 · record causes: 0 causeless · 0 orphan(s)'
+hit 'check 2 · record causes: causes · memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-departures-build.md · names no Caused-by'
+hit 'check 1 exit 0 · check 2 exit 1'; hit 'record causes: fixture departures-pinned · PASS'
+# --- TOOL-dTotalRecall-60 AC19 — a pinned row whose ask is still filed but reads WONTDO at HEAD is red naming
+# --- the row and its ask. Red on the liveness test skipped, which leaves the check green.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant pinned-ask-closed 2>&1); _brc=$?   # AC19
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant pinned-ask-closed exited $_brc, expected 0"; st=1; }
+hit "check 1 · record causes: RED cause-writer $_pwr: names ask TOOL-fRoot-2, which is not live: it reads WONTDO at HEAD"
+hit 'record causes: fixture pinned-ask-closed · PASS'
+# --- TOOL-dTotalRecall-66 AC20 — a pinned row whose ask is an open spec's id is red naming the row and the id as no
+# --- filed ask. Red on the filed-ask test skipped, which reads the open spec as live and leaves the check green.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant pinned-ask-is-spec 2>&1); _brc=$?   # AC20
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant pinned-ask-is-spec exited $_brc, expected 0"; st=1; }
+hit "check 1 · record causes: RED cause-writer ${_pwr%(*}(ask TOOL-fRoot-1): names ask TOOL-fRoot-1, which is not a filed ask"
+hit 'record causes: fixture pinned-ask-is-spec · PASS'
+# --- TOOL-dTotalRecall-66 AC13 (TOOL-dTotalRecall-58 AC1) — a census marker in a build folder's script is red by
+# --- line, its pinned row standing. Red on `check_marker_domain` skipped, which leaves the check green.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant marker-in-build-script 2>&1); _brc=$?   # AC13
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant marker-in-build-script exited $_brc, expected 0"; st=1; }
+hit '-deviations.py'':13: carries the `cause-writer` census marker'; hit 'record causes: fixture marker-in-build-script · PASS'
+# --- TOOL-dTotalRecall-70 AC3 — its remedy names the registry under the tree's memory root. Red on the old remedy text.
+hit 'is kept by a row of `memory/project/census-kept-paths.txt`'
+# --- TOOL-dTotalRecall-60 AC26 — the renderer's kept reason on two files that are not it, a tool-root writer's
+# --- marker and a build-folder script's keep row, is one red each while the renderer's own marker keeps it.
+# --- Red on the file test skipped, which exits the plant 0.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant reason-on-other-file 2>&1); _brc=$?   # AC26
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant reason-on-other-file exited $_brc, expected 1"; st=1; }
+hit '/reason.py'':2: kept because it renders a pinned instrument'
+hit 'RED cause-writer census-kept-paths.txt memory/builds/fRoot/build/2026-01-01-build-TOOL-fRoot-1-kept.py: kept because it renders'
+hit '/asbuilt_view.py:2 · kept renders a pinned instrument'
+n=$((n+1)); [ "$(grep -c 'record causes: RED ' <<<"$out")" = 2 ] || { echo "FAIL reason-on-other-file: want exactly two reds"; st=1; }
+# --- TOOL-dTotalRecall-55 AC2 — a census keep row cannot outlive its hit: a build-folder script kept by a
+# --- row of the fixture's own registry while it spells no Serves literal past its binding window is one red naming
+# --- census-kept-paths.txt and its path, and the run exits 1. Red on S4's drain test skipped, which exits the plant 0.
+_krd='memory/builds/fRoot/build/2026-01-01-build-TOOL-fRoot-1-kept.py'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant kept-row-drained 2>&1); _brc=$?   # AC2
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant kept-row-drained exited $_brc, expected 1"; st=1; }
+hit "record causes: cause-writer · kept row · $_krd · red · drained"
+hit "record causes: RED cause-writer census-kept-paths.txt $_krd: spells no Serves line past its binding window"
+n=$((n+1)); [ "$(grep -c 'record causes: RED ' <<<"$out")" = 1 ] || { echo "FAIL kept-row-drained: want exactly one red"; st=1; }
+# --- TOOL-dTotalRecall-76 AC5 — a caller's exported remote moves no census plant: under `GOV_REMOTE` and
+# --- `GOV_DEFAULT_BRANCH` naming no remote of the fixture, each plant prints its one red. Red on the two names out
+# --- of those `set_fixture_env` holds aside, which refuses each plant, exit 2.
+out=$(GOV_REMOTE=nope GOV_DEFAULT_BRANCH=nope "$_PY" "$HERE/record_causes.py" --fixture --plant kept-row-drained 2>&1); _brc=$?   # AC5
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL kept-row-drained under an exported GOV_REMOTE exited $_brc, expected 1"; st=1; }
+hit "record causes: RED cause-writer census-kept-paths.txt $_krd: spells no Serves line past its binding window"
+n=$((n+1)); [ "$(grep -c 'record causes: RED ' <<<"$out")" = 1 ] || { echo "FAIL kept-row-drained under an exported GOV_REMOTE: want exactly one red"; st=1; }
+out=$(GOV_REMOTE=nope GOV_DEFAULT_BRANCH=nope "$_PY" "$HERE/record_kinds.py" --fixture --plant alias-row-drained 2>&1); _brc=$?   # AC5
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL alias-row-drained under an exported GOV_REMOTE exited $_brc, expected 1"; st=1; }
+hit "record-kinds: RED alias-compare census-kept-paths.txt memory/builds/bFix/build/2026-01-08-build-TOOL-bFix-1-kept.py: holds no raw compare"
+n=$((n+1)); [ "$(grep -c 'record-kinds: RED ' <<<"$out")" = 1 ] || { echo "FAIL alias-row-drained under an exported GOV_REMOTE: want exactly one red"; st=1; }
+# --- TOOL-dTotalRecall-88 AC6 — nothing of a caller's git environment moves a census plant: under a `GIT_AUTHOR_DATE`
+# --- that is no date, each plant prints its one red. Red on either `run_fixture` entering `set_env_aside` over the
+# --- git location names and the two remote names instead of `set_fixture_env`, which refuses its plant, exit 2.
+out=$(GIT_AUTHOR_DATE=nope "$_PY" "$HERE/record_causes.py" --fixture --plant kept-row-drained 2>&1); _brc=$?   # AC6
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL kept-row-drained under an exported GIT_AUTHOR_DATE exited $_brc, expected 1"; st=1; }
+hit "record causes: RED cause-writer census-kept-paths.txt $_krd: spells no Serves line past its binding window"
+n=$((n+1)); [ "$(grep -c 'record causes: RED ' <<<"$out")" = 1 ] || { echo "FAIL kept-row-drained under an exported GIT_AUTHOR_DATE: want exactly one red"; st=1; }
+out=$(GIT_AUTHOR_DATE=nope "$_PY" "$HERE/record_kinds.py" --fixture --plant alias-row-drained 2>&1); _brc=$?   # AC6
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL alias-row-drained under an exported GIT_AUTHOR_DATE exited $_brc, expected 1"; st=1; }
+hit "record-kinds: RED alias-compare census-kept-paths.txt memory/builds/bFix/build/2026-01-08-build-TOOL-bFix-1-kept.py: holds no raw compare"
+n=$((n+1)); [ "$(grep -c 'record-kinds: RED ' <<<"$out")" = 1 ] || { echo "FAIL alias-row-drained under an exported GIT_AUTHOR_DATE: want exactly one red"; st=1; }
+# --- TOOL-dTotalRecall-57 AC1 — a keep row may name only a build folder's file: a registry whose one row names a
+# --- Python file in the `planted` folder under the fixture's tool root is one red naming that path and the
+# --- census marker, and the run exits 1. Red on the domain match skipped, which reads the row as a keep and
+# --- exits the plant 0.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant kept-row-editable 2>&1); _brc=$?   # AC1
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant kept-row-editable exited $_brc, expected 1"; st=1; }
+hit "record causes: RED cause-writer census-kept-paths.txt row "
+n=$((n+1)); [ "$(grep 'record causes: RED ' <<<"$out" | grep '/editable.py' | grep -c 'census: kept')" = 1 ] || { echo "FAIL kept-row-editable: want exactly one red naming the row and the marker"; st=1; }
+# --- TOOL-dTotalRecall-66 AC1 AC9 — a keep row is drained once its file is no hit, whatever the cause: a script
+# --- that spells its cause past the binding window, and one never added to git; and a row naming a path with a `..`
+# --- segment, or a file under a folder inside `build/`, is refused. Each is one red naming the registry and the
+# --- path, exit 1. Red on the hit test skipped and on the domain match skipped, which exit the plants 0 or name a drain.
+while IFS='|' read -r _krp _krs; do
+  out=$("$_PY" "$HERE/record_causes.py" --fixture --plant "$_krp" 2>&1); _brc=$?   # AC1 AC9
+  n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant $_krp exited $_brc, expected 1"; st=1; }
+  hit "record causes: RED cause-writer census-kept-paths.txt $_krs"
+  n=$((n+1)); [ "$(grep -c 'record causes: RED ' <<<"$out")" = 1 ] || { echo "FAIL $_krp: want exactly one red"; st=1; }
+done <<KRP
+kept-row-caused|$_krd: spells Caused-by past its binding window
+kept-row-untracked|$_krd: is no file the build-folder walk reads
+kept-row-traversal|row memory/builds/../build/traversal.py: is no file under
+kept-row-nested|row memory/builds/fRoot/build/nested/nested.py: is no file under
+KRP
+# --- TOOL-dTotalRecall-70 AC2 — a reason of several words survives whole, a plain keep's on its line and a pinned
+# --- writer's in its row. Red on the reason split at a space.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant kept-row-multiword 2>&1); _brc=$?   # AC2
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant kept-row-multiword exited $_brc, expected 0"; st=1; }
+hit "cause-writer · $_krd"":13 · kept outside the write set"; hit 'pinned reason · pinned instrument'
+hit 'record causes: fixture kept-row-multiword · PASS'
+# --- TOOL-dTotalRecall-70 AC2 AC4 — a registry holding a row of the wrong field count, one of an unknown census, or
+# --- a second row for one census and path is refused by line, and its hits read unkept. Red on each refusal
+# --- skipped, which exits its plant 0.
+while IFS='|' read -r _krp _krc _krs; do
+  out=$("$_PY" "$HERE/record_causes.py" --fixture --plant "$_krp" 2>&1); _brc=$?   # AC2 AC4
+  n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant $_krp exited $_brc, expected 1"; st=1; }
+  hit "record causes: RED cause-writer census-kept-paths.txt: $_krs"
+  n=$((n+1)); [ "$(grep -c 'record causes: RED ' <<<"$out")" = "$_krc" ] || { echo "FAIL $_krp: want exactly $_krc red(s)"; st=1; }
+done <<KRP
+kept-row-arity|1|line 2: not the key's fields
+kept-row-unknown-census|1|line 2: census 'check_cause_writer' is none of
+kept-row-duplicate|2|line 3: a second row for check_cause_writers $_krd, the first at line 2
+KRP
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant kept-row-arity 2>&1)   # AC2: its second row too
+hit "; line 3: not the key's fields"
+# --- TOOL-dTotalRecall-66 AC7 — the row's domain is the conf's memory root: under `MEMORY_ROOT=docs/memory` a
+# --- build-folder row keeps its hit. Red on the literal `memory` root, which refuses the row.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant kept-row-docs-root 2>&1); _brc=$?   # AC7
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant kept-row-docs-root exited $_brc, expected 0"; st=1; }
+hit "cause-writer · docs/$_krd"":13 · kept outside the write set"
+# --- TOOL-dTotalRecall-73 AC2 — the keep registry has one home, under the conf's memory root: under
+# --- `MEMORY_ROOT=docs/memory` a registration at the literal home under `memory/` is one red naming both homes, and
+# --- each line names its own. Red on the comparison skipped in `check_kept_home`, which exits the plant 0.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant kept-home-rooted 2>&1); _brc=$?   # AC2
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant kept-home-rooted exited $_brc, expected 1"; st=1; }
+hit 'cause-writer · keep registry · read at docs/memory/project/census-kept-paths.txt'
+hit 'cause-writer · keep registry · registered at memory/project/census-kept-paths.txt in '
+n=$((n+1)); [ "$(grep -c 'record causes: RED ' <<<"$out")" = 1 ] || { echo "FAIL kept-home-rooted: want exactly one red"; st=1; }
+n=$((n+1)); [ "$(grep 'record causes: RED ' <<<"$out" | grep 'the censuses read docs/memory/project/census-kept-paths.txt and' | grep -c 'registers memory/project/census-kept-paths.txt,')" = 1 ] || { echo "FAIL kept-home-rooted: want its red naming both homes"; st=1; }
+# --- TOOL-dTotalRecall-87 AC2 AC3 — the memory root the home joins is resolved once: under `MEMORY_ROOT=docs/memory/`
+# --- the census reads and the ledger registers one home, no doubled slash and no red, and a declared blank is one red
+# --- naming `MEMORY_ROOT`, the home read nowhere. Red on the conf's raw value joined in `resolve_kept_home`.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant kept-home-trailing-root 2>&1); _brc=$?   # AC2
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant kept-home-trailing-root exited $_brc, expected 0"; st=1; }
+hit 'cause-writer · keep registry · read at docs/memory/project/census-kept-paths.txt'
+hit 'cause-writer · keep registry · registered at docs/memory/project/census-kept-paths.txt in '
+n=$((n+1)); [ "$(grep -c 'record causes: RED ' <<<"$out")" = 0 ] || { echo "FAIL kept-home-trailing-root: want no red"; st=1; }
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant kept-root-blank 2>&1); _brc=$?   # AC3
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant kept-root-blank exited $_brc, expected 1"; st=1; }
+hit 'cause-writer · keep registry · read nowhere: MEMORY_ROOT='
+hit 'record causes: RED cause-writer MEMORY_ROOT='
+n=$((n+1)); [ "$(grep -c 'record causes: RED ' <<<"$out")" = 1 ] || { echo "FAIL kept-root-blank: want exactly one red"; st=1; }
+n=$((n+1)); [ "$(grep -c 'keep registry · read at' <<<"$out")" = 0 ] || { echo "FAIL kept-root-blank: want no read at line"; st=1; }
+# --- TOOL-dTotalRecall-65 AC3 — the kit holds no keep row: in a fixture with no census-kept-paths.txt the check
+# --- is green naming no kept or drained row, and the reader answers none for either census. Red on one
+# --- engine-held row returned beside the registry's, which exits the plant 1.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant adopter-no-registry 2>&1); _brc=$?   # AC3
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant adopter-no-registry exited $_brc, expected 0"; st=1; }
+hit 'record causes: fixture adopter-no-registry · PASS'
+
+# --- TOOL-dTotalRecall-121 AC8 — the census's three literal plants: a Serves literal past another's cause line, a
+# --- second literal of one file, and a literal beside a kept one, each red by its own line. Red on a census by file.
+for _crp in literal-without-cause duplicate-cause unmarked-writer; do
+  out=$("$_PY" "$HERE/record_causes.py" --fixture --plant "$_crp" 2>&1); hit "record causes: fixture $_crp · PASS"
+done
+# --- TOOL-dTotalRecall-121 AC6 — the kind registry's plants, every `PLANTS` member of the module in a table of its
+# --- selftest. Red on a plant added to the tuple and to no table.
+out=$("$_PY" "$HERE/record_kinds.py" --selftest 2>&1); _brc=$?
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL the record-kinds selftest exited $_brc, expected 0"; st=1; }
+hit 'record-kinds: selftest PASS · '
+# --- TOOL-dTotalRecall-121 AC8 — the join: every `PLANTS` member of the four modules is a whole word of a live line of
+# --- this suite, and the selftest call above stands on one. Red on an arm cut. What it does not check: that the arm
+# --- asserts anything, and a member that is also a common word of another line.
+out=$("$_PY" - "$HERE" "$HERE/check-memory-hygiene.test.sh" 2>&1 <<'JOIN'
+import importlib, pathlib, re, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, sys.argv[1])
+live = [ln for ln in pathlib.Path(sys.argv[2]).read_text(encoding="utf-8").splitlines() if not ln.lstrip().startswith("#")]
+unrun = [f"{name} {p}" for name in ("build_records", "record_causes", "record_find", "shape_run")
+         for p in importlib.import_module(name).PLANTS
+         if not any(re.search(r"(?<![\w-])" + re.escape(p) + r"(?![\w-])", ln) for ln in live)]
+if not any("record_kinds.py" + '" --self' + "test" in ln for ln in live):
+    unrun.append("record_kinds its selftest")
+print("plant join: " + (", ".join(unrun) + " on no live line" if unrun else "every plant on a live line"))
+JOIN
+)
+hit 'plant join: every plant on a live line'
+
+# --- TOOL-dTotalRecall-7 (AC4 AC5 AC6 AC7 AC10 AC11 AC12) — the ask door, `gov_record.py new ask`: the plant
+# --- runs the refuse, undeclared-family, file, replay, grade, refused-read and refused-filing-on-a-remote
+# --- cases, each in a seed under the host temp directory. Red on a grade after the write, a family check
+# --- cut, a mint before the grade and a listing cut. It needs the policy, unattended and loop kits beside
+# --- this one and skips ALOUD without them. TOOL-dTotalRecall-41 (AC1 AC2 AC3 AC4) adds the cases
+# --- text-newline, text-separator, pointer-cr, sev-newline, graded-args-not-row and two-rows-added under the
+# --- same PASS hit: red on the check_row_value calls cut, the argument mapping graded and the count cut.
+out=$("$_PY" "$HERE/build_records.py" --fixture --plant ask-door 2>&1)
+if grep -qF 'build-records: SKIP ask-door' <<<"$out"; then
+  echo "skip the ask door's plant: $(grep -F 'build-records: SKIP ask-door' <<<"$out"), so its 2 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+2))
+else
+  hit 'build-records: PASS ask-door — 20 cases'
+  miss 'build-records: FAIL'
+fi
 
 # --- TOOL-aNimbleMend-9 S7 (AC2 to AC6) — the red-fix door and its join: the plant stages, in a scratch
 # --- repository of its own, the door deriving Commit and Files from an abbreviated rev, its three
@@ -3516,7 +4390,7 @@ _ixt=$(mktemp -d)
 cp -R "$_b1/." "$_ixt/"
 (
   cd "$_ixt" || exit 1
-  printf 'ORPHAN_ID_PIN="0"\n' >> .memory-tree.conf
+  : > memory/project/id-orphan-waiver.txt   # the orphan waiver, empty, arms check 14 (TOOL-dWitnessedBar-17 S4)
   printf '# r\n\nContext lives in ARCH-tNone-9 upstream.\n' > memory/README.md
   mkdir -p memory/gotchas
   printf -- '---\nname: x\ndescription: d\n---\n\nFires on `AGENTS.md`. Nothing said about a gate.\n' > memory/gotchas/x.md
@@ -3560,7 +4434,7 @@ _ixt=$(mktemp -d)
 cp -R "$_b1/." "$_ixt/"
 (
   cd "$_ixt" || exit 1
-  printf 'ORPHAN_ID_PIN="0"\n' >> .memory-tree.conf
+  : > memory/project/id-orphan-waiver.txt   # the orphan waiver, empty, arms check 14 (TOOL-dWitnessedBar-17 S4)
   printf '# r\n\nContext lives in ARCH-tNone-9 upstream.\n' > memory/README.md
   git add -A && git -c commit.gpgsign=false commit -q -m t --no-verify
 ) >/dev/null 2>&1
@@ -3597,9 +4471,10 @@ rm -rf "$_ixt" "$_ixw"
 
 # ---- TOOL-dRetiredFork-15: the five project keys -------------------------------------------------
 # Three arms per validated key -- default, valid override, INVALID override -- because the invalid
-# case is the only one that matters here. BUILD_SLUG_RE and RECORD_SERVES_CUTOFF NARROW what is
-# graded, so a bad value does not red: it silently grades nothing and reports green. These arms are
-# what stop that reaching an adopter.
+# case is the only one that matters here. RECORD_SERVES_CUTOFF NARROWS what is graded, so a bad
+# value does not red: it silently grades nothing and reports green. These arms are what stop that
+# reaching an adopter. BUILD_SLUG_RE is RETIRED as an input (TOOL-dTotalRecall-5 S6): any set value
+# refuses naming the three policy keys, and check 4 reads the slug grammar's derived pattern.
 #
 # ONE FIXTURE, REUSED, AND IT IS THE CHECK-16 NOTE TREE ABOVE (TOOL-aRatifiedRulings-3). The second
 # cut ran every arm over a `git archive` of this whole repository: 1902 tracked files at 28 s a
@@ -3623,26 +4498,44 @@ case "$_b1rc:$_b1out" in
   *) echo "FAIL project keys: the fixture is not clean unset (rc=$_b1rc), or its clean run never reached check 16 — every arm below is meaningless"; st=1 ;;
 esac
 
-write_pk_conf 'BUILD_SLUG_RE="^[A-Za-z]+$"'; o=$(run_pk_gate); r=$?
-n=$((n+1)); [ "$r" = 0 ] && echo "ok   BUILD_SLUG_RE: a pattern gov's own slugs satisfy still passes" \
-  || { echo "FAIL BUILD_SLUG_RE: a satisfiable pattern redded (rc=$r)"; st=1; }
-
-write_pk_conf 'BUILD_SLUG_RE="^zzz[A-Za-z]+$"'; o=$(run_pk_gate); r=$?
+# A PASSING RUN PRINTS NO SLUG GRAMMAR LINE. This fixture is master-pinned, so it has no landed
+# revision, the policy reader refuses and the defaults apply, and that reason explains nothing here.
 n=$((n+1))
-case "$o" in
-  *"HYGIENE check 4 FAILED"*"memory/builds/tOne (bad folder name"*) echo "ok   BUILD_SLUG_RE: a pattern the folders violate REDS (rc=$r)" ;;
-  *) echo "FAIL BUILD_SLUG_RE: a violated pattern did not red check 4 naming memory/builds/tOne (rc=$r) — the key is not reaching check 4"; st=1 ;;
+case "$_b1out" in
+  *"slug grammar:"*) echo "FAIL a passing run printed the slug grammar's fallback line, which explains no finding"; st=1 ;;
+  *) echo "ok   a passing run prints no slug grammar line" ;;
 esac
 
-# THE INVALID CASES. Each of these would otherwise grade nothing and report clean.
-for bad_re in '.*' '^[A-Za-z]*$' '[A-Za-z]+'; do
-  write_pk_conf "BUILD_SLUG_RE=\"$bad_re\""; o=$(run_pk_gate); r=$?
+# EVERY SET VALUE REFUSES, a satisfiable, a violated and a match-everything one alike: the conf is no
+# second carrier of the slug grammar, so no value of it is read (TOOL-dTotalRecall-5 AC6).
+for set_re in '^[A-Za-z]+$' '^zzz[A-Za-z]+$' '.*'; do
+  write_pk_conf "BUILD_SLUG_RE=\"$set_re\""; o=$(run_pk_gate); r=$?
   n=$((n+1))
   case "$r:$o" in
-    2:*BUILD_SLUG_RE*) echo "ok   BUILD_SLUG_RE='$bad_re' ABORTS naming the key" ;;
-    *) echo "FAIL BUILD_SLUG_RE='$bad_re' did not abort (rc=$r)"; st=1 ;;
+    2:*"BUILD_SLUG_RE='$set_re' (retired"*builds.slug-words*builds.slug-style*builds.slug-date*) echo "ok   BUILD_SLUG_RE='$set_re' refuses naming the three policy keys" ;;
+    *) echo "FAIL BUILD_SLUG_RE='$set_re' did not refuse naming builds.slug-words, builds.slug-style and builds.slug-date (rc=$r) — the conf value is still read"; st=1 ;;
   esac
 done
+write_pk_conf ""
+
+# CHECK 4 READS THE DERIVED PATTERN, and the reason the defaults apply prints ONCE, after its first
+# finding: a planted folder `d_bad` no grammar admits reds check 4 by name (TOOL-dTotalRecall-5 AC13).
+mkdir -p "$_b1/memory/builds/d_bad" && printf '# d_bad\n' > "$_b1/memory/builds/d_bad/README.md"
+( cd "$_b1" && git add -- memory/builds/d_bad/README.md )
+o=$(run_pk_gate); r=$?
+( cd "$_b1" && git rm -rfq -- memory/builds/d_bad ) >/dev/null 2>&1; rm -rf "$_b1/memory/builds/d_bad"
+n=$((n+1))
+_sg_after=${o#*memory/builds/d_bad (bad folder name}
+case "$o" in
+  *"HYGIENE check 4 FAILED"*"memory/builds/d_bad (bad folder name"*) echo "ok   check 4 reds a planted folder the derived slug pattern refuses (rc=$r)" ;;
+  *) echo "FAIL check 4 did not red memory/builds/d_bad (rc=$r) — the derived pattern is not reaching check 4"; st=1 ;;
+esac
+n=$((n+1))
+_sg_n=$(grep -c '^slug grammar: the policy reader refused builds.slug-words, the defaults apply: ' <<<"$o" || true)
+case "$_sg_n:$_sg_after" in
+  1:*"slug grammar: the policy reader refused builds.slug-words"*) echo "ok   the slug grammar's fallback line prints once, after check 4's finding" ;;
+  *) echo "FAIL the fallback line printed $_sg_n time(s), or before check 4's finding, not once after it"; st=1 ;;
+esac
 
 # RECORD_SERVES_CUTOFF
 write_pk_conf 'RECORD_SERVES_CUTOFF="2020-01-01"'; o=$(run_pk_gate); r=$?
@@ -3694,8 +4587,8 @@ done
 # ---- TOOL-aRepatriatedFork-10: legacy-files.txt reaches check 4's ENTRY branch and check 21's
 # ---- missing-Serves branch, a KIT registry is admitted by name, and RECORD_UNDATED_ARTIFACTS
 # ---- narrows check 21 OUT LOUD. One commit adds the fixtures; the conf line and the registry decide
-# ---- the rest. RECORD_UNBOUND_PIN is declared on every run here so check 21's pin branch is never
-# ---- the red these arms read, and `zz-probe.txt` is an unlisted registry whose check-3 finding
+# ---- the rest. No `unbound-records` home is written here, the empty population, so check 21's
+# ---- unbound branch names every graded unbound record and never stands in for another branch's red; and `zz-probe.txt` is an unlisted registry whose check-3 finding
 # ---- proves check 3 RAN before its silence about `pass-order-waiver.txt` is read as a pass.
 mkdir -p "$_b1/memory/builds/tOne/build"
 printf 'status\n' > "$_b1/memory/builds/tOne/NOTES.md"
@@ -3703,10 +4596,11 @@ printf '# a build record\n\nno serves line\n' > "$_b1/memory/builds/tOne/build/2
 printf '{"a": 1}\n' > "$_b1/memory/builds/tOne/build/result.json"
 printf '# pass-order waivers\n' > "$_b1/memory/project/pass-order-waiver.txt"
 printf '# stand-in waivers\n' > "$_b1/memory/project/role-stand-in-waiver.txt"
+printf '# census keep rows\n' > "$_b1/memory/project/census-kept-paths.txt"
 printf 'x\n' > "$_b1/memory/project/zz-probe.txt"
 printf '# legacy\n' > "$_b1/memory/project/legacy-files.txt"
 ( cd "$_b1" && git add -A && git -c commit.gpgsign=false commit -q -m rf10 --no-verify ) >/dev/null 2>&1
-write_pk_conf 'RECORD_UNBOUND_PIN="0"'; o=$(run_pk_gate)
+write_pk_conf ""; o=$(run_pk_gate)
 n=$((n+1))
 case "$o" in
   *"HYGIENE check 4 FAILED"*"memory/builds/tOne/NOTES.md"*) echo "ok   check 4: an UNLISTED build-root NOTES.md reds" ;;
@@ -3731,12 +4625,13 @@ n=$((n+1))
 case "$o" in
   *"memory/project/pass-order-waiver.txt"*) echo "FAIL check 3 named pass-order-waiver.txt, a registry the unattended kit reads at its default path"; st=1 ;;
   *"memory/project/role-stand-in-waiver.txt"*) echo "FAIL check 3 named role-stand-in-waiver.txt, a registry the roles kit reads at its default path"; st=1 ;;
-  *"HYGIENE check 3 FAILED"*"memory/project/zz-probe.txt"*) echo "ok   check 3 admits the kit registries pass-order-waiver.txt and role-stand-in-waiver.txt by name" ;;
+  *"memory/project/census-kept-paths.txt"*) echo "FAIL check 3 named census-kept-paths.txt, a registry this kit reads at its default path"; st=1 ;;
+  *"HYGIENE check 3 FAILED"*"memory/project/zz-probe.txt"*) echo "ok   check 3 admits the kit registries pass-order-waiver.txt, role-stand-in-waiver.txt and census-kept-paths.txt by name" ;;
   *) echo "FAIL check 3 did not name the unlisted zz-probe.txt, so its silence about either kit registry proves nothing"; st=1 ;;
 esac
 printf '# legacy\nmemory/builds/tOne/NOTES.md\nmemory/builds/tOne/build/2026-08-01-build-tOne-1.md\n' > "$_b1/memory/project/legacy-files.txt"
 ( cd "$_b1" && git add -A && git -c commit.gpgsign=false commit -q -m rf10-legacy --no-verify ) >/dev/null 2>&1
-write_pk_conf "$(printf 'RECORD_UNBOUND_PIN="0"\nRECORD_UNDATED_ARTIFACTS="exempt"')"; o=$(run_pk_gate)
+write_pk_conf 'RECORD_UNDATED_ARTIFACTS="exempt"'; o=$(run_pk_gate)
 n=$((n+1))
 case "$o" in
   *"memory/builds/tOne/NOTES.md"*) echo "FAIL check 4: a build-root NOTES.md legacy-files.txt lists still reds — the entry branch ignores LEG"; st=1 ;;
@@ -3753,7 +4648,7 @@ case "$o" in
   *"check 21: 1 undated non-markdown artifact(s) not graded (RECORD_UNDATED_ARTIFACTS=exempt)"*) echo "ok   RECORD_UNDATED_ARTIFACTS=exempt drops result.json and prints the count" ;;
   *) echo "FAIL RECORD_UNDATED_ARTIFACTS=exempt: result.json vanished without the count printing — a silent narrowing"; st=1 ;;
 esac
-write_pk_conf "$(printf 'RECORD_UNBOUND_PIN="0"\nRECORD_UNDATED_ARTIFACTS="grade"')"; o=$(run_pk_gate)
+write_pk_conf 'RECORD_UNDATED_ARTIFACTS="grade"'; o=$(run_pk_gate)
 n=$((n+1))
 case "$o" in
   *"result.json — no Serves line"*) echo "ok   RECORD_UNDATED_ARTIFACTS=grade grades result.json" ;;
@@ -3768,22 +4663,32 @@ esac
 
 # ---- TOOL-aRepatriatedFork-32: RECORD_SERVES_CUTOFF exempts a record from EVERY check-21 branch.
 # ---- Three pairs of records, one per branch the cutoff used to miss: an id no spec defines, a name
-# ---- with no family-qualified id, and the unbound form the pin counts. Each pair is one record
-# ---- before the cutoff and one after it. The blank-cutoff run is the control: it must name the
-# ---- pre-cutoff half, or the arms below would pass on a branch that never fired.
+# ---- with no family-qualified id, and the unbound form the `unbound-records` population keys. Each
+# ---- pair is one record before the cutoff and one after it. The blank-cutoff run is the control: it
+# ---- must name the pre-cutoff half, or the arms below would pass on a branch that never fired. The
+# ---- population's home is written UNTRACKED by `write_unbound_rows` and removed after the last arm.
+write_unbound_rows() {   # $@ = the dates whose `z` record holds a row; none removes the home
+  local _h="$_b1/memory/project/unbound-records.txt" _d
+  rm -f "$_h"; [ "$#" -gt 0 ] || return 0
+  printf '# ledger · unbound-records · key record path · direction shrink-only · drain key\n' > "$_h"
+  for _d in "$@"; do
+    printf 'memory/builds/tOne/build/%s-build-ARCH-tOne-1-z.md\t1\tabcdef12\tseeded\n' "$_d" >> "$_h"
+  done
+}
 for _d32 in 2026-08-02 2026-09-02; do
   printf '# r\n\n**Serves:** journal ARCH-tOne-9\n' > "$_b1/memory/builds/tOne/build/$_d32-build-ARCH-tOne-9-x.md"
   printf '# r\n\n**Serves:** journal ARCH-tOne-1\n' > "$_b1/memory/builds/tOne/build/$_d32-build-tOne-1-y.md"
   printf '# r\n\n**Serves:** none — a fixture that serves nothing\n' > "$_b1/memory/builds/tOne/build/$_d32-build-ARCH-tOne-1-z.md"
 done
 ( cd "$_b1" && git add -A && git -c commit.gpgsign=false commit -q -m rf32 --no-verify ) >/dev/null 2>&1
-write_pk_conf "$(printf 'RECORD_UNBOUND_PIN="1"\nRECORD_UNDATED_ARTIFACTS="exempt"')"; o=$(run_pk_gate)
+write_unbound_rows 2026-09-02
+write_pk_conf 'RECORD_UNDATED_ARTIFACTS="exempt"'; o=$(run_pk_gate)
 n=$((n+1))
 case "$o" in
-  *"2026-08-02-build-ARCH-tOne-9-x.md — ARCH-tOne-9 is named"*"measured 2 against the pin 1"*"2026-08-02-build-tOne-1-y.md — bound, but the name carries no family-qualified id"*) echo "ok   check 21 control: with no cutoff the id, filename and pin branches all grade the pre-cutoff records" ;;
+  *"2026-08-02-build-ARCH-tOne-9-x.md — ARCH-tOne-9 is named"*"with no row in memory/project/unbound-records.txt"*"2026-08-02-build-ARCH-tOne-1-z.md"*"2026-08-02-build-tOne-1-y.md — bound, but the name carries no family-qualified id"*) echo "ok   check 21 control: with no cutoff the id, filename and unbound branches all grade the pre-cutoff records" ;;
   *) echo "FAIL check 21 control: a blank cutoff did not red all three pre-cutoff records, so the cutoff arms below prove nothing"; st=1 ;;
 esac
-write_pk_conf "$(printf 'RECORD_UNBOUND_PIN="1"\nRECORD_UNDATED_ARTIFACTS="exempt"\nRECORD_SERVES_CUTOFF="2026-09-01"')"; o=$(run_pk_gate)
+write_pk_conf "$(printf 'RECORD_UNDATED_ARTIFACTS="exempt"\nRECORD_SERVES_CUTOFF="2026-09-01"')"; o=$(run_pk_gate)
 n=$((n+1))
 case "$o" in
   *"2026-08-02-build-ARCH-tOne-9-x.md"*) echo "FAIL RECORD_SERVES_CUTOFF: the id branch still grades a record dated before the cutoff"; st=1 ;;
@@ -3798,28 +4703,30 @@ case "$o" in
 esac
 n=$((n+1))
 case "$o" in
-  *"measured 2 against the pin 1"*) echo "FAIL RECORD_SERVES_CUTOFF: the pin still counts the unbound record dated before the cutoff"; st=1 ;;
-  *) echo "ok   RECORD_SERVES_CUTOFF: the pin counts only the unbound record at or after the cutoff" ;;
+  *"with no row in memory/project/unbound-records.txt"*|*"that no graded unbound record matches"*) echo "FAIL RECORD_SERVES_CUTOFF: the population still grades the unbound record dated before the cutoff"; st=1 ;;
+  *) echo "ok   RECORD_SERVES_CUTOFF: the population keys only the unbound record at or after the cutoff" ;;
 esac
-write_pk_conf "$(printf 'RECORD_UNBOUND_PIN="0"\nRECORD_UNDATED_ARTIFACTS="exempt"\nRECORD_SERVES_CUTOFF="2026-09-01"')"; o=$(run_pk_gate)
+write_unbound_rows
+write_pk_conf "$(printf 'RECORD_UNDATED_ARTIFACTS="exempt"\nRECORD_SERVES_CUTOFF="2026-09-01"')"; o=$(run_pk_gate)
 n=$((n+1))
 case "$o" in
-  *"measured 1 against the pin 0"*) echo "ok   RECORD_SERVES_CUTOFF: the pin still grades the unbound record after the cutoff" ;;
-  *) echo "FAIL RECORD_SERVES_CUTOFF: the pin stopped counting the unbound record dated after the cutoff"; st=1 ;;
+  *"with no row in memory/project/unbound-records.txt"*"2026-09-02-build-ARCH-tOne-1-z.md"*) echo "ok   RECORD_SERVES_CUTOFF: the population still grades the unbound record after the cutoff" ;;
+  *) echo "FAIL RECORD_SERVES_CUTOFF: the population stopped grading the unbound record dated after the cutoff"; st=1 ;;
 esac
-# rev-3 (the closing review's C1): a pin set to N, as the runbook used to say, holds slack equal to
-# the exempt record. The pin is shrink-only, so that slack REDS, naming the value to lower it to, and
-# the measurement it is read against prints on every run with all three numbers.
-write_pk_conf "$(printf 'RECORD_UNBOUND_PIN="2"\nRECORD_UNDATED_ARTIFACTS="exempt"\nRECORD_SERVES_CUTOFF="2026-09-01"')"; o=$(run_pk_gate)
+# rev-3 (the closing review's C1), re-pointed by TOOL-dWitnessedBar-17 S1: a row keyed for a record the
+# cutoff exempts is a STALE row, never headroom a new unbound record could spend, and the measurement
+# it is read against prints on every run with all three numbers.
+write_unbound_rows 2026-08-02 2026-09-02
+write_pk_conf "$(printf 'RECORD_UNDATED_ARTIFACTS="exempt"\nRECORD_SERVES_CUTOFF="2026-09-01"')"; o=$(run_pk_gate)
 n=$((n+1))
 case "$o" in
-  *"RECORD_UNBOUND_PIN carries slack — the pin is shrink-only, and this much headroom lets as many new unbound records land green"*"the pin 2 against a graded count of 1 — lower it to 1"*) echo "ok   check 21: a pin above its graded count reds as slack, naming the value to lower it to" ;;
-  *) echo "FAIL check 21: a pin set to N over a cutoff-exempt record passed with slack"; st=1 ;;
+  *"that no graded unbound record matches — stale rows"*"2026-08-02-build-ARCH-tOne-1-z.md"*) echo "ok   check 21: a row for a cutoff-exempt record reds as stale, naming it" ;;
+  *) echo "FAIL check 21: a row keyed for a cutoff-exempt record passed"; st=1 ;;
 esac
 n=$((n+1))
 case "$o" in
-  *"check 21: the unbound pin grades 1 of N 2 unbound record(s), 1 exempt by RECORD_SERVES_CUTOFF or legacy-files.txt, against RECORD_UNBOUND_PIN=2"*) echo "ok   check 21: the pin's measurement prints graded, total and exempt counts" ;;
-  *) echo "FAIL check 21: the pin's measurement did not print its three counts"; st=1 ;;
+  *"check 21: the unbound population grades 1 of N 2 unbound record(s), 1 exempt by RECORD_SERVES_CUTOFF or legacy-files.txt, against memory/project/unbound-records.txt"*) echo "ok   check 21: the population's measurement prints graded, total and exempt counts" ;;
+  *) echo "FAIL check 21: the population's measurement did not print its three counts"; st=1 ;;
 esac
 # A generator that predates the U row prints N and no U, which would leave the pin unreachable. A
 # copy of this kit whose generator lost the line models an adopter's forked one.
@@ -3832,6 +4739,7 @@ case "$o" in
   *) echo "FAIL check 21: a generator printing no U row left the pin silently ungraded"; st=1 ;;
 esac
 rm -rf "$TMP/kit32"
+write_unbound_rows
 ( cd "$_b1" && git rm -q memory/builds/tOne/build/2026-0[89]-02-build-* && git -c commit.gpgsign=false commit -q -m rf32-out --no-verify ) >/dev/null 2>&1
 
 # ---- TOOL-dTrueNorth-5: check 21's AUDIT-PIN ARM. A second build whose one spec carries a status
@@ -3846,7 +4754,7 @@ printf '# r\n\n**Serves:** spec-audit ARCH-tTwo-1\n' > "$_b1/memory/builds/tTwo/
 printf '# r\n\n**Serves:** spec-audit ARCH-tTwo-1@rev-5\n' > "$_b1/memory/builds/tTwo/build/2026-09-02-build-ARCH-tTwo-1-o.md"
 cp "$_b1/memory/project/legacy-files.txt" "$TMP/legacy.tn5"
 ( cd "$_b1" && git add -A && "$_PY" "$HERE/gen_build_index.py" --write && git add -A && git -c commit.gpgsign=false commit -q -m tn5 --no-verify ) >/dev/null 2>&1
-write_pk_conf $'RECORD_UNBOUND_PIN="0"\nSPEC_AUDIT_PIN_CUTOFF="2026-09-01"'; o=$(run_pk_gate)
+write_pk_conf 'SPEC_AUDIT_PIN_CUTOFF="2026-09-01"'; o=$(run_pk_gate)
 n=$((n+1))
 case "$o" in
   *"spec-audit records at or after SPEC_AUDIT_PIN_CUTOFF whose Serves line leaves an id unpinned or pins it past its spec's header revision"*"2026-09-02-build-ARCH-tTwo-1-o.md — ARCH-tTwo-1@rev-5 pins a revision its spec has not reached, header rev-2"*"2026-09-02-build-ARCH-tTwo-1-u.md — ARCH-tTwo-1 carries no @rev-N pin"*) echo "ok   check 21: the audit-pin arm names the over-pinned and the unpinned spec-audit records" ;;
@@ -3868,7 +4776,7 @@ case "$o" in
   *"2026-09-02-build-ARCH-tTwo-1-o.md — ARCH-tTwo-1@rev-5 pins a revision its spec has not reached, header rev-2"*) echo "ok   check 21: the audit-pin arm exempts a legacy-listed record and still grades its sibling" ;;
   *) echo "FAIL check 21: the audit-pin arm stopped naming the over-pinned control record"; st=1 ;;
 esac
-write_pk_conf 'RECORD_UNBOUND_PIN="0"'; o=$(run_pk_gate)
+write_pk_conf ""; o=$(run_pk_gate)
 n=$((n+1))
 case "$o" in
   *"check 21: the audit-pin arm is off (SPEC_AUDIT_PIN_CUTOFF blank)"*) echo "ok   check 21: a blank SPEC_AUDIT_PIN_CUTOFF prints the arm's off line" ;;
@@ -3882,7 +4790,7 @@ esac
 # A generator without the arm prints N and no Q row, which would leave every pin ungraded in silence.
 rm -rf "$TMP/kit5"; cp -r "$HERE" "$TMP/kit5"
 sed -i '/print(f"Q\\t{graded}/d' "$TMP/kit5/gen_build_index.py"
-write_pk_conf $'RECORD_UNBOUND_PIN="0"\nSPEC_AUDIT_PIN_CUTOFF="2026-09-01"'
+write_pk_conf 'SPEC_AUDIT_PIN_CUTOFF="2026-09-01"'
 o=$( cd "$_b1" && bash "$TMP/kit5/check-memory-hygiene.sh" 2>&1 )
 n=$((n+1))
 case "$o" in
@@ -3920,7 +4828,7 @@ else
     && git add -A && git -c commit.gpgsign=false commit -q -m tn14-l --no-verify \
     && git -c commit.gpgsign=false merge -q --no-ff --no-edit tn14-run \
     && "$_PY" "$HERE/gen_build_index.py" --write && git add -A && git -c commit.gpgsign=false commit -q -m tn14-gen --no-verify ) >/dev/null 2>&1
-  write_pk_conf $'RECORD_UNBOUND_PIN="0"\nSPEC_AUDIT_PIN_CUTOFF="2026-09-01"\nRECORD_UNDATED_ARTIFACTS="exempt"'; o=$(run_pk_gate)
+  write_pk_conf $'SPEC_AUDIT_PIN_CUTOFF="2026-09-01"\nRECORD_UNDATED_ARTIFACTS="exempt"'; o=$(run_pk_gate)
   n=$((n+1))
   case "$o" in
     *"check 21: the audit-pin arm graded 1 spec-audit record(s) from SPEC_AUDIT_PIN_CUTOFF=2026-09-01, 1 written by a harness before renderAuditBinding"*) echo "ok   check 21: the audit-pin arm counts a record an older harness wrote as exempt, from the Q row's fourth field" ;;
@@ -4228,8 +5136,8 @@ bm_set() {   # $1 = the BACKLOG_MODE line, or empty for a conf that never declar
   mkdir -p memory/backlog memory/project memory/archive memory/builds/tAsk memory/builds/tHome
   printf '# r\n' > memory/README.md
   printf '# d\n\n- ARCH-tOne-1 · a decision\n' > memory/DECISIONS.md
-  for r in legacy-files.txt id-orphan-waiver.txt corpus-path-unresolved.txt unarmed-branches.txt method-carriers.txt stale-header-waiver.txt; do : > "memory/project/$r"; done
-  printf 'memory/backlog/BRAND.md\n' > memory/project/curation-debt.txt
+  for r in legacy-files.txt unarmed-branches.txt method-carriers.txt stale-header-waiver.txt; do : > "memory/project/$r"; done
+  printf 'memory/backlog/BRAND.md\t1\tabcdef12\tseeded\n' > memory/project/curation-debt.txt
   # ONE seq, reused, for the reason the check-6 cap fixtures above give: building each line with its
   # own command substitution costs this suite minutes.
   BMR=$(printf 'y%.0s' $(seq 1 230))
@@ -4384,6 +5292,68 @@ write_fork_spec 2026-09-20
 out_fi=$(cd "$FI" && bash "$SCRIPT" --staged 2>/dev/null)
 n=$((n+1))
 grep -qF 'is not F-item shaped' <<<"$out_fi" && { echo "FAIL the F-item shape arm fired with FORK_ITEM_CUTOFF BLANK, the declared off state every adopter ships with"; st=1; }
+
+# ---- TOOL-dBoundRoles-11 AC1 AC2 AC3 — THE FORK RECORD ARM, in a tree of its own so no verdict above
+# ---- moves. One CLOSED Tier-2 spec dated past FORK_ITEM_CUTOFF and FORK_RECORD_CUTOFF whose §8 holds one
+# ---- F-item per case: a pick outside its options (F1), an agent mark with no record (F2), an owner mark
+# ---- with no record (F3, silent), a pick that is not the first (F4), an `admitted-by` of another shape
+# ---- (F5), a well-shaped tag the registry lacks (F6), a one-option record that holds (F7, silent) and a
+# ---- record in backticks (F8, no record). The control re-grades the same bytes with FORK_RECORD_CUTOFF
+# ---- blank. The failing case, owed at the close: the record predicate removed from check 12, under which
+# ---- F1, F2, F4, F5, F6 and F8 draw no line. TOOL-dBoundRoles-92: this suite resolves the playbook kit's
+# ---- principles.toml itself, so where it stands F6 owes the refusal line and the absent-registry note reds it,
+# ---- and where it does not F6 owes the note. The engine prints that note on ANY failure of its reader, so an
+# ---- engine whose tag regex is renamed reds here. WHAT IT DOES NOT CHECK: the note in a tree resolving the kit.
+FR=$TMP/frecord
+mkdir -p "$FR/memory/builds/tRec/spec"
+good10 | sed 's/^\*\*Status:\*\* SPECCED/**Status:** CLOSED/; s/2026-08-10/2026-09-20/g; /^## 8\. Open questions$/,/^## 9\./{/^none$/d}' \
+  | awk '{ print } /^## 8\. Open questions$/ { getline; print
+      print "- **F1 — which way?** two ways. RESOLVED (agent, 2026-09-20, delegated): (c)."
+      print "  options: (a) > (b) · pick: (c) · admitted-by: principle.p18"
+      print "- **F2 — which other way?** RESOLVED (agent, 2026-09-20, delegated): (a), and no record."
+      print "- **F3 — the owner way?** RESOLVED (owner, 2026-09-20): (b), and no record."
+      print "- **F4 — a third way?** RESOLVED (agent, 2026-09-20, delegated): (b)."
+      print "  options: (a) > (b) · pick: (b) · admitted-by: principle.p18"
+      print "- **F5 — a fourth way?** RESOLVED (agent, 2026-09-20, delegated): (a)."
+      print "  options: (a) > (b) · pick: (a) · admitted-by: practice.small"
+      print "- **F6 — a fifth way?** RESOLVED (agent, 2026-09-20, delegated): (a)."
+      print "  options: (a) > (b) · pick: (a) · admitted-by: principle.p0"
+      print "- **F7 — a held way?** RESOLVED (agent, 2026-09-20, delegated): (a)."
+      print "  options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none"
+      print "- **F8 — a quoted way?** RESOLVED (agent, 2026-09-20, delegated): (a)."
+      print "  `options: (a) > (b) · pick: (a) · admitted-by: principle.p18`" }' \
+  > "$FR/memory/builds/tRec/spec/2026-09-20-spec-ARCH-tRec-1.md"
+( cd "$FR" && git init -q --template= .
+  mkdir -p memory && printf 'sentinel\n' > memory/HYGIENE.md
+  git add -A && git commit -q -m frecord --no-verify ) >/dev/null 2>&1
+FR_CONF='MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nSPEC_FORMAT_CUTOFF="2026-07-15"\nFORK_ITEM_CUTOFF="2026-09-10"\n'
+printf "${FR_CONF}FORK_RECORD_CUTOFF=\"2026-09-15\"\n" > "$FR/.memory-tree.conf"
+out_fr=$(cd "$FR" && bash "$SCRIPT" --only 12 2>&1)
+FR_AT='2026-09-20-spec-ARCH-tRec-1.md (terminal Status, §8 '
+n=$((n+1)); grep -qF "${FR_AT}F1 fork record, at/after FORK_RECORD_CUTOFF 2026-09-15): pick (c) is not an admitted option" <<<"$out_fr" \
+  || { echo "FAIL [fork-record AC1] a pick outside its options drew no line naming F1"; st=1; }
+n=$((n+1)); grep -qF "${FR_AT}F4 fork record, at/after FORK_RECORD_CUTOFF 2026-09-15): pick (b) is not the first of its ranking (a)" <<<"$out_fr" \
+  || { echo "FAIL [fork-record AC2] a pick that is not the first drew no line naming F4 and both options"; st=1; }
+n=$((n+1)); grep -qF "${FR_AT}F2 carries an agent mark and no fork record" <<<"$out_fr" \
+  || { echo "FAIL [fork-record AC3] an agent mark with no record drew no line naming F2"; st=1; }
+n=$((n+1)); grep -qF "${FR_AT}F3 " <<<"$out_fr" && { echo "FAIL [fork-record AC3] an owner mark with no record was graded"; st=1; }
+n=$((n+1)); grep -qF "${FR_AT}F5 fork record, at/after FORK_RECORD_CUTOFF 2026-09-15): admitted-by practice.small is not a principle.<seg> tag" <<<"$out_fr" \
+  || { echo "FAIL [fork-record AC3] an admitted-by of another shape drew no line naming the tag"; st=1; }
+n=$((n+1)); FR_NOTE='because no principle registry was read'
+if resolve_kit_dir "$_PY" playbook principles.toml "$HERE" >/dev/null 2>&1; then
+  grep -qF "${FR_AT}F6 fork record, at/after FORK_RECORD_CUTOFF 2026-09-15): admitted-by principle.p0 is no tag the principle registry holds" <<<"$out_fr" \
+    && ! grep -qF "$FR_NOTE" <<<"$out_fr" \
+    || { echo "FAIL [fork-record S2] a tag the registry lacks drew no line, or the engine read no registry though principles.toml resolves"; st=1; }
+else
+  grep -qF "$FR_NOTE" <<<"$out_fr" \
+    || { echo "FAIL [fork-record S2] no principles.toml resolves and the engine did not say it read no registry"; st=1; }
+fi
+n=$((n+1)); grep -qF "${FR_AT}F7 " <<<"$out_fr" && { echo "FAIL [fork-record AC1] a one-option record whose pick is its first drew a line"; st=1; }
+n=$((n+1)); grep -qF "${FR_AT}F8 carries an agent mark and no fork record" <<<"$out_fr" \
+  || { echo "FAIL [fork-record S1] a record quoted in backticks recorded something"; st=1; }
+printf "${FR_CONF}FORK_RECORD_CUTOFF=\"\"\n" > "$FR/.memory-tree.conf"
+out_fr=$(cd "$FR" && bash "$SCRIPT" --only 12 2>&1)
+n=$((n+1)); grep -qF 'fork record' <<<"$out_fr" && { echo "FAIL [fork-record] the record arm fired with FORK_RECORD_CUTOFF BLANK, the declared off state"; st=1; }
 
 # ---- TOOL-aRoutedQuill-1 AC1-AC5 — THE TIER-1 MICRO-SPEC ARM, in a tree of its own so no verdict
 # ---- above moves, and under --staged because that is the commit-time grade the write gate trusts.
@@ -4807,7 +5777,7 @@ fi
 
 # ---- TOOL-dPavedRoad-4 — THE STAGED JOINS, in a tree of its own so no verdict above moves. Under
 # ---- --staged check 12's edge joins read each staged spec's whole build and report an edge either
-# ---- of whose ends is staged, and check 23 grades the units a staged spec or journal record names,
+# ---- of whose ends is staged, and check 23 grades the units a staged spec or log record names,
 # ---- against their own build folders. Ten specs in build tPair: 1 hands-off 2 one-way, 4 and 5 a
 # ---- conforming pair, 6 hands-off 7 one-way, 8 with no Edges block, and 3, 9 and 10 CLOSED with
 # ---- ledgers; build tOther holds a record evidencing ARCH-tPair-9 with an AC8 its spec never numbers.
@@ -4871,10 +5841,10 @@ n=$((n+1)); grep -qF "memory-hygiene: the §3 edge JOINS grade each staged spec 
 n=$((n+1)); grep -qF 'the §3 edge JOINS are held under --staged' <<<"$out" && { echo "FAIL --staged still holds the edge joins"; st=1; }
 # AC3 and AC4 — check 23 grades the unit a staged spec or a staged record names, and no other.
 run_pr4_staged "$PR4S/2026-11-10-spec-ARCH-tPair-3.md"; pr4o3=$out
-n=$((n+1)); grep -F 'HYGIENE check 23' <<<"$pr4o3" | grep -F 'a CLOSED unit numbers an acceptance criterion that no journal record evidences' | grep -qF 'ARCH-tPair-3/AC2' \
+n=$((n+1)); grep -F 'HYGIENE check 23' <<<"$pr4o3" | grep -F 'a CLOSED unit numbers an acceptance criterion that no log record evidences' | grep -qF 'ARCH-tPair-3/AC2' \
   || { echo "FAIL --staged did not grade check 23 for a staged CLOSED spec"; st=1; }
 run_pr4_staged "$PR4B/2026-11-10-build-ARCH-tPair-9-1-acceptance-ledger.md"; pr4o9=$out
-n=$((n+1)); grep -F 'HYGIENE check 23' <<<"$pr4o9" | grep -F 'a journal record evidences a criterion label its own spec does not number' | grep -qF 'ARCH-tPair-9/AC9' \
+n=$((n+1)); grep -F 'HYGIENE check 23' <<<"$pr4o9" | grep -F 'a log record evidences a criterion label its own spec does not number' | grep -qF 'ARCH-tPair-9/AC9' \
   || { echo "FAIL --staged did not grade check 23 for the unit a staged ledger record evidences"; st=1; }
 for out in "$pr4o3" "$pr4o9"; do
   n=$((n+1)); grep -qE 'ARCH-tPair-10/AC9|ARCH-tPair-9/AC8' <<<"$out" \
@@ -4986,6 +5956,8 @@ done
 # RAISED 707 -> 708 by TOOL-aClearedLedger-6: its three resolver-block assertions, each top-level and
 # never skipped, less OSTYPE out of the population loop and GOV_PYTHON out of the exemption loop.
 # Counted by reading; OWED: observed at the close.
+# RAISED 708 -> 709 by TOOL-dDeclaredLoop-22: its recommendation plant assertion, top-level and never
+# skipped. Counted by reading; OWED: observed at the close.
 # RAISED 708 -> 710 by TOOL-aHastenedSweep-4: its two one-process split assertions, each top-level and
 # never skipped. Counted by reading; OWED: observed at the close.
 # RAISED 710 -> 719 by TOOL-aHastenedSweep-6: TOOL-aHastenedSweep-3's five hand-down assertions, which
@@ -5006,7 +5978,45 @@ done
 # MERGED at TOOL-aTrimmedWait-18's reconcile of local main at 8eda4a5a0: this branch's 750,
 # plus main's 34 since 5d48501da (TOOL-aHastenedSweep-4's 2, -6's 9 and -7's pin of 23) = 784.
 # Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=784
+# MERGED at dDeclaredLoop's reconcile of origin/main 4e6ac5f7c: main's 784, plus TOOL-dDeclaredLoop-22's one
+# recommendation assertion above = 785. Counted by reading; OWED: observed at the close.
+# RAISED 785 -> 789 by TOOL-dWitnessedBar-53 on 2026-11-19: its four seed-across-commit assertions, the
+# armed set, the leg before and after the first commit and the re-seed compare, each top-level and
+# never skipped. Counted by reading; OWED: observed at the close.
+# RAISED 789 -> 792 by TOOL-dWitnessedBar-56 on 2026-11-20 for TOOL-dWitnessedBar-46, whose pass left the
+# floor where it was: the scalar-pins arm's three `n=$((n+1))`, AC2, AC3 and AC4, each top-level and
+# never skipped. Counted by reading; OWED: observed at the close.
+# RAISED 792 -> 796 by TOOL-dWitnessedBar-56 on 2026-11-20 for TOOL-dWitnessedBar-51, whose pass left the
+# floor where it was: its AC2 arm's two seen_red plants, `unseen-arm-with-args` and `arm-outside-gates`,
+# each one `n=$((n+1))` and one `hit` in the loop. Counted by reading; OWED: observed at the close.
+# RAISED 796 -> 797 by TOOL-dWitnessedBar-62 on 2026-11-20: unit 46's scalar-pins arm and unit 53's
+# seed-across arm become one scaffold, so the after-commit FOO_PIN assertion is made once (-1), and the
+# arm gains the listing run's armed set and the null-then-HEAD SHA and fixture-compared assertion (+2),
+# each one top-level `n=$((n+1))`, never skipped. Counted by reading; OWED: observed at the close.
+# RAISED 797 -> 828 by TOOL-dTotalRecall-2 on 2026-11-22: the record door's thirty-one assertions, twenty-three
+# top-level and never skipped, and eight behind the unattended kit, skipped aloud with n_skip carrying them.
+# Counted by reading; OWED: observed at the close.
+# RAISED 828 -> 830 by TOOL-dTotalRecall-7 on 2026-11-22: the ask-door plant's two assertions, its PASS line
+# and no FAIL line, top-level and skipped aloud with n_skip carrying them where a kit the door runs beside is
+# absent. Counted by reading; OWED: observed at the close.
+# RAISED 830 -> 836 by TOOL-dTotalRecall-116 on 2026-11-25: the three blob plants' refusal and exit lines, two
+# assertions each, top-level and never skipped. Counted by reading; OWED: observed at the close.
+# RAISED 836 -> 837 by TOOL-dTotalRecall-119 on 2026-11-25: the claim-root plant's cache ref line, one top-level
+# hit, never skipped. Counted by reading; OWED: observed at the close.
+# RAISED 837 -> 842 by TOOL-dTotalRecall-120 on 2026-11-25: the drained-home plant's exit, causes line, census count
+# line, backfill count line and PASS line, five top-level assertions, never skipped. Counted by reading; OWED:
+# observed at the close.
+# RAISED 842 -> 879 by TOOL-dTotalRecall-121 on 2026-11-25: three claim arms, four of section-outside, three of each of
+# the eight shape-run plants, the three census plants, the kind selftest's exit and PASS line and the plant join; the
+# claim arms and the shape-run ones are skipped aloud with n_skip carrying them. Counted by reading; OWED: observed at
+# the close.
+# RAISED 879 -> 894 by TOOL-dTotalRecall-122 on 2026-11-25: eight of section-later-row, two of section-second-file,
+# three of other-tree and two of other-tree-unpathed, fifteen top-level assertions, never skipped. Counted by reading;
+# OWED: observed at the close.
+# RAISED 894 -> 903 by TOOL-dBoundRoles-11 on 2026-11-23, reconciled at dBoundRoles' merge of origin/main f0320427d:
+# the fork record arm's nine `n=$((n+1))`, eight over the armed fixture and one over its blank-cutoff control, each
+# top-level and never skipped, over main's 894. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=903
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

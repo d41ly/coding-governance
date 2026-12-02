@@ -11,7 +11,8 @@
 #   --leg <argv…>             every partition row's leg: GATE_LEGS unset, then exec. Its second
 #                             caller is the pass-leg adapter, pass-legs.sh, for each declared row
 #
-# Exit: the combiner's. 0 GREEN, 1 RED, 2 REFUSED, 3 TREE MOVED, 4 HOST.
+# Exit: the combiner's. 0 GREEN, 1 RED, 2 REFUSED, 3 TREE MOVED, 4 HOST; 77 before any half when a
+# held leg lacks the owner's opt-in under an agent (TOOL-aWarnedSuite-2 S9, help/slow-suites.md).
 #
 # THE HOST is resolved by `held_halves.py --host`, never typed here: a node's distro and mirror from
 # `<git-common-dir>/gate-wsl.conf`, else WSL's default distro and the shared default mirror in
@@ -197,6 +198,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 
 # THE LEG SHIM, first and cheap: the runner exports GATE_LEGS to every leg, and both canaries read it
 # as their subject, so a leg of a partition must not inherit the partition. The runner maps a python
@@ -317,6 +336,92 @@ case "${1:-}" in
 esac
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || print_refusal "not inside a git work tree"
 cd "$ROOT" || exit 2
+
+# ---- THE OWNER'S OPT-IN, BEFORE ANY MIRROR, CLONE OR HALF (TOOL-aWarnedSuite-2 S9) ---------------
+# The Windows half runs in a clone, whose git dir holds no grant, and the WSL half sees no CLAUDECODE
+# at all, so a block inside either half could never refuse. Under an agent (`CLAUDECODE` set), in the
+# run and paired modes, each held leg whose script carries the opt-in block is asked HERE, once per
+# distinct script, in a subshell because the block exits 77 to refuse; any refusal refuses the whole
+# run with 77. It sits before the dirty-tree refusal, so a probe in a dirty fixture can see it and a
+# broken check falls to that refusal rather than to a run. With every carrier admitted it clears
+# CLAUDECODE and the halves run as before. --leg, --half and --setup never reach it.
+# The block, INLINED byte-identically from the canonical copy named on its marker line and gated by
+# the resolve-python self-test.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+if [ "$MODE" != setup ] && [ -n "${CLAUDECODE:-}" ]; then
+  _oi_py=$(resolve_python) || print_refusal "no usable python to read the held legs for the owner's opt-in"
+  case "$KITREL" in */*) _oi_tr=${KITREL%/*} ;; *) _oi_tr=. ;; esac
+  mapfile -t _oi_legs < <("$_oi_py" - "$MANIFEST_REL" "$_oi_tr" <<'PY'
+import json, sys
+sys.stdout.reconfigure(newline="")
+troot = sys.argv[2]
+for leg in json.load(open(sys.argv[1], encoding="utf-8")):
+    if leg.get("subject") == "kit" or leg.get("chunk") == "selftests":
+        w = next((a for a in leg.get("argv") or [] if "/" in a), "")
+        if w:
+            print(w.replace("{prefix}/", "").replace("{prefix}", ".") if troot in ("", ".") else w.replace("{prefix}", troot))
+PY
+)
+  _oi_cr=()
+  [ "${#_oi_legs[@]}" -eq 0 ] || mapfile -t _oi_cr < <(git grep -l -E '^# >>> (check_suite_grant|suite_grant_py) ' -- "${_oi_legs[@]}" 2>/dev/null)
+  declare -A _oi_refused=()
+  for _oi_c in "${_oi_cr[@]}"; do
+    ( check_suite_grant "${_oi_c##*/}" "a held leg of the WSL run" ) || _oi_refused[$_oi_c]=1
+  done
+  if [ "${#_oi_refused[@]}" -gt 0 ]; then
+    _oi_k=0
+    for _oi_c in "${_oi_legs[@]}"; do [ -z "${_oi_refused[$_oi_c]+x}" ] || _oi_k=$((_oi_k + 1)); done
+    echo "run-held-wsl: $_oi_k held leg(s) lack the owner's opt-in, so neither half runs"
+    exit 77
+  fi
+  unset CLAUDECODE _oi_py _oi_tr _oi_legs _oi_cr _oi_refused _oi_c
+fi
 # AC6: a dirty tree refuses before anything else, because WSL sees committed objects only.
 [ "$MODE" = setup ] || [ -z "$(git status --porcelain 2>/dev/null)" ] \
   || print_refusal "the tree is dirty, and the WSL half can only see committed objects"

@@ -29,21 +29,23 @@
  * located in a STRING-BLANKED view, so a `>` inside a quoted argument is invisible; the target is then
  * read from the ORIGINAL text at that offset, so a legitimately quoted redirect target still resolves.
  * Without the first half, `git commit -m "fixes the > ~/.merge-bar.log litter"` is denied. Without the
- * second, `> "$HOME/.x"` is missed. The sibling hook draws the same distinction (agent-cap.js
+ * second, `> "$HOME/.x"` is missed. The review kit's script views draw the same distinction (script-views.js
  * `stripStrings`), for the same reason.
  *
  * ponytail: the predicate is TEXTUAL. It resolves no variable beyond `~`, `$HOME` and the three temp
- * spellings, follows no `cd`, and reads nothing inside a heredoc'd python script — `cd ~ && echo x > y`
- * walks straight past it. It catches the literal shapes that produced every one of the observed
- * files, which is the job. The upgrade path, if that stops being enough, is a real tokenizer rather
- * than more regexes.
+ * spellings, follows no `cd`, and reads a heredoc body only where a `python -`, `python3 -` or `node`
+ * with no script, or a `git apply`, reads it (TOOL-dBoundRoles-7) — `cd ~ && echo x > y` walks
+ * straight past it. It catches the literal shapes that produced every one of the observed files,
+ * which is the job. The upgrade path, if that stops being enough, is a real tokenizer rather than
+ * more regexes.
  *
  * FAILS OPEN. Unparseable stdin, an unknown tool, or a missing command all exit 0. This is a hygiene
  * rule, not a containment boundary; a security control would have to fail the other way. The THIRD
- * check below, the write gate, is one exception: it fails closed. The role-gate arm is the other,
- * for a payload carrying an `agent_type` only.
+ * check below, the write gate, is one exception: it fails closed. The role-gate arm and the
+ * shell-write arm are the others, for a payload carrying an `agent_type` only, and the SEVENTH check,
+ * the actions.free arm, is a fourth once it is armed.
  *
- * Protocol: deny = stderr text + exit 2. Allow = print nothing, exit 0. Matches agent-cap.js, which
+ * Protocol: deny = stderr text + exit 2. Allow = print nothing, exit 0. Matches the roles kit's spawn-guard.js, which
  * records the choice as version-robust and free of any JSON-schema dependency — with ONE departure,
  * stated next: the orientation check below writes a WITNESS line on some exit-0 paths.
  *
@@ -83,25 +85,40 @@
  * refuses except one to the conf. A target in no repository, or in one that is not the session's,
  * is not gated; neither is a repository with no conf (one witness line).
  *
- * WHAT ESCAPES THE WRITE GATE — it stops forgetting, not evasion: a Bash or PowerShell write (`sed
- * -i`, an interpreter, a redirect) is never seen, and the push-time leg owns that guarantee; a
+ * WHAT ESCAPES THE WRITE GATE — it stops forgetting, not evasion: the main loop's Bash or PowerShell
+ * write (`sed -i`, an interpreter, a redirect) is never seen, and the push-time leg owns that
+ * guarantee; a role agent's is held by the shell-write arm below to the same verdict, for the shapes
+ * scanWriteTargets reads (a redirect, `tee`, `touch`, `mkdir`, the PowerShell write cmdlets, the
+ * last operand of `cp`, `mv`, `install` and `rsync` or the first three's target directory, `sed -i`,
+ * `perl -i`, an interpreter's literal write call and `git apply`), and a role agent's other shell writes still escape; a
  * hook-less or `--bare` run fires no hook; a narrowed ROUTED_PATHS is a conf diff, not a refusal; a
  * hand-written card with a `## route` is read like the writer's; and a spec status flipped to
  * INPROGRESS without the owner's approval admits, because the gate reads a status the agent writes.
  *
  * THE ROLE ARM (TOOL-aOrientedCast-6). The same gate reads WHO writes, from the payload's
  * `agent_type`, against the role index `.claude/roles.json` at the target toplevel (`loadRoleIndex`,
- * exported so agent-cap.js reads the index through this one reader). A write under
+ * exported so the roles kit's spawn-guard.js reads the index through this one reader). A write under
  * `<MEMORY_ROOT>/builds/<build>/spec/` is admitted only from a role declaring `writes = spec`; a
  * product write admitted by the route arm above is then admitted only from a role declaring
  * `writes = product`. The main loop, which carries no `agent_type`, and an untyped harness agent
  * (`workflow-subagent`) are refused both — except a spec edit that moves only the status and date
  * cells of its `**Status:**` line, admitted from the main loop and from a `product` role on a spec
- * its card routes. An ABSENT index adds no arm; a broken one refuses both classes; an index naming
- * no writer for a class refuses that class as UNARMED. What escapes it, besides everything that
- * escapes the gate: a hand-edited index, and a session launched AS a role, whose payload carries
- * that role's type. It grades two write classes; `none`, `review` and `records` are declared in the
- * index and read by nothing here.
+ * its card routes. An ABSENT index adds no arm in a tree that never adopted the roles kit, and
+ * refuses both classes in a GOVERNED one, a tree whose `.claude/agents/` holds a rendered gov agent
+ * file (`checkRoleGoverned`, TOOL-dBoundRoles-6 S3); a broken one refuses both classes; an index
+ * naming no writer for a class refuses that class as UNARMED. The renders themselves, the index and
+ * the agent file of every role it names, are refused to every writer at step 5a, naming
+ * `render_agents.py --write` (TOOL-dBoundRoles-6 S1); an adopter's own agent file is not. What
+ * escapes it, besides everything that escapes the gate: the main loop's shell write to the renders,
+ * which the policy kit's commit guard holds, a tree whose index and every rendered agent file were both
+ * deleted, and a session launched AS a role, whose payload carries that role's type. It grades four
+ * write classes (TOOL-dBoundRoles-9): `spec` and `product` above, and, on a target in neither, step
+ * 6b's two: a role declaring `writes = none` writes nothing in the repository, and one declaring
+ * `writes = review` writes only under the review class's folder, which the index's `classes` map
+ * spells from the roles kit's one table (`checkWriteClass`, `checkRoleClass`); with no map, that
+ * role's write refuses naming the re-render. The main loop and an agent type the index does not
+ * name are not read there; a role agent's write there meets the absent and broken verdicts above.
+ * `records` alone is declared in the index and read by nothing here.
  *
  * THE RED-FIX LANE (TOOL-aNimbleMend-8, bounded by TOOL-aNimbleMend-14). A product write the route
  * arm or the role arm is about to refuse is admitted, with one witness line, while the gate ledger
@@ -112,7 +129,8 @@
  * ancestor of `HEAD` the landed revision does not reach: the runner carries old rows forward, so a
  * row is bounded by its own head. A blank `LEG_MANIFEST` reads as `gate-legs.json` beside the
  * run-gates kit this install holds, and closes the lane where none resolves. The writer is the main
- * loop or a role declaring `writes = product`; any other writer, a broken role index, the key
+ * loop or a role declaring `writes = product`; any other writer, a broken role index, an absent one
+ * in a governed tree (TOOL-dBoundRoles-6 S3), the key
  * `off`, a refused key read and any other value each leave the refusal standing. `readOpenReds`
  * reads the ledger, `checkRedLane` is the decision, and the commit owes a `Red-fix: <leg>` trailer
  * beside `Pass: none`, which the commit grader reads. A spec write never reaches it. WHAT THE LANE
@@ -130,30 +148,105 @@
  * the self-test runner, the unattended gates runner or the pass-leg runner `pass-legs.sh`
  * (TOOL-aNimbleMend-6), by basename, in any form; G3, a `*.test.sh`
  * or `*selftest.py` script, or a script carrying `--selftest`, unless it carries `--render`,
- * `--list` or `--help`. The allowlist is the index's `gates` list for that type, rendered from the
- * roles kit's policy; a type the index does not name, `workflow-subagent` among them, may run
+ * `--list` or `--help`. The backstop for a suite launch G3 cannot see is `check_suite_grant`, the
+ * refusal block in `suite-grant.sh` in gov's lib dir that a slow suite runs first. The allowlist is
+ * the index's `gates` list for that type, rendered from the roles kit's policy; a type the index does not name, `workflow-subagent` among them, may run
  * nothing. `checkRoleGate` is the predicate and its comment is the ONE evaluation order. A
  * launcher's options and a prefix word's options are stepped past by `GATE_OPTION_RULES`
  * (TOOL-aOrientedCast-14): an option that takes an argument takes it, a shell's `-n`, a Python `-c`
  * or `-m`, a Node `-e` or `-p` and `command -v` end the command, and a shell's `-c` and `env -S`
  * scan their body once. A shell option cluster takes one word for each `o` or `O` it carries
  * (TOOL-aTrimmedWait-6), so `-eo pipefail` steps past `pipefail`. The same arm refuses a role
- * agent's polling wait, read by `checkPollWait` with the shell's reserved words stepped: P1 tail
+ * agent's polling wait, read by `checkPollWait` with the shell's reserved words stepped, `coproc` and
+ * `function` with the name each takes among them (TOOL-dBoundRoles-87): P1 tail
  * follow, a `tail` carrying a follow option; P2 sleep in a loop, a `sleep` in a command holding a
- * `while` or `until` loop; P3 sleep at or over 5 s, a `sleep` of `POLL_SLEEP_FLOOR_S` or more, or
- * of a duration that does not read. A shell comment is read by no row. A gate row refusing the same command wins, and the background
+ * `while` or `until` loop, or a PowerShell `for` or `foreach` one (TOOL-dBoundRoles-93); P3 sleep at or
+ * over 5 s, a `sleep` of `POLL_SLEEP_FLOOR_S` or more, or of a duration that does not read. A shell
+ * comment is read by no row, but for a PowerShell loop keyword in one. A gate row refusing the same command wins, and the background
  * command's exit notification is the wait. The index is read at the checkout root of the payload `cwd`, else of
- * `CLAUDE_PROJECT_DIR`; neither resolving adds no arm, with one witness line when
- * `CLAUDE_PROJECT_DIR` is set. An absent
- * index adds no arm; a broken one refuses a candidate; a manifest that does not read leaves G1
+ * `CLAUDE_PROJECT_DIR`, else of the directory of a candidate's launched script, resolved against the
+ * payload `cwd` (TOOL-dBoundRoles-8 S1), so a gate run by absolute path from outside every checkout
+ * reads the index of the checkout holding the script. None resolving, G2 and G3 still refuse with an
+ * empty allowlist, saying no checkout root was found, and G1 and the polling rows are unarmed with one
+ * witness line naming the three starts. THE FIELD MEASUREMENT (TOOL-dBoundRoles-8, gap-orient-09):
+ * the typed gate runs a field count found admitted were commands naming a gate script as an
+ * argument, a `sed` read, a `grep` alternation inside quotes, a path assigned to a variable, which
+ * this arm correctly admits; a census of role gate runs replays the recorded commands through the
+ * exported `checkRoleGate` and `scanCommandHeads`, never a regex of its own. An absent
+ * index adds no arm, except in a governed tree, where it refuses a candidate naming the re-render
+ * (TOOL-dBoundRoles-6 S3); a broken one refuses a candidate; a manifest that does not read leaves G1
  * unarmed with one witness line while G2 and G3 bind; a throw refuses a role agent. THE CEILING:
  * the match is textual, so a gate reached through an interpreter, an alias, a function, an
  * assembled path, a `$(…)` inside quotes, a scoped variant of a leg with an extra argument, or an
  * option missing from the table that takes an argument passes it. The polling rows do not see a
- * poll through a script, an interpreter, a function or an alias, a short `sleep` in a `for` loop, a
+ * poll through a script, an interpreter, a function or an alias, a short `sleep` in a Bash `for` loop, a
  * `sleep` under a shorter `timeout`, a file named like a follow option without `--`, or PowerShell's
- * own wait cmdlets, and they refuse a backgrounded poll too. It stops forgetting, not evasion, and
- * the push-boundary bar is still the guarantee.
+ * own wait cmdlets, and they refuse a backgrounded poll too, and a short `sleep` beside a PowerShell loop
+ * keyword spelled in a comment. Of PowerShell's blocks (TOOL-dBoundRoles-93) no arm reads as a block a brace
+ * with no partner, a block inside quotes, or one a here-string holds. It stops forgetting, not evasion, and
+ * the push-boundary bar is still the guarantee. Directly after this arm, on a Bash payload of any
+ * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
+ * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
+ *
+ * THE FIFTH CHECK: THE SHELL-WRITE ARM (TOOL-dBoundRoles-7). On a Bash or PowerShell payload
+ * carrying an `agent_type`, AFTER the role-gate arm, `checkShellWrites` takes each target the one
+ * scanner, scanWriteTargets, finds — `sed -i` and `sed --in-place`, `perl -i`, an interpreter's
+ * write call on a string literal (`open(<lit>, "w")`, `Path(<lit>).write_text(`, `writeFileSync(`,
+ * `appendFileSync(`, PowerShell's `[IO.File]::WriteAllText(`) in a `python -c`, `node -e` or
+ * `python -` / `node` heredoc, each `+++ b/` and `rename to` path of a `git apply` patch, and the
+ * shapes checkCommand reads, a redirect through scanRedirects and the operands of a write word through
+ * scanWriteOperands, each from its own simple command (TOOL-dBoundRoles-86), its leading reserved words
+ * stepped as the polling rows step them (TOOL-dBoundRoles-87), a PowerShell block a command of its own
+ * (TOOL-dBoundRoles-93) — places it against the
+ * payload `cwd`, and judges one in the session's repository with checkRouted on a synthetic `Write` of it, so the route arm, the role arm
+ * and step 6b class it exactly as they class an `Edit`. Where the agent's work order, the first
+ * `user` record of its transcript, hands an `### allowance` block in its `## Task` section
+ * (readWorkOrderAllowance), a target the class admits must also lie under one of its entries
+ * (checkRoutedEntry, the matcher the product class reads); a `none` allowance admits no repository
+ * write. No transcript, no readable first record or no block holds the write to its class alone,
+ * with one witness line. `checkShellWrites` is the predicate and its comment is the ONE evaluation
+ * order; a throw refuses a role agent, and the main loop is never judged by it. WHAT STILL ESCAPES:
+ * a write from inside a script file the command runs; a target computed at run time (a variable,
+ * `os.path.join`, a template literal); a heredoc fed to an interpreter the list does not name; a
+ * `sed`, `perl`, `git` or interpreter that does not head its simple command (`xargs sed -i`,
+ * `sudo python -c`); `rm`, `mv` of a
+ * file out of a folder, `git checkout`, `git restore`, `git stash`, `git merge` and `git am`; a patch
+ * read from a pipe, or one whose paths `-p` or `--directory` move, its paths placed against the
+ * payload `cwd`; and a transcript an agent rewrites, since it lives outside the repository. Of the
+ * redirects and operands (TOOL-dBoundRoles-86): one inside a quoted `$( )` or backticks; an operand
+ * after an escaped separator (`a\&b`), or after an unquoted substitution whose parentheses do not
+ * balance; a PowerShell operand built in parentheses, a PowerShell block the role-gate arm's ceiling leaves
+ * unread, and a PowerShell alias or cmdlet the list does not name; a target directory glued to a longer cluster (`-vtDIR`) or an abbreviated `--target-directory`;
+ * and the `-d` form of `install`, of which the last operand is read. Three spellings refuse rather than
+ * escape, quoting being the remedy: a comparison in more than one nested parenthesis level, one across
+ * lines, and an unquoted arrow inside `${ }`. A word like `install` or `touch` heading no command but unquoted in one (`grep -n install x`) still reads
+ * as a write, as checkCommand reads it; quoting it is the agent's remedy.
+ *
+ * THE SEVENTH CHECK: `actions.free` (KICK-dKeptSession-8). Every write, commit, push or spawn belongs to
+ * the item in flight. On an Edit, Write, MultiEdit or NotebookEdit the write gate admitted, and on a
+ * Bash or PowerShell call the role-gate arm admitted, `checkFreeAction` reads the `item —` line of the
+ * card file `.claude/orientation-card.md` at the payload's checkout root (`readItemPointer`, one file
+ * read, no spawn). It is armed when that file carries `## pointers`, its `card-owner —` line names the
+ * payload's session and its route names a build; a role agent's payload carries the parent's session
+ * id, so its acts read the parent's pointer. An instance key admits every act. At `item — none` the
+ * policy key `actions.free` decides, read in process by `readPolicyValue`: `read-only-probes`, the
+ * default and what an absent or refused read takes, with a NOTE, admits a `read` alone;
+ * `item-reads-only` admits only a `read` made of the two boundary commands, `position.py` and
+ * `manifest-check.sh` (`BOUNDARY_HEADS`); `recorded-anything` admits every act and appends each one
+ * the default would refuse to `gov-free-actions.log` under the git common dir. The class is
+ * `deriveActClass`'s, strongest first: push, commit, write, spawn, read. No card file, or one with no
+ * `## pointers`, adds no arm and prints nothing; a card with pointers owned by another session or
+ * routing no build admits with one `actions.free unarmed` line, and so does an armed card whose
+ * `item —` line reads `skipped: <why>`, the engine's line when its position read does not answer, the
+ * line `item pointer skipped: <why>` (KICK-dKeptSession-43); armed, a missing `item —` line, any other
+ * line that is neither an instance key nor `none`, which refuses as `item pointer malformed: <line>`,
+ * an unreadable card file and every throw refuse. Rule 9 of spawn-guard.js runs the same check on
+ * every `Agent` and `Workflow` call. THE CEILING: the class reads the command line as text, so a write
+ * the shell-write arm's scan does not see, and a commit or push made through an interpreter, a script, an
+ * alias or the lander, passes as a read, and
+ * the push-time leg keeps that guarantee; a hand-edited card file is read like the engine's; between
+ * a commit and the boundary verb's rewrite the pointer still names the item just finished; and a
+ * skipped line disarms the check for as long as the engine prints it, saying so on every call.
  *
  * THE THIRD EVENT: SUBAGENTSTART (TOOL-aRoutedQuill-4). A subagent inherits the hooks but not the
  * parent's card, so it would meet the write gate blind. Wired by `scratch-guard-subagent.fragment.json`
@@ -167,10 +260,23 @@
  * prompt-injection defences. Capped at ROUTE_CONTEXT_CAP characters, the harness's own cap: route
  * lines are cut at a line boundary and a closing line counts what was left out. It never blocks and
  * never surfaces an error: a throw prints nothing and exits 0.
+ *
+ * THE FOURTH EVENT: USERPROMPTSUBMIT (TOOL-aWarnedSuite-1). Wired by
+ * `scratch-guard-prompt.fragment.json`, `writeSuiteGrant` reads the prompt the owner typed and, on a
+ * line `slow suites: <name>[, <name>…]` or `slow suites: all` (`SUITE_PHRASE`), appends one grant
+ * line to `<common dir>/suite-grants/<session id>.tsv`, which `check_suite_grant` reads. It never
+ * blocks a prompt, prints nothing and exits 0 on a throw. `checkGrantWrite` refuses a Bash,
+ * PowerShell or write-tool write to a `suite-grants/` path, FIRST on each path, because a fixture
+ * under the temp root is a sanctioned scratch root. It stops forgetting, not evasion: a grant
+ * written by an interpreter, a heredoc or a path assembled at run time, a launch with `CLAUDECODE`
+ * cleared, and a session whose own prompt quotes the phrase on a line of its own all pass it.
  */
 'use strict'
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.48 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.56 — ships inside the hooks kit entry
+// TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
+// registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
+const KIT_AGENT_CAP_VERSION = '1.56' // gov:kit agent-cap@1.56 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -283,30 +389,46 @@ function checkUnderRoot(pathC, rootC) {
 }
 
 /**
+ * Every heredoc of <cmd>, left to right: `[{ open, from, to, quoted }]`, `open` the offset of its `<<`
+ * opener, and `cmd.slice(from, to)` its body, the lines between the opener's line and the line
+ * holding its tag alone. `to <= from` is reachable: an EMPTY body puts the terminator on the line
+ * immediately after the opener, so the computed span is -1. Found by the corpus probe, not by
+ * reasoning — the smoke fixtures all had non-empty bodies. A body is skipped whole, so an opener
+ * spelled inside one is not read as another. buildCommandView blanks these bodies, and the
+ * shell-write scan reads the one a simple command opens (TOOL-dBoundRoles-7 S1). `quoted` is whether
+ * the delimiter is, and `leak-rows.js` reads it. A here-string `<<<` opens no body
+ * (TOOL-aTetheredBrood-4), so the text after one is never blanked as if it were.
+ */
+function readHeredocBodies(cmd) {
+  const out = []
+  const here = /(?<!<)<<(?!<)-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
+  let hm
+  while ((hm = here.exec(cmd)) !== null) {
+    const bodyStart = cmd.indexOf('\n', hm.index)
+    if (bodyStart === -1) break
+    const end = cmd.slice(bodyStart).search(new RegExp('\\n[ \\t]*' + hm[2] + '[ \\t]*(?:\\n|$)'))
+    const bodyEnd = end === -1 ? cmd.length : bodyStart + end
+    out.push({ open: hm.index, from: bodyStart + 1, to: bodyEnd, quoted: hm[1] !== '' })
+    here.lastIndex = Math.max(bodyEnd, hm.index + hm[0].length)
+  }
+  return out
+}
+
+/**
  * Blank the CONTENTS of quoted strings and heredoc bodies, preserving length so offsets still line
  * up with the original. Operators are then located in this view and targets read from the original.
+ * A backslash escapes a quote in a double-quoted run, except where <tool> is `PowerShell`; there a `<# #>`
+ * comment, a `#` comment and a backtick line continuation are blanked too, in that order, as a PowerShell
+ * reader of the view needs them, the git-shape readers among them.
  */
-function buildCommandView(cmd) {
-  // `to <= from` is reachable: an EMPTY heredoc body puts the terminator on the line immediately
-  // after the opener, so the computed span is -1. Found by the corpus probe, not by reasoning —
-  // the smoke fixtures all had non-empty bodies.
+function buildCommandView(cmd, tool) {
   const buildBlankedRun = (s, from, to) =>
     to <= from ? s : s.slice(0, from) + ' '.repeat(to - from) + s.slice(to)
   let view = cmd
 
   // Heredoc bodies first: their contents can hold anything, including quotes that would desync a
   // naive quote scanner.
-  const here = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
-  let hm
-  while ((hm = here.exec(view)) !== null) {
-    const tag = hm[2]
-    const bodyStart = view.indexOf('\n', hm.index)
-    if (bodyStart === -1) break
-    const end = view.slice(bodyStart).search(new RegExp('\\n[ \\t]*' + tag + '[ \\t]*(?:\\n|$)'))
-    const bodyEnd = end === -1 ? view.length : bodyStart + end
-    view = buildBlankedRun(view, bodyStart + 1, bodyEnd)
-    here.lastIndex = bodyEnd
-  }
+  for (const h of readHeredocBodies(cmd)) view = buildBlankedRun(view, h.from, h.to)
 
   // Then quoted runs, single and double, left to right.
   let out = ''
@@ -316,7 +438,7 @@ function buildCommandView(cmd) {
     if (ch === "'" || ch === '"') {
       let j = i + 1
       while (j < view.length && view[j] !== ch) {
-        if (ch === '"' && view[j] === '\\') j++
+        if (ch === '"' && view[j] === '\\' && tool !== 'PowerShell') j++
         j++
       }
       const close = j < view.length ? j : view.length
@@ -327,7 +449,11 @@ function buildCommandView(cmd) {
       i++
     }
   }
-  return out
+  if (tool !== 'PowerShell') return out
+  const buildBlank = (w) => ' '.repeat(w.length)
+  return out.replace(/<#[\s\S]*?#>/g, buildBlank)
+    .replace(/(^|[\s;&|()<>])#[^\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))
+    .replace(/`\r?\n/g, buildBlank)
 }
 
 /** Read the whitespace-delimited token starting at `from` in the ORIGINAL text, unquoted. */
@@ -353,62 +479,331 @@ function readTokenAt(cmd, from) {
   return out
 }
 
-const WRITE_ANY_ARG = /(?:^|[\s;&|(])(tee|touch|mkdir|Out-File|Set-Content|Add-Content|New-Item)\b/g
-const WRITE_LAST_ARG = /(?:^|[\s;&|(])(cp|mv|install|rsync)\b/g
-const REDIRECT = /(?:^|[\s;&|(])(?:\d?>>?|&>)/g
+/** The write words: every operand after one of the first list is a target, the last operand of one of the second. */
+const WRITE_ANY_ARG = ['tee', 'touch', 'mkdir', 'Out-File', 'Set-Content', 'Add-Content', 'New-Item']
+const WRITE_LAST_ARG = ['cp', 'mv', 'install', 'rsync']
+/** Every redirect operator, its descriptor only where one opens a word (TOOL-dBoundRoles-86 S3). */
+const REDIRECT = /(?:(?<![^\s;|&()<>])(?:\{[A-Za-z_]\w*\}|\d+))?(?:&>>?|<>|[<>]&|>>?\|?|<{1,3}-?)/g
+/** A redirect's word in the view, where a quoted run is blank and a substitution may be a filler. */
+const REDIRECT_WORD = /(?:"[^"]*"|'[^']*'|[^\s;|&()<>"'])+/y
+/**
+ * The spans whose arrows compare (S4): a `(( ))` whose parentheses balance up to the closing pair, which
+ * the fallback `((echo x) > f; (true))` does not; and a `[[ ... ]]` on one line that opens at command
+ * position, which `echo [[ a > f ]]` does not.
+ */
+const COMPARISON = /\(\((?:[^()]|\([^()]*\))*\)\)|(?:^|(?<![\\>])[;&|\n]|(?<!\\)\(|\(\))[ \t]*(?:(?:if|elif|while|until|then|else|do|!|\{)[ \t]+)*\[\[[ \t][^\n]*?[ \t]\]\]/g
 const TMP_ASSIGN = /(?:^|[\s;&|(])(TMPDIR|TMP|TEMP)=/g
 
 /**
- * Locate write targets. Operators come from the blanked VIEW; the token itself is read from the
- * ORIGINAL, so a quoted target still resolves while a quoted operator stays invisible.
- *
- * `cp`/`mv`/`install`/`rsync` take their LAST argument only — those read a source first, and a
- * home-rooted SOURCE is a read. Getting this wrong would have denied this build's own inventory step.
+ * The text of one shell word without its quotes. In a double-quoted run an escaped quote is part of the
+ * run and loses its backslash, so a `bash -c` body is read as the shell reads it (TOOL-dBoundRoles-86
+ * S6); no other backslash goes, so a Windows path keeps its own.
  */
-function scanWriteTargets(cmd) {
-  const view = buildCommandView(cmd)
-  const found = []
-  const addTarget = (value, why) => {
-    if (value && !value.startsWith('-')) found.push({ value, why })
-  }
+function readWordText(raw) {
+  return raw.replace(/"((?:\\[\s\S]|[^"\\])*)"|'([^']*)'|"([^"]*)"/g, (_, d, s, e) =>
+    d !== undefined ? d.replace(/\\([\s\S])/g, (w, c) => (c === '"' ? c : w)) : s !== undefined ? s : e)
+}
 
-  for (const [rx, why] of [[REDIRECT, 'redirect'], [TMP_ASSIGN, 'temp-root assignment']]) {
+/**
+ * The redirects of a command (TOOL-dBoundRoles-86 S3, S4): `{ targets, view }`, the word of each output
+ * redirect in order, read from <cmd>, and <view> with every operator and its word blanked to the same
+ * length, so offsets hold. <view> is string- and comment-blanked; an operator is matched after any
+ * character and its word starts past blanks, so a glued `a>f`, `>|`, `&>>`, `<>`, `>&f` and, in
+ * PowerShell, `*>` each read `f`. The word ends at unquoted whitespace, `;`, `|`, `&`, `(`, `)`, `<` or
+ * `>`. No target comes from an input redirect, a duplication or a close (`n>&m`, `n>&-`), a process
+ * substitution, or, outside PowerShell, an arrow of a COMPARISON span or one behind a backslash. An arrow
+ * after `=` or `-` is a redirect like any other. What it does not see: an operator inside quotes, a
+ * quoted `$( )` included. A word before a closing backtick keeps it, and a comparison in more nested
+ * parentheses than COMPARISON holds, or one across lines, reads as a redirect, as does an unquoted arrow
+ * inside `${ }`.
+ */
+function scanRedirects(cmd, view, tool) {
+  const ps = tool === 'PowerShell'
+  const seen = ps ? view : view
+    .replace(COMPARISON, (w) => w.replace(/[<>]/g, ' '))
+    .replace(/\\[\s\S]/g, (w) => (/[<>]/.test(w) ? '  ' : w))
+  const targets = []
+  let out = ''
+  let from = 0
+  let m
+  REDIRECT.lastIndex = 0
+  while ((m = REDIRECT.exec(seen)) !== null) {
+    const op = m[0]
+    const star = ps && seen[m.index - 1] === '*' && (m.index === 1 || /[\s;|&({]/.test(seen[m.index - 2]))
+    const at = star ? m.index - 1 : m.index
+    let end = m.index + op.length
+    if (seen[end] !== '(') {
+      const copy = /[<>]&$/.test(op) ? (ps ? /[ \t]*\d+/y : /[ \t]*(?:\d+-?|-)(?![^\s;&|()<>`])/y) : null
+      if (copy) copy.lastIndex = end
+      const dup = copy && copy.exec(view)
+      if (dup) end += dup[0].length
+      else {
+        while (view[end] === ' ' || view[end] === '\t') end++
+        REDIRECT_WORD.lastIndex = end
+        const w = REDIRECT_WORD.exec(view)
+        if (w) {
+          if (op.includes('>')) targets.push(readWordText(cmd.slice(end, end + w[0].length)))
+          end += w[0].length
+        }
+      }
+    }
+    out += view.slice(from, at) + ' '.repeat(end - at)
+    from = end
+    REDIRECT.lastIndex = end
+  }
+  return { targets, view: out + view.slice(from) }
+}
+
+/**
+ * The outermost unquoted substitutions of <view>, `$( )`, `<( )` and `>( )`, left to right, each
+ * `{ from, to, body }`, `body` the bounds of the text it runs. One whose parentheses do not balance is
+ * left out. The body of a `$((` keeps the outer parentheses, so an arithmetic one reads as one.
+ */
+function scanSubstitutions(view, tool) {
+  const open = []
+  const spans = []
+  for (let i = 0; i < view.length; i++) {
+    const ch = view[i]
+    if (ch === '\\' && tool !== 'PowerShell') i++
+    else if (ch === '(') open.push(i)
+    else if (ch === ')' && open.length) {
+      const at = open.pop()
+      if (at === 0 || !'$<>'.includes(view[at - 1])) continue
+      while (spans.length && spans[spans.length - 1].from > at) spans.pop()
+      spans.push({ from: at - 1, to: i + 1, body: view[at - 1] === '$' && view[at + 1] === '(' ? [at, i + 1] : [at + 1, i] })
+    }
+  }
+  return spans
+}
+
+/**
+ * The outermost PowerShell blocks of <view>, left to right, each `{ from, to }` with its braces
+ * (TOOL-dBoundRoles-93 S1). A pair opened by `${` or `@{` is a word's own and is left out, a block nested in
+ * one is not; a brace behind a backtick, or with no partner, opens and closes nothing.
+ */
+function scanScriptBlocks(view) {
+  const open = []
+  const spans = []
+  for (let i = 0; i < view.length; i++) {
+    const ch = view[i]
+    if (ch === '`') i++
+    else if (ch === '{') open.push(i)
+    else if (ch === '}' && open.length) {
+      const at = open.pop()
+      if (at > 0 && '$@'.includes(view[at - 1])) continue
+      while (spans.length && spans[spans.length - 1].from > at) spans.pop()
+      spans.push({ from: at, to: i + 1 })
+    }
+  }
+  return spans
+}
+
+/**
+ * The write targets of one inline entry <c> of scanCommandHeads, as `[value, why]` pairs
+ * (TOOL-dBoundRoles-86 S1, S2). A write word counts as the head, by basename, or as an unquoted word at
+ * any later place of the same simple command, so `sudo cp`, `xargs touch` and a `cp` behind a reserved
+ * word are read. A WRITE_ANY_ARG word takes every operand after it, a WRITE_LAST_ARG word the last one,
+ * and `cp`, `mv` and `install` the directory of `-t <dir>`, a short cluster ending in `t`, `-t<dir>` or
+ * `--target-directory`, their operands then being sources. An option word is no operand, nor is the
+ * backslash `find`'s escaped `;` leaves.
+ */
+function scanWriteOperands(c) {
+  const out = []
+  c.raw.forEach((raw, i) => {
+    const base = i === 0 ? buildBaseName(c.head) : ''
+    const name = [...WRITE_ANY_ARG, ...WRITE_LAST_ARG].find((w) => (i === 0 ? w.toLowerCase() === base : w === raw))
+    if (!name) return
+    const rest = c.argv.slice(i + 1)
+    const ops = rest.filter((w) => w !== '' && w !== '\\' && !w.startsWith('-'))
+    if (WRITE_ANY_ARG.includes(name)) {
+      for (const v of ops) out.push([v, name])
+      return
+    }
+    let dest = ops[ops.length - 1]
+    for (let k = 0; name !== 'rsync' && k < rest.length && rest[k] !== '--'; k++) {
+      const glued = /^(?:-t|--target-directory=)([\s\S]+)$/.exec(rest[k])
+      if (glued) dest = glued[1]
+      else if (/^(?:-[A-Za-z]*t|--target-directory)$/.test(rest[k]) && rest[k + 1] !== undefined) dest = rest[k + 1]
+      else continue
+      break
+    }
+    if (dest !== undefined) out.push([dest, `${name} destination`])
+  })
+  return out
+}
+
+/**
+ * TOOL-dBoundRoles-7 S1: an interpreter's write call whose first argument is a string literal, the
+ * literal being group 2. Python's `open(<lit>, <mode>)` is a write only where the mode literal holds
+ * `w`, `a`, `x` or `+`, which the caller tests on group 4; a computed path or mode matches nothing.
+ */
+const INTERPRETER_WRITES = [
+  /\bopen\(\s*[rR]?(['"])([^'"\n]+)\1\s*,\s*(?:mode\s*=\s*)?[rRbB]?(['"])([^'"\n]*)\3/g,
+  /\bPath\(\s*[rR]?(['"])([^'"\n]+)\1\s*\)\s*\.\s*write_(?:text|bytes)\(/g,
+  /\b(?:writeFileSync|appendFileSync)\(\s*(['"`])([^'"`\n]+)\1/g,
+  /\[(?:System\.)?IO\.File\]::(?:WriteAllText|WriteAllBytes|AppendAllText)\(\s*(['"])([^'"\n]+)\1/gi,
+]
+/** The bound on a patch file the `git apply` shape reads, in bytes. */
+const PATCH_READ_BOUND = 256 * 1024
+
+/** The string-literal path of every INTERPRETER_WRITES call in <body>; a template literal holding `${` is computed. */
+function scanInterpreterWrites(body) {
+  const out = []
+  for (const rx of INTERPRETER_WRITES) {
     rx.lastIndex = 0
     let m
-    while ((m = rx.exec(view)) !== null) {
-      addTarget(readTokenAt(cmd, m.index + m[0].length), why)
+    while ((m = rx.exec(String(body))) !== null) {
+      if (m[4] !== undefined && !/[wax+]/.test(m[4])) continue
+      if (!m[2].includes('${')) out.push(m[2])
     }
   }
+  return out
+}
 
-  WRITE_ANY_ARG.lastIndex = 0
+/** The perl short switches whose value is the rest of their word, per perlrun. */
+const PERL_VALUE_SWITCHES = 'MmIFCDxV'
+/**
+ * The file operands of a `sed` or `perl` simple command's <argv> that edits in place, or [] when it
+ * carries no in-place option. In a short cluster `i` takes the rest as its backup suffix, so `-Ei`
+ * is in place and `-ie` is in place with suffix `e`, as GNU sed reads them; `--in-place[=<suffix>]`
+ * is sed's long form. The script is the first operand unless an `-e` or `-f` (perl `-e` or `-E`)
+ * named it; an empty word, BSD sed's `-i ''` suffix, is no operand. A switch of PERL_VALUE_SWITCHES ends
+ * a perl cluster, and a bare `-I` takes the next word, so `-MList::Util` is not in place. A `--` ends
+ * the options and no more: the first word after it is still the script while none was named.
+ */
+function scanInPlaceOperands(argv) {
+  const perl = buildBaseName(argv[0]) === 'perl'
+  let inPlace = false
+  let script = false
+  let ended = false
+  const files = []
+  for (let k = 1; k < argv.length; k++) {
+    const w = argv[k]
+    if (w === '') continue
+    if (!ended && w === '--') { ended = true; continue }
+    if (!ended && !perl && /^--in-place(?:=|$)/.test(w)) { inPlace = true; continue }
+    if (!ended && !perl && /^--(?:expression|file)$/.test(w)) { script = true; k++; continue }
+    if (!ended && /^--/.test(w)) { if (/^--(?:expression|file)=/.test(w)) script = true; else if (w === '--line-length') k++; continue }
+    if (!ended && /^-[A-Za-z0-9]/.test(w)) {
+      for (let i = 1; i < w.length; i++) {
+        const ch = w[i]
+        if (perl && PERL_VALUE_SWITCHES.includes(ch)) {
+          if (ch === 'I' && i === w.length - 1) k++
+          break
+        }
+        if (ch === 'i') { inPlace = true; break }
+        if ((perl ? 'eE' : 'ef').includes(ch) || (!perl && ch === 'l')) {
+          if (ch !== 'l') script = true
+          if (i === w.length - 1) k++
+          break
+        }
+      }
+      continue
+    }
+    if (!script) { script = true; continue }
+    files.push(w)
+  }
+  return inPlace ? files : []
+}
+
+/**
+ * The paths a `git` simple command's patch writes, or [] when it is no `git apply`, or one of
+ * `--check`, `--stat`, `--numstat` and `--summary` makes it write nothing. Each patch operand is
+ * read, resolved against <cwd> when relative (a relative one with no <cwd> is not read), up to
+ * PATCH_READ_BOUND bytes; with no operand, or `-`, the heredoc the command opens, <here>, is the
+ * patch. A path is each `+++ b/<path>` line's, tab and its tail dropped, and each `rename to <path>`
+ * line's. A patch read from a pipe is not seen.
+ */
+function scanPatchTargets(argv, here, cwd) {
+  const fs = require('fs')
+  const path = require('path')
+  let k = 1
+  for (; k < argv.length && argv[k].startsWith('-'); k++) if (GIT_VALUE_FLAGS.includes(argv[k])) k++
+  if (argv[k] !== 'apply') return []
+  const ops = argv.slice(k + 1)
+  if (ops.some((w) => /^--(?:check|stat|numstat|summary)$/.test(w)) && !ops.includes('--apply')) return []
+  const files = []
+  for (let i = 0; i < ops.length; i++) {
+    if (['--directory', '--exclude', '--include', '--whitespace'].includes(ops[i])) i++
+    else if (ops[i] === '-' || !ops[i].startsWith('-')) files.push(ops[i])
+  }
+  const texts = []
+  if (files.length === 0 || files.includes('-')) texts.push(here || '')
+  for (const f of files.filter((x) => x !== '-')) {
+    const native = buildNativePath(f)
+    if (!path.isAbsolute(native) && !cwd) continue
+    let fd = null
+    try {
+      fd = fs.openSync(cwd ? path.resolve(buildNativePath(cwd), native) : native, 'r')
+      const buf = Buffer.alloc(PATCH_READ_BOUND)
+      texts.push(buf.toString('utf8', 0, fs.readSync(fd, buf, 0, PATCH_READ_BOUND, 0)))
+    } catch { /* an unreadable patch writes nothing this scan can name */ } finally { if (fd !== null) fs.closeSync(fd) }
+  }
+  const out = []
+  for (const t of texts) {
+    for (const l of t.split('\n')) {
+      const m = /^\+\+\+ "?b\/(.+?)"?(?:\t.*)?\r?$/.exec(l) || /^rename to (.+?)\r?$/.exec(l)
+      if (m) out.push(m[1])
+    }
+  }
+  return out
+}
+
+/**
+ * Locate write targets, each `value` and `why` pair once. Redirects and operands come from the entries
+ * scanCommandHeads yields in its inline mode, so neither is read past its own simple command
+ * (TOOL-dBoundRoles-86): scanRedirects reads the redirects, one of a `-c` body included, and
+ * scanWriteOperands the operands of `tee`, `touch`, `mkdir`, the PowerShell write cmdlets, `cp`, `mv`,
+ * `install` and `rsync`. The last four take their LAST operand only, or a target-directory option's
+ * directory: they read a source first, and a home-rooted SOURCE is a read. A word opening with `<(` or
+ * `>(` is no target. A temp-root assignment is located in the blanked VIEW and read from the ORIGINAL,
+ * so a quoted target still resolves while a quoted operator stays invisible. <tool>, the tool's name,
+ * tells scanRedirects which syntax the command is in; without it the command reads as Bash.
+ *
+ * TOOL-dBoundRoles-7 S1 adds four shapes, read per simple command through scanCommandHeads' inline
+ * mode: the file operands of `sed -i` (and `perl -i`, its own `why`); the string-literal first
+ * argument of an INTERPRETER_WRITES call inside a `python`, `python3` or `py` `-c` body, a `node -e`
+ * body, or the heredoc a `python -`, `python3 -` or `node` with no script reads; PowerShell's
+ * `[IO.File]::` write calls in the command itself; and each path a `git apply` patch names. <cwd>,
+ * the payload's, places a relative patch file; without it only an absolute one is read.
+ */
+function scanWriteTargets(cmd, cwd, tool) {
+  const view = buildCommandView(cmd)
+  const found = []
+  const pairs = new Set()
+  const addTarget = (value, why) => {
+    if (!value || /^(?:-|[<>]\()/.test(value) || pairs.has(`${why}\0${value}`)) return
+    pairs.add(`${why}\0${value}`)
+    found.push({ value, why })
+  }
+  for (const c of scanCommandHeads(cmd, 0, { inline: true, reserved: true, tool })) {
+    if (c.redirect !== undefined) {
+      addTarget(c.redirect, 'redirect')
+      continue
+    }
+    if (c.inline !== undefined) {
+      for (const v of scanInterpreterWrites(c.inline)) addTarget(v, 'interpreter write')
+      continue
+    }
+    for (const [v, why] of scanWriteOperands(c)) addTarget(v, why)
+    const base = buildBaseName(c.head)
+    if (base === 'sed' || base === 'perl') for (const v of scanInPlaceOperands(c.argv)) addTarget(v, `${base} -i`)
+    else if (base === 'git') for (const v of scanPatchTargets(c.argv, c.here, cwd)) addTarget(v, 'git apply')
+  }
+  // PowerShell's write calls, located in the VIEW so a quoted mention is invisible, the literal read
+  // from the ORIGINAL at the same offset.
+  const call = new RegExp(INTERPRETER_WRITES[3].source, 'gi')
+  const opener = /\[(?:System\.)?IO\.File\]::(?:WriteAllText|WriteAllBytes|AppendAllText)\(/gi
+  let pm
+  while ((pm = opener.exec(view)) !== null) {
+    call.lastIndex = pm.index
+    const lit = call.exec(cmd)
+    if (lit && lit.index === pm.index) addTarget(lit[2], 'interpreter write')
+  }
+
+  TMP_ASSIGN.lastIndex = 0
   let m
-  while ((m = WRITE_ANY_ARG.exec(view)) !== null) {
-    let at = m.index + m[0].length
-    for (let k = 0; k < 8 && at < cmd.length; k++) {
-      const tok = readTokenAt(cmd, at)
-      if (!tok) break
-      addTarget(tok, m[1])
-      at = cmd.indexOf(tok.replace(/^["']|["']$/g, ''), at)
-      at = at === -1 ? cmd.length : at + tok.length
-    }
-  }
-
-  WRITE_LAST_ARG.lastIndex = 0
-  while ((m = WRITE_LAST_ARG.exec(view)) !== null) {
-    const seg = view.slice(m.index + m[0].length).split(/[;|&]/)[0]
-    const args = []
-    let at = m.index + m[0].length
-    const stop = at + seg.length
-    while (at < stop) {
-      const tok = readTokenAt(cmd, at)
-      if (!tok) break
-      args.push({ tok, at })
-      const hit = cmd.indexOf(tok.replace(/^["']|["']$/g, ''), at)
-      at = hit === -1 ? stop : hit + tok.length
-    }
-    const last = args.filter((a) => !a.tok.startsWith('-')).pop()
-    if (last) addTarget(last.tok, m[1] + ' destination')
-  }
+  while ((m = TMP_ASSIGN.exec(view)) !== null) addTarget(readTokenAt(cmd, m.index + m[0].length), 'temp-root assignment')
   return found
 }
 
@@ -617,10 +1012,17 @@ const VALUE_FLAG = `(?:${GIT_VALUE_FLAGS.join('|')})`
  * `commit` and not a commit — then the whole token `commit` followed by whitespace or the end.
  * `merge-base`, `commit-tree`, `log --grep commit` and a quoted `commit` never match; `merge` and
  * `push` are deliberately outside the set (the engine's own fast-forward is a `merge --ff-only`).
+ * It is `buildGitShaped('commit')`, the one grammar the actions.free arm's PUSH_SHAPED is built from
+ * too (KICK-dKeptSession-8 S2), so the two cannot drift.
  */
-const COMMIT_SHAPED = new RegExp(
-  `(?:^|[\\s;&|(])git(?:\\s+(?:${VALUE_FLAG}\\s+${VIEW_TOKEN}|(?!${VALUE_FLAG}(?:\\s|$))-${VIEW_TOKEN}))*\\s+commit(?=\\s|$)`
-)
+function buildGitShaped(verb) {
+  return new RegExp(
+    `(?:^|[\\s;&|(])git(?:\\s+(?:${VALUE_FLAG}\\s+${VIEW_TOKEN}|(?!${VALUE_FLAG}(?:\\s|$))-${VIEW_TOKEN}))*\\s+${verb}(?=\\s|$)`
+  )
+}
+const COMMIT_SHAPED = buildGitShaped('commit')
+/** The same grammar with the whole token `push`: a commit message reading `push` is a commit. */
+const PUSH_SHAPED = buildGitShaped('push')
 /** The `authorized-by:` values that exempt a NEW build README — the unattended driver's own set. */
 const ANCHOR_MODES = ['prompt', 'recipe']
 const SENTINEL = 'READY — none yet'
@@ -676,7 +1078,7 @@ function resolveToplevel(start) {
 /**
  * The common dir: the `.git` directory itself, or — in a linked worktree, where `.git` is a FILE —
  * its `gitdir:` target's `commondir`, relative paths resolved against each. The same walk as
- * agent-cap.js makes for its slot ledger, and the branch every real session in this repo takes.
+ * the retired agent limit hook made for its slot ledger, and the branch every real session in this repo takes.
  */
 function resolveCommonDir(hit) {
   const fs = require('fs')
@@ -692,15 +1094,122 @@ function resolveCommonDir(hit) {
   }
 }
 
-/** The card's bytes, or `text: null` when none exists, with `shown` its one comparable spelling; a non-id-shaped session id is never joined into a path. */
-function readCard(commonDir, sessionId) {
+/** The one shape a session id must have before it is joined into a path: the card's and the grant file's. */
+const SESSION_ID_SHAPE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
+
+/** The bound on the kickoff checker's `--card --path` answer, in milliseconds: on node a under bar load the answer measured 7.4 to 14.1 s (2026-11-28), and the hook's harness timeout is unset, so 60 s, and stays above it (TOOL-aIndexedAnchor-4, the owner's ask). */
+const CARD_PATH_BOUND_MS = 30000
+
+/**
+ * The kickoff checker `manifest-check.sh`, the one reader of where a card lives (TOOL-dPlacedRequest-2
+ * S10), resolved from this hook's OWN install and nowhere else: the kit resolver from this hook's own
+ * directory, else the ONE file of that name the hook's own repository tracks — gov homes that kit
+ * under `skills/`, where no probe walks, as the roles kit's `resolve_card_path` finds it. The commit
+ * or edit target's tree is never a rung (TOOL-dPlacedRequest-95): its tracked checker is code that
+ * repository authored, and it would run inside PreToolUse on this node. null when neither answers.
+ */
+function resolveKickoffChecker() {
   const fs = require('fs')
   const path = require('path')
+  const { spawnSync } = require('child_process')
+  try {
+    return path.join(resolveKitDir('session-kickoff', 'manifest-check.sh', __dirname), 'manifest-check.sh')
+  } catch { /* the next rung */ }
+  const hit = resolveToplevel(__dirname)
+  if (!hit) return null
+  let r
+  try {
+    r = spawnSync('git', ['ls-files', '--', 'manifest-check.sh', '*/manifest-check.sh'], { cwd: hit.toplevel, encoding: 'utf8', timeout: 20000, windowsHide: true })
+  } catch { return null }
+  const hits = r && r.status === 0 ? String(r.stdout || '').split(/\r?\n/).filter(Boolean) : []
+  if (hits.length === 1 && fs.existsSync(path.join(hit.toplevel, hits[0]))) return path.join(hit.toplevel, hits[0])
+  return null
+}
+
+/**
+ * The bash that can SEE `checker`, by RUNNING each candidate (TOOL-dPlacedRequest-34 S28), in
+ * the order of `resolve_bash` in the lib kit's resolve_bash.py, as the policy kit's policy-mirror.js
+ * `resolveBash` ports it: GOV_BASH, then each `bash` PATH names in order, then Git for Windows' two, then the bare name,
+ * each kept only when `test -f "$1"` on the checker exits 0 under it, so a WSL launcher or a stub on
+ * PATH is skipped rather than trusted. null with none, `why` naming the last miss.
+ */
+function resolveCardBash(checker) {
+  const fs = require('fs')
+  const path = require('path')
+  const { spawnSync } = require('child_process')
+  const onPath = (process.env.PATH || process.env.Path || '').split(path.delimiter).filter(Boolean)
+    .flatMap((d) => [path.join(d, 'bash.exe'), path.join(d, 'bash')]).filter((p) => { try { return fs.statSync(p).isFile() } catch { return false } })
+  const cands = [process.env.GOV_BASH || '', ...onPath, 'C:/Program Files/Git/bin/bash.exe', 'C:/Program Files/Git/usr/bin/bash.exe', 'bash']
+  let why = 'no candidate ran'
+  for (const c of cands.filter((b, i, all) => b && all.indexOf(b) === i)) {
+    let r
+    try {
+      r = spawnSync(c, ['-c', 'test -f "$1"', '_', checker], { encoding: 'utf8', input: '', timeout: CARD_PATH_BOUND_MS, windowsHide: true })
+    } catch (e) { why = `${c}: ${String((e && e.message) || e)}`; continue }
+    if (r && !r.error && r.status === 0) return { bash: c, why: '' }
+    why = `${c}: ${r && r.error ? String(r.error.message || r.error) : `test -f exited ${r ? r.status : '?'}`}`
+  }
+  return { bash: null, why }
+}
+
+/**
+ * The card's bytes, or `text: null` when none exists, with `shown` its one comparable spelling. The
+ * path is the kickoff checker's `--card --path --session <sid>` answer, run from the common dir's
+ * work tree with stdin closed and a bound, so this hook never derives it beside the checker, by the
+ * bash `resolveCardBash` finds; an MSYS `/c/…` answer is folded by `buildNativePath`. A checker that
+ * resolves nowhere, no bash that can see it, or a checker that runs silent reads as no card, `shown`
+ * naming why. `checker` overrides the resolved one, for the self-test's stub. A non-id-shaped
+ * session id is never passed on.
+ */
+function readCard(commonDir, sessionId, checker) {
+  const fs = require('fs')
+  const path = require('path')
+  const { spawnSync } = require('child_process')
   const sid = String(sessionId)
-  const card = { path: path.join(commonDir, 'orientation', sid + '.md'), text: null }
-  card.shown = buildComparablePath(card.path)
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(sid)) return card
-  try { card.text = fs.readFileSync(card.path, 'utf8') } catch { /* absent */ }
+  const card = { path: null, text: null, shown: '' }
+  if (!SESSION_ID_SHAPE.test(sid)) {
+    card.shown = `(no card: the session id ${JSON.stringify(sid)} is not id-shaped)`
+    return card
+  }
+  const cwd = path.basename(commonDir) === '.git' ? path.dirname(commonDir) : commonDir
+  const engine = checker === undefined ? resolveKickoffChecker() : checker
+  if (!engine) {
+    card.shown = '(no card: no kickoff checker manifest-check.sh resolves to answer --card --path)'
+    return card
+  }
+  const found = resolveCardBash(engine)
+  if (!found.bash) {
+    card.shown = `(no card: no bash can see the kickoff checker ${engine}: ${found.why})`
+    return card
+  }
+  const bash = found.bash
+  let why = ''
+  let r
+  try {
+    // RUN AS runLiveness RUNS THE DRIVER (TOOL-dPlacedRequest-43 S18): the bound kills with SIGKILL, and
+    // stdin is closed rather than piped, so a checker that never answers, or a grandchild holding its
+    // stdout, reads as no card within the bound.
+    r = spawnSync(bash, [engine, '--card', '--path', '--session', sid], { cwd, encoding: 'utf8', timeout: CARD_PATH_BOUND_MS, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+  } catch (e) { why = String((e && e.message) || e) }
+  const out = r && !r.error && r.status === 0 ? String(r.stdout || '').trim().split(/\r?\n/)[0] : ''
+  if (out) {
+    // An MSYS bash prints /c/…, folded by buildNativePath; any other POSIX spelling on Windows, a
+    // /tmp/… mount say, is asked of the same bash's cygpath, and kept as printed where that does not answer.
+    let native = buildNativePath(out)
+    if (native === out && process.platform === 'win32' && out.startsWith('/')) {
+      try {
+        const c = spawnSync(bash, ['-c', 'cygpath -m -- "$1"', '_', out], { encoding: 'utf8', timeout: CARD_PATH_BOUND_MS, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+        const w = c && c.status === 0 ? String(c.stdout || '').trim() : ''
+        if (/^[A-Za-z]:\//.test(w)) native = w
+      } catch { /* kept as printed */ }
+    }
+    card.path = native
+    card.shown = buildComparablePath(card.path)
+    try { card.text = fs.readFileSync(card.path, 'utf8') } catch { /* absent */ }
+    return card
+  }
+  if (!why) why = r && r.error ? String(r.error.message || r.error) : `exit ${r ? r.status : '?'}: ${String((r && (r.stdout || r.stderr)) || '').trim().split(/\r?\n/)[0] || 'nothing printed'}`
+  card.shown = `(no card: the kickoff checker's --card --path did not answer: ${why})`
   return card
 }
 
@@ -709,7 +1218,7 @@ function readCard(commonDir, sessionId) {
  * its own line inside a build README's front matter, or null. FRONT MATTER ONLY — the slice between
  * the opening `---` on line 1 and the next `---` line, the scope the unattended driver reads its
  * keys in. Matching the whole file exempted a README whose BODY carried `authorized-by:` in a fenced
- * example while the driver authorized nothing (F10); agent-cap.js's spec-audit rule reads
+ * example while the driver authorized nothing (F10); the review kit's spec-audit-optin.js reads
  * `spec-audit:` through the same slice for the same reason (TOOL-aBlindedTrial-4). Takes BYTES, not
  * a path, because the staged-blob caller below has no file on disk to name. The key is compared as
  * a string, never interpolated into a regex (the `conf-value-interpolated-into-a-regex` class).
@@ -786,7 +1295,7 @@ function renderOrientationDeny(card, condition, cardTree, here) {
  */
 function checkOriented(cmd, data) {
   const path = require('path')
-  const view = buildCommandView(cmd)
+  const view = buildCommandView(cmd, data.tool_name)
   const m = COMMIT_SHAPED.exec(view)
   if (!m) return null
   if (data.agent_id) return null
@@ -823,7 +1332,7 @@ function checkOriented(cmd, data) {
 const WRITE_TOOLS = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit']
 /** The statuses that admit a write, per tier. A Tier-1 SPECCED admits only when graded (F4). */
 const BUILDABLE_STATUS = { 'Tier-1': ['INPROGRESS', 'SPECCED'], 'Tier-2': ['INPROGRESS'] }
-/** The memory-tree conf at the target's toplevel; precedent for a root-level conf literal: agent-cap.js. */
+/** The memory-tree conf at the target's toplevel; precedent for a root-level conf literal: the retired agent limit hook's conf. */
 const ROUTE_CONF = '.memory-tree.conf'
 
 /**
@@ -831,7 +1340,7 @@ const ROUTE_CONF = '.memory-tree.conf'
  * single-quoted or bare, an optional `export`, a trailing `# comment` only behind whitespace — a `#`
  * glued to a bare word is part of the word. null when no assignment exists; the value is RAW. The
  * key is compared as a string and never put into a regex (`conf-value-interpolated-into-a-regex`).
- * Lifted from agent-cap.js's `readSpecAuditDefault`, which now delegates here: one conf grammar
+ * Lifted from the agent limit hook's `readSpecAuditDefault`, which delegated here: one conf grammar
  * in this home. Ceiling: a multi-line quoted value elsewhere in the conf can hold a line that
  * reads as an assignment; the shell would not read it so.
  */
@@ -863,8 +1372,10 @@ function resolveComparableCommon(start) {
  * `## ` heading or READY line, backticks stripped. `{ build, units: [{ unit, spec }] }`, `spec` ''
  * when the line names none. The `- brief:` line is not read here. `lines` is every non-blank line of
  * those sections, the heading included, as the card holds it, each with the unit it names or null —
- * what the subagent context copies.
+ * what the subagent context copies. The unattended kit's mail-notice.js carries the function inline
+ * between the markers (KICK-dKeptSession-62 S21).
  */
+// >>> extract_route_units_js -- canonical copy: the hooks kit's scratch-guard.js (byte-identical; gated)
 function extractRouteUnits(text) {
   let inRoute = false
   let build = ''
@@ -885,6 +1396,7 @@ function extractRouteUnits(text) {
   }
   return { seen, build, units, lines }
 }
+// <<< extract_route_units_js
 
 /** The status header's first cell and its `Tier-<n>` cell: `{ status, tier }`, '(none)' and '' when absent. */
 function readStatusCells(text) {
@@ -894,15 +1406,47 @@ function readStatusCells(text) {
 }
 
 /**
- * A spec's H1 id, '' when it has none — the H1 read R4 and tree_lib.parse_spec_h1 make (S8): the
- * first UNFENCED `#` line, its first token with backticks and asterisks stripped and trailing `:.,;`
- * dropped. checkBuildable and readDispatchedUnits both read it here (TOOL-aSmoothedDispatch-6 S4).
+ * TOOL-dBoundRoles-38 S3 - the hooks' one fence walker, the roles kit's `read_unfenced_lines` spelled again,
+ * as a kit imports no sibling kit: `[line number, line]` for every line of `text` outside a fence, split on
+ * LF with any CR kept, then `[opened at, null]` when the text ends inside one. A fence opens on a line of at
+ * most three spaces of indent and then three or more backticks or three or more tildes, and closes only on a
+ * line of the same character whose run is at least as long, with nothing after it but whitespace; a fence
+ * line is yielded by neither end. So a shorter run inside a longer fence is content, and a fact or marker
+ * line quoted inside handed content is read as neither. CommonMark's info-string rule holds too
+ * (TOOL-dBoundRoles-50 S9): a backtick run whose line holds a backtick after the run opens no fence, so an
+ * inline span of three backticks is a line of text. The hooks kit holds no other walker: the H1 scan
+ * `readSpecH1Id` and format-guard's `scanMessageLines` both read their lines here.
+ */
+function * readUnfencedLines(text) {
+  let fence = ''
+  let openedAt = 0
+  const lines = String(text).split('\n')
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^ {0,3}(`{3,}|~{3,})([\s\S]*)$/.exec(lines[i])
+    if (!fence) {
+      if (m && !(m[1][0] === '`' && m[2].includes('`'))) { fence = m[1]; openedAt = i + 1; continue }
+      yield [i + 1, lines[i]]
+    } else if (m && m[1][0] === fence[0] && m[1].length >= fence.length && /^[ \t\r]*$/.test(m[2])) {
+      fence = ''
+    }
+  }
+  if (fence) yield [openedAt, null]
+}
+
+/**
+ * A spec's H1 id, '' when it has none (S8): the first UNFENCED `#` line, its first token with backticks and
+ * asterisks stripped and trailing `:.,;` dropped. checkBuildable and readDispatchedUnits both read it here
+ * (TOOL-aSmoothedDispatch-6 S4), its lines those `readUnfencedLines` yields. Its two twins are KICK R4, which is
+ * manifest-check.sh's `check_card_route`, and tree_lib's `parse_spec_h1`, which walks `unfenced_lines` with
+ * `by_length`. All three share one fence rule, the length rule (TOOL-dBoundRoles-50 S9, TOOL-dBoundRoles-56): a
+ * fence opens on at most three spaces and a run of three or more, a backtick run whose line holds a backtick
+ * after it opens nothing, and the fence closes only on a run of its character at least as long with nothing but
+ * whitespace after it. Beyond fences they differ: R4 takes any unfenced H1 naming the unit, the other two the first.
  */
 function readSpecH1Id(text) {
-  let fenced = false
-  for (const l of String(text || '').split(/\r?\n/)) {
-    if (/^ ? ? ?(```|~~~)/.test(l)) { fenced = !fenced; continue }
-    if (fenced || !/^#[ \t]/.test(l)) continue
+  for (const [, raw] of readUnfencedLines(String(text || ''))) {
+    const l = raw === null ? '' : raw.replace(/\r$/, '')
+    if (!/^#[ \t]/.test(l)) continue
     return (l.split(/[ \t]+/)[1] || '').replace(/[`*]/g, '').replace(/[:.,;]+$/, '')
   }
   return ''
@@ -1029,6 +1573,10 @@ const ROLE_INDEX = '.claude/roles.json'
  * strings, and the top-level `gates`, `{ manifest: <string|null> }`; `gates` is null when absent.
  * TOOL-aGuardedEffort-1 adds a third: the top-level `effort`, a plain object whose `default`,
  * `profiles`, `harnesses` and `unset` are plain objects; `effort` is null when absent.
+ * TOOL-dBoundRoles-6 S5 adds a fourth: a role's `role-sha`, 12 lowercase hex digits, the hash of the
+ * `## Role` section a handoff of it carries, which the spawn guard's rule 6 (spawn-guard.js) compares at spawn.
+ * TOOL-dBoundRoles-9 S3 adds a fifth: the top-level `classes`, a plain object whose every value is a
+ * string, each write class's folder as the roles kit's `WRITE_FOLDERS` spells it; null when absent.
  */
 function loadRoleIndex(top) {
   const fs = require('fs')
@@ -1059,6 +1607,10 @@ function loadRoleIndex(top) {
     if (r.gates !== undefined && (!Array.isArray(r.gates) || !r.gates.every((g) => typeof g === 'string'))) {
       return { state: 'broken', shown, why: `${shape}: role ${n}'s gates is not a list of strings` }
     }
+    // TOOL-dBoundRoles-6 S5: a role's `role-sha`, when present, is 12 lowercase hex digits.
+    if (r['role-sha'] !== undefined && !(typeof r['role-sha'] === 'string' && /^[0-9a-f]{12}$/.test(r['role-sha']))) {
+      return { state: 'broken', shown, why: `${shape}: role ${n}'s role-sha is not 12 lowercase hex digits` }
+    }
   }
   // ...and the top-level `gates`, when present, is `{ manifest: <string|null> }`. Absent reads as no manifest.
   const gates = d.gates
@@ -1067,13 +1619,63 @@ function loadRoleIndex(top) {
     return { state: 'broken', shown, why: `${shape}: gates is not { manifest: <string|null> }` }
   }
   // TOOL-aGuardedEffort-1 S2: the top-level `effort`, when present, is a plain object whose four keys
-  // are plain objects; agent-cap.js's rule 8 reads it. Absent reads as null, which adds no rule there.
+  // are plain objects; spawn-guard.js's rule 8 reads it. Absent reads as null, which adds no rule there.
   const effort = d.effort
   const checkPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v)
   if (effort !== undefined && !(checkPlain(effort) && ['default', 'profiles', 'harnesses', 'unset'].every((k) => checkPlain(effort[k])))) {
     return { state: 'broken', shown, why: `${shape}: effort is not { default: {…}, profiles: {…}, harnesses: {…}, unset: {…} }` }
   }
-  return { state: 'ok', shown, roles: d.roles, harnesses: d.harnesses, gates: gates || null, effort: effort || null }
+  // TOOL-dBoundRoles-9 S3: the top-level `classes`, when present, maps each write class to its folder.
+  const classes = d.classes
+  if (classes !== undefined && !(checkPlain(classes) && Object.values(classes).every((v) => typeof v === 'string'))) {
+    return { state: 'broken', shown, why: `${shape}: classes is not { <class>: <string> }` }
+  }
+  return { state: 'ok', shown, roles: d.roles, harnesses: d.harnesses, gates: gates || null, effort: effort || null, classes: classes || null }
+}
+
+/** The folder the roles kit renders agent types into, beside the index: `.claude/agents/`. */
+const ROLE_AGENTS_DIR = ROLE_INDEX.replace(/[^/]+$/, 'agents/')
+
+/**
+ * TOOL-dBoundRoles-6 §4 "A governed tree": true when `.claude/agents/` at `top` holds a `.md` file whose
+ * front matter, read by readFrontMatterKey, carries both `workflow` and `writes`, the two gov keys the
+ * roles kit's renderer writes and Claude Code's own agent files never carry. Exported beside
+ * loadRoleIndex, so spawn-guard.js reads it through this one reader. Asked only where the index is absent,
+ * so a tree whose index was deleted while its renders remain is governed and refused, and a tree that
+ * never adopted the roles kit keeps its no-arm verdict. A folder or file that does not read is not
+ * governed. WHAT IT DOES NOT SEE: a tree whose index and every rendered agent file were both deleted.
+ */
+function checkRoleGoverned(top) {
+  const fs = require('fs')
+  const path = require('path')
+  let names
+  try { names = fs.readdirSync(path.join(top, ROLE_AGENTS_DIR)) } catch { return false }
+  for (const n of names.filter((x) => x.toLowerCase().endsWith('.md')).sort()) {
+    let text = null
+    try { text = fs.readFileSync(path.join(top, ROLE_AGENTS_DIR, n), 'utf8') } catch { text = null }
+    if (text !== null && readFrontMatterKey(text, 'workflow') !== null && readFrontMatterKey(text, 'writes') !== null) return true
+  }
+  return false
+}
+
+/**
+ * Step 5a of the write gate (TOOL-dBoundRoles-6 S1): `{ deny }` when `rel`, the target's comparable
+ * repo-relative path at `top`, is the role index, or the agent file `.claude/agents/<name>.md` of a
+ * role the index at `top` names; null otherwise. Every writer is refused, a role agent and the main
+ * loop alike: the renderer writes both, and its `--write` is the one door. An adopter's own file under
+ * `.claude/agents/`, named by no index row, and any agent file while the index does not read as ok,
+ * fall through to the steps after it.
+ */
+function checkRenderedRole(tool, targetC, rel, top) {
+  const dir = ROLE_AGENTS_DIR.toLowerCase()
+  let owned = rel === ROLE_INDEX.toLowerCase()
+  if (!owned && rel.startsWith(dir) && rel.endsWith('.md') && !rel.slice(dir.length).includes('/')) {
+    const index = loadRoleIndex(top)
+    const name = rel.slice(dir.length, -'.md'.length)
+    owned = index.state === 'ok' && Object.keys(index.roles).some((n) => n.toLowerCase() === name)
+  }
+  if (!owned) return null
+  return { deny: `BLOCKED by scratch-guard: ${targetC} is rendered by render_agents.py --write, and no writer edits it by hand. This ${tool} is refused for a role agent and the main loop alike: change the role's definition in the roles kit, then run render_agents.py --write, which renders the role index and every agent file it names (TOOL-dBoundRoles-6).\n` }
 }
 
 /**
@@ -1123,6 +1725,44 @@ function checkStatusOnlyEdit(before, after) {
   return /^\*\*Status:\*\*\s*\S+$/.test(cb[0])
 }
 
+/** The memory-root token a class folder of the index's `classes` map carries, as the roles kit spells it. */
+const MEMORY_ROOT_TOKEN = '{{MEMORY_ROOT}}'
+/** The placeholder a class folder carries for one build's segment. */
+const SLUG_PLACEHOLDER = '<slug>'
+
+/**
+ * TOOL-dBoundRoles-9 S4: whether `rel`, a target's comparable repo-relative path, lies in class `cls`'s
+ * folder as the index's `classes` map spells it. `{{MEMORY_ROOT}}` reads as the conf's `memRoot`,
+ * normalised as checkUnarmed normalises it; `<slug>` matches exactly one non-empty segment; a trailing
+ * `/` means the folder and everything under it, and a folder without one matches that path alone. A
+ * class the map does not spell, or no map, matches nothing. Never asked about `product`, whose value
+ * names the conf key holding its paths: step 6 places a product target through `ROUTED_PATHS`.
+ */
+function checkWriteClass(rel, cls, index, memRoot) {
+  const folder = index && index.classes && typeof index.classes[cls] === 'string' ? index.classes[cls] : ''
+  if (!folder) return false
+  const mem = buildComparablePath(String(memRoot || '').trim()).replace(/^\.\//, '')
+  const under = folder.endsWith('/')
+  const spelled = buildComparablePath(folder.split(MEMORY_ROOT_TOKEN + '/').join(mem === '.' ? '' : mem + '/').split(MEMORY_ROOT_TOKEN).join(mem))
+  const want = spelled.split('/')
+  const got = String(rel).split('/')
+  if (under ? got.length < want.length : got.length !== want.length) return false
+  return want.every((s, i) => (s === SLUG_PLACEHOLDER ? got[i] !== '' : s === got[i]))
+}
+
+/**
+ * TOOL-dBoundRoles-9 S6: whether a role declaring `writes` may write a target of class `cls` — `spec`,
+ * `product`, `review` or `other`, a path in none of the three. Pure: it reads no file. A spec or
+ * product target admits only its own class; a review target admits every class but `none`; any other
+ * target admits every class but `none` and `review`. Steps 6a, 6b and 9a ask it, and the shell arm
+ * asks the same question through it.
+ */
+function checkRoleClass(writes, cls) {
+  if (cls === 'spec' || cls === 'product') return writes === cls
+  if (cls === 'review') return writes !== 'none'
+  return writes !== 'none' && writes !== 'review'
+}
+
 /** S6: the role refusal — target, class, writer, the roles the index admits, the index, the route to a role. */
 function renderRoleDeny(cls, index, writers, w) {
   const r = w.agentType && Object.prototype.hasOwnProperty.call(index.roles, w.agentType) ? index.roles[w.agentType] : null
@@ -1141,21 +1781,56 @@ function renderRoleDeny(cls, index, writers, w) {
   )
 }
 
+/** Step 6b's refusal (TOOL-dBoundRoles-9 S7): target, class, role and its `writes`, and each remedy's actor. */
+function renderClassDeny(cls, index, r, w, memRoot) {
+  const mem = buildComparablePath(String(memRoot || '').trim()).replace(/^\.\//, '')
+  const folder = String(index.classes && index.classes.review || '').split(MEMORY_ROOT_TOKEN + '/').join(mem === '.' ? '' : mem + '/')
+  const where = cls === 'review' ? `a path in the review class's folder ${folder}` : 'a path in none of the spec, product and review classes'
+  const rule = r.writes === 'none' ? 'A role declaring writes = none writes nothing in this repository.'
+    : `A role declaring writes = review writes only under ${folder}, the review class's folder as ${index.shown} spells it.`
+  const covers = Object.keys(index.roles).filter((n) => index.roles[n].agent === true && checkRoleClass(index.roles[n].writes, cls)).sort()
+  const caller = r.writes === 'review'
+    ? `\n\nA review report the review harness writes under its default reviewDir lands outside that folder. The caller's remedy: pass reviewDir under ${folder} in the harness's args.`
+    : ''
+  return (
+    `BLOCKED by scratch-guard: this ${w.tool} targets ${w.target}, ${where}, and its writer is role ${w.agentType}, whose writes is ${r.writes}. ${rule}\n\n` +
+    `The driver's remedy: route this write to a role whose class covers it${covers.length ? ` (${covers.join(', ')})` : ''}, or leave it to the main loop.${caller}\n`
+  )
+}
+
 /**
- * Steps 6a and 9a: the role verdict on a write of class `cls` ('spec' or 'product'). null admits,
- * `{ deny }` refuses. `w` carries `tool`, `ti` (the tool_input), `native` (the target on disk),
- * `target` (its comparable form), `agentType`, `slug` and `routed` (the comparable spec paths the
- * session card's `## route` names). An absent index admits; a broken one refuses; no `agent`-true
- * role with `writes = cls` refuses as UNARMED; a role in the class admits. Last, and for a spec only,
- * S4's status flip admits from the main loop on any spec and from a `product` role on a routed one.
+ * Steps 6a, 6b and 9a: the role verdict on a write of class `cls` ('spec', 'product', or step 6b's
+ * 'review' or 'other'). null admits, `{ deny }` refuses. `w` carries `tool`, `ti` (the tool_input),
+ * `native` (the target on disk), `target` (its comparable form), `agentType`, `slug`, `routed` (the
+ * comparable spec paths the session card's `## route` names), `top` (the target's toplevel) and, for
+ * step 6b, `memRoot`. An absent index admits, unless the tree is governed (checkRoleGoverned,
+ * TOOL-dBoundRoles-6 S3), which refuses; a broken one refuses. Step 6b then reads the payload's role:
+ * one the index does not name, or names `agent: false`, admits; a `review` role refuses, naming the
+ * re-render, where the index's `classes` spells no review folder; else checkRoleClass decides. For a
+ * spec or product write, no `agent`-true role with `writes = cls` refuses as UNARMED; a role in the
+ * class admits. Last, and for a spec only, S4's status flip admits from the main loop on any spec and
+ * from a `product` role on a routed one.
  */
 function checkRoleWrite(cls, index, w) {
-  if (index.state === 'absent') return null
-  const head = `BLOCKED by scratch-guard: this ${w.tool} targets ${w.target}, a ${cls} path,`
-  if (index.state === 'broken') {
-    return { deny: `${head} and the role index ${index.shown} ${index.why}. Every spec and product write in this repository refuses until the index is sound; it is generated, so re-render it rather than hand-edit it.\n` }
+  const where = cls === 'other' ? 'a path in none of the spec, product and review classes' : `a ${cls} path`
+  const head = `BLOCKED by scratch-guard: this ${w.tool} targets ${w.target}, ${where},`
+  if (index.state === 'absent') {
+    if (!checkRoleGoverned(w.top)) return null
+    return { deny: `${head} and the role index ${index.shown} is absent while this tree carries rendered role agents. Every spec and product write, and every role agent's write outside them, refuses in this repository until the index is back; it is generated, so re-render it with render_agents.py --write (TOOL-dBoundRoles-6).\n` }
   }
-  const writers = Object.keys(index.roles).filter((n) => index.roles[n].agent === true && index.roles[n].writes === cls).sort()
+  if (index.state === 'broken') {
+    return { deny: `${head} and the role index ${index.shown} ${index.why}. Every spec and product write, and every role agent's write outside them, refuses in this repository until the index is sound; it is generated, so re-render it rather than hand-edit it.\n` }
+  }
+  if (cls === 'review' || cls === 'other') {
+    // Step 6b (TOOL-dBoundRoles-9 S5): the `none` and `review` classes; every other role reads as at base.
+    const r = Object.prototype.hasOwnProperty.call(index.roles, w.agentType) ? index.roles[w.agentType] : null
+    if (!r || r.agent !== true) return null
+    if (r.writes === 'review' && !(index.classes && typeof index.classes.review === 'string')) {
+      return { deny: `${head} and its writer is role ${w.agentType}, whose writes is review. The role index ${index.shown} carries no classes map spelling the review class's folder, so the write cannot be placed and refuses. The index is generated: re-render it with render_agents.py --write, which adopt-roles.sh --scaffold runs in an adopting tree (TOOL-dBoundRoles-9).\n` }
+    }
+    return checkRoleClass(r.writes, cls) ? null : { deny: renderClassDeny(cls, index, r, w, w.memRoot) }
+  }
+  const writers = Object.keys(index.roles).filter((n) => index.roles[n].agent === true && checkRoleClass(index.roles[n].writes, cls)).sort()
   if (writers.length === 0) {
     return { deny: `${head} and the role arm is UNARMED for the ${cls} class: ${index.shown} names no role with agent: true and writes = ${cls}, so every ${cls} write refuses until one is declared.\n` }
   }
@@ -1221,7 +1896,7 @@ function readOpenReds(gitDir, top) {
       // A BLANK KEY (TOOL-aNimbleMend-15 S7), read as the commit grader's `resolve_leg_manifest` reads
       // it: `gate-legs.json` beside the run-gates kit this install holds, and only inside `top`. The
       // resolver throws where no such kit resolves, which the catch below answers.
-      file = path.join(path.dirname(require('./agent-cap.js').resolveKitDir('run-gates', 'run-gates.sh', __dirname)), 'gate-legs.json')
+      file = path.join(path.dirname(resolveKitDir('run-gates', 'run-gates.sh', __dirname)), 'gate-legs.json')
       const real = buildComparablePath(resolveRealPath(file))
       const root = buildComparablePath(resolveRealPath(top))
       if (!real || !root || real === root || !checkUnderRoot(real, root)) return []
@@ -1242,7 +1917,7 @@ function readOpenReds(gitDir, top) {
   const unlanded = new Set()
   if (rows.some((r) => r.head !== head)) {
     try {
-      const helper = require('./agent-cap.js').resolvePolicyHelper()
+      const helper = resolvePolicyHelper()
       const landed = helper && fs.existsSync(helper) ? require(helper).readLandedRevision(top) : ''
       if (/^[0-9a-f]{40,64}$/.test(landed)) {
         const r = runGit(['rev-list', 'HEAD', '--not', landed])
@@ -1255,13 +1930,13 @@ function readOpenReds(gitDir, top) {
 
 /**
  * S2: the lane's one decision, first match wins. `w` carries `agentType`, `index` as loadRoleIndex
- * returns it, `lane` as `{ on, why }` and `reds` as readOpenReds returns them. `{ witness }` admits,
- * null leaves the refusal standing.
+ * returns it, `governed` as checkRoleGoverned answers for an absent index, `lane` as `{ on, why }`
+ * and `reds` as readOpenReds returns them. `{ witness }` admits, null leaves the refusal standing.
  *  1. `lane.on` is not true → null
  *  2. `reds` is empty → null
- *  3. the index is broken → null
+ *  3. the index is broken, or absent in a governed tree (TOOL-dBoundRoles-6 S3) → null
  *  4. `agentType` is empty, the main loop → witness
- *  5. the index is absent → witness
+ *  5. the index is absent, in a tree that is not governed → witness
  *  6. `agentType` names an `agent`-true role declaring `writes = product` → witness
  *  7. anything else, the untyped harness agent included → null
  * It does not ask whether the write fixes the red: any product path is admitted while a leg is open.
@@ -1272,10 +1947,80 @@ function readOpenReds(gitDir, top) {
 function checkRedLane(w) {
   if (!w.lane || w.lane.on !== true) return null
   if (!Array.isArray(w.reds) || w.reds.length === 0) return null
-  if (!w.index || w.index.state === 'broken') return null
+  if (!w.index || w.index.state === 'broken' || (w.index.state === 'absent' && w.governed === true)) return null
   const r = w.index.state === 'ok' && w.agentType && Object.prototype.hasOwnProperty.call(w.index.roles, w.agentType) ? w.index.roles[w.agentType] : null
   if (w.agentType && w.index.state !== 'absent' && !(r && r.agent === true && r.writes === 'product')) return null
   return { witness: `red-fix lane admits this write — open red leg(s): ${w.reds.join(', ')}; its commit owes a \`Red-fix: <leg>\` trailer beside \`Pass: none\`${w.lane.why ? ` · ${w.lane.why}` : ''}` }
+}
+
+/**
+ * One policy key of the repository at `top`, read in process (KICK-dKeptSession-8 S5): `{ value }`
+ * from the policy kit's `readPolicy`, the helper this file's resolvePolicyHelper names;
+ * `{ absent: true }` where that names no file; `{ refused: <the throw's first line> }` on any throw.
+ * The ONE inline read of a key in this file: the red-fix lane and the actions.free arm each map the
+ * three answers to their own fallback. It never throws.
+ */
+function readPolicyValue(key, top) {
+  const fs = require('fs')
+  try {
+    const helper = resolvePolicyHelper()
+    if (!helper || !fs.existsSync(helper)) return { absent: true }
+    return { value: require(helper).readPolicy(key, { repo: top }).value }
+  } catch (e) {
+    return { refused: String((e && e.message) || e).split(/\r?\n/)[0] }
+  }
+}
+
+/**
+ * The policy file's arm (TOOL-dDeclaredLoop-2 S10): a deny when `target` is the policy file of the
+ * repository at `top`, the path the policy kit's policy-mirror.js exports as POLICY_REL, found through
+ * this file's resolvePolicyHelper; null otherwise, and null with no policy kit beside the hook. A
+ * target that is no `.toml` file reads nothing. The policy file has one door, the loop kit's
+ * policy_edit.py, which checks the value, writes the change record and stages both; the pre-commit
+ * guard judges the commit.
+ */
+function checkPolicyFile(tool, target, top) {
+  const fs = require('fs')
+  const path = require('path')
+  if (path.extname(target).toLowerCase() !== '.toml') return null
+  const helper = resolvePolicyHelper()
+  if (!helper || !fs.existsSync(helper)) return null
+  const rel = require(helper).POLICY_REL
+  if (typeof rel !== 'string' || buildComparablePath(target) !== buildComparablePath(path.join(top, buildNativePath(rel)))) return null
+  return { deny: `BLOCKED by scratch-guard: this ${tool} targets the policy file ${rel}, which no tool write changes. Its door is the loop kit's policy_edit.py: \`set <key> <value>\` at the owner's terminal, or on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, \`raise <cap> <new>\` for one measured-file cap, \`propose <key> <value>\` to print the change; each writes the change record and stages it beside the file (TOOL-dDeclaredLoop-2).\n` }
+}
+
+/**
+ * The target's REAL place (TOOL-aRoutedQuill-12 S4): <native> resolved against <cwd> where it is
+ * relative, then the realpath of its deepest existing ancestor with the not-yet-existing tail
+ * appended, so a product file reached through a junction or a symlink is placed, and gated, like its
+ * repository spelling. checkRouted and checkShellWrites place a target through it alike.
+ */
+function resolveTargetPlace(native, cwd) {
+  const fs = require('fs')
+  const path = require('path')
+  let target = cwd ? path.resolve(buildNativePath(cwd), native) : path.resolve(native)
+  for (let head = target, tail = ''; ;) {
+    if (fs.existsSync(head)) { target = path.join(resolveRealPath(head) || head, tail); break }
+    const up = path.dirname(head)
+    if (up === head) break
+    tail = tail ? path.join(path.basename(head), tail) : path.basename(head)
+    head = up
+  }
+  return target
+}
+
+/**
+ * TOOL-dBoundRoles-7 S5: the first of <entries>, a list in the `ROUTED_PATHS` grammar, that covers
+ * <rel>, a comparable repo-relative path, or undefined. An entry ending in a slash covers the folder
+ * and everything under it, by whole segment; any other entry covers that exact path; a leading `./`
+ * is dropped. checkRouted's product class and the work order's allowance read this one matcher.
+ */
+function checkRoutedEntry(rel, entries) {
+  return entries.find((e) => {
+    const c = buildComparablePath(e).replace(/^\.\//, '')
+    return /[\\/]$/.test(e) ? checkUnderRoot(rel, c) : rel === c
+  })
 }
 
 /**
@@ -1285,12 +2030,24 @@ function checkRedLane(w) {
  *  2. no non-empty `file_path` / `notebook_path`, or a relative one with no payload `cwd` → deny
  *  3. session repository = common dir of `CLAUDE_PROJECT_DIR`, else of `cwd`; no `.git` above the
  *     target, no session repository, or a target common dir that differs → null
+ * 3a. the policy file of that repository, with a policy kit beside the hook (checkPolicyFile) → deny
+ *     naming policy_edit.py, before the conf is read, so an unarmed or absent conf does not open it
  *  4. `<target toplevel>/.memory-tree.conf` absent → witness; present and unreadable → deny
  *  5. UNARMED (checkUnarmed) → null when the target is the conf, else deny
+ * 5a. the role index `.claude/roles.json`, or the agent file `.claude/agents/<name>.md` of a role that
+ *     index names (checkRenderedRole, TOOL-dBoundRoles-6 S1) → deny naming render_agents.py --write,
+ *     for every writer; an adopter's own agent file, named by no index row, goes on to step 6
  *  6. the target's CLASS: product when it falls under a ROUTED_PATHS entry; spec when its path
- *     opens `<MEMORY_ROOT>/builds/<one segment>/spec/`; else neither → null. Only a spec or a
- *     product path reads further, and only those read the role index.
- * 6a. spec → checkRoleWrite('spec') over loadRoleIndex(top): absent → null; broken → deny; no
+ *     opens `<MEMORY_ROOT>/builds/<one segment>/spec/`; else neither → step 6b.
+ * 6b. neither (TOOL-dBoundRoles-9 S5): no `agent_type` → null, the main loop reading no index; else
+ *     checkRoleWrite over loadRoleIndex(top), the class `review` where checkWriteClass places the
+ *     target in the index's `classes.review` folder, else `other`: absent → null, or deny where the
+ *     tree is governed; broken → deny; a type the index does not name, or names `agent: false` →
+ *     null; a `review` role and no `classes.review` → deny naming the re-render; else
+ *     checkRoleClass(role.writes, class): `none` refuses everywhere, `review` admits its folder
+ *     alone, `spec`, `product` and `records` admit as at base
+ * 6a. spec → checkRoleWrite('spec') over loadRoleIndex(top): absent → null, or deny where the tree
+ *     is governed (checkRoleGoverned, TOOL-dBoundRoles-6 S3); broken → deny; no
  *     `agent`-true role with `writes = spec` → deny, UNARMED; the payload's `agent_type` names such a
  *     role → null; a status-and-date-only flip (checkStatusOnlyEdit) from the main loop, or from a
  *     `product` role on a spec its card's `## route` names → null; else deny
@@ -1305,7 +2062,7 @@ function checkRedLane(w) {
  *     when it records any. It does not ask whether the pass committed: a pass's spec goes terminal in
  *     its own pass commit, so a pass committed with its spec left INPROGRESS keeps admitting; and a
  *     hand-appended row is read like the driver's.
- * 9a. checkRoleWrite('product'): absent → null; broken → deny; no `agent`-true role with
+ * 9a. checkRoleWrite('product'): absent → null, or deny in a governed tree; broken → deny; no `agent`-true role with
  *     `writes = product` → deny, UNARMED; the payload's `agent_type` names such a role → null; else
  *     deny. The route arm runs first and never instead: a builder with no buildable route meets
  *     step 7, 8 or 9b's refusal word for word.
@@ -1313,7 +2070,8 @@ function checkRedLane(w) {
  *     and on nothing else: read the gate ledger's open reds (readOpenReds over the worktree's git
  *     dir and toplevel: a row counts only at `HEAD` or at an unlanded ancestor of it, for a leg of
  *     `LEG_MANIFEST`, TOOL-aNimbleMend-14) and the role index FIRST. With no red open, a broken
- *     index, or a writer checkRedLane's steps 4 to 6 would not admit, the refusal stands as
+ *     index or an absent one in a governed tree (TOOL-dBoundRoles-6 S3), or a writer checkRedLane's
+ *     steps 4 to 6 would not admit, the refusal stands as
  *     composed and the lane key is not read (TOOL-aNimbleMend-15). Only then read the lane key
  *     `bar.inline-red-fixes`, and return checkRedLane's witness, or the refusal as composed. A key
  *     read that refused or answered another value appends its one line to the refusal, and only
@@ -1336,23 +2094,15 @@ function checkRouted(data, env) {
   if (!path.isAbsolute(native) && !cwd) {
     return { deny: `BLOCKED by scratch-guard: this ${tool} names a relative target (${raw}) in tool_input.file_path or tool_input.notebook_path, and the payload carries no cwd to resolve it against, so the write gate refuses.\n` }
   }
-  // The target's REAL place (TOOL-aRoutedQuill-12 S4): the realpath of its deepest existing ancestor
-  // with the not-yet-existing tail appended, so a product file reached through a junction or a symlink
-  // is placed, and gated, like its repository spelling.
-  let target = cwd ? path.resolve(buildNativePath(cwd), native) : path.resolve(native)
-  for (let head = target, tail = ''; ;) {
-    if (fs.existsSync(head)) { target = path.join(resolveRealPath(head) || head, tail); break }
-    const up = path.dirname(head)
-    if (up === head) break
-    tail = tail ? path.join(path.basename(head), tail) : path.basename(head)
-    head = up
-  }
+  const target = resolveTargetPlace(native, cwd)
   const sessionStart = env.CLAUDE_PROJECT_DIR || cwd
   if (!sessionStart) return null
   const session = resolveComparableCommon(path.resolve(buildNativePath(sessionStart)))
   const mine = resolveComparableCommon(target)
   if (!session.key || !mine.key || session.key !== mine.key) return null
   const top = mine.hit.toplevel
+  const policyFile = checkPolicyFile(tool, target, top)
+  if (policyFile) return policyFile
   const confPath = path.join(top, ROUTE_CONF)
   const confShown = buildComparablePath(confPath)
   let confBytes
@@ -1371,22 +2121,27 @@ function checkRouted(data, env) {
     return { deny: `BLOCKED by scratch-guard: the write gate is UNARMED in this repository — ${confShown}: ${unarmed}. The gate reads MEMORY_ROOT and ROUTED_PATHS from that conf, and every write here refuses until both are sound; the one write admitted is to ${confShown} itself.\n` }
   }
   const rel = targetC.slice(buildComparablePath(top).length + 1)
-  const entry = routed.trim().split(/\s+/).find((e) => {
-    const c = buildComparablePath(e).replace(/^\.\//, '')
-    return /[\\/]$/.test(e) ? checkUnderRoot(rel, c) : rel === c
-  })
+  const rendered = checkRenderedRole(tool, targetC, rel, top)
+  if (rendered) return rendered
+  const entry = checkRoutedEntry(rel, routed.trim().split(/\s+/))
   const sid = data.session_id ? String(data.session_id) : ''
   const agentType = typeof data.agent_type === 'string' ? data.agent_type : ''
   if (entry === undefined) {
     // Step 6: the spec class, on the comparable form, MEMORY_ROOT normalized as checkUnarmed does it.
     const mem = buildComparablePath(memRoot.trim()).replace(/^\.\//, '')
     const pre = (mem === '.' ? '' : mem + '/') + 'builds/'
-    if (!rel.startsWith(pre) || !/^[^/]+\/spec\/./.test(rel.slice(pre.length))) return null
+    if (!rel.startsWith(pre) || !/^[^/]+\/spec\/./.test(rel.slice(pre.length))) {
+      // Step 6b (TOOL-dBoundRoles-9 S5): neither product nor spec. The main loop reads no index.
+      if (!agentType) return null
+      const index = loadRoleIndex(top)
+      const cls = index.state === 'ok' && checkWriteClass(rel, 'review', index, memRoot) ? 'review' : 'other'
+      return checkRoleWrite(cls, index, { tool, ti, native: target, target: targetC, agentType, slug: '', routed: [], top, memRoot })
+    }
     // The slug keeps its case: the same segment of the target's own spelling.
     const slug = path.relative(top, target).replace(/\\/g, '/').split('/')[pre.split('/').length - 1] || ''
     const cardText = sid ? readCard(mine.common, sid).text : null
     const routed = extractRouteUnits(cardText).units.filter((u) => u.spec).map((u) => buildComparablePath(path.join(top, buildNativePath(u.spec))))
-    return checkRoleWrite('spec', loadRoleIndex(top), { tool, ti, native: target, target: targetC, agentType, slug, routed })
+    return checkRoleWrite('spec', loadRoleIndex(top), { tool, ti, native: target, target: targetC, agentType, slug, routed, top })
   }
   // Step 10: the red-fix lane, asked with a product-class verdict already composed. An admit passes
   // through untouched, so the key and the ledger are read on a refusal only.
@@ -1406,21 +2161,15 @@ function checkRouted(data, env) {
     }
     const reds = readOpenReds(gitDir, top)
     const index = loadRoleIndex(top)
-    if (!checkRedLane({ agentType, index, lane: { on: true, why: '' }, reds })) return verdict
-    let lane
-    try {
-      const helper = require('./agent-cap.js').resolvePolicyHelper()
-      if (!helper || !fs.existsSync(helper)) {
-        lane = { on: true, why: 'NOTE — no policy kit resolves beside this hook, so bar.inline-red-fixes reads on' }
-      } else {
-        const v = require(helper).readPolicy('bar.inline-red-fixes', { repo: top }).value
-        lane = v === 'on' ? { on: true, why: '' } : v === 'off' ? { on: false, why: '' }
+    const governed = index.state === 'absent' && checkRoleGoverned(top)
+    if (!checkRedLane({ agentType, index, governed, lane: { on: true, why: '' }, reds })) return verdict
+    const read = readPolicyValue('bar.inline-red-fixes', top)
+    const v = read.value
+    const lane = read.absent ? { on: true, why: 'NOTE — no policy kit resolves beside this hook, so bar.inline-red-fixes reads on' }
+      : read.refused !== undefined ? { on: false, why: read.refused }
+        : v === 'on' ? { on: true, why: '' } : v === 'off' ? { on: false, why: '' }
           : { on: false, why: `bar.inline-red-fixes reads ${JSON.stringify(v)}, neither on nor off, so the red-fix lane is closed` }
-      }
-    } catch (e) {
-      lane = { on: false, why: String((e && e.message) || e).split(/\r?\n/)[0] }
-    }
-    const admit = checkRedLane({ agentType, index, lane, reds })
+    const admit = checkRedLane({ agentType, index, governed, lane, reds })
     if (admit) return admit
     return !lane.on && lane.why ? { deny: `${verdict.deny}${lane.why}\n` } : verdict
   }
@@ -1437,7 +2186,7 @@ function checkRouted(data, env) {
   // Step 9a: the route admits; the writer's role decides. The slug is the unit id's middle.
   const checkUnitWrite = (u) => {
     const slug = (/^[A-Za-z]+-(.+)-\d+$/.exec(u.unit) || [])[1] || route.build
-    return checkRoleWrite('product', loadRoleIndex(top), { tool, ti, native: target, target: targetC, agentType, slug, routed: [] })
+    return checkRoleWrite('product', loadRoleIndex(top), { tool, ti, native: target, target: targetC, agentType, slug, routed: [], top })
   }
   const reasons = []
   for (const u of route.units) {
@@ -1453,6 +2202,179 @@ function checkRouted(data, env) {
   }
   if (dispatched.units.length > 0) reasons.push(`  the run-state file ${dispatched.file} records a dispatch for ${dispatched.units.length} unit(s) of ${route.build}, and none is buildable`)
   return checkLane({ deny: renderRouteDeny(tool, targetC, entry, confShown, `no unit its card ${card.shown} routes is buildable:\n${reasons.join('\n')}`, 'Make one routed unit buildable — its spec at the status that admits writes — or route the unit that owns this write through /session-kickoff and manifest-check.sh --card --append.') })
+}
+
+// ---- the shell-write arm (TOOL-dBoundRoles-7) ---------------------------------------------------
+
+/**
+ * The shape an agent id and a Workflow run id must hold to reach a path, the Claude Code session directory's
+ * folder of Workflow runs, and that directory's derivation (TOOL-dBoundRoles-43 S57): ONE home each, which
+ * format-guard.js imports and readWorkOrderAllowance reads, so the layout is typed once.
+ */
+const RUN_ID_RE = /^[A-Za-z0-9_-]{1,64}$/
+const WORKFLOW_RUNS_DIR = 'workflows'
+/** The session directory beside a session transcript: its path, native form, without the `.jsonl` suffix. */
+function resolveSessionDir(transcriptPath) {
+  return buildNativePath(String(transcriptPath).replace(/\.jsonl$/i, ''))
+}
+/** The bound on the agent transcript's first record the allowance read takes, in bytes (TOOL-dBoundRoles-43 S39). */
+const TRANSCRIPT_READ_BOUND = 8 * 1024 * 1024
+
+/**
+ * S4: the allowance of the work order a role agent was spawned with, read from its transcript, where
+ * spawn-guard.js's rule 6 verified the prompt against its prompt file byte for byte. The transcript is
+ * `<session dir>/subagents/agent-<agent_id>.jsonl`, else `<session dir>/subagents/workflows/<run id>/
+ * agent-<agent_id>.jsonl` for the first run id in name order holding one, the session dir being
+ * resolveSessionDir's; `agent_id` and each run id reach a path only in RUN_ID_RE's shape. Its first JSONL
+ * line is read whole, up to TRANSCRIPT_READ_BOUND bytes, and must parse as a `user` record, whose content is
+ * the prompt (TOOL-dBoundRoles-43 S39). The allowance is the one `### allowance` heading of the prompt's
+ * `## Task` section, both read outside every fence by readUnfencedLines, so a heading quoted in a handed
+ * block's fence is content (S35): its block runs up to the next heading, each `- <prefix>` bullet one entry,
+ * a backtick pair around it stripped, and a body reading `none` the empty list.
+ * `{ entries, from, marker }` when found, `from` the transcript and `marker` the prompt's first line
+ * where it is the `gov:handoff` marker; `{ deny }` for a typed agent's work order that cannot be trusted to
+ * narrow, rather than fall back to the class verdict: a first record past the bound or one that does not
+ * parse (S39), and two or more `### allowance` headings outside every fence, naming the count (S35);
+ * `{ why }` when no transcript, no user first record, no `## Task` section or no block is found. Reads no
+ * other file and never throws on a missing one.
+ */
+function readWorkOrderAllowance(data) {
+  const fs = require('fs')
+  const path = require('path')
+  const tp = typeof data.transcript_path === 'string' ? data.transcript_path : ''
+  if (!tp.endsWith('.jsonl')) return { why: 'the payload carries no transcript_path naming a .jsonl file' }
+  const aid = typeof data.agent_id === 'string' ? data.agent_id : ''
+  if (!RUN_ID_RE.test(aid)) return { why: `the payload's agent_id ${JSON.stringify(aid.slice(0, 80))} is not in the shape ${RUN_ID_RE}` }
+  const sub = path.join(resolveSessionDir(tp), 'subagents')
+  const name = `agent-${aid}.jsonl`
+  let runs = []
+  try { runs = fs.readdirSync(path.join(sub, WORKFLOW_RUNS_DIR)).filter((r) => RUN_ID_RE.test(r)).sort() } catch { runs = [] }
+  const file = [path.join(sub, name), ...runs.map((r) => path.join(sub, WORKFLOW_RUNS_DIR, r, name))].find((f) => fs.existsSync(f))
+  if (!file) return { why: `no agent transcript ${name} under ${buildComparablePath(sub)}` }
+  const from = buildComparablePath(file)
+  const parts = []
+  let fd = null
+  let read = 0
+  let whole = false
+  try {
+    fd = fs.openSync(file, 'r')
+    const chunk = Buffer.alloc(1024 * 1024)
+    while (read <= TRANSCRIPT_READ_BOUND) {
+      const n = fs.readSync(fd, chunk, 0, chunk.length, read)
+      if (n === 0) { whole = true; break }
+      const nl = chunk.subarray(0, n).indexOf(0x0a)
+      parts.push(Buffer.from(chunk.subarray(0, nl === -1 ? n : nl)))
+      read += nl === -1 ? n : nl
+      if (nl !== -1) { whole = true; break }
+    }
+  } catch (e) {
+    return { why: `the agent transcript ${from} cannot be read (${(e && e.code) || e})` }
+  } finally {
+    if (fd !== null) fs.closeSync(fd)
+  }
+  if (!whole || read > TRANSCRIPT_READ_BOUND) return { deny: `the first record of the agent transcript ${from} runs past ${TRANSCRIPT_READ_BOUND} bytes, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
+  let d
+  try { d = JSON.parse(Buffer.concat(parts).toString('utf8')) } catch { d = undefined }
+  if (d === undefined) return { deny: `the first record of the agent transcript ${from} does not parse, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
+  if (!d || d.type !== 'user') return { why: `the first record of the agent transcript ${from} is no user record` }
+  const c = d.message && d.message.content
+  const prompt = typeof c === 'string' ? c
+    : Array.isArray(c) ? c.filter((b) => b && b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n') : ''
+  const walked = [...readUnfencedLines(prompt)]
+  // TOOL-dBoundRoles-50 S17: a prompt the walk ends inside a fence holds no allowance anyone can read
+  const open = walked.find(([, l]) => l === null)
+  if (open) return { deny: `a fence opened at line ${open[0]} of the prompt in ${from} is never closed, so its allowance block cannot be read outside a fence and no write of this typed agent is admitted` }
+  const lines = walked.map(([n, l]) => [n, l.replace(/\r$/, '')])
+  const task = lines.findIndex(([, l]) => l === '## Task')
+  if (task === -1) return { why: `the prompt in ${from} holds no ## Task section outside a fence` }
+  const end = lines.findIndex(([, l], i) => i > task && /^## /.test(l))
+  const heads = lines.map(([, l], i) => i).filter((i) => i > task && (end === -1 || i < end) && lines[i][1].trim() === '### allowance')
+  if (heads.length === 0) return { why: `the ## Task section of the prompt in ${from} carries no ### allowance block` }
+  if (heads.length > 1) return { deny: `the ## Task section of the prompt in ${from} carries ${heads.length} ### allowance headings outside every fence, and a work order holds one, so no write of this typed agent is admitted` }
+  const entries = []
+  for (const [, raw] of lines.slice(heads[0] + 1)) {
+    const l = raw.trim()
+    if (/^#{1,6}\s/.test(l)) break
+    const b = /^- (.+)$/.exec(l)
+    if (b) entries.push(b[1].trim().replace(/^`(.*)`$/, '$1'))
+  }
+  const first = prompt.split(/\r?\n/)[0]
+  return { entries, from, marker: first.startsWith('<!-- gov:handoff') ? first.trim() : '' }
+}
+
+/** S7: a shell-write refusal — the command's target, the shape that wrote it, why, and the remedy's actor. */
+function renderShellDeny(tool, t, shown, reason) {
+  return (
+    `BLOCKED by scratch-guard: this ${tool} command writes ${shown} through ${t.why} (\`${t.value}\`), and a role ` +
+    `agent's shell write is held to what an Edit or Write of the same target meets. ${reason}\n\n` +
+    'The remedy is the driver\'s: re-scope the work order, or route the write to a role whose class and ' +
+    'allowance cover it (TOOL-dBoundRoles-7).\n'
+  )
+}
+
+/**
+ * THE ONE EVALUATION ORDER of the shell-write arm (TOOL-dBoundRoles-7). Returns null to admit,
+ * `{ witness }` to admit with one stderr line, `{ deny }` to refuse.
+ *  1. `agent_type` absent or empty → null (the main loop meets checkCommand and checkOriented alone)
+ *  2. scanWriteTargets(cmd, cwd, tool_name) finds no target but a temp-root assignment → null, with no
+ *     file read
+ *  3. each target, with `~` and `$HOME` expanded; one still holding `$` or a backtick (a computed
+ *     path, §8 F4), a relative one with no payload `cwd`, and a device name (`nul`, `con`, `/dev/…`)
+ *     are not placed; the rest placed by resolveTargetPlace against the payload `cwd`:
+ *     a. in no repository, or one whose common dir is not the session's (`CLAUDE_PROJECT_DIR`, else
+ *        `cwd`) → skipped: checkCommand's rules own it
+ *     b. checkRouted on a synthetic `Write` payload carrying the target as `tool_input.file_path` and
+ *        the payload's `cwd`, `session_id` and `agent_type`: a deny → deny, renderShellDeny around
+ *        it; a witness is kept
+ *     c. readWorkOrderAllowance(data), read once per call: its `deny` (a first record past the bound or
+ *        not parsing, two allowance headings outside every fence) → deny naming it (TOOL-dBoundRoles-43
+ *        S35, S39); found, and checkRoutedEntry places the target's repo-relative path under none of
+ *        its entries → deny naming the allowance and the work order; an empty list admits no target
+ *  4. the witnesses step 3b kept, and, where step 3c read no allowance, one naming why, joined on one
+ *     line → witness; else null
+ * The synthetic payload carries no `content`, so no status-only flip is proven and a shell edit of a
+ * spec by a role outside the spec class refuses; the admitted flip stays the `Edit` route.
+ */
+function checkShellWrites(cmd, data, env) {
+  const path = require('path')
+  const type = typeof data.agent_type === 'string' ? data.agent_type : ''
+  if (!type) return null
+  const cwd = typeof data.cwd === 'string' ? data.cwd : ''
+  const tool = typeof data.tool_name === 'string' ? data.tool_name : 'Bash'
+  const targets = scanWriteTargets(cmd, cwd, tool).filter((t) => t.why !== 'temp-root assignment')
+  if (targets.length === 0) return null
+  const sessionStart = env.CLAUDE_PROJECT_DIR || cwd
+  if (!sessionStart) return null
+  const session = resolveComparableCommon(path.resolve(buildNativePath(sessionStart)))
+  if (!session.key) return null
+  const home = env.HOME || env.USERPROFILE || ''
+  const witnesses = []
+  let allowance = null
+  for (const t of targets) {
+    let v = String(t.value)
+    if (home) v = v.replace(/^(?:~|\$\{HOME\}|\$HOME)(?=\/|\\|$)/, () => home)
+    if (/[$`]/.test(v) || v.startsWith('~') || /^(?:nul|con|\/dev\/.+)$/i.test(v)) continue
+    const native = buildNativePath(v)
+    if (!path.isAbsolute(native) && !cwd) continue
+    const target = resolveTargetPlace(native, cwd)
+    const mine = resolveComparableCommon(target)
+    if (!mine.key || mine.key !== session.key) continue
+    const shown = buildComparablePath(target)
+    const verdict = checkRouted({ tool_name: 'Write', tool_input: { file_path: target }, cwd, session_id: data.session_id, agent_type: type }, env)
+    if (verdict && verdict.deny) return { deny: renderShellDeny(tool, t, shown, `The write gate refuses that Write:\n\n${verdict.deny.trimEnd()}`) }
+    if (verdict && verdict.witness && !witnesses.includes(verdict.witness)) witnesses.push(verdict.witness)
+    if (allowance === null) allowance = readWorkOrderAllowance(data)
+    if (allowance.deny) return { deny: renderShellDeny(tool, t, shown, `The work order's allowance is not read: ${allowance.deny}.`) }
+    if (!allowance.entries) continue
+    const rel = shown.slice(buildComparablePath(mine.hit.toplevel).length + 1)
+    if (checkRoutedEntry(rel, allowance.entries) === undefined) {
+      const listed = allowance.entries.length ? allowance.entries.join(', ') : 'none, which admits no repository write'
+      const order = `the work order role ${type} was spawned with, the first record of ${allowance.from}${allowance.marker ? `, which opens ${allowance.marker}` : ''}`
+      return { deny: renderShellDeny(tool, t, shown, `Its path ${rel} lies outside the allowance of ${order}: ${listed}.`) }
+    }
+  }
+  if (allowance && !allowance.entries) witnesses.push(`allowance not located — ${allowance.why}, so a role agent's shell write is held to its class verdict alone`)
+  return witnesses.length ? { witness: witnesses.join(' · ') } : null
 }
 
 // ---- the role-gate arm (TOOL-aOrientedCast-11) --------------------------------------------------
@@ -1487,8 +2409,13 @@ const GATE_OPTION_RULES = {
 const GATE_RUNNERS = ['run-gates.sh', 'run-selftests.sh', 'run-unattended-gates.sh', 'pass-legs.sh']
 /** G3's admitting words: a render, a listing or a usage text runs no arm. */
 const GATE_SUITE_ADMITS = ['--render', '--list', '--help']
-/** The words the polling rows' scan steps before a head (TOOL-aTrimmedWait-6); the gate rows step none. */
-const SHELL_RESERVED_WORDS = ['!', '{', 'do', 'then', 'else', 'elif', 'if', 'while', 'until']
+/**
+ * The words the polling rows' scan (TOOL-aTrimmedWait-6) and the shell-write scan (TOOL-dBoundRoles-87)
+ * step before a head; the gate rows step none. A new word here owes its spelling in the suite.
+ */
+const SHELL_RESERVED_WORDS = ['!', '{', 'do', 'then', 'else', 'elif', 'if', 'while', 'until', 'coproc', 'function']
+/** The compound openers before which Bash reads the word after `coproc` as its name (TOOL-dBoundRoles-87). */
+const NAMED_COPROC = ['{', 'if', 'while', 'until']
 /** P3's floor in seconds: a flat `sleep` this long or longer is a poll. */
 const POLL_SLEEP_FLOOR_S = 5
 
@@ -1511,10 +2438,11 @@ function buildGateWord(w, base, topC) {
 
 /**
  * From word <k> of <a>, past every option of <rule>: a word opening `-`, or `+` for a shell. Returns
- * the index of the next non-option word, or -1 when the simple command ends. A cluster takes one
+ * the index of the next non-option word, or a negative number when the simple command ends: -2 - <j>
+ * where the `ends` option at index <j> ended it (TOOL-dBoundRoles-7 S1), else -1. A cluster takes one
  * word per `clusterTakes` letter it carries. A body option scans the word after those ONCE through
- * scanCommandHeads into <out>, with <opts>, at depth 0 only, then ends it. A `--` is stepped past and
- * ends the options.
+ * scanCommandHeads into <out>, with <opts> but their `tool`, a shell's body being shell text whatever
+ * tool ran it, at depth 0 only, then ends it. A `--` is stepped past and ends the options.
  */
 function scanLauncherOptions(a, k, rule, depth, out, opts) {
   const r = rule || {}
@@ -1523,10 +2451,10 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
     if (w === '--') return k + 1
     if (!w.startsWith('-') && !(r.plus && w.startsWith('+'))) return k
     if (r.takes && r.takes.includes(w)) { k++; continue }
-    if (r.ends && r.ends.test(w)) return -1
+    if (r.ends && r.ends.test(w)) return -2 - k
     const j = r.clusterTakes && /^[-+][A-Za-z]+$/.test(w) ? (w.match(r.clusterTakes) || []).length : 0
     if (r.body && r.body.test(w)) {
-      if (depth === 0 && a[k + 1 + j] !== undefined) out.push(...scanCommandHeads(a[k + 1 + j], depth + 1, opts))
+      if (depth === 0 && a[k + 1 + j] !== undefined) out.push(...scanCommandHeads(a[k + 1 + j], depth + 1, { ...opts, tool: undefined }))
       return -1
     }
     k += j
@@ -1536,42 +2464,81 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
 
 /**
  * The simple commands of <cmd> and their heads. A simple command is a segment of the blanked view
- * between `;`, `|`, `&`, `(`, `)` and a newline, its words read from the original text with their
- * quotes dropped and its redirections removed. The HEAD is the first word after any `NAME=value`,
- * any prefix word with its options, and `timeout` with its options and duration, then past a
+ * between `;`, `|`, `&`, `(`, `)` and a newline, its words read from the original text by readWordText,
+ * their quotes dropped. scanRedirects first takes every redirect operator and its word out of the view,
+ * wherever they stand, so none splits a command or is a word (TOOL-dBoundRoles-86), and a line
+ * continuation is blanked: a backslash before a newline, or a backtick in PowerShell, `opts.tool` naming
+ * the tool and Bash being read without one; a PowerShell `<# #>` comment is blanked too. The HEAD is the
+ * first word after any `NAME=value`, any prefix word with its options, and `timeout` with its options and duration, then past a
  * launcher and its options, each stepped by GATE_OPTION_RULES through scanLauncherOptions: a shell's
  * `-c` scans its body ONCE as a command of its own, a shell's `-n` executes nothing, and a Python
- * `-c` or `-m` names no script — each ends the segment. With `opts.reserved` (TOOL-aTrimmedWait-6,
- * the polling rows alone) the prefix loop also steps a word of SHELL_RESERVED_WORDS.
+ * `-c` or `-m` names no script — each ends the segment. With `opts.reserved` (the polling rows,
+ * TOOL-aTrimmedWait-6, and the shell-write scan, TOOL-dBoundRoles-87) the prefix loop also steps a word
+ * of SHELL_RESERVED_WORDS; `function` takes the word after it, its name, and so does `coproc` where the
+ * word after that is in NAMED_COPROC and the first is no word of the list.
  * Returns `[{ text, head, argv, launched, reserved }]`, argv being the head and every word after it,
  * reserved the reserved words stepped. A `#` beginning a word, outside quotes and heredoc bodies,
  * blanks the rest of its line first, as the shell drops a comment (TOOL-aTrimmedWait-9).
+ * With `opts.inline` (TOOL-dBoundRoles-7 S1, the shell-write scan alone) every entry also carries
+ * `here`, the body of the heredoc its segment opens, or undefined; and a Python launcher ended by a
+ * `-c` cluster, or a Node one by `-e`, `--eval`, `-p` or `--print`, yields an entry whose `inline` is
+ * the word after it, as does a Python or Node launcher left with no script word, or a Python one
+ * whose script is `-`, its `inline` being `here`, the program it reads from standard input. In that mode
+ * too (TOOL-dBoundRoles-86) each output redirect is an entry of its own, `{ redirect }`, the word as
+ * scanRedirects read it; each unquoted `$( )`, `<( )` and `>( )` of scanSubstitutions is scanned as a
+ * command of its own at the same depth and stands in the outer command as one word; and an ordinary
+ * entry carries `raw`, its argv words with their quotes kept. In every mode, where the tool is PowerShell
+ * (TOOL-dBoundRoles-93), the inside of each block of scanScriptBlocks is scanned as a command of its own at
+ * the same depth and the block is blanked out of the command that holds it, so a redirect word, an operand
+ * and a head each stop at a block; a substitution inside one is read by the block's scan alone.
  */
 function scanCommandHeads(cmd, depth = 0, opts = {}) {
-  const view = buildCommandView(cmd).replace(/(^|[\s;&|()<>])#[^\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))
+  const ps = opts.tool === 'PowerShell'
+  const buildBlank = (w) => ' '.repeat(w.length)
+  let view = buildCommandView(cmd, opts.tool)
+  if (!ps) {
+    view = view.replace(/(^|[\s;&|()<>])#[^\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))
+      .replace(/\\(?:\r?\n|[\s\S])/g, (w) => (w.endsWith('\n') ? buildBlank(w) : w))
+  }
   const out = []
+  const subs = opts.inline ? scanSubstitutions(view, opts.tool) : []
+  let masked = ''
+  let from = 0
+  for (const u of subs) {
+    masked += view.slice(from, u.from) + '_'.repeat(u.to - u.from)
+    from = u.to
+  }
+  view = masked + view.slice(from)
+  const blocks = ps ? scanScriptBlocks(view) : []
+  // a substitution inside a block is read by the block's own scan, so a text is scanned once per level
+  for (const u of subs) if (!blocks.some((b) => b.from < u.from && u.to < b.to)) out.push(...scanCommandHeads(cmd.slice(...u.body), depth, opts))
+  for (const b of blocks) {
+    out.push(...scanCommandHeads(cmd.slice(b.from + 1, b.to - 1), depth, opts))
+    view = view.slice(0, b.from) + ' '.repeat(b.to - b.from) + view.slice(b.to)
+  }
+  const red = scanRedirects(cmd, view, opts.tool)
+  view = red.view
+  if (opts.inline) for (const v of red.targets) out.push({ redirect: v })
   const seg = /[^;|&()\n]+/g
+  const bodies = opts.inline ? readHeredocBodies(cmd) : []
   let m
   while ((m = seg.exec(view)) !== null) {
-    const tok = new RegExp(VIEW_TOKEN, 'g')
-    const words = []
+    const opened = bodies.find((h) => h.open >= m.index && h.open < m.index + m[0].length)
+    const here = opened ? cmd.slice(opened.from, Math.max(opened.from, opened.to)) : undefined
+    // a quote left open takes the rest: `cp a "C:\x\"` from PowerShell, read as Bash, leaves one
+    const tok = new RegExp(opts.inline ? `${VIEW_TOKEN}|["'][\\s\\S]*` : VIEW_TOKEN, 'g')
+    const raw = []
     let t
-    while ((t = tok.exec(m[0])) !== null) {
-      const at = m.index + t.index
-      words.push(cmd.slice(at, at + t[0].length).replace(/"([^"]*)"|'([^']*)'/g, (_, d, s) => (d !== undefined ? d : s)))
-    }
-    const a = []
-    for (let i = 0; i < words.length; i++) {
-      const r = /^(?:\d*|&)(?:>>?|<{1,3})(.*)$/.exec(words[i])
-      if (!r) a.push(words[i])
-      else if (r[1] === '') i++
-    }
+    while ((t = tok.exec(m[0])) !== null) raw.push(cmd.slice(m.index + t.index, m.index + t.index + t[0].length))
+    const a = raw.map(readWordText)
     let k = 0
     const reserved = []
     for (;;) {
       while (k < a.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(a[k])) k++
       if (opts.reserved && SHELL_RESERVED_WORDS.includes(a[k])) {
-        reserved.push(a[k++])
+        const w = a[k++]
+        reserved.push(w)
+        if (w === 'function' || (w === 'coproc' && NAMED_COPROC.includes(a[k + 1]) && !SHELL_RESERVED_WORDS.includes(a[k]))) k++
         continue
       }
       if (GATE_PREFIX_WORDS.includes(a[k])) {
@@ -1589,14 +2556,22 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
     }
     if (k < 0 || k >= a.length) continue
     const lb = buildBaseName(a[k])
+    const text = cmd.slice(m.index, m.index + m[0].length).trim()
     let launched = false
     if (GATE_LAUNCHERS.includes(lb) || /^python3\.\d+$/.test(lb)) {
       const family = lb === 'bash' || lb === 'sh' ? 'shell' : lb === 'node' ? 'node' : 'python'
+      const at = k
       k = scanLauncherOptions(a, k + 1, GATE_OPTION_RULES[family], depth, out, opts)
+      if (opts.inline && family !== 'shell') {
+        const e = k <= -2 ? a[-2 - k] : ''
+        const inline = (family === 'python' ? /c$/.test(e) : /^(?:-e|--eval|-p|--print)$/.test(e)) ? a[-1 - k]
+          : k >= a.length || (family === 'python' && a[k] === '-') ? here : undefined
+        if (inline !== undefined) out.push({ text, head: a[at], argv: a.slice(at), launched: false, reserved, here, inline })
+      }
       if (k < 0 || k >= a.length) continue
       launched = true
     }
-    out.push({ text: cmd.slice(m.index, m.index + m[0].length).trim(), head: a[k], argv: a.slice(k), launched, reserved })
+    out.push(Object.assign({ text, head: a[k], argv: a.slice(k), launched, reserved }, opts.inline ? { here, raw: raw.slice(k) } : {}))
   }
   return out
 }
@@ -1634,11 +2609,14 @@ function deriveSleepSeconds(words) {
  * The polling rows (TOOL-aTrimmedWait-6): `{ row, c }` for the first simple command of <cmd>, its
  * reserved words stepped, that is P1 a `tail` with a follow option, P2 a `sleep` in a command holding
  * a `while` or `until` loop, or P3 a `sleep` of POLL_SLEEP_FLOOR_S or more, or of a duration that
- * does not read; else null.
+ * does not read; else null. <tool>, the tool's name, is scanCommandHeads' `opts.tool`. A PowerShell block
+ * is scanned apart from its loop, so there a `while`, `until`, `for` or `foreach` before a parenthesis, in
+ * any case, is a loop too, read from the view (TOOL-dBoundRoles-93).
  */
-function checkPollWait(cmd) {
-  const cs = scanCommandHeads(cmd, 0, { reserved: true })
-  const loop = cs.some((c) => c.reserved.includes('while') || c.reserved.includes('until'))
+function checkPollWait(cmd, tool) {
+  const cs = scanCommandHeads(cmd, 0, { reserved: true, tool })
+  const loop = cs.some((c) => c.reserved.includes('while') || c.reserved.includes('until')) ||
+    (tool === 'PowerShell' && /(?:^|[\s;&|(){}])(?:while|until|for|foreach)\s*\(/i.test(buildCommandView(cmd, tool)))
   for (const c of cs) {
     const b = buildBaseName(c.head)
     const rest = c.argv.slice(1)
@@ -1655,7 +2633,7 @@ function renderPollDeny(type, c, row) {
   return (
     `BLOCKED by scratch-guard: a role agent does not poll. Agent type ${type} ran \`${c.text}\`, which is row ${row}.\n\n` +
     'A command started with run_in_background notifies this agent when it exits, so that notification is the wait. ' +
-    `A pause under ${POLL_SLEEP_FLOOR_S} s outside a while or until loop is admitted.\n`
+    `A pause under ${POLL_SLEEP_FLOOR_S} s outside a while or until loop is admitted; a PowerShell for or foreach loop counts too.\n`
   )
 }
 
@@ -1703,7 +2681,9 @@ function renderGateDeny(type, c, row, leg, allow, shown) {
   return (
     `BLOCKED by scratch-guard: a role agent runs no gate. Agent type ${type} ran \`${c.text}\`, which is ` +
     `row ${row}${leg ? `, the leg "${leg.name}"` : ''}.\n\n` +
-    `The allowlist of ${type} in the role index ${shown} is ${allow.length ? allow.map((n) => `"${n}"`).join(', ') : 'empty'}. ` +
+    (shown === null
+      ? `No checkout root was found from the payload cwd, CLAUDE_PROJECT_DIR or the script's directory, so no role index was read and the allowlist of ${type} is empty. `
+      : `The allowlist of ${type} in the role index ${shown} is ${allow.length ? allow.map((n) => `"${n}"`).join(', ') : 'empty'}. `) +
     'Gates run in the main session at the merge or push threshold, so return the need in your result, ' +
     'and verify your change with a fixture or a probe of your own code.\n'
   )
@@ -1711,12 +2691,21 @@ function renderGateDeny(type, c, row, leg, allow, shown) {
 
 /**
  * The checkout root a role arm reads its index at (TOOL-aOrientedCast-14): the toplevel above the
- * payload <cwd>, else above `env.CLAUDE_PROJECT_DIR`, each start resolved as checkRouted resolves its
- * session start, else null. The cwd comes first because the command or spawn runs there.
+ * payload <cwd>, else above `env.CLAUDE_PROJECT_DIR`, else above the directory of each of <cands>'
+ * launched script, its head resolved against the payload <cwd> (TOOL-dBoundRoles-8 S1), each start
+ * resolved as checkRouted resolves its session start, else null. The cwd comes first because the
+ * command or spawn runs there; a relative head with no payload cwd is no start. Agent-cap's rule 6
+ * passes no <cands>, so only the first two starts apply there.
  */
-function resolveRoleRoot(cwd, env) {
+function resolveRoleRoot(cwd, env, cands) {
   const path = require('path')
-  for (const start of [cwd, env && env.CLAUDE_PROJECT_DIR]) {
+  const starts = [cwd, env && env.CLAUDE_PROJECT_DIR]
+  for (const c of cands || []) {
+    const head = buildNativePath(c.head)
+    if (typeof cwd === 'string' && cwd !== '') starts.push(path.dirname(path.resolve(buildNativePath(cwd), head)))
+    else if (path.isAbsolute(head)) starts.push(path.dirname(path.resolve(head)))
+  }
+  for (const start of starts) {
     if (typeof start !== 'string' || start === '') continue
     const hit = resolveToplevel(path.resolve(buildNativePath(start)))
     if (hit) return hit.toplevel
@@ -1730,9 +2719,12 @@ function resolveRoleRoot(cwd, env) {
  *  1. `agent_type` absent or empty → null (the main loop runs every gate)
  *  2. no simple command whose head is a launched script, a path-bearing word, or a G2 or G3 shape,
  *     and no polling hit by checkPollWait → null, with no file read
- *  3. no root by resolveRoleRoot (the payload `cwd`, then `CLAUDE_PROJECT_DIR`) → null, or one
- *     witness naming both starts when `CLAUDE_PROJECT_DIR` is set
- *  4. loadRoleIndex: absent → null; broken → deny naming the index
+ *  3. no root by resolveRoleRoot (the payload `cwd`, then `CLAUDE_PROJECT_DIR`, then each candidate's
+ *     launched script's directory, TOOL-dBoundRoles-8 S1) → each candidate tried against G2 and G3
+ *     with an empty allowlist, a match refusing and saying no checkout root was found; otherwise one
+ *     witness naming the three starts and that G1 and the polling rows are unarmed (§8 F4)
+ *  4. loadRoleIndex: absent → null, or deny naming the index and its re-render where the tree is
+ *     governed (checkRoleGoverned, TOOL-dBoundRoles-6 S3); broken → deny naming the index
  *  5. the allowlist: the index's `gates` list for the type, else empty — `workflow-subagent` and
  *     every type the index does not name may run nothing
  *  6. readGateLegs: no manifest, an absent one or one that does not parse leaves G1 unarmed and
@@ -1745,20 +2737,26 @@ function checkRoleGate(cmd, data, env) {
   const path = require('path')
   const type = typeof data.agent_type === 'string' ? data.agent_type : ''
   if (!type) return null
-  const cands = scanCommandHeads(cmd).filter((c) => c.launched || /[\\/]/.test(c.head) || checkGateRunner(c) || checkGateSuite(c))
-  const poll = checkPollWait(cmd)
+  const cands = scanCommandHeads(cmd, 0, { tool: data.tool_name }).filter((c) => c.launched || /[\\/]/.test(c.head) || checkGateRunner(c) || checkGateSuite(c))
+  const poll = checkPollWait(cmd, data.tool_name)
   if (cands.length === 0 && !poll) return null
   const raw = typeof data.cwd === 'string' ? data.cwd : ''
   const project = env && env.CLAUDE_PROJECT_DIR
-  const top = resolveRoleRoot(raw, env)
+  const top = resolveRoleRoot(raw, env, cands)
   if (!top) {
-    if (!project) return null
-    return { witness: `role-gate unarmed — neither the payload cwd ${raw || '(none)'} nor CLAUDE_PROJECT_DIR ${project} lies in a checkout, so no role index was read` }
+    for (const c of cands) {
+      const row = checkGateRunner(c) ? 'G2 runner' : checkGateSuite(c) ? 'G3 suite' : null
+      if (row) return { deny: renderGateDeny(type, c, row, null, [], null) }
+    }
+    return { witness: `role-gate rows G1 leg and P1 to P3 unarmed — neither the payload cwd ${raw || '(none)'}, CLAUDE_PROJECT_DIR ${project || '(unset)'} nor a launched script's directory lies in a checkout, so no role index was read; rows G2 runner and G3 suite still bind` }
   }
   // G1 resolves the command's paths against the payload cwd, and against the root when it has none.
   const cwd = raw ? path.resolve(raw) : top
   const index = loadRoleIndex(top)
-  if (index.state === 'absent') return null
+  if (index.state === 'absent') {
+    if (!checkRoleGoverned(top)) return null
+    return { deny: `BLOCKED by scratch-guard: a role agent runs no gate, and the role index ${index.shown} is absent while this tree carries rendered role agents, so the allowlist of ${type} cannot be read. Re-render the index with render_agents.py --write; gates run in the main session at the merge or push threshold (TOOL-dBoundRoles-6).\n` }
+  }
   if (index.state === 'broken') {
     return { deny: `BLOCKED by scratch-guard: a role agent runs no gate, and the role index ${index.shown} ${index.why}, so the allowlist of ${type} cannot be read. Repair or re-render the index; gates run in the main session at the merge or push threshold.\n` }
   }
@@ -1780,7 +2778,9 @@ function checkRoleGate(cmd, data, env) {
 /** The harness's cap on a hook's additionalContext, in characters (Claude Code's documentation). */
 const ROUTE_CONTEXT_CAP = 10000
 /** The card file the card engine renders into each session tree, ignored by every clone (PLAY-dOrderedCharter-8). */
+// >>> card_file_rel_js -- canonical copy: the hooks kit's scratch-guard.js (byte-identical; gated)
 const CARD_FILE_REL = '.claude/orientation-card.md'
+// <<< card_file_rel_js
 const WRITE_TOOLS_PROSE = 'an Edit, Write, MultiEdit or NotebookEdit'
 
 /**
@@ -1801,13 +2801,9 @@ const WRITE_TOOLS_PROSE = 'an Edit, Write, MultiEdit or NotebookEdit'
  * and last lines, its level-1 envelope (PLAY-dOrderedCharter-8 S6), counted inside ROUTE_CONTEXT_CAP.
  */
 function renderRouteContext(data, env) {
-  const path = require('path')
-  const start = env.CLAUDE_PROJECT_DIR || (typeof data.cwd === 'string' ? data.cwd : '')
-  if (!start) return ''
-  const hit = resolveToplevel(path.resolve(buildNativePath(start)))
-  const common = hit && resolveCommonDir(hit)
-  if (!common) return ''
-  const top = hit.toplevel
+  const at = resolveSessionCommon(data, env)
+  if (!at) return ''
+  const { top, common } = at
   const envelope = readCardEnvelope(top)
   const text = renderRouteText(data, top, common, envelope ? envelope.length + 2 : 0)
   if (!envelope || !text) return text
@@ -1902,12 +2898,326 @@ function renderRouteText(data, top, common, reserve) {
   return out.join('\n')
 }
 
+/** The session's toplevel and common dir, `{ top, common }`, or null: `CLAUDE_PROJECT_DIR`, else the payload `cwd`, walked to its `.git`. */
+function resolveSessionCommon(data, env) {
+  const path = require('path')
+  const start = env.CLAUDE_PROJECT_DIR || (typeof data.cwd === 'string' ? data.cwd : '')
+  if (!start) return null
+  const hit = resolveToplevel(path.resolve(buildNativePath(start)))
+  const common = hit && resolveCommonDir(hit)
+  if (!common) return null
+  return { top: hit.toplevel, common }
+}
+
+// ---- the slow-suite grant (TOOL-aWarnedSuite-1) ------------------------------------------------
+
+/** The grant files' directory under the common dir; `check_suite_grant` in suite-grant.sh spells the same segment. */
+const SUITE_GRANT_DIR = 'suite-grants'
+/** One phrase line: `slow suites: all` or `slow suites: <name>[, <name>…]`, the prefix matched ignoring case. */
+const SUITE_PHRASE = /^[ \t]*slow suites:[ \t]*([A-Za-z0-9][A-Za-z0-9._-]*(?:[ \t]*,[ \t]*[A-Za-z0-9][A-Za-z0-9._-]*)*)[ \t]*$/i
+
+/** The names the prompt's phrase lines grant, their union in first-seen order, `['all']` when any is `all`, or null. */
+function extractSuiteGrant(prompt) {
+  const names = new Set()
+  for (const line of String(prompt || '').replace(/\r/g, '').split('\n')) {
+    const m = SUITE_PHRASE.exec(line)
+    if (!m) continue
+    for (const n of m[1].split(',')) names.add(n.trim().toLowerCase() === 'all' ? 'all' : n.trim())
+  }
+  if (names.size === 0) return null
+  return names.has('all') ? ['all'] : [...names]
+}
+
+/** Appends `<epoch>\t<session id>\t<names>` to `<common>/suite-grants/<session id>.tsv` when the prompt holds a phrase line. */
+function writeSuiteGrant(data, env) {
+  const fs = require('fs')
+  const path = require('path')
+  const names = extractSuiteGrant(data.prompt)
+  if (!names) return
+  const sid = typeof data.session_id === 'string' ? data.session_id : ''
+  if (!SESSION_ID_SHAPE.test(sid)) return
+  const at = resolveSessionCommon(data, env)
+  if (!at) return
+  const dir = path.join(at.common, SUITE_GRANT_DIR)
+  fs.mkdirSync(dir, { recursive: true })
+  fs.appendFileSync(path.join(dir, sid + '.tsv'), `${Math.floor(Date.now() / 1000)}\t${sid}\t${names.join(' ')}\n`)
+}
+
+/** The first target whose comparable form holds a `suite-grants/` segment, or null: only the prompt hook writes a grant. */
+function checkGrantWrite(targets) {
+  return targets.find((t) => typeof t === 'string' && /(^|\/)suite-grants\//.test(buildComparablePath(t))) || null
+}
+
+// The three read tools the main-loop read arm judges (TOOL-dBoundRoles-10 S2); `main` routes them to
+// checkDriverRead and exits, so a read never reaches checkRouted or the Bash checks.
+const READ_TOOLS = ['Read', 'Grep', 'Glob']
+
+/**
+ * THE MAIN-LOOP READ ARM (TOOL-dBoundRoles-10 S1): the policy key `driver.reads` over a `Read`,
+ * `Grep` or `Glob` payload, first match wins. null admits, `{ witness }` admits with one line,
+ * `{ deny }` refuses.
+ *  1. the payload carries an `agent_type` -> null: a worker keeps its read-only probes (RL-5).
+ *  2. the payload `cwd`, else `env.CLAUDE_PROJECT_DIR`, lies in no repository -> null, not this arm's.
+ *  3. no policy kit resolves beside this hook (this file's resolvePolicyHelper) -> witness,
+ *     `driver.reads unarmed`.
+ *  4. `readPolicy('driver.reads')` at the toplevel, the landed revision's value, never the working
+ *     tree's: a reader that throws or refuses -> witness naming the reader's line, the read admitted,
+ *     since the reads that repair a broken policy mirror are the driver's (TOOL-dBoundRoles-43 S40).
+ *  5. `read-only-probes` -> null; `state-reads-only` and a `Read` -> null; any other value and tool,
+ *     `state-reads-only`'s `Grep` and `Glob` and every read under `none-scout-only` -> deny.
+ * Each refusal names the key, its value, the driver's remedy, a scout dispatched through a rendered
+ * handoff, and the owner's, another value set through the policy file's one door (S6). WHAT IT DOES
+ * NOT CHECK: which file a `Read` names, since no record says what the driver was handed (§8 F1); and
+ * the main loop's `grep`, `find` or `cat` run through Bash, which this arm never sees.
+ */
+function checkDriverRead(data, env) {
+  if (data && typeof data.agent_type === 'string' && data.agent_type !== '') return null
+  const fs = require('fs')
+  const tool = data.tool_name
+  const start = (typeof data.cwd === 'string' && data.cwd !== '') ? data.cwd : ((env && env.CLAUDE_PROJECT_DIR) || '')
+  const hit = start ? resolveToplevel(start) : null
+  if (!hit) return null
+  const helper = resolvePolicyHelper()
+  if (!helper || !fs.existsSync(helper)) {
+    return { witness: `driver.reads unarmed — no policy kit resolves beside this hook, so the main loop's ${tool} is admitted (TOOL-dBoundRoles-10)` }
+  }
+  let v
+  try {
+    v = require(helper).readPolicy('driver.reads', { repo: hit.toplevel }).value
+  } catch (e) {
+    // TOOL-dBoundRoles-43 S40 (§8 F13): a broken policy mirror is no fault of the driver's, and the reads that
+    // repair it are the driver's own, so a throw or a refusal of the reader admits the read with one witness
+    return { witness: `driver.reads unread — the policy reader refused (${String((e && e.message) || e).split(/\r?\n/)[0]}), so the main loop's ${tool} is admitted while the policy is repaired (TOOL-dBoundRoles-43)` }
+  }
+  if (v === 'read-only-probes' || (v === 'state-reads-only' && tool === 'Read')) return null
+  const why = v === 'state-reads-only'
+    ? `driver.reads is state-reads-only, under which the main loop reads cheap state only: a Read of one named file, \`next\`, a short git state command; every ${tool} is a search, and anything exploratory is a scout's task`
+    : v === 'none-scout-only'
+      ? 'driver.reads is none-scout-only, under which every read the main loop would make is a scout\'s task'
+      : `driver.reads reads ${JSON.stringify(v)}, none of none-scout-only, state-reads-only and read-only-probes, so no read is admitted under it`
+  return { deny: `BLOCKED by scratch-guard: the main loop's ${tool} is refused (TOOL-dBoundRoles-10) — ${why}.\n` +
+    'The driver\'s remedy: dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call\'s prompt, and read what it returns.\n' +
+    'The owner\'s: set another value of driver.reads, read-only-probes to admit the main loop\'s searches, through the policy file\'s one door, the loop kit\'s policy_edit.py.\n' }
+}
+
+// ---- the item boundary (KICK-dKeptSession-13 S7) -------------------------------------------------
+
+/**
+ * The item in flight, as the card file at `<top>/` CARD_FILE_REL holds it (KICK-dKeptSession-8 S3):
+ * null when that file is absent (ENOENT), a throw on any other read error, else
+ * `{ owner, build, pointers, item }`. `owner` is the session the first `card-owner —` line names, or
+ * ''; `build` the route's `- build:` (extractRouteUnits); `pointers` whether a `## pointers` heading
+ * stands; `item` the section's first `item —` line, the section ended at the next `## ` heading or the
+ * READY line, parsed into `{ key, at }` for an instance key `<item tag>@<pass>#<8 hex>`, `{ none: true,
+ * at }` for `none`, `{ skipped: <why>, at }` for `skipped: ` and a non-empty why, the card engine's
+ * line when its position read does not answer (KICK-dKeptSession-43), the why running to the line's
+ * last ` · at` tail, `{ malformed: <line>, at }` for any other value, or null with no such line. `at`
+ * is the line's ` · at <hex|unborn>` tail, or null. No spawn: one file read. checkItemBoundary and the
+ * actions.free arm read the line here, and nowhere else.
+ */
+function readItemPointer(top) {
+  const fs = require('fs')
+  const path = require('path')
+  let text
+  try {
+    text = fs.readFileSync(path.join(top, CARD_FILE_REL), 'utf8')
+  } catch (e) {
+    if (e && e.code === 'ENOENT') return null
+    throw e
+  }
+  const lines = text.split(/\r?\n/)
+  const owner = lines.map((l) => /^card-owner — ([A-Za-z0-9][A-Za-z0-9._-]*)(?: · .*)?$/.exec(l)).find(Boolean)
+  let pointers = false
+  let inPointers = false
+  let item = null
+  for (const l of lines) {
+    if (/^## pointers\s*$/.test(l)) { pointers = true; inPointers = true; continue }
+    if (inPointers && (l.startsWith('## ') || l.replace(/^- /, '').startsWith('READY — '))) inPointers = false
+    if (!inPointers || item || !l.startsWith('item — ')) continue
+    const m = / · at ([0-9a-f]+|unborn)$/.exec(l)
+    const value = l.slice('item — '.length, m ? m.index : l.length)
+    const at = m ? m[1] : null
+    const skip = /^skipped: (.+)$/.exec(value)
+    item = /^[^\s@#]+@[^\s@#]+#[0-9a-f]{8}$/.test(value) ? { key: value, at } : value === 'none' ? { none: true, at }
+      : skip && skip[1].trim() ? { skipped: skip[1], at } : { malformed: l, at }
+  }
+  return { owner: owner ? owner[1] : '', build: extractRouteUnits(text).build, pointers, item }
+}
+
+/**
+ * THE ITEM-BOUNDARY STEP, run from `main` after every arm admits a Bash or PowerShell call: what the
+ * call is told, or '' for nothing. It never refuses. THE ONE EVALUATION ORDER:
+ *  1. `agent_type` or `agent_id` present, or a `session_id` that is not id-shaped → '' (the main
+ *     session's step alone)
+ *  2. the payload `cwd`, else `CLAUDE_PROJECT_DIR`, under no `.git` → ''
+ *  3. the tree's card file at CARD_FILE_REL absent or unreadable, its `card-owner —` line naming another
+ *     session, or its route naming no build → '' — the card file is read through readItemPointer, the
+ *     one reader of the `item —` line the actions.free arm shares, and no checker spawned
+ *  4. `<git common dir>/orientation/<sid>.boundary` present → its text, cut to ROUTE_CONTEXT_CAP, is the
+ *     return, and the file is unlinked; then the rows below
+ *  5. readItemPointer's `at`, of the card's first `## pointers` `item —` line, equal to `git rev-parse --short=8 HEAD` → no verb,
+ *     the one git spawn
+ *  6. otherwise the kickoff checker's `--card --boundary` starts DETACHED, `--out` naming that file, run
+ *     by the bash resolveCardBash finds, and the step returns without waiting: the verb's position read
+ *     alone took 7.3 s, so its lines are reported at the next shell call after it finishes (§8 F4)
+ * `checker` overrides the resolved one, for the self-test's stub. WHAT THIS DOES NOT CHECK: a boundary
+ * with no local commit, which the next commit or transition notices; a verb the session's next call
+ * starts while one runs, which derives the same answer, a lost compare-and-swap re-rendering once.
+ */
+function checkItemBoundary(data, env, checker) {
+  const fs = require('fs')
+  const path = require('path')
+  const { spawn, spawnSync } = require('child_process')
+  if (!data || data.agent_type || data.agent_id) return ''
+  const sid = typeof data.session_id === 'string' ? data.session_id : ''
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(sid)) return ''
+  const start = typeof data.cwd === 'string' && data.cwd ? data.cwd : (env && env.CLAUDE_PROJECT_DIR) || ''
+  if (!start) return ''
+  const hit = resolveToplevel(path.resolve(buildNativePath(start)))
+  const common = hit && resolveCommonDir(hit)
+  if (!common) return ''
+  let ptr
+  try { ptr = readItemPointer(hit.toplevel) } catch { return '' }
+  if (!ptr || ptr.owner !== sid) return ''
+  const build = ptr.build
+  if (!/^[A-Za-z0-9]+$/.test(build)) return ''
+  const file = path.join(common, 'orientation', `${sid}.boundary`)
+  let context = ''
+  if (fs.existsSync(file)) {
+    context = fs.readFileSync(file, 'utf8').trim().slice(0, ROUTE_CONTEXT_CAP)
+    fs.unlinkSync(file)
+  }
+  const at = ptr.item ? ptr.item.at : null
+  if (at !== null) {
+    const r = spawnSync('git', ['rev-parse', '--short=8', 'HEAD'], { cwd: hit.toplevel, encoding: 'utf8', timeout: CARD_PATH_BOUND_MS, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+    if (r && r.status === 0 && String(r.stdout || '').trim() === at) return context
+  }
+  const engine = checker === undefined ? resolveKickoffChecker() : checker
+  if (!engine) return context
+  const found = resolveCardBash(engine)
+  if (!found.bash) return context
+  // The file's spelling with forward slashes, the one a bash on every host reads as one path.
+  const args = [engine, '--card', '--boundary', '--build', build, '--session', sid, '--out', file.replace(/\\/g, '/')]
+  if (typeof data.transcript_path === 'string' && data.transcript_path) args.push('--transcript', data.transcript_path.replace(/\\/g, '/'))
+  const child = spawn(found.bash, args, { cwd: hit.toplevel, detached: true, stdio: 'ignore', windowsHide: true })
+  child.on('error', () => {})
+  child.unref()
+  return context
+}
+
+// ---- the actions.free arm (KICK-dKeptSession-8) -------------------------------------------------
+
+/** The heads of the two commands that move a session to its next item: the loop kit's position engine
+ *  (`<slug> --boundary <pointer>`) and the kickoff checker (`--card --boundary`). */
+const BOUNDARY_HEADS = ['position.py', 'manifest-check.sh']
+/** The log of each off-item act `recorded-anything` admits, under the git common dir. */
+const FREE_ACTIONS_LOG = 'gov-free-actions.log'
+
+/**
+ * The act a tool call is, strongest first (S2): `push` where PUSH_SHAPED matches a Bash or PowerShell
+ * command's view, read for that tool, `commit` where COMMIT_SHAPED does, `write` for a WRITE_TOOLS call or a command in
+ * which scanWriteTargets finds a target, `spawn` for an `Agent` or `Workflow` call, else `read`. The
+ * command line is read as text: a write from inside a script file the command runs reads `read`.
+ */
+function deriveActClass(data) {
+  const tool = data && data.tool_name
+  if (WRITE_TOOLS.includes(tool)) return 'write'
+  if (tool === 'Agent' || tool === 'Workflow') return 'spawn'
+  if (!TOOLS.includes(tool)) return 'read'
+  const cmd = String((data.tool_input && data.tool_input.command) || '')
+  const view = buildCommandView(cmd, tool)
+  if (PUSH_SHAPED.test(view)) return 'push'
+  if (COMMIT_SHAPED.test(view)) return 'commit'
+  return scanWriteTargets(cmd, data.cwd, tool).length > 0 ? 'write' : 'read'
+}
+
+/**
+ * THE SEVENTH CHECK'S ONE EVALUATION ORDER (KICK-dKeptSession-8 S3, S4, S7): null to admit silently,
+ * `{ unarmed }` to admit with that line, `{ deny }` with the refusal's two lines and no hook prefix,
+ * which rule 9 of spawn-guard.js prefixes with its own; a `note` rides a deny, or admits alone, when the
+ * value read the default. A throw is the caller's refusal.
+ *  1. no checkout root (resolveRoleRoot over the payload `cwd`, then `CLAUDE_PROJECT_DIR`) → null
+ *  2. readItemPointer: no card file, or no `## pointers` heading → null; a card file that exists and
+ *     does not read throws
+ *  3. a `card-owner —` line naming another session, or none, or a route naming no build → unarmed
+ *  4. ARMED. No `item —` line, or a malformed one → throw, its message `item pointer malformed:
+ *     <line>`; a skipped one → unarmed, `item pointer skipped: <why>` (KICK-dKeptSession-43); an
+ *     instance key → null, under every value
+ *  5. `item — none`: readPolicyValue('actions.free'); absent or refused reads read-only-probes, noted
+ *  6. read-only-probes admits a `read`; item-reads-only admits a `read` whose every simple command's
+ *     head is in BOUNDARY_HEADS; recorded-anything admits every act, appending one line to
+ *     FREE_ACTIONS_LOG for each act read-only-probes would refuse; anything else refuses
+ */
+function checkFreeAction(data, env) {
+  const fs = require('fs')
+  const path = require('path')
+  const top = resolveRoleRoot(typeof data.cwd === 'string' ? data.cwd : '', env)
+  if (!top) return null
+  const ptr = readItemPointer(top)
+  if (!ptr || !ptr.pointers) return null
+  const shown = buildComparablePath(path.join(top, CARD_FILE_REL))
+  const sid = typeof data.session_id === 'string' ? data.session_id : ''
+  if (!ptr.owner || ptr.owner !== sid) return { unarmed: `the card file ${shown} names card-owner ${ptr.owner || '(none)'}, and this call's session is ${sid || '(none)'}` }
+  if (!/^[A-Za-z0-9]+$/.test(ptr.build)) return { unarmed: `the card file ${shown} routes no build` }
+  if (!ptr.item) throw new Error(`the ## pointers of ${shown} carry no item — line`)
+  if (ptr.item.skipped !== undefined) return { unarmed: `item pointer skipped: ${ptr.item.skipped}` }
+  if (ptr.item.malformed !== undefined) throw new Error(`item pointer malformed: ${ptr.item.malformed}`)
+  if (ptr.item.key) return null
+  const read = readPolicyValue('actions.free', top)
+  const value = read.absent || read.refused !== undefined ? 'read-only-probes' : read.value
+  const note = read.absent ? 'NOTE — no policy kit resolves beside this hook, so actions.free reads read-only-probes'
+    : read.refused !== undefined ? `NOTE — actions.free could not be read (${read.refused}), so it reads read-only-probes` : ''
+  const cls = deriveActClass(data)
+  const tool = data.tool_name
+  const off = `this ${tool} ${cls} — the card of ${ptr.build} reads item — none.`
+  const remedy = 'Run the act inside the item that owns it, or file it as an intake.'
+  let admit = false
+  if (value === 'read-only-probes') admit = cls === 'read'
+  else if (value === 'item-reads-only') {
+    const heads = TOOLS.includes(tool) ? scanCommandHeads(String((data.tool_input && data.tool_input.command) || ''), 0, { tool }) : []
+    admit = cls === 'read' && heads.length > 0 && heads.every((c) => BOUNDARY_HEADS.includes(buildBaseName(c.head)))
+  } else if (value === 'recorded-anything') {
+    if (cls !== 'read') {
+      const hit = resolveToplevel(top)
+      const common = hit && resolveCommonDir(hit)
+      if (!common) throw new Error(`no git common dir resolves at ${buildComparablePath(top)} to hold ${FREE_ACTIONS_LOG}`)
+      fs.appendFileSync(path.join(common, FREE_ACTIONS_LOG), `${new Date().toISOString()} · ${sid} · ${cls} · ${tool} · item none\n`, 'utf8')
+    }
+    admit = true
+  } else {
+    return { deny: `actions.free reads ${JSON.stringify(value)}, none of read-only-probes, item-reads-only and recorded-anything, so it refuses ${off}\nSet the key to one of the three, or run the act inside the item that owns it.\n`, note }
+  }
+  if (admit) return note ? { note } : null
+  return { deny: `actions.free (${value}) refuses ${off}\n${remedy}\n`, note }
+}
+
+/** main's run of the seventh check: prints and exits 2 on a refusal or a throw, else prints its lines and returns. */
+function runFreeAction(data) {
+  let free = null
+  try {
+    free = checkFreeAction(data, process.env)
+  } catch (e) {
+    process.stderr.write(`BLOCKED by scratch-guard: the actions.free arm threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name}.\n`)
+    process.exit(2)
+  }
+  if (free && free.deny) {
+    process.stderr.write(`BLOCKED by scratch-guard: ${free.deny}${free.note ? `${free.note}\n` : ''}`)
+    process.exit(2)
+  }
+  if (free && free.unarmed) process.stderr.write(`scratch-guard: actions.free unarmed — ${free.unarmed}\n`)
+  if (free && free.note) process.stderr.write(`scratch-guard: ${free.note}\n`)
+}
+
 function main() {
   let data
   try {
     data = JSON.parse(readStdin())
   } catch {
     process.exit(0)
+  }
+  if (data && data.hook_event_name === 'UserPromptSubmit') {
+    try { writeSuiteGrant(data, process.env) } catch { /* never blocks a prompt */ }
+    return
   }
   if (data && data.hook_event_name === 'SubagentStart') {
     // NEVER BLOCKS, NEVER SURFACES AN ERROR: a throw prints nothing. Returning rather than exiting
@@ -1921,9 +3231,35 @@ function main() {
     if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SubagentStart', additionalContext: text } }) + '\n')
     return
   }
+  if (data && READ_TOOLS.includes(data.tool_name)) {
+    // The main-loop read arm (TOOL-dBoundRoles-10 S2). It FAILS CLOSED for the main loop, as the write
+    // gate does: a throw that admitted would be a silent off. A worker returns at step 1 and is never refused.
+    let read
+    try {
+      read = checkDriverRead(data, process.env)
+    } catch (e) {
+      read = data.agent_type ? null : { deny: `BLOCKED by scratch-guard: the main-loop read arm threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name} (TOOL-dBoundRoles-10).\n` }
+    }
+    if (read && read.deny) {
+      process.stderr.write(read.deny)
+      process.exit(2)
+    }
+    if (read && read.witness) process.stderr.write(`scratch-guard: ${read.witness}\n`)
+    process.exit(0)
+  }
+  // The grant-write refusal, FIRST on both write paths: a fixture repository under the temp root is a
+  // sanctioned scratch root, so the scratch verdict and the write gate would each admit the write.
+  const printGrantDenial = (targets) => {
+    const hit = checkGrantWrite(targets)
+    if (!hit) return
+    process.stderr.write(`BLOCKED by scratch-guard: ${hit} is a slow-suite grant file. Only the UserPromptSubmit hook writes a grant, from the owner's typed phrase; see help/slow-suites.md.\n`)
+    process.exit(2)
+  }
   if (data && WRITE_TOOLS.includes(data.tool_name)) {
+    const input = data.tool_input || {}
+    printGrantDenial([input.file_path || input.notebook_path])
     // FAILS CLOSED, unlike the two Bash checks below: a write gate that throws and admits is the
-    // silent off D7 gives no bypass. agent-cap.js keeps the same rule for its spec-audit kind (S8).
+    // silent off D7 gives no bypass. spawn-guard.js keeps the same rule for its spec-audit kind (S8).
     let gate
     try {
       gate = checkRouted(data, process.env)
@@ -1935,11 +3271,20 @@ function main() {
       process.exit(2)
     }
     if (gate && gate.witness) process.stderr.write(`scratch-guard: ${gate.witness}\n`)
+    // The actions.free arm (KICK-dKeptSession-8 S6), once the write gate admitted; armed, it FAILS CLOSED.
+    runFreeAction(data)
     process.exit(0)
   }
   if (!data || !TOOLS.includes(data.tool_name)) process.exit(0)
   const cmd = (data.tool_input && data.tool_input.command) || ''
   if (!cmd) process.exit(0)
+  let grantTargets = []
+  try {
+    grantTargets = scanWriteTargets(cmd).map((t) => t.value)
+  } catch {
+    grantTargets = []
+  }
+  printGrantDenial(grantTargets)
 
   // The predicate is wrapped because a hygiene guard that THROWS is worse than one that misses: an
   // uncaught error exits 1, which surfaces noise on a command that was probably fine. Fail open and
@@ -1971,8 +3316,9 @@ function main() {
     process.exit(2)
   }
   if (orient && orient.witness) process.stderr.write(`scratch-guard: ${orient.witness}\n`)
-  // The role-gate arm, LAST, and it FAILS CLOSED for a role agent as the write gate does: under a
-  // fail-open catch a defect in it would be a silent off (§8 F5). The main loop is never refused.
+  // The role-gate arm, before the shell-write and actions.free arms after it, and it FAILS CLOSED for a role agent
+  // as the write gate does: under a fail-open catch a defect in it would be a silent off (§8 F5). The
+  // main loop is never refused by it; the actions.free arm, once armed, refuses the main loop too.
   let gate = null
   try {
     gate = checkRoleGate(cmd, data, process.env)
@@ -1984,8 +3330,150 @@ function main() {
     process.exit(2)
   }
   if (gate && gate.witness) process.stderr.write(`scratch-guard: ${gate.witness}\n`)
-  process.exit(0)
+  // The shell-write arm (TOOL-dBoundRoles-7), after the role-gate arm, and it FAILS CLOSED for a role
+  // agent as that arm does (S6). The main loop is never judged by it, and never refused by its throw.
+  let shell = null
+  try {
+    shell = checkShellWrites(cmd, data, process.env)
+  } catch (e) {
+    shell = data.agent_type ? { deny: `BLOCKED by scratch-guard: the shell-write arm threw (${(e && e.message) || e}) and refuses a role agent's ${data.tool_name} call (TOOL-dBoundRoles-7).\n` } : null
+  }
+  if (shell && shell.deny) {
+    process.stderr.write(shell.deny)
+    process.exit(2)
+  }
+  if (shell && shell.witness) process.stderr.write(`scratch-guard: ${shell.witness}\n`)
+  // The leak rows (TOOL-aTetheredBrood-4), for every caller and after the role-gate arm, so a role
+  // agent's following tail still reads P1. FAILS OPEN beside neighbours that fail closed: a fault in it
+  // may not block a call, and the suite holds it to refusing. The functions are PASSED because
+  // module.exports is assigned after main runs.
+  let leak = null
+  try {
+    if (data.tool_name === 'Bash') leak = require('./leak-rows.js').checkLeak(cmd, { buildCommandView, scanCommandHeads, checkPollWait, readHeredocBodies, resolveKitDir })
+  } catch { leak = null }
+  if (leak) {
+    process.stderr.write(leak.instead)
+    process.exit(2)
+  }
+  // The actions.free arm (KICK-dKeptSession-8 S6), after the role-gate arm admits and before the
+  // boundary step, so a refused act starts no boundary verb. Armed, it FAILS CLOSED.
+  runFreeAction(data)
+  // The item-boundary step, once every arm above admitted the call (KICK-dKeptSession-13 S7). It NEVER
+  // REFUSES and fails open: a throw prints nothing. Returning rather than exiting lets node flush a piped
+  // stdout, as the SubagentStart branch does.
+  let context = ''
+  try {
+    context = checkItemBoundary(data, process.env)
+  } catch {
+    context = ''
+  }
+  if (context) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: context } }) + '\n')
 }
 
+
+// TOOL-dBoundRoles-25 S4 — THE HELPERS TWO KITS READ, moved here from the retired agent limit hook (§8 F7). The
+// roles kit's spawn guard (`<prefix>/roles/spawn-guard.js`) and this kit's own hooks read the marker reader,
+// the args reader, the slug walk, the policy helper's locator and the sibling-kit resolver, and so does the
+// review kit's spec-audit opt-in pack; a helper two kits read lives in this file's exports, over the roles
+// kit's declared `requires_if` edge. ONE copy each, beside `readUnfencedLines`, which the marker reader walks.
+// The `builds/<slug>` a repo-relative path sits under, or null: no `builds` segment, any `..`
+// segment, or a spelling that is not repo-relative at all — absolute (`/…`, `X:…`) or `~`-rooted
+// (round 2, R1). A direct spec-audit subject is repo-relative by the harness's own contract, and a
+// slug walk over an absolute path answers the SLUG axis while a second checkout with the same slug
+// sits on the ROOT axis it never asked about. One walk for every subject so containment cannot be
+// tested one way (closing review F2).
+function extractBuildSlug(p) {
+  const q = String(p).replace(/\\/g, '/')
+  if (q.startsWith('~') || /^([A-Za-z]:|\/)/.test(q)) return null
+  const parts = q.split('/')
+  if (parts.indexOf('..') !== -1) return null
+  const i = parts.indexOf('builds')
+  return i === -1 || !parts[i + 1] ? null : parts[i + 1]
+}
+
+
+// A Workflow call's structured `args`, parsed ONCE for rules 0 and 6: a JSON string is parsed, and
+// anything that is not then a plain object — a string that does not parse included — is null. Rule 0
+// admits on null, as it always has; rule 6 refuses on it.
+function extractWorkflowArgs(data) {
+  let a = data && data.tool_input && data.tool_input.args
+  if (typeof a === 'string') {
+    try { a = JSON.parse(a) } catch { return null }
+  }
+  return a && typeof a === 'object' && !Array.isArray(a) ? a : null
+}
+
+// The roles kit's `MARKER_RE` spelled again with the same named groups (brief I5), since a kit imports no
+// sibling kit: `item=` is optional, so a marker written before it still matches (TOOL-dBoundRoles-17 S1).
+const HANDOFF_MARK_RE = /^<!-- gov:handoff role=(?<role>\S+) build=(?<build>\S+) unit=(?<unit>\S+)(?: item=(?<item>\S+))? path=(?<path>\S+) role-sha=(?<roleSha>[0-9a-f]{12}) task-sha=(?<taskSha>[0-9a-f]{12}) -->$/
+
+// Every line of `text` outside a fence, carriage returns stripped, that is a whole marker line with its
+// fields in order: `{ line, role, build, unit, item, path, roleSha, taskSha }` each, read by group name;
+// `item` is the field's string, `-` included, or null for a marker carrying none. The lines are the ones
+// scratch-guard's `readUnfencedLines` yields, so a marker quoted inside handed content, which the renderer
+// fences, is content and is not counted (TOOL-dBoundRoles-38 S4).
+function extractHandoffMarker(text) {
+  const out = []
+  for (const [, raw] of readUnfencedLines(text)) {
+    if (raw === null) continue
+    const line = raw.replace(/\r/g, '')
+    const m = HANDOFF_MARK_RE.exec(line)
+    if (!m) continue
+    const g = m.groups
+    out.push({ line, role: g.role, build: g.build, unit: g.unit, item: g.item === undefined ? null : g.item, path: g.path, roleSha: g.roleSha, taskSha: g.taskSha })
+  }
+  return out
+}
+
+// TOOL-dFairHearing-43 S6 - found through `resolveKitDir`; a refusal reads as the absent helper, an empty path.
+function resolvePolicyHelper() {
+  try { return require('path').join(resolveKitDir('policy', 'policy-mirror.js', __dirname), 'policy-mirror.js') } catch { return '' }
+}
+
+// TOOL-dFairHearing-32 S25 — THE SIBLING-KIT RESOLVER, ported from `resolve_kit_dir.py` in gov's lib dir
+// rung for rung, and held to it row for row by that dir's resolve-python.test.sh (§2k), so it cannot
+// drift silently the way a hand port did (TOOL-aMendedFleet-102). The directory holding <anchor> of the
+// kit gov homes at <home>: 1. a `.governance/install.json` row, at the root the nearest `.git` names,
+// whose `path` is a file inside the tree and whose `source` ends <home>/<anchor>, or a `rendered` row
+// whose template sits under <home>/ and whose `path` names <anchor>; a row whose path escapes the tree,
+// holds `..` or names no file is skipped; 2. <here>/<home>/<anchor>, then <here>/../<home>/<anchor>;
+// 3. a thrown Error naming the three places looked, its `receipt` the receipt's path.
+// >>> resolveKitDir
+function resolveKitDir(home, anchor, here) {
+  const path = require('path')
+  const fs = require('fs')
+  const checkFile = (f) => { try { return fs.statSync(f).isFile() } catch { return false } }
+  here = path.resolve(here)
+  let root = here
+  for (let d = here; ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, '.git'))) { root = d; break }
+    if (path.dirname(d) === d) break
+  }
+  const receipt = path.join(root, '.governance', 'install.json')
+  let rows = []
+  try {
+    const data = JSON.parse(fs.readFileSync(receipt, 'utf8'))
+    rows = data && typeof data === 'object' && Array.isArray(data.files) ? data.files : []
+  } catch { rows = [] }
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || Array.isArray(row) || !row.path) continue
+    const src = String(row.source || '').split('/')
+    const n = src.length
+    const made = row.role === 'rendered' && String(row.path).split('/').pop() === anchor
+    if (!(n >= 2 && src[n - 2] === home && (src[n - 1] === anchor || made))) continue
+    const hit = path.resolve(root, String(row.path))
+    const rel = path.relative(root, hit)
+    const inside = rel !== '' && !path.isAbsolute(rel) && rel.split(path.sep)[0] !== '..'
+    if (checkFile(hit) && inside && !String(row.path).split(/[\\/]/).includes('..')) return path.dirname(hit)
+  }
+  const probes = [path.join(here, home), path.join(path.dirname(here), home)]
+  for (const cand of probes) if (checkFile(path.join(cand, anchor))) return cand
+  const renderPosix = (f) => f.split(path.sep).join('/')
+  const e = new Error(`no ${home} kit holding ${anchor} in this install: looked in ${renderPosix(receipt)}, ${renderPosix(probes[0])} and ${renderPosix(probes[1])}`)
+  e.receipt = receipt
+  throw e
+}
+// <<< resolveKitDir
+
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkPollWait, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue }

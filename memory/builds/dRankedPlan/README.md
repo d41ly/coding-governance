@@ -5,7 +5,6 @@ opened: 2026-10-21
 streams: tooling
 roster: TOOL
 ids: TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-17 TOOL-dRankedPlan-18 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83
-spec-audit: 2026-10-21
 parents: dDeclaredLoop dTotalRecall dBoundRoles
 may: PLAY-dClosedLoop-3
 ---
@@ -244,6 +243,8 @@ Coverage of dRankedPlan's 16 clause(s) and 18 owned node(s), over 81 spec(s) at 
 | 26 | `TOOL-dRankedPlan-77` | no |
 | 27 | `TOOL-dRankedPlan-81` | no |
 
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
+
 Unordered: `TOOL-dRankedPlan-82`, `TOOL-dRankedPlan-83`.
 <!-- /gen:build-order -->
 
@@ -252,3 +253,18 @@ Unordered: `TOOL-dRankedPlan-82`, `TOOL-dRankedPlan-83`.
 - **Parent builds:** [dBoundRoles](../dBoundRoles/README.md), [dDeclaredLoop](../dDeclaredLoop/README.md), [dTotalRecall](../dTotalRecall/README.md)
 - **Child builds:** [dTendedCadence](../dTendedCadence/README.md)
 <!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| run state | `RUN.md` |
+| the units | the units table above |
+| briefs | `2026-11-05-prompt-TOOL-dRankedPlan-3-2-spec-writer.md`, `2026-11-05-prompt-TOOL-dRankedPlan-3-1-spec-reviewer.md` and 43 more under prompts/ |
+| reviews | `2026-10-27-review-TOOL-dRankedPlan-68-spec-audit.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dRankedPlan-63-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
+| deviation | `2026-11-05-build-TOOL-dRankedPlan-3-deviation-32.md`, `2026-10-29-build-TOOL-dRankedPlan-9-deviation-94.md` and 110 more under build/ |
+| research | `2026-11-05-build-TOOL-dRankedPlan-1-reground-returns.md`, `2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md` and 16 more under build/ |
+| logs | `2026-10-28-build-TOOL-dRankedPlan-82-runlog-9fd80b4b.md`, `2026-10-28-build-TOOL-dRankedPlan-1-departures-spec.md` and 2 more under build/ |
+| open asks | `BACKLOG.md`, 0 open |
+| card ref | `refs/gov/builds/dRankedPlan/card` |
+<!-- /gen:build-routes -->

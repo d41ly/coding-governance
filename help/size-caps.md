@@ -19,7 +19,15 @@ in one place.
 
   ```text
   BUDGET WARN — AGENTS.md · AGENTS.md · 20481 bytes over 20480 · budgets.enforce is warn
+  gate-warn	size	AGENTS.md	AGENTS.md · 20481 bytes over 20480
   ```
+
+  The second line is the `gate-warn` marker, TAB-separated: the class `size`, the file the warning
+  measured and what it found. Every size warning prints one after its own line, so a passing bar
+  shows the warning instead of hiding it inside a green leg: the runner prints it as
+  `GATE warn  <leg>  (<file>: <what it found>; grown by <unit>)` before its closing line, counts it
+  there as `(1 warned)`, and records it in the run's verdict. The unit is the newest specced unit
+  whose commits touched the file, which may not be the one that grew it.
 
 - **Make every cap refuse:**
 
@@ -59,6 +67,9 @@ switch never reaches it:
   record or a declared limit that is not a number, and a document whose own `**Budget:` line disagrees
   with its row), the spec-token checker's refusal of a limits row that is not a number, and the
   charter's cited files outside any cap.
+- **exempt** caps never reach the switch and can never be pinned: the memory slices a work order hands
+  a role, `handoff.py render --read <key>`, summed against `memory.item-budget` and answered by
+  `memory.over-budget` alone, so `budgets.enforce = "refuse"` never refuses a render over them.
 
 `budgets.pinned` refuses a name outside the switch, and a name the census does not hold.
 

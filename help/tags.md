@@ -2,7 +2,7 @@
 
 **What it is.** A tag names one thing in the repository: `doc.build-method` is the build method
 guide, `doc.build-method#m5-recall-and-reuse` its `## M5` section. A tag is `<ns>.<seg>(.<seg>)*`,
-lower-case, at most 64 bytes, and its namespace is a row of `tools/playbook/namespaces.toml`. Ten
+lower-case, at most 64 bytes, and its namespace is a row of `tools/playbook/namespaces.toml`. Twenty-six
 namespaces are registered today, each read from the file that declares its members:
 
 | Namespace | Its members come from |
@@ -17,10 +17,33 @@ namespaces are registered today, each read from the file that declares its membe
 | `kind` | `tools/playbook/kinds.toml` |
 | `kit` | the `id` of each `kit.toml` and `*.kit.toml` descriptor |
 | `repo` | the units of `.governance/instructions.toml` |
+| `step` | each `[[step]]` row's `tag` in the loop definition, the loop kit's `loop.toml`, once that kit lands |
+| `item` | each `[[item]]` row's `tag` in the same file |
+| `policy` | each `[[key]]` row of `tools/policy/catalogue.toml` whose name is all literal segments, as `policy.<name>` |
+| `command` | each `[[command]]` row, `verb` and `run`, of a kit descriptor, as `command.<kit id>.<verb>` |
+| `leg` | each row's `tag` in `tools/gate-legs.json`, as `leg.<owner>.<name>`, beside the leg's free-text `name`, which stays the key every file keyed by leg joins on |
+| `pack` | each distinct `pack` value of the rows of `tools/gate-legs.json`, as `pack.<word>` |
+| `check` | each `[[numbered_check]]` row of a kit descriptor, `id` and `leg`, beside its `[check]` table, as `check.<kit id>.<check id>` |
+| `role` | each role file under `tools/roles/agents/`, as `role.<name>`, its front matter's `name`; a unit naming a `role.` tag in its `scope` must agree with that role's `rules`, both ways |
+| `field` | each read key of `READ_FAMILIES` in `tools/roles/roles_lib.py`, as `field.<family>.<name>`, and each harness stage key of `tools/roles/workflows.toml`, as `field.stage.<key>` with each capital lower-cased behind a hyphen, `specWriter` as `field.stage.spec-writer` |
+| `record` | each `[[record-kind]]` row of `tools/memory-tree/record-kinds.toml`, as `record.<kind>` at its row, so a kind with no record file resolves; beside them each record under `memory/`, `memory/archive/` included, keyed by its id or its file's stem, which defines no tag |
+| `section` | each heading of a build record or a spec, as `section.<seg>`: its authored tag, the tag its kind's `sections` table maps its title to, such as `section.goal` for a spec's `## 1. Goal`, or its derived anchor as `memory.legacy-anchors` admits |
+| `feature` | each feature-tag anchor in tracked code, as `feature.<seg>`; none is written yet |
+| `class` | each `memory/gotchas/*.md` record whose front matter says `kind: class`, as `class.<name>` |
+| `marker` | each `gov:<word>` marker of tracked text, as `marker.<word>` |
 
-A namespace whose file declares nothing yet prints as `unarmed`, and nothing in it is graded. A tag in
-a namespace no row registers, such as `step.build`, is red: `step`, `item` and `policy` join when
-dDeclaredLoop registers them, `role` with dBoundRoles and `record` with dTotalRecall.
+A namespace whose file declares nothing yet prints as `unarmed`, and nothing in it is graded: `step`
+and `item` until the loop definition lands, `command` until a descriptor holds a `[[command]]` row,
+`check` until one holds a `[[numbered_check]]` row, `feature` until a feature-tag anchor is written.
+`policy` is graded today. A tag in a namespace no row registers is red. `record` joined with dTotalRecall:
+`gov_tag.py show <id>#<tag>` prints one section of a record, `TOOL-dTotalRecall-9#section.goal` that spec's
+goal, the same text `gov_record.py show` prints.
+
+A catalogue key whose name carries a placeholder segment, such as `review.<stage>` or `budgets.*`, is
+not a tag. Its literal prefix is a family: a citation under it, such as `policy.review.<a stage>`, is
+declared when the policy kit's catalogue has a row matching the key, and `check` prints the count on
+its `join policy · families` line. The prefix alone is no tag, and what the placeholder stands for is
+not checked.
 
 The resolver is `tools/playbook/gov_tag.py`, which stands in for `gov tag`. It reads a derived index,
 `<git-common-dir>/gov/index-s<n>.db`, `<n>` the index's format number: one SQLite file per machine
@@ -30,9 +53,14 @@ edited extractor re-reads the files it reads on the next build, and so does one 
 module was edited. A new format reads a file of its own name; a file stamped with another format is
 rebuilt in place, never deleted, so a session reading it keeps it, printing
 `tag-index — rebuilt: schema <old> to <new>`. An older format's file is left behind, unread, until you
-delete it. Deleting the file costs one rebuild. Two worktrees whose
+delete it. Deleting the file costs one rebuild. The same file holds memory-recall's full-text rows
+beside the tags, so a rebuild drops them too and the next recall query extracts them again. It holds the memory legs' rows too: the build index and the id walk the memory-hygiene check runs read each unchanged memory file's parse from it instead of parsing the file again, and each prints a `leg rows:` line naming how many files it read from the index and how many it parsed. Two worktrees whose
 extractor code differs keep their rows side by side in the one file, and each is served only the rows
 its own extractor code wrote, so switching between them re-parses nothing.
+An open that finds an SQL index missing from the file builds it once, under the write lock, printing
+`tag-index — building: <names>, once, under the write lock`: seconds on a small file, some minutes on a
+large one. `python tools/playbook/gov_tag.py where doc.build-method`, run by hand before the first merge
+bar, builds it outside any gate's time limit.
 When two commands write the index at once, the second queues behind the first for up to 600 seconds,
 longer than a full build, and reuses a tree the first built while it waited instead of building it
 again; past that wait it exits 2 saying the index is locked.
@@ -55,10 +83,12 @@ again; past that wait it exits 2 saying the index is locked.
   against; without it the merge bar's compare base is used. <!-- usage: script:tools/playbook/gov_tag.py#check 5c4c67e4 -->
 - **Rebuild, collect, list, plant:** `python tools/playbook/gov_tag.py --rebuild` rebuilds the index
   from nothing; `python tools/playbook/gov_tag.py --gc` deletes the rows of extractor code no live
-  worktree carries any more, printing `tag-index — collected: <n> rows of <m> versions`, and refuses
-  when a worktree's registry cannot be read; `python tools/playbook/gov_tag.py --list-positional`
-  prints one `<path>` TAB `<ref>` row per positional reference, the rows
-  `memory/project/positional-refs.txt` keeps; and
+  worktree carries any more, and the rows of old uncommitted edits a build leaves, printing `tag-index — collected: <n> rows of <m> versions`. It skips a
+  worktree that predates the tag registry, one with no `namespaces.toml` on disk or in its last commit,
+  printing `tag-index — skipped: worktree <path> predates <kit>/namespaces.toml`, and refuses when any
+  other worktree's registry or `.memory-tree.conf` cannot be read, or when no worktree holds a registry; `python tools/playbook/gov_tag.py --list-positional`
+  prints one `<path>` TAB `<ref>` row per positional reference, the keys
+  `memory/project/positional-refs.txt` keeps as ledger rows; and
   `python tools/playbook/gov_tag.py --fixture --plant scope` runs one planted case in a scratch
   repository. <!-- usage: script:tools/playbook/gov_tag.py 6cb6638a -->
 
@@ -82,8 +112,9 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
 - **owned** — a tag minted in a core layer's namespace by a kit whose layer is optional or an
   expansion.
 - **shape** — a defined tag, or a value a unit's `scope` selects, in an unregistered namespace, with a
-  segment outside `[a-z0-9][a-z0-9-]*`, longer than 64 bytes before any `#`, or whose first segment is
-  itself a namespace word, such as `` `practice.repo.x` ``.
+  segment outside `[a-z0-9][a-z0-9-]*`, longer than 64 bytes before any `#`, or with a name of two or more segments
+  whose first is itself a namespace word, such as `` `practice.repo.x` ``. A one-segment name may be a
+  namespace word, as the `item` kind's is.
 - **join** — a citation that is no member of its namespace, such as `` `layer.nowhere` ``; and a
   `reader` or `practice` member no unit selects, once some unit's `scope` names a tag of its namespace.
   Until then the namespace prints `selects · unarmed`. A unit scoped `reader.every` is selected by
@@ -96,7 +127,15 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   not graded for it` and is never red; at a repository that installed the kit, which holds no chain
   registry of its own, that is every owner. See "Where a purpose is read" below.
 - **positional** — a positional reference the list `memory/project/positional-refs.txt` does not
-  hold, or a row the tree no longer cites; an absent list is red. Where the list's folder,
+  hold, or a row the tree no longer cites; an absent list is red. The list is a ledger population,
+  `positional-refs`: a header line naming it, then one row per reference, its key fields (the citing
+  path and the reference) then the count, the SHA it was seeded at and its disposition, TAB-separated.
+  A reference ending in a line number is kept as written. A list a newly installed repository is given holds
+  the header and an `# unarmed` line, no row. The producer list `positional-producers.txt` beside it
+  holds its rows the same way, keyed by path and line text; a hit is kept there through
+  `python tools/memory-tree/ratchet.py widen positional-producers`, whose widen record holds its reason. <!-- usage: script:tools/memory-tree/ratchet.py#widen 1c6a8748 -->
+  The writing practice's `unpinned-facts.txt` (keyed by path and fact) and the render gate's
+  `instructions-legacy.txt` (keyed by path), both under `memory/project/`, are ledger rows too. Where the list's folder,
   `<MEMORY_ROOT>/project/`, is absent too, as at a repository with no memory tree adopted, the arm
   prints `tags: positional · unarmed: <MEMORY_ROOT>/project is absent, so no memory tree is adopted
   here` and is never red.
@@ -190,7 +229,7 @@ id pinned to a hash (`kit.y@1a2b3c4d`). The set, as `--list` prints it:
 | `cites` | `cited-by` | any | any | none, and derived from the text |
 | `serves` | `served-by` | `record`, `work-order`, `commit` | `family-id`, `item`, `build` | none |
 | `made-by` | `made` | `commit`, `record` | `act`, `owner` | none |
-| `caused-by` | `causes` | `record` | any | none |
+| `caused-by` | `causes` | `record` | any | clause |
 | `follows` | `followed-by` | `act` | `work-order` | none |
 | `answers` | `answered-by` | `return`, `answer` | `work-order`, `fork` | none |
 | `runs-in` | `hosts` | `act`, `claim`, `commit` | `session` | none |
@@ -204,14 +243,16 @@ id pinned to a hash (`kit.y@1a2b3c4d`). The set, as `--list` prints it:
 `any` is every registered namespace and every native id. `selects` is every namespace whose row in
 `namespaces.toml` has `role = "selects"`, so a selector namespace a later build registers is an
 `instructs` target without a change to `edges.toml`. A word no row registers yet, such as `feature`,
-`item`, `commit` or `session`, admits nothing until its build registers it, and an id under such a
+`item` or `session`, admits nothing until its build registers it, and an id under such a
 word is counted `unarmed`.
 
 **Native ids.** An id that is no tag belongs to a native class, one `[[native]]` row of
 `namespaces.toml` naming its `owner`, the `pattern` that compiles it and the `resolver` that lists its
-members. Two are registered: `family-id`, the `PLAY-dOrderedCharter-24` ids, owner dOrderedCharter,
-resolved against the ids a spec defines; and `clause-id`, the `cl-dTrueNorth-0001` clause ids, owner
-dTrueNorth, resolved against the design view. `python tools/playbook/gov_tag.py check` prints each
+members. Three are registered: `family-id`, the `PLAY-dOrderedCharter-24` ids, owner dOrderedCharter,
+resolved against the ids a spec defines; `clause-id`, the `cl-dTrueNorth-0001` clause ids, owner
+dTrueNorth, resolved against the design view; and `commit`, a commit's full forty-digit sha, owner
+dDeclaredLoop, resolved against the commits HEAD reaches, so an abbreviated sha is no member.
+`python tools/playbook/gov_tag.py check` prints each
 class with its owner and its member count. A class whose owner the chain registry does not hold prints
 `tags: native · <class> (owner <owner>) · unarmed: no build of the chain registry` and runs no
 resolver, the same way the `purpose` arm prints such an owner unarmed, so its members are not counted.
@@ -219,17 +260,36 @@ resolver, the same way the `purpose` arm prints such an owner unarmed, so its me
 **Pinned forms.** A pin is written `@` and eight hex digits. A pinned tag (`kit.y@1a2b3c4d`) is
 legal only on `amends` and `supersedes`, and resolves when some committed revision of the tag's unit
 text hashes to it. A pinned clause id (`cl-dTrueNorth-0001@1a2b3c4d`) is legal only on
-`carries-clause`, and resolves when the clause's text at the design baseline or in some committed
+`carries-clause` and `caused-by`, and resolves when the clause's text at the design baseline or in some committed
 revision of the design view hashes to it, so a pin written before a deviation moved the clause still
 resolves.
 
 **Where edges are read.** Beyond the `**Edges:**` line: a record's `**Serves:**` line as `serves` and
-its `**Caused-by:**` and `**Made-by:**` lines; a spec's `**Carries:**` line as `carries-clause`; a
+its `**Caused-by:**` and `**Made-by:**` lines, or a typed record's `- **Caused-by:**` and
+`- **Made-by:**` fields, each key once, read by memory-tree's one header reader; a spec's `**Carries:**` line as `carries-clause`; a
 work order's `gov:handoff` marker's `unit=` and `build=` as `serves`; an instruction unit's `edges`,
 `scope`, `required-by` and `enforced-by`; a code note's `refs=` segment; and a commit's trailers,
 `Pass:`, `Gov-Unit:` and `Gov-Item:` as `serves`, `Gov-Act:` as `made-by`, `Gov-Session:` as
 `runs-in` and `Decided:` as `decides`. The trailer keys are the `[[trailer]]` rows of `edges.toml`. A
-`serves` trailer is read as edges only when every comma-separated target is a well-formed address; a
+row may carry no `type`: it registers a key that carries a value and no edge, which `Gov-Transition:`,
+`Gov-Policy:`, `Red-fix:` and `Commit-Checked:` are, so gov's one trailer reader reads it and no edge
+is read from it. `Commit-Checked: unattended@<kit version>` is written by the unattended commit check
+onto a pass commit it admitted, and a pass commit without it is one the check never saw, which the
+`hooks.bypass` policy key records and, set to `refused`, refuses. It is written with `--where start`, at
+the start of the trailer block, so the charter's agent-commit trailer stays the message's last line.
+That same check asks the trailer reader's `attribution` verb of every message a bound run's commit
+carries, `Pass: none` included: the value is read from the charter's `Commit trailer` fact line in
+`AGENTS.md`, and a `Co-Authored-By:` line naming the charter's address with another value, or any
+line after the charter's trailer, is refused with code 49 naming the line to end the message with.
+The check reads such a line anywhere in the message as git will keep it,
+whether or not git reads it as a trailer, so prose after it does not hide it. The charter's trailer
+followed by trailing whitespace reads as git's cleanup will commit it, without that whitespace. A
+message with no such line is admitted. A charter with no fact line is admitted too, and the check
+prints `unattended: --check-commit did not check attribution:` with the reason, since no attribution
+was checked.
+Where no `edges.toml` is installed, or it holds no `[[trailer]]` row, the reader reads a closed floor of
+keys, `Pass`, `Decided`, `Gov-Transition`, `Gov-Policy`, `Red-fix` and `Commit-Checked`, refuses any other by name, and
+says once on stderr that the check was skipped; a table with rows decides alone. A `serves` trailer is read as edges only when every comma-separated target is a well-formed address; a
 value of prose, or `none`, is counted unread and is neither an edge nor a red, and `--check` prints the
 count. A spec's `### Edges` block declares `consumes-from` and `hands-off` between unit ids, whose
 inverses are `consumed-by` and `receives-from`; the memory hygiene check parses that block.
@@ -249,8 +309,18 @@ id's section (`PLAY-dOrderedCharter-24#goal`) stays `unarmed`.
 - **Check the tree:** `python tools/playbook/edge_grammar.py --check` reads every site and the commit
   trailers since the compare base (`--base <rev>` names another), resolves every target, and prints one
   line per red, then the edges by type and by site. The `edges` leg of the `tags` pack runs it.
+- **Count each edge per source and per target:**
+  `python tools/playbook/edge_grammar.py --cardinality --registry` counts every edge the tree check
+  reads, plus the build README relations, against the
+  `cardinality` each declared row of `edges.toml` carries: one `supersedes` per target, since a node has
+  one successor, and one `caused-by` per source, since a record has one cause; every other type is `many`.
+  `--registry` also checks that each record kind whose fields name a bounded type carries the same
+  bounds in its `cardinality` cell. It prints one line per violation and exits 1, or the edges and types
+  it read and exits 0. Two records superseding one decision on two branches merge clean in git, and this
+  reds the merged tree; `--fixture --plant cardinality-merge` shows it. The `edge cardinality` leg of the
+  `tags` pack runs it.
 - **See it red:** `python tools/playbook/edge_grammar.py --fixture --plant outside-to` checks a planted
-  `layer=kit.x` and exits 1. <!-- usage: script:tools/playbook/edge_grammar.py 71d8d8a6 -->
+  `layer=kit.x` and exits 1. <!-- usage: script:tools/playbook/edge_grammar.py bbbb4ab6 -->
 
 ## The three keys
 

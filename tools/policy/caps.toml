@@ -8,7 +8,8 @@
 #   class     `switch`: a breach warns or refuses as `budgets.enforce` and `budgets.pinned` say;
 #             `consumer`: a limit its consumer enforces by dropping what is over, outside the switch;
 #             `correctness`: a check of correctness, outside the switch; `exempt`: outside the switch
-#             and never pinnable. No `exempt` row exists today; the schema refuses one in `pinned`.
+#             and never pinnable, the schema refusing one in `pinned`: the memory slices a work order
+#             hands, answered by `memory.over-budget` alone (TOOL-dTotalRecall-9 S8).
 #   unit      `bytes`, `lines`, `chars` or `count`.
 #   enforcer  the file that measures the cap, `{prefix}`-relative as gate-legs.json spells one.
 #   home      where the value is declared today: `limits:<row key>` (a row of the template-size limits
@@ -18,7 +19,7 @@
 #             stays the one home of the value (PLAY-dOrderedCharter-27).
 #   family    true where the value is per subject: the enforcer asks only the mode, and the policy
 #             file may not set a value.
-#   research  the caps research's row number.
+#   research  the caps research's row number; 0 names a cap no row of the caps research measured.
 #   ships     optional, true when absent: `false` on a row whose enforcer is a `{prefix}` path the
 #             deployer's registry exempts, so no install holds it and an adopter's census arm
 #             announces the row rather than grading it (TOOL-dGroundRules-17). The `policy fixtures`
@@ -238,7 +239,7 @@ name = "role-body"
 class = "switch"
 unit = "bytes"
 enforcer = "{prefix}/roles/check_roles.py"
-home = "constant:{prefix}/roles/check_roles.py:BODY_CEILINGS"
+home = "file:{prefix}/roles/role-schema.toml:budget"
 family = true
 research = 15
 kit = "roles"
@@ -397,3 +398,25 @@ family = false
 research = 24
 kit = "agent-cap"
 installed = "{prefix}/hooks/scratch-guard.js"
+
+[[cap]]
+name = "memory-slices"
+class = "exempt"
+unit = "bytes"
+enforcer = "{prefix}/memory-tree/record_find.py"
+home = "policy:memory.item-budget"
+family = true
+research = 0
+kit = "memory-tree"
+installed = "{prefix}/memory-tree/record_find.py"
+
+[[cap]]
+name = "orient-calls"
+class = "switch"
+unit = "count"
+enforcer = "{prefix}/runlog/runlog.py"
+home = "constant:{prefix}/runlog/runlog.py:ORIENT_OWNER_CALLS"
+family = false
+research = 0
+kit = "runlog"
+installed = "{prefix}/runlog/runlog.py"

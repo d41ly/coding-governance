@@ -20,6 +20,58 @@
 # `<prefix>/` here is the FIXTURE's own layout and not gov's install prefix. Sweeping it to a derived
 # prefix broke 14 of 19 arms in the sibling, because the `.unattended.conf` heredoc is QUOTED.
 set -u
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+check_suite_grant "${0##*/}" "the unattended brief-recorded selftest leg"
+unset CLAUDECODE
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # >>> derive_self_rel — canonical copy: kit-rel.sh in gov's lib dir (byte-identical; gated)
 derive_self_rel() {
@@ -207,6 +259,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
 # table. A shell consumer runs it with the python it already resolved, so the receipt rung is
@@ -316,10 +386,7 @@ CONF
     cat > memory/builds/tBrief/README.md <<'RM'
 ---
 slug: tBrief
-node: t
 opened: 2026-06-01
-streams: tooling
-roster: ARCH
 ids: ARCH-tBrief-1
 ---
 # tBrief
@@ -801,7 +868,7 @@ rm -rf "$T"
 # ---- stale and REDS; a row only in the working tree waives nothing, because the leg reads HEAD.
 write_waiver() { # fixture root · commit? -> writes the one-row registry naming the fixture's unit
   ( cd "$1" && mkdir -p memory/project \
-    && printf 'ARCH-tBrief-1\tbuilt without a recorded brief\n' > memory/project/brief-recorded-waiver.txt \
+    && printf 'ARCH-tBrief-1\t1\tabcdef12\tseeded\n' > memory/project/brief-recorded-waiver.txt \
     && if [ "$2" = commit ]; then git add -A >/dev/null && git commit -q -m "records: waive" --no-verify; fi ) >/dev/null 2>&1
 }
 T=$(mkfixture norow); write_waiver "$T" commit
@@ -898,7 +965,7 @@ rm -rf "$T"
 # ...a WAIVER ROW naming the pushed unit is NOT JUDGED stale in RANGE mode, and is counted (rev-2)
 T=$(seed_brange_fixture)
 ( cd "$T/work" && git reset -q --hard origin/main && mkdir -p memory/project \
-  && printf 'ARCH-tBR-1\tbuilt without a recorded brief, landed as-is\n' > memory/project/brief-recorded-waiver.txt \
+  && printf 'ARCH-tBR-1\t1\tabcdef12\tseeded\n' > memory/project/brief-recorded-waiver.txt \
   && git add -A >/dev/null && git commit -q -m "waive ARCH-tBR-1" --no-verify && git push -q origin main \
   && write_br_build 2 row ) >/dev/null 2>&1
 o=$(cd "$T/work" && bash "$LEG" 2>&1); rc=$?
@@ -920,6 +987,76 @@ same  "range prebuilt: a pre-base build repaired in range is not a violation, ex
 has   "range prebuilt: the leg ran in RANGE mode" "$o" "range "
 has   "range prebuilt: the unit is named built before its run" "$o" "ARCH-tBR-1 was built before its run"
 hasnt "range prebuilt: the repair is not reported as a briefless build" "$o" "ARCH-tBR-1 — BUILT at"
+rm -rf "$T"
+
+# ---- TOOL-dQuietDisk-3 AC2 AC3 AC8: THE HISTORY VERDICT STORE serves an outcome only while its key
+# ---- holds. A warm store gains a commit naming an unbuilt unit, a commit moving a finished build's
+# ---- claim, and a commit adding a retired record that makes the claim again; each reads as a cold leg
+# ---- would. Items cut one byte short regrade, so the output equals the run with no store at all.
+# ---- Every commit carries its own committer second, since candidates sharing one are never stored.
+# ---- Staged red by serving the stored outcome without the key: drop the candidates, HEAD's claim and
+# ---- the retired records from the unit item's fields.
+T=$(mktemp -d) || exit 2
+( cd "$T" || exit 2
+  git init -q . && git checkout -q -b main
+  git config user.email t@t; git config user.name t; git config commit.gpgsign false; git config core.autocrlf false
+  bq=1780000000
+  mkdir -p ${PFX}${KIT_NAME} memory/builds/tQ/prompts memory/builds/tP
+  cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-brief-recorded.sh" "$KIT/commit_trailers.py" \
+     "$KIT/history_store.py" ${PFX}${KIT_NAME}/
+  printf 'MEMORY_ROOT=memory\nBRIEF_RECORDED_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
+  for s in tQ tP; do
+    { printf -- '---\nslug: %s\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-%s-1\n---\n# %s\n' "$s" "$s" "$s"
+      printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
+      for u in 1 2; do [ "$s$u" = tP2 ] || printf '| [ARCH-%s-%s — unit](spec/s%s.md) | %s | 2 | CLOSED | rev-1 | 2026-06-01 |\n' "$s" "$u" "$u" "$u"; done
+      printf '<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n'; } > memory/builds/$s/README.md
+  done
+  git add -A >/dev/null; bq=$((bq+60)); GIT_COMMITTER_DATE="@$bq +0000" git commit -q -m "fixture base" --no-verify
+  B=$(git rev-parse HEAD)
+  printf '# tQ\n## Run facts\nbase: %s\nphase: BUILDING\nwitness: %s\n## Parked\n' "$B" "$B" > memory/builds/tQ/RUN.md
+  printf '# tP\n## Run facts\nbase: %s\nphase: LANDED\nwitness: %s\n## Parked\n' "$B" "$B" > memory/builds/tP/RUN.md
+  git add -A >/dev/null; bq=$((bq+60)); GIT_COMMITTER_DATE="@$bq +0000" git commit -q -m "run state" --no-verify
+  printf 'the brief\n' > memory/builds/tQ/prompts/b1.md
+  printf '\n2026-06-02T00:00:00Z brief · item ARCH-tQ-1 · reason %s memory/builds/tQ/prompts/b1.md\n' \
+    "$(git hash-object memory/builds/tQ/prompts/b1.md | cut -c1-12)" >> memory/builds/tQ/RUN.md
+  printf 'q1\n' > ${PFX}q1.sh; git add -A >/dev/null; bq=$((bq+60)); GIT_COMMITTER_DATE="@$bq +0000" git commit -q -m "ARCH-tQ-1: build the thing" --no-verify
+  printf 'p1\n' > ${PFX}p1.sh; git add -A >/dev/null; bq=$((bq+60)); GIT_COMMITTER_DATE="@$bq +0000" git commit -q -m "ARCH-tP-1: built by hand after the run" --no-verify
+) >/dev/null 2>&1
+HS_DIR="$T/.git/history-verdicts/v1/brief-recorded"
+( cd "$T" && bash "$LEG" ) >/dev/null 2>&1; o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store warm: a conforming history stays green, exit code" "$rc" "0"
+has   "store warm: the post-run unit is announced from the store" "$o" "NOT GRADED — ARCH-tP-1"
+q_n=$(find "$HS_DIR/items" -type f 2>/dev/null | grep -c .)
+same  "store warm: the cold run wrote unit items" "$([ "$q_n" -gt 0 ] && echo some)" "some"
+# AC3 - one unit's candidates move: the unbuilt unit gains a briefless product commit
+( cd "$T" && printf 'q2\n' > ${PFX}q2.sh && git add -A >/dev/null \
+  && GIT_COMMITTER_DATE="@1790000000 +0000" git commit -q -m "ARCH-tQ-2: build the thing" --no-verify ) >/dev/null 2>&1
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store moved candidates: the unit is regraded and reds, exit code" "$rc" "1"
+has   "store moved candidates: the briefless unit is named" "$o" "ARCH-tQ-2 — BUILT at"
+hasnt "store moved candidates: the unit whose key held is not named" "$o" "ARCH-tQ-1 — BUILT at"
+# AC3 - the finished build's claim moves at HEAD, so its unit is graded anyway and reds
+( cd "$T" && sed -i 's/^phase: LANDED$/phase: BUILDING/' memory/builds/tP/RUN.md && git add -A >/dev/null \
+  && GIT_COMMITTER_DATE="@1790000100 +0000" git commit -q -m "records(tP): live again" --no-verify ) >/dev/null 2>&1
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "store moved claim: exit code" "$rc" "1"
+has   "store moved claim: the unit is graded anyway" "$o" "GRADED ANYWAY — ARCH-tP-1"
+has   "store moved claim: and redded for the missing row" "$o" "ARCH-tP-1 — BUILT at"
+# AC3 - a retired record makes the original claim again, so the unit is built after its run once more
+( cd "$T" && B=$(sed -n 's/^base: //p' memory/builds/tP/RUN.md) \
+  && printf '# tP\n## Run facts\nbase: %s\nphase: LANDED\nwitness: %s\n## Parked\n' "$B" "$B" > memory/builds/tP/RUN.LANDED.0123abcd.md \
+  && git add -A >/dev/null && GIT_COMMITTER_DATE="@1790000200 +0000" git commit -q -m "records(tP): a retired record" --no-verify ) >/dev/null 2>&1
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+has   "store moved retired records: the unit is not graded" "$o" "NOT GRADED — ARCH-tP-1"
+has   "store moved retired records: the retired record makes the claim" "$o" "RUN.LANDED.0123abcd.md still makes that claim at HEAD"
+hasnt "store moved retired records: the unit is no violation" "$o" "ARCH-tP-1 — BUILT at"
+# AC8 - every item cut one byte short regrades: the output equals a run with no store at all
+o=$(cd "$T" && bash "$LEG" 2>&1)
+for f in $(find "$HS_DIR/items" -type f 2>/dev/null); do truncate -s -1 "$f"; done
+o2=$(cd "$T" && bash "$LEG" 2>&1)
+rm -rf "$HS_DIR"; o3=$(cd "$T" && bash "$LEG" 2>&1)
+same  "store torn: items cut short read as a regrade" "$o2" "$o3"
+same  "store torn: the warm output equals the storeless one" "$o" "$o3"
 rm -rf "$T"
 
 echo "--- $n arms, exit $st"

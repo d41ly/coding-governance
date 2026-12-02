@@ -11,6 +11,58 @@
 #
 # Exit 0 = all arms passed · 1 = an arm failed.
 set -u
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+check_suite_grant "${0##*/}" "the process-monitor adopter selftest leg"
+unset CLAUDECODE
 
 KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ADOPT="$KIT_DIR/adopt-process-monitor.sh"
@@ -189,11 +241,29 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 TESTPY=$(resolve_python) || { echo "adopt-process-monitor.test: no usable python"; exit 2; }
 # The floor the merge bar's `check-testsuite-counts.sh` reads: a suite that prints no
 # executed count against a declared floor could strand a block of its arms past an exit and
 # still report success.
-FLOOR_ASSERTIONS=34
+FLOOR_ASSERTIONS=42
 PASS=0; FAIL=0
 WORK="$(mktemp -d)"
 REALROOT="$WORK/declared-root-under-test"
@@ -229,7 +299,8 @@ run_against() {
   # THE ENGINE, and only where an arm asks for it. The line above copies the adopter ALONE, so the
   # delegation to the engine's own reader is never reached and an arm over that branch would pass
   # by finding nothing. `$KIT_REL` is derived, so no install prefix is spelled here.
-  [ -z "${COPY_ENGINE:-}" ] || cp "$KIT_DIR/scope.py" "$KIT_DIR/census.py" "$repo/$KIT_REL/"
+  [ -z "${COPY_ENGINE:-}" ] || cp "$KIT_DIR/scope.py" "$KIT_DIR/census.py" "$KIT_DIR/tether.py" \
+    "$KIT_DIR/owner.py" "$KIT_DIR/reap.py" "$KIT_DIR/classify.py" "$repo/$KIT_REL/"
   [ "$conf_body" = "__ABSENT__" ] || printf '%s\n' "$conf_body" > "$repo/.process-monitor.conf"
   # A COMPLETE adoption, because --check now refuses an unwired hook: a fixture that omitted the
   # settings entry would pin the permissive exit the closing review flagged. BOTH events since
@@ -348,7 +419,10 @@ HOOK="$KIT_DIR/procmon-hook.js"
 _cleandir="$WORK/cleanroot"; mkdir -p "$_cleandir"
 git -C "$_cleandir" init -q 2>/dev/null
 _clean_w=$( cd "$_cleandir" && { pwd -W 2>/dev/null || pwd; } )
-sed "s|^PROCMON_ROOTS=.*|PROCMON_ROOTS=\"$_clean_w $_cleandir\"|" "$ROOT/.process-monitor.conf" > "$_cleandir/.process-monitor.conf"
+# The owner keys are dropped, so the hook's owner half is silent here by its undeclared rule and this
+# arm grades the census half's silence alone; the owner half's silence is the census selftest's.
+sed -e "s|^PROCMON_ROOTS=.*|PROCMON_ROOTS=\"$_clean_w $_cleandir\"|" -e '/^[[:space:]]*PROCMON_OWNER_/d' \
+  "$ROOT/.process-monitor.conf" > "$_cleandir/.process-monitor.conf"
 CLEAN_GD=$(git -C "$_cleandir" rev-parse --absolute-git-dir 2>/dev/null)
 run_clean_hook() { printf '%s' "$1" | CLAUDE_PROJECT_DIR="$_cleandir" PROCMON_PYTHON="${2:-$TESTPY}" node "$HOOK" 2>&1; }
 
@@ -507,6 +581,32 @@ grep -q "went UNEXERCISED, not passed" "$WORK/out" \
 # so it would grade a different branch while looking like it graded this one.
 check_equal "test_engine_refusal_still_exits_1" \
     "$(COPY_ENGINE=1 run_against "$(printf '%s\nPROCMON_ROOTS="%s"' "$_quiet_conf" "$_quiet")")" 1
+
+# ---- TOOL-aTetheredBrood-7 S4: the owner cleanup's keys, graded by their one reader ----------------
+# The block is the template's own lines, so no value is typed here. An install older than the cleanup
+# carries none of them and stays green, told where they are; a typed value the reader refuses is red.
+_owner_block="$(grep -E '^PROCMON_(OWNER_[A-Z_]+|KEEP)=' "$KIT_DIR/process-monitor.template.conf")"
+check_equal "test_conf_without_owner_keys_stays_green" "$(COPY_ENGINE=1 run_against "$_quiet_conf")" 0
+grep -q "owner cleanup is UNDECLARED" "$WORK/out" \
+  && add_pass "test_conf_without_owner_keys_names_the_template_block" \
+  || add_fail "test_conf_without_owner_keys_names_the_template_block (an absent block handed to the reader refuses)"
+printf -v _owned_conf '%s\n%s' "$_quiet_conf" "$_owner_block"
+check_equal "test_template_owner_block_is_accepted" \
+    "$(COPY_ENGINE=1 run_against "$_owned_conf")" 0
+grep -q "tether: mode " "$WORK/out" \
+  && add_pass "test_template_owner_block_prints_the_readers_mode" \
+  || add_fail "test_template_owner_block_prints_the_readers_mode ($(tail -1 "$WORK/out"))"
+check_equal "test_owner_mode_outside_the_set_refuses" \
+    "$(COPY_ENGINE=1 run_against "$(sed 's|^PROCMON_OWNER_MODE=.*|PROCMON_OWNER_MODE="destroy"|' <<<"$_owned_conf")")" 1
+grep -q "outside the closed set" "$WORK/out" \
+  && add_pass "test_owner_mode_refusal_prints_the_readers_line" \
+  || add_fail "test_owner_mode_refusal_prints_the_readers_line ($(tail -1 "$WORK/out"))"
+printf -v _owned_conf '%s\n%s' "$(build_base_conf)" "$_owner_block"
+check_equal "test_owner_keys_without_engine_stay_green" \
+    "$(run_against "$_owned_conf")" 0
+grep -q "NOT CHECKED: the owner cleanup's keys PROCMON_OWNER_MODE" "$WORK/out" \
+  && add_pass "test_owner_keys_without_engine_are_named_not_checked" \
+  || add_fail "test_owner_keys_without_engine_are_named_not_checked"
 
 n=$((PASS + FAIL))
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] \

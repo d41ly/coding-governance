@@ -55,7 +55,7 @@ ids TOOL-bConvergentLodestar-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-bConvergentLodestar-1 — reuse-convergence layer for codebase-map](spec/2026-07-22-spec-bConvergentLodestar-1.md) | — | 2 | SPECCED | rev-2 | 2026-07-22 |
+| [TOOL-bConvergentLodestar-1 — reuse-convergence layer for codebase-map](spec/2026-07-22-spec-bConvergentLodestar-1.md) | — | 2 | SPECCED | rev-3 | 2026-11-22 |
 <!-- /gen:build-units -->
 
 Records: 1 bound to this build, across 2 record folder(s).
@@ -76,3 +76,12 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 
 *This build declares no parent and no build declares it as one.*
 <!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| the units | the units table above |
+| reviews | `2026-07-22-review-TOOL-bConvergentLodestar-1-1.md` |
+| card ref | `refs/gov/builds/bConvergentLodestar/card` |
+<!-- /gen:build-routes -->

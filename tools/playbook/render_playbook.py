@@ -87,8 +87,9 @@ catalogue nor the key.
 
 THE DRIVE LINES (PLAY-dOrderedCharter-6). A template's `{{DRIVE}}` line expands, before the placeholder set
 is collected, to `render_drive_line` per `[[drive]]` row of the selected kits' descriptors, in
-`read_drive_rows` order: `start` rows first, then the stage integer of the roles kit's workflow the row
-names, then kit and row order. A selection with no row drops the section, heading and region. A selected
+`read_drive_rows` order: `start` rows first, then the order the loop definition, the loop kit's `loop.toml`,
+gives the workflow the row names (TOOL-dDeclaredLoop-1), then kit and row order; with no loop kit, or a loop
+definition that does not read, kit and row order alone (TOOL-dDeclaredLoop-25). A selection with no row drops the section, heading and region. A selected
 kit whose descriptor is found neither beside this engine nor at the registry's path refuses the render.
 
 THE RE-FOUNDED CHARTER (PLAY-dOrderedCharter-2). Four more lines expand before the placeholder set is
@@ -96,7 +97,9 @@ collected, each only where the template carries it. `{{OVERRIDE_RULE}}` is the s
 holds for the value of `charter.override`, read at the target's landed revision; with no policy kit it is
 `CHARTER_OVERRIDE_DEFAULT`'s sentence and a note says so, and any other refused read refuses the render.
 `{{INSTRUCTION_MAP}}` is `instruction_units.render_instruction_map` over the target's document registry, one
-`- ` line each. `{{PRINCIPLES}}` and `{{DECISION_PRINCIPLES}}` are `principles.toml` beside this engine, one
+`- ` line each, its last the policy kit's preset line. `{{PRESET_SECTION}}`, a derived placeholder whose probe
+is `derive_preset_section`, is that kit's `preset --diff --section`, verbatim (KICK-dKeptSession-3).
+`{{PRINCIPLES}}` and `{{DECISION_PRINCIPLES}}` are `principles.toml` beside this engine, one
 `- P<n> <line>` each: the decision principle, `DECISION_PRINCIPLE`, under the second and every other row under
 the first. A registry that does not read refuses the render naming it.
 
@@ -135,27 +138,103 @@ import tomllib
 from pathlib import Path
 
 # >>> resolve_bash_py -- canonical copy: resolve_bash.py in the gov lib dir (byte-identical; gated)
-def resolve_bash(script):
-    r"""The bash that can SEE `script`, by RUNNING each candidate, or None. GOV_BASH first, then the
-    bash PATH names, then Git for Windows' two paths, each kept only when `test -f` on the script
-    exits 0 under it. On Windows PATH order commonly puts the System32 WSL launcher first, which
-    cannot open a `C:/` path, and a stub that exits 127 can sit there too (gotcha
-    subprocess-resolves-a-different-shell); being on PATH is not evidence."""
-    cands = [os.environ.get("GOV_BASH", ""), shutil.which("bash") or "",
-             "C:/Program Files/Git/bin/bash.exe", "C:/Program Files/Git/usr/bin/bash.exe", "bash"]
-    tried = []
-    for c in cands:
-        if not c or c in tried:
-            continue
-        tried.append(c)
+BASH_NAMES = ("bash.exe", "bash")
+
+
+def wrong_shell_at(path, wsl):
+    """True when `path` is a Windows checkout under WSL: `wsl` set and `path` under a single-letter
+    `/mnt/<drive>/`, WSL's mount of a Windows drive (TOOL-dWitnessedBar-27). The twin of the shell
+    block `refuse_wrong_shell`'s `wrong_shell_at` in `refuse-wrong-shell.sh` in the gov lib dir; a
+    WSL path on its own disk, and any path where no WSL marker is set, is green."""
+    p = str(path)
+    return bool(wsl) and len(p) > 6 and p.startswith("/mnt/") and "a" <= p[5] <= "z" and p[6] == "/"
+
+
+def scan_bash(script="", host=""):
+    r"""`(found, tried, refusal)`: the bash to run, found by RUNNING each candidate, never by its name.
+
+    GOV_BASH first, and when it is set nothing after it is tried; then Git's own `bin/bash.exe`, the
+    third parent of `git --exec-path`; then each PATH directory's BASH_NAMES, a System32 or
+    WindowsApps launcher reported and never run. A candidate passes when one run prints `uname -s` as
+    its first line and exits 0, `test -f` on `script` included when one is given; on a `windows` host
+    the answer must start MINGW or MSYS, so WSL's launcher, which answers `Linux` and drops `$1`, is
+    refused under any name (gotcha subprocess-resolves-a-different-shell). Past GOV_BASH every
+    candidate is run, `tried` holding one `<candidate>: <why>` for each and a repeat never twice;
+    `found` is the first that passed, or "" with `refusal` naming every `tried` line, and the bare name
+    `bash` is never returned. `host` is `windows` or `posix`, this host's when empty. No memo: an
+    adapter keeps its own, so this stays a function a truth table can call twice. On a `posix` host
+    the hosting file is judged first: WSL running it from a Windows checkout under `/mnt/` returns
+    no `found`, an empty `tried` and the wrong-shell refusal, before any candidate is tried."""
+    host = host or ("windows" if os.name == "nt" else "posix")
+    if host == "posix":
+        here = os.path.abspath(__file__)
+        wsl = bool(os.environ.get("WSL_DISTRO_NAME")) or os.path.exists("/proc/sys/fs/binfmt_misc/WSLInterop")
+        if wrong_shell_at(here, wsl):
+            return "", [], ("WSL is running " + here + " from a Windows checkout under /mnt/; "
+                            "run it with Git's bash (C:/Program Files/Git/bin/bash.exe)")
+    tried, seen = [], set()
+
+    def run_probe(cand):
         try:
-            r = subprocess.run([c, "-c", 'test -f "$1"', "_", str(script)], capture_output=True, timeout=20)
+            r = subprocess.run([cand, "-c", 'uname -s && { [ -z "$1" ] || test -f "$1"; }', "_", str(script)],
+                               stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
         except (OSError, subprocess.SubprocessError):
-            continue
-        if r.returncode == 0:
-            return c
-    return None
+            return "did not run"
+        u = r.stdout.decode("utf-8", "replace").replace("\x00", "").split("\n")[0].strip()
+        if not u:
+            return "did not run"
+        if host == "windows" and not u.startswith(("MINGW", "MSYS")):
+            return "answered " + u
+        return "runs" if r.returncode == 0 else "cannot see " + str(script)
+
+    def check_candidate(cand):
+        key = cand.lower() if host == "windows" else cand
+        if key in seen:
+            return False
+        seen.add(key)
+        low = cand.lower()
+        why = "a launcher" if "/system32/" in low or "/windowsapps/" in low else run_probe(cand)
+        tried.append(cand + ": " + why)
+        return why == "runs"
+
+    gov = os.environ.get("GOV_BASH", "")
+    if gov:
+        why = run_probe(gov)
+        tried.append(gov + ": " + why)
+        if why == "runs":
+            return gov, tried, ""
+        return "", tried, ("GOV_BASH is set to '" + gov + "' and " + why + ", so nothing after it is tried: "
+                           "an override that is set and unusable is refused, never a fall-through")
+    try:
+        r = subprocess.run(["git", "--exec-path"], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
+        ex = r.stdout.decode("utf-8", "replace").strip().replace("\\", "/") if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        ex = ""
+    found = ""
+    if not ex:
+        tried.append("git --exec-path: did not run")
+    else:
+        cand = "/".join(ex.rstrip("/").split("/")[:-3]) + "/bin/bash.exe"
+        if not os.path.isfile(cand):
+            tried.append(cand + ": absent")
+        elif check_candidate(cand):
+            found = cand
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        for name in BASH_NAMES:
+            cand = (d.rstrip("/\\") + "/" + name).replace("\\", "/")
+            if d and os.path.isfile(cand) and check_candidate(cand):
+                found = found or cand
+    if found:
+        return found, tried, ""
+    return "", tried, ("no bash runs" + (" that can see " + str(script) if script else "") + ": "
+                       + "; ".join(tried) + "; set GOV_BASH to Git's bash")
 # <<< resolve_bash_py
+
+
+def resolve_bash(script):
+    """The bash that can SEE `script`, or None: the one `resolve_bash_py` block above, run with it,
+    its refusal read as None (TOOL-dWitnessedBar-26)."""
+    return scan_bash(script)[0] or None
 
 
 # >>> resolve_kit_dir — canonical copy: resolve_kit_dir.py in gov's lib dir (byte-identical; gated)
@@ -591,6 +670,27 @@ def check_user_clash(user: str, held: list[tuple[str, str]]) -> str:
     return ''
 
 
+def read_fleet_tag(path: Path, user: str, node: str = '') -> str:
+    """The tag of the fleet row naming `user`, matched as every reader matches it: the user alone,
+    case-folded (`check_user_clash`), never the host, so a row whose `host` is empty or another
+    machine's still resolves (TOOL-dPlacedRequest-34 S30). `node`, the driver's GOV_NODE, names the tag
+    outright and must be a tag of the registry. TOOL-dPlacedRequest-1 S11: the unattended driver's
+    `resolve_fleet_tag` asks this, so a lease names a fleet tag and `read_fleet` stays the registry's
+    one reader. Refuses naming the registry when no row matches, or a `node` no row carries."""
+    rows = read_fleet(path)
+    if node.strip():
+        if any(row['tag'] == node.strip() for row in rows):
+            return node.strip()
+        raise Refusal(f'GOV_NODE {node!r} is no tag of {FLEET_NAME} at {path.as_posix()}, so this node '
+                      f'carries no fleet tag')
+    u = user.strip().lower()
+    for row in rows:
+        if u and row['user'].strip().lower() == u:
+            return row['tag']
+    raise Refusal(f'no row of {FLEET_NAME} at {path.as_posix()} names user {user!r}, so this node carries '
+                  f'no fleet tag')
+
+
 def resolve_node_overrides(target: Path, tags: set[str]) -> dict[str, dict]:
     """The target's `[nodes.<tag>]` tables, graded against the fleet's tags and NODE_KEYS."""
     try:
@@ -694,6 +794,22 @@ def derive_role_roster(root: Path, _a: dict, _e: Path | None = None) -> str:
     return ''
 
 
+def derive_preset_section(root: Path, _a: dict, _e: Path | None = None) -> str:
+    """The charter's preset section lines, printed by the policy kit's `preset --diff --section` verb.
+
+    KICK-dKeptSession-3 S3. The policy kit stays the one reader of the policy file: this probe takes the
+    verb's lines through `policy_value.read_preset_diff`, the playbook's one caller of that kit, and
+    substitutes them verbatim, as `derive_role_roster` substitutes the roster. A refused read prints its
+    cause and returns the empty string, so an unanswered miss refuses at `resolve_placeholder_raw` naming
+    the key."""
+    from policy_value import PolicyRefused, read_preset_diff
+    try:
+        return '\n'.join(read_preset_diff(root, '--section'))
+    except PolicyRefused as e:
+        print(f'render-playbook: PRESET_SECTION: {e.line}', file=sys.stderr)
+        return ''
+
+
 def write_fleet_claim(engine_dir: Path, user: str, host: str, projects_root: str,
                       variances: str) -> str:
     """Append a row with the lowest letter the fleet has not used, and return that letter.
@@ -768,6 +884,7 @@ PROBES = {
     'lexicon_conf': derive_lexicon_conf,
     'node_table': derive_node_table,
     'role_roster': derive_role_roster,
+    'preset_section': derive_preset_section,
     'primary_tree': derive_primary_tree,
     'worktree_root': derive_worktree_root,
 }
@@ -926,8 +1043,14 @@ def check_one_line_regions(text: str, cap: tuple | None = None) -> list:
                           f'so a rule spans two lines or is not a rule: {quoted!r}')
         if limit and len(line.rstrip()) > limit:
             if mode == 'warn':
+                # The runner's `gate-warn` marker on the warning's next line, inside its own item, so it prints
+                # wherever the notes print (TOOL-dWitnessedBar-29 S2); the policy kit's module is the
+                # one `read_one_line_cap` loaded to answer `warn`.
+                budgets = sys.modules.get('budgets')
+                said = f'one-line-rule · {len(line.rstrip())} chars over {limit}'
                 warned.append(f'BUDGET WARN — one-line-rule · line {n} {quoted!r} · '
-                              f'{len(line.rstrip())} chars over {limit} · {rule}')
+                              f'{len(line.rstrip())} chars over {limit} · {rule}'
+                              + ('\n' + budgets.render_warn_marker(f'line {n} {quoted!r}', said) if budgets else ''))
                 continue
             raise Refusal(f'line {n}: a rule in a one-line region is {len(line.rstrip())} '
                           f'characters, past the {limit} a one-line rule may take: {quoted!r}'
@@ -991,10 +1114,17 @@ def write_charter_lock(gov_root: Path, target: Path, charter_path: Path, units=(
 
 
 def write_empty_lists(target: Path) -> list[str]:
-    """PLAY-dOrderedCharter-70 S10: the two lists this kit's checks red when absent, written empty where
+    """PLAY-dOrderedCharter-70 S10: the two lists this kit's checks red when absent, written with no row where
     the check looks and the folder exists and the list does not: the positional list under
     `<target>/<MEMORY_ROOT>/project/` (PLAY-dOrderedCharter-72), the pending list under
-    `<target>/<prefix>/<kit dir>`. A present file is left alone. -> the paths written, target-relative."""
+    `<target>/<prefix>/<kit dir>`. A present file is left alone. -> the paths written, target-relative.
+
+    The positional list is the `positional-refs` ledger population (TOOL-dWitnessedBar-18 S5, §8 F9): it is
+    written as the bytes `convert_registry.derive_converted_text` returns for its registration with no row,
+    its header and `# unarmed · dead probe · <sha>`, the registration found as `derive_registration` finds
+    it and the sha the target's `read_head_sha`, so a fresh target's list reads `unarmed` as a converted one
+    does; with no sha read it is refused as the converter refuses. `core-pending.txt`, no population, is
+    empty bytes."""
     iu = load_units_module()
     homes = (('positional-refs.txt', target / derive_memory_root(target, {}).strip('/') / 'project'),
              ('core-pending.txt', target / iu.derive_kit_prefix() / iu.KIT_DIR.name))
@@ -1002,9 +1132,27 @@ def write_empty_lists(target: Path) -> list[str]:
     for name, home in homes:
         path = home / name
         if home.is_dir() and not path.exists():
-            path.write_bytes(b'')
+            data = derive_unarmed_list(target, path) if name == 'positional-refs.txt' else b''
+            path.write_bytes(data)
             written.append(path.relative_to(target).as_posix())
     return written
+
+
+def derive_unarmed_list(target: Path, path: Path) -> bytes:
+    """The `positional-refs` home's bytes with no row at `target`, through memory-tree's converter: its
+    header and the factory's unarmed line at the target's HEAD (TOOL-dWitnessedBar-18 §8 F9)."""
+    load_units_module()
+    import positional
+    cr = positional.load_converter()
+    home = path.relative_to(target).as_posix()
+    try:
+        reg, _entry = cr.derive_registration('positional-refs', home)
+    except cr.Refusal as e:
+        raise Refusal(f'{home}: {e}') from None
+    sha, why = cr.LL.read_head_sha(target)
+    if not sha:
+        raise Refusal(f'{home}: {why}, so no sha can be stamped')
+    return cr.derive_converted_text(reg, {}, sha)
 
 
 def build_region(charter: str | None, body: str) -> str:
@@ -1442,24 +1590,20 @@ def render_delta_line(state: str, origin: str, what: str) -> str:
 
 
 def read_kind_rows(target: Path, exclude: set, records: list) -> list[tuple[str, dict, list]]:
-    """`(kind, {gov tag: state}, widenings)` per row kind the target's kinds register lists with a schema, its
-    gov rows read at HEAD from the namespace row's `source`, composed through `overlay_rows`."""
+    """`(kind, {gov tag: state}, widenings)` per row kind the target's kinds register lists with a schema,
+    composed at HEAD through `overlay_rows.derive_kind_composition`; a kind it answers None for, its schema
+    file absent or HEAD holding no blob at its namespace `source`, is passed over (TOOL-dDeclaredLoop-24 S3)."""
     import overlay_rows
     import pins
     import row_checks
-    from policy_value import read_tag_policy
-    from tag_index import resolve_prefix_token
-    iu, out = load_units_module(), []
+    load_units_module()
+    out = []
     for k in pins.read_row_kinds(target):
         kind = str(k.get('tag', '')).partition('.')[2]
-        schema = overlay_rows.read_kind_schema(target, kind)
-        names = tomllib.loads(read_input(iu.derive_kit_file(target, 'namespaces.toml'), 'the namespace registry'))
-        source = next((r.get('source') for r in names.get('namespace') or [] if r.get('ns') == kind), None)
-        text = iu.run_git(target, 'show', f'HEAD:{resolve_prefix_token(source, iu.derive_kit_prefix())}') if source else ''
-        gov = [{**r, 'origin': kind, 'source': source} for r in tomllib.loads(text).get(kind, [])]
-        policy = read_tag_policy(target, 'HEAD') if exclude else {}
-        _rows, states, *_rest, checks = overlay_rows.derive_row_composition(
-            kind, schema, gov, overlay_rows.read_overlay_rows(target).get(kind, []), exclude, 'order', records, policy)
+        got = overlay_rows.derive_kind_composition(target, kind, exclude, records)
+        if got is None:
+            continue
+        _rows, states, *_rest, checks = got
         out.append((kind, states, row_checks.derive_widenings(checks)))
     return out
 
@@ -1631,10 +1775,24 @@ def read_workflows(engine_dir: Path) -> list[dict]:
     return tomllib.loads(read_input(kit / 'workflows.toml', "the roles kit's workflow list")).get('workflow', [])
 
 
+def load_loop_kit(engine_dir: Path):
+    """`(the loop kit's reader module, that kit's directory)`, the kit found with `resolve_kit_dir` from
+    `engine_dir` and put on `sys.path` (TOOL-dDeclaredLoop-1); LookupError where no install holds it. The
+    reader's refusal of a definition is `LoopError`, a ValueError, the caller's to catch."""
+    kit = resolve_kit_dir('loop', 'loop_lib.py', engine_dir)
+    if str(kit) not in sys.path:
+        sys.path.insert(0, str(kit))
+    import loop_lib  # the loop kit's reader, found above
+    return loop_lib, kit
+
+
 def read_drive_rows(engine_dir: Path, kits: list[str]) -> list[dict]:
     """Every `[[drive]]` row of the selected `kits`, each with its `kit` and its 1-based `row` there, in render order: `start` rows
-    first, then by the stage integer of the workflow the row names, then kit order and row order. A stage
-    no workflow names sorts last. A selected kit whose descriptor no place holds refuses, naming the kit. A kit id
+    first, then by the order the loop definition gives the workflow the row names, read through the loop kit's
+    reader (TOOL-dDeclaredLoop-1), then kit order and row order. A stage no workflow names sorts last. With no
+    loop kit every row keeps kit and row order, and so with a loop definition that does not read, whose guard is
+    the `loop definition` leg, never this render (TOOL-dDeclaredLoop-25). A selected
+    kit whose descriptor no place holds refuses, naming the kit. A kit id
     that left the registry with a `[[retired]]` row reads as its successor (PLAY-dOrderedCharter-31 S10)."""
     reg = tomllib.loads(read_input(resolve_declaration_paths(engine_dir, engine_dir)[1], 'the govkit registry'))
     spelled = {e.get('id'): e.get('descriptor', '') for e in reg.get('entry', [])}
@@ -1650,8 +1808,12 @@ def read_drive_rows(engine_dir: Path, kits: list[str]) -> list[dict]:
                           f'none beside this engine or at the registry\'s path {spelled.get(kit) or "(no row)"}')
         desc = tomllib.loads(read_input(path, f'the descriptor of {kit}'))
         rows += [{**r, 'kit': kit, 'row': n} for n, r in enumerate(desc.get('drive', []), 1) if isinstance(r, dict)]
-    stages = {w.get('name'): w.get('stage', 0) for w in read_workflows(engine_dir)}
-    last = max([s for s in stages.values() if isinstance(s, int)], default=0) + 1
+    try:
+        loop_lib, loop_kit = load_loop_kit(engine_dir)
+        stages = loop_lib.read_workflow_order(loop_kit)
+    except (LookupError, ValueError):   # no loop kit, or the reader's LoopError (TOOL-dDeclaredLoop-25 F10)
+        stages = {}
+    last = max(stages.values(), default=0) + 1
     return sorted(rows, key=lambda r: (r.get('stage') != DRIVE_START, stages.get(r.get('stage'), last)))
 
 
@@ -1806,8 +1968,10 @@ def check_charter_budget(target: Path, charter_path: Path, body: str, parts: dic
     rel = Path(os.path.relpath(charter_path, target)).as_posix()
     refused, lines = load_sets.run_budget_check(target, [(rel, size)])
     largest = ' · '.join(f'{o} {n}' for o, n in measure_contributors(size, parts or {}))
-    lines = [ln + (f' · key budgets."{rel}"' if f' over {rel} ' in ln else '') + f' · largest: {largest}'
-             if ' BUDGET ' in ln else ln for ln in lines]
+    # A warned line carries its runner marker after a newline (TOOL-dWitnessedBar-29 S2): the tail goes
+    # on the warning, before it.
+    lines = [h + (f' · key budgets."{rel}"' if f' over {rel} ' in h else '') + f' · largest: {largest}' + s + m
+             if ' BUDGET ' in h else h + s + m for h, s, m in (ln.partition('\n') for ln in lines)]
     if refused:
         raise Refusal('\n'.join(sorted(lines, key=lambda ln: 'BUDGET REFUSE' not in ln)))
     return [f'budget    {ln}' for ln in lines]
@@ -2164,27 +2328,62 @@ def build_map_rows(*rows) -> str:
 def check_map_arms(check_arm) -> None:
     """PLAY-dOrderedCharter-4 AC1, AC2: `instruction_units.run_map`, the `map` verb, over a two-row registry
     beside the charter's map section rendered from it; a level line planted past MAP_LINE_BYTES, cut; and
-    held rows planted past MAP_CAP_BYTES, refused whole. The registry is laid out by derive_kit_rel."""
+    held rows planted past MAP_CAP_BYTES, refused whole. The registry is laid out by derive_kit_rel.
+    KICK-dKeptSession-3 AC5, AC8: the map's last line is the policy kit's `preset --diff --line` run in the
+    target, which commits no policy file, the charter section carrying the same line; and with
+    MAP_PRESET_SECONDS set past reach the map still exits 0, its last line the unread one, stderr naming the
+    bound. Where no policy kit answers, those two print `unarmed`."""
+    import contextlib
+    import io
     import tempfile
     iu = load_units_module()
     reg = iu.derive_kit_rel(iu.DOCUMENTS)
     two = build_map_rows(('AGENTS.md', 0, None), ('agents/a.md', 5, None)).replace('doc.fx0', 'doc.charter')
-    with tempfile.TemporaryDirectory() as td:
-        eng, tgt = write_render_target(Path(td), tpl=MAP_TEMPLATE, files={reg: two})
-        lines, rc = iu.run_map(tgt)
-        try:
-            body, _n = render(eng, Path(td), tgt)
-        except Refusal as e:
-            body = f'refused: {e}'
+    was = os.environ.pop('GOV_DEFAULT_BRANCH', None)
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            eng, tgt = write_render_target(Path(td), tpl=MAP_TEMPLATE, files={reg: two})
+            lines, rc = iu.run_map(tgt)
+            try:
+                body, _n = render(eng, Path(td), tgt)
+            except Refusal as e:
+                body = f'refused: {e}'
+            try:
+                kit = resolve_kit_dir('policy', 'policy.py', Path(__file__).resolve().parent)
+            except LookupError as exc:
+                kit, verb = None, f'unarmed: {exc}'
+            else:
+                verb = subprocess.run([sys.executable, str(kit / 'policy.py'), 'preset', '--diff', '--line'], cwd=str(tgt),
+                                      capture_output=True, text=True, encoding='utf-8', errors='replace',
+                                      env={k: v for k, v in os.environ.items() if not k.startswith('GIT_')}).stdout.strip()
+            err = io.StringIO()
+            held, iu.MAP_PRESET_SECONDS = iu.MAP_PRESET_SECONDS, 0.001
+            try:
+                with contextlib.redirect_stderr(err):
+                    slow, slow_rc = iu.run_map(tgt)
+            finally:
+                iu.MAP_PRESET_SECONDS = held
+    finally:
+        if was is not None:
+            os.environ['GOV_DEFAULT_BRANCH'] = was
     said = f'exit {rc}: {lines!r} · charter {body!r}'
     section = [ln[2:] for ln in body.splitlines() if ln.startswith('- ')]
     check_arm(rc == 0 and len(lines) == len(iu.LEVELS) + 3 and lines[0].startswith('[AGENTS.md · Level 0 · ')
               and lines[-1] == '[/AGENTS.md]' and lines[1:-1] == section,
               'the map verb prints the charter section\'s lines in the charter\'s envelope', said)
-    check_arm(lines[-2:-1] == [f'preset — {iu.PRESET_LINE_PENDING}'] and 'policy.py get <key> --explain' in lines[-2],
-              'the map\'s last line is the preset line, pointing at get --explain', said)
+    preset = 'preset — standard (the default) · 0 key(s) differ: policy.py preset --diff'
+    if kit is None:
+        print(f'  unarmed: the map\'s preset line and its bound need a policy kit, and {verb}')
+    else:
+        check_arm(lines[-2:-1] == [preset] and verb == preset and f'- {preset}' in body.splitlines(),
+                  'the map\'s last line is the policy kit\'s preset --diff --line, and the charter carries it',
+                  f'{said} · verb {verb!r}')
+        check_arm(slow_rc == 0 and slow[-2:-1] == [f'preset — {iu.PRESET_LINE_UNREAD}']
+                  and 'instruction-map: preset — unread · ' in err.getvalue() and 'within 0.001s' in err.getvalue(),
+                  'a preset read past MAP_PRESET_SECONDS costs the line, never the map, and says the bound',
+                  f'exit {slow_rc}: {slow!r} · stderr {err.getvalue()!r}')
     long = [(f'runbooks/a-long-runbook-document-number-{n}.md', 4, None) for n in range(6)]
-    many = [(f'guides/a-long-held-guide-document-number-{n}.md', 3, f'PLAY-fx-{n} F1') for n in range(9)]
+    many = [(f'guides/a-long-held-guide-document-number-{n}.md', 3, f'PLAY-fxHeld-{n} F1') for n in range(9)]
     for rows, what in ((long, 'cut'), (long + many, 'over')):
         with tempfile.TemporaryDirectory() as td:
             _e, tgt = write_render_target(Path(td), files={reg: build_map_rows(('AGENTS.md', 0, None), *rows)
@@ -2206,6 +2405,72 @@ def check_map_arms(check_arm) -> None:
             lines, rc = iu.run_map(tgt)
         check_arm(rc == 2 and len(lines) == 1 and lines[0].startswith('instruction-map: ') and want in lines[0],
                   f'{what} refuses the map at exit 2 with one line', f'exit {rc}: {lines!r}')
+
+
+PRESET_TEMPLATE = (f'<!-- governance-template: v{TEMPLATE_MAJOR}.0 -->\n\n<!-- kit:policy -->\n'
+                   f'## Policy preset — the posture and its exceptions\n\n{ONE_LINE_OPEN}\n{{{{PRESET_SECTION}}}}\n'
+                   f'{ONE_LINE_CLOSE}\n\n<!-- /kit:policy -->\n')
+PRESET_STRICT = 'preset = "strict"\n\n[hooks]\nbypass = "allowed"\n'
+
+
+def check_preset_arms(check_arm) -> None:
+    """KICK-dKeptSession-3 AC3, AC4: a target committed on `main` with no remote, selecting `roles` and
+    `policy`, its template carrying the preset section and its policy file naming `strict` with one override.
+    `render` over a fixture engine whose registry holds a `policy` entry and whose descriptor the
+    `PRESET_SECTION` row carries the heading and the two lines inside `kit:policy`, the policy kit the one
+    `policy_value.resolve_kit_dir` finds; then, the charter written by `main` and a second override committed,
+    `--check` reds the charter and, re-written, is green listing both keys. Where no policy kit answers, the
+    arms print `unarmed`."""
+    import contextlib
+    import io
+    import tempfile
+    try:
+        resolve_kit_dir('policy', 'policy.py', Path(__file__).resolve().parent)
+    except LookupError as exc:
+        print(f'  unarmed: the charter\'s preset section needs a policy kit, and {exc}')
+        return
+    lines = ['- preset — strict', '- `hooks.bypass` — allowed (strict: refused)']
+    second = '- `leases.expiry-hours` — 12 (strict: 24)'
+    was = os.environ.pop('GOV_DEFAULT_BRANCH', None)
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            eng, tgt = write_render_target(Path(td), kits='["roles", "policy"]', tpl=PRESET_TEMPLATE, policy=PRESET_STRICT)
+            with open(eng / 'playbook.kit.toml', 'a', encoding='utf-8') as f:
+                f.write('\n[[placeholder]]\nkey = "PRESET_SECTION"\nclass = "derived"\nprobe = "preset_section"\n'
+                        'kit = "policy"\n')
+            with open(eng / 'registry.toml', 'a', encoding='utf-8') as f:
+                f.write('\n[[entry]]\nid = "policy"\n')
+            try:
+                body, _n = render(eng, Path(td), tgt)
+            except Refusal as e:
+                body = f'refused: {e}'
+            fenced = body.partition('## Policy preset — the posture and its exceptions')[2]
+            check_arm(all(ln in fenced.splitlines() for ln in lines) and second not in body,
+                      'a kept policy fence carries the preset section\'s heading and the verb\'s lines', f'{body!r}')
+            runs = []
+            for argv in (['--target', str(tgt)], None, ['--target', str(tgt), '--check'],
+                         ['--target', str(tgt)], ['--target', str(tgt), '--check']):
+                if argv is None:   # the second override, committed on main: the landed revision moves
+                    (tgt / '.governance' / 'policy.toml').write_text(PRESET_STRICT + '\n[leases]\nexpiry-hours = 12\n',
+                                                                     encoding='utf-8')
+                    read_git(tgt, 'add', '-A', '--', '.governance/policy.toml')
+                    read_git(tgt, '-c', 'user.name=fx', '-c', 'user.email=fx@example.invalid', '-c',
+                             'commit.gpgsign=false', 'commit', '-qm', 'a second override')
+                    continue
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    rc = main(argv)
+                runs.append((rc, out.getvalue() + err.getvalue()))
+            charter = (tgt / 'AGENTS.md').read_text(encoding='utf-8') if (tgt / 'AGENTS.md').is_file() else ''
+    finally:
+        if was is not None:
+            os.environ['GOV_DEFAULT_BRANCH'] = was
+    (w1, _s1), (c1, s1), (w2, _s2), (c2, s2) = runs
+    check_arm(w1 == 0 and c1 != 0 and 'DRIFT' in s1 and 'charter' in s1,
+              'a committed override the written charter does not show reds --check naming the charter',
+              f'write {w1}, check {c1}: {s1!r}')
+    check_arm(w2 == 0 and c2 == 0 and all(ln in charter.splitlines() for ln in (*lines, second)),
+              'the charter re-written lists both keys and --check is green', f'write {w2}, check {c2}: {s2!r} · {charter!r}')
 
 
 def write_memory_fixture(td: Path, policy=None) -> tuple:
@@ -2684,6 +2949,28 @@ def run_selftest() -> int:
           and 'INSTALLED' in installed,
           'a claim takes the lowest free letter, once per identity, never in an installed copy',
           f'got {got!r} rows {rows_after} again {again!r} installed {installed!r}')
+    # TOOL-dPlacedRequest-1 AC8: `--fleet-tag` names the row of the user, case-folded, and a user no row
+    # names is a refusal naming the registry, never a guessed tag.
+    with tempfile.TemporaryDirectory() as td:
+        (Path(td) / FLEET_NAME).write_text(build_fleet_text(fleet_rows), encoding='utf-8')
+        tag_got = read_fleet_tag(Path(td) / FLEET_NAME, fleet_rows[1][1].upper())
+        try:
+            read_fleet_tag(Path(td) / FLEET_NAME, 'nobody-here')
+            tag_miss = 'no refusal'
+        except Refusal as e:
+            tag_miss = str(e)
+        # TOOL-dPlacedRequest-34 AC30: GOV_NODE names a registered tag outright; an unregistered one refuses.
+        node_got = read_fleet_tag(Path(td) / FLEET_NAME, 'nobody-here', fleet_rows[0][0])
+        try:
+            read_fleet_tag(Path(td) / FLEET_NAME, fleet_rows[1][1], 'zz')
+            node_miss = 'no refusal'
+        except Refusal as e:
+            node_miss = str(e)
+    check_arm(tag_got == fleet_rows[1][0] and FLEET_NAME in tag_miss and 'nobody-here' in tag_miss
+              and node_got == fleet_rows[0][0] and 'GOV_NODE' in node_miss,
+              '--fleet-tag names the user\'s row, or GOV_NODE\'s registered tag, and refuses a user no row '
+              'names or an unregistered GOV_NODE, naming the registry',
+              f'got {tag_got!r} miss {tag_miss!r} node {node_got!r} node miss {node_miss!r}')
     arm_fixture('a legacy drop_blocks member with no fence is noted with the descriptor\'s why',
                 trailer_desc + '\n[[block]]\nname = "node-table"\nlegacy = "v3"\nwhy = "WHY-X"\n',
                 'plain\n', 'drop_blocks = ["node-table"]\n' + ans, in_body='plain',
@@ -2946,6 +3233,12 @@ def run_selftest() -> int:
     # throwaway repository, and each row is (argv, exit, every needle its stdout and stderr hold).
     row_kind = Path(__file__).resolve().parent / 'fixtures' / 'row_kind.py'
     alpha = 'row fixture.alpha · {"ceiling": '
+    # TOOL-dBoundRoles-81's role-file plants read through the roles kit's check_roles.py, so an install
+    # with no roles kit (govkit's scratch install) names them as not run instead of failing them.
+    try:
+        roles_kit = bool(resolve_kit_dir('roles', 'check_roles.py', Path(__file__).resolve().parent))
+    except LookupError as exc:
+        roles_kit, no_roles = False, str(exc)
     for argv, want, needles in [
             (['add'], 0, ['state fixture.alpha · unchanged', 'state fixture.beta · unchanged',
                           'state fixture.gamma · unchanged', '"origin": "repository", "tag": "fixture.adopter.extra"']),
@@ -2991,6 +3284,15 @@ def run_selftest() -> int:
             (['exclude-needed', '--exclude', 'fixture.beta'], 1, ['which fixture.alpha still holds in its needs field']),
             (['exclude-actor'], 1, ['which fixture.adopter.actor still holds in its actor field']),
             (['exclude-granted'], 1, ['which fixture.adopter.granter still holds in its grants field']),
+            # TOOL-dBoundRoles-83 — a requirer's member read as the tag it names: `fixture:beta` as
+            # fixture.beta, a leg's name, its `?` aside, as its manifest tag; a leg no member names composes.
+            (['exclude-actor-spelled'], 1, ['row-checks: red · exclude · instructions.exclude lists fixture.beta, '
+                                            'which fixture.adopter.actor still holds in its actor field `actor` as '
+                                            '`fixture:beta`']),
+            (['exclude-leg-named'], 1, ['row-checks: red · exclude · instructions.exclude lists '
+                                        'leg.fixture.fixture-leg, which fixture.adopter.granter still holds in its '
+                                        'grants field `grants` as `fixture leg?`']),
+            (['exclude-leg-unnamed'], 0, ['row fixture.adopter.granter', 'check exclude · read 4']),
             (['exclude-policy', '--policy', 'fixture.pick=fixture.beta'], 1, ['the policy key fixture.pick names']),
             (['exclude-instance'], 1, ['the policy key roles.harness.builder names']),
             (['classify'], 0, ['grants add widens', 'needs remove widens', 'needs add narrows', 'ceiling low->high widens',
@@ -2999,7 +3301,32 @@ def run_selftest() -> int:
             (['no-direction'], 1, ['field ceiling · widens [] declares no direction']),
             (['widenings'], 0, ['widening fixture.adopter.alpha-tuned -> fixture.alpha · field grants · add ["write"] · '
                                 'gov ["read"]', 'field ceiling · set "high" · gov "low by default"']),
-            (['clean'], 0, ['needs add narrows'])]:
+            (['clean'], 0, ['needs add narrows']),
+            # TOOL-dBoundRoles-82 — a `rises-only` scalar: a raise widens, a lowering, a word and an unknown
+            # direction each refuse naming the field.
+            (['rises-raise'], 0, ['row fixture.beta · {', '"reach": 8, "tag": "fixture.beta"', 'reach 4->8 widens']),
+            (['rises-text'], 0, ['row fixture.beta · {', '"reach": 8, "tag": "fixture.beta"', 'reach 4->8 widens']),
+            (['rises-lower'], 1, ['row-checks: red · widens · fixture.adopter.beta-tuned amends fixture.beta · field '
+                                  'reach', 'row-checks: red · widens · fixture.adopter.gamma-own supersedes '
+                                  'fixture.gamma · field reach', 'never lowered']),
+            (['rises-word'], 1, ['field reach', 'is no number']),
+            (['rises-unknown'], 1, ['field reach', 'declares no direction', 'rises-only']),
+            # TOOL-dBoundRoles-81 — gov's role files under a glob and its `[[workflow]]` entries read as rows
+            # by the namespace row's reader; a role file the grammar refuses refuses the composition naming
+            # it, and a glob matching no file leaves the kind unarmed.
+            (['front-matter-rows'], 0, ['"origin": "role", "source": "', 'agents/gov-alpha.agent.md", "tag": '
+                                        '"role.gov-alpha"', 'agents/gov-beta.agent.md", "tag": "role.gov-beta"',
+                                        '"origin": "repository", "source": ".governance/instructions.toml", "tag": '
+                                        '"role.adopter.triager"', '"origin": "workflow", "roles": [',
+                                        'workflows.toml", "tag": "workflow.triage"',
+                                        'workflows.toml", "tag": "workflow.sweep"']),
+            (['front-matter-refused'], 1, ['gov-alpha.agent.md · check_roles.py --print-rows role refused it',
+                                           'R2 — front-matter key is indented']),
+            (['front-matter-unarmed'], 2, ['row-kind: unarmed · kind role · HEAD holds no ', '/*.agent.md, its '
+                                           'namespace source'])]:
+        if argv[0] in ('front-matter-rows', 'front-matter-refused') and not roles_kit:
+            print(f'render_playbook.selftest: not run — `--plant {argv[0]}`, {no_roles}')
+            continue
         done = subprocess.run([sys.executable, str(row_kind), '--plant', *argv], capture_output=True, text=True,
                               encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL, timeout=600)
         said = done.stdout + done.stderr
@@ -3019,6 +3346,13 @@ def run_selftest() -> int:
             ok = ok and len(re.findall(r'^row-kind: patch ', done.stdout, re.M)) == 5
         if argv == ['widenings']:
             ok = ok and len(re.findall(r'^row-kind: widening ', done.stdout, re.M)) == 2
+        if argv == ['exclude-leg-unnamed']:
+            ok = ok and 'row-checks: red · exclude' not in said
+        if argv == ['rises-lower']:
+            ok = ok and len(re.findall(r'· field reach · .*never lowered$', said, re.M)) == 2
+        if argv == ['front-matter-rows']:
+            ok = ok and len(re.findall(r'^row-kind: row role\.', done.stdout, re.M)) == 3 \
+                and len(re.findall(r'^row-kind: row workflow\.', done.stdout, re.M)) == 2
         if argv == ['clean']:
             counts = re.findall(r'^row-kind: check (\w+) · read (\d+)$', done.stdout, re.M)
             ok = ok and len(counts) == 4 and all(int(n) > 0 for _, n in counts)
@@ -3233,6 +3567,7 @@ def run_selftest() -> int:
     check_practice_arms(check_arm)
     check_override_arms(check_arm)
     check_map_arms(check_arm)
+    check_preset_arms(check_arm)
     check_memory_arms(check_arm)
     check_reference_arms(check_arm)
 
@@ -3463,6 +3798,9 @@ def run_check_render(engine_dir: Path, gov_root: Path, target: Path, charter_pat
     except PolicyRefused as e:
         reds.append(f'render-playbook: red · instructions.legacy · {e.line} · remedy: repair the committed '
                     f'policy file; a refused read grades under no default')
+    except RuntimeError as e:  # the tag index's TagError: a legacy list the ledger factory refuses (TOOL-dWitnessedBar-18 S5)
+        print(f'render-playbook: REFUSED — the legacy list · {e}', file=sys.stderr)
+        return 2
     for red in reds:
         print(red)
     print(f'render-playbook: gate · {len(reds)} red in the table, the status arm and the legacy list')
@@ -3729,6 +4067,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument('--answers', nargs='+', metavar='KEY')
     # TOOL-aDistilledCharter-2: a new node claims its tag once, in gov's own checkout.
     ap.add_argument('--claim-node', action='store_true')
+    ap.add_argument('--fleet-tag', action='store_true')
+    # TOOL-dPlacedRequest-34 S29, S30: the registry a fixture plants, and the GOV_NODE the driver hands on.
+    ap.add_argument('--fleet', type=Path)
+    ap.add_argument('--node', default='')
     ap.add_argument('--user', default='')
     ap.add_argument('--host', default='')
     ap.add_argument('--projects-root', default='')
@@ -3775,6 +4117,13 @@ def main(argv: list[str]) -> int:
         except Refusal as e:
             print(f'render-playbook: REFUSED — {e}', file=sys.stderr)
             return 1
+    if a.fleet_tag:
+        try:
+            print(read_fleet_tag(a.fleet or Path(__file__).resolve().parent / FLEET_NAME, a.user, a.node))
+        except Refusal as e:
+            print(f'render-playbook: REFUSED — {e}', file=sys.stderr)
+            return 1
+        return 0
     if a.claim_node:
         try:
             tag = write_fleet_claim(Path(__file__).resolve().parent, a.user, a.host,
@@ -3898,7 +4247,7 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
                   for rel in write_alias_copies(target, before)]
     try:
         write_charter_lock(gov_root, target, charter_path, slots)
-        notes += [f"wrote {p} empty: this kit's checks read an absent list as a refusal"
+        notes += [f"wrote {p} with no row: this kit's checks read an absent list as a refusal"
                   for p in write_empty_lists(target)]
     except (Refusal, ValueError) as e:   # ValueError: the lock module's LevelError and LockError
         print(f'render-playbook: REFUSED — the charter is written but its lock row is not: {e}',
@@ -3917,4 +4266,4 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
 if __name__ == '__main__':
     raise SystemExit(main(sys.argv[1:]))
 
-KIT_PLAYBOOK_RENDER_VERSION = "1.40"  # gov:kit playbook-render@1.40
+KIT_PLAYBOOK_RENDER_VERSION = "1.55"  # gov:kit playbook-render@1.55

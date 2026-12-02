@@ -4,7 +4,7 @@
  * final message lacks the charter's BUILD/SPEC pair, breaks rule r1, leaves a new commit unreported, or
  * leaves out the `agent` or `returned` line of an agent its turn dispatched or received.
  *
- * gov:kit agent-cap@1.48 — ships inside the hooks kit entry; the kit version is agent-cap.js's.
+ * gov:kit agent-cap@1.56 — ships inside the hooks kit entry; the kit version is scratch-guard.js's KIT_AGENT_CAP_VERSION.
  *
  * Contract: the spec for TOOL-aHeardState-1 under the build folder of that slug.
  *
@@ -96,7 +96,9 @@
 const fs = require('fs')
 const path = require('path')
 const { spawnSync } = require('child_process')
-const { readCard, extractRouteUnits, readConfKey, resolveToplevel, resolveCommonDir } = require('./scratch-guard.js')
+// The session layout, RUN_ID_RE, WORKFLOW_RUNS_DIR and resolveSessionDir, has one home, scratch-guard.js's
+// exports (TOOL-dBoundRoles-43 S57), so it is typed once.
+const { readCard, extractRouteUnits, readConfKey, resolveToplevel, resolveCommonDir, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, readUnfencedLines } = require('./scratch-guard.js')
 
 const CHARTER_FILE = 'AGENTS.md'
 const CONF_FILE = '.memory-tree.conf'
@@ -110,9 +112,6 @@ const HANDOFF_BOUND_MS = 20000
 // resolve_python's launcher order, after GOV_PYTHON.
 const PYTHON_LAUNCHERS = ['python3', 'python', 'py']
 const AGENT_HEADS = ['agent', 'returned']
-const RUN_ID_RE = /^[A-Za-z0-9_-]{1,64}$/
-// The Claude Code session directory holding one subdirectory per Workflow run, not the review-harness kit.
-const WORKFLOW_RUNS_DIR = 'workflows'
 
 function readStdin() {
   try {
@@ -213,19 +212,17 @@ function readCharterShapes(top) {
 }
 
 /**
- * Each line of the message with whether it sits inside a fenced block. A backtick run whose line
- * closes it again (an inline span such as three backticks around a command) is not a fence: in
- * CommonMark a backtick fence's info string carries no backtick.
+ * Each line of the message with whether it sits inside a fenced block: a row is unfenced exactly when
+ * scratch-guard's `readUnfencedLines`, the hooks kit's one fence walker, yields its line, so a fence line,
+ * a line inside a fence and every line after a fence left open read fenced (TOOL-dBoundRoles-50 S9). The
+ * walker carries CommonMark's two rules: a backtick run whose line holds a backtick after it is an inline
+ * span and opens no fence, and a shorter run inside a longer fence is content.
  */
 function scanMessageLines(message) {
-  let fenced = false
-  return String(message).split(/\r?\n/).map((text) => {
-    const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(text)
-    const fence = !!m && !(m[1][0] === '`' && m[2].includes('`'))
-    const row = { text, fenced: fenced || fence }
-    if (fence) fenced = !fenced
-    return row
-  })
+  const raw = String(message).split('\n')
+  const unfenced = new Set()
+  for (const [n, line] of readUnfencedLines(String(message))) if (line !== null) unfenced.add(n)
+  return raw.map((line, i) => ({ text: line.replace(/\r$/, ''), fenced: !unfenced.has(i + 1) }))
 }
 
 /** The pair defects of one message: missing, not bare, not adjacent, or off-shape. */
@@ -420,14 +417,14 @@ function extractTurnAgents(turn, transcriptText, sessionDir) {
   // The prompt is the call's own input when this turn holds the call, else the result's. The marker
   // path reaches a child process as an argument, so it is denied by default: an absolute or
   // drive-qualified path, one holding a `..` segment on either slash, or one opening `-` gives null.
-  // agent-cap.js is required only when a prompt names the marker, so a turn with none parses nothing new.
+  // The marker reader is scratch-guard.js's, called only when a prompt names the marker (TOOL-dBoundRoles-25).
   const readHandoffVia = (toolUseId, r) => {
     const input = calls.has(toolUseId) ? calls.get(toolUseId).input : null
     const prompt = input && typeof input === 'object' && typeof input.prompt === 'string' ? input.prompt : r.prompt
     if (typeof prompt !== 'string' || !prompt.includes('gov:handoff')) return null
     // A missing module or export reads as no selector, never a throw: a throw here would allow the stop.
     let marks
-    try { marks = require('./agent-cap.js').extractHandoffMarker(prompt) } catch { return null }
+    try { marks = require('./scratch-guard.js').extractHandoffMarker(prompt) } catch { return null }
     if (!Array.isArray(marks) || marks.length !== 1) return null
     const p = marks[0].path
     if (path.win32.isAbsolute(p) || path.posix.isAbsolute(p) || /^[A-Za-z]:/.test(p) || p.startsWith('-') ||
@@ -557,7 +554,7 @@ function readHandoffLines({ script, top, sid, transcriptPath, selector, deadline
  * entry, in `required` order, the first line `handoff.py agents` prints for its selector that opens
  * `- <head> — `, carries the agent id and matches the head's shape. One run per distinct selector, all
  * inside HANDOFF_BOUND_MS. An entry or commit with no such line adds a witness and no line, so its
- * defect keeps the verb's sentence. The roles kit is found by agent-cap.js's resolveKitDir, required
+ * defect keeps the verb's sentence. The roles kit is found by scratch-guard.js's resolveKitDir, called
  * only when some entry has a selector.
  */
 function deriveOwedLines({ agents, commits, branch, shapes, top, sid, transcriptPath }) {
@@ -572,7 +569,7 @@ function deriveOwedLines({ agents, commits, branch, shapes, top, sid, transcript
   let found = { error: '' }
   if (agents.some((q) => q.via)) {
     try {
-      found = { script: path.join(require('./agent-cap.js').resolveKitDir('roles', 'handoff.py', __dirname), 'handoff.py') }
+      found = { script: path.join(require('./scratch-guard.js').resolveKitDir('roles', 'handoff.py', __dirname), 'handoff.py') }
     } catch (e) {
       found = { error: (e && e.message) || String(e) }
     }
@@ -660,7 +657,7 @@ function checkStop(data) {
       witnesses.push(`format-guard: the transcript ${tp} is unreadable (${scan.error}), so no agent line is required`)
     } else {
       if (scan.skipped) witnesses.push(`format-guard: ${scan.skipped} line(s) of this turn in ${tp} did not parse and were skipped`)
-      const got = extractTurnAgents(scan.records, scan.text, tp.replace(/\.jsonl$/i, ''))
+      const got = extractTurnAgents(scan.records, scan.text, resolveSessionDir(tp))
       witnesses.push(...got.witnesses)
       const missing = AGENT_HEADS.filter((h) => !shapes[h])
       if (got.required.length && missing.length) {

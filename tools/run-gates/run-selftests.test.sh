@@ -12,6 +12,58 @@
 # product, and a suite written against it here is the second adopter after the ported one — which is
 # the only way to find out whether the three verbs fit a subject nobody designed them around.
 set -u
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
+# on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
+# only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+check_suite_grant "${0##*/}" "the run-selftests self-test leg"
+unset CLAUDECODE
 # THE FIXTURE KEYS EVERY EVIDENCE ROW ON TAG `t` and the runner short-circuits on GOV_NODE, so an
 # inherited `GOV_NODE=a` turned 46 arms red naming node a (aBatchedArm closing review D12) — the
 # `fixture-inherits-ambient-machine-state` class; sibling suites scrub with `env -u` for the same
@@ -204,6 +256,24 @@ except LookupError as e:
   return 1
 }
 # <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
 # canonical copy named on its marker line and gated by the resolve-python self-test's parity
 # table. A shell consumer runs it with the python it already resolved, so the receipt rung is
@@ -323,10 +393,12 @@ ATTR_BASE=fb07ca25
 # closing-fix ledger carries both counts.
 # MERGED with TOOL-dDerivedDocket-1/-23's floor: base 43, +26 from that build (69), +69 from
 # TOOL-aBatchedArm (112), so 43 + 26 + 69.
-SELFTEST_FLOOR=144
+SELFTEST_FLOOR=148
 # RAISED 138 -> 139 by the dDerivedDocket closing diff review's F5: the signalled --attribute arm.
 # RAISED 139 -> 141 by TOOL-aGraftedHelix-7: the sweep's memory pause at 95 % and at 10 % used.
 # RAISED 141 -> 144 by TOOL-aOrientedCast-12: the three row-shape arms, a hand count, not a run.
+# RAISED 144 -> 145 by TOOL-dQuietDisk-37 S11: the serial row under the runner's owned root, a hand count.
+# RAISED 145 -> 148 by TOOL-aWarnedSuite-2 S13: the three WS2 AC9 opt-in arms, a hand count, not a run.
 
 # The fixture is a MINIMAL repo the runner can root itself in: two suites it can execute, a manifest
 # with one held leg, and a declaration that covers it. Every arm below starts from this green state
@@ -357,6 +429,14 @@ build_repo() {
   # suite's stdout cannot show that -- the serial loop swallows it on a pass and the pool files
   # it. A file it leaves behind can.
   printf '#!/usr/bin/env bash\ntouch ran.marker\necho "PASS (1 assertions)"\nexit 0\n' > ${PFX}suite-mark.sh
+  # ---- TOOL-aWarnedSuite-2's carrier: THIS suite's own inline opt-in block, its call, and a body
+  # ---- that leaves a witness. Extracted from this file, which the parity table holds to the
+  # ---- canonical, so the fixture needs no gov lib dir.
+  { printf '#!/usr/bin/env bash\n'
+    sed -n '/^# >>> check_suite_grant/,/^# <<< check_suite_grant/p' "$HERE/${0##*/}"
+    printf 'check_suite_grant "${0##*/}" "a fixture carrier"\n'
+    printf 'touch optin.marker\necho "PASS (1 assertions)"\nexit 0\n'
+  } > ${PFX}suite-optin.sh
   # ---- TOOL-aBatchedArm-5's fixtures: the red-by-design shape unit 3's rows have (three FAIL
   # ---- lines, the executed-count trailer, exit 1); a suite that dies at once under `set -u` with
   # ---- no FAIL line and no trailer (the fast-red class the FAIL count exists to catch); and a
@@ -471,6 +551,14 @@ build_repo() {
     printf ' *) echo "FAIL scratch-escaped";; esac\n'
     printf 'exit 1\n'
   } > ${PFX}suite-tmpdir.sh
+  # TOOL-dQuietDisk-37 S11: the serial mode's row runs with TMPDIR, TEMP and TMP all naming the
+  # runner's owned root, a `gate-work.*` holding its `owner` record; anything else is outside it.
+  { printf '#!/usr/bin/env bash\n'
+    printf 'case "${TMPDIR##*/}" in gate-work.*) ;; *) echo "FAIL tmp-outside-runner-root"; exit 1 ;; esac\n'
+    printf '[ -f "$TMPDIR/owner" ] && [ "${TEMP:-}" = "$TMPDIR" ] && [ "${TMP:-}" = "$TMPDIR" ] && { echo "FAIL tmp-in-runner-root"; exit 1; }\n'
+    printf 'echo "FAIL tmp-outside-runner-root"\n'
+    printf 'exit 1\n'
+  } > ${PFX}suite-tmproot.sh
   # A GIT THAT ANSWERS EVERY SUBCOMMAND THE RUNNER NEEDS AND REFUSES `status`. Deleting the git
   # dir instead would break the runner's own root resolution, so the arm would observe a
   # different refusal than the one it is written for.
@@ -697,6 +785,34 @@ arm "a row with no argv and no leg of that name reds" 1 "has no argv and no leg 
     "printf 'orphan\t60\t\tworst of 3 readings 5s, x1.5\n' >> $B" \
     "$R --check"
 
+# ---------------------------------------------------------------- the plant-count token, TOOL-dPlacedRequest-99 S5
+# A row running `<tool root>/loop/<module>.py` carries `plants=<n>` equal to the module's PLANTS
+# once IMPORTED. The scratch module declares two plants and grows a third by `PLANTS.update`, the
+# shape the loop kit's budget module has, so a static count of its literal reads 2. The control
+# carries 3 and passes, counting the one row it graded; the token of 2 and a token of 4 each red,
+# naming the row and the runtime count. Staged against a runner with no such check, both pass.
+# The module sits where the runner's check looks, `<tool root>/loop/`, held in a variable as a fixture
+# names a kit directory it lays out.
+PT_LOOP="${PFX}loop"
+PT_MOD="mkdir -p $PT_LOOP && printf 'PLANTS = {\"a\": 1, \"b\": 2}\nPLANTS.update({\"c\": 3})\n' > $PT_LOOP/zq_plants.py"
+arm "TOOL-dPlacedRequest-99 S5 control · a loop-kit row whose plants= token equals its module's runtime PLANTS passes --check" 0 \
+    "plant tokens graded 1 row(s), 0 finding(s)" \
+    "$PT_MOD && printf 'zq fixtures\t60\tbash ${PFX}suite-ok.sh $PT_LOOP/zq_plants.py\tplants=3 a fixture row\n' >> $B && git add -A" \
+    "$R --check"
+arm "TOOL-dPlacedRequest-99 S5 a module that grows PLANTS by update after declaring two reds a row whose token reads 2" 1 \
+    "row 'zq fixtures' carries plants=2, and $PT_LOOP/zq_plants.py's PLANTS holds 3 plant(s) once imported" \
+    "$PT_MOD && printf 'zq fixtures\t60\tbash ${PFX}suite-ok.sh $PT_LOOP/zq_plants.py\tplants=2 a fixture row\n' >> $B && git add -A" \
+    "$R --check"
+arm "TOOL-dPlacedRequest-99 S5 a mismatched plants= token reds, naming the row and the runtime count" 1 \
+    "row 'zq fixtures' carries plants=4, and $PT_LOOP/zq_plants.py's PLANTS holds 3 plant(s) once imported" \
+    "$PT_MOD && printf 'zq fixtures\t60\tbash ${PFX}suite-ok.sh $PT_LOOP/zq_plants.py\tplants=4 a fixture row\n' >> $B && git add -A" \
+    "$R --check"
+# A module that fails to import is a finding naming it, never a row passed over as running no plants.
+arm "TOOL-dPlacedRequest-99 S5 a loop-kit module that fails to import reds, naming the row and the module" 1 \
+    "row 'zq fixtures' runs $PT_LOOP/zq_plants.py, which did not import" \
+    "$PT_MOD && printf 'raise RuntimeError(\"zq import refused\")\n' >> $PT_LOOP/zq_plants.py && printf 'zq fixtures\t60\tbash ${PFX}suite-ok.sh $PT_LOOP/zq_plants.py\tplants=3 a fixture row\n' >> $B && git add -A" \
+    "$R --check"
+
 # ---------------------------------------------------------------- the shard token, TOOL-aBatchedArm-4 S1
 # `--shard 1/8` carries a slash and is not a path. The predicate that admits it is a REGEX over the
 # whole token; a glob's `[0-9]*` is one digit then anything, so the second arm is the direction the
@@ -791,6 +907,24 @@ arm "a suite that overruns its declared budget reds and NAMES the number it brok
     "OVER BUDGET" \
     "sed -i 's|free one\t60|free one\t1|; s|bash ${PFX}suite-ok.sh|bash ${PFX}suite-slow.sh|' $B" \
     "$R --serial"
+
+# ---------------------------------------------------------------- the owner's opt-in, TOOL-aWarnedSuite-2 S6
+# A carrier row beside a plain one, under CLAUDECODE with no grant: the carrier is asked once at the
+# population, before any mode reads it, so its body never runs, the plain rows still run, and the
+# run exits 77, never 0. With a grant for the carrier both run and the exit is 0. The fixture's
+# session id is id-shaped and its grant file sits in the arm copy's own git dir.
+WS2_ROW="printf 'optin row\t60\tbash ${PFX}suite-optin.sh\tfixture\n' >> $B && git add -A"
+WS2_RUN="CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=ws2fixture $R --serial"
+arm "WS2 AC9 under CLAUDECODE with no grant the carrier row is skipped, its body never runs, the run exits 77" 77 \
+    "skipped — suite-optin.sh · owner opt-in absent" \
+    "$WS2_ROW" "($WS2_RUN; rc=\$?; [ ! -e optin.marker ] || exit 9; exit \$rc)"
+arm "WS2 AC9 the plain rows still run beside the skipped carrier, and the summary counts the skip" 77 \
+    "1 skipped for want of the owner's opt-in" \
+    "$WS2_ROW" "($WS2_RUN; rc=\$?; [ ! -e optin.marker ] || exit 9; exit \$rc)"
+arm "WS2 AC9 with a grant for the carrier every row runs and the exit is 0" 0 \
+    "self-tests GREEN" \
+    "$WS2_ROW && mkdir -p .git/suite-grants && printf '%s\tws2fixture\tsuite-optin.sh\n' \"\$EPOCHSECONDS\" > .git/suite-grants/ws2fixture.tsv" \
+    "($WS2_RUN; rc=\$?; [ -e optin.marker ] || exit 9; exit \$rc)"
 
 # ---------------------------------------------------------------- the state field is READ
 # The run loop used to ignore `$state` entirely, and the emitter used to accept any budget. Together
@@ -963,6 +1097,13 @@ arm "each pooled suite gets its own TMPDIR, so a mktemp inside it cannot collide
     "FAIL scratch-under-tmpdir" \
     "sed -i 's|free one\t60\tbash ${PFX}suite-ok.sh|free one\t60\tbash ${PFX}suite-tmpdir.sh|' $B" \
     "$R --sweep"
+
+# TOOL-dQuietDisk-37 S11: `--serial` runs its rows under the runner's own root too, so the EXIT trap
+# removes their scratch. Red when the export line is dropped, and the row reads the ambient TMPDIR.
+arm "each serial suite's TMPDIR, TEMP and TMP name the runner's owned gate-work root" 1 \
+    "FAIL tmp-in-runner-root" \
+    "sed -i 's|free one\t60\tbash ${PFX}suite-ok.sh|free one\t60\tbash ${PFX}suite-tmproot.sh|' $B" \
+    "$R --serial"
 
 arm "a suite that writes into a TRACKED file reds the sweep as UNSOUND after the pool drains" 1 \
     "THE SWEEP IS UNSOUND" \
@@ -1568,6 +1709,16 @@ arm "GOV_NODE spelling two adjacent registered tags with a space between is REFU
     "GOV_NODE is 't u', which is no tag the charter's" \
     "printf '| \`u\` | someone-else | fixture |\n' >> AGENTS.md" \
     "( GOV_NODE='t u' $R --pooled --calibrate; rc=\$?; git diff --quiet -- $E || exit 99; exit \$rc )"
+
+# THE USER IS MATCHED BY EQUALITY, never as a substring (TOOL-dPlacedRequest-99 S2, the resolver arm
+# TOOL-dPlacedRequest-43 S20 owed): a row whose user token is the user's first character, tag `s`, is
+# written ABOVE the exact row `t`, and the pooled run still keys its evidence on `t`. Staged against
+# the pre-S20 substring `case`, the run resolves `s` and refuses with no reading on node s.
+_s2_u=${USERNAME:-$USER}
+arm "TOOL-dPlacedRequest-99 S2 a registry row whose user token is a strict substring of the user, tag s, above the exact row t, leaves the pooled evidence keyed on t" 0 \
+    "under pooled@2x1 on node t" \
+    "printf '# fixture charter\n\n| Tag | Machine/user | Primary tree |\n|-----|---|---|\n| \`s\` | \`%s\` | fixture |\n| \`t\` | \`%s\` | fixture |\n' '${_s2_u:0:1}' '$_s2_u' > AGENTS.md" \
+    "$R --pooled"
 
 arm "--pooled over an evidence file that will not parse REFUSES naming the file, rather than defaulting past the row" 2 \
     "will not parse" \
