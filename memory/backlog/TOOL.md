@@ -141,7 +141,7 @@ Cite ids, never line numbers.
 | [TOOL-aHoistedPass-40](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | THE KIT GATE'S IMPORT ALLOW-LIST IS A FOURTH HAND-TYPED SPELLING OF ITS… |
 | [TOOL-aHoistedPass-41](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | THE ONE NAMEABLE VERB DEBT THIS BUILD ADDED IS DEFERRED, NOT TAKEN. Of… |
 | [TOOL-aHoistedPass-42](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | TWO FILES THIS BUILD LANDED HAVE NO RUNNER ANYWHERE, which is… |
-| [TOOL-aHonedLegs-1](../builds/aHonedLegs/BACKLOG.md) | SPECCED | HIGH | TOOL-aHonedLegs-3 | 2026-12-02 | Profile the two costliest merge-bar legs, the govkit acceptance matrix… |
+| [TOOL-aHonedLegs-1](../builds/aHonedLegs/BACKLOG.md) | INPROGRESS | HIGH | TOOL-aHonedLegs-3 | 2026-12-02 | Profile the two costliest merge-bar legs, the govkit acceptance matrix… |
 | [TOOL-aHonedRuleset-7](../builds/aHonedRuleset/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | tools/memory-tree/HYGIENE.template.md STATES ITS WHOLE CAP TABLE TWICE,… |
 | [TOOL-aHonedRuleset-9](../builds/aHonedRuleset/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | tools/govkit/check_runbook_parity.py IS ON NO BAR — **AND THIS IS THE… |
 | [TOOL-aHonedRuleset-11](../builds/aHonedRuleset/BACKLOG.md) | OPEN | — | — | 2026-09-06 | tools/check-playbook-parity.sh HAS NO WAY TO EXERCISE A CANDIDATE ROW… |
