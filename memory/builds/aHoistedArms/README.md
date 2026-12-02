@@ -1,7 +1,7 @@
 ---
 slug: aHoistedArms
 opened: 2026-11-17
-ids: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
+ids: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4
 ---
 
 # aHoistedArms — the driver suite's derived-population arms as a fast static bar leg
@@ -22,7 +22,7 @@ Three arms of `tools/unattended/unattended.test.sh` compare text only: every dri
 
 ## Build-level rules
 
-- **Classification (M2)**: three units, MISSING at open. Unit 1, Tier-2: the static checker, its pass leg and the suite's three copies retired in its favour. Unit 2, Tier-1: `KEEPALIVE_INTERVAL` defaulted in the driver's init block. Unit 3, Tier-1: hostile-value cases for `--record-round` and `--wake`, on the owner's answer at kickoff. Units 2 and 3 build first and concurrently, being disjoint; unit 1 builds after unit 3, both writing the suite.
+- **Classification (M2)**: three units, MISSING at open. Unit 1, Tier-2: the static checker, its pass leg and the suite's three copies retired in its favour. Unit 2, Tier-1: `KEEPALIVE_INTERVAL` defaulted in the driver's init block. Unit 3, Tier-1: hostile-value cases for `--record-round` and `--wake`, on the owner's answer at kickoff. Units 2 and 3 build first and concurrently, being disjoint; unit 1 builds after unit 3, both writing the suite. Unit 4, MISSING, Tier-1: the closing review round 1's three MEDIUM and one LOW, promoted as one batch (M4).
 - No landing without the owner's explicit ask.
 - No spec audit: not declared.
 
@@ -37,11 +37,12 @@ None.
 | 1 | `TOOL-aHoistedArms-1` | a static checker over the driver and its suite, run as a pass leg of the bar |
 | 2 | `TOOL-aHoistedArms-2` | `KEEPALIVE_INTERVAL` defaulted in the driver's init block |
 | 3 | `TOOL-aHoistedArms-3` | hostile-value matrix cases for `--record-round` and `--wake` |
+| 4 | `TOOL-aHoistedArms-4` | the closing review's four minors: two refusal arms, the last parity row, the matrix floors, one padding |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-11-17 · streams tooling
-ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
+**Build status:** SPECCED · 4 unit(s) · node a · opened 2026-11-17 · streams tooling
+ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -49,15 +50,16 @@ ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
 | [TOOL-aHoistedArms-2 — `KEEPALIVE_INTERVAL` defaulted in the driver's init block](spec/2026-11-17-spec-TOOL-aHoistedArms-2.md) | 1 | 1 | CLOSED | rev-1 | 2026-11-17 |
 | [TOOL-aHoistedArms-3 — the hostile-value matrix drives `--record-round` and `--wake`](spec/2026-11-17-spec-TOOL-aHoistedArms-3.md) | 1 | 1 | CLOSED | rev-1 | 2026-11-17 |
 | [TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg](spec/2026-11-17-spec-TOOL-aHoistedArms-1.md) | 2 | 2 | CLOSED | rev-7 | 2026-11-17 |
+| [TOOL-aHoistedArms-4 — the closing review's four minors: two refusal arms, the last parity row, the matrix floors, one padding](spec/2026-11-17-spec-TOOL-aHoistedArms-4.md) | 3 | 1 | SPECCED | rev-1 | 2026-11-17 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 3 record folder(s).
+Records: 21 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3.
+Ids no `spec-audit` record has ever named: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4.
 
-Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -66,6 +68,7 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 |---|---|---|
 | 1 | `TOOL-aHoistedArms-2`, `TOOL-aHoistedArms-3` | yes |
 | 2 | `TOOL-aHoistedArms-1` | no |
+| 3 | `TOOL-aHoistedArms-4` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -80,7 +83,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md`, `2026-11-17-prompt-TOOL-aHoistedArms-1-revision-6.md` and 11 more under prompts/ |
+| briefs | `2026-11-17-prompt-TOOL-aHoistedArms-4-review-brief.md`, `2026-11-17-prompt-TOOL-aHoistedArms-4-1-spec-writer.md` and 13 more under prompts/ |
+| reviews | `2026-11-17-review-TOOL-aHoistedArms-1-implementation-diff-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-11-17-build-TOOL-aHoistedArms-1-red-fix-3.md`, `2026-11-17-build-TOOL-aHoistedArms-1-red-fix-2.md` and 1 more under build/ |
 | logs | `2026-11-17-build-TOOL-aHoistedArms-1-2-close-observations.md`, `2026-11-17-build-TOOL-aHoistedArms-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aHoistedArms/card` |

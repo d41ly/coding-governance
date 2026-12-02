@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-brief.md) | research | TOOL-aHoistedArms-1 TOOL-aHoistedArms-3 |
+| [2026-11-17-review-TOOL-aHoistedArms-1-implementation-diff-round1.md](../reviews/2026-11-17-review-TOOL-aHoistedArms-1-implementation-diff-round1.md) | diff-review | TOOL-aHoistedArms-1 TOOL-aHoistedArms-3 |
 
 <!-- /gen:spec-records -->
 

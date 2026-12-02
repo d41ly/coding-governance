@@ -24,6 +24,7 @@
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-5.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-5.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision-6.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision-6.md) | research | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-revision.md) | research | — |
+| [2026-11-17-review-TOOL-aHoistedArms-1-implementation-diff-round1.md](../reviews/2026-11-17-review-TOOL-aHoistedArms-1-implementation-diff-round1.md) | diff-review | TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 |
 
 <!-- /gen:spec-records -->
 
