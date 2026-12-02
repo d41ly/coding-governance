@@ -78,7 +78,7 @@ ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLowered
 | [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 11 bound to this build, across 3 record folder(s).
+Records: 13 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -111,8 +111,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aLoweredFloor-4-revision.md`, `2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md` and 1 more under prompts/ |
-| red-fix | `2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-2.md`, `2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-1.md` |
+| red-fix | `2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-2.md`, `2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-1.md` and 1 more under build/ |
 | research | `2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md`, `2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md` |
-| logs | `2026-12-02-build-TOOL-aLoweredFloor-6-1-acceptance-ledger.md`, `2026-12-02-build-TOOL-aLoweredFloor-5-2-acceptance-ledger.md` and 2 more under build/ |
+| logs | `2026-12-02-build-TOOL-aLoweredFloor-6-1-acceptance-ledger.md`, `2026-12-02-build-TOOL-aLoweredFloor-5-2-acceptance-ledger.md` and 3 more under build/ |
 | card ref | `refs/gov/builds/aLoweredFloor/card` |
 <!-- /gen:build-routes -->

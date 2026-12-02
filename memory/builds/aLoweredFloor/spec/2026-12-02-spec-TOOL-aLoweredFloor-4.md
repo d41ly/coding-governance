@@ -8,6 +8,8 @@
 |---|---|---|
 | [2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md](../build/2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md) | research | — |
 | [2026-12-02-build-TOOL-aLoweredFloor-4-2-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aLoweredFloor-4-2-acceptance-ledger.md) | journal | — |
+| [2026-12-02-build-TOOL-aLoweredFloor-4-3-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aLoweredFloor-4-3-acceptance-ledger.md) | journal | — |
+| [2026-12-02-build-TOOL-aLoweredFloor-4-red-fix-3.md](../build/2026-12-02-build-TOOL-aLoweredFloor-4-red-fix-3.md) | red-fix | — |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md) | research | TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-4-revision.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-4-revision.md) | research | — |
 
