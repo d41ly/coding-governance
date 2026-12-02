@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-14 — the stale-build plant re-points one outcome of the research item and keeps the rest of its routes
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-1 · base 41554698 · streams tooling · order 10
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 10
 
 <!-- gen:spec-records -->
 
