@@ -144,3 +144,40 @@ of the same cause beside older ones.
 `brief-recorded` was red on its serial retry in the whole run and green in the push run, where it
 graded a narrower range. That is a different population, not a flake, and it is not proven either
 way here.
+
+## After the push run: fixes and two diagnoses
+
+Taken after the table above was written, on the same quiet node. Each fixed leg was run alone
+with its manifest command and read green; no bar has re-run them together yet.
+
+| Leg | State now | Evidence |
+|---|---|---|
+| `encoding posture (JavaScript text IO names its encoding)` | fixed, green alone | red-fix record 1 beside this file |
+| `encoding posture (an entry point writes stdout as UTF-8)` | fixed, green alone | red-fix record 2 |
+| `gate-leg conformance` | fixed, green alone | red-fix record 3 |
+| `loop stage coverage` | fixed, green alone: the `UserPromptSubmit` hook had no `[[hook]]` row in `tools/loop/loop.toml` | red-fix record 4 |
+| `positional (the citation check alone)` and `tags (the resolver's checks)` | fixed, green alone | `positional.py pin` over three aWarnedSuite records and this build's own |
+| `record causes (causes and orphans over the legacy population)` | fixed, green alone | `record_causes.py --backfill` over nine aWarnedSuite records |
+| `spec tokens (a spec's own names resolve)` | its packet arm fixed; the leg itself not re-run | `chain-packet.py --check dTotalRecall` reads byte compare green |
+| `build README slot contract` | fixed, green alone | two `bound` rows in `memory/project/readme-contract.txt` |
+| `memory hygiene`, `memory hygiene (the pass checks)`, `edges (…)` | this build's own records; the pass checks and edges green alone, the whole hygiene leg not re-run | `check-memory-hygiene.sh --only 9,21,23` exit 0; `edge_grammar.py --check` green |
+
+**`leak shapes` passes alone and fails beside other legs.** Run alone with
+`python tools/process-monitor/leak_shapes.py --check` it exited 0 and printed 14 breaks of 14 cases
+and 0 red (DERIVED from that run's last line). In the push run it printed 3 red, each
+`the broken copy spares` a list of process ids, in the cases `sibling-session`, `owner-alive` and
+`reused-owner-pid` (its leg log). One solo run is one reading: it shows the leg can pass on this
+tree, and it does not show which neighbour in the pool it collides with.
+
+**`spawn budget` reads 0 forks because the entry point it measures refuses.** Its red row is
+`check-unattended`, measured 0 against a ceiling of 809 (DERIVED from its leg log). The command of
+that row in `memory/project/fork-ceilings.txt` runs `tools/unattended/check-unattended.sh`, and
+that script calls `check_suite_grant` at tools/unattended/check-unattended.sh@ad70958a:114, which exits 77
+under an agent with no grant. No run with a grant has been seen, so the leg going green with one
+is expected and not observed.
+
+Still red and not fixed here: `govkit acceptance matrix` and `spawn budget` (the absent opt-in),
+`leak shapes` (above), and seven legs that close only by an owner decision: `routed commits name a
+specced unit`, `portability (shell lines only shrink)`, `shell hygiene (a quoting hazard)`,
+`slow suites carry the opt-in block`, `roles catalogue`, `writing practice (records and units)`
+and `instruction envelopes`.
