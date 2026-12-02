@@ -39,6 +39,12 @@
 #   item-skipped  read-only-probes, item skipped: echo x > f and git commit -m x to scratch-guard.js, and
 #                an Agent payload to the spawn guard (KICK-dKeptSession-43)
 #   item-malformed read-only-probes, item ???: echo x > f
+# and the four of KICK-aKeptRoute-2, each planting its own stored card beside its card file, all under
+# read-only-probes, for the list a refused commit ends with:
+#   commit-item       a real READY line, the scratch tree, a route; item none: git commit -m x, echo x > f
+#   commit-tree       a real READY line, another tree, a route; item none: git commit -m x
+#   commit-unoriented the sentinel, another tree, no route; no ## pointers: git commit -m x
+#   commit-unreadable the sentinel, the scratch tree, no route; a directory at the card file's path: git commit -m x
 # Exit 0 once every call of the case ran; 2 on a usage error or a scratch repository that could not
 # be built. It judges nothing: the hooks kit's suite and the spawn guard's read its lines. WHAT IT DOES NOT DO: run any
 # payload's command, or read the real policy or kickoff kits.
@@ -49,7 +55,7 @@ SPAWN=""
 [ "${3:-}" = --spawn-guard ] && SPAWN=${4:-}
 case $PLANT in spawn-none|spawn-item) [ -n "$SPAWN" ] || { echo "actions-free.fixture: $PLANT needs --spawn-guard <file>"; exit 2; } ;; esac
 case $PLANT in
-  probes-none|probes-item|reads-none|anything-none|spawn-none|spawn-item|no-pointers|no-route|other-owner|throw|no-helper|refusal|item-skipped|item-malformed) ;;
+  probes-none|probes-item|reads-none|anything-none|spawn-none|spawn-item|no-pointers|no-route|other-owner|throw|no-helper|refusal|item-skipped|item-malformed|commit-item|commit-tree|commit-unoriented|commit-unreadable) ;;
   *) echo "actions-free.fixture: no case $PLANT"; exit 2 ;;
 esac
 HERE=.; [[ $0 == */* ]] && HERE=${0%/*}
@@ -113,6 +119,12 @@ write_fixture_card() {
     [ "${3:-}" = noroute ] || printf '## route\n- build: tFix\n- unit: TOOL-tFix-1 · spec %s\n' "$SPEC"
     [ "$2" = - ] || printf '## pointers\nitem — %s · at %s\n' "$2" "$AT"
     printf 'READY — tFix\n[/.claude/orientation-card.md]\n'; } > "$R/.claude/orientation-card.md"
+}
+# write_fixture_stored <READY value> <tree> [noroute]: the stored session card the kickoff checker's stub names
+write_fixture_stored() {
+  { printf 'tree — %s\n' "$2"
+    [ "${3:-}" = noroute ] || printf '## route\n- build: tFix\n- unit: TOOL-tFix-1 · spec %s\n' "$SPEC"
+    printf 'READY — %s\n' "$1"; } > "$R/.git/orientation/$SID.md"
 }
 # write_fixture_value <value>: what the policy reader answers for actions.free
 write_fixture_value() { [ -d "$POLICY_DIR" ] && printf '%s\n' "$1" > "$POLICY_DIR/value.txt"; return 0; }
@@ -198,5 +210,18 @@ case $PLANT in
   item-malformed)
     write_fixture_card "$SID" '???'; write_fixture_value read-only-probes
     run_fixture_call read-only-probes 'echo x > f' scratch-guard.js Bash 'echo x > f' ;;
+  commit-item)
+    write_fixture_stored tFix "$TOP"; write_fixture_card "$SID" none; write_fixture_value read-only-probes
+    run_fixture_call read-only-probes 'git commit -m x' scratch-guard.js Bash 'git commit -m x'
+    run_fixture_call read-only-probes 'echo x > f' scratch-guard.js Bash 'echo x > f' ;;
+  commit-tree)
+    write_fixture_stored tFix "$TOP-other"; write_fixture_card "$SID" none; write_fixture_value read-only-probes
+    run_fixture_call read-only-probes 'git commit -m x' scratch-guard.js Bash 'git commit -m x' ;;
+  commit-unoriented)
+    write_fixture_stored 'none yet' "$TOP-other" noroute; write_fixture_card "$SID" - noroute; write_fixture_value read-only-probes
+    run_fixture_call read-only-probes 'git commit -m x' scratch-guard.js Bash 'git commit -m x' ;;
+  commit-unreadable)
+    write_fixture_stored 'none yet' "$TOP" noroute; mkdir -p "$R/.claude/orientation-card.md"; write_fixture_value read-only-probes
+    run_fixture_call read-only-probes 'git commit -m x' scratch-guard.js Bash 'git commit -m x' ;;
 esac
 exit 0

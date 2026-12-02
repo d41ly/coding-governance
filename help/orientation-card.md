@@ -188,15 +188,17 @@ tool call to the `actions.free` policy key: <!-- usage: policy:actions.free c578
 
 Once the line names an item, every call is admitted under all three values. A refusal names the
 value, the call and the build, and gives the remedy: run the act inside the item that owns it, or
-file it as an intake. A card file with no `## pointers` section holds no call to the key.
+file it as an intake. A refused commit also lists every card precondition it does not meet (a real
+READY line, the card's tree, a route naming a buildable unit, an item held), each with the command
+that meets it. A card file with no `## pointers` section holds no call to the key.
 
 ## Finding the card on another session or machine
 
 `manifest-check.sh --card --lookup --build <slug> --session <sid>` reads the build's card from the
 first selected store that answers: the ref (the unattended driver's `--card-ref lookup`, one bounded
 fetch into this node's cache ref that writes no `FETCH_HEAD`), then the cache, then the newest
-snapshot. It writes the card into that session's own card, with the session's header and freshly
-rendered cells, and prints one line:
+snapshot. It re-keys that session's own card, with the session's header and freshly rendered cells,
+and prints one line:
 
 ```text
 card — dExample · re-derived · ref 3f9c2a71 · cache rewritten · re-keyed into <sid>.md
@@ -205,6 +207,44 @@ card — dExample · re-derived · ref 3f9c2a71 · cache rewritten · re-keyed i
 `fresh` means the cache matched the ref. `re-derived` means the cache was rewritten from the ref.
 `evidence` means the remote did not answer, so an older store was read. With nothing published, it
 prints `card — none published for <slug>`.
+
+Whose task, route and `READY` line the session's card then holds depends on what it held before:
+
+- A session with no card, or one whose card still reads `READY — none yet`, adopts the build's: its
+  task, its route, its `## pointers` section and its `READY` line.
+- A session whose card already holds a kickoff's `READY` line keeps its own task, route and `READY`
+  line, and takes only the build card's `## pointers` section. The line then ends
+  `· published tail not adopted: this session's card holds a real READY line`.
+
+So a route you appended after the build's card was published is still there after a lookup, and
+after the lookup a replay runs.
+
+## What a rewrite of your card keeps
+
+Your kickoff's `## task`, `## route`, any other section it appended and its `READY` line are the
+part of the card nothing can derive. Only `manifest-check.sh --card --append` changes them. Every
+other writer re-renders what is derived and keeps that part byte for byte: the replay and its
+re-key, the lookup, the item boundary, `--card --pointers --session`, and `--card --write`. A
+follow and a publish write the build's card and never yours.
+
+`--card --write` over a card that holds one `READY` line writes fresh cells under a new header and
+keeps the rest. It resets a card to `READY — none yet` only when the card holds no `READY` line or
+more than one, which is the repair an append names when it refuses such a card.
+
+Two writers of one card never interleave. Each takes the card's lock, a directory
+`<session id>.lock` beside the card, reads the card, writes the new one to a temporary file and
+renames it into place, then re-renders the tree's card file before it lets go. A reader never sees
+half a card. A writer waits up to `CARD_LOCK_WAIT` seconds, 25 (PINNED: that constant's default),
+for the lock. If it is still held, an append exits 2 with `nothing was appended` and the card
+unchanged, and any other writer prints one line naming `the card lock stayed held` and leaves the
+card as it was; run the command again. A lock left by a process that has ended is broken at once,
+and one held past `CARD_LOCK_HOLD` seconds, 20 (PINNED: that constant's default), is broken by the
+next writer; each break appends a `card-lock-broken` line to the health log, which the card's
+`health —` cell counts.
+
+If you update from an engine older than this, two things change: a lookup over a card that holds a
+kickoff's `READY` line no longer replaces its task and route with the build's, and `--card --write`
+no longer resets such a card.
 
 ## When a session resumes
 

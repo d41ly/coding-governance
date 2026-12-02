@@ -317,6 +317,14 @@ CARD_BUDGET_BOUND=${CARD_BUDGET_BOUND:-10}
 # transcript took, PINNED 2026-11-21 by that unit. The env override exists for the self-test's slow-stub
 # plant, as CARD_MAP_BOUND's does, and is not an adopter knob.
 CARD_CONTEXT_BOUND=${CARD_CONTEXT_BOUND:-5}
+# The stored card's lock, `write_session_card`'s, in seconds (KICK-aKeptRoute-1 S2), both PINNED 2026-12-02
+# and not measured. The hold is the deadline a live holder is broken past: it covers the one bounded spawn
+# inside the lock, the pockets verb under CARD_POCKETS_BOUND plus its 2 s kill grace, and the card file's
+# two git probes. The wait is how long a writer waits for the lock before it refuses, longer than the hold,
+# so a waiter outlasts a live holder's deadline and then breaks it. The env overrides exist for the
+# card-store fixture's lock cases, as CARD_CLI_BOUND's does; neither is an adopter knob.
+CARD_LOCK_HOLD=${CARD_LOCK_HOLD:-20}
+CARD_LOCK_WAIT=${CARD_LOCK_WAIT:-25}
 # The lines a stored `## pointers` section holds, the one list `check_card_pointers` reads: each later
 # session unit appends its own word (KICK-dKeptSession-26 `budget`, KICK-dKeptSession-5 `mail`).
 POINTER_LINES="records forks item budget mail"
@@ -378,6 +386,502 @@ add_health_event() {
   return 0
 }
 # <<< health_log_sh
+# >>> gov_feed_sh — canonical copy: gov-feed.sh in gov's lib dir (byte-identical; gated)
+# THE NODE LOCKS (TOOL-dPlacedRequest-24): a node-local file two sessions of this node write, the
+# feed's log and the offline queue's, is read and written only under a lock directory beside it in
+# the common dir, taken through `write_dir_lock_wait` with the stem `node`, so a stale break appends
+# `node-lock-broken` or `node-guard-cleared`. NODE_LOCK_BOUND is the seconds a node lock may hold,
+# a pinned literal over every section it covers (TOOL-dPlacedRequest-49 S33): the feed append,
+# `write_feed_lines`, for `add_feed_event` and for `add_record_events`, whose walk runs under the lock
+# (TOOL-dTotalRecall-24); the queue's append, `add_gov_queue`, and its flush's two file passes,
+# `write_gov_queue`, which pushes with no lock held; the offline write's hold through
+# `write_gov_queue_hold`, from its read of the queue through its append, which builds the commit but
+# never pushes; and `write_request_record`'s compare, copy and `.typed` append. The offline write's
+# hold, measured once on node d on 2026-11-20 over the lease fixture: 1.412 s, PINNED. The longest is
+# a node's first record walk, over gov's whole history to 55f322f29 (69,097 events), measured once on
+# 2026-11-23 by TOOL-dTotalRecall-24's pass: 4.01 s, PINNED, under this bound.
+NODE_LOCK_BOUND=10
+# THE DIRECTORY LOCK (TOOL-aGraftedHelix-37), a factory (TOOL-aPiecewiseGrade-6), moved into this
+# block (TOOL-dPlacedRequest-24) so every carrier holds the one definition. `write_dir_lock` takes the
+# lock with `mkdir`, sets `_fl_mine=1` in the caller's shell, then writes the caller's token into
+# `owner` and only then its deadline into `until` (TOOL-dPlacedRequest-49 S5), so a taken lock always
+# carries the token `remove_dir_lock` matches, even where an abort stops the take. A lock it cannot
+# make is broken only when `check_dir_lock_stale` reads it stale - a deadline already passed,
+# or none and a directory older than two minutes - and only by the writer that takes the guard
+# `<lock>.break` with `mkdir`. Holding the guard it re-reads the rule, breaks a lock still stale,
+# makes it again and writes both files before it releases the guard; a re-read finding the lock live,
+# or a re-make losing to a plain `mkdir`, releases the guard and reports busy. So no breaker removes
+# a lock another breaker made. A guard older than one minute was left by a crash: the writer finding
+# it removes it and reports busy, never taking it in the same call, and the next call breaks the
+# lock. Each self-heal appends a health event, named from the caller's stem, once the guard is
+# released. `write_dir_lock_wait` is the one retrying take: it calls `write_dir_lock` every 50 ms
+# until it takes or its ceiling in seconds passes, read on the whole-second clock. `remove_dir_lock`
+# clears the lock only while its `owner` reads the caller's token, the turnstile's nonce pattern, so
+# a release never removes the fresh lock of a writer that broke it. `until` stays a bare epoch.
+# WHAT THIS DOES NOT CHECK: removing an abandoned guard is itself unguarded, so two writers removing
+# one at once while a third takes a fresh guard between them can admit two breakers; that needs a
+# writer to die or stall for a minute inside the break, then four writers in one git dir in one
+# window. An owner that outlives its recorded deadline (no runnable `timeout -k`) is breakable while
+# it pushes, and its own release can land between a breaker's re-read and its removal. Both the
+# deadline and the age are wall-clock reads, so a clock stepped forward breaks a live lock.
+# A writer in another git dir takes another lock. Each event goes through the `health_log_sh` block
+# every carrier holds beside this one (TOOL-dPlacedRequest-36), to `resolve_health_log` of `ROOT`
+# where the driver sets it, so its spec-tokens lock in the sidecar dir logs to the repository's log,
+# else of the lock's parent, which for a node lock is the common dir: no unset name under `set -u`.
+# THE OWNER'S PROCESSES, read as data in the lock (TOOL-aPiecewiseGrade-6 S9). A holder may write one
+# `pid.<role>` file per process with `write_dir_lock_pid`: the pid, its procfs start token or `-`, the
+# writer's runtime as `$HOSTNAME:$OSTYPE`, and an optional end file, last because a path may carry a
+# space. `check_dir_lock_stale` also reads a lock stale when it holds at least one such file and every
+# one names a process gone: a digit pid, this runtime, `check_proc_gone` answering gone, and an end
+# file that exists or whose directory is gone, or none recorded. An empty file, the pending `-`, a
+# foreign runtime or a missing stamp reads live. A lock with no pid file keeps the deadline and age
+# rule alone. The procfs read is `${PROCFS_ROOT:-/proc}`: the driver sets PROCFS_ROOT from its fixture
+# seam, and a carrier with no driver reads `/proc`.
+# WHAT THIS DOES NOT CHECK: two process tables printing one `$HOSTNAME:$OSTYPE`, such as two MSYS
+# installs on one host, read each other's pids gone and can break a live lock; and a reused pid with
+# no token reads live, so its lock waits for the deadline.
+PT_TOKEN=""
+read_proc_token() { # pid -> sets PT_TOKEN to its procfs start token, or `-` when procfs cannot say
+  local _l="" _r
+  local -a _f
+  PT_TOKEN=-
+  case "${1:-}" in ""|*[!0-9]*) return 0 ;; esac
+  { IFS= read -r _l < "${PROCFS_ROOT:-/proc}/$1/stat" || [ -n "$_l" ]; } 2>/dev/null || return 0
+  # EVERY FIELD AFTER THE LAST `)` IS NUMERIC OR ONE LETTER. The command name inside the parentheses
+  # may carry spaces and parentheses of its own, so the split starts after it: field 3 is `_f[0]`.
+  _r=${_l##*) }
+  read -r -a _f <<<"$_r"
+  [ "${#_f[@]}" -ge 20 ] || return 0
+  case "${_f[19]}" in ""|*[!0-9]*) return 0 ;; esac
+  PT_TOKEN=${_f[19]}
+  return 0
+}
+# Is the RECORDED process still there? Dead, or its pid now carrying another start token, is gone.
+check_proc_gone() { # pid · recorded token -> 0 when that process no longer exists
+  kill -0 "$1" 2>/dev/null || return 0
+  [ "${2:--}" != - ] || return 1
+  read_proc_token "$1"
+  [ "$PT_TOKEN" != - ] && [ "$PT_TOKEN" != "$2" ] && return 0
+  return 1
+}
+check_dir_lock_stale() { # lock dir -> 0 when its deadline passed, or it has none and is older than two minutes, or every process it records is gone
+  local lu="" f p t w e n=0; { read -r lu <"$1/until"; } 2>/dev/null || :
+  case "$lu" in *[!0-9]*) lu="" ;; esac
+  for f in "$1"/pid.*; do
+    [ -f "$f" ] || continue
+    p=""; t=""; w=""; e=""; { read -r p t w e <"$f"; } 2>/dev/null || :
+    case "$p" in ""|*[!0-9]*) n=-1; break ;; esac
+    [ "$w" = "${HOSTNAME:-}:${OSTYPE:-}" ] && check_proc_gone "$p" "$t" \
+      && { [ -z "$e" ] || [ -e "$e" ] || [ ! -d "${e%/*}" ]; } || { n=-1; break; }
+    n=$((n + 1))
+  done
+  [ "$n" -le 0 ] || return 0
+  if [ -n "$lu" ]; then [ "$lu" -lt "$EPOCHSECONDS" ]; return; fi
+  [ -n "$(find "$1" -maxdepth 0 -mmin +2 2>/dev/null)" ]
+}
+write_dir_lock_pid() { # lock dir · role · pid, or - for pending · end file, optional -> <lock>/pid.<role> written; always 0
+  read_proc_token "$3"
+  printf '%s %s %s %s\n' "$3" "$PT_TOKEN" "${HOSTNAME:-}:${OSTYPE:-}" "${4:-}" >"$1/pid.$2" 2>/dev/null || :
+  return 0
+}
+write_dir_lock() { # lock dir · owner token · seconds it may hold · health-event stem -> 0 taken, 1 busy
+  local lk="$1" g="$1.break" broke=""
+  if ! mkdir "$lk" 2>/dev/null; then
+    check_dir_lock_stale "$lk" || return 1
+    if ! mkdir "$g" 2>/dev/null; then
+      if [ -n "$(find "$g" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
+        rm -rf "$g"
+        add_health_event "$(resolve_health_log "${ROOT:-${1%/*}}")" unattended "$4-guard-cleared" "$g"
+      fi
+      return 1
+    fi
+    if ! check_dir_lock_stale "$lk"; then rmdir "$g" 2>/dev/null; return 1; fi
+    rm -rf "$lk"
+    mkdir "$lk" 2>/dev/null || { rmdir "$g" 2>/dev/null; return 1; }
+    broke=1
+  fi
+  _fl_mine=1
+  printf '%s\n' "$2" >"$lk/owner" 2>/dev/null || :
+  printf '%s\n' "$(( $EPOCHSECONDS + $3 ))" >"$lk/until" 2>/dev/null || :
+  if [ -n "$broke" ]; then
+    rmdir "$g" 2>/dev/null
+    add_health_event "$(resolve_health_log "${ROOT:-${1%/*}}")" unattended "$4-lock-broken" "$lk"
+  fi
+  return 0
+}
+write_dir_lock_wait() { # lock dir · owner token · seconds it may hold · health-event stem · seconds to wait -> 0 taken, 1 busy
+  local end=$(( EPOCHSECONDS + ${5:-0} ))
+  until write_dir_lock "$1" "$2" "$3" "$4"; do
+    [ "$EPOCHSECONDS" -lt "$end" ] || return 1
+    sleep 0.05
+  done
+  return 0
+}
+remove_dir_lock() { # lock dir · owner token -> removes it only while its owner file reads that token
+  local o=""; { read -r o <"$1/owner"; } 2>/dev/null || :
+  [ -n "$2" ] && [ "$o" = "$2" ] && rm -rf "$1"
+  return 0
+}
+# I4, THE CHANGE FEED (TOOL-dPlacedRequest-13): `<git-common-dir>/gov-feed.log`, node-local and never
+# pushed, one LF-terminated line per governance ref write this node made or saw, six TAB fields:
+# seq (a positive integer rising across refs), ref (the remote ref name), kind (the segment after
+# `refs/gov/`), blob (the commit's tree, `-` on a deletion), commit (40 hex, 40 zeros on a deletion)
+# and seen-utc (`2026-10-25T14:03:07Z`, this node's clock at the append). The key is ref, blob and
+# commit. `write_gov_ref`'s success exit calls `write_feed_success`, which calls `add_feed_event`, so every
+# writer joins by construction.
+# APPENDING ONCE: under the feed's node lock (above, a 5 s wait) an event whose blob and commit
+# equal the newest line of its ref appends nothing (TOOL-dPlacedRequest-27), so a retry appends nothing and a repeat with another
+# event of the ref between, a second clear of `bar-red` say, appends again; `seq` is one more
+# than the larger of the counter `gov-feed.seq` and the last all-digit first field of the log, so a
+# lagging counter never repeats a `seq`; a last byte that is not LF is closed with one first, so a
+# torn line stays for `check_feed` to name. A failure prints ONE `feed: NOTE -` line on stderr and
+# returns 0, as the health log's appender does: the governance write already landed.
+# THE CONTAINED APPEND (TOOL-dPlacedRequest-39): the clock test, the common dir and the git reads run
+# in the caller's shell; the lock, the key check, the counter and the append run in a subshell, which
+# `write_feed_lines` holds for both appenders since TOOL-dTotalRecall-24, whose
+# `EXIT` trap is armed BEFORE the take (TOOL-dPlacedRequest-49 S6) and acts only once `write_dir_lock`
+# has set `_fl_mine`, which the subshell empties first: it then releases the lock directory where its
+# `owner` reads this call's token, and clears one with no `owner` only while no `gov-feed.lock.break`
+# guard exists (TOOL-dPlacedRequest-52 S20); every other lock it leaves. A breaker in `write_dir_lock`
+# holds that guard from before its `rm -rf` until after it writes `owner`, so a breaker's window is
+# never cleared. So an abort anywhere after the `mkdir`, an unbound
+# name under a carrier's `set -u`, a function no carrier defines or a failed write, ends the subshell
+# alone: the append prints `feed: NOTE - <ref>: the append exited <rc>` and returns 0, and no lock is
+# left for the next writer to wait out; a busy take, exit 3, finds the flag empty and leaves the
+# holder's lock. The subshell sets no global a caller reads. WHAT THIS DOES NOT CHECK: the one window
+# left is a third writer's own `mkdir`-to-`owner` window, after a peer broke this writer's lock and
+# released it, which a holder that outlives NODE_LOCK_BOUND and a full peer cycle can find at its exit
+# and clear; an abort after the line is written reads as a NOTE all the same.
+# THE BASH FLOOR (TOOL-dPlacedRequest-37): a node lock's deadline reads `EPOCHSECONDS`, bash 5's,
+# and this is the one take a carrier with no driver reaches, so where it is unset the append prints
+# one `feed: NOTE -` line naming it and returns 0, before it touches the lock, the log or git.
+# THE CACHE `refs/gov/remote/<tail>` mirrors `refs/gov/<tail>` on the remote: what this node fetched
+# and, through `write_gov_ref`, what it wrote. `add_feed_sightings` appends, oldest first, the unseen
+# first-parent chain of every cached ref whose tip is not the commit of the feed's newest line for
+# that ref, stopping at that commit or at the first commit not authored `gov-claim`, appended as a
+# lone event, so a ref another node set back to a commit an older line holds is sighted again.
+# `derive_feed_events` is the same walk with no feed to stop at; `check_feed` holds a feed to it per
+# ref git still holds (`missing`, `duplicate` for two consecutive events of one ref with one blob and
+# commit, `extra` on a ref whose tip is a `gov-claim` commit, `order`, `torn`), and `write_feed`
+# writes it as a fresh feed where none is present.
+# GOVFEED_DIR names the common dir; unset, the first call resolves it once for the process.
+# WHAT THIS DOES NOT CHECK: two breakers the guard's own blind spots (above) admit can both append, which
+# gives two events one `seq` and loses none; `seq` and `seen-utc` are node-local and never compared; a
+# ref's events from before a deletion of it are outside every chain git holds and are not compared;
+# a retry made after another event of its ref landed appends again, an event that did happen.
+# RECORD EVENTS, I17 (TOOL-dTotalRecall-24): every landed commit that touches a record joins the feed
+# as one line per distinct key: `ref` the landed branch's remote name, `refs/heads/<default>`, `kind`
+# `record`, `blob` the record file's blob at that commit (`-` where the file is absent after it) and
+# `commit` the commit, so two files of one commit sharing a blob give one event. A record is any
+# tracked path under MEMORY_ROOT, read by `read_record_root` from the top level's `.memory-tree.conf`,
+# sourced in a subshell with MEMORY_ROOT unset first; none declared reads `memory`, and a value that is
+# no plain relative path (a byte outside `A-Za-z0-9_./-`, a leading `/`, a `..` segment) is refused:
+# the appender prints one `feed: NOTE -` line, the check `unread <ref> MEMORY_ROOT <value>`.
+# `derive_record_events` is ONE `git log --reverse --topo-order --no-merges --raw --no-abbrev` over
+# `<from>..<tip>`, a parent's events before its child's. `add_record_events`, which the lander calls
+# on each landing's success, walks from the feed's newest `record` commit of the ref, read under the
+# lock, so a landing another node made and this one only fetched joins too. THE SHARED CORE,
+# `write_feed_lines`, is the one append path: under the node lock it runs the caller's row builder
+# against the log, numbers its rows from one more than the larger of the counter and the log's last
+# `seq`, closes a torn last byte, appends every row in one write and writes the counter once.
+# `add_feed_event`'s builder is its append-once read, `derive_feed_row`; a record range's is
+# `derive_record_rows`, which leaves out every row whose ref, blob and commit a `record` line already
+# holds, so a merge landing, whose walk re-lists commits the start does not dominate, appends each key
+# once (TOOL-dTotalRecall-115). `check_feed`'s record arm walks from every `record` commit of the ref
+# any branch or remote-tracking branch reaches, and compares the keys that walk derives with the feed's
+# keys as SETS, `missing` and `extra`, and prints `duplicate` for a key a second line holds.
+# WHAT THIS DOES NOT CHECK: records outside MEMORY_ROOT; a landing pushed past the lander until a
+# later landing's walk appends it; a planted line naming a side branch's commit, which makes that
+# branch's record commits read `missing`.
+# A staging name beside <dest> that nobody can know before it is written: <dest>.<SRANDOM twice>.tmp, or
+# mktemp -u's where bash has no SRANDOM; 1 when neither names one. The run-gates runner carries the same line.
+derive_temp_path() { if [ -n "${SRANDOM:-}" ]; then printf -v "$1" '%s.%s%s.tmp' "$2" "$SRANDOM" "$SRANDOM"; else printf -v "$1" '%s' "$(mktemp -u "$2.XXXXXXXX" 2>/dev/null)"; [ -n "${!1}" ]; fi; }
+write_feed_lines() { # common dir · what the rows are, for a NOTE · row builder… -> the contained append's exit: 0, 3 the lock busy, 4 the builder refused, else aborted
+  local d="$1" what="$2" tok rows text s=0 l n m now rc=0
+  shift 2
+  tok="$BASHPID.$RANDOM"
+  ( _fl_mine=
+    trap '[ -z "$_fl_mine" ] || { [ -s "$d/gov-feed.lock/owner" ] || [ -e "$d/gov-feed.lock.break" ] || rm -rf "$d/gov-feed.lock"; remove_dir_lock "$d/gov-feed.lock" "$tok"; }' EXIT
+    write_dir_lock_wait "$d/gov-feed.lock" "$tok" "$NODE_LOCK_BOUND" node 5 || exit 3
+    rows=$("$@" "$d/gov-feed.log") || exit 4
+    [ -n "$rows" ] || exit 0
+    if [ -f "$d/gov-feed.seq" ]; then { read -r s <"$d/gov-feed.seq"; } 2>/dev/null || :; fi
+    s=${s%$'\r'}
+    case "$s" in ""|*[!0-9]*) s=0 ;; esac
+    l=0
+    if [ -s "$d/gov-feed.log" ]; then
+      l=$(awk -F'\t' '$1 ~ /^[0-9]+$/ { s = $1 } END { print s + 0 }' "$d/gov-feed.log" 2>/dev/null) || l=0
+      case "$l" in ""|*[!0-9]*) l=0 ;; esac
+      [ -z "$(tail -c1 "$d/gov-feed.log" 2>/dev/null)" ] || printf '\n' >>"$d/gov-feed.log"
+    fi
+    n=$(( (10#$s > 10#$l ? 10#$s : 10#$l) + 1 ))
+    TZ=UTC printf -v now '%(%Y-%m-%dT%H:%M:%SZ)T' -1
+    text=$(printf '%s\n' "$rows" | awk -v n="$n" -v now="$now" '{ sub(/\r$/, "") } NF { print n++ "\t" $0 "\t" now }') || exit 5
+    m=${text##*$'\n'}; m=${m%%$'\t'*}
+    if ! printf '%s\n' "$text" >>"$d/gov-feed.log" 2>/dev/null; then
+      printf 'feed: NOTE - %s/gov-feed.log could not be written, so %s is not in the feed\n' "$d" "$what" >&2
+    elif st=""; ! { derive_temp_path st "$d/gov-feed.seq" && printf '%s\n' "$m" >"$st" && mv -f "$st" "$d/gov-feed.seq"; } 2>/dev/null; then
+      [ -z "$st" ] || rm -f "$st" 2>/dev/null
+      printf 'feed: NOTE - %s/gov-feed.seq could not be written; the next append reads the log past it\n' "$d" >&2
+    fi
+    exit 0 ) || rc=$?
+  return "$rc"
+}
+# The append-once read (TOOL-dPlacedRequest-27): nothing where the ref's newest line holds this key.
+derive_feed_row() {  # ref · kind · blob · commit · feed log -> `ref TAB kind TAB blob TAB commit`, or nothing
+  if [ -f "$5" ] && FEED_EV="$1"$'\t'"$3"$'\t'"$4" awk -F'\t' '
+      BEGIN { split(ENVIRON["FEED_EV"], ev, "\t") }
+      $2 == ev[1] { p = $4 "\t" $5 }
+      END { exit !(p == ev[2] "\t" ev[3]) }' "$5" 2>/dev/null; then
+    return 0
+  fi
+  printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4"
+}
+add_feed_event() {   # ref · commit, or empty for a deletion -> 0 always, the event appended once
+  local ref="$1" c="${2:-}" d k t=- r rc=0
+  [ -n "${EPOCHSECONDS:-}" ] || { printf 'feed: NOTE - no EPOCHSECONDS, bash 5 or later is required\n' >&2; return 0; }
+  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
+  d=${GOVFEED_DIR%$'\r'}
+  [ -n "$d" ] || { printf 'feed: NOTE - no git common dir resolves here, so this write of %s is not in the feed\n' "$ref" >&2; return 0; }
+  k=${ref#refs/gov/}; k=${k%%/*}
+  if [ -z "$c" ]; then
+    c=0000000000000000000000000000000000000000
+  else
+    r=$(git rev-parse "$c^{commit}" "$c^{tree}" 2>/dev/null) || r=""
+    r=${r//$'\r'/}; c=${r%%$'\n'*}; t=${r#*$'\n'}
+    [ "${#c}:${#t}" = 40:40 ] || c=""
+    case "$c$t" in *[!0-9a-f]*|"") printf 'feed: NOTE - %s names no commit this clone holds, so the write is not in the feed\n' "$ref" >&2; return 0 ;; esac
+  fi
+  write_feed_lines "$d" "this write of $ref at $c" derive_feed_row "$ref" "$k" "$t" "$c" || rc=$?
+  case "$rc" in
+    0) ;;
+    3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so this write of %s at %s is not in the feed\n' "$d" "$ref" "$c" >&2 ;;
+    *) printf 'feed: NOTE - %s: the append exited %s\n' "$ref" "$rc" >&2 ;;
+  esac
+  return 0
+}
+# THE ONE SUCCESS EXIT (TOOL-dPlacedRequest-34 S5): a governance write that landed sets this node's cache
+# ref `refs/gov/remote/<tail>` to the commit it wrote, or clears it on a deletion, then appends the event,
+# so the cache always names what this node last wrote or fetched. `write_gov_ref` calls it, and so does a
+# carrier whose push is no `write_gov_ref` call, the lander's fenced beat (S6). A cache ref git cannot
+# move prints ONE `feed: NOTE -` line and the event is appended all the same: the write already landed.
+write_feed_success() { # ref · commit, or empty for a deletion -> 0 always; the cache ref set or cleared, the event appended
+  if [ -n "${2:-}" ]; then git update-ref "refs/gov/remote/${1#refs/gov/}" "$2" 2>/dev/null
+  else git update-ref -d "refs/gov/remote/${1#refs/gov/}" 2>/dev/null; fi \
+    || printf 'feed: NOTE - the cache ref refs/gov/remote/%s was not set to this write\n' "${1#refs/gov/}" >&2
+  add_feed_event "$1" "${2:-}"
+  return 0
+}
+read_record_root() { # -> the memory root, `memory` where no conf declares one; rc 1 printing the value when it is no plain relative path
+  local top v=""
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || top=""
+  top=${top%$'\r'}
+  if [ -n "$top" ] && [ -f "$top/.memory-tree.conf" ]; then
+    v=$( set +u; unset MEMORY_ROOT; . "$top/.memory-tree.conf" >/dev/null 2>&1; printf '%s' "${MEMORY_ROOT-}" )
+  fi
+  v=${v%$'\r'}
+  [ -n "$v" ] || v=memory
+  case "/$v/" in *[!A-Za-z0-9_./-]*|//*|*/../*) printf '%s' "$v"; return 1 ;; esac
+  while [ "${v%/}" != "$v" ]; do v=${v%/}; done
+  printf '%s' "$v"
+}
+derive_record_events() { # ref · tip · [from] -> `ref TAB record TAB blob TAB commit` per distinct key, parents first; rc 1 git refused the walk, 2 MEMORY_ROOT refused
+  local root top out
+  root=$(read_record_root) || return 2
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
+  top=${top%$'\r'}
+  out=$(git -C "$top" -c core.quotePath=false log --reverse --topo-order --no-merges --no-renames --raw --no-abbrev \
+    --root --no-color --format=%H "${3:+$3..}$2" -- "$root/" 2>/dev/null) || return 1
+  [ -n "$out" ] || return 0
+  printf '%s\n' "$out" | awk -v ref="$1" '
+    { sub(/\r$/, "") }
+    length($0) == 40 && $0 !~ /[^0-9a-f]/ { c = $0; next }
+    substr($0, 1, 1) == ":" && c != "" {
+      split($0, t, "\t"); split(t[1], m, " "); b = m[4]
+      if (b !~ /[^0]/) b = "-"
+      if ((c SUBSEP b) in seen) next
+      seen[c, b] = 1; printf "%s\trecord\t%s\t%s\n", ref, b, c }'
+}
+# The record range's builder: the walk from the newest `record` line of <ref>, in file order, less every key the log holds.
+derive_record_rows() { # ref · tip · feed log -> derive_record_events' rows the log does not hold, walked from that line's commit, the whole history where none
+  local from="" rows
+  if [ -f "$3" ]; then
+    from=$(awk -F'\t' -v ref="$1" '{ sub(/\r$/, "") } NF == 6 && $2 == ref && $3 == "record" { c = $5 } END { print c }' "$3" 2>/dev/null) || return 1
+  fi
+  rows=$(derive_record_events "$1" "$2" ${from:+"$from"}) || return 1
+  [ -n "$rows" ] || return 0
+  FEED_FILE="$3" awk -F'\t' '
+    BEGIN { f = ENVIRON["FEED_FILE"]; while ((getline ln < f) > 0) { sub(/\r$/, "", ln)
+              if (split(ln, x, "\t") == 6 && x[3] == "record") k[x[2] SUBSEP x[4] SUBSEP x[5]] = 1 } }
+    !(($1 SUBSEP $3 SUBSEP $4) in k)' <<<"$rows"
+}
+add_record_events() { # ref · tip -> 0 always; the record events of every commit after the feed's newest one of <ref> to <tip> appended once
+  local ref="$1" c d r rc=0
+  [ -n "${EPOCHSECONDS:-}" ] || { printf 'feed: NOTE - no EPOCHSECONDS, bash 5 or later is required\n' >&2; return 0; }
+  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
+  d=${GOVFEED_DIR%$'\r'}
+  [ -n "$d" ] || { printf 'feed: NOTE - no git common dir resolves here, so the record events of %s are not in the feed\n' "$ref" >&2; return 0; }
+  r=$(read_record_root) || { printf 'feed: NOTE - MEMORY_ROOT %s is no plain relative path, so no record event of %s was appended\n' "$r" "$ref" >&2; return 0; }
+  c=$(git rev-parse --verify -q "${2:-}^{commit}" 2>/dev/null) || c=""
+  c=${c%$'\r'}
+  case "$c" in *[!0-9a-f]*) c="" ;; esac
+  [ "${#c}" = 40 ] || { printf 'feed: NOTE - %s names no commit this clone holds, so no record event of %s was appended\n' "${2:-}" "$ref" >&2; return 0; }
+  write_feed_lines "$d" "the record events of $ref to $c" derive_record_rows "$ref" "$c" || rc=$?
+  case "$rc" in
+    0) ;;
+    3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so the record events of %s to %s are not in the feed\n' "$d" "$ref" "$c" >&2 ;;
+    4) printf 'feed: NOTE - git could not walk the records of %s to %s, so no record event was appended\n' "$ref" "$c" >&2 ;;
+    *) printf 'feed: NOTE - %s: the record append exited %s\n' "$ref" "$rc" >&2 ;;
+  esac
+  return 0
+}
+derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob TAB commit` per event, per ref oldest first
+  local pre="${1%/}/" feed="${2:-}" rows r t g s
+  rows=$(git for-each-ref --format='%(refname) %(objectname)' "$pre" 2>/dev/null | FEED_FILE="$feed" FEED_PRE="$pre" awk '
+    BEGIN { f = ENVIRON["FEED_FILE"]
+            if (f != "") while ((getline ln < f) > 0) {
+              sub(/\r$/, "", ln)
+              if (split(ln, x, "\t") < 5) continue
+              newest[x[2]] = x[5] } }
+    { sub(/\r$/, ""); g = "refs/gov/" substr($1, length(ENVIRON["FEED_PRE"]) + 1)
+      if ((g in newest) && newest[g] == $2) next
+      print $2, g, (g in newest ? newest[g] : "-") }')
+  [ -n "$rows" ] || return 0
+  printf '%s\n' "$rows" | while read -r t g s; do
+    git log --first-parent --format='%H %T %an' "$t" 2>/dev/null | awk -v ref="$g" -v stop="$s" '
+      { sub(/\r$/, "") }
+      $1 == stop { exit }
+      { a = $0; sub(/^[^ ]+ [^ ]+ /, "", a); n++; h[n] = $1; tr[n] = $2; if (a != "gov-claim") exit }
+      END { k = ref; sub(/^refs\/gov\//, "", k); sub(/\/.*$/, "", k)
+            for (i = n; i >= 1; i--) printf "%s\t%s\t%s\t%s\n", ref, k, tr[i], h[i] }'
+  done
+  return 0
+}
+add_feed_sightings() { # cache prefix -> 0 always; every unseen commit of a cached ref appended oldest first
+  local pre="${1:-refs/gov/remote/}" r k t c
+  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
+  [ -n "${GOVFEED_DIR%$'\r'}" ] || return 0
+  while IFS=$'\t' read -r r k t c; do
+    [ -z "$c" ] || add_feed_event "$r" "$c"
+  done < <(derive_feed_events "$pre" "${GOVFEED_DIR%$'\r'}/gov-feed.log")
+  return 0
+}
+check_feed() {       # cache prefix · [feed file, the node's by default] -> one line per finding and rc 1, or rc 0
+  local pre="${1%/}/" f="${2:-}" dv au rc=0 rf root rr g tips dr
+  if [ -z "$f" ]; then
+    [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
+    f="${GOVFEED_DIR%$'\r'}/gov-feed.log"
+  fi
+  dv=$(derive_feed_events "$pre")
+  au=$(git for-each-ref --format='%(refname) %(authorname)' "$pre" 2>/dev/null)
+  FEED_FILE="$f" FEED_PRE="$pre" FEED_DV="$dv" FEED_AU="$au" awk '
+    BEGIN {
+      np = length(ENVIRON["FEED_PRE"])
+      m = split(ENVIRON["FEED_AU"], a, "\n")
+      for (i = 1; i <= m; i++) { ln = a[i]; sub(/\r$/, "", ln); if (ln == "") continue
+        r = ln; sub(/ .*$/, "", r); au = ln; sub(/^[^ ]* /, "", au)
+        g = "refs/gov/" substr(r, np + 1); held[g] = 1; if (au == "gov-claim") chain[g] = 1 }
+      m = split(ENVIRON["FEED_DV"], a, "\n")
+      for (i = 1; i <= m; i++) { if (split(a[i], x, "\t") != 4) continue
+        dn[x[1]]++; ds[x[1], dn[x[1]]] = x[4]; inch[x[1] SUBSEP x[4]] = 1 }
+      f = ENVIRON["FEED_FILE"]; bad = 0
+      while ((getline ln < f) > 0) {
+        sub(/\r$/, "", ln)
+        if (split(ln, x, "\t") != 6) { print "torn " ln; bad = 1; continue }
+        if (x[3] == "record") continue
+        k = x[4] SUBSEP x[5]
+        if ((x[2] in last) && last[x[2]] == k) { print "duplicate " x[2] " " x[5]; bad = 1; continue }
+        last[x[2]] = k
+        if (!(x[2] in held)) continue
+        if ((x[2] SUBSEP x[5]) in inch) { fn[x[2]]++; fs[x[2], fn[x[2]]] = x[5]; got[x[2] SUBSEP x[5]] = 1 }
+        else if (x[2] in chain) { print "extra " x[2] " " x[5]; bad = 1 }
+      }
+      for (g in dn) {
+        j = 0; off = ""
+        for (i = 1; i <= dn[g]; i++) {
+          c = ds[g, i]
+          if (!((g SUBSEP c) in got)) { print "missing " g " " c; bad = 1; continue }
+          j++; if (off == "" && fs[g, j] != c) off = fs[g, j]
+        }
+        if (off != "") { print "order " g " " off; bad = 1 }
+      }
+      exit bad }' || rc=1
+  # THE RECORD ARM (TOOL-dTotalRecall-24 S6): per ref carrying `record` lines, the walk from
+  # every such line's commit a branch or remote-tracking branch reaches, compared as sets.
+  [ -f "$f" ] || return "$rc"
+  rf=$(awk -F'\t' '{ sub(/\r$/, "") } NF == 6 && $3 == "record" && !($2 in s) { s[$2] = 1; print $2 }' "$f" 2>/dev/null)
+  [ -n "$rf" ] || return "$rc"
+  if ! root=$(read_record_root); then
+    for g in $rf; do printf 'unread %s MEMORY_ROOT %s\n' "$g" "$root"; done
+    return 1
+  fi
+  rr=$(git rev-list --branches --remotes 2>/dev/null)
+  for g in $rf; do
+    tips=$(FEED_FILE="$f" awk -F'\t' -v ref="$g" '
+      { sub(/\r$/, ""); r[$0] = 1 }
+      END { f = ENVIRON["FEED_FILE"]
+            while ((getline ln < f) > 0) { sub(/\r$/, "", ln)
+              if (split(ln, x, "\t") == 6 && x[2] == ref && x[3] == "record" && (x[5] in r) && !(x[5] in t)) {
+                t[x[5]] = 1; print x[5] } } }' <<<"$rr")
+    dr=""
+    if [ -n "$tips" ] && ! dr=$(derive_record_events "$g" --stdin <<<"$tips"); then
+      printf 'unread %s walk\n' "$g"; rc=1; continue
+    fi
+    printf '%s\n' "$dr" | FEED_FILE="$f" awk -F'\t' -v ref="$g" '
+      { sub(/\r$/, "") } NF == 4 { d[$3 SUBSEP $4] = 1; dc[$3 SUBSEP $4] = $4; o[++n] = $3 SUBSEP $4 }
+      END { f = ENVIRON["FEED_FILE"]; bad = 0
+            while ((getline ln < f) > 0) { sub(/\r$/, "", ln)
+              if (split(ln, x, "\t") != 6 || x[2] != ref || x[3] != "record") continue
+              k = x[4] SUBSEP x[5]
+              if (k in got) { print "duplicate " ref " " x[5]; bad = 1; continue }
+              got[k] = 1
+              if (!(k in d) && !(("extra " x[5]) in said)) { said["extra " x[5]] = 1; print "extra " ref " " x[5]; bad = 1 } }
+            for (i = 1; i <= n; i++) if (!(o[i] in got) && !(("missing " dc[o[i]]) in said)) {
+              said["missing " dc[o[i]]] = 1; print "missing " ref " " dc[o[i]]; bad = 1 }
+            exit bad }' || rc=1
+  done
+  return "$rc"
+}
+write_feed() {       # cache prefix -> rc 0 the derived feed written, rc 2 naming a feed already present
+  local pre="${1%/}/" d now n=0 l lt="" st=""
+  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
+  d=${GOVFEED_DIR%$'\r'}
+  [ -n "$d" ] || { printf 'feed: no git common dir resolves here, so no feed was rebuilt\n'; return 2; }
+  if [ -e "$d/gov-feed.log" ]; then printf 'feed: a feed is present, so nothing was rebuilt over it: %s\n' "$d/gov-feed.log"; return 2; fi
+  TZ=UTC printf -v now '%(%Y-%m-%dT%H:%M:%SZ)T' -1
+  derive_temp_path lt "$d/gov-feed.log" && derive_temp_path st "$d/gov-feed.seq" \
+    || { printf 'feed: no staging name resolves beside %s, so no feed was rebuilt\n' "$d/gov-feed.log"; return 2; }
+  { while IFS= read -r l; do n=$((n + 1)); printf '%s\t%s\t%s\n' "$n" "$l" "$now"; done < <(derive_feed_events "$pre"); } >"$lt" \
+    && printf '%s\n' "$n" >"$st" && mv -f "$st" "$d/gov-feed.seq" && mv -f "$lt" "$d/gov-feed.log" \
+    || { rm -f "$lt" "$st"; printf 'feed: %s could not be written, so no feed was rebuilt\n' "$d/gov-feed.log"; return 2; }
+  printf 'feed: rebuilt %s event(s) from %s into %s\n' "$n" "$pre" "$d/gov-feed.log"
+  return 0
+}
+print_feed() {       # [seq] -> every event whose seq is at or after it, in file order
+  local from="${1:-0}" d
+  case "$from" in ""|*[!0-9]*) printf 'feed: a replay starts at a sequence number, not %s\n' "$from"; return 2 ;; esac
+  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
+  d=${GOVFEED_DIR%$'\r'}
+  [ -f "$d/gov-feed.log" ] || return 0
+  awk -F'\t' -v from="$from" 'NF == 6 && $1 ~ /^[0-9]+$/ && $1 + 0 >= from + 0' "$d/gov-feed.log"
+}
+# THE OBSERVER CLOCK, I8 (TOOL-dPlacedRequest-17): the one reader of a first sighting. Per
+# `ref TAB commit` pair on stdin, in order, the `seen-utc` of the oldest feed line of that ref and
+# commit, or `-` where the feed holds none, has none of that shape, or cannot be read. Every lease
+# deadline is now minus that stamp, both read on this node's clock, never the holder's `beat-utc`.
+read_first_seen() {  # `ref TAB commit` pairs on stdin -> one `seen-utc` or `-` per pair
+  local f=""
+  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
+  [ -z "${GOVFEED_DIR%$'\r'}" ] || f="${GOVFEED_DIR%$'\r'}/gov-feed.log"
+  FEED_FILE="$f" awk -F'\t' '
+    BEGIN { f = ENVIRON["FEED_FILE"]
+            if (f != "") while ((getline ln < f) > 0) {
+              sub(/\r$/, "", ln)
+              if (split(ln, x, "\t") != 6 || x[6] !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z$/) continue
+              if (!((x[2] SUBSEP x[5]) in seen)) seen[x[2], x[5]] = x[6] } }
+    { sub(/\r$/, ""); print (($1 SUBSEP $2) in seen ? seen[$1, $2] : "-") }'
+}
+# <<< gov_feed_sh
 
 # The session id, in PRECEDENCE order: `--session` answers FIRST and SUPPRESSES the stdin read;
 # only a caller that passed none falls through to the `{"session_id": …}` JSON the SessionStart hook
@@ -999,25 +1503,32 @@ derive_claims_line() {   # $1 = the writer verb → the cell's head line and its
   return 0
 }
 
-# Persist the rendered card and print the same bytes. Rendered to a variable FIRST so an over-cap
-# card leaves no file: every startup field is bounded, so an overflow means a derivation went wrong
-# and a truncated card would carry that error into every later reader.
+# Persist the rendered card and print the stored bytes. The startup lines are rendered here and written
+# through `write_session_card` in `keep` mode (KICK-aKeptRoute-1 S5), so a stored tail holding one READY
+# line stays and any other reads `READY — none yet`; the door refuses an over-cap card before it writes,
+# so one leaves no file: every startup field is bounded, an overflow means a derivation went wrong, and
+# a truncated card would carry that error into every later reader. The `injected — breach` lines are
+# measured over the card on disk and written by a second `keep`, which also drops stored ones no longer true.
 write_card() {
-  local card bytes breach
-  card=$(render_card "$1" | derive_pockets_block)
-  bytes=$(printf '%s\n' "$card" | wc -c | tr -d '[:space:]')
-  if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
-    echo "MANIFEST env ERROR — the startup card is $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap (CARD_CAP_BYTES); a bounded derivation overflowed, so nothing was written"
-    exit 2
+  local start="$CARD_TMP/wc.startup" breach="$CARD_TMP/wc.breach"
+  render_card "$1" | awk -v want=startup "$CARD_PARTS_AWK" > "$start"
+  write_session_card "$start" keep || print_card_refusal
+  derive_injected_breaches > "$breach"
+  if [ -s "$breach" ] || grep -q '^injected — breach' "$CARD_FILE"; then
+    write_session_card - keep "$breach" || print_card_refusal
   fi
-  mkdir -p "$CARD_DIR" || { echo "MANIFEST env ERROR — cannot create $CARD_DIR"; exit 2; }
-  printf '%s\n' "$card" > "$CARD_FILE" || { echo "MANIFEST env ERROR — cannot write $CARD_FILE"; exit 2; }
-  breach=$(derive_injected_breaches)
-  if [ -n "$breach" ]; then
-    printf '%s\n' "$breach" >> "$CARD_FILE"
-    card="$card"$'\n'"$breach"
-  fi
-  printf '%s\n' "$card"
+  cat "$CARD_FILE"
+}
+# `write_card`'s refusal line for the door's CARD_DOOR_WHY, then exit 2.
+print_card_refusal() {
+  local bytes
+  case "$CARD_DOOR_WHY" in
+    cap\ *) bytes=${CARD_DOOR_WHY#cap }
+      echo "MANIFEST env ERROR — the startup card is $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap (CARD_CAP_BYTES); a bounded derivation overflowed, so nothing was written" ;;
+    lock\ *) echo "MANIFEST env ERROR — the card lock stayed held (${CARD_DOOR_WHY#lock } s waited), so nothing was written" ;;
+    *) echo "MANIFEST env ERROR — cannot write ${CARD_DOOR_WHY#write }" ;;
+  esac
+  exit 2
 }
 
 # The injected load points, measured once the card is on disk (PLAY-dOrderedCharter-11 S5): the playbook
@@ -1077,7 +1588,7 @@ derive_map_block() {
 # failure is one `pockets — skipped:` line, printed where it fits the room and omitted where it does not.
 # A card is never refused for its pockets: a card whose other parts leave no room carries no section.
 # WHAT THIS DOES NOT CHECK: the units' text, which is the verb's to compose, or the `injected — breach`
-# lines `write_card` appends after its cap check, which sit outside the room as they sit outside that check.
+# lines `write_session_card` appends after its cap check, which sit outside the room as they sit outside that check.
 derive_pockets_block() {
   local rest bytes room iu py sf rc block=""
   rest=$(awk '{ ln = $0; sub(/\r$/, "", ln) }
@@ -1157,13 +1668,14 @@ print_replay() {
 # the startup cells under `--card --replay` and carries, from the stored card, its header line, each
 # cell `card-keys` names on its `remote-cells` line (the head line and the indented lines under it),
 # the remote key and `at`, and its whole TAIL, the READY line and `## route` the scratch guard admits a
-# commit by, byte for byte; the result is written under CARD_CAP_BYTES and printed. The header is
+# commit by, byte for byte, taken by `write_session_card` in `keep` mode under the card's lock; the result
+# is written under CARD_CAP_BYTES and printed. The header is
 # carried because the scratch guard reads a `--card --replay` header as a session that started before
 # the writer was wired. A replay reads no remote, so its remote verdict is always `evidence`. Sets
-# REPLAY_KEYS, the `now —` line's tail. Over the cap, or with no scratch to build in, the stored card
-# prints and nothing is written. WHAT THIS DOES NOT CHECK: the five cells whose inputs no key covers.
+# REPLAY_KEYS, the `now —` line's tail. Over the cap, under a lock that stayed held, or with no scratch to
+# build in, the stored card prints and nothing is written. WHAT THIS DOES NOT CHECK: the five cells whose inputs no key covers.
 print_rekeyed_card() {
-  local ck py out view cells stored verdict sd bytes
+  local ck py out view cells stored verdict sd
   REPLAY_KEYS="keys skipped: no loop kit resolves in this tree"
   ck=$(resolve_kit_file loop claims.py)
   [ -n "$ck" ] || { cat "$CARD_FILE"; return 0; }
@@ -1205,17 +1717,18 @@ print_rekeyed_card() {
     { skip = 0; split($0, h, " ") }
     /^keys — view / { print "keys — view " h[4] " · remote " (srem == "" ? "k1:?" : srem) " · at " (sat == "" ? "?" : sat); next }
     (h[1] in want) && h[2] == "—" && (h[1] in blk) { print blk[h[1]]; skip = 1; next }
-    { print }' "$sd/fstartup" > "$sd/new"
-  cat "$sd/tail" >> "$sd/new"
-  derive_pockets_block < "$sd/new" > "$sd/new.p" && mv "$sd/new.p" "$sd/new"   # TOOL-dPlacedRequest-9 S4
-  bytes=$(wc -c < "$sd/new" | tr -d '[:space:]')
-  if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
-    REPLAY_KEYS="keys view moved · not re-derived: over the cap · remote evidence"; cat "$CARD_FILE"
-  elif cat "$sd/new" > "$CARD_FILE"; then
-    REPLAY_KEYS="keys view re-derived · remote evidence"; cat "$CARD_FILE"
+    { print }' "$sd/fstartup" > "$sd/rekeyed"
+  # The tail is the door's to take, from the stored card under its lock (KICK-aKeptRoute-1 S3).
+  if write_session_card "$sd/rekeyed" keep; then
+    REPLAY_KEYS="keys view re-derived · remote evidence"
   else
-    REPLAY_KEYS="keys view moved · not re-derived: $CARD_FILE could not be written · remote evidence"; cat "$CARD_FILE"
+    case "$CARD_DOOR_WHY" in
+      cap\ *) REPLAY_KEYS="keys view moved · not re-derived: over the cap · remote evidence" ;;
+      lock\ *) REPLAY_KEYS="keys view moved · not re-derived: the card lock stayed held · remote evidence" ;;
+      *) REPLAY_KEYS="keys view moved · not re-derived: $CARD_FILE could not be written · remote evidence" ;;
+    esac
   fi
+  cat "$CARD_FILE"
   rm -rf "$sd" 2>/dev/null
   return 0
 }
@@ -1304,6 +1817,126 @@ write_card_file() {
   fi
   rm -f "$tmp" "$body" 2>/dev/null
   printf 'card-file — skipped: cannot write %s\n' "$dest"
+  return 0
+}
+
+# THE DOOR (KICK-aKeptRoute-1): the one writer of a session's stored card and the one caller of the card
+# file's render. Under the directory lock `<card dir>/<session>.lock`, taken through `write_dir_lock_wait`
+# with the stem `card` and this process recorded in it, so a holder that died reads stale at once, it
+# reads the stored card, composes the tail by the mode from THAT read, joins it to the startup lines
+# through `derive_pockets_block`, refuses past CARD_CAP_BYTES, writes a temp beside the card, renames it
+# into place and renders the card file, its lines into `$CARD_TMP/door.said`, which accumulates across calls.
+# A stored card is startup lines, then the tail. Two parts of the tail are derived, the `## pointers`
+# section and each `injected — breach` line; the rest is the AUTHORED tail, which only `body` changes.
+#   keep [breach file]   the stored tail where it holds exactly one READY line, else `READY — none yet`;
+#                        with a file, the stored breach lines are left out and the file's end the card
+#   adopt <build card>   that card's tail where the stored one holds no real READY line or no card is
+#                        stored, CARD_DOOR_ADOPTED=1; else the stored tail with its `## pointers` section
+#                        replaced by that card's, where it has one
+#   pointers <section>   the stored tail with its `## pointers` section replaced by the file, or the file
+#                        placed directly above the READY line
+#   item-at <sha8>       the stored tail with its `item —` line's ` · at` moved, a section holding
+#                        `item — none` written where the tail has none
+#   body <annotated>     `--card --append`'s merge: a real-READY body replaces the whole tail and
+#                        re-renders the `tree —` cell; any other goes in before the READY line, its route
+#                        taking the stored one's place
+#   render               no stored write: the lock, then the card file alone
+# The breach lines sit outside the cap check and the pockets room in every mode, and end the card.
+# `pointers`, `item-at` and `body` need a stored card. Returns 1 with nothing written and CARD_DOOR_WHY
+# one of `lock <dir> <seconds>`, `cap <bytes>`, `write <path>`, `absent` and `shape <n>`. Never exits; it
+# releases the lock on every return past the take, and the dispatcher's EXIT trap releases it too.
+# WHAT THIS DOES NOT CHECK: a holder alive past CARD_LOCK_HOLD is broken while it writes, and the rename
+# keeps the card whole; a process killed between the temp and the rename leaves one `.session.*` file;
+# two sessions in one tree each hold their own session's lock over the one card file.
+CARD_DOOR_WHY=""; CARD_DOOR_ADOPTED=0; CARD_LOCK_DIR=""; CARD_LOCK_TOKEN=""
+CARD_POINTERS_AWK='BEGIN { while ((getline l < ENVIRON["PT_SEC"]) > 0) s = s l "\n" }
+    { sub(/\r$/, "") }
+    /^## pointers[[:space:]]*$/ { skip = 1; next }
+    skip && (/^## / || /^(- )?READY — /) { skip = 0 }
+    skip { next }
+    !done && /^(- )?READY — / { printf "%s", s; done = 1 }
+    { print }
+    END { if (!done) printf "%s", s }'
+write_session_card() { # startup file, or - for the stored card's · mode · [arg] -> 0 written; 1 not, CARD_DOOR_WHY naming why
+  local start=$1 mode=$2 arg=${3:-} t=$CARD_TMP had=0 n=0 real=0 bytes tmp tree l
+  CARD_DOOR_WHY=""; CARD_DOOR_ADOPTED=0
+  mkdir -p "$CARD_DIR" 2>/dev/null || { CARD_DOOR_WHY="write $CARD_DIR"; return 1; }
+  CARD_LOCK_DIR="$CARD_DIR/$CARD_SID.lock"; CARD_LOCK_TOKEN="$CARD_SID.$$.$RANDOM"
+  if ! write_dir_lock_wait "$CARD_LOCK_DIR" "$CARD_LOCK_TOKEN" "$CARD_LOCK_HOLD" card "$CARD_LOCK_WAIT"; then
+    CARD_DOOR_WHY="lock $CARD_LOCK_DIR $CARD_LOCK_WAIT"; CARD_LOCK_TOKEN=""; return 1
+  fi
+  write_dir_lock_pid "$CARD_LOCK_DIR" door "$$"
+  # One pass: `break` is the only way out, so the release below the loop is the only one.
+  while [ "$mode" != render ]; do
+    : > "$t/startup"; : > "$t/tail"
+    if [ -f "$CARD_FILE" ]; then had=1; extract_card_parts "$CARD_FILE"; fi
+    n=$(grep -c "$CARD_READY_RE" "$t/tail"); n=${n:-0}
+    real=$(grep "$CARD_READY_RE" "$t/tail" | grep -vc "${CARD_READY_RE}none yet\$"); real=${real:-0}
+    [ "$start" != - ] || start="$t/startup"
+    case "$mode:$had" in pointers:0|item-at:0|body:0) CARD_DOOR_WHY=absent; break ;; esac
+    case "$mode" in
+      keep)
+        if [ "$n" = 1 ]; then cat "$t/tail"; else printf 'READY — none yet\n'; fi > "$t/door.tail"
+        if [ -n "$arg" ]; then { grep -v '^injected — breach' "$t/door.tail"; cat "$arg"; } > "$t/door.x"; mv -f "$t/door.x" "$t/door.tail"; fi ;;
+      adopt)
+        if [ "$real" = 0 ]; then
+          awk -v want=tail "$CARD_PARTS_AWK" "$arg" > "$t/door.tail"; CARD_DOOR_ADOPTED=1
+        else
+          awk -v want=tail "$CARD_PARTS_AWK" "$arg" \
+            | LC_ALL=C awk '/^## pointers[[:space:]]*$/ { p = 1; print; next } p && (/^## / || /^(- )?READY — /) { exit } p' > "$t/door.sec"
+          if [ -s "$t/door.sec" ]; then PT_SEC="$t/door.sec" LC_ALL=C awk "$CARD_POINTERS_AWK" "$t/tail" > "$t/door.tail"
+          else cat "$t/tail" > "$t/door.tail"; fi
+        fi ;;
+      pointers) PT_SEC="$arg" LC_ALL=C awk "$CARD_POINTERS_AWK" "$t/tail" > "$t/door.tail" ;;
+      item-at)
+        LC_ALL=C awk -v at="$arg" '{ sub(/\r$/, "") }
+          /^## pointers[[:space:]]*$/ { inp = 1; seen = 1; print; next }
+          inp && (/^## / || /^(- )?READY — /) { if (!item) print "item — none · at " at; inp = 0; item = 1 }
+          inp && /^item — / { sub(/ · at [^ ]*$/, ""); print $0 " · at " at; item = 1; next }
+          !seen && /^(- )?READY — / { print "## pointers"; print "item — none · at " at; seen = 1; item = 1 }
+          { print }
+          END { if (inp && !item) print "item — none · at " at; if (!seen) { print "## pointers"; print "item — none · at " at } }' \
+          "$t/tail" > "$t/door.tail" ;;
+      body)
+        [ "$n" = 1 ] || { CARD_DOOR_WHY="shape $n"; break; }
+        if [ "$CARD_APPEND_READY" = 1 ]; then
+          tree=$(render_tree_cell)
+          while IFS= read -r l; do case "$l" in "tree — "*) printf '%s\n' "$tree" ;; *) printf '%s\n' "$l" ;; esac; done < "$t/startup" > "$t/door.start"
+          start="$t/door.start"; cat "$arg" > "$t/door.tail"
+        else
+          # A body carrying a route takes the stored route section's place, so a card holds at most one.
+          grep -v "$CARD_READY_RE" "$t/tail" > "$t/kept"
+          if [ "$CARD_ROUTE" = 1 ]; then
+            awk '/^[[:space:]]*## route[[:space:]]*$/ { skip = 1; next } skip && /^## / { skip = 0 } !skip' "$t/kept" > "$t/kept.x" && mv "$t/kept.x" "$t/kept"
+          fi
+          { cat "$t/kept"; cat "$arg"; grep "$CARD_READY_RE" "$t/tail"; } > "$t/door.tail"
+        fi ;;
+    esac
+    grep '^injected — breach' "$t/door.tail" > "$t/door.breach"
+    { cat "$start"; grep -v '^injected — breach' "$t/door.tail"; } | derive_pockets_block > "$t/door.new"
+    bytes=$(wc -c < "$t/door.new" | tr -d '[:space:]')
+    [ "$bytes" -le "$CARD_CAP_BYTES" ] || { CARD_DOOR_WHY="cap $bytes"; break; }
+    tmp=$(mktemp "$CARD_DIR/.session.XXXXXX" 2>/dev/null) || { CARD_DOOR_WHY="write $CARD_FILE"; break; }
+    { cat "$t/door.new" "$t/door.breach" > "$tmp" && mv -f "$tmp" "$CARD_FILE"; } 2>/dev/null \
+      || { rm -f "$tmp" 2>/dev/null; CARD_DOOR_WHY="write $CARD_FILE"; }
+    break
+  done
+  [ -n "$CARD_DOOR_WHY" ] || write_card_file > "$t/door.now"
+  remove_dir_lock "$CARD_LOCK_DIR" "$CARD_LOCK_TOKEN"; CARD_LOCK_TOKEN=""
+  [ -z "$CARD_DOOR_WHY" ] || return 1
+  # `door.said` gains each line this render printed that it does not hold yet, and nothing empties it.
+  : >> "$t/door.said"
+  LC_ALL=C awk 'FILENAME == ARGV[1] { seen[$0] = 1; next } !seen[$0]++' "$t/door.said" "$t/door.now" > "$t/door.add"
+  cat "$t/door.add" >> "$t/door.said"
+  return 0
+}
+# The `door.said` lines gained since this process last printed, so a verb prints each line once.
+CARD_DOOR_PRINTED=0
+print_card_said() { # -> the card file's lines not printed yet; 0 always
+  local n
+  n=$(grep -c '' "$CARD_TMP/door.said" 2>/dev/null); n=${n:-0}
+  [ "$n" -le "$CARD_DOOR_PRINTED" ] || sed -n "$((CARD_DOOR_PRINTED + 1)),\$p" "$CARD_TMP/door.said"
+  CARD_DOOR_PRINTED=$n
   return 0
 }
 
@@ -1899,7 +2532,7 @@ check_card_task() {
 # the stale-BASE refusal, the card's own shape, the route rules, the cap. A real-READY body replaces the whole TAIL and re-renders the `tree —` cell; a body
 # without one goes in before the TAIL's READY line, so the card always ends with its one READY line.
 add_card_body() {
-  local body="$CARD_TMP/body" nready ready sha tree bytes l
+  local body="$CARD_TMP/body" nready ready sha bytes
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE; write one with --card --write --session $CARD_SID before appending to it"; exit 2; }
   tr -d '\r' > "$body"
   grep -v "${CARD_READY_RE}none yet\$" "$body" > "$body.x"; mv "$body.x" "$body"
@@ -1927,25 +2560,20 @@ add_card_body() {
   check_card_route "$body" "$nready"
   awk -F '\t' -v m="$CARD_TMP/misses" 'BEGIN { while ((getline l < m) > 0) { split(l, p, "\t"); a[p[1]] = a[p[1]] p[2] "\n" } }
     { print; if (FNR in a) printf "%s", a[FNR] }' "$body" > "$CARD_TMP/annotated"
-  if [ "$nready" = 1 ]; then
-    tree=$(render_tree_cell)
-    { while IFS= read -r l; do case "$l" in "tree — "*) printf '%s\n' "$tree" ;; *) printf '%s\n' "$l" ;; esac; done < "$CARD_TMP/startup"
-      cat "$CARD_TMP/annotated"; } > "$CARD_TMP/new"
-  else
-    # A body carrying a route takes the stored route section's place, so a card holds at most one.
-    grep -v "$CARD_READY_RE" "$CARD_TMP/tail" > "$CARD_TMP/kept"
-    if [ "$CARD_ROUTE" = 1 ]; then
-      awk '/^[[:space:]]*## route[[:space:]]*$/ { skip = 1; next } skip && /^## / { skip = 0 } !skip' "$CARD_TMP/kept" > "$CARD_TMP/kept.x" && mv "$CARD_TMP/kept.x" "$CARD_TMP/kept"
-    fi
-    { cat "$CARD_TMP/startup"; cat "$CARD_TMP/kept"; cat "$CARD_TMP/annotated"; grep "$CARD_READY_RE" "$CARD_TMP/tail"; } > "$CARD_TMP/new"
+  # The merge runs in the door, over the tail it reads under the card's lock, so a writer that landed
+  # since the read above is kept (KICK-aKeptRoute-1 S3); the door refits the `## pockets` section too.
+  if ! write_session_card - body "$CARD_TMP/annotated"; then
+    case "$CARD_DOOR_WHY" in
+      cap\ *) bytes=${CARD_DOOR_WHY#cap }
+        echo "MANIFEST env ERROR — the card would be $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap (CARD_CAP_BYTES), so nothing was appended" ;;
+      shape\ *) echo "MANIFEST env ERROR — $CARD_FILE holds ${CARD_DOOR_WHY#shape } READY lines after its startup lines, not one; rewrite it with --card --write --session $CARD_SID, and nothing was appended" ;;
+      absent) echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE; write one with --card --write --session $CARD_SID before appending to it, and nothing was appended" ;;
+      lock\ *) echo "MANIFEST env ERROR — the card lock stayed held (${CARD_DOOR_WHY#lock } s waited), so nothing was appended" ;;
+      *) echo "MANIFEST env ERROR — cannot write $CARD_FILE, so nothing was appended" ;;
+    esac
+    exit 2
   fi
-  # The `## pockets` section refitted to the room this body leaves (TOOL-dPlacedRequest-9 S4).
-  derive_pockets_block < "$CARD_TMP/new" > "$CARD_TMP/new.p" && mv "$CARD_TMP/new.p" "$CARD_TMP/new"
-  bytes=$(wc -c < "$CARD_TMP/new" | tr -d '[:space:]')
-  if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
-    echo "MANIFEST env ERROR — the card would be $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap (CARD_CAP_BYTES), so nothing was appended"; exit 2
-  fi
-  cat "$CARD_TMP/new" > "$CARD_FILE" || { echo "MANIFEST env ERROR — cannot write $CARD_FILE"; exit 2; }
+  bytes=$(wc -c < "$CARD_FILE" | tr -d '[:space:]')
   cut -f2 "$CARD_TMP/misses"
   printf 'appended — %s · %s tokens · %s unverified · %s/%s bytes\n' "$CARD_FILE" "$CARD_TOKENS" "$(grep -c . "$CARD_TMP/misses")" "$bytes" "$CARD_CAP_BYTES"
 }
@@ -2558,36 +3186,28 @@ write_pointers() { # tail file · slug -> 0 always
   local bf="$CARD_TMP/pointers.boundary" sec="$CARD_TMP/pointers.sec"
   [ -f "$bf" ] || run_item_boundary "$2" "$(read_card_item_key "$1")" "$bf"
   render_pointers "$2" "$bf" > "$sec"
-  PT_SEC="$sec" LC_ALL=C awk 'BEGIN { while ((getline l < ENVIRON["PT_SEC"]) > 0) s = s l "\n" }
-    { sub(/\r$/, "") }
-    /^## pointers[[:space:]]*$/ { skip = 1; next }
-    skip && (/^## / || /^(- )?READY — /) { skip = 0 }
-    skip { next }
-    !done && /^(- )?READY — / { printf "%s", s; done = 1 }
-    { print }
-    END { if (!done) printf "%s", s }' "$1" > "$1.p" && mv -f "$1.p" "$1"
+  PT_SEC="$sec" LC_ALL=C awk "$CARD_POINTERS_AWK" "$1" > "$1.p" && mv -f "$1.p" "$1"
   return 0
 }
 
-# The session's card rewritten from `$CARD_TMP/startup` and the tail file, its `## pockets` section refitted
-# to the room, then re-rendered into the card file; refused past CARD_CAP_BYTES with the card left as it was.
-write_card_parts() { # tail file -> 0 written, 1 not, its card — line printed
-  local new="$CARD_TMP/parts.new" bytes
-  cat "$CARD_TMP/startup" "$1" | derive_pockets_block > "$new"
-  bytes=$(wc -c < "$new" | tr -d '[:space:]')
-  if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
-    printf 'card — pointers not written: %s bytes over the cap\n' "$((bytes - CARD_CAP_BYTES))"; return 1
-  fi
-  cat "$new" > "$CARD_FILE" 2>/dev/null || { printf 'card — pointers not written: cannot write %s\n' "$CARD_FILE"; return 1; }
-  write_card_file
+# The one line a pointer write the door refused prints, worded from CARD_DOOR_WHY, the card left as it was.
+print_card_unwritten() { # -> one card — line; 0 always
+  case "$CARD_DOOR_WHY" in
+    cap\ *) printf 'card — pointers not written: %s bytes over the cap\n' "$(( ${CARD_DOOR_WHY#cap } - CARD_CAP_BYTES ))" ;;
+    lock\ *) printf 'card — pointers not written: the card lock stayed held\n' ;;
+    absent) printf 'card — pointers not written: no card is stored at %s\n' "$CARD_FILE" ;;
+    *) printf 'card — pointers not written: cannot write %s\n' "$CARD_FILE" ;;
+  esac
   return 0
 }
 
-# The section written into the session's card (S4's `--session`, S6's crossing).
+# The section written into the session's card (S4's `--session`, S6's crossing): derived over a scratch
+# copy of the tail, outside the card's lock, since its reads take seconds, then handed to the door, which
+# places it in the tail it reads under the lock (KICK-aKeptRoute-1 S3). The card file's lines print after.
 write_card_pointers() { # slug -> 0 always
   extract_card_parts "$CARD_FILE"
   write_pointers "$CARD_TMP/tail" "$1"
-  write_card_parts "$CARD_TMP/tail"
+  if write_session_card - pointers "$CARD_TMP/pointers.sec"; then print_card_said; else print_card_unwritten; fi
   return 0
 }
 
@@ -2604,15 +3224,7 @@ run_card_boundary() { # slug -> the verb's lines on stdout; 0, or 2 with no sess
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE, so it holds no item"; return 2; }
   old=$(read_card_item_key "$CARD_FILE")
   at=$(git rev-parse --short=8 HEAD 2>/dev/null | tr -d '\r'); at=${at:-unborn}
-  extract_card_parts "$CARD_FILE"
-  LC_ALL=C awk -v at="$at" '{ sub(/\r$/, "") }
-    /^## pointers[[:space:]]*$/ { inp = 1; seen = 1; print; next }
-    inp && (/^## / || /^(- )?READY — /) { if (!item) print "item — none · at " at; inp = 0; item = 1 }
-    inp && /^item — / { sub(/ · at [^ ]*$/, ""); print $0 " · at " at; item = 1; next }
-    !seen && /^(- )?READY — / { print "## pointers"; print "item — none · at " at; seen = 1; item = 1 }
-    { print }
-    END { if (inp && !item) print "item — none · at " at; if (!seen) { print "## pointers"; print "item — none · at " at } }' \
-    "$CARD_TMP/tail" > "$CARD_TMP/tail.at" && write_card_parts "$CARD_TMP/tail.at"
+  if write_session_card - item-at "$at"; then print_card_said; else print_card_unwritten; fi
   run_item_boundary "$slug" "$old" "$bf"
   b=$(sed -n '1p' "$bf")
   case "$b" in
@@ -2653,9 +3265,11 @@ derive_card_verdict() { # cached card-ref or empty · the ref's commit or empty 
 
 # The lookup (S6): the build card from the first selected store that answers — the ref, the cache
 # while its `# card-ref` equals the ref, the newest record — then re-keyed into the session's card: its
-# own header and the startup cells re-rendered here, the build card's tail kept.
+# own header and the startup cells re-rendered here, and the build card's tail where `write_session_card`'s
+# `adopt` mode takes it; a session card holding a real READY line keeps its own authored tail, and the
+# `card —` line ends `published tail not adopted: this session's card holds a real READY line`.
 resolve_build_card() { # slug -> one card — line; 0 always
-  local slug=$1 stores cache="$CARD_DIR/$1.md" cref="" verdict="" what="" from="$CARD_TMP/bc.found" tip="" bytes
+  local slug=$1 stores cache="$CARD_DIR/$1.md" cref="" verdict="" what="" from="$CARD_TMP/bc.found" tip=""
   stores=$(read_card_policy card.store) || { printf 'card — skipped: card.store refused: %s\n' "${stores%%$'\n'*}"; return 0; }
   stores=" ${stores//$'\n'/ } "
   case "$stores" in *" local-clone "*) ;; *) cache="" ;; esac
@@ -2691,18 +3305,19 @@ resolve_build_card() { # slug -> one card — line; 0 always
   # guard reads the writer verb on it; the replay's own render reads no remote.
   local verb=lookup
   [ "$CARD_VERB" != replay ] || verb=replay
-  {
-    render_card "$verb" | awk -v want=startup "$CARD_PARTS_AWK" \
-      | { IFS= read -r hd; if [ -f "$CARD_FILE" ]; then head -n 1 "$CARD_FILE" | tr -d '\r'; else printf '%s\n' "$hd"; fi; cat; }
-    awk -v want=tail "$CARD_PARTS_AWK" "$from"
-  } | derive_pockets_block > "$CARD_TMP/bc.rekeyed"
-  bytes=$(wc -c < "$CARD_TMP/bc.rekeyed" | tr -d '[:space:]')
-  if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
-    what="$what · not re-keyed: $bytes bytes, over the $CARD_CAP_BYTES-byte cap"
-  elif mkdir -p "$CARD_DIR" && cat "$CARD_TMP/bc.rekeyed" > "$CARD_FILE"; then
+  render_card "$verb" | awk -v want=startup "$CARD_PARTS_AWK" \
+    | { IFS= read -r hd; if [ -f "$CARD_FILE" ]; then head -n 1 "$CARD_FILE" | tr -d '\r'; else printf '%s\n' "$hd"; fi; cat; } > "$CARD_TMP/bc.startup"
+  # The door decides whose tail stands (KICK-aKeptRoute-1 S4): the published one only over a stored card
+  # holding no real READY line, or none; else the session's, with the published `## pointers` section.
+  if write_session_card "$CARD_TMP/bc.startup" adopt "$from"; then
     what="$what · re-keyed into $CARD_SID.md"
+    [ "$CARD_DOOR_ADOPTED" = 1 ] || what="$what · published tail not adopted: this session's card holds a real READY line"
   else
-    what="$what · not re-keyed: cannot write $CARD_FILE"
+    case "$CARD_DOOR_WHY" in
+      cap\ *) what="$what · not re-keyed: ${CARD_DOOR_WHY#cap } bytes, over the $CARD_CAP_BYTES-byte cap" ;;
+      lock\ *) what="$what · not re-keyed: the card lock stayed held" ;;
+      *) what="$what · not re-keyed: cannot write $CARD_FILE" ;;
+    esac
   fi
   printf 'card — %s · %s · ref %s · %s\n' "$slug" "$verdict" "${tip:0:8}" "$what"
   [ -n "$tip" ] || [ -z "$CARD_REF_WHY" ] || printf 'card — the remote did not answer: %s\n' "$CARD_REF_WHY"
@@ -2949,18 +3564,21 @@ run_mail_interrupts() { # slug · [--local] -> the interrupt — mailbox lines o
 
 if [ -n "$CARD" ]; then
   case "$CARD_VERB" in
-    replay|publish|follow|lookup|pointers|boundary)
+    write|replay|publish|follow|lookup|pointers|boundary)
       CARD_TMP=$(mktemp -d "${TMPDIR:-/tmp}/mfcard.XXXXXX") || { echo "MANIFEST env ERROR — cannot create a scratch dir under ${TMPDIR:-/tmp}"; exit 2; }
-      trap 'rm -rf "$CARD_TMP"' EXIT ;;
+      trap 'remove_dir_lock "$CARD_LOCK_DIR" "$CARD_LOCK_TOKEN"; rm -rf "$CARD_TMP"' EXIT ;;
   esac
+  # Each verb prints the `$CARD_TMP/door.said` lines it has not printed yet, each once, where it rendered
+  # the card file itself before the door did (KICK-aKeptRoute-1 S3); a replay and a lookup render once more,
+  # since neither is sure to have written.
   case "$CARD_VERB" in
-    write)  write_card write; write_card_file ;;
-    replay) print_replay; write_card_file ;;
+    write)  write_card write; print_card_said ;;
+    replay) print_replay; write_session_card - render; print_card_said ;;
     append|check)
       CARD_TMP=$(mktemp -d "${TMPDIR:-/tmp}/mfcard.XXXXXX") || { echo "MANIFEST env ERROR — cannot create a scratch dir under ${TMPDIR:-/tmp}"; exit 2; }
-      trap 'rm -rf "$CARD_TMP"' EXIT
+      trap 'remove_dir_lock "$CARD_LOCK_DIR" "$CARD_LOCK_TOKEN"; rm -rf "$CARD_TMP"' EXIT
       if [ "$CARD_VERB" = append ]; then
-        add_card_body; write_card_file
+        add_card_body; print_card_said
         # The publish at READY (S3): a body landing a real READY line and a route publishes its build's card.
         if [ "$CARD_APPEND_READY" = 1 ] && [ "$CARD_ROUTE" = 1 ] && _b=$(read_card_build "$CARD_TMP/body") && [ -n "$_b" ]; then
           write_card_publish "$_b" append
@@ -2970,7 +3588,7 @@ if [ -n "$CARD" ]; then
       [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE, so there is no card to publish"; exit 2; }
       write_card_publish "$CARD_BUILD" publish ;;
     follow) write_card_follow "$CARD_BUILD" "$CARD_STEP" "$CARD_TERMINAL" ;;
-    lookup) resolve_build_card "$CARD_BUILD"; write_card_file ;;
+    lookup) resolve_build_card "$CARD_BUILD"; write_session_card - render; print_card_said ;;
     # S4: the build card in `stored` mode, its section fresh; with a named session, that card's too.
     pointers)
       [ -z "$CARD_SID_GIVEN" ] || [ -f "$CARD_FILE" ] \

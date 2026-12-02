@@ -160,6 +160,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | flake | `2026-11-27-build-TOOL-aTetheredBrood-1-flake-3.md`, `2026-11-26-build-TOOL-aTetheredBrood-1-flake-2.md` and 1 more under build/ |
 | research | `2026-11-28-build-TOOL-aTetheredBrood-40-targets.py`, `2026-11-28-build-TOOL-aTetheredBrood-40-probe.py` and 15 more under build/ |
 | logs | `2026-11-30-build-TOOL-aTetheredBrood-46-1-acceptance-ledger.md`, `2026-11-28-build-TOOL-aTetheredBrood-43-1-acceptance-ledger.md` and 27 more under build/ |
-| open asks | `BACKLOG.md`, 27 open |
+| open asks | `BACKLOG.md`, 26 open |
 | card ref | `refs/gov/builds/aTetheredBrood/card` |
 <!-- /gen:build-routes -->
