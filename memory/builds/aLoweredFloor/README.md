@@ -1,0 +1,97 @@
+---
+slug: aLoweredFloor
+opened: 2026-12-02
+status: OPEN
+ids: TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6
+---
+
+# aLoweredFloor — the merge bar's five costliest causes, cut for the same end outcome
+
+## The problem this build exists to solve
+
+The push-shaped merge bar is bound by its longest leg, not by its work: aDietedBar's measurement
+names the leg, the wall and the regime, and its plan ranks the levers. The owner has ruled the two
+costliest legs' times unacceptable and asked for the plan's first five levers, each for the same
+end outcome. Earlier speed mechanisms shipped dark or stopped firing with nobody told, so a
+mechanism counts here only when a real bar's own output shows it acting.
+
+## Expected improvements
+
+- The acceptance matrix and the history legs stop setting the push bar's wall, with every verdict
+  and failing row they return today still returned at the push.
+- A leg whose declared inputs did not move reuses its verdict, and a moved input always re-runs it.
+- `leak shapes` and `spawn budget` pass inside the pool and under an agent, by the same check.
+- A full bar skips a leg proven a strict subset of a parent that runs in that bar.
+
+## Detriments if this is not built
+
+- The push boundary keeps being overridden, so main keeps landing ungated.
+- The bar stays floor-bound, and no other lever of the plan can move its wall.
+
+## Build-level rules
+
+- **Same end outcome.** For every input a leg grades today, the changed bar returns the same
+  verdict and the same failing rows at the same tier. A hold, guard, skip, exemption, waiver,
+  registry growth, raised ceiling or loosened assertion is not that, and is asked of the owner with
+  its evidence. The one skip this build adds is unit 6's, and only for a pair proven by test.
+- **Fires, or it is open.** A mechanism is on by default, or its switch and the measurement it
+  waits on are listed under Parked decisions.
+- **Units 1 and 2 are built from the design session's record**, not from the plan's hold or
+  re-tier variant, and whole-history grading stays at the push.
+- **Nothing lands.** Commits stay on `branch/bar-levers-build-50ceb5`; merging and pushing `main`
+  need the owner's explicit ask.
+- **Slow suites run only on the owner's typed opt-in** for this session (`help/slow-suites.md`); a
+  suite that did not run is reported as not run.
+- **No bar, pass leg or suite runs while another bar holds the node.**
+- **Spec classification at opening:** all six units MISSING.
+
+## Parked decisions
+
+None yet.
+
+<!-- roster:units -->
+
+| # | Unit | Mechanism |
+|---|---|---|
+| 1 | `TOOL-aLoweredFloor-1` | `govkit acceptance matrix` off the push floor, by the design session's recommendation |
+| 2 | `TOOL-aLoweredFloor-2` | the history legs graded cheaply at the push, whole-history verdict kept |
+| 3 | `TOOL-aLoweredFloor-3` | input-keyed verdict reuse for legs with a declared read set |
+| 4 | `TOOL-aLoweredFloor-4` | `leak shapes` made safe beside its pool neighbours |
+| 5 | `TOOL-aLoweredFloor-5` | `spawn budget` measuring an entry point that is not refused under an agent |
+| 6 | `TOOL-aLoweredFloor-6` | a full bar skips a `scope_of` child proven a strict subset of its running parent |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-02 · streams tooling
+ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 1 bound to this build, across 1 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| briefs | `2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md` |
+| card ref | `refs/gov/builds/aLoweredFloor/card` |
+<!-- /gen:build-routes -->
