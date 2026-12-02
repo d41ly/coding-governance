@@ -4930,6 +4930,11 @@
     {
       "id": "build_scratch_dir",
       "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
@@ -34076,6 +34081,11 @@
       "id": "remove_tree",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
     },
     {
       "id": "remove_tree",

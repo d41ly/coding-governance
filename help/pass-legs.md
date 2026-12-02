@@ -141,6 +141,7 @@ runs as before. It always runs in a pass, where the full leg is not in the list.
 
 **How a pair is proven.** The main loop runs, with no other bar on the node:
 
+<!-- run: no — holds the placeholders <tag> and <scoped leg>, which the reader fills in -->
 ```bash
 GOV_NODE=<tag> python tools/run-gates/pass_legs.py --scope-prove "<scoped leg>"
 python tools/run-gates/pass_legs.py --scope-check    # which pairs are proven now, and why not
