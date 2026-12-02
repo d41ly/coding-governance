@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aHoistedArms-4-override-2.md](../build/2026-12-02-build-TOOL-aHoistedArms-4-override-2.md) | override | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-4-1-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-4-1-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-4-review-brief.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-4-review-brief.md) | research | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-4-1-prompt-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-4-1-prompt-writer.md) | log | — |
