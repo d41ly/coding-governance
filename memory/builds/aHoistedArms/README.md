@@ -1,7 +1,7 @@
 ---
 slug: aHoistedArms
 opened: 2026-11-17
-ids: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4
+ids: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4 TOOL-aHoistedArms-5
 ---
 
 # aHoistedArms — the driver suite's derived-population arms as a fast static bar leg
@@ -41,8 +41,8 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 4 unit(s) · node a · opened 2026-11-17 · streams tooling
-ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4
+**Build status:** SPECCED · 5 unit(s) · node a · opened 2026-11-17 · streams tooling
+ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4 TOOL-aHoistedArms-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -51,15 +51,16 @@ ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArm
 | [TOOL-aHoistedArms-3 — the hostile-value matrix drives `--record-round` and `--wake`](spec/2026-11-17-spec-TOOL-aHoistedArms-3.md) | 1 | 1 | CLOSED | rev-1 | 2026-11-17 |
 | [TOOL-aHoistedArms-1 — the driver's three derived populations as a static bar leg](spec/2026-11-17-spec-TOOL-aHoistedArms-1.md) | 2 | 2 | CLOSED | rev-7 | 2026-11-17 |
 | [TOOL-aHoistedArms-4 — the closing review's four minors: two refusal arms, the last parity row, the matrix floors, one padding](spec/2026-11-17-spec-TOOL-aHoistedArms-4.md) | 3 | 1 | SPECCED | rev-1 | 2026-11-17 |
+| [TOOL-aHoistedArms-5 — the merged driver's twelve unrowed verbs and ten undriven free-text verbs](spec/2026-12-02-spec-TOOL-aHoistedArms-5.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 21 bound to this build, across 4 record folder(s).
+Records: 24 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4.
+Ids no `spec-audit` record has ever named: TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArms-4 TOOL-aHoistedArms-5.
 
-Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 5 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -68,7 +69,7 @@ Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry
 |---|---|---|
 | 1 | `TOOL-aHoistedArms-2`, `TOOL-aHoistedArms-3` | yes |
 | 2 | `TOOL-aHoistedArms-1` | no |
-| 3 | `TOOL-aHoistedArms-4` | no |
+| 3 | `TOOL-aHoistedArms-4`, `TOOL-aHoistedArms-5` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -83,7 +84,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-11-17-prompt-TOOL-aHoistedArms-4-review-brief.md`, `2026-11-17-prompt-TOOL-aHoistedArms-4-1-spec-writer.md` and 13 more under prompts/ |
+| briefs | `2026-12-02-prompt-TOOL-aHoistedArms-5-brief.md`, `2026-12-02-prompt-TOOL-aHoistedArms-5-3-spec-writer.md` and 17 more under prompts/ |
 | reviews | `2026-11-17-review-TOOL-aHoistedArms-1-implementation-diff-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-11-17-build-TOOL-aHoistedArms-1-red-fix-3.md`, `2026-11-17-build-TOOL-aHoistedArms-1-red-fix-2.md` and 1 more under build/ |
 | logs | `2026-11-17-build-TOOL-aHoistedArms-1-2-close-observations.md`, `2026-11-17-build-TOOL-aHoistedArms-1-1-acceptance-ledger.md` |
