@@ -2,7 +2,7 @@
 slug: aDietedBar
 opened: 2026-12-02
 status: OPEN
-ids: TOOL-aDietedBar-2
+ids: TOOL-aDietedBar-1 TOOL-aDietedBar-2 TOOL-aDietedBar-3 TOOL-aDietedBar-4
 ---
 
 # aDietedBar — where the merge bar's hours go, and a plan that keeps them gone
@@ -58,13 +58,13 @@ record.
 
 <!-- gen:build-index -->
 **Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aDietedBar-2
+ids TOOL-aDietedBar-1 TOOL-aDietedBar-2 TOOL-aDietedBar-3 TOOL-aDietedBar-4
 
 <!-- gen:build-units -->
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 2 bound to this build, across 2 record folder(s).
+Records: 6 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -88,5 +88,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | briefs | `2026-12-02-prompt-TOOL-aDietedBar-2-2-researcher.md`, `2026-12-02-prompt-TOOL-aDietedBar-2-1-prompt-writer.md` |
+| research | `2026-12-02-build-TOOL-aDietedBar-2-retrospective.md`, `2026-12-02-build-TOOL-aDietedBar-1-legtable.py` and 2 more under build/ |
+| open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/aDietedBar/card` |
 <!-- /gen:build-routes -->

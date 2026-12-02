@@ -232,3 +232,4 @@ memory/builds/aDeferredReader/README.md	bound	1	9dcc07a99dc3aef9b24ffec284285c5e
 memory/builds/aAnsweredPark/README.md	bound	1	3d6c1702afb6c2e86638785950d80657a187192c	seeded
 memory/builds/aIndexedAnchor/README.md	bound	1	229f1ddefdef614f2f0619eb5354228cf2c7f572	seeded
 memory/builds/aHeldSuite/README.md	bound	1	9dcc07a99dc3aef9b24ffec284285c5edc00181f	seeded
+memory/builds/aDietedBar/README.md	bound	1	bde9c36aee38d937f5bb554b3556e03315293e96	seeded

@@ -1,0 +1,146 @@
+# The merge bar measured at d2b98b96e and bde9c36ae on node a
+
+**Serves:** research TOOL-aDietedBar-1
+**Made-by:** owner
+**Caused-by:** TOOL-aDietedBar-3
+
+Taken 2026-12-02 on node `a` (`DESKTOP-V6FBSJD`, 16 logical cores, 31.9 GB). Every figure names
+its source. The per-leg rows are `2026-12-02-build-TOOL-aDietedBar-1-legs.tsv` beside this file,
+"the table" below, written by the `-legtable.py` beside it from each run's `gate-ledger.tsv`.
+
+## What was measured, and what was not
+
+| Run | Tip | Shape | Wall | Legs run | Leg-seconds | Red | Source |
+|---|---|---|---|---|---|---|---|
+| push | `bde9c36a` | `GATE_FULL=1`, self-tests held, width 8 | 1684.6 s | 127 | 5172 | 22 | `gate-profile.jsonl` record 2; table column `push_s` |
+| whole | `d2b98b96` | the same, with `HEAD` equal to `origin/main` | 3091.7 s | 127 | 7979 | 21 | `gate-profile.jsonl` record 1; table column `whole_s` |
+| full with self-tests | not run | owner opt-in absent for this session | none | none | none | none | `help/slow-suites.md` |
+
+- **The full bar with every self-test was NOT measured.** No grant exists for session `34ab115b`
+  under `<git-common-dir>/suite-grants/`, so every slow suite would refuse with exit 77.
+- **A push at this tip runs FULL.** The last full green, `4e6ac5f7` stamped 2026-11-18
+  (`<git-common-dir>/gate-full-green`), is 101 first-parent landings behind `d2b98b96`
+  (`git rev-list --first-parent --count 4e6ac5f7..d2b98b96`), against the hook's bound of 10
+  (`.githooks/pre-push:1511`). So the push shape is `GATE_FULL=1` with the self-tests held.
+- **The two runs differ in what the history legs grade.** With `HEAD` equal to the remote tip,
+  `pass-order history` prints `range whole` and grades all of history; one commit ahead it prints
+  `range d6688718..bde9c36a`. No push has `HEAD` equal to the tip, so the push row is the one a
+  push pays. The whole row is what a bar run on the default branch itself pays.
+- **The whole run's tree moved under it.** This session opened the build folder while that bar
+  ran, and the runner printed `(the tree moved while the bar ran)`. Its wall and leg seconds
+  stand; two of its reds, `memory hygiene (the pass checks)` and `build README slot contract`,
+  were this session's half-written README. The push run's tree did not move
+  (`tree_clean yes`, run record `20261202T025122Z-228/header`).
+- **Neither run sets what the hook also exports**: `GATE_PUSH_BASE`, `GATE_ATTRIBUTE`,
+  `GATE_REUSE_LINEAGE` and the run id (`.githooks/pre-push:2671`, `:2760`, `:2849`). Lineage reuse
+  therefore could not fire here, and red attribution did not run.
+
+## The node
+
+| | Value | Source |
+|---|---|---|
+| Used memory at start | 34.3 % of 31.9 GB | `Win32_OperatingSystem`, read before the whole run |
+| CPU load at start | 7 % | `Win32_Processor.LoadPercentage` |
+| Other bars | none queued or running | `<git-common-dir>/gate-bar-queue` empty; run record `queued 0` |
+| Reaped first | 2 orphan pythons, 15.4 h old | `tools/process-monitor/reap.py` |
+| Profile line | `capable`, width 8 uncalibrated: absent, timeout off, ceilings live, wall 21600s | `run-gates.sh --print-profile` (DERIVED) |
+
+Both readings are quiet-node readings. A role agent was reading files during part of the whole
+run, which is light load and is stated rather than hidden.
+
+## The regime
+
+| Run | Longest leg (floor) | Work over width 8 | Regime | Packing | Source |
+|---|---|---|---|---|---|
+| push | `govkit acceptance matrix`, 1587.8 s, 94 % of wall | 646.5 s | floor | 1.06x | `profile_bar.py` summary, record 2 |
+| whole | `pass-order history`, 2183.0 s, 71 % of wall | 997.4 s | floor | 1.42x | `profile_bar.py` summary, record 1 |
+
+Both bars are floor-bound: no pool width and no trimming of small legs moves either wall. The
+push bar without its longest leg would be bounded by `routed commits name a specced unit` at
+707.3 s (the table), which exceeds the 448 s that the remaining 3584 leg-seconds make at width 8. (DERIVED)
+
+## Where the seconds go, push run
+
+Ranked from the table's `push_s` column.
+
+| Leg | Seconds | Share of 5172 | Verdict |
+|---|---|---|---|
+| `govkit acceptance matrix` | 1587.8 | 30.7 % | fail |
+| `routed commits name a specced unit` | 707.3 | 13.7 % | fail |
+| `memory hygiene` | 316.3 | 6.1 % | fail |
+| `drift-audit records` | 200.1 | 3.9 % | ok |
+| `tags (the resolver's checks)` | 199.5 | 3.9 % | fail |
+| `leak shapes (every leftover ends within its bound)` | 192.7 | 3.7 % | fail |
+| `pass-order history` | 163.0 | 3.2 % | ok |
+| `transition-audit arms` | 138.9 | 2.7 % | ok |
+| `memory hygiene (the pass checks)` | 129.6 | 2.5 % | fail |
+| `spec tokens (a spec's own names resolve)` | 125.8 | 2.4 % | fail |
+
+The first two legs are 44 % of all leg-seconds. By chunk, `declarations` is 4185 s of 5172, (DERIVED)
+`records` 515, `product` 394 and `wiring` 79 (the table, summed by `chunk`).
+
+## Against the earlier readings
+
+| Reading | Tip | Shape | Wall | Queue wait | Legs run | Leg-seconds | Source |
+|---|---|---|---|---|---|---|---|
+| 2026-10-07 | `fa68a767` | full with self-tests, contended at 94 to 96 % memory | 13,324 s | not recorded | 126 | 54,045 | aMeteredSweep `-speed-research.md:15` and its `-legs.tsv` (DERIVED) |
+| 2026-11-30 | `a51d2468` | push, self-tests held | about 6617 s of legs | 7202 s | 125 | 19,250 | `<git-common-dir>/gate-ledger.tsv` run `push-17959989488187465968-4049751`; `gate-last-summary.txt` (DERIVED) |
+| 2026-12-02 push | `bde9c36a` | push shape, quiet | 1684.6 s | 0 | 127 | 5172 | this record |
+
+**The hours of 2026-11-30 were queue wait and a loaded host, not leg growth.** The 125 legs both (DERIVED)
+runs executed cost 19,250 s then and 4980 s now, and the median leg ran 7.3 times longer then (the (DERIVED)
+table, `nov30_s` over `push_s`). Two legs joined since, costing 193 s together. The queue added (DERIVED)
+7202 s before the first leg. Sixteen legs were retried after a ceiling kill on 2026-11-30 (DERIVED)
+(`gate-last-summary.txt`); none was on the push run and one on the whole run.
+
+What that reading does not show is what loaded the host on 2026-11-30. The ledger records no
+load figure, so that cause is not attributed here.
+
+## The speed features, in these two runs
+
+| Feature | Fired | Evidence |
+|---|---|---|
+| Hold of the kit self-tests | yes, 106 legs | the summary line's `106 held: 106 kit` (DERIVED) |
+| Bounded pool, width 8 | yes | run record `width 8` |
+| Per-leg ceilings and the serial retry | armed; 1 retry on the whole run, 0 on the push run | the two summary lines |
+| Guard scoping | no | `GATE_FULL=1` bypasses guards, and 10 of the 127 legs run carry one (the table, `guarded`) (DERIVED) |
+| Verdict cache and reuse | no | the runner reuses nothing under `GATE_FULL`; neither summary carries a reuse count |
+| Lineage reuse | could not | `GATE_REUSE_LINEAGE` is the hook's export and this run had none |
+| Longest-first order from the ledger | not on the whole run, which had no ledger; yes on the push run | packing 1.42x then 1.06x |
+| Width calibration | no | profile line `uncalibrated: absent` |
+| Paired slots | no | no profile row declares `slots`; run record `queued 0` |
+| Doc-only skip | no | `docs_base` is empty in the run record |
+| Pass legs | not a bar path | 28 legs carry `pass_leg` and each ran as an ordinary leg (DERIVED) |
+
+## The reds of the push run
+
+Twenty-two legs, from `gate-last-summary.txt` of run `20261202T025122Z-228`. Four are this build's
+own records at `bde9c36a`, fixed in the commit that carries this record: `memory hygiene`,
+`memory hygiene (the pass checks)`, `build README slot contract` and
+`edges (every declared edge parses, is registered and resolves)`. `record causes` carries two rows
+of the same cause beside older ones.
+
+| Leg | What its log says | Class |
+|---|---|---|
+| `govkit acceptance matrix` | its scratch install's `check-microformats.test.sh` printed `owner opt-in absent` | caused by the absent opt-in |
+| `spawn budget (forks per hot entrypoint)` | `check-unattended` measured 0 forks against a ceiling of 809 | probably the same refusal; unproven |
+| `slow suites carry the opt-in block` | `module 'resolve_bash_lib' has no attribute 'resolve_bash'` | a bug: the function was renamed `scan_bash` |
+| `encoding posture (JavaScript text IO names its encoding)` | `tools/hooks/scratch-guard.js:2943`, `appendFileSync` names no encoding | a bug |
+| `gate-leg conformance` | one leg's purpose is 70 characters, bound 60 | a bug |
+| `loop stage coverage` | self-test arms `tree` and `role-derived` fail | undiagnosed |
+| `leak shapes (every leftover ends within its bound)` | 4 red of 33 shapes and 14 cases | undiagnosed |
+| `encoding posture (an entry point writes stdout as UTF-8)` | 5 registry rows the scan no longer finds | stale rows to delete |
+| `portability (shell lines only shrink)` | 6 suites grew past their rows | the inlined opt-in block; owner decision |
+| `shell hygiene (a quoting hazard)` | 8 files measure one `tab-ifs-read` site above their rows | the inlined opt-in block; owner decision (DERIVED) |
+| `routed commits name a specced unit` | `2257751b`, a Red-fix commit that edited three specs | history; owner decision |
+| `roles catalogue` | 47 prompt records carry no `item=` in their marker | record debt |
+| `writing practice (records and units)` | 38 unpinned facts and one stale row | record debt |
+| `positional (the citation check alone)` | 39 unlisted citations | record debt |
+| `tags (the resolver's checks)` | the same 39 | record debt |
+| `record causes (causes and orphans over the legacy population)` | causeless and orphan records | record debt |
+| `spec tokens (a spec's own names resolve)` | dTotalRecall's packet differs from a fresh render | record debt |
+| `instruction envelopes` | `memory/guides/BUILD-METHOD.md` fits its row, so its hold must end | record debt |
+
+`brief-recorded` was red on its serial retry in the whole run and green in the push run, where it
+graded a narrower range. That is a different population, not a flake, and it is not proven either
+way here.

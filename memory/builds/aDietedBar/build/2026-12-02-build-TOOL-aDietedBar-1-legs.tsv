@@ -1,0 +1,237 @@
+# **Serves:** research TOOL-aDietedBar-1
+# **Caused-by:** TOOL-aDietedBar-3
+# Per-leg seconds and verdict of each measured run, joined to tools/gate-legs.json. Rows by the -legtable.py beside this file.
+leg	chunk	subject	guarded	pass_leg	ceiling	push_s	push_verdict	whole_s	whole_verdict	nov30_s	nov30_verdict	oct07_s	oct07_verdict
+govkit acceptance matrix	declarations	repo	yes	no	7030	1587.8	fail	1930.6	fail	4344.6	fail	110.0	ok
+routed commits name a specced unit	declarations	repo	no	no	3540	707.3	fail	864.1	fail	1774.0	fail	-	-
+memory hygiene	records	repo	no	no	12720	316.3	fail	369.4	ok	745.2	fail	129.0	ok
+drift-audit records	declarations	repo	no	no	540	200.1	ok	171.9	ok	454.8	ok	89.0	ok
+tags (the resolver's checks)	declarations	repo	no	no	420	199.5	fail	162.2	fail	71.9	fail	-	-
+leak shapes (every leftover ends within its bound)	product	repo	yes	no	600	192.7	fail	216.0	fail	-	-	-	-
+pass-order history	declarations	repo	no	no	5400	163.0	ok	2183.0	ok	1521.5	ok	1050.0	ok
+transition-audit arms	declarations	repo	yes	no	900	138.9	ok	170.6	ok	550.9	retried	277.0	ok
+memory hygiene (the pass checks)	records	repo	no	yes	300	129.6	fail	88.7	fail	110.8	fail	-	-
+spec tokens (a spec's own names resolve)	declarations	repo	no	no	940	125.8	fail	149.3	fail	555.4	fail	1.0	ok
+brief-recorded	declarations	repo	no	no	900	118.3	ok	60.0	fail	266.0	retried	793.0	ok
+marker contracts	declarations	repo	no	no	1840	110.6	ok	127.6	ok	977.1	ok	106.0	ok
+straggler-guard arms	declarations	repo	yes	no	300	100.9	ok	113.1	ok	282.7	retried	274.0	ok
+help page commands	declarations	repo	no	no	600	83.1	ok	158.5	ok	83.1	retried	-	-
+spawn budget (forks per hot entrypoint)	product	repo	no	no	2400	72.0	fail	84.2	fail	1657.8	fail	-	-
+ratchet (never gains)	declarations	repo	no	no	300	51.0	ok	71.0	ok	40.9	retried	-	-
+positional (the citation check alone)	declarations	repo	no	yes	300	50.5	fail	62.0	fail	203.2	fail	-	-
+policy check	declarations	repo	no	no	120	49.4	ok	59.4	ok	63.4	fail	-	-
+edges (every declared edge parses, is registered and resolves)	declarations	repo	no	no	180	45.8	fail	64.9	ok	71.4	retried	-	-
+recall floor	declarations	repo	yes	no	300	45.3	ok	57.9	ok	99.0	retried	13.0	ok
+edge cardinality (per source and per target, over the merged tree)	declarations	repo	no	no	180	35.8	ok	39.3	ok	76.1	ok	-	-
+python reads (a name never bound, an import outside its guard)	declarations	repo	no	no	120	32.6	ok	37.4	ok	29.6	fail	-	-
+record causes (causes and orphans over the legacy population)	records	repo	no	no	180	32.5	fail	36.5	fail	83.0	fail	-	-
+roles render wiring	wiring	repo	no	no	300	30.9	ok	44.4	ok	36.9	retried	-	-
+step-rows-frozen	declarations	repo	no	no	120	26.3	ok	28.7	ok	17.5	retried	-	-
+record-kinds	records	repo	no	no	122	25.6	ok	25.4	ok	14.9	fail	-	-
+govkit selfcheck	declarations	repo	no	yes	310	24.5	ok	26.1	ok	186.4	ok	36.0	ok
+writing practice (records and units)	declarations	repo	no	yes	180	20.9	fail	23.4	fail	53.0	fail	-	-
+ratchet (seed laundering)	declarations	repo	no	no	300	19.2	ok	29.8	ok	185.8	ok	-	-
+every held leg is budgeted, every budget row resolves	declarations	repo	no	yes	300	18.0	ok	23.0	ok	67.9	retried	23.0	ok
+hook destinations (every declared hook path ships)	product	repo	no	yes	2940	16.3	ok	17.7	ok	389.8	ok	113.0	ok
+instruction render (one renderer of record)	wiring	repo	no	no	560	15.4	ok	24.0	ok	219.1	ok	-	-
+step-gate	declarations	repo	no	no	130	14.9	ok	17.7	ok	110.5	ok	-	-
+product-test contract (tests.product)	declarations	repo	no	no	300	13.8	ok	15.2	ok	120.6	ok	-	-
+lexicon wiring	wiring	repo	no	yes	330	13.6	ok	14.8	ok	50.0	ok	17.0	ok
+portability (a bare shell name launched)	product	repo	no	no	300	13.2	ok	14.8	ok	13.8	ok	-	-
+review-protocol parity (kit vs dogfood)	declarations	repo	no	no	300	13.0	ok	14.6	ok	181.9	ok	20.0	ok
+layer dependencies (the core never depends on an expansion)	declarations	repo	no	no	124	12.7	ok	14.0	ok	13.7	ok	-	-
+lexicon naming predicates	declarations	repo	yes	yes	300	11.5	ok	13.0	ok	14.1	ok	10.0	ok
+code record	product	repo	yes	no	157	11.4	ok	23.9	ok	18.0	retried	-	-
+portability (the interpreter floor, run for real)	product	repo	no	no	300	10.4	ok	12.9	ok	13.3	ok	-	-
+playbook render wiring	wiring	repo	no	yes	300	9.4	ok	11.3	ok	66.7	ok	1.0	ok
+one-owner	declarations	repo	no	no	180	9.3	ok	10.7	ok	46.6	ok	-	-
+codebase-map coverage + freshness	declarations	repo	no	yes	300	9.3	ok	11.9	ok	26.9	ok	9.0	ok
+method carriers (every pointer declared)	declarations	repo	no	yes	1230	8.1	ok	9.2	ok	227.0	ok	22.0	ok
+spec tokens (the pass's own spec)	declarations	repo	no	yes	300	8.0	ok	10.3	ok	29.1	ok	-	-
+runlog record schema	declarations	repo	no	no	180	8.0	ok	9.3	ok	37.9	ok	4.0	ok
+install-prefix (shipped surface)	product	repo	no	yes	2940	7.9	ok	8.6	ok	37.4	ok	20.0	ok
+ratchet (rename)	declarations	repo	no	no	300	7.7	ok	11.7	ok	57.6	ok	-	-
+playbook validity gate	declarations	repo	no	no	4940	7.7	ok	8.6	ok	198.3	ok	121.0	ok
+docs	declarations	repo	no	yes	130	7.0	ok	8.2	ok	46.2	ok	-	-
+dead-path carriers (deleted files still named)	declarations	repo	no	yes	430	6.9	ok	7.7	ok	109.3	fail	12.0	ok
+help reference pages	declarations	repo	no	no	130	6.7	ok	8.6	ok	40.8	ok	-	-
+roles catalogue	declarations	repo	no	no	120	6.7	fail	8.1	fail	34.8	fail	-	-
+kit epoch (shipped bytes move, the version moves)	declarations	repo	no	yes	300	6.0	ok	5.8	ok	46.7	ok	20.0	ok
+verifier fan-out	declarations	repo	no	no	300	6.0	ok	6.8	ok	175.7	ok	5.0	ok
+encoding posture (text IO names its encoding)	product	repo	no	yes	300	5.8	ok	6.5	ok	5.5	ok	7.0	ok
+cleanup posture (a tree removal that swallows its error)	product	repo	no	no	300	5.3	ok	5.9	ok	9.7	fail	-	-
+agent-cap restatement	product	repo	no	no	640	5.3	ok	6.4	ok	261.7	ok	21.0	ok
+harness arms (fail branches armed or pinned)	declarations	repo	no	yes	300	5.1	ok	5.9	ok	30.4	ok	5.0	ok
+instruction edits (manifest checks)	declarations	repo	no	no	420	5.0	ok	6.0	ok	46.7	ok	-	-
+shell hygiene (a stage committed with no staged-diff test)	product	repo	no	no	300	5.0	ok	5.2	ok	5.9	ok	-	-
+instruction envelopes	product	repo	no	no	120	4.8	fail	6.3	fail	35.3	ok	-	-
+review-join ban (no ref-keyed join)	declarations	repo	no	no	300	4.6	ok	5.3	ok	56.9	ok	27.0	ok
+kit version markers	declarations	repo	no	no	660	4.6	ok	4.9	ok	194.6	ok	57.0	ok
+testsuite counts (every bar self-test prints one)	declarations	repo	no	yes	630	4.5	ok	5.1	ok	219.6	ok	10.0	ok
+playbook parity	product	repo	no	yes	560	4.5	ok	4.8	ok	91.3	ok	32.0	ok
+core meta-check	declarations	repo	no	no	120	4.4	ok	5.4	ok	32.3	ok	-	-
+encoding posture (an entry point writes stdout as UTF-8)	product	repo	no	no	300	4.3	fail	5.4	fail	4.9	ok	-	-
+loop definition	declarations	repo	no	no	120	4.3	ok	5.7	ok	31.0	ok	-	-
+core practices conformance	declarations	repo	no	no	120	4.1	ok	3.9	ok	31.9	ok	-	-
+charter size	product	repo	no	no	300	3.9	ok	3.8	ok	46.3	ok	7.0	ok
+kickoff-manifest ratchet	records	repo	no	yes	640	3.7	ok	4.6	ok	70.3	fail	34.0	ok
+portability (execution-sensitive files are LF by class)	product	repo	no	no	300	3.6	ok	4.2	ok	11.5	ok	-	-
+micro-format definitions	product	repo	no	no	650	3.6	ok	4.1	ok	187.4	ok	34.0	ok
+core kinds	declarations	repo	no	no	120	3.5	ok	4.6	ok	32.6	ok	-	-
+core skills conformance	declarations	repo	no	no	120	3.5	ok	4.7	ok	30.4	ok	-	-
+memory-recall skill wiring	wiring	repo	no	no	300	3.5	ok	3.2	ok	40.4	ok	3.0	ok
+shape-run records (each record equals its review line)	records	repo	no	no	125	3.4	ok	3.5	ok	29.4	ok	-	-
+process-monitor wiring	records	repo	no	no	180	3.2	ok	3.6	ok	59.9	ok	14.0	ok
+instruction units (schema, one fact)	declarations	repo	no	no	120	3.2	ok	4.1	ok	30.2	ok	-	-
+loop transition tables	declarations	repo	no	no	120	3.2	ok	4.2	ok	41.7	ok	-	-
+unattended skill wiring	wiring	repo	no	no	300	2.9	ok	3.1	ok	98.0	ok	48.0	ok
+shell hygiene (a fork spent on builtin work)	product	repo	no	no	300	2.9	ok	2.9	ok	6.1	fail	-	-
+shell hygiene (a location probe asked from a moved directory)	product	repo	no	no	300	2.6	ok	2.9	ok	4.5	ok	3.0	ok
+verdict epoch (kit version dates the engine)	declarations	repo	no	yes	300	2.2	ok	2.7	ok	20.1	ok	15.0	ok
+shell hygiene (a fixed-name temp renamed into place)	product	repo	no	no	300	2.0	ok	2.1	ok	4.8	ok	-	-
+unattended skill size	product	repo	no	no	300	1.9	ok	2.1	ok	39.5	ok	7.0	ok
+template size <=48KiB	product	repo	no	no	300	1.9	ok	2.0	ok	20.7	ok	7.0	ok
+kickoff engine size <=18KiB	product	repo	no	no	300	1.9	ok	2.2	ok	45.7	ok	9.0	ok
+unattended protocol size	product	repo	no	yes	300	1.8	ok	2.2	ok	47.7	ok	8.0	ok
+build-method size	product	repo	no	no	300	1.8	ok	2.3	ok	43.2	ok	9.0	ok
+ratchet (both ways)	declarations	repo	no	no	300	1.7	ok	2.5	ok	12.9	fail	-	-
+shell hygiene (a loop fed by a command substitution)	product	repo	no	yes	300	1.5	ok	1.6	ok	2.6	ok	4.0	ok
+kit/dogfood doc parity	declarations	repo	yes	no	300	1.4	ok	1.6	ok	51.4	ok	11.0	ok
+ratchet (key shape)	declarations	repo	no	no	300	1.4	ok	1.6	ok	4.7	ok	-	-
+ratchet (populated)	declarations	repo	no	no	300	1.3	ok	1.6	ok	3.5	ok	-	-
+shell hygiene (a quoting hazard)	product	repo	no	no	300	1.2	fail	1.4	fail	2.3	ok	-	-
+shell hygiene (a backslashed path handed to bash)	product	repo	no	no	300	1.2	ok	1.4	ok	4.1	fail	-	-
+receipt sync (installed files match the receipt)	declarations	repo	no	no	300	1.2	ok	1.5	ok	13.1	ok	1.0	ok
+kit placeholders (a declared token its adopter substitutes)	declarations	repo	no	yes	180	1.1	ok	1.1	ok	2.0	ok	2.0	ok
+govkit refusal join	declarations	repo	yes	no	300	0.9	ok	1.1	ok	3.0	ok	2.0	ok
+remote literals (kit code names no remote)	declarations	repo	no	no	300	0.9	ok	0.9	ok	15.4	ok	-	-
+line length	product	repo	no	no	300	0.9	ok	1.0	ok	31.5	ok	12.0	ok
+gate-leg conformance	declarations	repo	no	no	120	0.8	fail	0.8	fail	4.3	ok	-	-
+runlog skill wiring	wiring	repo	no	no	300	0.8	ok	0.9	ok	27.5	ok	8.0	ok
+loop checklist tags	declarations	repo	no	no	120	0.7	ok	0.8	ok	1.4	ok	-	-
+instruction grammar (statement types, provenance lock)	product	repo	no	no	120	0.7	ok	0.9	ok	10.3	ok	-	-
+run-gates wiring	wiring	repo	no	no	300	0.7	ok	0.7	ok	23.1	ok	12.0	ok
+row-driver view refusal	declarations	repo	no	no	300	0.6	ok	0.7	ok	3.6	ok	2.0	ok
+build README slot contract	records	repo	no	yes	300	0.6	fail	0.6	fail	20.7	ok	3.0	ok
+ratchet (keys, not a scalar)	declarations	repo	no	no	300	0.6	ok	0.6	ok	4.9	ok	-	-
+loop stage coverage	declarations	repo	no	no	120	0.6	fail	0.7	fail	5.0	fail	-	-
+ratchet (unarmed)	declarations	repo	no	no	300	0.6	ok	0.7	ok	3.4	ok	-	-
+cleanup skill wiring	wiring	repo	no	no	300	0.5	ok	0.5	ok	24.6	ok	-	-
+encoding posture (JavaScript text IO names its encoding)	product	repo	no	no	300	0.5	fail	0.5	fail	3.9	fail	-	-
+instruction ladder (level is the one term)	product	repo	no	no	120	0.5	ok	0.7	ok	3.4	ok	-	-
+drift-audit wiring	wiring	repo	no	no	300	0.5	ok	0.5	ok	18.5	ok	4.0	ok
+loop command conformance	declarations	repo	no	no	120	0.4	ok	0.6	ok	4.4	ok	-	-
+portability (shell lines only shrink)	product	repo	no	no	300	0.4	fail	0.4	fail	1.7	fail	-	-
+slow suites carry the opt-in block	declarations	repo	no	no	300	0.3	fail	0.4	fail	-	-	-	-
+leg ceilings clear their evidenced maximum	declarations	repo	no	yes	300	0.3	ok	0.4	ok	2.3	ok	1.0	ok
+workflow script syntax	wiring	repo	no	no	300	0.3	ok	0.4	ok	3.7	ok	2.0	ok
+playbook placeholder catalogue	product	repo	no	no	300	0.3	ok	0.3	ok	8.3	ok	1.0	ok
+agent-instructions wiring	wiring	repo	no	no	300	0.3	ok	0.3	ok	4.2	ok	2.0	ok
+codebase-map gate coverage	declarations	repo	yes	no	180	0.2	ok	0.3	ok	3.1	ok	3.0	ok
+govkit runbook parity	declarations	repo	no	yes	300	0.1	ok	0.2	ok	2.6	ok	1.0	ok
+shell-hygiene selftest	selftests	kit	yes	no	300	-	-	-	-	-	-	4.0	ok
+powershell hygiene selftest	selftests	kit	yes	no	300	-	-	-	-	-	-	-	-
+agent-cap restatement self-test	selftests	kit	no	no	1100	-	-	-	-	-	-	107.0	ok
+install-prefix self-test	selftests	kit	yes	no	1670	-	-	-	-	-	-	136.0	ok
+micro-format gate selftest	selftests	kit	yes	no	560	-	-	-	-	-	-	216.0	ok
+placeholder-catalogue self-test	selftests	kit	yes	no	300	-	-	-	-	-	-	11.0	ok
+testsuite counts self-test	selftests	kit	no	no	350	-	-	-	-	-	-	25.0	ok
+check-wiring self-test	selftests	kit	yes	no	2320	-	-	-	-	-	-	2322.0	ok
+push-main self-test	selftests	kit	yes	no	580	-	-	-	-	-	-	582.0	ok
+pre-push self-test	selftests	kit	yes	no	1780	-	-	-	-	-	-	1786.0	ok
+pre-push bar self-test	selftests	kit	yes	no	600	-	-	-	-	-	-	473.0	ok
+settings-merge selftest	selftests	kit	yes	no	300	-	-	-	-	-	-	16.0	ok
+build-index selftest	selftests	kit	yes	no	350	-	-	-	-	-	-	225.0	ok
+corpus-ids selftest	selftests	kit	yes	no	2690	-	-	-	-	-	-	558.0	ok
+gotchas selftest	selftests	kit	yes	no	300	-	-	-	-	-	-	154.0	ok
+row-grammar selftest	selftests	kit	yes	no	300	-	-	-	-	-	-	241.0	ok
+backlog migration selftest	selftests	kit	yes	no	300	-	-	-	-	-	-	300.0	ok
+check-arms selftest	selftests	kit	yes	no	300	-	-	-	-	-	-	83.0	ok
+routed-commits selftest	selftests	kit	yes	no	660	-	-	-	-	-	-	-	-
+ratchet selftest	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+playbook render selftest	selftests	kit	yes	no	300	-	-	-	-	-	-	1.0	ok
+roles render selftest	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+held-halves selftest	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+unattended kit gate	declarations	kit	no	no	16040	-	-	-	-	-	-	3937.0	ok
+review-replay selftest	selftests	kit	no	no	300	-	-	-	-	-	-	2.0	ok
+hook destinations self-test	selftests	kit	yes	no	1620	-	-	-	-	-	-	969.0	ok
+branch-guard self-test	selftests	repo	yes	no	300	-	-	-	-	-	-	124.0	ok
+recall floor arms	selftests	repo	yes	no	300	-	-	-	-	-	-	95.0	ok
+spec-tokens self-test	selftests	kit	yes	no	330	-	-	-	-	-	-	151.0	fail
+chain-packet self-test	selftests	kit	yes	no	900	-	-	-	-	-	-	-	-
+dead-path carriers self-test	selftests	kit	yes	no	2070	-	-	-	-	-	-	215.0	ok
+remote literals self-test	selftests	kit	yes	no	600	-	-	-	-	-	-	-	-
+govkit selftest	selftests	kit	yes	no	11750	-	-	-	-	-	-	3775.0	fail
+manifest-check self-test	selftests	kit	yes	no	6480	-	-	-	-	-	-	3252.0	fail
+python resolver (behaviour + inline parity + idiom ban)	wiring	kit	yes	no	350	-	-	-	-	-	-	307.0	fail
+history-store selftest	selftests	kit	yes	no	120	-	-	-	-	-	-	-	-
+run-gates gov canary	selftests	repo	yes	no	300	-	-	-	-	-	-	17.0	fail
+template size gate selftest	selftests	kit	no	no	710	-	-	-	-	-	-	194.0	ok
+playbook parity selftest	selftests	kit	yes	no	1380	-	-	-	-	-	-	419.0	ok
+kit-placeholders self-test	selftests	kit	yes	no	180	-	-	-	-	-	-	18.0	ok
+foreign-prefix parity (every self-test at three prefixes)	selftests	repo	yes	no	7500	-	-	-	-	-	-	1658.0	fail
+codebase-map kit selftest	selftests	kit	yes	no	300	-	-	-	-	-	-	60.0	fail
+codebase-map adopter e2e	e2e	kit	yes	no	540	-	-	-	-	-	-	90.0	ok
+process-monitor census selftest	selftests	kit	yes	no	180	-	-	-	-	-	-	27.0	ok
+process-monitor adopter selftest	selftests	kit	yes	no	420	-	-	-	-	-	-	253.0	ok
+drift-audit selftest	selftests	kit	yes	no	2300	-	-	-	-	-	-	2015.0	ok
+line-length gate selftest	selftests	kit	yes	no	930	-	-	-	-	-	-	181.0	ok
+run-selftests self-test	selftests	kit	yes	no	2040	-	-	-	-	-	-	1480.0	ok
+scratch-guard self-test	selftests	kit	yes	no	490	-	-	-	-	-	-	384.0	ok
+format-guard self-test	selftests	kit	yes	no	300	-	-	-	-	-	-	-	-
+spawn-guard self-test	selftests	kit	yes	no	1800	-	-	-	-	-	-	-	-
+lexicon selftest	selftests	kit	yes	no	880	-	-	-	-	-	-	477.0	ok
+branch-reconcile selftest	selftests	kit	yes	no	600	-	-	-	-	-	-	-	-
+runlog selftest	selftests	kit	yes	no	720	-	-	-	-	-	-	722.0	ok
+memory-recall kit selftest	selftests	kit	yes	no	2730	-	-	-	-	-	-	692.0	ok
+verdict-epoch self-test	selftests	kit	yes	no	1130	-	-	-	-	-	-	410.0	ok
+memory-hygiene self-test	selftests	kit	yes	no	4800	-	-	-	-	-	-	4801.0	ok
+row-keyed merge driver replay	selftests	kit	yes	no	2750	-	-	-	-	-	-	770.0	ok
+method-carriers self-test	selftests	kit	no	no	460	-	-	-	-	-	-	76.0	ok
+pytest-guardrails self-test	selftests	kit	yes	no	300	-	-	-	-	-	-	17.0	ok
+profile-bar selftest	selftests	kit	yes	no	1910	-	-	-	-	-	-	568.0	ok
+measure-legs selftest	selftests	kit	yes	no	500	-	-	-	-	-	-	-	-
+run-gates turnstile	selftests	kit	yes	no	8210	-	-	-	-	-	-	1978.0	ok
+run-gates canary	selftests	repo	yes	no	13200	-	-	-	-	-	-	5769.0	fail
+run-gates evidence	selftests	kit	yes	no	7040	-	-	-	-	-	-	2294.0	ok
+run-gates adopter e2e	e2e	kit	yes	no	460	-	-	-	-	-	-	143.0	ok
+run-gates run-log line	selftests	kit	yes	no	1200	-	-	-	-	-	-	1201.0	fail
+pre-push run-log line	selftests	repo	yes	no	600	-	-	-	-	-	-	564.0	ok
+verifier fan-out self-test	selftests	kit	yes	no	300	-	-	-	-	-	-	144.0	ok
+spec-audit opt-in pack self-test	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+tier2-review self-test	selftests	kit	yes	no	1800	-	-	-	-	-	-	12.0	ok
+unattended-build self-test	selftests	kit	yes	no	700	-	-	-	-	-	-	702.0	ok
+review-join self-test	selftests	kit	yes	no	300	-	-	-	-	-	-	218.0	ok
+extract-arms self-test	selftests	kit	yes	no	300	-	-	-	-	-	-	11.0	ok
+selftest harness self-test	selftests	kit	yes	no	370	-	-	-	-	-	-	17.0	ok
+roles adopter self-test	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+policy fixtures	selftests	kit	yes	no	2420	-	-	-	-	-	-	-	-
+instruction edits selftest	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+instruction units selftest	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+core selftest	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop computed witness	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop item kind	selftests	repo	no	no	300	-	-	-	-	-	-	-	-
+loop splice check	selftests	repo	no	no	300	-	-	-	-	-	-	-	-
+loop factories fixtures	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop definition fixtures	selftests	kit	no	no	120	-	-	-	-	-	-	-	-
+loop parent routes	selftests	kit	no	no	120	-	-	-	-	-	-	-	-
+loop transition record	selftests	repo	no	no	120	-	-	-	-	-	-	-	-
+loop guard fixtures	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop claims fixtures	selftests	kit	no	no	120	-	-	-	-	-	-	-	-
+loop request fixtures	selftests	kit	no	no	120	-	-	-	-	-	-	-	-
+loop probe fixtures	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop placement fixtures	selftests	kit	no	no	200	-	-	-	-	-	-	-	-
+loop claim fixtures	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop position fixtures	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop upstream fixtures	selftests	kit	no	no	120	-	-	-	-	-	-	-	-
+loop review bounds fixtures	selftests	kit	no	no	120	-	-	-	-	-	-	-	-
+loop composition fixtures	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop adapt fixtures	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop budget fixtures	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop termination	selftests	repo	no	no	300	-	-	-	-	-	-	-	-
+loop breakpoint fixtures	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+loop scenario fixtures	selftests	repo	no	no	300	-	-	-	-	-	-	-	-
+tags positional selftest	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+tags bundle selftest	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
+upgrade-walk	e2e	kit	no	no	14360	-	-	-	-	-	-	-	-
+leg-factory selftest	selftests	kit	no	no	300	-	-	-	-	-	-	-	-
