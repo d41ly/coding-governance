@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-02-build-KICK-aKeptRoute-1-agent-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-1-agent-ledger.md) | log | KICK-aKeptRoute-1 KICK-aKeptRoute-2 |
 | [2026-12-02-build-KICK-aKeptRoute-3-1-acceptance-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-02-build-KICK-aKeptRoute-3-widen-5.md](../build/2026-12-02-build-KICK-aKeptRoute-3-widen-5.md) | widen | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-2 |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-revision-3-brief.md) | research | KICK-aKeptRoute-1 KICK-aKeptRoute-2 |
 | [2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md) | research | — |

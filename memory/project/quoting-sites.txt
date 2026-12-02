@@ -6,7 +6,7 @@
 .githooks/pre-push.runlog.test.sh	tab-ifs-read	3	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 .githooks/pre-push.test.sh	heredoc-source	3	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 .githooks/straggler-guard.test.sh	heredoc-source	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-skills/session-kickoff/manifest-check.sh	tab-ifs-read	4	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
+skills/session-kickoff/manifest-check.sh	tab-ifs-read	5	c73e34154186571ed3862a7bf3821f08c944ea2f	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-4
 tools/check-hook-destinations.sh	tab-ifs-read	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-spec-tokens.test.sh	heredoc-source	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-template-size.sh	tab-ifs-read	2	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
