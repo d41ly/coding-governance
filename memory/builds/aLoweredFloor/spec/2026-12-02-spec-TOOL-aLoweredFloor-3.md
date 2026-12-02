@@ -1,6 +1,6 @@
 # TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves
 
-**Status:** SPECCED · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 1
+**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
