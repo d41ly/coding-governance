@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-7 — the dead-read resume arm stages the Git Bash rows its every-start case walks
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-1 · base 41554698 · streams tooling · order 6
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
