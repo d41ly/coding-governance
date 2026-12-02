@@ -1,8 +1,9 @@
 **Serves:** journal TOOL-aHoistedArms-1
+**Caused-by:** TOOL-aHoistedArms-1
 
 # gov-spec-writer handoff — TOOL-aHoistedArms-1
 
-<!-- gov:handoff role=gov-spec-writer build=aHoistedArms unit=TOOL-aHoistedArms-1 path=memory/builds/aHoistedArms/prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-5-spec-writer.md role-sha=91ec0ce505aa task-sha=39afe12b1196 -->
+<!-- gov:handoff role=gov-spec-writer build=aHoistedArms unit=TOOL-aHoistedArms-1 item=- path=memory/builds/aHoistedArms/prompts/2026-11-17-prompt-TOOL-aHoistedArms-1-5-spec-writer.md role-sha=91ec0ce505aa task-sha=39afe12b1196 -->
 
 ## Role
 

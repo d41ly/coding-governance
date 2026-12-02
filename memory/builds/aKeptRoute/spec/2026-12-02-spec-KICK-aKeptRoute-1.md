@@ -8,11 +8,25 @@
 |---|---|---|
 | [2026-12-02-build-KICK-aKeptRoute-1-1-acceptance-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-agent-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-1-agent-ledger.md) | log | KICK-aKeptRoute-2 KICK-aKeptRoute-3 |
+| [2026-12-02-build-KICK-aKeptRoute-1-red-fix-1.md](../build/2026-12-02-build-KICK-aKeptRoute-1-red-fix-1.md) | red-fix | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-red-fix-2.md](../build/2026-12-02-build-KICK-aKeptRoute-1-red-fix-2.md) | red-fix | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-red-fix-3.md](../build/2026-12-02-build-KICK-aKeptRoute-1-red-fix-3.md) | red-fix | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-widen-1.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-1.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-10.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-10.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-11.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-11.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-12.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-12.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-13.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-13.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-14.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-14.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-15.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-15.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-16.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-16.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-17.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-17.md) | widen | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-widen-2.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-2.md) | widen | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-widen-3.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-3.md) | widen | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-widen-4.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-4.md) | widen | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-widen-6.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-6.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-7.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-7.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-8.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-8.md) | widen | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-widen-9.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-9.md) | widen | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-1-prompt-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-1-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-2-researcher.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-2-researcher.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-3-prompt-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-3-prompt-writer.md) | log | — |
