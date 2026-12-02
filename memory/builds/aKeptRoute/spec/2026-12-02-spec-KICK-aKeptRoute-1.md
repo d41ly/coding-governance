@@ -12,6 +12,7 @@
 | [2026-12-02-build-KICK-aKeptRoute-1-red-fix-2.md](../build/2026-12-02-build-KICK-aKeptRoute-1-red-fix-2.md) | red-fix | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-red-fix-3.md](../build/2026-12-02-build-KICK-aKeptRoute-1-red-fix-3.md) | red-fix | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-red-fix-4.md](../build/2026-12-02-build-KICK-aKeptRoute-1-red-fix-4.md) | red-fix | — |
+| [2026-12-02-build-KICK-aKeptRoute-1-red-fix-5.md](../build/2026-12-02-build-KICK-aKeptRoute-1-red-fix-5.md) | red-fix | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-widen-1.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-1.md) | widen | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-widen-10.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-10.md) | widen | — |
 | [2026-12-02-build-KICK-aKeptRoute-1-widen-11.md](../build/2026-12-02-build-KICK-aKeptRoute-1-widen-11.md) | widen | — |

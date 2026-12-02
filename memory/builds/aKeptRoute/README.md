@@ -63,7 +63,7 @@ ids KICK-aKeptRoute-1 KICK-aKeptRoute-2 KICK-aKeptRoute-3 KICK-aKeptRoute-4 KICK
 | [KICK-aKeptRoute-3 — the incident's sequence as one fixture over the real engine and the real hook](spec/2026-12-02-spec-KICK-aKeptRoute-3.md) | — | 1 | CLOSED | rev-3 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 40 bound to this build, across 4 record folder(s).
+Records: 41 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,7 +89,7 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-KICK-aKeptRoute-3-revision-brief.md`, `2026-12-02-prompt-KICK-aKeptRoute-2-fix-brief.md` and 12 more under prompts/ |
 | reviews | `2026-12-02-review-KICK-aKeptRoute-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| red-fix | `2026-12-02-build-KICK-aKeptRoute-1-red-fix-4.md`, `2026-12-02-build-KICK-aKeptRoute-1-red-fix-3.md` and 2 more under build/ |
+| red-fix | `2026-12-02-build-KICK-aKeptRoute-1-red-fix-5.md`, `2026-12-02-build-KICK-aKeptRoute-1-red-fix-4.md` and 3 more under build/ |
 | widen | `2026-12-02-build-KICK-aKeptRoute-3-widen-5.md`, `2026-12-02-build-KICK-aKeptRoute-1-widen-9.md` and 15 more under build/ |
 | logs | `2026-12-02-build-KICK-aKeptRoute-3-1-acceptance-ledger.md`, `2026-12-02-build-KICK-aKeptRoute-2-1-acceptance-ledger.md` and 2 more under build/ |
 | open asks | `BACKLOG.md`, 13 open |
