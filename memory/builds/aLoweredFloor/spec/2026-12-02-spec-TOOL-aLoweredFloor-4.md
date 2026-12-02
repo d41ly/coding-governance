@@ -1,6 +1,6 @@
 # TOOL-aLoweredFloor-4 — the leak shapes leg reads its broken copy over the row's own members, so the launcher above the bar no longer decides three cases
 
-**Status:** SPECCED · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 2
+**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
