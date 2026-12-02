@@ -1,7 +1,6 @@
 ---
 slug: aMendedHold
 opened: 2026-12-02
-status: OPEN
 ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13
 ---
 
@@ -73,25 +72,45 @@ opt-in lets this session run them.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** SPECCED · 8 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aMendedHold-1 — the suite-grants pocket is a registered record kind](spec/2026-12-02-spec-TOOL-aMendedHold-1.md) | 1 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-3 — the review-join suite's empty fixtures are empty again](spec/2026-12-02-spec-TOOL-aMendedHold-3.md) | 2 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-4 — the check-arms self-test builds two fixture trees under names it already used](spec/2026-12-02-spec-TOOL-aMendedHold-4.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-5 — the loop definition pins no version for the flake record kind its own item returns](spec/2026-12-02-spec-TOOL-aMendedHold-5.md) | 4 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-6 — the branch-guard suite's derived-leg fixture carries the runner kit's python files](spec/2026-12-02-spec-TOOL-aMendedHold-6.md) | 5 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-7 — the dead-read resume arm stages the Git Bash rows its every-start case walks](spec/2026-12-02-spec-TOOL-aMendedHold-7.md) | 6 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-8 — the edge resolver derives its namespace state on a connection its caller supplied](spec/2026-12-02-spec-TOOL-aMendedHold-8.md) | 7 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-9 — the work-order plant installs the kits the roles kit requires and pins the handoff it prints today](spec/2026-12-02-spec-TOOL-aMendedHold-9.md) | 8 | 1 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 4 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aMendedHold-1` | no |
+| 2 | `TOOL-aMendedHold-3` | no |
+| 3 | `TOOL-aMendedHold-4` | no |
+| 4 | `TOOL-aMendedHold-5` | no |
+| 5 | `TOOL-aMendedHold-6` | no |
+| 6 | `TOOL-aMendedHold-7` | no |
+| 7 | `TOOL-aMendedHold-8` | no |
+| 8 | `TOOL-aMendedHold-9` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -103,8 +122,9 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aMendedHold-1-brief.md` |
 | research | `2026-12-02-build-TOOL-aMendedHold-1-alone.py`, `2026-12-02-build-TOOL-aMendedHold-1-alone-base.tsv` and 1 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aMendedHold/card` |
 <!-- /gen:build-routes -->
