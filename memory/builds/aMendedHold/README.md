@@ -86,7 +86,7 @@ ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 
 | [TOOL-aMendedHold-7 — the dead-read resume arm stages the Git Bash rows its every-start case walks](spec/2026-12-02-spec-TOOL-aMendedHold-7.md) | 6 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-8 — the edge resolver derives its namespace state on a connection its caller supplied](spec/2026-12-02-spec-TOOL-aMendedHold-8.md) | 7 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-9 — the work-order plant installs the kits the roles kit requires and pins the handoff it prints today](spec/2026-12-02-spec-TOOL-aMendedHold-9.md) | 8 | 1 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aMendedHold-13 — the policy guard's merge plants name two side builds by slugs the slug grammar admits](spec/2026-12-02-spec-TOOL-aMendedHold-13.md) | 9 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-13 — the policy guard's merge plants name two side builds by slugs the slug grammar admits](spec/2026-12-02-spec-TOOL-aMendedHold-13.md) | 9 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-14 — the stale-build plant re-points one outcome of the research item and keeps the rest of its routes](spec/2026-12-02-spec-TOOL-aMendedHold-14.md) | 10 | 1 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
