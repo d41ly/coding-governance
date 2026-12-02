@@ -1,12 +1,13 @@
 # TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it
 
-**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 3
+**Status:** CLOSED · rev-3 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md](../build/2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md) | research | — |
+| [2026-12-02-build-TOOL-aLoweredFloor-5-2-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aLoweredFloor-5-2-acceptance-ledger.md) | journal | — |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md) | research | TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-6 |
 
 <!-- /gen:spec-records -->
@@ -261,6 +262,7 @@ The close runs the bar once, push-shaped with the self-tests held. No suite carr
     ceiling 809 · delta +25 · base 709` and `7 passed · 1 red · 0 skipped`; no row read 0. The
     unit builds S1 to S4, AC5 and AC6 are parked, and the red row is the owner's. The whole output
     is `build/2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md`.
+    options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -269,6 +271,8 @@ The close runs the bar once, push-shaped with the self-tests held. No suite carr
   writing.
 - rev-2 · 2026-12-02 · §8 F1 resolved (b) from the probe's output; no scope, design or criterion
   moved.
+- rev-3 · 2026-12-02 · §8 F1 gains its fork record, which the commit hook's check 12 requires of
+  an agent mark; nothing else moved.
 
 ## 10. Reuse audit
 
