@@ -7,6 +7,8 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-02-prompt-TOOL-aMendedHold-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-1-brief.md) | research | TOOL-aMendedHold-1 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-13 TOOL-aMendedHold-14 |
+| [2026-12-02-prompt-TOOL-aMendedHold-3-1-spec-writer.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-3-1-spec-writer.md) | log | — |
+| [2026-12-02-prompt-TOOL-aMendedHold-3-2-prompt-writer.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-3-2-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aMendedHold-3-revision-1.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-3-revision-1.md) | research | — |
 
 <!-- /gen:spec-records -->

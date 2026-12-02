@@ -3,3 +3,4 @@
 # Each leg re-run alone at its unit's fix commit by the -alone.py beside this file; `lines` is the log's line count there against `base_lines` at 41554698f, the table -alone-base.tsv.
 # leg	status	exit	alone_s	ceiling_s	fix_commit	lines	base_lines
 record-kinds	ok	0	29.8	122	ef8755459	164	164
+check-arms selftest	ok	0	34.3	300	af966b8c7	94	105
