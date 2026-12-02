@@ -64,7 +64,7 @@ The merge bar once at the close, push-shaped with the self-tests held. The pass 
 > Start the top five levers build. Execute all 5 suggestions you surfaced in this plan.
 — owner, in the measurement session, as relayed in the task
 
-> `leak shapes (every leftover ends within its bound)` passed alone once and failed inside the pool in three bars, each time with `the broken copy spares [pids]` in cases `sibling-session`, `owner-alive`, `reused-owner-pid`; `spawn budget (forks per hot entrypoint)` reads 0 forks for its `check-unattended` row because `tools/unattended/check-unattended.sh:114` calls `check_suite_grant`, which exits 77 under an agent with no slow-suite grant.
+> `leak shapes (every leftover ends within its bound)` passed alone once and failed inside the pool in three bars, each time with `the broken copy spares [pids]` in cases `sibling-session`, `owner-alive`, `reused-owner-pid`; `spawn budget (forks per hot entrypoint)` reads 0 forks for its `check-unattended` row because `tools/unattended/check-unattended.sh@056624de:114` calls `check_suite_grant`, which exits 77 under an agent with no slow-suite grant.
 — agent, the task's measured facts, to be re-verified before a spec relies on them
 
 > Diagnose first, by probe: which neighbour or shared resource makes `leak shapes` fail in the pool, and whether `spawn budget` goes green once its measured entry point is not refused.

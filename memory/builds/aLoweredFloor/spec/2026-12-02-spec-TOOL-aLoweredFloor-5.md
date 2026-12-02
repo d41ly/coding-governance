@@ -1,11 +1,12 @@
 # TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 3
+**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md](../build/2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md) | research | — |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md) | research | TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-6 |
 
 <!-- /gen:spec-records -->
@@ -255,12 +256,19 @@ The close runs the bar once, push-shaped with the self-tests held. No suite carr
   the opt-in block landed in the script, and the registry was touched again on 2026-11-30, so both
   readings were taken where the marker was absent. That is a reading of the log, UNVERIFIED by a
   run.
+  - RESOLVED (agent, 2026-12-02, delegated): (b). The probe, run by the main loop on a free node
+    after the owner approved the scrub, printed `fork-count: RED check-unattended · measured 834 ·
+    ceiling 809 · delta +25 · base 709` and `7 passed · 1 red · 0 skipped`; no row read 0. The
+    unit builds S1 to S4, AC5 and AC6 are parked, and the red row is the owner's. The whole output
+    is `build/2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md`.
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-02 · initial draft from brief `2026-12-02-prompt-TOOL-aLoweredFloor-1-brief`,
   item 5. Grounded at `d6688718`, with the scrub, the opt-in block and both fixtures probed at
   writing.
+- rev-2 · 2026-12-02 · §8 F1 resolved (b) from the probe's output; no scope, design or criterion
+  moved.
 
 ## 10. Reuse audit
 
