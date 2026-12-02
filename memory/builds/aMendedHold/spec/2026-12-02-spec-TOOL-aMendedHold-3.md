@@ -1,15 +1,16 @@
 # TOOL-aMendedHold-3 — the review-join suite's empty fixtures are empty again
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-1 · base 41554698 · streams tooling · order 2
+**Status:** SPECCED · rev-2 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-02-prompt-TOOL-aMendedHold-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-1-brief.md) | research | TOOL-aMendedHold-1 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-13 TOOL-aMendedHold-14 |
+| [2026-12-02-prompt-TOOL-aMendedHold-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-1-brief.md) | research | TOOL-aMendedHold-1 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30 |
 | [2026-12-02-prompt-TOOL-aMendedHold-3-1-spec-writer.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-3-1-spec-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aMendedHold-3-2-prompt-writer.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-3-2-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aMendedHold-3-revision-1.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-3-revision-1.md) | research | — |
+| [2026-12-03-prompt-TOOL-aMendedHold-3-1-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-aMendedHold-3-1-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -48,9 +49,9 @@ The defect is in the suite: two fixtures went stale against a deliberate product
 
 The gate's population is every `*.js` git can see under the kit's prefix or `.claude/workflows/`,
 less `SELF_EXCLUDE`, which names the three `check-review-join` files by basename
-(`tools/workflows/check-review-join.sh@a1cc7710:40` and `:119`). An empty population prints
+(`tools/workflows/check-review-join.sh@36a91f7a:38` and `:120`). An empty population prints
 `the population is empty, which is not a pass` and exits 1 before the predicate is loaded
-(`tools/workflows/check-review-join.sh@a1cc7710:124`).
+(`tools/workflows/check-review-join.sh@36a91f7a:125`).
 
 Until commit `00a96bb43` (TOOL-dBoundRoles-25) the predicate read its views from a hook, which each
 fixture carried under `.claude/hooks/`, outside the population. That commit moved the views to
@@ -58,8 +59,8 @@ fixture carried under `.claude/hooks/`, outside the population. That commit move
 
 | Fixture | Line at the base | What it now holds in the population |
 |---|---|---|
-| `$E` | `tools/workflows/check-review-join.test.sh@ce07553f:470` | `<prefix>/workflows/script-views.js`, untracked |
-| `$H4` | `tools/workflows/check-review-join.test.sh@ce07553f:507` | `scripts/<kit>/script-views.js`, committed by the fixture's `git add -A` |
+| `$E` | `tools/workflows/check-review-join.test.sh@f7a6fea1:470` | `<prefix>/workflows/script-views.js`, untracked |
+| `$H4` | `tools/workflows/check-review-join.test.sh@f7a6fea1:507` | `scripts/<kit>/script-views.js`, committed by the fixture's `git add -A` |
 
 `script-views.js` is not in `SELF_EXCLUDE`, so each population holds one file, the gate judges it
 clean and exits 0, and both arms fail. That matches the base reading: the first arm did not see its
@@ -89,7 +90,7 @@ excluding it would make the gate check less. The fixtures are wrong: they stoppe
 
 The arm labels, expected substrings and `rc` readings are untouched. The suite prints one `arm ok`
 or `arm FAIL` line per arm, and the arm population does not change: 35 `arm '` call sites, PINNED
-and measured 2026-12-02 at blob `ce07553f`, plus the `case` arms and the rule-5 pair.
+and measured 2026-12-02 at blob `f7a6fea1`, plus the `case` arms and the rule-5 pair.
 
 ### Files touched (estimate)
 
@@ -126,7 +127,7 @@ and measured 2026-12-02 at blob `ce07553f`, plus the `case` arms and the rule-5 
   runs, it prints 0, and `grep -c "^arm '" tools/workflows/check-review-join.test.sh` prints 35.
   Red when: an arm, a `case` reading or an expected substring is added, removed or reworded, so the
   first count is above 0 or the second is not 35.
-  figure: 35 is PINNED, measured 2026-12-02 at blob `ce07553f`.
+  figure: 35 is PINNED, measured 2026-12-02 at blob `f7a6fea1`.
 
 ## 6. Gates
 
@@ -144,6 +145,10 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-02 · initial draft.
+- rev-2 · 2026-12-03 · §4 · AC3 · TOOL-aMendedHold-3 revision, from the record
+  2026-12-02-prompt-TOOL-aMendedHold-3-revision-1: the gate citations name blob `36a91f7a` at lines
+  38, 120 and 125, and the suite citations and the pinned 35 name blob `f7a6fea1`. No design line
+  moved.
 
 ## 9. Reuse audit
 

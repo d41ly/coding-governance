@@ -1,7 +1,7 @@
 ---
 slug: aMendedHold
 opened: 2026-12-02
-ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14
+ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
 ---
 
 # aMendedHold — the held self-test legs that fail alone, repaired at their causes
@@ -61,11 +61,27 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 | 8 | `TOOL-aMendedHold-9` | 1 | `instruction units selftest`: the fixture's copied handoff tool cannot load its slug pattern |
 | 12 | `TOOL-aMendedHold-13` | 1 | `loop guard fixtures`: a fixture build slug the slug grammar no longer mints |
 | 13 | `TOOL-aMendedHold-14` | 1 | `loop termination`: the `stale-build` plant is refused by the program check, a cause unit 5's spec found to be apart from its own |
+| 14 | `TOOL-aMendedHold-15` | 1 | `tier2-review self-test`: eight arms fail, the first refusing the fixture unit id `TOOL-xFix-1` at the spec-audit subject |
+| 15 | `TOOL-aMendedHold-16` | 1 | `line-length gate selftest`: a scanner that dies mid-run reads `OK` with exit 0 where the arm owes a named failure |
+| 16 | `TOOL-aMendedHold-17` | 1 | `codebase-map adopter e2e`: the documented-path adoption fails: the map finds no memory-tree kit holding `coverage_join.py` |
+| 17 | `TOOL-aMendedHold-18` | 1 | `measure-legs selftest`: two tests raise `ProfileRefused` on a shell parse error under the runner's `resolve_python` |
+| 18 | `TOOL-aMendedHold-19` | 1 | `run-gates adopter e2e`: the no-govkit target is not built, exit 1 at the govkit intake |
+| 19 | `TOOL-aMendedHold-20` | 1 | `dead-path carriers self-test`: every waiver arm reads exit 2 on a traceback |
+| 20 | `TOOL-aMendedHold-21` | 1 | `verdict-epoch self-test`: a receipt arm reads the bump older than its change, and two closure arms miss their line |
+| 21 | `TOOL-aMendedHold-22` | 1 | `template size gate selftest`: one arm: a charter cap of 20480 bytes does not read as passed |
+| 22 | `TOOL-aMendedHold-23` | 1 | `pre-push run-log line`: the exit scan sees 29 sites where the table declares 27, and one bypass arm exits 1 |
+| 23 | `TOOL-aMendedHold-24` | 1 | `run-gates run-log line`: three exit-scan arms find an `exit 77` below the trap with no row |
+| 24 | `TOOL-aMendedHold-25` | 1 | `python resolver (behaviour + inline parity + idiom ban)`: inline copies of `resolve_python` and `guarded_write_py` drifted from their sources |
+| 25 | `TOOL-aMendedHold-26` | 1 | `branch-reconcile selftest`: the recovery manifest directory exists already, and the suite runs 95 assertions under its floor of 96 |
+| 26 | `TOOL-aMendedHold-27` | 1 | `scratch-guard self-test`: a red twin still answers right with its coproc step removed, and the suite dies on an unbound `sgg_rc` |
+| 27 | `TOOL-aMendedHold-28` | 1 | `unattended-build self-test`: the disposal schema arm and four live-copy render arms fail |
+| 28 | `TOOL-aMendedHold-29` | 1 | `row-keyed merge driver replay`: two postcondition arms read a `TypeError` where they owe the next net's refusal |
+| 29 | `TOOL-aMendedHold-30` | 1 | `runlog selftest`: the orient rows are not derived: the arms read exit 2 and no rows |
 
 Each mechanism names the leg and its first failing reading, not a diagnosis: the unit's spec states
 the cause and whether it sits in the product code or in the suite. Unit 1 is also the one ask this
-build's backlog files, so no unit carries the sequence 2. Sixteen further legs carry the slow-suite block and join this roster once the owner's
-opt-in lets this session run them. Three more, `run-gates gov canary`, `loop probe fixtures` and
+build's backlog files, so no unit carries the sequence 2. Units 15 to 30 are the sixteen legs that carry the slow-suite block, read alone on 2026-12-03 under the owner's
+typed `slow suites: all`. Three more, `run-gates gov canary`, `loop probe fixtures` and
 `recall floor arms`, were killed at their 300 s ceiling (DERIVED) twice while a sibling session's bar held
 the node, so they hold the sequences 10 to 12 and join once a run alone reads their assertions.
 
@@ -73,13 +89,14 @@ the node, so they hold the sequences 10 to 12 and join once a run alone reads th
 
 <!-- gen:build-index -->
 **Build status:** SPECCED · 10 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14
+ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18
+ids TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aMendedHold-1 — the suite-grants pocket is a registered record kind](spec/2026-12-02-spec-TOOL-aMendedHold-1.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-02 |
-| [TOOL-aMendedHold-3 — the review-join suite's empty fixtures are empty again](spec/2026-12-02-spec-TOOL-aMendedHold-3.md) | 2 | 1 | SPECCED | rev-1 | 2026-12-02 |
+| [TOOL-aMendedHold-3 — the review-join suite's empty fixtures are empty again](spec/2026-12-02-spec-TOOL-aMendedHold-3.md) | 2 | 1 | SPECCED | rev-2 | 2026-12-03 |
 | [TOOL-aMendedHold-4 — the check-arms self-test builds two fixture trees under names it already used](spec/2026-12-02-spec-TOOL-aMendedHold-4.md) | 3 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-5 — the loop definition pins no version for the flake record kind its own item returns](spec/2026-12-02-spec-TOOL-aMendedHold-5.md) | 4 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-6 — the branch-guard suite's derived-leg fixture carries the runner kit's python files](spec/2026-12-02-spec-TOOL-aMendedHold-6.md) | 5 | 1 | CLOSED | rev-1 | 2026-12-03 |
@@ -90,7 +107,7 @@ ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 
 | [TOOL-aMendedHold-14 — the stale-build plant re-points one outcome of the research item and keeps the rest of its routes](spec/2026-12-02-spec-TOOL-aMendedHold-14.md) | 10 | 1 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 3 record folder(s).
+Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -127,7 +144,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-02-prompt-TOOL-aMendedHold-3-revision-1.md`, `2026-12-02-prompt-TOOL-aMendedHold-3-2-prompt-writer.md` and 2 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-aMendedHold-3-1-spec-writer.md`, `2026-12-02-prompt-TOOL-aMendedHold-3-revision-1.md` and 3 more under prompts/ |
 | research | `2026-12-02-build-TOOL-aMendedHold-1-alone.py`, `2026-12-02-build-TOOL-aMendedHold-1-alone-fix.tsv` and 2 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aMendedHold/card` |

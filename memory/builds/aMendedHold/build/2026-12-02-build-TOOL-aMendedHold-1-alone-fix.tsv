@@ -4,3 +4,8 @@
 # leg	status	exit	alone_s	ceiling_s	fix_commit	lines	base_lines
 record-kinds	ok	0	29.8	122	ef8755459	164	164
 check-arms selftest	ok	0	34.3	300	af966b8c7	94	105
+loop splice check	ok	0	60.9	300	2f3e603b4	17	21
+branch-guard self-test	ok	0	44.7	300	4a0b13ac6	40	40
+process-monitor census selftest	ok	0	84.1	300	38cab1c0c	121	121
+tags bundle selftest	ok	0	107.1	300	78e4f7573	16	47
+loop guard fixtures	ok	0	298.8	300	662c771aa	53	0

@@ -32,3 +32,19 @@ scratch-guard self-test	refused	77	0.0	490	leg.gov.scratch-guard-self-test
 unattended-build self-test	refused	77	0.1	700	leg.gov.unattended-build-self-test
 row-keyed merge driver replay	refused	77	0.0	2750	leg.gov.row-keyed-merge-driver-replay
 runlog selftest	refused	77	0.4	720	leg.gov.runlog-selftest
+tier2-review self-test	fail	1	12.5	1800	leg.gov.tier2-review-self-test
+line-length gate selftest	fail	1	16.7	930	leg.gov.line-length-gate-selftest
+codebase-map adopter e2e	fail	1	19.1	540	leg.gov.codebase-map-adopter-e2e
+measure-legs selftest	fail	1	48.8	500	leg.gov.measure-legs-selftest
+run-gates adopter e2e	fail	1	52.7	460	leg.gov.run-gates-adopter-e2e
+dead-path carriers self-test	fail	1	49.1	2070	leg.gov.dead-path-carriers-self-test
+verdict-epoch self-test	fail	1	44.9	1130	leg.gov.verdict-epoch-self-test
+template size gate selftest	fail	1	70.3	710	leg.gov.template-size-gate-selftest
+pre-push run-log line	fail	1	75.1	600	leg.gov.pre-push-run-log-line
+run-gates run-log line	fail	1	153.0	1200	leg.gov.run-gates-run-log-line
+python resolver (behaviour + inline parity + idiom ban)	fail	1	325.5	350	leg.gov.python-resolver-behaviour-inline-parity-idiom-ban
+branch-reconcile selftest	fail	1	272.1	600	leg.gov.branch-reconcile-selftest
+scratch-guard self-test	fail	1	361.5	490	leg.gov.scratch-guard-self-test
+unattended-build self-test	fail	1	186.8	700	leg.gov.unattended-build-self-test
+row-keyed merge driver replay	fail	1	304.5	2750	leg.gov.row-keyed-merge-driver-replay
+runlog selftest	fail	1	491.6	720	leg.gov.runlog-selftest
