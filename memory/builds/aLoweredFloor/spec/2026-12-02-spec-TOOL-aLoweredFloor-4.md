@@ -1,12 +1,13 @@
 # TOOL-aLoweredFloor-4 — the leak shapes leg reads its broken copy over the row's own members, so the launcher above the bar no longer decides three cases
 
-**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md](../build/2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md) | research | — |
+| [2026-12-02-build-TOOL-aLoweredFloor-4-2-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aLoweredFloor-4-2-acceptance-ledger.md) | journal | — |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md) | research | TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-4-revision.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-4-revision.md) | research | — |
 

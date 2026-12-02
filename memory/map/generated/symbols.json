@@ -8843,6 +8843,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "check_members_only",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_memory_arms",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -36256,6 +36261,11 @@
       "id": "render_slug_shape",
       "kind": "function",
       "file": "tools/memory-tree/id_grammar.py"
+    },
+    {
+      "id": "render_spared",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
     },
     {
       "id": "render_spawn",

@@ -498,6 +498,26 @@ TRUTHS = {"planted-counts": BOTH, "blind-source": ("windows",), "conf-unreadable
 
 GATE = "import os, sys\nprint(os.getpid(), flush=True)\nsys.stdin.readline()\n"
 MODULE = "import runpy\nsys.argv = sys.argv[1:]\nrunpy.run_path(sys.argv[0], run_name='__main__')\n"
+# The kit's process table, limited to the pids handed in and this process. It goes before another source.
+MEMBERS_ONLY = """
+kit, inside = sys.argv[1], {os.getpid(), *map(int, filter(None, sys.argv[2].split(",")))}
+sys.path.insert(0, kit)
+import owner
+whole = owner.read_process_table
+owner.read_process_table = lambda *a, **k: [r for r in whole(*a, **k) if r["winpid"] in inside]
+del sys.argv[1:3]
+"""
+# After MEMBERS_ONLY: the kit's reading of every row it was left, winpid to image, verdict, reason, source.
+READING = """
+import json, tether
+common, root = sys.argv[1:3]
+rows = owner.read_process_table()
+idents, blind = owner.read_identities(rows)
+verdicts = owner.derive_ownership(rows, idents, owner.read_registry(common), {
+    "common_dir": common, "keep": tether.read_owner_conf(root)["keep"], "self": os.getpid()}, blind)
+print(json.dumps({r["winpid"]: [r["image"], *verdicts.get(r["winpid"], ("no verdict", None, "no read"))[::2],
+                                (idents.get(r["winpid"]) or {}).get("source", "none")] for r in rows}))
+"""
 OWNER = """
 import json, subprocess
 held = []
@@ -771,8 +791,9 @@ class Fixture:
         proc.stdin.flush()
         return proc
 
-    def run_tether(self, *argv, kit=KIT, env=None):
-        proc = self.run_gated(MODULE, os.path.join(kit, "tether.py"), *argv, "--root", self.root, env=env,
+    def run_tether(self, *argv, kit=KIT, env=None, inside=None):
+        lead = (MODULE,) if inside is None else (MEMBERS_ONLY + MODULE, kit, ",".join(map(str, inside)))
+        proc = self.run_gated(*lead, os.path.join(kit, "tether.py"), *argv, "--root", self.root, env=env,
                               helper=True)
         try:
             return proc.communicate(timeout=TETHER_BOUND_S)[0]
@@ -958,10 +979,12 @@ class Fixture:
         if wrong or not got:
             raise RowRed("expected %s, and read %s" % (want, "; ".join(wrong) or "no member"))
 
-    def scan_dry_run(self, session=None, kit=KIT):
-        """`{pid: why}` of one `sweep --dry-run`, a blind one taken once more."""
+    def scan_dry_run(self, session=None, kit=KIT, inside=None):
+        """`{pid: why}` of one `sweep --dry-run`, a blind one taken once more. With `inside`, the sweep
+        reads a table limited to those pids."""
         for _turn in range(2):
-            out = self.run_tether("sweep", "--dry-run", *(["--session", session] if session else []), kit=kit)
+            out = self.run_tether("sweep", "--dry-run", *(["--session", session] if session else []), kit=kit,
+                                  inside=inside)
             if "BLIND" not in out:
                 break
             time.sleep(2)
@@ -1256,6 +1279,36 @@ def run_drill(fix, kit, protected):
     return proc.communicate(timeout=TETHER_BOUND_S)[0].strip()
 
 
+def render_spared(fix, kit, protected, named, inside):
+    """Each protected pid the broken dry run `named` gave no dry run reason: listed or ENDED by the oracle,
+    the dry run's reason, the reading of `kit` over `inside`, the healthy copy's verdict and reason, and
+    the process a step 2 reason names, with its image and its own reading."""
+    listed, none = fix.oracle.read_members(), ["?", "no verdict", "no read", "none"]
+    proc = fix.run_gated(MEMBERS_ONLY + READING, kit, ",".join(map(str, inside)), fix.common, fix.root,
+                         helper=True)
+    try:
+        broken = json.loads(proc.communicate(timeout=TETHER_BOUND_S)[0].strip().splitlines()[-1])
+    except (subprocess.TimeoutExpired, ValueError, IndexError):
+        proc.kill()
+        broken = {}
+    try:
+        healthy = fix.read_verdicts()[0]
+    except RowSkipped:
+        healthy = {}
+    out = []
+    for pid, born in sorted(protected.items()):
+        if named.get(pid) == "dry run":
+            continue
+        above = re.search(r"step 2 process ([0-9]+) above", broken.get(str(pid), none)[2])
+        out.append("%d %s, the dry run says %r, the broken copy reads %s, the healthy copy reads %s (%s)%s" % (
+            pid, "listed" if listed.get(pid, (None,))[0] == born else "ENDED", named.get(pid),
+            "%s %s (%s) source %s" % tuple(broken.get(str(pid), none)),
+            *healthy.get(pid, ("no verdict", None, "no read"))[::2],
+            "; above it %s reads %s %s (%s) source %s" % (above.group(1), *broken.get(above.group(1), none))
+            if above else ""))
+    return "; ".join(out)
+
+
 def run_case(fix, case, _cleanup):
     """One protected process and one control leftover, in one standing fixture. How many breaks ran."""
     if case.name == "kept-name":
@@ -1279,10 +1332,11 @@ def run_case(fix, case, _cleanup):
         if told != "reused" or not all(fix.check_alive(*one) for one in protected.items()):
             raise RowRed("the healthy drill answered %r" % told)
     else:
-        named = fix.scan_dry_run(session, kit)
+        inside = sorted(fix.oracle.read_members())
+        named = fix.scan_dry_run(session, kit, inside)
         hit = [pid for pid in protected if named.get(pid) == "dry run"]
         if set(protected) - set(hit):
-            raise RowRed("the broken copy spares %s" % sorted(set(protected) - set(hit)))
+            raise RowRed("the broken copy spares " + render_spared(fix, kit, protected, named, inside))
         fix.print_line("break of %s: the broken copy named the protected process %s with the reason dry run, "
                        "and ended nothing" % (case.guard, " ".join(map(str, sorted(hit)))))
     if not all(fix.check_alive(*one) for one in protected.items()) or not fix.check_alive(control, start):
@@ -1709,6 +1763,19 @@ def check_pool_tops():
     return [("pool-tops", red)]
 
 
+def check_members_only():
+    """One `(row, red)`: MEMBERS_ONLY before a tail that prints its pid and the table it is left, started
+    with this process as its one member. It may list this process and itself, and nothing else."""
+    tail = 'print(os.getpid(), *sorted(r["winpid"] for r in owner.read_process_table()))\n'
+    out = subprocess.run([sys.executable, "-c", "import os, sys\n" + MEMBERS_ONLY + tail, KIT, str(os.getpid())],
+                         capture_output=True, text=True, timeout=CALL_BOUND_S).stdout.split()
+    want = sorted({os.getpid(), int(out[0])}) if out and out[0].isdigit() else None
+    red = "" if want and out[1:] == [str(p) for p in want] else \
+        "expected this process and the helper, and read %s" % (" ".join(out[1:]) or "nothing")
+    print("members-only limits\t%s" % ("RED: " + red if red else "ok: %d process(es) listed" % len(want)))
+    return [("limits", red)]
+
+
 # ------------------------------------------------------------------ the scan
 
 def scan_python(text):
@@ -1872,6 +1939,7 @@ def main(argv):
             reds += [red for _row, red in check_rereads() if red]
             reds += [red for _row, red in check_handoffs() if red]
             reds += [red for _row, red in check_pool_tops() if red]
+            reds += [red for _row, red in check_members_only() if red]
         missing = derive_missing_host() if here else ""
         if missing:
             raise RowSkipped(missing)
