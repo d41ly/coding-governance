@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-8 — the edge resolver derives its namespace state on a connection its caller supplied
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-1 · base 41554698 · streams tooling · order 7
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 7
 
 <!-- gen:spec-records -->
 
