@@ -90,7 +90,7 @@ ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 
 | [TOOL-aMendedHold-14 — the stale-build plant re-points one outcome of the research item and keeps the rest of its routes](spec/2026-12-02-spec-TOOL-aMendedHold-14.md) | 10 | 1 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 5 bound to this build, across 3 record folder(s).
+Records: 6 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -127,7 +127,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-02-prompt-TOOL-aMendedHold-1-brief.md` |
+| briefs | `2026-12-02-prompt-TOOL-aMendedHold-3-revision-1.md`, `2026-12-02-prompt-TOOL-aMendedHold-1-brief.md` |
 | research | `2026-12-02-build-TOOL-aMendedHold-1-alone.py`, `2026-12-02-build-TOOL-aMendedHold-1-alone-fix.tsv` and 2 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aMendedHold/card` |
