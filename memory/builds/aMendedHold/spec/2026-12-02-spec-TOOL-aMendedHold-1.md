@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-1 — the suite-grants pocket is a registered record kind
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-1 · base 41554698 · streams tooling · order 1 · closes TOOL-aMendedHold-1
+**Status:** CLOSED · rev-1 · 2026-12-02 · node a · Tier-1 · base 41554698 · streams tooling · order 1 · closes TOOL-aMendedHold-1
 
 <!-- gen:spec-records -->
 
