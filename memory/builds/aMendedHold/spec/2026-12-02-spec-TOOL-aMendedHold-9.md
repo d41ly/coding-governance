@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-9 — the work-order plant installs the kits the roles kit requires and pins the handoff it prints today
 
-**Status:** SPECCED · rev-1 · 2026-12-02 · node a · Tier-1 · base 41554698 · streams tooling · order 8
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 8
 
 <!-- gen:spec-records -->
 
