@@ -1,11 +1,12 @@
 # KICK-aKeptRoute-1 — the stored card's one write door: a lock, a rename, and the session's own tail kept
 
-**Status:** INPROGRESS · rev-4 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff · closes TOOL-aTetheredBrood-51
+**Status:** CLOSED · rev-4 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff · closes TOOL-aTetheredBrood-51
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-KICK-aKeptRoute-1-1-acceptance-ledger.md](../build/2026-12-02-build-KICK-aKeptRoute-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-1-prompt-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-1-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-2-researcher.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-2-researcher.md) | log | — |
 | [2026-12-02-prompt-KICK-aKeptRoute-1-3-prompt-writer.md](../prompts/2026-12-02-prompt-KICK-aKeptRoute-1-3-prompt-writer.md) | log | — |

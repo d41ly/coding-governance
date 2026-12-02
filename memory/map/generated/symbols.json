@@ -970,6 +970,11 @@
     {
       "id": "add_feed_event",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "add_feed_event",
+      "kind": "function",
       "file": "tools/lib/gov-feed.sh"
     },
     {
@@ -996,6 +1001,11 @@
       "id": "add_feed_event",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "add_feed_sightings",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "add_feed_sightings",
@@ -1216,6 +1226,11 @@
       "id": "add_recipe_seam",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "add_record_events",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "add_record_events",
@@ -6793,6 +6808,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "check_card_kept",
+      "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
       "id": "check_card_pointers",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -7320,6 +7340,11 @@
     {
       "id": "check_dir_lock_stale",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "check_dir_lock_stale",
+      "kind": "function",
       "file": "tools/lib/gov-feed.sh"
     },
     {
@@ -7656,6 +7681,11 @@
       "id": "check_feature_red",
       "kind": "function",
       "file": "tools/lib/python_floor.py"
+    },
+    {
+      "id": "check_feed",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "check_feed",
@@ -9686,6 +9716,11 @@
       "id": "check_probe_scrubbed",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "check_proc_gone",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "check_proc_gone",
@@ -14615,6 +14650,11 @@
     {
       "id": "derive_feed_events",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "derive_feed_events",
+      "kind": "function",
       "file": "tools/lib/gov-feed.sh"
     },
     {
@@ -14636,6 +14676,11 @@
       "id": "derive_feed_events",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "derive_feed_row",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "derive_feed_row",
@@ -16535,6 +16580,11 @@
     {
       "id": "derive_record_events",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "derive_record_events",
+      "kind": "function",
       "file": "tools/lib/gov-feed.sh"
     },
     {
@@ -16591,6 +16641,11 @@
       "id": "derive_record_roots",
       "kind": "function",
       "file": "tools/codebase-map/map_diff.py"
+    },
+    {
+      "id": "derive_record_rows",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "derive_record_rows",
@@ -17756,6 +17811,11 @@
       "id": "derive_task_file",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "derive_temp_path",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "derive_temp_path",
@@ -22093,6 +22153,11 @@
       "file": "skills/session-kickoff/card-store.fixture.sh"
     },
     {
+      "id": "measure_card_units",
+      "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
       "id": "measure_census",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
@@ -24098,6 +24163,21 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_card_refusal",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "print_card_said",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "print_card_unwritten",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "print_chain_verdict",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -24206,6 +24286,11 @@
       "id": "print_failure",
       "kind": "function",
       "file": ".githooks/straggler-guard.test.sh"
+    },
+    {
+      "id": "print_feed",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "print_feed",
@@ -26013,6 +26098,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_card_authored",
+      "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
       "id": "read_card_budget",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"
@@ -26056,6 +26146,11 @@
       "id": "read_card_stored",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "read_card_tail",
+      "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
     },
     {
       "id": "read_carries_coverage",
@@ -27226,6 +27321,11 @@
       "id": "read_first_passes",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "read_first_seen",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "read_first_seen",
@@ -30030,6 +30130,11 @@
     {
       "id": "read_proc_token",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "read_proc_token",
+      "kind": "function",
       "file": "tools/lib/gov-feed.sh"
     },
     {
@@ -30256,6 +30361,11 @@
       "id": "read_record_paths",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "read_record_root",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "read_record_root",
@@ -33556,6 +33666,11 @@
       "id": "remove_descendants",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "remove_dir_lock",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "remove_dir_lock",
@@ -40254,6 +40369,11 @@
     },
     {
       "id": "run_card_replay",
+      "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "run_card_route",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"
     },
@@ -49993,14 +50113,14 @@
       "file": "tools/loop/loop_transition.py"
     },
     {
-      "id": "write_card_mail",
+      "id": "write_card_kept",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"
     },
     {
-      "id": "write_card_parts",
+      "id": "write_card_mail",
       "kind": "function",
-      "file": "skills/session-kickoff/manifest-check.sh"
+      "file": "skills/session-kickoff/card-store.fixture.sh"
     },
     {
       "id": "write_card_plant",
@@ -50300,6 +50420,11 @@
     {
       "id": "write_dir_lock",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "write_dir_lock",
+      "kind": "function",
       "file": "tools/lib/gov-feed.sh"
     },
     {
@@ -50330,6 +50455,11 @@
     {
       "id": "write_dir_lock_pid",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "write_dir_lock_pid",
+      "kind": "function",
       "file": "tools/lib/gov-feed.sh"
     },
     {
@@ -50351,6 +50481,11 @@
       "id": "write_dir_lock_pid",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_dir_lock_wait",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "write_dir_lock_wait",
@@ -50500,6 +50635,11 @@
     {
       "id": "write_feed",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "write_feed",
+      "kind": "function",
       "file": "tools/lib/gov-feed.sh"
     },
     {
@@ -50521,6 +50661,11 @@
       "id": "write_feed",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_feed_lines",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "write_feed_lines",
@@ -50551,6 +50696,11 @@
       "id": "write_feed_plant",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "write_feed_success",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "write_feed_success",
@@ -52326,6 +52476,11 @@
       "id": "write_session",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "write_session_card",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "write_session_record",
