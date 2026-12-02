@@ -2940,7 +2940,7 @@ function writeSuiteGrant(data, env) {
   if (!at) return
   const dir = path.join(at.common, SUITE_GRANT_DIR)
   fs.mkdirSync(dir, { recursive: true })
-  fs.appendFileSync(path.join(dir, sid + '.tsv'), `${Math.floor(Date.now() / 1000)}\t${sid}\t${names.join(' ')}\n`)
+  fs.appendFileSync(path.join(dir, sid + '.tsv'), `${Math.floor(Date.now() / 1000)}\t${sid}\t${names.join(' ')}\n`, 'utf8')
 }
 
 /** The first target whose comparable form holds a `suite-grants/` segment, or null: only the prompt hook writes a grant. */
