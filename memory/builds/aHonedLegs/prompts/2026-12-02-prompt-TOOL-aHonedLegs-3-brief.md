@@ -1,6 +1,7 @@
 # Brief — aHonedLegs: the two costliest merge-bar legs made faster with the same verdicts
 
 **Serves:** research TOOL-aHonedLegs-3
+**Caused-by:** TOOL-aHonedLegs-1
 
 ## The prompt
 

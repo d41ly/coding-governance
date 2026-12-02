@@ -1,6 +1,7 @@
 # Brief — aHonedLegs: the installed self-test leg's shell plant rows run concurrently
 
 **Serves:** research TOOL-aHonedLegs-5
+**Caused-by:** TOOL-aHonedLegs-1
 
 ## The prompt
 

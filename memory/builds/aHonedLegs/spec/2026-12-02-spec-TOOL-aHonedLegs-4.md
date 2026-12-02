@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aHonedLegs-3-2-two-leg-design.md](../build/2026-12-02-build-TOOL-aHonedLegs-3-2-two-leg-design.md) | research | TOOL-aHonedLegs-3 TOOL-aHonedLegs-5 |
 | [2026-12-02-build-TOOL-aHonedLegs-4-1-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aHonedLegs-4-1-acceptance-ledger.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHonedLegs-4-brief.md](../prompts/2026-12-02-prompt-TOOL-aHonedLegs-4-brief.md) | research | — |
 

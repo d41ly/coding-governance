@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aHonedLegs-3-2-two-leg-design.md](../build/2026-12-02-build-TOOL-aHonedLegs-3-2-two-leg-design.md) | research | TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 |
 | [2026-12-02-prompt-TOOL-aHonedLegs-5-brief.md](../prompts/2026-12-02-prompt-TOOL-aHonedLegs-5-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -169,9 +170,9 @@ Both functions therefore open at column 0 as `<name>() {` and close with a `}` a
   holds five lines, the `p0` line carries no `--plant`, and the harness prints five `arm` lines.
   Red when: the log holds four or six lines, or the control row carries the flag.
 - **AC3** — When `bash plant-probe.sh 1 rows` and `bash plant-probe.sh 2 rows` run over four rows
-  that each sleep 2 seconds, the first prints `seconds=` of 8 or more and the second 4 or more and
+  that each sleep 2 seconds (DERIVED), the first prints `seconds=` of 8 or more and the second 4 or more and
   less than the first's.
-  Red when: the bound is not read, and the run under 1 finishes in under 8 seconds.
+  Red when: the bound is not read, and the run under 1 finishes in under 8 seconds. (DERIVED)
   figure: the three thresholds are DERIVED from the stub's sleep and the batch count.
 - **AC4** — When the harness shadows `nproc` with a function that prints 64, `plant_setup` leaves
   `_pj` at 8; with `nproc` and `getconf` shadowed to fail and `NUMBER_OF_PROCESSORS` unset it
@@ -233,7 +234,7 @@ no existing seam fits a shared primitive, and none is built. The unit extends
 sixth caller. The host-count chain is the one `tools/run-gates/run-gates.sh#det_cores` reads,
 carried inline because the script is copy-installed. TOOL-aHonedLegs-4 did the same work for the
 children `render_playbook.py --selftest` starts. The decision-record query below had printed no
-answer 120 s after it started at writing time, on a contended host, so no prior record is cited
+answer 120 s (PINNED, the writer's reading) after it started at writing time, on a contended host, so no prior record is cited
 from it; regrounding re-runs it from the terms line.
 
 Recall terms used: adopt-playbook selftest run_plant_rows plant fixture concurrent batch wait
