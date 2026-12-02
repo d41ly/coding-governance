@@ -1,11 +1,12 @@
 # TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree
 
-**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 5
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-2 · base d6688718 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-03-build-TOOL-aLoweredFloor-7-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-aLoweredFloor-7-1-acceptance-ledger.md) | journal | — |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md) | research | TOOL-aLoweredFloor-3 |
 
 <!-- /gen:spec-records -->

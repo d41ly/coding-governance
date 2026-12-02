@@ -5,7 +5,17 @@
     python <this kit>/py_reads.py --names <file>   # the name arm over one file, `-` being stdin
     python <this kit>/py_reads.py --guards <leg>   # one leg's import closure and its gaps
     python <this kit>/py_reads.py --list-params    # the params arm's measured keys and counts, the seed
+    python <this kit>/py_reads.py --prove-paths <leg>  # trace one unguarded leg and write its proof row
+    python <this kit>/py_reads.py --paths-check    # which declared `reads.paths` sets are proven now
     python <this kit>/py_reads.py --selftest       # the plants, each arm's failing case included
+
+THE PATH PROOF (TOOL-aLoweredFloor-7). An unguarded leg may declare `reads = { paths = [...] }`, and
+the runner keys its verdict on those paths, in place of the whole tree, only while `paths-proof.txt`
+beside this file carries the digest `derive_paths_digest` computes now. `--prove-paths` runs the leg
+once under an audit hook and writes the row only when every read, listing and spawn falls inside the
+declared set. WHAT THE TRACE DOES NOT SEE: a branch that run did not take, `os.stat` and
+`os.path.exists`, a child that is not Python, an extension module's own reads, and a read set a
+declared file's content selects.
 
 THREE ARMS, one AST read each:
 
@@ -36,15 +46,27 @@ from `govkit apply`, which is why it may import the memory-tree kit's walk and c
 import ast
 import builtins
 import contextlib
+import datetime
+import hashlib
 import io
 import json
 import os
 import pathlib
+import posixpath
+import re
+import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
 
 HERE = pathlib.Path(os.path.abspath(__file__)).parent
+# The declarative keys a row hash leaves out, the sibling's one tuple; with no sibling the whole row
+# is hashed, the stricter reading, as the runner's manifest program reads it.
+try:
+    from held_halves import DECLARATIVE_LEG_KEYS
+except ImportError:
+    DECLARATIVE_LEG_KEYS = ()
 
 # The sibling-kit resolver, INLINED byte-identically from the canonical copy named on its marker
 # line and gated by the resolve-python self-test.
@@ -373,6 +395,336 @@ def run_guards(leg, tool_root):
     return 1 if rows[0][2] else 0
 
 
+# ---- THE PATH PROOF (TOOL-aLoweredFloor-7) ----------------------------------------------------------
+PATHS_PROOF = "paths-proof.txt"
+PATHS_REASONS = ("no proof row", "proof stale")
+TRACE_ENV = "PY_READS_TRACE"
+# The flags of `git rev-parse` that print a location and read no tracked content.
+GIT_LOCATION_FLAGS = ("--show-toplevel", "--git-dir", "--git-common-dir", "--absolute-git-dir", "--show-prefix",
+                      "--show-cdup", "--path-format=absolute", "--path-format=relative")
+PYTHON_HEAD = re.compile(r"(python[0-9.]*|py)(\.exe)?")
+# The `sitecustomize.py` a traced leg loads. One JSON line per process, appended at exit:
+# {"pid": n, "rows": [[kind, value], ...]}. It does nothing when its output variable is unset.
+TRACE_HOOK = r'''import atexit, json, os, sys
+_OUT = os.environ.get("PY_READS_TRACE")
+if _OUT:
+    _CWD = os.getcwd()
+    _ROWS = {}
+    _OFF = []
+    _LISTS = ("os.listdir", "os.scandir", "os.walk", "pathlib.Path.glob", "pathlib.Path.rglob")
+    _ARGV_AT = {"subprocess.Popen": 1, "os.exec": 1, "os.posix_spawn": 1, "os.spawn": 2}
+
+    def _path(p, base=None):
+        if p is None:
+            p = "."
+        if isinstance(p, int):
+            return os.getcwd()  # a listing through a descriptor: the directory is unknown, so the cwd
+        return os.path.abspath(os.path.join(base or os.getcwd(), os.fsdecode(p)))
+
+    def _write():
+        _OFF.append(1)
+        rows = list(_ROWS)
+        _ROWS.clear()
+        for m in list(sys.modules.values()):
+            # The entry script has lost its `__file__` by the time an exit handler runs; its loader keeps the path.
+            f = getattr(m, "__file__", None) or getattr(getattr(m, "__loader__", None), "path", None)
+            if isinstance(f, str):
+                rows.append(("module", os.path.abspath(os.path.join(_CWD, f))))
+        with open(_OUT, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"pid": os.getpid(), "rows": rows}) + "\n")
+        _OFF.pop()
+
+    def _hook(event, args):
+        if _OFF:
+            return
+        if event == "open":
+            path, mode, flags = (tuple(args) + (None, None, None))[:3]
+            reads = ("r" in mode or "+" in mode) if isinstance(mode, str) else (int(flags or 0) & 3) != os.O_WRONLY
+            if reads and not isinstance(path, int):
+                _ROWS[("read", _path(path))] = 1
+        elif event in _LISTS:
+            _ROWS[("list", _path(args[0] if args else None))] = 1
+        elif event == "glob.glob/2":
+            pat = os.fsdecode(args[0])
+            cut = min([pat.index(c) for c in "*?[" if c in pat] or [len(pat)])
+            _ROWS[("list", _path(os.path.dirname(pat[:cut]) or ".", args[2] and os.fsdecode(args[2])))] = 1
+        elif event in _ARGV_AT:
+            argv = args[_ARGV_AT[event]]
+            argv = argv if isinstance(argv, str) else [os.fsdecode(a) for a in argv]
+            exe = args[0] if event == "subprocess.Popen" else None
+            cwd = args[2] if event == "subprocess.Popen" else None
+            _ROWS[("spawn", json.dumps({"argv": argv, "exe": exe and os.fsdecode(exe), "cwd": _path(cwd)}))] = 1
+            if event == "os.exec":
+                _write()  # the image is replaced, so no exit handler of this process runs
+        elif event in ("os.system", "os.startfile"):
+            _ROWS[("spawn", json.dumps({"argv": [event, os.fsdecode(args[0])], "exe": None, "cwd": os.getcwd()}))] = 1
+
+    sys.addaudithook(_hook)
+    atexit.register(_write)
+'''
+
+
+def render_trace_hook():
+    """-> the text of the `sitecustomize.py` a traced leg loads: an audit hook recording each read,
+    listing and spawn, and an exit handler appending the process's rows and its loaded modules to the
+    file `PY_READS_TRACE` names. A Python child inherits the environment, so it writes its own block."""
+    return TRACE_HOOK
+
+
+def derive_spawn_words(argv):
+    """-> a recorded spawn's words. Windows hands the hook one command line, split here on its quotes."""
+    if isinstance(argv, str):
+        try:
+            argv = [w[1:-1] if len(w) > 1 and w[0] == w[-1] == '"' else w for w in shlex.split(argv, posix=False)]
+        except ValueError:
+            argv = [argv]
+    return [str(w) for w in argv]
+
+
+def check_git_admitted(words, where, declared):
+    """True where a `git` spawn is one of the two admitted forms, the set being closed: `rev-parse`
+    carrying only flags that print a location, or `ls-files` carrying `--` and only plain pathspecs
+    the declared set covers. `where` is the root-relative directory it runs in, None outside the root;
+    a leading `-C <dir>` moves it and a `-c <key=value>` is passed over."""
+    at, i = where, 1
+    while i + 1 < len(words) and words[i] in ("-C", "-c"):
+        if words[i] == "-C" and at is not None:
+            at = posixpath.normpath(posixpath.join(at, words[i + 1].replace("\\", "/")))
+        i += 2
+    sub, rest = (words[i], words[i + 1:]) if i < len(words) else ("", [])
+    if sub == "rev-parse":
+        return bool(rest) and all(w in GIT_LOCATION_FLAGS for w in rest)
+    if sub != "ls-files" or "--" not in rest or at is None or at.startswith(("..", "/")):
+        return False
+    cut = rest.index("--")
+    specs = [posixpath.normpath(posixpath.join(at, s.replace("\\", "/"))) for s in rest[cut + 1:]]
+    plain = all(s and not s.startswith(":") and not any(c in s for c in "*?[") for s in rest[cut + 1:])
+    return (all(w.startswith("-") for w in rest[:cut]) and bool(specs) and plain
+            and all(s in declared or any((s + "/").startswith(d) for d in declared if d.endswith("/")) for s in specs))
+
+
+def scan_trace_gaps(rows, declared, blocks, tracked):
+    """-> `[(kind, detail)]`, one gap per traced row outside the declared set, the kinds closed:
+
+      read            a `read` path that is no declared file and under no declared directory
+      list            a `list` directory that is no declared directory and under none
+      spawn           a `spawn` that is neither a Python interpreter nor an admitted git form
+      untraced child  more Python spawns than child blocks
+      dead path       a declared path no `read` or `list` row falls under, or no tracked file matches
+
+    `rows` are `(kind, value)`: a root-relative path for `read` and `list`, and `(words, where)` for
+    `spawn`. `declared` holds files and directories ending `/`, `blocks` is the count of trace blocks,
+    the leg's own included, and `tracked` the tracked files the declared set matches."""
+    dirs = [d for d in declared if d.endswith("/")]
+    gaps, pythons, live = [], 0, set()
+    for kind, value in rows:
+        if kind == "read":
+            hit = value if value in declared else next((d for d in dirs if value.startswith(d)), None)
+        elif kind == "list":
+            hit = next((d for d in dirs if (value + "/").startswith(d)), None)
+        elif kind == "spawn":
+            words, where = value
+            head = posixpath.basename((words[0] if words else "").replace("\\", "/")).lower()
+            if PYTHON_HEAD.fullmatch(head):
+                pythons += 1
+            elif not (head in ("git", "git.exe") and check_git_admitted(words, where, declared)):
+                gaps.append(("spawn", " ".join(words)))
+            continue
+        else:
+            continue
+        if hit is None:
+            gaps.append((kind, value))
+        else:
+            live.add(hit)
+    if pythons > blocks - 1:
+        gaps.append(("untraced child", f"{pythons} Python spawns and {blocks - 1} child blocks"))
+    for d in declared:
+        if d not in live:
+            gaps.append(("dead path", f"{d} · no read or listing falls under it"))
+        elif not any(t == d or (d.endswith("/") and t.startswith(d)) for t in tracked):
+            gaps.append(("dead path", f"{d} · no tracked file matches it"))
+    return gaps
+
+
+def derive_paths_digest(row, code, root):
+    """-> the digest a proof row must carry for `row`'s set to read proven, or None when a code file
+    does not read. SHA-1 of a JSON object with sorted keys: `row`, the manifest row less
+    DECLARATIVE_LEG_KEYS, and `code`, each root-relative code file beside the SHA-1 of its bytes with
+    every CRLF folded to LF. So a moved argv, `reads` or traced module stales the proof, and a
+    reworded `purpose` does not."""
+    files = []
+    for rel in code:
+        try:
+            data = pathlib.Path(root, rel).read_bytes()
+        except OSError:
+            return None
+        files.append([rel, hashlib.sha1(data.replace(b"\r\n", b"\n")).hexdigest()])
+    body = {"row": {k: v for k, v in row.items() if k not in DECLARATIVE_LEG_KEYS}, "code": files}
+    return hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+
+def read_paths_record(home=HERE):
+    """-> the proof record, `{leg: its TAB fields}`; `{}` when the file is absent or unreadable. A
+    line of fewer than three fields is no row."""
+    try:
+        text = (pathlib.Path(home) / PATHS_PROOF).read_bytes().decode("utf-8")
+    except (OSError, ValueError):
+        return {}
+    rows = (line.split("\t") for line in text.splitlines() if line.strip() and not line.startswith("#"))
+    return {f[0]: f for f in rows if len(f) >= 3}
+
+
+def write_paths_record(rows, home=HERE):
+    """The proof record, rewritten whole: its header, then one TAB row per proven leg, sorted by leg."""
+    lines = ["# paths-proof.txt — the `reads.paths` sets a traced run has proven. TOOL-aLoweredFloor-7.",
+             "#",
+             "# GENERATED by `GOV_NODE=<tag> python <prefix>/run-gates/py_reads.py --prove-paths <leg>`.",
+             "# Do not hand-edit: a row is fresh only while its digest is the one `derive_paths_digest`",
+             "# computes now, and the runner keys a leg on its declared paths only while its row is fresh.",
+             "#",
+             "# leg TAB digest TAB code files TAB reads counted TAB node TAB date"]
+    lines += ["\t".join(rows[k]) for k in sorted(rows)]
+    (pathlib.Path(home) / PATHS_PROOF).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+
+
+def read_path_proofs(legs, root, home=HERE):
+    """-> `{leg: (True, "") | (False, a word of PATHS_REASONS)}` for every row carrying a `paths` list
+    under `reads`: the ONE reading of which declared sets are proven now. A set is proven when its row
+    of the proof record carries the digest `derive_paths_digest` computes over `root` now. Raises
+    nothing on a missing or malformed record: every leg then reads `no proof row`."""
+    record = read_paths_record(home)
+    out = {}
+    for leg in legs:
+        rd = leg.get("reads") if isinstance(leg, dict) else None
+        if not (isinstance(rd, dict) and isinstance(rd.get("paths"), list)):
+            continue
+        fields = record.get(leg.get("name"))
+        if fields is None:
+            out[leg.get("name")] = (False, "no proof row")
+        elif derive_paths_digest(leg, [c for c in fields[2].split(",") if c], root) != fields[1]:
+            out[leg.get("name")] = (False, "proof stale")
+        else:
+            out[leg.get("name")] = (True, "")
+    return out
+
+
+def check_path_rows(tool_root):
+    """`--paths-check`: one line per row carrying a `paths` list, proven or unproven and why. It reads
+    the working tree's bytes, so an uncommitted edit to a traced module reads stale."""
+    legs = read_legs(tool_root)
+    if not isinstance(legs, list):
+        raise Refused(f"{(tool_root / 'gate-legs.json').as_posix()} is not a list of rows")
+    for leg, (proven, why) in read_path_proofs(legs, tool_root.parent).items():
+        print(f"paths: {leg} · proven" if proven else f"paths: {leg} · unproven · {why}")
+    return 0
+
+
+def run_prove_paths(leg, tool_root):
+    """`--prove-paths <leg>`: the leg run once under the trace hook, from the repository root and
+    bounded by its row's `ceiling`, and its proof row written only when it exited 0 and
+    `scan_trace_gaps` found nothing outside the declared set; any gap removes the row, exit 1.
+
+    A Refusal, nothing written, when the row is absent, carries a `guard`, has a first argv word
+    that is not `python` or `python3`, when `GOV_NODE` is unset, when the manifest differs from HEAD,
+    or when the run wrote no trace block. A leg with no `paths` yet runs against an empty set, so
+    every read is a gap and the `observed` lines are the set an author declares from."""
+    from measure_legs import derive_leg_argv, resolve_prefix_token  # noqa: PLC0415 - the runner's argv rule
+    root, prefix = tool_root.parent, tool_root.name
+    manifest = tool_root / "gate-legs.json"
+    row = next((r for r in read_legs(tool_root) if isinstance(r, dict) and r.get("name") == leg), None)
+    if row is None:
+        raise Refused(f"{leg!r} is no row of {manifest.as_posix()}")
+    if row.get("guard"):
+        raise Refused(f"{leg!r} carries a guard, and a guarded leg is keyed on its guard")
+    argv = row.get("argv")
+    if not (isinstance(argv, list) and argv and argv[0] in ("python", "python3")):
+        raise Refused(f"{leg!r} does not start a Python interpreter, and the trace reads Python processes only")
+    node = os.environ.get("GOV_NODE")
+    if not node:
+        raise Refused("--prove-paths needs GOV_NODE set to the node the proof runs on; it is unset")
+    genv = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+    def read_git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8",
+                              env=genv, stdin=subprocess.DEVNULL)
+
+    dirty, known = read_git("status", "--porcelain", "--", str(manifest)), read_git(
+        "ls-files", "--error-unmatch", "--", str(manifest))
+    if dirty.returncode or dirty.stdout.strip() or known.returncode:
+        raise Refused(f"{manifest.as_posix()} differs from HEAD, and a proof pins the committed row: commit first")
+    rd = row.get("reads")
+    paths = rd.get("paths") if isinstance(rd, dict) else None
+    declared = [resolve_prefix_token(p, prefix) for p in paths] if isinstance(paths, list) else []
+    bound = row.get("ceiling")
+    bound = bound if isinstance(bound, int) and not isinstance(bound, bool) and bound > 0 else None
+    tmp = tempfile.mkdtemp(prefix="ppx")
+    try:
+        pathlib.Path(tmp, "sitecustomize.py").write_bytes(render_trace_hook().encode("utf-8"))
+        trace = os.path.join(tmp, "trace")
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", **{TRACE_ENV: trace})
+        env["PYTHONPATH"] = os.pathsep.join(x for x in (tmp, os.environ.get("PYTHONPATH")) if x)
+        try:
+            rc = subprocess.run(derive_leg_argv(row, prefix, sys.executable), cwd=str(root), env=env,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                timeout=bound).returncode
+        except subprocess.TimeoutExpired:
+            rc = 124
+        try:
+            blocks = [json.loads(ln) for ln in pathlib.Path(trace).read_bytes().decode("utf-8").splitlines() if ln]
+        except (OSError, ValueError):
+            blocks = []
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if not blocks:
+        raise Refused(f"{leg!r} wrote no trace block (exit {rc}), so nothing it read was seen")
+    real = os.path.realpath(root)
+
+    def derive_rel(path):
+        """-> `path` relative to the root, `.` being the root itself, or None outside it."""
+        try:
+            rel = os.path.relpath(os.path.realpath(path), real).replace(os.sep, "/")
+        except ValueError:  # another drive
+            return None
+        return None if rel == ".." or rel.startswith("../") else rel
+
+    rows, code = [], set()
+    for kind, value in (r for b in blocks for r in b.get("rows") or []):
+        if kind == "spawn":
+            said = json.loads(value)
+            words = derive_spawn_words(said["argv"])
+            if said.get("exe") and words:
+                words[0] = said["exe"]
+            # A word naming a path inside the root reads root-relative, so `git -C <the root>` is `-C .`.
+            words = [derive_rel(w) or w if os.path.isabs(w) else w for w in words]
+            rows.append((kind, (words, derive_rel(said["cwd"]))))
+        elif derive_rel(value) is not None:
+            if kind == "module":
+                code.add(derive_rel(value))
+            else:
+                rows.append((kind, derive_rel(value)))
+    tracked = read_git("--literal-pathspecs", "ls-files", "-z", "--", *declared).stdout.split("\0") if declared else []
+    gaps = scan_trace_gaps(rows, declared, len(blocks), tracked)
+    record = read_paths_record()
+    reads = sorted({v for k, v in rows if k == "read"})
+    lists = sorted({v.rstrip("/") + "/" for k, v in rows if k == "list"})
+    digest = derive_paths_digest(row, sorted(code), root)
+    if not gaps and rc == 0 and digest is not None:
+        today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+        record[leg] = [leg, digest, ",".join(sorted(code)), str(len(reads)), node, today]
+        write_paths_record(record)
+        print(f"prove-paths: PROVEN {leg} · {len(reads)} reads, {len(declared)} paths")
+        return 0
+    if record.pop(leg, None) is not None:
+        write_paths_record(record)
+    why = f"the leg exited {rc}" if rc else f"{len(gaps)} gap(s)" if gaps else "a traced module does not read"
+    print(f"prove-paths: UNPROVEN {leg} · {why}")
+    for kind, detail in gaps:
+        print(f"prove-paths: gap · {kind} · {detail}")
+    for path in reads + lists:
+        print(f"prove-paths: observed · {path}")
+    return 1
+
+
 def run_selftest():
     """The plants, each in a scratch tool root: every arm's failing case beside its passing one."""
     failed, ran = [], []
@@ -394,6 +746,30 @@ def run_selftest():
     check("a parameter opening _ is none", scan_unread_params("def f(_planted):\n    return 1\n"), [])
     check("a parameter read only in a nested function is none",
           scan_unread_params("def f(planted):\n    def g():\n        return planted\n    return g\n"), [])
+    # TOOL-aLoweredFloor-7 AC2: one plant per gap kind of `scan_trace_gaps`, beside a traced run with none.
+    held = [("read", "fx/reader.py"), ("read", "gp/f"), ("list", "gp"), ("spawn", (["python3", "fx/child.py"], ".")),
+            ("spawn", (["git", "rev-parse", "--show-toplevel"], ".")),
+            ("spawn", (["git", "-C", ".", "ls-files", "-z", "--", "gp/"], "."))]
+    declared, tracked = ["fx/", "gp/"], ["fx/reader.py", "gp/f"]
+
+    def scan_kinds(*more, paths=declared, blocks=2):
+        return sorted({kind for kind, _detail in scan_trace_gaps(held + list(more), paths, blocks, tracked)})
+
+    check("a traced run inside its declared set has no gap", scan_kinds(), [])
+    check("a read outside the declared set is a gap", scan_kinds(("read", "other/b")), ["read"])
+    check("a listing of the root is a gap", scan_kinds(("list", ".")), ["list"])
+    check("a spawn of bash is a gap", scan_kinds(("spawn", (["bash", "x.sh"], "."))), ["spawn"])
+    check("git ls-files with no pathspec is a gap", scan_kinds(("spawn", (["git", "ls-files"], "."))), ["spawn"])
+    check("git ls-files over a wildcard pathspec is a gap",
+          scan_kinds(("spawn", (["git", "ls-files", "--", "*.py"], "."))), ["spawn"])
+    check("git rev-parse of a revision is a gap", scan_kinds(("spawn", (["git", "rev-parse", "HEAD"], "."))), ["spawn"])
+    check("a Python spawn with no block of its own is an untraced child", scan_kinds(blocks=1), ["untraced child"])
+    check("a declared path nothing reads is a dead path", scan_kinds(paths=declared + ["unused/"]), ["dead path"])
+    check("a declared path no tracked file matches is a dead path",
+          scan_kinds(("read", "new/x"), paths=declared + ["new/"]), ["dead path"])
+    check("a Windows command line splits on its quotes",
+          derive_spawn_words('"C:\\Program Files\\Git\\git.exe" ls-files -- "a b"'),
+          ["C:\\Program Files\\Git\\git.exe", "ls-files", "--", "a b"])
     with tempfile.TemporaryDirectory() as tmp:
         tools = pathlib.Path(tmp) / HERE.parent.name  # the scratch tool root carries this install's name
         for rel, text in (("kit-a/suite.py", "import helper\n"), ("kit-a/helper.py", "x = 1\n"),
@@ -436,8 +812,13 @@ def main(argv):
             return run_guards(argv[1], tool_root)
         if argv == ["--list-params"]:
             return run_list_params(tool_root)
+        if len(argv) == 2 and argv[0] == "--prove-paths":
+            return run_prove_paths(argv[1], tool_root)
+        if argv == ["--paths-check"]:
+            return check_path_rows(tool_root)
         if argv:
-            raise Refused("usage: py_reads.py [--names <file>|--guards <leg>|--list-params|--selftest]")
+            raise Refused("usage: py_reads.py [--names <file>|--guards <leg>|--list-params|--prove-paths <leg>|"
+                          "--paths-check|--selftest]")
         return run_both(tool_root)
     except (Refused, OSError) as e:
         print(f"py-reads: REFUSED · {e}", file=sys.stderr)

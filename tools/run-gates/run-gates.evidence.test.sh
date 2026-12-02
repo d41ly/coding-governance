@@ -368,7 +368,9 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=357
+FLOOR_ASSERTIONS=366
+# RAISED 357 -> 366 by TOOL-aLoweredFloor-7 on 2026-12-03: the path-proof arms, the fixture's one, P1's two,
+# P2's one, P3's two, P4's two and P5's one. Counted one per executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 336 -> 357 by TOOL-aLoweredFloor-3 on 2026-12-02: the key-spec and lineage-row arms, K1's one, K2's
 # one, K3's one, K4's three, K5's three, K6's six, K7's two and K8's six, twenty-three, less the two of the
 # retired manifest-blob arm. Counted one per executed `ok … || nope` pair; this pass runs no suite.
@@ -2205,6 +2207,84 @@ grep -q '^GATE ok    pa$' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" &&
   && [ "$(read_lin_stamp)" = 2 ] \
   && ok "AC7 lineage runs the impure pa, reuses pb and pu, and stamps reused 2" \
   || { nope "AC7 lineage over an impure leg did not run it and stamp reused 2 (stamp '$(read_lin_stamp)')"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+ru_done
+
+# P1 TO P5 (TOOL-aLoweredFloor-7 AC8): AN UNGUARDED LEG KEYED ON ITS PROVEN PATHS. The lineage scratch
+# plus the proof module and the three siblings it imports, and the stub leg `pp`: `python fx/reader.py`,
+# which imports `fx/helper.py`, reads `gp/f`, lists `gp/` and exits 1 when `gp/f` says broken. Its row
+# declares `reads.paths` as `fx/` and `gp/` and carries no guard, and `--prove-paths` writes its proof
+# row before the earning bars. ONE scratch, five states in order, after a plain bar, which writes the
+# env mode's cache entries, and a full bar, which writes the lineage mode's `full` 1 rows.
+# THE CONTROLS: P2 and P3 execute `pp` in the modes P1 reused it in, so P1's reuse is the key holding
+# and not a mode that reuses everything; P4 and P5 each read `pa` beside `pp`, reused in the lineage
+# run and guard-skipped in the scoped one, so the mode and the guard pass were both live there.
+# RED against a read loop that no longer fills `keyspecs` from the thirteenth field: `pp` then keeps the
+# whole-tree fingerprint and executes after the commit outside its paths, which is P1.
+# WHAT THIS DOES NOT CHECK: a real leg's set, which the proving verb decides when the main loop runs it.
+write_pp_commit() { ( cd "$RU_T" && git add -A && git commit -qm "$1" ) >/dev/null 2>&1; }
+build_lin_repo || { echo "evidence-test: cannot build the path-proof scratch"; exit 2; }
+write_lin_fix
+cp "$ROOT/${PFX}${KIT}/py_reads.py" "$ROOT/${PFX}${KIT}/held_halves.py" "$ROOT/${PFX}${KIT}/measure_legs.py" \
+   "$ROOT/${PFX}${KIT}/profile_bar.py" "$RU_T/${PFX}${KIT}/" \
+  || { echo "evidence-test: cannot copy the proof module and its siblings for the path arms"; exit 2; }
+mkdir -p "$RU_T/gp"
+printf 'import os, sys\nimport helper\ntext = open("gp/f").read()\nos.listdir("gp")\nsys.exit(1 if "broken" in text else 0)\n' > "$RU_T/fx/reader.py"
+printf 'x = 1\n' > "$RU_T/fx/helper.py"
+echo fine > "$RU_T/gp/f"; printf '__pycache__/\n' > "$RU_T/.gitignore"
+write_ru_legs '{"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]}' \
+        '{"name": "pp", "argv": ["python", "fx/reader.py"], "ceiling": 60, "reads": {"paths": ["fx/", "gp/"]}}'
+pp_out=$( cd "$RU_T" && env -u GATE_LEGS GOV_NODE=f "$DC_PY" $KIT_REL/py_reads.py --prove-paths pp 2>&1 | tr -d '\r' )
+write_pp_commit "the proof row"
+printf '%s\n' "$pp_out" | grep -q '^prove-paths: PROVEN pp ' && [ "$(grep -c "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" 2>/dev/null)" = 1 ] \
+  && ok "aLF7-AC8 fixture: --prove-paths proves the stub leg and the record gains its row" \
+  || nope "aLF7-AC8 fixture: the stub leg was not proven, so the arms below prove nothing: $pp_out"
+ru_run >/dev/null
+ru_run GATE_FULL=1 >/dev/null; rm -f "$RU_GD/gate-full-green"
+# P1: a commit outside the declared paths. Both modes reuse pp.
+echo o2 > "$RU_T/other"; write_pp_commit other
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^GATE reuse pp  ' "$REC_OUT" \
+  && ok "P1 lineage: after a commit outside its declared paths the unguarded pp is reused" \
+  || { nope "P1 lineage: pp executed after a commit outside its declared paths"; grep -E '^GATE |paths —' "$REC_OUT" | sed 's/^/      /'; }
+ru_run GATE_REUSE=1 >/dev/null
+grep -q '^GATE reuse pp  ' "$REC_OUT" \
+  && ok "P1 env: the cache mode reuses pp after the same commit" \
+  || { nope "P1 env: pp executed after a commit outside its declared paths"; grep -E '^GATE |paths —' "$REC_OUT" | sed 's/^/      /'; }
+# P2: a line added under a declared path. pp executes, green.
+echo more >> "$RU_T/gp/f"; write_pp_commit "a line in gp/f"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^GATE ok    pp$' "$REC_OUT" \
+  && ok "P2 a line committed to gp/f, a declared path, executes pp" \
+  || { nope "P2 pp did not execute after a declared path moved"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+# P3: a planted violation in a declared input reds in both modes, through the absence of a hit.
+echo broken > "$RU_T/gp/f"; write_pp_commit "gp/f broken"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^GATE FAIL  pp  ' "$REC_OUT" && ! grep -q '^GATE reuse pp  ' "$REC_OUT" \
+  && ok "P3 lineage: gp/f set to broken fails pp" \
+  || { nope "P3 lineage carried a red declared input green"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+ru_run GATE_REUSE=1 >/dev/null
+grep -q '^GATE FAIL  pp  ' "$REC_OUT" && ! grep -q '^GATE reuse pp  ' "$REC_OUT" \
+  && ok "P3 env: the cache mode fails pp on the broken file" \
+  || { nope "P3 env carried a red declared input green"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+# P4: a byte added to a traced module stales the proof. Re-earned on the whole tree, pp then executes
+# after a commit outside its paths and the runner says why, while pa is reused in that run.
+echo fine > "$RU_T/gp/f"; printf '#\n' >> "$RU_T/fx/reader.py"; write_pp_commit "a byte in the reader"
+ru_run >/dev/null
+ru_run GATE_FULL=1 >/dev/null; rm -f "$RU_GD/gate-full-green"
+echo o3 > "$RU_T/other"; write_pp_commit "other again"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^GATE ok    pp$' "$REC_OUT" && grep -q '^GATE reuse pa  ' "$REC_OUT" \
+  && ok "P4 a stale proof executes pp after a commit outside its paths, with pa reused in that run" \
+  || { nope "P4 pp was reused on a stale proof, or the run reused nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+grep -q '^run-gates: paths — pp is keyed on the whole tree: proof stale$' "$REC_OUT" \
+  && ok "P4 ...and the runner names the fallback and its reason on stderr" \
+  || { nope "P4 the fallback to the whole tree was silent"; grep 'paths —' "$REC_OUT" | sed 's/^/      /'; }
+# P5: the paths never scope a run. A scoped bar whose diff is `other` alone skips the guarded pa and not pp.
+ru_run GATE_BASE="$(cd "$RU_T" && git rev-parse HEAD~1)" >/dev/null
+grep -q '^GATE skip  pa' "$REC_OUT" && ! grep -q '^GATE skip  pp' "$REC_OUT" \
+  && ok "P5 a scoped bar over a diff outside both skips the guarded pa and never pp" \
+  || { nope "P5 the scoped bar skipped pp on its paths, or skipped nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+unset pp_out
 ru_done
 
 # TOOL-aFrugalTurnstile-14: a FULL run on a clean tree whose leg `pu` edits tracked `m` mid-bar (once,

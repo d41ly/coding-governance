@@ -97,6 +97,14 @@ role = "project-owned"
 include = ["scope-cases.json", "scope-proof.txt"]
 role = "project-owned"
 
+# AND SO IS THE PATH PROOF'S RECORD. TOOL-aLoweredFloor-7 S4. `paths-proof.txt` pins the bytes of the
+# modules THIS repo's legs loaded under trace, and `py_reads.py`, which writes and reads it, is
+# withheld below. An adopter's runner finds no proof reader, so a row declaring `reads.paths` there
+# is keyed on the whole tree, and govkit writes no path list into an adopter's row.
+[[files]]
+include = ["paths-proof.txt"]
+role = "project-owned"
+
 # THE SELF-TEST DECLARATION IS GOV'S TOO. Its rows name this repo's suites and carry
 # readings taken on this node, so an adopter receiving it gets a population they do not have
 # and a gate that reds on arrival. `run-selftests.sh` itself DOES ship — it is the mechanism
