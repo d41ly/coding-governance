@@ -80,7 +80,7 @@ ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 4 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,6 +104,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | briefs | `2026-12-02-prompt-TOOL-aMendedHold-1-brief.md` |
+| research | `2026-12-02-build-TOOL-aMendedHold-1-alone.py`, `2026-12-02-build-TOOL-aMendedHold-1-alone-base.tsv` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aMendedHold/card` |
 <!-- /gen:build-routes -->

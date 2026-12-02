@@ -1,0 +1,34 @@
+# **Serves:** research TOOL-aMendedHold-1
+# **Caused-by:** TOOL-aDietedBar-1
+# The 30 legs aDietedBar recorded `fail` alone, re-run alone and serially at 41554698f by the -alone.py beside this file, on 2026-12-02 while another session held the node near 90% CPU. `refused` is exit 77: the slow-suite block, no owner opt-in in this session, so not measured. `timeout` is the leg killed at its ceiling under that load, so not a reading of its assertions.
+# leg	status	exit	alone_s	ceiling_s	tag
+tier2-review self-test	refused	77	0.1	1800	leg.gov.tier2-review-self-test
+line-length gate selftest	refused	77	0.0	930	leg.gov.line-length-gate-selftest
+record-kinds	fail	1	23.0	122	leg.gov.record-kinds
+codebase-map adopter e2e	refused	77	0.0	540	leg.gov.codebase-map-adopter-e2e
+measure-legs selftest	refused	77	0.2	500	leg.gov.measure-legs-selftest
+review-join self-test	fail	1	39.4	300	leg.gov.review-join-self-test
+check-arms selftest	fail	1	23.0	300	leg.memory-tree.check-arms-selftest
+run-gates adopter e2e	refused	77	0.0	460	leg.gov.run-gates-adopter-e2e
+loop splice check	fail	1	38.3	300	leg.gov.loop-splice-check
+branch-guard self-test	fail	1	44.0	300	leg.gov.branch-guard-self-test
+dead-path carriers self-test	refused	77	0.0	2070	leg.gov.dead-path-carriers-self-test
+process-monitor census selftest	fail	1	77.1	180	leg.gov.process-monitor-census-selftest
+verdict-epoch self-test	refused	77	0.0	1130	leg.gov.verdict-epoch-self-test
+template size gate selftest	refused	77	0.0	710	leg.gov.template-size-gate-selftest
+tags bundle selftest	fail	1	106.1	300	leg.gov.tags-bundle-selftest
+loop termination	fail	1	132.4	300	leg.gov.loop-termination
+pre-push run-log line	refused	77	0.1	600	leg.gov.pre-push-run-log-line
+instruction units selftest	fail	1	166.9	300	leg.gov.instruction-units-selftest
+run-gates gov canary	timeout	124	300.3	300	leg.gov.run-gates-gov-canary
+loop probe fixtures	timeout	124	300.0	300	leg.gov.loop-probe-fixtures
+recall floor arms	timeout	124	300.0	300	leg.gov.recall-floor-arms
+loop guard fixtures	timeout	124	300.0	300	leg.gov.loop-guard-fixtures
+loop item kind	timeout	124	300.0	300	leg.gov.loop-item-kind
+run-gates run-log line	refused	77	0.0	1200	leg.gov.run-gates-run-log-line
+python resolver (behaviour + inline parity + idiom ban)	refused	77	0.0	350	leg.gov.python-resolver-behaviour-inline-parity-idiom-ban
+branch-reconcile selftest	refused	77	0.2	600	leg.gov.branch-reconcile-selftest
+scratch-guard self-test	refused	77	0.0	490	leg.gov.scratch-guard-self-test
+unattended-build self-test	refused	77	0.1	700	leg.gov.unattended-build-self-test
+row-keyed merge driver replay	refused	77	0.0	2750	leg.gov.row-keyed-merge-driver-replay
+runlog selftest	refused	77	0.4	720	leg.gov.runlog-selftest
