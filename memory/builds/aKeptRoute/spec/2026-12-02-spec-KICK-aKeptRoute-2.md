@@ -1,6 +1,6 @@
 # KICK-aKeptRoute-2 — a commit refused for a card reason lists every unmet card precondition, each with its command
 
-**Status:** SPECCED · rev-2 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff
+**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base 7c685cecc · streams kickoff
 
 <!-- gen:spec-records -->
 
