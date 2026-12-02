@@ -9,12 +9,12 @@ ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5
 ## The problem this build exists to solve
 
 No boundary runs the held self-test tier, so it reddened unseen. Build `aDietedBar` ran it whole at
-`d10208f4a` and re-ran its reds alone: 30 legs fail alone on named assertions, in the suite or in
+`d10208f4a` and re-ran its reds alone: 30 legs (TOOL-aDietedBar-1) fail alone on named assertions, in the suite or in
 what it tests. Each landing since has built on those reds, and a red nobody reads protects nothing.
 
 ## Expected improvements
 
-- Each of the 30 legs is green alone again, fixed where its defect lives, or sits on an
+- Each of those legs is green alone again, fixed where its defect lives, or sits on an
   owner-decision list with the evidence that it cannot close inside this build's rules.
 - Each fix is witnessed: the leg red alone before it, green alone after it, its assertion count not
   lower.
@@ -38,7 +38,7 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 - **Slow suites run only on the owner's typed opt-in** for this session (`help/slow-suites.md`); a
   refused leg is recorded as not measured and is not fixed.
 - **Nothing lands.** Commits stay on `branch/selftest-repair-eed124`; no merge and no push.
-- **Out of scope:** the twelve legs that reach their ceiling alone and every leg over 1000 s, which
+- **Out of scope:** the twelve legs that reach their ceiling alone and every leg over 1000 s (TOOL-aDietedBar-1), which
   are listed and not fixed; the seven standing owner decisions; `govkit acceptance matrix`, `routed
   commits`, `spawn budget` and `leak shapes`, which two sibling branches own.
 - **No full bar is run** unless the owner asks for one.
@@ -66,7 +66,7 @@ Each mechanism names the leg and its first failing reading, not a diagnosis: the
 the cause and whether it sits in the product code or in the suite. Unit 1 is also the one ask this
 build's backlog files, so no unit carries the sequence 2. Sixteen further legs carry the slow-suite block and join this roster once the owner's
 opt-in lets this session run them. Three more, `run-gates gov canary`, `loop probe fixtures` and
-`recall floor arms`, were killed at their 300 s ceiling twice while a sibling session's bar held
+`recall floor arms`, were killed at their 300 s ceiling (DERIVED) twice while a sibling session's bar held
 the node, so they hold the sequences 10 to 12 and join once a run alone reads their assertions.
 
 <!-- /roster:units -->
@@ -90,7 +90,7 @@ ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 
 | [TOOL-aMendedHold-14 — the stale-build plant re-points one outcome of the research item and keeps the rest of its routes](spec/2026-12-02-spec-TOOL-aMendedHold-14.md) | 10 | 1 | SPECCED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 3 record folder(s).
+Records: 5 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -128,7 +128,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aMendedHold-1-brief.md` |
-| research | `2026-12-02-build-TOOL-aMendedHold-1-alone.py`, `2026-12-02-build-TOOL-aMendedHold-1-alone-base.tsv` and 1 more under build/ |
+| research | `2026-12-02-build-TOOL-aMendedHold-1-alone.py`, `2026-12-02-build-TOOL-aMendedHold-1-alone-fix.tsv` and 2 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aMendedHold/card` |
 <!-- /gen:build-routes -->

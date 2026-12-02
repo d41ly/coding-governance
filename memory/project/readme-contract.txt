@@ -236,3 +236,4 @@ memory/builds/aDietedBar/README.md	bound	1	bde9c36aee38d937f5bb554b3556e03315293
 memory/builds/aKeptRoute/README.md	bound	1	7c685cecc0379a6bd18a1a3a4027ece42132c6d1	seeded
 memory/builds/aHoistedArms/README.md	bound	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-11
 memory/builds/aWarnedSuite/README.md	bound	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-12
+memory/builds/aMendedHold/README.md	bound	1	5fb2e0e47d9d0a642e878ac496dfa5d490b0ff3e	seeded
