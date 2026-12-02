@@ -9,7 +9,7 @@
 | [2026-12-02-build-TOOL-aMendedHold-1-alone-base-lines.md](../build/2026-12-02-build-TOOL-aMendedHold-1-alone-base-lines.md) | research | — |
 | [2026-12-02-build-TOOL-aMendedHold-1-alone-base.tsv](../build/2026-12-02-build-TOOL-aMendedHold-1-alone-base.tsv) | research | — |
 | [2026-12-02-build-TOOL-aMendedHold-1-alone.py](../build/2026-12-02-build-TOOL-aMendedHold-1-alone.py) | research | — |
-| [2026-12-02-prompt-TOOL-aMendedHold-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-1-brief.md) | research | TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 |
+| [2026-12-02-prompt-TOOL-aMendedHold-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aMendedHold-1-brief.md) | research | TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-13 TOOL-aMendedHold-14 |
 
 <!-- /gen:spec-records -->
 

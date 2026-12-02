@@ -1,7 +1,7 @@
 ---
 slug: aMendedHold
 opened: 2026-12-02
-ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13
+ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14
 ---
 
 # aMendedHold — the held self-test legs that fail alone, repaired at their causes
@@ -54,26 +54,26 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 | 1 | `TOOL-aMendedHold-1` | 1 | `record-kinds`: the suite-grants directory of the git common dir is a pocket no record-kind row homes |
 | 2 | `TOOL-aMendedHold-3` | 1 | `review-join self-test`: an empty population reads clean where two arms expect the empty refusal |
 | 3 | `TOOL-aMendedHold-4` | 1 | `check-arms selftest`: the suite dies creating a fixture tree named `b12` a second time |
-| 4 | `TOOL-aMendedHold-5` | 1 | `loop item kind`, `loop splice check`, `loop termination`: the live loop definition is refused at compose, so every fixture built on it fails |
+| 4 | `TOOL-aMendedHold-5` | 1 | `loop item kind`, `loop splice check`: the live loop definition is refused at compose, so every fixture built on it fails |
 | 5 | `TOOL-aMendedHold-6` | 1 | `branch-guard self-test`: four pre-commit arms over the derived leg list read the wrong exit |
 | 6 | `TOOL-aMendedHold-7` | 1 | `process-monitor census selftest`: a dead read's resume arm reads a different start count and message |
 | 7 | `TOOL-aMendedHold-8` | 1 | `tags bundle selftest`: the dangling-target plant dies on a `KeyError` in the edge resolver |
 | 8 | `TOOL-aMendedHold-9` | 1 | `instruction units selftest`: the fixture's copied handoff tool cannot load its slug pattern |
-| 9 | `TOOL-aMendedHold-10` | 1 | `run-gates gov canary`: the canary fails after its bar-scrub parity read |
-| 10 | `TOOL-aMendedHold-11` | 1 | `loop probe fixtures`: ten cases are refused on a probe record path the tool does not recognise |
-| 11 | `TOOL-aMendedHold-12` | 1 | `recall floor arms`: the audit fixture reads red on the served pin |
 | 12 | `TOOL-aMendedHold-13` | 1 | `loop guard fixtures`: a fixture build slug the slug grammar no longer mints |
+| 13 | `TOOL-aMendedHold-14` | 1 | `loop termination`: the `stale-build` plant is refused by the program check, a cause unit 5's spec found to be apart from its own |
 
 Each mechanism names the leg and its first failing reading, not a diagnosis: the unit's spec states
 the cause and whether it sits in the product code or in the suite. Unit 1 is also the one ask this
 build's backlog files, so no unit carries the sequence 2. Sixteen further legs carry the slow-suite block and join this roster once the owner's
-opt-in lets this session run them.
+opt-in lets this session run them. Three more, `run-gates gov canary`, `loop probe fixtures` and
+`recall floor arms`, were killed at their 300 s ceiling twice while a sibling session's bar held
+the node, so they hold the sequences 10 to 12 and join once a run alone reads their assertions.
 
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** SPECCED · 8 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13
+ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
