@@ -50,6 +50,15 @@ mechanism counts here only when a real bar's own output shows it acting.
 
 - Levers 1 and 2 reach this branch only by a merge of `refs/heads/branch/two-leg-speed-design-d51d7c`,
   which is the owner's to ask for. Until then the closing bar here reads both legs at their old cost.
+- Unit 7's path sets are built and off: none of its 14 candidate legs can be proven, since each is
+  red or starts a git form the trace does not admit. Admitting more forms is the owner's, with
+  `build/2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md` as its evidence.
+- The suite arms units 3, 5, 6 and 7 added have never run: each sits in a slow suite that starts
+  only on the owner's typed opt-in. Their units read CLOSED with those criteria owed.
+- `spawn budget` counts 834 forks against a ceiling of 809 once it is not refused. Widening the
+  ceiling or removing the forks is the owner's.
+- The closing review's three highs and its mediums are carried, not fixed: it found no blocker.
+  They are in `reviews/2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md`.
 
 <!-- roster:units -->
 
@@ -78,7 +87,7 @@ ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLowered
 | [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 15 bound to this build, across 3 record folder(s).
+Records: 16 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -111,6 +120,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-02-prompt-TOOL-aLoweredFloor-4-revision.md`, `2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md` and 1 more under prompts/ |
+| reviews | `2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-2.md`, `2026-12-02-build-TOOL-aLoweredFloor-6-red-fix-1.md` and 1 more under build/ |
 | research | `2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md`, `2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md` |
 | logs | `2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md`, `2026-12-03-build-TOOL-aLoweredFloor-7-1-acceptance-ledger.md` and 5 more under build/ |

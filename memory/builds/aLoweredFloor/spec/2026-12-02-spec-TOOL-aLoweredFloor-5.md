@@ -9,6 +9,7 @@
 | [2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md](../build/2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md) | research | — |
 | [2026-12-02-build-TOOL-aLoweredFloor-5-2-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aLoweredFloor-5-2-acceptance-ledger.md) | journal | — |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md) | research | TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-6 |
+| [2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md](../reviews/2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md) | diff-review | TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 |
 
 <!-- /gen:spec-records -->
 
