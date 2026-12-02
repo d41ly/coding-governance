@@ -19,7 +19,7 @@ The mechanisms that fire on today's bar: the pool (aTimedTurnstile); the hold of
 
 ## The reason
 
-Legend: R = C:/projects/coding-governance/.claude/worktrees/pensive-babbage-5a41d8; B = R/memory/builds; RG = R/tools/run-gates/run-gates.sh; PP = R/.githooks/pre-push; CD = C:/projects/coding-governance/.git, the common dir. I ran no bar and no suite. The field evidence is node-local state that already existed: CD/runlog/gates.log (328 bars since 2026-11-15), CD/runlog/pushes.log, the stamps and caches under CD, and the header of a bar another process was running in this worktree (CD/worktrees/pensive-babbage-5a41d8/gate-run/20261202T015226Z-3361/header). The mechanisms that make a bar run fewer legs are the ones not firing. Guard scoping: the self-tests that carried most guards moved to the held tier and the default tier grew to 127 legs of which 117 are unguarded, so a scoped push runs nearly everything. Cache reuse: those 117 legs are keyed on the whole tree, so any change misses. Cover: it has never matched a pushed tree in the push log. Lineage reuse: it dies on every manifest edit, and the manifest went 70, 86, 126, 138, 233 legs. Kit-moved selection: nothing sets it and its records are 374 commits stale. Calibrated width, spawn pause, two slots and WSL each shipped dark behind a measurement still owed. The push log shows the effect: of the 22 FULL push bars from 11-26 to 11-30, one was green, 18 red and 3 refused; hook wall, queue wait included, ran 2,344-17,163 s for full pushes and 897-6,199 s for scoped ones over 11-22 to 11-30. Where a record and the code disagree: (1) R/memory/LIVE.md:38 calls aPacedTurnstile SPECCED and dormant, while units 1-7 are CLOSED in its generated index and their code runs on every bar; only unit 14 is SPECCED. (2) R/memory/LIVE.md:15 calls aMeasuredDrag DEFERRED, while 11 of 12 units are CLOSED and unit 11 is in the runner; only unit 2 is deferred. (3) B/aSparedSpawn/README.md:49-63 lists all 15 units OPEN, and the generated index below it says CLOSED. (4) B/aPacedTurnstile/README.md:64-67 rests the saving on guards; at 6517579 42 of 70 legs were guarded, now 10 of 127 default legs are. (5) B/aFrugalTurnstile/README.md:25 promises a covered push; the push log has none. (6) B/aPairedSlots/README.md:16-17 assumes a doc-only bar is a run of seconds; 107 default legs now run on one. (7) gate-profiles.txt:104-106 argues the wall from 13,644 s across 94 legs and RG:599 says 'all 86 legs'; the manifest holds 233. (8) B/aBatchedArm/README.md:23 sets under 20 minutes; the evidence file's shard readings are 35-74 minutes. The test the design must run for any new lever: read skipped, reused and held from gates.log and the decision from pushes.log after it lands; a count that stays at zero means the lever is dark.
+Legend: R = C:/projects/coding-governance/.claude/worktrees/pensive-babbage-5a41d8; B = R/memory/builds; RG = tools/run-gates/run-gates.sh; PP = R/.githooks/pre-push; CD = C:/projects/coding-governance/.git, the common dir. I ran no bar and no suite. The field evidence is node-local state that already existed: CD/runlog/gates.log (328 bars since 2026-11-15), CD/runlog/pushes.log, the stamps and caches under CD, and the header of a bar another process was running in this worktree (CD/worktrees/pensive-babbage-5a41d8/gate-run/20261202T015226Z-3361/header). The mechanisms that make a bar run fewer legs are the ones not firing. Guard scoping: the self-tests that carried most guards moved to the held tier and the default tier grew to 127 legs of which 117 are unguarded, so a scoped push runs nearly everything. Cache reuse: those 117 legs are keyed on the whole tree, so any change misses. Cover: it has never matched a pushed tree in the push log. Lineage reuse: it dies on every manifest edit, and the manifest went 70, 86, 126, 138, 233 legs. Kit-moved selection: nothing sets it and its records are 374 commits stale. Calibrated width, spawn pause, two slots and WSL each shipped dark behind a measurement still owed. The push log shows the effect: of the 22 FULL push bars from 11-26 to 11-30, one was green, 18 red and 3 refused; hook wall, queue wait included, ran 2,344-17,163 s for full pushes and 897-6,199 s for scoped ones over 11-22 to 11-30. Where a record and the code disagree: (1) R/memory/LIVE.md:38 calls aPacedTurnstile SPECCED and dormant, while units 1-7 are CLOSED in its generated index and their code runs on every bar; only unit 14 is SPECCED. (2) R/memory/LIVE.md:15 calls aMeasuredDrag DEFERRED, while 11 of 12 units are CLOSED and unit 11 is in the runner; only unit 2 is deferred. (3) B/aSparedSpawn/README.md:49-63 lists all 15 units OPEN, and the generated index below it says CLOSED. (4) B/aPacedTurnstile/README.md:64-67 rests the saving on guards; at 6517579 42 of 70 legs were guarded, now 10 of 127 default legs are. (5) B/aFrugalTurnstile/README.md:25 promises a covered push; the push log has none. (6) B/aPairedSlots/README.md:16-17 assumes a doc-only bar is a run of seconds; 107 default legs now run on one. (7) gate-profiles.txt:104-106 argues the wall from 13,644 s across 94 legs and RG:599 says 'all 86 legs'; the manifest holds 233. (8) B/aBatchedArm/README.md:23 sets under 20 minutes; the evidence file's shard readings are 35-74 minutes. The test the design must run for any new lever: read skipped, reused and held from gates.log and the decision from pushes.log after it lands; a count that stays at zero means the lever is dark.
 
 ## The builds, one by one
 
@@ -47,15 +47,15 @@ Legend: R = C:/projects/coding-governance/.claude/worktrees/pensive-babbage-5a41
 - **Shipped:** None shipped.
 - **Fires when:** Never; unbuilt.
 - **Stopped by:** Not applicable.
-- **Losing test:** Read R/tools/gate-legs.json for shard rows, grep tools/govkit/selftest.py for 'shard', grep RG for 'jobserver', read the backlog for the exclusion.
+- **Losing test:** Read tools/gate-legs.json for shard rows, grep tools/govkit/selftest.py for 'shard', grep RG for 'jobserver', read the backlog for the exclusion.
 - **Result:** govkit selftest is one row, ceiling 11750, and selftest.py has 0 'shard' matches. run-gates canary is one row, ceiling 13200. RG has 0 'jobserver' matches. R/memory/backlog/TOOL.md:300 records zero Defender exclusions confirmed, DEFERRED. The Python runner was not recommended and not built. Lever 9 (kit gate parses once) and lever 18 (many cases per process) are undecided: check-unattended.sh has four cat-file --batch sites, and I did not trace whether the memoisation the lever names exists. (DERIVED)
 
 ### aSparedSpawn
 
 - **Promised:** 4 to 7 h of full bar with self-tests lowered (B/aSparedSpawn/README.md:15-16). Per unit: about 3.3 ks tail retry, about 1.9 ks ordering, 2-5 ks width, 87 % of held seconds, about 25 ks reuse (menu rows A2, A3, C1, C2).
-- **Shipped:** Unit 4 runner spawns (RG:122-134, RG:4408, RG:4449). Unit 3 ceiling priors and tail retry (RG:2979-2981, RG:3047-3052, RG:5177-5196, RG:4519-4523). Unit 2 calibrated width and spawn pause (RG:1121-1215, R/tools/run-gates/gate-profiles.txt:55-65). Unit 5 WSL held tier (R/tools/run-gates/run-held-wsl.sh:3). Unit 12 held tier by moved kit (RG:3362-3390). Unit 13 cache reuse (RG:3851-3881, RG:4137-4168).
+- **Shipped:** Unit 4 runner spawns (RG:122-134, RG:4408, RG:4449). Unit 3 ceiling priors and tail retry (RG:2979-2981, RG:3047-3052, RG:5177-5196, RG:4519-4523). Unit 2 calibrated width and spawn pause (RG:1121-1215, tools/run-gates/gate-profiles.txt:55-65). Unit 5 WSL held tier (tools/run-gates/run-held-wsl.sh@1376674a:3). Unit 12 held tier by moved kit (RG:3362-3390). Unit 13 cache reuse (RG:3851-3881, RG:4137-4168).
 - **Fires when:** Unit 4: every bar. Unit 3: priors when the worktree has no ledger; the retry only when a first attempt's own ceiling fired and at most one other job runs. Unit 2: a valid CD/gate-host-calibration under seven days old from this boot, and a row spawnpause above 0. Unit 5: a WSL mirror and conf. Unit 12: GATE_SELFTESTS=changed. Unit 13: GATE_REUSE without GATE_FULL, or a scoped push whose ls-remote probe answered.
-- **Stopped by:** Unit 2: a reboot or seven days voids the cache (RG:1192-1200). Unit 12: verdict.held reads on-demand (R/.governance/policy.json:1321-1325), so PP:2118-2120 never exports it. Unit 13: GATE_FULL (RG:3860-3867), and an unguarded leg is keyed on the whole-tree fingerprint (RG:3722-3723, RG:3768-3769).
+- **Stopped by:** Unit 2: a reboot or seven days voids the cache (RG:1192-1200). Unit 12: verdict.held reads on-demand (.governance/policy.json@bb6af538:1321-1325), so PP:2118-2120 never exports it. Unit 13: GATE_FULL (RG:3860-3867), and an unguarded leg is keyed on the whole-tree fingerprint (RG:3722-3723, RG:3768-3769).
 - **Losing test:** Read the node-local state each unit needs, and the run log for reuse and held-tier counts.
 - **Result:** Units 3 and 4 fire. Unit 2 does not: CD/gate-host-calibration is absent, every row declares spawnpause=0 (gate-profiles.txt:119,127,134), and the A/B that sets both is owed (B/aSparedSpawn/build/2026-10-11-build-TOOL-aSparedSpawn-2-acceptance-ledger.md AC1). Unit 5 does not: no gate-wsl.conf, held-green or held-parity under CD, and AC3, AC4, AC7 are owed. Unit 12 does not: 0 of 328 bars set selftests, all 63 records in CD/gate-selftest-last sit at 106bf6e9, 374 first-parent commits behind HEAD against a bound of 10 (RG:3366), and 43 held legs have no record. Unit 13 rarely: 14 of 328 bars reused anything, the live header reads 'reuse off', and 117 of 127 default legs are unguarded. Units 6 to 11, 14 and 15 live in suites and were not probed.
 
@@ -71,11 +71,11 @@ Legend: R = C:/projects/coding-governance/.claude/worktrees/pensive-babbage-5a41
 ### aPooledSweep
 
 - **Promised:** 1692 s serial to 981 s pooled over nine suites; the whole population is a projection (B/aPooledSweep/README.md:53-55).
-- **Shipped:** run-selftests.sh --pooled|--sweep (R/tools/run-gates/run-selftests.sh:360, :1004-1013, :1492).
+- **Shipped:** run-selftests.sh --pooled|--sweep (tools/run-gates/run-selftests.sh@c0692e02:360, :1004-1013, :1492).
 - **Fires when:** Someone runs that runner with a declared mode; never on a bar.
-- **Stopped by:** A row with no pooled reading refuses the run by name (run-selftests.sh:1525-1534). Under an agent it also needs the owner's opt-in (run-selftests.sh:1403).
+- **Stopped by:** A row with no pooled reading refuses the run by name (tools/run-gates/run-selftests.sh@c0692e02:1525-1534). Under an agent it also needs the owner's opt-in (tools/run-gates/run-selftests.sh@c0692e02:1403).
 - **Losing test:** Count rows in the pooled evidence file against the budget rows.
-- **Result:** R/tools/run-gates/selftest-pooled-evidence.txt holds 19 rows, all unattended, all dated 2026-09-24, against 134 budget rows. (DERIVED)
+- **Result:** tools/run-gates/selftest-pooled-evidence.txt holds 19 rows, all unattended, all dated 2026-09-24, against 134 budget rows. (DERIVED)
 
 ### aQuenchedHarness
 
@@ -89,7 +89,7 @@ Legend: R = C:/projects/coding-governance/.claude/worktrees/pensive-babbage-5a41
 ### aBatchedArm
 
 - **Promised:** A verdict in under 20 minutes, eight shard rows (B/aBatchedArm/README.md:23,27).
-- **Shipped:** Declared modes, a bare run refuses (run-selftests.sh:1378); eight shard rows; evidence-derived bound (run-selftests.sh:413-418).
+- **Shipped:** Declared modes, a bare run refuses (tools/run-gates/run-selftests.sh@c0692e02:1378); eight shard rows; evidence-derived bound (tools/run-gates/run-selftests.sh@c0692e02:413-418).
 - **Fires when:** Only under the held tier or the self-test runner.
 - **Stopped by:** The same no-reading refusal as aPooledSweep.
 - **Losing test:** Count recent bars with selftests set; read the shard readings.
@@ -107,16 +107,16 @@ Legend: R = C:/projects/coding-governance/.claude/worktrees/pensive-babbage-5a41
 ### aMeteredTurnstile
 
 - **Promised:** An instrument only; it changes no scheduling (B/aMeteredTurnstile/README.md:36-40).
-- **Shipped:** R/tools/run-gates/profile_bar.py (:1-7; reads the ledger at :452).
+- **Shipped:** tools/run-gates/profile_bar.py (:1-7; reads the ledger at :452).
 - **Fires when:** Invoked as a wrapper; never by a bar.
 - **Stopped by:** Not applicable to a bar run.
 - **Losing test:** Read the recorded-wall file for any row.
-- **Result:** R/tools/run-gates/bar-wall-evidence.txt holds 0 data rows, so --record has never been used on this node.
+- **Result:** tools/run-gates/bar-wall-evidence.txt holds 0 data rows, so --record has never been used on this node.
 
 ### aFrugalTurnstile
 
 - **Promised:** A push whose tree carries a full green runs no bar; after a red only failed and moved legs re-run; one bar per host (B/aFrugalTurnstile/README.md:25-28), against a 6 h landing (README.md:15).
-- **Shipped:** Host turnstile (RG:1677-1742). First-parent lag of 10 (PP:1504-1511). Cover pass (PP:2506-2540, PP:2605-2613). Lineage reuse (PP:2671, RG:4217-4264). Post-merge bar (PP:2439, R/tools/push-main.sh:467-503).
+- **Shipped:** Host turnstile (RG:1677-1742). First-parent lag of 10 (PP:1504-1511). Cover pass (PP:2506-2540, PP:2605-2613). Lineage reuse (PP:2671, RG:4217-4264). Post-merge bar (PP:2439, tools/push-main.sh@a9970088:467-503).
 - **Fires when:** Turnstile: GATE_TURNSTILE not 0. Cover: the pushed tip's tree equals a recorded green's tree (PP:2529-2530). Lineage: a FULL decision for this runner, a ledger row ok, full=1, same manifest blob, head an ancestor, key equal. Post-merge: GATE_POST_MERGE declared in gate-env.sh.
 - **Stopped by:** Lineage: any edit to tools/gate-legs.json, because the row's blob must equal this run's (RG:4241); and a push from a worktree with no ledger, since the ledger is per worktree git dir (RG:666-667).
 - **Losing test:** Read the host beacon, the push log's decisions, the green stamp's reuse count and gate-env.sh.
@@ -134,7 +134,7 @@ Legend: R = C:/projects/coding-governance/.claude/worktrees/pensive-babbage-5a41
 ### aTrimmedHook
 
 - **Promised:** A one-file commit's hooks cost seconds; manifest-check's staged leg went 114 s to 8 s (B/aTrimmedHook/build/2026-10-11-build-KICK-aTrimmedHook-1-1-acceptance-ledger.md:11).
-- **Shipped:** The commit-msg narrowing (R/.githooks/commit-msg:45-58), hygiene --staged (R/tools/memory-tree/check-memory-hygiene.sh:325,362,1681), manifest-check (R/skills/session-kickoff/manifest-check.sh:598).
+- **Shipped:** The commit-msg narrowing (R/.githooks/commit-msg:45-58), hygiene --staged (tools/memory-tree/check-memory-hygiene.sh@796e017c:325,362,1681), manifest-check (skills/session-kickoff/manifest-check.sh@128a3021:598).
 - **Fires when:** On a commit.
 - **Stopped by:** A tracked RUN.md naming the branch starts the driver again; a staged set that can move the index renders again.
 - **Losing test:** Read whether any full run changes behaviour.
@@ -143,11 +143,11 @@ Legend: R = C:/projects/coding-governance/.claude/worktrees/pensive-babbage-5a41
 ### aNimbleMend
 
 - **Promised:** Fast legs after each pass inside 600 s, 690 s at most (B/aNimbleMend/README.md:26).
-- **Shipped:** R/tools/run-gates/pass-legs.sh and pass_legs.py; 28 manifest rows carry pass_leg.
+- **Shipped:** tools/run-gates/pass-legs.sh and pass_legs.py; 28 manifest rows carry pass_leg.
 - **Fires when:** The main loop calls it after a pass, as a separate runner call and not on the bar.
 - **Stopped by:** pass.fast-legs off.
 - **Losing test:** Read how the pass-leg run starts the runner.
-- **Result:** It sets GATE_TURNSTILE=0 (pass-legs.sh:18-19), so it runs beside a held bar and contends with it. R/tools/run-gates/pass-leg-evidence.txt:10 shows its window ended 2026-11-13.
+- **Result:** It sets GATE_TURNSTILE=0 (tools/run-gates/pass-legs.sh@5f883026:18-19), so it runs beside a held bar and contends with it. tools/run-gates/pass-leg-evidence.txt:10 shows its window ended 2026-11-13.
 
 ### aPrimedIndex
 
@@ -170,7 +170,7 @@ Legend: R = C:/projects/coding-governance/.claude/worktrees/pensive-babbage-5a41
 ### aMeasuredDrag
 
 - **Promised:** 15 to 25 h a week of confirmed waste removed (B/aMeasuredDrag/README.md:28). Unit 11 measured about 375 ms per resolution (B/aMeasuredDrag/build/2026-11-15-build-TOOL-aMeasuredDrag-11-1-acceptance-ledger.md AC8).
-- **Shipped:** The resolved-python memo (RG:385-388, RG:3961-3970; read at R/tools/lib/resolve-python.sh:43-48).
+- **Shipped:** The resolved-python memo (RG:385-388, RG:3961-3970; read at tools/lib/resolve-python.sh@49bb7046:43-48).
 - **Fires when:** The launcher is absolute and the leg's GOV_PYTHON and PATH match the bar's byte for byte.
 - **Stopped by:** A leg that edits PATH, or a relative launcher.
 - **Losing test:** Resolve the launcher on this node and read the export guard.

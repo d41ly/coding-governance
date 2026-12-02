@@ -125,7 +125,7 @@ of the same cause beside older ones.
 | `govkit acceptance matrix` | its scratch install's `check-microformats.test.sh` printed `owner opt-in absent` | caused by the absent opt-in |
 | `spawn budget (forks per hot entrypoint)` | `check-unattended` measured 0 forks against a ceiling of 809 | probably the same refusal; unproven |
 | `slow suites carry the opt-in block` | `module 'resolve_bash_lib' has no attribute 'resolve_bash'` | a bug: the function was renamed `scan_bash` |
-| `encoding posture (JavaScript text IO names its encoding)` | `tools/hooks/scratch-guard.js:2943`, `appendFileSync` names no encoding | a bug |
+| `encoding posture (JavaScript text IO names its encoding)` | `tools/hooks/scratch-guard.js@04ccaa3b:2943`, `appendFileSync` names no encoding | a bug |
 | `gate-leg conformance` | one leg's purpose is 70 characters, bound 60 | a bug |
 | `loop stage coverage` | self-test arms `tree` and `role-derived` fail | undiagnosed |
 | `leak shapes (every leftover ends within its bound)` | 4 red of 33 shapes and 14 cases | undiagnosed |
