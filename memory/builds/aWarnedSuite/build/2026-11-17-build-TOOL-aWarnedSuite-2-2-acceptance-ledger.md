@@ -1,6 +1,7 @@
 # TOOL-aWarnedSuite-2 — acceptance ledger, the fix pass for the closing review's blocker
 
 **Serves:** journal TOOL-aWarnedSuite-2
+**Caused-by:** TOOL-aWarnedSuite-2
 
 This pass fixes finding 10 of `2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md` and
 adds the parse and column arms to the checker, recorded as `2026-11-17-build-TOOL-aWarnedSuite-2-deviation-21.md`.

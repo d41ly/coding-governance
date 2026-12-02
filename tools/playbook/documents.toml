@@ -32,7 +32,6 @@ path = "{memory_root}/guides/BUILD-METHOD.md"
 level = 3
 direction = "Read whole before a build of more than one pass; yields to levels 0 to 2"
 source = "{prefix}/memory-tree/BUILD-METHOD.template.md"
-hold = "PLAY-dOrderedCharter-3 F5"
 
 [[document]]
 tag = "doc.template-spec"

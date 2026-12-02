@@ -252,7 +252,7 @@ def main(argv):
         rb = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(rb)
         runner = rg / "run-selftests.sh"
-        bash = rb.resolve_bash(runner)
+        bash = rb.scan_bash(str(runner))[0]
         if not bash:
             raise Refusal("no bash can see %s" % derive_rel(runner))
         env = dict(os.environ)

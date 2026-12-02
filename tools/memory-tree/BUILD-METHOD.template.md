@@ -1,4 +1,5 @@
 <!-- gov:kit memory-tree@2.187 -->
+[{{MEMORY_ROOT}}/guides/BUILD-METHOD.md · Level 3 · Read whole before a build of more than one pass; yields to levels 0 to 2]
 # The build method — how a multi-pass build runs
 
 ## M1 — What this is
@@ -366,3 +367,4 @@ authority holds here too, and M3 is the one place it is stated.
 **Record the LOSS, not just the win.** §10 already names the seam and the recall terms; this section adds one thing
 to it — for each candidate tested and rejected, the test that rejected it. A rejected candidate with no recorded
 test is indistinguishable from one nobody tried, and the next build pays to re-run it.
+[/{{MEMORY_ROOT}}/guides/BUILD-METHOD.md]

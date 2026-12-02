@@ -11275,6 +11275,11 @@
     {
       "id": "check_suite_grant",
       "kind": "function",
+      "file": "tools/roles/spawn-guard.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
       "file": "tools/run-gates/adopt-run-gates.test.sh"
     },
     {

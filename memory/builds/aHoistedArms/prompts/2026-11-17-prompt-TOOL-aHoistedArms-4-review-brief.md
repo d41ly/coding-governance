@@ -1,6 +1,7 @@
 # Brief — aHoistedArms: the closing review's four minors, one unit
 
 **Serves:** research TOOL-aHoistedArms-4
+**Caused-by:** TOOL-aHoistedArms-4
 
 ## The prompt
 

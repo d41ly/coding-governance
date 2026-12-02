@@ -1,6 +1,7 @@
 # Brief — aWarnedSuite: a slow self-test suite starts under an agent only on the owner's typed opt-in
 
 **Serves:** research TOOL-aWarnedSuite-1 TOOL-aWarnedSuite-2 TOOL-aWarnedSuite-3
+**Caused-by:** TOOL-aWarnedSuite-1
 
 ## The prompt
 

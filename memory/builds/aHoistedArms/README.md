@@ -55,7 +55,7 @@ ids TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3 TOOL-aHoistedArm
 | [TOOL-aHoistedArms-5 — the merged driver's twelve unrowed verbs and ten undriven free-text verbs](spec/2026-12-02-spec-TOOL-aHoistedArms-5.md) | 3 | 1 | CLOSED | rev-1 | 2026-12-02 |
 <!-- /gen:build-units -->
 
-Records: 35 bound to this build, across 4 record folder(s).
+Records: 36 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 

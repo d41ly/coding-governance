@@ -631,7 +631,7 @@ purpose = { pending = "TOOL-dTotalRecall-110" }
 name = "hook-state"
 tag = "record.hook-state"
 layer = "layer.runtime"
-home = ["<git-common-dir>/agent-cap/*"]
+home = ["<git-common-dir>/agent-cap/*", "<git-common-dir>/suite-grants/*"]
 id-rule = ""
 schema = { form = "generated", fields = [] }
 writer = "scratch-guard.js"

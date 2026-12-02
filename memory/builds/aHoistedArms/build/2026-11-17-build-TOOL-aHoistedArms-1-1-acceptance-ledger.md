@@ -1,6 +1,7 @@
 # TOOL-aHoistedArms-1 acceptance ledger
 
 **Serves:** journal TOOL-aHoistedArms-1
+**Caused-by:** TOOL-aHoistedArms-1
 
 No merge bar, no self-test suite and no `*.test.sh` ran in this pass. Every observation below was
 made on node a on 2026-11-17, from the worktree root over the spec at rev-6, starting at base

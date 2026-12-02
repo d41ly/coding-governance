@@ -37,3 +37,5 @@ tools/hooks/agent-cap.js	1	cb7262b3404745e3119357258c7df20f1d86df5c	widened:2026
 tools/hooks/agent-cap.test.sh	2	cb7262b3404745e3119357258c7df20f1d86df5c	widened:2026-11-23-build-TOOL-dBoundRoles-43-widen-11
 spawn-guard self-test <- tools/workflows/unattended-build.template.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-57
 spawn-guard self-test <- tools/workflows/reuse-scout.js	2	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-57
+driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16
+driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/.unattended.conf.example	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16

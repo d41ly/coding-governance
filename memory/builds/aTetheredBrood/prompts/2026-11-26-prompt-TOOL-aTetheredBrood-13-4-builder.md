@@ -3,7 +3,7 @@
 
 # gov-builder handoff — TOOL-aTetheredBrood-13
 
-<!-- gov:handoff role=gov-builder build=aTetheredBrood unit=TOOL-aTetheredBrood-13 path=memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-13-4-builder.md role-sha=174639c91458 task-sha=3ae923f59b7d -->
+<!-- gov:handoff role=gov-builder build=aTetheredBrood unit=TOOL-aTetheredBrood-13 item=- path=memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-13-4-builder.md role-sha=174639c91458 task-sha=3ae923f59b7d -->
 
 ## Role
 
