@@ -1,6 +1,6 @@
 # TOOL-aHonedLegs-5 — the installed self-test starts the plant rows of a table concurrently and grades them in table order
 
-**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-1 · base d2b98b96 · streams tooling · order 3 · closes TOOL-aHonedLegs-1
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base d2b98b96 · streams tooling · order 3 · closes TOOL-aHonedLegs-1
 
 <!-- gen:spec-records -->
 
