@@ -8,7 +8,7 @@
 |---|---|---|
 | [2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md](../build/2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md) | research | — |
 | [2026-12-02-build-TOOL-aLoweredFloor-5-2-acceptance-ledger.md](../build/2026-12-02-build-TOOL-aLoweredFloor-5-2-acceptance-ledger.md) | journal | — |
-| [2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-1-brief.md) | research | TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-6 |
+| [2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md) | research | TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-6 |
 
 <!-- /gen:spec-records -->
 
@@ -266,7 +266,7 @@ The close runs the bar once, push-shaped with the self-tests held. No suite carr
 
 ## 9. Revision log
 
-- rev-1 · 2026-12-02 · initial draft from brief `2026-12-02-prompt-TOOL-aLoweredFloor-1-brief`,
+- rev-1 · 2026-12-02 · initial draft from brief `2026-12-02-prompt-TOOL-aLoweredFloor-3-brief`,
   item 5. Grounded at `d6688718`, with the scrub, the opt-in block and both fixtures probed at
   writing.
 - rev-2 · 2026-12-02 · §8 F1 resolved (b) from the probe's output; no scope, design or criterion

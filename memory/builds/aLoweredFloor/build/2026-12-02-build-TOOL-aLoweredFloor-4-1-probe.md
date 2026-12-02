@@ -19,6 +19,28 @@ What the four rule out: CPU load alone, the runner's environment alone, and the 
 
 Probe 4 waited 7201 s in the turnstile queue, expired its bound and ran beside the measurement session's bar from 14:01:43Z for about two minutes. That bar's reading carries one extra leg over that window.
 
-## The next rung
+## The red reproduced, and its cause
 
-One full bar whose `leak shapes` row runs the scratch copy, so the red line names each spared process's reading from inside the pool. It needs a node no other bar holds.
+| # | What ran | Result |
+|---|---|---|
+| 5 | the whole `--check` as the `leak shapes` row of a 234-leg bar started by `tools/run-gates/run-gates.sh` | ok, 14 breaks, 0 red, 324 s |
+| 6 | the three cases as a one-leg bar started by `tools/run-gates/profile_bar.py` | red, all three cases, `the broken copy spares`, 37 s |
+| 7 | probe 6 again, with the process step 2 names described | red, all three cases, 52 s |
+
+Probe 5's bar was stopped by the main loop once the leg had printed its line, so that bar has no verdict.
+
+Probe 6, one case of three, the others alike:
+
+```
+case reused-owner-pid	RED: the broken copy spares 37192 listed: broken copy UNSURE (step 2 process 29904 above it is UNSURE) source windows, healthy copy LIVE (3 a live ancestry to its owner) of 1 protected
+```
+
+Probe 7, the same line in each of the three cases:
+
+```
+ABOVE 35996 broken ['UNSURE', "8a no reader's answer for its environment could be taken", 'unread'] healthy ('UNSURE', "8a no reader's answer for its environment could be taken") row {'winpid': '35996', 'win_ppid': '23676', 'image': 'bash.exe', 'start': '134407181251182620', 'msys_pid': 'None'}
+```
+
+The reading: the red follows the launcher and not the pool. The profiler is a native program, and the `bash.exe` it starts the runner through has no readable environment and no msys pid, so `tools/process-monitor/owner.py` gives it `UNSURE` by rule 8a under both copies. Under the broken copy the protected processes fall to `LEFTOVER` and closing step 2 holds each one `UNSURE` because that process is above it. That is F1's option (c), and the rule is step 2.
+
+What this does not say: why a bar started from a shell, which also has a launcher stub above it, does not meet the same hold. The spec's revision owes that.
