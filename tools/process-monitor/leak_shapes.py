@@ -1768,7 +1768,7 @@ def check_members_only():
     with this process as its one member. It may list this process and itself, and nothing else."""
     tail = 'print(os.getpid(), *sorted(r["winpid"] for r in owner.read_process_table()))\n'
     out = subprocess.run([sys.executable, "-c", "import os, sys\n" + MEMBERS_ONLY + tail, KIT, str(os.getpid())],
-                         capture_output=True, text=True, timeout=CALL_BOUND_S).stdout.split()
+                         capture_output=True, text=True, encoding="utf-8", timeout=CALL_BOUND_S).stdout.split()
     want = sorted({os.getpid(), int(out[0])}) if out and out[0].isdigit() else None
     red = "" if want and out[1:] == [str(p) for p in want] else \
         "expected this process and the helper, and read %s" % (" ".join(out[1:]) or "nothing")
