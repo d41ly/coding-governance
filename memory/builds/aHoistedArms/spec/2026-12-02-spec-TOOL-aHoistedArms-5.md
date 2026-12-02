@@ -1,14 +1,17 @@
 # TOOL-aHoistedArms-5 — the merged driver's twelve unrowed verbs and ten undriven free-text verbs
 
-**Status:** INPROGRESS · rev-1 · 2026-12-02 · node a · Tier-1 · base b87a784d3 · streams tooling · order 3
+**Status:** CLOSED · rev-1 · 2026-12-02 · node a · Tier-1 · base b87a784d3 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aHoistedArms-5-1-close-observations.md](../build/2026-12-02-build-TOOL-aHoistedArms-5-1-close-observations.md) | journal | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-5-1-spec-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-1-spec-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-5-2-prompt-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-2-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-5-3-spec-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-3-spec-writer.md) | log | — |
+| [2026-12-02-prompt-TOOL-aHoistedArms-5-4-prompt-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-4-prompt-writer.md) | log | — |
+| [2026-12-02-prompt-TOOL-aHoistedArms-5-5-builder.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-5-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
