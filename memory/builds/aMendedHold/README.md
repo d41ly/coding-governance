@@ -1,7 +1,7 @@
 ---
 slug: aMendedHold
 opened: 2026-12-02
-ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
+ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30 TOOL-aMendedHold-31 TOOL-aMendedHold-32
 ---
 
 # aMendedHold — the held self-test legs that fail alone, repaired at their causes
@@ -94,9 +94,10 @@ on a quiet node; `recall floor arms` was read with no ceiling, as a measurement.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 29 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** SPECCED · 31 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16
 ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
+ids TOOL-aMendedHold-31 TOOL-aMendedHold-32
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -130,17 +131,19 @@ ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold
 | [TOOL-aMendedHold-28 — the build harness suite's layouts carry the slug grammar their render asks for, and its schema arm counts four pins](spec/2026-12-03-spec-TOOL-aMendedHold-28.md) | 27 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-29 — the merge replay's line-half sabotage stub takes the arguments the driver's census is called with](spec/2026-12-03-spec-TOOL-aMendedHold-29.md) | 28 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-30 — the orient fixture names its build by a slug the slug grammar admits](spec/2026-12-03-spec-TOOL-aMendedHold-30.md) | 29 | 1 | CLOSED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-31 — the build harness suite seeds its layouts with the memory-tree kit's python files, and its leg's guard names that kit](spec/2026-12-03-spec-TOOL-aMendedHold-31.md) | 30 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-32 — the product-test fixture runs the checker where no policy kit resolves and reads its line and refusals as literals](spec/2026-12-03-spec-TOOL-aMendedHold-32.md) | 31 | 1 | SPECCED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
 Records: 17 bound to this build, across 4 record folder(s).
 
-Ids no record names: none — every unit id is named by a record.
+Ids no record names: TOOL-aMendedHold-31 TOOL-aMendedHold-32.
 
 Ids no `spec-audit` record has ever named: TOOL-aMendedHold-1 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12
 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29
-TOOL-aMendedHold-30.
+TOOL-aMendedHold-30 TOOL-aMendedHold-31 TOOL-aMendedHold-32.
 
-Ids whose spec moved past its audited revision: none — 0 of 29 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 31 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -176,6 +179,8 @@ Ids whose spec moved past its audited revision: none — 0 of 29 unit id(s) carr
 | 27 | `TOOL-aMendedHold-28` | no |
 | 28 | `TOOL-aMendedHold-29` | no |
 | 29 | `TOOL-aMendedHold-30` | no |
+| 30 | `TOOL-aMendedHold-31` | no |
+| 31 | `TOOL-aMendedHold-32` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
