@@ -4,13 +4,12 @@
 **Caused-by:** TOOL-aDietedBar-1
 
 Read 2026-12-03 on node `a` at `0c3b882a8`. Every reading is in the `-alone-fix.tsv` beside this
-file. Twenty-three of the thirty legs are green alone. The seven below are not.
+file. Twenty-three of the thirty legs are green alone. Six are red, listed below, and one is built and unread.
 
 ## Legs still red alone
 
 | Leg | What its unit closed | What keeps it red | The decision owed |
 |---|---|---|---|
-| `run-gates run-log line` | nothing; TOOL-aMendedHold-24 is specced and unbuilt | two `exit 77` sites below the trap with no row in the suite's exit table | Fork F1 of the unit's spec: may the table gain an `exempt:` row for `check_suite_grant`'s subshell `exit 77`? The brief forbids a new exemption without the owner's approval. On yes the unit builds as specced and adds a four-check arm. |
 | `pre-push run-log line` | TOOL-aMendedHold-23: the exit-scan arms, 8 failing lines where the base had more | the bypass arm `check_byp_refused`, 6 lines, and the decision join that follows from it | A unit for the second cause. Its spec has to say whether the fixture's layout or the hook's kit lookup is at fault; the evidence is in section 4 of the unit's spec. |
 | `python resolver (behaviour + inline parity + idiom ban)` | TOOL-aMendedHold-25: the four `drifted` lines, now none | wrong-shell coverage (2 lines), the change-feed census at `tools/push-main.sh:1943` (6 lines), the launcher idiom ban, the prefix token idiom | One unit per cause, four in all. None was diagnosed here. Two of the prefix-token sites are this build's and aDietedBar's alone-run drivers under `memory/builds/`. |
 | `scratch-guard self-test` | TOOL-aMendedHold-27: the coproc red twin, `ok` lines 945 to 947 | the suite dies at `line 3088: sgg_rc: unbound variable`; every arm below that line has not run | A unit for the `sgg_rc` cause. What the arms below it read is unknown until it is fixed. |
@@ -18,15 +17,18 @@ file. Twenty-three of the thirty legs are green alone. The seven below are not.
 | `measure-legs selftest` | TOOL-aMendedHold-18: the long-script cut | three arms: `AC11 a key that does not convert` (a cygpath staging under Git Bash), `AC6 every rename under the kit` (`held_halves.py:181`), `AC15 the leg's own bar waited` | A unit each for AC11 and AC6. AC15 is a wait measured at zero and may be node timing; it wants a second reading before a unit. |
 | `loop termination` | TOOL-aMendedHold-14: the plants, 16 of 16 | exit 1 on five stale rows of `tools/loop/termination-pending.txt` | Ask TOOL-dLandedOwners-5 already holds this. Clearing the rows is baseline movement, which is the owner's. |
 
-## Exemptions this build added without the owner's approval
+## The owner's ruling on exemption rows
 
-TOOL-aMendedHold-23, commit `f2df4a83d`, added two `exempt:` rows to the exit table of
-`.githooks/pre-push.runlog.test.sh`. Its spec did not raise the fork that TOOL-aMendedHold-24's
-did. One row is for the wrong-shell refusal, which the same commit moved above the journal root.
-The other is for `policy-unrecorded`, the row deviation 24 of TOOL-dDeclaredLoop-2
-recorded as owed. Both are the brief's forbidden move as written. The question
-went to the starting session on 2026-12-03 and had no answer when this record was written. On
-"refuse", the two rows are reverted and the leg's exit-scan arms go red again.
+On 2026-12-03 the owner was asked "May a suite's exit table gain exempt: rows for exits that can
+write no run-log line?" and answered "Approve rows". That approves the two rows TOOL-aMendedHold-23
+added to `.githooks/pre-push.runlog.test.sh` in `f2df4a83d`, and fork F1 of TOOL-aMendedHold-24,
+whose spec carries the mark at rev-2.
+
+TOOL-aMendedHold-24 is committed as `60d95ec98`. Its leg, `run-gates run-log line`, was not read
+alone at that commit: the session's slow-suite opt-in had lapsed, the leg refused with exit 77, and
+the owner chose to skip the reading. The builder's exit-table probe read
+`sites=21 unknown=none miscount=none stale=none` on the fix and named both exits unknown at the
+base. The leg's green, `PASS (237 assertions)`, and the new arm's red-first reading are owed.
 
 ## Green, with a note for the owner
 

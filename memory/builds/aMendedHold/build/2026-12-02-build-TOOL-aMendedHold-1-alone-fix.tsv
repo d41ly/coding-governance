@@ -35,3 +35,5 @@ runlog selftest	ok	0	287.6	720	0c3b882a8	1788	1788
 recall floor arms	timeout	124	300.0	300	007d0b2b8	0	0
 # `recall floor arms` was killed at 300 s as the last of that serial run, then read twice more alone: 226 s by its bare argv and the row below by the driver, 26 of 26 arms both times, against 25 of 26 at the base.
 recall floor arms	ok	0	217.5	300	007d0b2b8	61	61
+# run-gates run-log line, after TOOL-aMendedHold-24 landed at 60d95ec98: the driver refused it with exit 77 on a lapsed slow-suite opt-in, and the owner chose to skip the reading. The row above is its reading before the unit.
+run-gates run-log line	refused	77	0.0	1200	60d95ec98	1	6
