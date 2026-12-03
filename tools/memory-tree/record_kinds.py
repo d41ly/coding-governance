@@ -19,8 +19,8 @@
 
 ONE DECLARATION PER KIND. `record-kinds.toml` beside this file holds one `[[record-kind]]` row per
 record kind, its columns `name`, `tag`, `layer`, `home`, `id-rule`, `schema`, `writer`, `readers`,
-`readers-none`, `lifecycle`, `check` and `purpose`; `root`, `sections`, `cardinality` and `unarmed` are
-admitted for the units that add them. Every row carries `name`, `tag` (`record.<name>`), `layer` (a `layer.<name>` tag, the
+`readers-none`, `lifecycle`, `check` and `purpose`; `root`, `sections`, `cardinality`, `unarmed` and
+`claims` are admitted for the units that add them. Every row carries `name`, `tag` (`record.<name>`), `layer` (a `layer.<name>` tag, the
 layer of the kit whose writer writes the kind), `home`, `schema`, `writer`, `readers`, `lifecycle`
 (one of `LIFECYCLES`), `check` and `purpose`. `purpose` is `{ text, source }`, one line of at most
 `PURPOSE_BYTES` and its source `<path>:<line>`, a tracked path and a line in it, or `owner`; or
@@ -29,7 +29,9 @@ a ref glob `refs/gov/<glob>` or `<git-common-dir>/<glob>`; a `fields` row's is o
 population it grades. A tracked-path glob never names a directory: one ending in `/`, or one with no `**`
 segment for which `<glob>/**` lists a tracked file, is red (TOOL-dTotalRecall-42 S4). `unarmed`, on a typed
 kind's `fields` or `fence` row alone, is the non-empty reason its empty home reads unarmed, naming the
-writer that will arm it, and is red once the row grades a record. `readers` lists the work-order read keys a handoff fills from a record of the
+writer that will arm it, and is red once the row grades a record. `claims`, on a `CLAIMS_KINDS` row
+alone (the `log` row), takes its one value `own-slug`, which check 13 reads, and an absent `claims`
+means every anchor claims (TOOL-dUnclaimedCitation-1, -2). `readers` lists the work-order read keys a handoff fills from a record of the
 kind, each a member of the roles kit's `READ_KEYS` that some role's `reads:` names; a kind no role
 reads carries `readers = []` and a non-empty `readers-none` reason. `schema` is
 `{ form, fields, source, validator }`: `form` one of `fields`, `header`, `rows`, `generated`, `fence`;
@@ -182,8 +184,15 @@ LEGACY = "record-kinds-legacy"
 REGION_OPEN, REGION_CLOSE = "<!-- gen:record-kinds -->", "<!-- /gen:record-kinds -->"
 COLUMNS = ("name", "tag", "layer", "home", "id-rule", "schema", "writer", "readers", "readers-none", "lifecycle",
            "check", "purpose")
-#: TOOL-dTotalRecall-19's, -9's, -22's and -42's, admitted and graded by their owners; `render_row` writes none
-LATER_COLUMNS = ("root", "sections", "cardinality", "unarmed")
+#: TOOL-dTotalRecall-19's, -9's, -22's and -42's, and TOOL-dUnclaimedCitation-1's `claims`, admitted and graded by
+#: their owners; `render_row` writes none
+LATER_COLUMNS = ("root", "sections", "cardinality", "unarmed", "claims")
+#: `claims`'s one value (TOOL-dUnclaimedCitation-1 S1): an anchor in a record of the kind claims its id for the
+#: record's build folder only where the id carries that folder's slug, or no slug at all
+OWN_SLUG = "own-slug"
+#: The rows `claims` is admitted on (TOOL-dUnclaimedCitation-2 S1), red on any other and read by check 13 on none:
+#: a kind joins only where a foreign-slug anchor in its records is a citation, never its build folder's claim
+CLAIMS_KINDS = ("log",)
 REQUIRED = ("name", "tag", "layer", "home", "schema", "writer", "readers", "lifecycle", "check", "purpose")
 #: TOOL-dTotalRecall-16 S1: a purpose's one line, in UTF-8 bytes (PINNED, the cap that spec sets).
 PURPOSE_BYTES = 120
@@ -404,6 +413,33 @@ def derive_home_globs(home) -> list[str]:
     return [h for h in home if isinstance(h, str)] if isinstance(home, list) else []
 
 
+def read_own_slug_homes(rows: list[dict]) -> list[str]:
+    """The tracked-path home globs of each `CLAIMS_KINDS` row whose `claims` is `OWN_SLUG`, a `refs/gov/` or
+    `<git-common-dir>/` home skipped: the column's one reader, so check 13 never spells its value
+    (TOOL-dUnclaimedCitation-1 S1). A row outside `CLAIMS_KINDS` gives no home, so a misdeclared row changes
+    nothing in check 13 while `check_row` reds it (TOOL-dUnclaimedCitation-2 S1)."""
+    return [g for r in rows if r.get("name") in CLAIMS_KINDS and r.get("claims") == OWN_SLUG
+            for g in derive_home_globs(r.get("home")) if not g.startswith((COMMON_DIR_HOME, REF_HOME))]
+
+
+def check_column_docs(doc: str, readme: str) -> list[str]:
+    """The reds of the kit's two descriptions of the registry's columns, this module's docstring and the kit
+    README (TOOL-dUnclaimedCitation-2 S4): each text split into blank-line paragraphs, whitespace squeezed,
+    and the first holding `admitted for` graded. A text with no such paragraph is red, naming it, and so is
+    each `LATER_COLUMNS` name not backticked in it, naming the name and the text."""
+    reds = []
+    for label, text in (("record_kinds.py docstring", doc), ("README.md", readme)):
+        para = next((p for p in (" ".join(b.split()) for b in re.split(r"\n[ \t]*\n", text or ""))
+                     if "admitted for" in p), None)
+        if para is None:
+            reds.append(f"{label}: no paragraph holds `admitted for`, so no description of the registry's "
+                        f"columns is graded")
+            continue
+        reds += [f"{label}: the admitted-columns paragraph omits `{c}`, a LATER_COLUMNS name"
+                 for c in LATER_COLUMNS if f"`{c}`" not in para]
+    return reds
+
+
 def check_home(home, at: str, form, root) -> list[str]:
     """The reds of one row's `home`: one glob or a non-empty list, each a tracked-path glob, `refs/gov/<glob>`
     or `<git-common-dir>/<glob>`; a `fields` row's one tracked glob. A tracked-path glob naming a directory
@@ -452,6 +488,13 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
             reds.append(f"{at}: `{col}` is not a string")
     if "root" in row and not isinstance(row["root"], bool):   # TOOL-dTotalRecall-19 S3: the door's cause refusal reads it
         reds.append(f"{at}: the column `root` {row['root']!r} is not a boolean: `true` on a root kind, absent elsewhere")
+    if "claims" in row and name not in CLAIMS_KINDS:   # TOOL-dUnclaimedCitation-2 S1: deny by default
+        reds.append(f"{at}: the column `claims` is admitted only on the CLAIMS_KINDS rows ({', '.join(CLAIMS_KINDS)}): "
+                    f"a foreign-slug anchor is a citation only in a record of those kinds, so check 13 keeps "
+                    f"grading every other kind")
+    elif "claims" in row and row["claims"] != OWN_SLUG:   # TOOL-dUnclaimedCitation-1 S1: read by check 13
+        reds.append(f"{at}: the column `claims` {row['claims']!r} is not {OWN_SLUG!r}, its one value: an anchor in a "
+                    f"record of the kind claims its id only where the id carries the build folder's slug")
     if isinstance(row.get("layer"), str) and not LAYER_RE.fullmatch(row["layer"]):
         reds.append(f"{at}: the column `layer` {row['layer']!r} is no `layer.<name>` tag: name the layer of the "
                     f"kit whose writer writes the kind")
@@ -2042,7 +2085,7 @@ PLANTS = ("writer-missing", "check-unknown", "source-drift", "factory-kind-unrow
           "homeless-record", "owner-graded", "bad-field-key", "stream-name-twice", "stream-foreign-unit",
           "stream-two-fences", "unarmed-on-disallowed-form", "awk-regex-alias", "alias-constant", "homeless-empty",
           "unkept-build-alias", "marker-in-kept-script", "alias-row-drained", "alias-row-outside-domain",
-          "form-generated")
+          "form-generated", "claims-unknown", "claims-on-spec")
 #: TOOL-dTotalRecall-56 S1: `unkept-build-alias`'s build-folder script, its raw compare below the binding head and
 #: no row for its path, since its fixture holds no `census-kept-paths.txt`
 FIXTURE_BUILD_ALIAS = f"memory/builds/{FIXTURE_BUILD}/build/2026-01-07-build-TOOL-{FIXTURE_BUILD}-1-probe.py"
@@ -2210,6 +2253,12 @@ def build_fixture(tmp, plant: str | None = None):
     if plant in FIXTURE_UNARMED_ROWS:   # `render_row` writes no `unarmed`, so the key is set as a row gains it, by hand
         at = f'name = "{FIXTURE_UNARMED_ROWS[plant]}"\n'
         registry = registry.replace(at, f"{at}{UNARMED} = {json.dumps(FIXTURE_UNARMED)}\n", 1)
+    if plant == "claims-unknown":   # TOOL-dUnclaimedCitation-1: `claims` holding a value that is not OWN_SLUG
+        at = 'name = "log"\n'
+        registry = registry.replace(at, f'{at}claims = "all"\n', 1)
+    if plant == "claims-on-spec":   # TOOL-dUnclaimedCitation-2 S1: `claims` on a row outside CLAIMS_KINDS
+        at = 'name = "spec"\n'
+        registry = registry.replace(at, f'{at}claims = "{OWN_SLUG}"\n', 1)
     write_fixture_file(f"{kit_rel}/{REGISTRY}", registry)
     if plant != "roles-unresolved":
         write_fixture_file(derive_sibling_rel("roles", "roles_lib.py"), "# the fixture's roles kit: its role files\n")
@@ -2470,7 +2519,8 @@ def run_selftest() -> int:
             "homeless-record": (HOMELESS, FIXTURE_HOMELESS), "owner-graded": ("row deviation", "Risk", "unbounded"),
             "stream-name-twice": (FIXTURE_PLAN, "stream tooling is named 2 times"),
             "stream-foreign-unit": (FIXTURE_PLAN, f"unit TOOL-{FIXTURE_BUILD}-9 is not in the ids:"),
-            "stream-two-fences": (FIXTURE_PLAN, "2 ```toml fences")}
+            "stream-two-fences": (FIXTURE_PLAN, "2 ```toml fences"), "claims-unknown": ("row log", "`claims` 'all'"),
+            "claims-on-spec": ("row spec", "`claims`", "admitted only")}
     refusals = {"value-ledger-unregistered": PURPOSE_PENDING, "value-refused": "memory.map-purpose",
                 "bad-field-key": "registry unchanged"}
 
@@ -2566,6 +2616,17 @@ def run_selftest() -> int:
             fails.append("--write did not restore an edited region")
     finally:
         remove_tree(tmp)
+    # TOOL-dUnclaimedCitation-2 S4, the column parity arm: both descriptions name every LATER_COLUMNS name, and
+    # `claims` unbackticked in one text at a time is one red naming `claims` and that text
+    readme = (KIT / "README.md").read_text(encoding="utf-8")
+    got = check_column_docs(__doc__, readme)
+    if got:
+        fails.append(f"column docs: want no red, got {got}")
+    for label, doc, text in (("record_kinds.py docstring", __doc__.replace("`claims`", "claims"), readme),
+                             ("README.md", __doc__, readme.replace("`claims`", "claims"))):
+        got = check_column_docs(doc, text)
+        if not (len(got) == 1 and got[0].startswith(f"{label}: ") and "`claims`" in got[0]):
+            fails.append(f"column docs without `claims` in the {label}: want one red naming it, got {got}")
     for f in fails:
         print(f"{SAY}: selftest FAIL · {f}")
     print(f"{SAY}: selftest {'FAIL' if fails else 'PASS'} · {len(PLANTS)} plants, the green fixture, new, --write")

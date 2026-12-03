@@ -7063,6 +7063,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "check_column_docs",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
       "id": "check_commands",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -15219,6 +15224,11 @@
     },
     {
       "id": "derive_id_params",
+      "kind": "function",
+      "file": "tools/memory-tree/corpus_ids.py"
+    },
+    {
+      "id": "derive_id_slug",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
     },
@@ -26358,6 +26368,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "read_claim_homes",
+      "kind": "function",
+      "file": "tools/memory-tree/corpus_ids.py"
+    },
+    {
       "id": "read_claim_lines",
       "kind": "function",
       "file": "tools/loop/claim.py"
@@ -29461,6 +29476,11 @@
       "id": "read_own_claim",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "read_own_slug_homes",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "read_owned_entries",
