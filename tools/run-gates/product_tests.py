@@ -487,14 +487,14 @@ def run_no_kit_cases(scratch):
     green. The wanted lines are literals, never built from `WITH_RUNNERS`, `NO_KIT_WHERE` or
     `LEVELS_DEFAULT`, so an edit of a constant's text reads red."""
     top = scratch / "no-kit"
-    kit = top / "tools" / "run-gates"
+    kit = top / "kits" / HERE.name  # any prefix: the copy finds its manifest and siblings from its own place
     kit.mkdir(parents=True)
     for f in HERE.glob("*.py"):  # the import closure, derived: every python file of this kit
         shutil.copyfile(f, kit / f.name)
-    (top / "tools" / "gate-legs.json").write_bytes(json.dumps(
+    (kit.parent / "gate-legs.json").write_bytes(json.dumps(
         [{"name": "a", "level": "unit"}, {"name": "b", "level": "smoke"}]).encode("utf-8"))
     run_git(top, "init", "-q", "-b", "main")
-    policy = top / "tools" / "policy"
+    policy = kit.parent / resolve_kit_dir("policy", "policy.py", HERE).name
     # (label, the catalogue planted beside policy.py or None for no policy kit, the exit wanted, the
     #  stdout lines wanted, whether the one line wanted is a prefix)
     cases = (
