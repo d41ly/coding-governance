@@ -1,6 +1,6 @@
 # TOOL-dPardonedBriefs-1 — the two historic brief-recorded violations, each waived through its own widen record
 
-**Status:** CLOSED · rev-1 · 2026-12-03 · node d · Tier-1 · base 222b73299 · streams tooling · order 1 · closes TOOL-dTrackedAtlas-23
+**Status:** CLOSED · rev-1 · 2026-12-03 · node d · Tier-1 · base 222b73299 · streams tooling · records-only · order 1 · closes TOOL-dTrackedAtlas-23
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,7 @@
 | [2026-12-03-build-TOOL-dPardonedBriefs-1-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-dPardonedBriefs-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-03-build-TOOL-dPardonedBriefs-1-widen-1.md](../build/2026-12-03-build-TOOL-dPardonedBriefs-1-widen-1.md) | widen | — |
 | [2026-12-03-build-TOOL-dPardonedBriefs-1-widen-2.md](../build/2026-12-03-build-TOOL-dPardonedBriefs-1-widen-2.md) | widen | — |
+| [2026-12-03-build-TOOL-dPardonedBriefs-1-widen-3.md](../build/2026-12-03-build-TOOL-dPardonedBriefs-1-widen-3.md) | widen | — |
 | [2026-12-03-prompt-TOOL-dPardonedBriefs-1-2-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dPardonedBriefs-1-2-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dPardonedBriefs-1-3-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dPardonedBriefs-1-3-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dPardonedBriefs-1-4-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dPardonedBriefs-1-4-prompt-writer.md) | log | — |
