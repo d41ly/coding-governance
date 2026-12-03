@@ -7063,6 +7063,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "check_column_docs",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
       "id": "check_commands",
       "kind": "function",
       "file": "tools/loop/factories.py"

@@ -1525,6 +1525,33 @@ def cmd_selftest() -> int:
             read_cite_found)
         arm("...and says so once", "1 · corpus_ids: check 13 reads every anchor", read_cite_notes)
 
+        # ---- TOOL-dUnclaimedCitation-2 S3, the `--offenders` arm: `--check` over an unreadable registry and an
+        # ---- unarmed ask cutoff prints both walk notes, and the engine's own `add_offender_keys 13-16` over that
+        # ---- output keys neither. The collision is the one key, so a filter that keyed nothing cannot pass.
+        tA = os.path.join(base, "advis"); os.makedirs(tA)
+        _scratch(tA, extra={
+            reg_rel: "[[record-kind\n",
+            "memory/builds/tTwo/README.md": readme_u.format(s="tTwo"),
+            "memory/builds/tTwo/prompts/2026-08-02-prompt-ARCH-tTwo-1-brief.md": "- `ARCH-tOne-1`: specs 2, 6\n",
+            "memory/builds/tNew/BACKLOG.md": "# tNew\n\n## Asks\n\n- ARCH-tNew-1 · filed 2026-09-05 · an ask\n",
+        })
+        _w(tA, ".memory-tree.conf",
+           read(os.path.join(tA, ".memory-tree.conf")) + 'BACKLOG_MODE="builds"\nASK_CUTOFF=""\n')
+
+        def read_offender_keys():
+            out = subprocess.run([sys.executable, os.path.abspath(__file__), "--check"], cwd=tA,
+                                 capture_output=True, text=True, encoding="utf-8").stdout
+            body = read(HYGIENE).split("\nadd_offender_keys() {\n", 1)[1].split("\n}\n", 1)[0]
+            sh = ("add_offender_keys() {\n" + body + "\n}\nOFFENDER_KEYS=\n"
+                  "add_offender_keys 13-16 $'\\n'\"$1\"\nprintf '%s' \"$OFFENDER_KEYS\"\n")
+            keys = subprocess.run([resolve_bash(), "-c", sh, "offenders", out.rstrip("\n")],
+                                  capture_output=True, text=True, encoding="utf-8").stdout.splitlines()
+            said = ("check 13 skipped", "check 13 reads every anchor")
+            return (f"printed {sum(any(n in ln for n in said) for ln in out.splitlines())} "
+                    f"keyed {sum(any(n in k for n in said) for k in keys)} keys {len(keys)}.")
+        arm("`--offenders`: both walk notes print as advisory lines, so `add_offender_keys 13-16` keys neither",
+            "printed 2 keyed 0 keys 1.", read_offender_keys)
+
         # 14 — orphan, keyed waiver, stale waiver.
         t3 = os.path.join(base, "orph"); os.makedirs(t3)
         # PROSE, not a list row: `- <id> ·` IS an anchor, so a backlog row DEFINES its id rather than
@@ -2058,7 +2085,9 @@ def main(argv: list) -> int:
         bad, notes = check_read_path(root, conf)
         if armed(root, conf):
             w = walk(root, conf)
-            notes += w["notes"]     # non-gating, and printed through the same channel as check 16's
+            # non-gating, and printed through the same channel as check 16's: each walk note as an `advisory `
+            # line, so `add_offender_keys` keys none, a note added later included (TOOL-dUnclaimedCitation-2 S3)
+            notes += [n if n.startswith("advisory ") else "advisory " + n for n in w["notes"]]
             # TOOL-dTotalRecall-23 S6: the announce line, non-gating, keyed by no offender as `advisory`
             notes.append("advisory " + render_leg_line("id-harvest", w["legs"]))
             bad += checks(w)
