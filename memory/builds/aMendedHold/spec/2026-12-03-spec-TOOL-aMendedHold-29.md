@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-29 — the merge replay's line-half sabotage stub takes the arguments the driver's census is called with
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 28
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 28
 
 <!-- gen:spec-records -->
 
