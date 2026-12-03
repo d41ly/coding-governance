@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.69` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.70` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -501,16 +501,18 @@ leg on their account, and the guard pass does not read them.
 
 A set is proven by a traced run, never by declaration. `GOV_NODE=<tag> python py_reads.py
 --prove-paths <leg>` runs the leg once, from the repository root and under its `ceiling`, with an
-audit hook loaded into it and into every Python child. The hook records each `open` that reads, each
-directory listed (`os.listdir`, `os.scandir`, `os.walk`, `glob.glob` and `pathlib`'s two globs), each
-spawn, and the modules each process loaded. The verb writes the leg's row to `paths-proof.txt` only
-when the leg exited 0 and the trace holds no gap:
+audit hook loaded into it and into every Python child. The leg and the verb's git calls run with every
+`GATE_*` and `GIT_*` name dropped from the environment, so no such variable retargets what the leg
+reads. The hook records each `open` that reads, each directory listed (`os.listdir`, `os.scandir`,
+`os.walk`, `glob.glob` and `pathlib`'s two globs), each spawn, `os.fork` and `os.forkpty` among them,
+and the modules each process loaded. The verb writes the leg's row to `paths-proof.txt` only when the
+leg exited 0 and the trace holds no gap:
 
 | gap | what was traced |
 |---|---|
-| `read` | a file read inside the repository that is no declared file and under no declared directory |
+| `read` | a file read inside the repository that is no declared file and under no declared directory; a file read or directory listed outside the repository, other than under the interpreter's prefixes, the system temp directory or the null device, named by its absolute path; and any read or listing under the git dir or the common git dir, named relative to it, so a linked worktree and the main checkout print the same gap |
 | `list` | a directory listed that is no declared directory and under none |
-| `spawn` | a child that is neither a Python interpreter nor `git rev-parse` over location flags alone nor `git ls-files -- <pathspecs the set covers>` |
+| `spawn` | a child that is neither a Python interpreter nor `git rev-parse` over location flags alone nor `git ls-files -- <pathspecs the set covers>`, and an `os.fork` or `os.forkpty`, named by its event |
 | `untraced child` | more Python spawns than child trace blocks |
 | `dead path` | a declared path nothing read or listed, or that matches no tracked file |
 
@@ -519,7 +521,8 @@ file read and directory listed, removes the row, and exits 1. Run it over a leg 
 and every read is a gap, so the `observed` lines are the set to declare from. A module's import also
 tries its `__pycache__` file, so a module is declared by its directory. It refuses, exit 2 and nothing
 written, a leg that is absent, guarded or not started by `python`, an unset `GOV_NODE`, a manifest
-that differs from `HEAD`, and a run that wrote no trace.
+that differs from `HEAD`, a `git rev-parse` that cannot name the git dir and the common git dir, and
+a run that wrote no trace.
 
 The row carries a digest of the manifest row, less the declarative keys the row hash leaves out, and
 of the bytes of every module the traced processes loaded from the repository. **A proof is stale the
@@ -535,8 +538,9 @@ the payload, so an adopter's runner reads `no proof reader`.
 What a proof does not cover: a read on a branch the traced run did not take; `os.stat` and
 `os.path.exists`, which raise no audit event, so a verdict that turns on whether an undeclared file
 exists; a read by a child that is not Python, which is why such a spawn is a gap and never covered; a
-read set that a declared file's content selects; an extension module's own reads; and whether a stale
-proof is ever refreshed. A set narrower than the truth that passed its trace returns a stale green
+read set that a declared file's content selects; an extension module's own reads; a read that a
+variable other than a `GATE_*` or `GIT_*` name moves into the temp directory or the prefixes, which
+are admitted, and state another process left there; and whether a stale proof is ever refreshed. A set narrower than the truth that passed its trace returns a stale green
 under reuse until its key moves or a run with no reuse mode executes the leg, which the post-merge
 full bar is.
 

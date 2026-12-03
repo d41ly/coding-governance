@@ -368,7 +368,10 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=380
+FLOOR_ASSERTIONS=389
+# RAISED 380 -> 389 by TOOL-aLoweredFloor-9 on 2026-12-03, the review's item M6: the proving verb's refusing
+# arms R1 to R6, the environment arm R7 and the --paths-check arms R8 and R9, one each. Counted one per
+# executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 372 -> 380 by TOOL-aLoweredFloor-8 on 2026-12-03, the review's items M1, M5, M8 and L1: the
 # scope verb's arms, M1's two, M5's two, M8's one, L1's three. Counted one per executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 366 -> 372 by TOOL-aLoweredFloor-6 on 2026-12-03, the review's item H1: the sampled-child arm's
@@ -2226,19 +2229,30 @@ ru_done
 # whole-tree fingerprint and executes after the commit outside its paths, which is P1.
 # WHAT THIS DOES NOT CHECK: a real leg's set, which the proving verb decides when the main loop runs it.
 write_pp_commit() { ( cd "$RU_T" && git add -A && git commit -qm "$1" ) >/dev/null 2>&1; }
-build_lin_repo || { echo "evidence-test: cannot build the path-proof scratch"; exit 2; }
-write_lin_fix
-cp "$ROOT/${PFX}${KIT}/py_reads.py" "$ROOT/${PFX}${KIT}/held_halves.py" "$ROOT/${PFX}${KIT}/measure_legs.py" \
-   "$ROOT/${PFX}${KIT}/profile_bar.py" "$RU_T/${PFX}${KIT}/" \
-  || { echo "evidence-test: cannot copy the proof module and its siblings for the path arms"; exit 2; }
-mkdir -p "$RU_T/gp"
-printf 'import os, sys\nimport helper\ntext = open("gp/f").read()\nos.listdir("gp")\nsys.exit(1 if "broken" in text else 0)\n' > "$RU_T/fx/reader.py"
-printf 'x = 1\n' > "$RU_T/fx/helper.py"
-echo fine > "$RU_T/gp/f"; printf '__pycache__/\n' > "$RU_T/.gitignore"
-write_ru_legs '{"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]}' \
-        '{"name": "pp", "argv": ["python", "fx/reader.py"], "ceiling": 60, "reads": {"paths": ["fx/", "gp/"]}}'
-pp_out=$( cd "$RU_T" && env -u GATE_LEGS GOV_NODE=f "$DC_PY" $KIT_REL/py_reads.py --prove-paths pp 2>&1 | tr -d '\r' )
-write_pp_commit "the proof row"
+# write_pp_reader [lines] — the stub reader, the lines (each ending in a newline) ahead of its own read.
+write_pp_reader() {
+  printf 'import os, sys\nimport helper\n%stext = open("gp/f").read()\nos.listdir("gp")\nsys.exit(1 if "broken" in text else 0)\n' \
+    "${1-}" > "$RU_T/fx/reader.py"
+}
+run_pp_prove() { ( cd "$RU_T" && env -u GATE_LEGS GOV_NODE=f "$DC_PY" $KIT_REL/py_reads.py --prove-paths pp 2>&1 | tr -d '\r'; exit "${PIPESTATUS[0]}" ); }
+# build_pp_repo — the lineage scratch, the proof module and its three siblings, the reader, the helper,
+# gp/f, the rows pa and pp, and pp's proof row committed; the proving run's output in pp_out.
+build_pp_repo() {
+  build_lin_repo || return 1
+  write_lin_fix
+  cp "$ROOT/${PFX}${KIT}/py_reads.py" "$ROOT/${PFX}${KIT}/held_halves.py" "$ROOT/${PFX}${KIT}/measure_legs.py" \
+     "$ROOT/${PFX}${KIT}/profile_bar.py" "$RU_T/${PFX}${KIT}/" \
+    || { echo "evidence-test: cannot copy the proof module and its siblings for the path arms"; return 1; }
+  mkdir -p "$RU_T/gp"
+  write_pp_reader
+  printf 'x = 1\n' > "$RU_T/fx/helper.py"
+  echo fine > "$RU_T/gp/f"; printf '__pycache__/\n' > "$RU_T/.gitignore"
+  write_ru_legs '{"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]}' \
+          '{"name": "pp", "argv": ["python", "fx/reader.py"], "ceiling": 60, "reads": {"paths": ["fx/", "gp/"]}}'
+  pp_out=$(run_pp_prove)
+  write_pp_commit "the proof row"
+}
+build_pp_repo || { echo "evidence-test: cannot build the path-proof scratch"; exit 2; }
 printf '%s\n' "$pp_out" | grep -q '^prove-paths: PROVEN pp ' && [ "$(grep -c "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" 2>/dev/null)" = 1 ] \
   && ok "aLF7-AC8 fixture: --prove-paths proves the stub leg and the record gains its row" \
   || nope "aLF7-AC8 fixture: the stub leg was not proven, so the arms below prove nothing: $pp_out"
@@ -2289,6 +2303,72 @@ grep -q '^GATE skip  pa' "$REC_OUT" && ! grep -q '^GATE skip  pp' "$REC_OUT" \
   && ok "P5 a scoped bar over a diff outside both skips the guarded pa and never pp" \
   || { nope "P5 the scoped bar skipped pp on its paths, or skipped nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
 unset pp_out
+ru_done
+
+# R1 TO R9 (TOOL-aLoweredFloor-9 AC8): THE PROVING VERB'S REFUSING SIDE, over a fresh `pp` scratch. R1 to
+# R6 each commit one change to the proven state, run the verb, and want exit 1, the UNPROVEN line, the
+# named gap and no `pp` row after the committed one; `git reset --hard HEAD~1` restores the proven state
+# for the next. R7 proves a reader that opens `GATE_LEGS` when it is set, unset and then exported, and
+# wants an UNPROVEN line or the first run's PROVEN line. R8 and R9 read `--paths-check` on the restored
+# state and then on a stale proof and on a deleted row.
+# RED against a `run_prove_paths` that writes the row whatever its gaps (R1 to R6), one that hands the leg
+# the caller's environment (R7), and a `read_path_proofs` that reads every row proven (R8, R9).
+# WHAT THIS DOES NOT CHECK: a read outside the root or under the git dir, and a fork, which the module's
+# selftest plants carry, since no fixed out-of-root path exists on every node and this node has no fork.
+build_pp_repo || { echo "evidence-test: cannot build the path-proof scratch for R1 to R9"; exit 2; }
+# check_pp_refusal <arm label> <a line the output must hold> — after the arm committed its one change.
+check_pp_refusal() {
+  local had out rc
+  had=$(git -C "$RU_T" show "HEAD:${PFX}${KIT}/paths-proof.txt" 2>/dev/null | grep -c "^pp	")
+  out=$(run_pp_prove); rc=$?
+  [ "$had" = 1 ] && [ "$rc" = 1 ] && printf '%s\n' "$out" | grep -q '^prove-paths: UNPROVEN pp ' \
+    && printf '%s\n' "$out" | grep -qF -- "$2" && ! grep -q "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" 2>/dev/null \
+    && ok "$1" || { nope "$1 (committed rows $had, exit $rc)"; printf '%s\n' "$out" | sed 's/^/      /'; }
+  ( cd "$RU_T" && git reset -q --hard HEAD~1 ) >/dev/null 2>&1
+}
+write_pp_reader $'open("gb/f").read()\n'; write_pp_commit R1
+check_pp_refusal "R1 a reader that also opens gb/f ends unproven on its read gap" 'prove-paths: gap · read · gb/f'
+write_pp_reader $'os.listdir(".")\n'; write_pp_commit R2
+check_pp_refusal "R2 a reader that also lists the root ends unproven on its list gap" 'prove-paths: gap · list · .'
+write_pp_reader $'import subprocess\nsubprocess.run(["git", "ls-files"], stdout=subprocess.DEVNULL)\n'; write_pp_commit R3
+check_pp_refusal "R3 a reader spawning git ls-files with no pathspec ends unproven on its spawn gap" \
+  'prove-paths: gap · spawn · git ls-files'
+write_pp_reader $'import subprocess\nsubprocess.run(["bash", "-c", "true"])\n'; write_pp_commit R4
+check_pp_refusal "R4 a reader spawning bash ends unproven on its spawn gap" 'prove-paths: gap · spawn · bash'
+write_ru_legs '{"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]}' \
+        '{"name": "pp", "argv": ["python", "fx/reader.py"], "ceiling": 60, "reads": {"paths": ["fx/", "gp/", "unused/"]}}'
+check_pp_refusal "R5 a row also declaring unused/ ends unproven on its dead path" 'prove-paths: gap · dead path · unused/'
+echo broken > "$RU_T/gp/f"; write_pp_commit R6
+check_pp_refusal "R6 a leg exiting 1 ends unproven on its exit" 'prove-paths: UNPROVEN pp · the leg exited 1'
+# R7: GATE_LEGS never reaches the traced leg, so the exported run reads gp/f as the unset one did.
+printf 'import os, sys\nimport helper\ntext = open(os.environ.get("GATE_LEGS") or "gp/f").read()\nos.listdir("gp")\nsys.exit(1 if "broken" in text else 0)\n' \
+  > "$RU_T/fx/reader.py"; write_pp_commit R7; echo fine > "$tmp/pp-legs"
+pp_bare=$(run_pp_prove | grep '^prove-paths: \(UN\)\{0,1\}PROVEN pp')
+pp_set=$( ( cd "$RU_T" && GATE_LEGS="$tmp/pp-legs" GOV_NODE=f "$DC_PY" $KIT_REL/py_reads.py --prove-paths pp 2>&1 | tr -d '\r' ) \
+  | grep '^prove-paths: \(UN\)\{0,1\}PROVEN pp')
+if [ "${pp_bare#prove-paths: PROVEN pp }" != "$pp_bare" ] \
+   && { [ "$pp_set" = "$pp_bare" ] || [ "${pp_set#prove-paths: UNPROVEN pp }" != "$pp_set" ]; }; then
+  ok "R7 a GATE_LEGS export moves no proven read of the traced leg"
+else
+  nope "R7 the unset run did not prove, or the exported GATE_LEGS moved the proof: '$pp_set' against '$pp_bare'"
+fi
+( cd "$RU_T" && git reset -q --hard HEAD~1 ) >/dev/null 2>&1
+unset pp_bare pp_set
+read_pp_check() { ( cd "$RU_T" && "$DC_PY" $KIT_REL/py_reads.py --paths-check 2>&1 | tr -d '\r' ); }
+# R8: a byte in the reader stales the proof. R9: a deleted row reads as no proof row.
+pp_was=$(read_pp_check); printf '#\n' >> "$RU_T/fx/reader.py"; write_pp_commit R8
+pp_now=$(read_pp_check)
+[ "$pp_was" = "paths: pp · proven" ] && [ "$pp_now" = "paths: pp · unproven · proof stale" ] \
+  && ok "R8 --paths-check reads the proven row proven, then a byte in the reader stale" \
+  || nope "R8 --paths-check read '$pp_was', then '$pp_now'"
+( cd "$RU_T" && git reset -q --hard HEAD~1 ) >/dev/null 2>&1
+pp_was=$(read_pp_check)
+grep -v "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" > "$tmp/pp-record"; cp "$tmp/pp-record" "$RU_T/${PFX}${KIT}/paths-proof.txt"
+pp_now=$(read_pp_check)
+[ "$pp_was" = "paths: pp · proven" ] && [ "$pp_now" = "paths: pp · unproven · no proof row" ] \
+  && ok "R9 --paths-check reads the proven row proven, then the deleted row as no proof row" \
+  || nope "R9 --paths-check read '$pp_was', then '$pp_now'"
+unset pp_was pp_now pp_out
 ru_done
 
 # TOOL-aFrugalTurnstile-14: a FULL run on a clean tree whose leg `pu` edits tracked `m` mid-bar (once,

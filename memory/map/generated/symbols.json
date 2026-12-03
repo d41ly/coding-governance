@@ -4348,6 +4348,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "build_pp_repo",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
       "id": "build_preflight_state",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -9611,6 +9616,11 @@
       "id": "check_positional",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "check_pp_refusal",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "check_pp_value",
@@ -16758,6 +16768,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "derive_rel",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
       "id": "derive_relation_base",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
@@ -17976,6 +17991,11 @@
       "id": "derive_total",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
+    },
+    {
+      "id": "derive_trace_rows",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
     },
     {
       "id": "derive_tracked",
@@ -30041,6 +30061,11 @@
       "id": "read_post_claim_returns",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_pp_check",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "read_pp_key",
@@ -42933,6 +42958,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "run_pp_prove",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
       "id": "run_pr4_staged",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -51934,6 +51964,11 @@
     },
     {
       "id": "write_pp_commit",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_pp_reader",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
     },

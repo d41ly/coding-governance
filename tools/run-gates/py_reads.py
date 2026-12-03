@@ -487,6 +487,9 @@ if _OUT:
             _ROWS[("spawn", json.dumps({"argv": argv, "exe": exe and os.fsdecode(exe), "cwd": _path(cwd)}))] = 1
             if event == "os.exec":
                 _write()  # the image is replaced, so no exit handler of this process runs
+        elif event in ("os.fork", "os.forkpty"):
+            # The parent raised it and writes the row, so a child leaving through os._exit cannot lose it.
+            _ROWS[("spawn", json.dumps({"argv": [event], "exe": None, "cwd": os.getcwd()}))] = 1
         elif event in ("os.system", "os.startfile"):
             _ROWS[("spawn", json.dumps({"argv": [event, os.fsdecode(args[0])], "exe": None, "cwd": os.getcwd()}))] = 1
 
@@ -510,6 +513,54 @@ def derive_spawn_words(argv):
         except ValueError:
             argv = [argv]
     return [str(w) for w in argv]
+
+
+def derive_rel(path, base):
+    """-> `path` relative to `base` after `os.path.realpath` of both, `.` being `base` itself, or None
+    outside it or on another drive."""
+    try:
+        rel = os.path.relpath(os.path.realpath(path), os.path.realpath(base)).replace(os.sep, "/")
+    except ValueError:  # another drive
+        return None
+    return None if rel == ".." or rel.startswith("../") else rel
+
+
+def derive_trace_rows(blocks, root, git_dirs, admitted):
+    """-> `(rows, code, gaps)` from the trace blocks (TOOL-aLoweredFloor-9): `rows` in the shape
+    `scan_trace_gaps` reads, `code` the root-relative modules loaded inside the root, and `gaps` the
+    `read` gaps of what no key can see. A `read` or `list` row takes the first rule that holds:
+
+      under an entry of `git_dirs`, in order   gap `read`, the path relative to that entry
+      inside `root`                            a row, root-relative
+      under or equal to an entry of `admitted` dropped
+      otherwise                                gap `read`, the absolute real path
+
+    The git-dir rule comes first because a main checkout's git dir is inside the root and a fixture's
+    is under the temp directory, so a linked worktree and the main checkout print the same gap."""
+    rows, code, gaps = [], set(), []
+    for kind, value in (r for b in blocks for r in b.get("rows") or []):
+        if kind == "spawn":
+            said = json.loads(value)
+            words = derive_spawn_words(said["argv"])
+            if said.get("exe") and words:
+                words[0] = said["exe"]
+            # A word naming a path inside the root reads root-relative, so `git -C <the root>` is `-C .`.
+            words = [derive_rel(w, root) or w if os.path.isabs(w) else w for w in words]
+            rows.append((kind, (words, derive_rel(said["cwd"], root))))
+            continue
+        rel = derive_rel(value, root)
+        if kind == "module":
+            if rel is not None:
+                code.add(rel)
+            continue
+        in_git = next((r for r in (derive_rel(value, d) for d in git_dirs) if r is not None), None)
+        if in_git is not None:
+            gaps.append(("read", in_git))
+        elif rel is not None:
+            rows.append((kind, rel))
+        elif not any(derive_rel(value, a) is not None for a in admitted):
+            gaps.append(("read", os.path.realpath(value)))
+    return rows, code, list(dict.fromkeys(gaps))
 
 
 def check_git_admitted(words, where, declared):
@@ -657,8 +708,10 @@ def run_prove_paths(leg, tool_root):
 
     A Refusal, nothing written, when the row is absent, carries a `guard`, has a first argv word
     that is not `python` or `python3`, when `GOV_NODE` is unset, when the manifest differs from HEAD,
-    or when the run wrote no trace block. A leg with no `paths` yet runs against an empty set, so
-    every read is a gap and the `observed` lines are the set an author declares from."""
+    when git cannot name the git dir and the common git dir, or when the run wrote no trace block. A
+    leg with no `paths` yet runs against an empty set, so every read is a gap and the `observed` lines
+    are the set an author declares from. The leg and the git calls run with every `GATE_*` and `GIT_*`
+    name dropped, and `derive_trace_rows` grades a read outside the root or under a git dir."""
     from measure_legs import derive_leg_argv, resolve_prefix_token  # noqa: PLC0415 - the runner's argv rule
     root, prefix = tool_root.parent, tool_root.name
     manifest = tool_root / "gate-legs.json"
@@ -673,16 +726,23 @@ def run_prove_paths(leg, tool_root):
     node = os.environ.get("GOV_NODE")
     if not node:
         raise Refused("--prove-paths needs GOV_NODE set to the node the proof runs on; it is unset")
-    genv = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    # ONE environment no `GATE_*` or `GIT_*` name retargets, for the git calls and the traced leg alike.
+    clean = {k: v for k, v in os.environ.items() if not k.startswith(("GATE_", "GIT_"))}
 
     def read_git(*args):
         return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8",
-                              env=genv, stdin=subprocess.DEVNULL)
+                              env=clean, stdin=subprocess.DEVNULL)
 
     dirty, known = read_git("status", "--porcelain", "--", str(manifest)), read_git(
         "ls-files", "--error-unmatch", "--", str(manifest))
     if dirty.returncode or dirty.stdout.strip() or known.returncode:
         raise Refused(f"{manifest.as_posix()} differs from HEAD, and a proof pins the committed row: commit first")
+    where = read_git("rev-parse", "--git-dir", "--git-common-dir")
+    lines = where.stdout.splitlines()
+    if where.returncode or len(lines) != 2:
+        raise Refused(f"git rev-parse --git-dir --git-common-dir exited {where.returncode} with {len(lines)} lines, "
+                      "so a read of the git dir could not be seen")
+    git_dirs = [os.path.join(root, x) for x in lines]  # the git dir first; an absolute line stays itself
     rd = row.get("reads")
     paths = rd.get("paths") if isinstance(rd, dict) else None
     declared = [resolve_prefix_token(p, prefix) for p in paths] if isinstance(paths, list) else []
@@ -692,8 +752,8 @@ def run_prove_paths(leg, tool_root):
     try:
         pathlib.Path(tmp, "sitecustomize.py").write_bytes(render_trace_hook().encode("utf-8"))
         trace = os.path.join(tmp, "trace")
-        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", **{TRACE_ENV: trace})
-        env["PYTHONPATH"] = os.pathsep.join(x for x in (tmp, os.environ.get("PYTHONPATH")) if x)
+        env = dict(clean, PYTHONDONTWRITEBYTECODE="1", **{TRACE_ENV: trace})
+        env["PYTHONPATH"] = os.pathsep.join(x for x in (tmp, clean.get("PYTHONPATH")) if x)
         try:
             rc = subprocess.run(derive_leg_argv(row, prefix, sys.executable), cwd=str(root), env=env,
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -708,33 +768,11 @@ def run_prove_paths(leg, tool_root):
         remove_tree(tmp)
     if not blocks:
         raise Refused(f"{leg!r} wrote no trace block (exit {rc}), so nothing it read was seen")
-    real = os.path.realpath(root)
-
-    def derive_rel(path):
-        """-> `path` relative to the root, `.` being the root itself, or None outside it."""
-        try:
-            rel = os.path.relpath(os.path.realpath(path), real).replace(os.sep, "/")
-        except ValueError:  # another drive
-            return None
-        return None if rel == ".." or rel.startswith("../") else rel
-
-    rows, code = [], set()
-    for kind, value in (r for b in blocks for r in b.get("rows") or []):
-        if kind == "spawn":
-            said = json.loads(value)
-            words = derive_spawn_words(said["argv"])
-            if said.get("exe") and words:
-                words[0] = said["exe"]
-            # A word naming a path inside the root reads root-relative, so `git -C <the root>` is `-C .`.
-            words = [derive_rel(w) or w if os.path.isabs(w) else w for w in words]
-            rows.append((kind, (words, derive_rel(said["cwd"]))))
-        elif derive_rel(value) is not None:
-            if kind == "module":
-                code.add(derive_rel(value))
-            else:
-                rows.append((kind, derive_rel(value)))
+    # The null device holds no bytes, and a `subprocess` call with DEVNULL opens it.
+    admitted = (sys.prefix, sys.base_prefix, tempfile.gettempdir(), os.devnull)
+    rows, code, unseen = derive_trace_rows(blocks, root, git_dirs, admitted)
     tracked = read_git("--literal-pathspecs", "ls-files", "-z", "--", *declared).stdout.split("\0") if declared else []
-    gaps = scan_trace_gaps(rows, declared, len(blocks), tracked)
+    gaps = unseen + scan_trace_gaps(rows, declared, len(blocks), tracked)
     record = read_paths_record()
     reads = sorted({v for k, v in rows if k == "read"})
     lists = sorted({v.rstrip("/") + "/" for k, v in rows if k == "list"})
@@ -824,6 +862,43 @@ def run_selftest():
         check("a sibling kit reached by a literal resolve reds", derive_gaps("kit-a/reach.py", "{prefix}/kit-a/"),
               [f"{HERE.parent.name}/kit-b/mod.py"])
         check("a file that does not parse refuses", run_quietly("--names", str(tools / "broken.py"))[0], 2)
+        # TOOL-aLoweredFloor-9 S5: the row translation's rules over a scratch root, with the admitted
+        # list each plant passes, so the temp directory holding the scratch admits nothing here.
+        scratch = pathlib.Path(tmp)
+        proot, inner, outer, shelf = scratch / "r", scratch / "r" / ".git", scratch / "g", scratch / "shelf"
+        for d in (inner, outer, shelf):
+            d.mkdir(parents=True)
+
+        def derive_read_gaps(path, admitted=(str(shelf),)):
+            rows, _code, gaps = derive_trace_rows([{"rows": [["read", str(path)]]}], str(proot),
+                                                  [str(inner), str(outer)], admitted)
+            return rows, gaps
+
+        check("a read outside the root and every admitted place is a read gap", derive_read_gaps(scratch / "x"),
+              ([], [("read", os.path.realpath(scratch / "x"))]))
+        check("a read inside the root is a row", derive_read_gaps(proot / "f"), ([("read", "f")], []))
+        check("a read under an admitted place is dropped", derive_read_gaps(shelf / "x"), ([], []))
+        check("a read of the traced null device, admitted, is dropped",
+              derive_read_gaps(os.path.abspath(os.devnull), (os.devnull,)), ([], []))
+        check("a read under a git dir inside the root is a gap relative to it", derive_read_gaps(inner / "HEAD"),
+              ([], [("read", "HEAD")]))
+        check("a read under a git dir outside the root is the same gap", derive_read_gaps(outer / "HEAD"),
+              ([], [("read", "HEAD")]))
+        # S4: a child loaded with the hook raises both fork events; the selftest's only spawn.
+        (scratch / "hook").mkdir()
+        (scratch / "hook" / "sitecustomize.py").write_text(render_trace_hook(), encoding="utf-8")
+        trace = scratch / "trace"
+        env = dict(os.environ, PYTHONPATH=str(scratch / "hook"), PYTHONDONTWRITEBYTECODE="1",
+                   **{TRACE_ENV: str(trace)})
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            subprocess.run([sys.executable, "-c", "import sys; sys.audit('os.fork'); sys.audit('os.forkpty')"],
+                           cwd=str(proot), env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+        blocks = [json.loads(ln) for ln in trace.read_text(encoding="utf-8").splitlines() if ln] \
+            if trace.is_file() else []
+        rows = derive_trace_rows(blocks, str(proot), [], ())[0]
+        check("a forked child is a spawn gap naming its event",
+              sorted(g for g in scan_trace_gaps(rows, [], len(blocks), []) if g[0] == "spawn"),
+              [("spawn", "os.fork"), ("spawn", "os.forkpty")])
     for line in failed:
         print(f"py-reads: selftest FAILED · {line}")
     print(f"py-reads: selftest · {len(ran) - len(failed)} of {len(ran)} plants held")

@@ -1,11 +1,12 @@
 # TOOL-aLoweredFloor-9 — `--prove-paths` counts every read it cannot see as a gap, and its refusing side is gated
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-2 · base d6688718 · streams tooling · order 7
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-2 · base d6688718 · streams tooling · order 7
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-03-build-TOOL-aLoweredFloor-9-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-aLoweredFloor-9-1-acceptance-ledger.md) | journal | — |
 | [2026-12-03-prompt-TOOL-aLoweredFloor-9-brief.md](../prompts/2026-12-03-prompt-TOOL-aLoweredFloor-9-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
