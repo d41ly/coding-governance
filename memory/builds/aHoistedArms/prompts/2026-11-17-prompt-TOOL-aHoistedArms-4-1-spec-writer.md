@@ -102,7 +102,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 > Verdict: CLEAN WITH FIXES. 4 items: 3 MEDIUM, 1 LOW. 6 confirmed findings: 5 MEDIUM, 1 LOW. No blocker or HIGH.
 
-The closing review round 1's summary, `reviews/2026-11-17-review-TOOL-aHoistedArms-1-implementation-diff-round1.md`, over `a13fb796f..76d287f9e`. BUILD-METHOD M4's DIFF exit promotes every MEDIUM and LOW into one batched unit; this is it. The owner's go for the build stands.
+The closing review round 1's summary, `reviews/2026-11-17-review-TOOL-aHoistedArms-1-implementation-diff-round1.md`, over `a13fb796f..76d287f9e`. `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`'s DIFF exit promotes every MEDIUM and LOW into one batched unit; this is it. The owner's go for the build stands.
 
 ### brief:goal
 

@@ -3,7 +3,7 @@
 **Serves:** journal TOOL-aHoistedArms-1 TOOL-aHoistedArms-3
 **Caused-by:** TOOL-aHoistedArms-1
 
-Made by the main loop on node a on 2026-11-17, after the last unit was terminal, per BUILD-METHOD M8's
+Made by the main loop on node a on 2026-11-17, after the last unit was terminal, per `doc.build-method#m8-closing-the-build`'s
 "Observe the owed arms before the bar". No merge bar ran for any line below.
 
 **Evidences:** TOOL-aHoistedArms-1
