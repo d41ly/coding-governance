@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-24 — the run-log suite's exit table names the two exits the opt-in cut added below the trap
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 23
+**Status:** CLOSED · rev-2 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 23 · ratified 2026-12-03
 
 <!-- gen:spec-records -->
 
@@ -184,9 +184,14 @@ New arm: tools/run-gates/run-gates.runlog.test.sh · covers AC3 · the fixture l
   leg makes today, and the scan still reports any second site of the same text as a miscount. This
   run holds no mandate, so the pick is the owner's.
 
+  RESOLVED (owner, 2026-12-03): (a)
+
 ## 8. Revision log
 
 - rev-1 · 2026-12-03 · initial draft.
+- rev-2 · 2026-12-03 · §7 · F1 resolved by the owner, who typed "Approve rows", option (a); the mark
+  stands in F1's own span and the header carries `ratified 2026-12-03`. No scope item, criterion,
+  gate or design choice moves.
 
 ## 9. Reuse audit
 

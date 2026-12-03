@@ -90,7 +90,7 @@ on a quiet node; `recall floor arms` was read with no ceiling, as a measurement.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 29 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** CLOSED · 29 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16
 ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
 
@@ -119,7 +119,7 @@ ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold
 | [TOOL-aMendedHold-21 — the verdict-epoch fixtures count and vouch for the import walk they lay beside every engine](spec/2026-12-03-spec-TOOL-aMendedHold-21.md) | 20 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-22 — the charter-cap fixture measures a charter of its own, not this repository's](spec/2026-12-03-spec-TOOL-aMendedHold-22.md) | 21 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-23 — the wrong-shell refusal is the pre-push hook's first act, and the exit table holds the two exits it lacked](spec/2026-12-03-spec-TOOL-aMendedHold-23.md) | 22 | 1 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aMendedHold-24 — the run-log suite's exit table names the two exits the opt-in cut added below the trap](spec/2026-12-03-spec-TOOL-aMendedHold-24.md) | 23 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-24 — the run-log suite's exit table names the two exits the opt-in cut added below the trap](spec/2026-12-03-spec-TOOL-aMendedHold-24.md) | 23 | 1 | CLOSED | rev-2 | 2026-12-03 |
 | [TOOL-aMendedHold-25 — four inline blocks are byte-identical to their canonicals again, each drift closed in the direction its history gives](spec/2026-12-03-spec-TOOL-aMendedHold-25.md) | 24 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-26 — the skeleton arm plants a junction where the node cannot make a symlink, so its outside-target check runs](spec/2026-12-03-spec-TOOL-aMendedHold-26.md) | 25 | 1 | CLOSED | rev-2 | 2026-12-03 |
 | [TOOL-aMendedHold-27 — the leak table holds the one spelling only the leak rows' coproc step answers](spec/2026-12-03-spec-TOOL-aMendedHold-27.md) | 26 | 1 | CLOSED | rev-1 | 2026-12-03 |
