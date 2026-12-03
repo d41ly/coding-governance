@@ -26,7 +26,7 @@ connection. The resolver changes to derive that state whoever opened the connect
 - **S2** — `tools/playbook/edge_grammar.py#build_resolve_context` returns a context that names the
   state as absent, so the read in `resolve_edge` cannot miss its key. Observed by AC1.
 - **S3** — Every other plant of the leg reads as it does at the base, and the leg is green alone at
-  the fix commit with its 15 rows. Observed by AC2 and AC3.
+  the fix commit with its 15 rows (PINNED). Observed by AC2 and AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -118,7 +118,7 @@ No page under `help/` changes: the fix restores the red line the check already d
   Red when: the edit disturbs the lazy open or the supplied connection for a target that resolves.
 - **AC3** — When the leg `tags bundle selftest` runs alone, it exits 1 at 41554698 and 0 at the fix
   commit, and its last line at the fix commit reads `PASS — the tag plants, 15 rows`.
-  Red when: any of the 15 rows reads a different exit or lacks its line.
+  Red when: any of the 15 rows (PINNED) reads a different exit or lacks its line.
   - `permission:` the main loop runs the leg; a role agent runs no suite.
   - `figure:` DERIVED, the row count is read from the leg's own last line; the base printed
     `1 of 15`.

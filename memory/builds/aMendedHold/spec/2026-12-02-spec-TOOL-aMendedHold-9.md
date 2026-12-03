@@ -146,7 +146,7 @@ marker on a line that now carries its cause is UNVERIFIED; the pass legs after t
 it.
 
 The two copies add about 6 MB to one plant: PINNED, `du` on 2026-12-02. The leg ran 166.9 s
-against a ceiling of 300 s at the base.
+against a ceiling of 300 s (PINNED) at the base.
 
 ### Alternatives rejected
 

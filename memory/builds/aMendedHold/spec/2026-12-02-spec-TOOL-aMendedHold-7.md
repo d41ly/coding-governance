@@ -88,7 +88,7 @@ three of them and the sixth still finds three.
 After the last case the arm writes the second line. The spawner answers with the count of its
 children still running, from `jobs -pr`, and the arm appends whether that equals the held count to
 `seen`, with `True` appended to the expectation. The job handle closes in the existing `finally`,
-which ends the spawner and every child. The sleep is bounded at the leg's ceiling of 180 seconds,
+which ends the spawner and every child. The sleep is bounded at the leg's ceiling of 180 seconds (PINNED),
 read from the leg's row in `tools/gate-legs.json`, so a child the job somehow missed ends by
 itself.
 
@@ -103,7 +103,7 @@ For the arm's duration another session's census sees up to 18 extra `sleep` rows
 
 - Having the planted function die on its first row. Six rows would do, and the element asserting
   that each start walks on from the one before it would assert less.
-- Skipping the case below 18 rows. A skip is a hold the brief forbids, and it reads as coverage.
+- Skipping the case below 18 rows (DERIVED). A skip is a hold the brief forbids, and it reads as coverage.
 - Raising `OwnerRefused` from the reader when the last permitted start completes. That refuses a
   whole answer to satisfy a fixture.
 
@@ -116,7 +116,7 @@ For the arm's duration another session's census sees up to 18 extra `sleep` rows
 - **AC1** — When `python -c` imports `selftest` from `tools/process-monitor`, calls
   `init_owned_tempdir()` and then `test_a_dead_read_resumes_after_its_last_whole_row()`, it prints
   the arm's `ok` line and `selftest.FAIL` is empty.
-  Red when: the held population is not started and `/proc` lists fewer than 18 rows, the base
+  Red when: the held population is not started and `/proc` lists fewer than 18 rows (DERIVED), the base
   reading.
   - `fixture:` Windows with a Git Bash; elsewhere the arm prints its `SKIP` line.
   - `cost:` about a minute, six bounded shell starts per dying case.

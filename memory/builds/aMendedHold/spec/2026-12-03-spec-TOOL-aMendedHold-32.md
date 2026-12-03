@@ -147,7 +147,7 @@ line, adds a `FAIL` line where `why` is not empty, and counts it as `inline defa
   planted`.
   Red when: any of the three cases is absent, reads red, or is left out of the count.
   - `cost:` the fixture plants seven scratch repositories and now one more; its leg's ceiling is
-    300 s.
+    300 s (PINNED).
   - `figure:` DERIVED. 12 is the seven rows of `CASES` plus the five cases run with no case name,
     re-derived by counting the `case ` lines of the same output.
 - **AC2** — When the no-kit return of `read_product_value` is edited to return `"none"` and the AC1

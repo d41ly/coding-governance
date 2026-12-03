@@ -4,7 +4,9 @@
 **Caused-by:** TOOL-aDietedBar-1
 
 Each section is one leg of the table beside this file, with its log's failing lines, cut at 400
-characters and at twelve lines. They are readings, not diagnoses.
+characters and at twelve lines. They are readings, not diagnoses. On 2026-12-03 the citations inside
+them were pinned to their blobs, and a fixture `/tmp` path is written `<path> line <n>`, for the
+positional citation check; nothing else in a quoted line changed.
 
 ## record-kinds
 
@@ -297,12 +299,12 @@ FAIL inline copy of 'resolve_python' drifted from /c/projects/coding-governance/
 FAIL inline copy of 'guarded_write_py' drifted from C:/projects/coding-governance/.claude/worktrees/selftest-repair-eed124/tools/lib/guarded_write.py: tools/playbook/instructions_edit.py (block 1 of 1)
 FAIL the refuse_wrong_shell coverage broke:(2) tools/workflows/check-review-join.sh carries a refuse_wrong_shell block and is no member of the derived population
 FAIL refuse-wrong-shell.sh --coverage broke over the derived population:refuse_wrong_shell coverage: 97 members, derived from 100 files the predicate selects less 3 named exclusions;   excluded: tools/unattended/lib-unattended.sh (sourced by members, and each of its calls sits behind `declare -F resolve_python`);   excluded: tools/unattended/pass-tree.sh (sources tools/unattended/unattended.sh, an
-FAIL a governance ref writer skips the change feed: tools/push-main.sh:1943
-FAIL the census passed a planted writer that never appends to the feed: /tmp/tmp.xqJt4aHC9k/feed-writers/plant.sh:2 | tools/push-main.sh:1943
-FAIL the census passed a plain push of a governance ref beside an append: tools/push-main.sh:1943 | /tmp/tmp.xqJt4aHC9k/feed-writers/plain.sh:3
-FAIL the census read a pusher through a declared helper as a hit: tools/push-main.sh:1943
-FAIL the census passed a pusher through a helper the list does not name: /tmp/tmp.xqJt4aHC9k/feed-writers/helper.sh:5 | tools/push-main.sh:1943
-FAIL the census passed a stale helper entry: FEED_WRITER_HELPER_FNS names no_such_fn(), which is no function of the files read | tools/push-main.sh:1943
+FAIL a governance ref writer skips the change feed: tools/push-main.sh@a9970088:1943
+FAIL the census passed a planted writer that never appends to the feed: /tmp/tmp.xqJt4aHC9k/feed-writers/plant.sh line 2 | tools/push-main.sh@a9970088:1943
+FAIL the census passed a plain push of a governance ref beside an append: tools/push-main.sh@a9970088:1943 | /tmp/tmp.xqJt4aHC9k/feed-writers/plain.sh line 3
+FAIL the census read a pusher through a declared helper as a hit: tools/push-main.sh@a9970088:1943
+FAIL the census passed a pusher through a helper the list does not name: /tmp/tmp.xqJt4aHC9k/feed-writers/helper.sh line 5 | tools/push-main.sh@a9970088:1943
+FAIL the census passed a stale helper entry: FEED_WRITER_HELPER_FNS names no_such_fn(), which is no function of the files read | tools/push-main.sh@a9970088:1943
 ```
 
 ## branch-reconcile selftest
@@ -375,6 +377,6 @@ Status `fail`, exit 1, 491.6 s, 1788 log lines.
 - `loop termination`: exit 1 in 72.7 s. The plant summary reads `selftest · PASS · 16 case(s) · 0 failed`, against `1 failed: stale-build` at the base; the exit is the line `gov · 5 finding(s)`.
 - `run-gates gov canary`: exit 1 in 127.1 s, last line `gov-canary: FAIL (81 assertions)`.
 - `loop probe fixtures`: exit 1 in 156.5 s, `probe: selftest · FAIL · 18 case(s) · 10 failed: pin run-judge run-refuted visual judge-claimed experiment verdict-cross design refusals record-malformed`.
-- `recall floor arms`: killed at 300.1 s with no output. Run by its argv with no ceiling, as a measurement, it exits 1 in 323 s with `25/26 arms green`; the failing arm is `--audit-fixture is green on the served pin, h and R not below the conf's record`.
-- `instruction units selftest`: killed at 300.1 s twice through the driver, once beside other work. Run by its argv with no ceiling it exits 0 in 239 s, 266 lines, `fixture · green · 0 expectation(s) failed`. The base run failed in 166.9 s.
-- `loop guard fixtures`: exit 0 in 298.8 s against a ceiling of 300 s.
+- `recall floor arms`: killed at 300.1 s with no output. Run by its argv with no ceiling, as a measurement, it exits 1 in 323 s (PINNED) with `25/26 arms green`; the failing arm is `--audit-fixture is green on the served pin, h and R not below the conf's record`.
+- `instruction units selftest`: killed at 300.1 s twice through the driver, once beside other work. Run by its argv with no ceiling it exits 0 in 239 s (PINNED), 266 lines, `fixture · green · 0 expectation(s) failed`. The base run failed in 166.9 s.
+- `loop guard fixtures`: exit 0 in 298.8 s against a ceiling of 300 s (PINNED).

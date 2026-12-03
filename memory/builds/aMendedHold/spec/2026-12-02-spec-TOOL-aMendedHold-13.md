@@ -105,7 +105,7 @@ The twenty-eight plants behind `push-merge-octopus` were not read at the base by
 `push-merge-unparseable-parent` above. Whether each holds is UNVERIFIED until the main loop runs the
 leg alone.
 
-**The ceiling risk.** The leg's ceiling is 300 s. The `aDietedBar` run spent 160.6 s reaching its
+**The ceiling risk.** The leg's ceiling is 300 s (PINNED). The `aDietedBar` run spent 160.6 s reaching its
 twenty-fourth plant, so fifty-two plants at that rate is about 360 s: DERIVED, a straight
 extrapolation from one run on a loaded node, and no measurement. If the fixed leg is killed at its
 ceiling alone on a quiet node, the build's rule forbids raising the ceiling. The leg then goes on the
@@ -148,7 +148,7 @@ No help page moves. No page under `help/` names a fixture build of this suite.
   summary line reads `52 case(s) · 0 failed`.
   Red when: any case line reads `FAIL`, or the process ends on a traceback before the summary line.
   - `permission:` the main loop runs the leg; a role agent runs no suite.
-  - `cost:` near the leg's 300 s ceiling; the ceiling risk in section 4 says what a kill there owes.
+  - `cost:` near the leg's 300 s (PINNED) ceiling; the ceiling risk in section 4 says what a kill there owes.
   - `figure:` DERIVED. 52 is the length of `PLANTS`, and the base count of case lines is read from
     the base run's own log.
 

@@ -136,7 +136,7 @@ On 2026-12-03 a scratch copy of the kit got a sixth module, `zz_probe_sibling.py
   directory of a fixture repository, and runs `python id_grammar.py --print slug-class <fixture root>`
   in that directory, the command exits 0 and prints one non-empty line.
   Red when: the function copies a named list, where the command exits 1 on `ModuleNotFoundError`,
-  the reading section 4 records.
+  the reading in section 4.
   - `fixture:` a fixture repository and the scratch kit under `%TEMP%` with a short name; the tree
     holds neither.
 - **AC2** — When `sed -n '/^seed_slug_grammar()/,/^}/p' tools/workflows/unattended-build.test.sh`
@@ -144,7 +144,7 @@ On 2026-12-03 a scratch copy of the kit got a sixth module, `zz_probe_sibling.py
   and `grep -c 'A fifth import in that closure' tools/workflows/unattended-build.test.sh` prints 0.
   Red when: the four-name `cp` or the old comment survives.
 - **AC3** — When `grep -n 'seed_slug_grammar "' tools/workflows/unattended-build.test.sh` runs, it
-  prints 2 lines, and on each the call stands before the `printf` that writes the stub.
+  prints two lines, and on each the call stands before the `printf` that writes the stub.
   Red when: a call follows its stub, where the kit's real `gotchas.py` replaces the stub.
 - **AC4** — When `python tools/run-gates/leg_factory.py --check` runs it exits 0, and a probe that
   reads the `unattended-build self-test` row of `tools/gate-legs.json`, puts `tools` for `{prefix}`,
@@ -158,7 +158,7 @@ On 2026-12-03 a scratch copy of the kit got a sixth module, `zz_probe_sibling.py
   Red when: any other line opens `FAIL`, or the stub was overwritten and the SKIP arm fails.
   - `permission:` the main loop runs the leg, under the owner's typed slow-suite opt-in; a role
     agent runs no suite.
-  - `cost:` about 190 s alone, measured 2026-12-03 by TOOL-aMendedHold-28.
+  - `cost:` about 190 s (PINNED) alone, measured 2026-12-03 by TOOL-aMendedHold-28.
   - `figure:` PINNED. 1642 is the count the owner-decision record quotes for TOOL-aMendedHold-28's
     fix reading of 2026-12-03.
 

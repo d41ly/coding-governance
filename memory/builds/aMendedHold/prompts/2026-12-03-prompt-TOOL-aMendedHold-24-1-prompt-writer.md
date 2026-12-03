@@ -260,7 +260,7 @@ unless the owner asks for one.
 
 ```
 No speed-up of a slow leg. Not the twelve legs that reach their ceiling alone, nor any leg over
-1000 s (TOOL-aDietedBar-1). Not the seven standing owner decisions: `routed commits name a specced unit`, `portability
+1000 s (PINNED) (TOOL-aDietedBar-1). Not the seven standing owner decisions: `routed commits name a specced unit`, `portability
 (shell lines only shrink)`, `shell hygiene (a quoting hazard)`, `slow suites carry the opt-in
 block`, `roles catalogue`, `writing practice (records and units)`, `instruction envelopes`. Not
 `govkit acceptance matrix`, `routed commits`, `spawn budget` or `leak shapes`, which two sibling

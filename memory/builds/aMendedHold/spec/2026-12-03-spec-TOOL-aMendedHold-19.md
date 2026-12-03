@@ -52,7 +52,7 @@ resolves, says so, and grades the manifest as it does elsewhere.
 ### The reading, diagnosed
 
 The base record's line for this leg is cut at 400 characters and shows the intake's output alone.
-The leg's kept log of 2026-12-03 holds the rest: the apply that follows the intake lands 26 files,
+The leg's kept log of 2026-12-03 holds the rest: the apply that follows the intake lands 26 files (PINNED),
 runs every phase to the receipt, and ends on the two lines below at exit 1.
 
 ```text
@@ -163,7 +163,7 @@ change, and the kit's README owns the reader's behaviour.
   holds the line `case inline defaults: green`, and with `LEVELS_DEFAULT` edited in a scratch copy
   of the module to drop `performance`, the scratch copy prints a `FAIL case inline defaults` line.
   Red when: a constant differs from its catalogue row and the case reads green.
-  - `cost:` the fixture plants seven scratch repositories; its leg's ceiling is 300 s.
+  - `cost:` the fixture plants seven scratch repositories; its leg's ceiling is 300 s (PINNED).
   - `fixture:` the scratch copy sits beside copies of `regen.py` and `leg_factory.py` under the
     run's scratch directory, and the tree is not edited for the red reading.
 - **AC4** — When `grep -c 'no policy kit resolves beside this kit' tools/run-gates/README.md

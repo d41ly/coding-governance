@@ -65,8 +65,8 @@ the same `subprocess.run` call to a script that prints its first argument back.
 
 | Reading | Value |
 |---|---|
-| the definition sent | 163 lines, 9618 characters |
-| the definition received | 135 lines, 8186 characters, cut inside line 135 |
+| the definition sent | 163 lines (PINNED), 9618 characters |
+| the definition received | 135 lines (PINNED), 8186 characters, cut inside line 135 |
 | another line changed | line 18, where each backslash pair arrived as one backslash |
 | a multi-line word of 11200 characters | received as 8186 |
 | the runner's two other functions, 499 and 693 characters | received whole |
@@ -76,7 +76,7 @@ PINNED, measured 2026-12-03 on node `a` with the bash `profile_bar.resolve_bash`
 
 Line 135 of the definition opens a double-quoted string, and the cut falls inside it, which is the
 parse error the leg prints. The definition is whole and valid: `extract_runner_function` returned
-all 163 lines, ending at the closing brace.
+all 163 lines (PINNED), ending at the closing brace.
 
 The resolver gained its floor in commit ed135af16, TOOL-dSafePassage-11, and its install hint
 after it. Which commit carried the definition past the cut was not measured.

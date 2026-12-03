@@ -10,7 +10,7 @@ owner's ask of 2026-12-02 for a repair build. Its words:
 
 > Open and run a repair build for the held-tier self-test legs that fail alone.
 >
-> Scope (in). The 30 legs [TOOL-aDietedBar-1] with status `fail` in
+> Scope (in). The 30 legs (PINNED) [TOOL-aDietedBar-1] with status `fail` in
 > `memory/builds/aDietedBar/build/2026-12-02-build-TOOL-aDietedBar-1-alone.tsv`. Each leg's command
 > is its `argv` in `tools/gate-legs.json` with `{prefix}` = `tools`. The first failing lines were
 > read but none is diagnosed; treat nothing in those records as a diagnosis.
@@ -59,7 +59,7 @@ unless the owner asks for one.
 ### Non-goals
 
 No speed-up of a slow leg. Not the twelve legs that reach their ceiling alone, nor any leg over
-1000 s (TOOL-aDietedBar-1). Not the seven standing owner decisions: `routed commits name a specced unit`, `portability
+1000 s (PINNED) (TOOL-aDietedBar-1). Not the seven standing owner decisions: `routed commits name a specced unit`, `portability
 (shell lines only shrink)`, `shell hygiene (a quoting hazard)`, `slow suites carry the opt-in
 block`, `roles catalogue`, `writing practice (records and units)`, `instruction envelopes`. Not
 `govkit acceptance matrix`, `routed commits`, `spawn budget` or `leak shapes`, which two sibling

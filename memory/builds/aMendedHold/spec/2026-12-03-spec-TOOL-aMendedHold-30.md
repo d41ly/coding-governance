@@ -131,7 +131,7 @@ No help page moves. No page under `help/` names the fixture.
   Red when: any line opens `FAIL`.
   - `permission:` the main loop runs the leg, under the owner's typed slow-suite opt-in; a role
     agent runs no suite.
-  - `cost:` about 490 s alone, measured 2026-12-03.
+  - `cost:` about 490 s (PINNED) alone, measured 2026-12-03.
   - `figure:` PINNED. 1771 is the base run's own count, read from its log on 2026-12-03.
 
 ## 6. Gates

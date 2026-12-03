@@ -9,7 +9,7 @@ ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5
 ## The problem this build exists to solve
 
 No boundary runs the held self-test tier, so it reddened unseen. Build `aDietedBar` ran it whole at
-`d10208f4a` and re-ran its reds alone: 30 legs (TOOL-aDietedBar-1) fail alone on named assertions, in the suite or in
+`d10208f4a` and re-ran its reds alone: 30 legs (PINNED) (TOOL-aDietedBar-1) fail alone on named assertions, in the suite or in
 what it tests. Each landing since has built on those reds, and a red nobody reads protects nothing.
 
 ## Expected improvements
@@ -40,7 +40,7 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 - **Nothing lands without the owner's ask.** Commits stay on `branch/selftest-repair-eed124` until
   the owner asks. On 2026-12-03 the owner asked to fix the closing review's findings and land the
   build.
-- **Out of scope:** the twelve legs that reach their ceiling alone and every leg over 1000 s (TOOL-aDietedBar-1), which
+- **Out of scope:** the twelve legs that reach their ceiling alone and every leg over 1000 s (PINNED) (TOOL-aDietedBar-1), which
   are listed and not fixed; the seven standing owner decisions; `govkit acceptance matrix`, `routed
   commits`, `spawn budget` and `leak shapes`, which two sibling branches own.
 - **No full bar is run** unless the owner asks for one.
@@ -63,7 +63,7 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 | 8 | `TOOL-aMendedHold-9` | 1 | `instruction units selftest`: the fixture's copied handoff tool cannot load its slug pattern |
 | 9 | `TOOL-aMendedHold-10` | 1 | `run-gates gov canary`: the canary ends `FAIL (81 assertions)` after three map-claim lines that name portability legs |
 | 10 | `TOOL-aMendedHold-11` | 1 | `loop probe fixtures`: ten of eighteen cases fail, each refused with `names no probe record` |
-| 11 | `TOOL-aMendedHold-12` | 1 | `recall floor arms`: one arm of twenty-six fails, `--audit-fixture is green on the served pin`, in 323 s with no ceiling |
+| 11 | `TOOL-aMendedHold-12` | 1 | `recall floor arms`: one arm of twenty-six fails, `--audit-fixture is green on the served pin`, in 323 s (PINNED) with no ceiling |
 | 12 | `TOOL-aMendedHold-13` | 1 | `loop guard fixtures`: a fixture build slug the slug grammar no longer mints |
 | 13 | `TOOL-aMendedHold-14` | 1 | `loop termination`: the `stale-build` plant is refused by the program check, a cause unit 5's spec found to be apart from its own |
 | 14 | `TOOL-aMendedHold-15` | 1 | `tier2-review self-test`: eight arms fail, the first refusing the fixture unit id `TOOL-xFix-1` at the spec-audit subject |
@@ -73,7 +73,7 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 | 18 | `TOOL-aMendedHold-19` | 1 | `run-gates adopter e2e`: the no-govkit target is not built, exit 1 at the govkit intake |
 | 19 | `TOOL-aMendedHold-20` | 1 | `dead-path carriers self-test`: every waiver arm reads exit 2 on a traceback |
 | 20 | `TOOL-aMendedHold-21` | 1 | `verdict-epoch self-test`: a receipt arm reads the bump older than its change, and two closure arms miss their line |
-| 21 | `TOOL-aMendedHold-22` | 1 | `template size gate selftest`: one arm: a charter cap of 20480 bytes does not read as passed |
+| 21 | `TOOL-aMendedHold-22` | 1 | `template size gate selftest`: one arm: a charter cap of 20480 bytes (PINNED) does not read as passed |
 | 22 | `TOOL-aMendedHold-23` | 1 | `pre-push run-log line`: the exit scan sees 29 sites where the table declares 27, and one bypass arm exits 1 |
 | 23 | `TOOL-aMendedHold-24` | 1 | `run-gates run-log line`: three exit-scan arms find an `exit 77` below the trap with no row |
 | 24 | `TOOL-aMendedHold-25` | 1 | `python resolver (behaviour + inline parity + idiom ban)`: inline copies of `resolve_python` and `guarded_write_py` drifted from their sources |
@@ -88,7 +88,7 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 Each mechanism names the leg and its first failing reading, not a diagnosis: the unit's spec states
 the cause and whether it sits in the product code or in the suite. Unit 1 is also the one ask this
 build's backlog files, so no unit carries the sequence 2. Units 15 to 30 are the sixteen legs that carry the slow-suite block, read alone on 2026-12-03 under the owner's
-typed `slow suites: all`. Units 10 to 12 were killed at their 300 s ceiling twice under a sibling session's bar and were read on 2026-12-03
+typed `slow suites: all`. Units 10 to 12 were killed at their 300 s (PINNED) ceiling twice under a sibling session's bar and were read on 2026-12-03
 on a quiet node; `recall floor arms` was read with no ceiling, as a measurement.
 
 <!-- /roster:units -->

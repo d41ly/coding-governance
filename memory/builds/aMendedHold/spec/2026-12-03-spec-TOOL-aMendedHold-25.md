@@ -39,7 +39,7 @@ readings this unit does not own, which section 3 lists.
   | Reading | First line |
   |---|---|
   | wrong-shell coverage, two lines | `tools/workflows/check-review-join.sh carries a refuse_wrong_shell block and is no member of the derived population` |
-  | change-feed census | `a governance ref writer skips the change feed: tools/push-main.sh:1943`, with five planted-case lines naming the same site |
+  | change-feed census | `a governance ref writer skips the change feed: tools/push-main.sh@a9970088:1943`, with five planted-case lines naming the same site |
   | launcher idiom ban | `a python launcher is invoked without being resolved`, eleven sites in five suites |
   | prefix token idiom | `a {prefix} token is resolved by hand outside a marked block`, sixteen sites, two of them the alone-run drivers under `memory/builds/` |
 

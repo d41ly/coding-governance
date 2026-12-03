@@ -39,7 +39,7 @@ and the canary is green alone.
   says why.
 - No other key of the two rows moves: not `argv`, `enforces`, `pack`, `chunk`, `ceiling` or `why`.
 - No hand edit of `tools/gate-legs.json`. The manifest is generated.
-- No speed-up of the leg. It read 127.1 s alone on a quiet node against a ceiling of 300 s, and was
+- No speed-up of the leg. It read 127.1 s alone on a quiet node against a ceiling of 300 s (PINNED), and was
   killed at that ceiling twice beside a sibling session's bar.
 
 ## 4. Design

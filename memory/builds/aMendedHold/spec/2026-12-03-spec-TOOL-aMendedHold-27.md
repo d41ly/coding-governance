@@ -40,7 +40,7 @@ leg's exit stays 1 on a second cause this unit does not own, which section 3 sta
   Every arm below that line has not run on this tree, so what it reads is unknown.
 - No edit to the `steps` entry `the coproc step` or to how a twin is judged. The twin is the grader
   that reads red, and it is right.
-- No removal of the leak rows' own coproc step. Section 4 records that option and why it lost.
+- No removal of the leak rows' own coproc step. Section 4 sets down that option and why it lost.
 - No speed-up of the leg.
 
 ## 4. Design

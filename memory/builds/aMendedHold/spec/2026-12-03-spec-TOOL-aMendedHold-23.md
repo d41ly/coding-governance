@@ -70,7 +70,7 @@ they stage.
 The hook installs its EXIT trap at `.githooks/pre-push@71e2aba90001:651` and states the rule on
 the next lines: from there on, every exit sets `RUNLOG_CLEAN=1` immediately before it. The trap
 writes `exit=unclean` for any exit without the mark (`.githooks/pre-push@71e2aba90001:450`). The
-wrong-shell call sits 275 lines below the trap and carries no mark, so a wrong-shell refusal is
+wrong-shell call sits 275 lines (PINNED) below the trap and carries no mark, so a wrong-shell refusal is
 journalled as an unclean end.
 
 By that line the hook has also acted. Under WSL's bash on a Windows checkout, the case the refusal

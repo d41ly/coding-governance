@@ -125,7 +125,7 @@ No help page moves. No page under `help/` names this suite's wrapper.
   Red when: any line opens `FAIL`.
   - `permission:` the main loop runs the leg, under the owner's typed slow-suite opt-in; a role
     agent runs no suite.
-  - `cost:` about 305 s alone, measured 2026-12-03.
+  - `cost:` about 305 s (PINNED) alone, measured 2026-12-03.
   - `figure:` DERIVED. The suite counts its own group banners and `run` cases, and `grep -c` over
     the file printed 59 and 48 on 2026-12-03. The base run printed no count, since the suite
     prints its `PASS` line only when green.

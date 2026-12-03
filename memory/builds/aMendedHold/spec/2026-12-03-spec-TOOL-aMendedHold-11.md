@@ -35,7 +35,7 @@ record again.
   object, and the class exists so that nothing binds before first use.
 - No change to the fixture's unit id `TOOL-dExample-2` or its build `dExample`. The slug grammar
   admits both.
-- No speed-up of the leg. It read 156.5 s alone on a quiet node against a ceiling of 300 s, and was
+- No speed-up of the leg. It read 156.5 s alone on a quiet node against a ceiling of 300 s (PINNED), and was
   killed at that ceiling beside a sibling session's bar.
 
 ## 4. Design

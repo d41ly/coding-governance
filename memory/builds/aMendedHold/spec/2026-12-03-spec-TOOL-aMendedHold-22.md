@@ -14,14 +14,14 @@
 ## 1. Goal
 
 The leg `template size gate selftest` fails one arm, A25b, because its fixture copies this
-repository's `AGENTS.md` as the charter to measure under a cap of 20480 bytes, and that file has
+repository's `AGENTS.md` as the charter to measure under a cap of 20480 bytes (PINNED), and that file has
 grown to 24288. The fixture writes a charter of a size it chooses, so the arm reads the gate's own
 answer to a cap inside `CODEX_MAX` and stops reading the size of a live file.
 
 ## 2. Scope (IN)
 
 - **S1** — `build_cap_repo` in `tools/check-template-size.test.sh` writes the fixture's `AGENTS.md`
-  with the suite's `mkfile` at 100 bytes, in place of a copy of this repository's `AGENTS.md`.
+  with the suite's `mkfile` at 100 bytes (PINNED), in place of a copy of this repository's `AGENTS.md`.
   Observed by AC1 and AC2.
 - **S2** — Arm A25b expects `100 / 20480 bytes`, the measurement and the cap together, where it
   expects `/ 20480 bytes` today. Observed by AC1 and AC2.
@@ -45,7 +45,7 @@ answer to a cap inside `CODEX_MAX` and stops reading the size of a live file.
 
 The leg was read alone on 2026-12-03 under the owner's `slow suites: all`. It exits 1 on one line:
 `arm FAIL  A25b a charter cap of 20480 passes, the charter measured within it — expected to see:
-/ 20480 bytes`. The exit the arm owes, 0, was met; the needle was not. The record is
+/ 20480 bytes (PINNED)`. The exit the arm owes, 0, was met; the needle was not. The record is
 `memory/builds/aMendedHold/build/2026-12-02-build-TOOL-aMendedHold-1-alone-base-lines.md`.
 
 `build_cap_repo` copies this repository's `AGENTS.md` into the fixture
@@ -55,7 +55,7 @@ and `enforce = "warn"`. Arm A25b builds it at 20480 and owes the gate's OK line
 
 Under `warn` a subject over its cap prints `BUDGET WARN`
 (`tools/check-template-size.sh@7a9d8d51ae49:437`), and a warned run exits 0 with no OK line
-(`tools/check-template-size.sh@7a9d8d51ae49:529`). `AGENTS.md` measures 24288 bytes with carriage
+(`tools/check-template-size.sh@7a9d8d51ae49:529`). `AGENTS.md` measures 24288 bytes (PINNED) with carriage
 returns stripped, at blob `3ed277e5ed4b`. So the gate warns, exits 0, and prints no `/ 20480
 bytes`.
 
@@ -67,7 +67,7 @@ bytes`.
 Both sizes are PINNED, measured 2026-12-03 by `git show <commit>:AGENTS.md | tr -d '\r' | wc -c`.
 
 The reading was reproduced on 2026-12-03 over a scratch repository built as `build_cap_repo` builds
-it. With the live charter the gate prints `BUDGET WARN — AGENTS.md · AGENTS.md · 24288 bytes over
+it. With the live charter the gate prints `BUDGET WARN — AGENTS.md · AGENTS.md · 24288 bytes (PINNED) over
 20480` and exits 0.
 
 ### Product or suite
@@ -96,8 +96,8 @@ The fix was probed on 2026-12-03 over the scratch repository with a 100-byte cha
 | Cap | Charter | Exit | Line read |
 |---|---|---|---|
 | 20480 | this repository's | 0 | `BUDGET WARN`, no OK line |
-| 20480 | 100 bytes | 0 | `template-size OK — AGENTS.md: 100 / 20480 bytes` |
-| 40960 | 100 bytes | 1 | `check 8 FAILED`, naming `CODEX_MAX` |
+| 20480 | 100 bytes (PINNED) | 0 | `template-size OK — AGENTS.md: 100 / 20480 bytes` |
+| 40960 | 100 bytes (PINNED) | 1 | `check 8 FAILED`, naming `CODEX_MAX` |
 
 All three readings are PINNED, measured 2026-12-03 on node `a`. Arms A25c and A25d, which set an
 `enforce` value the reader refuses, were not probed and are UNVERIFIED until the main loop runs the
@@ -106,7 +106,7 @@ leg alone.
 ### A reading for the owner, outside this unit
 
 `python tools/policy/budgets.py resolve AGENTS.md=default:49152` answers a cap of 23375 under
-`warn`, and the charter measures 24288, so the live charter is 913 bytes over its declared cap.
+`warn`, and the charter measures 24288, so the live charter is 913 bytes (PINNED) over its declared cap.
 PINNED, measured 2026-12-03. The leg `charter size` grades that, the brief rules out a charter
 change and a moved ceiling, and nothing here touches either. It is stated so the reading is not
 lost.
@@ -130,7 +130,7 @@ No help page moves. `help/size-caps.md` names no fixture of this suite.
 
 - **AC1** — When `grep -c 'mkfile 100 "$S2/AGENTS.md"' tools/check-template-size.test.sh` runs, it
   prints `1`; `grep -c '< AGENTS.md' tools/check-template-size.test.sh` prints `0`; and `grep -c
-  '"100 / 20480 bytes"' tools/check-template-size.test.sh` prints `1`.
+  '"100 / 20480 bytes (PINNED)"' tools/check-template-size.test.sh` prints `1`.
   Red when: the fixture still copies the live charter, or A25b keeps the needle a warned run cannot
   be told from.
 - **AC2** — When a scratch repository is built as the new `build_cap_repo` builds it at a cap of

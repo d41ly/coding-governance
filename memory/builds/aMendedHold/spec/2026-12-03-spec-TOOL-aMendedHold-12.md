@@ -28,8 +28,8 @@ second cause this unit does not own, which section 4 states with its evidence.
 
 ## 3. Non-goals (OUT)
 
-- **The leg's ceiling is not closed by this unit.** The leg ran 323 s with no ceiling on a quiet
-  node, against a ceiling of 300 s, so it can read `timeout` with every arm green. Section 4 holds
+- **The leg's ceiling is not closed by this unit.** The leg ran 323 s (PINNED) with no ceiling on a quiet
+  node, against a ceiling of 300 s (PINNED), so it can read `timeout` with every arm green. Section 4 holds
   the readings. A raised ceiling needs the owner's approval, and a speed-up is a non-goal of this
   build.
 - No edit to `tools/memory-recall/check-recall.py`. Its audit is the grader that reads red, and it
@@ -47,7 +47,7 @@ second cause this unit does not own, which section 4 states with its evidence.
 
 The base run of this leg was killed at its ceiling and printed nothing, and so was the quiet-node
 run of 2026-12-03. Run by its argv with no ceiling on 2026-12-03 at `8b0f2bda6`, as a measurement,
-it exits 1 in 323 s and ends `25/26 arms green`. The failing arm is `--audit-fixture is green on
+it exits 1 in 323 s (PINNED) and ends `25/26 arms green`. The failing arm is `--audit-fixture is green on
 the served pin, h and R not below the conf's record`, which owes exit 0 and read 1 on this line:
 
 ```text
@@ -56,7 +56,7 @@ check-recall: AUDIT RED -- question 22 declares hits=False and measures True in 
 
 The arm runs `check-recall.py --audit-fixture` over the real conf and the real corpus
 (`tools/memory-recall/test_recall_floor.py@df3b7893383e:499`). That command was run directly on
-2026-12-03 at `07aebd964`. It takes 81 s, exits 1, and prints the same line and no other finding.
+2026-12-03 at `07aebd964`. It takes 81 s (PINNED), exits 1, and prints the same line and no other finding.
 Its table reads `slice naive_terms: h=10 R=12` and `derivation: h=22 R=24`. PINNED, measured
 2026-12-03 on node `a`.
 
@@ -134,7 +134,7 @@ is a row of this build's owner-decision record, with the table above as its evid
   prints no line opening `check-recall: AUDIT RED`, and prints `slice naive_terms: h=10 R=12`.
   Red when: any question's declared `hits` value differs from the measured one, the base reading of
   question 22.
-  - `cost:` about 80 s; the command extracts and ranks over the tracked corpus.
+  - `cost:` about 80 s (PINNED); the command extracts and ranks over the tracked corpus.
   - `fixture:` the corpus is this tree's tracked memory files at the fix commit, the specs this
     build adds among them. A hit that moves again between the spec and the fix is a new reading and
     goes back to the main loop.
@@ -148,7 +148,7 @@ is a row of this build's owner-decision record, with the table above as its evid
   green`, where the uncapped run at `8b0f2bda6` read `25/26 arms green`.
   Red when: any arm line opens `FAIL`.
   - `permission:` the main loop runs the leg; a role agent runs no suite.
-  - `cost:` over 300 s. The run that reads the summary line may have to be the leg's argv with no
+  - `cost:` over 300 s (PINNED). The run that reads the summary line may have to be the leg's argv with no
     ceiling, as the measurement of 2026-12-03 was.
   - `fixture:` under its ceiling the leg can read `timeout` with every arm green, so this criterion
     reads the summary line and not the driver's status.
