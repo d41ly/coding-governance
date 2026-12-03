@@ -46303,6 +46303,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "seed_skeleton_links",
+      "kind": "function",
+      "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
       "id": "seed_source",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"

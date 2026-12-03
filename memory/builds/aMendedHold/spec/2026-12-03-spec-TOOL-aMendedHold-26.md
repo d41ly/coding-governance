@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-26 — the skeleton arm plants a junction where the node cannot make a symlink, so its outside-target check runs
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 25
+**Status:** CLOSED · rev-2 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 25
 
 <!-- gen:spec-records -->
 
@@ -133,6 +133,17 @@ No help page moves. `help/` names no arm of this suite.
 ### Files touched (estimate)
 
 - `tools/branch-reconcile/selftest.py`
+- `memory/map/generated/symbols.json` — generated. The new module-level function changes the symbol
+  inventory, and the pre-commit hook's freshness check refuses a stale one. The pass runs the
+  codebase-map regen below after the edit and stages what it re-renders. Of the four files under
+  `memory/map/generated/`, this is the only one that names the suite today; should the regen move
+  another of them, the pass stages that one too.
+- `memory/builds/aMendedHold/README.md` — generated. The hook re-renders this unit's roster row
+  from the status header, as each sibling pass commit carries.
+
+```
+python tools/codebase-map/gen_map.py --write
+```
 
 ## 5. Acceptance criteria
 
@@ -154,12 +165,15 @@ No help page moves. `help/` names no arm of this suite.
 
 ## 6. Gates
 
-The main loop observes the leg below alone at the close, by its argv in `tools/gate-legs.json` with
+The main loop observes the first leg below alone at the close, by its argv in `tools/gate-legs.json` with
 `{prefix}` as `tools`. It owes exit 1 at the base and exit 0 at the fix commit, with 96 assertions
 against 95. Both readings land under `build/`. The unit adds and moves no arm: the check that was
 skipped is the arm, and the floor is red at the base.
 
-`branch-reconcile selftest`
+`branch-reconcile selftest` · `recall floor` · `recall floor arms`
+
+The two recall legs are named because the generated files of section 4 sit under their guards. They
+owe nothing red at the base, and the unit changes nothing they grade.
 
 ## 7. Open questions
 
@@ -168,6 +182,11 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-03 · initial draft.
+- rev-2 · 2026-12-03 · §4 · Files touched gains the generated symbol inventory, the codebase-map
+  regen the pass runs, and the build README. Cause: the builder's divergence, recorded in
+  2026-12-03-prompt-TOOL-aMendedHold-26-revision-1: the pre-commit hook refused the commit on a
+  stale `symbols.json`. §6 · the leg line gains the two recall legs whose guards those generated
+  paths trip. No scope item, criterion or design choice moved.
 
 ## 9. Reuse audit
 
