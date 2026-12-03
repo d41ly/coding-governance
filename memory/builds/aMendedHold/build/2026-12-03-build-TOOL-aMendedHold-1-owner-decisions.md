@@ -61,9 +61,11 @@ commit that makes a leg check less. The report is
   and the leg's guard names no memory-tree path.
 - M2, open: TOOL-aMendedHold-19's no-policy-kit branch of `product_tests.py` has no arm that can
   fail on the value it returns.
-- M3, open: the fix table witnesses the not-fewer-assertions rule by log line count, which cannot
-  show it for thirteen of the green legs. The pass counts were compared by hand from the logs on
-  2026-12-03 and none fell, but no file under `build/` holds them.
+- M3, fixed: the fix table now carries `base_count` and `fix_count`, each suite's own printed
+  figure, read from the kept logs. No count falls. Two legs print no count at either end,
+  `record-kinds` and `python resolver`, and two print none at the base, the canary and the merge
+  replay. Two base readings hold no summary: `loop item kind` timed out and `loop guard fixtures`
+  died first. `run-gates run-log line` at `60d95ec98` was not read, as the owner chose.
 - L1, fixed with this record: the fix table's `process-monitor census selftest` row read a ceiling
   of 300 where the manifest holds 180.
 
