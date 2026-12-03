@@ -1,6 +1,6 @@
 # TOOL-dPardonedBriefs-1 — the two historic brief-recorded violations, each waived through its own widen record
 
-**Status:** CLOSED · rev-1 · 2026-12-03 · node d · Tier-1 · base 222b73299 · streams tooling · records-only · order 1 · closes TOOL-dTrackedAtlas-23
+**Status:** CLOSED · rev-2 · 2026-12-03 · node d · Tier-1 · base 222b73299 · streams tooling · records-only · order 1 · closes TOOL-dTrackedAtlas-23
 
 <!-- gen:spec-records -->
 
@@ -51,10 +51,10 @@ in whole-history mode and remote CI's next run at a new tip does too.
 
 ### The two population members
 
-| Member | Build commit | What its build's RUN.md holds | Verdict |
+| Build commit | Member | What its build's RUN.md holds | Verdict |
 |---|---|---|---|
-| `TOOL-aTetheredBrood-46` | `220cf5f4e` | a `rescope` row adding it and two `dispatch` rows, no `brief` row | waive |
-| `TOOL-dBoundRoles-110` | `de01abb34` | no row naming the unit | waive |
+| `220cf5f4e` | `TOOL-aTetheredBrood-46` | a `rescope` row adding it and two `dispatch` rows, no `brief` row | waive |
+| `de01abb34` | `TOOL-dBoundRoles-110` | no row naming the unit | waive |
 
 Both specs read `CLOSED` at the base, both build commits are ancestors of `222b73299`, and the
 registry at the base holds no row for either. Each was read at the worktree, not by a run of the leg.
@@ -140,6 +140,8 @@ none
 - rev-1 · 2026-12-03 · initial draft from brief `2026-12-03-prompt-TOOL-dPardonedBriefs-1-brief`,
   item 1. Grounded at `222b73299`. AC1 adds the WHOLE-mode observation the brief's acceptance
   needs, because RANGE mode does not judge either row.
+- rev-2 · 2026-12-03 · §4: the member table's first two columns swapped, so no row leads with a
+  foreign unit id that hygiene check 13 reads as this build's claim on it; owner: "Re-word the tables".
 
 ## 9. Reuse audit
 

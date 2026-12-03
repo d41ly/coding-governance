@@ -36,7 +36,7 @@ ids TOOL-dPardonedBriefs-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dPardonedBriefs-1 — the two historic brief-recorded violations, each waived through its own widen record](spec/2026-12-03-spec-TOOL-dPardonedBriefs-1.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-03 |
+| [TOOL-dPardonedBriefs-1 — the two historic brief-recorded violations, each waived through its own widen record](spec/2026-12-03-spec-TOOL-dPardonedBriefs-1.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-03 |
 <!-- /gen:build-units -->
 
 Records: 9 bound to this build, across 3 record folder(s).

@@ -246,10 +246,10 @@ in whole-history mode and remote CI's next run at a new tip does too.
 
 ### The two population members
 
-| Member | Build commit | What its build's RUN.md holds | Verdict |
+| Build commit | Member | What its build's RUN.md holds | Verdict |
 |---|---|---|---|
-| `TOOL-aTetheredBrood-46` | `220cf5f4e` | a `rescope` row adding it and two `dispatch` rows, no `brief` row | waive |
-| `TOOL-dBoundRoles-110` | `de01abb34` | no row naming the unit | waive |
+| `220cf5f4e` | `TOOL-aTetheredBrood-46` | a `rescope` row adding it and two `dispatch` rows, no `brief` row | waive |
+| `de01abb34` | `TOOL-dBoundRoles-110` | no row naming the unit | waive |
 
 Both specs read `CLOSED` at the base, both build commits are ancestors of `222b73299`, and the
 registry at the base holds no row for either. Each was read at the worktree, not by a run of the leg.
