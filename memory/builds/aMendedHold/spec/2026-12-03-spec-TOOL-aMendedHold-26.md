@@ -10,6 +10,7 @@
 | [2026-12-03-prompt-TOOL-aMendedHold-26-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-aMendedHold-26-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-aMendedHold-26-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-aMendedHold-26-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-aMendedHold-26-revision-1.md](../prompts/2026-12-03-prompt-TOOL-aMendedHold-26-revision-1.md) | research | — |
+| [2026-12-03-review-TOOL-aMendedHold-1-diff-review-round1.md](../reviews/2026-12-03-review-TOOL-aMendedHold-1-diff-review-round1.md) | diff-review | TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30 |
 
 <!-- /gen:spec-records -->
 

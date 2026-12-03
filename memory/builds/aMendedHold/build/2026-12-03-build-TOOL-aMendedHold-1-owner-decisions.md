@@ -48,6 +48,23 @@ went to the starting session on 2026-12-03 and had no answer when this record wa
   23375 under `warn`. The leg `charter size` grades that. No charter change was in scope.
 - `leak-rows.js` keeps a coproc step the shared scanner now also performs for the bare word.
 
+## The closing review's findings
+
+The diff review of 41554698f..19e628e3e ran at light intensity, so its security and intent lenses
+did not run. It confirmed five findings as four items, none a blocker or high, and none showing a
+commit that makes a leg check less. The report is
+`memory/builds/aMendedHold/reviews/2026-12-03-review-TOOL-aMendedHold-1-diff-review-round1.md`.
+
+- M1, open: TOOL-aMendedHold-28's `seed_slug_grammar` hand-names four files of the memory-tree kit,
+  and the leg's guard names no memory-tree path.
+- M2, open: TOOL-aMendedHold-19's no-policy-kit branch of `product_tests.py` has no arm that can
+  fail on the value it returns.
+- M3, open: the fix table witnesses the not-fewer-assertions rule by log line count, which cannot
+  show it for thirteen of the green legs. The pass counts were compared by hand from the logs on
+  2026-12-03 and none fell, but no file under `build/` holds them.
+- L1, fixed with this record: the fix table's `process-monitor census selftest` row read a ceiling
+  of 300 where the manifest holds 180.
+
 ## Not verified
 
 - No full bar ran. No leg was run beside another; every reading is the leg alone.
