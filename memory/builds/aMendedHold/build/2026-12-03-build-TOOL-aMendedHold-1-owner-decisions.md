@@ -57,10 +57,13 @@ did not run. It confirmed five findings as four items, none a blocker or high, a
 commit that makes a leg check less. The report is
 `memory/builds/aMendedHold/reviews/2026-12-03-review-TOOL-aMendedHold-1-diff-review-round1.md`.
 
-- M1, open: TOOL-aMendedHold-28's `seed_slug_grammar` hand-names four files of the memory-tree kit,
-  and the leg's guard names no memory-tree path.
-- M2, open: TOOL-aMendedHold-19's no-policy-kit branch of `product_tests.py` has no arm that can
-  fail on the value it returns.
+- M1, fixed by TOOL-aMendedHold-31 at `7706ccc2f`: `seed_slug_grammar` copies every python file
+  of the memory-tree kit, and the leg's guard names that kit. Its suite, `unattended-build
+  self-test`, is slow and was not read: the session holds no `slow suites:` opt-in.
+- M2, fixed by TOOL-aMendedHold-32 at `9629401e9`: the product-test fixture gained three cases
+  that run the checker with no policy kit and read its line and refusals as literals.
+  The fixture reads 12 of 12 cases at `5f6c30fcb`, where the inline fix moved its planted
+  paths off the spellings `install-prefix (shipped surface)` read red.
 - M3, fixed: the fix table now carries `base_count` and `fix_count`, each suite's own printed
   figure, read from the kept logs. No count falls. Two legs print no count at either end,
   `record-kinds` and `python resolver`, and two print none at the base, the canary and the merge
