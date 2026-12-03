@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-28 — the build harness suite's layouts carry the slug grammar their render asks for, and its schema arm counts four pins
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 27
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 27
 
 <!-- gen:spec-records -->
 

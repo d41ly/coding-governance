@@ -46308,6 +46308,11 @@
       "file": "tools/branch-reconcile/selftest.py"
     },
     {
+      "id": "seed_slug_grammar",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "seed_source",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
