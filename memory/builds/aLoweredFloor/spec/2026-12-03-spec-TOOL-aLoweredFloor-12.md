@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-03-build-TOOL-aLoweredFloor-12-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-1-acceptance-ledger.md) | journal | — |
+| [2026-12-03-build-TOOL-aLoweredFloor-12-red-fix-6.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-red-fix-6.md) | red-fix | — |
 | [2026-12-03-prompt-TOOL-aLoweredFloor-12-brief.md](../prompts/2026-12-03-prompt-TOOL-aLoweredFloor-12-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
