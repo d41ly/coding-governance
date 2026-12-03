@@ -122,7 +122,7 @@ ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold
 | [TOOL-aMendedHold-24 — the run-log suite's exit table names the two exits the opt-in cut added below the trap](spec/2026-12-03-spec-TOOL-aMendedHold-24.md) | 23 | 1 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-25 — four inline blocks are byte-identical to their canonicals again, each drift closed in the direction its history gives](spec/2026-12-03-spec-TOOL-aMendedHold-25.md) | 24 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-26 — the skeleton arm plants a junction where the node cannot make a symlink, so its outside-target check runs](spec/2026-12-03-spec-TOOL-aMendedHold-26.md) | 25 | 1 | CLOSED | rev-2 | 2026-12-03 |
-| [TOOL-aMendedHold-27 — the leak table holds the one spelling only the leak rows' coproc step answers](spec/2026-12-03-spec-TOOL-aMendedHold-27.md) | 26 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-27 — the leak table holds the one spelling only the leak rows' coproc step answers](spec/2026-12-03-spec-TOOL-aMendedHold-27.md) | 26 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-28 — the build harness suite's layouts carry the slug grammar their render asks for, and its schema arm counts four pins](spec/2026-12-03-spec-TOOL-aMendedHold-28.md) | 27 | 1 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-29 — the merge replay's line-half sabotage stub takes the arguments the driver's census is called with](spec/2026-12-03-spec-TOOL-aMendedHold-29.md) | 28 | 1 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-30 — the orient fixture names its build by a slug the slug grammar admits](spec/2026-12-03-spec-TOOL-aMendedHold-30.md) | 29 | 1 | SPECCED | rev-1 | 2026-12-03 |

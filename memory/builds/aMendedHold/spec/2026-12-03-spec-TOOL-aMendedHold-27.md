@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-27 — the leak table holds the one spelling only the leak rows' coproc step answers
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 26
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 26
 
 <!-- gen:spec-records -->
 
