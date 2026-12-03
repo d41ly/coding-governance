@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-23 — the wrong-shell refusal is the pre-push hook's first act, and the exit table holds the two exits it lacked
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 22
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 22
 
 <!-- gen:spec-records -->
 
