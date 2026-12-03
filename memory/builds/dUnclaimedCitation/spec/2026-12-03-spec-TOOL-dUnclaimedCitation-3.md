@@ -1,11 +1,12 @@
 # TOOL-dUnclaimedCitation-3 — a corpus-ids arm reaches the `CLAIMS_KINDS` name test, and the class is recorded as the gotcha `filter-term-no-fixture-reaches`
 
-**Status:** INPROGRESS · rev-1 · 2026-12-04 · node d · Tier-2 · base 3cacadbf · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-04 · node d · Tier-2 · base 3cacadbf · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-03-build-TOOL-dUnclaimedCitation-3-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-dUnclaimedCitation-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-3-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-3-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-3-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-3-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-3-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-3-brief.md) | research | — |

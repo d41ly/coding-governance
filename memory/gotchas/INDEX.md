@@ -75,6 +75,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [failed-stage-reads-as-nothing-staged](failed-stage-reads-as-nothing-staged.md) | class | 4 |  | a stager that never reads the exit status of its `git add` reads a stage that failed as a stage that held nothing new, so its caller skips the commit or the fold without a word and goes on to push |
 | [fallback-drain-strands-its-witnesses](fallback-drain-strands-its-witnesses.md) | class | 1 |  | a fallback stands in until a mechanism lands and is drained when it does, but the drain is global while the mechanism exists only on some adapters, and the witnesses written under the fallback stop being read |
 | [fallback-fabricates-the-passing-value](fallback-fabricates-the-passing-value.md) | class | 1 |  | a degraded-mode substitute spelled with the value some assertion reads as clean turns a broken subject into a silent green |
+| [filter-term-no-fixture-reaches](filter-term-no-fixture-reaches.md) | class | 1 |  | a selector term added to a row filter has no arm feeding the filter a row that the term alone excludes, so the term can be dropped with every arm green |
 | [fixed-base-assumes-one-commit-per-pass](fixed-base-assumes-one-commit-per-pass.md) | class | 3 |  | a diff scope spelled as a relative rev is right only while every pass makes exactly one commit, and nothing enforces that, so a two-commit pass is graded on its last commit alone |
 | [fixed-sleep-does-not-place-a-signal](fixed-sleep-does-not-place-a-signal.md) | class | 3 |  | a test that sleeps a fixed time and then signals assumes the child it means to interrupt is already running; under load the signal lands before that child exists or after it ended |
 | [fixture-inherits-ambient-machine-state](fixture-inherits-ambient-machine-state.md) | class | 16 |  | a hermetic-looking fixture silently reads machine-global config, so it passes everywhere it was written and fails where it was not |
@@ -204,6 +205,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-188 record(s): 185 class, 0 note, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+189 record(s): 186 class, 0 note, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

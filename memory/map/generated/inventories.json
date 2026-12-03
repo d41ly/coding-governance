@@ -376,6 +376,7 @@
       "failed-stage-reads-as-nothing-staged.md",
       "fallback-drain-strands-its-witnesses.md",
       "fallback-fabricates-the-passing-value.md",
+      "filter-term-no-fixture-reaches.md",
       "fixed-base-assumes-one-commit-per-pass.md",
       "fixed-sleep-does-not-place-a-signal.md",
       "fixture-inherits-ambient-machine-state.md",

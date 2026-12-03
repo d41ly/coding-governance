@@ -1525,6 +1525,27 @@ def cmd_selftest() -> int:
             read_cite_found)
         arm("...and says so once", "1 · corpus_ids: check 13 reads every anchor", read_cite_notes)
 
+        # ---- TOOL-dUnclaimedCitation-3: one row carrying `claims = "own-slug"` over the spec home, named `spec` and then
+        # ---- `log`. Only the CLAIMS_KINDS name test in `read_own_slug_homes` keeps the `spec` row's foreign-slug anchor
+        # ---- a claim; the `log` half is the control, so a registry never read cannot pass.
+        tS = os.path.join(base, "cite-spec"); os.makedirs(tS)
+        spec_row = '[[record-kind]]\nname = "{n}"\nhome = "memory/builds/*/spec/*.md"\nclaims = "own-slug"\n'
+        cS = _scratch(tS, extra={
+            reg_rel: spec_row.format(n="spec"),
+            "memory/builds/tTwo/README.md": readme_u.format(s="tTwo"),
+            "memory/builds/tTwo/spec/2026-08-02-spec-tTwo-1.md": "# ARCH-tOne-1 — the same id\n\nbody\n",
+        })
+
+        def read_row_collisions():   # the registry is read from disk, so no re-commit is needed
+            said = []
+            for n in ("spec", "log"):
+                _w(tS, reg_rel, spec_row.format(n=n))
+                hit = "ARCH-tOne-1 is claimed by 2 build folders" in "\n".join(checks(walk(tS, cS)))
+                said.append(f"{n} row {'PRESENT' if hit else 'ABSENT'}")
+            return " · ".join(said)
+        arm("check 13: claims on a row outside CLAIMS_KINDS gives no own-slug home, so a foreign-slug spec anchor still collides",
+            "spec row PRESENT · log row ABSENT", read_row_collisions)
+
         # ---- TOOL-dUnclaimedCitation-2 S3, the `--offenders` arm: `--check` over an unreadable registry and an
         # ---- unarmed ask cutoff prints both walk notes, and the engine's own `add_offender_keys 13-16` over that
         # ---- output keys neither. The collision is the one key, so a filter that keyed nothing cannot pass.
