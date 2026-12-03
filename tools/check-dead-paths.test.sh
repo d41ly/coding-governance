@@ -132,11 +132,10 @@ mkrepo() {
   ( cd "$d" && git init -q && git config core.autocrlf false \
       && git config user.email t@t && git config user.name t ) || return 1
   cp "$GATE_SRC" "$d/${PFX}check-dead-paths.sh"
-  # The gate reads its waivers through gov's ledger factory (TOOL-dWitnessedBar-16), so the factory and
-  # the three modules it imports travel beside it, as they sit in gov's lib dir; the launcher is inline.
+  # The gate reads its waivers through gov's ledger factory (TOOL-dWitnessedBar-16), so the fixture
+  # carries the python modules of gov's lib dir as the gate finds them there; the launcher is inline.
   mkdir -p "$d/${PFX}lib"
-  cp "$LIB_SRC/legacy_ledger.py" "$LIB_SRC/coverage_join.py" \
-    "$LIB_SRC/compare_base.py" "$LIB_SRC/resolve_kit_dir.py" "$d/${PFX}lib/"
+  cp "$LIB_SRC"/*.py "$d/${PFX}lib/"
   printf 'placeholder catalogue\n' > "$d/parallel-coding-governance.domain-rules.md"
   printf 'the old product template\n' > "$d/parallel-coding-governance.template.md"
   printf 'an old backlog\n' > "$d/memory/BACKLOG.md"

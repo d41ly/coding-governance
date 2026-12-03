@@ -1184,6 +1184,11 @@ kind = "record-kind.probe"
 version = 1
 fields = "fb9eb079"
 
+[[record-version]]
+kind = "record-kind.flake"
+version = 1
+fields = "414adfe6"
+
 # The probe program's trigger causes (TOOL-dPlacedRequest-7 S3, I17): a point the policy key probe.points
 # names, the owner, an owner's observation at placement, a role's raised probe, and a patch build's red-first
 # reproduction.

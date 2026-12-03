@@ -107,7 +107,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 # 220 + 217 -> 226, TOOL-aSparedSpawn-34, the merge of local main: base 211, plus 9 and 6.
 # 226 -> 230, TOOL-dRedressedBar-26: TWO's four new checks, one over a planted staging name of each
 # spelling and three for its second pass on the helper's mktemp branch.
-FLOOR_ASSERTIONS=230
+# 230 -> 234, TOOL-aMendedHold-24: AC2's opt-in bar, four checks.
+FLOOR_ASSERTIONS=234
 # Where the scratch clone installs the runner: a FIXTURE-INTERNAL path, bound once, never gov's prefix.
 KR=kit/run-gates
 n=0; st=0
@@ -643,6 +644,18 @@ check_ac2_honest() {
   check "AC2 unwritten-verdict line reads NONE, since no verdict file exists" "$(read_field "$l" verdict)" NONE
   check "AC2 unwritten-verdict rc" "$(read_field "$l" rc)" 2
   [ "$l" = "$((l0 + 1))" ] && [ "$RC" = 2 ] && [ "$(read_field "$l" verdict)" = NONE ] && add_arm_seen "AC2 refused-verdict"
+  # THE OPT-IN CUT, TOOL-aMendedHold-24: a leg that exits 77, the grant block's status, is a skip that
+  # turns an otherwise green bar into REFUSED with exit 77, and the trap still owes its line.
+  printf '#!/usr/bin/env bash\nexit 77\n' > "$hv/optin.sh"
+  write_legs ac2-optin "[{\"name\": \"optin\", \"argv\": [\"bash\", \"$hv/optin.sh\"]}]"
+  l0=$(measure_lines)
+  run_bar GATE_LEGS="$WORK/ac2-optin.json"
+  l=$(measure_lines)
+  check "AC2 a bar the opt-in cut exits 77" "$RC" 77
+  check "AC2 optin bar, one line" "$l" "$((l0 + 1))"
+  check "AC2 optin verdict" "$(read_field "$l" verdict)" REFUSED
+  check "AC2 optin rc" "$(read_field "$l" rc)" 77
+  [ "$l" = "$((l0 + 1))" ] && [ "$RC" = 77 ] && [ "$(read_field "$l" verdict)" = REFUSED ] && add_arm_seen "AC2 optin"
   check_journal AC2-honest
 }
 
@@ -1111,9 +1124,11 @@ cd "$dir" || exit 97	1	exempt: run_leg_at's ( … ) subshell, from TOOL-dDerived
 git version 2>/dev/null || exit 1	1	exempt: the reuse digest's $( … ) substitution, from TOOL-aSparedSpawn-1 and TOOL-aSparedSpawn-33, which runs no trap of the runner's
 { mapfile -t evl < "$REUSE_ASK_DIGEST_ENV"; } 2>/dev/null || exit 1	1	exempt: the reuse digest's $( … ) substitution, from TOOL-aSparedSpawn-1 and TOOL-aSparedSpawn-33, which runs no trap of the runner's
 [ -n "$vp" ] || exit 1	1	exempt: the reuse digest's $( … ) substitution, from TOOL-aSparedSpawn-1 and TOOL-aSparedSpawn-33, which runs no trap of the runner's
+exit 77	1	exempt: check_suite_grant's refusal, called only in the hold pass's ( … ) subshell, from TOOL-aWarnedSuite-2, which runs no trap of the runner's
 exit 1	2	AC2 wall|AC1 red
 exit 2	1	AC2 refused
 echo "gates GREEN — $ran/$ran legs passed$skipnote"; exit 0	1	AC2 green
+echo "gates REFUSED — $ran/$ran legs passed$skipnote"; exit 77	1	AC2 optin
 echo "gates TREE MOVED — the tree changed while the bar ran, so no verdict describes it"; exit 3	1	AC2 moved
 echo "$HOST_LINE"; exit 4	1	AC2 host
 echo "gates REFUSED — no leg line was reported, so this run has no verdict to give"; exit 2	1	AC2 refused-empty

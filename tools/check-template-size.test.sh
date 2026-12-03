@@ -270,7 +270,7 @@ expect_out "A2p a pinned subject refuses under warn, naming budgets.pinned" \
 
 # --- A25 · the rendered charter's cap is held inside CODEX_MAX, under warn too (PLAY-dOrderedCharter-6) --
 # A scratch repository holding the gate's copy, the policy kit's copy, the file the census row
-# `codex-instructions` homes CODEX_MAX in, this repository's charter, a limits file with no AGENTS.md row
+# `codex-instructions` homes CODEX_MAX in, a 100-byte charter of its own, a limits file with no AGENTS.md row
 # and a committed policy file setting the cap. The gate is the scratch copy, run by its own path, so the
 # limit is the scratch policy kit's answer; at 40960 it refuses naming CODEX_MAX, at 20480 it passes.
 S2="$TMP/charter-cap"; _pk=${PFX}policy   # the policy kit's home, joined through this one variable
@@ -280,7 +280,7 @@ build_cap_repo() {
   rm -rf "$S2"
   mkdir -p "$S2/$_pk" "$S2/${_hp%/*}" "$S2/.governance" || exit 2
   cp -R "$_pk/." "$S2/$_pk/" && tr -d '\r' < "$GATE" > "$S2/$GATE" && cp "$_hp" "$S2/$_hp" \
-    && tr -d '\r' < AGENTS.md > "$S2/AGENTS.md" || { printf 'harness FAILED — could not copy the charter-cap repository\n'; exit 2; }
+    && mkfile 100 "$S2/AGENTS.md" || { printf 'harness FAILED — could not copy the charter-cap repository\n'; exit 2; }
   printf '# no AGENTS.md row\n' > "$S2/${PFX}template-size-limits.txt"
   printf '[budgets]\nenforce = "%s"\n"AGENTS.md" = %s\n' "${2:-warn}" "$1" > "$S2/.governance/policy.toml"
   git -C "$S2" init -q && git -C "$S2" symbolic-ref HEAD refs/heads/main \
@@ -294,7 +294,7 @@ expect_out "A25 a charter cap of 40960 under warn refuses naming CODEX_MAX" \
 expect_out "A25r ...and its refusal carries check 8 branch 1's remedy sentence whole" \
   "). Lower the cap to CODEX_MAX or under; a harness reading less than the charter drops its tail." 1 run_cap_gate
 build_cap_repo 20480
-expect_out "A25b a charter cap of 20480 passes, the charter measured within it" "/ 20480 bytes" 0 run_cap_gate
+expect_out "A25b a charter cap of 20480 passes, the charter measured within it" "100 / 20480 bytes" 0 run_cap_gate
 # TOOL-aClearedLedger-13: an `enforce` value the policy reader refuses. It refuses the whole policy
 # file and answers the handed-in default, which is above CODEX_MAX, so check 8 is reached with a
 # refusal to print: the clause names the reader's refusal and no longer the handed-in default.

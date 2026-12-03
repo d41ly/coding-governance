@@ -1705,7 +1705,7 @@ def cmd_selftest() -> int:
         # HOME-GRADED (TOOL-dHomeGraded-1 S3): a sidecar naming a decision this log lacks reds, and the
         # same sidecar claimed by a receipt engine row at gov's bytes cites gov's log and is green.
         gfam = fam.replace("TOOL-tBudget-1", "TOOL-tBudget-9")
-        for hn, homed in (("b12", False), ("b13", True)):
+        for hn, homed in (("bh-control", False), ("bh-homed", True)):
             th, ch = build_budget_tree(hn, f"{BG}:3:2026-10-12:TOOL-tBudget-1", families=gfam)
             if homed:
                 oid = run("git", "hash-object", BF, cwd=th).strip()

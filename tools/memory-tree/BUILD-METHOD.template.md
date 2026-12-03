@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.188 -->
+<!-- gov:kit memory-tree@2.189 -->
 [{{MEMORY_ROOT}}/guides/BUILD-METHOD.md · Level 3 · Read whole before a build of more than one pass; yields to levels 0 to 2]
 # The build method — how a multi-pass build runs
 

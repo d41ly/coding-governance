@@ -9603,6 +9603,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "check_policy_kit",
+      "kind": "function",
+      "file": "tools/run-gates/product_tests.py"
+    },
+    {
       "id": "check_pool_tops",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -42463,6 +42468,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "run_no_kit_cases",
+      "kind": "function",
+      "file": "tools/run-gates/product_tests.py"
+    },
+    {
       "id": "run_node",
       "kind": "function",
       "file": "tools/workflows/check_by_design_parity.py"
@@ -46298,6 +46308,16 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "seed_skeleton_links",
+      "kind": "function",
+      "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
+      "id": "seed_slug_grammar",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "seed_source",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
@@ -48046,6 +48066,11 @@
       "id": "test_local_grammar_matches_the_extractor",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_long_script",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
     },
     {
       "id": "test_lookup_row_carries_sources",

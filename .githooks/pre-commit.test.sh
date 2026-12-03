@@ -286,7 +286,7 @@ case "$out" in *"COMMIT RC=0"*|*"grading the memory hygiene leg again"*) r=1 ;; 
 ck "AC6 a declined render is followed by no second grading, and the commit is refused" "$r" 0
 
 # ---- the derived legs, TOOL-dWitnessedBar-10 AC1/AC2/AC3 ------------------------------------------
-# This repository's runner and precommit.py, copied to a root install, read a fixture manifest: leg A
+# This repository's runner and its kit's python files, copied to a root install, read a fixture manifest: leg A
 # guarded on a/, whose precommit argv exits as `.a-rc` says, and leg B with no precommit. A staged a/
 # path runs A and commits; A failing refuses the commit naming it, and restored the same staged change
 # commits; an unrelated staged path prints A not tripped and runs neither; no runner is an announced
@@ -294,12 +294,17 @@ ck "AC6 a declined render is followed by no second grading, and the commit is re
 rg_kit=run-gates  # the runner's kit directory and file stem, named once
 rg_src=$(cd "$repo_src" && git ls-files -- "*$rg_kit/$rg_kit.sh" | head -n 1)
 [ -n "$rg_src" ] || { echo "FAIL no tracked run-gates.sh in $repo_src — the derived arms cannot run"; exit 2; }
+# Every tracked python file directly in the runner's kit directory, as a root install carries them: the
+# commit-time list program imports its siblings at load, and the index names them so this line need not.
+rg_py=$(cd "$repo_src" && git ls-files -- ":(glob)${rg_src%/*}/*.py")
+case "$rg_py" in *"/precommit.py"*) ;; *) echo "FAIL no tracked precommit.py beside $rg_src in $repo_src — the derived arms cannot run"; exit 2 ;; esac
 d="$tmp/derived"; rm -rf "$d"; mkdir -p "$d"
 cd "$d" || exit 2
 git init -q --template= -b main
 mkdir hk; cp "$HOOK" hk/pre-commit; chmod +x hk/pre-commit; git config core.hooksPath hk
 mkdir -p run-gates a b
-cp "$repo_src/$rg_src" "$repo_src/${rg_src%/*}/precommit.py" run-gates/
+# $rg_py is split on purpose: one tracked path per line, none of which holds a space or a glob character
+( cd "$repo_src" && cp "$rg_src" $rg_py "$d/run-gates/" ) || exit 2
 printf '%s\n' 'echo "A RAN"; exit "$(<.a-rc)"' > a.sh; echo 0 > .a-rc
 printf '%s\n' 'echo "B RAN"' > b.sh
 printf '%s\n' '[' '  {"name": "A", "argv": ["bash", "a.sh"], "guard": ["a/"], "precommit": ["bash", "a.sh"]},' \

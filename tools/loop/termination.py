@@ -582,7 +582,7 @@ def run_termination_plant(case):
                 gov = {"items": copy.deepcopy(items), "rows": list(data.get("transition", [])), "landed": {"dPlanted"}}
             elif case == "stale-build":
                 research = next(r for r in items if r.get("tag") == "item.plan.research")
-                research["routes"] = {"answered": "item.plan.place"}
+                research["routes"] = dict(research["routes"], answered="item.plan.place")
                 label = "tPlant@0123abcd"
             elif case.startswith("raise-") or case == "decline":
                 label = "tPlant@0123abcd"

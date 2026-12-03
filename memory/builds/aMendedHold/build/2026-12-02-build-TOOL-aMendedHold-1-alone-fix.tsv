@@ -1,0 +1,40 @@
+# **Serves:** research TOOL-aMendedHold-1
+# **Caused-by:** TOOL-aDietedBar-1
+# Each leg re-run alone at its unit's fix commit by the -alone.py beside this file; `lines` is the log's line count there against `base_lines` at 41554698f, the table -alone-base.tsv.
+# `lines` and `base_lines` are log line counts, which fall on a fix as failure lines go; `base_count` and `fix_count` are the suite's own printed figure, read from the kept logs on 2026-12-03 (closing review M3). `no count printed` marks a suite that prints none.
+# leg	status	exit	alone_s	ceiling_s	fix_commit	lines	base_lines	base_count	fix_count
+record-kinds	ok	0	29.8	122	ef8755459	164	164	no count printed	no count printed
+check-arms selftest	ok	0	34.3	300	af966b8c7	94	105	71 arm ok, then died on FileExistsError	75 arm ok
+loop splice check	ok	0	60.9	300	2f3e603b4	17	21	16 cases, 1 failed	16 cases, 0 failed
+branch-guard self-test	ok	0	44.7	300	4a0b13ac6	40	40	33 passed, 4 failed	37 passed, 0 failed
+process-monitor census selftest	ok	0	84.1	180	38cab1c0c	121	121	114 assertions, 1 failed	114 assertions, 0 failed
+tags bundle selftest	ok	0	107.1	300	78e4f7573	16	47	15 rows, 1 failed	15 rows
+loop guard fixtures	ok	0	298.8	300	662c771aa	53	0	23 PASS, then died on ValueError, no summary	52 cases, 0 failed
+loop item kind	ok	0	212.6	300	2f3e603b4	36	0	not read: timed out at the ceiling	35 cases, 0 failed
+instruction units selftest	ok	0	239	300	72f35c0c4	266	266	212 ok, 2 failed	214 ok, 0 failed
+# The rows below were read alone and serially at 0c3b882a8 on 2026-12-03, on a quiet node, by the same driver. A `fail` row is a leg whose unit closed its named cause and which stays red on a cause the owner-decision record beside this file lists. `timeout` is the driver killing the leg at its ceiling.
+tier2-review self-test	ok	0	9.5	1800	1406c3eda	652	651	642 passed, 8 failed	650 assertions, 0 failed
+line-length gate selftest	ok	0	13.6	930	e63d122a1	22	22	20 arms, 1 failed	20 arms
+codebase-map adopter e2e	ok	0	17.1	540	d78758541	14	34	10 arm ok, 2 failed	12 arm ok
+measure-legs selftest	fail	1	170.4	500	38b75f993	193	93	80 assertions	98 assertions
+review-join self-test	ok	0	21.9	300	ed4e99a6c	57	65	36 arm ok, 2 failed; rule 5 17	38 arm ok; rule 5 17
+run-gates adopter e2e	ok	0	48.0	460	052e3aec8	35	93	23 assertions	23 assertions
+dead-path carriers self-test	ok	0	38.7	2070	e32ec1e48	1	43	35 arms, 14 failed	35 assertions
+verdict-epoch self-test	ok	0	38.6	1130	e6d3e486f	35	53	31 arm ok, 3 failed	34 arm ok
+template size gate selftest	ok	0	55.2	710	3f5a034ef	46	49	43 arm ok, 1 failed	44 arm ok
+loop termination	fail	1	56.0	300	8ee0d2674	28	30	16 cases, 1 failed	16 cases, 0 failed
+pre-push run-log line	fail	1	58.9	600	f2df4a83d	13	20	263 assertions	263 assertions
+run-gates gov canary	ok	0	97.9	300	a3c078320	4	5	no count printed	81 assertions
+loop probe fixtures	ok	0	208.9	300	6e1998571	19	29	18 cases, 10 failed	18 cases, 0 failed
+branch-reconcile selftest	ok	0	147.5	600	48b7e0f2e	2	4	95 assertions	96 assertions
+scratch-guard self-test	fail	1	301.1	490	2a3bbcf87	949	948	945 ok, then died on sgg_rc	947 ok, then died on sgg_rc
+unattended-build self-test	fail	1	518.2	700	4a3f1e8da	1643	1645	1607 arms	1642 arms
+python resolver (behaviour + inline parity + idiom ban)	fail	1	194.4	350	b9f192a6e	38	42	no count printed	no count printed
+run-gates run-log line	fail	1	125.8	1200	unbuilt	6	6	233 assertions	233 assertions
+row-keyed merge driver replay	ok	0	219.5	2750	376becb32	1	2	no count printed	59 groups, 48 run cases
+runlog selftest	ok	0	287.6	720	0c3b882a8	1788	1788	1771 assertions, 16 failed	1771 assertions, 0 failed
+recall floor arms	timeout	124	300.0	300	007d0b2b8	0	0	25 of 26 arms	not read: killed at the ceiling
+# `recall floor arms` was killed at 300 s as the last of that serial run, then read twice more alone: 226 s by its bare argv and the row below by the driver, 26 of 26 arms both times, against 25 of 26 at the base.
+recall floor arms	ok	0	217.5	300	007d0b2b8	61	61	25 of 26 arms	26 of 26 arms
+# run-gates run-log line, after TOOL-aMendedHold-24 landed at 60d95ec98: the driver refused it with exit 77 on a lapsed slow-suite opt-in, and the owner chose to skip the reading. The row above is its reading before the unit.
+run-gates run-log line	refused	77	0.0	1200	60d95ec98	1	6	233 assertions	not read: refused, exit 77
