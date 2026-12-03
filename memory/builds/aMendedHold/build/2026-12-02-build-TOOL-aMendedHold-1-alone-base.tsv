@@ -48,3 +48,7 @@ scratch-guard self-test	fail	1	361.5	490	leg.gov.scratch-guard-self-test
 unattended-build self-test	fail	1	186.8	700	leg.gov.unattended-build-self-test
 row-keyed merge driver replay	fail	1	304.5	2750	leg.gov.row-keyed-merge-driver-replay
 runlog selftest	fail	1	491.6	720	leg.gov.runlog-selftest
+loop termination	fail	1	72.7	300	leg.gov.loop-termination
+run-gates gov canary	fail	1	127.1	300	leg.gov.run-gates-gov-canary
+loop probe fixtures	fail	1	156.5	300	leg.gov.loop-probe-fixtures
+recall floor arms	timeout	124	300.1	300	leg.gov.recall-floor-arms

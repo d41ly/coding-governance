@@ -1,7 +1,7 @@
 ---
 slug: aMendedHold
 opened: 2026-12-02
-ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
+ids: TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
 ---
 
 # aMendedHold — the held self-test legs that fail alone, repaired at their causes
@@ -59,6 +59,9 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 | 6 | `TOOL-aMendedHold-7` | 1 | `process-monitor census selftest`: a dead read's resume arm reads a different start count and message |
 | 7 | `TOOL-aMendedHold-8` | 1 | `tags bundle selftest`: the dangling-target plant dies on a `KeyError` in the edge resolver |
 | 8 | `TOOL-aMendedHold-9` | 1 | `instruction units selftest`: the fixture's copied handoff tool cannot load its slug pattern |
+| 9 | `TOOL-aMendedHold-10` | 1 | `run-gates gov canary`: the canary ends `FAIL (81 assertions)` after three map-claim lines that name portability legs |
+| 10 | `TOOL-aMendedHold-11` | 1 | `loop probe fixtures`: ten of eighteen cases fail, each refused with `names no probe record` |
+| 11 | `TOOL-aMendedHold-12` | 1 | `recall floor arms`: one arm of twenty-six fails, `--audit-fixture is green on the served pin`, in 323 s with no ceiling |
 | 12 | `TOOL-aMendedHold-13` | 1 | `loop guard fixtures`: a fixture build slug the slug grammar no longer mints |
 | 13 | `TOOL-aMendedHold-14` | 1 | `loop termination`: the `stale-build` plant is refused by the program check, a cause unit 5's spec found to be apart from its own |
 | 14 | `TOOL-aMendedHold-15` | 1 | `tier2-review self-test`: eight arms fail, the first refusing the fixture unit id `TOOL-xFix-1` at the spec-audit subject |
@@ -81,16 +84,15 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 Each mechanism names the leg and its first failing reading, not a diagnosis: the unit's spec states
 the cause and whether it sits in the product code or in the suite. Unit 1 is also the one ask this
 build's backlog files, so no unit carries the sequence 2. Units 15 to 30 are the sixteen legs that carry the slow-suite block, read alone on 2026-12-03 under the owner's
-typed `slow suites: all`. Three more, `run-gates gov canary`, `loop probe fixtures` and
-`recall floor arms`, were killed at their 300 s ceiling (DERIVED) twice while a sibling session's bar held
-the node, so they hold the sequences 10 to 12 and join once a run alone reads their assertions.
+typed `slow suites: all`. Units 10 to 12 were killed at their 300 s ceiling twice under a sibling session's bar and were read on 2026-12-03
+on a quiet node; `recall floor arms` was read with no ceiling, as a measurement.
 
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** SPECCED · 10 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18
-ids TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
+ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16
+ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |

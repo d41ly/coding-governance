@@ -369,3 +369,12 @@ Status `fail`, exit 1, 491.6 s, 1788 log lines.
   FAIL orient AC2 liveness: with nothing stored every row reads none, under one NOTE naming the key (got (set(), 0), wanted ({'none'}, 1))
   FAIL orient AC4: a standard-named file reads record-only: every row, no WARN, exit 0 (got (2, 0, 0, 0), wanted (0, 30, 1, 0))
 ```
+
+# Quiet-node readings, 2026-12-03 at 8b0f2bda6
+
+- `loop termination`: exit 1 in 72.7 s. The plant summary reads `selftest · PASS · 16 case(s) · 0 failed`, against `1 failed: stale-build` at the base; the exit is the line `gov · 5 finding(s)`.
+- `run-gates gov canary`: exit 1 in 127.1 s, last line `gov-canary: FAIL (81 assertions)`.
+- `loop probe fixtures`: exit 1 in 156.5 s, `probe: selftest · FAIL · 18 case(s) · 10 failed: pin run-judge run-refuted visual judge-claimed experiment verdict-cross design refusals record-malformed`.
+- `recall floor arms`: killed at 300.1 s with no output. Run by its argv with no ceiling, as a measurement, it exits 1 in 323 s with `25/26 arms green`; the failing arm is `--audit-fixture is green on the served pin, h and R not below the conf's record`.
+- `instruction units selftest`: killed at 300.1 s twice through the driver, once beside other work. Run by its argv with no ceiling it exits 0 in 239 s, 266 lines, `fixture · green · 0 expectation(s) failed`. The base run failed in 166.9 s.
+- `loop guard fixtures`: exit 0 in 298.8 s against a ceiling of 300 s.
