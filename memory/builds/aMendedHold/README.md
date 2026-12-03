@@ -90,7 +90,7 @@ on a quiet node; `recall floor arms` was read with no ceiling, as a measurement.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 10 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** SPECCED · 29 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16
 ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
 
@@ -107,15 +107,36 @@ ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold
 | [TOOL-aMendedHold-9 — the work-order plant installs the kits the roles kit requires and pins the handoff it prints today](spec/2026-12-02-spec-TOOL-aMendedHold-9.md) | 8 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-13 — the policy guard's merge plants name two side builds by slugs the slug grammar admits](spec/2026-12-02-spec-TOOL-aMendedHold-13.md) | 9 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-14 — the stale-build plant re-points one outcome of the research item and keeps the rest of its routes](spec/2026-12-02-spec-TOOL-aMendedHold-14.md) | 10 | 1 | CLOSED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-10 — the two gov portability legs name the feature whose dossier claims them](spec/2026-12-03-spec-TOOL-aMendedHold-10.md) | 11 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-11 — the probe tool reads a record's unit id through the id pattern's text](spec/2026-12-03-spec-TOOL-aMendedHold-11.md) | 12 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-12 — the recall fixture declares the naive hit its eleventh question measures](spec/2026-12-03-spec-TOOL-aMendedHold-12.md) | 13 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-15 — the opt-in arms' scratch render fills the slug class from the live harness](spec/2026-12-03-spec-TOOL-aMendedHold-15.md) | 14 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-16 — the dead-scanner arm's stub interpreter answers the resolver's probe as the resolver asks it today](spec/2026-12-03-spec-TOOL-aMendedHold-16.md) | 15 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-17 — the codebase-map adopter suite's fixture repo carries the memory-tree kit the map requires](spec/2026-12-03-spec-TOOL-aMendedHold-17.md) | 16 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-18 — the profiler hands a runner script to bash whole, in the environment, where the command line cut it](spec/2026-12-03-spec-TOOL-aMendedHold-18.md) | 17 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-19 — the product-test contract grades on the catalogue defaults where no policy kit sits beside the run-gates kit](spec/2026-12-03-spec-TOOL-aMendedHold-19.md) | 18 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-20 — the dead-path suite's fixture carries every python module of gov's lib dir, so the ledger factory imports](spec/2026-12-03-spec-TOOL-aMendedHold-20.md) | 19 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-21 — the verdict-epoch fixtures count and vouch for the import walk they lay beside every engine](spec/2026-12-03-spec-TOOL-aMendedHold-21.md) | 20 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-22 — the charter-cap fixture measures a charter of its own, not this repository's](spec/2026-12-03-spec-TOOL-aMendedHold-22.md) | 21 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-23 — the wrong-shell refusal is the pre-push hook's first act, and the exit table holds the two exits it lacked](spec/2026-12-03-spec-TOOL-aMendedHold-23.md) | 22 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-24 — the run-log suite's exit table names the two exits the opt-in cut added below the trap](spec/2026-12-03-spec-TOOL-aMendedHold-24.md) | 23 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-25 — four inline blocks are byte-identical to their canonicals again, each drift closed in the direction its history gives](spec/2026-12-03-spec-TOOL-aMendedHold-25.md) | 24 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-26 — the skeleton arm plants a junction where the node cannot make a symlink, so its outside-target check runs](spec/2026-12-03-spec-TOOL-aMendedHold-26.md) | 25 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-27 — the leak table holds the one spelling only the leak rows' coproc step answers](spec/2026-12-03-spec-TOOL-aMendedHold-27.md) | 26 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-28 — the build harness suite's layouts carry the slug grammar their render asks for, and its schema arm counts four pins](spec/2026-12-03-spec-TOOL-aMendedHold-28.md) | 27 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-29 — the merge replay's line-half sabotage stub takes the arguments the driver's census is called with](spec/2026-12-03-spec-TOOL-aMendedHold-29.md) | 28 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-30 — the orient fixture names its build by a slug the slug grammar admits](spec/2026-12-03-spec-TOOL-aMendedHold-30.md) | 29 | 1 | SPECCED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
 Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aMendedHold-1 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9.
+Ids no `spec-audit` record has ever named: TOOL-aMendedHold-1 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12
+TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29
+TOOL-aMendedHold-30.
 
-Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 29 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -132,6 +153,25 @@ Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carr
 | 8 | `TOOL-aMendedHold-9` | no |
 | 9 | `TOOL-aMendedHold-13` | no |
 | 10 | `TOOL-aMendedHold-14` | no |
+| 11 | `TOOL-aMendedHold-10` | no |
+| 12 | `TOOL-aMendedHold-11` | no |
+| 13 | `TOOL-aMendedHold-12` | no |
+| 14 | `TOOL-aMendedHold-15` | no |
+| 15 | `TOOL-aMendedHold-16` | no |
+| 16 | `TOOL-aMendedHold-17` | no |
+| 17 | `TOOL-aMendedHold-18` | no |
+| 18 | `TOOL-aMendedHold-19` | no |
+| 19 | `TOOL-aMendedHold-20` | no |
+| 20 | `TOOL-aMendedHold-21` | no |
+| 21 | `TOOL-aMendedHold-22` | no |
+| 22 | `TOOL-aMendedHold-23` | no |
+| 23 | `TOOL-aMendedHold-24` | no |
+| 24 | `TOOL-aMendedHold-25` | no |
+| 25 | `TOOL-aMendedHold-26` | no |
+| 26 | `TOOL-aMendedHold-27` | no |
+| 27 | `TOOL-aMendedHold-28` | no |
+| 28 | `TOOL-aMendedHold-29` | no |
+| 29 | `TOOL-aMendedHold-30` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
