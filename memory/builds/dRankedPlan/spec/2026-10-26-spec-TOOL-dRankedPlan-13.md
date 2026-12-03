@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-13 — the plan record's intent fields: affected systems derived from the `code` record and checked, open questions as fork tags
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0381@634c7b47 whole
 
@@ -12,7 +12,7 @@
 | [2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-a.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-14 TOOL-dRankedPlan-16 |
 | [2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-27-build-TOOL-dRankedPlan-13-deviation-131.md](../build/2026-10-27-build-TOOL-dRankedPlan-13-deviation-131.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-28-build-TOOL-dRankedPlan-13-deviation-132.md](../build/2026-10-28-build-TOOL-dRankedPlan-13-deviation-132.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-fix-brief.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
@@ -53,18 +53,30 @@ tag `fork.<build>.<name>` in a registered `fork` namespace, so Design's forks ca
   refuses an absolute path, a drive letter, a `..` segment or an empty entry, naming it, because these
   paths later select files for a role's code slot. Observed by AC8.
 - **S3** — `Affected systems`, derived: `derive_affected_systems(root, scope, tree)` reads the `code`
-  record's `code_file` rows for `tree` (TOOL-dTotalRecall-8 S7) and, per scope path, takes the `kit`
-  of every row at the path or under it; a path no row holds, a file the build will create, takes the
-  kit whose `tools/<kit>/` directory prefixes it among the kits the rows name. A row or path no kit
-  holds counts as the system `unkitted`. The value is the sorted set joined by `, `, or `none` for a
+  record's `code_file` rows for `tree` and, per scope path, takes the `kit` of every row at the path
+  or under it. As built the record lives in the playbook-render kit, and `code_file` is no stored
+  table and no CLI verb: the one reader is in process, `derive_code_record(root, tree).code_file`
+  (`tools/playbook/code_record.py#derive_code_record`), each row `(path, blob, lang, kit, test,
+  skipped)`. The memory-tree kit `requires` nothing, so `plan_fields.py` loads that module at call
+  time through the kit's inline `resolve_kit_dir`, as
+  `tools/memory-tree/record_find.py#load_tag_index` reaches the tag index, under the kit's
+  `playbook-render` `requires_if` row, whose `why` gains this read. A row's `kit` is
+  `tools/playbook/code_record.py#derive_kit`'s answer: the nearest directory above the path that
+  holds a tracked `kit.toml`, spelled as a repository-relative directory such as
+  `tools/memory-tree`, and `""` for none. That directory's name is not the kit's id, and it need
+  not sit under `tools/`. A path no row holds, a file the build will create, takes the nearest such
+  directory above it among the directories the rows name. A row whose `kit` is `""`, or a path no
+  kit directory holds, counts as the system `unkitted`; how every other system is spelled is §8 F8.
+  The value is the sorted set joined by `, `, or `none` for a
   `none` scope. `python tools/memory-tree/plan_fields.py derive <slug>` prints it for the planner to
   write. Observed by AC1.
 - **S4** — `Affected systems`, checked both ways: its `FIELD_CHECKS` entry re-derives S3 at HEAD's
   tree and refuses a typed value that differs, naming each `missing <system>` and `extra <system>`.
   Observed by AC2.
 - **S5** — The degraded floor. When `code_meta` marks the record `degraded` (TOOL-dTotalRecall-8 S9)
-  or no `code_record.py` resolves, S3 takes the tree's paths from `git ls-tree -r --name-only <tree>`
-  and applies the record's own kit rule, the nearest `tools/<kit>/` holding a `kit.toml` (its S6), and
+  or no playbook-render kit resolves at S3's call-time load, the cause `no kit resolves`, S3 takes
+  the tree's paths from `git ls-tree -r --name-only <tree>` and applies the record's own kit rule,
+  the nearest directory above the path holding a `kit.toml` (its S6), and
   prints `affected systems — degraded: <reason>, derived from the tree` before the value. Observed by
   AC3.
 - **S6** — `Open questions`: `none`, or entries joined by `; `, each `<fork tag>: <question>`, the
@@ -77,7 +89,12 @@ tag `fork.<build>.<name>` in a registered `fork` namespace, so Design's forks ca
   (PLAY-dOrderedCharter-19 S2), `ns = "fork"`, `owner = "dRankedPlan"`, `layer = "layer.memory"`,
   `extractor = "plan_fields:extract_fork"`, `role = "describes"`, and the extractor
   `extract_fork(path, text)` in S1's module, yielding one row per `Open questions` entry of a plan
-  record: its tag, kind `fork`, its line, and the question as text. The citation extractor then
+  record: its tag, kind `fork`, its line, and the question as text. As built an extractor's module
+  resolves only beside the registry or in the playbook kit's own directory
+  (`tools/playbook/tag_index.py#resolve_extractor_module`), and the landed record extractors are
+  the `record_extract:<function>` rows of `tools/playbook/record_extract.py` (TOOL-dTotalRecall-9
+  S1), so a `plan_fields` module in the memory-tree kit does not load as that cell spells it: the
+  extractor's home is §8 F7. The citation extractor then
   indexes every `fork.*` token a later record cites (PLAY-dOrderedCharter-19 §4). Observed by AC6.
 - **S8** — The `scope-paths` seed armed. `resolve_item_seed`'s `scope-paths` arm in
   `tools/loop/loop_lib.py` (TOOL-dPlacedRequest-8 S4) runs `plan_fields.py scope <slug>` as a
@@ -149,8 +166,14 @@ tag `fork.<build>.<name>` in a registered `fork` namespace, so Design's forks ca
 - The `kit.toml` descriptors at base sit under `tools/<kit>/` for 18 kits; `tools/govkit/` holds
   `entries/*.kit.toml` and no `kit.toml` of its own, and `skills/session-kickoff/` none, so both read
   `unkitted` under the record's rule (PINNED, `git ls-files` at `0689e7fa`).
-- `extractor = "code_record:extract_code_rows"` (TOOL-dTotalRecall-8 S11) is the precedent for an
-  extractor living in the memory-tree kit.
+- No extractor lives in the memory-tree kit. The landed precedent for a record's extractor is the
+  five `record_extract:<function>` rows of `tools/playbook/namespaces.toml`, their functions in
+  `tools/playbook/record_extract.py` (TOOL-dTotalRecall-9 S1). TOOL-dTotalRecall-8 S11 is the
+  `code` row of `record-kinds.toml`, form `generated`; it adds no `[[namespace]]` row.
+- The `code` record lives in the playbook-render kit, `tools/playbook/code_record.py`
+  (TOOL-dTotalRecall-8 §8 F6), not beside this module as §8 F4's reason says. F4's pick holds on
+  its two other neighbours, the record-file factory and the read budget, and the one crossing to
+  the `code` record is S3's call-time load.
 
 ### The fields
 
@@ -166,7 +189,7 @@ tag `fork.<build>.<name>` in a registered `fork` namespace, so Design's forks ca
 |---|---|---|
 | a file the tree holds | its row | its `kit`, or `unkitted` |
 | a directory | every row under it | each row's `kit`, `unkitted` for a row with none |
-| a path the tree lacks | none | the kit whose `tools/<kit>/` prefixes it, else `unkitted` |
+| a path the tree lacks | none | the nearest kit directory above it among those the rows name, else `unkitted` |
 | `none` | — | `none` |
 
 A scope path under a kit the build itself creates reads `unkitted` until that kit's `kit.toml`
@@ -201,8 +224,9 @@ Live at landing for every plan record written after it; a build with no plan rec
 - `tools/memory-tree/plan_fields.py` (new): S1 to S7, S10's fixture
 - `tools/loop/loop_lib.py`: S8's arm
 - `tools/playbook/namespaces.toml`: S7's row
+- `tools/playbook/record_extract.py`: S7's extractor, only where §8 F7 takes (a)
 - `tools/memory-tree/plan_record.py`: S9's call inside `check_plan_record`
-- `tools/memory-tree/kit.toml`: S10's `[[gate_leg]]`, the leg's one declaration
+- `tools/memory-tree/kit.toml`: S10's `[[gate_leg]]`, the leg's one declaration, and the `playbook-render` `requires_if` row's `why`, which gains S3's read
 - `tools/gate-legs.json`: S10's leg, rendered by `leg_factory.py --write`, hand-written as its
   stand-in until TOOL-dWitnessedBar-11 lands
 - `tools/govkit/subject-pins.tsv`, `tools/run-gates/ceiling-evidence.txt`: S10's rows
@@ -213,7 +237,7 @@ Live at landing for every plan record written after it; a build with no plan rec
 
 ### Alternatives rejected
 
-- **Systems as the codebase-map's features**, `attribute_paths` (`tools/codebase-map/map_lib.py:1777`):
+- **Systems as the codebase-map's features**, `tools/codebase-map/map_lib.py#attribute_paths`:
   the clause derives from the `code` record, and the map is an optional kit whose dossiers go stale.
 - **Systems as raw paths**: a second copy of `Scope`, so the field would say nothing `Scope` does not.
 - **A second field reader here.** TOOL-dRankedPlan-16 S4's `read_plan_fields` is the one every unit
@@ -226,13 +250,14 @@ Live at landing for every plan record written after it; a build with no plan rec
 - security — `Scope` is validated once, at S2's check, before S8 hands its paths to a role's code
   slot: no absolute path, drive letter or `..` segment. Every subprocess is an argv list, never a
   shell string. The namespace adds read-only index rows.
-- perf / scale — one `code_file` read per check, cached by tree hash in the one index
-  (TOOL-dTotalRecall-8 S7); the degraded floor is one `git ls-tree`.
+- perf / scale — one `code_file` read per check. The index caches the record's facts by blob and
+  its text by tree (TOOL-dTotalRecall-8 S7), and `code_file` itself is derived at each read from
+  one `git ls-tree` and one `check-attr`; the degraded floor is one `git ls-tree`.
 - error / empty / loading states — no plan record, two plan records and an unresolved kit each name
   their cause; `none` is a legal value of all three fields.
 - observability — every field prints its own `plan field —` line; the degraded floor says so.
-- risks — the `kit` column's spelling and the `code_file` reader's call are re-grounded on
-  TOOL-dTotalRecall-8's landed module (§8 F5); a new kit's paths read `unkitted` until it lands.
+- risks — the `kit` column's spelling and the `code_file` reader's call are the landed ones S3
+  states; the system's spelling is open (§8 F8); a new kit's paths read `unkitted` until it lands.
 - testing — the eight plants of §4 and the `seed-scope` case, red and green.
 - migration — none.
 - user docs — `help/plan.md`, S11.
@@ -298,7 +323,7 @@ Live at landing for every plan record written after it; a build with no plan rec
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `govkit acceptance matrix` · `govkit refusal join` · `govkit selftest` · `recall floor` · `recall floor arms` · `playbook render selftest` · `kit epoch (shipped bytes move, the version moves)` · `kit version markers`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `govkit acceptance matrix` · `govkit refusal join` · `govkit selftest` · `recall floor` · `recall floor arms` · `playbook render selftest` · `kit epoch (shipped bytes move, the version moves)` · `kit version markers` · `branch-guard self-test`
 
 New arm: tools/memory-tree/plan_fields.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC10 · the leg `plan-fields selftest` runs every plant, its failing case staged by a stub row whose kit the check does not re-derive · none
 
@@ -323,7 +348,7 @@ New arm: tools/loop/loop_lib.py · covers AC7 · TOOL-dPlacedRequest-8's `seed-s
   every build. (c) loses: the citation extractor indexes only a registered namespace's tokens
   (PLAY-dOrderedCharter-19 §4), so a Design record citing the tag would join nothing. RESOLVED (agent,
   2026-10-26, delegated): (a), rung 3: the clause names fork tags, and a `[[namespace]]` row is the
-  registry's own extension point (TOOL-dTotalRecall-8 S11 adds `code` the same way). The build segment
+  registry's own extension point (TOOL-dTotalRecall-9 S1 adds its `record_extract` rows the same way). The build segment
   keeps two builds' open questions apart. widens: none · relaxes: none
 - **F4 — Which kit holds the module?** Options: (a) the memory-tree kit, beside the `code` record,
   the record-file factory and the read budget; (b) the loop kit, beside `loop_lib.py`. (b) reaches all
@@ -340,6 +365,26 @@ New arm: tools/loop/loop_lib.py · covers AC7 · TOOL-dPlacedRequest-8's `seed-s
   `principle.p33`, one relational syntax, which S7's tags serve. RESOLVED (agent, 2026-10-26,
   delegated): (a), rung 3: the leg's largest share of plants is the derivation from the `code` record,
   P32's subject (v2:1029). widens: none · relaxes: none
+- **F7 — Where does the `fork` extractor live?** S7 put `extract_fork` in `plan_fields.py`, in the
+  memory-tree kit, and §4 rejected an extractor in the playbook kit as a second parser of the
+  field. As built `tools/playbook/tag_index.py#resolve_extractor_module` loads an extractor's
+  module only from beside the registry or from the playbook kit's own directory, so
+  `plan_fields:extract_fork` does not load, and every landed record extractor is a
+  `record_extract:<function>` in `tools/playbook/record_extract.py`. Options: (a)
+  `record_extract:extract_fork` in that file, the landed home, its tag shape held to
+  `FORK_TAG_RE` by AC5's parity plant; (b) the resolver learns a sibling kit's module, a change to
+  PLAY-dOrderedCharter-19's landed loader; (c) no namespace row, which F3 rejected because a
+  Design record citing the tag would join nothing. Recommendation: (a). F3's pick stands under each
+  of (a) and (b). Open for the owner.
+- **F8 — How is a system spelled in `Affected systems`?** F1 picked the kit, the `code_file` row's
+  `kit`, and §4 spelled it as a kit name, `loop, memory-tree, unkitted`. As built that column holds
+  a repository-relative directory, `tools/memory-tree`, any directory holding a tracked `kit.toml`
+  counts, and a directory's name is not its kit's id: `tools/playbook` is kit `playbook-render`.
+  Options: (a) the directory as the record holds it, unique and read with no second lookup; (b)
+  the directory's last segment, §4's spelling, under which two kit directories sharing a last
+  segment read as one system; (c) the `id` of that directory's `kit.toml`, the name the kit
+  tooling knows, at one more file read per kit. Recommendation: (a), the record's own value
+  unchanged. The pick re-spells §4's example and the values AC1 to AC3 print. Open for the owner.
 
 ## 9. Revision log
 
@@ -349,18 +394,20 @@ New arm: tools/loop/loop_lib.py · covers AC7 · TOOL-dPlacedRequest-8's `seed-s
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-19`, the hands-off edge to `TOOL-dRankedPlan-29`, each the reciprocal of that promoted unit's own edge (round-1 spec audit, `reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md`); no other section moves.
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-37`, each the reciprocal of that promoted unit's own edge (spec audit of units 19 to 29, `reviews/2026-10-27-review-TOOL-dRankedPlan-19-spec-audit.md`); no other section moves.
 - rev-4 · 2026-10-28 · §2 S10 · §3 Edges · §4 Files touched · §6 AC11 · re-grounded by the cross-check record `build/2026-10-28-build-TOOL-dRankedPlan-1-parents-crosscheck.md`, row 31: the leg is declared once in its kit's `[[gate_leg]]` row, with `enforces`, and `tools/gate-legs.json` is rendered from it by `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1 to S3), hand-written as the stand-in until that unit lands.
+- rev-5 · 2026-12-03 · S3 S5 S7 · §4 · §5 · §7 · §8 · §10 · S3 reads `code_file` in process through `derive_code_record` in the playbook-render kit, loaded at call time under the kit's `requires_if` row, with `no kit resolves` a degraded cause; the `kit` column is a directory by `derive_kit`'s rule, the system's spelling opening as F8; the extractor's precedent is TOOL-dTotalRecall-9 S1's `record_extract` rows and its home opens as F7; `attribute_paths` is cited by symbol; the leg line gains `branch-guard self-test`, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 32, 33, 34.
 
 ## 10. Reuse audit
 
 The seams extended: TOOL-dTotalRecall-8's `code` record (`code_file`, `code_meta`, the kit rule of its
-S6), read and never re-derived except on its own degraded floor; `resolve_ask_path`
+S6), read through `tools/playbook/code_record.py#derive_code_record` and never re-derived except on
+its own degraded floor; `resolve_ask_path`
 (`tools/memory-tree/gen_build_index.py:3256`, verified at base) for path normalisation; TOOL-dRankedPlan-16 S4's `read_plan_fields`, over the record-file
 factory PLAY-dOrderedCharter-7 S7 extracts from `deviation_join.py` (`FIELD` :145, `read_record` :212,
 verified at base), for field reads; PLAY-dOrderedCharter-19's namespace registry for the `fork` row;
 and TOOL-dPlacedRequest-8 S4's `scope-paths` arm, which that spec leaves unarmed for this build.
 `python tools/codebase-map/reuse_lookup.py "derive which kits a set of file paths belongs to and check
 a typed list against it"` ranked name stems (`check`, `resolve_kit_dir`, `kit_rel`, `kit_dir`,
-`attribute_paths`); `attribute_paths` (`tools/codebase-map/map_lib.py:1777`) maps paths to the map's
+`attribute_paths`); `tools/codebase-map/map_lib.py#attribute_paths` maps paths to the map's
 features, not kits (§4 Alternatives rejected), and no existing seam fits the fork tags, scout A's
 probe over every spec and v2 finding only night-pass.md:397. Where scout A and source disagree:
 scout A cites `resolve_ask_path` at :3256, matching base; TOOL-dPlacedRequest-8 S4 cites :3185, which

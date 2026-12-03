@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-39 — the five renamed `gov-` Skills claimed in the codebase-map dossiers, the drift-audit kit given the dossier it lacks, and the baseline shrunk to match
 
-**Status:** DEFERRED · rev-2 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 19 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-3 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 19 · advances PLAY-dConvergedCharter-24
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | journal | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-40 PLAY-dConvergedCharter-41 |
+| [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | log | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-40 PLAY-dConvergedCharter-41 |
 | [2026-11-04-build-PLAY-dConvergedCharter-39-deviation-391.md](../build/2026-11-04-build-PLAY-dConvergedCharter-39-deviation-391.md) | deviation | — |
 | [2026-11-04-review-PLAY-dConvergedCharter-22-spec-audit-round1.md](../reviews/2026-11-04-review-PLAY-dConvergedCharter-22-spec-audit-round1.md) | spec-audit | PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-9 |
 
@@ -132,7 +132,7 @@ commits is not run; the close runs it once.
   also holding its old name.
   Red when: a renamed Skill's new key is unclaimed, or its forwarder's old key loses its claim.
 - **AC2** — When `grep -n "gov-drift" drift-audit.md` runs in `memory/map/features/`, and each key the
-  new dossier claims is grepped in `memory/map/baseline.toml` at the tip, the first prints the claim and
+  new dossier claims is grepped in `memory/map/baseline.txt` at the tip, the first prints the claim and
   no claimed key is found in the baseline; `grep -c 'drift-audit wiring' drift-audit.md` prints 0.
   Red when: `gov-drift` has no dossier, a key S2 claims still sits in the baseline, or a leg the parents
   retired is claimed.
@@ -162,6 +162,10 @@ none
   wiring` dropped as retired by DEPL-dShippedRelease-10 S10, `kit wiring (every descriptor's check)` left
   to the run-gates dossier, and AC2 and AC3 checking every claimed leg against the baseline and the
   inventory.
+- rev-3 · 2026-12-03 · AC2 · AC2 greps the baseline at `memory/map/baseline.txt`, the ledger
+  TOOL-dWitnessedBar-16 converted `baseline.toml` onto; S3, §4 and §10 still spell the old name and are not
+  re-grounded here, as the spec-token checker named it at 7c685cecc, by the brief
+  2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

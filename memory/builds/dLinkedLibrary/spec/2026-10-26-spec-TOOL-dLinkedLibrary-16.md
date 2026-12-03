@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-16 — the code replay: a unit's files read and its lookups counted with the `code` slot and without, scored by the scorer factory against the seed alone
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 19 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 19 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0253@22d88118 whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-fix-return.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-fix-return.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-23 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-c.md) | research | TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
@@ -42,17 +42,25 @@ read is no better than its seed's alone (night pass point 3).
 The scorer is TOOL-dFairHearing-12's factory `tools/workflows/replay_scorer.py` (S1: `INSTANCES`,
 `derive_paired_cases`, `read_raw_output`), its manifest check `check_experiment` (TOOL-dFairHearing-23
 S4) and its run procedure TOOL-dFairHearing-30 S1 to S3 (one fresh clone per case, arm and attempt,
-clean before the call). The transcript counts are TOOL-dTotalRecall-17 S1's `count_existence_searches`
-over runlog's `resolve_session_tree`, `read_records` and `extract_segments`
-(`tools/runlog/extract.py:266`, `:308`, `:372`, verified at base), read in process under the
-workflows kit's `requires_if` row for `runlog` (§8 F3). The record is TOOL-dTotalRecall-8's at a past tree: the sorted TSV rows `python
-code_record.py --dump --tree <rev>` prints (TOOL-dTotalRecall-8 §4 "Record size"), run as a subprocess
-and parsed by `replay_scorer.py`. All but runlog are DEFERRED at base `5fede642` and are a build-run
-precondition.
+clean before the call). The transcript counts are TOOL-dTotalRecall-17 S1's, landed as
+`tools/workflows/replay_scorer.py#measure_existence_searches`: it reads one transcript through
+`tools/workflows/replay_scorer.py#read_transcript_calls`, runlog's `read_records` over a one-file
+`SessionTree`, and sums `tools/workflows/replay_scorer.py#measure_call_searches`, with runlog's
+`tools/runlog/extract.py#extract_segments` reading each shell segment. They are read in process
+under the workflows kit's `requires_if` row for `runlog`, which TOOL-dTotalRecall-17 landed on
+`tools/workflows/kit.toml` (§8 F3). The record is TOOL-dTotalRecall-8's at a past tree, landed as
+`tools/playbook/code_record.py`: `python code_record.py --dump --tree <rev>` prints the one record
+text of TOOL-dTotalRecall-8 §4 "The record", a `code-record 1` line and then `f`, `i`, `d`, `c`,
+`m`, `x`, `r`, `a` and `s` lines with TAB cells and ordinals. That text lists code files only and
+carries no `code_file` row, kit or call line; those are attributes of the `CodeRecord` that
+`tools/playbook/code_record.py#derive_code_record` returns for a tree. How this instance reads the
+past-tree record is §8 F4, open. TOOL-dTotalRecall-8 and TOOL-dTotalRecall-17 are landed at HEAD;
+the rest were DEFERRED at base `5fede642` and are a build-run precondition.
 
 - **S1** — The `code-replay` instance (shared interface I19), a fourth row of the factory's
   `INSTANCES` beside `review-replay`, `scouted-seam` and TOOL-dTotalRecall-17's `map-replay`:
-  `replay_scorer.py --instance code-replay --manifest <src>`. It pairs cases and arms only through
+  scored as `replay_scorer.py --experiment <src>` over a manifest whose `instance` is `code-replay`,
+  the form `map-replay` takes, since the CLI holds no `--manifest` flag. It pairs cases and arms only through
   `derive_paired_cases`, so the factory's conformance arm `scan_pairing_sites` reads it clean.
   Observed by AC4 and AC7.
 - **S2** — The corpus, derived before any run: `replay_scorer.py --instance code-replay --corpus`
@@ -77,7 +85,7 @@ precondition.
   appended holding the slot, written outside the clone, so the clean check still holds. Observed by
   AC6.
 - **S5** — The counts, per run, from the builder's transcript: `read_files`, the files of P the run
-  read (§4 "The counts"), and `lookups`, `count_existence_searches`'s figure. Observed by AC1.
+  read (§4 "The counts"), and `lookups`, `measure_existence_searches`'s figure. Observed by AC1.
 - **S6** — The verdict, `derive_code_verdict(manifest)`: R is, per unit, the union of the `without`
   arm's `read_files`; the slot's recall is the files of R the rendered slot names, and the seed's the
   files of R the seed names, each summed over the corpus and divided by R's summed size. The slot
@@ -95,8 +103,9 @@ precondition.
 
 ## 3. Non-goals (OUT)
 
-- The per-item `code` slot as a product, its budget key and its roles: dBoundRoles' (§8 F1's ask);
-  S3's render is this experiment's arm and is never handed to a work order.
+- The per-item `code` slot as a product, its budget key and its roles: TOOL-dFurnishedOrders-17's at
+  HEAD (TOOL-dTotalRecall-8 §3), where F1 read it as dBoundRoles' (§8 F5); S3's render is this
+  experiment's arm and is never handed to a work order.
 - A spec-writer replay: a past spec writer's seed, its scope paths, has no declared source at the
   corpus units' bases, while a builder's write set is its spec's estimate (§8 F2).
 - Editing the factory's other instances, its pairing or the run procedure: TOOL-dFairHearing-12, -23
@@ -106,8 +115,8 @@ precondition.
 ### Edges
 
 - **consumes-from** `TOOL-dLinkedLibrary-14` — `gov_code.py`, its `derive_callers`, `derive_callees` and `derive_tests`, from which S3 renders the slot's one hop, read in process under the workflows kit's `requires_if` row for `memory-tree` (§8 F3)
-- **consumes-from** external — TOOL-dFairHearing-12 S1 and S6, TOOL-dFairHearing-23 S4 and TOOL-dFairHearing-30 S1 to S3 (the factory, its manifest check and its clone procedure), TOOL-dTotalRecall-17 S1 (`count_existence_searches`) and TOOL-dTotalRecall-8 (the record at a past tree), DEFERRED at base and built before this unit's pass
-- **hands-off** external — dBoundRoles, whose per-item `code` slot no spec carries: the verdict record of S7 is the input §8 F1's ask names
+- **consumes-from** external — TOOL-dFairHearing-12 S1 and S6, TOOL-dFairHearing-23 S4 and TOOL-dFairHearing-30 S1 to S3 (the factory, its manifest check and its clone procedure), TOOL-dTotalRecall-17 S1 (`measure_existence_searches` and `read_transcript_calls`, landed) and TOOL-dTotalRecall-8 (the record at a past tree, landed); the dFairHearing units DEFERRED at base and built before this unit's pass
+- **hands-off** external — TOOL-dFurnishedOrders-17, the DEFERRED spec that carries the per-item `code` slot at HEAD: the verdict record of S7 is its input, and what becomes of §8 F1's ask is §8 F5, open
 - **hands-off** `TOOL-dLinkedLibrary-52` — `measure_read_files`, which unit 52 re-points at the one shell-read definition (id 42)
 
 ## 4. Design
@@ -122,8 +131,9 @@ precondition.
   Files touched names 16 paths (`memory/builds/dRedressedBar/spec/2026-10-15-spec-TOOL-dRedressedBar-24.md`).
 - No dBoundRoles spec names a `code` slot: `git grep -l "code slot\|memory.code-budget\|code-roles"
   -- memory/builds/dBoundRoles/spec/` prints nothing at base, as scout C found.
-- `tools/workflows/kit.toml:10` requires `agent-cap` and `policy` only, and no `requires_if` row names
-  memory-tree or runlog; runlog's CLI (`tools/runlog/runlog.py:490-545`) prints no transcript's tool
+- `tools/workflows/kit.toml` requires `agent-cap` and `policy` only. At base no `requires_if` row
+  named memory-tree or runlog; at HEAD both rows are there, the `runlog` one TOOL-dTotalRecall-17's
+  for `map-replay` and the `memory-tree` one TOOL-dTotalRecall-5's for another read. Runlog's CLI (`tools/runlog/runlog.py:490-545`) prints no transcript's tool
   calls, and TOOL-dLinkedLibrary-14 gives `gov_code.py` `callers` and `tests` verbs and no `callees`.
 
 ### The counts
@@ -134,7 +144,7 @@ precondition.
 - **read_files.** The paths of P a run opened: the `file_path` of each `Read` call, and each
   operand of a shell segment whose program is `cat`, `head`, `tail`, `sed`, `awk`, `less` or `wc`
   that names a path of P, read by `extract_segments`. Each path counts once per run.
-- **lookups.** `count_existence_searches`: `Grep` and `Glob` calls and shell segments whose program
+- **lookups.** `measure_existence_searches`: `Grep` and `Glob` calls and shell segments whose program
   is `grep`, `rg`, `find`, `ls`, `git grep` or `git ls-files` (TOOL-dTotalRecall-17 §4 "The terms").
 
 ### The runs
@@ -165,7 +175,7 @@ The runs happen once, at this unit's pass in the build run.
 
 - `tools/workflows/replay_scorer.py`: the `code-replay` instance
 - `tools/workflows/README.md`: the factory paragraph names the fourth instance
-- `tools/workflows/kit.toml`: §8 F3's two `requires_if` rows, `memory-tree` and `runlog`
+- `tools/workflows/kit.toml`: §8 F3's two `requires_if` rows, `memory-tree` and `runlog`, both present at HEAD for other reads, each `why` gaining the `code-replay` instance's read
 - `tools/workflows/tier2-review.template.js`: the workflows kit's version line, moved with its shipped bytes
 - `tools/workflows/tier2-review.js`: its render
 - `memory/builds/dLinkedLibrary/build/<date>-build-TOOL-dLinkedLibrary-16-code-replay-verdict.md` (new)
@@ -230,7 +240,7 @@ The runs happen once, at this unit's pass in the build run.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `review-replay selftest` · `kit epoch (shipped bytes move, the version moves)` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `review-replay selftest` · `kit epoch (shipped bytes move, the version moves)` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `recall floor` · `recall floor arms` · `spawn-guard self-test`
 
 New arm: tools/workflows/replay_scorer.py · covers AC1 AC2 AC3 AC4 AC5 AC7 · the `code-replay` plants run inside the `review-replay selftest` leg's factory arms, its failing case staged by a verdict that compares the `with` arm's reads · that leg's declared factory total, raised by the plants
 
@@ -272,6 +282,37 @@ New arm: tools/workflows/replay_scorer.py · covers AC1 AC2 AC3 AC4 AC5 AC7 · t
   waits on three owners; (c) still needs a runlog row. Recommendation (b), one reader per fact and the
   edges declared where govkit reads them. RESOLVED (owner, 2026-11-05): (b) two declared
   `requires_if` rows, `memory-tree` and `runlog`; the main loop files no ask.
+- **F4 — How does the instance read the record at a past tree?** Rev-4 wrote "the sorted TSV rows"
+  of `code_record.py --dump --tree <rev>`, parsed by `replay_scorer.py`. The dump is the record text
+  of TOOL-dTotalRecall-8 §4 "The record", an ordinal grammar that lists code files only; P (§4 "The
+  counts") reads `code_file` rows, and S3 reads kits and edges, none of which the text carries
+  (record `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row 21). Options: (a) a
+  parser of the record-text grammar in `replay_scorer.py`, P derived from `git ls-tree -r
+  --name-only <rev>` less the text's `s` paths, a second reader of the grammar beside
+  `tools/playbook/code_record.py#parse_code_record`; (b) `derive_code_record(root, <rev>)` called in
+  process under a third `requires_if` row on `tools/workflows/kit.toml`, for the playbook kit, the
+  shape the owner ruled in F3, giving `code_file`, `code_row` and `code_edge` as built and leaving P
+  as §4 writes it; (c) as (b), through `parse_code_record` over the subprocess dump, which still
+  lacks `code_file`. Recommendation: (b), one reader per fact, and the home TOOL-dLinkedLibrary-14
+  §8 F3 recommends for `gov_code.py` then needs the same row and not the `memory-tree` one. Open:
+  the owner's choice.
+- **F5 — F1's premise no longer holds: what becomes of its ask, and of S3's own render?** F1,
+  resolved to (a), reads "no dBoundRoles spec carries" the slot and addresses its ask to dBoundRoles'
+  `BACKLOG.md`. At HEAD TOOL-dTotalRecall-8 §3 gives the `code` slot and `memory.code-budget` to
+  TOOL-dFurnishedOrders-17, a DEFERRED spec that exists and renders the rows
+  `tools/playbook/code_record.py#print_neighbourhood` prints (`code_record.py neighbourhood
+  <path>…`: def, caller, callee, test and sibling rows, TOOL-dTotalRecall-8 S14), with ask
+  TOOL-dTotalRecall-102 closed (record `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`,
+  row 22). F1's pick, the replay run here, stands. Options: (a) S3 keeps its own render of candidate
+  B, and the ask is re-targeted at dFurnishedOrders' `BACKLOG.md`, accept "TOOL-dFurnishedOrders-17
+  takes its render rule from TOOL-dLinkedLibrary-16's verdict record, or holds the slot unrendered
+  on a `lose`"; (b) the `with` arm hands the rows `code_record.py neighbourhood <seed paths>` prints
+  in each clone, cut at S3's cap, so the replay scores the rows the product slot renders and S3
+  needs no edge reader of TOOL-dLinkedLibrary-14, the ask re-targeted as in (a); (c) no ask is
+  filed, the verdict record standing as an input that spec may read. Recommendation: (b): the landed
+  rows are candidate B's seed, one hop and kit siblings, so the experiment tests the slot that will
+  ship and builds no second render. Open: the owner's choice; under (a) or (b) the main loop files
+  the re-targeted ask once.
 
 ## 9. Revision log
 
@@ -287,11 +328,12 @@ New arm: tools/workflows/replay_scorer.py · covers AC1 AC2 AC3 AC4 AC5 AC7 · t
   `code_record.py --dump --tree <rev>`, and how `replay_scorer.py` reaches memory-tree's and runlog's
   readers is F3's, subprocess verbs and their asks or declared `requires_if` rows.
 - rev-5 · 2026-11-05 · §2 preamble and S3 · §3 Edges · §4 Files touched · §8 F3 · the owner resolved F3 to (b), by `2026-11-05-prompt-TOOL-dLinkedLibrary-8-owner-forks`: `replay_scorer.py` reads memory-tree's edge readers and runlog's transcript readers in process, under two `requires_if` rows on `tools/workflows/kit.toml`; no ask is filed.
+- rev-6 · 2026-12-03 · §2 preamble, S1, S5 · §3 Non-goals, Edges · §4 Evidence, The counts, Files touched · §7 · §8 F4 and F5 added, open · §10 · the leg line gains `spawn-guard self-test`, whose guard `tools/workflows/replay_scorer.py` trips; the transcript readers are named as landed, `measure_existence_searches` and `read_transcript_calls` with no `resolve_session_tree`, the `runlog` row is stated as landed and the instance is scored as `--experiment <src>`; the dump is restated as TOOL-dTotalRecall-8 §4 "The record"'s text, and how the past-tree record is read is the open fork F4; F1's premise is restated on TOOL-dFurnishedOrders-17 and its ask and S3's render are the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 21, 22 and 23.
 
 ## 10. Reuse audit
 
 The seams extended: TOOL-dFairHearing-12's scorer factory, a fourth `INSTANCES` row pairing only
-through `derive_paired_cases`; TOOL-dTotalRecall-17's `count_existence_searches` and its runlog
+through `derive_paired_cases`; TOOL-dTotalRecall-17's `measure_existence_searches` and its runlog
 readers, shared rather than copied; TOOL-dFairHearing-30's clone procedure; TOOL-dLinkedLibrary-14's
 edge readers for the one hop; and `extract_files_touched` (`tools/check-spec-tokens.py:564`) for the
 seed. `python tools/codebase-map/reuse_lookup.py "score recall of files read in a replay with and

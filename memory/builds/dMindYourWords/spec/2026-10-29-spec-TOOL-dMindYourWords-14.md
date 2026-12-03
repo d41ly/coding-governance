@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-14 — the lexicon kit's own defects: repeated headers, non-names, dead modes, one pin story
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 2 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 2 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0275@f7d892e0 whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 |
 | [2026-10-29-build-TOOL-dMindYourWords-14-deviation-141.md](../build/2026-10-29-build-TOOL-dMindYourWords-14-deviation-141.md) | deviation | — |
 | [2026-10-29-build-TOOL-dMindYourWords-14-deviation-142.md](../build/2026-10-29-build-TOOL-dMindYourWords-14-deviation-142.md) | deviation | — |
@@ -35,7 +35,7 @@ TOOL-dMindYourWords-1's.
   `"{p}:{lineno}: duplicate block header {key!r}, first seen at line {n}"`, mirroring `_parse_rows`'
   duplicate-row refusal (`:198-200`). A commented header (`#   CELLS:`) stays a comment. Every block
   a later unit adds inherits the refusal through the same loop. Observed by AC1 and AC2.
-- **S2** — Properties ungraded as verbs. In `measure_pass`'s P1 loop (`tools/lexicon/lexicon.py:2941`)
+- **S2** — Properties ungraded as verbs. In `measure_pass`'s P1 loop (`tools/lexicon/lexicon.py#measure_pass`)
   a Python definition whose decorator set, from `extract_decorators` (`:2527`) computed once per armed
   `python-ast` extension before the loop, holds `property`, `cached_property`, `setter`, `getter` or
   `deleter` takes `Offender.grade` `not-a-name` before the verb test and never reaches it. The
@@ -243,7 +243,7 @@ is merging the two blocks by hand, since no step can tell which block was meant 
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `codebase-map kit selftest` · `codebase-map adopter e2e` · `codebase-map gate coverage` · `check-wiring self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `drift-audit selftest` · `govkit acceptance matrix` · `policy fixtures` · `straggler-guard arms` · `recall floor` · `recall floor arms` · `kit version markers` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `codebase-map kit selftest` · `codebase-map adopter e2e` · `codebase-map gate coverage` · `check-wiring self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `drift-audit selftest` · `govkit acceptance matrix` · `policy fixtures` · `straggler-guard arms` · `recall floor` · `recall floor arms` · `kit version markers` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `playbook render selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 · beside the conf-refusal table (`selftest.py:1842-1860`), a planted conf repeating `CELLS:` and one repeating `VERBS:` through `adopt-lexicon.sh --check`, its failing case the repeat accepted · none
 
@@ -285,6 +285,7 @@ New arm: tools/lexicon/selftest.py · covers AC10 · arm H2 rewritten to assert 
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-27, TOOL-dMindYourWords-29); no scope, design or criterion moved.
 - rev-3 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 audit of units 22 to 29
   declare toward this unit (TOOL-dMindYourWords-37); no scope, design or criterion moved.
+- rev-4 · 2026-12-03 · §2, §7 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#measure_pass`); the §7 leg line gains `playbook render selftest`, whose guard §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

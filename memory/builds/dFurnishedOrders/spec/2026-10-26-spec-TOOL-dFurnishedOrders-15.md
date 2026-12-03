@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-15 — the tester re-founded with its allowance, and the `probe` outcome on every role's return template
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 3 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 3 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0206@e18404dd whole
 
@@ -11,12 +11,15 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-c.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-16 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-15-deviation-151.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-15-deviation-151.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-15-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-15-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-15-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-15-2-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
 <!-- /gen:spec-records -->
@@ -36,8 +39,12 @@ every-role arm.
 - **S1** — The arm factory (shared interface J3). `derive_return_arms(schema)` in
   `tools/roles/roles_lib.py` reads every `[return.<arm>]` table of `tools/roles/role-schema.toml` in
   declaration order and returns one `(arm, outcome, fields)` per table. It replaces the refusal-only
-  composition TOOL-dBoundRoles-43 S13 puts in `render_role`, which now renders every arm it returns,
-  in that order, after the role's own template, each in the form S13 gives the refusal arm. The
+  close of `tools/roles/roles_lib.py#render_role_fields`, whose `## Return` ends with
+  `render_refusal_arm(load_refusal_arm())` (TOOL-dBoundRoles-26 S1, TOOL-dBoundRoles-43 S13) and which
+  `render_role` reaches only through that call. `render_role_fields` now renders every arm the factory
+  returns, in that order, after the role's own field sentence, each in the form `render_refusal_arm`
+  gives the refusal arm (§8 F5 holds each arm's lead words). `load_refusal_arm`'s other reader,
+  `check_return`, takes its arm from the factory too (S2). The
   catalogue checker's refusal of a role whose `return` redeclares the refusal arm's outcome
   (TOOL-dBoundRoles-26 §4 "The arm") reads the factory, so redeclaring any arm's outcome is refused.
   The brief names this function `compose_return_arms`; the lexicon refuses its verb (§8 F1). Observed
@@ -51,9 +58,10 @@ every-role arm.
   kinds = ["verification", "reproduction", "experiment"]
   ```
 
-  `validate_return` (TOOL-dBoundRoles-5 S1) refuses a return whose `outcome` is `probe` and whose
-  `subject` or `question` is empty, or whose `kind` is outside `kinds`, naming the field, as it
-  refuses a malformed refusal (TOOL-dBoundRoles-26 S2). The driver hands a valid one to
+  `tools/roles/roles_lib.py#check_return` (TOOL-dBoundRoles-5 S1) refuses a return whose `outcome`
+  is `probe` and whose `subject` or `question` is empty, or whose `kind` is outside `kinds`, naming
+  the field, as `check_refusal_arm` refuses a malformed refusal (TOOL-dBoundRoles-26 S2), the
+  precedent the probe arm's field check follows. The driver hands a valid one to
   TOOL-dPlacedRequest-7 S3's `probe.py trigger --cause raised --subject <subject>`, the asker the
   returning item, and S4's `pin` takes `--kind` and `--question` from it. Observed by AC2 and AC3.
 - **S3** — The re-founded role file `tools/roles/agents/gov-tester.agent.md`, per §4 "### The role":
@@ -99,7 +107,7 @@ every-role arm.
 - **hands-off** `TOOL-dFurnishedOrders-19` — `derive_return_arms`, the brief's `compose_return_arms` respelled for the lexicon, through which the established rows' arm is declared once
 - **hands-off** `TOOL-dFurnishedOrders-7` — `derive_return_arms`, J3's factory as the lexicon spells it (§8 F1), through which `[return.repair]` joins every role's template
 - **hands-off** `TOOL-dFurnishedOrders-9` — `gov-tester`, the role whose four items the matrix rows read
-- **consumes-from** external — TOOL-dWitnessedBar-23's `gov-tester`, TOOL-dBoundRoles-2 §8 F4's tester `return`, TOOL-dBoundRoles-26's `[return.refusal]`, TOOL-dBoundRoles-43 S13's composition, TOOL-dBoundRoles-5's `validate_return`, and TOOL-dPlacedRequest-7's items and `probe.py`, each specced and unbuilt at base
+- **consumes-from** external — TOOL-dWitnessedBar-23's `gov-tester`, TOOL-dBoundRoles-2 §8 F4's tester `return`, TOOL-dBoundRoles-26's `[return.refusal]`, TOOL-dBoundRoles-43 S13's composition, TOOL-dBoundRoles-5's `check_return`, and TOOL-dPlacedRequest-7's items and `probe.py`, each specced and unbuilt at base `2193e25d` and each built at `7c685cecc` (§8 F4)
 - **hands-off** `TOOL-dFurnishedOrders-22` — the re-founded `gov-tester` role file, its `reads` and its `verifies`, which unit 22 gives a `subject-reads` value (id 1)
 - **hands-off** `TOOL-dFurnishedOrders-24` — `derive_return_arms`, whose triples unit 24 renders as one schema branch per outcome (id 4)
 - **hands-off** `TOOL-dFurnishedOrders-29` — the tester's Write and Edit and AC7's docs, which unit 29 S3 confines and S7 tightens (ids 24, 51, 15)
@@ -110,13 +118,13 @@ every-role arm.
 
 ```
 derive_return_arms(schema) -> [(arm, outcome, fields), ...]   # every [return.<arm>] table, in file order
-render_role(...)  ## Return: the role's template, then one line per arm, the form S13 gives refusal
+render_role_fields(...)  ## Return: the role's field sentence, then one sentence per arm, render_refusal_arm's form
 check_roles R2    a role whose return names any arm's outcome is refused, naming the arm
-validate_return   a return whose outcome is an arm's validates against that arm's table
+check_return      a return whose outcome is an arm's is read against that arm's table, as check_refusal_arm reads refusal
 ```
 
 Each arm keeps its own value sets beside `outcome` and `fields` (`actors` for refusal, `kinds` for
-probe), and `validate_return` reads the set named for its field. Units 7 and 19 add their arms as
+probe), and `check_return` reads the set named for its field. Units 7 and 19 add their arms as
 tables; no caller changes.
 
 ### The role
@@ -158,12 +166,15 @@ outcome first.
 ```
 ## Return
 
-outcome:code-miss|spec-wrong|answered|designed|judged, evidence:text, answer:text?, method:text?, losing:text?
-- or outcome: refused — rule, remedy, actor (self|producer|driver|owner|build:<slug>)
-- or outcome: probe — subject, question, kind (verification|reproduction|experiment)
+Return one object holding these fields, in this order: outcome (one of code-miss, spec-wrong, answered, designed, judged); evidence (text); answer (text, optional); method (text, optional); losing (text, optional).
+
+Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
+
+Or <lead words>, returning outcome: probe; subject (text); question (text); kind (one of verification, reproduction, experiment).
 ```
 
-The arm lines are S13's form, whatever its final bytes; this unit adds the third line to every role.
+The field sentence is `render_role_fields`' and the refusal sentence `render_refusal_arm`'s, both as
+built at `7c685cecc`; this unit adds the third sentence to every role, its lead words §8 F5's.
 
 ### Inventory
 
@@ -228,7 +239,7 @@ TOOL-dBoundRoles-15 §4 "Pricing" (TOOL-dFurnishedOrders-5 §8 F3's precedent).
   `.claude/agents/` holds one `outcome: probe` line after its `outcome: refused` line.
   Red when: the factory hard-codes the refusal arm, so a second table is not composed.
 - **AC2** — When a scratch role's `return` adds `outcome:probe`, `python check_roles.py` exits 1
-  naming the role and the `probe` arm; and when `python -c` calls `validate_return` on a return
+  naming the role and the `probe` arm; and when `python -c` calls `check_return` on a return
   `{"outcome": "probe", "subject": "x", "question": "q", "kind": "guess"}`, it refuses naming `kind`.
   Red when: an arm is validated only when it is the refusal arm.
 - **AC3** — When `grep -n 'outcome = "probe"'` runs over the schema file and `grep -n '"probe"'` over
@@ -254,7 +265,7 @@ TOOL-dBoundRoles-15 §4 "Pricing" (TOOL-dFurnishedOrders-5 §8 F3's precedent).
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a scratch schema with a third arm table and a role redeclaring `outcome:probe`, staged by a factory that composes the refusal arm alone · none
 
@@ -280,11 +291,25 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a scratch schema w
   clause does not. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, the most feature-rich survivor
   inside veto 3. widens: none · relaxes: none
 - **F4 — The parents this unit calls are specced and unbuilt at base `2193e25d`.** TOOL-dWitnessedBar-23's
-  role file, TOOL-dBoundRoles-26's arm, TOOL-dBoundRoles-43 S13, TOOL-dBoundRoles-5's `validate_return`
-  and TOOL-dPlacedRequest-7's items do not exist in the tree; the open ask TOOL-dBoundRoles-36 already
-  moves the minimal tester to the typed shape. RESOLVED (agent, 2026-10-26, delegated): the build run
+  role file, TOOL-dBoundRoles-26's arm, TOOL-dBoundRoles-43 S13, TOOL-dBoundRoles-5's return checker
+  and TOOL-dPlacedRequest-7's items did not exist in the tree at that base; the open ask
+  TOOL-dBoundRoles-36 already moves the minimal tester to the typed shape. At `7c685cecc` each is
+  built: `tools/roles/agents/gov-tester.agent.md` with TOOL-dBoundRoles-2 §8 F4's `return`,
+  `[return.refusal]` in `tools/roles/role-schema.toml`, `render_refusal_arm` and `check_return` (the
+  name TOOL-dBoundRoles-5 landed its checker under) in `tools/roles/roles_lib.py`, and the rows
+  `item.probe.design` and `item.probe.judge-claimed` in `tools/loop/loop.toml`. RESOLVED (agent, 2026-10-26, delegated): the build run
   re-grounds on each at the pass and stops the unit if a called section is still absent then, rung 1
   (the brief's rule for DEFERRED parents). widens: none · relaxes: none
+- **F5 — What lead words does each arm's sentence carry?** As built,
+  `tools/roles/roles_lib.py#render_refusal_arm` writes the fixed sentence `Or refuse, returning
+  outcome: refused; ...`, so the form S1 extends holds the refusal's own verb and no second arm can
+  take it unchanged (record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, row 34).
+  Options: (a) each `[return.<arm>]` table gains a `lead` key, `"refuse"` for refusal and `"raise a
+  probe"` for probe, and the factory's renderer writes `Or <lead>, returning outcome: <outcome>; ...`,
+  so the refusal sentence keeps its bytes; (b) one uniform sentence for every arm, `Or return outcome:
+  <outcome>; ...`, with no new key, which moves the refusal sentence's bytes in every agent file and in
+  each test that greps them. Recommendation: (a), since the refusal line every landed role and test
+  reads stays byte-identical and units 7 and 19 add an arm by one table. OPEN, the owner's.
 
 ## 9. Revision log
 
@@ -296,11 +321,15 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a scratch schema w
   `build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md`, row 60: the tester's
   template keeps TOOL-dBoundRoles-2 §8 F4's `answered` and `answer:text?` beside `designed` and
   `judged`, and the body returns `answered` for `test.reason`; nothing else moved.
+- rev-4 · 2026-12-03 · §2 S1, S2 · §3 Edges · §4 "The factory", "Rendered return" · §6 AC2 · §7 · §8 F4, F5 · §10 · the return checker respelled `check_return` with `check_refusal_arm` its precedent, S1 re-seated on the `render_refusal_arm` close of `render_role_fields`, the rendered return restated in the as-built sentence form, F4 restated against the built parents, the open fork F5 written for each arm's lead words, and the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 33, 34, 35, 36.
 
 ## 10. Reuse audit
 
 The seams extended: TOOL-dBoundRoles-26's `[return.refusal]` table and TOOL-dBoundRoles-43 S13's
-composition in `render_role` (`tools/roles/roles_lib.py:604`), the first instance of an every-role
+composition, `tools/roles/roles_lib.py#render_refusal_arm` over
+`tools/roles/roles_lib.py#load_refusal_arm`, called from
+`tools/roles/roles_lib.py#render_role_fields` and read a second time by
+`tools/roles/roles_lib.py#check_return`, the first instance of an every-role
 arm, whose second instance this is, so the charter's reuse rule extracts the factory here; the
 minimal `gov-tester` of TOOL-dWitnessedBar-23, re-founded in place rather than beside it; the
 `gate-bar` entry (`tools/roles/workflows.toml:72-78`, `roles = []` at base) that unit lists the tester

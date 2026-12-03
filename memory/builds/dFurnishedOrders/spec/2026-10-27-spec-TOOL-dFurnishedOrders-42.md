@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-42 — the third spec audit's 19 roles, runlog, hooks, unattended and kickoff minors: criteria that read what they claim, one output for an empty transcript, imports gated as a class, the posture read decoded and bounded, and a runner bound a suite can lower
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [2026-10-27-build-TOOL-dFurnishedOrders-38-round3-fix-return.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-38-round3-fix-return.md) | research | TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 |
 | [2026-10-27-build-TOOL-dFurnishedOrders-42-deviation-421.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-42-deviation-421.md) | deviation | — |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-42-deviation-422.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-42-deviation-422.md) | deviation | — |
 | [2026-10-27-prompt-TOOL-dFurnishedOrders-38-round3-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dFurnishedOrders-38-round3-fix-brief.md) | research | TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
@@ -90,18 +90,22 @@ scope item each.
   `refuse` as today, the rule naming why. No `import` or `from` statement in `tools/roles/*.py` names a
   module other than the roles kit's own modules and the standard library. Unit 37's ledger answers
   AC2's first arm in the AMENDED form, naming this item. Observed by AC4.
-- **S8** — id 5. Unit 37's criteria carry S33's branch. Where `grep -n "def validate_return"
+- **S8** — id 5. Unit 37's criteria carry S33's branch. Where `grep -n "def check_return"
   tools/roles/roles_lib.py` prints nothing at unit 37's pass, its ledger answers AC7's last clause in
   the AMENDED form, and `tools/roles/README.md` names no checker TOOL-dBoundRoles-5 S1 or
-  TOOL-dBoundRoles-26 S2 has not built; where `FACT_RE` is absent from `roles_lib.py` and
-  `tools/hooks/agent-cap.js`, it answers AC17 in the AMENDED form, naming TOOL-dBoundRoles-13 and
-  this item. Observed by AC5.
+  TOOL-dBoundRoles-26 S2 has not built; where `FACT_RE` is absent from `tools/roles/`, it answers
+  AC17 in the AMENDED form, naming TOOL-dBoundRoles-13 and this item. At `7c685cecc` neither branch
+  applies: the checker landed as `check_return`, which `tools/roles/README.md` names, and
+  TOOL-dBoundRoles-13 built both `FACT_RE` copies, in `tools/roles/roles_lib.py` and
+  `tools/roles/spawn-guard.js`, where TOOL-dBoundRoles-25 moved it. Observed by AC5.
 - **S9** — id 6. The duplicate member observed. Unit 32 S1's "member named twice" case is a criterion:
   `subject-reads: input:diff|input:diff` is an `R3` defect naming the role and the entry. Observed by
   AC6.
 - **S10** — id 25. Unit 32 AC2's fixture on both rosters. Its group values are planted in
-  `gov-skeptic.agent.md`, whose `reads` line, `input:diff?, input:spec?`, exists before and after
-  TOOL-dBoundRoles-1's merge; unit 32's ledger answers AC2 in the AMENDED form, naming this item.
+  `gov-skeptic.agent.md`, whose `reads` line, `field.input.diff?, field.input.spec?` as built, exists
+  before and after TOOL-dBoundRoles-1's merge. Every role file spells its `reads` by tag, and
+  `tools/roles/roles_lib.py#parse_read_key` reads a tag back to its `input:` key, so the fixture is
+  planted against that spelling, each group member a key `parse_read_key` yields from the line; unit 32's ledger answers AC2 in the AMENDED form, naming this item.
   Observed by AC6.
 - **S11** — id 7. The broken-index branch scoped to its step. Unit 37 S25 governs unit 29 S3's
   `writes none` step alone: on a broken `.claude/roles.json` that step denies a payload carrying
@@ -111,10 +115,12 @@ scope item each.
   `memory/notes/`, neither spec nor product class, and unit 37's ledger answers AC14 in the AMENDED
   form, naming this item. Observed by AC7.
 - **S12** — id 11. Unit 31's field render grounded. The return template line unit 31 S2 appends to is
-  composed by TOOL-dBoundRoles-43 S13, by way of `TOOL-dFurnishedOrders-15` S1, and `render_role`
-  (`tools/roles/roles_lib.py:604-617`) renders none at `08e30fef`. At this pass the rendered
-  `gov-builder` role carries `establishes:list` on its template line, or, where TOOL-dBoundRoles-43
-  S13 is still unbuilt, unit 31's ledger answers AC2 in the AMENDED form, naming it and this item.
+  composed by TOOL-dBoundRoles-43 S13, by way of `TOOL-dFurnishedOrders-15` S1; S13 is built, in
+  `tools/roles/roles_lib.py#render_role_fields`. The rendered role holds no `name:type` template
+  line: `## Return` is one field sentence, in which `checks:list` reads `checks (a list)`, and S13's
+  arm is a separate `Or refuse, returning ...` sentence. At this pass the rendered `gov-builder`
+  role carries `establishes (a list)` in that field sentence, and unit 31's ledger answers AC2, which
+  greps the source spelling `establishes:list`, in the AMENDED form, naming this item.
   Observed by AC8.
 - **S13** — id 35. Unit 31's arm set observed. The outcomes of `derive_return_arms`'s triples equal
   the set of `[return.<name>]` tables of `tools/roles/role-schema.toml` that declare `outcome`, and
@@ -246,8 +252,8 @@ version move for the kit epoch leg.
   one answer.
 - observability — the `untimed` line, the ledger's AMENDED answers and the import gate's printed
   offenders each name their cause.
-- risks — S8 and S12 depend on DEFERRED parent units; each takes the AMENDED route when its parent is
-  absent and is observed either way.
+- risks — S8 and S12 depend on parent units DEFERRED at base and CLOSED at `7c685cecc`; S8 takes the
+  AMENDED route when its parent is absent and is observed either way.
 - testing — AC1 to AC13 by probes and fixtures; the arms of §7 at the close.
 - migration — none.
 - user docs — `tools/roles/README.md` by S8.
@@ -275,10 +281,11 @@ version move for the kit epoch leg.
   policy file sets the cap answers that value with the rule `budgets.py` prints.
   Red when: a bare sibling import passes because its name is not on a list.
   figure: it prints one line at `08e30fef` (PINNED), so it is red before the unit is built.
-- **AC5** — When `grep -n "def validate_return" tools/roles/roles_lib.py` prints nothing,
-  `grep -n -E "validate_return|TOOL-dBoundRoles-(5|26)" tools/roles/README.md` prints nothing and unit
-  37's ledger answers AC7 AMENDED; when `git grep -n FACT_RE -- tools/roles tools/hooks/agent-cap.js`
-  prints nothing, unit 37's ledger answers AC17 AMENDED naming `TOOL-dBoundRoles-13`.
+- **AC5** — When `grep -n "def check_return" tools/roles/roles_lib.py` prints nothing,
+  `grep -n -E "check_return|TOOL-dBoundRoles-(5|26)" tools/roles/README.md` prints nothing and unit
+  37's ledger answers AC7 AMENDED; when `git grep -n FACT_RE -- tools/roles`
+  prints nothing, unit 37's ledger answers AC17 AMENDED naming `TOOL-dBoundRoles-13`; when either
+  grep prints a line, unit 37's ledger answers that criterion as written.
   Red when: a faithful build of unit 37 S33 fails a criterion it cannot meet, or quietly rewrites it.
 - **AC6** — When `python tools/roles/check_roles.py` runs over a scratch copy of the kit in which
   `gov-skeptic.agent.md` carries `subject-reads: input:diff|input:claim`, it exits 1 with an `R3`
@@ -296,9 +303,9 @@ version move for the kit epoch leg.
   yields over the roles kit's `role-schema.toml` (S13) with the `[return.<name>]` tables declaring
   `outcome`, the two sets are equal and `roles_lib.render_return_schema("gov-builder", [])`'s `anyOf`
   holds one branch more than the set; over a scratch schema whose `[return.refused]` loses `outcome`,
-  the compare fails; and `grep -c "establishes:list" .claude/agents/gov-builder.md` prints at least 1
-  after `python tools/roles/render_agents.py --write`, or unit 31's ledger answers AC2 AMENDED naming
-  `TOOL-dBoundRoles-43`.
+  the compare fails; and `grep -c "establishes (a list)" .claude/agents/gov-builder.md` prints at
+  least 1 after `python tools/roles/render_agents.py --write`, and unit 31's ledger answers AC2
+  AMENDED naming this item.
   Red when: an arm table that forgets `outcome` passes every assertion.
 - **AC9** — When `python -c` calls `roles_lib.derive_attended(root, since=T1)` with
   `PYTHONUTF8` and `PYTHONIOENCODING` removed from its environment, over a stub `breakpoints.py` that
@@ -327,7 +334,7 @@ version move for the kit epoch leg.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `agent-cap self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `manifest-check self-test` · `kickoff-manifest ratchet` · `unattended kit gate` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `manifest-check self-test` · `kickoff-manifest ratchet` · `unattended kit gate` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `leak shapes (every leftover ends within its bound)` · `unattended-build self-test`
 
 New arm: tools/runlog/selftest.py · covers AC3 · an empty transcript and unit 16's two-owner, one-keepalive transcript, staged by printing nothing for no event · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC6 AC8 AC9 AC11 AC13 · a planted sibling import, a doubled and a foreign group member, an arm table with no `outcome`, a posture stub under no UTF-8 env and one holding stdout, and a lowered slot bound, staged by restoring the bare `budgets` import · none
@@ -355,7 +362,8 @@ New arm: tools/unattended/unattended.test.sh · covers AC12 · a wrapped sibling
   2026-10-27, delegated): `**Derived:**` naming `PLAY-dClosedLoop-2`, rung 3, the precedent
   `TOOL-dBoundRoles-39` §8 F1 records. widens: none · relaxes: none
 - **F5 — The units this one lands on are unbuilt.** Units 16, 29, 31, 32, 34, 37, 38 and 39 are
-  specced and unbuilt at `08e30fef`, and TOOL-dBoundRoles-5, -13, -26 and -43 are DEFERRED. RESOLVED
+  specced and unbuilt at `08e30fef`, and TOOL-dBoundRoles-5, -13, -26 and -43 were DEFERRED then; at
+  `7c685cecc` those four are CLOSED and built. RESOLVED
   (agent, 2026-10-27, delegated): the build run re-grounds on each at the pass and records any item a
   landed unit already closed, and S8 and S12 take their AMENDED route where a parent is absent, rung
   1, the brief's rule. widens: none · relaxes: none
@@ -369,6 +377,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC12 · a wrapped sibling
   (re-resolved); §10 · re-grounded on the parents at `1a61f21a2` by the cross-check record
   `memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md`,
   row 120.
+- rev-4 · 2026-12-03 · §2 S8, S10, S12 · §5 risks · §6 AC5, AC8 · §7 · §8 F5 · S8 and AC5 probe `def check_return` and `FACT_RE` under `tools/roles/` with the retired `tools/hooks/agent-cap.js` dropped and the built parents stated, S10 quotes the skeptic's `reads` line by tag, S12 and AC8 probe the rendered `establishes (a list)` with the S13-unbuilt branch removed and `render_role_fields` cited by symbol, F5 restated against the CLOSED parents, and on the leg line `agent-cap self-test`, no name in `tools/gate-legs.json`, is replaced by `spawn-guard self-test` and `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `leak shapes (every leftover ends within its bound)` and `unattended-build self-test` added, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 53, 54, 55, 56.
 
 ## 10. Reuse audit
 

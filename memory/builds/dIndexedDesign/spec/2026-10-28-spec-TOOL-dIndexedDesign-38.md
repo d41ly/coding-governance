@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | journal | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-31-promoted-fix-return.md](../build/2026-10-28-build-TOOL-dIndexedDesign-31-promoted-fix-return.md) | research | TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-37 |
 | [2026-10-28-build-TOOL-dIndexedDesign-38-deviation-381.md](../build/2026-10-28-build-TOOL-dIndexedDesign-38-deviation-381.md) | deviation | — |
 | [2026-10-28-build-TOOL-dIndexedDesign-38-deviation-382.md](../build/2026-10-28-build-TOOL-dIndexedDesign-38-deviation-382.md) | deviation | — |
@@ -461,7 +461,7 @@ the stall it ends falls there; the window before it passes under the owner's `wa
 
 ## 7. Gates
 
-`kit/dogfood doc parity` · `routed-commits selftest` · `pre-push run-log line` · `check-wiring self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `recall floor` · `recall floor arms` · `runlog selftest` · `run-gates run-log line` · `lexicon naming predicates` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `unattended kit gate` · `harness arms (fail branches armed or pinned)` · `drift-audit records` · `marker contracts` · `python resolver (behaviour + inline parity + idiom ban)` · `roles render wiring` · `agent-cap self-test` · `review-replay selftest` · `spec tokens (a spec's own names resolve)`
+`kit/dogfood doc parity` · `routed-commits selftest` · `pre-push run-log line` · `check-wiring self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `recall floor` · `recall floor arms` · `runlog selftest` · `run-gates run-log line` · `lexicon naming predicates` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `unattended kit gate` · `harness arms (fail branches armed or pinned)` · `drift-audit records` · `marker contracts` · `python resolver (behaviour + inline parity + idiom ban)` · `roles render wiring` · `spawn-guard self-test` · `review-replay selftest` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `drift-audit selftest` · `scratch-guard self-test`
 
 New arm: tools/unattended/unattended.test.sh · covers AC9 AC16 · an absent policy kit and an invalid policy file under both verbs, staged by `check_design_exit` admitting on exit 2 · none
 New arm: tools/memory-tree/marker-contract.test.sh · covers AC18 · contract 3's CRLF row and fenced row over every twin, staged by removing one twin's fence tracking · none
@@ -520,6 +520,7 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC8 · an `**o
   (TOOL-dTotalRecall-16 S2) and TOOL-dTotalRecall-18 S1's columns through its landed verb, and AC7
   reds a missing column, by the brief
   prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
+- rev-6 · 2026-12-03 · §7 · the leg line spells the retired agent-cap self-test leg by the name `tools/gate-legs.json` holds for it, `spawn-guard self-test` and gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

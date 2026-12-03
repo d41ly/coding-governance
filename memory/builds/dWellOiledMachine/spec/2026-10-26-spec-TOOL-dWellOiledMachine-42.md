@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-42 — `gov-session` retired with an upgrade step: a hand-off becomes an `intake` message or a unit offered at placement, every reader re-pointed in the same unit
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 52 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 52 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0320@2dda5d80 whole
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-48 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-59 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-28-build-TOOL-dWellOiledMachine-42-deviation-421.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-42-deviation-421.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
@@ -36,26 +36,29 @@ reference to its agent file is seen red (the owner's NT-21).
   retired with it.
   **Readers:** by name: `AGENTS.md` (:150, rendered by `handoff.py roster`),
   `tools/roles/README.md` (:367, :379, inside its generated catalogue region), `.claude/roles.json`
-  (:43, rendered), `tools/roles/kit.toml` (:37, the seed's `[[files]]` include),
-  `tools/roles/workflows.toml` (:94), `tools/roles/check_roles.py` (:90, :92),
+  (:43, rendered), `tools/roles/kit.toml` (:37, the seed's `[[files]]` include, and its two `[[drive]]`
+  rows with `role = "gov-session"`, stages `start` and `handoff`),
+  `tools/roles/workflows.toml` (:94),
   `tools/hooks/agent-cap.test.sh` (:2071, :2164, :2190, :2207, :2208),
   `tools/hooks/scratch-guard.test.sh` (:977) and `tools/roles/adopt-roles.test.sh` (:389), each
   re-pointed in this unit, and every further line a name sweep of the tree outside the memory folder
   prints at the build run's base, re-derived there, since the parents dBoundRoles-1, -2, -4 and -15
-  add rows naming the role; READER NOT IN TREE: `tools/hooks/agent-cap.test.sh`, deleted by TOOL-dBoundRoles-25 at 00a96bb43, which moved its cases into `tools/roles/spawn-guard.test.sh` · by value: `check_roles.py`'s `BODY_CEILINGS` (:88-91), which prices each role's body, and
-  `WORKFLOW_NAMES` (:92), which grades every workflow row's name; `render_agents.py`, which renders
+  add rows naming the role; READER NOT IN TREE: `tools/hooks/agent-cap.test.sh`, deleted by TOOL-dBoundRoles-25 at 00a96bb43, which moved its cases into `tools/roles/spawn-guard.test.sh` · by value: a role's
+  price, its `budget` front-matter key (`budget: 4954` in the agent file), read by
+  `tools/roles/roles_lib.py#read_role_budget`, which goes with the file; `render_agents.py`, which renders
   every agent file into `.claude/roles.json` and the README's catalogue; `handoff.py roster`, which
-  renders the charter's roster line from the same files; the spawn guard `agent-cap.js` and
-  `scratch-guard.js`, which read `.claude/roles.json`'s `agent` value; and the playbook kit's
+  renders the charter's roster line from the same files; the spawn guard `tools/roles/spawn-guard.js`
+  and `scratch-guard.js`, which read `.claude/roles.json`'s `agent` value; and the playbook kit's
   `check_layer_roles` (`tools/playbook/check_layers.py`, TOOL-dBoundRoles-1 §8 F6), which reads each
   role's slot and `layer` from `.claude/roles.json` as JSON data. Its role half loses `gov-session`'s
   file and index row together, and its item arm is unchanged, since no item's actor names the role,
-  which acts as `cycle` (TOOL-dBoundRoles-1:143). The runtime kit's `check_map_in_slice`
+  which acts as `cycle` (`tools/roles/agents/gov-session.agent.md`'s front matter: `layer:
+  layer.runtime`, `acts-as: cycle`, `agent: false`). The runtime kit's `check_map_in_slice`
   (`tools/runtime/map_reads.py`, TOOL-dWellOiledMachine-24 S2) reads each role's `writes` from
   `.claude/roles.json` as JSON data for a spawned agent's `agent_type`; `gov-session` is `agent: false`
   (`.claude/roles.json:43-48`), so no agent runs as it, and dropping its row changes no answer.
   Observed by AC1, AC2.
-- **S2** — The hooks' tests and the adopter test re-pointed. `agent-cap.test.sh` and
+- **S2** — The hooks' tests and the adopter test re-pointed. `tools/roles/spawn-guard.test.sh` and
   `scratch-guard.test.sh` plant their own roles index, so the `agent: false` role they plant becomes a
   fixture-only `gov-fx-off`; `adopt-roles.test.sh`'s arm 10 row for "the catalogue's one agent: false
   role" names a role its fixture plants with `agent: false`, so the arm keeps its subject. Observed by
@@ -64,15 +67,25 @@ reference to its agent file is seen red (the owner's NT-21).
   --build <slug> --input question=<file> [--input <key>=<file>]…` in `tools/roles/handoff.py` posts one
   mailbox message of kind `intake` (KICK-dKeptSession-10 S5) through the mailbox writer
   (KICK-dKeptSession-5), its body the inputs `gov-session`'s `reads` named, `question`, `goal`, `todo`
-  and `route`, as content, and prints `handoff — sent · intake · <message id> · <to>`. This message is
+  and `route`, as content, and prints `handoff — sent · intake · <message id> · <to>`. As built, the
+  writer, `unattended.sh --mail post <slug> --to <recipient> --kind <kind> --subject <text> <body file>`,
+  admits four recipient forms only, `build:<slug>`, `unit:<id>`, `node:<fleet tag>` and `project`
+  (`tools/unattended/unattended.sh#check_mail_recipient`), so neither a bare fleet tag nor a session is
+  a recipient, and a post needs a `--subject` and the sender's slug. The boundary read,
+  `tools/loop/position.py#read_mail_interrupts`, reads the rows addressed to the build and its units,
+  so a `node:<fleet tag>` message never surfaces there. Which form `--to` takes is §8 F4. This message is
   the mailbox origin of TOOL-dWellOiledMachine-27's intake. A hand-off of a unit's work is an offer:
   `send --unit <id>` refuses `handoff — refused · a unit is offered: unit_holder.py offer <slug> <id>
   --to <target>`, the verb TOOL-dWellOiledMachine-41 S2 ships. Observed by AC3.
 - **S4** — The receiving session renders the work order. Where the receiving session reads an `intake`
-  message at an item boundary (KICK-dKeptSession-10), its driver frames it through the prompt writer:
-  `handoff.py render --role gov-prompt-writer --build <slug> --input question=<message body file>`
-  (TOOL-dBoundRoles-4 S1, S2), so the work order is rendered from the message's content where the
-  sender's prose prompt was. Observed by AC3.
+  message at an item boundary (KICK-dKeptSession-10), its driver frames it through the prompt writer's
+  cycle (TOOL-dBoundRoles-4 S1, S2): `handoff.py render --role gov-prompt-writer --build <slug> --for
+  <role> --input question=<message body file>`, then, once the prompt writer has framed it, `handoff.py
+  render --role <role> --build <slug> --framed-by <its agent id>`, so the work order is rendered from the
+  message's content where the sender's prose prompt was. `gov-prompt-writer` reads `input:work-order`,
+  which only `--for <role>` fills; without it the render refuses, "not supplied; pass --for <role>"
+  (`tools/roles/handoff.py`, its module docstring's prompt writer's cycle). Which role an `intake`
+  message is framed for is §8 F5. Observed by AC3.
 - **S5** — The upgrade step, an `[[upgrade]]` row in `tools/roles/kit.toml` (TOOL-dSafePassage-1 S1):
   `id = "roles/gov-session-to-intake"`, `up` and `down` running `{gov}/roles/steps/gov_session.py`,
   `witness` exiting 0 when the target's `.claude/roles.json` names no `gov-session`,
@@ -111,7 +124,8 @@ reference to its agent file is seen red (the owner's NT-21).
   runs `handoff.py render` with no spawn guard (`tools/roles/workflows.toml:89-96`).
 - `git grep -n gov-session -- ':!memory'` at base prints the S1 lines; scout B found the two the
   clause's list misses, the house seed and `.claude/roles.json`.
-- TOOL-dBoundRoles-1 (:107) gives the role its `layer` and `acts-as` and leaves its retirement here;
+- TOOL-dBoundRoles-1 (§4 "The roster", its `gov-session` row, and §8 F2) gives the role its `layer` and
+  `acts-as`, and its §3 Non-goals leave its retirement here;
   TOOL-dBoundRoles-4 S5 keeps the `handoff` route until this unit.
 - `check-dead-paths.sh` derives its needles from basenames git once tracked and no longer tracks
   (`tools/check-dead-paths.sh:22-27`).
@@ -145,12 +159,11 @@ re-rendered from the edited sources by `render_agents.py` and `handoff.py roster
 - `tools/roles/agents/gov-session.agent.md` (deleted)
 - `tools/roles/house/gov-session.md` (deleted)
 - `tools/roles/workflows.toml`
-- `tools/roles/check_roles.py`
 - `tools/roles/kit.toml`
 - `tools/roles/handoff.py`
 - `tools/roles/steps/gov_session.py`
 - `tools/roles/adopt-roles.test.sh`
-- `tools/hooks/agent-cap.test.sh`
+- `tools/roles/spawn-guard.test.sh`
 - `tools/hooks/scratch-guard.test.sh`
 - `help/roles.md`
 - `AGENTS.md`, `.claude/roles.json` and `tools/roles/README.md`, renders of the sources above
@@ -186,7 +199,8 @@ re-rendered from the edited sources by `render_agents.py` and `handoff.py roster
 - **AC3** — When `python handoff.py send --to b --build fx --input question=q.md` runs in a scratch
   clone under `%TEMP%` with the mailbox planted, it prints `handoff — sent · intake` and the mailbox
   holds one `intake` message whose body carries the question; `handoff.py render --role
-  gov-prompt-writer --build fx --input question=<that body>` renders a work order holding it; and
+  gov-prompt-writer --build fx --for <the role §8 F5 names> --input question=<that body>` renders a work
+  order holding it; and
   `send --unit TOOL-fx-2` prints `handoff — refused` naming `unit_holder.py offer`.
   Red when: a hand-off is written as a prose prompt, or a unit's hand-off is sent as a message.
 - **AC4** — When `python gov_session.py up` runs over a planted adopter tree with the shipped empty
@@ -203,7 +217,7 @@ re-rendered from the edited sources by `render_agents.py` and `handoff.py roster
 
 ## 7. Gates
 
-`policy fixtures` · `agent-cap self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `dead-path carriers (deleted files still named)` · `memory hygiene`
+`policy fixtures` · `spawn-guard self-test` · `unattended-build self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `dead-path carriers (deleted files still named)` · `memory hygiene`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC2 · arm 10's agent-false row staged against a fixture that plants no `agent: false` role · none
 New arm: tools/check-dead-paths.test.sh · covers AC5 · a planted reference to `gov-session.agent.md`, staged against a needle set that omits it · none
@@ -220,6 +234,22 @@ New arm: tools/check-dead-paths.test.sh · covers AC5 · a planted reference to 
 - **F3 — What does the upgrade step do with an adopter's edited seed?** (a) Keep it and name it; (b)
   delete it. Seeds are the adopter's after install (`tools/roles/kit.toml:31-34`), so (b) destroys an
   adopter's own text. Rung 1, the kit's seed rule. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
+- **F4 — Which recipient does `handoff.py send --to` name?** As built, the mailbox admits
+  `build:<slug>`, `unit:<id>`, `node:<fleet tag>` and `project`, and the receiving session's boundary
+  read sees only rows addressed to its build and that build's units. Options: (a) `--to build:<slug>`
+  (or `unit:<id>`), the receiving session being the one that drives that build, so its boundary read
+  sees the message; (b) `--to node:<fleet tag>`, with an ask that the boundary read also read rows
+  addressed to its node; (c) a session-addressed form asked of the mailbox's owning build, a parent
+  change. (b) and (c) each change a landed parent's reader or grammar. Recommendation: (a), the
+  sender's own slug passed as the post's `<slug>` and the question's first line as its `--subject`.
+  OPEN, for the owner.
+- **F5 — Which role is an `intake` message framed for?** As built, the prompt writer's render needs
+  `--for <role>`, the role whose work order it frames. Options: (a) the role of the item the receiving
+  driver is about to run at that boundary; (b) a role the sender names, carried in the message as a
+  field `send --for <role>` writes; (c) one fixed role for every hand-off, such as `gov-researcher`.
+  (a) frames a hand-off for whatever item happens to be next, and (c) fits a question but not a build
+  or a review. Recommendation: (b), the sender naming the work it hands off and the receiving render
+  refusing a role its catalogue lacks. OPEN, for the owner.
 
 ## 9. Revision log
 
@@ -229,6 +259,15 @@ New arm: tools/check-dead-paths.test.sh · covers AC5 · a planted reference to 
   the by-value readers of `.claude/roles.json` (TOOL-dBoundRoles-1 rev-3 F6), and so does
   TOOL-dWellOiledMachine-24 rev-3 S2's `check_map_in_slice`; §4 Evidence's TOOL-dBoundRoles-1 cite
   moves from `:98` to `:107` (row 100).
+- rev-3 · 2026-12-03 · S1, S2, S3, S4, §4 Evidence and Files touched, AC3, §7, §8 F4, F5 · S1 cites the
+  role file's front matter, names `spawn-guard.js` and the `budget` key as by-value readers in place of
+  `BODY_CEILINGS` and `WORKFLOW_NAMES`, and `kit.toml`'s two `[[drive]]` rows by name in place of
+  `check_roles.py`; S2 and Files touched name `spawn-guard.test.sh`; S3 states the mailbox's four
+  recipient forms and F4 opens which `--to` names; S4 and AC3 render the prompt writer with `--for
+  <role>` then `--framed-by`, and F5 opens which role; §4 Evidence cites TOOL-dBoundRoles-1 by heading;
+  §7's `agent-cap self-test` becomes `spawn-guard self-test` beside `unattended-build self-test`, by
+  the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record
+  2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 46, 47, 48, 49, 50.
 
 ## 10. Reuse audit
 

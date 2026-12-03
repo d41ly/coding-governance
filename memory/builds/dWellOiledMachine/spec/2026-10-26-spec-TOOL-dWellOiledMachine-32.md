@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0310@6e643d4a whole
 **Carries:** node:record-kind.act
@@ -13,7 +13,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-56 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-32-deviation-321.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-32-deviation-321.md) | deviation | — |
 | [2026-10-27-build-TOOL-dWellOiledMachine-32-deviation-322.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-32-deviation-322.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-32-deviation-323.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-32-deviation-323.md) | deviation | — |
@@ -79,13 +79,22 @@ say, and makes the run log's closed-schema leg read the same key.
   --render`, so `**Serves:** act <unit id>` binds. Its `[[record-kind]]` row in
   `tools/memory-tree/record-kinds.toml` (TOOL-dTotalRecall-1 S1, -18 S1): `tag = "record.act"`, `layer =
   "layer.runtime"`, `home = "memory/builds/*/build/*-act-*.md"`, `id-rule =
-  "<date>-build-<unit id>-act-<n>.md"`, `schema = { form = "fields" }`, `writer = "gov_record.py new
-  act"`, `readers = []` with `readers-none = "read by the runtime kit's spend and trace and the run log's
-  Acts table, never through a role's work-order read key"`, `lifecycle = "frozen"` and `check = "memory
-  hygiene"`. Its fields are `Act`, `Item`, `Work-Order`, `Harness`, `Session`, `Node`, `Cause`, `Epoch`,
+  "<date>-build-<unit id>-act-<n>.md"`, `schema = { form = "fields", source =
+  "{prefix}/memory-tree/build_records.py:KINDS.act.required", fields = [...] }`, `writer = "gov_record.py
+  new act"`, `readers = []` with `readers-none = "read by the runtime kit's spend and trace and the run
+  log's Acts table, never through a role's work-order read key"`, `lifecycle = "frozen"`, `check =
+  "memory hygiene"` and `purpose = { text = "one role act's identity, cost and duration, written once at
+  its exit", source = "owner" }`. The row joins through `python record_kinds.py new act` with `--purpose`,
+  without which it exits 2; for a member of the typed kind list it writes the factory-sourced
+  `schema.source` and the `id-rule`, and `check_record_kinds` reds a typed row sourced elsewhere
+  (`tools/memory-tree/record_kinds.py#check_row`). Its fields are `Act`, `Item`, `Work-Order`, `Harness`, `Session`, `Node`, `Cause`, `Epoch`,
   `Transcript`, `Tokens-In`, `Tokens-Out` and `Wall`. `write_act_record <act> <result.json>` writes it
-  once, at the act's exit, through TOOL-dTotalRecall-2's door, `gov_record.py new act --unit <anchor>
-  --caused-by <anchor>` with the fields, `<anchor>` the unit id TOOL-dDeclaredLoop-3 §8 F2's rule gives.
+  once, at the act's exit, through TOOL-dTotalRecall-2's door, `gov_record.py new act --build <slug>
+  --unit <anchor> --title "act <act id>" --caused-by <anchor>` with the fields, `<anchor>` the unit id
+  TOOL-dDeclaredLoop-3 §8 F2's rule gives. `tools/memory-tree/build_records.py#write_new_record` refuses
+  a call with no `--build` or no `--title`, exit 2, and the title is part of the content key
+  (TOOL-dTotalRecall-117), so the title is the one string stable per act and a second call for the act
+  keeps one write. Which process calls it is §8 F7.
   The door mints `<date>` and `<n>` (TOOL-dTotalRecall-2 §4 "Minting"), and the act id is the `Act`
   field, not part of the name (§8 F4). A call with no `--caused-by` is refused (TOOL-dTotalRecall-19
   S3), so the writer passes a target that resolves (§8 F5). Observed by AC5 and AC9.
@@ -114,7 +123,7 @@ say, and makes the run log's closed-schema leg read the same key.
   `gov_record.py show <key>` (its S5). The rows kept are those whose record was added by a commit inside
   the run's own `window` (`tools/runlog/record.py:227`).
   A `find` whose last line is the `<total> rows match` line is never read as a whole population: the
-  table is not rendered, and the record says why, naming the total, until the uncapped `find --all` §8 F6 asks of dTotalRecall lands. `check_records` (`:1749`) reads
+  table is not rendered, and the record says why, naming the total, until the uncapped `find --all` §8 F6 asks of dTotalRecall lands (§8 F8). `check_records` (`:1749`) reads
   `trace.identity` and refuses a `harness-session` value unless it is `session`, so the leg that
   refused every session id (`:8`) now refuses exactly what the key forbids. Observed by AC7.
 - **S11** — The page `help/runtime.md` gains the act id, `session: pending`, the start-event bound, the
@@ -275,13 +284,14 @@ second, one never printing it, one printing a JSON result.
 - **AC9** — When `python build_records.py --fixture --plant typed-kinds` (PLAY-dOrderedCharter-42
   S4) runs, it writes an `act` record and reads it `bound`; `grep -n -A12 'name = "act"'
   record-kinds.toml` prints `tag = "record.act"`, `layer =
-  "layer.runtime"` and `lifecycle = "frozen"`; and `grep -n '`act`' memory/HYGIENE.md` names the kind.
+  "layer.runtime"`, `lifecycle = "frozen"`, a `purpose = ` cell and `source =
+  "{prefix}/memory-tree/build_records.py:KINDS.act.required"`; and `grep -n '`act`' memory/HYGIENE.md` names the kind.
   Red when: `act` is missing from `TYPED_RECORD_KINDS`, the factory's table or HYGIENE's list, or the
   row lacks a cell TOOL-dTotalRecall-18 S1 requires.
 
 ## 7. Gates
 
-`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene`
+`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms`
 
 The record-kind registry's leg (TOOL-dTotalRecall-1) joins the manifest with dTotalRecall; the close
 runs it where it exists.
@@ -327,6 +337,19 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   uncapped `record find` mode for code readers, its rows and filters unchanged". RESOLVED (owner,
   2026-10-29): (b) the uncapped `find --all`, asked of dTotalRecall; the build run files it in the
   owning build's `BACKLOG.md`. widens: none · relaxes: none
+- **F7 — Which process calls `write_act_record`, and does it carry the lease holder's session id?**
+  UNKNOWN UNTIL BUILT: the build run settles it before this unit is dispatched. As built, the door mints
+  only where `tools/loop/placement.py#read_lease_class` answers `free` or `mine`; `mine` needs this
+  process's `CLAUDE_CODE_SESSION_ID` to equal the lease's session, and a build lease held live by
+  another session, or read from a process with no session id, is refused exit 2 naming the holder
+  (`tools/memory-tree/build_records.py#read_mint_authority`; TOOL-dTotalRecall-121 S2). Neither this spec
+  nor TOOL-dWellOiledMachine-6's says which process writes at the act's exit.
+- **F8 — Where is F6's `find --all` ask filed and built, now that dTotalRecall has landed?** UNKNOWN
+  UNTIL BUILT: the build run settles it before this unit is dispatched. As built,
+  `tools/memory-tree/gov_record.py#run_read_verb` parses `find` with a question, `--terms`, `--kind`,
+  `--tag`, `--build` and `--paths` only, `tools/memory-tree/record_find.py#FIND_CAP` is 40 with no
+  bypass, and `memory/builds/dTotalRecall/BACKLOG.md` holds no row asking for an uncapped mode. F6's
+  resolution stands; until the mode lands, S10's `Acts` table is never rendered past 40 act records.
 
 ## 9. Revision log
 
@@ -337,6 +360,7 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
 - rev-4 · 2026-10-28 · S7, S8, S10, §4 Inventory and Files touched, AC5, AC9 (added), §8 (F4, F5 and F6 added) and §10 moved. The `act` row carries `tag = "record.act"`, `layer = "layer.runtime"`, `lifecycle`, `readers` and an `id-rule` of minted placeholders. `act` joins `TYPED_RECORD_KINDS`, the factory's table and HYGIENE's list in one pass. The writer passes `--caused-by`. `render_wall` is carried in the runtime kit. The `Acts` table reads `record find` within its 40-row cap. Parents: TOOL-dTotalRecall-1, -2, -9, -18 and -19; PLAY-dOrderedCharter-7 and -42. Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 69, 70, 71, 74, 75 and 76. S6, S9 and §10 moved too: the transcript pointer resolves through TOOL-dWellOiledMachine-34's inline `session_glob_py` block (its §8 F4), not runlog's `resolve_session_tree`, and S9 states only the `policy.py get` subprocess; writer-found, not a record row.
 - rev-5 · 2026-10-29 · §8 F6 RESOLVED (owner) to (b), as it recommends. S10 moved: its refusal holds until the asked `find --all` lands. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
+- rev-6 · 2026-12-03 · S7, S10, AC9, §7, §8 F7, F8 · S7's row gains its `purpose` cell and the factory-sourced `schema.source`, joined through `record_kinds.py new`, and AC9's grep names both; S7's door call names `--build` and a `--title` stable per act; F7 holds the build run's question of which process writes the act record under the lease, and F8 where the unfiled `find --all` ask lands; §7 gains the codebase-map, drift-audit, scratch-guard, doc-parity and recall-floor legs, whose guards `tools/memory-tree/tree_lib.py` and `memory/HYGIENE.md` trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 39, 40, 41, 42.
 
 ## 10. Reuse audit
 

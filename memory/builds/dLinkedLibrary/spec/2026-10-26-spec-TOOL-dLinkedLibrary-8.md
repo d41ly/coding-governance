@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-8 — retrofit's record kinds, the `origin` field, and the `adopt` program the core's own command runs
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 20 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 20 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0245@2d7af537 whole
 **Carries:** node:record-kind.baseline
@@ -19,7 +19,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-d.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-d.md) | research | TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-8-deviation-81.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-8-deviation-81.md) | deviation | — |
@@ -67,16 +67,21 @@ proof (PLAY-dOrderedCharter-7 S6, S9; PLAY-dOrderedCharter-15); the item schema 
 `test.seed` (TOOL-dWitnessedBar-13 S1, S2, S10; TOOL-dWitnessedBar-15 S1); the one trailer reader
 `commit_trailers.decided(commit)` (TOOL-dDeclaredLoop-23 S3); and TOOL-dLinkedLibrary-1's rubric
 module `tools/memory-tree/decision_rubric.py` with `CLASSES`, `RUBRIC`, its labels-file form and
-`derive_kappa` (its S5); and the memory-tree policy adapter `tools/memory-tree/policy_value.py`
-(TOOL-dTotalRecall-8 S10).
+`derive_kappa` (its S5); and the memory-tree kit's one policy read,
+`tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8).
 
 - **S1** — The kinds, each a `[[record-kind]]` row of `tools/memory-tree/record-kinds.toml` written
   by `record_kinds.py new <name> --tag record.<name> --writer <door> --check <leg> --purpose "<line>"`
   (shared interface I3, node `record-kind.<name>`), the `--purpose` TOOL-dTotalRecall-16 S2 requires,
   with every column TOOL-dTotalRecall-18 S1 requires, as TOOL-dTotalRecall-25 S1 spells its row; each
-  row's values are §4 "The kinds"'s. S9's verb takes no flag for `layer`, `home`, `id-rule`, `schema`,
-  `lifecycle`, `readers` or `unarmed` (TOOL-dTotalRecall-1 S9), so the build run sets them
-  through TOOL-dTotalRecall-18's landed verb. `census` and `ruling` are typed kinds: this unit adds
+  row's values are §4 "The kinds"'s. As built the factory is one verb,
+  `tools/memory-tree/record_kinds.py#add_record_kind`. It requires `--home`, `--layer`, `--lifecycle`,
+  one of `--reader` or `--readers-none`, and one `--field` per key of a `fields` row; for a member of
+  `TYPED_RECORD_KINDS` it writes `schema.source` and the `id-rule` itself; it has no flag for
+  `unarmed`; and it refuses a `rows` row. S1 therefore lands in this order: the tuple and the
+  per-kind table first, then `new` once each for `census` and `ruling` with those flags, then each
+  row's `unarmed` line added by hand, the one way a row gains that key. How the `baseline` row lands
+  is §8 F6, open. `census` and `ruling` are typed kinds: this unit adds
   both to `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py` (PLAY-dOrderedCharter-42 S1), which
   `RECORD_KIND_TOKENS` concatenates (TOOL-dTotalRecall-18 S7), so their Serves lines bind and a
   `-census-<n>.md` or `-ruling-<n>.md` record serving another kind reads malformed (its S3); each
@@ -159,10 +164,14 @@ module `tools/memory-tree/decision_rubric.py` with `CLASSES`, `RUBRIC`, its labe
   `record-kind.ruling` at version 1, their hashes from S1's factory rows; the `research` and `dossier`
   versions are their owners'. `item.test.seed`'s `needs` gains `item.adopt.census`. Observed by AC10.
 - **S10** — The keys: `retrofit.decisions`, `retrofit.practice-pending` and `retrofit.reconstruct`,
-  each read once per verb, and `flow.route-backs` read by S6, by `read_policy_value(<key>, root)` from
-  the memory-tree adapter `tools/memory-tree/policy_value.py` (TOOL-dTotalRecall-8 S10), which runs
+  each read once per verb, and `flow.route-backs` read by S6, by `read_policy_value(<key>, root)`,
+  the memory-tree kit's one policy read, `tools/memory-tree/tree_lib.py#read_policy_value`
+  (TOOL-aNimbleMend-8), which runs
   `policy.py get` as a subprocess, since a kit imports no sibling kit (PLAY-dOrderedCharter-7 §4 "The
-  policy reads"); the three keys' catalogue rows (`tools/policy/catalogue.toml:1524`,
+  policy reads"). It raises `LookupError` where no policy kit resolves beside the kit, on which each
+  of the four reads takes its key's catalogue default and says so on stderr, as
+  `tools/memory-tree/ratchet.py` reads `retrofit.widen`, and `ValueError` where the reader refuses,
+  which is the verb's exit 2. The three keys' catalogue rows (`tools/policy/catalogue.toml:1524`,
   `:1530`, `:1536`, owner dLinkedLibrary) gain `summary` and `usage`, their names leave
   `tools/policy/unsummarised-keys.txt` through `policy.py lists --write`, and `.governance/policy.json`
   is regenerated by `policy.py mirror --write`. Observed by AC11.
@@ -423,7 +432,7 @@ The program runs only when called. Every default is the passive one: no owner wa
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit epoch (shipped bytes move, the version moves)` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit epoch (shipped bytes move, the version moves)` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `codebase-map gate coverage` · `branch-guard self-test` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
 
 New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · `adopt_program.py --selftest` runs every plant under the `record-kinds` leg, its failing case staged by a router that writes a split candidate major · none
 
@@ -471,6 +480,14 @@ New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   target `end`. The ask the build run files in dDeclaredLoop's `BACKLOG.md`, with F2's: "an
   adopt-program item's terminal outcome routes to `end`" · accept `check_program` admits `end` on a
   `program = "adopt"` row and refuses it on a step row, seen on one planted row of each.
+- **F6 — How does the `baseline` row land, now that the factory refuses a `rows` row?** S1 assumed
+  `record_kinds.py new` wrote all three rows. As built,
+  `tools/memory-tree/record_kinds.py#add_record_kind` writes the forms `fields`, `fence` and
+  `generated` alone. Options: (a) the `baseline` row is appended by hand in the registry's column
+  order, and `python record_kinds.py --write` re-renders the view; (b) `NEW_FORMS` gains `rows` in
+  this unit or in TOOL-dLinkedLibrary-1, whose §8 F5 puts the same choice for the `decision` row.
+  Recommendation: (a), one answer for both specs: every `rows` row at HEAD was written by hand.
+  Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -481,6 +498,7 @@ New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
 - rev-3 · 2026-10-28 · §2 preconditions, S1, S9, S10, S12 · §3 Edges · §4 "The kinds", "The items", Files touched · §6 AC9, AC10 · §8 F5 added, open · §10 · re-grounded on the parents at `1a61f21a2` per the cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md`, rows 22, 24, 25, 26 and 27: the three calls spell their purpose and every column; `census` and `ruling` join `TYPED_RECORD_KINDS`, the factory's per-kind table and the HYGIENE closed list; the item rows take TOOL-dDeclaredLoop-12's and -24's schema; the `retrofit.*` keys are read through the memory-tree policy adapter. Row 26's split of `item.adopt.decisions` is not made: one role dispatched twice is one actor. F2 stays as it stands.
 - rev-4 · 2026-11-05 · §2 S9 · §4 "The items" · §8 F5 · the owner resolved F5 to (a), by `2026-11-05-prompt-TOOL-dLinkedLibrary-8-owner-forks`: an adopt item's terminal outcome routes to `end`, the ask filed with F2's in dDeclaredLoop's `BACKLOG.md`.
 - rev-5 · 2026-11-05 · §2 S1 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 9, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
+- rev-6 · 2026-12-03 · §2 preconditions, S1, S10 · §7 · §8 F6 added, open · §10 · the leg line gains the five legs whose guards `tools/memory-tree/tree_lib.py` and `tools/memory-tree/check-memory-hygiene.sh` trip; S1 states the factory as built and its landing order, the tuple and per-kind table before `new` and the `unarmed` lines by hand; the policy read is cited as `tools/memory-tree/tree_lib.py#read_policy_value` with its `LookupError` fallback; how the `baseline` row lands is the open fork F6, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 13 and 14.
 
 ## 10. Reuse audit
 
@@ -498,7 +516,8 @@ agreed with source at base (`govkit.py:12611`, `catalogue.toml:1524-1539`); its 
 `tree_lib.py:406` stands in the form the parents now give it: S1 adds `census` and `ruling` to
 `TYPED_RECORD_KINDS` (PLAY-dOrderedCharter-42 S1), since `RECORD_KIND_TOKENS` is the four untyped
 tokens plus that tuple and no registry row joins it on its own (TOOL-dTotalRecall-18 S7). The policy
-keys are read through the memory-tree adapter (TOOL-dTotalRecall-8 S10), not the policy kit's
+keys are read through the memory-tree kit's one policy read,
+`tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8), not the policy kit's
 `resolve` in process. The recall query returned scout D's row, the brief's row and
 PLAY-dOrderedCharter-1's spec, and nothing that takes a practice census.
 

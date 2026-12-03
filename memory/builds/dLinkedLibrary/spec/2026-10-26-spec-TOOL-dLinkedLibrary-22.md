@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-22 — `decides` on every decision row, `Decided:` trailers read as decision rows, and every bug class naming its cause, language and platform
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 4 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 4 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0259@2b91da03 whole
 **Carries:** node:record-kind.gotcha
@@ -9,7 +9,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-28-build-TOOL-dLinkedLibrary-22-deviation-221.md](../build/2026-10-28-build-TOOL-dLinkedLibrary-22-deviation-221.md) | deviation | — |
@@ -42,20 +42,26 @@ gotchas module parses and checks, registering `gotcha` as a record kind.
 Build-run preconditions, each specced and unbuilt at base: TOOL-dDeclaredLoop-23 S3 and S4's
 `commit_trailers.decided(commit)` and `read_commits`, in the memory-tree copy
 `tools/memory-tree/commit_trailers.py`; PLAY-dOrderedCharter-24 S2 and S3's edge-target form and
-`parse_edge_target`, with `decides` widened to any node by PLAY-dOrderedCharter-28 S1; TOOL-dTotalRecall-1
-S9's `record_kinds.py new`, with the purpose and columns of TOOL-dTotalRecall-16 S2 and -18 S1; and the
-memory-tree policy adapter `tools/memory-tree/policy_value.py` (TOOL-dTotalRecall-8 S10); and
-`policy.py get <key> --allowed`, §8 F4's ask of dGroundRules.
+`parse_edge_target`, with `decides` widened to any node by PLAY-dOrderedCharter-28 S1; and
+`policy.py get <key> --allowed`, §8 F4's ask of dGroundRules. Landed at HEAD: the record-kind registry
+`tools/memory-tree/record-kinds.toml`, its columns those TOOL-dTotalRecall-16 S2 and -18 S1 require,
+whose `new` verb (`tools/memory-tree/record_kinds.py#add_record_kind`) writes only the forms of
+`tools/memory-tree/record_kinds.py#NEW_FORMS`, `fields`, `fence` and `generated`, and requires
+`--home`, `--layer`, `--lifecycle` and one of `--reader` or `--readers-none`; and the memory-tree
+policy adapter, `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8 S7), not a
+`policy_value.py` of TOOL-dTotalRecall-8 S10. That adapter passes `get <key>` and nothing else and
+raises `ValueError` unless its answer is exactly one token, so it cannot carry an allowed set (§8 F6).
 
 - **S1** — The bug-class fields, shared interface I5's first half: front-matter keys `cause:`,
   `language:`, `platform:` and `from:` on a `kind: class` record, kept by `build_record`
   (`tools/memory-tree/gotchas.py:271-286`) and checked by `cmd_check` (:519) beside check 18. `cause` is
   one of `CAUSES`, `language` one of `LANGUAGES` (§4 "The vocabularies"); `platform` is `any` or a member
   of the `platforms.supported` row's allowed set, read through the memory-tree adapter
-  `tools/memory-tree/policy_value.py` (TOOL-dTotalRecall-8 S10), which runs the policy kit's `get` as a
+  `tools/memory-tree/tree_lib.py#read_policy_value`, which runs the policy kit's `get` as a
   subprocess, a kit importing no sibling kit (PLAY-dOrderedCharter-7 §4 "The policy reads"); `get`
   prints a key's value and not its allowed set (`tools/policy/policy.py:1332-1360`), so the read is
-  `get platforms.supported --allowed`, the mode §8 F4 asks for; `from` is a comma list of
+  `get platforms.supported --allowed`, the mode §8 F4 asks for, and how the one-token adapter carries
+  its many-member answer is §8 F6, open; `from` is a comma list of
   `<review record stem>#<finding id>`, each stem a tracked file under `memory/builds/*/reviews/` whose
   text carries the finding id, or `none — <reason>`. A value outside its set, or a `from` that does not
   resolve, is refused naming the record, the key and the value. Observed by AC1 and AC2.
@@ -68,20 +74,23 @@ memory-tree policy adapter `tools/memory-tree/policy_value.py` (TOOL-dTotalRecal
   review record and finding the record cites where it cites one (29 records name a review record path at
   base), else `none — <why>`. The three `kind: invariant` records are rulings, not classes, and gain none.
   Observed by AC4.
-- **S4** — The record kind: `python tools/memory-tree/record_kinds.py new gotcha --tag record.gotcha
-  --writer hand --check "gotchas selftest" --purpose "a bug class or ruling, its cause, language,
-  platform and source finding in its front matter"`, shared interface I3, appending the `gotcha` row
-  to `tools/memory-tree/record-kinds.toml` with the `--purpose` TOOL-dTotalRecall-16 S2 requires and
-  every column TOOL-dTotalRecall-18 S1 requires, as TOOL-dTotalRecall-25 S1 spells its row: layer
-  `layer.memory`, home `memory/gotchas/*.md`, id-rule `""`, schema `{ form = "header" }`, lifecycle
-  `current-state`, and `readers = []` with `readers-none = "no work-order read key hands a class;
-  gotchas.py --for-diff and --for-paths surface them"`. The form is `header`, a front-matter grammar
+- **S4** — The record kind, shared interface I3: the `gotcha` row, appended by hand to
+  `tools/memory-tree/record-kinds.toml` in the registry's column order, since `new` refuses `--form
+  header` (§2 preconditions) and the registry's `spec` row of form `header` is hand-written the same
+  way; then `python tools/memory-tree/record_kinds.py --write` renders the view. The row: name
+  `gotcha`, tag `record.gotcha`, layer `layer.memory`, home `memory/gotchas/*.md`, id-rule `""`,
+  schema `{ form = "header" }`, writer `hand`, `readers = []` with `readers-none = "no work-order read
+  key hands a class; gotchas.py --for-diff and --for-paths surface them"`, lifecycle `current-state`,
+  check `gotchas selftest`, and purpose `{ text = "a bug class or ruling, its cause, language,
+  platform and source finding in its front matter", source = "owner" }`, the purpose
+  TOOL-dTotalRecall-16 S2 requires and every column TOOL-dTotalRecall-18 S1 requires, as
+  TOOL-dTotalRecall-25 S1 spells its row. The form is `header`, a front-matter grammar
   its owner grades (TOOL-dTotalRecall-1 §4 "Data model"), not `fields`, which that unit's S4 grades as
   `**Key:**` lines in every record under `home` and so would red every class record; the call passes
   no `--field`, the four keys being S1's grammar, graded by `gotchas.py --check` and planted by the
-  `gotchas selftest` leg the row's `check` names. S9's verb takes no flag for the form or the other
-  five columns (TOOL-dTotalRecall-1 S9), so the build run sets them through TOOL-dTotalRecall-18's
-  landed verb. Observed by AC5.
+  `gotchas selftest` leg the row's `check` names. The registry's `not-records` list declares
+  `memory/gotchas/**` "no record"; what becomes of that entry once the kind homes the class records
+  is §8 F5, open. Observed by AC5.
 - **S5** — The decision rows, `derive_decision_rows(root, conf, rev="HEAD")` in
   `tools/memory-tree/row_grammar.py`, with the CLI `python row_grammar.py --decisions [--json]`. It
   returns one row per decision row of `memory/DECISIONS.md` and its rotated archives, read by
@@ -119,7 +128,7 @@ memory-tree policy adapter `tools/memory-tree/policy_value.py` (TOOL-dTotalRecal
 - **hands-off** `TOOL-dLinkedLibrary-1` — `decides`, the decision rows with their targets that its routing of the log by kind reads
 - **hands-off** `TOOL-dLinkedLibrary-5` — `decides`, the rows and targets its holds-now view renders
 - **hands-off** `TOOL-dLinkedLibrary-17` — `decides`, `derive_decision_rows`, the decision rows its adapter emits as typed edges
-- **consumes-from** external — dDeclaredLoop's `read_commits` and `decided` (TOOL-dDeclaredLoop-23 S3, S4); dOrderedCharter's edge-target form and `parse_edge_target` (PLAY-dOrderedCharter-24 S2, S3; -28 S1); dTotalRecall's `record_kinds.py new` (TOOL-dTotalRecall-1 S9, -16 S2, -18 S1) and the memory-tree policy adapter (TOOL-dTotalRecall-8 S10); dGroundRules' `policy.py get`, with the allowed-set mode §8 F4 asks for
+- **consumes-from** external — dDeclaredLoop's `read_commits` and `decided` (TOOL-dDeclaredLoop-23 S3, S4); dOrderedCharter's edge-target form and `parse_edge_target` (PLAY-dOrderedCharter-24 S2, S3; -28 S1); dTotalRecall's `record_kinds.py new` (TOOL-dTotalRecall-1 S9, -16 S2, -18 S1), the row landed by hand as `new` refuses the `header` form, and the memory-tree policy adapter `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8 S7); dGroundRules' `policy.py get`, with the allowed-set mode §8 F4 asks for
 - **hands-off** `TOOL-dLinkedLibrary-52` — `derive_decision_rows`, whose edited rows, segment lead and trailer producer unit 52 settles; this unit's ledger answers AC6 AMENDED (ids 6, 19, 32)
 
 ## 4. Design
@@ -276,7 +285,7 @@ each; the decision-row reader after its preconditions land.
 
 ## 7. Gates
 
-`gotchas selftest` · `row-grammar selftest` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `kit version markers` · `spec tokens (a spec's own names resolve)`
+`gotchas selftest` · `row-grammar selftest` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test`
 
 New arm: tools/memory-tree/gotchas.py · covers AC1 AC2 AC3 · its selftest's scratch catalogue with an out-of-set value, an unresolving `from` and a blank `GOTCHA_FIELDS`, the failing case each passing · none
 
@@ -317,6 +326,27 @@ New arm: tools/memory-tree/row_grammar.py · covers AC7 AC8 · its selftest's sc
   dGroundRules for `get <key> --allowed`. The ask the build run files in dGroundRules' `BACKLOG.md`: "`policy.py get` prints a key's allowed set" · accept `get
   platforms.supported --allowed` prints `windows-gitbash`, `linux`, `macos` and `pwsh-launch`, one per
   line, exit 0, and a key with no closed set exits 2 naming it.
+- **F5 — What becomes of the `not-records` entry `memory/gotchas/**`?** The registry declares the
+  catalogue "a bug class the gotchas checklist reads, written by hand, no record", and S4's row homes
+  `memory/gotchas/*.md` as records of kind `gotcha` (record
+  `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row 29).
+  `tools/memory-tree/record_kinds.py#check_homeless_records` reads a home first, so the overlap reds
+  nothing, but the entry's `why` turns false. Options: (a) delete the entry in S4's commit, as the
+  record's row proposes, `INDEX.md` then homed by the `gotcha` row though it is the rendered index and
+  no class; (b) narrow it to `memory/gotchas/INDEX.md` with a `why` naming the rendered index, so both
+  declarations stay true; (c) leave it, its `why` false. Recommendation: (b), each file's kind stated
+  once and truly; Files touched already names the registry. Open: the owner's choice.
+- **F6 — How does the memory-tree adapter carry an allowed set?** F4, resolved by the owner, reads
+  `get platforms.supported --allowed` "through the memory-tree adapter". That adapter is
+  `tools/memory-tree/tree_lib.py#read_policy_value(key, root)`: it passes `get <key>` and nothing
+  else and raises `ValueError` unless its stdout is one token, so a many-member answer cannot pass
+  (record `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row 30). F4's choice of the ask
+  stands; this fork is the reader beside it. Options: (a) widen the adapter, a keyword
+  `allowed=False` that passes `--allowed` and returns the lines, one reader for the kit as
+  TOOL-aNimbleMend-8 S7 names it; (b) a second function beside it in `tree_lib.py` for the allowed
+  set; (c) `gotchas.py` runs `policy.py get --allowed` itself, a second policy read in the kit.
+  Recommendation: (a): the kit keeps one policy read. Under (a) or (b), Files touched gains
+  `tools/memory-tree/tree_lib.py` and the leg line the legs its guard trips. Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -327,6 +357,7 @@ New arm: tools/memory-tree/row_grammar.py · covers AC7 AC8 · its selftest's sc
 - rev-3 · 2026-10-28 · §2 preconditions, S1, S4 · §3 Edges · §6 AC5 · §8 F4 added, open · §10 · re-grounded on the parents at `1a61f21a2` per the cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md`, rows 64, 65 and 66: the `gotcha` call spells its purpose and every column; the row is the `header` form `gotchas selftest` grades, with no `--field`; the platform set is read through the memory-tree policy adapter by the mode F4 asks for.
 - rev-4 · 2026-11-05 · §2 preconditions, S1 · §8 F4 · the owner resolved F4 to (a), by `2026-11-05-prompt-TOOL-dLinkedLibrary-8-owner-forks`: S1 reads the allowed set by `policy.py get platforms.supported --allowed`, the ask the build run files in dGroundRules' `BACKLOG.md`, now a build-run precondition.
 - rev-5 · 2026-11-05 · §2 S4 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 24, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
+- rev-6 · 2026-12-03 · §2 preconditions, S1, S4 · §3 Edges · §7 · §8 F5 and F6 added, open · §10 · the leg line gains `branch-guard self-test`, whose guard `tools/memory-tree/check-memory-hygiene.sh` trips; the `gotcha` row is landed by hand in the registry's column order and rendered by `--write`, since `new` refuses `--form header`, and the `not-records` entry for `memory/gotchas/**` is the open fork F5; the policy adapter is re-cited as `tools/memory-tree/tree_lib.py#read_policy_value`, and how its one-token answer carries an allowed set is the open fork F6, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 29, 30.
 
 ## 10. Reuse audit
 
@@ -335,7 +366,7 @@ The seams extended are `gotchas.parse_front_matter` and `build_record`
 arm (:519-595); the row grammar's `derive_row_re` and `row_docs` (`tools/memory-tree/row_grammar.py:204`,
 :290), the one row reader of the log and its archives; dDeclaredLoop's `decided(commit)` (TOOL-dDeclaredLoop-23
 S3), so no third trailer parse is written; and the memory-tree policy adapter
-`tools/memory-tree/policy_value.py` (TOOL-dTotalRecall-8 S10) for the platform set, the policy kit
+`tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8 S7) for the platform set, the policy kit
 reached by subprocess (§8 F4). `python tools/codebase-map/reuse_lookup.py "read every decision row and the commit that
 added it, and the Decided trailers as decision rows"` ranked test helpers (`rows`, `row`) and name stems
 (`read`, `read_text`, `build_commit`); none reads decision rows with their origin, so no existing seam fits

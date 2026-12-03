@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-7 — protocols and templates as tag-sliced views, the guides retired, their rationale in units' `help` and the `help/why/` tree under `help.explanation`
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 17 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-7 · 2026-11-05 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 17 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0481@a6574329 whole
 **Carries:** node:policy-key.help.explanation
@@ -11,7 +11,7 @@
 |---|---|---|
 | [2026-11-03-build-PLAY-dConvergedCharter-1-spec-stage-returns.md](../build/2026-11-03-build-PLAY-dConvergedCharter-1-spec-stage-returns.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 |
 | [2026-11-03-build-PLAY-dConvergedCharter-6-reuse-scout-b.md](../build/2026-11-03-build-PLAY-dConvergedCharter-6-reuse-scout-b.md) | research | PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-15 |
-| [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | journal | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-39 PLAY-dConvergedCharter-40 PLAY-dConvergedCharter-41 |
+| [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | log | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-39 PLAY-dConvergedCharter-40 PLAY-dConvergedCharter-41 |
 | [2026-11-04-build-PLAY-dConvergedCharter-11-r4-fold-returns.md](../build/2026-11-04-build-PLAY-dConvergedCharter-11-r4-fold-returns.md) | journal | PLAY-dConvergedCharter-11 |
 | [2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md](../prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-21 |
 | [2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md](../prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 |
@@ -121,7 +121,8 @@ cannot be retired, which the arm of S6 proves on a planted retirement (the owner
   THE DESTINATION'S RULES. Hygiene check 3 admits under `memory/project/` only its named registries
   and the names `PROJECT_REGISTRY_EXTRA` lists (`tools/memory-tree/check-memory-hygiene.sh:903-965`,
   the `F:*` case at `:944-964`), which at base does not list `SESSION-KICKOFF.md`
-  (`.memory-tree.conf:925`), and the charter line `.governance/deploy.toml:65`, rendered at
+  (`.memory-tree.conf:925`), and the charter line
+  `.governance/instructions.toml#repo.rule-05-the-memory-tree-is-flat-a-spec-review-or`, rendered at
   `AGENTS.md:91`, says `memory/project/` holds only the gates' row registries. The manifest is the
   ratchet gate's guarded row manifest (§8 F5, fates `:201`), so it is admitted as one: the same owner
   commit adds `SESSION-KICKOFF.md` to `PROJECT_REGISTRY_EXTRA` where `python
@@ -140,7 +141,8 @@ cannot be retired, which the arm of S6 proves on a planted retirement (the owner
   **Readers:** by name: `coding-governance-agents.template.md` (rendered to `AGENTS.md`), the nine role
   sources under `tools/roles/agents/` (rendered to `.claude/agents/*.md`), `tools/roles/SKILL.template.md`,
   `skills/session-kickoff/SKILL.md`, `README.md`, `WIRE-INTO-PROJECT.md`, `help/spec-audit.md`,
-  `.governance/deploy.toml:65` and `:68`, `AGENTS.md:91` (its render), `PROJECT_REGISTRY_EXTRA` in
+  `.governance/instructions.toml#repo.rule-05-the-memory-tree-is-flat-a-spec-review-or` and
+  `#repo.rule-08-read-memory-guides-merge-bar-md-before-r`, `AGENTS.md:91` (its render), `PROJECT_REGISTRY_EXTRA` in
   the policy file, `.memory-tree.conf:531`, `tools/memory-tree/kit.toml` (its
   `kit/dogfood doc parity` leg row, `:247`, whose guard drops the two removed guide paths, as its
   manifest row in `tools/gate-legs.json:437` does),
@@ -155,7 +157,7 @@ cannot be retired, which the arm of S6 proves on a planted retirement (the owner
   READER NOT IN TREE: `tools/kickoff-manifest/manifest-check.sh`, the manifest's checker, and
   `tools/kickoff-manifest/manifest-check.test.sh`, whose fixtures write the manifest at the old path,
   which unit 16 S1 moves there by `git mv` from `skills/session-kickoff/` at order 5, after base;
-  under the memory root, its live carriers and registries: `memory/project/fork-ceilings.txt:20`, the
+  under the memory root, its live carriers and registries: `memory/project/fork-ceilings.txt#manifest-check`, the
   `manifest-check` row, whose setup `cp` and argv are re-pointed to `memory/project/SESSION-KICKOFF.md`
   and whose count is re-measured, a moved setup path and not a ceiling raise; `memory/README.md:22`;
   the dossiers `agent-cap.md`, `annotation-style.md`, `build-method.md`, `playbook.md`,
@@ -430,7 +432,7 @@ that removes them.
   the landed range, it prints exactly one commit; that commit's sha is the one the build record names
   as the owner commit S8 handed over, its message carries no `Co-Authored-By:` agent trailer, `git show
   --name-status --format= <sha>` lists `.governance/deploy.toml`, `.governance/policy.toml` and the
-  manifest's rename to `memory/project/SESSION-KICKOFF.md` and no other path, and `git merge-base
+  manifest's rename to `SESSION-KICKOFF.md` under `memory/project/` and no other path, and `git merge-base
   --is-ancestor <sha> <c>` exits 0 for every other commit `c` of S8 in the range. As a precondition,
   not the observation, a non-TTY `git commit` of the staged `deploy.toml` edit on a scratch clone,
   `core.hooksPath` set to `.githooks`, exits non-zero with `policy-guard: refused`.
@@ -438,8 +440,8 @@ that removes them.
   route's, or after an agent commit of S8 that re-points its readers.
   fixture: the precondition's clone under `%TEMP%` with a short name.
 - **AC15** — When `bash tools/memory-tree/check-memory-hygiene.sh --only 3` runs on the tip, with the
-  manifest at `memory/project/SESSION-KICKOFF.md`, it prints no `memory/project/SESSION-KICKOFF.md`
-  line; `grep -c 'kickoff manifest' .governance/deploy.toml AGENTS.md` prints at least 1 for each; and
+  manifest at `SESSION-KICKOFF.md` under `memory/project/`, it prints no line naming that moved
+  file; `grep -c 'kickoff manifest' .governance/deploy.toml AGENTS.md` prints at least 1 for each; and
   `python tools/policy/policy.py legacy .memory-tree.conf --key PROJECT_REGISTRY_EXTRA` prints a value
   holding `SESSION-KICKOFF.md`.
   Red when: the move reds check 3, or the charter still says `memory/project/` holds only registries
@@ -447,7 +449,7 @@ that removes them.
 
 ## 7. Gates
 
-`policy fixtures` · `playbook render selftest` · `govkit selftest` · `govkit selfcheck` · `review-protocol parity (kit vs dogfood)` · `govkit refusal join` · `govkit acceptance matrix` · `manifest-check self-test` · `lexicon naming predicates` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `transition-audit arms` · `straggler-guard arms` · `spawn budget (forks per hot entrypoint)` · `codebase-map coverage + freshness` · `agent-cap self-test` · `scratch-guard self-test` · `hook destinations self-test` · `drift-audit selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy check` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`policy fixtures` · `playbook render selftest` · `govkit selftest` · `govkit selfcheck` · `review-protocol parity (kit vs dogfood)` · `govkit refusal join` · `govkit acceptance matrix` · `manifest-check self-test` · `lexicon naming predicates` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `transition-audit arms` · `straggler-guard arms` · `spawn budget (forks per hot entrypoint)` · `codebase-map coverage + freshness` · `spawn-guard self-test` · `scratch-guard self-test` · `hook destinations self-test` · `drift-audit selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy check` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 The parents' legs `instruction render (one renderer of record)` and `writing practice (records and
 units)` run this unit's arm and AC5 once they land; neither is in the manifest at base. The
@@ -528,6 +530,13 @@ New arm: tools/playbook/guide_move.py · covers AC12 · the `rationale-route` pl
   precondition) and 23 (M14: the destination's rules named, the owner commit adding `SESSION-KICKOFF.md`
   to `PROJECT_REGISTRY_EXTRA` and re-wording `deploy.toml:65`, `AGENTS.md` re-rendered, unit 6's
   residue arm admitting it from the same key, AC15 running check 3 on the moved tree).
+- rev-7 · 2026-12-03 · S8 AC14 AC15 §7 · `agent-cap self-test` re-named `spawn-guard self-test` as
+  TOOL-dBoundRoles-25 renamed the leg, which also carries the guard §4's `tools/workflows/` path trips; AC14
+  and AC15 spell the moved manifest as a name under its folder; S8's two charter-line citations re-cited by
+  tag in `.governance/instructions.toml`, where the lines live at HEAD, and the fork-ceilings row by its key.
+  S8's commit route, §4 and AC14 still name `.governance/deploy.toml` as the charter line's home and are NOT
+  re-grounded here, as the spec-token checker named it at 7c685cecc, by the brief
+  2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

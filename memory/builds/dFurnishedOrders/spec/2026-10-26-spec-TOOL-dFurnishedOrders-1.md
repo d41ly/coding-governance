@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-1 — the orientation scout composing the card in a sidechain at session start, its recall re-verified once at entry and a moved-source record handed as stale
 
-**Status:** DEFERRED · rev-2 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 5 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 5 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0192@e52307f5 whole
 
@@ -14,10 +14,11 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md) | research | TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-27-build-TOOL-dFurnishedOrders-1-departures-spec.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-1-departures-spec.md) | journal | — |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-crosscheck-returns.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-crosscheck-returns.md) | research | — |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | — |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-reground-returns.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-reground-returns.md) | research | — |
+| [2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md](../build/2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md) | research | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md) | journal | — |
@@ -34,6 +35,15 @@
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-1-spec-reviewer.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-1-spec-reviewer.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-1-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-1-2-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-2-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-1-3-reviewer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-3-reviewer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-1-4-reviewer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-4-reviewer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-1-5-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-5-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-1-6-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-6-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-a.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-a.md) | research | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-b.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-b.md) | research | — |
+| [2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
 <!-- /gen:spec-records -->
@@ -54,7 +64,7 @@ and `:314-316`).
 ## 2. Scope (IN)
 
 - **S1** — One staleness rule. `measure_claim_staleness(commits, owner, claimed)` in
-  `tools/codebase-map/map_lib.py`, extracted from `measure_dossier_staleness` (`map_lib.py:1812-1858`),
+  `tools/codebase-map/map_lib.py`, extracted from `tools/codebase-map/map_lib.py#measure_dossier_staleness`,
   which then calls it once per dossier with the dossier's path and its claimed paths: `owner` is
   STALE when a commit touching a path of `claimed` is not an ancestor of `owner`'s own last commit.
   It returns the record `{refreshed, stale, behind, newest, newest_path}`, `newest_path` the claimed
@@ -84,9 +94,10 @@ and `:314-316`).
   `RECALL — ` as it blanks `UNVERIFIED — `, so `--card --check` never judges the `stale=` token as a
   path. Observed by AC6.
 - **S6** — The stale mark on the fact line (shared interface J6). `FACT_RE` in
-  `tools/roles/roles_lib.py` and its JavaScript copy (TOOL-dBoundRoles-13 S3 and S4) admit one optional
-  attribute after the class, ` stale=<source path>@<blob12>` (or `@absent`). `render_handoff`
-  (`tools/roles/handoff.py:312`) runs S3's verb once over every `record:` fact of class `claimed`
+  `tools/roles/roles_lib.py` and its JavaScript copy, `const FACT_RE` in `tools/roles/spawn-guard.js`
+  (TOOL-dBoundRoles-13 S3 and S4, moved into the roles pack by TOOL-dBoundRoles-25), admit one optional
+  attribute after the class, ` stale=<source path>@<blob12>` (or `@absent`).
+  `tools/roles/handoff.py#render_handoff` runs S3's verb once over every `record:` fact of class `claimed`
   whose id is a tracked path, and writes the attribute on each stale one. The key and the class are
   unchanged, so the spawn guard's re-cut compares what it compares today. Observed by AC7.
 - **S7** — The scout in a sidechain. `tools/roles/workflows.toml`'s `orient` entry gets `driver =
@@ -197,7 +208,8 @@ line without the attribute matches the widened `FACT_RE` unchanged.
 
 Live at landing. The kit epoch leg needs the version constants to move with their kits' shipped
 bytes: `KIT_CODEBASE_MAP_VERSION` (`map_lib.py`), `KIT_MANIFEST_VERSION` (`manifest-check.sh`),
-`KIT_ROLES_VERSION` (`roles_lib.py`) and `KIT_AGENT_CAP_VERSION` (`agent-cap.js`). The engine
+and `KIT_ROLES_VERSION` (`roles_lib.py`), the constant `tools/roles/kit.toml`'s `version_from` names,
+which `tools/roles/spawn-guard.js`'s bytes move with since that file ships in the roles kit. The engine
 measures 18310 of its 18432-byte row (`tools/template-size-limits.txt:63`, PINNED 2026-10-26 by
 `wc -c`); a pass whose edit takes it past the row raises the row to 19456 under that file's
 run-may-raise terms (§8 F3), argued in place, with the unit's row in `memory/DECISIONS.md`.
@@ -219,7 +231,7 @@ run-may-raise terms (§8 F3), argued in place, with the unit's row in `memory/DE
 - `tools/roles/roles_lib.py`
 - `tools/roles/handoff.py`
 - `tools/roles/adopt-roles.test.sh`
-- `tools/hooks/agent-cap.js`
+- `tools/roles/spawn-guard.js`
 - `help/roles.md`
 
 ### Alternatives rejected
@@ -288,7 +300,7 @@ run-may-raise terms (§8 F3), argued in place, with the unit's row in `memory/DE
 
 ## 7. Gates
 
-`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `manifest-check self-test` · `scratch-guard self-test` · `agent-cap self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `kickoff engine size <=18KiB` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `kit epoch (shipped bytes move, the version moves)` · `recall floor` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `kickoff engine size <=18KiB` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `kit epoch (shipped bytes move, the version moves)` · `recall floor` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/codebase-map/selftest.py · covers AC1 AC2 AC3 · a scratch history whose cited source moves after the record, then a refresh, then a deletion · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC4 AC5 AC6 · a READY body citing a record whose source moved, appended with and without the map kit · none
@@ -328,10 +340,11 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC7 · a render of a scratch 
 - rev-1 · 2026-10-26 · initial draft, from the packet's Items 1, the brief's J6 and J7, scout A's
   row for cl-0192, P29 items 3 and 8, and the source at `2193e25d`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-29, TOOL-dFurnishedOrders-30, promoted from the round-1 spec audit (`memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md`); nothing else moved.
+- rev-3 · 2026-12-03 · §2 S1 S6, §4 Rollout and Files touched, §7, §10 · the JavaScript `FACT_RE` copy, the Files touched entry and the version constant point at `tools/roles/spawn-guard.js` and `KIT_ROLES_VERSION`, since `tools/hooks/agent-cap.js` is gone; `render_handoff` and `measure_dossier_staleness` are cited by symbol; the leg line names `spawn-guard self-test` where it named `agent-cap self-test` and gains `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 1, 2.
 
 ## 10. Reuse audit
 
-The seam extended is `measure_dossier_staleness` (`tools/codebase-map/map_lib.py:1812`), whose
+The seam extended is `tools/codebase-map/map_lib.py#measure_dossier_staleness`, whose
 per-dossier body becomes `measure_claim_staleness`, reached through `map_diff.py`'s
 `read_commit_paths` (`:130`) and a new verb beside `--stale-dossiers`, the route `drift_report.py`
 already takes by subprocess. The card side extends `add_card_body` and `extract_card_tokens`

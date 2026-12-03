@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0297@c082d7d0 whole
 **Carries:** node:point.role-harnesses
@@ -12,7 +12,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-56 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-59 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-28-build-TOOL-dWellOiledMachine-19-deviation-191.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-19-deviation-191.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
@@ -35,10 +35,12 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
 
 - **S1** — The shape digest (I26, refined here as its owner). `derive_shape_digest(harness, workflow)`
   in `tools/roles/handoff.py`, printed by `python handoff.py shape-digest <harness> <workflow>`: the
-  first 12 hex of the SHA-256, `derive_section_sha`'s rule (`:307`), of the compact sorted JSON
-  `{"efforts": E, "fan": F, "roles": R}`, where `R` is the map `harness-args <harness>` prints
-  (`print_harness_args`, `:453`), `E` the map `stage-efforts <workflow>` prints (`print_stage_efforts`,
-  `:474`), and `F` each stage key's `fan` from the workflow's stage rows (TOOL-dBoundRoles-22 S1).
+  first 12 hex of the SHA-256, `tools/roles/roles_lib.py#derive_section_sha`'s rule, of the compact
+  sorted JSON `{"efforts": E, "fan": F, "roles": R}`, where `R` is the map `harness-args <harness>`
+  prints (`tools/roles/handoff.py#print_harness_args`), `E` the map `stage-efforts <workflow>` prints
+  (`tools/roles/handoff.py#print_stage_efforts`; the verb also takes `[--model <id>]`), and `F` each
+  stage key's `fan` from the workflow's stage rows (TOOL-dBoundRoles-22 S1) as
+  `tools/roles/roles_lib.py#derive_stage_rows` answers it, the row's own else its kind row's default.
   The token `shape-digest` names both the verb and the value. Observed by AC1.
 - **S2** — The named call carries the shape. `write_named_call` (TOOL-dWellOiledMachine-7 S1) adds
   `shape`, S1's digest, and `shape-parts`, its JSON, for a `Workflow` act. Observed by AC1.
@@ -58,11 +60,13 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
 - **S4** — The call compared with the shape. After TOOL-dWellOiledMachine-7 S4's fourth rule matches
   the named call, `resolveActCall` hashes the call's `args.roles`, `args.efforts` and its harness row's
   `fan` by S1's rule. A digest equal to `shape` admits. A different one, under `roles.shape-enforce`
-  (`tools/policy/catalogue.toml:1380`, `refuse` or `record`, default `refuse`), read by spawning
+  (its `tools/policy/catalogue.toml` row, `refuse` or `record`, default `refuse`), read by spawning
   `node <policy kit>/policy-mirror.js get roles.shape-enforce --repo <repo>`, `node` being
   `process.execPath`, under a bounded timeout; `act-binding.js` never `require`s the policy kit's
-  module (TOOL-dKeptSession-8 S5) and finds `policy-mirror.js` in the policy kit beside its own kit by
-  path join, as TOOL-dWellOiledMachine-10 S6's dispatcher does. A `get` that exits non-zero, times out
+  module and finds `policy-mirror.js` in the policy kit beside its own kit by path join, as
+  TOOL-dWellOiledMachine-10 S6's dispatcher does. As built, KICK-dKeptSession-8's hooks read policy in
+  process (`tools/hooks/scratch-guard.js#readPolicyValue`), so the spawn is this unit's own choice,
+  §8 F4. A `get` that exits non-zero, times out
   or fails to spawn, or no helper found, reads `refuse`, the default. `refuse` denies with
   `BLOCKED by act-binding: shape · <act> · <roles|efforts|fan> differ`, naming each part that differs; `record`
   admits and writes `<act>.shape-mismatch.json` beside the named call, naming the parts. Observed by
@@ -83,8 +87,12 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
   TOOL-dTotalRecall-11 parses. The reconcile's last step, for a non-review act, runs
   `python shape.py row <act>`, which calls `gov_record.py new shape-run --act <act>` with `Kind` `act`, `Workflow`, `Shape`,
   `Shape-match` (`yes`, or the parts that differ), `Agents`, `Efforts`, `Out-tokens` (the sum of its
-  agents' `tokens`, from S5's read through the same verb) and `Caused-by` (the act id, I15). The act form is an ask to dTotalRecall
-  (§8 F2). A second call for one act writes nothing, the door's content-addressed idempotence.
+  agents' `tokens`, from S5's read through the same verb) and `Caused-by`, a target the door resolves,
+  §8 F5: the door refuses a cause that is neither a defined family id nor a tracked record's stem
+  (`tools/memory-tree/record_causes.py#check_cause_target`, called by
+  `tools/memory-tree/build_records.py#write_new_record`), and an act id (I15) is neither, so the act id
+  rides in a field of its own. The act form is an ask to dTotalRecall (§8 F2), and as built the door's
+  handler takes `--review` alone (§8 F6). A second call for one act writes nothing, the door's content-addressed idempotence.
   Observed by AC6.
 - **S7** — `help/runtime.md` gains the shape digest, `roles.shape-enforce`'s two values, the
   role-harness rows and the shape-run row. Observed by AC7.
@@ -100,8 +108,10 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
   supervisor the only driver.
 - The experiment kind's variants and reruns: TOOL-dWellOiledMachine-30.
 - The separation of author and verifier: this unit compares a call's roles with its shape and judges
-  no authorship. No dBoundRoles spec names an owner for it at `d1721ef20`: TOOL-dBoundRoles-25 holds
-  rules 6 and 7, `checkHarnessCall` and landed-blob admission only.
+  no authorship. No dBoundRoles spec names an owner for it at `d1721ef20`: TOOL-dBoundRoles-25's pack,
+  `tools/roles/spawn-guard.js`, holds rule 6 (the spawn guard and harness admission at the landed
+  blob), rule 8 (the effort level), rule 7 (the settings in force), rule 9 (the item in flight) and the
+  spec-audit pack's presence check, none separating author from verifier.
 
 ### Edges
 
@@ -115,11 +125,13 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
 ### Evidence
 
 - A harness call carries `roles` from `harness-args` and `efforts` from `stage-efforts`
-  (`tools/roles/SKILL.template.md:66-67`); both print sorted compact JSON (`handoff.py:453-488`).
-- No call carries a fan: each harness spawns to a literal, `MAX_VERIFIERS = 5`
-  (`tools/workflows/tier2-review.template.js:1354`), its lens list (`:842`) and `SPEC_WRITERS`
-  (`tools/workflows/unattended-build.template.js:942`), which TOOL-dBoundRoles-16 §3 leaves pinned
-  until the role-harness point binds them.
+  (`tools/roles/SKILL.template.md:66-67`); both print sorted compact JSON
+  (`tools/roles/handoff.py#print_harness_args`, `#print_stage_efforts`).
+- No call carries a fan. `tools/workflows/tier2-review.template.js` spawns to literals, `MAX_VERIFIERS
+  = 5` and its lens list, which TOOL-dBoundRoles-16 §3 leaves pinned until the role-harness point
+  binds them. `SPEC_WRITERS` in `tools/workflows/unattended-build.template.js` is no literal: it reads
+  `{{FANOUT_CAP}}`, the render of `runtime.agents-in-flight`, and TOOL-dBoundRoles-16 §8 F6 relaxes the
+  kind's `per-unit` default from equal to `SPEC_WRITERS` to at or under it.
 - A Workflow agent's `effort` is read from its transcript by `load_agent_transcript`
   (`tools/roles/handoff.py:626-640`), and its type from `.meta.json` (measured on this node on
   2026-10-26, run `wf_7c0507f0-43d`).
@@ -212,7 +224,7 @@ stage rows, a named call, a role-harness row and a payload piped through
 
 ## 7. Gates
 
-`policy fixtures` · `lexicon naming predicates` · `memory hygiene`
+`policy fixtures` · `spawn-guard self-test` · `unattended-build self-test` · `lexicon naming predicates` · `memory hygiene`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -240,6 +252,27 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row wi
   spawn loop, which TOOL-dBoundRoles-16 §3 leaves pinned. Rung 3. RESOLVED (agent, 2026-10-26,
   delegated): (a), its limit in §5. widens: none · relaxes: none
 
+- **F4 — Does `act-binding.js` read `roles.shape-enforce` in process, as the hooks now do?** S4
+  spawns `policy-mirror.js get`, citing KICK-dKeptSession-8 S5 as the precedent. As built, that unit's
+  hooks require `tools/policy/policy-mirror.js#readPolicy` in process with no spawn
+  (`tools/hooks/scratch-guard.js#readPolicyValue`). Options: (a) the in-process read, a refusal or no
+  helper read as `refuse`; (b) keep the bounded spawn as this unit's own choice, the parent cite
+  removed. Recommendation: whichever TOOL-dWellOiledMachine-10 §8 F6 picks for the dispatcher, since S4
+  reads the key as that dispatcher does; (a) if it picks (a). OPEN, for the owner.
+- **F5 — What does a shape-run row's `Caused-by` name?** The door refuses an act id as a cause
+  (`tools/memory-tree/record_causes.py#check_cause_target`: "neither a family id nor a record key",
+  exit 2). Options: (a) the act's anchor unit id, a family id that always resolves; (b) the act
+  record's stem (TOOL-dWellOiledMachine-32 S7), a record key once that record is written. Either way
+  the act id rides in a field of its own, such as `Act`, which F2's ask then names. Recommendation:
+  (a), as TOOL-dWellOiledMachine-32 §8 F5 picked for the act record's own cause, and since (b) waits on
+  that record's writer. OPEN, for the owner.
+- **F6 — Which build builds the act form now that dTotalRecall has landed without it?** As built,
+  `tools/memory-tree/gov_record.py#run_shape_run` takes `--review <path>` alone,
+  `tools/memory-tree/build_records.py#SHAPE_KINDS` is `("diff-review", "spec-audit")`, and
+  `check_shape_runs` reds a record whose `Caused-by` names no tracked review. F2's ask is filed as
+  TOOL-dTotalRecall-105 and reads OPEN at dTotalRecall's landing, and TOOL-dTotalRecall-11 is CLOSED.
+  S6 cannot build until the act form lands. The build run settles it before this unit is dispatched.
+
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft.
@@ -250,12 +283,20 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row wi
   Fork dedupe: §2 S3 · §10: `check_role_harness_rows` reads the stage rows through
   TOOL-dWellOiledMachine-43 §8 F3's verb, not `load_workflows` in process (writer-found, not a record
   row).
+- rev-3 · 2026-12-03 · §2 S1, S4, S6 · §3 Non-goals · §4 Evidence · §7 · §8 F4, F5, F6 · §10 · the
+  printers and the digest rule cited by symbol and `F` defined as `derive_stage_rows`' `fan`; the hooks'
+  in-process policy read stated and F4 opened; `Caused-by` restated on the door's refusal and F5
+  opened; F6 the build-run question on ask TOOL-dTotalRecall-105; `SPEC_WRITERS` stated as the agent
+  limit's render; spawn-guard's rules listed; the legs `spawn-guard self-test` and `unattended-build
+  self-test` added for `tools/roles/handoff.py`, by the brief
+  2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
+  2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 19, 20, 21, 22, 23, 24.
 
 ## 10. Reuse audit
 
-The seams extended: `derive_section_sha` (`tools/roles/handoff.py:307`) for the digest rule, and the
-two printers a harness call already takes its args from, `print_harness_args` (`:453`) and
-`print_stage_efforts` (`:474`), so the digest hashes exactly what the call carries; TOOL-dWellOiledMachine-7's
+The seams extended: `tools/roles/roles_lib.py#derive_section_sha` for the digest rule, and the
+two printers a harness call already takes its args from, `tools/roles/handoff.py#print_harness_args`
+and `#print_stage_efforts`, so the digest hashes exactly what the call carries; TOOL-dWellOiledMachine-7's
 named call, call check and reconcile; the roles kit's `load_agent_transcript` (`:626`) for an agent's
 effort and tokens, reached by subprocess through the verb TOOL-dWellOiledMachine-30 §8 F3 asks for;
 the policy kit's `policy-mirror.js get` verb for `roles.shape-enforce`; and

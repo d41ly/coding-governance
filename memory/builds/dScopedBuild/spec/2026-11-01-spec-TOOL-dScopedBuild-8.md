@@ -1,6 +1,6 @@
 # TOOL-dScopedBuild-8 — `build.unit-pass` and `build.scope` draining the legacy a unit touches as `retrofit.drain` says, and claiming the baselined map keys its write set holds as `retrofit.claim-on-touch` says
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 6 · advances TOOL-dScopedBuild-16
+**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 6 · advances TOOL-dScopedBuild-16
 
 **Carries:** cl-dClosedLoop-0406@c1850071 whole
 **Carries:** node:item.build.unit-pass
@@ -13,7 +13,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md) | journal | TOOL-dScopedBuild-1 TOOL-dScopedBuild-2 TOOL-dScopedBuild-3 TOOL-dScopedBuild-4 TOOL-dScopedBuild-5 TOOL-dScopedBuild-6 TOOL-dScopedBuild-7 TOOL-dScopedBuild-9 TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-12 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 TOOL-dScopedBuild-25 TOOL-dScopedBuild-26 TOOL-dScopedBuild-27 TOOL-dScopedBuild-28 TOOL-dScopedBuild-29 TOOL-dScopedBuild-30 TOOL-dScopedBuild-31 TOOL-dScopedBuild-32 TOOL-dScopedBuild-33 TOOL-dScopedBuild-34 TOOL-dScopedBuild-35 TOOL-dScopedBuild-36 TOOL-dScopedBuild-37 TOOL-dScopedBuild-38 TOOL-dScopedBuild-39 TOOL-dScopedBuild-40 TOOL-dScopedBuild-41 TOOL-dScopedBuild-42 TOOL-dScopedBuild-43 |
+| [2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md) | log | TOOL-dScopedBuild-1 TOOL-dScopedBuild-2 TOOL-dScopedBuild-3 TOOL-dScopedBuild-4 TOOL-dScopedBuild-5 TOOL-dScopedBuild-6 TOOL-dScopedBuild-7 TOOL-dScopedBuild-9 TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-12 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 TOOL-dScopedBuild-25 TOOL-dScopedBuild-26 TOOL-dScopedBuild-27 TOOL-dScopedBuild-28 TOOL-dScopedBuild-29 TOOL-dScopedBuild-30 TOOL-dScopedBuild-31 TOOL-dScopedBuild-32 TOOL-dScopedBuild-33 TOOL-dScopedBuild-34 TOOL-dScopedBuild-35 TOOL-dScopedBuild-36 TOOL-dScopedBuild-37 TOOL-dScopedBuild-38 TOOL-dScopedBuild-39 TOOL-dScopedBuild-40 TOOL-dScopedBuild-41 TOOL-dScopedBuild-42 TOOL-dScopedBuild-43 |
 | [2026-11-01-build-TOOL-dScopedBuild-1-spec-stage-returns.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-spec-stage-returns.md) | research | TOOL-dScopedBuild-1 TOOL-dScopedBuild-2 TOOL-dScopedBuild-3 TOOL-dScopedBuild-4 TOOL-dScopedBuild-5 TOOL-dScopedBuild-6 TOOL-dScopedBuild-7 TOOL-dScopedBuild-9 TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-12 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 |
 | [2026-11-01-build-TOOL-dScopedBuild-3-reuse-scout-b.md](../build/2026-11-01-build-TOOL-dScopedBuild-3-reuse-scout-b.md) | research | TOOL-dScopedBuild-3 TOOL-dScopedBuild-5 TOOL-dScopedBuild-9 |
 | [2026-11-01-build-TOOL-dScopedBuild-8-deviation-81.md](../build/2026-11-01-build-TOOL-dScopedBuild-8-deviation-81.md) | deviation | — |
@@ -29,7 +29,7 @@ baselines are not tied to touch. Five kits stay baselined after 14 to 278 touche
 per-file count ratchet let 29 of 129 encoding sites persist on edited lines (PINNED,
 `research-retrofit-b.md:118`, `research-retrofit-a.md:102`). The registries are per-(path, arm)
 counts with no line key (`tools/gate-lint/encoding_posture.py:40`, "THE REGISTRY"), `baseline.toml`
-shrinks only by hand (`memory/map/baseline.toml:1-5`), and no deriver maps a baselined map key to the
+shrinks only by hand (`memory/map/baseline.txt`, its header line), and no deriver maps a baselined map key to the
 paths that realize it (`KEYED_ATTRIBUTORS = ()`, `tools/codebase-map/map_extractors.py:408`).
 
 This unit makes the builder's pass, `build.unit-pass`, drain the baselined sites a unit touches and
@@ -140,9 +140,9 @@ and its dispositions; TOOL-dWitnessedBar-13 S1, S2, S8, a parent).
   `tools/gate-lint/encoding_posture.py:130`; `sh_hygiene.scan_spawn_tree`, `scan_temp_tree`).
 - `attribute_paths` takes a keyed attributor's claimants and stops at the first matching pattern, so
   a populated `KEYED_ATTRIBUTORS` row moves every path of a claimed key off its glob owners
-  (`tools/codebase-map/map_lib.py:1792-1799`).
+  (`tools/codebase-map/map_lib.py#attribute_paths`).
 - gov's baseline holds 36 keys at base: 19 `gate-legs`, 5 `kits`, 1 `git-hooks`, 1 `rendered-skills`
-  and 10 `gotcha-classes` (PINNED at `5f0b11f12`, `memory/map/baseline.toml`).
+  and 10 `gotcha-classes` (PINNED at `5f0b11f12`, the map's baseline file as that commit held it, `memory/map/baseline.txt` at HEAD).
 - A kit imports no sibling kit (`memory/builds/dGroundRules/spec/2026-10-23-spec-TOOL-dGroundRules-1.md:113`):
   the memory-tree kit reads the ledger through its own inline copy, and the map and each scanner by
   subprocess.
@@ -223,7 +223,7 @@ default `warn-and-ask`: an owed site or key warns and files an ask.
 - **Hunk read at file grain until a scanner reports lines** — lost to the clause: `hunk` and `file`
   are two values, and the substitute would read `hunk` as `file` silently
 - **Populating `KEYED_ATTRIBUTORS`** — lost to its effect: every path of a claimed key would leave its
-  glob owners in every map digest · `tools/codebase-map/map_lib.py:1792-1799`
+  glob owners in every map digest · `tools/codebase-map/map_lib.py#attribute_paths`
 - **A disposition column in `baseline.toml` for a carried key** — lost to the map's grammar: the
   baseline is a shrink-only list of keys per inventory, and its parser reads no row field
   · `tools/codebase-map/map_lib.py:1107`
@@ -276,7 +276,7 @@ default `warn-and-ask`: an owed site or key warns and files an ask.
 - **AC6** — When `python map_diff.py --key-paths` runs in this tree, it prints a `kits` row
   `workflows` whose path is `tools/workflows/`, a `git-hooks` row `pre-commit` whose path is
   `.githooks/pre-commit`, a `gate-legs` row for `run-gates canary` naming its argv script, and the
-  `# baseline memory/map/baseline.toml` line, and no `# underived` line; with gov's `gate-legs` row
+  `# baseline memory/map/baseline.txt` line, and no `# underived` line; with gov's `gate-legs` row
   taken out of `KEY_PATHS` in a scratch copy, it prints `# underived gate-legs 19`.
   Red when: a baselined inventory has no row and no line says so.
   figure: 19 is DERIVED, the `gate-legs` count `baseline.toml` lists when it runs, 19 at `5f0b11f12`.
@@ -340,6 +340,7 @@ New arm: tools/policy/check_policy.py · covers AC1 · reader coverage over the 
   v2:1380-1383, scout B's row for this unit and its interfaces 5 to 8, TOOL-dWitnessedBar-13 §4 and
   TOOL-dFurnishedOrders-11 S3.
 - rev-2 · 2026-11-01 · §3 · the Edges block gains the bullets mirroring the edges of TOOL-dScopedBuild-30, TOOL-dScopedBuild-35, promoted by the round-1 spec audit's disposal; nothing else moved.
+- rev-3 · 2026-12-03 · §1, §4, §6 · the two `attribute_paths` line citations become `tools/codebase-map/map_lib.py#attribute_paths` and the two citations of the map's baseline file and AC6's printed baseline path re-point at `memory/map/baseline.txt`, the tracked file holding it since TOOL-dWitnessedBar-16, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dScopedBuild-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

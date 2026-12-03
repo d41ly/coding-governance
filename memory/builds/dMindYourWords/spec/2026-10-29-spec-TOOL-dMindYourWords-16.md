@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-16 — the lexicon's drift signals as its own leg pack, out of drift-audit's engine
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 15 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 15 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0277@089f8d27 whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-17 |
 | [2026-10-29-build-TOOL-dMindYourWords-11-reuse-scout-c.md](../build/2026-10-29-build-TOOL-dMindYourWords-11-reuse-scout-c.md) | research | TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 |
 | [2026-10-29-build-TOOL-dMindYourWords-16-deviation-161.md](../build/2026-10-29-build-TOOL-dMindYourWords-16-deviation-161.md) | deviation | — |
@@ -52,7 +52,7 @@ leg below is also a hand-written row of `tools/gate-legs.json`.
 
   They read the declaration through `load_conf`, the population through `scan_corpus`, which honours
   `check_out_of_scope` (TOOL-dMindYourWords-15), rather than a second walk over `tracked_files`, and
-  a revision through `read_defs_at_sha` (`tools/lexicon/lexicon.py:4113`), or `read_defs_at` once
+  a revision through `read_defs_at_sha` (`tools/lexicon/lexicon.py#read_defs_at_sha`), or `read_defs_at` once
   TOOL-dTotalRecall-13 lands. Observed by AC1, AC2, AC3 and AC4.
 - **S2** — The module's CLI. `python lexicon_signals.py` prints one line per signal,
   `<signal> <value> of <of> · <state>`, the state `ok`, `over`, `not asked: <why>` or
@@ -249,7 +249,7 @@ the fixture as its working directory.
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `drift-audit selftest` · `drift-audit records` · `codebase-map kit selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `memory hygiene`
+`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `drift-audit selftest` · `drift-audit records` · `codebase-map kit selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `memory hygiene` · `playbook render selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 · the moved lexicon arms of drift-audit's suite, the planted LANGS change newer than the record among them, staged against a module that is absent at this base · none
 
@@ -275,6 +275,7 @@ New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 · the moved lexico
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-29); no scope, design or criterion moved.
 - rev-3 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 audit of units 30 to 37
   declare toward this unit (TOOL-dMindYourWords-48); no scope, design or criterion moved.
+- rev-4 · 2026-12-03 · §2, §7 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#read_defs_at_sha`); the §7 leg line gains `playbook render selftest`, whose guard §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 
