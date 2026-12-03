@@ -1,7 +1,7 @@
 ---
 slug: aLoweredFloor
 opened: 2026-12-02
-ids: TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 TOOL-aLoweredFloor-8 TOOL-aLoweredFloor-9 TOOL-aLoweredFloor-10 TOOL-aLoweredFloor-11
+ids: TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 TOOL-aLoweredFloor-8 TOOL-aLoweredFloor-9 TOOL-aLoweredFloor-10 TOOL-aLoweredFloor-11 TOOL-aLoweredFloor-12
 ---
 
 # aLoweredFloor — the merge bar's five costliest causes, cut for the same end outcome
@@ -45,7 +45,7 @@ mechanism counts here only when a real bar's own output shows it acting.
 - **No bar, pass leg or suite runs while another bar holds the node.**
 - **Spec classification at opening:** all six units MISSING.
 - **Owner rulings, 2026-12-02.** Reuse extends to unguarded legs through authored path sets, each proven (unit 7). Lineage reuse takes no soundness sample. The fork counter may strip the agent marker from the commands it traces (unit 5); the opt-in block itself is untouched. Each answer is quoted in `prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md`.
-- **Owner rulings, 2026-12-03.** The `check-unattended` fork ceiling rises to the honest 834 (`build/2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md`). The slow suites stay owed. Every open finding of the closing review is fixed now, by units 8 to 10 and the revisions of specs 3 and 7. Unit 7 stays off, tracked as `TOOL-aLoweredFloor-11` in `BACKLOG.md`. Landing waits for the fixes and a new bar. Each answer is quoted in the brief it caused under `prompts/`.
+- **Owner rulings, 2026-12-03.** The `check-unattended` fork ceiling rises to the honest 834 (`build/2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md`). The slow suites stay owed. Every open finding of the closing review is fixed now, by units 8 to 10 and the revisions of specs 3 and 7. The shell ratchets clear by moving the runner's new logic to Python (unit 12) and widening the test suites' rows. Unit 7 stays off, tracked as `TOOL-aLoweredFloor-11` in `BACKLOG.md`. Landing waits for the fixes and a new bar. Each answer is quoted in the brief it caused under `prompts/`.
 
 ## Parked decisions
 
@@ -74,11 +74,12 @@ mechanism counts here only when a real bar's own output shows it acting.
 | 8 | `TOOL-aLoweredFloor-8` | `--scope-prove` runs its clone clean, bounds every leg it runs, and contains every write it plants |
 | 9 | `TOOL-aLoweredFloor-9` | `--prove-paths` counts every read it cannot see as a gap, and its refusing side is gated |
 | 10 | `TOOL-aLoweredFloor-10` | the runner's path and scope reasons are one closed set, each checked, and its record counts what it scoped |
+| 12 | `TOOL-aLoweredFloor-12` | the runner's new key, scope and path-read logic moves to Python, and the suites fork no process for builtin work |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** INPROGRESS · 5 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 TOOL-aLoweredFloor-8 TOOL-aLoweredFloor-9 TOOL-aLoweredFloor-10 TOOL-aLoweredFloor-11
+ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 TOOL-aLoweredFloor-8 TOOL-aLoweredFloor-9 TOOL-aLoweredFloor-10 TOOL-aLoweredFloor-11 TOOL-aLoweredFloor-12
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -90,7 +91,7 @@ ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLowered
 | [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | INPROGRESS | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 4 record folder(s).
+Records: 27 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -122,7 +123,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-aLoweredFloor-9-brief.md`, `2026-12-03-prompt-TOOL-aLoweredFloor-8-brief.md` and 7 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-aLoweredFloor-9-brief.md`, `2026-12-03-prompt-TOOL-aLoweredFloor-8-brief.md` and 8 more under prompts/ |
 | reviews | `2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-12-03-build-TOOL-aLoweredFloor-7-red-fix-4.md`, `2026-12-03-build-TOOL-aLoweredFloor-6-red-fix-5.md` and 3 more under build/ |
 | widen | `2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md` |
