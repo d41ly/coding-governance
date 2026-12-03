@@ -1,6 +1,6 @@
 # TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation
 
-**Status:** OPEN · rev-1 · 2026-12-03 · node d · Tier-2 · base d44a3aa4 · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-03 · node d · Tier-2 · base d44a3aa4 · streams tooling
 
 <!-- gen:spec-records -->
 
