@@ -26,3 +26,30 @@ What fired, read from the run's own output:
 - **Units 3 and 7, verdict reuse.** Nothing fired, and nothing could: no reuse mode was asked for, and the ledger held no full row under the new key scheme.
 
 The 19 red legs are listed in the profiler's record. Those carrying a row of this build are in the wrap-up's open items.
+
+## The second bar, at `e5e16aaad`, run `e5e16aaa-20261203T003710Z-w8`
+
+Run with `GATE_REUSE_LINEAGE=1` exported, as the pre-push hook exports it on a full decision. Between the two bars the branch gained one fix commit under `tools/run-gates/` and `help/`, and one records commit.
+
+| Reading | This bar | The first bar | aDietedBar's baseline |
+|---|---|---|---|
+| wall | 1965.7 s (PINNED) | 2295.1 s (PINNED) | 1684.6 s (PINNED) |
+| longest leg | `govkit acceptance matrix`, 1854.5 s (PINNED) | 2173.5 s (PINNED) | 1587.8 s (PINNED) |
+| regime | floor-bound | floor-bound | floor-bound |
+| legs | 102 ok, 7 reused, 2 skipped, 106 held, 17 failed (PINNED) | 107 ok, 2 skipped, 19 failed (PINNED) | — |
+
+The processor read 27 % (PINNED) at the start, and no other bar held the turnstile.
+
+- **Unit 3, verdict reuse.** 7 legs read `reuse` (PINNED): `transition-audit arms`, `straggler-guard arms`, `code record`, `kit/dogfood doc parity`, `govkit refusal join`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` and `codebase-map gate coverage`. Their seconds on the first bar sum to 295.3 (DERIVED from the first bar's record), which is 36.9 s of work-bound wall at width 8 (DERIVED). The spec's bound was 310.5 leg-seconds and 38.8 s. The baseline reused 0 legs.
+- **Unit 7, path sets.** 0 legs, as no leg declares a set.
+- **Unit 6, the scope skip.** The same 2 children read `skip`.
+- **Units 4 and 5.** `leak shapes` read `ok` again, and `spawn budget` read red at the same count.
+- **The red set.** No leg failed here that passed on the first bar. `help page commands` and `cleanup posture (a tree removal that swallows its error)` failed there and pass here, after `7865feb19`.
+
+## What the two bars say
+
+The wall did not fall below the baseline, and it could not: both bars are bound by `govkit acceptance matrix`, which this branch does not change, and that leg ran slower on this node today than in the baseline run. Reuse and the scope skip remove work from under the floor, so they show in the leg counts and in the work total, 6921.9 s on the first bar and 6484.4 s on the second (PINNED), and not in the wall.
+
+## What these do not show
+
+A quiet node. The effect of levers 1 and 2, which are on `refs/heads/branch/two-leg-speed-design-d51d7c`. Any suite arm this build added, since each sits in a held slow suite.
