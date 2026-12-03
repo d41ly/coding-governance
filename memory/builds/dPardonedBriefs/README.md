@@ -39,7 +39,7 @@ ids TOOL-dPardonedBriefs-1
 | [TOOL-dPardonedBriefs-1 — the two historic brief-recorded violations, each waived through its own widen record](spec/2026-12-03-spec-TOOL-dPardonedBriefs-1.md) | 1 | 1 | OPEN | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 6 bound to this build, across 3 record folder(s).
+Records: 8 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -67,7 +67,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-dPardonedBriefs-1-brief.md`, `2026-12-03-prompt-TOOL-dPardonedBriefs-1-3-spec-writer.md` and 1 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-dPardonedBriefs-1-brief.md`, `2026-12-03-prompt-TOOL-dPardonedBriefs-1-5-builder.md` and 3 more under prompts/ |
 | widen | `2026-12-03-build-TOOL-dPardonedBriefs-1-widen-2.md`, `2026-12-03-build-TOOL-dPardonedBriefs-1-widen-1.md` |
 | logs | `2026-12-03-build-TOOL-dPardonedBriefs-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dPardonedBriefs/card` |
