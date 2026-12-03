@@ -36,10 +36,10 @@ ids TOOL-dUnclaimedCitation-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-03 |
+| [TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 2 record folder(s).
+Records: 4 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -63,6 +63,6 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-brief.md`, `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-2-spec-writer.md` and 1 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-revision-brief.md`, `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-brief.md` and 2 more under prompts/ |
 | card ref | `refs/gov/builds/dUnclaimedCitation/card` |
 <!-- /gen:build-routes -->
