@@ -128,7 +128,7 @@ ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold
 | [TOOL-aMendedHold-30 — the orient fixture names its build by a slug the slug grammar admits](spec/2026-12-03-spec-TOOL-aMendedHold-30.md) | 29 | 1 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 3 record folder(s).
+Records: 13 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -186,8 +186,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-aMendedHold-3-1-spec-writer.md`, `2026-12-02-prompt-TOOL-aMendedHold-3-revision-1.md` and 3 more under prompts/ |
-| research | `2026-12-02-build-TOOL-aMendedHold-1-alone.py`, `2026-12-02-build-TOOL-aMendedHold-1-alone-fix.tsv` and 2 more under build/ |
+| briefs | `2026-12-03-prompt-TOOL-aMendedHold-3-1-spec-writer.md`, `2026-12-03-prompt-TOOL-aMendedHold-26-revision-1.md` and 6 more under prompts/ |
+| research | `2026-12-03-build-TOOL-aMendedHold-1-owner-decisions.md`, `2026-12-02-build-TOOL-aMendedHold-1-alone.py` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aMendedHold/card` |
 <!-- /gen:build-routes -->
