@@ -37,7 +37,9 @@ what it tests. Each landing since has built on those reds, and a red nobody read
   dropped from scope with its evidence.
 - **Slow suites run only on the owner's typed opt-in** for this session (`help/slow-suites.md`); a
   refused leg is recorded as not measured and is not fixed.
-- **Nothing lands.** Commits stay on `branch/selftest-repair-eed124`; no merge and no push.
+- **Nothing lands without the owner's ask.** Commits stay on `branch/selftest-repair-eed124` until
+  the owner asks. On 2026-12-03 the owner asked to fix the closing review's findings and land the
+  build.
 - **Out of scope:** the twelve legs that reach their ceiling alone and every leg over 1000 s (TOOL-aDietedBar-1), which
   are listed and not fixed; the seven standing owner decisions; `govkit acceptance matrix`, `routed
   commits`, `spawn budget` and `leak shapes`, which two sibling branches own.
@@ -80,6 +82,8 @@ what it tests. Each landing since has built on those reds, and a red nobody read
 | 27 | `TOOL-aMendedHold-28` | 1 | `unattended-build self-test`: the disposal schema arm and four live-copy render arms fail |
 | 28 | `TOOL-aMendedHold-29` | 1 | `row-keyed merge driver replay`: two postcondition arms read a `TypeError` where they owe the next net's refusal |
 | 29 | `TOOL-aMendedHold-30` | 1 | `runlog selftest`: the orient rows are not derived: the arms read exit 2 and no rows |
+| 30 | `TOOL-aMendedHold-31` | 1 | closing review item M1: `unattended-build self-test`'s `seed_slug_grammar` copies four hand-named memory-tree files, and the leg's guard names no memory-tree path, so a fifth import in that closure lands green and reds the held leg later |
+| 31 | `TOOL-aMendedHold-32` | 1 | closing review item M2: `product-test contract (tests.product)`'s fixture has no arm that enters the no-policy-kit branch of `product_tests.py`, so its returned value, its `where` line and the spec's S3 refusal are unchecked |
 
 Each mechanism names the leg and its first failing reading, not a diagnosis: the unit's spec states
 the cause and whether it sits in the product code or in the suite. Unit 1 is also the one ask this
