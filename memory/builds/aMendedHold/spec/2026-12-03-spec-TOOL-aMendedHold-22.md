@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-22 — the charter-cap fixture measures a charter of its own, not this repository's
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 21
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 21
 
 <!-- gen:spec-records -->
 

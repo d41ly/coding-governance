@@ -117,7 +117,7 @@ ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold
 | [TOOL-aMendedHold-19 — the product-test contract grades on the catalogue defaults where no policy kit sits beside the run-gates kit](spec/2026-12-03-spec-TOOL-aMendedHold-19.md) | 18 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-20 — the dead-path suite's fixture carries every python module of gov's lib dir, so the ledger factory imports](spec/2026-12-03-spec-TOOL-aMendedHold-20.md) | 19 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-21 — the verdict-epoch fixtures count and vouch for the import walk they lay beside every engine](spec/2026-12-03-spec-TOOL-aMendedHold-21.md) | 20 | 1 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aMendedHold-22 — the charter-cap fixture measures a charter of its own, not this repository's](spec/2026-12-03-spec-TOOL-aMendedHold-22.md) | 21 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-22 — the charter-cap fixture measures a charter of its own, not this repository's](spec/2026-12-03-spec-TOOL-aMendedHold-22.md) | 21 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-23 — the wrong-shell refusal is the pre-push hook's first act, and the exit table holds the two exits it lacked](spec/2026-12-03-spec-TOOL-aMendedHold-23.md) | 22 | 1 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-24 — the run-log suite's exit table names the two exits the opt-in cut added below the trap](spec/2026-12-03-spec-TOOL-aMendedHold-24.md) | 23 | 1 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-25 — four inline blocks are byte-identical to their canonicals again, each drift closed in the direction its history gives](spec/2026-12-03-spec-TOOL-aMendedHold-25.md) | 24 | 1 | SPECCED | rev-1 | 2026-12-03 |
