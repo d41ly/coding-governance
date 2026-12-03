@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-10 — the two gov portability legs name the feature whose dossier claims them
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 11
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 11
 
 <!-- gen:spec-records -->
 

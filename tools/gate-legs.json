@@ -4059,6 +4059,9 @@
   {
     "name": "portability (the interpreter floor, run for real)",
     "tag": "leg.gov.portability-the-interpreter-floor-run-for-real",
+    "tests": [
+      "feature.gate-lint"
+    ],
     "purpose": "compiles the tree at the declared interpreter floor",
     "argv": [
       "python3",
@@ -4080,7 +4083,7 @@
     "name": "portability (a bare shell name launched)",
     "tag": "leg.gov.portability-a-bare-shell-name-launched",
     "tests": [
-      "feature.run-gates"
+      "feature.gate-lint"
     ],
     "purpose": "catches a launch of the bare name bash in Python or JS",
     "argv": [
