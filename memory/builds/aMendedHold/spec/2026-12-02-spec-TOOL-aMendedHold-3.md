@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-3 — the review-join suite's empty fixtures are empty again
 
-**Status:** SPECCED · rev-2 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
