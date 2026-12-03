@@ -126,6 +126,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-11-19-build-TOOL-dTrackedAtlas-8-red-fix-9.md`, `2026-11-19-build-TOOL-dTrackedAtlas-8-red-fix-8.md` and 2 more under build/ |
 | research | `2026-11-19-build-TOOL-dTrackedAtlas-4-regen.json`, `2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js` and 2 more under build/ |
 | logs | `2026-11-19-build-TOOL-dTrackedAtlas-9-ledger.md`, `2026-11-19-build-TOOL-dTrackedAtlas-8-ledger.md` and 9 more under build/ |
-| open asks | `BACKLOG.md`, 6 open |
+| open asks | `BACKLOG.md`, 5 open |
 | card ref | `refs/gov/builds/dTrackedAtlas/card` |
 <!-- /gen:build-routes -->
