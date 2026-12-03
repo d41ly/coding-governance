@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-15 — the opt-in arms' scratch render fills the slug class from the live harness
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 14
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 14
 
 <!-- gen:spec-records -->
 
