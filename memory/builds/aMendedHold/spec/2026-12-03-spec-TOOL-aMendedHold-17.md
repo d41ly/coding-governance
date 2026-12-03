@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-17 — the codebase-map adopter suite's fixture repo carries the memory-tree kit the map requires
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 16
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 16
 
 <!-- gen:spec-records -->
 
