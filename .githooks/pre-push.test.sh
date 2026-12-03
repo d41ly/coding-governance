@@ -1525,8 +1525,10 @@ cd "$lin/work" || exit 2
 git config user.email t@example.com; git config user.name t; git config core.autocrlf false
 git config core.hooksPath "$lin/hooks"
 mkdir -p "$RUN_GATES" fx ga gb
+# pass_legs.py computes the guard key `pa` is reused on (TOOL-aLoweredFloor-12 S5); its bytecode is no dirt.
 cp "$SRC/$RUN_GATES_DIR/run-gates.sh" "$SRC/$RUN_GATES_DIR/gate-fingerprint.sh" \
-   "$SRC/$RUN_GATES_DIR/gate-profiles.txt" "$RUN_GATES/"
+   "$SRC/$RUN_GATES_DIR/gate-profiles.txt" "$SRC/$RUN_GATES_DIR/pass_legs.py" "$RUN_GATES/"
+printf '__pycache__/\n' > .gitignore
 printf '#!/usr/bin/env bash\necho a\n' > fx/a.sh
 printf '#!/usr/bin/env bash\ngrep -q fixed gb/f\n' > fx/b.sh
 printf '#!/usr/bin/env bash\necho u\n' > fx/u.sh

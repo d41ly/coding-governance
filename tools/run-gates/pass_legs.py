@@ -39,7 +39,7 @@ THE SCOPE PROOF (TOOL-aLoweredFloor-6). A row carrying `scope_of` is skipped by 
 executes in the same run, only while the pair is PROVEN: its row in `scope-proof.txt` carries the
 digest `derive_scope_digest` computes now, over both manifest rows, the pair's entry in
 `scope-cases.json` and the bytes of both entry scripts. `read_scope_proofs` is the one reading, and
-the bar runner calls it.
+`derive_key_fields` calls it for the bar runner, beside each leg's path proof and key specs.
 
   GOV_NODE=<tag> python pass_legs.py --scope-prove <child>   run the pair's cases in scratch clones
                                                              and write its proof row when all hold
@@ -312,6 +312,59 @@ def read_scope_proofs(legs, troot: str, resolve, home=HERE) -> dict:
         else:
             out[name] = (True, parent)
     return out
+
+
+def derive_key_fields(legs, troot: str, resolve, impure) -> tuple:
+    """(rows, scope_error): one (scope, paths, keyspec) per manifest row, in manifest order, for the
+    bar runner's manifest program, which appends them as its twelfth to fourteenth fields
+    (TOOL-aLoweredFloor-12). `impure` is, by index, whether the runner's class reader read the row's
+    `reads` as `impure,remote`, so that rule stays in the runner. `scope_error` is None, or the text
+    `read_scope_proofs` raised, when every `scope_of` row reads `no proof was read`.
+
+    scope    "" with no `scope_of`; the parent's index for a proven pair; "!" and a SCOPE_REASONS word
+             for an unproven one. A proven child whose parent is itself a proven child gets "", so a
+             form of a form runs rather than skip against a parent that may be skipped itself.
+    paths    "" with no `reads.paths`, or `reads` read as impure; "!" and a PATHS_REASONS word, or the
+             comma-joined resolved paths of a proven unguarded set.
+    keyspec  the guard, else a proven set, then each argv word naming a regular file from the working
+             directory, not empty and not absolute, joined by US (0x1f); "" when neither source is."""
+    scope, scope_error = {}, None
+    if any("scope_of" in l for l in legs):
+        try:
+            at = {l["name"]: i for i, l in enumerate(legs)}
+            for child, (proven, said) in read_scope_proofs(legs, troot, resolve).items():
+                scope[child] = str(at[said]) if proven else "!" + said
+        except Exception as e:  # noqa: BLE001 - any raise reads as no proof, and the child runs
+            scope_error = str(e)
+            scope = {l["name"]: "!no proof was read" for l in legs if "scope_of" in l}
+    scope = {c: "" if v.isdigit() and scope.get(legs[int(v)]["name"], "").isdigit() else v
+             for c, v in scope.items()}
+    kpaths = {}
+    declaring = [l for i, l in enumerate(legs) if isinstance(l.get("reads"), dict)
+                 and isinstance(l["reads"].get("paths"), list) and not impure[i]]
+    if declaring:
+        try:  # py_reads.py is gov's own and withheld from the payload, so an adopter reads no proof
+            from py_reads import read_path_proofs  # noqa: PLC0415 - imported only when a row declares paths
+            proofs = read_path_proofs(declaring, ".")
+        except Exception:  # noqa: BLE001 - absent or raising, every declaring row is unproven
+            proofs = {}
+        for l in declaring:
+            proven, why = proofs.get(l["name"], (False, "no proof reader"))
+            if l.get("guard"):
+                kpaths[l["name"]] = "!guarded"
+            elif not proven:
+                kpaths[l["name"]] = "!" + why
+            else:
+                kpaths[l["name"]] = ",".join(resolve(p, troot) for p in l["reads"]["paths"])
+    rows = []
+    for l in legs:
+        paths = kpaths.get(l["name"], "")
+        src = ",".join(resolve(g, troot) for g in l.get("guard", [])) or (paths if paths[:1] != "!" else "")
+        words = [resolve(a, troot) for a in l["argv"]] if src else []
+        keyspec = "\x1f".join([src.replace(",", "\x1f")] + [w for w in words if w[:1] not in ("", "/")
+                                                             and os.path.isfile(w)]) if src else ""
+        rows.append((scope.get(l["name"], ""), paths, keyspec))
+    return rows, scope_error
 
 
 def write_scope_record(rows: dict, home=HERE) -> None:

@@ -1,11 +1,12 @@
 # TOOL-aLoweredFloor-12 — the runner's new key, scope and path-read logic moves to Python, and the suites fork no process for builtin work
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-2 · base f2bdee7e · streams tooling · order 9
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-2 · base f2bdee7e · streams tooling · order 9
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-03-build-TOOL-aLoweredFloor-12-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-1-acceptance-ledger.md) | journal | — |
 | [2026-12-03-prompt-TOOL-aLoweredFloor-12-brief.md](../prompts/2026-12-03-prompt-TOOL-aLoweredFloor-12-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

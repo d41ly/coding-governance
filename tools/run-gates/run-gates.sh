@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.71   # gov:kit run-gates@1.71
+KIT_RUN_GATES_VERSION=1.72   # gov:kit run-gates@1.72
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -3085,47 +3085,21 @@ for l in data:
         reads[id(l)] = ",".join(sorted(k for k in r if k != "paths")) if known else "impure,remote"
     else:
         reads[id(l)] = "impure,remote" if l.get("impure") else ""
-# THE PATH PROOFS (TOOL-aLoweredFloor-7 S5 S6), the thirteenth field below: for a row declaring a
-# `paths` list under `reads`, the comma-joined resolved paths where the row has no guard and its set is
-# PROVEN, else an exclamation mark and the reason it is not. The one reading is read_path_proofs in the
-# sibling py_reads.py, imported as held_halves is and only when some row declares a list, so a manifest
-# with none pays no import. A sibling that is absent or raising, which is what an adopter tree holds,
-# leaves every declaring row unproven: the leg is then keyed on the whole tree, the reading that costs
-# a saving and never a verdict.
-kpaths = {}
-declaring = [l for l in data if isinstance(l, dict) and isinstance(l.get("reads"), dict)
-             and isinstance(l["reads"].get("paths"), list) and reads[id(l)] != "impure,remote"]
-if declaring:
-    try:
-        from py_reads import read_path_proofs
-        proofs = read_path_proofs(declaring, ".")
-    except Exception:
-        proofs = {}
-    for l in declaring:
-        proven, why = proofs.get(l["name"], (False, "no proof reader"))
-        if l.get("guard"):
-            kpaths[l["name"]] = "!guarded"
-        elif not proven:
-            kpaths[l["name"]] = "!" + why
-        else:
-            kpaths[l["name"]] = ",".join(resolve_prefix_token(p, troot) for p in l["reads"]["paths"])
-# THE SCOPE PROOFS (TOOL-aLoweredFloor-6 S5), the twelfth field below: for a row carrying scope_of, the
-# manifest index of its parent where the pair is PROVEN, else an exclamation mark and the reason it is
-# not. The one reading is read_scope_proofs in the sibling pass_legs.py, imported as held_halves is
-# and handed the resolver above, and only when some row carries the key, so a manifest with none pays
-# no import. A sibling that is absent, older or raising leaves every pair unproven under one stderr
-# line: the child then runs, which is the reading that costs a saving and never a verdict.
-scope = {}
-if any(isinstance(l, dict) and "scope_of" in l for l in data):
-    try:
-        from pass_legs import read_scope_proofs
-        at = {l["name"]: i for i, l in enumerate(data)}
-        for child, (proven, said) in read_scope_proofs(data, troot, resolve_prefix_token).items():
-            scope[child] = str(at[said]) if proven else "!" + said
-    except Exception as e:
-        sys.stderr.write("run-gates: scope — no proof was read (%s), so every scope_of leg runs\n"
-                         % " ".join(str(e).split()))
-        scope = {l["name"]: "!no proof was read" for l in data if "scope_of" in l}
+# THE KEY FIELDS (TOOL-aLoweredFloor-12), the twelfth to fourteenth fields below: the scope proof, the
+# path proof and the key specs, derived by derive_key_fields in the sibling pass_legs.py, imported as
+# held_halves is and handed the resolver above and the class reading of each row. A sibling that is
+# absent, older or raising leaves every row on the stricter reading under one stderr line where some
+# row carries scope_of: no key spec, so each leg is keyed on the whole tree, and every scope_of row
+# unproven, so the child runs. That costs a saving and never a verdict.
+try:
+    from pass_legs import derive_key_fields
+    keyf, scope_err = derive_key_fields(data, troot, resolve_prefix_token,
+                                        [reads[id(l)] == "impure,remote" for l in data])
+except Exception as e:
+    keyf, scope_err = [("!no proof was read" if "scope_of" in l else "", "", "") for l in data], str(e)
+if scope_err is not None and any("scope_of" in l for l in data):
+    sys.stderr.write("run-gates: scope — no proof was read (%s), so every scope_of leg runs\n"
+                     % " ".join(scope_err.split()))
 rows = [" ".join(str(i) for i in order) + "\x1e" + sys.version.replace("\n", " ")
         + " utf8_mode=" + str(sys.flags.utf8_mode)]
 # The fourth field is the `reads` declaration (TOOL-aSparedSpawn-13 S1): the sorted, comma-joined
@@ -3188,15 +3162,11 @@ rows += [l["name"] + "\x1e" + ",".join(resolve_prefix_token(g, troot) for g in l
          + "\x1e" + hashlib.sha1(json.dumps({k: v for k, v in l.items() if k not in DECLARATIVE_LEG_KEYS},
                                              sort_keys=True).encode()).hexdigest()
          + "\x1e" + hashlib.sha1(str(l["name"]).encode()).hexdigest()[:16]
-         # THE TWELFTH FIELD, the scope proof read above, appended for the reason every field since
-         # `subject` was: the parent index of a proven pair, `!` and the reason of an unproven one, and
-         # empty for a row with no scope_of (TOOL-aLoweredFloor-6 S5).
-         + "\x1e" + scope.get(l["name"], "")
-         # THE THIRTEENTH FIELD, the path proof read above, appended for the same reason: the resolved
-         # paths of a proven unguarded row, `!` and the reason of any other row declaring `paths`, and
-         # empty for a row declaring none (TOOL-aLoweredFloor-7 S5).
-         + "\x1e" + kpaths.get(l["name"], "")
-         for l in data]
+         # THE TWELFTH TO FOURTEENTH FIELDS, the key fields read above, appended for the reason every
+         # field since `subject` was: the scope proof (TOOL-aLoweredFloor-6 S5), the path proof
+         # (TOOL-aLoweredFloor-7 S5) and the key specs (TOOL-aLoweredFloor-12 S2).
+         + "\x1e" + kf[0] + "\x1e" + kf[1] + "\x1e" + kf[2]
+         for l, kf in zip(data, keyf)]
 if pm is not None:
     rows = [pm] + rows
 sys.stdout.buffer.write(("\n".join(rows) + "\n").encode())   # LF bytes (Windows text stdout is CRLF); \x1e field sep is non-whitespace so an empty guard field is preserved (a tab would collapse)
@@ -3216,19 +3186,13 @@ unset _pm_args
 # An empty name is the drop-sentinel: kept in the arrays to hold the index, never run and never counted.
 names=(); guards=(); argvs=(); legreads=(); chunks=(); subjects=(); ceilings=(); signatures=(); docreads=()
 rowhashes=(); heldkeys=(); scopepars=(); ORDER=""; first=1
-# THE KEY SPECS (TOOL-aLoweredFloor-3 S1), one entry per row, read by the input key alone: for a leg
-# with a guard, its guards and then each argv word naming a regular file under the directory the legs
-# run from, joined by US (0x1f), which no word carries; empty for an unguarded leg, whose key is the
-# whole tree. So an entry point outside its guard moves the key. A builtin `-f` per word, no spawn. An
-# absolute word names no file of the tree and is left out. The guard pass and every other reader keep
-# `guards`, so what a scoped bar skips does not move.
-#
-# THE KEY PATHS (TOOL-aLoweredFloor-7 S5 S6), the manifest's thirteenth field, one entry per row and
-# read by THIS LOOP ALONE: the declared `reads.paths` of an unguarded leg whose set is proven, which
-# then fill its key specs in place of a guard's, so its key hashes those paths and its argv's file
-# words and not the whole tree. An entry opening `!` is a declared set that is not used, and the leg
-# keeps its guard's key, or else the whole-tree fingerprint, under one stderr line naming why. The
-# paths never scope a run.
+# THE KEY SPECS (TOOL-aLoweredFloor-3 S1), the manifest's fourteenth field, one entry per row, read by
+# the input key alone: a leg's guards, or the proven `reads.paths` of an unguarded leg (TOOL-aLoweredFloor-7
+# S5 S6), then each argv word naming a regular file, joined by US (0x1f); empty for a leg keyed on the
+# whole tree. `derive_key_fields` in pass_legs.py composes it (TOOL-aLoweredFloor-12). The guard pass
+# and every other reader keep `guards`, so what a scoped bar skips does not move, and the paths never
+# scope a run. THE KEY PATHS, the thirteenth field, are read by THIS LOOP ALONE: a proven set is checked
+# plain here, and an entry opening `!` is a declared set that is not used, under one stderr line naming why.
 keyspecs=()
 # THE DIRT RULE, ONCE (TOOL-dQuietDisk-5 S4 S5), shared by the guard pass, `build_input_keys` and the
 # loop below. check_plain_guard <guard>... -> 0 when every guard is PLAIN: only `[A-Za-z0-9._/@+=-]`,
@@ -3243,14 +3207,14 @@ check_plain_guard() {
 }
 while IFS= read -r line; do
   if [ "$first" = 1 ]; then IFS=$'\x1e' read -r ORDER PY_ID <<<"$line"; first=0; continue; fi
-  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ scp_ kpt_ <<<"$line"
+  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ scp_ kpt_ ks_ <<<"$line"
   names+=("$nm"); guards+=("$gd_"); argvs+=("$av"); legreads+=("${im:-}"); chunks+=("${ch:-default}")
   subjects+=("${sj:-repo}"); ceilings+=("${ce:-}"); signatures+=("${sg:-}"); docreads+=("${dr:-}")
   rowhashes+=("${rwh_:-}"); heldkeys+=("${hky_:-}"); scopepars+=("${scp_:-}")
   kpt_=${kpt_:-}
   if [ -z "$gd_" ] && [ -n "$kpt_" ] && [ "${kpt_#!}" = "$kpt_" ]; then
     IFS=, read -ra _ks_av <<<"$kpt_"
-    check_plain_guard "${_ks_av[@]}" || kpt_='!not plain'
+    check_plain_guard "${_ks_av[@]}" || { kpt_='!not plain'; ks_=; }
   fi
   # A guarded row keeps its guard's key, so the whole-tree line would name the wrong key for it
   # (TOOL-aLoweredFloor-10 S2). The reason words are PATHS_REASONS in py_reads.py.
@@ -3258,21 +3222,9 @@ while IFS= read -r line; do
     '!guarded') printf "run-gates: paths — %s keeps its guard's key: its reads.paths is not used\n" "$nm" >&2 ;;
     '!'*) printf 'run-gates: paths — %s is keyed on the whole tree: %s\n' "$nm" "${kpt_#!}" >&2 ;;
   esac
-  _ks=""
-  # The pathspecs the key takes: a guard's, else a proven path set's.
-  _ks_src=$gd_
-  [ -z "$gd_" ] && [ -n "$kpt_" ] && [ "${kpt_#!}" = "$kpt_" ] && _ks_src=$kpt_
-  if [ -n "$_ks_src" ]; then
-    _ks=${_ks_src//,/$'\x1f'}
-    IFS=$'\x1f' read -ra _ks_av <<<"$av"
-    for _ks_w in ${_ks_av[@]+"${_ks_av[@]}"}; do
-      case $_ks_w in ''|/*) continue ;; esac
-      [ -f "$_ks_w" ] && _ks+=$'\x1f'"$_ks_w"
-    done
-  fi
-  keyspecs+=("$_ks")
+  keyspecs+=("${ks_:-}")
 done <<<"$legs"
-unset _ks _ks_av _ks_w _ks_src kpt_
+unset _ks_av kpt_ ks_
 total=${#names[@]}
 
 # ---- THE HOLD, ONE PREDICATE (TOOL-dWitnessedBar-5 S1, S2) ----------------------------------------
@@ -4386,13 +4338,13 @@ fi
 # held, guard-skipped, docs-skipped, refused for want of the opt-in, run outside the verdict or
 # reused. After both reuse blocks for that reason: a reused parent executes nothing, and its key does
 # not cover what the child reads. Which pairs are proven is the twelfth manifest field, read once by
-# `read_scope_proofs`; this pass spawns nothing. An unproven child that is about to run says why on
+# `derive_key_fields`; this pass spawns nothing. An unproven child that is about to run says why on
 # stderr, the one place a proof that went stale is named.
 # A CHILD THE CACHE BLOCK CHOSE TO EXECUTE, by a `.sampled` or an `.aged` marker, is never scoped
 # (TOOL-aLoweredFloor-6 fix, review item H1): its execution IS the check on its cached `ok`, and a
 # `scoped` word over it sent the sample block a leg that never ran.
-# ponytail: a parent that is itself a proven child is never a reason to skip, so a form of a form
-# runs. Follow the chain to the leg that executes if a manifest ever declares one.
+# A parent that is itself a proven child is never a reason to skip, so a form of a form runs: that
+# chain rule is in `derive_key_fields`, which leaves such a child's field empty (TOOL-aLoweredFloor-12).
 # WHAT IT DOES NOT CHECK: that the parent RETURNS the child's rows. A parent that stops before the
 # shared checks is red without them, and the child is still skipped; the bar's verdict is the same.
 for ((i=0; i<total; i++)); do
@@ -4400,9 +4352,7 @@ for ((i=0; i<total; i++)); do
   [ -n "$_sp" ] && [ -n "${names[$i]}" ] && [ ! -f "$WORK/$i.rc" ] || continue
   case $_sp in
     '!'*) echo "run-gates: scope — ${names[$i]} runs: ${_sp#!}" >&2 ;;
-    *[!0-9]*) ;;
-    *) case ${scopepars[$_sp]:-} in ''|'!'*) ;; *) continue ;; esac
-       [ -f "$WORK/$i.heldrun" ] || [ -f "$WORK/$i.sampled" ] || [ -f "$WORK/$i.aged" ] \
+    *) [ -f "$WORK/$i.heldrun" ] || [ -f "$WORK/$i.sampled" ] || [ -f "$WORK/$i.aged" ] \
          || [ -f "$WORK/$_sp.rc" ] || [ -f "$WORK/$_sp.heldrun" ] \
          || printf 'scoped' > "$WORK/$i.rc" ;;
   esac

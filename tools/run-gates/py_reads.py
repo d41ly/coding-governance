@@ -48,6 +48,7 @@ import builtins
 import contextlib
 import datetime
 import hashlib
+import inspect
 import io
 import json
 import os
@@ -903,8 +904,9 @@ def run_selftest():
         check("a forked child is a spawn gap naming its event",
               sorted(g for g in scan_trace_gaps(rows, [], len(blocks), []) if g[0] == "spawn"),
               [("spawn", "os.fork"), ("spawn", "os.forkpty")])
-    # TOOL-aLoweredFloor-10 S5: every reason literal the sibling runner prints is a word of its tuple.
-    from pass_legs import SCOPE_REASONS  # noqa: PLC0415 - the scope words' one owner, read here alone
+    # TOOL-aLoweredFloor-10 S5: every reason literal the sibling runner prints is a word of its tuple, and
+    # so is every one of `derive_key_fields`, which writes the words that moved out of it (TOOL-aLoweredFloor-12 S6).
+    from pass_legs import SCOPE_REASONS, derive_key_fields  # noqa: PLC0415 - the scope words' one owner
 
     def scan_reason_literals(text):
         """-> the words of `text`'s `!`-opening and `(False, "<word>")` literals outside their tuple, a
@@ -917,8 +919,9 @@ def run_selftest():
             return ["no reason literal"]
         return [w for w, scoped in found if w not in (SCOPE_REASONS if scoped else PATHS_REASONS)]
 
-    check("every reason literal of run-gates.sh is a word of its tuple",
-          scan_reason_literals((HERE / "run-gates.sh").read_bytes().decode("utf-8")), [])
+    check("every reason literal of run-gates.sh and derive_key_fields is a word of its tuple",
+          scan_reason_literals((HERE / "run-gates.sh").read_bytes().decode("utf-8"))
+          + scan_reason_literals(inspect.getsource(derive_key_fields)), [])
     check("a reason literal outside both tuples is a miss",
           scan_reason_literals('a = 1\nkpaths[x] = "!planted"\nb = 2\n'), ["planted"])
     check("a text holding no reason literal is a miss", scan_reason_literals("a = 1\n"), ["no reason literal"])

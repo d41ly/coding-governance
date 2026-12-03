@@ -1462,13 +1462,15 @@ rm -f "$REC_OUT"
 ru_repo() {   # -> RU_T, RU_GD, RU_E (an empty-tree base), RU_C2 (a second base with an empty tree)
   RU_T=$(mktemp -d)
   mkdir -p "$RU_T/${PFX}${KIT}" "$RU_T/${PFX}${LIB}" "$RU_T/fx" "$RU_T/ga" "$RU_T/gb"
+  # pass_legs.py computes the guarded and path keys these arms grade (TOOL-aLoweredFloor-12 S5).
   cp "$ROOT/${PFX}${KIT}/run-gates.sh" "$ROOT/${PFX}${KIT}/gate-fingerprint.sh" \
-     "$ROOT/${PFX}${KIT}/gate-profiles.txt" "$RU_T/${PFX}${KIT}/" || return 1
+     "$ROOT/${PFX}${KIT}/gate-profiles.txt" "$ROOT/${PFX}${KIT}/pass_legs.py" "$RU_T/${PFX}${KIT}/" || return 1
   cp "$ROOT/${LIB_DIR}/resolve-python.sh" "$RU_T/${PFX}${LIB}/" 2>/dev/null || true
   ( cd "$RU_T" && git init -q --template= -b main . ) >/dev/null 2>&1 || return 1
   printf '#!/usr/bin/env bash\necho a\nexit 0\n' > "$RU_T/fx/a.sh"
   printf '#!/usr/bin/env bash\necho b\nexit 0\n' > "$RU_T/fx/b.sh"
   echo x > "$RU_T/ga/f"; echo y > "$RU_T/gb/f"; echo o > "$RU_T/other"
+  printf '__pycache__/\n' > "$RU_T/.gitignore"   # the bar imports pass_legs.py, and its bytecode is no dirt
   printf '%s\n' '[' \
     '  {"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]},' \
     '  {"name": "pb", "argv": ["bash", "fx/b.sh"], "guard": ["gb/"]}' \
@@ -2257,7 +2259,7 @@ build_pp_repo() {
   write_pp_commit "the proof row"
 }
 build_pp_repo || { echo "evidence-test: cannot build the path-proof scratch"; exit 2; }
-printf '%s\n' "$pp_out" | grep -q '^prove-paths: PROVEN pp ' && [ "$(grep -c "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" 2>/dev/null)" = 1 ] \
+[[ $'\n'$pp_out == *$'\n''prove-paths: PROVEN pp '* ]] && [ "$(grep -c "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" 2>/dev/null)" = 1 ] \
   && ok "aLF7-AC8 fixture: --prove-paths proves the stub leg and the record gains its row" \
   || nope "aLF7-AC8 fixture: the stub leg was not proven, so the arms below prove nothing: $pp_out"
 ru_run >/dev/null
@@ -2329,7 +2331,7 @@ rec["pn"] = ["pn", m.derive_paths_digest(row, ["fx/reader.py"], "."), "fx/reader
 m.write_paths_record(rec, sys.argv[1])' "${PFX}${KIT}" "${PFX}gate-legs.json" ) >/dev/null 2>&1
 write_pp_commit "pn's proof row"
 pp_out=$( cd "$RU_T" && "$DC_PY" $KIT_REL/py_reads.py --paths-check 2>&1 | tr -d '\r' )
-printf '%s\n' "$pp_out" | grep -qx 'paths: pn · proven' \
+[[ $'\n'$pp_out$'\n' == *$'\n''paths: pn · proven'$'\n'* ]] \
   && ok "N1 control: --paths-check reads pn's planted row proven, so the run below grades a proven set" \
   || nope "N1 control: pn's planted row does not read proven: $pp_out"
 ru_run >/dev/null
@@ -2412,9 +2414,9 @@ check_pp_refusal() {
   local had out rc
   had=$(git -C "$RU_T" show "HEAD:${PFX}${KIT}/paths-proof.txt" 2>/dev/null | grep -c "^pp	")
   out=$(run_pp_prove); rc=$?
-  [ "$had" = 1 ] && [ "$rc" = 1 ] && printf '%s\n' "$out" | grep -q '^prove-paths: UNPROVEN pp ' \
-    && printf '%s\n' "$out" | grep -qF -- "$2" && ! grep -q "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" 2>/dev/null \
-    && ok "$1" || { nope "$1 (committed rows $had, exit $rc)"; printf '%s\n' "$out" | sed 's/^/      /'; }
+  [ "$had" = 1 ] && [ "$rc" = 1 ] && [[ $'\n'$out == *$'\n''prove-paths: UNPROVEN pp '* ]] \
+    && [[ $out == *"$2"* ]] && ! grep -q "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" 2>/dev/null \
+    && ok "$1" || { nope "$1 (committed rows $had, exit $rc)"; printf '      %s\n' "${out//$'\n'/$'\n'      }"; }
   ( cd "$RU_T" && git reset -q --hard HEAD~1 ) >/dev/null 2>&1
 }
 write_pp_reader $'open("gb/f").read()\n'; write_pp_commit R1
@@ -3386,9 +3388,9 @@ rm -rf "$PW_T"
 # WHAT THIS DOES NOT CHECK: a mode where the host ignores `chmod`, announced as a skip; and the spawn
 # count itself, which the run-log suite's SPAWNS arm holds.
 SB_T=$(mktemp -d); SB_K=$(mktemp -d)
-build_sb_kit() { # name · runner file -> $SB_K/<name>/run-gates.sh beside its two siblings
+build_sb_kit() { # name · runner file -> $SB_K/<name>/run-gates.sh beside its three siblings
   mkdir -p "$SB_K/$1" && cp "$2" "$SB_K/$1/run-gates.sh" \
-    && cp "$ROOT/${PFX}${KIT}/gate-fingerprint.sh" "$ROOT/${PFX}${KIT}/gate-profiles.txt" "$SB_K/$1/"
+    && cp "$ROOT/${PFX}${KIT}/gate-fingerprint.sh" "$ROOT/${PFX}${KIT}/gate-profiles.txt" "$ROOT/${PFX}${KIT}/pass_legs.py" "$SB_K/$1/"
 }
 run_sb_bar() { # tree · kit name · manifest · VAR=value… -> its rc, its output in $SB_K/<kit>.out
   local t=$1 k=$2 m=$3; shift 3
@@ -3859,7 +3861,7 @@ printf '__pycache__/\n' > "$SP_T/.gitignore"
 ( cd "$SP_T" && git init -q --template= -b main . ) >/dev/null 2>&1; write_sp_commit "the stub pair"
 # AC2: the verb proves the pair, the record gains its row, and the check reads the digest the verb wrote.
 run_sp --scope-prove kid
-{ [ "$SP_RC" = 0 ] && printf '%s\n' "$SP_OUT" | grep -q '^scope-prove: PROVEN kid under big '; } \
+{ [ "$SP_RC" = 0 ] && [[ $'\n'$SP_OUT == *$'\n''scope-prove: PROVEN kid under big '* ]]; } \
   && ok "aLF6-AC2 --scope-prove over a pair whose cases hold exits 0 on its PROVEN line" \
   || nope "aLF6-AC2 --scope-prove did not prove the stub pair (exit $SP_RC): $SP_OUT"
 [ "$(grep -c "^kid	big	" "$SP_P" 2>/dev/null)" = 1 ] \
@@ -3890,11 +3892,11 @@ write_sp_legs p '' ''
 # AC5: a tree the clone would not read, and no node, each refuse and leave the record as it was.
 cp "$SP_P" "$SP_T.proof"
 printf '#\n' >> "$SP_T/fx/kid.sh"; run_sp --scope-prove kid; write_sp_kid ''
-{ [ "$SP_RC" = 2 ] && printf '%s\n' "$SP_OUT" | grep -q 'REFUSED — .*differs from HEAD'; } \
+{ [ "$SP_RC" = 2 ] && [[ $SP_OUT =~ REFUSED\ —\ [^$'\n']*differs\ from\ HEAD ]]; } \
   && ok "aLF6-AC5 an entry script edited and not committed refuses the proof, exit 2" \
   || nope "aLF6-AC5 a dirty entry script was not refused (exit $SP_RC): $SP_OUT"
 SP_NODE='-u GOV_NODE' run_sp --scope-prove kid
-{ [ "$SP_RC" = 2 ] && printf '%s\n' "$SP_OUT" | grep -q 'REFUSED — .*GOV_NODE'; } \
+{ [ "$SP_RC" = 2 ] && [[ $SP_OUT =~ REFUSED\ —\ [^$'\n']*GOV_NODE ]]; } \
   && ok "aLF6-AC5 GOV_NODE unset refuses the proof, exit 2" \
   || nope "aLF6-AC5 an unset GOV_NODE was not refused (exit $SP_RC): $SP_OUT"
 cmp -s "$SP_P" "$SP_T.proof" \
@@ -3905,7 +3907,7 @@ rm -f "$SP_T.proof"
 # green under a red child each end UNPROVEN, and the first removes the row the pair held.
 write_sp_kid 'echo "ROW extra"\n'; write_sp_commit "the child prints a row of its own"
 run_sp --scope-prove kid
-{ [ "$SP_RC" = 1 ] && printf '%s\n' "$SP_OUT" | grep -q '^scope-prove: UNPROVEN kid ' && printf '%s\n' "$SP_OUT" | grep -q 'missing: ROW extra$'; } \
+{ [ "$SP_RC" = 1 ] && [[ $'\n'$SP_OUT == *$'\n''scope-prove: UNPROVEN kid '* && $SP_OUT$'\n' == *'missing: ROW extra'$'\n'* ]]; } \
   && ok "aLF6-AC4 a child row the parent lacks ends UNPROVEN naming the row, exit 1" \
   || nope "aLF6-AC4 a child row the parent lacks was not refused (exit $SP_RC): $SP_OUT"
 [ "$(grep -c "^kid	" "$SP_P" 2>/dev/null)" = 0 ] \
@@ -3913,12 +3915,12 @@ run_sp --scope-prove kid
   || nope "aLF6-AC4 an UNPROVEN pair kept its proof row"
 write_sp_kid ''; write_sp_cases "${SP_CASE/ROW one/ROW nine}"; write_sp_commit "a case expecting a row nothing prints"
 run_sp --scope-prove kid
-{ [ "$SP_RC" = 1 ] && printf '%s\n' "$SP_OUT" | grep -q 'UNPROVEN kid · case two-bad: it plants nothing the child reports'; } \
+{ [ "$SP_RC" = 1 ] && [[ $SP_OUT == *'UNPROVEN kid · case two-bad: it plants nothing the child reports'* ]]; } \
   && ok "aLF6-AC4 a vacuous case ends UNPROVEN naming the case, exit 1" \
   || nope "aLF6-AC4 a vacuous case was not refused (exit $SP_RC): $SP_OUT"
 write_sp_cases "$SP_CASE"; write_sp_big 0; write_sp_commit "the parent exits 0"
 run_sp --scope-prove kid
-{ [ "$SP_RC" = 1 ] && printf '%s\n' "$SP_OUT" | grep -q 'UNPROVEN kid · case two-bad: the parent is green under a red child'; } \
+{ [ "$SP_RC" = 1 ] && [[ $SP_OUT == *'UNPROVEN kid · case two-bad: the parent is green under a red child'* ]]; } \
   && ok "aLF6-AC4 a parent green under a red child ends UNPROVEN, exit 1" \
   || nope "aLF6-AC4 a green parent under a red child was not refused (exit $SP_RC): $SP_OUT"
 
@@ -4012,7 +4014,7 @@ ru_run >/dev/null; ru_kk=$(read_ru_key kid); ru_bk=$(read_ru_key big)
 ru_sp=$( cd "$RU_T" && env -u GATE_LEGS GOV_NODE=f "$DC_PY" "$SP_REL/pass_legs.py" --scope-prove kid 2>&1 | tr -d '\r' )
 ( cd "$RU_T" && git add -A && git commit -qm proof ) >/dev/null 2>&1
 [ "${#ru_bk}" -ge 3 ] && rm -f "$RU_GD/gate-cache/${ru_bk:0:2}/$ru_bk"
-{ printf '%s\n' "$ru_sp" | grep -q '^scope-prove: PROVEN kid under big ' && [ "${#ru_kk}" -ge 3 ] && [ -f "$RU_GD/gate-cache/${ru_kk:0:2}/$ru_kk" ]; } \
+{ [[ $'\n'$ru_sp == *$'\n''scope-prove: PROVEN kid under big '* ]] && [ "${#ru_kk}" -ge 3 ] && [ -f "$RU_GD/gate-cache/${ru_kk:0:2}/$ru_kk" ]; } \
   && ok "aLF6-H1 precondition: the pair is proven and the child's key holds a cached ok" \
   || nope "aLF6-H1 the pair is unproven or the child's key '$ru_kk' holds no entry, so the arm below proves nothing: $ru_sp"
 ru_rc=$(ru_run GATE_REUSE=1 GATE_REUSE_SAMPLE=1)

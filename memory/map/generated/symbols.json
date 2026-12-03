@@ -15428,6 +15428,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "derive_key_fields",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
       "id": "derive_key_line",
       "kind": "function",
       "file": "tools/policy/policy.py"
