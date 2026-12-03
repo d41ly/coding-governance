@@ -74,3 +74,27 @@ The bar waited 4189 s (PINNED) in the turnstile queue behind another session's b
 - **Reuse fell from 7 legs to 3.** The merge changed files under `tools/memory-tree/` and `tools/playbook/`, which sit inside the guards of four of the seven, so their keys moved and they ran. That is the invalidation rule working, read from a real bar.
 - **The red set is the same 17 legs.** No leg failed here that passed on the second bar, and none that failed there passes here. Both legs the merge sped up are still red.
 - **The scope skip, `leak shapes` and `spawn budget`** read as on the second bar.
+
+## The fourth bar, at `18ba23293`, run `18ba2329-20261203T145601Z-w8`
+
+Taken at the branch tip on the owner's ask, after the fix for the closing review's item H1 (`d3b8898e0`) and two records commits. Same command, lineage reuse exported.
+
+| Reading | This bar | The third bar | aDietedBar's baseline |
+|---|---|---|---|
+| wall | 1125.4 s (PINNED) | 1082.7 s (PINNED) | 1684.6 s (PINNED) |
+| `govkit acceptance matrix` | 1014.9 s (PINNED) | 979.0 s (PINNED) | 1587.8 s (PINNED) |
+| `routed commits name a specced unit` | 195.8 s (PINNED) | 196.9 s (PINNED) | 707.3 s (PINNED) |
+| total leg work | 5136.3 s (PINNED) | 4855.8 s (PINNED) | — |
+| regime | floor-bound, on the matrix leg | floor-bound, on the matrix leg | floor-bound |
+| legs | 102 ok, 7 reused, 2 skipped, 106 held, 17 failed (PINNED) | 106 ok, 3 reused, 2 skipped, 106 held, 17 failed (PINNED) | — |
+
+The wall is 559.2 s under the baseline (DERIVED), 33 % (DERIVED).
+
+The bar waited 0 s (PINNED) in the queue, and the profiler marks the run quiet: no run-gates process of another tree was in the process table it read. This is the first quiet reading of the four.
+
+- **Reuse rose from 3 legs to 7.** The four legs whose keys the merge moved ran on the third bar and cached at their new keys; nothing under their guards changed since, so they reused here.
+- **The red set is the same 17 legs as the third bar's.** No leg failed here that passed there, and none that failed there passes here.
+- **The scope skip** passed over the same two children, `positional (the citation check alone)` and `memory hygiene (the pass checks)`.
+- **`leak shapes (every leftover ends within its bound)`** passed, in 216.5 s (PINNED).
+- **`spawn budget (forks per hot entrypoint)`** failed, as on every bar since unit 5 made it honest; its ceiling is the owner's decision.
+- **The matrix leg ran 35.9 s slower** (DERIVED) than on the third bar on a quieter node; one reading each does not separate that from run-to-run spread.
