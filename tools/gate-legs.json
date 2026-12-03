@@ -3897,7 +3897,8 @@
       "{prefix}/workflows/",
       "{prefix}/roles/handoff.py",
       "{prefix}/roles/roles_lib.py",
-      "{prefix}/hooks/scratch-guard.js"
+      "{prefix}/hooks/scratch-guard.js",
+      "{prefix}/memory-tree/"
     ],
     "chunk": "selftests",
     "subject": "kit",

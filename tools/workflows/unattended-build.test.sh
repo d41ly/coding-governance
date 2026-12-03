@@ -2485,11 +2485,12 @@ trap 'rm -rf "$LAY"' EXIT
 
 # THE RENDERER ASKS THE MEMORY-TREE KIT BESIDE THE CHECKLIST FOR THE SLUG CLASS (TOOL-dTotalRecall-5
 # S5) and refuses to render when it answers nothing, so a layout with a checklist carries the export's
-# closure: the hygiene script and the three modules `id_grammar.py --print slug-class` imports
-# (TOOL-aMendedHold-28). A fifth import in that closure reds every layout arm.
-seed_slug_grammar() { # dir -> the four memory-tree files the slug-class export needs, copied into it
-  cp "$ROOT/$MT_KIT_DIR/check-memory-hygiene.sh" "$ROOT/$MT_KIT_DIR/id_grammar.py" \
-     "$ROOT/$MT_KIT_DIR/tree_lib.py" "$ROOT/$MT_KIT_DIR/backlog.py" "$1/"
+# closure: the hygiene script and every python module of the kit, so a sibling the export comes to
+# reach through `load_sibling` is copied with no edit here (TOOL-aMendedHold-28, -31). Not caught: a
+# module outside the kit, or a non-python kit file the export comes to read. A caller seeds BEFORE it
+# writes its stub checklist, since the kit's own `gotchas.py` is one of the files copied.
+seed_slug_grammar() { # dir -> the hygiene script and the memory-tree kit's *.py, copied into it
+  cp "$ROOT/$MT_KIT_DIR/check-memory-hygiene.sh" "$ROOT/$MT_KIT_DIR"/*.py "$1/"
 }
 build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklist script, or '' for none -> a git repo
   local d=$1 kd=$2 ud=$3 gp=$4
@@ -2523,7 +2524,7 @@ build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklis
   # directory up from this kit, where the render's probe for the citation looks, under the name the
   # resolver printed for the run-gates kit. No layout types that name.
   if [ "$ud" != - ]; then mkdir -p "$d/$kd/../${RUN_GATES}"; printf '#!/usr/bin/env bash\n' > "$d/$kd/../${RUN_GATES}/pass-legs.sh"; fi
-  if [ -n "$gp" ]; then mkdir -p "$(dirname "$d/$gp")"; printf '# a stub checklist\n' > "$d/$gp"; seed_slug_grammar "$(dirname "$d/$gp")"; fi
+  if [ -n "$gp" ]; then mkdir -p "$(dirname "$d/$gp")"; seed_slug_grammar "$(dirname "$d/$gp")"; printf '# a stub checklist\n' > "$d/$gp"; fi
   ( cd "$d" && git add -A && git commit -q --no-verify -m layout )
 }
 run_layout() { # dir · kit dir · [--render] -> the parity script's output, then `rc=<exit>`
@@ -2698,7 +2699,7 @@ o=$( (cd "$OV" && MEMORY_TREE_DIR=vendor/nowhere bash scripts/$WFK/check-protoco
 has "PV-AC4 override naming an untracked script is refused" "$o" "rc=2"
 # A TRACKED override that holds a space still refuses: the value lands in a shell command an agent
 # runs, where the space splits it. The tracked test passes first, so only the charset arm can stop it.
-mkdir -p "$OV/vendor/m t" && printf '# stub\n' > "$OV/vendor/m t/gotchas.py" && seed_slug_grammar "$OV/vendor/m t" && ( cd "$OV" && git add -A )
+mkdir -p "$OV/vendor/m t" && seed_slug_grammar "$OV/vendor/m t" && printf '# stub\n' > "$OV/vendor/m t/gotchas.py" && ( cd "$OV" && git add -A )
 o=$( (cd "$OV" && MEMORY_TREE_DIR='vendor/m t' bash scripts/$WFK/check-protocol-parity.test.sh --render 2>&1; echo "rc=$?") )
 has "PV-AC4 a tracked override holding a space is refused" "$o" "holds a character outside"
 has "PV-AC4 ...at exit 2" "$o" "rc=2"

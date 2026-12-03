@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-31 — the build harness suite seeds its layouts with the memory-tree kit's python files, and its leg's guard names that kit
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 30
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 30
 
 <!-- gen:spec-records -->
 

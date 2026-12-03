@@ -131,7 +131,7 @@ ids TOOL-aMendedHold-31 TOOL-aMendedHold-32
 | [TOOL-aMendedHold-28 — the build harness suite's layouts carry the slug grammar their render asks for, and its schema arm counts four pins](spec/2026-12-03-spec-TOOL-aMendedHold-28.md) | 27 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-29 — the merge replay's line-half sabotage stub takes the arguments the driver's census is called with](spec/2026-12-03-spec-TOOL-aMendedHold-29.md) | 28 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-30 — the orient fixture names its build by a slug the slug grammar admits](spec/2026-12-03-spec-TOOL-aMendedHold-30.md) | 29 | 1 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aMendedHold-31 — the build harness suite seeds its layouts with the memory-tree kit's python files, and its leg's guard names that kit](spec/2026-12-03-spec-TOOL-aMendedHold-31.md) | 30 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-31 — the build harness suite seeds its layouts with the memory-tree kit's python files, and its leg's guard names that kit](spec/2026-12-03-spec-TOOL-aMendedHold-31.md) | 30 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-32 — the product-test fixture runs the checker where no policy kit resolves and reads its line and refusals as literals](spec/2026-12-03-spec-TOOL-aMendedHold-32.md) | 31 | 1 | SPECCED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
