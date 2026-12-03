@@ -98,3 +98,27 @@ The bar waited 0 s (PINNED) in the queue, and the profiler marks the run quiet: 
 - **`leak shapes (every leftover ends within its bound)`** passed, in 216.5 s (PINNED).
 - **`spawn budget (forks per hot entrypoint)`** failed, as on every bar since unit 5 made it honest; its ceiling is the owner's decision.
 - **The matrix leg ran 35.9 s slower** (DERIVED) than on the third bar on a quieter node; one reading each does not separate that from run-to-run spread.
+
+## The fifth bar, at `3154c5765`, run `3154c576-20261203T210841Z-w8`
+
+Taken at the branch tip after units 8, 9, 10 and 12, the red fix `19a8ea1ce` and the records pass `3154c5765`. Same command, lineage reuse exported.
+
+| Reading | This bar | The fourth bar | aDietedBar's baseline |
+|---|---|---|---|
+| wall | 1544.0 s (PINNED) | 1125.4 s (PINNED) | 1684.6 s (PINNED) |
+| `govkit acceptance matrix` | 1333.3 s (PINNED) | 1014.9 s (PINNED) | 1587.8 s (PINNED) |
+| `routed commits name a specced unit` | 211.2 s (PINNED) | 195.8 s (PINNED) | 707.3 s (PINNED) |
+| total leg work | 6435.4 s (PINNED) | 5136.3 s (PINNED) | — |
+| regime | floor-bound, on the matrix leg | floor-bound, on the matrix leg | floor-bound |
+| legs | 104 ok, 5 reused, 2 scoped, 106 held, 17 failed (PINNED) | 102 ok, 7 reused, 2 skipped, 106 held, 17 failed (PINNED) | — |
+
+The wall is 140.6 s under the baseline (DERIVED), 8 % (DERIVED).
+
+The bar waited 90 s (PINNED) in the queue, and the profiler marks the run not quiet: 6 foreign run-gates processes (PINNED) were in the process table it read, and the turnstile's beacon named another worktree before it started. Every leg's time here is a loaded machine's, so this wall does not compare with the fourth bar's quiet one.
+
+- **Reuse fell from 7 legs to 5 (PINNED).** `transition-audit arms` and `straggler-guard arms` ran: units 8 to 12 changed files under their guards.
+- **The scope skip** passed over the same two children, and the runner's closing line now counts them as `(2 scoped)`, unit 10's key.
+- **`spawn budget (forks per hot entrypoint)`** passed, in 394.3 s (PINNED), on the owner's raised ceiling.
+- **`leak shapes (every leftover ends within its bound)`** passed, in 234.4 s (PINNED).
+- **The red set is 17 legs (PINNED) again, with one swap.** `spawn budget` left it. `drift-audit records` joined it: `non_terminal_specs_cited_by_product_source` names units 3, 5, 6 and 7, which the owner's ruling of 2026-12-03 put back to INPROGRESS until their suite arms run. The leg clears when those units close, and the set is shrink-only, so they are not listed.
+- **The other 16 reds are the fourth bar's**, among them `portability (shell lines only shrink)`, where the runner (3939 against 3802, DERIVED) and `.githooks/pre-push.test.sh` (2666 against 2623, DERIVED) stay above their rows, and `shell hygiene (a fork spent on builtin work)`, which reds on `tools/unattended/unattended.test.sh` measuring under its row, not on this build's suites.
