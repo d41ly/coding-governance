@@ -3,7 +3,7 @@
 **Serves:** journal TOOL-aLoweredFloor-7
 **Caused-by:** TOOL-aLoweredFloor-7
 
-Run by the main loop on node a on 2026-12-03 at `26dd4fcf0`, each as `python tools/run-gates/py_reads.py --prove-paths <leg>` with no `paths` declared, in sequence. Another session's bar may have been running; no load was recorded. The outputs run to 17 000 lines a leg, so this record keeps each run's first line and its counts by gap kind, not the whole output AC9 asks for.
+Run by the main loop on node a on 2026-12-03 at `26dd4fcf0`, each as `python tools/run-gates/py_reads.py --prove-paths <leg>` with no `paths` declared, in sequence. Another session's bar may have been running; no load was recorded. The outputs are too long to keep whole, so this record keeps each run's first line and its counts by gap kind, not the whole output AC9 asks for.
 
 **Evidences:** TOOL-aLoweredFloor-7
 - AC9 — `prove-paths: UNPROVEN` — every one of the 14 runs ended in that line. No row of `tools/gate-legs.json` declares `paths`, `tools/run-gates/paths-proof.txt` holds no row, and so no leg is keyed on a path set.
