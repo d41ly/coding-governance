@@ -1,6 +1,6 @@
 # TOOL-dPardonedBriefs-1 — the two historic brief-recorded violations, each waived through its own widen record
 
-**Status:** OPEN · rev-1 · 2026-12-03 · node d · Tier-1 · base 222b73299 · streams tooling · order 1 · closes TOOL-dTrackedAtlas-23
+**Status:** CLOSED · rev-1 · 2026-12-03 · node d · Tier-1 · base 222b73299 · streams tooling · order 1 · closes TOOL-dTrackedAtlas-23
 
 <!-- gen:spec-records -->
 

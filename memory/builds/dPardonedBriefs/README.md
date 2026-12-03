@@ -30,13 +30,13 @@ Read at the working tree, each ask below is filed and live in the build that rai
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 1 unit(s) · node d · opened 2026-12-03 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-03 · streams tooling
 ids TOOL-dPardonedBriefs-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dPardonedBriefs-1 — the two historic brief-recorded violations, each waived through its own widen record](spec/2026-12-03-spec-TOOL-dPardonedBriefs-1.md) | 1 | 1 | OPEN | rev-1 | 2026-12-03 |
+| [TOOL-dPardonedBriefs-1 — the two historic brief-recorded violations, each waived through its own widen record](spec/2026-12-03-spec-TOOL-dPardonedBriefs-1.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
 Records: 8 bound to this build, across 3 record folder(s).
