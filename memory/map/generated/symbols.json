@@ -9603,6 +9603,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "check_policy_kit",
+      "kind": "function",
+      "file": "tools/run-gates/product_tests.py"
+    },
+    {
       "id": "check_pool_tops",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
