@@ -2493,7 +2493,7 @@ seed_slug_grammar() { # dir -> the hygiene script and the memory-tree kit's *.py
   cp "$ROOT/$MT_KIT_DIR/check-memory-hygiene.sh" "$ROOT/$MT_KIT_DIR"/*.py "$1/"
 }
 build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklist script, or '' for none -> a git repo
-  local d=$1 kd=$2 ud=$3 gp=$4
+  local d=$1 kd=$2 ud=$3 gp=$4 gd
   mkdir -p "$d/$kd" "$d/memory/guides"
   ( cd "$d" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
       && git config core.autocrlf false )
@@ -2524,7 +2524,7 @@ build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklis
   # directory up from this kit, where the render's probe for the citation looks, under the name the
   # resolver printed for the run-gates kit. No layout types that name.
   if [ "$ud" != - ]; then mkdir -p "$d/$kd/../${RUN_GATES}"; printf '#!/usr/bin/env bash\n' > "$d/$kd/../${RUN_GATES}/pass-legs.sh"; fi
-  if [ -n "$gp" ]; then mkdir -p "$(dirname "$d/$gp")"; seed_slug_grammar "$(dirname "$d/$gp")"; printf '# a stub checklist\n' > "$d/$gp"; fi
+  if [ -n "$gp" ]; then gd=$d/$gp; gd=${gd%/*}; mkdir -p "$gd"; seed_slug_grammar "$gd"; printf '# a stub checklist\n' > "$d/$gp"; fi
   ( cd "$d" && git add -A && git commit -q --no-verify -m layout )
 }
 run_layout() { # dir · kit dir · [--render] -> the parity script's output, then `rc=<exit>`
