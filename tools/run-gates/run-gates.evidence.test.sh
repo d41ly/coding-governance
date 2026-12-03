@@ -2231,7 +2231,7 @@ ru_done
 # THE CONTROLS: P2 and P3 execute `pp` in the modes P1 reused it in, so P1's reuse is the key holding
 # and not a mode that reuses everything; P4 and P5 each read `pa` beside `pp`, reused in the lineage
 # run and guard-skipped in the scoped one, so the mode and the guard pass were both live there.
-# RED against a read loop that no longer fills `keyspecs` from the thirteenth field: `pp` then keeps the
+# RED against a `derive_key_fields` that no longer fills the key spec from a proven set: `pp` then keeps the
 # whole-tree fingerprint and executes after the commit outside its paths, which is P1.
 # WHAT THIS DOES NOT CHECK: a real leg's set, which the proving verb decides when the main loop runs it.
 write_pp_commit() { ( cd "$RU_T" && git add -A && git commit -qm "$1" ) >/dev/null 2>&1; }
