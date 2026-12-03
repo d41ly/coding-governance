@@ -17,6 +17,19 @@ Cite ids, never line numbers.
 | Ask | Status | Sev | Decided by | Filed | Summary |
 |---|---|---|---|---|---|
 | [KICK-aHonedRuleset-1](../builds/aHonedRuleset/BACKLOG.md) | OPEN | — | — | 2026-09-06 | charter §1's merge exception still names the merge-base otherwise while… |
+| [KICK-aKeptRoute-4](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | A REFUSED COMMIT'S LIST JUDGES A DIFFERENT TREE THAN THE ORIENTATION… |
+| [KICK-aKeptRoute-5](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | A REPLAY'S RE-KEY LOSES THE CARD FILE'S TOOK-OVER LINE.… |
+| [KICK-aKeptRoute-6](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | THE INCIDENT CASE RUNS THE HOOKS KIT'S HOOK AND ITS LEG'S GUARD DOES… |
+| [KICK-aKeptRoute-7](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | THE INCIDENT CASE'S LATER-CALLS ROW ONLY OBSERVES EXIT ZERO. Its row… |
+| [KICK-aKeptRoute-8](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | THE LOCK CASE'S COMMENT CLAIMS A RED ITS FIXTURE CANNOT PRODUCE, AND… |
+| [KICK-aKeptRoute-9](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | FIVE REFUSAL ARMS OF THE WRITE DOOR HAVE NO ROW. Of the values… |
+| [KICK-aKeptRoute-10](../builds/aKeptRoute/BACKLOG.md) | OPEN | LOW | — | 2026-12-02 | THE HELP PAGE STATES A PRECONDITION THE LIST DOES NOT CHECK.… |
+| [KICK-aKeptRoute-11](../builds/aKeptRoute/BACKLOG.md) | OPEN | LOW | — | 2026-12-02 | THE SCRATCH-GUARD SUITE'S BUDGET ROW WAS NOT RE-PRICED FOR ITS NEW… |
+| [KICK-aKeptRoute-12](../builds/aKeptRoute/BACKLOG.md) | OPEN | LOW | — | 2026-12-02 | THE PRECONDITION LIST'S FALLBACK LINE IS MATCHED BY NO ROW. Card… |
+| [KICK-aKeptRoute-13](../builds/aKeptRoute/BACKLOG.md) | OPEN | LOW | — | 2026-12-02 | THE RACE CASE DOES NOT COMPARE THE CARD FILE WITH THE STORED CARD.… |
+| [KICK-aKeptRoute-14](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | THE WRITE GATE'S ROUTE REFUSAL AND THE SPAWN GUARD'S ITEM BINDING DO… |
+| [KICK-aKeptRoute-15](../builds/aKeptRoute/BACKLOG.md) | OPEN | LOW | — | 2026-12-02 | A ROUTE-ONLY APPEND PUBLISHES NOTHING, SO THE PUBLISHED BUILD CARD… |
+| [KICK-aKeptRoute-16](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | A SESSION-START REPLAY RUN FROM THE PRIMARY TREE REWRITES A WORKTREE… |
 | [KICK-aReplayedCard-4](../builds/aReplayedCard/BACKLOG.md) | OPEN | — | — | 2026-09-14 | KICK-aReplayedCard-3 AC1/AC2 and TOOL-aReplayedCard-3 AC2 are owed at… |
 | [KICK-aReplayedCard-5](../builds/aReplayedCard/BACKLOG.md) | OPEN | — | — | 2026-09-14 | the engine is 63 B under its gate; the next engine edit splits Steps… |
 | [KICK-dKeptSession-29](../builds/dKeptSession/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |

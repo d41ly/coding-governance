@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.187 -->
+<!-- gov:kit memory-tree@2.188 -->
 [{{MEMORY_ROOT}}/HYGIENE.md · Level 3 · Read before writing any record, index or id under the memory root; yields to levels 0 to 2]
 # {{MEMORY_ROOT}}/ retention & hygiene
 
@@ -890,7 +890,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `gate-ledger` | `record.gate-ledger` | `<git-common-dir>/gate-*`, `<git-common-dir>/pre-push-*`, `<git-common-dir>/selftest-baseline` | `run-gates.sh` | — | — | `record-kinds` | — |
 | `history-verdicts` | `record.history-verdicts` | `<git-common-dir>/history-verdicts/*` | `history_store.py` | — | — | `record-kinds` | — |
 | `health-logs` | `record.health-logs` | `<git-common-dir>/health.log`, `<git-common-dir>/procmon-stamp` | `health-log.sh` | — | — | `record-kinds` | — |
-| `hook-state` | `record.hook-state` | `<git-common-dir>/agent-cap/*` | `scratch-guard.js` | — | — | `record-kinds` | — |
+| `hook-state` | `record.hook-state` | `<git-common-dir>/agent-cap/*`, `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | — |
 | `reuse-lookups` | `record.reuse-lookups` | `<git-common-dir>/codebase-map/*` | `reuse_lookup.py` | — | — | `record-kinds` | — |
 | `recall-cache` | `record.recall-cache` | `<git-common-dir>/recall/*` | `query.py` | — | — | `record-kinds` | — |
 | `review-lenses` | `record.review-lenses` | `<git-common-dir>/review-lenses/*` | `tier2-review.js` | — | — | `record-kinds` | — |

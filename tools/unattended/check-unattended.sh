@@ -60,7 +60,7 @@
 # THE CORE SETS ARE READ FROM THE DRIVER, never restated here. A second spelling of `PHASES_CORE` one
 # file away from the thing that enforces it is the drift this leg exists to catch.
 set -u
-KIT_UNATTENDED_VERSION=1.143 # gov:kit unattended@1.143 — must match unattended.sh; check-kit-versions.sh pairs them
+KIT_UNATTENDED_VERSION=1.144 # gov:kit unattended@1.144 — must match unattended.sh; check-kit-versions.sh pairs them
 # THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
 # on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
 # only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.

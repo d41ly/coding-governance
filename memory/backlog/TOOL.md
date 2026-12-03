@@ -392,7 +392,6 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-48](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | THE TIMEOUT SHAPES LOSE THEIR SIGNAL ON MSYS UNDER LOAD.… |
 | [TOOL-aTetheredBrood-49](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-30 | THE LIVE BACKGROUND CALL CASE LOSES ITS PLANT. After add_protected cuts… |
 | [TOOL-aTetheredBrood-50](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-30 | THE PLANTED-COUNTS TRUTH CASE COUNTS ANOTHER SESSION'S PROCESS. The… |
-| [TOOL-aTetheredBrood-51](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | THE KICKOFF CARD LOSES ITS ROUTE WHEN THE DIRTY COUNT MOVES. The card's… |
 | [TOOL-aTetheredConvoy-1](../builds/aTetheredConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-17 | the playbook template reached origin/main carrying UNRESOLVED conflict… |
 | [TOOL-aTetheredScratch-3](../builds/aTetheredScratch/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | tools/memory-recall/selftest.py leaves 2 EMPTY tmp.* dirs per run that… |
 | [TOOL-aTetheredScratch-4](../builds/aTetheredScratch/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | A TEST FIXTURE COMMITTED INTO THE LIVE REPO. Two commits authored t… |

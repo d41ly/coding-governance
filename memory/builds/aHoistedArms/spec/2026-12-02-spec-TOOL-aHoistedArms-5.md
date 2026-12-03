@@ -13,6 +13,7 @@
 | [2026-12-02-prompt-TOOL-aHoistedArms-5-3-spec-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-3-spec-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-5-4-prompt-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-4-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-5-5-builder.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-5-builder.md) | log | — |
+| [2026-12-02-prompt-TOOL-aHoistedArms-5-brief.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-5-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
 

@@ -1,6 +1,7 @@
 # Brief — aHoistedArms: close the driver-population gaps main grew since 2026-11-17
 
-**Serves:** TOOL-aHoistedArms-5
+**Serves:** research TOOL-aHoistedArms-5
+**Caused-by:** TOOL-aHoistedArms-5
 
 ## The prompt
 

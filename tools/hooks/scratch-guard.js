@@ -273,10 +273,10 @@
  */
 'use strict'
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.56 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.58 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.56' // gov:kit agent-cap@1.56 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.58' // gov:kit agent-cap@1.58 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -1281,6 +1281,121 @@ function renderOrientationDeny(card, condition, cardTree, here) {
   )
 }
 
+/** The four card preconditions of a commit, in the order a refusal lists them. */
+const CARD_PRECONDITION_KEYS = ['ready', 'tree', 'route', 'item']
+
+/**
+ * THE ONE READER OF A SESSION'S CARD PRECONDITIONS (KICK-aKeptRoute-2 S1): one row per key of `keys`,
+ * all of CARD_PRECONDITION_KEYS by default and always in that order, each `{ key, state, what, command }`
+ * with `state` one of `met`, `unmet` and `unjudged`, `what` what the read found and `command` what meets
+ * an `unmet` row, '' otherwise. The `tree` row carries `found` too, the card's tree cell as written.
+ *  ready  the stored card holds a READY line that is not the sentinel → met
+ *  tree   the card's tree cell is `toplevel`, both through buildComparablePath → met
+ *  route  the stored card's `## route` holds one `- unit:` line or more (extractRouteUnits) → met
+ *  item   the card file's `item —` line holds an instance key (readItemPointer) → met
+ * `ready` and `tree` are unjudged where no card reads or its header names `--card --replay`, `route`
+ * where no card reads, and `item` wherever the actions.free arm would not refuse for the item: no card
+ * file, no `## pointers`, another owner, no routed build, a missing, skipped or malformed line, or
+ * `actions.free` reading `recorded-anything`. That key is read only at `item — none` and only where
+ * `itemRefused` is not set, an absent or refused read being `read-only-probes` as the arm reads it.
+ * `card` is readCard's answer where the caller holds one; without it the first row that needs the
+ * stored card spawns that read. IT NEVER THROWS: each row's read sits in its own try, and a throw is
+ * `unjudged` with the error's first line as `what`. WHAT IT DOES NOT CHECK: that the route's unit is
+ * buildable, which is the write gate's question; that a listed command succeeds; a card file and a
+ * stored card that disagree.
+ */
+function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRefused }) {
+  const path = require('path')
+  const want = keys || CARD_PRECONDITION_KEYS
+  const sid = String(sessionId || '')
+  const here = buildComparablePath(toplevel)
+  const buildUnjudgedRow = (what) => ({ state: 'unjudged', what, command: '' })
+  let held = card
+  const readStored = () => held || (held = readCard(common, sid))
+  let engine
+  const readChecker = () => {
+    if (engine === undefined) { const c = resolveKickoffChecker(); engine = c ? buildComparablePath(c) : 'manifest-check.sh' }
+    return engine
+  }
+  // The stored card's lines, or the reason neither READY nor the tree cell is judged over it.
+  const readOriented = () => {
+    const c = readStored()
+    if (c.text === null) return { c, why: `no card reads — ${c.shown}` }
+    const lines = c.text.split(/\r?\n/)
+    if (/--card --replay(\s|$)/.test(lines[0])) return { c, why: `the card ${c.shown} is replay-written` }
+    return { c, lines, why: '' }
+  }
+  // The optional leading `- ` is the charter's [r1] rule: an emitted micro-format is a markdown list
+  // item, while the writer's sentinel and every card already on disk are bare. Both forms are read
+  // here for the same reason the writer reads both — a card that OBEYS the charter must not look
+  // like one that never kicked off (TOOL-cMendedVintage-16).
+  const readReady = () => {
+    const o = readOriented()
+    if (o.why) return buildUnjudgedRow(o.why)
+    return o.lines.some((l) => { const s = l.replace(/^- /, ''); return s.startsWith('READY — ') && s.trim() !== SENTINEL })
+      ? { state: 'met', what: `the card ${o.c.shown} holds a real READY line`, command: '' }
+      : { state: 'unmet', what: `the card ${o.c.shown} holds no real READY line`, command: '/session-kickoff' }
+  }
+  const reads = {
+    ready: readReady,
+    tree: () => {
+      const o = readOriented()
+      if (o.why) return buildUnjudgedRow(o.why)
+      const treeLine = o.lines.find((l) => l.startsWith('tree — '))
+      const found = treeLine ? treeLine.slice('tree — '.length).split(' · ')[0] : ''
+      return buildComparablePath(found) === here
+        ? { state: 'met', what: `the card names this commit's tree ${here}`, command: '', found }
+        : { state: 'unmet', what: `the card names tree ${found || '(none)'} and this commit targets ${here}`, command: `cd ${here} && /session-kickoff`, found }
+    },
+    route: () => {
+      const c = readStored()
+      if (c.text === null) return buildUnjudgedRow(`no card reads — ${c.shown}`)
+      const n = extractRouteUnits(c.text).units.length
+      if (n > 0) return { state: 'met', what: `the card ${c.shown} routes ${n} unit(s)`, command: '' }
+      const command = readReady().state === 'unmet' ? '/session-kickoff'
+        : `bash ${readChecker()} --card --append --session ${sid} < <body>, the body's shape what bash ${readChecker()} --brief-skeleton prints`
+      return { state: 'unmet', what: `the card ${c.shown} holds no - unit: line under ## route`, command }
+    },
+    item: () => {
+      const shown = buildComparablePath(path.join(toplevel, CARD_FILE_REL))
+      const ptr = readItemPointer(toplevel)
+      if (!ptr) return buildUnjudgedRow(`no card file at ${shown}`)
+      if (!ptr.pointers) return buildUnjudgedRow(`the card file ${shown} holds no ## pointers`)
+      if (!ptr.owner || ptr.owner !== sid) return buildUnjudgedRow(`the card file ${shown} names card-owner ${ptr.owner || '(none)'}`)
+      if (!/^[A-Za-z0-9]+$/.test(ptr.build)) return buildUnjudgedRow(`the card file ${shown} routes no build`)
+      if (!ptr.item) return buildUnjudgedRow(`the ## pointers of ${shown} carry no item — line`)
+      if (ptr.item.skipped !== undefined) return buildUnjudgedRow(`item pointer skipped: ${ptr.item.skipped}`)
+      if (ptr.item.malformed !== undefined) return buildUnjudgedRow(`item pointer malformed: ${ptr.item.malformed}`)
+      if (ptr.item.key) return { state: 'met', what: `the card file ${shown} holds the item ${ptr.item.key}`, command: '' }
+      if (!itemRefused) {
+        const read = readPolicyValue('actions.free', toplevel)
+        if (!read.absent && read.refused === undefined && read.value === 'recorded-anything') return buildUnjudgedRow('actions.free reads recorded-anything, which admits a commit at item — none')
+      }
+      return { state: 'unmet', what: `the card file ${shown} holds no item in flight`, command: `bash ${readChecker()} --card --boundary --build ${ptr.build} --session ${sid}, or run the act inside the item that owns it` }
+    },
+  }
+  const rows = []
+  for (const key of CARD_PRECONDITION_KEYS) {
+    if (!want.includes(key)) continue
+    let row
+    try { row = reads[key]() } catch (e) { row = buildUnjudgedRow(String((e && e.message) || e).split(/\r?\n/)[0]) }
+    rows.push({ key, ...row })
+  }
+  return rows
+}
+
+/**
+ * The list a refused commit ends with (KICK-aKeptRoute-2 S2): one heading line and one line per
+ * `unmet` row of readCardPreconditions, in row order, or '' where no row is unmet. `met` and
+ * `unjudged` rows print nothing.
+ */
+function renderCardPreconditions(rows) {
+  const unmet = (rows || []).filter((r) => r.state === 'unmet')
+  if (unmet.length === 0) return ''
+  return 'Card preconditions this commit does not meet, each with the command that meets it:\n' +
+    unmet.map((r) => `  ${r.key} — ${r.what}: ${r.command}\n`).join('')
+}
+
 /**
  * THE ONE EVALUATION ORDER, each step allowing on its own condition. Returns null to print nothing,
  * `{ witness }` to allow with one stderr line, `{ deny }` to refuse.
@@ -1290,8 +1405,12 @@ function renderOrientationDeny(card, condition, cardTree, here) {
  *  4. a `cd`/`-C` target that is not a literal path, does not exist, or — drive-folded — walks to
  *     no `.git` → witness (a walk from a missing start would land on an ancestor's `.git`)
  *  5. no card for this session, or a replay-written one → witness
- *  6. a real READY line AND the card's tree equals the resolved toplevel → null
- *  7. a NEW authorized README (checkAuthorizedReadme — the only step that spawns) → witness; else deny
+ *  6. a real READY line AND the card's tree equals the resolved toplevel → null, both read as the
+ *     `ready` and `tree` rows of readCardPreconditions and no other row
+ *  7. a NEW authorized README (checkAuthorizedReadme — the only step that spawns on an admit) → witness;
+ *     else deny, the refusal ending with renderCardPreconditions over all four rows, so the route and
+ *     the item are read only once the commit is refused (KICK-aKeptRoute-2 S3, S5). That second read
+ *     sits in a try of its own: a throw leaves the refusal standing with one line saying so
  */
 function checkOriented(cmd, data) {
   const path = require('path')
@@ -1313,18 +1432,20 @@ function checkOriented(cmd, data) {
   if (card.text === null) return { witness: `orientation card absent — ${card.shown}; the session started before the writer was wired, or is not a kickoff-kit session` }
   const lines = card.text.split(/\r?\n/)
   if (/--card --replay(\s|$)/.test(lines[0])) return { witness: `orientation card replay-written — ${card.shown}; the session started before the writer was wired` }
-  // The optional leading `- ` is the charter's [r1] rule: an emitted micro-format is a markdown list
-  // item, while the writer's sentinel and every card already on disk are bare. Both forms are read
-  // here for the same reason the writer reads both — a card that OBEYS the charter must not look
-  // like one that never kicked off (TOOL-cMendedVintage-16).
-  const ready = lines.some((l) => { const s = l.replace(/^- /, ''); return s.startsWith('READY — ') && s.trim() !== SENTINEL })
-  const treeLine = lines.find((l) => l.startsWith('tree — '))
-  const cardTree = treeLine ? treeLine.slice('tree — '.length).split(' · ')[0] : ''
   const here = buildComparablePath(hit.toplevel)
-  if (ready && buildComparablePath(cardTree) === here) return null
+  const asked = { sessionId: data.session_id, toplevel: hit.toplevel, common, card }
+  const pre = readCardPreconditions({ ...asked, keys: ['ready', 'tree'] })
+  // A row a throw left unjudged admits, as the throw itself did under main's fail-open wrap.
+  if (!pre.some((r) => r.state === 'unmet')) return null
   const auth = checkAuthorizedReadme(hit.toplevel)
   if (auth) return { witness: `orientation exempt — ${auth.path} creates a build authorized-by: ${auth.mode}` }
-  return { deny: renderOrientationDeny(card, ready ? 'tree' : 'sentinel', cardTree, here) }
+  let list = ''
+  try {
+    list = renderCardPreconditions(readCardPreconditions(asked))
+  } catch (e) {
+    list = `Card preconditions not listed: ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`
+  }
+  return { deny: renderOrientationDeny(card, pre[0].state === 'unmet' ? 'sentinel' : 'tree', pre[1].found || '', here) + list }
 }
 
 // ---- the write gate (TOOL-aRoutedQuill-2) -------------------------------------------------------
@@ -2940,7 +3061,7 @@ function writeSuiteGrant(data, env) {
   if (!at) return
   const dir = path.join(at.common, SUITE_GRANT_DIR)
   fs.mkdirSync(dir, { recursive: true })
-  fs.appendFileSync(path.join(dir, sid + '.tsv'), `${Math.floor(Date.now() / 1000)}\t${sid}\t${names.join(' ')}\n`)
+  fs.appendFileSync(path.join(dir, sid + '.tsv'), `${Math.floor(Date.now() / 1000)}\t${sid}\t${names.join(' ')}\n`, 'utf8')
 }
 
 /** The first target whose comparable form holds a `suite-grants/` segment, or null: only the prompt hook writes a grant. */
@@ -3191,7 +3312,12 @@ function checkFreeAction(data, env) {
   return { deny: `actions.free (${value}) refuses ${off}\n${remedy}\n`, note }
 }
 
-/** main's run of the seventh check: prints and exits 2 on a refusal or a throw, else prints its lines and returns. */
+/**
+ * main's run of the seventh check: prints and exits 2 on a refusal or a throw, else prints its lines and
+ * returns. A refused COMMIT ends with renderCardPreconditions over all four rows, `itemRefused` set, after
+ * the arm's lines and its note (KICK-aKeptRoute-2 S4); the refusal of any other act, and a throw's one
+ * line, carry no list. A list that throws leaves the refusal standing with one line saying so.
+ */
 function runFreeAction(data) {
   let free = null
   try {
@@ -3201,7 +3327,19 @@ function runFreeAction(data) {
     process.exit(2)
   }
   if (free && free.deny) {
-    process.stderr.write(`BLOCKED by scratch-guard: ${free.deny}${free.note ? `${free.note}\n` : ''}`)
+    let list = ''
+    try {
+      if (deriveActClass(data) === 'commit') {
+        const top = resolveRoleRoot(typeof data.cwd === 'string' ? data.cwd : '', process.env)
+        const hit = top && resolveToplevel(top)
+        const common = hit && resolveCommonDir(hit)
+        if (!common) throw new Error('no git common dir resolves for this commit')
+        list = renderCardPreconditions(readCardPreconditions({ sessionId: data.session_id, toplevel: hit.toplevel, common, itemRefused: true }))
+      }
+    } catch (e) {
+      list = `Card preconditions not listed: ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`
+    }
+    process.stderr.write(`BLOCKED by scratch-guard: ${free.deny}${free.note ? `${free.note}\n` : ''}${list}`)
     process.exit(2)
   }
   if (free && free.unarmed) process.stderr.write(`scratch-guard: actions.free unarmed — ${free.unarmed}\n`)
@@ -3476,4 +3614,4 @@ function resolveKitDir(home, anchor, here) {
 // <<< resolveKitDir
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions }
