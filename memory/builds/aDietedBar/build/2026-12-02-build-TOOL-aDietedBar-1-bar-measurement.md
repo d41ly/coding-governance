@@ -152,10 +152,10 @@ with its manifest command and read green; no bar has re-run them together yet.
 
 | Leg | State now | Evidence |
 |---|---|---|
-| `encoding posture (JavaScript text IO names its encoding)` | fixed, green alone | red-fix record 1 beside this file |
-| `encoding posture (an entry point writes stdout as UTF-8)` | fixed, green alone | red-fix record 2 |
-| `gate-leg conformance` | fixed, green alone | red-fix record 3 |
-| `loop stage coverage` | fixed, green alone: the `UserPromptSubmit` hook had no `[[hook]]` row in `tools/loop/loop.toml` | red-fix record 4 |
+| `encoding posture (JavaScript text IO names its encoding)` | fixed here, green alone; the fix landed as main's 7c41fb494 | this build's commit dropped in the 2026-12-03 rebuild |
+| `encoding posture (an entry point writes stdout as UTF-8)` | fixed here, green alone; the rows landed as main's d24d32e83 | dropped in the rebuild |
+| `gate-leg conformance` | fixed here, green alone; the fix landed as main's 8558a3da7 | dropped in the rebuild |
+| `loop stage coverage` | fixed, green alone: the `UserPromptSubmit` hook had no `[[hook]]` row in `tools/loop/loop.toml`; the fix landed as main's 7c41fb494 | dropped in the rebuild |
 | `positional (the citation check alone)` and `tags (the resolver's checks)` | fixed, green alone | `positional.py pin` over three aWarnedSuite records and this build's own |
 | `record causes (causes and orphans over the legacy population)` | fixed, green alone | `record_causes.py --backfill` over nine aWarnedSuite records |
 | `spec tokens (a spec's own names resolve)` | its packet arm fixed; the leg itself not re-run | `chain-packet.py --check dTotalRecall` reads byte compare green |
