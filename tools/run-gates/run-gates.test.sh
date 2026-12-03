@@ -4839,7 +4839,7 @@ write_so_commit() { ( cd "$SOR" && git add -A && git commit -q --allow-empty -m 
 write_so_commit "the stub pair"
 _so_prove=$( cd "$SOR" && env -u GATE_LEGS GOV_NODE=f "$PYBIN" $KIT_REL/pass_legs.py --scope-prove kid 2>&1 )
 write_so_commit "the proof row"
-mapfile -t _so_lines <<<"$_so_prove"; _so_n=0; for _so_l in "${_so_lines[@]}"; do [[ $_so_l == 'scope-prove: PROVEN kid under big '* ]] && _so_n=$((_so_n+1)); done
+_so_n=0; _so_r=$'\n'"$_so_prove"; _so_k=$'\n''scope-prove: PROVEN kid under big '; while [[ $_so_r == *"$_so_k"* ]]; do _so_r=${_so_r#*"$_so_k"}; _so_n=$((_so_n+1)); done
 check_hv_value "scope: the fixture's pair is proven by the verb, so the arms below are not vacuous" "$_so_n" 1
 # 15a. Both due on a clean full bar: the child is skipped under its own tail, counted apart from the
 #      skips, never executed, and the full green is still stamped.
@@ -4885,7 +4885,7 @@ run_hv_bar "$SOR" "$SOM" GATE_BASE=HEAD~1 GATE_REUSE=1
 check_hv_line "scope: control, the parent is reused" '^GATE reuse big  '
 #      Counted, not matched on `GATE ok`: the child earned a cache entry of its own in 15d and 15e, and
 #      whether this tree's key meets it is the cache's business, not this arm's.
-mapfile -t _so_lines <<<"$HV_OUT"; _so_n=0; for _so_l in "${_so_lines[@]}"; do [[ $_so_l == *'(scoped: '* ]] && _so_n=$((_so_n+1)); done
+_so_n=0; _so_r=$HV_OUT; while [[ $_so_r == *'(scoped: '* ]]; do _so_r=${_so_r#*'(scoped: '}; _so_n=$((_so_n+1)); if [[ $_so_r == *$'\n'* ]]; then _so_r=${_so_r#*$'\n'}; else _so_r=; fi; done
 check_hv_value "scope: a child whose parent was reused is not scoped" "$_so_n" 0
 check_hv_value "scope: ...and the verdict record counts none scoped" "$(read_hv_record "$SOR" scoped)" 0
 rm -rf "$SO" 2>/dev/null || true
