@@ -30,22 +30,23 @@ Read at the working tree, each ask below is filed and live in the build that rai
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-03 · streams tooling
+**Build status:** OPEN · 2 unit(s) · node d · opened 2026-12-03 · streams tooling
 ids TOOL-dUnclaimedCitation-1 TOOL-dUnclaimedCitation-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-1.md) | — | 2 | CLOSED | rev-3 | 2026-12-03 |
+| [TOOL-dUnclaimedCitation-2 — the `claims` column is denied off the `log` row, every walk note is advisory, and the AC6 arms stand on breaks that reach them](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-2.md) | — | 2 | OPEN | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
 Records: 9 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dUnclaimedCitation-1.
+Ids no `spec-audit` record has ever named: TOOL-dUnclaimedCitation-1 TOOL-dUnclaimedCitation-2.
 
-Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
