@@ -9458,6 +9458,11 @@
       "file": "tools/loop/loop_table.py"
     },
     {
+      "id": "check_pickaxe_parity",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "check_pid_alive",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -11061,6 +11066,11 @@
       "id": "check_stream_plan",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "check_strip_parity",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "check_sub_context",
@@ -18688,6 +18698,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "extract_authored_set",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "extract_bound_names",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -19871,6 +19886,11 @@
       "id": "init_pl_fixture",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "init_plant_rows",
+      "kind": "function",
+      "file": "tools/playbook/adopt-playbook.sh"
     },
     {
       "id": "init_preflight_probes",
@@ -30933,6 +30953,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "read_row_commits",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "read_row_hold",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -41161,6 +41186,11 @@
       "id": "run_fixture_child",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "run_fixture_children",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "run_fixture_cli",
