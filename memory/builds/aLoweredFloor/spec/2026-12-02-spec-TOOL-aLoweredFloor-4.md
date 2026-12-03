@@ -60,7 +60,7 @@ names the reading that spared a process.
 - The healthy dry run's poll in `run_case`, and `Fixture.check_dry_run`, which needs the whole
   table to see a process named outside the oracle.
 - The shape row `monitor-until-loop`, red once in four bars with `the shape's members did not end
-  within 30 s`. It is another row with another message. It is the main loop's to file as an ask
+  within 30 s (PINNED)`. It is another row with another message. It is the main loop's to file as an ask
   if the close bar shows it again.
 - TOOL-aTetheredBrood-48, TOOL-aTetheredBrood-49 and TOOL-aTetheredBrood-50, the open asks on
   other rows of this leg.
@@ -151,10 +151,10 @@ session is gone` (PINNED, node a, 2026-12-02).
 |---|---|---|---|
 | three bars of aDietedBar's leg table | the profiler | fail, 11 of 14 breaks | the three cases |
 | bar `20261202T105051Z-330` | the profiler | fail | the three cases |
-| probe 4, a one-leg bar | a shell | pass, 3 breaks, 125 s | none |
-| probe 5, the leg in a 234-leg bar | a shell | pass, 14 breaks, 324 s | none |
-| probe 6, the three cases as a one-leg bar | the profiler | fail, 37 s | the three cases |
-| probe 7, probe 6 again | the profiler | fail, 52 s | the three cases |
+| probe 4, a one-leg bar | a shell | pass, 3 breaks, 125 s (PINNED) | none |
+| probe 5, the leg in a 234-leg bar | a shell | pass, 14 breaks, 324 s (PINNED) | none |
+| probe 6, the three cases as a one-leg bar | the profiler | fail, 37 s (PINNED) | the three cases |
+| probe 7, probe 6 again | the profiler | fail, 52 s (PINNED) | the three cases |
 
 All figures are PINNED, node a, 2026-12-02. The first row is from
 `memory/builds/aDietedBar/build/2026-12-02-build-TOOL-aDietedBar-1-legs.tsv`. The others are from
@@ -363,7 +363,7 @@ Each candidate is listed with the test it could lose.
 - security: N/A — no write path, surface or grant changes. The limit lives in a helper the leg
   starts for its own scratch copy. No shipped module is edited.
 - perf / scale: the stub arm adds about a second to the leg. The broken read costs what it costs
-  today plus one job listing. The leg's `ceiling` of 600 s is not edited.
+  today plus one job listing. The leg's `ceiling` of 600 s (PINNED) is not edited.
 - error / empty / loading states: a blind broken dry run is still NOT EXERCISED through
   `Fixture.scan_dry_run`. A reading `render_spared` cannot take prints `no verdict (no read)`.
 - observability: the red row names each spared process's reading under both copies and the
@@ -464,7 +464,7 @@ EOF
   verdict, a reason and a source, and `the healthy copy reads` with a verdict and a reason. It
   exits 1.
   Red when: a break that breaks nothing passes over the limited table, so the case reads `ok`.
-  cost: about 60 s, one live case.
+  cost: about 60 s (DERIVED), one live case.
   permission: it starts live fixtures, so it is the main loop's to run.
 - **AC6** — When this probe runs at the commit before this unit's, the three `case` lines read
   `RED: the broken copy spares` and it prints `under-stub exit 1`. When it runs at this unit's

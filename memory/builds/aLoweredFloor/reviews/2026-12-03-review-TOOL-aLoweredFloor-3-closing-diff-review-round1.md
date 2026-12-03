@@ -218,12 +218,12 @@ New class: `unseen-read-counts-as-no-read`.
 A child that times out after printing its `expect` rows also holds, with its later rows never compared.
 A clean case in which both legs time out leaves `why` empty with zero rows.
 `--scope-prove` then writes a proof row and the bar skips the child on full bars.
-Contained: a parent killed before printing the child's rows still fails on `missing`, and the real ceilings are 300 to 12720 s.
+Contained: a parent killed before printing the child's rows still fails on `missing`, and the real ceilings are 300 to 12720 s (PINNED).
 
 **Fix (judged SOUND by the skeptic):** in `run_scope_case`, set `why` (for example `the parent/child ran past its ceiling`) when either exit is the timeout branch, before the other rules.
 Carry a flag from `run_leg`, not the number 124, which a leg may exit with itself.
 
-**Left-shift gate:** an evidence-suite arm with a stub parent that sleeps past a 1 s ceiling, expecting UNPROVEN.
+**Left-shift gate:** an evidence-suite arm with a stub parent that sleeps past a 1 s (PINNED) ceiling, expecting UNPROVEN.
 New class: `timeout-exit-read-as-a-verdict`.
 
 ### M6. The refusing side of `--prove-paths` has no gate (finding 12)
@@ -270,7 +270,7 @@ The finder's (a) to (d) alone cure the cited instances and leave the reason-word
 **What is wrong:** `run_leg` uses `subprocess.run(..., stdout=PIPE, timeout=bound)`.
 On Windows, after the timeout, only the root process is killed and `communicate()` then waits for pipe EOF with no timeout.
 The leg is started as `bash -c 'exec "$@"'`, which under MSYS leaves the real leg and its children holding the pipe.
-The skeptic reproduced the shape: a 2 s timeout raised only after the child's 12 s sleep ended.
+The skeptic reproduced the shape: a 2 s timeout raised only after the child's 12 s (PINNED) sleep ended.
 The docstring (:424) says each leg is "bounded by its row's `ceiling`".
 
 **Consequence:** a hung leg, the case the ceiling exists for, blocks `--scope-prove` with no bound on the node where proofs are written.

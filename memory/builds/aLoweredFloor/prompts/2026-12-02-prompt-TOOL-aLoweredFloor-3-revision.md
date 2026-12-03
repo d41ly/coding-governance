@@ -38,7 +38,7 @@ The key composition TOOL-aLoweredFloor-3 extends in `tools/run-gates/run-gates.s
 
 ## Owner confirmation
 
-Asked: Lever 3 (verdict reuse): only 11 of 128 default legs declare a guard (a path set), so reuse keyed on declared inputs saves at most ~39 s of wall, not the plan's ~180 s. Extend it to unguarded legs by adding authored path sets?
+Asked: Lever 3 (verdict reuse): only 11 of 128 default legs declare a guard (a path set), so reuse keyed on declared inputs saves at most ~39 s of wall, not the plan's ~180 s (PINNED). Extend it to unguarded legs by adding authored path sets?
 Answer: Add path sets too
 
 Asked: Lever 3: under lineage reuse (the push's full bar), nothing detects an undeclared non-import read until the post-merge full bar. Make lineage reuse re-run a random quarter of reusable legs as a soundness sample?

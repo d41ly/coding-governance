@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-03-build-TOOL-aLoweredFloor-12-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-1-acceptance-ledger.md) | journal | — |
 | [2026-12-03-build-TOOL-aLoweredFloor-12-red-fix-6.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-red-fix-6.md) | red-fix | — |
+| [2026-12-03-build-TOOL-aLoweredFloor-12-widen-2.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-widen-2.md) | widen | — |
 | [2026-12-03-prompt-TOOL-aLoweredFloor-12-brief.md](../prompts/2026-12-03-prompt-TOOL-aLoweredFloor-12-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -234,7 +235,7 @@ since `shrink-only` reds a count that fell (`tools/gate-lint/sh_hygiene.py#check
 - **The home in `py_reads.py`.** It owns the path proofs, but the kit withholds it from adopters, and
   an adopter's runner needs its key specs.
 - **A Python copy of `check_plain_guard`.** It would put the dirt rule in a second place, against the
-  runner's "THE DIRT RULE, ONCE". The plain check of a proven set stays a shell call that costs 3 lines.
+  runner's "THE DIRT RULE, ONCE". The plain check of a proven set stays a shell call that costs 3 lines (DERIVED).
 - **Moving the `reads` class reader.** Where the module is absent its fallback would have to be an
   empty field, which the key reads as pure and reusable. The stricter reading is `impure,remote`, and
   that needs the reader in the runner anyway.

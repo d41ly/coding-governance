@@ -41,7 +41,7 @@ Run with `GATE_REUSE_LINEAGE=1` exported, as the pre-push hook exports it on a f
 The processor read 27 % (PINNED) at the start, and no other bar held the turnstile.
 
 - **Unit 3, verdict reuse.** 7 legs read `reuse` (PINNED): `transition-audit arms`, `straggler-guard arms`, `code record`, `kit/dogfood doc parity`, `govkit refusal join`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` and `codebase-map gate coverage`. Their seconds on the first bar sum to 295.3 (DERIVED from the first bar's record), which is 36.9 s of work-bound wall at width 8 (DERIVED). The spec's bound was 310.5 leg-seconds and 38.8 s. The baseline reused 0 legs.
-- **Unit 7, path sets.** 0 legs, as no leg declares a set.
+- **Unit 7, path sets.** 0 legs (PINNED), as no leg declares a set.
 - **Unit 6, the scope skip.** The same 2 children read `skip`.
 - **Units 4 and 5.** `leak shapes` read `ok` again, and `spawn budget` read red at the same count.
 - **The red set.** No leg failed here that passed on the first bar. `help page commands` and `cleanup posture (a tree removal that swallows its error)` failed there and pass here, after `7865feb19`.
@@ -71,8 +71,8 @@ The wall is 601.9 s under the baseline (DERIVED), 36 % (DERIVED).
 
 The bar waited 4189 s (PINNED) in the turnstile queue behind another session's bar and then held the turnstile alone. The profiler still marks the run not quiet: it saw 6 run-gates processes of another tree (PINNED) when it read the process table. The processor read 7 % (PINNED) before the wait.
 
-- **Reuse fell from 7 legs to 3.** The merge changed files under `tools/memory-tree/` and `tools/playbook/`, which sit inside the guards of four of the seven, so their keys moved and they ran. That is the invalidation rule working, read from a real bar.
-- **The red set is the same 17 legs.** No leg failed here that passed on the second bar, and none that failed there passes here. Both legs the merge sped up are still red.
+- **Reuse fell from 7 legs (PINNED) to 3.** The merge changed files under `tools/memory-tree/` and `tools/playbook/`, which sit inside the guards of four of the seven, so their keys moved and they ran. That is the invalidation rule working, read from a real bar.
+- **The red set is the same 17 legs (PINNED).** No leg failed here that passed on the second bar, and none that failed there passes here. Both legs the merge sped up are still red.
 - **The scope skip, `leak shapes` and `spawn budget`** read as on the second bar.
 
 ## The fourth bar, at `18ba23293`, run `18ba2329-20261203T145601Z-w8`
@@ -92,8 +92,8 @@ The wall is 559.2 s under the baseline (DERIVED), 33 % (DERIVED).
 
 The bar waited 0 s (PINNED) in the queue, and the profiler marks the run quiet: no run-gates process of another tree was in the process table it read. This is the first quiet reading of the four.
 
-- **Reuse rose from 3 legs to 7.** The four legs whose keys the merge moved ran on the third bar and cached at their new keys; nothing under their guards changed since, so they reused here.
-- **The red set is the same 17 legs as the third bar's.** No leg failed here that passed there, and none that failed there passes here.
+- **Reuse rose from 3 legs (PINNED) to 7.** The four legs whose keys the merge moved ran on the third bar and cached at their new keys; nothing under their guards changed since, so they reused here.
+- **The red set is the same 17 legs (PINNED) as the third bar's.** No leg failed here that passed there, and none that failed there passes here.
 - **The scope skip** passed over the same two children, `positional (the citation check alone)` and `memory hygiene (the pass checks)`.
 - **`leak shapes (every leftover ends within its bound)`** passed, in 216.5 s (PINNED).
 - **`spawn budget (forks per hot entrypoint)`** failed, as on every bar since unit 5 made it honest; its ceiling is the owner's decision.

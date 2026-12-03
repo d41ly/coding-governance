@@ -240,7 +240,7 @@ bar. The parent's verdict covers the child by the proof, so the green is earned.
   The wall does not move while the bar is floor-bound.
 - The count of red legs falls by one for each proven child that was red. Its rows stay, under the
   parent's name.
-- The proving run costs one parent run and one child run per case: about 446 s, 446 s, 250 s,
+- The proving run costs one parent run and one child run per case: about 446 s, 446 s, 250 s (DERIVED),
   134 s and 134 s, DERIVED from the same column, about 24 minutes in sequence.
 - `tools/memory-tree/check-memory-hygiene.sh` took 30 first-parent landings in the 30 days to
   2026-12-02, PINNED from `git log`. Each stales the hygiene proof until S9's verb runs again, so

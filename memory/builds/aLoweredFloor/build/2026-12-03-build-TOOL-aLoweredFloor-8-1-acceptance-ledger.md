@@ -17,14 +17,14 @@ opt-in, which the owner left owed on 2026-12-03.
   `git log -1 --format=%s` read byte-identical before and after. At `18ba23293` the same run also
   printed PROVEN, but HEAD moved, the index gained `bad/one` and `bad/two`, and the last subject read
   `case`: the case was committed into the fixture.
-- AC2 — `the parent ran past its ceiling` — with `big` sleeping 4 s under a 1 s ceiling the built
+- AC2 — `the parent ran past its ceiling` — with `big` sleeping 4 s under a 1 s (PINNED) ceiling the built
   verb exited 1, its case line read `parent exit timeout`, it printed
   `scope-prove: UNPROVEN kid · case two-bad: the parent ran past its ceiling`, and the record held no
   `kid` row. With `kid` sleeping instead it exited 1 on `the child ran past its ceiling`. At
   `18ba23293` both runs read the leg's exit as 124 and printed PROVEN, exit 0.
-- AC3 — `parent exit timeout` — with `big` starting `sleep 30 &` and waiting under a 2 s ceiling the
-  built verb returned in 3 s by the shell's `SECONDS`, on the UNPROVEN line naming the parent's
-  ceiling. At `18ba23293` it returned in 31 s and printed PROVEN.
+- AC3 — `parent exit timeout` — with `big` starting `sleep 30 &` and waiting under a 2 s (PINNED) ceiling the
+  built verb returned in 3 s (PINNED) by the shell's `SECONDS`, on the UNPROVEN line naming the parent's
+  ceiling. At `18ba23293` it returned in 31 s (PINNED) and printed PROVEN.
 - AC4 — `REFUSED —` — a case planting `.GIT/x`, and one planting `sub/.git./x`, each exited 2 on a
   `REFUSED —` line naming that path, and the proof record stayed byte-identical. At `18ba23293` both
   passed the early refusal and were refused only because the case file was uncommitted, on a line

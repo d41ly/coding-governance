@@ -87,7 +87,7 @@ Read at `f2bdee7e`. `tools/run-gates/pass_legs.py` is blob `e524fe40`, the same 
 - The run-gates kit already bounds a child through a file. `run_command` in
   `tools/run-gates/regen.py@28f415f8:299` uses `tempfile.TemporaryFile` as the sink, `Popen` with
   `start_new_session` off Windows, `wait(timeout=bound)`, then `run_tree_kill` and a read. Its comment
-  records the measured failure of a pipe: 6.5 s for `sleep 6 & wait` under a 1 s bound (`:319`).
+  records the measured failure of a pipe: 6.5 s for `sleep 6 & wait` under a 1 s (PINNED) bound (`:319`).
 - `run_tree_kill` is carried inline in `regen.py` (`:276` to `:296`), byte-identical to
   `tools/lib/run_tree_kill.py#run_tree_kill`, whose docstring says a caller bounds itself by a file,
   never by the kill alone, because `taskkill /T` may miss an MSYS descendant.
@@ -262,12 +262,12 @@ built one.
   exits non-zero wherever the child does" and the pair reads PROVEN, as it does at `18ba23293`.
 - **AC3** — When the `big` stub starts `sleep 30 &`, prints its rows and runs `wait`, its ceiling is
   2, and the change is committed, `python tools/run-gates/pass_legs.py --scope-prove kid` returns
-  within 12 s of its start, measured by the shell's `SECONDS`, and prints the UNPROVEN line naming
+  within 12 s (PINNED) of its start, measured by the shell's `SECONDS`, and prints the UNPROVEN line naming
   the parent's ceiling.
-  Red when: the verb waits on a pipe a descendant holds, so it returns after about 30 s, as it does
+  Red when: the verb waits on a pipe a descendant holds, so it returns after about 30 s (PINNED), as it does
   at `18ba23293` on this node.
   figure: 12 s is PINNED, the ceiling of 2 s plus 10 s for the kill and the reap. The worst case
-  `run_tree_kill` allows is 40 s, its `taskkill` and `wait` timeouts, so a slow kill reds this.
+  `run_tree_kill` allows is 40 s (DERIVED), its `taskkill` and `wait` timeouts, so a slow kill reds this.
 - **AC4** — When the case file's `two-bad` case plants `.GIT/x` instead of `bad/two`,
   `python tools/run-gates/pass_legs.py --scope-prove kid` exits 2 on a `REFUSED —` line naming that
   path, and the proof record is byte-identical. The same holds for a plant of `sub/.git./x`.

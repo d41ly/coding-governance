@@ -50,7 +50,7 @@ population proved no leg, so the mechanism ships built and off.
   member. Observed by AC7.
 - **S8** — The main loop runs the proving verb once over each leg of section 4's first population,
   declares `paths` for a leg that proves, and commits the rows the verb writes. A leg that does not
-  prove gets no declaration. That population was measured on 2026-12-03, and none of its 14 legs
+  prove gets no declaration. That population was measured on 2026-12-03, and none of its 14 legs (PINNED)
   could be proven, by the acceptance ledger
   `memory/builds/aLoweredFloor/build/2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md`.
   No row of
@@ -284,7 +284,7 @@ count as proof is the owner's decision, section 8's F1, carried by the backlog a
 
 ### Figures
 
-- Before: none of the 14 legs can reuse across a commit, since each is keyed on the whole tree.
+- Before: none of the 14 legs (PINNED) can reuse across a commit, since each is keyed on the whole tree.
   The push run reused 0 legs [PINNED, aDietedBar's measurement record, 2026-12-02].
 - After, an upper bound: 475.5 leg-seconds for all 14, 59.4 s of work-bound wall at width 8
   [DERIVED, the table's `push_s` summed, over 8]. For the 10 that were green on the push run it is
@@ -492,7 +492,7 @@ are slow and run only on the owner's typed opt-in.
 ## 8. Open questions
 
 - **F1 — Does this unit admit further git forms so that a candidate leg can prove, or ship the
-  mechanism off?** Ledger 7-2 measured 0 of 14 legs provable under the two admitted forms.
+  mechanism off?** Ledger 7-2 measured 0 of 14 legs (PINNED) provable under the two admitted forms.
   - (a) Admit `git config` and `git remote`, which read no tracked file. It loses no read, and
     which legs it would free is UNVERIFIED, since each leg spawns other forms too.
   - (b) Admit the forms that read history or the whole tree as well. A leg that needs them reads
@@ -509,7 +509,7 @@ are slow and run only on the owner's typed opt-in.
 - rev-1 · 2026-12-02 · initial draft from the revision record
   `2026-12-02-prompt-TOOL-aLoweredFloor-3-revision`, items 2 to 4. Grounded at `d6688718`.
 - rev-2 · 2026-12-03 · §1 · S8 · §4 · AC9 · AC10 · §7 · §8 · the first population is measured
-  and none of its 14 legs proved, so the mechanism ships built and off. AC9 keeps each run's first
+  and none of its 14 legs (PINNED) proved, so the mechanism ships built and off. AC9 keeps each run's first
   line and gap counts by kind, and AC10 reads an empty population. F1 records the owner's answer of
   2026-12-03 and its ask `TOOL-aLoweredFloor-11`. Closes item M9 of
   `2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1`, from the revision record
@@ -525,7 +525,7 @@ and `tools/run-gates/py_reads.py`, the module that already answers what a leg's 
 reuse key is narrower than the whole tree"` ranked name stems only, `read`, `key` and `leg`, and
 no path-set reader. For the trace no existing seam fits: `grep -rn addaudithook` over the tool
 root and the skill root finds no caller, and the static walk's own closing line lists the reads it
-cannot see. Three proof mechanisms were weighed, and section 4 records the test that rejected the
+cannot see. Three proof mechanisms were weighed, and the design section records the test that rejected the
 stripped clone and the static walk. The audit hook was kept on a scratch probe that would have
 refuted it had an `open`, a listing or a child's block gone unrecorded. The sibling spec
 TOOL-aLoweredFloor-6 writes a digest-pinned proof record of its own, with other columns and

@@ -7,7 +7,7 @@
 
 > Leave unit 7 off but document it so it doesn't get lost.
 
-The owner's answer on 2026-12-03 to the question of what should happen to unit 7, whose first proving run proved 0 of 14 legs.
+The owner's answer on 2026-12-03 to the question of what should happen to unit 7, whose first proving run proved 0 of 14 legs (PINNED).
 
 ## The brief
 

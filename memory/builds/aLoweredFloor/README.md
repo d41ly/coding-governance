@@ -95,7 +95,7 @@ ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLowered
 | [TOOL-aLoweredFloor-12 — the runner's new key, scope and path-read logic moves to Python, and the suites fork no process for builtin work](spec/2026-12-03-spec-TOOL-aLoweredFloor-12.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 32 bound to this build, across 4 record folder(s).
+Records: 33 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -134,7 +134,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-03-prompt-TOOL-aLoweredFloor-9-brief.md`, `2026-12-03-prompt-TOOL-aLoweredFloor-8-brief.md` and 8 more under prompts/ |
 | reviews | `2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-12-03-build-TOOL-aLoweredFloor-7-red-fix-4.md`, `2026-12-03-build-TOOL-aLoweredFloor-6-red-fix-5.md` and 4 more under build/ |
-| widen | `2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md` |
+| widen | `2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md`, `2026-12-03-build-TOOL-aLoweredFloor-12-widen-2.md` |
 | research | `2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md`, `2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md` |
 | logs | `2026-12-03-build-TOOL-aLoweredFloor-9-1-acceptance-ledger.md`, `2026-12-03-build-TOOL-aLoweredFloor-8-1-acceptance-ledger.md` and 10 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |

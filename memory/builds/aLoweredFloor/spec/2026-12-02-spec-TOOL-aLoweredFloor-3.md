@@ -50,7 +50,7 @@ that sits outside its guard.
 - No second store: the cache under the git common dir and the ledger stay the two stores, read by
   the modes that read them today.
 - No change to which mode a run takes, to `.githooks/pre-push`, or to the stamps' preconditions.
-- No in-run walk of a Python entry point's imports. Section 4 records why.
+- No in-run walk of a Python entry point's imports. The design section records why.
 - No change to `tools/run-gates/py_reads.py` or to the leg that runs it.
 
 ### Edges
@@ -350,7 +350,7 @@ The seam extended is the runner's one key composition, `build_key_text` with `in
 key is unchanged"` ranked `key`, `keys`, `legs` and `leg`, each a name stem the lookup matched and
 none a seam: the lookup does not read the runner's shell functions, so the seam was found by
 reading the runner. The walker `derive_guard_gaps` in `tools/run-gates/py_reads.py` was the
-candidate for an in-run import closure and was rejected on the measurement section 4 records.
+candidate for an in-run import closure and was rejected on the measurement the design section records.
 
 The recall probe returned TOOL-aFrugalTurnstile-4, which built the lineage mode and its manifest
 term, TOOL-aSparedSpawn-32, which composed the three modes, and TOOL-dQuietDisk-18. The records
