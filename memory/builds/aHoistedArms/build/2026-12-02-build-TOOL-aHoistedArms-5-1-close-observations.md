@@ -3,7 +3,7 @@
 **Serves:** journal TOOL-aHoistedArms-5
 **Caused-by:** TOOL-aHoistedArms-5
 
-Made by the main loop on node a on 2026-12-02, at the unit's commit `8b9d6a159`, per BUILD-METHOD M8's
+Made by the main loop on node a on 2026-12-02, at the unit's commit `8b9d6a159`, per `doc.build-method#m8-closing-the-build`'s
 "Observe the owed arms before the bar". No merge bar and no driver suite ran for any line below.
 
 **Evidences:** TOOL-aHoistedArms-5

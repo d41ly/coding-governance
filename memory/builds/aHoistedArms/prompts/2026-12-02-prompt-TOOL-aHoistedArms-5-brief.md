@@ -40,7 +40,7 @@ A hostile case must assert on what the verb writes, as the existing cases do; a 
 A verb whose usage line is wrong is reported, not fixed here.
 
 ### Reuse
-The existing `PARITY_ROWS` table and the `run_hostile_verb` / `_rf_exempt` seam at unattended.test.sh:4713; the
+The existing `PARITY_ROWS` table and the `run_hostile_verb` / `_rf_exempt` seam at tools/unattended/unattended.test.sh@38d29292:4713; the
 `record-round` and `wake` cases TOOL-aHoistedArms-1 added are the model.
 
 ## Drawn from the session

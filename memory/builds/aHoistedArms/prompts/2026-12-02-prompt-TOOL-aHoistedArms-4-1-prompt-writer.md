@@ -313,7 +313,7 @@ the driver suite's floors, and the `rescope)` row gets its padding back.
 - Spec TOOL-aHoistedArms-1's AC5 list and its S4 and S10 claims. That spec is CLOSED, so it stays
   frozen. This spec's AC1 and AC2 are where the two added edits are observed.
 - Re-declaring `FLOOR_SHARD_2` from a measured shard count. That is fork F1.
-- The `ARMS_FLOORS` pair `tools/unattended/check-driver-populations.sh:3:3` in `.memory-tree.conf`.
+- The `ARMS_FLOORS` pair `tools/unattended/check-driver-populations.sh@803e3ab3:3:3` in `.memory-tree.conf`.
   It counts the checker's three `status=1` misses, and S3 adds no fail branch and no refusal site.
 - TOOL-aTrimmedWait-15, -16 and -17.
 - No kit version bump by hand. The lander's mint moves the kit version.
