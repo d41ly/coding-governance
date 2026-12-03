@@ -1777,8 +1777,10 @@ review_out 0 3 1 >/dev/null; rec CONVERGED >/dev/null; o=$(run_wf "$UNITS" "$(pr
     "$SPEC_OK" "$_review_out" "$_rec" '{"disposed":true,"standing":["m1"],"promoted":2,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[],"summary":"x"}')")
 has    "D8 the DEGRADED note's hand-record command carries the counts" "$o" '--blockers 0 --highs 1 --minors 2`'
 has    "D8 ...and adds every promoted UNVERIFIED finding to --minors" "$o" 'adding to `--minors` every promoted UNVERIFIED finding'
-# THREE since closing review round 2, cluster F: `refuted` joined `promoted` and `folded`.
-n=$((n+1)); if [ "$(grep -c "type: 'integer', minimum: 0" "$F")" = 3 ]; then echo "ok   D promoted, folded and refuted carry minimum 0 in DISPOSAL_SCHEMA"; else echo "FAIL D DISPOSAL_SCHEMA does not pin minimum 0 on all three counts"; st=1; fi
+# FOUR: `refuted` joined `promoted` and `folded` at closing review round 2, cluster F, and `routed`
+# with TOOL-dDeclaredLoop-20. Each key is read by name, so a pin that moved to another key is a red.
+n=$((n+1)); pins=0; for k in promoted folded refuted routed; do grep -qF "$k: { type: 'integer', minimum: 0 }" "$F" && pins=$((pins+1)); done
+if [ "$pins" = 4 ] && [ "$(grep -c "type: 'integer', minimum: 0" "$F")" = 4 ]; then echo "ok   D promoted, folded, refuted and routed carry minimum 0 in DISPOSAL_SCHEMA"; else echo "FAIL D DISPOSAL_SCHEMA does not pin minimum 0 on all four counts"; st=1; fi
 review_out 1 1 0 >/dev/null; rec BOUNDED >/dev/null; o=$(run_wf "$UNITS" "$(printf '{"spec-write":%s,"workflow":%s,"record":%s,"dispose":%s}' \
     "$SPEC_OK" "$_review_out" "$_rec" '{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":[],"summary":"x"}')")
 has    "D a promotion naming no unit is REFUSED, at the unit floor since TOOL-aEvidencedLens-8" "$o" '0 unit(s) for 1 blocker(s), 0 high(s) and 0 minor(s), below the floor of 1'
@@ -2481,6 +2483,15 @@ WFK=${HERE##*/}; UNK=${UNATTENDED_DIR##*/}; MTK=${MT_KIT_DIR##*/}
 LAY=$(mktemp -d) || exit 2
 trap 'rm -rf "$LAY"' EXIT
 
+# THE RENDERER ASKS THE MEMORY-TREE KIT BESIDE THE CHECKLIST FOR THE SLUG CLASS (TOOL-dTotalRecall-5
+# S5) and refuses to render when it answers nothing, so a layout with a checklist carries the export's
+# closure: the hygiene script and every python module of the kit, so a sibling the export comes to
+# reach through `load_sibling` is copied with no edit here (TOOL-aMendedHold-28, -31). Not caught: a
+# module outside the kit, or a non-python kit file the export comes to read. A caller seeds BEFORE it
+# writes its stub checklist, since the kit's own `gotchas.py` is one of the files copied.
+seed_slug_grammar() { # dir -> the hygiene script and the memory-tree kit's *.py, copied into it
+  cp "$ROOT/$MT_KIT_DIR/check-memory-hygiene.sh" "$ROOT/$MT_KIT_DIR"/*.py "$1/"
+}
 build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklist script, or '' for none -> a git repo
   local d=$1 kd=$2 ud=$3 gp=$4
   mkdir -p "$d/$kd" "$d/memory/guides"
@@ -2513,7 +2524,7 @@ build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklis
   # directory up from this kit, where the render's probe for the citation looks, under the name the
   # resolver printed for the run-gates kit. No layout types that name.
   if [ "$ud" != - ]; then mkdir -p "$d/$kd/../${RUN_GATES}"; printf '#!/usr/bin/env bash\n' > "$d/$kd/../${RUN_GATES}/pass-legs.sh"; fi
-  if [ -n "$gp" ]; then mkdir -p "$(dirname "$d/$gp")"; printf '# a stub checklist\n' > "$d/$gp"; fi
+  if [ -n "$gp" ]; then mkdir -p "$(dirname "$d/$gp")"; seed_slug_grammar "$(dirname "$d/$gp")"; printf '# a stub checklist\n' > "$d/$gp"; fi
   ( cd "$d" && git add -A && git commit -q --no-verify -m layout )
 }
 run_layout() { # dir · kit dir · [--render] -> the parity script's output, then `rc=<exit>`
@@ -2688,7 +2699,7 @@ o=$( (cd "$OV" && MEMORY_TREE_DIR=vendor/nowhere bash scripts/$WFK/check-protoco
 has "PV-AC4 override naming an untracked script is refused" "$o" "rc=2"
 # A TRACKED override that holds a space still refuses: the value lands in a shell command an agent
 # runs, where the space splits it. The tracked test passes first, so only the charset arm can stop it.
-mkdir -p "$OV/vendor/m t" && printf '# stub\n' > "$OV/vendor/m t/gotchas.py" && ( cd "$OV" && git add -A )
+mkdir -p "$OV/vendor/m t" && seed_slug_grammar "$OV/vendor/m t" && printf '# stub\n' > "$OV/vendor/m t/gotchas.py" && ( cd "$OV" && git add -A )
 o=$( (cd "$OV" && MEMORY_TREE_DIR='vendor/m t' bash scripts/$WFK/check-protocol-parity.test.sh --render 2>&1; echo "rc=$?") )
 has "PV-AC4 a tracked override holding a space is refused" "$o" "holds a character outside"
 has "PV-AC4 ...at exit 2" "$o" "rc=2"
@@ -2834,8 +2845,10 @@ else
 VB="$LAY/verbatim"; build_layout "$VB" scripts/$WFK scripts/$UNK scripts/gotchas.py
 # FANOUT_CAP is not a path and the control does not grade it; it is filled so the harness PARSES,
 # because a surviving token is a syntax error and the arm would grade a throw instead of the paths.
+# SLUG_CLASS likewise: unfilled, UNIT_ID matches no id and the harness throws on its fixture subject.
+# It takes the legacy shape the renderer carries inline, which admits the fixture slug.
 sed -e 's|{{KIT_DIR}}|'"${PFX}workflows"'|g' -e 's|{{TOOL_ROOT}}|'"${PFX}"'|g' -e 's|{{MEMORY_TREE_DIR}}|'"${PFX}memory-tree"'|g' \
-    -e 's|{{FANOUT_CAP}}|5|g' "$HERE/unattended-build.template.js" > "$VB/scripts/$WFK/unattended-build.js"
+    -e 's|{{FANOUT_CAP}}|5|g' -e 's|{{SLUG_CLASS}}|[a-z][A-Za-z]{2,}|g' "$HERE/unattended-build.template.js" > "$VB/scripts/$WFK/unattended-build.js"
 check_layout "PV-AC6 the verbatim spelling:" "$VB" scripts/$WFK scripts/ scripts RRRRR
 fi
 # The prefix-only half-fix: correct for this repo, and wrong for both measured adopters.

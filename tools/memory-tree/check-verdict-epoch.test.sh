@@ -278,12 +278,12 @@ fi
 # writes gov's bytes in two commits, the bump FIRST: the topological rule alone reads that as a bump
 # older than its change. The control runs before the receipt exists; the receipt then vouches for the
 # blob at HEAD; a later local edit and a receipt naming another version each fall back to the rule.
-write_receipt() { # $1=dir $2=version -> commits a receipt vouching for the engine's blob at HEAD
-  local p="${PFX}${KIT_NAME}/check-memory-hygiene.sh" o
-  o=$(cd "$1" && git ls-tree HEAD -- "$p" | awk '{print $3}')
-  mkdir -p "$1/.governance"
-  printf '{"schema": 3, "files": [{"path": "%s", "role": "engine", "kit": "memory-tree", "version": "KIT_MEMORY_TREE_VERSION=%s   # gov:kit memory-tree@%s", "oid": "%s", "gov_oid": "%s"}]}\n' \
-    "$p" "$2" "$2" "$o" "$o" > "$1/.governance/install.json"
+write_receipt() { # $1=dir $2=version -> commits a receipt vouching for every blob of the kit directory at HEAD
+  local d="${PFX}${KIT_NAME}"; mkdir -p "$1/.governance"
+  ( cd "$1" && git ls-tree -r HEAD -- "$d" ) | awk -F'\t' -v e="$d/check-memory-hygiene.sh" -v v="$2" '
+    { split($1, m, " "); ver = ($2 == e) ? "\"version\": \"KIT_MEMORY_TREE_VERSION=" v "   # gov:kit memory-tree@" v "\", " : ""
+      rows = rows (NR > 1 ? ", " : "") "{\"path\": \"" $2 "\", \"role\": \"engine\", \"kit\": \"memory-tree\", " ver "\"oid\": \"" m[3] "\", \"gov_oid\": \"" m[3] "\"}" }
+    END { printf "{\"schema\": 3, \"files\": [%s]}\n", rows }' > "$1/.governance/install.json"
   ( cd "$1" && git add -A && git commit -qm receipt --no-verify ) >/dev/null
 }
 V=$(newrepo vendored); commit_engine "$V" 1.5 "" base
@@ -320,7 +320,7 @@ printf 'def read_record(path):\n    return path\n' > "$J/$KIT_REL/deviation_join
 printf 'X = 1\n' > "$J/${PFX}check-spec-tokens.py"
 ( cd "$J" && git add -A && git commit -qm base --no-verify ) >/dev/null
 BASE_J=$(cd "$J" && git rev-parse HEAD)
-arm 'a delegate list holding every sibling its delegates import prints the closure line, the non-sibling counted apart (control)' 0 "the delegates' import closure is 2 sibling module(s) and 1 other scanned file(s), every sibling in DELEGATES" "$J" "$BASE_J"
+arm 'a delegate list holding every sibling its delegates import prints the closure line, the non-sibling counted apart (control)' 0 "the delegates' import closure is 3 sibling module(s) and 1 other scanned file(s), every sibling in DELEGATES" "$J" "$BASE_J"
 printf 'def read_record(path):\n    return path.strip()\n' > "$J/$KIT_REL/deviation_join.py"
 ( cd "$J" && git add -A && git commit -qm "the record reader moves, no bump" --no-verify ) >/dev/null
 arm '...and an edit of deviation_join.py with no bump FAILS naming it' 1 "moved: $KIT_REL/deviation_join.py" "$J" "$BASE_J"
@@ -376,7 +376,7 @@ printf 'X = 1\n' > "$L/$KIT_REL/newmod.py"
 printf 'X = 1\n' > "$L/${PFX}check-spec-tokens.py"
 ( cd "$L" && git add -A && git commit -qm base --no-verify ) >/dev/null
 BASE_L=$(cd "$L" && git rev-parse HEAD)
-arm 'the lifted walk prints the inline walk'"'"'s closure line, a dynamic load no sibling' 0 "the delegates' import closure is 2 sibling module(s) and 1 other scanned file(s), every sibling in DELEGATES" "$L" "$BASE_L"
+arm 'the lifted walk prints the inline walk'"'"'s closure line, a dynamic load no sibling' 0 "the delegates' import closure is 3 sibling module(s) and 1 other scanned file(s), every sibling in DELEGATES" "$L" "$BASE_L"
 
 # ---- 6. this repo, right now --------------------------------------------------------------------
 # The live tree must be clean, and it must be clean because the constant MOVED — not because nothing

@@ -2123,23 +2123,30 @@ SLOT_CHARTER = ("<!-- gov:playbook -->\n# fixture — agent charter\n\nMUST answ
 #: sitting outside the role and task sections both hashes are taken over. The handed case's block carries
 #: its fact line since TOOL-dBoundRoles-13 S3, the typed argument keyed `cmd:` and classed `claimed`, so its
 #: task-sha moved with it, again once the value sat inside its fence (TOOL-dBoundRoles-38 S2), and back out of it
-#: once a typed input was written unfenced as authored text (TOOL-dBoundRoles-45 S1).
+#: once a typed input was written unfenced as authored text (TOOL-dBoundRoles-45 S1). The binding kind reads
+#: `log` where it read `journal` (TOOL-dTotalRecall-18). A `**Caused-by:**` line follows the binding line
+#: (TOOL-dTotalRecall-36 S3). The role section closes with `## Ceiling` and its three rows, which moved the
+#: role-sha (TOOL-dBoundRoles-2 S6). The task opens with the sentence `Your root is this work order`, which
+#: moved both task shas (TOOL-dTotalRecall-4). All four were pinned at TOOL-aMendedHold-9 S2.
 ORDER_ROLE = ("---\nname: gov-fixture\ndescription: A fixture role.\nworkflow: fixture\nreads: {}\nrules: {}\n---\n\n"
               "You are the fixture role of {{{{MEMORY_ROOT}}}}.\n")
 ORDER_CHARTER = ("## 1. Governing practices\n\n- [alpha] The first rule.\n- [beta] The second rule.\n\n"
                  "## Protocols\n\n- A protocol line.\n\n## Facts\n\n- A fact line.\n")
-ORDER_HEAD = ("**Serves:** journal PLAY-fixture-1\n\n# gov-fixture handoff — PLAY-fixture-1\n\n"  # census: kept cause-writer fixture: the handoff head its fixture plants
+ORDER_HEAD = ("**Serves:** log PLAY-fixture-1\n**Caused-by:** PLAY-fixture-1\n\n# gov-fixture handoff — PLAY-fixture-1\n\n"  # census: kept cause-writer fixture: the handoff head its fixture plants
               "<!-- gov:handoff role=gov-fixture build=fixture unit=PLAY-fixture-1 item=- path=memory/builds/fixture/prompts/"
-              "{date}-prompt-PLAY-fixture-1-1-fixture.md role-sha=e883c92f6c96 task-sha=TASK -->\n\n"
-              "## Role\n\nYou are the fixture role of memory.\n\n## Task\n\n"
-              "This handoff is for build `fixture`, unit `PLAY-fixture-1`.\nNot supplied, optional: `input:spec`, `input:code`.\n")
+              "{date}-prompt-PLAY-fixture-1-1-fixture.md role-sha=1aedc03f5168 task-sha=TASK -->\n\n"
+              "## Role\n\nYou are the fixture role of memory.\n\n"
+              "## Ceiling\n\n- tools: none\n- writes: none\n- gate legs: none\n\n## Task\n\n"
+              "This handoff is for build `fixture`, unit `PLAY-fixture-1`.\n"
+              "Your root is this work order: read past it only for what your own work produces from.\n"
+              "Not supplied, optional: `input:spec`, `input:code`.\n")
 ORDER_CASES = (
     # (case, reads, rules, charter, --input, the bytes it pins)
     ("every slot", "input:question, input:spec?", "alpha", ORDER_CHARTER, ["--input", "question=why"],
-     ORDER_HEAD.replace("TASK", "cad635aee1d1") + "\n### input:question\n\n"
+     ORDER_HEAD.replace("TASK", "a2ca469e5fe5") + "\n### input:question\n\n"
      "<!-- gov:fact key=cmd:379a5c6efebc:2be23c585f15 class=claimed -->\n\nwhy\n"),
     ("two slots with nothing to fill", "input:spec?", "", "## §1 — Practices\n\n- A pre-tag rule.\n", [],
-     ORDER_HEAD.replace("TASK", "d6544825734a")),
+     ORDER_HEAD.replace("TASK", "7536efaad77e")),
 )
 
 
@@ -2383,13 +2390,19 @@ def arm_legacy(c):
 
 def arm_work_order(c):
     from policy_value import resolve_kit_dir
-    try:
-        kit = resolve_kit_dir("roles", "handoff.py", KIT_DIR)
-    except LookupError as exc:
-        c.check("the roles kit is present: this case needs it", False, str(exc))
-        return
-    home = c.top / derive_kit_prefix() / kit.name
-    shutil.copytree(kit, home, ignore=shutil.ignore_patterns("__pycache__"))
+    kits = []  # the roles kit, then the two its kit.toml requires at import and at render (TOOL-aMendedHold-9 S1)
+    for name, anchor in (("roles", "handoff.py"), ("memory-tree", "id_grammar.py"), ("policy", "policy.py")):
+        try:
+            kits.append(resolve_kit_dir(name, anchor, KIT_DIR))
+        except LookupError as exc:
+            c.check(f"the {name} kit is present: this case needs it", False, str(exc))
+            return
+    home = c.top / derive_kit_prefix() / kits[0].name
+    for kit in kits:
+        shutil.copytree(kit, home.parent / kit.name, ignore=shutil.ignore_patterns("__pycache__"))
+    run_git(c.top, "checkout", "-q", "-b", "main")  # the policy reader refuses a default branch naming no commit
+    run_git(c.top, "-c", "user.name=f", "-c", "user.email=f@f", "-c", "commit.gpgsign=false", "commit", "-q",
+            "--allow-empty", "-m", "the fixture's default branch")
     c.write_file(".memory-tree.conf", 'MEMORY_ROOT=memory\nCHARTER="AGENTS.md"\n')
     (c.top / "memory" / "builds" / "fixture" / "prompts").mkdir(parents=True)
     argv = [sys.executable, str(home / "handoff.py"), "render", "--role", "gov-fixture", "--build", "fixture",

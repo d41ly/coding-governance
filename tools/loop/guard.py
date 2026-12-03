@@ -1024,7 +1024,7 @@ def run_guard_plant(case, top):
         pad = "\n# fx: an unchanged line\n# fx: another\n\n"
         write_staged(top, {mguard.POLICY: add_text(pad + '[review]\nmax-rounds = 3\n' + pad +
                                                    '[review.design]\nrounds = "one"\n')})
-        write_staged(top, {"memory/builds/%s/README.md" % b: add_text("# %s\n" % b) for b in ("tSide", "tB1", "tB2")})
+        write_staged(top, {"memory/builds/%s/README.md" % b: add_text("# %s\n" % b) for b in ("tSide", "tBone", "tBtwo")})
         run_fixture_git(top, "commit", "-q", "-m", "the three tables")
         base = run_fixture_git(top, "rev-parse", "HEAD")
         cap = (("budgets", FX_CAP), '"%s" = 100\n' % FX_CAP, '"%s" = 120\n' % FX_CAP, 100, 120)
@@ -1119,7 +1119,7 @@ def run_guard_plant(case, top):
             # merge of it would not parse at M either, so M's tree is main's file with b1's value, written by
             # hand and joined to its three parents; the range starts at b2, whose own commit is graded elsewhere.
             run_fixture_git(top, "checkout", "-q", "-b", "b1")
-            write_key_commit("tB1", *derive_rounds(4))
+            write_key_commit("tBone", *derive_rounds(4))
             run_fixture_git(top, "checkout", "-q", "-b", "b2", "main")
             write_staged(top, {mguard.POLICY: add_text("\n[review]\nmax-rounds = 7\n")})
             run_fixture_git(top, "commit", "-q", "-m", "a second [review] table")
@@ -1194,9 +1194,9 @@ def run_guard_plant(case, top):
                          "%s graded against its parents only" % sha8)
         else:
             run_fixture_git(top, "checkout", "-q", "-b", "b1")
-            write_key_commit("tB1", *derive_rounds(4))
+            write_key_commit("tBone", *derive_rounds(4))
             run_fixture_git(top, "checkout", "-q", "-b", "b2", "main")
-            write_key_commit("tB2", *design)
+            write_key_commit("tBtwo", *design)
             run_fixture_git(top, "checkout", "-q", "main")
             write_key_commit(FX_BUILD, *cap)
             run_fixture_git(top, "merge", "-q", "--no-ff", "-m", "octopus", "b1", "b2")

@@ -285,6 +285,10 @@ refuse_wrong_shell() {
 refuse_wrong_shell || exit 2
 
 PY=$(resolve_python "${MAP_PY:-}") || exit 2
+MT=$("$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import map_lib
+print(map_lib.MEMORY_TREE_DIR.as_posix())' "$KIT" 2>&1 | tr -d '\r')
 
 note() { printf '%s\n' "$*"; }
 bad()  { fails=$((fails+1)); printf 'arm FAIL  %s\n' "$*"; }
@@ -298,6 +302,7 @@ mkrepo() { # $1 = repo dir · $2 = prefix
   if [ -n "$2" ]; then mkdir -p "$1/$2"; _kd="$1/$2/codebase-map"; else _kd="$1/codebase-map"; fi
   cp -r "$KIT" "$_kd"
   rm -f "$_kd/adopt-codebase-map.test.sh"
+  cp -r "$MT" "$(dirname "$_kd")/memory-tree" || return 1
   mkdir -p "$1/src"; printf 'def hello():\n    return 1\n' > "$1/src/mod.py"
   cat > "$_kd/map_extractors.py" <<'PY'
 import map_lib as m
@@ -492,11 +497,6 @@ fi
 AFF_NAME=$(sed -n 's|.*legacy_ledger\.py" seed --home "[^"]*/\([^"/]*\)".*|\1|p' "$KIT/adopt-codebase-map.sh" | head -n 1)
 note "arms 7 and 8 read the exempt list's basename from the adopter's seed call: ${AFF_NAME:-none found}"
 KD=$(mkrepo "$TMP/a7" "${FPFX%/}")
-MT=$("$PY" -c 'import sys
-sys.path.insert(0, sys.argv[1])
-import map_lib
-print(map_lib.MEMORY_TREE_DIR.as_posix())' "$KIT" 2>&1 | tr -d '\r')
-cp -r "$MT" "$(dirname "$KD")/memory-tree" 2>/dev/null
 aff="$TMP/a7/memory/map/$AFF_NAME"
 (cd "$TMP/a7" && bash "$KD/adopt-codebase-map.sh" --scaffold >/dev/null 2>&1) || true   # creates the conf, exits 1 by design
 (cd "$TMP/a7" && bash "$KD/adopt-codebase-map.sh" --scaffold >/dev/null 2>&1) || true   # scaffolds the map tree
@@ -535,7 +535,6 @@ fi
 # `unarmed ... no directory` and the resolver suite's part 2o observes.
 # ---------------------------------------------------------------------------------------------
 KD=$(mkrepo "$TMP/a8" "${FPFX%/}")
-cp -r "$MT" "$(dirname "$KD")/memory-tree" 2>/dev/null
 cp "$KD/.codebase-map.conf.example" "$TMP/a8/.codebase-map.conf"
 aff="$TMP/a8/memory/map/$AFF_NAME"
 out=$(cd "$TMP/a8" && bash "$KD/adopt-codebase-map.sh" --scaffold 2>&1); rc=$?

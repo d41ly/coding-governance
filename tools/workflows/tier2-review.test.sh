@@ -2597,6 +2597,7 @@ async function runOptInArms() {
   const py = process.argv[5] || ''
   const tpl = fs.readFileSync(path.join(kit, 'tier2-review.template.js'), 'utf8')
   const cap = (/async function boundedParallel\(thunks, cap = (\d+)\)/.exec(src) || [])[1]
+  const slug = (/^const PIN_ID = \/\^\[A-Z\]\+-\((.+)\)-\[0-9\]\+\$\/\r?$/m.exec(src) || [])[1]
   const scratch = fs.mkdtempSync(path.join(require('os').tmpdir(), 'optin-'))
   // A scratch render with `keys` shipped as opt-ins, or the refusal that stopped it, as `why`.
   const renderOptIns = (keys) => {
@@ -2608,11 +2609,12 @@ async function runOptInArms() {
     }
     if (!py) return { why: 'no python was resolved' }
     if (!cap) return { why: 'no `cap = <n>` in the live harness to fill {{FANOUT_CAP}} with' }
+    if (!slug) return { why: 'no `PIN_ID` in the live harness to fill {{SLUG_CLASS}} with' }
     const cat = path.join(scratch, keys.join('_') + '.toml')
     fs.writeFileSync(cat, text)
     const r = spawnSync(py, ['-B', path.join(kit, 'render_lenses.py'), cat], { input: tpl, encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONUTF8: '1' }) })
     if (r.status !== 0) return { why: 'the render exited ' + r.status + ': ' + (r.stderr || String(r.error)) }
-    return { src: r.stdout.split('{{FANOUT_CAP}}').join(cap).replace(/^\s*export\s+const\s+meta\s*=/m, 'const meta =') }
+    return { src: r.stdout.split('{{FANOUT_CAP}}').join(cap).split('{{SLUG_CLASS}}').join(slug).replace(/^\s*export\s+const\s+meta\s*=/m, 'const meta =') }
   }
   const readSlots = (text, name) => {
     const ls = text.split('\n')

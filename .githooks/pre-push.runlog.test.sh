@@ -1259,6 +1259,7 @@ scan_exit_sites() { # file -> one TAB-separated row per shell exit
 {
   printf '%s\t%s\t%s\n' 'exit 1' 2 'exempt: the two refusals before any journal root, which S1 names as unloggable'
   printf '%s\t%s\t%s\n' 'exit 2' 1 'exempt: the --decide argument refusals (a wrong count, a tip naming no commit, a bad sha, a ladder refusal), above the journal root and so unloggable by construction (TOOL-aFrugalTurnstile-7 S4)'
+  printf '%s\t%s\t%s\n' 'refuse_wrong_shell || exit 2' 1 'exempt: the wrong-shell refusal, the first act of the hook, above the journal root and so unloggable by construction (TOOL-aMendedHold-23)'
   printf '%s\t%s\t%s\n' 'RUNLOG_CLEAN=1; exit 0' 1 'exempt: the --decide decision exit in print_decision, which runs with the run log switched off and no EXIT trap, so it writes no END (TOOL-aFrugalTurnstile-7 S6)'
   printf '%s\t%s\t%s\n' 'write_refusal default-branch "$why"; exit 1' 3 refuse-default-branch
   printf '%s\t%s\t%s\n' '[ -z "$main_local" ] && { RUNLOG_DECISION=skip-nondefault; RUNLOG_CLEAN=1; exit 0; }' 1 skip-nondefault
@@ -1268,6 +1269,7 @@ scan_exit_sites() { # file -> one TAB-separated row per shell exit
   printf '%s\t%s\t%s\n' 'write_refusal head-mismatch "$why"; RUNLOG_CLEAN=1; exit 1' 1 refuse-head
   printf '%s\t%s\t%s\n' 'RUNLOG_DECISION=refuse-straggler; RUNLOG_CLEAN=1; exit 1' 1 'exempt: the straggler refusal, reachable only with straggler-guard.sh beside the hook and a transition-merge fixture this suite does not build; armed by straggler-guard.test.sh'
   printf '%s\t%s\t%s\n' 'write_refusal merge-loss "$why"; RUNLOG_CLEAN=1; exit 1' 1 'exempt: the merge-loss refusal, reachable only with a merge losing a definition under an armed .lexicon.conf, which this suite does not build; armed by pre-push.test.sh (TOOL-aMendedFleet-3)'
+  printf '%s\t%s\t%s\n' 'write_refusal policy-unrecorded "$why"; RUNLOG_CLEAN=1; exit 1' 1 'exempt: the policy push arm refusal, whose token pairs with no run-log decision and which is reachable only with the loop kit beside the hook, which this suite does not build; armed by pre-push.test.sh AC19 (TOOL-dDeclaredLoop-2)'
   printf '%s\t%s\t%s\n' 'write_refusal bypass-refused "$why"; RUNLOG_CLEAN=1; exit 1' 2 refuse-bypass
   printf '%s\t%s\t%s\n' 'write_refusal dirty-tree "$why"; RUNLOG_CLEAN=1; exit 1' 1 refuse-dirty
   printf '%s\t%s\t%s\n' 'write_refusal bar-refused "$why"; RUNLOG_CLEAN=1; exit 1' 5 refuse-bar
