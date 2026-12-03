@@ -53,3 +53,5 @@ TOOL-aTetheredBrood-11	1	52e98b9e58f406799cb5d9d18a72b2a56540d33f	widened:2026-1
 TOOL-aTetheredBrood-12	1	52e98b9e58f406799cb5d9d18a72b2a56540d33f	widened:2026-11-26-build-TOOL-aTetheredBrood-12-widen-8
 TOOL-aTetheredBrood-13	1	52e98b9e58f406799cb5d9d18a72b2a56540d33f	widened:2026-11-26-build-TOOL-aTetheredBrood-13-widen-9
 TOOL-dBoundRoles-111	1	8dac5193d74259821b5ab57cecdba16fa89c147e	widened:2026-12-01-build-TOOL-dBoundRoles-111-widen-59
+TOOL-aTetheredBrood-46	1	830cbbd00b15c68f3da6b159eb9c687656971b6d	widened:2026-12-03-build-TOOL-dPardonedBriefs-1-widen-1
+TOOL-dBoundRoles-110	1	830cbbd00b15c68f3da6b159eb9c687656971b6d	widened:2026-12-03-build-TOOL-dPardonedBriefs-1-widen-2

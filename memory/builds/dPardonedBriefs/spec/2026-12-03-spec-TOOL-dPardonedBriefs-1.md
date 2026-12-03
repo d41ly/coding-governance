@@ -6,6 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-03-build-TOOL-dPardonedBriefs-1-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-dPardonedBriefs-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-03-build-TOOL-dPardonedBriefs-1-widen-1.md](../build/2026-12-03-build-TOOL-dPardonedBriefs-1-widen-1.md) | widen | — |
+| [2026-12-03-build-TOOL-dPardonedBriefs-1-widen-2.md](../build/2026-12-03-build-TOOL-dPardonedBriefs-1-widen-2.md) | widen | — |
 | [2026-12-03-prompt-TOOL-dPardonedBriefs-1-2-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dPardonedBriefs-1-2-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dPardonedBriefs-1-3-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dPardonedBriefs-1-3-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dPardonedBriefs-1-brief.md](../prompts/2026-12-03-prompt-TOOL-dPardonedBriefs-1-brief.md) | research | — |
