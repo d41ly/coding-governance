@@ -137,7 +137,9 @@ GATE skip  memory hygiene (the pass checks)  (scoped: memory hygiene runs in thi
 The closing line counts these as ` (<n> scoped)`, apart from the skipped legs, so a full bar still
 stamps its green. The full leg must execute in that run. When it is held, skipped by its guard or
 the docs mode, refused for want of the owner's opt-in, or reused from the cache, the scoped leg
-runs as before. It always runs in a pass, where the full leg is not in the list.
+runs as before. So does a scoped leg the cache's sample drew, or one reused from the cache on 10 bars
+in a row: that run is the check on its cached result. It always runs in a pass, where the full leg is
+not in the list.
 
 **How a pair is proven.** The main loop runs, with no other bar on the node:
 

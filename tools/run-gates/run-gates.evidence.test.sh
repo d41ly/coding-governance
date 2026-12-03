@@ -368,7 +368,9 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=366
+FLOOR_ASSERTIONS=372
+# RAISED 366 -> 372 by TOOL-aLoweredFloor-6 on 2026-12-03, the review's item H1: the sampled-child arm's
+# precondition, control and four. Counted one per executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 357 -> 366 by TOOL-aLoweredFloor-7 on 2026-12-03: the path-proof arms, the fixture's one, P1's two,
 # P2's one, P3's two, P4's two and P5's one. Counted one per executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 336 -> 357 by TOOL-aLoweredFloor-3 on 2026-12-02: the key-spec and lineage-row arms, K1's one, K2's
@@ -3747,6 +3749,49 @@ run_sp --scope-prove kid
   && ok "aLF6-AC4 a parent green under a red child ends UNPROVEN, exit 1" \
   || nope "aLF6-AC4 a green parent under a red child was not refused (exit $SP_RC): $SP_OUT"
 rm -rf "$SP_T" 2>/dev/null || true
+
+# ---- TOOL-aLoweredFloor-6 fix, review item H1: A SAMPLED CHILD IS NEVER SCOPED ---------------------
+# The reuse fixture, with the proof module beside the runner and the stub pair above, proven by the
+# verb: `kid` guarded on `ga/`, `big` on `gb/`, so the proof row's commit moves neither key. A plain
+# bar earns both cache entries; the parent's is erased, so under GATE_REUSE=1 at sample rate 1 the
+# parent executes and the child is drawn against its cached `ok`. Before the fix the scope pass wrote
+# `scoped` over the drawn child, and the sample block ran it once, printed `nondeterministic · kid`
+# and quarantined it.
+# WHAT THIS DOES NOT CHECK: an `.aged` child, which the scope pass tests beside `.sampled`, and a
+# drawn leg holding any other word, which the sample block passes over by the same `case`.
+ru_repo || { echo "evidence-test: cannot build a reuse scratch for the sampled-child arm"; exit 2; }
+cp "$ROOT/$SP_REL/pass_legs.py" "$ROOT/$SP_REL/held_halves.py" "$ROOT/$SP_REL/measure_legs.py" "$ROOT/$SP_REL/profile_bar.py" "$RU_T/$SP_REL/" \
+  || { echo "evidence-test: cannot copy the proof module for the sampled-child arm"; exit 2; }
+printf '__pycache__/\n' > "$RU_T/.gitignore"
+printf '{"kid": {"rows": "^ROW ", "cases": [%s]}}\n' "$SP_CASE" > "$RU_T/$SP_REL/scope-cases.json"
+printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\nexit $rc\n' > "$RU_T/fx/big.sh"
+printf '#!/usr/bin/env bash\n[ -e bad/one ] && { echo "ROW one"; exit 1; }\nexit 0\n' > "$RU_T/fx/kid.sh"
+write_ru_legs '{"name": "kid", "argv": ["bash", "fx/kid.sh"], "scope_of": "big", "guard": ["ga/"], "ceiling": 60}' \
+        '{"name": "big", "argv": ["bash", "fx/big.sh"], "guard": ["gb/"], "ceiling": 60}'
+ru_run >/dev/null; ru_kk=$(read_ru_key kid); ru_bk=$(read_ru_key big)
+ru_sp=$( cd "$RU_T" && env -u GATE_LEGS GOV_NODE=f "$DC_PY" "$SP_REL/pass_legs.py" --scope-prove kid 2>&1 | tr -d '\r' )
+( cd "$RU_T" && git add -A && git commit -qm proof ) >/dev/null 2>&1
+[ "${#ru_bk}" -ge 3 ] && rm -f "$RU_GD/gate-cache/${ru_bk:0:2}/$ru_bk"
+{ printf '%s\n' "$ru_sp" | grep -q '^scope-prove: PROVEN kid under big ' && [ "${#ru_kk}" -ge 3 ] && [ -f "$RU_GD/gate-cache/${ru_kk:0:2}/$ru_kk" ]; } \
+  && ok "aLF6-H1 precondition: the pair is proven and the child's key holds a cached ok" \
+  || nope "aLF6-H1 the pair is unproven or the child's key '$ru_kk' holds no entry, so the arm below proves nothing: $ru_sp"
+ru_rc=$(ru_run GATE_REUSE=1 GATE_REUSE_SAMPLE=1)
+{ [ "$ru_rc" = 0 ] && grep -qx 'GATE ok    big' "$REC_OUT"; } \
+  && ok "aLF6-H1 control: the parent executes and the run is green" \
+  || { nope "aLF6-H1 the parent did not execute, or the run was not green (rc=$ru_rc)"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+grep -qxF 'GATE ok    kid  (sampled against a cached ok)' "$REC_OUT" \
+  && ok "aLF6-H1 a child the sample drew executes as a sampled leg while its parent executes" \
+  || { nope "aLF6-H1 the drawn child did not execute as a sampled leg"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+grep -q '^GATE skip  kid  (scoped: ' "$REC_OUT" \
+  && nope "aLF6-H1 the drawn child was scoped" \
+  || ok "aLF6-H1 ...and no GATE skip line scopes it"
+grep -qE '^(nondeterministic · kid$|cache disagreement · kid · )' "$REC_OUT" \
+  && nope "aLF6-H1 a line calls the drawn child nondeterministic or a cache disagreement" \
+  || ok "aLF6-H1 ...and no nondeterministic or cache disagreement line names it"
+ls "$RU_GD/gate-cache"/quarantine.* >/dev/null 2>&1 \
+  && nope "aLF6-H1 a quarantine file was written: $(ls "$RU_GD/gate-cache"/quarantine.* 2>/dev/null | tr '\n' ' ')" \
+  || ok "aLF6-H1 ...and no quarantine file is written"
+ru_done
 
 echo
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "run-gates evidence: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; bad=1; }

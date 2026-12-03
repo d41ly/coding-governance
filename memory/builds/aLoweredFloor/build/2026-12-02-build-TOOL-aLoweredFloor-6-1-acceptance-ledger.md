@@ -53,3 +53,24 @@ and their staged reds, is owed to the owner's opted-in run.
 - arms — the arm in `tools/run-gates/run-gates.test.sh` and the arm in
   `tools/run-gates/run-gates.evidence.test.sh` are unrun. Each suite's assertion floor was raised
   by a count read off the arm. Their RED-first observations are owed to the close.
+
+## 2026-12-03 — the fix for the closing review's item H1
+
+The brief is `2026-12-03-prompt-TOOL-aLoweredFloor-6-fix`. No merge bar, no self-test suite and no
+runner ran in this pass. A probe script under the session scratchpad cut the scope pass and the
+sample block from the runner's text, stripped of CR, and sourced each over staged `$WORK` files,
+with `runleg` stubbed to leave a marker and exit 0. It ran against the runner at `199a3068e` and
+against the working copy.
+
+- At `199a3068e` the scope pass wrote `scoped` into the child's `.rc` with a `.sampled` marker, with
+  an `.aged` marker and with neither. The sample block, given a `.sampled` leg whose rc reads
+  `scoped`, called `runleg`, printed `nondeterministic · kid` and wrote `quarantine.kid`.
+- At the fix the child with a `.sampled` or an `.aged` marker holds no `.rc`, and the child with
+  neither is still `scoped`. The `.sampled` leg whose rc reads `scoped` is passed over: no `runleg`,
+  no line, no quarantine file. The control, a `.sampled` leg whose rc reads `1`, still runs its
+  second look, prints its line and is quarantined, so the probe can see the arm act.
+- The new arm in `tools/run-gates/run-gates.evidence.test.sh`, the sampled child of a proven pair
+  under `GATE_REUSE=1` and `GATE_REUSE_SAMPLE=1`, is written and `bash -n` clean, and its six
+  assertions raise the suite's floor from 366 to 372. Its run, and its RED-first observation
+  against the runner before the fix, are owed to the close; the evidence suite is slow and runs
+  only on the owner's typed opt-in.

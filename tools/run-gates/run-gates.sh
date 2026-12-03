@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.67   # gov:kit run-gates@1.67
+KIT_RUN_GATES_VERSION=1.68   # gov:kit run-gates@1.68
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -4383,6 +4383,9 @@ fi
 # not cover what the child reads. Which pairs are proven is the twelfth manifest field, read once by
 # `read_scope_proofs`; this pass spawns nothing. An unproven child that is about to run says why on
 # stderr, the one place a proof that went stale is named.
+# A CHILD THE CACHE BLOCK CHOSE TO EXECUTE, by a `.sampled` or an `.aged` marker, is never scoped
+# (TOOL-aLoweredFloor-6 fix, review item H1): its execution IS the check on its cached `ok`, and a
+# `scoped` word over it sent the sample block a leg that never ran.
 # ponytail: a parent that is itself a proven child is never a reason to skip, so a form of a form
 # runs. Follow the chain to the leg that executes if a manifest ever declares one.
 # WHAT IT DOES NOT CHECK: that the parent RETURNS the child's rows. A parent that stops before the
@@ -4394,7 +4397,8 @@ for ((i=0; i<total; i++)); do
     '!'*) echo "run-gates: scope — ${names[$i]} runs: ${_sp#!}" >&2 ;;
     *[!0-9]*) ;;
     *) case ${scopepars[$_sp]:-} in ''|'!'*) ;; *) continue ;; esac
-       [ -f "$WORK/$i.heldrun" ] || [ -f "$WORK/$_sp.rc" ] || [ -f "$WORK/$_sp.heldrun" ] \
+       [ -f "$WORK/$i.heldrun" ] || [ -f "$WORK/$i.sampled" ] || [ -f "$WORK/$i.aged" ] \
+         || [ -f "$WORK/$_sp.rc" ] || [ -f "$WORK/$_sp.heldrun" ] \
          || printf 'scoped' > "$WORK/$i.rc" ;;
   esac
 done
@@ -5930,6 +5934,9 @@ if [ -n "$REUSE_CACHE" ]; then
     _src="$WORK/$i.rc"; [ -f "$WORK/$i.retry.rc" ] && _src="$WORK/$i.retry.rc"
     _rc=""; { IFS= read -r _rc < "$_src"; } 2>/dev/null
     if [ -f "$WORK/$i.sampled" ]; then
+      # A drawn leg whose result is no exit status did not execute, so there is nothing to agree or
+      # disagree with: no second look, no line, no erase, no quarantine (TOOL-aLoweredFloor-6 fix).
+      case "$_rc" in ''|*[!0-9]*) continue ;; esac
       _key=""; { IFS= read -r _key < "$WORK/$i.sampled"; } 2>/dev/null
       if [ "$_rc" = 0 ]; then
         printf 'run-gates: sampled %s — it executed against its cached ok and agreed\n' "${names[$i]}" >&2

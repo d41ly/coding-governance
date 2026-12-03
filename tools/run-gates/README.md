@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.67` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.68` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -1530,7 +1530,8 @@ when both would execute in the same run and the pair is PROVEN. It prints
 closing line and never among the skipped, so a clean full bar still stamps its full green. The
 parent must execute in that run: a parent held, guard-skipped, docs-skipped, refused for want of
 the opt-in, run outside the verdict or reused leaves the child running, and so does a parent that is
-itself a proven child. An unproven child that runs says why on stderr,
+itself a proven child. A child the reuse sample drew, or the age bound forced, runs too: its
+execution is the check on its cached `ok`, so it is never scoped. An unproven child that runs says why on stderr,
 `run-gates: scope — <child> runs: <reason>`, the reason one of `no parent row`, `no case entry`,
 `no proof row`, `proof stale` and `no entry script`. The pass-leg runner hands the runner the pass
 rows alone, so a child always runs there, under `no parent row`.
