@@ -22,9 +22,10 @@ but the naming lexicon ran in this pass.
 - AC3 — `files 21 foreign 318 claimed 0` — probe P2 over the real tree printed exactly that with
   the change, reading `walk`'s `def_builds`. On the untouched tree it printed
   `files 21 foreign 318 claimed 318`, so the population is not empty.
-- AC4 — `python tools/memory-tree/corpus_ids.py --check | grep -c '^HYGIENE check 13:'` — printed
-  0 with the change, and 78 on the untouched tree. The `--check` run exited 0; its only other lines
-  were the check 15 advisory and the id-harvest leg-rows advisory.
+- AC4 — `python tools/memory-tree/corpus_ids.py --check | grep -c 'is claimed by'` — printed 0 at
+  the head `70cd73525` and 78 at BASE `d44a3aa46`, the command of spec rev-3, run by the main loop. The
+  `--check` run exited 0; its only other lines were the check 15 advisory and the id-harvest leg-rows
+  advisory.
 - AC5 — `defs same True cites same True orphans same True def_builds moved True` — probe P3
   printed exactly that, swapping the rows `record_kinds.read_record_kinds` returns, and every line of
   probe P1 read `orphan False`. OWED: the defined arm seen red on the staged break that moves the
@@ -40,3 +41,14 @@ but the naming lexicon ran in this pass.
 - AC8 — `grep -c "own-slug" tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md` — printed 1
   for each file, both at line 389, inside check 13's entry, and the paragraph is the same text in
   both files.
+
+The seen-red lines below were observed by the main loop at the close, in a detached scratch worktree of
+`70cd73525`, through probe P1 with each staged break applied and then restored. The held suites
+themselves did not run: they run only on the owner's `slow suites:` opt-in, and they stay owed.
+
+- seen-red — `corpus-ids selftest` — red `d44a3aa46` — green `70cd73525` — the foreign arm: P1's `rule` line read `foreign True` at BASE and `foreign False` at the head
+- seen-red — `corpus-ids selftest` — red `70cd73525` — green `70cd73525` — the genuine and slugless arms: dropping every anchor in an own-slug home read `genuine False slugless False`; restored, both read True
+- seen-red — `corpus-ids selftest` — red `70cd73525` — green `70cd73525` — the defined arm: the rule moved to also gate `defs` read `orphan True`; restored, `orphan False`
+- seen-red — `corpus-ids selftest` — red `70cd73525` — green `70cd73525` — the no-column arm: an absent `claims` read as `own-slug` read `foreign False` on the no-column line; restored, `foreign True`
+- seen-red — `corpus-ids selftest` — red `70cd73525` — green `70cd73525` — the unreadable arm: the note dropped read `note False` on the unreadable line; restored, `note True`
+- seen-red — `record-kinds` — red `d44a3aa46` — green `70cd73525` — the record-kinds plant `claims-unknown`: at BASE the spec's AC7 `python -c` read two "is no column" reds and no reader; at the head, one red naming `'all'`

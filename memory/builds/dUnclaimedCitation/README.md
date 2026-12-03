@@ -36,10 +36,10 @@ ids TOOL-dUnclaimedCitation-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-1.md) | — | 2 | CLOSED | rev-2 | 2026-12-03 |
+| [TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-1.md) | — | 2 | CLOSED | rev-3 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 5 bound to this build, across 3 record folder(s).
+Records: 7 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -63,7 +63,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-revision-brief.md`, `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-brief.md` and 2 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-revision-brief.md`, `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-passleg-fix-brief.md` and 3 more under prompts/ |
+| override | `2026-12-03-build-TOOL-dUnclaimedCitation-1-override-1.md` |
 | logs | `2026-12-03-build-TOOL-dUnclaimedCitation-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dUnclaimedCitation/card` |
 <!-- /gen:build-routes -->

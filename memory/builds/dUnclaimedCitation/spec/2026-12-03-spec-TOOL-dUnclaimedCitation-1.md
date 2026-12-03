@@ -1,15 +1,17 @@
 # TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation
 
-**Status:** CLOSED · rev-2 · 2026-12-03 · node d · Tier-2 · base d44a3aa4 · streams tooling
+**Status:** CLOSED · rev-3 · 2026-12-03 · node d · Tier-2 · base d44a3aa4 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-03-build-TOOL-dUnclaimedCitation-1-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-dUnclaimedCitation-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-03-build-TOOL-dUnclaimedCitation-1-override-1.md](../build/2026-12-03-build-TOOL-dUnclaimedCitation-1-override-1.md) | override | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-1-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-1-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-1-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-1-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-1-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-1-brief.md) | research | — |
+| [2026-12-03-prompt-TOOL-dUnclaimedCitation-1-passleg-fix-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-1-passleg-fix-brief.md) | research | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-1-revision-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-1-revision-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -81,7 +83,7 @@ folder through `corpus_ids.extract_ids` and splitting it by `id_grammar.parse_id
 
 - 21 prompts records dated 2026-12-03, under dFurnishedOrders, dLinkedLibrary, dRankedPlan and
   dWellOiledMachine, hold 318 of the 336 foreign anchors. `corpus_ids.py --check` prints 78
-  `check 13` lines, and every one has its second folder's only claim in those 21 files.
+  `check 13` lines, and every one has its second folder's only claim in those 21 files, PINNED.
 - Applying the own-slug rule to the real `walk` output leaves 0 `check 13` lines and 0 of the 318
   foreign anchors credited to their folder. No other collision appears or disappears.
 - 18 ids are anchored only in prompts records under a foreign slug. A build folder exists for all 8
@@ -183,8 +185,8 @@ The arms are added after the `builds` arms of `tools/memory-tree/corpus_ids.py#c
 Each probe runs from the repository root with `python - <<'EOF'`, its body below, and needs no
 scratchpad file.
 
-P1, the fixture probe. It needs about 4 seconds and builds the self-test's tree in a temporary
-directory:
+P1, the fixture probe. It needs about 4 seconds, PINNED 2026-12-03, and builds the self-test's
+tree in a temporary directory:
 
 ```python
 import os, sys, tempfile
@@ -217,8 +219,8 @@ EOF
 
 At BASE all four lines read `foreign True genuine True slugless True orphan False note False`.
 
-P2, the tree probe. It needs about 5 seconds. It reads each slug with its own pattern rather than
-through `parse_id_parts`, so it shares no state with the rule it observes:
+P2, the tree probe. It needs about 5 seconds, PINNED 2026-12-03. It reads each slug with its own
+pattern rather than through `parse_id_parts`, so it shares no state with the rule it observes:
 
 ```python
 import re, subprocess, sys
@@ -292,7 +294,7 @@ At BASE it prints `def_builds moved False`, because nothing reads the column yet
   is the strict verdict, and `check_row` refuses any value but `own-slug`.
 - perf / scale — One TOML read per `walk`, one glob test per build-folder file, and one id parse per
   anchor under an own-slug home: 1,125 anchors at BASE. That is negligible beside the measured walk
-  of 4 to 17 seconds. No new subprocess.
+  of 4 to 17 seconds, PINNED 2026-12-03. No new subprocess.
 - error / empty / loading states — An absent registry or one with no `log` row reads as today. A
   registry that does not parse reads as today and prints one note through the `HYGIENE` channel. The
   `record-kinds` leg already reds that registry. An id with no slug claims.
@@ -327,7 +329,7 @@ At BASE it prints `def_builds moved False`, because nothing reads the column yet
   empty. It reads `walk`'s `def_builds` from `tools/memory-tree/corpus_ids.py`.
   Red when: any of the 318 foreign anchors still adds its folder to `def_builds`.
   figure: 21, 318 and 318 are PINNED, measured 2026-12-03 at `ed6cf0677`.
-- **AC4** — When `python tools/memory-tree/corpus_ids.py --check | grep -c '^HYGIENE check 13:'`
+- **AC4** — When `python tools/memory-tree/corpus_ids.py --check | grep -c 'is claimed by'`
   runs over the real tree, it prints 0. At BASE it printed 78.
   Red when: a collision caused by the 21 re-ground files survives.
   figure: 78 is PINNED, measured 2026-12-03 at `ed6cf0677`.
@@ -377,6 +379,13 @@ none
   two paths the commit hooks require. Files touched gains the unit's acceptance ledger and
   `memory/map/generated/symbols.json`. Both trip only `recall floor` and `recall floor arms`, which
   §7 already names, so the leg line is unchanged. No scope, design, AC or gate line moves.
+- rev-3 · 2026-12-03 · §4 · §5 · AC4 · folded pass-leg fix brief
+  `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-passleg-fix-brief`, a record correction of this
+  CLOSED spec under the owner's override `2026-12-03-build-TOOL-dUnclaimedCitation-1-override-1`.
+  Four measured facts carry PINNED on their own lines: the 21 files and the probe and walk timings.
+  AC4's command counts `is claimed by` lines rather than the check's literal prefix, which the
+  positional leg read as a citation of the check. AC4's red-when and pinned figure are unchanged.
+  No scope, design, other AC or gate line moves.
 
 ## 10. Reuse audit
 

@@ -81,7 +81,7 @@ owner's `slow suites:` opt-in.
 
 — agent, the dClosedLoop session, 2026-12-03
 
-Measured at BASE by the session: 102 files dated 2026-12-03; 21 hold 318 foreign anchors, all of the
+Measured at BASE by the session (PINNED, `d44a3aa46`): 102 files dated 2026-12-03; 21 hold 318 foreign anchors, all of the
 ``- `<id>`:`` form: 212 under `### brief:goal` in 13 handoffs and 106 under `### Goal` in 8 cross-check
 briefs. The handoff-only reading rule therefore reaches 212 of 318. Across the tree, prompts records hold 336
 foreign anchors, spec records 18 and build records 15; 4 ids are anchored only in prompts records.
