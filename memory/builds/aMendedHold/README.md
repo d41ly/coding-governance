@@ -125,7 +125,7 @@ ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold
 | [TOOL-aMendedHold-27 — the leak table holds the one spelling only the leak rows' coproc step answers](spec/2026-12-03-spec-TOOL-aMendedHold-27.md) | 26 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-28 — the build harness suite's layouts carry the slug grammar their render asks for, and its schema arm counts four pins](spec/2026-12-03-spec-TOOL-aMendedHold-28.md) | 27 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-29 — the merge replay's line-half sabotage stub takes the arguments the driver's census is called with](spec/2026-12-03-spec-TOOL-aMendedHold-29.md) | 28 | 1 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aMendedHold-30 — the orient fixture names its build by a slug the slug grammar admits](spec/2026-12-03-spec-TOOL-aMendedHold-30.md) | 29 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-30 — the orient fixture names its build by a slug the slug grammar admits](spec/2026-12-03-spec-TOOL-aMendedHold-30.md) | 29 | 1 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
 Records: 9 bound to this build, across 3 record folder(s).

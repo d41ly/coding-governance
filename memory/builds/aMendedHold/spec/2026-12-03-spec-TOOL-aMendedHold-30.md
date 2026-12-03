@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-30 — the orient fixture names its build by a slug the slug grammar admits
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 29
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 29
 
 <!-- gen:spec-records -->
 
