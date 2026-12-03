@@ -135,7 +135,7 @@ ids TOOL-aMendedHold-31 TOOL-aMendedHold-32
 | [TOOL-aMendedHold-32 — the product-test fixture runs the checker where no policy kit resolves and reads its line and refusals as literals](spec/2026-12-03-spec-TOOL-aMendedHold-32.md) | 31 | 1 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 19 bound to this build, across 4 record folder(s).
+Records: 27 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -198,6 +198,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-03-prompt-TOOL-aMendedHold-3-1-spec-writer.md`, `2026-12-03-prompt-TOOL-aMendedHold-26-revision-1.md` and 9 more under prompts/ |
 | reviews | `2026-12-03-review-TOOL-aMendedHold-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-12-03-build-TOOL-aMendedHold-32-red-fix-1.md`, `2026-12-03-build-TOOL-aMendedHold-31-red-fix-2.md` |
+| widen | `2026-12-03-build-TOOL-aMendedHold-6-widen-1.md`, `2026-12-03-build-TOOL-aMendedHold-31-widen-8.md` and 6 more under build/ |
 | research | `2026-12-03-build-TOOL-aMendedHold-1-owner-decisions.md`, `2026-12-02-build-TOOL-aMendedHold-1-alone.py` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aMendedHold/card` |

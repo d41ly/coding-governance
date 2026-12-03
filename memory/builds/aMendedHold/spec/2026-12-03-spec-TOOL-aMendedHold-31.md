@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-03-build-TOOL-aMendedHold-31-red-fix-2.md](../build/2026-12-03-build-TOOL-aMendedHold-31-red-fix-2.md) | red-fix | — |
+| [2026-12-03-build-TOOL-aMendedHold-31-widen-8.md](../build/2026-12-03-build-TOOL-aMendedHold-31-widen-8.md) | widen | — |
 
 <!-- /gen:spec-records -->
 

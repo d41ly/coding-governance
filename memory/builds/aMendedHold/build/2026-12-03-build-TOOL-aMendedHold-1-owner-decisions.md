@@ -24,6 +24,11 @@ write no run-log line?" and answered "Approve rows". That approves the two rows 
 added to `.githooks/pre-push.runlog.test.sh` in `f2df4a83d`, and fork F1 of TOOL-aMendedHold-24,
 whose spec carries the mark at rev-2.
 
+The landing bar of `c4a619062` read `portability (shell lines only shrink)` red on ten shell
+files this build grew. Asked whether to widen their rows, the owner answered "Widen the rows" on
+2026-12-03. Widen records 1 to 8 beside this file name each causing unit, and each row is set to
+the count the leg measured at `ae3ba28ea`.
+
 TOOL-aMendedHold-24 is committed as `60d95ec98`. Its leg, `run-gates run-log line`, was not read
 alone at that commit: the session's slow-suite opt-in had lapsed, the leg refused with exit 77, and
 the owner chose to skip the reading. The builder's exit-table probe read
