@@ -152,10 +152,10 @@ with its manifest command and read green; no bar has re-run them together yet.
 
 | Leg | State now | Evidence |
 |---|---|---|
-| `encoding posture (JavaScript text IO names its encoding)` | fixed, green alone | red-fix record 1 beside this file |
-| `encoding posture (an entry point writes stdout as UTF-8)` | fixed, green alone | red-fix record 2 |
-| `gate-leg conformance` | fixed, green alone | red-fix record 3 |
-| `loop stage coverage` | fixed, green alone: the `UserPromptSubmit` hook had no `[[hook]]` row in `tools/loop/loop.toml` | red-fix record 4 |
+| `encoding posture (JavaScript text IO names its encoding)` | fixed here, green alone; the fix landed as main's 7c41fb494 | this build's commit dropped in the 2026-12-03 rebuild |
+| `encoding posture (an entry point writes stdout as UTF-8)` | fixed here, green alone; the rows landed as main's d24d32e83 | dropped in the rebuild |
+| `gate-leg conformance` | fixed here, green alone; the fix landed as main's 8558a3da7 | dropped in the rebuild |
+| `loop stage coverage` | fixed, green alone: the `UserPromptSubmit` hook had no `[[hook]]` row in `tools/loop/loop.toml`; the fix landed as main's 7c41fb494 | dropped in the rebuild |
 | `positional (the citation check alone)` and `tags (the resolver's checks)` | fixed, green alone | `positional.py pin` over three aWarnedSuite records and this build's own |
 | `record causes (causes and orphans over the legacy population)` | fixed, green alone | `record_causes.py --backfill` over nine aWarnedSuite records |
 | `spec tokens (a spec's own names resolve)` | its packet arm fixed; the leg itself not re-run | `chain-packet.py --check dTotalRecall` reads byte compare green |
@@ -212,5 +212,62 @@ alone, with no bar re-run over them:
 prompt records quote a figure with its unit from the question they were handed, and a rendered
 prompt cannot be edited without breaking its task hash. They join that leg's owner decision.
 
-No wall is recorded in `tools/run-gates/bar-wall-evidence.txt`: no run here was the full bar with
-the self-tests, and every run here was red.
+No wall is recorded in `tools/run-gates/bar-wall-evidence.txt`: every run here was red, and the
+full bar below did not complete.
+
+## The full bar with every self-test, at d10208f4
+
+Run `20261202T105051Z-330`, `GATE_FULL=1 GATE_SELFTESTS=1`, the owner's slow-suite grant live, the
+tree untouched. Its rows are the table's `full_s` and `full_verdict` columns. A first attempt, run
+`20261202T090059Z-1854`, died with the session after 19 legs (DERIVED) and counts for nothing.
+
+| | Value | Source |
+|---|---|---|
+| Verdict | RED, killed: the runner's 21600 s wall fired during the serial retries (DERIVED) | the run's summary |
+| Wall | 22499.6 s, queue wait 0 (DERIVED) | `gate-profile.jsonl` record 4 |
+| Legs | 233 run, 0 held, 0 skipped, 66 red at the kill, 2 passed on retry (DERIVED) | the run record's leg rows |
+| Red by kind | 27 timeouts, 39 fails (DERIVED) | the same rows |
+| Leg-seconds | 73855.1, so the bar is bound by total work at 9231.9 s of perfect packing (DERIVED) | the profile record |
+| Floor | `foreign-prefix parity`, killed at its 7500 s ceiling (DERIVED) | the same record |
+| Packing | 2.44x (DERIVED) | the same record |
+
+The reading is contended for about two minutes by a sibling session's `leak shapes` probe, by that
+session's own report.
+
+`govkit acceptance matrix` passes under the grant, so its earlier red was the missing opt-in
+alone. It took 5885.3 s here against 1620.3 s with the self-tests held (DERIVED).
+
+Nine legs each took more than 2000 s (DERIVED): `foreign-prefix parity`, `manifest-check
+self-test`, `govkit acceptance matrix`, `run-gates canary`, `unattended kit gate`, `memory-hygiene
+self-test`, `run-gates evidence`, `policy fixtures` and `run-gates turnstile`. Three shapes
+explain them, none of them the size of the repository:
+
+- A suite that runs other suites. `foreign-prefix parity` runs every self-test at three prefixes;
+  the canary, evidence and unattended-gate legs run bars or suites inside themselves.
+- Process count. The sibling design session counted 621 process starts in one self-test of the
+  matrix (DERIVED, its report), each expensive under Git-Bash on Windows and starved at width 8.
+- Whole-history rescans, as `routed commits name a specced unit` does on every push.
+
+The owner's ruling, typed on 2026-12-02: a test that needs thousands of seconds in this repository
+is itself broken. This record adopts it as the reading of those nine legs.
+
+### The reds, re-run alone
+
+The owner stopped measurement here; the unattended kit suites were stopped after 2 of 29 and are
+not measured. The 47 red legs under 1000 s (DERIVED) that are no owner decision yet were re-run
+alone, serially, each at its own ceiling, while another session's bar held the node (DERIVED).
+Rows: `2026-12-02-build-TOOL-aDietedBar-1-alone.tsv`, by the `-alone.py` beside it.
+
+- 5 pass alone: `leak shapes`, `loop adapt fixtures`, `loop composition fixtures`, `loop scenario
+  fixtures` and `tags positional selftest`. Their bar red was load.
+- 12 still reach their ceiling alone, on a loaded node. Load is not ruled out for them.
+- 30 fail alone on named assertions. They are defects, in the suite or in what it tests.
+
+One of the 30, the python-resolver leg, carries fourteen unrelated failing rows on its own: four
+drifted inline copies, a coverage population, a feed-writer census and two idiom bans. The held
+tier has rotted across most kits, because no boundary runs it: it reddens unseen, and the next
+landing builds on the red.
+
+None of the 30 is fixed here. Each needs its own diagnosis in its own kit, several span more than
+the red-fix lane's three paths, and the fix may not loosen the assertion. That is a repair build,
+and its scope is this section's table.

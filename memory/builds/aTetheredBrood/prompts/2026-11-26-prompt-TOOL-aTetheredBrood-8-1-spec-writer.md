@@ -3,7 +3,7 @@
 
 # gov-spec-writer handoff — TOOL-aTetheredBrood-8
 
-<!-- gov:handoff role=gov-spec-writer build=aTetheredBrood unit=TOOL-aTetheredBrood-8 path=memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-8-1-spec-writer.md role-sha=91ec0ce505aa task-sha=8c74b14325f1 -->
+<!-- gov:handoff role=gov-spec-writer build=aTetheredBrood unit=TOOL-aTetheredBrood-8 item=- path=memory/builds/aTetheredBrood/prompts/2026-11-26-prompt-TOOL-aTetheredBrood-8-1-spec-writer.md role-sha=91ec0ce505aa task-sha=8c74b14325f1 -->
 
 ## Role
 

@@ -1931,7 +1931,7 @@
     "tests": [
       "feature.unattended"
     ],
-    "purpose": "requires every driver verb rowed, every free-text verb driven and every conf key defaulted",
+    "purpose": "requires driver verbs rowed and driven, conf keys defaulted",
     "argv": [
       "bash",
       "{prefix}/unattended/check-driver-populations.sh"
@@ -2414,7 +2414,7 @@
     "tests": [
       "feature.run-gates"
     ],
-    "purpose": "every slow suite and runner carries the owner opt-in block",
+    "purpose": "requires slow suites and runners to carry the opt-in block",
     "argv": [
       "python",
       "{prefix}/check-slow-suites.py"

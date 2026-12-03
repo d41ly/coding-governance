@@ -3,7 +3,7 @@
 
 # gov-spec-writer handoff — TOOL-aWarnedSuite-3
 
-<!-- gov:handoff role=gov-spec-writer build=aWarnedSuite unit=TOOL-aWarnedSuite-3 path=memory/builds/aWarnedSuite/prompts/2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md role-sha=3db8c2a485df task-sha=d1e911ff50bd -->
+<!-- gov:handoff role=gov-spec-writer build=aWarnedSuite unit=TOOL-aWarnedSuite-3 item=- path=memory/builds/aWarnedSuite/prompts/2026-11-17-prompt-TOOL-aWarnedSuite-3-1-spec-writer.md role-sha=3db8c2a485df task-sha=d1e911ff50bd -->
 
 ## Role
 

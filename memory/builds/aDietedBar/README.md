@@ -64,7 +64,7 @@ ids TOOL-aDietedBar-1 TOOL-aDietedBar-2 TOOL-aDietedBar-3 TOOL-aDietedBar-4
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 13 bound to this build, across 2 record folder(s).
+Records: 17 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,7 +89,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 |---|---|
 | briefs | `2026-12-02-prompt-TOOL-aDietedBar-2-4-planner.md`, `2026-12-02-prompt-TOOL-aDietedBar-2-3-prompt-writer.md` and 2 more under prompts/ |
 | red-fix | `2026-12-02-build-TOOL-aDietedBar-1-red-fix-4.md`, `2026-12-02-build-TOOL-aDietedBar-1-red-fix-3.md` and 2 more under build/ |
-| research | `2026-12-02-build-TOOL-aDietedBar-2-retrospective.md`, `2026-12-02-build-TOOL-aDietedBar-2-redesign-plan.md` and 3 more under build/ |
+| widen | `2026-12-03-build-TOOL-aDietedBar-2-widen-1.md`, `2026-12-03-build-TOOL-aDietedBar-1-widen-2.md` |
+| research | `2026-12-02-build-TOOL-aDietedBar-2-retrospective.md`, `2026-12-02-build-TOOL-aDietedBar-2-redesign-plan.md` and 5 more under build/ |
 | open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/aDietedBar/card` |
 <!-- /gen:build-routes -->

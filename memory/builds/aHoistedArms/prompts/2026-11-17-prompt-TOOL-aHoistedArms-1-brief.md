@@ -1,6 +1,7 @@
 # Brief — aHoistedArms: the driver suite's derived-population arms as a fast static bar leg
 
 **Serves:** research TOOL-aHoistedArms-1 TOOL-aHoistedArms-2 TOOL-aHoistedArms-3
+**Caused-by:** TOOL-aHoistedArms-1
 
 ## The prompt
 

@@ -10,6 +10,7 @@
 | [2026-12-03-build-TOOL-aLoweredFloor-12-red-fix-6.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-red-fix-6.md) | red-fix | — |
 | [2026-12-03-build-TOOL-aLoweredFloor-12-widen-2.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-widen-2.md) | widen | — |
 | [2026-12-03-build-TOOL-aLoweredFloor-12-widen-3.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-widen-3.md) | widen | — |
+| [2026-12-03-build-TOOL-aLoweredFloor-12-widen-4.md](../build/2026-12-03-build-TOOL-aLoweredFloor-12-widen-4.md) | widen | — |
 | [2026-12-03-prompt-TOOL-aLoweredFloor-12-brief.md](../prompts/2026-12-03-prompt-TOOL-aLoweredFloor-12-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

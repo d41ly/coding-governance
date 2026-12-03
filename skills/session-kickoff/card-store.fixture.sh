@@ -33,10 +33,13 @@
 # it where the case says so, and the cases that record one or replay a recorded pass put a stub `claude`
 # first on PATH, whose version the verdict records (KICK-dKeptSession-37) and its reader compares
 # (KICK-dKeptSession-38), so no outcome reads the version of the session or the node running the suite.
+# The `incident` case alone runs the hooks kit's scratch-guard.js as this tree holds it, over the card the
+# engine wrote: TOOL-aTetheredBrood-51's sequence with one route append (KICK-aKeptRoute-3).
 # Exit 2 is a usage error, or a fixture that could not be built.
 # WHAT THIS DOES NOT CHECK: a remote other than a local bare one; a lost compare-and-swap, which needs
 # two writers between one read and its push; the engine's other cells, which their own arms cover; the
-# real card-compaction.fixture.sh, which starts harness sessions and is never run here.
+# real card-compaction.fixture.sh, which starts harness sessions and is never run here; under `incident`,
+# the spawn guard, a second session, the build index generator, the policy kit's own file and a role index.
 set -u
 case "$0" in */*) HERE=${0%/*} ;; *) HERE=. ;; esac
 HERE=$(CDPATH= cd -- "$HERE" && pwd) || exit 2
@@ -50,7 +53,8 @@ fixture-cli-path-differs fixture-cli-unknown fixture-cli-short pointers-render p
 budget-open budget-spent budget-unfrozen budget-omitted budget-no-kit
 position-act position-awaiting position-disagrees position-skips lead-compact lead-resume
 fill-fresh-past fill-under fill-compact fill-replay fill-slow
-mail-open mail-none mail-off mail-boundary mail-notice-boundary"
+mail-open mail-none mail-off mail-boundary mail-notice-boundary
+tail-replay tail-lookup tail-pointers tail-race tail-lock incident"
 REF=refs/gov/builds/tFix/card
 SPEC=memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix-1.md
 BRIEF=memory/builds/tFix/prompts/2026-01-01-prompt-TOOL-tFix-1-brief.md
@@ -94,8 +98,9 @@ set_card_policy() {
   grep -v "^$1=" "$CARD_STUB_POLICY" > "$t" 2>/dev/null; mv -f "$t" "$CARD_STUB_POLICY"
   printf '%s=%s\n' "$1" "$2" >> "$CARD_STUB_POLICY"
 }
-# set_card_position <key|answer|forked|json|rc|delay|mail|mail-delay> <value> — the stub position engine's
-# planted answer, `mail` and `mail-delay` its `--mail-interrupts` line and sleep (KICK-dKeptSession-10).
+# set_card_position <key|answer|forked|json|rc|delay|mail|mail-delay|budget|budget-delay> <value> — the stub
+# position engine's planted answer, `mail` and `mail-delay` its `--mail-interrupts` line and sleep
+# (KICK-dKeptSession-10), `budget` and `budget-delay` the stub budget's line and sleep (KICK-aKeptRoute-1).
 set_card_position() {
   local t; t=$(mktemp "$CARD_STUB_POSITION.XXXXXXXX") || exit 2
   grep -v "^$1=" "$CARD_STUB_POSITION" > "$t" 2>/dev/null; mv -f "$t" "$CARD_STUB_POSITION"
@@ -174,10 +179,15 @@ write_card_fixture() {
   # The stub rework budget over the copied one (KICK-dKeptSession-26 S4): no card path imports a name from it.
   f=$(ROOT="$GOVROOT" MC_DIR="$HERE" resolve_kit_file loop budget.py); [ -n "$f" ] || return 1
   f="$R/${f#"$GOVROOT"/}"; [ -f "$f" ] || return 1
-  printf '%s\n' 'import os, sys' \
+  # A planted `budget-delay` logs `budget` to `$CARD_STUB_POSITION.log` and then sleeps that long, so a
+  # case can land a second writer inside the pointer derivation (KICK-aKeptRoute-1 S7); none planted logs nothing.
+  printf '%s\n' 'import os, sys, time' \
     'sys.stdout.reconfigure(encoding="utf-8")' \
     'vals = dict(l.rstrip("\n").partition("=")[::2] for l in open(os.environ["CARD_STUB_POSITION"], encoding="utf-8") if "=" in l)' \
     'if sys.argv[1:3] == ["state", "--build"] and len(sys.argv) == 4:' \
+    '    if vals.get("budget-delay"):' \
+    '        open(os.environ["CARD_STUB_POSITION"] + ".log", "a", encoding="utf-8").write("budget\n")' \
+    '        time.sleep(float(vals["budget-delay"]))' \
     '    print(vals.get("budget") or "open 0/4")' \
     '    sys.exit(0)' \
     'sys.exit("stub budget: state --build <slug>, and was asked %s" % sys.argv[1:])' > "$f"
@@ -273,6 +283,44 @@ run_card_append() {
   write_card_body "$S/body" 1
   (cd "$R" && bash "$CHECK" --card --append --session t1 < "$S/body") > "$OUT" 2>&1
 }
+# ---- the session-authored tail (KICK-aKeptRoute-1 S7) ---------------------------------------------
+# read_card_tail <card file> — everything after its `recent —` run, the engine's own split.
+read_card_tail() {
+  tr -d '\r' < "$1" | awk '!t { if (/^recent —/) g = 1; else if (g && !/^[0-9a-f]{7,40} /) t = 1 } t'
+}
+# read_card_authored <card file> — that tail less its two derived parts, the `## pointers` section and
+# each `injected — breach` line: `## task`, `## route`, every other body section and the READY line.
+read_card_authored() {
+  read_card_tail "$1" | awk '/^## pointers$/ { p = 1; next } p && (/^## / || /^(- )?READY — /) { p = 0 } !p && !/^injected — breach/'
+}
+# run_card_route <unit>… — a route-only append to session t1 naming those units of tFix; the engine's exit.
+run_card_route() {
+  local u
+  { printf '## route\n- build: tFix\n'
+    for u in "$@"; do printf -- '- unit: %s · spec memory/builds/tFix/spec/2026-01-01-spec-%s.md\n' "$u" "$u"; done
+    printf -- '- brief: %s\n' "$BRIEF"; } > "$S/route"
+  (cd "$R" && bash "$CHECK" --card --append --session t1 < "$S/route") > "$OUT" 2>&1
+}
+# measure_card_units <card file> — the `- unit:` lines of its authored tail.
+measure_card_units() { read_card_authored "$1" | grep -c '^- unit: '; }
+T1="$R/.git/orientation/t1.md"
+# write_card_kept — the state every `tail-` case starts from: the READY append, which publishes a route of
+# one unit, the records and the second spec, then a route-only append naming both units, so the session's
+# card routes two units and the published card one. The authored tail is kept in $S/kept. A fixture that
+# did not reach that state exits 2: a case over a card with nothing to lose would hold by observing nothing.
+write_card_kept() {
+  run_card_append && write_card_records && run_card_route TOOL-tFix-1 TOOL-tFix-2 && read_card_authored "$T1" > "$S/kept" \
+    && [ "$(measure_card_units "$T1")" = 2 ] && grep -qx '## task' "$S/kept" && tail -n 1 "$S/kept" | grep -q '^READY — tFix' \
+    && [ "$(read_ref_card "$O" | grep -c '^- unit: ')" = 1 ] \
+    || { echo "card-store: session t1's card could not be brought to a route of two units over a published route of one"; sed 's/^/    /' "$OUT"; exit 2; }
+}
+# check_card_kept — 0 when session t1's authored tail equals $S/kept byte for byte, and the tree's card
+# file, less its envelope's two lines and its owner line, equals the stored card.
+check_card_kept() {
+  read_card_authored "$T1" > "$S/kept.now"
+  tr -d '\r' < "$R/.claude/orientation-card.md" 2>/dev/null | sed '1,2d;$d' > "$S/kept.file"
+  [ -s "$S/kept" ] && cmp -s "$S/kept" "$S/kept.now" && tr -d '\r' < "$T1" | cmp -s - "$S/kept.file"
+}
 # run_card_replay [source] [transcript] — the replay as the hook runs it, its payload piped on stdin with no
 # --session, naming the given `source` and `transcript_path`, never through run_card_engine, which closes
 # stdin (KICK-dKeptSession-15 S6, KICK-dKeptSession-14 S7).
@@ -282,6 +330,19 @@ run_card_replay() {
   if [ -n "${1:-}" ]; then printf -v payload '{"session_id":"t1","cwd":"%s","source":"%s"%s}' "$R" "$1" "$tx"
   else printf -v payload '{"session_id":"t1","cwd":"%s"%s}' "$R" "$tx"; fi
   (cd "$R" && printf '%s' "$payload" | bash "$CHECK" --card --replay) > "$OUT" 2>&1
+}
+# run_card_hook <tool> <a Bash command, or a Write's or an Edit's target> — one PreToolUse payload of the
+# main loop's session t1, piped to the hooks kit's scratch-guard.js as this tree holds it ($HOOK), its
+# `cwd` and CLAUDE_PROJECT_DIR both the scratch toplevel as git spells it; the hook's stderr to $OUT, and
+# the hook's exit (KICK-aKeptRoute-3 S2). The payload's shape is actions-free.fixture.sh's run_fixture_call.
+run_card_hook() {
+  local payload
+  payload=$(node -e '
+    const [tool, arg, cwd] = process.argv.slice(1)
+    const d = { hook_event_name: "PreToolUse", tool_name: tool, session_id: "t1", cwd }
+    d.tool_input = tool === "Bash" ? { command: arg } : tool === "Edit" ? { file_path: arg, old_string: "a", new_string: "b" } : { file_path: arg, content: "b" }
+    process.stdout.write(JSON.stringify(d))' "$1" "$2" "$RT") || return 2
+  printf '%s' "$payload" | (cd "$R" && env -u GOV_SETTINGS_JSON CLAUDE_PROJECT_DIR="$RT" node "$HOOK" 2>&1 >/dev/null) > "$OUT"
 }
 # set_card_answer <answer> <next item, empty for null> [rc] — the stub engine's `--json` answer, in the
 # engine's own spelling, a frontier row naming another item ahead of `next`, so a match not anchored on
@@ -655,10 +716,14 @@ case "$PLANT" in
       "$(head -n 1 "$S/card" | grep -q '^card — tFix · step designing ·' && [ "$(tail -n 1 "$S/card")" = "$want" ]; echo $?)"
     case "$PLANT" in
       follow-foreign-*)
+        # KICK-aKeptRoute-1 S4, S7: session t1 holds a real READY line, so the lookup keeps its authored tail
+        # and takes the published card's `## pointers` section alone. Staged against a lookup writing the
+        # foreign tail, whose READY line names another base, the row reds.
+        read_card_authored "$T1" > "$S/kept"
         run_card_engine "$R" --card --lookup --build tFix --session t1
-        sed -n '/^## route$/,$p' "$S/card" > "$S/card.tail"; tr -d '\r' < "$R/.git/orientation/t1.md" | sed -n '/^## route$/,$p' > "$S/t1.tail"
-        print_card_held "S4 resolve_build_card, run after the follow, re-keys that same card" \
-          "$(grep -q '^card — tFix · ' "$OUT" && [ -s "$S/card.tail" ] && cmp -s "$S/card.tail" "$S/t1.tail"; echo $?)" ;;
+        print_card_held "S4 the lookup, run after the follow, keeps t1's authored tail and takes that card's ## pointers section" \
+          "$(grep -q '^card — tFix · ' "$OUT" && check_card_kept && [ -n "$(read_card_section "$S/card")" ] \
+            && [ "$(read_card_section "$T1")" = "$(read_card_section "$S/card")" ]; echo $?)" ;;
     esac ;;
   pointers-render)
     # KICK-dKeptSession-13 AC1, AC11: `--card --pointers` over two journal records, one spec-audit record
@@ -1000,5 +1065,171 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     print_card_held "AC3 under mailbox.notice off a crossing prints no notice — line and the read fetches itself" \
       "$(grep -qxF "boundary — $K2 → $K1" "$OUT" && ! grep -q '^notice — ' "$OUT" \
         && [ "$(tail -n 1 "$CARD_STUB_POSITION.log" 2>/dev/null | tr -d '\r')" = 'tFix --mail-interrupts' ]; echo $?)" ;;
+  tail-replay)
+    # KICK-aKeptRoute-1 AC4: three replays over ONE card routing two units, the published card routing
+    # one: with the view key fresh, then moved by a new untracked file, then moved by a commit. Staged
+    # against a replay whose lookup writes the published tail, each reds on a route of one unit.
+    write_card_kept
+    run_card_replay
+    print_card_held "AC4 fresh: the replay keeps the authored tail, its route of two units, and the card file agrees" "$(check_card_kept; echo $?)"
+    : > "$R/untracked.txt"
+    run_card_replay
+    print_card_held "AC4 untracked: the replay after a new untracked file keeps it too, and the now — line reads keys view re-derived" \
+      "$(check_card_kept && tr -d '\r' < "$OUT" | grep -q '^now — .* · keys view re-derived · '; echo $?)"
+    git -C "$R" commit -q --allow-empty -m "fixture: a later base"
+    run_card_replay
+    print_card_held "AC4 commit: the replay after a commit keeps the authored tail, and the card file agrees" "$(check_card_kept; echo $?)" ;;
+  tail-lookup)
+    # AC5: the lookup over the same card, then a second session's, whose fresh card reads the sentinel and
+    # so adopts the published tail. Staged against a lookup re-keying the published tail the first row
+    # reds; against a lookup adopting nothing over a stored card, the second, on a card with no route.
+    write_card_kept
+    run_card_engine "$R" --card --lookup --build tFix --session t1
+    print_card_held "AC5 oriented: the lookup keeps the authored tail, the card file agrees, and the card — line says the published tail was not adopted" \
+      "$(check_card_kept && tr -d '\r' < "$OUT" | grep -q "^card — tFix · .* · published tail not adopted: this session's card holds a real READY line\$"; echo $?)"
+    run_card_engine "$R" --card --write --session t2
+    run_card_engine "$R" --card --lookup --build tFix --session t2
+    print_card_held "AC5 sentinel: a card reading the sentinel adopts the published tail, its route of one unit" \
+      "$([ "$(measure_card_units "$R/.git/orientation/t2.md")" = 1 ] && tail -n 1 "$R/.git/orientation/t2.md" | grep -q '^READY — tFix' \
+        && ! grep -q 'published tail not adopted' "$OUT"; echo $?)" ;;
+  tail-pointers)
+    # AC7, AC6: five writers over ONE card, in this order. A commit, the stub crossing none → K1 and the
+    # boundary verb; the pointers written by hand; a follow, which writes the build card and never the
+    # session's; a write over a tail holding one READY line, which keeps it under a fresh header; and a
+    # write over a tail planted with a second READY line, which writes the sentinel alone, the repair the
+    # append's shape refusal names. Staged against a pointer write altering a line outside its section the
+    # first two rows red; against a follow writing the session card, the third; against a write resetting
+    # every tail, the fourth; against one keeping every tail, the fifth.
+    write_card_kept
+    git -C "$R" commit -q --allow-empty -m "fixture: a later base"; set_card_position key "$K1"
+    run_card_engine "$R" --card --boundary --build tFix --session t1
+    print_card_held "AC7 boundary: it keeps the authored tail, the card file agrees, and the item — line names the planted key" \
+      "$(check_card_kept && read_card_section "$T1" | grep -q "^item — $K1 · at "; echo $?)"
+    run_card_engine "$R" --card --pointers --build tFix --session t1
+    print_card_held "AC7 pointers verb: --card --pointers --session keeps the authored tail, and the card file agrees" \
+      "$(check_card_kept && read_card_section "$T1" | grep -q "^item — $K1 · at "; echo $?)"
+    cp "$T1" "$S/before"
+    run_card_engine "$R" --card --follow --build tFix --to designing
+    print_card_held "AC7 follow: it leaves the stored card byte-identical" \
+      "$(read_ref_card "$O" | head -n 1 | grep -q '^card — tFix · step designing ·' && cmp -s "$S/before" "$T1"; echo $?)"
+    run_card_engine "$R" --card --write --session t1
+    print_card_held "AC6 write: --card --write keeps the authored tail under a header naming --card --write" \
+      "$(check_card_kept && head -n 1 "$T1" | tr -d '\r' | grep -q ' · by manifest-check\.sh --card --write$'; echo $?)"
+    printf 'READY — a second line\n' >> "$T1"
+    run_card_engine "$R" --card --write --session t1
+    print_card_held "AC6 write, planted: over a tail holding two READY lines the write leaves the sentinel alone" \
+      "$([ "$(read_card_tail "$T1")" = 'READY — none yet' ]; echo $?)" ;;
+  tail-race)
+    # AC8: the card routing one unit, under `card.pointers at-transitions`, so a crossing writes the
+    # session card's section and publishes no build card. THE STAGED ROUND, the proof: the stub crosses
+    # none → K1 and its budget sleeps 3 s inside the boundary's pointer derivation; once the stub logs
+    # `budget`, a route of two units is appended, and the boundary's write lands after it. Then 4 UNSTAGED
+    # ROUNDS, PINNED 2026-12-02, a smoke over it: a HEAD move, a boundary crossing to the other key in the
+    # background, and 0.7 s later an append whose route flips between one unit and two. Staged against a
+    # boundary writing the tail it read before the append, the staged row reds on a route of one unit.
+    # WHAT THIS DOES NOT CHECK: that no interleaving loses a write. The staged round proves one, an append
+    # inside the pointer derivation; the unstaged rounds overlap the two writers wherever the node's
+    # scheduling puts them, a round whose writes never met still holds, and all 4 passing proves nothing
+    # the staged round did not. No round overlaps an append with the build card's publish.
+    run_card_append && write_card_records || { echo "card-store: the card for the race could not be built"; exit 2; }
+    set_card_policy card.pointers at-transitions
+    set_card_position key "$K1"; set_card_position budget-delay 3; : > "$CARD_STUB_POSITION.log"
+    (cd "$R" && bash "$CHECK" --card --boundary --build tFix --session t1 </dev/null) > "$S/boundary.out" 2>&1 &
+    bp=$!; opened=1; t0=$EPOCHSECONDS
+    while [ $((EPOCHSECONDS - t0)) -lt 20 ]; do
+      if grep -qx budget "$CARD_STUB_POSITION.log" 2>/dev/null; then opened=0; break; fi
+      sleep 0.2
+    done
+    run_card_route TOOL-tFix-1 TOOL-tFix-2; rc=$?
+    wait "$bp"; set_card_position budget-delay ""
+    print_card_held "AC8 staged: an append inside the boundary's pointer derivation is kept, the route naming both units and item — $K1" \
+      "$([ "$opened" = 0 ] && [ "$rc" = 0 ] && [ "$(measure_card_units "$T1")" = 2 ] && read_card_section "$T1" | grep -q "^item — $K1 · at "; echo $?)"
+    lost=""; want=2; key=$K1
+    for round in 1 2 3 4; do
+      git -C "$R" commit -q --allow-empty -m "fixture: round $round"
+      if [ "$key" = "$K1" ]; then key=$K2; else key=$K1; fi
+      set_card_position key "$key"; want=$((3 - want))
+      (cd "$R" && bash "$CHECK" --card --boundary --build tFix --session t1 </dev/null) > "$S/boundary.out" 2>&1 &
+      bp=$!; sleep 0.7
+      if [ "$want" = 2 ]; then run_card_route TOOL-tFix-1 TOOL-tFix-2; else run_card_route TOOL-tFix-1; fi; rc=$?
+      wait "$bp"
+      { [ "$rc" = 0 ] && [ "$(measure_card_units "$T1")" = "$want" ] && read_card_section "$T1" | grep -q "^item — $key · at "; } \
+        || lost="$lost $round"
+    done
+    print_card_held "AC8 unstaged: 4 rounds of a boundary and an append 0.7 s later kept both writes (lost:${lost:- none})" "$([ -z "$lost" ]; echo $?)" ;;
+  tail-lock)
+    # AC10: a lock no process holds a pid in, its deadline ten minutes off, so it reads live; the append
+    # waits CARD_LOCK_WAIT=1 and refuses. Staged against an append writing past a live lock, the row reds.
+    # AC11: then a lock whose `pid.door` names a process that has ended, its deadline ten minutes off; the
+    # seam's staleness rule breaks it at once. Staged against a door recording no process, the row reds.
+    write_card_kept; cp "$T1" "$S/before"
+    lk="$R/.git/orientation/t1.lock"
+    mkdir "$lk" && printf 'another-writer\n' > "$lk/owner" && printf '%s\n' "$((EPOCHSECONDS + 600))" > "$lk/until" \
+      || { echo "card-store: no lock could be planted at $lk"; exit 2; }
+    CARD_LOCK_WAIT=1 run_card_route TOOL-tFix-1; rc=$?
+    print_card_held "AC10 held: under a live lock the append exits 2, nothing was appended, the card byte-identical" \
+      "$([ "$rc" = 2 ] && grep -q 'nothing was appended' "$OUT" && cmp -s "$S/before" "$T1" && [ -d "$lk" ]; echo $?)"
+    rm -rf "$lk"; sleep 0 & dead=$!; wait "$dead"
+    mkdir "$lk" && printf 'a-dead-writer\n' > "$lk/owner" && printf '%s\n' "$((EPOCHSECONDS + 600))" > "$lk/until" \
+      && printf '%s - %s:%s \n' "$dead" "${HOSTNAME:-}" "${OSTYPE:-}" > "$lk/pid.door" \
+      || { echo "card-store: no lock could be planted at $lk"; exit 2; }
+    run_card_route TOOL-tFix-1; rc=$?
+    print_card_held "AC11 dead: a lock left by an ended process is broken: the append exits 0, its route written, and health.log holds card-lock-broken" \
+      "$([ "$rc" = 0 ] && [ "$(measure_card_units "$T1")" = 1 ] && grep -q 'card-lock-broken' "$R/.git/health.log" 2>/dev/null && [ ! -d "$lk" ]; echo $?)" ;;
+  incident)
+    # KICK-aKeptRoute-3 AC1, AC2: TOOL-aTetheredBrood-51's sequence, once, over the real card engine and
+    # the real scratch-guard.js. The kickoff routes one unit and publishes; a second unit is rostered and
+    # the first closed; then THE ONE route-only append, step 3, naming both. From there on only the second
+    # unit is buildable, so a writer that swaps the route for the published one unit is refused by the
+    # write gate. Each later step moves the tree as the incident did, runs the card writer the session met
+    # there, and asks the hook. Staged against a replay or a lookup adopting the published tail, the second
+    # and third rows red at step 6; against a commit refusal with no list, the first. The steps are an
+    # if chain, never a case: AC2 reads this plant to the first line that ends a case arm.
+    # WHAT THIS DOES NOT CHECK: the spawn guard; a second session; the build index generator, whose
+    # re-render step 9 stands in for with a tracked file under the build's folder left modified; the policy
+    # kit's own file, absent here, so actions.free reads its default; a role index, absent here too, so
+    # the role arm admits the main loop's write.
+    command -v node >/dev/null 2>&1 || { echo "card-store: no node on PATH, so the hook cannot run"; exit 2; }
+    HOOK=$(ROOT="$GOVROOT" MC_DIR="$HERE" resolve_kit_file hooks scratch-guard.js)
+    [ -n "$HOOK" ] && [ -f "$HOOK" ] || { echo "card-store: no hooks kit scratch-guard.js resolves over $GOVROOT"; exit 2; }
+    CF="$R/.claude/orientation-card.md"; refused=0; lost=0; : > "$S/trace"
+    # Step 1: the routed path, and the kickoff's READY append, which publishes a route of one unit.
+    printf 'ROUTED_PATHS="src/"\n' >> "$R/.memory-tree.conf"; mkdir -p "$R/src"; printf 'a\n' > "$R/src/a.txt"
+    git -C "$R" add .memory-tree.conf src/a.txt && git -C "$R" commit -q -m "fixture: the routed path" && run_card_append \
+      || { echo "card-store: the kickoff over the routed path could not be built"; sed 's/^/    /' "$OUT"; exit 2; }
+    # Step 2: the second unit rostered and the first closed, in one commit.
+    sed -i 's/INPROGRESS/CLOSED/' "$R/$SPEC"; write_card_records \
+      || { echo "card-store: the second unit could not be rostered"; exit 2; }
+    for step in 3 4 5 6 7 8 9 10; do
+      rc=0
+      if [ "$step" = 3 ]; then run_card_route TOOL-tFix-1 TOOL-tFix-2
+      elif [ "$step" = 4 ]; then
+        run_card_engine "$R" --card --boundary --build tFix --session t1
+        run_card_hook Bash 'git commit -m x'; rc=$?
+        print_card_held "the commit at item none is refused once, listing item and its command" \
+          "$([ "$rc" = 2 ] && grep -q '^Card preconditions' "$OUT" && grep '^  item — ' "$OUT" | grep -qF -- '--card --boundary --build tFix' \
+            && ! grep -q '^  route — ' "$OUT"; echo $?)"
+        rc=0
+      elif [ "$step" = 5 ]; then
+        set_card_position key "$K1"; run_card_engine "$R" --card --pointers --build tFix --session t1
+        read_card_section "$T1" | grep -q "^item — $K1 · at " || { refused=1; echo "step 5: the item — line does not name $K1" >> "$S/trace"; }
+      elif [ "$step" = 6 ]; then : > "$R/src/new.txt"; run_card_replay; run_card_hook Write "$RT/src/b.txt"; rc=$?
+      elif [ "$step" = 7 ]; then printf 'b\n' >> "$R/src/a.txt"; run_card_replay; run_card_hook Edit "$RT/src/a.txt"; rc=$?
+      elif [ "$step" = 8 ]; then
+        git -C "$R" add src/new.txt; run_card_engine "$R" --card --lookup --build tFix --session t1; run_card_hook Write "$RT/src/b.txt"; rc=$?
+      elif [ "$step" = 9 ]; then printf 'a re-rendered line\n' >> "$R/$BRIEF"; run_card_replay; run_card_hook Write "$RT/src/b.txt"; rc=$?
+      else
+        run_card_hook Bash 'git commit -m x'; rc=$?
+        [ "$rc" = 0 ] || { refused=1; { echo "step 10: the hook over the commit exited $rc"; cat "$OUT"; } >> "$S/trace"; }
+        git -C "$R" commit -q -m x; run_card_engine "$R" --card --boundary --build tFix --session t1
+        run_card_replay; run_card_hook Write "$RT/src/b.txt"; rc=$?
+      fi
+      [ "$rc" = 0 ] || { refused=1; { echo "step $step: the hook exited $rc"; cat "$OUT"; } >> "$S/trace"; }
+      n="$(measure_card_units "$T1") $(measure_card_units "$CF")"
+      [ "$step" = 4 ] || [ "$n" = "2 2" ] || { lost=1; echo "step $step: the stored card and the card file route $n unit(s)" >> "$S/trace"; }
+    done
+    cp "$S/trace" "$OUT"
+    print_card_held "every later hook call is admitted" "$refused"
+    print_card_held "the stored card and the card file route two units after every step" "$lost" ;;
 esac
 exit "$MISSED"

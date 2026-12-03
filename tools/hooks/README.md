@@ -458,6 +458,31 @@ or names a different tree than the commit targets. The deny names the card path,
 the remedy: `/session-kickoff`, or `cd <target-tree> && /session-kickoff` when the trees differ,
 because the kickoff's `--card --append` rewrites the card's `tree —` cell to the tree it runs in.
 
+**The list a refusal ends with.** The deny names the one condition that refused, and then lists every
+card precondition the commit does not meet (`KICK-aKeptRoute-2`), so a session does not fix one and
+meet the next on its next call:
+
+```
+Card preconditions this commit does not meet, each with the command that meets it:
+  tree — the card names tree <card tree> and this commit targets <tree>: cd <tree> && /session-kickoff
+  item — the card file <tree>/.claude/orientation-card.md holds no item in flight: bash <checker> --card --boundary --build <build> --session <sid>, or run the act inside the item that owns it
+```
+
+`readCardPreconditions` is the one reader of the four rows, in this order: `ready`, a READY line in
+the stored card that is not the sentinel; `tree`, the card's tree cell equal to the commit's
+toplevel; `route`, one `- unit:` line or more under the stored card's `## route`, its command
+`bash <checker> --card --append --session <sid> < <body>` with the body's shape what
+`bash <checker> --brief-skeleton` prints, or `/session-kickoff` where `ready` is unmet too; and
+`item`, an instance key on the card file's `item —` line. A row is `met`, `unmet` or `unjudged`, and
+`renderCardPreconditions` prints the `unmet` ones alone, with no heading where there is none. A row
+is `unjudged` where its read fails or where no arm would refuse for it: the `item` row with no card
+file, no `## pointers`, another owner, no routed build, a skipped or malformed line, or `actions.free`
+reading `recorded-anything`. The check itself reads the `ready` and `tree` rows alone, so an admitted
+commit pays no read it did not pay before; the route and the item are read once the commit is
+already refused, and a list that throws adds the one line `Card preconditions not listed: <message>`
+under a refusal that stands. The list does not check that a route's unit is buildable, which is the
+third check's question at write time, or that a listed command succeeds.
+
 **The grammar.** The command's string-blanked view must hold the argv token `git`, then any number of
 dash-prefixed tokens — `-C`, `-c`, `--git-dir`, `--work-tree`, `--namespace`, `--exec-path` and
 `--config-env` each take the one value token after them unless written `--x=v`, and a quoted value
@@ -963,6 +988,14 @@ The refusal, from scratch-guard; rule 9 prints the same two lines with
 BLOCKED by scratch-guard: actions.free (item-reads-only) refuses this Bash read — the card of tFix reads item — none.
 Run the act inside the item that owns it, or file it as an intake.
 ```
+
+scratch-guard's refusal of a `commit` ends with the list of the second check, after those two lines
+and the `NOTE —` line where there is one (`KICK-aKeptRoute-2`): the heading
+`Card preconditions this commit does not meet, each with the command that meets it:` and one line
+per unmet row of `readCardPreconditions`, the `item` row among them with
+`bash <checker> --card --boundary --build <build> --session <sid>`. The refusal of a write, a push or
+a read carries no list, rule 9 prints none for a spawn, and `checkFreeAction`'s own two lines are
+unchanged.
 
 No card file, or one with no `## pointers`, adds no check and prints nothing. A card that carries
 pointers and does not arm, owned by another session or routing no build, admits with one line:

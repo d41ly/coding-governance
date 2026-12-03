@@ -97,7 +97,7 @@ measure_forks() { # trace file -> FC_COUNT, FC_ROOTPID and FC_SITES (`<count> <f
 run_traced() { # dir · command -> the trace file's path in FC_TRACE; the command's own output is dropped
   FC_TRACE="$1/.fork-trace"
   ( cd "$1" && env SHELLOPTS=xtrace BASH_XTRACEFD="$FC_FD" PS4="$FC_PS4" ROOT="$FC_ROOT_DIR" SCRATCH="$1" \
-      bash -c "$2" >/dev/null 2>&1 87>"$FC_TRACE" )
+      bash -c "$2" >"$1/.traced.out" 2>&1 87>"$FC_TRACE" )
   return 0
 }
 
@@ -371,6 +371,12 @@ check_budgets() { # scratch root · [only id] -> one verdict line per entrypoint
     run_traced "$dir" "$cmd"
     if ! measure_forks "$FC_TRACE"; then
       echo "skipped — $id · the traced command wrote no trace line, so it never ran under the counter"
+      skip=$((skip + 1)); continue
+    fi
+    # A traced suite the owner's opt-in block skipped forked nothing, and a count of nothing grades
+    # no ceiling: under an agent the row is skipped, never read as a saving (KICK-aKeptRoute-1 red fix).
+    if [[ $(<"$dir/.traced.out") == *"owner opt-in absent"* ]]; then
+      echo "skipped — $id · the owner's opt-in block skipped the traced command, so no count was taken"
       skip=$((skip + 1)); continue
     fi
     margin=$(( FC_COUNT * 5 / 100 )); [ "$margin" -ge 3 ] || margin=3

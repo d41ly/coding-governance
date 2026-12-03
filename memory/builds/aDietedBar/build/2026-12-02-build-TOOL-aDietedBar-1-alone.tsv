@@ -1,0 +1,51 @@
+# **Serves:** research TOOL-aDietedBar-1
+# **Caused-by:** TOOL-aDietedBar-3
+# Each leg red in run 20261202T105051Z-330, re-run alone and serially at d10208f4a while another session's bar held the node. Rows by the -alone.py beside this file.
+# leg	status	exit	alone_s	ceiling_s	bar_s
+tier2-review self-test	fail	1	16.5	1800	28
+line-length gate selftest	fail	1	21.6	930	34
+record-kinds	fail	1	20.2	122	34
+codebase-map adopter e2e	fail	1	22.9	540	38
+measure-legs selftest	fail	1	49.6	500	68
+review-join self-test	fail	1	30.0	300	69
+check-arms selftest	fail	1	22.5	300	74
+run-gates adopter e2e	fail	1	366.6	460	81
+loop splice check	fail	1	39.9	300	81
+branch-guard self-test	fail	1	43.0	300	102
+dead-path carriers self-test	fail	1	51.9	2070	114
+loop transition record	timeout	124	120.0	120	120
+process-monitor census selftest	fail	1	75.6	180	122
+verdict-epoch self-test	fail	1	53.9	1130	146
+template size gate selftest	fail	1	75.5	710	152
+tags bundle selftest	fail	1	86.2	300	153
+loop termination	fail	1	74.2	300	180
+pre-push run-log line	fail	1	87.6	600	184
+loop placement fixtures	timeout	124	200.0	200	200
+instruction units selftest	fail	1	96.6	300	203
+leak shapes (every leftover ends within its bound)	ok	0	238.7	600	230
+run-gates gov canary	fail	1	236.4	300	300
+roles adopter self-test	timeout	124	300.0	300	300
+playbook render selftest	timeout	124	300.1	300	300
+loop budget fixtures	timeout	124	300.0	300	300
+loop breakpoint fixtures	timeout	124	300.0	300	300
+loop position fixtures	timeout	124	300.1	300	300
+loop adapt fixtures	ok	0	182.4	300	300
+backlog migration selftest	timeout	124	300.0	300	300
+loop probe fixtures	fail	1	140.1	300	300
+loop composition fixtures	ok	0	199.8	300	300
+recall floor arms	fail	1	251.3	300	300
+loop guard fixtures	fail	1	160.6	300	300
+loop claim fixtures	timeout	124	300.0	300	300
+tags positional selftest	ok	0	167.2	300	300
+loop scenario fixtures	ok	0	204.5	300	301
+loop item kind	fail	1	187.4	300	301
+run-gates run-log line	fail	1	176.1	1200	324
+spec-tokens self-test	timeout	124	330.0	330	331
+build-index selftest	timeout	124	350.0	350	350
+python resolver (behaviour + inline parity + idiom ban)	fail	1	244.5	350	350
+branch-reconcile selftest	fail	1	173.9	600	477
+scratch-guard self-test	fail	1	377.0	490	491
+unattended-build self-test	fail	1	200.1	700	517
+push-main self-test	timeout	124	580.0	580	580
+row-keyed merge driver replay	fail	1	293.1	2750	656
+runlog selftest	fail	1	292.7	720	721

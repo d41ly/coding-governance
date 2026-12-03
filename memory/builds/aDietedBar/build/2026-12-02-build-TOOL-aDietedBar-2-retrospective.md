@@ -3,6 +3,7 @@
 **Serves:** research TOOL-aDietedBar-2
 **Made-by:** owner
 **Caused-by:** TOOL-aDietedBar-4
+**Answers:** memory/builds/aDietedBar/prompts/2026-12-02-prompt-TOOL-aDietedBar-2-2-researcher.md task-sha=81897ef978b7
 
 Returned by the `gov-researcher` spawned from
 `memory/builds/aDietedBar/prompts/2026-12-02-prompt-TOOL-aDietedBar-2-2-researcher.md`, read-only, on

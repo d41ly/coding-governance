@@ -1,3 +1,4 @@
 # ledger · stage-commit-sites · key site path,class · direction shrink-only · drain hunk
 skills/session-kickoff/card-compaction.fixture.sh	unchecked-stage	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 tools/unattended/pass-tree.sh	unchecked-stage	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
+skills/session-kickoff/card-store.fixture.sh	unchecked-stage	2	c73e34154186571ed3862a7bf3821f08c944ea2f	widened:2026-12-02-build-KICK-aKeptRoute-3-widen-5

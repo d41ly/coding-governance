@@ -1,15 +1,19 @@
 # TOOL-aHoistedArms-4 — the closing review's four minors: two refusal arms, the last parity row, the matrix floors, one padding
 
-**Status:** SPECCED · rev-2 · 2026-12-02 · node a · Tier-1 · base 76d287f9e · streams tooling · order 3
+**Status:** SPECCED · rev-3 · 2026-12-02 · node a · Tier-1 · base d6688718a · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-02-build-TOOL-aHoistedArms-4-override-2.md](../build/2026-12-02-build-TOOL-aHoistedArms-4-override-2.md) | override | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-4-1-spec-writer.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-4-1-spec-writer.md) | journal | — |
 | [2026-11-17-prompt-TOOL-aHoistedArms-4-review-brief.md](../prompts/2026-11-17-prompt-TOOL-aHoistedArms-4-review-brief.md) | research | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-4-1-prompt-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-4-1-prompt-writer.md) | log | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-4-3-spec-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-4-3-spec-writer.md) | log | — |
+| [2026-12-02-prompt-TOOL-aHoistedArms-4-4-prompt-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-4-4-prompt-writer.md) | log | — |
+| [2026-12-02-prompt-TOOL-aHoistedArms-4-5-spec-writer.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-4-5-spec-writer.md) | log | — |
+| [2026-12-02-prompt-TOOL-aHoistedArms-4-revision-2.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-4-revision-2.md) | research | — |
 | [2026-12-02-prompt-TOOL-aHoistedArms-4-revision.md](../prompts/2026-12-02-prompt-TOOL-aHoistedArms-4-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -38,7 +42,7 @@ the driver suite's floors, and the `rescope)` row gets its padding back.
 - **S4** (M2) — The same suite gains one arm that seeds a copy whose last `PARITY_ROWS` line is the
   `--overlaps` row ending in `"`, and asserts exit 0. Observed by AC3.
 - **S5** (M1, M2) — The suite's `FLOOR_ASSERTIONS` rises by 5 over the pin the build finds, 22 -> 27
-  at `b87a784d3`, and the
+  at `d6688718a`, and the
   `unattended driver-populations selftest` row of `tools/run-gates/selftest-budgets.txt` counts
   thirteen checker runs on its ESTIMATE basis, its budget figure unchanged at 60. Observed by AC5
   and AC6.
@@ -60,7 +64,7 @@ the driver suite's floors, and the `rescope)` row gets its padding back.
   frozen. This spec's AC1 and AC2 are where the two added edits are observed.
 - Re-declaring `FLOOR_ASSERTIONS`, or any shard floor but `FLOOR_SHARD_2`, from a measured count.
   F1's answer names `FLOOR_SHARD_2` alone.
-- The `ARMS_FLOORS` pair `tools/unattended/check-driver-populations.sh:3:3` in `.memory-tree.conf`.
+- The `ARMS_FLOORS` pair `tools/unattended/check-driver-populations.sh@803e3ab3:3:3` in `.memory-tree.conf`.
   It counts the checker's three `status=1` misses, and S3 adds no fail branch and no refusal site.
 - TOOL-aTrimmedWait-15, -16 and -17.
 - No kit version bump by hand. The lander's mint moves the kit version.
@@ -69,12 +73,14 @@ the driver suite's floors, and the `rescope)` row gets its padding back.
 
 ### What the code does today
 
-Read at `76d287f9e`: the checker's blob `803e3ab3`, its suite's `6ef3cc94`, the driver suite's
-`73f5ec3f`, the driver's `bd50734b` and the budget file's `fa1a3fa3`.
+Read at `d6688718a`: the checker's blob `803e3ab3`, its suite's `6ef3cc94`, the driver suite's
+`38d29292`, the driver's `b6431ebf` and the budget file's `766a0ab9`. History: rev-1 read these at
+`76d287f9e` and rev-2 its floors at `b87a784d3`. The checker's and its suite's blobs have not moved
+since `76d287f9e`.
 
 - The verb-line refusal is `tools/unattended/check-driver-populations.sh@803e3ab3:51`. It exits 2
   when either verb line is missing or wordless. The verb lines are
-  `tools/unattended/unattended.sh@bd50734b:117` and `:120`.
+  `tools/unattended/unattended.sh@b6431ebf:146` and `:149`.
 - The parity awk is `tools/unattended/check-driver-populations.sh@803e3ab3:55`. Its second rule
   (`:57`) prints the closing line with the `"` kept, then exits with `c = 1`. Its `END` exits 4 when
   no closing line was seen, and the `*)` branch at `:62` turns that into the refusal. The member
@@ -82,56 +88,51 @@ Read at `76d287f9e`: the checker's blob `803e3ab3`, its suite's `6ef3cc94`, the 
 - The suite's `check_refusal` is `tools/unattended/check-driver-populations.test.sh@6ef3cc94:61`,
   with five calls at `:67` to `:76`, two assertions each. `FLOOR_ASSERTIONS=22` is `:80`, and it
   excludes AC6's two SKIP-able assertions.
-- `PARITY_ROWS` opens at `tools/unattended/unattended.test.sh@73f5ec3f:2433`. The `--overlaps` row
-  is `:2470`, and the closing row, `a malformed SPEC_FOLD_CUTOFF, rc 2 | ... | --status tRun"`, is
-  `:2474`.
-- The matrix loop is `tools/unattended/unattended.test.sh@73f5ec3f:4589`, the exit-status loop
-  `:4671`, the exemption-member loop `:4683`, and S5's `hit` `:4690`. All four sit inside
-  `if in_shard 2; then` at `:3636`, which runs to `:5301`. `same`, `hit` and `miss` each add 1 to `n`
-  (`:278` to `:280`).
-- The `rescope)` row is `tools/unattended/unattended.test.sh@73f5ec3f:4572`, with five spaces after
+- `PARITY_ROWS` opens at `tools/unattended/unattended.test.sh@38d29292:2553`. The `--overlaps` row
+  is `:2592`, and the closing row, `a malformed SPEC_FOLD_CUTOFF, rc 2 | ... | --status tRun"`, is
+  `:2609`. S4's seed matches both rows as written.
+- The matrix loop is `tools/unattended/unattended.test.sh@38d29292:4770`, the exit-status loop
+  `:4861`, the exemption-member loop `:4873`, and S5's `hit` after `bcopen` `:4880`. All four sit
+  inside `if in_shard 2; then` at `:3793`, which runs to `:5500`. `same`, `hit` and `miss` each add 1
+  to `n` (`:348` to `:350`). The loops keep the shape the count below reads.
+- The `rescope)` row is `tools/unattended/unattended.test.sh@38d29292:4753`, with five spaces after
   the label.
-- The budget row is `tools/run-gates/selftest-budgets.txt@fa1a3fa3:137`. At `b87a784d3` it is
-  `@766a0ab9:184`, its text unchanged.
+- The budget row is `tools/run-gates/selftest-budgets.txt@766a0ab9:184`. Its basis still counts ten
+  checker runs.
 
-### The floors after the merge
+### The floors at `d6688718a`
 
-Re-read at `b87a784d3`, where the driver suite's blob is `169a3f47`, unchanged at `78d342245`. No
-floor figure in this spec is read before that merge.
-
-- `FLOOR_ASSERTIONS=4207` is `tools/unattended/unattended.test.sh@169a3f47:25901`, and
-  `FLOOR_SHARD_2=200` is `:26103`, each under the merge's LOWERED line. The shadowed
-  `FLOOR_ASSERTIONS=675` is `:25283`.
-- TOOL-aHoistedArms-5 builds first, and its S6 raises both again
-  (`2026-12-02-spec-TOOL-aHoistedArms-5`, rev-1). This unit's raise is a delta over the pin the build
-  finds, whatever that unit lands.
+- `FLOOR_ASSERTIONS=4358` is `tools/unattended/unattended.test.sh@38d29292:25945`, and
+  `FLOOR_SHARD_2=315` is `:26149`, each under TOOL-aHoistedArms-5's RAISED line. The shadowed
+  `FLOOR_ASSERTIONS=675` is `:25323`.
+- TOOL-aHoistedArms-5 landed first, and its S6 raised both by 151 and 115. History: the pins were
+  4207 and 200 at `b87a784d3`. This unit's raise is a delta over the pin the build finds.
 - The suite's usual per-shard headroom is the proportional discount its floor block declares, ~15 %
-  (`tools/unattended/unattended.test.sh@169a3f47:26005` to `:26006`), so a re-declared floor is
+  (`tools/unattended/unattended.test.sh@38d29292:26049` to `:26050`), so a re-declared floor is
   floor(0.85 x N). The same block's header says the next measured executed count of a shard
-  re-declares its floor at that headroom (`:26095` to `:26096`). F1's option (b), which the owner chose, named
+  re-declares its floor at that headroom (`:26140` to `:26141`). F1's option (b), which the owner chose, named
   15 %.
-- A region's executed count is the `n` its `PASS ($n assertions)` line prints (`:26282`).
-- The populations checker's suite blob is `6ef3cc94` at `b87a784d3`, so its
-  `FLOOR_ASSERTIONS=22` (`tools/unattended/check-driver-populations.test.sh@6ef3cc94:80`) stands after
-  the merge. TOOL-aHoistedArms-5 touches only the driver suite.
-- S6's sources at `169a3f47`: the matrix loop is `:4748`, the exit-status loop `:4830`, the
-  exemption-member loop `:4842` and S5's `hit` after `bcopen` `:4849`, all inside region two, `:3781`
-  to `:5460`. `same`, `hit` and `miss` each add 1 to `n` (`:348` to `:350`). The loops keep the shape
-  the count below reads.
+- A region's executed count is the `n` its `PASS ($n assertions)` line prints (`:26328`).
+- The populations checker's suite blob is `6ef3cc94` at `d6688718a`, so its
+  `FLOOR_ASSERTIONS=22` (`tools/unattended/check-driver-populations.test.sh@6ef3cc94:80`) stands.
+  TOOL-aHoistedArms-5 touched only the driver suite.
 
 ### Measured at writing
 
-On scratch copies of the checker and its three inputs at `76d287f9e`, node a, 2026-11-17:
+On scratch copies of the checker and its three inputs at `d6688718a`, node a, 2026-12-02, with
+S3's awk from "The change" where the table says so. History: rev-1 measured the same rows at
+`76d287f9e`, where the two counts were 7 and 34.
 
 | seed | checker | exit | line |
 |---|---|---|---|
 | `s/^VERBS_SLUG=/VERBS_SLUGX=/` on the driver | as tracked | 2 | the verb-line refusal |
-| the same | `:51`-`:52` cut | 0 | the clean line, `parity 7 verb(s) rowed` |
+| the same | `:51`-`:52` cut | 0 | the clean line, `parity 17 verb(s) rowed` |
 | `/^PARITY_ROWS="/q` on the suite | as tracked | 2 | the no-closing-line refusal |
 | the same | the `*)` line at `:62` cut | 2 | the matrix refusal, `no _rf_matrix=" line` |
 | S4's seed | as tracked | 1 | `the verb --overlaps has no row in PARITY_ROWS` |
-| S4's seed | with S3's awk | 0 | the clean line, `parity 34 verb(s) rowed` |
-| the tracked inputs | with S3's awk | 0 | the clean line |
+| S4's seed | with S3's awk | 0 | the clean line, `parity 49 verb(s) rowed` |
+| the tracked inputs | as tracked | 0 | the clean line, `parity 49 verb(s) rowed` |
+| the tracked inputs | with S3's awk | 0 | the clean line, `parity 49 verb(s) rowed` |
 | the first two seeds | with S3's awk | 2 | each one's refusal, unchanged |
 
 ### The change
@@ -166,7 +167,8 @@ On scratch copies of the checker and its three inputs at `76d287f9e`, node a, 20
   2.3 s reading of one run (`2026-11-17-build-TOOL-aHoistedArms-1-2-close-observations`, AC1) is
   under that, so the figure stays 60. The row keeps its ESTIMATE wording and its re-declare clause,
   and adds TOOL-aHoistedArms-4 beside TOOL-aHoistedArms-1.
-- **S6**, the count, DERIVED from the region's lines at `73f5ec3f` and re-read at `169a3f47`:
+- **S6**, the count, DERIVED from the region's lines, re-read at `38d29292` (history: first read at
+  `73f5ec3f`):
 
   | source | per form | forms | total |
   |---|---|---|---|
@@ -254,25 +256,26 @@ scratch dir `$K`, applies the named edit there, and runs `bash "$K/check-driver-
 - **AC1** — With `s/^VERBS_SLUG=/VERBS_SLUGX=/` applied to `$K/unattended.sh`, the checker exits 2
   printing `driver-populations: REFUSED — parity: no VERBS_SLUG= or VERBS_INLINE= line`.
   Red when: the refusal at `:51`-`:52` is cut from the copy's checker, which then exits 0 with
-  `parity 7 verb(s) rowed`.
-  figure: 7 is PINNED, measured at writing.
+  `parity 17 verb(s) rowed`.
+  figure: 17 is PINNED, measured at `d6688718a`.
 - **AC2** — With `/^PARITY_ROWS="/q` applied to the copy of the driver suite, the checker exits 2 printing
   `driver-populations: REFUSED — parity: the PARITY_ROWS block has no closing line`.
   Red when: the `*)` branch is cut from the copy's parity `case`, so the output names `_rf_matrix`
   instead.
 - **AC3** — With S4's two `sed` expressions applied to the copy of the driver suite, so that
   `overlaps | : | --overlaps"` is the block's last line, the checker exits 0 and prints
-  `driver-populations: parity 34 verb(s) rowed`.
+  `driver-populations: parity 49 verb(s) rowed`.
   Red when: the copy's checker lacks S3's `sub(/"$/, "", line)`, and it exits 1 naming `--overlaps`.
-  figure: 34 is PINNED, measured at writing.
+  figure: 49 is PINNED, measured at `d6688718a`.
 - **AC4** — `bash tools/unattended/check-driver-populations.sh` at the unit's commit exits 0 and its
-  last line opens `driver-populations: parity 34 verb(s) rowed`.
+  last line opens `driver-populations: parity 49 verb(s) rowed`.
   Red when: S3 breaks the read of the tracked block, so a row goes unfound or the awk exits 4.
+  figure: 49 is PINNED, measured at `d6688718a` on a scratch copy of the tracked inputs with S3's awk.
 - **AC5** — `grep -n '^FLOOR_ASSERTIONS=' tools/unattended/check-driver-populations.test.sh` prints
   `FLOOR_ASSERTIONS=27`, below a RAISED line naming TOOL-aHoistedArms-4. A GREEN run of the suite
   where AC6 skips prints `PASS (27 assertions)`.
   Red when: S1, S2 or S4 sits below the floor line or past an exit, so the count falls under 27.
-  figure: 27 is DERIVED, the pin found plus 2 x 2 + 1; the pin is 22 at `b87a784d3`
+  figure: 27 is DERIVED, the pin found plus 2 x 2 + 1; the pin is 22 at `d6688718a`
   (`tools/unattended/check-driver-populations.test.sh@6ef3cc94:80`), and a moved pin moves 27 with it.
 - **AC6** — `grep -c 'Thirteen checker runs' tools/run-gates/selftest-budgets.txt` prints 1, and that
   row's budget field is still `60`.
@@ -286,7 +289,7 @@ scratch dir `$K`, applies the named edit there, and runs `bash "$K/check-driver-
   Red when: `FLOOR_ASSERTIONS` is not the found pin plus 25, the RAISED line names another unit, or
   the re-declared figure is not floor(0.85 x N) for the N its line names.
   figure: 25 is DERIVED from the table in §4; `<P>` and `<Q>` are read off the file at the build's
-  base, 4207 and 200 at `b87a784d3` (§4) before TOOL-aHoistedArms-5 moves them; N is PINNED by AC8's
+  base, 4358 and 315 at `d6688718a` (§4); N is PINNED by AC8's
   first run, with its commit, node and date.
 - **AC8** — On the owner's typed opt-in to the slow suite, the driver suite's region two
   (`--shard 2/8`), on a frozen clone at the unit's commit, prints its PASS line, and its executed
@@ -299,7 +302,7 @@ scratch dir `$K`, applies the named edit there, and runs `bash "$K/check-driver-
   permission: the driver suite runs only from the main loop, on a frozen clone, and only after the
   owner types the opt-in. No pass runs it.
   cost: two shard runs. The shard's budget row allows 2357 s each (PINNED,
-  `tools/run-gates/selftest-budgets.txt@766a0ab9:156`, read at `b87a784d3`).
+  `tools/run-gates/selftest-budgets.txt@766a0ab9:156`, read at `d6688718a`).
   figure: 23 is DERIVED from §4's table. N is PINNED by this run.
 - **AC9** — `grep -c '^    rescope)      run --rescope ' tools/unattended/unattended.test.sh` prints 1.
   Red when: the row keeps five spaces after its label.
@@ -317,7 +320,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC8 · no new assertion; 
 The close runs the bar once, without the self-test suites, after this unit is terminal. This spec's
 author ran no gate but the spec-token checker's `--spec`, memory hygiene check 12 and the
 pinned-facts check over this file at rev-1, and the naming lexicon, check 12 and the spec-token
-checker at rev-2.
+checker at rev-2 and rev-3.
 
 ## 7. Open questions
 
@@ -349,6 +352,12 @@ No other fork is open.
   the pin the build finds and re-declares `FLOOR_SHARD_2` as floor(0.85 x N) from AC8's first run,
   on the owner's typed opt-in; every floor figure re-read at `b87a784d3`; the pre-merge region-two
   estimate dropped. The four minors' design is unchanged.
+- rev-3 · 2026-12-02 · header §2 §4 §5 §6 S5 S6 AC1 AC3 AC4 AC5 AC7 AC8 · from revision record
+  `2026-12-02-prompt-TOOL-aHoistedArms-4-revision-2`, after aHoistedArms landed at `d6688718a`:
+  every blob, line citation and floor re-read there, and the measured table re-run there on scratch
+  copies, so AC1's count is 17 and AC3's and AC4's 49 (PINNED at `d6688718a`), and the pins S6 adds
+  to are 4358 and 315. S4's seed text still matches the tree. Base moved to `d6688718a`. The design
+  and F1's resolution are unchanged.
 
 ## 9. Reuse audit
 
