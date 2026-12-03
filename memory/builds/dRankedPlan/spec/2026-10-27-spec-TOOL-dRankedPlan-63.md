@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-63 — a JavaScript binding runs to the end its expression reader finds, across lines
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 23 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 23 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -9,7 +9,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-10-27-build-TOOL-dRankedPlan-63-deviation-631.md](../build/2026-10-27-build-TOOL-dRankedPlan-63-deviation-631.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-27-review-TOOL-dRankedPlan-63-spec-audit.md](../reviews/2026-10-27-review-TOOL-dRankedPlan-63-spec-audit.md) | spec-audit | TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 |
 
 <!-- /gen:spec-records -->
@@ -63,10 +63,12 @@ typed-rule reuse half of the same item, is `TOOL-dRankedPlan-64`'s. This unit re
 
 ### Evidence
 
-- `read_ts_expr_end` is `tools/lexicon/lexicon.py:1587`. `parse_ts_source` calls it at :1824 for a
-  brace-less arrow body. TOOL-dTotalRecall-13 S1 moves "the TypeScript helpers" between
-  `scan_ts_tokens` (:950) and `parse_ts_defs` (:1693) verbatim into the canonical `extract_code`
-  block, and the loop kit carries a copy of that block.
+- `read_ts_expr_end` is `tools/lib/extract_code.py#read_ts_expr_end`, and
+  `tools/lib/extract_code.py#parse_ts_source` calls it for a
+  brace-less arrow body. TOOL-dTotalRecall-13 S1 moved into the canonical `extract_code` block "the
+  tokenizers `scan_shell_tokens` and `scan_ts_tokens` with every `check_ts_` and `read_ts_`
+  helper", their code unchanged,
+  and the loop kit carries a copy of that block.
 - A probe run 2026-10-27 at c22908a6 over `scan_ts_tokens('const s = path.join(\n  kit,
   "ratify.py");\nspawnSync(py, [s, slug]);\n')` returned 9 from `read_ts_expr_end(toks, 3)`, the `;`
   on line 2. The same form with no semicolons returned 9 too, the `spawnSync` word on line 3. Unit 60
@@ -150,16 +152,17 @@ none
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of units 53 to 62, finding 32 (HIGH,
   item H1, shared with finding 21), repairing `TOOL-dRankedPlan-60`.
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-68`, the hands-off edge to `TOOL-dRankedPlan-71`, the hands-off edge to `TOOL-dRankedPlan-77`, each the reciprocal of that promoted unit's own edge (spec audit of units 63 to 67, `reviews/2026-10-27-review-TOOL-dRankedPlan-63-spec-audit.md`); no other section moves.
+- rev-3 · 2026-12-03 · §4 · §10 · `read_ts_expr_end` and `parse_ts_source` are cited by symbol in `tools/lib/extract_code.py`, and TOOL-dTotalRecall-13 S1 is quoted in its own words, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, row 62.
 
 ## 10. Reuse audit
 
-The seam reused is `read_ts_expr_end` (`tools/lexicon/lexicon.py:1587`), the ASI-aware expression-end
+The seam reused is `read_ts_expr_end` (`tools/lib/extract_code.py#read_ts_expr_end`), the ASI-aware expression-end
 reader `parse_ts_source` already calls, reached through the loop kit's `extract_code.py` copy, and the
 seam extended is `TOOL-dRankedPlan-60` S1's collector. `python tools/codebase-map/reuse_lookup.py
 "find where a javascript expression ends across lines under automatic semicolon insertion"`, run
 2026-10-27, ranked name stems only (`check_line`, `render_line`, `parse_conf_line`), none of which
 reads JavaScript, so the map's probe missed the reader. The source read found it: finding 21 cites
-`lexicon.py:1587`, and the file holds `read_ts_expr_end` there at c22908a6. The recall query
+`lexicon.py:1587`, and the file held `read_ts_expr_end` there at c22908a6, before the move into the block. The recall query
 returned this audit's H1 item and `TOOL-dRankedPlan-60`, and they agree with the source read.
 
 Recall terms used: `python tools/memory-recall/query.py "where does a javascript binding end when its declaration spans lines" --terms "read_ts_expr_end ASI expression end declaration binding scan_ts_tokens strs argv array caller ratify"`

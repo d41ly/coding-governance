@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-52 — the spec audit of units 38 to 45: its 25 medium and low findings, closed in one batch
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [2026-10-27-build-TOOL-dRankedPlan-52-deviation-521.md](../build/2026-10-27-build-TOOL-dRankedPlan-52-deviation-521.md) | deviation | — |
 | [2026-10-27-build-TOOL-dRankedPlan-52-deviation-522.md](../build/2026-10-27-build-TOOL-dRankedPlan-52-deviation-522.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
 | [2026-10-27-review-TOOL-dRankedPlan-46-spec-audit.md](../reviews/2026-10-27-review-TOOL-dRankedPlan-46-spec-audit.md) | spec-audit | TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 |
 
@@ -104,8 +104,8 @@ items to carry into its own pass. This unit builds the rest and observes every i
   `env -u PYTHONPATH "$py" "$d/ratify.py" "$slug"`, and `caller-shell-exec-a`, `exec -a ratify "$py"
   "$d/ratify.py" "$slug"`, are each refused. Observed by AC8.
 - **S9** — Id 24, item M7. `TOOL-dRankedPlan-41` §4 Files touched under S2 and `TOOL-dRankedPlan-45` §4
-  Files touched under S10 name `tools/memory-tree/extract_code.py`, the kit copy TOOL-dTotalRecall-8
-  creates. Unit 41 S2's copy set is whatever `git grep -l "^# >>> extract_code" -- '*.py'` lists at the
+  Files touched under S10 name `tools/playbook/extract_code.py`, the kit copy TOOL-dTotalRecall-8
+  S2 created and the `extract_code` parity row holds; no memory-tree copy exists. Unit 41 S2's copy set is whatever `git grep -l "^# >>> extract_code" -- '*.py'` lists at the
   pass, not a typed list. Units 41 and 45 carry this into their passes. Observed by AC9.
 - **S10** — Id 25, item M8. `TOOL-dRankedPlan-44`, `TOOL-dRankedPlan-41` and `TOOL-dRankedPlan-5` each
   mint a function or a module copy whose symbols the map renders. Each names
@@ -165,9 +165,11 @@ items to carry into its own pass. This unit builds the rest and observes every i
   `sh_hygiene.py` imports no `extract_code` block, so moving the set into the block would leave the
   gate-lint list standing beside it, and `time` is `TOOL-dRankedPlan-40`'s prefix command. Unit 39
   carries this into its pass. Observed by AC21.
-- **S22** — Id 21, item L8. `TOOL-dRankedPlan-45` S21's containment test calls `_is_under(path, top)`
-  from the loop kit's `budget.py` (TOOL-dDeclaredLoop-100 S9), which passes both paths through
-  `realpath` and `normcase`, in place of its own realpath-only test. Observed by AC22.
+- **S22** — Id 21, item L8. `TOOL-dRankedPlan-45` S21's containment test passes both paths through
+  `os.path.realpath` and `os.path.normcase` itself, in place of its realpath-only comparison. As
+  built the loop kit holds no helper to call: TOOL-dDeclaredLoop-100 rev-2 took its S9 out of scope
+  and no `_is_under` exists under `tools/loop/`, the kit's one `normcase(realpath(…))` standing
+  inline in `tools/loop/loop_witness.py`. Observed by AC22.
 - **S23** — Id 23, item L9. The docstring of `scan_shell_tokens` in the canonical block respells its
   kind sentence: `word` or `op` by default, and in separators mode also `piece` (S7), `heredoc` and
   `heredoc-expanded` (S13) and `herestring` (S14), beside the separator ops `TOOL-dRankedPlan-41` S1
@@ -232,8 +234,8 @@ items to carry into its own pass. This unit builds the rest and observes every i
   `tools/memory-tree/.memory-tree.conf.example:20` holds the `FAMILIES` line and `_id_alternation` is
   defined at `tools/memory-tree/tree_lib.py:416`; `tools/runlog/extract.py:89` holds `WRAPPERS`;
   `tools/gate-lint/sh_hygiene.py:735` pops a reserved-word tuple.
-- L8: TOOL-dDeclaredLoop-100 S9 defines `_is_under` in `tools/loop/budget.py` with `normcase` and
-  `realpath`.
+- L8: TOOL-dDeclaredLoop-100's table of items left out of scope holds its S9, "no scratch-root
+  check exists to define containment for", so `tools/loop/budget.py` defines no `_is_under`.
 
 ### Token kinds in separators mode, after this unit
 
@@ -265,7 +267,7 @@ hands-off edges, so each lands in its own unit's pass and is observed here.
 - `tools/loop/ratify.py`: S1, S2, S7, S8, S13, S14, S22, S25
 - `tools/lib/extract_code.py`: S7, S13, S14, S23
 - `tools/lexicon/extract_code.py`, `tools/codebase-map/extract_code.py`,
-  `tools/memory-tree/extract_code.py`, `tools/loop/extract_code.py`: the re-synced copies
+  `tools/playbook/extract_code.py`, `tools/loop/extract_code.py`: the re-synced copies
 
 ### Alternatives rejected
 
@@ -312,8 +314,8 @@ hands-off edges, so each lands in its own unit's pass and is observed here.
 - **AC8** — When the plants `caller-shell-env-u` and `caller-shell-exec-a` run, each check exits 1.
   Red when: an option's argument is read as the command word.
 - **AC9** — When `git grep -l "^# >>> extract_code" -- '*.py'` runs at this unit's tip, it lists the
-  memory-tree kit's `extract_code.py`, whose block `cmp` finds equal to the canonical block.
-  Red when: the memory-tree copy is left stale.
+  playbook kit's `extract_code.py`, whose block `cmp` finds equal to the canonical block.
+  Red when: the playbook copy is left stale.
 - **AC10** — When `grep -n '^| 12 |' memory/builds/dRankedPlan/README.md` runs at this unit's tip, the
   row ends `| no |`, and the Files touched of units 5, 41 and 44 each name `symbols.json`.
   Red when: two units that write the symbol render are rendered parallel.
@@ -348,7 +350,7 @@ hands-off edges, so each lands in its own unit's pass and is observed here.
 - **AC21** — When `grep -c "sh_hygiene.py:735"` runs over unit 39's spec, it prints at least 1.
   Red when: the reuse audit still misses the sibling reserved-word list.
 - **AC22** — When `python ratify.py --fixture --seed <dir> --build tFix` runs on Windows with `<dir>`
-  under the temp directory spelled in another case, it exits 0, and `grep -c "_is_under"` over the loop
+  under the temp directory spelled in another case, it exits 0, and `grep -c "normcase"` over the loop
   kit's `ratify.py` prints at least 1.
   Red when: a case-only spelling difference refuses the seed.
 - **AC23** — When `grep -c "heredoc-expanded"` runs over the canonical block's `extract_code.py` in the
@@ -360,7 +362,7 @@ hands-off edges, so each lands in its own unit's pass and is observed here.
 
 ## 7. Gates
 
-`lexicon selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `build-index selftest` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`lexicon selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `build-index selftest` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `playbook render selftest` · `drift-audit selftest`
 
 `loop selftest` is owed once dDeclaredLoop's loop legs are in the manifest, and this unit's pass names it
 on the line above then, by S3's rule.
@@ -378,12 +380,13 @@ none
   under BUILD-METHOD M4.
 - rev-2 · 2026-10-27 · §3 · gains the consumes-from edge to `TOOL-dRankedPlan-58`, the hands-off edge to `TOOL-dRankedPlan-53`, the hands-off edge to `TOOL-dRankedPlan-54`, the hands-off edge to `TOOL-dRankedPlan-56`, the hands-off edge to `TOOL-dRankedPlan-57`, the hands-off edge to `TOOL-dRankedPlan-61`, the hands-off edge to `TOOL-dRankedPlan-62`, each the reciprocal of that promoted unit's own edge (spec audit of units 46 to 52, `reviews/2026-10-27-review-TOOL-dRankedPlan-46-spec-audit.md`); no other section moves.
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-67`, each the reciprocal of that promoted unit's own edge (spec audit of units 53 to 62, `reviews/2026-10-27-review-TOOL-dRankedPlan-53-spec-audit.md`); no other section moves.
+- rev-4 · 2026-12-03 · S9 · S22 · §4 · AC9 · AC22 · §7 · §10 · S22 has unit 45 S21's test apply `realpath` and `normcase` itself, no `_is_under` existing in the loop kit since TOOL-dDeclaredLoop-100 dropped its S9, and AC22 greps `normcase`; S9, AC9 and Files touched name the landed copy `tools/playbook/extract_code.py`, no memory-tree copy existing; two guarded legs that `tools/lexicon/extract_code.py` trips join the leg line, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 60, 61.
 
 ## 10. Reuse audit
 
 Each item extends the seam its finding names rather than minting one. S7, S13, S14 and S23 extend
 `TOOL-dRankedPlan-41`'s separators mode of `scan_shell_tokens`. S8 extends `TOOL-dRankedPlan-40`'s skip,
-S13 and S14 `TOOL-dRankedPlan-47`'s Python arm, and S22 reuses TOOL-dDeclaredLoop-100's `_is_under`.
+S13 and S14 `TOOL-dRankedPlan-47`'s Python arm, and S22 widens unit 45 S21's own test, the loop kit holding no containment helper to reuse.
 `python tools/codebase-map/reuse_lookup.py "find which command a shell heredoc or wrapper function runs
 and read its script argument"` ranked name stems only (`read`, `run`, `run_git`), so no seam fits beyond
 the readers these units already build. The recall query returned units 38, 40 and 41 and this audit's

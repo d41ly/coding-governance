@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-26 — the `step —` announcement before each act while attended, and once when attendance begins, rendered from `next` and the item's declaration
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 59 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 59 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0304@498bf1e8 whole
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-48 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-59 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-28-build-TOOL-dWellOiledMachine-26-deviation-261.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-26-deviation-261.md) | deviation | — |
 | [2026-10-29-build-TOOL-dWellOiledMachine-26-deviation-262.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-26-deviation-262.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
@@ -18,6 +18,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer.md) | journal | — |
+| [2026-12-03-prompt-TOOL-dWellOiledMachine-26-2-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-26-2-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dWellOiledMachine-26-3-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-26-3-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -47,8 +50,12 @@ value announces, and arms KICK-dKeptSession-17's `announce` member, a stand-in u
   declared `step` tag (TOOL-dDeclaredLoop-12 S1); `role` the slot of an actor `role:<slot>`, else the
   actor as declared (TOOL-dDeclaredLoop-9 S1); `why` the engine's `reason` (TOOL-dDeclaredLoop-7, its
   data model); `set` the item's `allowance` as `resolve_item_declaration` resolves it
-  (TOOL-dDeclaredLoop-9 S2), a role item's being its role's `writes`, read through the loop-kit verb §8
-  F4 asks, `loop_lib.py declaration --item <tag> --json`. The definition is read from the governing doc's fence and filled, its list marker cut,
+  (TOOL-dDeclaredLoop-9 S2), a role item's being its role's `writes`, read through the landed loop-kit
+  verb §8 F4 names, `python <loop kit>/loop_lib.py declaration --item <tag> --json --root <repo>`
+  (`tools/loop/loop_lib.py#run_declaration_command`): one line of sorted JSON, `derive_composed_declaration`'s
+  object for the composed row, its `allowance` the field read; its exit 1 (an item no composed row
+  declares, a root in no work tree, a definition that does not hold) and its exit 2 (usage) each refuse
+  the line. The definition is read from the governing doc's fence and filled, its list marker cut,
   through the roles-kit verb §8 F5 asks, `handoff.py shape-line`, as `extract_microformat_shapes`
   (`tools/roles/roles_lib.py:252`) and `render_shape_line` (`tools/roles/handoff.py:708`) fill a shape
   today, so a value holding ` · ` cannot add a field and a doc with no `step` shape refuses, exit 2,
@@ -63,12 +70,15 @@ value announces, and arms KICK-dKeptSession-17's `announce` member, a stand-in u
   the terminal line `next.py --tail <slug>` prints (TOOL-dWellOiledMachine-2 S2) and nothing of its
   own. Exit 0, or 2 on a refusal. Observed by AC1, AC5.
 - **S4** — Before each act while attended. The supervisor (TOOL-dWellOiledMachine-6 S1), on every `act`
-  answer and before it launches the act or runs the command item, reads `attendance` as
-  `derive_breakpoints` reads it (KICK-dKeptSession-17 S4), the owner's attend override included, and
-  the value's `adds` (its S2). Both come from the `attendance — <value> · adds <members>` line (its S6)
-  of `python <loop kit>/breakpoints.py list --build <slug>` (TOOL-dDeclaredLoop-19, its `:150`), run as
-  a bounded subprocess found through the inline `resolve_kit_dir` block. A refused list prints its
-  refusal and announces nothing, and the act still launches. When the value's `adds` holds `announce`,
+  answer and before it launches the act or runs the command item, reads the `attendance` value and
+  its `adds` (KICK-dKeptSession-17 S2) from the `breakpoints: attendance · <value> · adds <members>[ ·
+  <member>: stand-in <owner>]…` line (its S6; `tools/loop/breakpoints.py`, `SAY`) of `python <loop
+  kit>/breakpoints.py list --build <slug>` (TOOL-dDeclaredLoop-19), run as a bounded subprocess found
+  through the inline `resolve_kit_dir` block. `list` prints that line only under a value whose `adds`
+  is non-empty, so an absent line reads as `unattended`. The value `list` prints is the policy read
+  `tools/loop/breakpoints.py#read_policy_values`, which knows no owner override at HEAD; where the
+  override enters is §8 F6. A refused list prints its refusal and announces nothing, and the act still
+  launches. When the value's `adds` holds `announce`,
   it calls
   `write_step_announce(slug, line, value)`, which appends `<utc> <line> · attendance <value>` to
   `<git-common-dir>/gov/announce/<slug>.log` and prints the line, and only then launches. Under a value
@@ -102,7 +112,7 @@ value announces, and arms KICK-dKeptSession-17's `announce` member, a stand-in u
 - **consumes-from** `TOOL-dWellOiledMachine-2` — `next —`, the answer the `step —` line is rendered from, and `next.py --tail`, which S3 prints for any other answer
 - **consumes-from** `TOOL-dWellOiledMachine-6` — `supervise.py`, whose launch S4 precedes with the announcement and whose beat S5 reads attendance at
 - **hands-off** `TOOL-dWellOiledMachine-25` — `step —`, the announce log the owner's session shows as the supervisor's client
-- **consumes-from** external — TOOL-dDeclaredLoop-7's `position.py <slug> --json`, -9's actor grammar and the resolved declaration (a verb asked in §8 F4), -12's item `step`, -19's `breakpoints.py list`, and KICK-dKeptSession-17's `attendance —` line and `ATTENDANCE_INTERACTIONS`, each specced and unbuilt at base `0689e7fa`; a roles-kit shape-fill verb, asked in §8 F5
+- **consumes-from** external — TOOL-dDeclaredLoop-7's `position.py <slug> --json`, -9's actor grammar and the resolved declaration (the `loop_lib.py declaration` verb §8 F4 names, landed with TOOL-dBoundRoles-3), -12's item `step`, -19's `breakpoints.py list`, and KICK-dKeptSession-17's `breakpoints: attendance ·` line and `ATTENDANCE_INTERACTIONS`, each specced and unbuilt at base `0689e7fa`; a roles-kit shape-fill verb, asked in §8 F5
 
 ## 4. Design
 
@@ -205,7 +215,7 @@ charter's fence, a planted `attendance` value and the supervisor's launch stubbe
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `micro-format definitions` · `playbook render wiring` · `policy fixtures`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `micro-format definitions` · `playbook render wiring` · `playbook render selftest` · `policy fixtures`
 
 New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `--fixture`, staged against a supervisor whose announcement call is moved after the launch and a beginning check that ignores the log · none
 
@@ -235,9 +245,12 @@ New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `-
   field. Recommendation: (a), the read-verb form dl7's `position.py --json` and dl19's `breakpoints.py
   list` already take. RESOLVED (owner, 2026-10-29): (a) the loop-kit read verb, asked. It is the verb
   TOOL-dBoundRoles-3 §8 F5 already asks, `loop_lib.py declaration --item <tag> --json`, printing
-  `resolve_item_declaration`'s answer for one item and refusing an undeclared tag: one ask, filed once
-  in the owning build's `BACKLOG.md` by the build run, serves both, and this build files no second row
-  for it. widens: none · relaxes: none
+  `resolve_item_declaration`'s answer for one item and refusing an undeclared tag. As built
+  (2026-12-03): the verb landed with TOOL-dBoundRoles-3 as `tools/loop/loop_lib.py#run_declaration_command`,
+  `declaration --item <item tag> --json [--root <dir>]`, printing `derive_composed_declaration`'s object
+  (the resolved `inputs`, `allowance`, `returns` and `source` beside `tag`, `actor`, `step`, `outcomes`
+  and `witness`); it exits 1 on an undeclared tag, not 2 as option (a) put it, and 2 on usage. No ask is
+  filed: S2 calls the landed verb. widens: none · relaxes: none
 - **F5 — How does `step.py` fill the fence's `step` shape?** `extract_microformat_shapes` and
   `render_shape_line` are roles-kit functions, and no `handoff.py` verb prints a filled shape line: its
   verbs are `render`, `harness-args`, `stage-efforts`, `check`, `roster` and `agents`
@@ -250,12 +263,25 @@ New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `-
   "a `handoff.py` verb that fills one fence shape by name from given fields". RESOLVED (owner,
   2026-10-29): (a) the `handoff.py shape-line` verb, asked of dBoundRoles; the build run files it in
   the owning build's `BACKLOG.md`. widens: none · relaxes: none
+- **F6 — Where does the owner's attend override enter the value S4 reads?** As built, `breakpoints.py
+  list` prints the value of `tools/loop/breakpoints.py#read_policy_values`, a policy read with no
+  override, and the rev-3 text read "the owner's attend override included" from that line.
+  TOOL-dWellOiledMachine-3 S8 writes the override and answers it through `python <runtime
+  kit>/lifecycle.py attendance --build <slug>`, re-pointing the breakpoint list's `attendance` read to
+  that verb. Options: (a) one read, the list line, the override entering it when unit 3's re-point
+  lands, so this unit reads no override itself; (b) the value from unit 3's `lifecycle.py attendance`
+  verb and its `adds` from the loop definition's `[[attendance]]` rows, read through `loop_lib.py
+  --check`'s `loop: attendance <value> · adds <members|none>` lines. (b) reads a check's output as an
+  interface, the form F4 rejected, and adds a second attendance reader beside §10's "no attendance
+  reader is written". Recommendation: (a), the re-point being unit 3's to state against the landed
+  `read_policy_values`. OPEN, for the owner.
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft.
 - rev-2 · 2026-10-28 · S2, S3, S4, §3 Edges, §6's fixture, §8 (F4 and F5 added) and §10 moved: the loop kit's `derive_position`, `resolve_item_declaration` and `read_attendance` and the roles kit's `extract_microformat_shapes` and `render_shape_line` are no longer called in process. `position.py --json` and `breakpoints.py list --build` run as subprocesses, and the declaration and shape-fill verbs are asked (TOOL-dGroundRules-1 §4; PLAY-dOrderedCharter-7 :202-205). Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 62.
 - rev-3 · 2026-10-29 · §8 F4 and F5 RESOLVED (owner) to (a) each, as each recommends; F4's ask is TOOL-dBoundRoles-3 §8 F5's own verb, filed once. S2 moved: it names both asked verbs. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
+- rev-4 · 2026-12-03 · S2, S4, §3 Edges, §7, §8 F4, F6, §10 · S2 calls the landed `loop_lib.py declaration` verb, its object and exits 1 and 2 stated, and F4 records it landed with no ask filed; S4 parses the `breakpoints: attendance ·` line, an absent line read as `unattended`, and F6 opens where the owner's override enters; §7 gains `playbook render selftest`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 32, 33.
 
 ## 10. Reuse audit
 
@@ -264,7 +290,7 @@ The seams extended are the charter's micro-format fence with its one extractor
 `render_shape_line` (`tools/roles/handoff.py:708`), which already fill a fence shape by name, reached
 through the verb §8 F5 asks for and never imported; dDeclaredLoop's `position.py --json` and
 `breakpoints.py list`, run as subprocesses; unit 2's `next.py --tail`; the supervisor's beat and launch
-(unit 6); and KICK-dKeptSession-17's `attendance —` line and interaction set, whose stand-in this unit
+(unit 6); and KICK-dKeptSession-17's `breakpoints: attendance ·` line and interaction set, whose stand-in this unit
 arms. No format string and no
 attendance reader is written. `python tools/codebase-map/reuse_lookup.py "render an announcement line
 before each act from the position answer"` ranked `before`, `render`, `check_line` and `render_line`

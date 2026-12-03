@@ -1,6 +1,6 @@
 # TOOL-dScopedBuild-43 — the round-1 audit of units 40 and 41, its 11 minors batched: 7 MEDIUM and 4 LOW findings, each its own scope item
 
-**Status:** DEFERRED · rev-1 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 20 · advances TOOL-dScopedBuild-16
+**Status:** DEFERRED · rev-2 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 20 · advances TOOL-dScopedBuild-16
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md) | journal | TOOL-dScopedBuild-1 TOOL-dScopedBuild-2 TOOL-dScopedBuild-3 TOOL-dScopedBuild-4 TOOL-dScopedBuild-5 TOOL-dScopedBuild-6 TOOL-dScopedBuild-7 TOOL-dScopedBuild-8 TOOL-dScopedBuild-9 TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-12 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 TOOL-dScopedBuild-25 TOOL-dScopedBuild-26 TOOL-dScopedBuild-27 TOOL-dScopedBuild-28 TOOL-dScopedBuild-29 TOOL-dScopedBuild-30 TOOL-dScopedBuild-31 TOOL-dScopedBuild-32 TOOL-dScopedBuild-33 TOOL-dScopedBuild-34 TOOL-dScopedBuild-35 TOOL-dScopedBuild-36 TOOL-dScopedBuild-37 TOOL-dScopedBuild-38 TOOL-dScopedBuild-39 TOOL-dScopedBuild-40 TOOL-dScopedBuild-41 TOOL-dScopedBuild-42 |
+| [2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md) | log | TOOL-dScopedBuild-1 TOOL-dScopedBuild-2 TOOL-dScopedBuild-3 TOOL-dScopedBuild-4 TOOL-dScopedBuild-5 TOOL-dScopedBuild-6 TOOL-dScopedBuild-7 TOOL-dScopedBuild-8 TOOL-dScopedBuild-9 TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-12 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 TOOL-dScopedBuild-25 TOOL-dScopedBuild-26 TOOL-dScopedBuild-27 TOOL-dScopedBuild-28 TOOL-dScopedBuild-29 TOOL-dScopedBuild-30 TOOL-dScopedBuild-31 TOOL-dScopedBuild-32 TOOL-dScopedBuild-33 TOOL-dScopedBuild-34 TOOL-dScopedBuild-35 TOOL-dScopedBuild-36 TOOL-dScopedBuild-37 TOOL-dScopedBuild-38 TOOL-dScopedBuild-39 TOOL-dScopedBuild-40 TOOL-dScopedBuild-41 TOOL-dScopedBuild-42 |
 | [2026-11-01-build-TOOL-dScopedBuild-43-deviation-431.md](../build/2026-11-01-build-TOOL-dScopedBuild-43-deviation-431.md) | deviation | — |
 | [2026-11-01-prompt-TOOL-dScopedBuild-42-promoted-fix-brief.md](../prompts/2026-11-01-prompt-TOOL-dScopedBuild-42-promoted-fix-brief.md) | research | TOOL-dScopedBuild-42 |
 
@@ -246,7 +246,7 @@ S1 to S3 and S8 are observed at the close; S4 to S7 correct text.
 
 ## 7. Gates
 
-`run-gates gov canary` · `unattended kit gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`run-gates gov canary` · `unattended kit gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
 
 New arm: tools/run-gates/run-gates.gov.test.sh · covers AC4 · `PM_SCRUB` held to the hook's `BAR_SCRUBBED_KNOBS`, staged by cutting `GATE_REGEN_CHECK` out of `PM_SCRUB` and by opening its line with `export ` · `FLOOR_ASSERTIONS` raised by the arm's assertion count
 
@@ -271,6 +271,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC5 · the parity arm's e
 
 - rev-1 · 2026-11-01 · initial draft, promoted from the round-1 spec audit of units 40 and 41, its 11
   minors: MEDIUM ids 1 3 7 8 10 11 15 and LOW ids 4 5 9 13.
+- rev-2 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, each tripped by a path Files touched names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dScopedBuild-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

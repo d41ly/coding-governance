@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-29 — the round-1 spec audit's 49 minors, batched: one stdout for the ledger, every reader of a moved fact, honest failure states, and the observations that read the wrong thing
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 19 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 19 · advances TOOL-dMindYourWords-18
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-29-deviation-291.md](../build/2026-10-29-build-TOOL-dMindYourWords-29-deviation-291.md) | deviation | — |
 | [2026-10-29-build-TOOL-dMindYourWords-29-deviation-292.md](../build/2026-10-29-build-TOOL-dMindYourWords-29-deviation-292.md) | deviation | — |
 | [2026-10-29-prompt-TOOL-dMindYourWords-22-promoted-fix-brief.md](../prompts/2026-10-29-prompt-TOOL-dMindYourWords-22-promoted-fix-brief.md) | research | TOOL-dMindYourWords-22 TOOL-dMindYourWords-24 TOOL-dMindYourWords-27 |
@@ -51,7 +51,7 @@ to S6, M8 (id 13) is S11, M9 (id 14) S12, M12 to M16 (ids 25, 26, 28, 29, 36) S1
   ways and each default for equality. Observed by AC3.
 - **S4** — id 5, item M4, landing on unit 1. With no ledger home and `read_legacy_pin` returning `None`,
   the pin reads an empty ledger: every debt key is an `undeclared site`, which is today's reading of an
-  absent scalar as 0 (`tools/lexicon/lexicon.py:3054-3057`), and one line names the state, `lexicon: no
+  absent scalar as 0 (`tools/lexicon/lexicon.py#measure_pass`), and one line names the state, `lexicon: no
   debt ledger and no legacy pin — every debt offender is undeclared` (§8 F1). Observed by AC4.
 - **S5** — id 6, item M5, landing on units 2, 3 and 10. The pin's falls these units produce live in the
   ledger home `.lexicon-debt.txt` (TOOL-dMindYourWords-27), never in `.lexicon.conf`, which they edit
@@ -70,7 +70,7 @@ to S6, M8 (id 13) is S11, M9 (id 14) S12, M12 to M16 (ids 25, 26, 28, 29, 36) S1
 - **S10** — id 33, item M7, landing on unit 17. The render `memory/guides/UNATTENDED-PROTOCOL.md` is
   regenerated from the template, never hand-edited, and stays within its cap of 66,860 bytes
   (`tools/template-size-limits.txt:146`), so S8's rewording adds no byte. Observed by AC10.
-- **S11** — id 13, item M8, landing on unit 1. `main`'s stdout reconfigure (`tools/lexicon/lexicon.py:4432`)
+- **S11** — id 13, item M8, landing on unit 1. `main`'s stdout reconfigure (`tools/lexicon/lexicon.py#main`)
   sets `newline="\n"` beside its encoding, so the ledger `--measure` prints is LF on every node.
   Observed by AC11.
 - **S12** — id 14, item M9, landing on unit 1. The policy-read paragraph of `tools/lexicon/README.md`
@@ -265,8 +265,8 @@ buys no concurrency against the roster and doubles the edges and the audit; the 
 ### Evidence
 
 - `--measure` today prints the scalar pins, the `PINS:` rows and `# NOTE:` lines to stdout
-  (`tools/lexicon/lexicon.py:3552-3574`), and `main` reconfigures stdout's encoding only (`:4432`).
-- An absent pin scalar reads as 0 (`tools/lexicon/lexicon.py:3054-3057`).
+  (`tools/lexicon/lexicon.py#run`), and `main` reconfigures stdout's encoding only (`tools/lexicon/lexicon.py#main`).
+- An absent pin scalar reads as 0 (`tools/lexicon/lexicon.py#measure_pass`).
 - The five `lexicon.*` catalogue rows, each `owner = "dMindYourWords"`, sit at
   `tools/policy/catalogue.toml:387-415`; `resolve_read` sends a file with problems to
   `read_last_valid_value` (`tools/policy/policy.py:742-748`).
@@ -514,7 +514,7 @@ once.
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `policy fixtures` · `policy check` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `straggler-guard arms` · `govkit acceptance matrix` · `govkit runbook parity` · `drift-audit selftest` · `drift-audit records` · `branch-guard self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `unattended protocol size` · `unattended skill wiring` · `recall floor` · `recall floor arms` · `memory hygiene` · `kit version markers`
+`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `policy fixtures` · `policy check` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `straggler-guard arms` · `govkit acceptance matrix` · `govkit runbook parity` · `drift-audit selftest` · `drift-audit records` · `branch-guard self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `unattended protocol size` · `unattended skill wiring` · `recall floor` · `recall floor arms` · `memory hygiene` · `kit version markers` · `playbook render selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC3 AC4 AC11 AC12 AC13 AC14 AC17 AC18 AC19 AC27 AC28 AC29 AC30 AC31 AC32 AC36 AC47 AC48 AC49 · one planted fixture per criterion, its failing case each item's change cut out in turn, AC1's a tally line printed to stdout · none
 New arm: tools/lexicon/selftest.py · covers AC24 · the moved `test_lexicon_signals` and `test_lexicon_marginal_rate`, their not-asked and shallow arms staged red against `tools/lexicon/lexicon_signals.py` · none
@@ -524,7 +524,7 @@ New arm: .githooks/pre-commit.test.sh · covers AC44 · `.lexicon.conf` staged w
 
 - **F1 — What does the pin read with no ledger home and no legacy seam (S4)?** Options: (a) an empty
   ledger, every debt key `undeclared site`; (b) unresolved, printed and never green. Both red on debt;
-  (a) keeps today's reading of an absent scalar as 0 (`tools/lexicon/lexicon.py:3054-3057`) and greens a
+  (a) keeps today's reading of an absent scalar as 0 (`tools/lexicon/lexicon.py#measure_pass`) and greens a
   debt-free tree, where (b) reds one. RESOLVED (agent, 2026-10-29, delegated): (a), rung 3, the
   behaviour the code already has. widens: none · relaxes: none
 - **F2 — What does the commit arm do past its budget (S26)?** Options: (a) complete and print the
@@ -545,6 +545,7 @@ New arm: .githooks/pre-commit.test.sh · covers AC44 · `.lexicon.conf` staged w
   declare toward this unit (TOOL-dMindYourWords-31, TOOL-dMindYourWords-36, TOOL-dMindYourWords-37); no scope, design or criterion moved.
 - rev-3 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 audit of units 30 to 37
   declare toward this unit (TOOL-dMindYourWords-42); no scope, design or criterion moved.
+- rev-4 · 2026-12-03 · §2, §4, §7, §8 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#measure_pass`, `#main`, `#run`); the §7 leg line gains `playbook render selftest`, whose guard §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

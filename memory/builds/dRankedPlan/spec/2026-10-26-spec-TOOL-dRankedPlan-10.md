@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-10 — `plan.exit` falls back to the owner gate while the intake is not installed for the harness
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0378@ed811c10 whole
 **Carries:** node:item.plan.exit
@@ -12,7 +12,7 @@
 | [2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-b.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-9 TOOL-dRankedPlan-15 |
 | [2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-27-build-TOOL-dRankedPlan-10-deviation-101.md](../build/2026-10-27-build-TOOL-dRankedPlan-10-deviation-101.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
 | [2026-11-05-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-6 TOOL-dRankedPlan-16 TOOL-dRankedPlan-33 |
@@ -43,9 +43,12 @@ the capability read it rests on, and the arming of `item.plan.exit`, whose witne
   absent row and a row with no `measured` each declare nothing, `why` naming which ("measured and
   never claimed", `memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-runtime.md:829`).
   Observed by AC1, AC4.
-- **S2** — The intake read: `check_intake_installed(kit_dir)` answers whether the composed item rows
-  `read_items` returns (TOOL-dDeclaredLoop-12 S1, composed by TOOL-dDeclaredLoop-24 S3) declare
-  `item.entry.intake`, dWellOiledMachine's hook item (PM-9). Observed by AC3.
+- **S2** — The intake read: `check_intake_installed(kit_dir)` answers whether the item rows declare
+  `item.entry.intake`, dWellOiledMachine's hook item (PM-9). As built
+  `tools/loop/loop_lib.py#read_items` returns gov's own `[[item]]` rows of the shipped definition,
+  uncomposed (TOOL-dDeclaredLoop-12 S1); the composed rows are
+  `tools/loop/loop_items.py#read_composed_items` (TOOL-dDeclaredLoop-24 S3). Which of the two this
+  read takes is §8 F7. Observed by AC3.
 - **S3** — The fallback, shared interface I8: `derive_plan_exit_ratification(repo, slug, harness)` in
   `tools/loop/ratify.py` calls TOOL-dRankedPlan-9's `read_plan_ratification(slug)` (I6) once. Under
   any value but `request` it returns that answer unchanged. Under `request`, when S2 answers no or
@@ -54,29 +57,45 @@ the capability read it rests on, and the arming of `item.plan.exit`, whose witne
   `unmet`. `python tools/loop/ratify.py <slug> --exit [--harness <name>]` prints one line, §4
   "### The answer"; a harness not passed is `unknown`, which no row names. Observed by AC1 to AC5.
 - **S4** — The gate, `check_plan_exit(repo, slug, harness)` in `tools/loop/ratify.py`: Plan's exit is
-  admitted when S3 answers `met`; when TOOL-dDeclaredLoop-19's plan gate is not held for the build,
-  which TOOL-dDeclaredLoop-53 S2 prints as `passed before placement`; or when a disposition record
-  (TOOL-dDeclaredLoop-16 S4) names `item.plan.exit` and that unit's `check_disposition_record` admits
-  it. Otherwise it is refused `plan.exit — held · owner gate · <witness>`. Under `fallback` no
+  admitted when S3 answers `met`; when the build's plan gate reads `passed before placement`
+  (TOOL-dDeclaredLoop-53 S2); or when a disposition record (TOOL-dDeclaredLoop-16 S4) names
+  `item.plan.exit` and `tools/loop/loop_lib.py#check_disposition_record`, called with the kit
+  directory and the record, admits it. That check answers True only for a word in the item's own
+  outcome set, and `item.plan.exit` declares `outcomes = ["recorded"]`, so `Disposition: recorded`
+  is the one admitted record; a `LoopError`, raised for any other word, is not admitted. Otherwise
+  it is refused `plan.exit — held · owner gate · <witness>`. Under `fallback` no
   ratification witness counts, so only the owner's disposition releases the gate. Observed by AC1, AC6.
 - **S5** — `item.plan.exit` armed, as TOOL-dDeclaredLoop-13 §4 "The stand-ins" says an owning build
   arms its item: `write_transition` (`tools/loop/loop_transition.py`, TOOL-dDeclaredLoop-3 S5) calls
   S4 for a move whose item is `item.plan.exit` and exits 1 on its refusal before anything is written;
   `ratification` and `harness` join `TRANSITION_FIELDS`, so the move's trailer and log record carry
   ` · ratification=<how> · harness=<name>` (§4 "### The record"); and the `[[stand-in]]` row
-  `item = "item.plan.exit"` is deleted from `tools/loop/loop.toml` in the same pass.
-  **Readers:** by name: READER NOT IN TREE — the loop kit is absent at base 0689e7fa; the row's
-  readers are TOOL-dDeclaredLoop-13's stand-in reader in its `loop_table.py` and TOOL-dDeclaredLoop-3's
-  writer, both specced and unbuilt · by value: `write_transition`, which appends `stand-in=dRankedPlan`
-  to a plan.exit move while the row stands, and the `move` verb of TOOL-dDeclaredLoop-13, which prints
-  `stand-in dRankedPlan` beside it; both stop printing it at this pass, the arming that row waits for.
+  `item = "item.plan.exit"` is deleted from `tools/loop/loop.toml` in the same pass. The pass
+  re-points the three needles that hold the row's value: the `move stand-in` case of
+  `tools/loop/loop_table.py`'s self-test, the `default trailer` case of
+  `tools/loop/loop_transition.py`'s self-test, and the example move line of `help/loop.md` that
+  ends `item.plan.exit · stand-in dRankedPlan · forward`.
+  **Readers:** by name: `read_stand_ins` in `tools/loop/loop_table.py`, read by
+  `check_transition_tables`, by the `move` verb and by `write_transition` in
+  `tools/loop/loop_transition.py`, all landed · by value: `write_transition`, which appends
+  `stand-in=dRankedPlan` to a plan.exit move while the row stands, and the `move` verb, which prints
+  `stand-in dRankedPlan` beside it; both stop printing it at this pass, the arming that row waits
+  for, and the three needles above are re-pointed with them.
   Observed by AC1, AC2, AC7.
-- **S6** — The driver's hold: the plan gate's arm of `check_owner_gates` (TOOL-dDeclaredLoop-19 S6,
-  `tools/unattended/unattended.sh`) reads the gate as met only when `ratify.py <slug> --exit` answers
-  `met`, and on `fallback` holds it as S6 holds every owner gate, released by
-  `check_owner_disposition` (TOOL-dDeclaredLoop-31 S6) alone, the `decision` row its hold writes
-  carrying the reason `intake not installed`. TOOL-dRankedPlan-9 wires no release arm of its own, so
-  S4 and S6 are the only readers of Plan's exit, and neither bypasses the fallback. Observed by AC8.
+- **S6** — The driver's hold. The hold reads the plan gate as met only when `ratify.py <slug> --exit`
+  answers `met`, and on `fallback` holds it with the reason `intake not installed`. As built no
+  plan-gate arm exists to extend. `tools/loop/breakpoints.py#derive_breakpoints` gives the plan
+  gate's owner line the release `authorization`, which the driver's `check_authorization` verifies
+  at the pinned BASE, so that gate is never held (TOOL-dDeclaredLoop-19 S6). `check_owner_gates`
+  has no arm per gate and writes no `decision` row: it reads the owner lines ending `held` through
+  `read_held_gates` and refuses through one `fail 82` site, and the `--phase` hold past a step exit
+  is `check_phase_gates` over the same lines (TOOL-dDeclaredLoop-52 S4). An owner gate reading
+  `held` is released by `tools/loop/adapt.py#read_disposition_release`, read in
+  `tools/loop/breakpoints.py#read_breakpoints`: the newest disposition record whose `Item` is the
+  gate's tag, whatever its word. `check_owner_disposition` (TOOL-dDeclaredLoop-31 S6) releases the
+  exhaustion park alone and reads no owner gate. Where this item's hold is added is §8 F8.
+  TOOL-dRankedPlan-9 wires no release arm of its own, so S4 and S6 are the only readers of Plan's
+  exit, and neither bypasses the fallback. Observed by AC8.
 - **S7** — The plants of §4 "### The plants", joined to TOOL-dRankedPlan-9 S7's `python
   tools/loop/ratify.py --fixture --plant <case>`, which `tools/loop/selftest.py` runs. Observed by AC1
   to AC6.
@@ -103,7 +122,7 @@ the capability read it rests on, and the arming of `item.plan.exit`, whose witne
 ### Edges
 
 - **consumes-from** `TOOL-dRankedPlan-9` — `read_plan_ratification`, the one predicate S3 asks under every value, and its `ratify.py --fixture` S7 joins; without it no ratification witness exists to count, and every exit falls to the owner gate
-- **consumes-from** external — dDeclaredLoop, built before this build run: `read_items` (TOOL-dDeclaredLoop-12 S1), `write_transition` and `TRANSITION_FIELDS` (-3 S1, S5), the `[[stand-in]]` row (-13 S8), `derive_breakpoints` and `check_owner_gates` (-19 S1, S6), the pre-placement exemption (-53 S2), `check_disposition_record` (-16 S5) and `check_owner_disposition` (-31 S6)
+- **consumes-from** external — dDeclaredLoop, built before this build run: `read_items` (TOOL-dDeclaredLoop-12 S1), `write_transition` and `TRANSITION_FIELDS` (-3 S1, S5), the `[[stand-in]]` row (-13 S8), `derive_breakpoints` and `check_owner_gates` (-19 S1, S6), the pre-placement exemption (-53 S2), `check_disposition_record` (-16 S5) and the owner-gate release `read_disposition_release` (-19 S6)
 - **hands-off** external — dWellOiledMachine: the `item.entry.intake` row, the capability table `tools/loop/adapters.toml` with each harness's measured `[[adapter]]` row, the `--harness` its executor passes, and readers that accept a `ratification=intake-not-installed` witness from an adapter lacking `prompt-submit` (`cl-dClosedLoop-0283`)
 - **hands-off** `TOOL-dRankedPlan-19` — `check_plan_exit`, which that unit gives the precondition of a witnessed plan record (round-1 spec audit, id 1)
 - **hands-off** `TOOL-dRankedPlan-21` — S5's `ratification` and `harness` fields on the `plan.exit` move, which that unit reads back as the durable fact of a ratified row (round-1 spec audit, id 3)
@@ -125,8 +144,10 @@ the capability read it rests on, and the arming of `item.plan.exit`, whose witne
 - `plan.ratification` is catalogued with `request` as default, owner dRankedPlan
   (`tools/policy/catalogue.toml:530-534`).
 - The plan gate: `autonomy` `plan-only`, the default, places an owner gate at `item.plan.exit`
-  (TOOL-dDeclaredLoop-19 S3), held at `--phase` and `--close` until a disposition record names it
-  (S6), for builds opened after the placement only (TOOL-dDeclaredLoop-53 S2). FR-1 settles that
+  (TOOL-dDeclaredLoop-19 S3), for builds opened after the placement only (TOOL-dDeclaredLoop-53 S2).
+  Its release is the authorization `check_authorization` verifies at the pinned BASE, so parent 19
+  never holds it at `--phase` or `--close` (its S6): `derive_breakpoints` sets
+  `release = "authorization"` at `item.plan.exit`. FR-1 settles that
   "where `autonomy` keeps the owner's gate at Plan, that gate is met as `plan.ratification` says"
   (flow-roles.md:195-200), and flow-steps.md:193-194 routes Plan's exit before the intake lands: "the
   owner's words are taken as the owner gate's disposition, which `plan.exit` holds under
@@ -178,14 +199,15 @@ reader honours only what a measured row declares. One table per loop kit, read f
 | How Plan's exit was met | `ratification=` | Admitted by |
 |---|---|---|
 | the predicate's witness counted | `witness` | S3 `met` |
-| the fallback held and the owner disposed | `intake-not-installed` | a disposition record naming `item.plan.exit` |
+| the fallback held and the owner disposed | `intake-not-installed` | a disposition record naming `item.plan.exit`, its `Disposition` `recorded` |
 | no witness counted, the owner disposed | `disposition` | the same record |
 | the gate was placed after the build opened | `before-placement` | TOOL-dDeclaredLoop-53 S2 |
 
 `harness=<name>`, `unknown` when none is passed, rides beside it, so dWellOiledMachine's re-pointed
 readers can tell a fallback witness from an adapter lacking the event from one written after its
-drain (FM3). The clause's literal is recorded verbatim on the hold's `decision` row and on the
-printed line; the trailer spells it in the value grammar.
+drain (FM3). The clause's literal is recorded verbatim on the hold's refusal line and on the
+printed line, the driver's hold writing no `decision` row as built; the trailer spells it in the
+value grammar.
 
 ### The plants
 
@@ -223,15 +245,19 @@ transition records carry none and read as written before the fallback existed.
 ### Rollout
 
 Live at landing, and conservative: with no table and no intake item, every harness falls back, so
-every `request` build's Plan exit waits for the owner's disposition, which TOOL-dDeclaredLoop-19
-already holds under the default `autonomy`.
+every `request` build's Plan exit waits for the owner's disposition. TOOL-dDeclaredLoop-19 does
+not hold that wait as built, its plan gate reading `authorization`: S4's refusal in
+`write_transition` holds it for every recorded move, and the driver's hold is the one §8 F8 places.
 
 ### Files touched (estimate)
 
 - `tools/loop/ratify.py`: S1 to S4 and S7's plants
-- `tools/loop/loop_transition.py`: the S4 call and the two `TRANSITION_FIELDS` members
+- `tools/loop/loop_transition.py`: the S4 call, the two `TRANSITION_FIELDS` members, and the `default trailer` self-test case re-pointed
 - `tools/loop/loop.toml`: the `item.plan.exit` stand-in row deleted
-- `tools/unattended/unattended.sh`: S6's plan-gate arm and the `decision` row's reason
+- `tools/loop/loop_table.py`: the `move stand-in` self-test case re-pointed
+- `help/loop.md`: the example move line re-pointed
+- `tools/loop/breakpoints.py`: S6's hold, only where §8 F8 takes (a)
+- `tools/unattended/unattended.sh`: S6's hold, only where §8 F8 takes (b)
 - `tools/unattended/unattended.test.sh`: the arm §7 declares
 - `help/plan.md`: S8's section
 
@@ -254,7 +280,7 @@ already holds under the default `autonomy`.
   `plan.exit` move.
 - error / empty / loading states — each fallback line names its reason; an unknown slug or a refused
   policy read exits 2.
-- observability — the printed line, the two trailer fields and the hold's `decision` row.
+- observability — the printed line, the two trailer fields and the hold's refusal line.
 - risks — every `request` build waits for the owner at Plan's exit until dWellOiledMachine lands,
   which is the clause's intent; an attended owner releases it with one disposition record.
 - testing — the plants of §4, red and green, and the driver arm.
@@ -266,9 +292,9 @@ already holds under the default `autonomy`.
 - **AC1** — When `python ratify.py --fixture --plant codex-adapter` runs, `ratify.py tFix --exit
   --harness codex` prints `plan.exit — request · fallback · intake not installed · adapter codex
   declares no prompt-submit`, the plan.exit move through `python loop_transition.py record --build
-  tFix --from planning --item item.plan.exit --outcome pass --witness <sha>` exits 1 printing
+  tFix --from planning --item item.plan.exit --outcome recorded --witness <sha>` exits 1 printing
   `plan.exit — held · owner gate · intake not installed`, and after the plant commits a disposition
-  record naming `item.plan.exit` the same move exits 0 with a trailer carrying
+  record naming `item.plan.exit` with `Disposition: recorded` the same move exits 0 with a trailer carrying
   `ratification=intake-not-installed · harness=codex`.
   Red when: the Codex-shaped adapter reaches `designing` with no disposition record, or never reaches
   it once one is committed.
@@ -289,13 +315,14 @@ already holds under the default `autonomy`.
   exits 0 with `ratification=before-placement`.
   Red when: a build TOOL-dDeclaredLoop-53 exempts is held at `plan.exit`.
 - **AC7** — When `python loop_table.py move --level build --from planning --item item.plan.exit
-  --outcome pass` runs at the pass tip, it prints the move with no `stand-in dRankedPlan` beside it.
+  --outcome recorded` runs at the pass tip, it prints the move with no `stand-in dRankedPlan` beside it.
   Red when: the `item.plan.exit` stand-in row survives the arming.
 - **AC8** — When a fixture repository under `%TEMP%` with a run-state file, a build in `planning`,
   no intake item and no disposition record runs `bash tools/unattended/unattended.sh --phase tFix
-  RESEARCHING --witness <sha>`, it is refused naming the plan gate, and the `decision` row its hold
-  writes carries `intake not installed`; after a disposition record naming that row is committed,
-  the move is admitted.
+  RESEARCHING --witness <sha>`, it is refused naming the plan gate and `intake not installed` on
+  the refusal line, the driver's hold writing no `decision` row as built; after a disposition record
+  whose `Item` is `item.plan.exit` and whose `Disposition` reads `recorded` is committed, the move
+  is admitted.
   Red when: the driver releases the plan gate on a predicate answer while the intake is not installed.
   fixture: a committed repository with a run-state file, a policy file and one spec, built by the
   probe.
@@ -305,7 +332,7 @@ already holds under the default `autonomy`.
 
 ## 7. Gates
 
-`unattended kit gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`unattended kit gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: tools/loop/ratify.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · the seven plants under `--fixture`, the failing case the `codex-adapter` plant reaching `designing` with no disposition record · none
 
@@ -350,6 +377,28 @@ New arm: tools/unattended/unattended.test.sh · covers AC8 · the plan gate unde
   `witness` refused once `read_items` lists it. RESOLVED (agent, 2026-10-26, delegated): file the ask,
   rung 3, since the parent spec is never edited here and S2 holds without it. widens: none · relaxes:
   none
+- **F7 — Which item rows does the intake read take?** F5 picked `item.entry.intake` "declared in
+  the composed item rows", read through `read_items`. As built `tools/loop/loop_lib.py#read_items`
+  returns gov's own rows, uncomposed, and the composed rows are
+  `tools/loop/loop_items.py#read_composed_items`, so F5's reader and F5's population are two
+  functions. Options: (a) `read_composed_items`, so an intake item a repository declares counts;
+  (b) `read_items`, gov's shipped rows alone, the "gov-owned" row §5's security line names, under
+  which a repository's own declaration drains nothing. Recommendation: (b), deny by default: the
+  item is dWellOiledMachine's and lands in gov's shipped definition, and a row a run can commit
+  proves no hook. Open for the owner.
+- **F8 — Where is the fallback's hold added in the driver?** S6 extended "the plan gate's arm of
+  `check_owner_gates`" and the `decision` row its hold writes. As built neither exists: the plan
+  gate's release is `authorization` and is never held (TOOL-dDeclaredLoop-19 S6), and
+  `check_owner_gates` and `check_phase_gates` read only the owner lines ending `held`. Options: (a)
+  `tools/loop/breakpoints.py#read_breakpoints`, in `ratify.py`'s own kit, prints the plan gate's
+  line as `held` while `ratify.py <slug> --exit` answers `fallback` or `unmet`, so both driver
+  holds stop it with no driver edit and `read_disposition_release` releases it, on any word; (b) a
+  plan-gate arm in the driver's `check_owner_gates` and `check_phase_gates` that runs `ratify.py
+  <slug> --exit` and refuses through `fail 82`, released only by a `recorded` disposition as S4
+  admits; (c) no driver hold, S4's refusal in `write_transition` being the one hold, with AC8
+  observed at the transition writer. Recommendation: (a), the one line every reader of the
+  breakpoint list already reads, with the release held to S4's `recorded` word by the same pass,
+  since the landed release grades no word. Open for the owner.
 
 ## 9. Revision log
 
@@ -358,11 +407,13 @@ New arm: tools/unattended/unattended.test.sh · covers AC8 · the plan gate unde
   -31 and -53 at base, and scout B's row -10.
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-19`, the hands-off edge to `TOOL-dRankedPlan-21`, the hands-off edge to `TOOL-dRankedPlan-25`, the hands-off edge to `TOOL-dRankedPlan-26`, the hands-off edge to `TOOL-dRankedPlan-29`, each the reciprocal of that promoted unit's own edge (round-1 spec audit, `reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md`); no other section moves.
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-32`, the hands-off edge to `TOOL-dRankedPlan-33`, the hands-off edge to `TOOL-dRankedPlan-37`, each the reciprocal of that promoted unit's own edge (spec audit of units 19 to 29, `reviews/2026-10-27-review-TOOL-dRankedPlan-19-spec-audit.md`); no other section moves.
+- rev-4 · 2026-12-03 · S2 S4 S5 S6 · AC1 AC7 AC8 · §3 · §4 · §5 · §7 · §8 · §10 · `recorded` is the one word that admits a plan.exit disposition and the outcome every plan.exit move spells; S5 names the landed stand-in readers and re-points three needles; the plan gate reads `authorization` and is never held by TOOL-dDeclaredLoop-19, so S6, Evidence, Rollout and AC8 state that and the hold's home opens as F8; the owner-gate release is `read_disposition_release`, where `check_owner_disposition` stood; the composed rows are `read_composed_items`, the intake read's population opening as F7; the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 22, 23, 24, 25, 26, 27.
 
 ## 10. Reuse audit
 
 The seams are TOOL-dDeclaredLoop-19's owner gate and hold (`derive_breakpoints`, `check_owner_gates`),
-released by the disposition record (-16 S4, S5; -31 S6) and exempted by -53 S2; TOOL-dDeclaredLoop-3's
+released by the disposition record (-16 S4, S5) that `tools/loop/adapt.py#read_disposition_release`
+reads, and exempted by -53 S2; TOOL-dDeclaredLoop-3's
 `write_transition` and `TRANSITION_FIELDS`, extended by two members as -27 S8 extends them; the loop
 kit's `read_items` (-12 S1); and TOOL-dRankedPlan-9's `read_plan_ratification`, called once. The
 capability read has no seam: `python tools/codebase-map/reuse_lookup.py "fall back to an owner gate

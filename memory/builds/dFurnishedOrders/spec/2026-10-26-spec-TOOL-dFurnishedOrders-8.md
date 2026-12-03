@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-8 — the role files' protocol pointers and re-verification orders replaced by rendered slices
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 1 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 1 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0199@871337bc whole
 **Carries:** node:policy-key.instructions.slices
@@ -12,7 +12,7 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-c.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-8-deviation-81.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-8-deviation-81.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
@@ -37,7 +37,11 @@ and R10, `render_agents.py`'s self-test arm 4), and deletes the re-verification 
   (TOOL-dBoundRoles-2 S1's grammar): `key = "slices"`, `owner = "gov"`, `shape = "list"`,
   `required = "optional"`. Each entry is a section tag of PLAY-dOrderedCharter-19 S3's `doc`
   namespace, `doc.<name>#<seg>`, one `##` section of a protocol document. Every role file declares
-  its set as §4 "### The declared slices" derives it. Observed by AC1 and AC3.
+  its set as §4 "### The declared slices" derives it. R2 joins `role-schema.toml` to
+  `tools/roles/role-row-schema.toml` both ways through `tools/roles/roles_lib.py#check_row_schema`
+  (TOOL-dBoundRoles-20 §8 F9), and a key with no row there is a defect, so S1 adds the matching row,
+  `name = "slices"`, `shape = "set"`, with no `widens`, that grammar's fixed default. Observed by AC1
+  and AC3.
 - **S2** — The slice cut. `resolve_slices(root, entries)` in `tools/roles/roles_lib.py` resolves each
   tag through PLAY-dOrderedCharter-19 S6's `gov_tag.py where <tag>`, run as a subprocess from the
   playbook kit found by `resolve_kit_dir("playbook", "gov_tag.py", KIT_DIR)`, to `path:line`, then
@@ -45,20 +49,25 @@ and R10, `render_agents.py`'s self-test arm 4), and deletes the re-verification 
   block, or the end of file. It returns one `(tag, path, lo, hi, text)` per entry, in declaration
   order. The section split `parse_charter` does today (`tools/roles/roles_lib.py:216-221`) moves into
   one `parse_sections(lines)` that both read, fence-aware. Observed by AC1, AC3 and AC8.
-- **S3** — The rendered block. `render_charter_blocks` (`tools/roles/roles_lib.py:309-328`) takes the
+- **S3** — The rendered block. `tools/roles/roles_lib.py#render_charter_blocks` takes the
   resolved slices and the mode, and renders `### Method slices` after the carried sections, per §4
   "### The block". Under `handed` each slice's text travels; under `pointer` one line per slice names
   its tag, its path and its line range, never a whole document. The block sits inside
-  `render_static_block`'s one composition (TOOL-dBoundRoles-15 S1) and, for an inline render, in the
-  task as the charter blocks already are. Observed by AC1 and AC2.
+  `render_static_block`'s one composition (TOOL-dBoundRoles-15 S1), in the agent file alone: as built
+  no render places a charter block in a task, since `tools/roles/roles_lib.py#derive_harness_kind`
+  derives `static` for every route and a work order's `## Role` is
+  `tools/roles/roles_lib.py#render_role_section`'s, the role with no charter (TOOL-dBoundRoles-15 S6).
+  Observed by AC1 and AC2.
 - **S4** — The key read. `instructions.slices` is read once per render through
   `read_policy_setting("instructions.slices", root, with_default=True)` (TOOL-dBoundRoles-21 S1, shared
   interface J1), the form TOOL-dBoundRoles-43 S21 gives a read with a catalogue default, so an unset key
   answers the catalogue's `handed` (`tools/policy/catalogue.toml:1356-1359`) and the roles kit types no
   copy of the default. A `None` answer means only that no policy kit was found, and renders `handed` as
-  that case's fallback beside TOOL-dBoundRoles-21 S1's note naming the absent kit (AC9). The two
-  renderers that compose charter blocks, `render_agent_file` (`tools/roles/render_agents.py:144-155`)
-  and `render_handoff` (`tools/roles/handoff.py:401-407`), pass the value in. Observed by AC2 and AC9.
+  that case's fallback beside TOOL-dBoundRoles-21 S1's note naming the absent kit (AC9). The one
+  renderer that composes charter blocks into a file, `tools/roles/render_agents.py#render_agent_file`,
+  passes the value in; `tools/roles/handoff.py#render_handoff` passes it too, only so the static block
+  it composes to measure the load set and grade the `rules` tags is the agent file's, and it writes no
+  slice into a task. Observed by AC2 and AC9.
 - **S5** — `roles_lib.CARRIED_SECTIONS` re-pointed: `("Protocols", "Facts")` becomes `("Facts",)`,
   so no role carries the whole Protocols section. `parse_charter` keeps reading `## Protocols` when
   present, as the source of `protocol_files`, the file names its backticked paths end in, which it
@@ -70,7 +79,8 @@ and R10, `render_agents.py`'s self-test arm 4), and deletes the re-verification 
   (`tools/roles/roles_lib.py:325-327`), which renders each carried section under `### `;
   `check_roles.py:171-172`, which reads the carried Protocols body for the protocol file names;
   `render_agents.py`'s fixture `FIXTURE_DOC` (:99-102) and arm 4 (:382-391), which assert the
-  carried text; and `handoff.py:401-407`, which appends the same blocks to an inline task.
+  carried text; and `tools/roles/handoff.py#render_handoff`, which composes the same blocks only to
+  measure the load set and appends none to a task.
 - **S6** — `check_roles.py` re-pointed. R0 refuses a tagged doc lacking `## Facts` only, its message
   naming the carried sections from the tuple. R5 (:218-220) and R10 (:361-363) read
   `charter["protocol_files"]` in place of the carried Protocols body, so a body or overlay spelling a
@@ -127,7 +137,7 @@ and R10, `render_agents.py`'s self-test arm 4), and deletes the re-verification 
 - **hands-off** `TOOL-dFurnishedOrders-5` — `## Trust`, the static block that states the act-on-handed-facts rule replacing the re-verification orders S8 deletes
 - **hands-off** `TOOL-dFurnishedOrders-4` — `doc.build-method#m6-passes-commits-parallelism`, the slice `gov-builder` carries, whose text that unit edits and whose role files it re-renders
 - **hands-off** `TOOL-dFurnishedOrders-6` — `### Method slices`, the rendered block whose `#### <tag> — <path>:<lo>-<hi>` heading per handed slice the answered-call hook reads to tell a whole-document read the slice answers; a `pointer` line hands no text and answers nothing
-- **consumes-from** external — TOOL-dBoundRoles-2's `role-schema.toml`, TOOL-dBoundRoles-15's `render_static_block` and `budget`, TOOL-dBoundRoles-21's `read_policy_setting`, and PLAY-dOrderedCharter-19's `doc` section tags and `gov_tag.py where`, each specced and unbuilt at base
+- **consumes-from** external — TOOL-dBoundRoles-2's `role-schema.toml`, TOOL-dBoundRoles-15's `render_static_block` and `budget`, TOOL-dBoundRoles-21's `read_policy_setting`, and PLAY-dOrderedCharter-19's `doc` section tags and `gov_tag.py where`, each built and CLOSED at `7c685cecc`
 - **hands-off** `TOOL-dFurnishedOrders-29` — `resolve_slices`, the Protocols carry's readers and the roles dossier, which unit 29 S15, S17, S21 and S22 settle (ids 35, 39, 37, 47)
 
 ## 4. Design
@@ -137,8 +147,9 @@ and R10, `render_agents.py`'s self-test arm 4), and deletes the re-verification 
 Each set is the sections the role's body cites by name, so the set is derived from the body and never
 chosen afresh. A tag's `<seg>` is its heading lower-cased with each run outside `[a-z0-9]` folded to one
 hyphen (PLAY-dOrderedCharter-19 S3). The pass derives the sets over every role file present then,
-thirteen once TOOL-dBoundRoles-1 adds `gov-prompt-writer`, `gov-planner`, `gov-architect` and
-`gov-tester` and TOOL-dBoundRoles-18 merges the two reviewers into `gov-reviewer`; a role whose body
+thirteen at `7c685cecc`: TOOL-dBoundRoles-1 added `gov-prompt-writer`, `gov-planner`, `gov-architect`
+and `gov-reviewer` and merged the two reviewers into the last (its S2 and S3), `gov-tester` is
+TOOL-dWitnessedBar-23's, and TOOL-dBoundRoles-18 only renames an adopter's rendered reviewer agents; a role whose body
 cites no protocol section declares none. The sets at base, read from gov's bodies at `1a3ce03d`:
 
 | Role | `slices` | Cited at |
@@ -189,6 +200,13 @@ shape = "list"
 required = "optional"
 ```
 
+```toml
+# tools/roles/role-row-schema.toml, its matching row, which R2's field join needs
+[[field]]
+name = "slices"
+shape = "set"
+```
+
 ```yaml
 # tools/roles/agents/gov-builder.agent.md, front matter
 slices: doc.build-method#m6-passes-commits-parallelism
@@ -203,8 +221,8 @@ OK. `PROTOCOL_PATH_RE` moves and keeps its name.
 
 ### Migration
 
-The agent files and every inline handoff change: Protocols leaves them and the slices arrive, so each
-role's role-sha and task-sha move. Landed handoff files are records and are not re-rendered. An adopter
+The agent files change: Protocols leaves them and the slices arrive. No work order carries a charter
+block, so no task gains a slice, and which role-shas move is measured at the pass. Landed handoff files are records and are not re-rendered. An adopter
 receives the field, the block and the re-pointed checks through the roles kit's update; its role files
 with no `slices` carry no slice block and lose the Protocols block, which is the clause's intent.
 
@@ -221,6 +239,7 @@ help page say so (S10).
 - `tools/roles/render_agents.py`
 - `tools/roles/handoff.py`
 - `tools/roles/role-schema.toml`
+- `tools/roles/role-row-schema.toml`
 - `tools/roles/agents/` (every role file's `slices` and `budget`, and S8's four bodies)
 - `tools/roles/README.md`
 - `tools/roles/adopt-roles.test.sh`
@@ -304,7 +323,7 @@ help page say so (S10).
 
 The pass adds no leg: `roles catalogue` runs R0, R3, R5 and R10, and the render legs run the renders.
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `lexicon naming predicates` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/roles/render_agents.py · covers AC1 AC2 AC8 · arm 4's fixture guide with a fenced `## ` line and a role declaring one slice, staged by cutting at every heading line · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC5 · a scratch role declaring an unresolved slice and a body spelling a protocol file, staged by dropping the R3 slice join · none
@@ -313,8 +332,8 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC5 · a scratch role dec
 
 - **F1 — What addresses a slice, and what cuts it, until dConvergedCharter's slices land (D6)?**
   Options: (a) PLAY-dOrderedCharter-19's `doc.<name>#<seg>` section tags, resolved by `gov_tag.py
-  where` to `path:line`, cut in the roles kit to the next unfenced `## `; (b) `extract_chunks`
-  (`tools/memory-recall/extract.py:730`) reached by subprocess; (c) a roles-kit address
+  where` to `path:line`, cut in the roles kit to the next unfenced `## `; (b) `tools/memory-recall/extract.py#extract_chunks`
+  reached by subprocess; (c) a roles-kit address
   `<file>#<heading>` cut in-kit. (b) loses two probes: its `heading_level` (`extract.py:604-606`)
   is not fence-aware, so TEMPLATE-SPEC's skeleton splits at its fenced `## 1. Goal`, and its
   `CHUNK_MAX = 2400` (`extract.py:259`) windows M2's 3,565 bytes into two chunks; it also has no CLI,
@@ -331,10 +350,12 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC5 · a scratch role dec
   2026-10-26, delegated): (a), rung 3, the precedent TOOL-dBoundRoles-15 §8 F3 set: the measure moves
   and the allowance does not, so `layer-roles.md:384-386`'s owner approval for a raise is not
   engaged. widens: none · relaxes: none
-- **F3 — The parents this unit calls are specced and unbuilt at base `2193e25d`.** TOOL-dBoundRoles-2's
-  `role-schema.toml`, TOOL-dBoundRoles-15's `render_static_block` and `budget`, TOOL-dBoundRoles-21's
-  `read_policy_setting` and PLAY-dOrderedCharter-19's `gov_tag.py` do not exist in the tree.
-  RESOLVED (agent, 2026-10-26, delegated): the build run re-grounds on each at the pass, re-derives
+- **F3 — The parents this unit calls were specced and unbuilt at base `2193e25d`.** As built at
+  `7c685cecc` all exist: `tools/roles/role-schema.toml`,
+  `tools/roles/roles_lib.py#render_static_block`, the `budget` row and
+  `tools/roles/roles_lib.py#read_role_budget`, `tools/roles/roles_lib.py#read_policy_setting` and
+  `tools/playbook/gov_tag.py`, so the stop below fires for none of them; S5's reader list is still
+  re-derived at the pass. RESOLVED (agent, 2026-10-26, delegated): the build run re-grounds on each at the pass, re-derives
   S5's reader list with `git grep -n CARRIED_SECTIONS`, and stops the unit if a called section is
   still absent then, rung 1 (the brief's rule for DEFERRED parents). widens: none · relaxes: none
 - **F4 — Is editing `memory/TEMPLATE-SPEC.md`'s writing rule inside this build's grant?** The clause
@@ -353,14 +374,14 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC5 · a scratch role dec
   is read with `with_default=True` (TOOL-dBoundRoles-21 S1, TOOL-dBoundRoles-43 S21), the typed default
   `handed` goes, and a None means only the absent policy kit, whose `handed` fallback AC9 already
   holds, with its note; nothing else moved.
+- rev-4 · 2026-12-03 · §2 S1 S3 S4 S5, §3 Edges, §4 The declared slices, Data model, Migration and Files touched, §7, §8 F1 F3, §10 · S1 adds the matching `slices` row to `tools/roles/role-row-schema.toml`, which Files touched gains; the inline carry goes, `### Method slices` riding in the agent file's static block alone while `render_handoff` only measures that block; the renderers and `extract_chunks` are cited by symbol; the roster sentence re-attributes the four files and the merge to TOOL-dBoundRoles-1; F3 and the Edges line state the parents as built; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 20, 21, 22, 23, 24.
 
 ## 10. Reuse audit
 
 The seams extended: `CARRIED_SECTIONS` and `parse_charter` (`tools/roles/roles_lib.py:67`,
-`:201-249`), whose section split becomes the one `parse_sections`; `render_charter_blocks`
-(`:309-328`), the one composition every agent file and inline task already passes through;
-`render_agent_file` (`tools/roles/render_agents.py:144-155`) and `render_handoff`'s charter append
-(`tools/roles/handoff.py:401-407`); `PROTOCOL_PATH_RE` and the R5/R10 bans
+`:201-249`), whose section split becomes the one `parse_sections`; `tools/roles/roles_lib.py#render_charter_blocks`, the one composition every agent file already passes
+through; `tools/roles/render_agents.py#render_agent_file`, and
+`tools/roles/handoff.py#render_handoff`'s load-set measure of the same block; `PROTOCOL_PATH_RE` and the R5/R10 bans
 (`tools/roles/check_roles.py:110-111`, `:171-172`, `:218-220`, `:361-363`); `resolve_kit_dir`
 (`roles_lib.py:97`) for the playbook kit. `python tools/codebase-map/reuse_lookup.py "hand a role
 agent the protocol sections it needs instead of whole documents"` returned name-stem candidates

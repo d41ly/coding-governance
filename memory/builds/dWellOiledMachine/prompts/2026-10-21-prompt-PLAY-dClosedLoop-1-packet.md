@@ -104,7 +104,7 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 
 - baseline: `59ff8f2ac04a967751eae00de6856afbea66c033`, the pin `deviations.py` carries (P0.1 row 5)
 - v2: `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md` blob `9bf3b4c91952d54f01be759082f7ae3e52cde160`
-- as-built view: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md` blob `c731bb4df43aacad4fda1df51f4309e69b2059a6`
+- as-built view: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md` blob `7f1f7d5ae4c61798a8b986f0a6a84fe944c71db5`
 - instrument: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-carries.py` blob `0b5fab9cc06d7b03c50ab94522092e2b9e266ce3`
 - instrument: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-deviations.py` blob `30a1f15bf67566aeaf5b7e1628483c630b23b416`
 - instrument: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-asbuilt.py` blob `97c8f8fbf07f6f8d4021cb5414e78ddf2f40a753`
@@ -114,7 +114,7 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 - instrument: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-bare-ids.py` blob `ea671312d2969bed2fc82f738bc02703d6f19c73`
 - repinned inside a live chain run: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py` blob `cab3bff165a1bb61a5854f58d350912e79a7b34b` at `399ec42de36b47647ccd0a03a6fdcc1e361a40c7` by an owner at a console, over memory/builds/dGroundRules/RUN.md (phase HELD)
 - repinned inside a live chain run: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-schedule.py` blob `6184e5717b5909ebff84695a6d317548b6ab2ff5` at `ca1c5a7824d93143367edefa64f3d876dc03c080` by an owner at a console, over memory/builds/dKeptSession/RUN.md (phase HELD); memory/builds/dWitnessedBar/RUN.md (phase HELD)
-- rendered at: `1d2e6d27fe049c8fc69b9649a8e58e26c62a7e95`
+- rendered at: `7c685cecc0379a6bd18a1a3a4027ece42132c6d1`
 - generator: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py` version `cab3bff165a1bb61a5854f58d350912e79a7b34b`, its blob at HEAD
 
 ### Owned nodes
@@ -191,7 +191,7 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 
 ### Parents
 
-- dBoundRoles: specs done yes, build done no, as the schedule script's `tree_state` reads HEAD. Its clauses this build's clauses name, by a backticked name both carry: `cl-dClosedLoop-0176@6a45e0b7` (`run.on-owner-question`); `cl-dClosedLoop-0181@6ebedcff` (`runtime.agents-in-flight`); `cl-dClosedLoop-0183@46564bcb` (`gov-session`); `cl-dClosedLoop-0186@e356242a` (`roles.model.<role>.<harness>`); `cl-dClosedLoop-0191@66acd199` (`run.on-owner-question`)
+- dBoundRoles: specs done yes, build done yes, as the schedule script's `tree_state` reads HEAD. Its clauses this build's clauses name, by a backticked name both carry: `cl-dClosedLoop-0176@6a45e0b7` (`run.on-owner-question`); `cl-dClosedLoop-0181@6ebedcff` (`runtime.agents-in-flight`); `cl-dClosedLoop-0183@46564bcb` (`gov-session`); `cl-dClosedLoop-0186@e356242a` (`roles.model.<role>.<harness>`); `cl-dClosedLoop-0191@66acd199` (`run.on-owner-question`)
 - dTotalRecall: specs done yes, build done yes, as the schedule script's `tree_state` reads HEAD. Its clauses this build's clauses name, by a backticked name both carry: `cl-dClosedLoop-0220@d0de1caf` (`memory.item-budget`, `record find`, `record show`); `cl-dClosedLoop-0223@18c3e1ad` (`record find`, `record show`); `cl-dClosedLoop-0229@03c635cf` (`[pockets]`)
 - dKeptSession: specs done yes, build done yes, as the schedule script's `tree_state` reads HEAD. Its clauses this build's clauses name, by a backticked name both carry: `cl-dClosedLoop-0139@065e06ab` (`guarded`); `cl-dClosedLoop-0143@cafeb575` (`flow.wait-ceiling`); `cl-dClosedLoop-0148@ab3d7b8c` (`intake`); `cl-dClosedLoop-0155@6d913746` (`step —`); `cl-dClosedLoop-0159@ad40c608` (`deps.messaging`); `cl-dClosedLoop-0162@6ce67958` (`flow.wait-ceiling`); `cl-dClosedLoop-0504@b051ecfa` (`flow.wait-ceiling`, `leases.renewal: progress`, `next`)
 

@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-1 — the definition classes and one shrink-only debt pin held by name
 
-**Status:** DEFERRED · rev-2 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 1 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 1 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0262@8be7fb04 whole
 **Carries:** node:policy-key.lexicon.pin
@@ -9,7 +9,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-deviation-11.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-deviation-11.md) | deviation | — |
 | [2026-10-29-build-TOOL-dMindYourWords-1-reuse-scout-a.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-reuse-scout-a.md) | research | TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md) | research | TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 |
@@ -31,6 +31,9 @@
 | [2026-10-30-prompt-TOOL-dMindYourWords-1-owner-stop-chain.md](../prompts/2026-10-30-prompt-TOOL-dMindYourWords-1-owner-stop-chain.md) | research | — |
 | [2026-11-03-prompt-TOOL-dMindYourWords-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-TOOL-dMindYourWords-1-parents-crosscheck.md) | research | TOOL-dMindYourWords-11 |
 | [2026-11-03-prompt-TOOL-dMindYourWords-1-parents-reground.md](../prompts/2026-11-03-prompt-TOOL-dMindYourWords-1-parents-reground.md) | research | TOOL-dMindYourWords-11 |
+| [2026-12-03-prompt-TOOL-dMindYourWords-1-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dMindYourWords-1-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dMindYourWords-1-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dMindYourWords-1-2-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief.md](../prompts/2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief.md) | journal | — |
 | [2026-10-29-review-TOOL-dMindYourWords-1-spec-audit-round1.md](../reviews/2026-10-29-review-TOOL-dMindYourWords-1-spec-audit-round1.md) | spec-audit | TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-12 TOOL-dMindYourWords-11 TOOL-dMindYourWords-5 TOOL-dMindYourWords-7 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-6 TOOL-dMindYourWords-8 TOOL-dMindYourWords-10 TOOL-dMindYourWords-9 TOOL-dMindYourWords-16 TOOL-dMindYourWords-13 TOOL-dMindYourWords-17 |
 
 <!-- /gen:spec-records -->
@@ -405,7 +408,7 @@ run. `absorb` in a committed `.governance/policy.toml` is the switch back to rec
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `codebase-map kit selftest` · `policy check` · `policy fixtures` · `python resolver (behaviour + inline parity + idiom ban)` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `straggler-guard arms` · `drift-audit selftest` · `memory-hygiene self-test` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `kit version markers` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `codebase-map kit selftest` · `policy check` · `policy fixtures` · `python resolver (behaviour + inline parity + idiom ban)` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `straggler-guard arms` · `drift-audit selftest` · `memory-hygiene self-test` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `kit version markers` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `playbook render selftest` · `branch-guard self-test`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC10 AC11 AC12 · fixture repositories with a committed ledger, a planted policy file per value, a planted legacy conf, and AC10 and the conv-pin and vocab-row arms rewritten (`selftest.py:2071`, `:2424-2432`, `:3462-3480`); its failing case the net-zero branch of AC1 · none
 
@@ -459,6 +462,7 @@ New arm: tools/govkit/steps/lexicon_pin_ledger.py · covers AC14 · its `--selft
   `[enforcement]` item 4 and `[debt-fold]`, review M17, layer-memory F4-8, scout A's row 1 and its
   interfaces 1, 4 and 7, and the spec brief's I1, I4 and I7.
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-22, TOOL-dMindYourWords-23, TOOL-dMindYourWords-24, TOOL-dMindYourWords-26, TOOL-dMindYourWords-27, TOOL-dMindYourWords-29); no scope, design or criterion moved.
+- rev-3 · 2026-12-03 · §7 · the §7 leg line gains `playbook render selftest` and `branch-guard self-test`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

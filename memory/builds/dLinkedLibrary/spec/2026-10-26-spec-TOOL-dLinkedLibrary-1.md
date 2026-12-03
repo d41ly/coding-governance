@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-1 — decisions split by kind: reuse entries as level-3 units, the major-decision log, its rows routed by two raters, and the `[records]` rule reworded
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 8 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 8 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0238@b2c1827b whole
 **Carries:** node:policy-key.decisions.major
@@ -11,7 +11,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-deviation-11.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-deviation-11.md) | deviation | — |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-fix-return.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-fix-return.md) | research | TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-23 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md) | research | TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
@@ -29,6 +29,7 @@
 | [2026-11-05-build-TOOL-dLinkedLibrary-1-deviation-14.md](../build/2026-11-05-build-TOOL-dLinkedLibrary-1-deviation-14.md) | deviation | — |
 | [2026-11-05-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 |
 | [2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md](../build/2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md) | research | TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 |
+| [2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md](../build/2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md) | research | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md) | journal | — |
@@ -50,6 +51,14 @@
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-2-spec-writer.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-2-spec-writer.md) | journal | — |
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 |
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md) | research | TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 |
+| [2026-12-03-prompt-TOOL-dLinkedLibrary-1-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dLinkedLibrary-1-2-reviewer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-2-reviewer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dLinkedLibrary-1-3-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-3-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dLinkedLibrary-1-4-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-4-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dLinkedLibrary-1-5-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-5-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dLinkedLibrary-1-6-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-6-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dLinkedLibrary-1-asbuilt-crosscheck-a.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-asbuilt-crosscheck-a.md) | research | — |
+| [2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
 <!-- /gen:spec-records -->
@@ -90,7 +99,11 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
   propose` over it, and writes the proposal record
   `memory/builds/<slug>/build/<date>-build-<unit id>-reuse-proposal-<n>.md` (`**Serves:** log <unit
   id>`, the value every writer writes, `journal` its read-only alias, TOOL-dTotalRecall-18 S7, S8)
-  holding the part in a `toml` fence and the apply command `propose` printed; it writes nothing
+  with the line `**Caused-by:** <unit id>` directly under the Serves line, as `tools/roles/handoff.py`
+  writes its `log` heads: `tools/memory-tree/record_causes.py#check_causes` reds a new record of a
+  kind with no `root` that names no cause, and `#check_cause_writers` reds a tool file whose
+  `**Serves:** ` literal has no `Caused-by` within three lines. The record holds
+  the part in a `toml` fence and the apply command `propose` printed; it writes nothing
   under the map. The module writes the record itself, as `handoff.py` writes its `log` heads
   (TOOL-dTotalRecall-18 S8): TOOL-dTotalRecall-2's door renders only the `**Serves:**` line and one
   `- **<Key>:** ` line per field (its S3), so it cannot write the fence. `python reuse_entries.py accept <proposal>` runs that apply command, whose write
@@ -100,9 +113,14 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
   is `accepted` for a part on disk, `proposed` for a proposal with no disposition and `rejected` for a
   rejected one; only an accepted part is an instruction unit, so only it renders into work orders.
   Observed by AC3.
-- **S4** — `reuse.propose`, read by `read_policy_value("reuse.propose", root)` from the memory-tree
-  kit's adapter `tools/memory-tree/policy_value.py` (TOOL-dTotalRecall-8 S10), which runs `policy.py
-  get` as a subprocess, since a kit imports no sibling kit (PLAY-dOrderedCharter-7 §4 "The policy reads"):
+- **S4** — `reuse.propose`, read by `read_policy_value("reuse.propose", root)`, the memory-tree
+  kit's one policy read, `tools/memory-tree/tree_lib.py#read_policy_value`, which TOOL-aNimbleMend-8
+  landed and which runs `policy.py
+  get` as a subprocess, since a kit imports no sibling kit (PLAY-dOrderedCharter-7 §4 "The policy reads").
+  It returns the one token `get` prints, raises `LookupError` where no policy kit resolves beside the
+  kit and `ValueError` where the reader refuses. On `LookupError` each reader of this unit takes its
+  key's catalogue default and says so on stderr, as `tools/memory-tree/ratchet.py` reads
+  `retrofit.widen`; a `ValueError` is the verb's refusal, exit 2:
   `derive_owed_units(root, slug)` and `python reuse_entries.py owed <slug>` print the units of a
   build that owe a reuse line when they close: under `new-seam`, the default, each unit whose
   spec's §10 records `no existing seam fits`; under `every-unit`, every unit of the build's roster; under `owner-asks`, none,
@@ -147,10 +165,19 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
   `layer.memory`, home `memory/DECISIONS.md`, id-rule `""`, schema `{ form = "rows" }`, lifecycle
   `append-only` (a landed row is never edited, `memory/DECISIONS.md:5-6`), and `readers = []` with
   `readers-none = "no work-order read key hands the log; recall and TOOL-dLinkedLibrary-5's views
-  read it"`. S9's verb takes no flag for those six columns (TOOL-dTotalRecall-1 S9), so the build
-  run sets them through TOOL-dTotalRecall-18's landed verb. Node `record-kind.decision`; its writer
+  read it"`. As built there is one verb, `tools/memory-tree/record_kinds.py#add_record_kind`: it
+  requires `--home`, `--layer`, `--lifecycle` and one of `--reader` or `--readers-none`, has no
+  `id-rule` flag, and refuses a `--form` outside `tools/memory-tree/record_kinds.py#NEW_FORMS`, which
+  holds `fields`, `fence` and `generated`. The call above therefore exits 2 and writes nothing, and
+  no flag set lands a `rows` row; TOOL-dTotalRecall-1 S9's own text still shows the older flag list.
+  How the row lands is §8 F5, open. The registry's `not-records` list declares `memory/DECISIONS.md`
+  no record at HEAD (TOOL-dTotalRecall-53), and the pass that lands the row deletes that entry. Node `record-kind.decision`; its writer
   stays `hand`, which TOOL-dTotalRecall-2 S9 keeps on a row whose form is not `fields`, until
   dScopedBuild's `build.distill` appends a major fork's row. Observed by AC9.
+  **Readers:** by name: `tools/memory-tree/record_kinds.py`, whose `read_not_record_globs` reads the
+  `not-records` list whole · by value: `check_homeless_records` in that module, which counts a file a
+  row's home admits as homed before it reads the list, so the entry's removal moves the log from the
+  no-record share to the homed share and changes no verdict.
 - **S10** — The map root admits the conventions folder: check 3's map arm in
   `tools/memory-tree/check-memory-hygiene.sh` (:850) adds `D:conventions`, and the "Codebase-map
   interop" prose of `tools/memory-tree/HYGIENE.template.md` names it, re-rendered into
@@ -193,7 +220,7 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
 - **hands-off** `TOOL-dLinkedLibrary-2` — `reuse.toml`, the entries the house index digests
 - **hands-off** `TOOL-dLinkedLibrary-8` — `derive_kappa`, the two-rater agreement `adopt.decisions` calls
 - **hands-off** `TOOL-dLinkedLibrary-19` — `reuse.toml`, the `propose` verb each dossier's `seam:` line seeds an entry through
-- **consumes-from** external — PLAY-dOrderedCharter-9 S1 and S4, -15 S2 and S3, -20 S1 (the unit row, `propose`, `add`, `instructions.edit`, the schema check); TOOL-dDeclaredLoop-30 S3 and -31 S3 (the draw and the ending); TOOL-dTotalRecall-1 S9 (the kind factory), -16 S2 and -18 S1 (its purpose and columns), -18 S7 and S8 (the `log` value) and -8 S10 (the memory-tree policy adapter); each DEFERRED at base and built before this build run
+- **consumes-from** external — PLAY-dOrderedCharter-9 S1 and S4, -15 S2 and S3, -20 S1 (the unit row, `propose`, `add`, `instructions.edit`, the schema check); TOOL-dDeclaredLoop-30 S3 and -31 S3 (the draw and the ending); TOOL-dTotalRecall-1 S9 (the kind factory), -16 S2 and -18 S1 (its purpose and columns), -18 S7 and S8 (the `log` value), -19 and -36 S3 (the cause checks S3's head answers) and TOOL-aNimbleMend-8 (the memory-tree policy read, `tools/memory-tree/tree_lib.py#read_policy_value`); each DEFERRED at base and built before this build run
 - **hands-off** external — §8 F1's ask to dOrderedCharter, without which S3's `accept` refuses naming it
 - **hands-off** `TOOL-dLinkedLibrary-38` — `check_reuse_entries` and `propose`, whose feature rule unit 38 keys on the part name's stem before its first dot (id 1 of the round-1 spec audit)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `decision_rubric.py`, whose labels reader and settler unit 52 exports for the adopt program, and the pointer row whose segment lead it fixes (ids 38, 19)
@@ -304,7 +331,7 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
 - `tools/memory-tree/reuse_entries.py`: new, S1 to S4, S12
 - `tools/memory-tree/decision_rubric.py`: new, S5 to S8, S12
 - `tools/memory-tree/gen_build_index.py`: S2's call in `cmd_check`, S12's selftest arm
-- `tools/memory-tree/record-kinds.toml`: S9's row, through its factory
+- `tools/memory-tree/record-kinds.toml`: S9's row, landed as §8 F5 settles, and the `not-records` entry for `memory/DECISIONS.md` deleted
 - `tools/memory-tree/check-memory-hygiene.sh`: S10, `KIT_MEMORY_TREE_VERSION`
 - `tools/memory-tree/HYGIENE.template.md` and its render `memory/HYGIENE.md`: S10
 - `tools/memory-tree/README.md`: S13
@@ -397,7 +424,7 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
 
 ## 7. Gates
 
-`memory hygiene` · `build-index selftest` · `tier2-review self-test` · `policy fixtures` · `policy check` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `playbook render wiring` · `playbook parity` · `charter size` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)`
+`memory hygiene` · `build-index selftest` · `tier2-review self-test` · `policy fixtures` · `policy check` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `playbook render wiring` · `playbook parity` · `charter size` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `playbook render selftest` · `branch-guard self-test`
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the `--selftest` arm running both modules' `--fixture` cases, its failing case the `accept-unproven` plant writing a part · none
 
@@ -432,6 +459,16 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   delegated): (a), rung 3: (b) leaves 13 rows unrouted with no rule for them, and the clause's "today's
   200" names the live population at the time it was written; the departure is recorded as deviation
   11. widens: none · relaxes: none
+- **F5 — How does the `decision` row land, now that the factory refuses a `rows` row?** S9 assumed
+  `record_kinds.py new` would write the row and a second verb its other columns. As built,
+  `tools/memory-tree/record_kinds.py#add_record_kind` is the one verb and refuses every `--form`
+  outside `fields`, `fence` and `generated`. Options: (a) the row is appended by hand to
+  `tools/memory-tree/record-kinds.toml` in the registry's column order, form `rows`, and
+  `python record_kinds.py --write` re-renders the HYGIENE view from it; (b) `NEW_FORMS` gains `rows`
+  as a scope item of this unit, with `tools/memory-tree/record_kinds.py` under Files touched and a
+  plant for the new arm, and S9's call then runs with the landed flags. Recommendation: (a). Every
+  `rows` row the registry holds at HEAD was written by hand, and (b) builds a factory arm for one row
+  (`[yagni]`). Under either option AC9's observation is unchanged. Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -442,6 +479,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
 - rev-3 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-59, TOOL-dLinkedLibrary-60, TOOL-dLinkedLibrary-64, promoted from the spec audit of units 37 to 53; nothing else moved.
 - rev-4 · 2026-10-28 · §2 S3, S4, S7, S9, S12 · §3 Edges · §6 AC4, AC9 · §10 · re-grounded on the parents at `1a61f21a2` per the cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md`, rows 1, 4 and 5: the `decision` row's call spells its purpose and every column; the proposal record serves `log`; both keys are read through the memory-tree policy adapter, the fixture's policy committed.
 - rev-5 · 2026-11-05 · §2 S9 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 3, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
+- rev-6 · 2026-12-03 · §2 S3, S4, S9 · §3 Edges · §4 Files touched · §7 · §8 F5 added, open · §10 · the leg line gains `playbook render selftest` and `branch-guard self-test`, whose guards two Files touched paths trip; the policy read is cited as `tools/memory-tree/tree_lib.py#read_policy_value` with its `LookupError` fallback; the proposal record's head names its `Caused-by` line; S9 states the factory as built and the `not-records` entry it deletes, and how a `rows` row lands is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 1, 2 and 3.
 
 ## 10. Reuse audit
 
@@ -449,8 +487,8 @@ The seams extended are PLAY-dOrderedCharter-9 S1's unit row and -15 S2's `propos
 entry is a row of and is written through; `row_grammar.parse_row` (`tools/memory-tree/row_grammar.py:598`)
 for the rows; the log's existing rotation and its note, which check 10 and check 24 already grade;
 TOOL-dDeclaredLoop-30's `budget.py draw` and -31's `--exhausted` for the re-run; TOOL-dTotalRecall-1
-S9's factory; and the memory-tree policy adapter `tools/memory-tree/policy_value.py` (TOOL-dTotalRecall-8
-S10), the policy kit's `get` reached by subprocess. `python tools/codebase-map/reuse_lookup.py
+S9's factory; and the memory-tree kit's one policy read, `tools/memory-tree/tree_lib.py#read_policy_value`
+(TOOL-aNimbleMend-8), the policy kit's `get` reached by subprocess. `python tools/codebase-map/reuse_lookup.py
 "split decision log rows into major decisions and reuse entries rated by two raters with agreement"`
 ranked test helpers first (`rows` with fan-in 128, `row` 123) and then `extract_row` and
 `read_catalogue_row`; none rates or routes a row, and `git grep -i kappa` over `tools/` finds no

@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-11 — every kit conf key the retrofit does not convert folded into the policy file, its readers inventoried by value and re-pointed
 
-**Status:** DEFERRED · rev-9 · 2026-11-05 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 2 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-10 · 2026-11-05 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 2 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0485@43490b62 part 1/2
 
@@ -11,7 +11,7 @@
 | [2026-11-03-build-PLAY-dConvergedCharter-1-spec-stage-returns.md](../build/2026-11-03-build-PLAY-dConvergedCharter-1-spec-stage-returns.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 |
 | [2026-11-03-build-PLAY-dConvergedCharter-11-deviation-111.md](../build/2026-11-03-build-PLAY-dConvergedCharter-11-deviation-111.md) | deviation | — |
 | [2026-11-03-build-PLAY-dConvergedCharter-11-reuse-scout-c.md](../build/2026-11-03-build-PLAY-dConvergedCharter-11-reuse-scout-c.md) | research | PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 |
-| [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | journal | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-39 PLAY-dConvergedCharter-40 PLAY-dConvergedCharter-41 |
+| [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | log | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-39 PLAY-dConvergedCharter-40 PLAY-dConvergedCharter-41 |
 | [2026-11-04-build-PLAY-dConvergedCharter-11-r4-fold-returns.md](../build/2026-11-04-build-PLAY-dConvergedCharter-11-r4-fold-returns.md) | journal | PLAY-dConvergedCharter-7 |
 | [2026-11-05-build-PLAY-dConvergedCharter-11-deviation-112.md](../build/2026-11-05-build-PLAY-dConvergedCharter-11-deviation-112.md) | deviation | — |
 | [2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md](../prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-21 |
@@ -896,10 +896,10 @@ and AC15 moved to PLAY-dConvergedCharter-41 with the split.
   `{prefix}` read as `tools`, lists through `git ls-files` a code file this unit or
   PLAY-dConvergedCharter-41 S1 re-points, or whose argv entry spells one's basename, and (b) the legs
   whose guard names a folded home, it prints each set and its count, every leg of (a) holds
-  `{prefix}/policy/policy.py` (and `{prefix}/policy/budgets.py` for `memory-hygiene self-test` and
-  `gotchas selftest`, `{prefix}/policy/policy-mirror.js` for the three hook legs), every leg of (b)
+  `tools/policy/policy.py` (and `tools/policy/budgets.py` for `memory-hygiene self-test` and
+  `gotchas selftest`, `tools/policy/policy-mirror.js` for the three hook legs), every leg of (b)
   holds `.governance/policy.toml`, and `python tools/govkit/govkit.py selfcheck` prints no check-7c
-  line naming `.governance/policy.toml`. With `{prefix}/policy/policy.py` taken out of `row-grammar
+  line naming `.governance/policy.toml`. With `tools/policy/policy.py` taken out of `row-grammar
   selftest`'s guard in a scratch copy it reds naming that leg, and with `.governance/policy.toml` taken
   out of `recall floor`'s it reds naming that leg; a count of 0 in either set is red.
   Red when: a leg running a re-pointed reader keeps a guard that omits the policy kit, a guard naming a
@@ -963,7 +963,7 @@ and AC15 moved to PLAY-dConvergedCharter-41 with the split.
   Red when: agent-cap reads an opt-in from the policy file that the driver or check 19 cannot see.
   fixture: the clone under `%TEMP%` with a short name.
 - **AC36** — When, in a scratch repository on `master` with no remote, holding a memory tree whose
-  backlog file has a 301-character row as `check-memory-hygiene.test.sh` plants it, `bash
+  backlog file has a 301-character row as the `memory-hygiene self-test` leg's fixture plants it, `bash
   tools/memory-tree/check-memory-hygiene.sh --only 7` runs with S1's `--rev HEAD` and no policy file, it
   prints a `BUDGET WARN` line for that row; with `budgets.enforce = "refuse"` committed in
   `.governance/policy.toml` it refuses the row naming `budgets.enforce is refuse`, the reading both
@@ -983,7 +983,7 @@ and AC15 moved to PLAY-dConvergedCharter-41 with the split.
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `docs` · `spawn budget (forks per hot entrypoint)` · `process-monitor census selftest` · `dead-path carriers (deleted files still named)` · `codebase-map coverage + freshness` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `transition-audit arms` · `straggler-guard arms` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `process-monitor adopter selftest` · `measure-legs selftest` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `run-gates canary` · `run-gates turnstile` · `run-gates adopter e2e` · `run-gates gov canary` · `profile-bar selftest` · `lexicon selftest` · `lexicon naming predicates` · `unattended kit gate` · `memory hygiene` · `memory-hygiene self-test` · `gotchas selftest` · `row-grammar selftest` · `corpus-ids selftest` · `backlog migration selftest` · `spec tokens (a spec's own names resolve)` · `held-halves selftest` · `scratch-guard self-test` · `format-guard self-test` · `agent-cap self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `manifest-check self-test` · `drift-audit records` · `drift-audit selftest` · `govkit selfcheck`
+`policy fixtures` · `policy check` · `docs` · `spawn budget (forks per hot entrypoint)` · `process-monitor census selftest` · `dead-path carriers (deleted files still named)` · `codebase-map coverage + freshness` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `transition-audit arms` · `straggler-guard arms` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `process-monitor adopter selftest` · `measure-legs selftest` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `run-gates canary` · `run-gates turnstile` · `run-gates adopter e2e` · `run-gates gov canary` · `profile-bar selftest` · `lexicon selftest` · `lexicon naming predicates` · `unattended kit gate` · `memory hygiene` · `memory-hygiene self-test` · `gotchas selftest` · `row-grammar selftest` · `corpus-ids selftest` · `backlog migration selftest` · `spec tokens (a spec's own names resolve)` · `held-halves selftest` · `scratch-guard self-test` · `format-guard self-test` · `spawn-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `manifest-check self-test` · `drift-audit records` · `drift-audit selftest` · `govkit selfcheck` · `playbook render selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `tier2-review self-test` · `unattended-build self-test`
 
 The unattended kit's suites are waived for this build's landing (README rule 8). `process-monitor
 census selftest`'s guard names `census.py` and `selftest.py` alone (`tools/gate-legs.json:965-973`),
@@ -1142,6 +1142,11 @@ New arm: tools/run-gates/run-gates.runlog.test.sh · covers AC26 · the adopted-
   PLAY-dConvergedCharter-41 names the absent-kit rule, the derived guard join and the invalid-blob rule.
 - rev-9 · 2026-11-05 · §4 §8 · F5 resolved by the owner to (a),
   `2026-11-05-prompt-PLAY-dConvergedCharter-11-owner-forks`: the owner raises a row over its ceiling.
+- rev-10 · 2026-12-03 · AC30 AC36 §7 · `agent-cap self-test` re-named `spawn-guard self-test` as
+  TOOL-dBoundRoles-25 renamed the leg; five legs added to the leg line, each one a guard §4's write set trips;
+  AC30's four kit paths written `tools/`, its own `{prefix}` read as `tools`; AC36 names the hygiene suite by
+  its leg, the suite no observation, as the spec-token checker named it at 7c685cecc, by the brief
+  2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

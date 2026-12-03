@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-2 — forced names recognised by what forces them, under `lexicon.forced`
 
-**Status:** DEFERRED · rev-2 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 8 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 8 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0263@bab0ffd1 whole
 **Carries:** node:policy-key.lexicon.forced
@@ -9,7 +9,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-reuse-scout-a.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-reuse-scout-a.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 |
 | [2026-10-29-build-TOOL-dMindYourWords-2-deviation-21.md](../build/2026-10-29-build-TOOL-dMindYourWords-2-deviation-21.md) | deviation | — |
@@ -32,7 +32,7 @@ parent. Everything runs against committed pack data, never a live import. The po
 
 ## 2. Scope (IN)
 
-- **S1** — The forced check in `measure_pass`'s P1 loop (`tools/lexicon/lexicon.py:2941-2965`), run on
+- **S1** — The forced check in `measure_pass`'s P1 loop (`tools/lexicon/lexicon.py#measure_pass`), run on
   each definition the verb test would grade an offender, before the debt and unruled split. A forced
   definition becomes an `Offender` with `grade` `forced` (I1, TOOL-dMindYourWords-1) and a new field
   `source` (I2), and never counts against the pin. Every other definition keeps today's path. A
@@ -122,7 +122,7 @@ parent. Everything runs against committed pack data, never a live import. The po
 Read at `ba8b3c8c4`. No product file differs from base `ccd1292e`.
 
 - The P1 loop grades `leading_verb(name)` against VERBS and splits an offender `debt` or `unruled`
-  (`lexicon.py:2941-2965`). `Offender.__slots__` is `kind, path, line, text, detail, verb, cls`
+  (`tools/lexicon/lexicon.py#measure_pass`). `Offender.__slots__` is `kind, path, line, text, detail, verb, cls`
   (`:250`).
 - `_python_defs` walks with `ast.walk` (`:433`) and records no enclosing class or base. Each
   extractor collects imports as its third element (`:438-455`).
@@ -329,7 +329,7 @@ the landing commit. That figure is derived by the landing run, never typed here.
 
 ## 7. Gates
 
-`lexicon selftest` · `codebase-map kit selftest` · `lexicon naming predicates` · `straggler-guard arms` · `govkit acceptance matrix` · `lexicon wiring` · `policy fixtures` · `policy check` · `kit version markers` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`lexicon selftest` · `codebase-map kit selftest` · `lexicon naming predicates` · `straggler-guard arms` · `govkit acceptance matrix` · `lexicon wiring` · `policy fixtures` · `policy check` · `kit version markers` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `playbook render selftest` · `drift-audit selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC11 · one fixture repository per case with the first-wave packs and the policy kit, a committed policy file for each value, its failing case a free module function `emit` forced under `verified` · none
 
@@ -362,10 +362,11 @@ New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9
   `[forced]` :236-286 and `[classes]` :210-234, debt-fold rows :627, :638, :653 and :663, scout A row 2
   and interfaces 1, 2, 5 and 7, and the spec brief's I1, I2, I5, I6 and I7.
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-29); no scope, design or criterion moved.
+- rev-3 · 2026-12-03 · §2, §4, §7, §10 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#measure_pass`); the §7 leg line gains `playbook render selftest` and `drift-audit selftest`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 
-The seams extended are `measure_pass`'s P1 loop (`tools/lexicon/lexicon.py:2941-2965`), `Offender`
+The seams extended are `measure_pass`'s P1 loop (`tools/lexicon/lexicon.py#measure_pass`), `Offender`
 (`:238-257`) and `check_pass`'s count lines (`:3378-3390`). The unit reads through
 TOOL-dMindYourWords-12's `read_definition_context` over `extract_ranges`, TOOL-dMindYourWords-7's `load_pack` and
 `Pack.read_row`, TOOL-dMindYourWords-5's `load_waivers` and TOOL-dMindYourWords-1's

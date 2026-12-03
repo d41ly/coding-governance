@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-41 — the folded homes' named readers re-pointed: the four `read_policy_key` copies, `read_modes`, `held_halves.py`, govkit's conf-key gap check and the placeholder arm, with the house-file arm
 
-**Status:** DEFERRED · rev-5 · 2026-11-22 · node d · Tier-2 · base 923954b6 · streams playbook · order 3 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-6 · 2026-11-22 · node d · Tier-2 · base 923954b6 · streams playbook · order 3 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0485@43490b62 part 2/2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | journal | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-39 PLAY-dConvergedCharter-40 |
+| [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | log | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-39 PLAY-dConvergedCharter-40 |
 | [2026-11-04-build-PLAY-dConvergedCharter-41-deviation-411.md](../build/2026-11-04-build-PLAY-dConvergedCharter-41-deviation-411.md) | deviation | — |
 | [2026-11-04-build-PLAY-dConvergedCharter-41-deviation-412.md](../build/2026-11-04-build-PLAY-dConvergedCharter-41-deviation-412.md) | deviation | — |
 | [2026-11-04-prompt-PLAY-dConvergedCharter-11-r4-fold-brief.md](../prompts/2026-11-04-prompt-PLAY-dConvergedCharter-11-r4-fold-brief.md) | research | PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-20 |
@@ -425,22 +425,22 @@ scratch repository under `%TEMP%` with a short name.
   Red when: a commit whose policy blob sets the mode reads the conf blob's absence as `shards`, the
   guard spawns python, or a spelling reads differently in the two parsers.
   fixture: the repository under `%TEMP%` with a short name.
-- **AC12** — When PLAY-dConvergedCharter-11 AC30's join runs after S1 over this S1's re-pointed
-  readers, it prints the derived set and its count, at least the five legs S1 names at `34b387e69`,
-  and every leg in it holds `{prefix}/policy/policy.py` in its `guard`; with that entry taken out of
-  `pre-push run-log line`'s guard in a scratch copy, it reds naming that leg, and a count of 0 is red.
-  Red when: a suite re-pointed through `policy.py legacy` is selected by a guard that misses it, or the
-  set is typed rather than joined.
 - **AC11** — When `python tools/run-gates/regen.py --list` runs over a scratch clone of gov after S2,
   whose `.memory-tree.conf` assigns no `BACKLOG_MODE` and whose policy file sets
   `memory-tree.backlog-mode = "builds"`, it lists the two `{memory_root}/backlog` generated rows of
   `tools/memory-tree/kit.toml:492` and `:501`; with the policy value removed it lists neither.
   Red when: a `when` row reads the conf's text alone, so a folded key silently skips its rows.
   fixture: the clone under `%TEMP%` with a short name.
+- **AC12** — When PLAY-dConvergedCharter-11 AC30's join runs after S1 over this S1's re-pointed
+  readers, it prints the derived set and its count, at least the five legs S1 names at `34b387e69`,
+  and every leg in it holds `tools/policy/policy.py`, `{prefix}` read as `tools`, in its `guard`; with that entry taken out of
+  `pre-push run-log line`'s guard in a scratch copy, it reds naming that leg, and a count of 0 is red.
+  Red when: a suite re-pointed through `policy.py legacy` is selected by a guard that misses it, or the
+  set is typed rather than joined.
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `run-gates canary` · `transition-audit arms` · `straggler-guard arms` · `backlog migration selftest` · `shell hygiene (a fork spent on builtin work)` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a fixed-name temp renamed into place)` · `pre-push self-test` · `pre-push bar self-test` · `push-main self-test` · `held-halves selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `kit placeholders (a declared token its adopter substitutes)` · `kit-placeholders self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `lexicon selftest` · `runlog selftest` · `unattended kit gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `kit/dogfood doc parity` · `pre-push run-log line` · `run-gates run-log line`
+`policy fixtures` · `policy check` · `run-gates canary` · `transition-audit arms` · `straggler-guard arms` · `backlog migration selftest` · `shell hygiene (a fork spent on builtin work)` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a fixed-name temp renamed into place)` · `pre-push self-test` · `pre-push bar self-test` · `push-main self-test` · `held-halves selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `kit placeholders (a declared token its adopter substitutes)` · `kit-placeholders self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `lexicon selftest` · `runlog selftest` · `unattended kit gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `kit/dogfood doc parity` · `pre-push run-log line` · `run-gates run-log line` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `run-gates gov canary` · `scratch-guard self-test` · `tier2-review self-test`
 
 The unattended kit's suites are waived for this build's landing (README rule 8); the parity arms S1
 deletes there are named for the close. The arms below are declared for the main loop's close.
@@ -531,6 +531,10 @@ New arm: tools/push-main.test.sh · covers none · the `pm9` parity arm deleted 
   AC3's `invalid-mid` cases); the consumes-from edge to PLAY-dConvergedCharter-11 names the absent-kit
   rule, the derived guard join and the invalid-blob rule.
 - rev-5 · 2026-11-22 · S2 · the **Readers:** by name: half re-pointed from `tools/policy/legacy-homes.txt` to `memory/project/legacy-homes.txt`, where TOOL-dWitnessedBar-20 moved it; nothing else moves. From the brief `2026-11-22-prompt-TOOL-dWitnessedBar-1-check25-brief`.
+- rev-6 · 2026-12-03 · AC11 AC12 §7 · four legs added to the leg line, each one a guard §4's write set trips;
+  AC12's kit path written `tools/`; AC12 moved below AC11, both bodies byte-kept but that path, as the
+  spec-token checker named it at 7c685cecc, by the brief
+  2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

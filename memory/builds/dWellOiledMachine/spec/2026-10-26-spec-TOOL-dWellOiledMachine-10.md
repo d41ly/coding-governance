@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0288@c845fe18 whole
 **Carries:** node:point.hook-packs
@@ -14,7 +14,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-48 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-10-deviation-101.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-10-deviation-101.md) | deviation | — |
 | [2026-10-27-build-TOOL-dWellOiledMachine-10-deviation-102.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-10-deviation-102.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-10-deviation-103.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-10-deviation-103.md) | deviation | — |
@@ -82,9 +82,11 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`, :592-717; RT-2,
   closed`; under `open` it continues and writes `hook-failure` through `write_journal_line` (I3). The
   value is read once per run by spawning `node <policy kit>/policy-mirror.js get runtime.hook-failure
   --repo <repo>`, `node` being `process.execPath`, under a bounded timeout; the dispatcher never
-  `require`s the policy kit's module (TOOL-dKeptSession-8 S5), and finds `policy-mirror.js` in the
-  policy kit beside its own kit, the location ks8's `resolvePolicyHelper` reads, by its own path join,
-  since `require`-ing `scratch-guard.js` would import the hooks kit. With no helper, or a `get` that
+  `require`s the policy kit's module, and finds `policy-mirror.js` in the policy kit beside its own
+  kit, the location `tools/hooks/scratch-guard.js#resolvePolicyHelper` reads, by its own path join,
+  since `require`-ing `scratch-guard.js` would import the hooks kit. As built, KICK-dKeptSession-8's
+  hooks read policy in process, `require(helper).readPolicy(key, { repo })`
+  (`tools/hooks/scratch-guard.js#readPolicyValue`), so the spawn is this unit's own choice, §8 F6. With no helper, or a `get` that
   exits non-zero, times out or fails to spawn, it reads `closed`, the catalogue default, and journals
   `hook-failure` naming why. The pack's own `failure` field decides only where the key is unset in every
   source. Observed by AC6.
@@ -399,7 +401,7 @@ feeds payloads on stdin to `node dispatch.js <Event>`.
 
 ## 7. Gates
 
-`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `push-main self-test` · `pre-push self-test` · `measure-legs selftest` · `transition-audit arms` · `straggler-guard arms` · `recall floor arms` · `manifest-check self-test` · `scratch-guard self-test` · `agent-cap self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene`
+`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `push-main self-test` · `pre-push self-test` · `measure-legs selftest` · `transition-audit arms` · `straggler-guard arms` · `recall floor arms` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `run-gates gov canary` · `leak shapes (every leftover ends within its bound)` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene`
 
 New arm: tools/runtime/dispatch.test.sh · covers AC2 AC6 AC8 · a refusing, a warning and a failing pack under each `runtime.hook-failure` value and each judge, staged against a dispatcher stub that admits · none
 New arm: tools/check-wiring.test.sh · covers AC4 AC5 AC9 AC10 AC13 · a stray entry, an orphan row, an empty table, an allow rule, a second PermissionRequest hook, a missing witness row and a hooks path into a checkout · none
@@ -433,6 +435,16 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   H1: nothing judged the call (layer-runtime :519-520). Rung 1, layer-runtime `[act]` :507-520.
   RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
 
+- **F6 — Does the dispatcher read policy in process, as the hooks now do?** S5 and S6 spawn
+  `policy-mirror.js get` per key. As built, KICK-dKeptSession-8's hooks require
+  `tools/policy/policy-mirror.js#readPolicy` through `resolvePolicyHelper`, with no spawn
+  (`tools/hooks/scratch-guard.js#readPolicyValue`; its spec's §8 F6), and that spec's S5 still names
+  `agent-cap.js`, which no longer exists. Options: (a) follow it: `require` `readPolicy` from the helper
+  the dispatcher's own path join finds, a refusal or no helper read as `closed`; (b) keep the bounded
+  `get` spawn as this unit's own choice, the parent cite removed. Recommendation: (a), the landed seam
+  for a hook reading policy, which drops S5's spawn and timeout, at the cost of loading a sibling kit's
+  module as the hooks kit already does; (b) keeps a second route to one value. OPEN, for the owner.
+
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft.
@@ -443,6 +455,12 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
 - rev-4 · 2026-10-28 · §2 S5, S6, S8, §5, §10 · the policy keys are read by the policy kit's `get`
   verbs as subprocesses, not `readPolicy` or `resolve` in process, per the parents' cross-check
   `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 35.
+- rev-5 · 2026-12-03 · §2 S5 · §7 · §8 F6 · §10 · the hooks' in-process policy read stated as built, the
+  spawn opened as F6, the id corrected to KICK-dKeptSession-8; the leg `agent-cap self-test` replaced by
+  `spawn-guard self-test`, and `run-gates gov canary` and `leak shapes (every leftover ends within its
+  bound)` added for `.githooks/pre-push` and `skills/session-kickoff/orientation-card.fragment.json`, by
+  the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
+  2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 15.
 
 ## 10. Reuse audit
 
@@ -452,7 +470,8 @@ The seams extended are settings-merge's fragment loader and renderer (`load_frag
 `remove_wired_fragments`, `tools/govkit/govkit.py:6109,6180`), pre-push's signal traps
 (`.githooks/pre-push:72-85`), the policy kit's `get` verbs run as subprocesses, `policy.py get` and
 `policy-mirror.js get` (`tools/policy/policy-mirror.js:160`; TOOL-dOrderedCharter-7 rules a sibling kit
-to that seam, TOOL-dKeptSession-8 S5 a hook to the JS one), and `launch_act` (I2). The probe
+to that seam; KICK-dKeptSession-8's hooks read `readPolicy` in process instead, §8 F6), and
+`launch_act` (I2). The probe
 `python tools/codebase-map/reuse_lookup.py "run every registered hook for one event in order and fail
 closed when one crashes"` ranked `run`, `fail` and `run_git` by name stem, none a dispatcher; no
 existing seam fits the dispatcher itself, so it is new, over the fragments as they stand. Scout B's

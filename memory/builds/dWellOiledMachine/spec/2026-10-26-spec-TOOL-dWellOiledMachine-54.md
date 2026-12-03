@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-54 — discovery and the pick: one read of a project's claimable ready set, a pure replaceable pick filtered by the node profile, and the preset check refusing a harness with no model
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 51 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 51 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0332@aef236e5 whole
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-c.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-59 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-28-build-TOOL-dWellOiledMachine-54-deviation-541.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-54-deviation-541.md) | deviation | — |
 | [2026-10-29-build-TOOL-dWellOiledMachine-54-deviation-542.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-54-deviation-542.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
@@ -42,8 +42,11 @@ no model for it (P40; the owner's CL-3 and FK-3-2; cloud-and-scale items 8 and 1
   (`tools/memory-tree/gen_build_index.py:1106`) reached through the `gen_build_index.py --units` read
   mode this unit adds (§8 F5), run as a bounded subprocess, since a kit imports no sibling
   kit (PLAY-dOrderedCharter-7 §4). A row is claimable when it is (a) a unit whose spec status is
-  `SPECCED` or `INPROGRESS`, with no live, held or offered lease, whose build's every parent the dependency gate of KICK-dKeptSession-7 reads
-  `confirmed` or `landed`; or (b) a lease released as a hand-over, or expired by
+  `SPECCED` or `INPROGRESS`, with no live, held or offered lease, whose build's every parent is
+  `landed` (`tools/loop/position.py#derive_parent_reach`) or one the dependency gate of
+  KICK-dKeptSession-7 holds no Build item for: `tools/loop/position.py#derive_dependency_hold`
+  answering `holds` false, on its causes `confirmed`, `coordinated` (`deps.early-build =
+  anything-coordinated`) and `order only` (`deps.coordination = order-only`); or (b) a lease released as a hand-over, or expired by
   TOOL-dPlacedRequest-17's observer rule, whose build has an (a) row. Never a lease whose `status` is
   `landed`, `aborted` or `withdrawn`, and never a build whose state TOOL-dDeclaredLoop-31 S7 reads
   `parked`. It reads no other project's leases: the remote is this repository's own, through its
@@ -51,8 +54,11 @@ no model for it (P40; the owner's CL-3 and FK-3-2; cloud-and-scale items 8 and 1
 - **S2** — What a row's work needs, `read_unit_needs(row)` in `discover.py`, each read a bounded
   subprocess of a roles verb found through the inline `resolve_kit_dir`: the roles of every
   `[[workflow]]` row of `tools/roles/workflows.toml` whose `driver` is `workflow` and whose `stage` is
-  at or after `build`'s, rows read only through `load_workflows` (`tools/roles/roles_lib.py:364`,
-  TOOL-dBoundRoles-22:38-44), so through the read-only roles verb TOOL-dWellOiledMachine-43 §8 F3 asks
+  at or after `build`'s, rows read only through `load_workflows` (`tools/roles/roles_lib.py#load_workflows`,
+  TOOL-dBoundRoles-22 S2). As built no `[[workflow]]` row carries a `stage`, which R6 refuses as an
+  unknown key; a workflow's build order is the loop definition's, read by
+  `tools/roles/roles_lib.py#read_workflow_order` as `{workflow name: order}`, 0 for an any-time one
+  (TOOL-dDeclaredLoop-1), and §8 F6 holds how this filter reads it. The roles are read through the read-only roles verb TOOL-dWellOiledMachine-43 §8 F3 asks
   dBoundRoles for, `handoff.py stage-rows <harness>`, with no second ask: the filter reads each
   workflow entry's `driver` and `stage` from that same verb's output, beside its stage roles; for each role, its harnesses from `roles_lib.py act <role>`
   (TOOL-dWellOiledMachine-56 S4), its model on each harness from S6's `roles_lib.py model <role>
@@ -92,7 +98,7 @@ no model for it (P40; the owner's CL-3 and FK-3-2; cloud-and-scale items 8 and 1
   value nor an adapter equivalent: `roles.harness.<role> names <harness>, which has no model for
   <role>; set roles.model.<role>.<harness>`, at the line `derive_key_line` finds. The key is read from
   the assignment being checked, never through `get`, which reads the landed revision
-  (TOOL-dBoundRoles-21:41-44), so a value the file adds counts before it lands. The equivalent alone is
+  (TOOL-dBoundRoles-21 S1, `tools/roles/roles_lib.py#read_policy_setting`), so a value the file adds counts before it lands. The equivalent alone is
   asked of `python roles_lib.py model <role> <harness> --equivalent`, which reads no policy; `model`
   without the flag answers `resolve_role_model`. Both are a CLI this unit adds, exit 2 on its
   `RolesError`, found through `resolve_kit_dir` since a kit imports no sibling kit. Observed by AC6.
@@ -240,7 +246,7 @@ policy, roles, memory-tree and unattended kits installed, and planted builds `fx
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `memory hygiene`
+`policy fixtures` · `policy check` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test` · `tier2-review self-test`
 
 New arm: tools/runtime/pick.py · covers AC1 AC2 AC3 AC4 AC5 · each plant staged against a pick that sets nothing aside, ignores the stream plan and starts every node at the head · none
 New arm: tools/policy/check_policy.py · covers AC6 · the planted two-harness role, staged against a presets check without `check_role_models` · none
@@ -277,6 +283,19 @@ New arm: tools/policy/check_policy.py · covers AC6 · the planted two-harness r
   Recommendation: (a), one verb over the function that already derives the status. RESOLVED (owner,
   2026-10-29): (a) this unit adds `gen_build_index.py --units`, the file joining Files touched.
   widens: none · relaxes: none
+- **F6 — How does S2's filter read a workflow's place against `build`'s, now that no workflow row
+  carries a `stage`?** This names F3, resolved (agent, 2026-10-26) to "every workflow row from
+  `build`'s stage on", and the stage-row verb TOOL-dWellOiledMachine-43 §8 F3 asks for with each
+  entry's `stage`: as built R6 refuses a `stage` key in `tools/roles/workflows.toml`, and the order is
+  the loop definition's, `tools/roles/roles_lib.py#read_workflow_order`, 0 for an any-time workflow
+  (TOOL-dDeclaredLoop-1). Options: (a) the filter keeps the workflows whose loop order is at or after
+  the `build` workflow's, any-time ones included, read through the one stage-row verb
+  TOOL-dWellOiledMachine-43 §8 F3 asks for, its output carrying the loop's order where it named a
+  `stage`, as that fork's re-ground settles; (b) a second roles verb printing `read_workflow_order`,
+  asked of dBoundRoles beside the stage-row verb; (c) the loop kit's own reader of its definition, run
+  as a bounded subprocess, since the order is the loop kit's. Recommendation (a): one verb and one ask,
+  aligned with TOOL-dWellOiledMachine-43 §8 F3, where (b) adds a second ask over the same reader and
+  (c) a second consumer of the loop definition beside the roles kit. Open for the owner.
 
 ## 9. Revision log
 
@@ -288,6 +307,14 @@ New arm: tools/policy/check_policy.py · covers AC6 · the planted two-harness r
   `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 140, 142 and 143. Fork dedupe:
   §2 S2 · §3 Edges: the stage-row cite moves to TOOL-dWellOiledMachine-43 §8 F3, the fork that owns it.
 - rev-3 · 2026-10-29 · §8 F5 RESOLVED (owner) to (a), as it recommends: this unit adds `gen_build_index.py --units`. S1, S2, §4 Inventory and Files touched moved: S1 reads the units through the added mode, the file and the mode join Files touched and Inventory, and S2's filter reads each workflow entry's `driver` and `stage` from TOOL-dWellOiledMachine-43 §8 F3's widened `handoff.py stage-rows`. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
+- rev-4 · 2026-12-03 · §2 S1, S2, S6 · §7 Gates · §8 F6 · S1's claimable parent restated over
+  `derive_parent_reach` and `derive_dependency_hold`'s non-holding causes; S2 re-cited to
+  `#load_workflows` and TOOL-dBoundRoles-22 S2, with the workflow order as built, and fork F6 (the
+  filter over the loop's order, naming F3) opened for the owner; S6 re-cited to TOOL-dBoundRoles-21 S1;
+  the legs `spawn-guard self-test`, `unattended-build self-test` and `tier2-review self-test` join the
+  leg line, tripped by `tools/roles/roles_lib.py` and `tools/memory-tree/gen_build_index.py`, by the
+  brief 2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
+  2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 62, 63, 64.
 
 ## 10. Reuse audit
 

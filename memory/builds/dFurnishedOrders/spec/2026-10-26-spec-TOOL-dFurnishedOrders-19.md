@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-19 — every role return declaring the rows it establishes, and each work order's return schema rendered from its own rows, so a dropped, invented or doubled row fails the return and is retried
 
-**Status:** DEFERRED · rev-2 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 8 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 8 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0210@c44de500 whole
 
@@ -11,7 +11,7 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-b.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-19-deviation-191.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-19-deviation-191.md) | deviation | — |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
@@ -45,7 +45,7 @@ per-order schema to the other (TOOL-dDeclaredLoop-29 §3, TOOL-dBoundRoles-5 §3
   arm once `render_agents.py --write` re-renders `.claude/agents/`. Observed by AC6.
 - **S2** — The rows read. `read_establishes(text)` in `tools/roles/roles_lib.py` returns a return's
   rows: its JSON object's `establishes` list, else the lines of its `## Establishes` section.
-  `validate_return` (TOOL-dBoundRoles-5 S1) calls it and adds one defect per row off the grammar,
+  `check_return` (TOOL-dBoundRoles-5 S1) calls it and adds one defect per row off the grammar,
   per kind outside the six, and per row id repeated within the return. Observed by AC6.
 - **S3** — The handed rows read. `read_upstream_rows(work_order)` in `roles_lib.py` returns the ids
   of the `### upstream:rows` block TOOL-dDeclaredLoop-29 S5 renders, each `<item>#<row id>`, in
@@ -59,27 +59,31 @@ per-order schema to the other (TOOL-dDeclaredLoop-29 §3, TOOL-dBoundRoles-5 §3
   only the keywords of `SCHEMA_KEYWORDS`. Observed by AC1.
 - **S5** — The schema checked. `check_return_schema(schema, obj)` in `roles_lib.py` evaluates
   `SCHEMA_KEYWORDS` and refuses any other keyword with a `RolesError` naming it, so the renderer and
-  the evaluator cannot drift. `validate_return(role, text, root, work_order)` renders the order's
-  schema from `read_upstream_rows(work_order)` and evaluates the return against it, naming each
+  the evaluator cannot drift. `tools/roles/roles_lib.py#check_return`, as built `check_return(role, text, root=None,
+  work_order=None)`, takes `work_order` as the `(path, task_sha)` pair `run_return_check` passes it
+  and already reads `read_return_bounds` back from that order's `### return` block
+  (TOOL-dBoundRoles-23 S3). Beside that read it renders the order's
+  schema from `read_upstream_rows(work_order)`, the same pair, and evaluates the return against it, naming each
   upstream failure by its class word, `upstream · <class> · <id>`, in TOOL-dDeclaredLoop-29 S6's
   five classes (§4 "Naming the class"). A defect fails the return on every
   edge, `record` and `measured` alike (§8 F1). Observed by AC2,
   AC3, AC4 and AC5.
-- **S6** — Retried as `roles.retries` says. The defects of S2 and S5 are `validate_return`'s, so
+- **S6** — Retried as `roles.retries` says. The defects of S2 and S5 are `check_return`'s, so
   TOOL-dBoundRoles-5 S3's `check-return` blocks the stop and re-asks while the attempts are fewer
   than `roles.retries`, naming each defect; this unit adds no retry path. Observed by AC7.
-- **S7** — The order carries its schema. `render_handoff` (`tools/roles/handoff.py:312`) writes a
+- **S7** — The order carries its schema. `tools/roles/handoff.py#render_handoff` writes a
   `### return-schema` block, the S4 schema as one fenced `json`, inside `## Task` after the row
   contract, so the task-sha covers it. `python handoff.py return-schema --role <slot> [--upstream
   <rows file>] [--part rows]` prints the schema as one JSON line, or with `--part rows` only its
   `establishes` and `upstream` properties, for a caller that cannot read files. Observed by AC8.
 - **S8** — The unit harness. `tools/workflows/unattended-unit.js` takes the optional argument
   `returnRows`, the `--part rows` line; `addUpstreamSchema(schema, returnRows)` adds its properties
-  to `UNIT_SCHEMA` (`unattended-unit.js:206-216`) and to its `required` list, and a `returnRows`
+  to `tools/workflows/unattended-unit.js#UNIT_SCHEMA` and to its `required` list, and a `returnRows`
   that is not an object holding an `establishes` array schema throws before any agent. Absent, the
   schema is `UNIT_SCHEMA` as at base and one log line says so, as an absent `efforts` key is logged.
-  A return the runtime refuses comes back null and is re-run by TOOL-dBoundRoles-5 S6's
-  `spawnWithRetries` under `retries`. The build harness's dispatch row
+  A return the runtime refuses comes back null and takes the unit harness's `committed: false`
+  return: the builder is spawned once (TOOL-dBoundRoles-90), and no harness retry re-runs it. The
+  build harness's dispatch row
   (`tools/workflows/unattended-build.template.js:2460-2490`) names the `return-schema` command the
   main loop runs before each unit's call. Observed by AC9.
 - **S9** — The docs: `tools/roles/README.md`'s handoff section, `tools/workflows/README.md`'s unit
@@ -107,9 +111,9 @@ per-order schema to the other (TOOL-dDeclaredLoop-29 §3, TOOL-dBoundRoles-5 §3
 - **consumes-from** `TOOL-dFurnishedOrders-15` — `derive_return_arms`, the brief's `compose_return_arms` respelled for the lexicon, which composes the `[return.establishes]` arm into every role's template; without it the arm is a table no template carries
 - **hands-off** `TOOL-dFurnishedOrders-7` — `render_return_schema`, through which a return's `repair` rows are declared and an order's handed repairs are each required once
 - **hands-off** `TOOL-dFurnishedOrders-20` — `render_return_schema`, through which the problems handed as `problem#<problem id>` rows are allowed values each required once
-- **consumes-from** external — TOOL-dDeclaredLoop-29 S3 to S6 (the row grammar, the `### upstream:rows` block, `join_upstream`) and TOOL-dBoundRoles-5 S1, S3 and S6 (`validate_return`, the retry, `spawnWithRetries`), specced and DEFERRED at base `2193e25d`
+- **consumes-from** external — TOOL-dDeclaredLoop-29 S3 to S6 (the row grammar, the `### upstream:rows` block, `join_upstream`) and TOOL-dBoundRoles-5 S1 and S3 (`check_return`, the retry), specced and DEFERRED at base `2193e25d`
 - **hands-off** `TOOL-dFurnishedOrders-24` — `render_return_schema`, `check_return_schema` and `SCHEMA_KEYWORDS`, which unit 24 extends with one branch per outcome (id 4)
-- **hands-off** `TOOL-dFurnishedOrders-29` — `validate_return`'s schema evaluation and the establishes arm, which unit 29 S12, S13 and S30 settle (ids 32, 33, 5)
+- **hands-off** `TOOL-dFurnishedOrders-29` — `check_return`'s schema evaluation and the establishes arm, which unit 29 S12, S13 and S30 settle (ids 32, 33, 5)
 - **hands-off** `TOOL-dFurnishedOrders-30` — `returnRows` and `addUpstreamSchema`, whose rows unit 30 S9 checks in-script (id 28)
 
 ## 4. Design
@@ -150,7 +154,7 @@ fails that row's `contains`. This is the probe's shape (`research-handoffs-prior
 
 ### Naming the class
 
-The evaluator's raw failures name a keyword; `validate_return` names the class a reader acts on, from
+The evaluator's raw failures name a keyword; `check_return` names the class a reader acts on, from
 the answered ids against `rows`: an id of `rows` answered zero times is `dropped`, an answered id not
 in `rows` is `invented`, an id answered twice is `doubled`, an answer outside the three words is `bad-answer`, and an empty
 reason is `no-reason`. These are TOOL-dDeclaredLoop-29 S6's words,
@@ -232,7 +236,7 @@ caller passes `returnRows`. `KIT_ROLES_VERSION` and the workflows kit's `version
   and two `contains` entries, `required` names `upstream` and `establishes`, and every keyword in
   it is a member of `roles_lib.SCHEMA_KEYWORDS`; with `[]`, the result carries no `upstream`.
   Red when: the schema is the static one, which passes every planted return below.
-- **AC2** — When `python -c` calls `roles_lib.validate_return` for `gov-builder` on a return that
+- **AC2** — When `python -c` calls `roles_lib.check_return` for `gov-builder` on a return that
   answers only `d#s1`, against a scratch work order whose `### upstream:rows` block hands `d#s1` and
   `d#s2`, the defects include `upstream · dropped · d#s2`.
   Red when: a planted dropped row passes the return.
@@ -245,7 +249,7 @@ caller passes `returnRows`. `KIT_ROLES_VERSION` and the workflows kit's `version
 - **AC5** — When the AC2 return answers each row once, with a reason, it carries no `upstream` defect;
   and when its work order is cut for a `record` edge, AC2 to AC4 read the same.
   Red when: a well-formed return is refused, or a `record` edge lets a bad row through.
-- **AC6** — When `validate_return` reads a return whose `establishes` holds `a · widget · t`, the
+- **AC6** — When `check_return` reads a return whose `establishes` holds `a · widget · t`, the
   defects name the kind; with `a · seam · t` twice, they name the doubled id `a`; with no
   `establishes` field, they name the required field; and `grep -c 'establishes' gov-builder.md` in
   `.claude/agents/` prints at least 1.
@@ -264,7 +268,9 @@ caller passes `returnRows`. `KIT_ROLES_VERSION` and the workflows kit's `version
 - **AC9** — When `node` runs `unattended-unit.js` in a `vm` context with the AC8 `--part rows` line as
   `returnRows`, the schema passed to the stub `agent` requires `establishes` and `upstream` and carries
   the enum; with `returnRows` set to `{"x": 1}`, it throws naming `returnRows`; with none, the schema
-  equals `UNIT_SCHEMA` and the log names the absence.
+  equals `UNIT_SCHEMA` and the log names the absence; and with the stub `agent` answering null, the
+  runtime's answer for a return its schema refuses, the stub is called once and the harness returns
+  `committed: false`.
   Red when: the harness route keeps a static schema though the caller handed rows.
 - **AC10** — When `python -c` calls `roles_lib.check_return_schema` on the schema `{"oneOf": []}`, it
   raises `RolesError` naming `oneOf`.
@@ -272,7 +278,7 @@ caller passes `returnRows`. `KIT_ROLES_VERSION` and the workflows kit's `version
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `workflow script syntax` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `workflow script syntax` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC10 · a scratch work order handing two rows, and a planted return of each kind against it · none
 New arm: tools/workflows/unattended-build.test.sh · covers AC9 · the unit harness evaluated with a rows line, a malformed one and none · none
@@ -293,11 +299,14 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC9 · the unit harn
   order's rows, with the direct route covering every role. No build or review stage is cut from a
   work order carrying rows at base, so (a) adds no criterion (b) misses and nine schemas a Workflow
   script cannot derive from a template it cannot read. RESOLVED (agent, 2026-10-26, delegated): (b),
-  rung 3, tie-broken by reuse of the seam M5 found, `validate_return`'s retry. widens: none ·
+  rung 3, tie-broken by reuse of the seam M5 found, `check_return`'s retry. widens: none ·
   relaxes: none
 - **F3 — The parents this unit calls.** S2, S5, S6 and S8 extend TOOL-dBoundRoles-5 S1, S3 and S6,
   S3 and the markdown form read TOOL-dDeclaredLoop-29 S3 and S5, and S1 rides
-  TOOL-dFurnishedOrders-15's `derive_return_arms`; all are unbuilt at base. RESOLVED (agent,
+  TOOL-dFurnishedOrders-15's `derive_return_arms`; all are unbuilt at base. At `7c685cecc`
+  TOOL-dBoundRoles-5 S1 and S3 are built, as `check_return` and `check-return`; its S6 retry is
+  `runWithRetries` in the two harness templates only, and TOOL-dBoundRoles-90 took the retry out of
+  `tools/workflows/unattended-unit.js`, so S8 extends no retry and calls none. RESOLVED (agent,
   2026-10-26, delegated): the build run re-grounds on each named section and stops this unit if one
   is still absent then, rung 3, the brief's parent rule. widens: none · relaxes: none
 
@@ -307,14 +316,15 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC9 · the unit harn
   scout B's row for cl-0210, night-pass-two.md's point 4, the prior art's probe 1, and the source at
   `2193e25d`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-24, TOOL-dFurnishedOrders-29, TOOL-dFurnishedOrders-30, promoted from the round-1 spec audit (`memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md`); nothing else moved.
+- rev-3 · 2026-12-03 · §2 S2, S5, S6, S7, S8 · §3 Edges · §4 "Naming the class" · §6 AC2, AC6, AC9 · §7 · §8 F2, F3 · §10 · the return checker respelled `check_return` with its `(path, task_sha)` `work_order` pair named as S5's reach to the order's rows, S8's re-run sentence dropped for the unit harness's spawn-once `committed: false` return with AC9 observing it, `spawnWithRetries` dropped from the Edges, F3 restated against the built parent, `render_handoff` and `UNIT_SCHEMA` cited by symbol, and the leg line gains `spawn-guard self-test`, a leg whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 45, 46.
 
 ## 10. Reuse audit
 
-The seams extended are TOOL-dBoundRoles-5's `validate_return` and its retry, the one check of a
+The seams extended are TOOL-dBoundRoles-5's `check_return` and its retry, the one check of a
 role's return and the one retry route, which this unit feeds rather than duplicates; TOOL-dBoundRoles-2
 S4's template and `parse_return_template`, which the type map reads; TOOL-dFurnishedOrders-15's
-`derive_return_arms`, which carries the new arm; `render_handoff` (`tools/roles/handoff.py:312`);
-and the unit harness's `UNIT_SCHEMA` (`tools/workflows/unattended-unit.js:206`). `python
+`derive_return_arms`, which carries the new arm; `tools/roles/handoff.py#render_handoff`;
+and the unit harness's `tools/workflows/unattended-unit.js#UNIT_SCHEMA`. `python
 tools/codebase-map/reuse_lookup.py "validate a role return against a schema rendered per work order
 from its upstream rows"` ranked `rows`, `row` and `extract_row` (test helpers and the backlog's row
 reader), `load_roles` and `render_role` (`roles_lib.py`) and `validate` (`tools/policy/policy.py`,

@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-2 — prompt-writer calls batched by `prompts.batch`: one call frames a step's tasks of one role, split per task at render
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 19 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 19 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0193@a564937b whole
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-c.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-2-deviation-21.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-2-deviation-21.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
@@ -35,7 +35,7 @@ splits that return per task when each destination's work order is rendered.
 ## 2. Scope (IN)
 
 - **S1** — The batch render. `handoff.py render --role gov-prompt-writer --for <dest> --item <tag>`
-  takes `--unit` repeated (`tools/roles/handoff.py:945` today takes one). With two or more units under
+  takes `--unit` repeated (`tools/roles/handoff.py#main`'s render parser today takes one). With two or more units under
   `prompts.batch = per-batch` it renders one work order whose `## Task` holds one
   `### input:work-order:<unit id>` block per unit, in the order given, each holding what
   TOOL-dBoundRoles-4 S1 hands for that unit; its marker carries `unit=-` and its opening names the
@@ -52,8 +52,11 @@ splits that return per task when each destination's work order is rendered.
   `runtime.agents-in-flight`. A
   batch with no `--item` refuses, naming the flag. Observed by AC3.
 - **S3** — The per-task key. `gov-prompt-writer`'s `return` (TOOL-dBoundRoles-4 S2) becomes
-  `outcome:framed|refused, job:text?, population:text?, added:text?, nostop:text?, why:text?,
-  tasks:list?`. Handed a batch, the prompt writer returns `tasks`, one object per unit,
+  `outcome:framed, job:text?, population:text?, added:text?, nostop:text?, tasks:list?`, the template
+  `tools/roles/agents/gov-prompt-writer.agent.md` carries today plus `tasks`. A prompt writer that
+  cannot frame a batch refuses through the shared `[return.refusal]` arm of
+  `tools/roles/role-schema.toml` (`rule`, `remedy`, `actor`), as every role does: `check_roles.py`'s R2
+  refuses a role whose own `outcome` set holds `refused`. Handed a batch, the prompt writer returns `tasks`, one object per unit,
   `{"unit", "job", "nostop"[, "population"][, "added"]}`, and leaves the top-level `job` and `nostop`
   empty; its role body gains one sentence saying so. Observed by AC4.
 - **S4** — The split. `handoff.py render --role <dest> --unit <id> --framed-by <agent-id>`
@@ -86,13 +89,13 @@ splits that return per task when each destination's work order is rendered.
   executor that frames a harness stage is dWellOiledMachine's.
 - The role-by-step matrix and its arms: TOOL-dFurnishedOrders-9. The agent limit's key and reader:
   TOOL-dGroundRules-10 and TOOL-dBoundRoles-22.
-- Validating the return's shape: TOOL-dBoundRoles-5's `validate_return`; this unit adds the batch's
+- Validating the return's shape: TOOL-dBoundRoles-5's `tools/roles/roles_lib.py#check_return`; this unit adds the batch's
   join over `tasks`, which a shape check cannot see.
 
 ### Edges
 
 - **consumes-from** `TOOL-dFurnishedOrders-9` — `derive_role_matrix`, through its `matrix` verb, whose `roles` map must hold the batch's item under the destination role; without it a batch of a role the step does not seat passes
-- **consumes-from** external — TOOL-dBoundRoles-4 S1 to S4 (`--for`, `gov-prompt-writer`'s `return`, `--framed-by`, the `Framed by:` line), TOOL-dBoundRoles-5's `validate_return`, TOOL-dBoundRoles-17 S1's `--item`, TOOL-dBoundRoles-21 S1's `read_policy_setting`, TOOL-dBoundRoles-22 S5's `read_agent_limit`; each specced and unbuilt at base
+- **consumes-from** external — TOOL-dBoundRoles-4 S1 to S4 (`--for`, `gov-prompt-writer`'s `return`, `--framed-by`, the `Framed by:` line), TOOL-dBoundRoles-5's `check_return`, TOOL-dBoundRoles-17 S3's `--item`, TOOL-dBoundRoles-21 S1's `read_policy_setting`, TOOL-dBoundRoles-22 S5's `read_agent_limit`; each built and CLOSED at `7c685cecc`
 - **hands-off** `TOOL-dFurnishedOrders-29` — the batch render, whose join moves into the return schema and whose key read, matrix read and refusals unit 29 S13, S16, S24 and S27 settle (ids 33, 36, 57, 12)
 
 ## 4. Design
@@ -214,7 +217,7 @@ Live at landing at the default `per-batch` where the policy kit is installed; an
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC4 · a batch render and its split over a planted transcript, staged by a render that ignores `prompts.batch` and by a split that takes the first entry · none
 
@@ -237,9 +240,11 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC4 · a batch render
   a note; (b) the catalogue default `per-batch`, which only the absent kit can read. RESOLVED (agent,
   2026-10-26, delegated): (a), rung 3; the roles kit cannot read the catalogue without the policy kit,
   and the unbatched cycle is the parent's behaviour. widens: none · relaxes: none
-- **F4 — The parents this unit calls.** TOOL-dBoundRoles-4, -5, -17, -21 and -22 are specced and
-  unbuilt at base `2193e25d`, and `gov-prompt-writer.agent.md` does not exist yet; TOOL-dBoundRoles-4
-  cites the transcript reader at `handoff.py:825-828`, which sits at `:835` at base. RESOLVED (agent,
+- **F4 — The parents this unit calls.** TOOL-dBoundRoles-4, -5, -17, -21 and -22 were specced and
+  unbuilt at base `2193e25d`. As built at `7c685cecc` all five are CLOSED,
+  `tools/roles/agents/gov-prompt-writer.agent.md` exists, and `--framed-by` reads the transcript through
+  `tools/roles/handoff.py#read_framing`, which finds it by `tools/roles/handoff.py#resolve_agent_transcript`,
+  so the stop below fires for none of them. RESOLVED (agent,
   2026-10-26, delegated): the build run re-grounds on each section and stops the unit if one is still
   absent then, rung 1, the brief's rule for every deferred parent. widens: none · relaxes: none
 
@@ -253,21 +258,23 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC4 · a batch render
   `build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md`, row 6: `prompts.batch` is read
   with `with_default=True` (TOOL-dBoundRoles-21 S1, TOOL-dBoundRoles-43 S21), the roles-kit copy of
   `per-batch` goes, and a None means only the absent policy kit, F3's `per-task`; nothing else moved.
+- rev-4 · 2026-12-03 · §2 S1 S3, §3, §7, §8 F4, §10 · the checker is named `check_return`; S3's template drops `refused` and `why`, the batch's refusal going through the shared refusal arm; the `--unit`, `render_handoff` and transcript cites become symbols and `read_transcript` goes; `--item` is TOOL-dBoundRoles-17 S3's; F4 and the Edges line state the five parents as built; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 3, 4, 5, 6, 7.
 
 ## 10. Reuse audit
 
-The seams extended: TOOL-dBoundRoles-4's cycle on `render_handoff` (`tools/roles/handoff.py:312`), its
-`--unit` flag (`:945`) and its transcript read (`read_transcript`, `:835`); the `return` template
+The seams extended: TOOL-dBoundRoles-4's cycle on `tools/roles/handoff.py#render_handoff`, its
+`--unit` flag, declared and checked against `UNIT_RE` in `tools/roles/handoff.py#main`, and its
+transcript read, `tools/roles/handoff.py#read_framing` over
+`tools/roles/handoff.py#resolve_agent_transcript`; the `return` template
 grammar of TOOL-dBoundRoles-2 S4, whose `list` type carries the per-task key; TOOL-dDeclaredLoop-29
 S6's dropped, invented and doubled classes, which the batch join reuses by name; and
 `derive_role_matrix` for the step's role. `python tools/codebase-map/reuse_lookup.py "frame several
 same-role tasks in one prompt writer call and split its return per task"` ranked stem matches
 (`write`, `write_record`, `extract_prompt_marker`, `render_role`); no batching exists at base, and
 nothing renders one work order for several units, so the two functions are new beside the parent's
-cycle. Scout C cites `--unit` at `:945` and its check at `:990`, both matching source; TOOL-dBoundRoles-4
-cites the transcript reader at `:825-828`, which F4 records at `:835`. The recall probe returned the
-brief's and scout C's rows, FR-10 (flow-roles.md:274) and TOOL-dBoundRoles-4; none disagreed with source
-beyond that line.
+cycle. Scout C's line cites for `--unit` and its check were read at base and are replaced by the
+symbols above. The recall probe returned the
+brief's and scout C's rows, FR-10 (flow-roles.md:274) and TOOL-dBoundRoles-4; none disagreed with source.
 
 Recall terms used: `python tools/memory-recall/query.py "how many prompt writer calls does a batch of
 same-role tasks cost" --terms "prompt writer batch per-batch per-task framing work order fan stage role

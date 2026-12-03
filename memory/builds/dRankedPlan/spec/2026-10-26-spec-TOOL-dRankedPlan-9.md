@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-9 — the ratification predicate: the session's owner-origin intake read as the plan's ratification by `plan.ratification`
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 3 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 3 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0377@a78b3ac9 whole
 **Carries:** node:policy-key.plan.ratification
@@ -14,7 +14,7 @@
 | [2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-26-build-TOOL-dRankedPlan-9-deviation-91.md](../build/2026-10-26-build-TOOL-dRankedPlan-9-deviation-91.md) | deviation | — |
 | [2026-10-27-build-TOOL-dRankedPlan-9-deviation-92.md](../build/2026-10-27-build-TOOL-dRankedPlan-9-deviation-92.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-28-build-TOOL-dRankedPlan-9-deviation-93.md](../build/2026-10-28-build-TOOL-dRankedPlan-9-deviation-93.md) | deviation | — |
 | [2026-10-29-build-TOOL-dRankedPlan-9-deviation-94.md](../build/2026-10-29-build-TOOL-dRankedPlan-9-deviation-94.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-repin-brief.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-repin-brief.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 |
@@ -69,7 +69,12 @@ request record stands in, and every witness says so.
   `terminal`, found with `gov_record.py find --kind disposition --build <slug>` and read with
   `gov_record.py show` (TOOL-dTotalRecall-9 S3, S5), run as subprocesses through the inline
   `resolve_kit_dir` block as TOOL-dRankedPlan-24 S1's reader runs them, and admitted by
-  `check_disposition_record` (TOOL-dDeclaredLoop-16 S5). Witness `terminal-command <record path>`.
+  `tools/loop/loop_lib.py#check_disposition_record`, called as
+  `check_disposition_record(kit_dir, record)` (TOOL-dDeclaredLoop-16 S5). It answers True only for a
+  `Disposition` in the item's own outcome set, and `item.plan.exit` declares `outcomes =
+  ["recorded"]`, so `recorded` is the one releasing word. A `LoopError`, which it raises for any
+  other word, is not admitted, and neither is its `None` for an undeclared item. Witness
+  `terminal-command <record path>`.
   Observed by AC4.
 - **S5** — `signed-commit`. The plan is ratified when the newest commit that touched the build's plan
   record, the file `find_plan_record` returns (TOOL-dRankedPlan-16 S4), reached from the loop kit by
@@ -145,7 +150,7 @@ request record stands in, and every witness says so.
 |---|---|---|
 | `request` | the claim's request was typed in this session | `request <key> · typed in this session · log stand-in` |
 | `hook-keyword` | a typed request reads `ratify <slug>` | `hook-keyword <key> · ratify <slug> · log stand-in` |
-| `terminal-command` | a disposition record for `item.plan.exit` on the `terminal` channel | `terminal-command <path>` |
+| `terminal-command` | a disposition record for `item.plan.exit` on the `terminal` channel, its `Disposition` `recorded` | `terminal-command <path>` |
 | `signed-commit` | the plan record's newest commit verifies | `signed-commit <sha8>` |
 
 ### The plants
@@ -155,7 +160,7 @@ request record stands in, and every witness says so.
 | `request-typed` | `request` | claim, request, `.typed` line for the session | ratified |
 | `request-relayed` | `request` | claim and request, no `.typed` line | unratified, `relayed` |
 | `hook-keyword` | `hook-keyword` | a typed request `ratify tFix`; a typed `ratify tOther` | ratified for `tFix` only |
-| `terminal-command` | `terminal-command` | a disposition record, `Channel` `terminal`; a second plant with `mailbox` | ratified; unratified |
+| `terminal-command` | `terminal-command` | a disposition record, `Channel` `terminal`, `Disposition` `recorded`; a second plant with `mailbox` | ratified; unratified |
 | `signed-commit` | `signed-commit` | the plan record committed signed by an ssh key the fixture configures as a signer; then an unsigned commit to it | ratified; unratified |
 
 ### Inventory
@@ -222,8 +227,10 @@ Live at landing, read by nothing until its readers land.
   same value but with its request untyped exits 1.
   Red when: a keyword for another build, or one not typed here, ratifies.
 - **AC4** — When the plant `terminal-command` runs, `ratify.py tFix` prints `ratified — terminal-command
-  · terminal-command <path>` for the `terminal` record and exits 1 for the `mailbox` one.
-  Red when: a disposition on another channel ratifies under `terminal-command`.
+  · terminal-command <path>` for the `terminal` record, whose `Disposition` reads `recorded`, and
+  exits 1 for the `mailbox` one.
+  Red when: a disposition on another channel ratifies under `terminal-command`, or a word outside
+  the item's outcome set does.
 - **AC5** — When the plant `signed-commit` runs, `ratify.py tFix` prints `ratified — signed-commit ·
   signed-commit <sha8>` over the signed commit, and exits 1 once an unsigned commit touches the plan
   record.
@@ -306,6 +313,7 @@ New arm: tools/loop/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `ratify.py 
 - rev-5 · 2026-10-29 · S5 · §3 · §8 F6 · §10 · F6 resolved by the owner to (a), `plan_record.py path
   <slug>` as a verb TOOL-dRankedPlan-16 S4 adds, by the owner-forks brief
   `prompts/2026-10-29-prompt-TOOL-dRankedPlan-9-1-spec-writer.md`; S5 and §10 name the verb.
+- rev-6 · 2026-12-03 · S4 · AC4 · §4 · `recorded` is named as the one word `check_disposition_record` admits for `item.plan.exit`, with its `kit_dir` argument and its `LoopError` read as not admitted, in S4, the value table, the plant and AC4, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 21.
 
 ## 10. Reuse audit
 

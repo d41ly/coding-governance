@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-5 — map freshness on the caller map, each stale dossier one keyed `regenerate stale` patch
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 11 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 11 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0446@617f13e8 whole
 
@@ -8,13 +8,16 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md) | journal | TOOL-dTendedCadence-1 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-12 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 TOOL-dTendedCadence-35 TOOL-dTendedCadence-36 TOOL-dTendedCadence-37 TOOL-dTendedCadence-38 TOOL-dTendedCadence-39 TOOL-dTendedCadence-40 TOOL-dTendedCadence-41 TOOL-dTendedCadence-42 TOOL-dTendedCadence-43 TOOL-dTendedCadence-44 TOOL-dTendedCadence-45 TOOL-dTendedCadence-46 TOOL-dTendedCadence-47 TOOL-dTendedCadence-48 TOOL-dTendedCadence-49 TOOL-dTendedCadence-50 TOOL-dTendedCadence-51 TOOL-dTendedCadence-52 TOOL-dTendedCadence-53 TOOL-dTendedCadence-54 TOOL-dTendedCadence-55 TOOL-dTendedCadence-56 TOOL-dTendedCadence-57 TOOL-dTendedCadence-58 TOOL-dTendedCadence-59 TOOL-dTendedCadence-60 TOOL-dTendedCadence-61 TOOL-dTendedCadence-62 TOOL-dTendedCadence-63 TOOL-dTendedCadence-64 TOOL-dTendedCadence-65 TOOL-dTendedCadence-66 TOOL-dTendedCadence-67 TOOL-dTendedCadence-68 TOOL-dTendedCadence-69 TOOL-dTendedCadence-70 TOOL-dTendedCadence-71 TOOL-dTendedCadence-72 TOOL-dTendedCadence-73 TOOL-dTendedCadence-74 |
+| [2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md) | log | TOOL-dTendedCadence-1 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-12 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 TOOL-dTendedCadence-35 TOOL-dTendedCadence-36 TOOL-dTendedCadence-37 TOOL-dTendedCadence-38 TOOL-dTendedCadence-39 TOOL-dTendedCadence-40 TOOL-dTendedCadence-41 TOOL-dTendedCadence-42 TOOL-dTendedCadence-43 TOOL-dTendedCadence-44 TOOL-dTendedCadence-45 TOOL-dTendedCadence-46 TOOL-dTendedCadence-47 TOOL-dTendedCadence-48 TOOL-dTendedCadence-49 TOOL-dTendedCadence-50 TOOL-dTendedCadence-51 TOOL-dTendedCadence-52 TOOL-dTendedCadence-53 TOOL-dTendedCadence-54 TOOL-dTendedCadence-55 TOOL-dTendedCadence-56 TOOL-dTendedCadence-57 TOOL-dTendedCadence-58 TOOL-dTendedCadence-59 TOOL-dTendedCadence-60 TOOL-dTendedCadence-61 TOOL-dTendedCadence-62 TOOL-dTendedCadence-63 TOOL-dTendedCadence-64 TOOL-dTendedCadence-65 TOOL-dTendedCadence-66 TOOL-dTendedCadence-67 TOOL-dTendedCadence-68 TOOL-dTendedCadence-69 TOOL-dTendedCadence-70 TOOL-dTendedCadence-71 TOOL-dTendedCadence-72 TOOL-dTendedCadence-73 TOOL-dTendedCadence-74 |
 | [2026-11-01-build-TOOL-dTendedCadence-1-spec-stage-returns.md](../build/2026-11-01-build-TOOL-dTendedCadence-1-spec-stage-returns.md) | research | TOOL-dTendedCadence-1 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-12 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 |
 | [2026-11-01-build-TOOL-dTendedCadence-5-deviation-51.md](../build/2026-11-01-build-TOOL-dTendedCadence-5-deviation-51.md) | deviation | — |
 | [2026-11-01-build-TOOL-dTendedCadence-5-deviation-52.md](../build/2026-11-01-build-TOOL-dTendedCadence-5-deviation-52.md) | deviation | — |
 | [2026-11-01-build-TOOL-dTendedCadence-5-reuse-scout-c.md](../build/2026-11-01-build-TOOL-dTendedCadence-5-reuse-scout-c.md) | research | TOOL-dTendedCadence-7 TOOL-dTendedCadence-12 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 |
 | [2026-11-01-prompt-TOOL-dTendedCadence-1-fix-brief.md](../prompts/2026-11-01-prompt-TOOL-dTendedCadence-1-fix-brief.md) | research | TOOL-dTendedCadence-1 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-12 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 |
 | [2026-11-01-prompt-TOOL-dTendedCadence-1-spec-brief.md](../prompts/2026-11-01-prompt-TOOL-dTendedCadence-1-spec-brief.md) | research | TOOL-dTendedCadence-1 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-12 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 |
+| [2026-12-03-prompt-TOOL-dTendedCadence-5-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dTendedCadence-5-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dTendedCadence-5-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dTendedCadence-5-2-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dTendedCadence-5-spec-tokens-brief.md](../prompts/2026-12-03-prompt-TOOL-dTendedCadence-5-spec-tokens-brief.md) | journal | — |
 | [2026-11-01-review-TOOL-dTendedCadence-1-to-18-spec-audit-round1.md](../reviews/2026-11-01-review-TOOL-dTendedCadence-1-to-18-spec-audit-round1.md) | spec-audit | TOOL-dTendedCadence-1 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-12 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 |
 
 <!-- /gen:spec-records -->
@@ -39,7 +42,7 @@ route, I11); and TOOL-dWellOiledMachine-27 S1, the intake filer I6 calls.
   `build_stale_dossiers` (`tools/drift-audit/drift_report.py:3441-3466`) through
   `read_stale_dossiers` (`:3423-3438`), which runs `map_diff.py --stale-dossiers --json`
   (`tools/codebase-map/map_diff.py:278-297`), which calls `measure_dossier_staleness`
-  (`tools/codebase-map/map_lib.py:1812-1858`). Once TOOL-dTotalRecall-8 S12 lands, that rule reads a
+  (`tools/codebase-map/map_lib.py#measure_dossier_staleness`). Once TOOL-dTotalRecall-8 S12 lands, that rule reads a
   dossier whose `[paths]` table holds `symbols` keys `<path>::<qualified name>` as stale only when an
   anchored definition's body hash at HEAD differs from its hash at the dossier's last commit, and an
   unanchored dossier as today, by ancestry over its claimed paths. This unit adds no rule of its own:
@@ -61,7 +64,7 @@ route, I11); and TOOL-dWellOiledMachine-27 S1, the intake filer I6 calls.
   through `python tools/runtime/intake.py file --origin cadence --filer item.maintain.patch` (I6), the
   intake rendered from the row: the dossier to refresh and the commit it was last refreshed at. Its
   pin stays the `drift-pins.txt` entry for the signal, 26 at this base
-  (`tools/drift-audit/drift_signals.py:357`).
+  (the `dossiers_older_than_their_paths` row of `memory/project/drift-pins.txt`).
   Observed by AC3 and AC4.
 - **S4** — The docs: the README signal table row for `dossiers_older_than_their_paths`
   (`tools/drift-audit/README.md:148`) says the detail rows are one per stale dossier keyed by the
@@ -95,7 +98,7 @@ route, I11); and TOOL-dWellOiledMachine-27 S1, the intake filer I6 calls.
 
 ### Evidence
 
-At this base `measure_dossier_staleness` (`tools/codebase-map/map_lib.py:1812-1858`) reads a dossier
+At this base `measure_dossier_staleness` (`tools/codebase-map/map_lib.py#measure_dossier_staleness`) reads a dossier
 as stale when a commit touching a path it claims is not an ancestor of the dossier's last commit,
 path granularity only. `render_stale_dossiers` (`map_diff.py:183-212`) emits each row as `feature`,
 `dossier`, `refreshed`, `stale`, `behind`, `newest`, and `build_stale_dossiers`
@@ -215,12 +218,13 @@ New arm: tools/drift-audit/selftest.py · covers AC2 · `test_stale_dossiers` ga
 - rev-1 · 2026-11-01 · initial draft.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 48); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 35 to 48 declare toward this unit (unit 59); no scope, design or criterion moved.
+- rev-4 · 2026-12-03 · §2, §4, §10 · the three citations of `measure_dossier_staleness` re-cited by symbol, and the pin's citation re-pointed at the `drift-pins.txt` row that holds it since the `PINS` dict left `drift_signals.py`, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dTendedCadence-5-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 
 The seams extended: `build_stale_dossiers` and `read_stale_dossiers`
 (`tools/drift-audit/drift_report.py:3423-3466`), whose detail rows this unit narrows;
-`measure_dossier_staleness` (`tools/codebase-map/map_lib.py:1812`) as TOOL-dTotalRecall-8 S12 changes
+`measure_dossier_staleness` (`tools/codebase-map/map_lib.py#measure_dossier_staleness`) as TOOL-dTotalRecall-8 S12 changes
 it, read through `map_diff.py --stale-dossiers --json` (`tools/codebase-map/map_diff.py:278-297`);
 and I3, I5, I6 and I11 from this build's siblings. The probe `python
 tools/codebase-map/reuse_lookup.py "read feature dossiers as stale when a claimed definition body

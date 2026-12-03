@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-31 — the caller check over the tree runs on its own unguarded repo leg, on every bar
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -9,7 +9,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-10-27-build-TOOL-dRankedPlan-31-deviation-311.md](../build/2026-10-27-build-TOOL-dRankedPlan-31-deviation-311.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-28-build-TOOL-dRankedPlan-31-deviation-312.md](../build/2026-10-28-build-TOOL-dRankedPlan-31-deviation-312.md) | deviation | — |
 | [2026-10-29-build-TOOL-dRankedPlan-31-deviation-313.md](../build/2026-10-29-build-TOOL-dRankedPlan-31-deviation-313.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
@@ -25,11 +25,14 @@ The spec audit of units 19 to 29
 (`memory/builds/dRankedPlan/reviews/2026-10-27-review-TOOL-dRankedPlan-19-spec-audit.md`) confirmed
 **finding 20 at HIGH**, item **H2**. Finding 11 is the same class at MEDIUM, item M8, and
 `TOOL-dRankedPlan-37` closes it. `TOOL-dRankedPlan-22` S3 runs `ratify.py --check-callers` over the
-tree from `tools/loop/selftest.py`, inside the `loop selftest` leg. That leg is guarded on
-`{prefix}/loop/` (TOOL-dDeclaredLoop-75 S21) and sits in the `selftests` chunk. `run-gates.sh` holds
+tree from a loop-kit selftest module, inside a `loop selftest` leg. As built the loop kit has
+neither: TOOL-dDeclaredLoop-75's already-built row S21 records that "the leg `loop selftest` is not
+added", and the kit's 27 legs in `tools/gate-legs.json` are per module, none carrying a guard, a
+module's fixture leg sitting in the `selftests` chunk. `run-gates.sh` holds
 every leg whose chunk is `selftests` unless `GATE_SELFTESTS` is set (`tools/govkit/subject-pins.tsv`
-header), and remote CI runs `GATE_FULL=1` without it. So a new `read_plan_ratification(` call added
-only in `.githooks/pre-commit`, `gen_build_index.py` or `plan_revision.py` moves no loop path and passes
+header), and remote CI runs `GATE_FULL=1` without it. So the finding stands on the chunk and on no
+guard: a tree run placed in a fixture leg is held, and a new `read_plan_ratification(` call added
+in `.githooks/pre-commit`, `gen_build_index.py` or `plan_revision.py` passes
 the default bar and CI, which falsifies unit 22 §1's claim that a later instance "cannot ship". This
 unit moves the tree run onto its own repo-subject leg with no guard, outside the `selftests` chunk, as
 `review-join ban (no ref-keyed join)` runs its tree-wide ban. It repairs `TOOL-dRankedPlan-22`, so it
@@ -47,16 +50,18 @@ sits one order above it.
   (`tools/gate-legs.json:717`). `leg_factory.py` is not in the tree at `d1721ef20`: until
   TOOL-dWitnessedBar-11 lands it, the pass hand-writes the row the render would write, and its
   deviation record names that hand edit as the stand-in. Observed by AC1.
-- **S2** — The rows a new leg owes, as TOOL-dDeclaredLoop-75 S21 lists them for the loop kit's legs,
-  with S1's declaration and its `enforces` before them:
+- **S2** — The rows a new leg owes, by the landed convention of the loop kit's legs, each of which
+  names its subject pin, budget row and map entry itself (TOOL-dDeclaredLoop-75's already-built row
+  S21), with S1's declaration and its `enforces` before them:
   the `tools/govkit/subject-pins.tsv` row `<name>\trepo\tdeclarations`, written by `python
   tools/govkit/govkit.py selfcheck --write`; the leg's name in the `gate-legs` list of the loop
   kit's feature dossier, `memory/map/features/loop.md`; and its `ceiling` in the descriptor, with
   its `tools/run-gates/ceiling-evidence.txt` row derived by `derive-ceilings.py --write` from the
   close's measured run. Observed by AC1.
-- **S3** — The selftest keeps the plant only. `tools/loop/selftest.py` stops running
-  `--check-callers` over the repository it runs in, and keeps the `caller-guard` plant of
-  `TOOL-dRankedPlan-22` S3, which runs in a scratch repository. This supersedes the tree-run half of
+- **S3** — The selftest keeps the plant only. The loop kit's selftest that `TOOL-dRankedPlan-22` S3
+  names stops running `--check-callers` over the repository it runs in, and keeps the `caller-guard`
+  plant of that item, which runs in a scratch repository. No file `tools/loop/selftest.py` exists as
+  built, and §8 F2 holds which module and leg carry the plant, open for the owner. This supersedes the tree-run half of
   unit 22 S3 and unit 22 §4's rejected alternative "A new gate leg". Observed by AC2.
 - **S4** — The staged break. In a scratch clone of the tree, a `read_plan_ratification(` call is
   added to `.githooks/pre-commit` alone. The leg's argv, run there, exits 1 naming that file, and the
@@ -88,9 +93,11 @@ sits one order above it.
 - TOOL-dWitnessedBar-11 S1, S2: each leg is declared once, its declaration holding every manifest key,
   `chunk`, `ceiling` and `enforces` among them, and `leg_factory.py --write` renders the manifest;
   PLAY-dOrderedCharter-7 S3 reds a leg carrying no `enforces`.
-- TOOL-dDeclaredLoop-75 S21 gives `loop selftest` the guard `{prefix}/loop/` and names the meta rows a
-  new loop leg owes: `subject-pins.tsv`, `ceiling-evidence.txt` and the `gate-legs` list of
-  `memory/map/features/loop.md`.
+- TOOL-dDeclaredLoop-75's already-built row S21: `loop selftest` is not added, and the one leg its
+  source unit adds names its subject pin, budget row and map entry itself. The landed loop legs
+  carry no guard: five are `repo` and `declarations`, five `repo` and `selftests`, seventeen `kit`
+  and `selftests` (`tools/gate-legs.json`, DERIVED at `7c685cecc`), and each stands in the
+  `gate-legs` list of `memory/map/features/loop.md` and in `tools/govkit/subject-pins.tsv`.
 - `memory/gotchas/a-new-leg-trips-a-growing-set-of-meta-gates.md`: a new leg also needs its
   `[[gate_leg]]` entry, and the set of meta-gates is found by running the bar, which the close does.
 - `tools/run-gates/ceiling-evidence.txt`, header: "GENERATED by `python
@@ -98,9 +105,9 @@ sits one order above it.
 
 ### The two routes
 
-| A new caller added in | `loop selftest` (unit 22 S3) | this leg |
+| A new caller added in | a `selftests`-chunk fixture leg (unit 22 S3) | this leg |
 |---|---|---|
-| `.githooks/pre-commit` | skipped: no `{prefix}/loop/` path moved, and held without `GATE_SELFTESTS` | runs and reds |
+| `.githooks/pre-commit` | held without `GATE_SELFTESTS` | runs and reds |
 | `gen_build_index.py` | the same | runs and reds |
 | the loop kit | held without `GATE_SELFTESTS` | runs and reds |
 
@@ -123,14 +130,15 @@ The close's bar reads it after both have landed.
   until TOOL-dWitnessedBar-11 lands
 - `tools/govkit/subject-pins.tsv`: S2's row
 - `memory/map/features/loop.md`: S2's dossier entry
-- `tools/loop/selftest.py`: S3
+- the loop-kit module holding unit 22 S3's tree run, named once §8 F2 is answered: S3
 
 ### Alternatives rejected
 
-- **Widen `loop selftest`'s guard to every population root.** The leg stays in the `selftests` chunk,
-  which an automatic bar holds without `GATE_SELFTESTS` and remote CI never sets, so a widened guard
+- **Keep the tree run in a fixture leg.** Such a leg stays in the `selftests` chunk,
+  which an automatic bar holds without `GATE_SELFTESTS` and remote CI never sets, so it
   still lets a new caller through CI.
-- **A check inside an existing always-run leg.** No repo-subject leg of the loop kit exists, and
+- **A check inside an existing always-run leg.** The loop kit's five `repo` and `declarations` legs
+  each run one module's own check, and
   another kit's leg would run the loop kit's module across a kit boundary its guard does not name.
 
 ## 5. Production-readiness checklist
@@ -158,8 +166,8 @@ The close's bar reads it after both have landed.
   manifest row differs from its declaration.
   fixture: `leg_factory.py` lands with TOOL-dWitnessedBar-11; before it, the descriptor probe is read,
   and the manifest row is the stand-in the pass's deviation record names.
-- **AC2** — When `grep -cE "check-callers|check_predicate_callers" selftest.py` runs over the loop
-  kit's selftest, it prints 0, while the selftest still runs `ratify.py --fixture --plant
+- **AC2** — When `grep -cE "check-callers|check_predicate_callers"` runs over the loop
+  kit's selftest module §8 F2 names, it prints 0, while that selftest still runs `ratify.py --fixture --plant
   caller-guard`.
   Red when: the selftest still runs the tree check over its own repository.
 - **AC3** — When S4's scratch clone carries a `read_plan_ratification(` call in `.githooks/pre-commit`
@@ -186,7 +194,16 @@ New arm: tools/loop/ratify.py · covers AC3 · the leg `session-predicate caller
   and (c) describe what the crossing record gives a reader, while (a) is what the leg refuses: an
   answer taken from session state after the act. Recommendation: (a). RESOLVED (owner, 2026-10-29): (a)
   `principle.p2`, the tag S1's declaration and AC1 name. widens: none · relaxes: none
-
+- **F2 — Which module and leg carry unit 22 S3's `caller-guard` plant, now that no `loop selftest`
+  exists?** `TOOL-dRankedPlan-22` S3, `TOOL-dRankedPlan-10` S7, `TOOL-dRankedPlan-37` and
+  `TOOL-dRankedPlan-45` S18 each name `tools/loop/selftest.py` or the `loop selftest` leg, and
+  dDeclaredLoop landed per-module legs instead. Options: (a) the landed convention: the plant runs
+  under `ratify.py`'s own fixture leg, a `[[gate_leg]]` in the `selftests` chunk that the unit
+  minting `ratify.py` declares, S3 and AC2 read that module, and the sibling units' `loop selftest`
+  clauses are re-pointed to it by their own revisions; (b) this build mints `tools/loop/selftest.py`
+  and a `loop selftest` leg as its specs assume, a suite over every module beside 27 per-module
+  legs, which dDeclaredLoop chose not to add. Recommendation: (a). OPEN for the owner; S1, S2, S4
+  and AC1 and AC3 stand under either answer.
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of units 19 to 29, finding 20 (HIGH,
@@ -196,6 +213,7 @@ New arm: tools/loop/ratify.py · covers AC3 · the leg `session-predicate caller
 - rev-4 · 2026-10-29 · §2 S1 · §6 AC1 · §8 F1 · F1 resolved by the owner to (a), `principle.p2`, by the
   owner-forks brief `prompts/2026-10-29-prompt-TOOL-dRankedPlan-9-1-spec-writer.md`; S1's declaration
   and AC1 name the tag.
+- rev-5 · 2026-12-03 · §1 · S2 · S3 · §4 · AC2 · §8 F2 · the finding is re-grounded on the landed per-module loop legs, which carry no guard and are held by the `selftests` chunk, no `loop selftest` leg or `tools/loop/selftest.py` existing; S2 names the meta rows by the landed convention; F2 opens for the owner which module and leg carry the `caller-guard` plant, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, row 51.
 
 ## 10. Reuse audit
 

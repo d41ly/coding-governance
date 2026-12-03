@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-3 — triage as `plan.triage` says: declared rules, the planner judging the rest
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node a · Tier-2 · base 0689e7fa · streams tooling · order 10 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node a · Tier-2 · base 0689e7fa · streams tooling · order 10 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0371@3ec4f25f whole
 **Carries:** node:policy-key.plan.triage
@@ -15,7 +15,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-b.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-15 |
 | [2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-28-build-TOOL-dRankedPlan-3-deviation-31.md](../build/2026-10-28-build-TOOL-dRankedPlan-3-deviation-31.md) | deviation | — |
 | [2026-11-05-build-TOOL-dRankedPlan-1-crosscheck-returns.md](../build/2026-11-05-build-TOOL-dRankedPlan-1-crosscheck-returns.md) | research | TOOL-dRankedPlan-1 |
 | [2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 |
@@ -81,15 +81,24 @@ by its labels (walkthrough:380-383).
   Observed by AC1, AC3, AC4.
 - **S5** — The triage record, `record-kind.triage`, I12. Registered by `python
   tools/memory-tree/record_kinds.py new triage` (TOOL-dTotalRecall-1 S9) with the fields `Value`,
-  `Rules`, `Asks`, `Rows`, `Judged`, `Batch` and `Ratified`, its `writer` the factory and its flags,
-  `build_records.py --build <slug> --unit <id> <triage's field flags>`, in the form of the `deviation`
-  row's writer (TOOL-dTotalRecall-1 §4), as that section spells a typed kind's
-  writer whose owning spec names no command of its own. The door `gov_record.py new triage`
-  (TOOL-dTotalRecall-2 S1) is that factory's adapter, which its S2 admits, and `triage.py` writes
-  through it, one record per pass per home build that the pass decided an ask in. `Rows` is `<n> rows
-  · <key>`, the key memory-tree's own `derive_content_key` (TOOL-dTotalRecall-2 S5,
-  `tools/memory-tree/build_records.py`, the shape of `derive_section_sha`) over the kind name `triage`
-  and the rendered rows in order. Per home, the record goes through the door before that home's rows
+  `Rules`, `Asks`, `Rows`, `Judged`, `Batch` and `Ratified`. The command is spelled whole in §4
+  "The registration", since `tools/memory-tree/record_kinds.py#add_record_kind` refuses, exit 2, a
+  `new` lacking `--home`, `--layer`, `--lifecycle`, `--purpose` or a reader choice. Its `writer` cell
+  is `gov_record.py new triage`, the only cell under which the door writes the kind:
+  `tools/memory-tree/build_records.py#read_kind_row` refuses any other as another door, and the
+  `deviation` row's cell is `gov_record.py new deviation` (TOOL-dTotalRecall-2 S2). No flag sets
+  `id-rule` or `schema.source`: the factory writes both from the kind's membership of
+  `TYPED_RECORD_KINDS` at the moment `new` runs, so whether `triage` is a member first is §8 F6.
+  `triage.py` writes through the door `gov_record.py new triage` (TOOL-dTotalRecall-2 S1), one
+  record per pass per home build that the pass decided an ask in. The door refuses a write that
+  names no cause, since the `triage` row is no root
+  (`tools/memory-tree/build_records.py#write_new_record`), so each call passes `--caused-by`, the
+  cause §8 F7 picks; the door writes `Made-by` itself and refuses it as a `--field`. `Rows` is
+  `<n> rows · <key>`, the key memory-tree's own
+  `tools/memory-tree/build_records.py#derive_content_key`, called as
+  `derive_content_key("triage", pairs)` with one `(<position>, <rendered row>)` pair per row, the
+  position its 1-based place in render order: the function hashes the kind name and each pair as
+  `Key: value`, and takes no list of bare rows. Per home, the record goes through the door before that home's rows
   are appended, by S2 and S3 alike, so a refused home gets neither. The door mints a `<n>` record only
   under the home build's lease or claim and refuses one another session holds, naming the holder
   (TOOL-dTotalRecall-2 §4 "Minting"). On that refusal, exit 2 with `refused triage: <why>` (its §4
@@ -112,8 +121,8 @@ by its labels (walkthrough:380-383).
   the value and witness. Observed by AC3.
 - **S7** — The dupes record, `record-kind.dupes`. Registered by `python
   tools/memory-tree/record_kinds.py new dupes` with the fields `Input`, `Matched`, `Finding` and
-  `Overlap`, its `writer` the factory and its flags, `build_records.py --build <slug> --unit <id>
-  <dupes's field flags>`, as S5's. `python tools/loop/plan_items.py dedupe --build <slug> --record` writes one
+  `Overlap`, its `writer` cell `gov_record.py new dupes` and its other flags as S5's, by §4 "The
+  registration", with its cause passed as S5's is. `python tools/loop/plan_items.py dedupe --build <slug> --record` writes one
   through the door, running `gov_record.py new dupes` as a subprocess with the memory-tree kit found
   through the loop kit's inline `resolve_kit_dir` block, since a kit imports no sibling kit
   (PLAY-dOrderedCharter-7 §4), from TOOL-dRankedPlan-2's `check_plan_dupes` finding: `Input` the
@@ -132,11 +141,17 @@ by its labels (walkthrough:380-383).
   arms its items: `read_plan_item_witness` in `tools/loop/plan_items.py` (TOOL-dRankedPlan-2 S5)
   gains the witness readers of `item.plan.dedupe`, `item.plan.triage-rule` and
   `item.plan.triage-judge` by §4 "The witnesses", and the three `[[stand-in]]` rows naming those items
-  are deleted from `tools/loop/loop.toml` in the same pass.
-  **Readers:** by name: READER NOT IN TREE — the loop kit is absent at base 0689e7fa; the rows'
-  reader is TOOL-dDeclaredLoop-13's stand-in reader in its `loop_table.py`, specced and unbuilt ·
-  by value: the `[[stand-in]]` list TOOL-dDeclaredLoop-13 S8 grades and TOOL-dDeclaredLoop-7's
-  `derive_position`, which reads an item's witness through the armed reader from this pass.
+  are deleted from `tools/loop/loop.toml` in the same pass. The pass re-points the one needle that
+  holds a deleted row's value, the `first-record-patch` plant of `tools/loop/claim.py`, which expects
+  `item=item.plan.dedupe` with `stand-in=dRankedPlan` on the trailer. As built, `derive_position`
+  calls no per-item reader (TOOL-dDeclaredLoop-7 §8 F5, its pick (a)), so how the three readers
+  reach it is §8 F8.
+  **Readers:** by name: `read_stand_ins` in `tools/loop/loop_table.py`, read by
+  `check_transition_tables`, by the `move` verb and by `write_transition` in
+  `tools/loop/loop_transition.py`, each of which stops answering `stand-in dRankedPlan` for the
+  three at this pass · by value: the `first-record-patch` plant of `tools/loop/claim.py`, whose
+  needle `stand-in=dRankedPlan` this pass re-points, and the `witnesses` cell of `derive_position`,
+  which reads the three `unread` until §8 F8 is settled.
   Observed by AC12.
 
 ## 3. Non-goals (OUT)
@@ -162,7 +177,7 @@ by its labels (walkthrough:380-383).
 - **consumes-from** `TOOL-dRankedPlan-2` — `gov-planner`, the slot whose return S3 schema-checks as `plan.triage-judge`
 - **consumes-from** `TOOL-dRankedPlan-2` — `check_plan_dupes`, the dedupe finding S7 records as the dupes record, and `read_plan_item_witness` in `tools/loop/plan_items.py`, which S11 extends to arm `item.plan.dedupe`, `item.plan.triage-rule` and `item.plan.triage-judge`
 - **consumes-from** external — dDeclaredLoop: the eleven Plan item rows (TOOL-dDeclaredLoop-12 S2) and the `[[stand-in]]` rule (TOOL-dDeclaredLoop-13 §4, S8) S11 follows
-- **consumes-from** external — dTotalRecall, built before this build run: `record_kinds.py new` and the typed kind's writer cell (TOOL-dTotalRecall-1 S9, §4), and `gov_record.py new` with `write_new_record` and `derive_content_key` (TOOL-dTotalRecall-2 S1, S2, S5), and its refusal of a mint under a build another session holds, naming the holder (TOOL-dTotalRecall-2 S6, §4 "Minting"), which S5 skips on
+- **consumes-from** external — dTotalRecall, landed: `record_kinds.py new` with its required flags and the door's writer cell `gov_record.py new <kind>` (TOOL-dTotalRecall-1 S9, TOOL-dTotalRecall-2 S2), and `gov_record.py new` with `write_new_record` and `derive_content_key` (TOOL-dTotalRecall-2 S1, S2, S5), and its refusal of a mint under a build another session holds, naming the holder (TOOL-dTotalRecall-2 S6, §4 "Minting"), which S5 skips on
 - **consumes-from** external — dGroundRules, landed: `policy.py get` and `policy.py lists --write`
 - **hands-off** `TOOL-dRankedPlan-28` — the `triage` and `dupes` rows of `record-kinds.toml`, which that unit registers in the binding reader, the factory table and the HYGIENE kind list (round-1 spec audit, id 28)
 - **hands-off** `TOOL-dRankedPlan-29` — `triage.py`'s policy read and its row writer, which that unit's S6 to S8 and S17 correct (round-1 spec audit, ids 9, 17, 20, 44)
@@ -265,6 +280,24 @@ build. `Judged` lists `<id> <verdict> <level>` for each ask the planner decided,
 so hygiene check 21's filename join holds; inside a build it is the build's anchor id, the lowest unit
 id a spec H1 under it defines (TOOL-dDeclaredLoop-3 S2), and the record sits in that build's folder.
 
+### The registration
+
+```
+python tools/memory-tree/record_kinds.py new triage --tag record.triage \
+  --writer "gov_record.py new triage" --check "memory hygiene" \
+  --home "memory/builds/*/build/*-build-*-triage-*.md" --layer layer.memory \
+  --lifecycle append-only --purpose "one triage pass over one home build: its value, rules, asks, rows and batch state" \
+  --readers-none "read by triage.py ratify and the Plan witness reader, never filled into a work order" \
+  --field Value --field Rules --field Asks --field Rows --field Judged --field Batch --field Ratified
+```
+
+`dupes` takes the same flags with its own tag, home, purpose and S7's four fields. The `--check`
+value names a landed leg, as the factory requires. `LIFECYCLES` holds `append-only`: a ratified
+batch is a second record, never an edit of the held one. Where §8 F6 takes (a), the kind is a
+member of `TYPED_RECORD_KINDS` when `new` runs, so the factory writes `id-rule`
+`<date>-build-<unit id>-triage-<n>.md` and the source `KINDS.triage.required`, and the field list
+gains `Caused-by` last, as every landed typed row the door writes carries it.
+
 ### The witnesses
 
 | Item | Witness `read_plan_item_witness` reads | Outcome |
@@ -314,6 +347,7 @@ backlog. Its fixture arms run inside the `build-index selftest` leg: `gen_build_
 - `tools/memory-tree/record-kinds.toml`: the `triage` and `dupes` rows, through `record_kinds.py new`
 - `tools/loop/plan_items.py`: S7's `--record`, S11's three witness readers, the `triage-witness` plant
 - `tools/loop/loop.toml`: three `[[stand-in]]` rows deleted (S11)
+- `tools/loop/claim.py`: the `first-record-patch` plant's `stand-in=dRankedPlan` needle re-pointed (S11)
 - `.governance/triage-rules.toml`: S8's seed
 - `tools/policy/catalogue.toml`: `plan.triage`'s `summary` and `usage`
 - `tools/policy/unsummarised-keys.txt`: re-rendered by `lists --write`
@@ -462,6 +496,32 @@ New arm: tools/loop/plan_items.py · covers AC12 · the `triage-witness` plant b
 - **F5 — Where do the rows go?** Options: (a) each ask's home `BACKLOG.md`; (b) one file. RESOLVED
   (agent, 2026-10-26, delegated): (a), rung 3: (b) breaches `INDEX_CAP_BYTES` at the measured
   population, and (a) keeps each `REOPEN` naming the ask's own slug. widens: none · relaxes: none
+- **F6 — Are `triage` and `dupes` members of `TYPED_RECORD_KINDS` before `new` registers them?**
+  `tools/memory-tree/record_kinds.py#add_record_kind` reads the tuple when `new` runs: a member gets
+  the typed `id-rule` and the factory's `KINDS.<name>.required` as its source, any other kind an
+  empty rule and its own `--field` list. TOOL-dRankedPlan-28 S1 and S2 join both kinds to the tuple
+  and the factory table at order 11, after this unit's order 10. Options: (a) this unit joins both
+  kinds to `TYPED_RECORD_KINDS` and `KINDS` before its `new`, taking TOOL-dRankedPlan-28's S1 and S2
+  into this pass and leaving that unit its HYGIENE list and plants; (b) this unit registers both
+  untyped, each record named by `--name`, and TOOL-dRankedPlan-28 rewrites each row's `id-rule` and
+  source when it joins the tuple; (c) TOOL-dRankedPlan-28 is ordered before this unit, which leaves
+  a typed member with no row at its tip, a `record_kinds.py --check` red. Recommendation: (a), the
+  one order in which each row is written once and no tip is red. Open for the owner.
+- **F7 — What cause does each triage and dupes record name?** S5 wrote through the door with
+  `--build`, `--unit`, `--title` and `--field` alone. As built the door refuses a non-root kind's
+  write that names no cause, and a cause `tools/memory-tree/record_causes.py#check_cause_target`
+  does not resolve. Options: (a) the id the record's `--unit` already names, the home's lowest
+  decided ask id or, inside a build, the build's anchor id, with the `ratified` successor naming
+  the held record's key; (b) each decided ask's id, which is one cause per ask where a record
+  names one; (c) the unit id of the pass's own build, which a backlog pass outside any build does
+  not have. Recommendation: (a). Open for the owner.
+- **F8 — How do the three witness readers reach `derive_position`?** The same choice as
+  TOOL-dRankedPlan-2 §8 F9, whose reader S11 extends: `tools/loop/position.py#derive_position_into`
+  calls no per-item reader as built. Options: (a) the seam that fork's pick lands, extended here by
+  three tags and no second edit of the engine; (b) a recorded move naming each item, which
+  `item.plan.dedupe`, `item.plan.triage-rule` and `item.plan.triage-judge` each have a transition
+  row for. Recommendation: (a) where TOOL-dRankedPlan-2 §8 F9 takes its (a), else (b). Open for the
+  owner.
 
 ## 9. Revision log
 
@@ -483,6 +543,7 @@ New arm: tools/loop/plan_items.py · covers AC12 · the `triage-witness` plant b
   next pass; AC13 and the `held-home` plant observe it, re-grounded on TOOL-dTotalRecall-2 §4
   "Minting" by row 6 of `build/2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md`, by the
   brief prompts/2026-11-05-prompt-TOOL-dRankedPlan-1-parents-reground.md
+- rev-5 · 2026-12-03 · S5 S7 S11 · §3 · §4 · §8 · §10 · the `triage` and `dupes` rows' writer cell is `gov_record.py new <kind>`, superseding rev-3's factory-and-flags form; §4 "The registration" spells `new` with its required flags, typed-first opening as F6; each door call passes `--caused-by`, its cause F7; `Rows` passes `derive_content_key` one pair per row; S11 names the landed stand-in readers, re-points the `claim.py` needle, and opens the engine seam as F8, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 12, 13, 14, 15, 16.
 
 ## 10. Reuse audit
 
@@ -490,9 +551,10 @@ The seams extended are the backlog grammar's renderers and fold (`render_sev_row
 `render_status_row` and `render_scope_row` at `tools/memory-tree/backlog.py:1528-1540`,
 `derive_statuses` and `derive_evidence`), the grade `--asks` prints (`build_grade_row` at
 `tools/memory-tree/gen_build_index.py:3599`), the declared `ASK_CUTOFF`, the record-kind factory and
-door (TOOL-dTotalRecall-1 S9, TOOL-dTotalRecall-2 S1), and memory-tree's own `derive_content_key`
-(TOOL-dTotalRecall-2 S5), the shape of the roles kit's `derive_section_sha`
-(`tools/roles/handoff.py:307`), for the batch key, since a kit imports no sibling kit. `python tools/codebase-map/reuse_lookup.py "apply
+door (`tools/memory-tree/record_kinds.py#add_record_kind`,
+`tools/memory-tree/build_records.py#write_new_record`), and memory-tree's own
+`tools/memory-tree/build_records.py#derive_content_key`, the formula of the roles kit's
+`derive_section_sha`, for the batch key, since a kit imports no sibling kit. `python tools/codebase-map/reuse_lookup.py "apply
 declared rules to label backlog asks with a severity and record the rule"` ranked name stems
 (`records`, `declares`, `render_ask_row`, `derive_ask_locators`); none applies a rule to an ask, so no
 existing seam fits the rule engine and S1 adds it beside the renderers. The driver's

@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-15 — the plan revision record: a fork the goal cannot survive moves the build back to planning, and Design re-enters on the ratified revision
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 13 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 13 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0497@2b8de50e whole
 
@@ -12,7 +12,7 @@
 | [2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-b.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 |
 | [2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-16 |
 | [2026-10-27-build-TOOL-dRankedPlan-15-deviation-151.md](../build/2026-10-27-build-TOOL-dRankedPlan-15-deviation-151.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-28-build-TOOL-dRankedPlan-15-deviation-152.md](../build/2026-10-28-build-TOOL-dRankedPlan-15-deviation-152.md) | deviation | — |
 | [2026-10-29-build-TOOL-dRankedPlan-15-deviation-153.md](../build/2026-10-29-build-TOOL-dRankedPlan-15-deviation-153.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-fix-brief.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-13 TOOL-dRankedPlan-16 |
@@ -20,6 +20,11 @@
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-reground.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-9 TOOL-dRankedPlan-13 TOOL-dRankedPlan-16 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-24 TOOL-dRankedPlan-29 TOOL-dRankedPlan-31 TOOL-dRankedPlan-37 TOOL-dRankedPlan-45 |
 | [2026-10-29-prompt-TOOL-dRankedPlan-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dRankedPlan-1-owner-forks.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-9 TOOL-dRankedPlan-16 TOOL-dRankedPlan-31 |
+| [2026-12-03-prompt-TOOL-dRankedPlan-15-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dRankedPlan-15-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dRankedPlan-15-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dRankedPlan-15-2-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dRankedPlan-15-3-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dRankedPlan-15-3-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dRankedPlan-15-4-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dRankedPlan-15-4-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md) | spec-audit | TOOL-dRankedPlan-16 TOOL-dRankedPlan-1 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-2 TOOL-dRankedPlan-14 TOOL-dRankedPlan-13 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-8 TOOL-dRankedPlan-7 |
 
 <!-- /gen:spec-records -->
@@ -39,10 +44,16 @@ plan is, and Design re-enters on the ratified revision, which a reader prints fo
 ## 2. Scope (IN)
 
 - **S1** — The outcome. `revised` is one of the closed `outcomes` of the `item.plan.record` row in
-  `tools/loop/loop.toml`, routed `transition`. The row's actor is `role:gov-planner` (I10, unit 2);
-  `revised` is the plan revision's outcome that TOOL-dDeclaredLoop-15 §8 F2 names and its parent row
-  P1 fires on, so TOOL-dDeclaredLoop-13 S6 grades P1's outcome against a declared value. Where the
-  row at the build run's base already declares it, S1 changes nothing. Observed by AC6.
+  `tools/loop/loop.toml`, routed `transition`. The row's actor is `role:gov-planner` (I10, unit 2).
+  As built, the row declares `outcomes = ["drafted", "research", "owner-question", "probe"]` and no
+  build row fires on it: TOOL-dDeclaredLoop-15 §8 F5 re-settled its F2, and P1 fires on
+  `item.deploy.parents`' `withdrawn`. `tools/loop/loop_lib.py#check_program` holds a row's `routes`
+  to exactly its `outcomes`, and the route join of TOOL-dDeclaredLoop-13 S7
+  (`tools/loop/loop_table.py#check_transition_tables`) reds an outcome routed `transition` that has
+  neither a build row for that item and outcome nor an `[[owed-row]]`; B6 is on
+  `item.design.decompose`, outcome `goal-fork`, and covers no route of this item. So `revised`
+  routed `transition` owes one of the two, and §8 F9 holds which, open for the owner; S1 is not
+  dispatched before F9 is answered. Observed by AC6.
 - **S2** — The entry grammar, I20. The build's one plan record (`record-kind.plan`, I3), the file unit
   16 S4's `find_plan_record` returns, reached from the loop kit by `plan_record.py path <slug>` (unit
   16 S4, the verb TOOL-dRankedPlan-9 §8 F6 picks), run as a subprocess through the inline `resolve_kit_dir` block
@@ -121,7 +132,7 @@ plan is, and Design re-enters on the ratified revision, which a reader prints fo
   re-pick in the `planning` a revision moves the build back to and refuses one anywhere past it.
 - A plan revision's review: unit 6 pins it as a Plan Review subject.
 - The parent-withdrawal route P1 and `deps.on-parent-withdrawn`: TOOL-dDeclaredLoop-15's, which
-  routes its own `replan` through the same `revised` outcome.
+  fires P1 on `item.deploy.parents`' `withdrawn` and reads no outcome of `item.plan.record`.
 - Parking on a goal-level fork: `run.on-owner-question` and `design.forks` (v2's P18) are not read.
 
 ### Edges
@@ -131,7 +142,7 @@ plan is, and Design re-enters on the ratified revision, which a reader prints fo
 - **consumes-from** `TOOL-dRankedPlan-2` — `gov-planner`, the role whose `item.plan.record` row carries the `revised` outcome and who runs `revise`
 - **consumes-from** `TOOL-dRankedPlan-14` — `Scenario reason`, the field a planner rewrites with `Scenario` in the `planning` a revision reopens, the one route to a re-pick after Plan
 - **hands-off** `TOOL-dRankedPlan-6` — `## Revisions`, the region whose newest entry a Plan Review of a revision reads at its pinned blob
-- **consumes-from** external — dDeclaredLoop, built before this build run: `write_transition`, `read_transitions` and `TRANSITION_FIELDS` (TOOL-dDeclaredLoop-3 S5, S7, §4), rows B4 and B6 (TOOL-dDeclaredLoop-13), the backward move recorded like any other (TOOL-dDeclaredLoop-10 S2, S5), and P1 with its §8 F2 (TOOL-dDeclaredLoop-15)
+- **consumes-from** external — dDeclaredLoop, built before this build run: `write_transition`, `read_transitions` and `TRANSITION_FIELDS` (TOOL-dDeclaredLoop-3 S5, S7, §4), rows B4 and B6 (TOOL-dDeclaredLoop-13), and the backward move recorded like any other (TOOL-dDeclaredLoop-10 S3, S6)
 - **consumes-from** external — dWitnessedBar and dOrderedCharter: the leg's one declaration, `leg_factory.py new` and `--write` (TOOL-dWitnessedBar-11 S1 to S3), and the meta-check that reds a leg with no `enforces` (PLAY-dOrderedCharter-7 S3)
 - **hands-off** external — dIndexedDesign: its `design.decompose` runs `revise` on a fork the goal cannot survive, and its `design.input` reads the ratified revision `show` prints
 - **hands-off** `TOOL-dRankedPlan-23` — `derive_revision_state` and `show`, whose ratification read that unit re-points to the recorded re-entry (round-1 spec audit, id 4)
@@ -144,11 +155,13 @@ plan is, and Design re-enters on the ratified revision, which a reader prints fo
 
 - The move exists as a row, not as a record: B6 `designing --item.design.decompose--> planning`
   (TOOL-dDeclaredLoop-13 §4, from flow-steps.md:742, whose witness cell reads "the plan
-  revision"), recorded through `write_transition` with no direction branch (TOOL-dDeclaredLoop-10
-  S2), and Plan re-entered by a recorded row (its S5).
-- `item.plan.record`'s `revised` outcome is the plan revision (TOOL-dDeclaredLoop-15 §8 F2), and
-  flow-steps' `plan.record` row names no `revised` in its Then cell (flow-steps.md:184), so no
-  parent declares the value.
+  revision"), recorded through `tools/loop/loop_transition.py#write_transition`, the same writer and channels
+  as a forward move (TOOL-dDeclaredLoop-10 S6), its direction derived on read and never stored
+  (its S3). As built in `tools/loop/loop.toml`, B6's outcome word is `goal-fork`.
+- No parent declares `revised`: `item.plan.record` holds four outcomes and none of them
+  (`tools/loop/loop.toml`), flow-steps' `plan.record` row names no `revised` in its Then cell
+  (flow-steps.md:184), and TOOL-dDeclaredLoop-15 §8 F5 moved P1 off the item, onto
+  `item.deploy.parents`' `withdrawn`.
 - Design's seven inputs include "a ratified plan revision" (flow-steps.md:223), routed by
   `design.input` to `design.inventory` (:235, :237), both dIndexedDesign's.
 - `TRANSITION_FIELDS` admits a later unit's field, each value `[A-Za-z0-9._:+@-]+`
@@ -225,8 +238,8 @@ Live at landing. Nothing runs `revise` but a planner meeting a fork the goal can
   revision kind, and the clause's "one plan record per build" (unit 16) keeps one home (§8 F2).
 - **A second plan record per revision.** Two plan records per build break I3's one file, and every
   field reader would have to pick one.
-- **The revision fired by `item.plan.record` alone, through P1.** P1 is the parent-withdrawal row,
-  `when = "before-push"`, witnessed by the parent's post; a fork's move is B6's (§8 F1).
+- **The move fired by `item.plan.record` alone.** No build row fires on that item as built, and P1
+  is the parent-withdrawal row on `item.deploy.parents`; a fork's move is B6's (§8 F1).
 - **Design's re-entry derived from a field on the `plan.exit` trailer.** That writes into unit 10's
   and dDeclaredLoop's exit; the re-entry is derivable from the move order, so `show` derives it.
 
@@ -274,9 +287,11 @@ Live at landing. Nothing runs `revise` but a planner meeting a fork the goal can
   then 201 characters, each exits 2 naming `--what`, and the branch gains no commit.
   Red when: text that would break the entry grammar is written.
 - **AC6** — When `python loop_table.py check` (TOOL-dDeclaredLoop-13 S9) runs over the tree, it
-  exits 0 with P1's `revised` resolved on `item.plan.record`; on a scratch copy of `loop.toml`
-  without `revised` in that row's `outcomes`, it reds naming `item.plan.record` and `revised`.
-  Red when: P1 fires on an outcome its item does not declare.
+  exits 0 with `revised` declared on `item.plan.record` and its route answered as §8 F9 settles; on
+  a scratch copy of `loop.toml` whose row keeps the `revised` route and loses the word from
+  `outcomes`, it reds naming `item.plan.record` and `revised`.
+  Red when: `revised` is routed and not declared, or routed `transition` with no build row and no
+  owed row.
   fixture: the loop kit is dDeclaredLoop's, untracked at base until it lands.
 - **AC7** — When the plant `unratified-reentry` records a `planning -> designing` move after the
   B6 with the stub answering no witness, `show` exits 1 printing `design re-entered without
@@ -305,10 +320,11 @@ New arm: tools/loop/plan_revision.py · covers AC1 AC2 AC3 AC4 AC5 AC7 AC8 · th
 
 - **F1 — Which item fires the move, and from which states?** The clause moves the build "from
   designing back to planning"; B6 is that row, fired by `item.design.decompose` on a fork the goal
-  cannot survive (flow-steps.md:742), while P1 also reaches `planning` on `item.plan.record`'s
-  `revised` but is the parent-withdrawal row. RESOLVED (agent, 2026-10-26, delegated): B6, from
+  cannot survive (flow-steps.md:742), while P1 also reaches `planning` and is the parent-withdrawal row, fired as built by
+  `item.deploy.parents`' `withdrawn`. RESOLVED (agent, 2026-10-26, delegated): B6, from
   `designing` only, its witness the revision commit as :742's witness cell reads, rung 1; the record
-  is `item.plan.record`'s `revised` (TOOL-dDeclaredLoop-15 §8 F2). widens: none · relaxes: none
+  is `item.plan.record`'s `revised`, whose declaration F9 re-asks now that no parent names it.
+  widens: none · relaxes: none
 - **F2 — A revision kind of its own, or a region of the plan record?** RESOLVED (agent, 2026-10-26,
   delegated): a `## Revisions` region of the build's one plan record, rung 1: the packet's owned
   nodes hold `record-kind.plan` and no revision kind, and the sibling clause gives each build one
@@ -347,6 +363,19 @@ New arm: tools/loop/plan_revision.py · covers AC1 AC2 AC3 AC4 AC5 AC7 AC8 · th
   `show`'s states, so (a) is what the leg checks. Recommendation: (a), as TOOL-dDeclaredLoop-3 §8 F7
   recommends for that unit's record leg. RESOLVED (owner, 2026-10-29): (a) `principle.p20`, the tag
   S6's declaration and AC10 name. widens: none · relaxes: none
+- **F9 — What does `revised` route to, now that no build row fires on `item.plan.record`?** F1 took
+  the record to be that item's `revised` on TOOL-dDeclaredLoop-15 §8 F2, which that spec's F5
+  re-settled: P1 is on `item.deploy.parents`. S3 records B6 with `--item item.design.decompose`, so
+  no move carries `item.plan.record` and `revised`. Options: (a) `revised` routed `transition` with
+  one `[[owed-row]]` of `item.plan.record` and `revised`, `by` this build, which the route join
+  accepts and which stays owed until some unit writes a build row for it; (b) `revised` routed
+  `transition` with a new build row `designing -> planning` on `item.plan.record` beside B6, and S3
+  recording that row instead of B6, which moves the fork's move off the row F1 chose; (c) `revised`
+  routed `item.plan.place`, an in-step route as `drafted` is, owing no build row, the move staying
+  B6's; (d) no `revised` outcome: `revise` stays the verb and B6 the record, S1 and AC6 leaving
+  scope. Recommendation: (c), which keeps F1's B6, declares the word the planner's act carries and
+  owes the route join nothing. OPEN for the owner; the build run settles it before this unit is
+  dispatched.
 
 ## 9. Revision log
 
@@ -364,12 +393,13 @@ New arm: tools/loop/plan_revision.py · covers AC1 AC2 AC3 AC4 AC5 AC7 AC8 · th
   and TOOL-dRankedPlan-9 §8 F6 to (a), `plan_record.py path <slug>`, by the owner-forks brief
   `prompts/2026-10-29-prompt-TOOL-dRankedPlan-9-1-spec-writer.md`; S2 and §10 name the verb, S6 and
   AC10 the tag.
+- rev-6 · 2026-12-03 · S1 · §3 · §4 · AC6 · §8 F1 · §8 F9 · §10 · every P1 link is dropped, since P1 fires on `item.deploy.parents`' `withdrawn` and `item.plan.record` declares no `revised`; S1 states the route join `revised` then owes and F9 opens its route for the owner; AC6 reads the declaration; the backward move is cited to TOOL-dDeclaredLoop-10 S3 and S6, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 38, 39.
 
 ## 10. Reuse audit
 
 The seams extended are TOOL-dDeclaredLoop-3's transition writer and reader (`write_transition`,
 `read_transitions`) and its `TRANSITION_FIELDS` tuple, which that spec ships for later units to
-extend; TOOL-dDeclaredLoop-13's row B6 and TOOL-dDeclaredLoop-15's `revised` outcome; unit 16's plan
+extend; TOOL-dDeclaredLoop-13's row B6; unit 16's plan
 record, reached through its `plan_record.py path` verb (TOOL-dRankedPlan-9 §8 F6); and TOOL-dWitnessedBar-11's leg declaration
 and factory, the one way a new leg is made. `python tools/codebase-map/reuse_lookup.py "record a plan revision moving a build from
 designing back to planning"` ranked name stems only (`build`, `records`, `plan` in

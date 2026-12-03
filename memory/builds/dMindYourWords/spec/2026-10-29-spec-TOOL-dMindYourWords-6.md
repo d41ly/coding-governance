@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-6 — `--suggest` made forced-aware
 
-**Status:** DEFERRED · rev-2 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 11 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 11 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0267@06ce7948 whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-reuse-scout-a.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-reuse-scout-a.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 |
 | [2026-10-29-build-TOOL-dMindYourWords-6-deviation-61.md](../build/2026-10-29-build-TOOL-dMindYourWords-6-deviation-61.md) | deviation | — |
@@ -27,7 +27,7 @@ generic name with no base gets a conditional answer, and the no-corpus-pass cont
 
 ## 2. Scope (IN)
 
-- **S1** — The flag. `main`'s `--suggest` parser (`tools/lexicon/lexicon.py:4396-4405`) reads
+- **S1** — The flag. `main`'s `--suggest` parser (`tools/lexicon/lexicon.py#main`) reads
   `--suggest <name> --as <cell> [--base <dotted.Base>]`, the two flags in either order after the name.
   It exits 2 with its usage line on a flag with no value, a repeated flag, an unknown flag, a `--base`
   value that is not a dotted identifier (`^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$`), and `--base` on a cell
@@ -94,7 +94,7 @@ generic name with no base gets a conditional answer, and the no-corpus-pass cont
 
 Read at `ba8b3c8c4`; no product file differs from base `ccd1292e`.
 
-- `run_suggest` (`tools/lexicon/lexicon.py:3719-3912`) answers in this order: the canon posture
+- `run_suggest` (`tools/lexicon/lexicon.py#run_suggest`) answers in this order: the canon posture
   (`:3809`), the banned-suffix branch for a `type` cell (`:3828`), the empty-verb exit (`:3838`), the
   banned index (`:3846`) and the debt lookup (`:3857-3876`), then `render_swapped_name` (`:3878`) and
   `render_convention` (`:3883`). Nothing in it reads a base, so `emit` comes back as a rename.
@@ -197,7 +197,7 @@ Step 3 runs only on a `function` cell, so a `type` or `file` answer costs no sub
 
 ## 7. Gates
 
-`lexicon selftest` · `codebase-map kit selftest` · `lexicon naming predicates` · `check-wiring self-test` · `lexicon wiring` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)`
+`lexicon selftest` · `codebase-map kit selftest` · `lexicon naming predicates` · `check-wiring self-test` · `lexicon wiring` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `playbook render selftest` · `drift-audit selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · the planted suggest fixtures, its failing case `setUp` on `unittest.TestCase` answered `set_up` · none
 
@@ -230,11 +230,12 @@ New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · the 
   becomes forced-aware" and its other-values bullet, gap-lex-02, scout A's row 6, and the spec brief's
   I2, I6, I7 and I12.
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-29); no scope, design or criterion moved.
+- rev-3 · 2026-12-03 · §2, §4, §7, §10 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#main`, `#run_suggest`); the §7 leg line gains `playbook render selftest` and `drift-audit selftest`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 
-The seams extended are `run_suggest` (`tools/lexicon/lexicon.py:3719`), whose answer order gains two
-steps before its debt lookup (`:3857-3876`); `main`'s `--suggest` parser (`:4396-4405`) and usage block
+The seams extended are `run_suggest` (`tools/lexicon/lexicon.py#run_suggest`), whose answer order gains two
+steps before its debt lookup (`:3857-3876`); `main`'s `--suggest` parser (`tools/lexicon/lexicon.py#main`) and usage block
 (`:4362-4378`); the existing `note — ` line shape `read_routed_cell` returns (`:3701-3703`); and
 TOOL-dMindYourWords-7's `Pack.read_row`, called rather than copied. `python
 tools/codebase-map/reuse_lookup.py "answer a rename suggestion for a name forced by its base class"`

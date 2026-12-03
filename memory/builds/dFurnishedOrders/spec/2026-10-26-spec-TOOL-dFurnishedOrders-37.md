@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-37 — the second spec audit's 37 minors: readers that tell a missing input from an empty one, one bounded runner, the retired-key scan's shapes and conf, the card's map cell bounded and never re-derived, and criteria that read what they claim
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 8c395e3c · streams tooling · order 23 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 8c395e3c · streams tooling · order 23 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [2026-10-27-build-TOOL-dFurnishedOrders-37-deviation-371.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-37-deviation-371.md) | deviation | — |
 | [2026-10-27-build-TOOL-dFurnishedOrders-37-deviation-372.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-37-deviation-372.md) | deviation | — |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-37-deviation-373.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-37-deviation-373.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
@@ -209,13 +209,14 @@ own scope item here.
   at `8c395e3c`, which reads `$CARD_TMP/misses`, not `:1170-1171`. NOT OBSERVED: a line citation in
   another unit's text changes no behaviour, and unit 30 AC6 observes that `awk` wherever it sits.
 - **S32** — id 15. Both `FACT_RE` copies widened. The pass widens `roles_lib.FACT_RE` and its
-  JavaScript copy in `tools/hooks/agent-cap.js`, both minted by TOOL-dBoundRoles-13 and absent at
-  `8c395e3c` (`git grep -n FACT_RE` names only `tools/runlog/model.py`), to admit ` stale=unchecked`
+  JavaScript copy in `tools/roles/spawn-guard.js`, both minted by TOOL-dBoundRoles-13 and both built
+  at `7c685cecc` (TOOL-dBoundRoles-25 moved the copy out of `agent-cap.js`), to admit ` stale=unchecked`
   beside unit 1 S6's `@<blob12>` and `@absent`. Observed by AC17.
-- **S33** — id 16. Unit 24 S4's checkers are not "today's". `validate_return` and the refusal arm's
-  `actor` check are TOOL-dBoundRoles-5 S1's and TOOL-dBoundRoles-26 S2's, DEFERRED and unbuilt at
-  `8c395e3c` (`grep -rn "def validate_return" tools/` printed nothing); this pass re-grounds on both and
-  stops naming the unbuilt unit when either is absent. Observed by AC7.
+- **S33** — id 16. Unit 24 S4's checkers are today's. `check_return` and the refusal arm's `actor`
+  check, `check_refusal_arm`, are TOOL-dBoundRoles-5 S1's and TOOL-dBoundRoles-26 S2's, both built at
+  `7c685cecc`: `grep -n "def check_return\|def check_refusal_arm" tools/roles/roles_lib.py` prints
+  both, and `validate_return`, the name this item grepped at `8c395e3c`, was never built. This pass
+  re-grounds on both. Observed by AC7.
 - **S34** — id 19. govkit's own conf reader. `MEMORY_ROOT` is read with `parse_conf_assignment`
   (`tools/govkit/govkit.py:5143-5155`), whose docstring is the rule that govkit does not load a kit's
   engine to read a target (TOOL-aGraftedHelix-46), not with `tree_lib.parse_conf` loaded by path; unit
@@ -338,7 +339,7 @@ unattended and workflows kits' versions and `KIT_MANIFEST_VERSION` move for the 
 - `tools/roles/README.md`
 - `tools/hooks/scratch-guard.js`
 - `tools/hooks/scratch-guard.test.sh`
-- `tools/hooks/agent-cap.js`
+- `tools/roles/spawn-guard.js`
 - `tools/govkit/registry.toml` (the `answered-calls self-test` declaration's guard, S24)
 - `tools/gate-legs.json` (rendered by `leg_factory.py --write`, never edited)
 - `tools/govkit/steps/retired_dispatch_args.py`
@@ -419,10 +420,10 @@ unattended and workflows kits' versions and `KIT_MANIFEST_VERSION` move for the 
   Red when: one file the scan cannot decode ends the walk.
 - **AC7** — When `python -c` calls `roles_lib.check_return_schema` with unit 24's rendered schema on a
   refused return missing `remedy`, it yields exactly one failure, naming `anyOf`; when it calls
-  `roles_lib.validate_return` on the same return, a defect names `remedy`; when
+  `roles_lib.check_return` on the same return, a defect names `remedy`; when
   `python tools/roles/handoff.py return-schema --role gov-builder --part rows --upstream d#s1` runs, it
   prints one line whose properties are exactly `establishes` and `upstream`; and
-  `grep -n "def validate_return" tools/roles/roles_lib.py` prints a line.
+  `grep -n "def check_return" tools/roles/roles_lib.py` prints a line.
   Red when: a branch evaluator no caller reaches is certified, the rows line reads the old top level,
   or unit 24 S4 rests on a checker that is not built.
 - **AC8** — When `git grep -n -E "subprocess\.(run|Popen|check_output|call)\(" -- 'tools/roles/*.py'`
@@ -479,7 +480,7 @@ unattended and workflows kits' versions and `KIT_MANIFEST_VERSION` move for the 
   Red when: the docs criterion passes on a line the parent build wrote.
   figure: the grep prints nothing at `8c395e3c` (PINNED), so it cannot pass before unit 28 S4.
 - **AC17** — When `python -c` matches `roles_lib.FACT_RE` and `node -e` matches the `FACT_RE` of
-  `tools/hooks/agent-cap.js` against one fact line ending ` stale=unchecked`, both match.
+  `tools/roles/spawn-guard.js` against one fact line ending ` stale=unchecked`, both match.
   Red when: the spawn guard refuses a render's unchecked fact line.
 - **AC18** — When `tier2-review.template.js` is rendered with `VERIFIER_CONTEXT` `cold` and run in a
   `vm` context over a stub `agent` recording every prompt and a stub `log` recording every line, with
@@ -488,7 +489,7 @@ unattended and workflows kits' versions and `KIT_MANIFEST_VERSION` move for the 
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `agent-cap self-test` · `format-guard self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `govkit selfcheck` · `recall floor` · `recall floor arms` · `unattended kit gate` · `manifest-check self-test` · `kickoff-manifest ratchet` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `govkit selfcheck` · `recall floor` · `recall floor arms` · `unattended kit gate` · `manifest-check self-test` · `kickoff-manifest ratchet` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
 
 The leg `answered-calls self-test` is `TOOL-dFurnishedOrders-6`'s, not in the manifest at base, so it
 is named here in prose; S24 edits its declaration.
@@ -534,6 +535,7 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC18 · a cold render wi
   parents at `1a61f21a2` by the cross-check record
   `memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md`,
   rows 113 and 114.
+- rev-5 · 2026-12-03 · §2 S32, S33 · §4 Files touched · §6 AC7, AC17 · §7 · S33 re-grounded on the built `check_return` and `check_refusal_arm` with its absent-parent branch removed and AC7 probing those names, S32 and AC17 name the `FACT_RE` copy in `tools/roles/spawn-guard.js`, and on the leg line `agent-cap self-test`, no name in `tools/gate-legs.json`, is replaced by `spawn-guard self-test` and `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` added, a leg whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 51, 52.
 
 ## 10. Reuse audit
 

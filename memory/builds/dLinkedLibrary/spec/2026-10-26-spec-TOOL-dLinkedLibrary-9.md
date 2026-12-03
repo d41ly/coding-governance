@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-9 — the origin check: each record's `origin` re-derived from history, shown in every slice and ranked in the reuse digest
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 21 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 21 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0246@96afa172 whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-d.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-d.md) | research | TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-28-build-TOOL-dLinkedLibrary-9-deviation-91.md](../build/2026-10-28-build-TOOL-dLinkedLibrary-9-deviation-91.md) | deviation | — |
@@ -40,12 +40,18 @@ one header reader `read_header_edges` in `tools/memory-tree/tree_lib.py` (TOOL-d
 `record find` and `record show` in `tools/memory-tree/record_find.py` (TOOL-dTotalRecall-9 S3, S5);
 and the `origin` field with its three values, written by the door (TOOL-dLinkedLibrary-8, I20).
 
-- **S1** — The reader. `read_header_edges(path, text)` (TOOL-dTotalRecall-19 S1) returns a fourth
-  key, `origin`: the value of the record's origin line in the spelling I20 gives, read where that
-  function reads `Made-by` (a column-0 `**Origin:**` line within `BIND_HEAD_LINES`,
-  `tools/memory-tree/tree_lib.py:401`, for an untyped record; the `- **Origin:**` field for a typed
-  one), or `None` when the record carries none. A second origin line is a refusal naming both lines,
-  as a second `Made-by` is. Observed by AC1 and AC5.
+- **S1** — The reader. As built, `tools/memory-tree/tree_lib.py#read_header_edges(text, path,
+  binding=None)` (TOOL-dTotalRecall-19 S1) returns a list of edge dicts `{path, line, type, targets,
+  site}`, one each for `serves`, `made-by` and `caused-by`, with no keys to add a fourth to; an
+  untyped record's lines are read by `tools/memory-tree/tree_lib.py#HEAD_EDGE_RE` within the first
+  `tools/memory-tree/tree_lib.py#BIND_HEAD_LINES` unfenced lines, behind the comment prefix its Serves
+  line wears (TOOL-dTotalRecall-51 S1), and a typed record's `- **Made-by:**` field is read with
+  `build_records.FIELD` wherever it sits. The origin reader answers the value of the record's origin
+  line in the spelling I20 gives, read where `read_header_edges` reads `Made-by` (an `**Origin:**`
+  line in that head, behind the Serves line's prefix, for an untyped record; the `- **Origin:**` field
+  for a typed one), or `None` when the record carries none. A second origin line is a refusal naming
+  both lines, as a second `Made-by` is. Whether that reader is an `origin` edge in the returned list
+  or a reader of its own is §8 F4, open. Observed by AC1 and AC5.
 - **S2** — The derivation, `derive_origin(root, record, landing, history)` in a new
   `tools/memory-tree/record_origin.py`, per §4 "The derivation": from the record's landing commit and
   its subject's last-changing commit before it, it answers `written` or `not-written`; for a stored
@@ -180,7 +186,7 @@ case and compares each exit with the table.
 | `derive_origin`, `check_origin`, `origin_rank` | functions | `py.function`, asked at the pass |
 | `--check`, `--rank`, `--of`, `--fixture --plant`, `--selftest` | flags of `record_origin.py` | `cli.flag`, asked at the pass |
 | `record origin (stored origin against history)`, `record origin selftest` | legs | none |
-| the `origin` key of `read_header_edges` | return key | none |
+| S1's origin reader, an `origin` edge type or a reader of its own (§8 F4) | edge type or function | none, or `py.function` asked at the pass |
 | `help/record-origin.md` | help page | none |
 
 ### Migration
@@ -196,7 +202,7 @@ the first origin line, and the selftest leg holds the red cases meanwhile.
 ### Files touched (estimate)
 
 - `tools/memory-tree/record_origin.py` (new): S2, S3, S6, the plants
-- `tools/memory-tree/tree_lib.py`: S1's `origin` key in `read_header_edges`
+- `tools/memory-tree/tree_lib.py`: S1's origin reader, beside `read_header_edges` (§8 F4)
 - `tools/memory-tree/record_find.py`: S5's row column and slice head line
 - `tools/memory-tree/kit.toml`: S4's two `[[gate_leg]]` declarations
 - `tools/gate-legs.json`: rendered by `leg_factory.py --write`
@@ -269,7 +275,7 @@ the first origin line, and the selftest leg holds the red cases meanwhile.
 
 ## 7. Gates
 
-`memory hygiene` · `memory-hygiene self-test` · `routed-commits selftest` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`memory hygiene` · `memory-hygiene self-test` · `routed-commits selftest` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
 
 The two legs S4 adds are not on the line above, since the leg join resolves a name against the
 manifest at base, where neither exists yet; the arm line below declares them.
@@ -296,6 +302,19 @@ New arm: tools/memory-tree/record_origin.py --selftest (the `record origin selft
   door. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3: it leaves no reconstructed record able
   to read as written, since the door writes every reconstructed record's line, and it never prints
   an empty population as green. widens: none · relaxes: none
+- **F4 — Is S1's origin reader an `origin` edge in `read_header_edges`' list, or a reader of its
+  own?** S1 assumed a fourth return key; as built the function returns a list of edge dicts and has
+  no keys. Its readers grade that list: `tools/playbook/edge_grammar.py#check_header_edges` runs every
+  edge's targets through `tools/playbook/edge_grammar.py#derive_target_fault`, which refuses a target
+  holding a space or matching no address form, so `written` and `reconstructed@<sha8> <sources>` as
+  targets would refuse every header that carries one; `tools/memory-tree/record_causes.py#derive_record_cause`
+  and `tools/memory-tree/build_records.py` filter by type. Options: (a) an `origin` edge type in the
+  list, with `edge_grammar.py` taught to skip its targets, under Files touched; (b) a reader of its
+  own, `read_header_origin(text, path)` in `tree_lib.py`, walking the same head with `BIND_PREFIX` and
+  `BIND_HEAD_LINES` and the typed kinds' `build_records.FIELD`, the edge list unchanged; (c) the same
+  reader in `record_origin.py`. Recommendation: (b): an origin is a value, not an edge to a target,
+  so it stays out of the graded edge list, and it sits beside the head walk it shares, where
+  `record_find.py` reads it for S5 too. Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -306,11 +325,13 @@ New arm: tools/memory-tree/record_origin.py --selftest (the `record origin selft
   record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck`, row 33: both `record origin`
   legs are declared through `leg_factory.py new` in `tools/memory-tree/kit.toml`, each with its
   subject, ceiling and `enforces`, and `tools/gate-legs.json` is their render.
+- rev-4 · 2026-12-03 · §2 S1 · §4 Inventory, Files touched · §7 · §8 F4 added, open · §10 · the leg line gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest` and `scratch-guard self-test`, whose guards `tools/memory-tree/tree_lib.py` trips; S1 states `read_header_edges(text, path, binding=None)` as built, an edge list with no keys, and cites `BIND_HEAD_LINES` and `HEAD_EDGE_RE` by symbol; whether the origin reader is an edge or a reader of its own is the open fork F4, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 15.
 
 ## 10. Reuse audit
 
-The seams extended are the one header reader `read_header_edges` (TOOL-dTotalRecall-19 S1), which
-gains the `origin` key rather than a second reader of a record's head; the history readers
+The seams extended are the one header reader `tools/memory-tree/tree_lib.py#read_header_edges`
+(TOOL-dTotalRecall-19 S1), whose head walk S1's origin reader reuses, as an edge or as a reader of its
+own (§8 F4), rather than a second spelling of a record's head; the history readers
 `read_adding_commits` and `read_blobs_at` (`tools/memory-tree/tree_lib.py:302`, :328) and the one
 log pass `read_routed_commits` with `build_id_re` and `extract_unit_ids`
 (`tools/memory-tree/routed_commits.py:228`, :113, :119), each verified at base by reading it; and

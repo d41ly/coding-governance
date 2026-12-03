@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-29 — the round-1 audit's 35 roles, hooks and runlog minors: one reader per value, bounded slot readers, the verifier hooks' failure paths and registries, and fixtures that read only what they plant
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,7 +11,7 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-22-round1-fix-return.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-22-round1-fix-return.md) | research | TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-30 |
 | [2026-10-27-build-TOOL-dFurnishedOrders-29-deviation-291.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-29-deviation-291.md) | deviation | — |
 | [2026-10-27-build-TOOL-dFurnishedOrders-29-deviation-292.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-29-deviation-292.md) | deviation | — |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-29-deviation-293.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-29-deviation-293.md) | deviation | — |
 | [2026-11-05-build-TOOL-dFurnishedOrders-29-deviation-294.md](../build/2026-11-05-build-TOOL-dFurnishedOrders-29-deviation-294.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-22-round1-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-22-round1-fix-brief.md) | research | TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-30 |
@@ -115,17 +115,17 @@ named once below and closed by its scope item; `TOOL-dFurnishedOrders-30` takes 
   `tools/roles/` parses `namespaces.toml` or loads `gov_tag.py`. With no playbook kit the list stays
   `unarmed`; any other failure, the verb not yet landed among them, takes S24's `not-installed:`
   state. Observed by AC8.
-- **S12** — id 32. One rule, one checker. `validate_return` evaluates with `check_return_schema` only
+- **S12** — id 32. One rule, one checker. `check_return` evaluates with `check_return_schema` only
   the per-order properties the parent cannot see, `upstream` and S13's `tasks`; template fields stay
   TOOL-dBoundRoles-5 S1's, establishes rows unit 19 S2's. The whole schema is rendered for the order's
   block and the harness route only. Observed by AC9.
 - **S13** — id 33. The batch join in the schema. `render_return_schema` takes the batch units
   `read_batch_units` reads and renders `tasks` as unit 19 renders `upstream`: each `unit` an `enum` of the
-  batch, `maxItems` its count, one `contains` per unit, `job` and `nostop` required. `validate_return`
+  batch, `maxItems` its count, one `contains` per unit, `job` and `nostop` required. `check_return`
   names each fault `tasks · <class> · <unit>` in unit 19's class words, so the retry fires; `check_batch_tasks` keeps only
   the split's `--unit` membership. Observed by AC9.
 - **S14** — id 34. `resolve_build_record(root, memory_root, build, tail)` in `handoff.py`, extracted from
-  `write_agent_ledger` (`handoff.py:755-792`), returns `(path, ids)` or a note; `write_agent_ledger` and
+  `tools/roles/handoff.py#write_agent_ledger`, returns `(path, ids)` or a note; `write_agent_ledger` and
   `write_role_metrics` both call it. Observed by AC10.
 - **S15** — id 35. `resolve_slices` takes path, line, `end_line` and text from `gov_tag.py show <tag>
   --json` (PLAY-dOrderedCharter-19 S6) and cuts nothing itself; `parse_sections` stays only where
@@ -147,8 +147,9 @@ named once below and closed by its scope item; `TOOL-dFurnishedOrders-30` takes 
   `{prefix}/policy/policy-mirror.js` and `{prefix}/lib/`. `tools/gate-legs.json` is re-rendered by
   `leg_factory.py --write` and never edited (TOOL-dWitnessedBar-11 S1, S2). Where `leg_factory.py` is
   not built at the pass, the pass records that a hand edit stood in for it. Observed by AC14.
-- **S20** — id 45. `answered-calls.js` finds `scratch-guard.js` as `agent-cap.js` finds its policy
-  helper (`tools/hooks/agent-cap.js:465-467`), a sibling-kit path checked with `existsSync`; with none,
+- **S20** — id 45. `answered-calls.js` finds `scratch-guard.js` as the spawn guard finds its policy
+  helper (`tools/roles/spawn-guard.js#resolvePromptsAuthor`; TOOL-dBoundRoles-25 moved the guard there
+  out of `agent-cap.js`), a sibling-kit path checked with `existsSync`; with none,
   it judges nothing, exits 0 and writes one stderr line naming the missing kit. `tools/roles/kit.toml`
   gains a `requires_if` edge to the hooks kit with its why. Observed by AC15.
 - **S21** — id 37. An excerpt's heading anchor resolves through S15's `resolve_slices`; a symbol anchor
@@ -157,7 +158,7 @@ named once below and closed by its scope item; `TOOL-dFurnishedOrders-30` takes 
   `### Method slices` it declares, never the Protocols section. Observed by AC14.
 - **S23** — id 56. Unit 1 S6's verb is found by `resolve_kit_dir("codebase-map", "map_diff.py", KIT_DIR)`;
   when it is absent, fails or answers `unmeasured`, each claimed `record:` fact gets ` stale=unchecked`,
-  which `FACT_RE` and its JavaScript copy in `tools/hooks/agent-cap.js` admit, and the render writes one
+  which `FACT_RE` and its JavaScript copy in `tools/roles/spawn-guard.js` admit, and the render writes one
   note `roles: note — recall unchecked: <why>`. Observed by AC16.
 - **S24** — id 57. Bounded slot readers. `run_slot_reader(argv, root, bound=30)` in `roles_lib.py` runs
   every slot subprocess of units 4, 9, 11, 12, 17, 18 and 2, unit 4's `gotchas.py --for-names` lookup
@@ -210,9 +211,9 @@ named once below and closed by its scope item; `TOOL-dFurnishedOrders-30` takes 
 - **consumes-from** `TOOL-dFurnishedOrders-16` — `derive_attended`, which S29 gives a transcripts root (id 60)
 - **consumes-from** `TOOL-dFurnishedOrders-17` — the code slot's seed, reader and fixture, which S8, S10 and S24 settle (ids 26, 30, 16, 57)
 - **consumes-from** `TOOL-dFurnishedOrders-18` — the instructions slot and its readers, which S24 bounds and S26 holds once (ids 57, 10)
-- **consumes-from** `TOOL-dFurnishedOrders-19` — `validate_return`, `render_return_schema` and the establishes arm, which S12, S13 and S30 settle (ids 32, 33, 5)
+- **consumes-from** `TOOL-dFurnishedOrders-19` — `check_return`, `render_return_schema` and the establishes arm, which S12, S13 and S30 settle (ids 32, 33, 5)
 - **consumes-from** `TOOL-dFurnishedOrders-20` — the problems slot's seed, which S10 reads from one call (ids 30, 16)
-- **consumes-from** `TOOL-dFurnishedOrders-24` — the outcome branches, which S12 keeps out of `validate_return`'s own evaluation (id 32)
+- **consumes-from** `TOOL-dFurnishedOrders-24` — the outcome branches, which S12 keeps out of `check_return`'s own evaluation (id 32)
 - **consumes-from** `TOOL-dFurnishedOrders-31` — S30 whole, the outcome filter of `derive_return_arms` and `establishes:list` on the template line, landed by unit 31 at order 10, which this pass finds present and records as closed (id 1 of the second audit)
 - **hands-off** `TOOL-dFurnishedOrders-37` — AC5's import grep, `run_slot_reader`'s bound and class, the answered-call guard, the broken-index branch and the `FACT_RE` widening, which unit 37 S2, S3, S12, S24 to S26 and S32 settle, and the kickoff manifest re-stamp S17 makes after this unit's `tools/gate-legs.json` render (ids 5, 14, 20, 38, 39, 37, 15, 26 of the second audit)
 - **hands-off** `TOOL-dFurnishedOrders-39` — `run_slot_reader`'s body, which unit 39 S3 runs through the canonical file-backed block (id 27 of the third audit)
@@ -262,7 +263,7 @@ runlog kit's versions move for the kit epoch leg.
 - `tools/roles/README.md`
 - `tools/hooks/scratch-guard.js`
 - `tools/hooks/scratch-guard.test.sh`
-- `tools/hooks/agent-cap.js`
+- `tools/roles/spawn-guard.js`
 - `tools/runlog/extract.py`
 - `tools/runlog/selftest.py`
 - `tools/govkit/registry.toml` (the `answered-calls self-test` declaration's guard, S19)
@@ -337,13 +338,13 @@ runlog kit's versions move for the kit epoch leg.
   every call, the counter gains one `seed` line per render; and with `memory.map-unfold = all` and a
   stub `gov_tag.py` whose `namespaces --json` prints two namespaces, the map slot's unfolds name both.
   Red when: one render cuts slots from different seeds, or the registry is parsed twice.
-- **AC9** — When `validate_return` reads a return with one wrong-typed template field and one malformed
+- **AC9** — When `check_return` reads a return with one wrong-typed template field and one malformed
   `establishes` row, it reports exactly two defects, neither a schema keyword; and a batch return
   dropping one unit names `tasks · dropped · <unit>`.
   Red when: one fault is reported in two vocabularies, or a dropped task passes.
 - **AC10** — When `write_agent_ledger` and `write_role_metrics` write in a fixture build, both files are
   named `<today>-build-<first id><tail>`, and two `-role-metrics.tsv` files raise `RolesError` naming both;
-  the locating glob and id regex of `handoff.py:755-792` appear once in `tools/roles/handoff.py`, inside
+  the locating glob and id regex `write_agent_ledger` holds today appear once in `tools/roles/handoff.py`, inside
   `resolve_build_record`.
   Red when: the two writers keep two location rules.
 - **AC11** — When `python -c` calls `roles_lib.resolve_slices` on a `doc` tag whose section holds a
@@ -395,7 +396,7 @@ runlog kit's versions move for the kit epoch leg.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `agent-cap self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `method carriers (every pointer declared)` · `method-carriers self-test` · `codebase-map coverage + freshness` · `testsuite counts (every bar self-test prints one)` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `method carriers (every pointer declared)` · `method-carriers self-test` · `codebase-map coverage + freshness` · `testsuite counts (every bar self-test prints one)` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `unattended-build self-test`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC6 AC7 AC8 AC9 AC10 AC11 AC12 AC16 AC17 AC18 AC19 AC20 AC21 · stub readers, a batch, a fenced section, a planted repair ask and the policy fixtures of units 11, 12 and 17, staged by restoring the second seed call and a fixture's uncommitted policy file · none
 New arm: tools/hooks/scratch-guard.test.sh · covers AC3 · a `gov-tester` write inside and outside the repository, staged by dropping the new step · none
@@ -446,14 +447,15 @@ New arm: tools/runlog/selftest.py · covers AC4 AC6 · a labelled log line, a li
 - rev-5 · 2026-11-05 · §8 F6 · F6 resolved by the owner to (a), per the brief
   `2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer`: the fork holds the ask the build run files
   in dOrderedCharter's `BACKLOG.md`; nothing else moved.
+- rev-6 · 2026-12-03 · §2 S12, S13, S14, S20, S23 · §3 Edges · §4 Files touched · §6 AC9, AC10 · §7 · §10 · the return checker respelled `check_return`, `resolve_kit_dir` and `write_agent_ledger` cited by symbol, the retired `tools/hooks/agent-cap.js` re-pointed at `tools/roles/spawn-guard.js` where TOOL-dBoundRoles-25 moved the guard, and on the leg line `agent-cap self-test`, no name in `tools/gate-legs.json`, replaced by `spawn-guard self-test`, the leg that now carries that check, with `unattended-build self-test` added, a leg whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 49, 50.
 
 ## 10. Reuse audit
 
-The seams extended: `resolve_kit_dir` (`tools/roles/roles_lib.py:97`) for S6's and S11's subprocess
-reaches; `read_policy_setting` (TOOL-dBoundRoles-21 S1) and its `with_default` form for S9 and S16; `write_agent_ledger`'s locator
-(`tools/roles/handoff.py:755-792`), extracted at its second caller by S14; `loadRoleIndex` and the
+The seams extended: `tools/roles/roles_lib.py#resolve_kit_dir` for S6's and S11's subprocess
+reaches; `read_policy_setting` (TOOL-dBoundRoles-21 S1) and its `with_default` form for S9 and S16; the locator of
+`tools/roles/handoff.py#write_agent_ledger`, extracted at its second caller by S14; `loadRoleIndex` and the
 write gate's step order (`tools/hooks/scratch-guard.js:952`, `:1090-1112`) for S1 and S3; the sibling
-path of `tools/hooks/agent-cap.js:465-467` for S20. `python tools/codebase-map/reuse_lookup.py "locate
+path of `tools/roles/spawn-guard.js#resolvePromptsAuthor` for S20. `python tools/codebase-map/reuse_lookup.py "locate
 or create a build folder record file by its name tail"` ranked `build`, `records` and `build_commit`,
 none a record locator, so S14 extracts one; `"a hook that records its own failure when the role index
 cannot be read"` ranked `read`, `read_text` and `read_conf_key`, none a hook failure path. The recall
