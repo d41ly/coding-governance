@@ -1,12 +1,13 @@
 # TOOL-dUnclaimedCitation-2 — the `claims` column is denied off the `log` row, every walk note is advisory, and the AC6 arms stand on breaks that reach them
 
-**Status:** CLOSED · rev-1 · 2026-12-03 · node d · Tier-2 · base 0db9b58a · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-03 · node d · Tier-2 · base 0db9b58a · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-03-build-TOOL-dUnclaimedCitation-2-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-dUnclaimedCitation-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-03-build-TOOL-dUnclaimedCitation-2-override-2.md](../build/2026-12-03-build-TOOL-dUnclaimedCitation-2-override-2.md) | override | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-2-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-2-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-2-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-2-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-2-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-2-brief.md) | research | — |
@@ -318,7 +319,7 @@ At BASE each file counts 0.
   `files 21 foreign 318 claimed 0`, and `python tools/memory-tree/corpus_ids.py --check | grep -c 'is
   claimed by'` prints 0.
   Red when: S1's reader filter or S3's prefix changes which anchors claim, so a foreign anchor in the
-  21 files is credited again or a collision returns.
+  21 files, PINNED 2026-12-03 at `984cf8f9b`, is credited again or a collision returns.
   figure: 21, 318, 0 and 0 are PINNED, measured 2026-12-03 at `984cf8f9b`.
 
 ## 7. Gates
@@ -356,6 +357,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-03 · initial draft.
+- rev-2 · 2026-12-03 · AC6 · a record correction of this CLOSED spec under the owner's override
+  `2026-12-03-build-TOOL-dUnclaimedCitation-2-override-2`: the `21 files` fact in AC6's red-when is
+  pinned on its own line. No scope, design, other AC or gate line moves.
 
 ## 10. Reuse audit
 

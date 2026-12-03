@@ -2,7 +2,7 @@
 slug: dUnclaimedCitation
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-03
-ids: TOOL-dUnclaimedCitation-1 TOOL-dUnclaimedCitation-2
+ids: TOOL-dUnclaimedCitation-1 TOOL-dUnclaimedCitation-2 TOOL-dUnclaimedCitation-3
 authorized-by: slug
 asks: PLAY-dClosedLoop-1004
 ---
@@ -31,16 +31,16 @@ Read at the working tree, each ask below is filed and live in the build that rai
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 2 unit(s) · node d · opened 2026-12-03 · streams tooling
-ids TOOL-dUnclaimedCitation-1 TOOL-dUnclaimedCitation-2
+ids TOOL-dUnclaimedCitation-1 TOOL-dUnclaimedCitation-2 TOOL-dUnclaimedCitation-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-1.md) | — | 2 | CLOSED | rev-3 | 2026-12-03 |
-| [TOOL-dUnclaimedCitation-2 — the `claims` column is denied off the `log` row, every walk note is advisory, and the AC6 arms stand on breaks that reach them](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-2.md) | — | 2 | CLOSED | rev-1 | 2026-12-03 |
+| [TOOL-dUnclaimedCitation-2 — the `claims` column is denied off the `log` row, every walk note is advisory, and the AC6 arms stand on breaks that reach them](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 13 bound to this build, across 4 record folder(s).
+Records: 15 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -64,9 +64,9 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-dUnclaimedCitation-2-brief.md`, `2026-12-03-prompt-TOOL-dUnclaimedCitation-2-2-spec-writer.md` and 6 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-dUnclaimedCitation-3-brief.md`, `2026-12-03-prompt-TOOL-dUnclaimedCitation-2-brief.md` and 7 more under prompts/ |
 | reviews | `2026-12-03-review-TOOL-dUnclaimedCitation-2-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-03-review-TOOL-dUnclaimedCitation-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| override | `2026-12-03-build-TOOL-dUnclaimedCitation-1-override-1.md` |
+| override | `2026-12-03-build-TOOL-dUnclaimedCitation-2-override-2.md`, `2026-12-03-build-TOOL-dUnclaimedCitation-1-override-1.md` |
 | logs | `2026-12-03-build-TOOL-dUnclaimedCitation-2-1-acceptance-ledger.md`, `2026-12-03-build-TOOL-dUnclaimedCitation-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dUnclaimedCitation/card` |
 <!-- /gen:build-routes -->

@@ -42,7 +42,7 @@ was observed through the `record_kinds.py --fixture --plant claims-on-spec` CLI 
 worktree of `5a6d5e028`, with `CLAIMS_KINDS` widened to admit `spec` and then restored. The parity arm
 was observed through probe P5 with `805eef636`'s texts. Neither suite ran. `record_kinds.py
 --selftest` runs only under the `slow suites:` opt-in, and so does the held `corpus-ids selftest`
-(ceiling 2690s). So the plant and parity `arm(...)` literals, the five AC6 arms on breaks B1 to B5 and
+(ceiling 2690s, DERIVED from `tools/gate-legs.json`). So the plant and parity `arm(...)` literals, the five AC6 arms on breaks B1 to B5 and
 the `--offenders` arm all stay owed to that run. As §7 requires, no probe reading is filed as a
 `corpus-ids selftest` seen-red.
 
