@@ -108,7 +108,7 @@ ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold
 | [TOOL-aMendedHold-13 — the policy guard's merge plants name two side builds by slugs the slug grammar admits](spec/2026-12-02-spec-TOOL-aMendedHold-13.md) | 9 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-14 — the stale-build plant re-points one outcome of the research item and keeps the rest of its routes](spec/2026-12-02-spec-TOOL-aMendedHold-14.md) | 10 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-10 — the two gov portability legs name the feature whose dossier claims them](spec/2026-12-03-spec-TOOL-aMendedHold-10.md) | 11 | 1 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aMendedHold-11 — the probe tool reads a record's unit id through the id pattern's text](spec/2026-12-03-spec-TOOL-aMendedHold-11.md) | 12 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-11 — the probe tool reads a record's unit id through the id pattern's text](spec/2026-12-03-spec-TOOL-aMendedHold-11.md) | 12 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-12 — the recall fixture declares the naive hit its eleventh question measures](spec/2026-12-03-spec-TOOL-aMendedHold-12.md) | 13 | 1 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-15 — the opt-in arms' scratch render fills the slug class from the live harness](spec/2026-12-03-spec-TOOL-aMendedHold-15.md) | 14 | 1 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-16 — the dead-scanner arm's stub interpreter answers the resolver's probe as the resolver asks it today](spec/2026-12-03-spec-TOOL-aMendedHold-16.md) | 15 | 1 | SPECCED | rev-1 | 2026-12-03 |

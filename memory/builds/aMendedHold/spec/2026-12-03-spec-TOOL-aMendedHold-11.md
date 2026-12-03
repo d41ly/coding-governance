@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-11 — the probe tool reads a record's unit id through the id pattern's text
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 12
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 12
 
 <!-- gen:spec-records -->
 

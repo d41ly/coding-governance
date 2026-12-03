@@ -319,7 +319,7 @@ def resolve_probe_path(arg, root, store, kind):
     except ValueError:
         rel = ""
     name = br.derive_record_name(kind).search(rel) if rel else None
-    unit = re.match(r"\d{4}-\d{2}-\d{2}-build-(%s)-" % br.ID, path.name) if name else None
+    unit = re.match(r"\d{4}-\d{2}-\d{2}-build-(%s)-" % br.ID.pattern, path.name) if name else None
     if not unit:
         raise ProbeRefused("%s is neither a %s record of a build folder nor <key>.%s.md in %s" % (
             arg, kind, kind, store.as_posix()))
