@@ -1,11 +1,13 @@
 # TOOL-dUnclaimedCitation-2 — the `claims` column is denied off the `log` row, every walk note is advisory, and the AC6 arms stand on breaks that reach them
 
-**Status:** OPEN · rev-1 · 2026-12-03 · node d · Tier-2 · base 0db9b58a · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-03 · node d · Tier-2 · base 0db9b58a · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-03-prompt-TOOL-dUnclaimedCitation-2-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-2-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dUnclaimedCitation-2-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-2-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-2-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-2-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
