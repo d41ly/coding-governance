@@ -4,7 +4,9 @@
 
 <!-- gen:spec-records -->
 
-*No record names this unit.*
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-03-build-TOOL-aMendedHold-31-red-fix-2.md](../build/2026-12-03-build-TOOL-aMendedHold-31-red-fix-2.md) | red-fix | — |
 
 <!-- /gen:spec-records -->
 

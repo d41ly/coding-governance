@@ -18,7 +18,7 @@ tools/chain-packet.test.sh	387	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:
 tools/check-agent-cap-restatement.sh	78	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-agent-cap-restatement.test.sh	368	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-dead-paths.sh	312	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/check-dead-paths.test.sh	248	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
+tools/check-dead-paths.test.sh	247	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-hook-destinations.sh	304	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-hook-destinations.test.sh	384	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-install-prefix.sh	429	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -43,7 +43,7 @@ tools/check-testsuite-counts.test.sh	348	b2f64d07b37ddad277fa13d3e43392536127cf6
 tools/check-wiring.sh	1337	b31f3bd112652dd6c6310c7b16c800664a90ae03	widened:2026-11-22-build-TOOL-dQuietDisk-26-widen-13
 tools/check-wiring.test.sh	1729	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/codebase-map/adopt-codebase-map.sh	277	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/codebase-map/adopt-codebase-map.test.sh	395	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
+tools/codebase-map/adopt-codebase-map.test.sh	394	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/drift-audit/adopt-drift-audit.sh	262	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/gate-lint/fork-count.sh	348	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-17
 tools/govkit/census.test.sh	241	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

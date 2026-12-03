@@ -135,9 +135,9 @@ ids TOOL-aMendedHold-31 TOOL-aMendedHold-32
 | [TOOL-aMendedHold-32 — the product-test fixture runs the checker where no policy kit resolves and reads its line and refusals as literals](spec/2026-12-03-spec-TOOL-aMendedHold-32.md) | 31 | 1 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 4 record folder(s).
+Records: 19 bound to this build, across 4 record folder(s).
 
-Ids no record names: TOOL-aMendedHold-31.
+Ids no record names: none — every unit id is named by a record.
 
 Ids no `spec-audit` record has ever named: TOOL-aMendedHold-1 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12
 TOOL-aMendedHold-15 TOOL-aMendedHold-16 TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29
@@ -197,7 +197,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-03-prompt-TOOL-aMendedHold-3-1-spec-writer.md`, `2026-12-03-prompt-TOOL-aMendedHold-26-revision-1.md` and 9 more under prompts/ |
 | reviews | `2026-12-03-review-TOOL-aMendedHold-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| red-fix | `2026-12-03-build-TOOL-aMendedHold-32-red-fix-1.md` |
+| red-fix | `2026-12-03-build-TOOL-aMendedHold-32-red-fix-1.md`, `2026-12-03-build-TOOL-aMendedHold-31-red-fix-2.md` |
 | research | `2026-12-03-build-TOOL-aMendedHold-1-owner-decisions.md`, `2026-12-02-build-TOOL-aMendedHold-1-alone.py` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aMendedHold/card` |
