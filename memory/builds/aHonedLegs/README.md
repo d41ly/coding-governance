@@ -1,7 +1,7 @@
 ---
 slug: aHonedLegs
 opened: 2026-12-02
-ids: TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5 TOOL-aHonedLegs-6
+ids: TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5 TOOL-aHonedLegs-6 TOOL-aHonedLegs-7 TOOL-aHonedLegs-8 TOOL-aHonedLegs-9 TOOL-aHonedLegs-10 TOOL-aHonedLegs-11 TOOL-aHonedLegs-12
 ---
 
 # aHonedLegs — the merge bar's two costliest legs, profiled, and faster designs that grade the same
@@ -61,7 +61,7 @@ record under `build/` that serves the three units.
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5 TOOL-aHonedLegs-6
+ids TOOL-aHonedLegs-1 TOOL-aHonedLegs-3 TOOL-aHonedLegs-4 TOOL-aHonedLegs-5 TOOL-aHonedLegs-6 TOOL-aHonedLegs-7 TOOL-aHonedLegs-8 TOOL-aHonedLegs-9 TOOL-aHonedLegs-10 TOOL-aHonedLegs-11 TOOL-aHonedLegs-12
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |

@@ -142,6 +142,12 @@ Cite ids, never line numbers.
 | [TOOL-aHoistedPass-41](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | THE ONE NAMEABLE VERB DEBT THIS BUILD ADDED IS DEFERRED, NOT TAKEN. Of… |
 | [TOOL-aHoistedPass-42](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | TWO FILES THIS BUILD LANDED HAVE NO RUNNER ANYWHERE, which is… |
 | [TOOL-aHonedLegs-6](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Give the three speed-ups standing checks and bring their prose into… |
+| [TOOL-aHonedLegs-7](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Replace the deviation join's per-row pickaxe logs with one history walk… |
+| [TOOL-aHonedLegs-8](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Run the acceptance matrix's install shapes concurrently, each in its… |
+| [TOOL-aHonedLegs-9](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | LOW | TOOL-aDietedBar-4 | 2026-12-03 | Profile and speed up the legs pass-order history and brief-recorded for… |
+| [TOOL-aHonedLegs-10](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Find why ratchet.py widen wrote a shell-role row value below the count… |
+| [TOOL-aHonedLegs-11](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Stop a resume or a compaction from rewriting a worktree session's… |
+| [TOOL-aHonedLegs-12](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | HIGH | TOOL-aDietedBar-4 | 2026-12-03 | Clear the reds three bar legs carry on files this build does not touch:… |
 | [TOOL-aHonedRuleset-7](../builds/aHonedRuleset/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | tools/memory-tree/HYGIENE.template.md STATES ITS WHOLE CAP TABLE TWICE,… |
 | [TOOL-aHonedRuleset-9](../builds/aHonedRuleset/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | tools/govkit/check_runbook_parity.py IS ON NO BAR — **AND THIS IS THE… |
 | [TOOL-aHonedRuleset-11](../builds/aHonedRuleset/BACKLOG.md) | OPEN | — | — | 2026-09-06 | tools/check-playbook-parity.sh HAS NO WAY TO EXERCISE A CANDIDATE ROW… |
