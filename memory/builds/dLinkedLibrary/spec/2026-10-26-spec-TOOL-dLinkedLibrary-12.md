@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-12 — the `marker` namespace's members, one per existing `gov:` word, and the check that refuses an unregistered one
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 3 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 3 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0249@49ce83a8 whole
 
@@ -275,7 +275,8 @@ The arm runs under the `annotations` leg TOOL-dLinkedLibrary-7 lands, which runs
   `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck`, row 38: `check_marker_words` calls
   memory-tree's own `record_extract.extract_marker`, never the playbook kit's `read_namespaces`, and AC7
   reds a read through it.
-- rev-5 · 2026-12-03 · §2 precondition and S3 · §3 Edges · §6 AC7 · §7 · §8 F4 added, open · §10 · the leg line gains `branch-guard self-test`, whose guard `tools/memory-tree/check-memory-hygiene.sh` trips; the extractor is stated as built, the playbook kit's `record_extract.py#extract_marker`, out of memory-tree's import reach; how the check reaches it is the open fork F4, and AC7 now reds an import-time reach or a second reach in place of grepping for an in-kit call, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 16.
+- rev-5 · 2026-12-03 · §2 precondition and S3 · §3 Edges · §6 AC7 · §7 · §8 F4 added, open · §10 · the leg line gains `branch-guard self-test`, whose guard `tools/memory-tree/check-memory-hygiene.sh` trips; the extractor is stated as built, the playbook kit's `tools/playbook/record_extract.py#extract_marker`, out of memory-tree's import reach; how the check reaches it is the open fork F4, and AC7 now reds an import-time reach or a second reach in place of grepping for an in-kit call, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 16.
+- rev-6 · 2026-12-03 · §9 · the rev-5 line cites the extractor by its tracked path, `tools/playbook/record_extract.py#extract_marker`; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-5-gate-reds-brief.
 
 ## 10. Reuse audit
 

@@ -103,7 +103,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 |---|---|---|---|---|---|
 | [TOOL-dLinkedLibrary-25 — eight records that contradict the code, each corrected at its source](spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md) | 1 | 2 | DEFERRED | rev-3 | 2026-10-26 |
 | [TOOL-dLinkedLibrary-18 — the region-parser factory in `tools/lib`, and every region parser re-pointed to it](spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md) | 2 | 2 | DEFERRED | rev-4 | 2026-10-27 |
-| [TOOL-dLinkedLibrary-12 — the `marker` namespace's members, one per existing `gov:` word, and the check that refuses an unregistered one](spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md) | 3 | 2 | DEFERRED | rev-5 | 2026-10-28 |
+| [TOOL-dLinkedLibrary-12 — the `marker` namespace's members, one per existing `gov:` word, and the check that refuses an unregistered one](spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md) | 3 | 2 | DEFERRED | rev-6 | 2026-10-28 |
 | [TOOL-dLinkedLibrary-43 — the region census stated exactly, its exclusions written as rules, and the two parsers it missed re-pointed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-43.md) | 3 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-45 — govkit's `find_block` and `write_block` re-pointed to the factory, and a census arm that sees a parser with no marker constant](spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md) | 3 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-22 — `decides` on every decision row, `Decided:` trailers read as decision rows, and every bug class naming its cause, language and platform](spec/2026-10-26-spec-TOOL-dLinkedLibrary-22.md) | 4 | 2 | DEFERRED | rev-6 | 2026-11-05 |
@@ -121,7 +121,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-61 — `--observe` kills the process tree at its bound and routes each run's output to a file](spec/2026-10-27-spec-TOOL-dLinkedLibrary-61.md) | 7 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-1 — decisions split by kind: reuse entries as level-3 units, the major-decision log, its rows routed by two raters, and the `[records]` rule reworded](spec/2026-10-26-spec-TOOL-dLinkedLibrary-1.md) | 8 | 2 | DEFERRED | rev-6 | 2026-11-05 |
 | [TOOL-dLinkedLibrary-67 — `--observe` resolves a leading bash and python before it runs an observed argv](spec/2026-10-27-spec-TOOL-dLinkedLibrary-67.md) | 8 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dLinkedLibrary-5 — the generated views: the decision log's holds-now view and the reuse view](spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md) | 9 | 2 | DEFERRED | rev-3 | 2026-10-26 |
+| [TOOL-dLinkedLibrary-5 — the generated views: the decision log's holds-now view and the reuse view](spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md) | 9 | 2 | DEFERRED | rev-4 | 2026-10-26 |
 | [TOOL-dLinkedLibrary-60 — `propose` reads the call unit 19 spells, filing each seam as the part `<feature>.<n>` before that unit's pass](spec/2026-10-27-spec-TOOL-dLinkedLibrary-60.md) | 9 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-19 — the dossier's header becomes the feature node, and its prose moves into units and records](spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md) | 10 | 2 | DEFERRED | rev-6 | 2026-10-28 |
 | [TOOL-dLinkedLibrary-20 — the `feature` namespace armed as an instruction selector](spec/2026-10-26-spec-TOOL-dLinkedLibrary-20.md) | 11 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -164,7 +164,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-58 — the reuse-lookup step over a target that holds no `.unattended.conf`: nothing created, the witness green](spec/2026-10-27-spec-TOOL-dLinkedLibrary-58.md) | 26 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-89 — the CI census reads GitLab's `spec:` header document and refuses a job an `inputs` interpolation reaches](spec/2026-10-27-spec-TOOL-dLinkedLibrary-89.md) | 26 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them](spec/2026-10-26-spec-TOOL-dLinkedLibrary-52.md) | 27 | 2 | DEFERRED | rev-4 | 2026-10-28 |
-| [TOOL-dLinkedLibrary-53 — the records-and-observations half of the round-1 audit's minors: 11 findings closed by a criterion, a waiver row or a declaration](spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md) | 27 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-53 — the records-and-observations half of the round-1 audit's minors: 11 findings closed by a criterion, a waiver row or a declaration](spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md) | 27 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-69 — the lookup's retirement step reads `MAP_CLI` the way bash `source` reads it](spec/2026-10-27-spec-TOOL-dLinkedLibrary-69.md) | 27 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-70 — the lookup's retirement step re-points every spelling of a lookup-naming `MAP_CLI`](spec/2026-10-27-spec-TOOL-dLinkedLibrary-70.md) | 27 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-59 — the decision log's diff against base read relative to unit 1's rotation, so a correct build reads additive](spec/2026-10-27-spec-TOOL-dLinkedLibrary-59.md) | 28 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -194,7 +194,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 191 bound to this build, across 4 record folder(s).
+Records: 194 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -301,7 +301,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief.md`, `2026-12-03-prompt-TOOL-dLinkedLibrary-14-4-spec-writer.md` and 43 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-dLinkedLibrary-5-gate-reds-brief.md`, `2026-12-03-prompt-TOOL-dLinkedLibrary-5-2-spec-writer.md` and 46 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-11-05-build-TOOL-dLinkedLibrary-8-deviation-84.md`, `2026-11-05-build-TOOL-dLinkedLibrary-8-deviation-83.md` and 118 more under build/ |
 | research | `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md`, `2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md` and 14 more under build/ |

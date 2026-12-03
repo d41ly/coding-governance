@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-53 — the records-and-observations half of the round-1 audit's minors: 11 findings closed by a criterion, a waiver row or a declaration
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -194,7 +194,7 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
 - **F3 — What does AC2 observe, now that TOOL-dTotalRecall-21 landed?** F2's pick, a criterion, stands.
   AC2 as written is red on both halves at HEAD: on node d four per-worktree directories, 1.8 GB by
   `du -sh`, remain under `recall/cache`, since TR-21's §4 leaves them for their owner, and the one
-  index, `index-s3.db`, measured 5,489,971,200 bytes by `ls -la` because it holds tag rows and code facts
+  index, `index-s3.db`, measured 5,489,971,200 bytes, DERIVED by `ls -la` of it, because it holds tag rows and code facts
   beside recall's tables (record `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row 32).
   Options: (a) AC2 observes what TR-21 delivers: `git grep -n "recall/cache" -- tools/` prints only the
   README's removal command, and after the pass runs that command `ls <common>/recall/cache` finds
@@ -210,6 +210,7 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
   MEDIUM and 3 LOW findings batched, split by write set from `TOOL-dLinkedLibrary-52`.
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-64, promoted from the spec audit of units 37 to 53; nothing else moved.
 - rev-3 · 2026-12-03 · §2 S3 · §3 Edges · §4 Evidence · §6 AC2 · §8 F3 added, open · the one index file is named `index-s3.db`, as `tools/playbook/tag_index.py#derive_index_path` derives it; S3 states that TOOL-dTotalRecall-21 writes no `recall/cache` and leaves the old tree to the README's removal command, the index holding tag rows and code facts beside recall's tables; the base-only `cache_dir` evidence is restated; what AC2 observes in place of its two red halves is the open fork F3, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 32.
+- rev-4 · 2026-12-03 · §8 F3 · the `index-s3.db` size is marked DERIVED on its line, naming `ls -la` as the command that re-derives it; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-5-gate-reds-brief.
 
 ## 10. Reuse audit
 

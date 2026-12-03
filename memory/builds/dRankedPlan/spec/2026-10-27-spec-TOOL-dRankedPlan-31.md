@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-31 — the caller check over the tree runs on its own unguarded repo leg, on every bar
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,9 @@
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-reground.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-9 TOOL-dRankedPlan-13 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-24 TOOL-dRankedPlan-29 TOOL-dRankedPlan-37 TOOL-dRankedPlan-45 |
 | [2026-10-29-prompt-TOOL-dRankedPlan-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dRankedPlan-1-owner-forks.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-9 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
+| [2026-12-03-prompt-TOOL-dRankedPlan-31-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dRankedPlan-31-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dRankedPlan-31-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dRankedPlan-31-2-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dRankedPlan-31-gate-reds-brief.md](../prompts/2026-12-03-prompt-TOOL-dRankedPlan-31-gate-reds-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dRankedPlan-30-spec-audit.md](../reviews/2026-10-27-review-TOOL-dRankedPlan-30-spec-audit.md) | spec-audit | TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-30 TOOL-dRankedPlan-32 TOOL-dRankedPlan-36 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 |
 
 <!-- /gen:spec-records -->
@@ -27,7 +30,7 @@ The spec audit of units 19 to 29
 `TOOL-dRankedPlan-37` closes it. `TOOL-dRankedPlan-22` S3 runs `ratify.py --check-callers` over the
 tree from a loop-kit selftest module, inside a `loop selftest` leg. As built the loop kit has
 neither: TOOL-dDeclaredLoop-75's already-built row S21 records that "the leg `loop selftest` is not
-added", and the kit's 27 legs in `tools/gate-legs.json` are per module, none carrying a guard, a
+added", and the kit's 27 legs in `tools/gate-legs.json` (DERIVED at `f4c945f01`) are per module, none carrying a guard, a
 module's fixture leg sitting in the `selftests` chunk. `run-gates.sh` holds
 every leg whose chunk is `selftests` unless `GATE_SELFTESTS` is set (`tools/govkit/subject-pins.tsv`
 header), and remote CI runs `GATE_FULL=1` without it. So the finding stands on the chunk and on no
@@ -214,6 +217,7 @@ New arm: tools/loop/ratify.py · covers AC3 · the leg `session-predicate caller
   owner-forks brief `prompts/2026-10-29-prompt-TOOL-dRankedPlan-9-1-spec-writer.md`; S1's declaration
   and AC1 name the tag.
 - rev-5 · 2026-12-03 · §1 · S2 · S3 · §4 · AC2 · §8 F2 · the finding is re-grounded on the landed per-module loop legs, which carry no guard and are held by the `selftests` chunk, no `loop selftest` leg or `tools/loop/selftest.py` existing; S2 names the meta rows by the landed convention; F2 opens for the owner which module and leg carry the `caller-guard` plant, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, row 51.
+- rev-6 · 2026-12-03 · §1 · the count of the loop kit's legs is pinned DERIVED from `tools/gate-legs.json` at `f4c945f01`, re-counted there; no other section moves, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-31-gate-reds-brief.
 
 ## 10. Reuse audit
 

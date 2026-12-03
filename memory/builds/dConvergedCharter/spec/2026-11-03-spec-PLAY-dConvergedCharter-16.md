@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-16 — the `/session-kickoff` Skill retired: its kit homed under the tool root, a `[[retired]]` row, a forwarding stub and the dangling-link report
 
-**Status:** DEFERRED · rev-3 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 5 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-5 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 5 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0490@0c938e1f whole
 
@@ -14,6 +14,12 @@
 | [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | log | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-39 PLAY-dConvergedCharter-40 PLAY-dConvergedCharter-41 |
 | [2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md](../prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-21 |
 | [2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md](../prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 |
+| [2026-12-03-prompt-PLAY-dConvergedCharter-16-1-prompt-writer.md](../prompts/2026-12-03-prompt-PLAY-dConvergedCharter-16-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-PLAY-dConvergedCharter-16-2-spec-writer.md](../prompts/2026-12-03-prompt-PLAY-dConvergedCharter-16-2-spec-writer.md) | log | — |
+| [2026-12-03-prompt-PLAY-dConvergedCharter-16-3-prompt-writer.md](../prompts/2026-12-03-prompt-PLAY-dConvergedCharter-16-3-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-PLAY-dConvergedCharter-16-4-spec-writer.md](../prompts/2026-12-03-prompt-PLAY-dConvergedCharter-16-4-spec-writer.md) | log | — |
+| [2026-12-03-prompt-PLAY-dConvergedCharter-16-gate-reds-2-brief.md](../prompts/2026-12-03-prompt-PLAY-dConvergedCharter-16-gate-reds-2-brief.md) | journal | — |
+| [2026-12-03-prompt-PLAY-dConvergedCharter-16-gate-reds-brief.md](../prompts/2026-12-03-prompt-PLAY-dConvergedCharter-16-gate-reds-brief.md) | journal | — |
 | [2026-11-04-review-PLAY-dConvergedCharter-1-spec-audit-round1.md](../reviews/2026-11-04-review-PLAY-dConvergedCharter-1-spec-audit-round1.md) | spec-audit | PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-18 |
 
 <!-- /gen:spec-records -->
@@ -71,8 +77,8 @@ of the Skill leave with unit 12, which builds before this unit.
   `tools/check-kit-versions.sh:272`, `tools/check-kit-versions.sh:298-310`, `tools/check-playbook-parity.sh:396`,
   `tools/check-hook-destinations.sh:31`, `tools/settings-merge.py:731-733`, `tools/policy/caps.toml:53-57`,
   `tools/policy/caps.toml:271-327`, `tools/policy/check_policy.py:3492`, `tools/template-size-limits.txt:63`,
-  `tools/template-size-highwater.txt` (its `skills/session-kickoff/SKILL.md` row), `tools/lexicon/kit.toml:167`,
-  `tools/roles/handoff.py:101`,
+  `tools/template-size-highwater.txt` (its `skills/session-kickoff/SKILL.md` row), `tools/lexicon/kit.toml` (the
+  `guard` of its `leg.lexicon.lexicon-naming-predicates` leg), `tools/roles/handoff.py` (its `KICKOFF_HOME`),
   `tools/lib/render-doc.sh:263`, `tools/memory-tree/adopt-memory-tree.sh:485`, `.memory-tree.conf:637`,
   `memory/project/method-carriers.txt:7`, `memory/project/spawn-idiom-sites.txt:41-50`,
   `memory/project/unarmed-branches.txt:23-25`, `memory/project/temp-name-sites.txt` (its
@@ -151,7 +157,7 @@ of the Skill leave with unit 12, which builds before this unit.
   by value: the `UNWIRED  skill` line that `tools/check-wiring.test.sh:628` greps.
 - **S8** — `home_root_relative`, the descriptor flag whose one user S1 removes, is deleted with its
   reader branch. Observed by AC1.
-  **Readers:** by name: `tools/govkit/entries/kickoff-manifest.kit.toml:10`, `tools/govkit/govkit.py:13661-13665`,
+  **Readers:** by name: `tools/govkit/entries/kickoff-manifest.kit.toml` (its `home_root_relative` key), `tools/govkit/govkit.py` (its `resolve_descriptor_paths`, the `home_root_relative` test),
   `tools/govkit/fixtures/make_adopter_receipt.py:195`, `tools/govkit/fixtures/make_adopter_receipt.py:213`,
   `WIRE-INTO-PROJECT.md:1707` · by value: `resolve_descriptor_paths` (`tools/govkit/govkit.py:13653`),
   which keeps a flagged home as spelled; with no flag left every home is joined to the tool root.
@@ -377,6 +383,14 @@ New arm: tools/govkit/selftest.py · covers AC5 AC6 · the skill row closed with
   re-cited by file and row key or unit tag, a `path#symbol` token failing the by-name half's check 25, the
   charter line in `.governance/instructions.toml`, where it lives at HEAD and which §4 does not yet name, as the spec-token checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-03 · S3 S8 · three readers cited by a bare line re-cited by file and symbol: the lexicon
+  kit's naming-predicates leg by its `tag`, whose `guard` spells the Skill's directory, the handoff renderer
+  by `KICKOFF_HOME`, and S8's descriptor row by its `home_root_relative` key, now at a line the citation
+  missed, in the file-and-key form rev-3 used since a `path#symbol` token fails check 25, by the brief
+  2026-12-03-prompt-PLAY-dConvergedCharter-16-gate-reds-brief; nothing else moved.
+- rev-5 · 2026-12-03 · S8 · the `**Readers:**` line's govkit driver reader, cited by a bare line range,
+  re-cited by file and symbol as `resolve_descriptor_paths`, where the `home_root_relative` test sits at
+  HEAD, by the brief 2026-12-03-prompt-PLAY-dConvergedCharter-16-gate-reds-2-brief; nothing else moved.
 
 ## 10. Reuse audit
 

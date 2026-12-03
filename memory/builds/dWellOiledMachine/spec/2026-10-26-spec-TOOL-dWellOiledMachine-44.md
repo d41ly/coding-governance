@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-44 — the memory-mirror point: a stand-in adapter fed from the change feed, four reads that consult it, and every verdict computed locally
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 57 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 57 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0322@a00b6c23 whole
 **Carries:** node:point.memory-mirrors
@@ -284,7 +284,8 @@ New arm: tools/runtime/mirror.py · covers AC2 AC3 AC4 AC5 AC6 · each plant run
   `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 109, 110 and 111: `record find`'s
   mirror rows count inside its 40-row cap; `record_find.py` and the other readers run `mirror.py
   get|scan` by subprocess; `memory.mirror` is read by a `policy.py get` subprocess.
-- rev-4 · 2026-12-03 · S6, §7 · S6 cites TOOL-dTotalRecall-9 S3 by section and `record_find.py#run_find` by symbol, in place of its moved lines; §7 gains the driver populations and `tier2-review self-test` legs, whose guards `tools/unattended/unattended.sh` trips, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 52.
+- rev-4 · 2026-12-03 · S6, §7 · S6 cites TOOL-dTotalRecall-9 S3 by section and `tools/memory-tree/record_find.py#run_find` by symbol, in place of its moved lines; §7 gains the driver populations and `tier2-review self-test` legs, whose guards `tools/unattended/unattended.sh` trips, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 52.
+- rev-5 · 2026-12-03 · §9 · the rev-4 line's `run_find` citation spelled with its tracked path, `tools/memory-tree/record_find.py#run_find`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-24-gate-reds-brief.
 
 ## 10. Reuse audit
 

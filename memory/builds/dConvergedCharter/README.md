@@ -102,7 +102,7 @@ ids PLAY-dConvergedCharter-45
 | [PLAY-dConvergedCharter-41 — the folded homes' named readers re-pointed: the four `read_policy_key` copies, `read_modes`, `held_halves.py`, govkit's conf-key gap check and the placeholder arm, with the house-file arm](spec/2026-11-04-spec-PLAY-dConvergedCharter-41.md) | 3 | 2 | DEFERRED | rev-6 | 2026-11-22 |
 | [PLAY-dConvergedCharter-12 — the unattended kit, its four guides and `/unattended` retired once the driver carries every run, every reader by path and by value re-pointed or retired with it](spec/2026-11-03-spec-PLAY-dConvergedCharter-12.md) | 4 | 2 | DEFERRED | rev-6 | 2026-11-04 |
 | [PLAY-dConvergedCharter-17 — the `/build` Skill retired once the supervisor drives attended builds, its client held by a `skill` shim for the deprecation window](spec/2026-11-03-spec-PLAY-dConvergedCharter-17.md) | 4 | 2 | DEFERRED | rev-6 | 2026-11-05 |
-| [PLAY-dConvergedCharter-16 — the `/session-kickoff` Skill retired: its kit homed under the tool root, a `[[retired]]` row, a forwarding stub and the dangling-link report](spec/2026-11-03-spec-PLAY-dConvergedCharter-16.md) | 5 | 2 | DEFERRED | rev-3 | 2026-11-04 |
+| [PLAY-dConvergedCharter-16 — the `/session-kickoff` Skill retired: its kit homed under the tool root, a `[[retired]]` row, a forwarding stub and the dangling-link report](spec/2026-11-03-spec-PLAY-dConvergedCharter-16.md) | 5 | 2 | DEFERRED | rev-5 | 2026-11-04 |
 | [PLAY-dConvergedCharter-5 — adopters migrated onto the ranked charter and the loop by the walk that exists, each read migrated or put to the owner](spec/2026-11-03-spec-PLAY-dConvergedCharter-5.md) | 6 | 2 | DEFERRED | rev-2 | 2026-11-04 |
 | [PLAY-dConvergedCharter-20 — the conf fold and the unattended kit's retirement shipped as upgrade steps, every shim closed when its window does, and the adopter exit check widened](spec/2026-11-03-spec-PLAY-dConvergedCharter-20.md) | 7 | 2 | DEFERRED | rev-9 | 2026-11-22 |
 | [PLAY-dConvergedCharter-21 — `tools/roles/house/policy.toml` retired as a seed: a repository's unruled efforts folded into `roles.effort.*` by an upgrade step, and the house-file fallback gone](spec/2026-11-03-spec-PLAY-dConvergedCharter-21.md) | 8 | 2 | DEFERRED | rev-7 | 2026-11-22 |
@@ -125,7 +125,7 @@ ids PLAY-dConvergedCharter-45
 | [PLAY-dConvergedCharter-18 — the owner's cycle walked by key from a planted build's intake, red on a hop resolved by search or prose](spec/2026-11-03-spec-PLAY-dConvergedCharter-18.md) | 23 | 2 | DEFERRED | rev-1 | 2026-11-03 |
 <!-- /gen:build-units -->
 
-Records: 50 bound to this build, across 4 record folder(s).
+Records: 56 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -193,7 +193,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief.md`, `2026-12-03-prompt-PLAY-dConvergedCharter-1-2-spec-writer.md` and 21 more under prompts/ |
+| briefs | `2026-12-03-prompt-PLAY-dConvergedCharter-16-gate-reds-brief.md`, `2026-12-03-prompt-PLAY-dConvergedCharter-16-gate-reds-2-brief.md` and 27 more under prompts/ |
 | reviews | `2026-11-05-review-PLAY-dConvergedCharter-11-chain-spec-audit-round2.md` (CLEAN WITH FIXES), `2026-11-04-review-PLAY-dConvergedCharter-22-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-11-05-build-PLAY-dConvergedCharter-21-deviation-211.md`, `2026-11-05-build-PLAY-dConvergedCharter-11-deviation-112.md` and 11 more under build/ |
 | research | `2026-11-03-build-PLAY-dConvergedCharter-6-reuse-scout-b.md`, `2026-11-03-build-PLAY-dConvergedCharter-5-reuse-scout-d.md` and 3 more under build/ |

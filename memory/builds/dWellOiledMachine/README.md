@@ -221,11 +221,11 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961
 | [TOOL-dWellOiledMachine-34 — `gov trace <key>` and `gov why <key>` over the one index, one timeline engine bounded by `trace.rows`, and the health and stall logs folded into the journal grammar](spec/2026-10-26-spec-TOOL-dWellOiledMachine-34.md) | 53 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-51 — each build's spend derived from its `trace.cost` rows and trended, `build.spend-cap` measured by default and set from that evidence, and a build reaching a set cap ending as `flow.on-exhausted` says](spec/2026-10-26-spec-TOOL-dWellOiledMachine-51.md) | 54 | 2 | DEFERRED | rev-3 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-65 — the stall journal line carries the limit's reset, and the limit hold reads it there](spec/2026-10-27-spec-TOOL-dWellOiledMachine-65.md) | 54 | 2 | DEFERRED | rev-3 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-24 — the journal's count of map reads outside a slice: a record pack on every shell call that runs `gov map`, judged against the role's slice](spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md) | 55 | 2 | DEFERRED | rev-4 | 2026-10-28 |
+| [TOOL-dWellOiledMachine-24 — the journal's count of map reads outside a slice: a record pack on every shell call that runs `gov map`, judged against the role's slice](spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md) | 55 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-81 — the stall line's reset read from the transcript's measured limit record, never from an unmeasured payload field](spec/2026-10-27-spec-TOOL-dWellOiledMachine-81.md) | 55 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-59 — a cadence run's own rework budget on its period lease, the cadence-items point, and the tick that runs them](spec/2026-10-26-spec-TOOL-dWellOiledMachine-59.md) | 56 | 2 | DEFERRED | rev-2 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-91 — the stall reset taken only from a limit record that is this session's, recent and still in force](spec/2026-10-27-spec-TOOL-dWellOiledMachine-91.md) | 56 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-44 — the memory-mirror point: a stand-in adapter fed from the change feed, four reads that consult it, and every verdict computed locally](spec/2026-10-26-spec-TOOL-dWellOiledMachine-44.md) | 57 | 2 | DEFERRED | rev-4 | 2026-10-28 |
+| [TOOL-dWellOiledMachine-44 — the memory-mirror point: a stand-in adapter fed from the change feed, four reads that consult it, and every verdict computed locally](spec/2026-10-26-spec-TOOL-dWellOiledMachine-44.md) | 57 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-29 — the measured `browser` row and the `visual.capture` command adapter: a pinned tree served, the cache busted, the viewports taken, screenshots kept by hash after the scan](spec/2026-10-26-spec-TOOL-dWellOiledMachine-29.md) | 58 | 2 | DEFERRED | rev-1 | 2026-10-26 |
 | [TOOL-dWellOiledMachine-26 — the `step —` announcement before each act while attended, and once when attendance begins, rendered from `next` and the item's declaration](spec/2026-10-26-spec-TOOL-dWellOiledMachine-26.md) | 59 | 2 | DEFERRED | rev-4 | 2026-10-29 |
 | [TOOL-dWellOiledMachine-25 — the supervisor the only driver in every mode: `run` hands a build to it, the owner's session its client, the hosted fallback act-bound, and `/build` a client of `run`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-25.md) | 60 | 2 | DEFERRED | rev-2 | 2026-10-28 |
@@ -272,7 +272,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 265 bound to this build, across 4 record folder(s).
+Records: 268 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -425,7 +425,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief.md`, `2026-12-03-prompt-TOOL-dWellOiledMachine-45-3-spec-writer.md` and 46 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief.md`, `2026-12-03-prompt-TOOL-dWellOiledMachine-45-3-spec-writer.md` and 49 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | research | `2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck.md`, `2026-11-03-build-TOOL-dWellOiledMachine-6-owner-fork-returns.md` and 7 more under build/ |

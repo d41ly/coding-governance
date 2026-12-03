@@ -104,7 +104,7 @@ ids TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan
 | [TOOL-dRankedPlan-13 — the plan record's intent fields: affected systems derived from the `code` record and checked, open questions as fork tags](spec/2026-10-26-spec-TOOL-dRankedPlan-13.md) | 7 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dRankedPlan-20 — a plan record's `Scenario: none` reads as no re-pick, and a build that never enters `planning` pins on its first transition](spec/2026-10-26-spec-TOOL-dRankedPlan-20.md) | 7 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dRankedPlan-30 — the declared callers of the session-scoped predicate are kit anchors, resolved at run time](spec/2026-10-27-spec-TOOL-dRankedPlan-30.md) | 7 | 2 | DEFERRED | rev-3 | 2026-10-27 |
-| [TOOL-dRankedPlan-31 — the caller check over the tree runs on its own unguarded repo leg, on every bar](spec/2026-10-27-spec-TOOL-dRankedPlan-31.md) | 7 | 2 | DEFERRED | rev-5 | 2026-10-29 |
+| [TOOL-dRankedPlan-31 — the caller check over the tree runs on its own unguarded repo leg, on every bar](spec/2026-10-27-spec-TOOL-dRankedPlan-31.md) | 7 | 2 | DEFERRED | rev-6 | 2026-10-29 |
 | [TOOL-dRankedPlan-32 — the caller predicate reads invocations by their structure, so an argv list counts and a resolver line does not](spec/2026-10-27-spec-TOOL-dRankedPlan-32.md) | 7 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dRankedPlan-11 — each role item's memory read set sized at Plan, as `id#tag` keys](spec/2026-10-26-spec-TOOL-dRankedPlan-11.md) | 8 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dRankedPlan-36 — a build's first transition is checked against the scenario it pins, and never meets the no-record exit](spec/2026-10-27-spec-TOOL-dRankedPlan-36.md) | 8 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -169,7 +169,7 @@ ids TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan
 | [TOOL-dRankedPlan-83 — the routed commits leg's ceiling covers this run's close, sized through `derive-ceilings.py --observed` from the main loop's reading of the leg alone](spec/2026-10-28-spec-TOOL-dRankedPlan-83.md) | — | 1 | CLOSED | rev-1 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 204 bound to this build, across 4 record folder(s).
+Records: 207 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -261,7 +261,7 @@ Unordered: `TOOL-dRankedPlan-82`, `TOOL-dRankedPlan-83`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief.md`, `2026-12-03-prompt-TOOL-dRankedPlan-15-4-spec-writer.md` and 59 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-dRankedPlan-31-gate-reds-brief.md`, `2026-12-03-prompt-TOOL-dRankedPlan-31-2-spec-writer.md` and 62 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dRankedPlan-68-spec-audit.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dRankedPlan-63-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-05-build-TOOL-dRankedPlan-3-deviation-32.md`, `2026-10-29-build-TOOL-dRankedPlan-9-deviation-94.md` and 110 more under build/ |
 | research | `2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck.md`, `2026-11-05-build-TOOL-dRankedPlan-1-reground-returns.md` and 17 more under build/ |
