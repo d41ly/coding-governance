@@ -94,7 +94,7 @@ on a quiet node; `recall floor arms` was read with no ceiling, as a measurement.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 31 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** CLOSED · 31 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aMendedHold-1 TOOL-aMendedHold-3 TOOL-aMendedHold-4 TOOL-aMendedHold-5 TOOL-aMendedHold-6 TOOL-aMendedHold-7 TOOL-aMendedHold-8 TOOL-aMendedHold-9 TOOL-aMendedHold-10 TOOL-aMendedHold-11 TOOL-aMendedHold-12 TOOL-aMendedHold-13 TOOL-aMendedHold-14 TOOL-aMendedHold-15 TOOL-aMendedHold-16
 ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold-20 TOOL-aMendedHold-21 TOOL-aMendedHold-22 TOOL-aMendedHold-23 TOOL-aMendedHold-24 TOOL-aMendedHold-25 TOOL-aMendedHold-26 TOOL-aMendedHold-27 TOOL-aMendedHold-28 TOOL-aMendedHold-29 TOOL-aMendedHold-30
 ids TOOL-aMendedHold-31 TOOL-aMendedHold-32
@@ -132,7 +132,7 @@ ids TOOL-aMendedHold-31 TOOL-aMendedHold-32
 | [TOOL-aMendedHold-29 — the merge replay's line-half sabotage stub takes the arguments the driver's census is called with](spec/2026-12-03-spec-TOOL-aMendedHold-29.md) | 28 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-30 — the orient fixture names its build by a slug the slug grammar admits](spec/2026-12-03-spec-TOOL-aMendedHold-30.md) | 29 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-31 — the build harness suite seeds its layouts with the memory-tree kit's python files, and its leg's guard names that kit](spec/2026-12-03-spec-TOOL-aMendedHold-31.md) | 30 | 1 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aMendedHold-32 — the product-test fixture runs the checker where no policy kit resolves and reads its line and refusals as literals](spec/2026-12-03-spec-TOOL-aMendedHold-32.md) | 31 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-32 — the product-test fixture runs the checker where no policy kit resolves and reads its line and refusals as literals](spec/2026-12-03-spec-TOOL-aMendedHold-32.md) | 31 | 1 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
 Records: 17 bound to this build, across 4 record folder(s).

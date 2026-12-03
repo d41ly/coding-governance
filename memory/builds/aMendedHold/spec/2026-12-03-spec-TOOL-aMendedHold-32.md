@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-32 — the product-test fixture runs the checker where no policy kit resolves and reads its line and refusals as literals
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 31
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 31
 
 <!-- gen:spec-records -->
 
