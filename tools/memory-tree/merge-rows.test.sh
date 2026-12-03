@@ -1671,7 +1671,7 @@ for w in sys.argv[1].split(","):
     elif w == "structure":
         mr.structure_identity = lambda *a, **k: None
     elif w == "dup_line":
-        mr.census = lambda lines: {}
+        mr.census = lambda *a, **k: {}
     elif w == "dup_id":
         mr.row_ids = lambda lines: {}
     elif w == "misfiled":

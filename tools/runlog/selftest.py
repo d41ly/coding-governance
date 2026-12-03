@@ -2601,7 +2601,7 @@ def test_gov_remote_scrub():
 
 # KICK-dKeptSession-9: the orientation report's fixture. Each design session starts between the two
 # transitions and each build session after the second, so the stage is read off the commit dates.
-ORIENT_SLUG = "fx"
+ORIENT_SLUG = "tOrient"
 ORIENT_MOVES = (("2026-09-01T00:00:00Z", "planning", "designing"), ("2026-09-20T00:00:00Z", "designing", "building"))
 ORIENT_DESIGN_START = "2026-09-13T10:00:00Z"
 ORIENT_BUILD_START = "2026-09-25T10:00:00Z"

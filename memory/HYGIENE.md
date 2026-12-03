@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.188 -->
+<!-- gov:kit memory-tree@2.189 -->
 [memory/HYGIENE.md · Level 3 · Read before writing any record, index or id under the memory root; yields to levels 0 to 2]
 # memory/ retention & hygiene
 
@@ -852,7 +852,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-59 kinds · 29 purposes pending
+60 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -915,6 +915,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `session-registry` | `record.session-registry` | `<git-common-dir>/procmon/*` | `tether.py` | — | — | `record-kinds` | — |
 | `lander-marker` | `record.lander-marker` | `<git-common-dir>/push-main-active` | `push-main.sh` | — | — | `record-kinds` | — |
 | `return-check` | `record.return-check` | `<git-common-dir>/return-check/*` | `return-check.sh` | — | — | `record-kinds` | the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries |
+| `suite-grants` | `record.suite-grants` | `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant |
 
 <!-- /gen:record-kinds -->
 

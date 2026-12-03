@@ -467,7 +467,10 @@ arm 'discovery: a git-ignored file is not judged (syntax)' 'parsed clean' \
 E="$TMP/emptyrepo"; mkdir -p "$E"
 ( cd "$E" && git init -q . && git config user.email t@t.test && git config user.name t
   printf 'x\n' > README.md && git add -A && git commit -qm empty --no-verify )
-mkdir -p "$E/${KIT_REL}" && cp "$GATE" "$E/${KIT_REL}/gate.sh"; cp "$KIT_REL/check-review-join.js" "$KIT_REL/script-views.js" "$E/${KIT_REL}/"
+# TOOL-aMendedHold-3 - the views module is NOT copied here: it is kit JavaScript the gate judges, so
+# one copy makes this population non-empty and the gate reads clean. The empty refusal fires before
+# the predicate loads, so this arm never needs it.
+mkdir -p "$E/${KIT_REL}" && cp "$GATE" "$E/${KIT_REL}/gate.sh"; cp "$KIT_REL/check-review-join.js" "$E/${KIT_REL}/"
 # S8 - same reason as the $D site. `$E` and not `$D`: the scratch variable is per SITE, and `E` is
 # not bound until this block, so a `$D` spelling here would judge the wrong repo.
 arm 'discovery: an empty population is still not a pass' 'the population is empty, which is not a pass' \
@@ -504,13 +507,18 @@ arm '...and restored beside it, the same tree reads clean' 'clean — no ref-key
 # gate resolves sits at the `.claude/hooks/` rung, outside the population (TOOL-dFairHearing-50 S4).
 WFK=${KIT_REL##*/}
 H4="$TMP/harnessdir"; mkdir -p "$H4/scripts/$WFK" "$H4/.claude/workflows" "$H4/.claude/hooks"
-cp "$GATE" "$H4/scripts/$WFK/check-review-join.sh"; cp "$KIT_REL/check-review-join.js" "$KIT_REL/script-views.js" "$H4/scripts/$WFK/"
+# TOOL-aMendedHold-3 - the views module arrives LATE, after the empty arm below: copied here it is
+# committed into the population, which then holds one file and is no longer empty.
+cp "$GATE" "$H4/scripts/$WFK/check-review-join.sh"; cp "$KIT_REL/check-review-join.js" "$H4/scripts/$WFK/"
 cp "$ROOT/${HOOKS_DIR}/scratch-guard.js" "$H4/.claude/hooks/scratch-guard.js"
 ( cd "$H4" && git init -q . && git config user.email t@t.test && git config user.name t \
   && git add -A && git commit -qm h4 --no-verify ) >/dev/null 2>&1
 out=$(cd "$H4" && bash "scripts/$WFK/check-review-join.sh" 2>&1); rc=$?
 case "$rc:$out" in 1:*"no JavaScript under scripts/ or .claude/workflows/"*) printf 'arm ok    an empty refusal names both directories\n' ;;
   *) fails=$((fails+1)); printf 'arm FAIL  the empty refusal does not name both directories (rc=%s)\n%s\n' "$rc" "$out" ;; esac
+# TOOL-aMendedHold-3 - the next two arms run the predicate, so they need its views. Untracked, the
+# population's --others read admits it, and it is judged clean.
+cp "$KIT_REL/script-views.js" "$H4/scripts/$WFK/"
 cp "$TMP/bracket.js" "$H4/.claude/workflows/review.js"
 cp "$TMP/bracket.js" "$H4/.claude/hooks/ban-table.js"
 out=$(cd "$H4" && bash "scripts/$WFK/check-review-join.sh" 2>&1); rc=$?

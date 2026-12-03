@@ -10,7 +10,9 @@ row of a kit descriptor: `detect` names the levels a repository's suite declares
 renders one row per level, `pack` `product-tests`, as `derive_product_rows` derives them here.
 
 `tests.product`, read through the policy kit's `policy.py get` in the tree, or its catalogue default
-with the reason where that reader refuses:
+with the reason where that reader refuses. Where no policy kit resolves beside this kit, the kit an
+adopter may run alone, both reads take the catalogue defaults this module holds as constants, and the
+value's line says `the catalogue default · no policy kit resolves beside this kit`:
   none                   no row carries `level`; `check` reds on any that does.
   declared               the tree's own rows carrying `level`, no adapter row rendered; red on a level
                          outside the four, or on no row carrying one where a runner's `detect` names one.
@@ -23,8 +25,9 @@ a tree with no product test and no runner prints `0 product-test legs declared` 
 declarations, a copy of the guardrails kit's adapter, the leg factory's render, then `check`. It prints
 `case <name>: red|green` for each and exits 1 where a case reads otherwise than it is planted to.
 
-EXIT 0 green · 1 red · 2 refused: no policy kit, a value outside the catalogue row, a malformed runner
-row, a `detect` that neither finds (0) nor finds nothing (1), or a manifest that does not parse.
+EXIT 0 green · 1 red · 2 refused: a policy kit whose catalogue does not read or lacks a row, a value
+outside the catalogue row, a malformed runner row, a `detect` that neither finds (0) nor finds nothing
+(1), or a manifest that does not parse.
 
 WHAT IT DOES NOT CHECK. That a leg carrying a level runs tests of that level, or that the adapter's
 legs pass: the bar runs them. An adopter's manifest reaches the adapter rows only once its legs are
@@ -194,7 +197,12 @@ SAY = "product tests"
 PRODUCT_KEY = "tests.product"
 LEVELS_KEY = "tests.landing-levels"
 PACK = "product-tests"
+# The two catalogue facts read only where no policy kit resolves (TOOL-aMendedHold-19): the `default`
+# of `tests.product` and the `allowed.of` of `tests.landing-levels`. `run_fixture` holds both equal
+# to the catalogue in its case `inline defaults`.
 WITH_RUNNERS = "declared-with-runners"
+LEVELS_DEFAULT = ("unit", "integration", "e2e", "performance")
+NO_KIT_WHERE = "the catalogue default · no policy kit resolves beside this kit"
 BOUND = 120  # seconds, each policy read and each `detect`
 
 
@@ -223,8 +231,21 @@ def read_catalogue_row(name):
     return kit, row
 
 
+def check_policy_kit():
+    """True where a policy kit resolves beside this kit; a kit that resolves and does not read is a
+    refusal of `read_catalogue_row`, never this False."""
+    try:
+        resolve_kit_dir("policy", "policy.py", HERE)
+    except LookupError:
+        return False
+    return True
+
+
 def read_levels():
-    """The four levels, as the catalogue's `tests.landing-levels` row names them."""
+    """The four levels, as the catalogue's `tests.landing-levels` row names them; `LEVELS_DEFAULT`
+    where no policy kit resolves."""
+    if not check_policy_kit():
+        return LEVELS_DEFAULT
     _kit, row = read_catalogue_row(LEVELS_KEY)
     of = (row.get("allowed") or {}).get("of") if isinstance(row.get("allowed"), dict) else None
     if not isinstance(of, list) or not of:
@@ -233,7 +254,10 @@ def read_levels():
 
 
 def read_product_value(repo):
-    """(`tests.product` at `repo`, where it was read): `policy.py get`, else the catalogue default."""
+    """(`tests.product` at `repo`, where it was read): `policy.py get`, else the catalogue default;
+    `WITH_RUNNERS` under `NO_KIT_WHERE` where no policy kit resolves."""
+    if not check_policy_kit():
+        return WITH_RUNNERS, NO_KIT_WHERE
     kit, row = read_catalogue_row(PRODUCT_KEY)
     try:
         p = subprocess.run([sys.executable, str(kit / "policy.py"), "get", PRODUCT_KEY, "--explain"],
@@ -456,6 +480,58 @@ def write_fixture_repo(top, value, level, pytest_table):
     return top / "kits" / "gate-legs.json"
 
 
+def run_no_kit_cases(scratch):
+    """TOOL-aMendedHold-32: `check` run in a child, in a planted repository holding a copy of this
+    kit's python files and no policy kit beside them, then a policy kit whose catalogue does not read,
+    then one whose catalogue lacks the `tests.product` row. [(label, why)], an empty `why` reading
+    green. The wanted lines are literals, never built from `WITH_RUNNERS`, `NO_KIT_WHERE` or
+    `LEVELS_DEFAULT`, so an edit of a constant's text reads red."""
+    top = scratch / "no-kit"
+    kit = top / "kits" / HERE.name  # any prefix: the copy finds its manifest and siblings from its own place
+    kit.mkdir(parents=True)
+    for f in HERE.glob("*.py"):  # the import closure, derived: every python file of this kit
+        shutil.copyfile(f, kit / f.name)
+    (kit.parent / "gate-legs.json").write_bytes(json.dumps(
+        [{"name": "a", "level": "unit"}, {"name": "b", "level": "smoke"}]).encode("utf-8"))
+    run_git(top, "init", "-q", "-b", "main")
+    policy = kit.parent / resolve_kit_dir("policy", "policy.py", HERE).name
+    # (label, the catalogue planted beside policy.py or None for no policy kit, the exit wanted, the
+    #  stdout lines wanted, whether the one line wanted is a prefix)
+    cases = (
+        ("no policy kit", None, 1, [
+            "product tests: tests.product = declared-with-runners · the catalogue default · "
+            "no policy kit resolves beside this kit",
+            "  'a' · level unit",
+            "  'b' · level smoke",
+            "2 product-test legs declared",
+            "product tests: red · row 'b' carries level 'smoke', outside unit, integration, e2e, "
+            "performance",
+            "product tests: red"], False),
+        ("policy kit catalogue does not read", "[[key\n", 2,
+         ["product tests: refused · the policy kit's catalogue.toml does not read: "], True),
+        ("policy kit catalogue lacks a row", '[[key]]\nname = "tests.landing-levels"\n', 2,
+         ["product tests: refused · the policy kit's catalogue holds no tests.product row"], False),
+    )
+    out = []
+    for label, catalogue, want_rc, want, prefix in cases:
+        if catalogue is not None:
+            policy.mkdir(exist_ok=True)
+            (policy / "policy.py").write_bytes(b"")
+            (policy / "catalogue.toml").write_bytes(catalogue.encode("utf-8"))
+        try:
+            p = subprocess.run([sys.executable, str(kit / "product_tests.py"), "check"], cwd=str(top),
+                               env=derive_git_env(), capture_output=True, encoding="utf-8",
+                               errors="replace", stdin=subprocess.DEVNULL, timeout=BOUND)
+            rc, got, err = p.returncode, p.stdout.splitlines(), p.stderr.strip().splitlines()[-1:]
+        except (OSError, subprocess.TimeoutExpired) as e:
+            rc, got, err = None, [], [str(e)]
+        held = len(got) == 1 and got[0].startswith(want[0]) if prefix else got == want
+        out.append((label, "" if rc == want_rc and held else
+                    f"wanted exit {want_rc} and {want!r}, read exit {rc} and {got!r}"
+                    + "".join(f"; stderr {ln!r}" for ln in err)))
+    return out
+
+
 def run_fixture(only):
     """Each planted case of CASES, or those of the case `only`, graded by `check`."""
     picked = [c for c in CASES if only in (None, c[0])]
@@ -491,6 +567,25 @@ def run_fixture(only):
             if got != [{"name": "a", "level": "unit"}]:
                 failed += 1
                 lines.append(f"  FAIL case wrapped manifest: read {got!r}")
+            # TOOL-aMendedHold-19 S4: the two constants a tree with no policy kit grades on, held
+            # equal to the catalogue rows they copy; `read_catalogue_row` refuses with no kit to compare.
+            default = read_catalogue_row(PRODUCT_KEY)[1].get("default")
+            allowed = read_catalogue_row(LEVELS_KEY)[1].get("allowed")
+            of = tuple(allowed.get("of") or ()) if isinstance(allowed, dict) else ()
+            same = (WITH_RUNNERS, LEVELS_DEFAULT) == (default, of)
+            lines.append(f"case inline defaults: {'green' if same else 'red'}")
+            picked = [*picked, None]
+            if not same:
+                failed += 1
+                lines.append(f"  FAIL case inline defaults: WITH_RUNNERS {WITH_RUNNERS!r} against the "
+                             f"catalogue's {PRODUCT_KEY} default {default!r}; LEVELS_DEFAULT "
+                             f"{LEVELS_DEFAULT!r} against its {LEVELS_KEY} allowed.of {of!r}")
+            for label, why in run_no_kit_cases(scratch):
+                lines.append(f"case {label}: {'red' if why else 'green'}")
+                picked = [*picked, None]
+                if why:
+                    failed += 1
+                    lines.append(f"  FAIL case {label}: {why}")
     finally:
         remove_tree(scratch)
     lines.append(f"{SAY}: fixture · {len(picked) - failed} of {len(picked)} cases read as planted")

@@ -899,3 +899,17 @@ readers-none = "a cache or a mechanic is read by its own writer, never filled in
 lifecycle = "out"
 check = "record-kinds"
 purpose = { text = "the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries", source = "owner" }
+
+[[record-kind]]
+name = "suite-grants"
+tag = "record.suite-grants"
+layer = "layer.runtime"
+home = "<git-common-dir>/suite-grants/*"
+id-rule = ""
+schema = { form = "generated", fields = [] }
+writer = "scratch-guard.js"
+readers = []
+readers-none = "a grant is read by check_suite_grant in a slow suite's opt-in block, never filled into a work order"
+lifecycle = "out"
+check = "record-kinds"
+purpose = { text = "a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant", source = "help/slow-suites.md:34" }

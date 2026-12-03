@@ -634,6 +634,24 @@ def seed_seam(name, value):
         setattr(BR, name, saved)
 
 
+def seed_skeleton_links(d, outside):
+    """Plant the skeleton's links under <d>. -> True when a link to <outside> stands."""
+    try:
+        os.symlink("/" + "c/nonexistent/pnpm/target", d / "pkg")
+        os.symlink(str(outside), d / "store", target_is_directory=True)
+        return True
+    except OSError:
+        if sys.platform != "win32":
+            return False
+    # a junction needs no privilege, and it is the link a package store makes on Windows
+    import _winapi
+    try:
+        _winapi.CreateJunction(str(outside), str(d / "store"))
+        return True
+    except OSError:
+        return False
+
+
 def arm_remover():
     """TOOL-dSweptBranches-4 AC1 to AC5 — the removal fallbacks, the skeleton rule and busy."""
     base = build_dir()
@@ -659,12 +677,7 @@ def arm_remover():
             rc = real_remove(root, path)
             d = pathlib.Path(path) / "node_modules" / ".pnpm" / "pkg@1" / "node_modules"
             d.mkdir(parents=True)
-            try:
-                os.symlink("/" + "c/nonexistent/pnpm/target", d / "pkg")
-                os.symlink(str(outside), d / "store", target_is_directory=True)
-                linked.append(True)
-            except OSError:
-                linked.append(False)
+            linked.append(seed_skeleton_links(d, outside))
             if extra_file:
                 (pathlib.Path(path) / "node_modules" / "leftover.txt").write_text("x", encoding="utf-8")
             return rc

@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.64` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.65` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -1371,6 +1371,12 @@ carries it, so it is not on the list above: a row carrying it is a product-test 
 contract (tests.product)`, reads `tests.product` through the policy kit's `policy.py get`, or its
 catalogue default with the reason where that reader refuses, and grades the manifest's rows carrying
 `level` against it. The four levels are the ones the catalogue's `tests.landing-levels` row names.
+This kit may be installed alone, so where no policy kit resolves beside it both reads take the
+catalogue defaults `product_tests.py` holds as constants, `declared-with-runners` and the four
+levels, and the value's line reads `the catalogue default · no policy kit resolves beside this kit`;
+the manifest is graded as elsewhere. A policy kit that resolves and whose catalogue does not read, or
+lacks a row, is still refused at exit 2. `check --fixture` holds the two constants equal to the
+catalogue in its case `inline defaults`.
 
 | `tests.product` | the product-test rows the manifest may hold | `check` is red when |
 |---|---|---|
