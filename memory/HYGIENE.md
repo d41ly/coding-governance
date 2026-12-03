@@ -386,6 +386,12 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     or not zero-padded disarms the comparison rather than being compared raw, and one line names the
     verdict — comparing a blank cutoff as the empty string would read every migrated ask as filed
     after it and red them all at once.
+    A record under a home the record-kind registry declares `claims = "own-slug"` (the `log` kind, a
+    build's `prompts/`) claims an id only where the id carries its own build folder's slug, or no
+    slug at all: a handoff renders its parent's cited-population list verbatim, and another build's
+    slug there names a unit that build owns. Such an anchor still DEFINES the id, so nothing becomes
+    an orphan under check 14. With no registry, no such row, or a registry that does not parse, every
+    anchor claims as before, and the last says so in one line.
 14. **orphan ids** — an id cited in the PRESENT-tense corpus but never defined fails unless listed
     in `project/id-orphan-waiver.txt`. The population is check 15's, decided by one test for both:
     a record of a moment or an append-only file is not a claim about now. The waiver is not a

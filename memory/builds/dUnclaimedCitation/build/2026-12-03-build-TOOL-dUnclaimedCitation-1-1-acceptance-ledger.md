@@ -1,0 +1,42 @@
+**Serves:** log TOOL-dUnclaimedCitation-1
+**Caused-by:** TOOL-dUnclaimedCitation-1
+
+# Acceptance ledger — TOOL-dUnclaimedCitation-1, check 13 reads a foreign-slug anchor in a prompts record as a citation
+
+Node `d`, 2026-12-03. The pass started from `fc19436e4`, which is BASE `d44a3aa46` plus this build's
+records only: `git diff --stat d44a3aa46 fc19436e4 -- tools/` printed nothing, so every BASE reading
+below was taken on BASE's code. Each probe is the body §4 of the spec gives, run from the repository
+root with the scratch copy of that body, first on the untouched tree and then on the working tree
+holding the unit's whole change, before its commit. No merge bar, no self-test suite and no gate leg
+but the naming lexicon ran in this pass.
+
+**Evidences:** TOOL-dUnclaimedCitation-1
+
+- AC1 — `foreign False` — probe P1 against `tools/memory-tree/corpus_ids.py` printed its `rule`
+  line as `foreign False genuine True slugless True orphan False note False`. On the untouched tree
+  the same line read `foreign True`. OWED: the corpus-ids self-test's foreign arm seen red on BASE
+  and green at the head, by the main loop at the close.
+- AC2 — `genuine True` — probe P1's `rule` line read `genuine True` and `slugless True` both on
+  the untouched tree and with the change. OWED: the genuine and slugless arms seen red on the staged
+  break that drops every anchor in an own-slug home, at the close.
+- AC3 — `files 21 foreign 318 claimed 0` — probe P2 over the real tree printed exactly that with
+  the change, reading `walk`'s `def_builds`. On the untouched tree it printed
+  `files 21 foreign 318 claimed 318`, so the population is not empty.
+- AC4 — `python tools/memory-tree/corpus_ids.py --check | grep -c '^HYGIENE check 13:'` — printed
+  0 with the change, and 78 on the untouched tree. The `--check` run exited 0; its only other lines
+  were the check 15 advisory and the id-harvest leg-rows advisory.
+- AC5 — `defs same True cites same True orphans same True def_builds moved True` — probe P3
+  printed exactly that, swapping the rows `record_kinds.read_record_kinds` returns, and every line of
+  probe P1 read `orphan False`. OWED: the defined arm seen red on the staged break that moves the
+  rule above `defs.setdefault`, at the close.
+- AC6 — `no-column` — probe P1's `no-column`, `no-registry` and `unreadable` lines each read
+  `foreign True`, and only the `unreadable` line read `note True`. P1 builds the registry at the
+  path `record_kinds.derive_kit_rel()` names. OWED: the no-column, no-registry and unreadable arms
+  seen red on the staged break that reads an absent `claims` as `own-slug`, at the close.
+- AC7 — `['memory/builds/*/prompts/*.md']` — the spec's `python -c` printed a first list of one red,
+  opening `row log: the column`, naming `'all'` and no red for `own-slug`, and a second list `['memory/builds/*/prompts/*.md']`. OWED: the record-kinds
+  plant `claims-unknown` read red through `record_kinds.py --selftest`, a slow suite that runs only
+  on the owner's `slow suites:` opt-in.
+- AC8 — `grep -c "own-slug" tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md` — printed 1
+  for each file, both at line 389, inside check 13's entry, and the paragraph is the same text in
+  both files.

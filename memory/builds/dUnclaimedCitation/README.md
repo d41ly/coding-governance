@@ -30,16 +30,16 @@ Read at the working tree, each ask below is filed and live in the build that rai
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-03 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-03 · streams tooling
 ids TOOL-dUnclaimedCitation-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-03 |
+| [TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-1.md) | — | 2 | CLOSED | rev-2 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 5 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -64,5 +64,6 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-revision-brief.md`, `2026-12-03-prompt-TOOL-dUnclaimedCitation-1-brief.md` and 2 more under prompts/ |
+| logs | `2026-12-03-build-TOOL-dUnclaimedCitation-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dUnclaimedCitation/card` |
 <!-- /gen:build-routes -->

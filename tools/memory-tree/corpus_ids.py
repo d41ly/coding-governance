@@ -419,6 +419,41 @@ def read_live_readmes(root: str, m: str, tracked_set: set) -> tuple:
     return readmes, links
 
 
+def read_claim_homes(root: str) -> tuple:
+    """`(homes, note)`: the home globs the record-kind registry declares `claims = "own-slug"` on, read
+    through the sibling `record_kinds`'s one reader of the column (TOOL-dUnclaimedCitation-1 S2, S3).
+
+    Imported late, as `grammar` imports `id_grammar`, and called through the module attribute so a
+    probe can swap the rows. An absent registry or one with no row reads `([], None)`, every anchor
+    claiming as before; one that does not parse reads `([], <note>)`, the same verdict and one line
+    naming the refusal, since the `record-kinds` leg already reds that registry.
+    """
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import record_kinds  # noqa: E402  (deliberately late: see the docstring)
+
+    try:
+        rows = record_kinds.read_record_kinds(root)
+    except record_kinds.RecordKindsError as e:
+        return [], f"corpus_ids: check 13 reads every anchor as its build folder's claim — {e}"
+    if not rows:
+        return [], None
+    return record_kinds.read_own_slug_homes(rows), None
+
+
+def derive_id_slug(ident: str, root: str, alt: str):
+    """The slug segment of `ident` under the tree's grammar, or None for an id with none — a flat or
+    node-scoped id, which `id_grammar.parse_id_parts` refuses with ValueError. None CLAIMS, the
+    fail-closed reading (TOOL-dUnclaimedCitation-1 S2). `alt` is the family alternation the caller's
+    bundle already derived, so the conf is not resolved a second time."""
+    import id_grammar  # noqa: E402  (on the path once `grammar(root)` has run)
+
+    try:
+        return id_grammar.parse_id_parts(ident, root, alt=alt)[1]
+    except ValueError:
+        return None
+
+
 def walk(root: str, conf: dict) -> dict:
     # The memo lives INSIDE walk, never as a wrapper round a renamed body: _walk_continues reads this
     # function's own source, and a wrapper would empty its population (TOOL-aHastenedSweep-4).
@@ -460,6 +495,11 @@ def walk(root: str, conf: dict) -> dict:
     ask_grammar = bk.build_grammar(E.families) if builds_mode else None
     cutoff_armed = bk.check_cutoff_armed(bconf) if builds_mode else False
     unarmed_asks = 0
+    # CHECK 13's CITATION RULE (TOOL-dUnclaimedCitation-1): the homes the record-kind registry declares
+    # `own-slug`, matched by the registry's own glob reading, so no home is spelled here.
+    claim_homes, claim_note = read_claim_homes(root)
+    from record_kinds import check_glob_path  # noqa: E402  (on the path once read_claim_homes has run)
+    alt = "|".join(E.families)
 
     defs: dict = {}          # id -> set(paths)
     def_builds: dict = {}    # id -> set(build slugs)
@@ -484,6 +524,9 @@ def walk(root: str, conf: dict) -> dict:
         # corpus that is a FILING rather than a CLAIM, and the test is the whole path so a
         # `BACKLOG.md` somewhere else is untouched.
         asks_here = bool(b) and builds_mode and p.rsplit("/", 1)[-1] == "BACKLOG.md"
+        # A record under an `own-slug` home: a prompts record that renders a parent's cited-population
+        # list cites those ids, so only an anchor carrying its own folder's slug, or none, claims.
+        own_slug = bool(b) and any(check_glob_path(g, p) for g in claim_homes)
         # A citation is a claim about NOW only in the present-tense corpus. `builds/` is a record of
         # a moment — a spec proposing to write a file is a plan, not a broken pointer — and an
         # append-only area cannot legally be repaired anyway. ONE test, decided here once per file,
@@ -521,6 +564,12 @@ def walk(root: str, conf: dict) -> dict:
                             unarmed_asks += 1
                         elif row.value < bconf.cutoff:
                             claims = False
+                # A FOREIGN-SLUG ANCHOR IN AN `own-slug` HOME CITES, IT DOES NOT CLAIM
+                # (TOOL-dUnclaimedCitation-1). A unit id is minted from its own build's slug, so another
+                # build's slug names a unit that build owns. Like D12-g it touches `def_builds` alone:
+                # the id stays in `defs` above, so nothing it silences becomes a check 14 orphan.
+                if claims and own_slug and derive_id_slug(anchor, root, alt) not in (None, b.group(1)):
+                    claims = False
                 if claims:
                     def_builds.setdefault(anchor, set()).add(b.group(1))
             if not now and not admitted:
@@ -589,6 +638,8 @@ def walk(root: str, conf: dict) -> dict:
     if unarmed_asks:
         v = bconf.verdicts[0]
         notes.append(f"corpus_ids: check 13 skipped {unarmed_asks} ask row(s) — V{v.code}: {v.text}")
+    if claim_note:
+        notes.append(claim_note)
     # Non-gating, and the shell's offender keying skips a line opening `HYGIENE advisory `
     # (TOOL-aMendedFleet-23). An EMPTY population announces itself rather than reading as clean.
     if live_links and not live_readmes:
@@ -1424,6 +1475,55 @@ def cmd_selftest() -> int:
             "ABSENT",
             lambda: "PRESENT" if "never-filed.md" in "\n".join(checks(walk(tB, cBs)))
             else "ABSENT")
+
+        # ---- 13's CITATION RULE (TOOL-dUnclaimedCitation-1). ONE tree, its registry rewritten between
+        # ---- arms: read from disk and outside the memory root, so no re-commit is needed. tTwo's brief
+        # ---- cites a foreign unit, an id defined nowhere else and a flat id; tThree's mints its own unit,
+        # ---- which tOne's second spec mints too. The foreign arm's silence is read beside the genuine
+        # ---- and slugless arms' findings over the same tree, and beside the three arms that take the
+        # ---- declaration away, so "no collision" cannot mean "nothing read".
+        import record_kinds as rk_kit  # noqa: E402  (on the path once walk has run)
+        tU = os.path.join(base, "cite"); os.makedirs(tU)
+        reg_rel = rk_kit.derive_kit_rel() + "/" + rk_kit.REGISTRY
+        log_row = '[[record-kind]]\nname = "log"\nhome = "memory/builds/*/prompts/*.md"\n'
+        readme_u = ("---\nslug: {s}\nnode: a\nopened: 2026-08-01\nstreams: arch\nroster: ARCH\nids: ARCH-{s}-1\n"
+                    "status: OPEN\n---\n\n# {s}\n")
+        cU = _scratch(tU, extra={
+            reg_rel: log_row + 'claims = "own-slug"\n',
+            "memory/builds/tTwo/README.md": readme_u.format(s="tTwo"),
+            "memory/builds/tTwo/prompts/2026-08-02-prompt-ARCH-tTwo-1-brief.md":
+                "- `ARCH-tOne-1`: specs 2, 6\n- `ARCH-tGone-1`: spec 3\n- ARCH-001 · a flat id\n",
+            "memory/builds/tThree/README.md": readme_u.format(s="tThree"),
+            "memory/builds/tThree/prompts/2026-08-02-prompt-ARCH-tThree-1-brief.md": "- `ARCH-tThree-1`: its own unit\n",
+            "memory/builds/tOne/spec/2026-08-01-spec-tOne-2.md": "# ARCH-tThree-1 — minted twice\n\n## ARCH-001 — a flat id\n",
+            "memory/README.md": "# r\n\nSee ARCH-tGone-1.\n",
+        })
+
+        def read_cite_found():
+            return "\n".join(checks(walk(tU, cU)))
+
+        def read_cite_notes():   # the count, then each registry note
+            said = [n for n in walk(tU, cU)["notes"] if "record-kinds" in n or "reads every anchor" in n]
+            return f"{len(said)} · " + " | ".join(said) if said else ""
+        arm("check 13: a foreign-slug anchor in an `own-slug` home is a citation, not its folder's claim",
+            "ABSENT", lambda: "PRESENT" if "ARCH-tOne-1 is claimed" in read_cite_found() else "ABSENT")
+        arm("...and an anchor carrying its own folder's slug there still claims, so a genuine mint collides",
+            "ARCH-tThree-1 is claimed by 2 build folders", read_cite_found)
+        arm("...and an id with no slug segment there still claims, the fail-closed reading",
+            "ARCH-001 is claimed by 2 build folders", read_cite_found)
+        arm("...and the cited id is still DEFINED, so check 14 does not report it as an orphan", "ABSENT",
+            lambda: "PRESENT" if "ARCH-tGone-1 is cited but never defined" in read_cite_found() else "ABSENT")
+        _w(tU, reg_rel, log_row)
+        arm("a `log` row without the `claims` column reads every anchor as a claim, as before",
+            "ARCH-tOne-1 is claimed by 2 build folders", read_cite_found)
+        os.remove(os.path.join(tU, reg_rel))
+        arm("no registry reads every anchor as a claim, as before", "ARCH-tOne-1 is claimed by 2 build folders",
+            read_cite_found)
+        arm("...and says nothing about the registry", "NONE", lambda: read_cite_notes() or "NONE")
+        _w(tU, reg_rel, "[[record-kind\n")
+        arm("a registry that does not parse reads every anchor as a claim", "ARCH-tOne-1 is claimed by 2 build folders",
+            read_cite_found)
+        arm("...and says so once", "1 · corpus_ids: check 13 reads every anchor", read_cite_notes)
 
         # 14 — orphan, keyed waiver, stale waiver.
         t3 = os.path.join(base, "orph"); os.makedirs(t3)

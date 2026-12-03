@@ -182,8 +182,12 @@ LEGACY = "record-kinds-legacy"
 REGION_OPEN, REGION_CLOSE = "<!-- gen:record-kinds -->", "<!-- /gen:record-kinds -->"
 COLUMNS = ("name", "tag", "layer", "home", "id-rule", "schema", "writer", "readers", "readers-none", "lifecycle",
            "check", "purpose")
-#: TOOL-dTotalRecall-19's, -9's, -22's and -42's, admitted and graded by their owners; `render_row` writes none
-LATER_COLUMNS = ("root", "sections", "cardinality", "unarmed")
+#: TOOL-dTotalRecall-19's, -9's, -22's and -42's, and TOOL-dUnclaimedCitation-1's `claims`, admitted and graded by
+#: their owners; `render_row` writes none
+LATER_COLUMNS = ("root", "sections", "cardinality", "unarmed", "claims")
+#: `claims`'s one value (TOOL-dUnclaimedCitation-1 S1): an anchor in a record of the kind claims its id for the
+#: record's build folder only where the id carries that folder's slug, or no slug at all
+OWN_SLUG = "own-slug"
 REQUIRED = ("name", "tag", "layer", "home", "schema", "writer", "readers", "lifecycle", "check", "purpose")
 #: TOOL-dTotalRecall-16 S1: a purpose's one line, in UTF-8 bytes (PINNED, the cap that spec sets).
 PURPOSE_BYTES = 120
@@ -404,6 +408,14 @@ def derive_home_globs(home) -> list[str]:
     return [h for h in home if isinstance(h, str)] if isinstance(home, list) else []
 
 
+def read_own_slug_homes(rows: list[dict]) -> list[str]:
+    """The tracked-path home globs of each row whose `claims` is `OWN_SLUG`, a `refs/gov/` or
+    `<git-common-dir>/` home skipped: the column's one reader, so check 13 never spells its value
+    (TOOL-dUnclaimedCitation-1 S1)."""
+    return [g for r in rows if r.get("claims") == OWN_SLUG for g in derive_home_globs(r.get("home"))
+            if not g.startswith((COMMON_DIR_HOME, REF_HOME))]
+
+
 def check_home(home, at: str, form, root) -> list[str]:
     """The reds of one row's `home`: one glob or a non-empty list, each a tracked-path glob, `refs/gov/<glob>`
     or `<git-common-dir>/<glob>`; a `fields` row's one tracked glob. A tracked-path glob naming a directory
@@ -452,6 +464,9 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
             reds.append(f"{at}: `{col}` is not a string")
     if "root" in row and not isinstance(row["root"], bool):   # TOOL-dTotalRecall-19 S3: the door's cause refusal reads it
         reds.append(f"{at}: the column `root` {row['root']!r} is not a boolean: `true` on a root kind, absent elsewhere")
+    if "claims" in row and row["claims"] != OWN_SLUG:   # TOOL-dUnclaimedCitation-1 S1: read by check 13
+        reds.append(f"{at}: the column `claims` {row['claims']!r} is not {OWN_SLUG!r}, its one value: an anchor in a "
+                    f"record of the kind claims its id only where the id carries the build folder's slug")
     if isinstance(row.get("layer"), str) and not LAYER_RE.fullmatch(row["layer"]):
         reds.append(f"{at}: the column `layer` {row['layer']!r} is no `layer.<name>` tag: name the layer of the "
                     f"kit whose writer writes the kind")
@@ -2042,7 +2057,7 @@ PLANTS = ("writer-missing", "check-unknown", "source-drift", "factory-kind-unrow
           "homeless-record", "owner-graded", "bad-field-key", "stream-name-twice", "stream-foreign-unit",
           "stream-two-fences", "unarmed-on-disallowed-form", "awk-regex-alias", "alias-constant", "homeless-empty",
           "unkept-build-alias", "marker-in-kept-script", "alias-row-drained", "alias-row-outside-domain",
-          "form-generated")
+          "form-generated", "claims-unknown")
 #: TOOL-dTotalRecall-56 S1: `unkept-build-alias`'s build-folder script, its raw compare below the binding head and
 #: no row for its path, since its fixture holds no `census-kept-paths.txt`
 FIXTURE_BUILD_ALIAS = f"memory/builds/{FIXTURE_BUILD}/build/2026-01-07-build-TOOL-{FIXTURE_BUILD}-1-probe.py"
@@ -2210,6 +2225,9 @@ def build_fixture(tmp, plant: str | None = None):
     if plant in FIXTURE_UNARMED_ROWS:   # `render_row` writes no `unarmed`, so the key is set as a row gains it, by hand
         at = f'name = "{FIXTURE_UNARMED_ROWS[plant]}"\n'
         registry = registry.replace(at, f"{at}{UNARMED} = {json.dumps(FIXTURE_UNARMED)}\n", 1)
+    if plant == "claims-unknown":   # TOOL-dUnclaimedCitation-1: `claims` holding a value that is not OWN_SLUG
+        at = 'name = "log"\n'
+        registry = registry.replace(at, f'{at}claims = "all"\n', 1)
     write_fixture_file(f"{kit_rel}/{REGISTRY}", registry)
     if plant != "roles-unresolved":
         write_fixture_file(derive_sibling_rel("roles", "roles_lib.py"), "# the fixture's roles kit: its role files\n")
@@ -2470,7 +2488,7 @@ def run_selftest() -> int:
             "homeless-record": (HOMELESS, FIXTURE_HOMELESS), "owner-graded": ("row deviation", "Risk", "unbounded"),
             "stream-name-twice": (FIXTURE_PLAN, "stream tooling is named 2 times"),
             "stream-foreign-unit": (FIXTURE_PLAN, f"unit TOOL-{FIXTURE_BUILD}-9 is not in the ids:"),
-            "stream-two-fences": (FIXTURE_PLAN, "2 ```toml fences")}
+            "stream-two-fences": (FIXTURE_PLAN, "2 ```toml fences"), "claims-unknown": ("row log", "`claims` 'all'")}
     refusals = {"value-ledger-unregistered": PURPOSE_PENDING, "value-refused": "memory.map-purpose",
                 "bad-field-key": "registry unchanged"}
 
