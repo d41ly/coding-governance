@@ -48048,6 +48048,11 @@
       "file": "tools/drift-audit/selftest.py"
     },
     {
+      "id": "test_long_script",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "test_lookup_row_carries_sources",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"

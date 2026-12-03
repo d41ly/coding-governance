@@ -1,6 +1,6 @@
 # TOOL-aMendedHold-18 — the profiler hands a runner script to bash whole, in the environment, where the command line cut it
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 17
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-1 · base 41554698 · streams tooling · order 17
 
 <!-- gen:spec-records -->
 

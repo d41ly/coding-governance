@@ -113,7 +113,7 @@ ids TOOL-aMendedHold-17 TOOL-aMendedHold-18 TOOL-aMendedHold-19 TOOL-aMendedHold
 | [TOOL-aMendedHold-15 — the opt-in arms' scratch render fills the slug class from the live harness](spec/2026-12-03-spec-TOOL-aMendedHold-15.md) | 14 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-16 — the dead-scanner arm's stub interpreter answers the resolver's probe as the resolver asks it today](spec/2026-12-03-spec-TOOL-aMendedHold-16.md) | 15 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-17 — the codebase-map adopter suite's fixture repo carries the memory-tree kit the map requires](spec/2026-12-03-spec-TOOL-aMendedHold-17.md) | 16 | 1 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aMendedHold-18 — the profiler hands a runner script to bash whole, in the environment, where the command line cut it](spec/2026-12-03-spec-TOOL-aMendedHold-18.md) | 17 | 1 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aMendedHold-18 — the profiler hands a runner script to bash whole, in the environment, where the command line cut it](spec/2026-12-03-spec-TOOL-aMendedHold-18.md) | 17 | 1 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-19 — the product-test contract grades on the catalogue defaults where no policy kit sits beside the run-gates kit](spec/2026-12-03-spec-TOOL-aMendedHold-19.md) | 18 | 1 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-20 — the dead-path suite's fixture carries every python module of gov's lib dir, so the ledger factory imports](spec/2026-12-03-spec-TOOL-aMendedHold-20.md) | 19 | 1 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aMendedHold-21 — the verdict-epoch fixtures count and vouch for the import walk they lay beside every engine](spec/2026-12-03-spec-TOOL-aMendedHold-21.md) | 20 | 1 | SPECCED | rev-1 | 2026-12-03 |
