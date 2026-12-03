@@ -428,7 +428,11 @@ def run_guards(leg, tool_root):
 
 # ---- THE PATH PROOF (TOOL-aLoweredFloor-7) ----------------------------------------------------------
 PATHS_PROOF = "paths-proof.txt"
-PATHS_REASONS = ("no proof row", "proof stale")
+# Why a declared set is not used. Closed: the runner prints the word and a reader may match on it. The
+# last three are the runner's own, which `read_path_proofs` never returns: an absent or raising
+# module, a proven set holding a non-plain path, and a row carrying a guard. The selftest holds the
+# runner's literals to this tuple.
+PATHS_REASONS = ("no proof row", "proof stale", "no proof reader", "not plain", "guarded")
 TRACE_ENV = "PY_READS_TRACE"
 # The flags of `git rev-parse` that print a location and read no tracked content.
 GIT_LOCATION_FLAGS = ("--show-toplevel", "--git-dir", "--git-common-dir", "--absolute-git-dir", "--show-prefix",
@@ -899,6 +903,25 @@ def run_selftest():
         check("a forked child is a spawn gap naming its event",
               sorted(g for g in scan_trace_gaps(rows, [], len(blocks), []) if g[0] == "spawn"),
               [("spawn", "os.fork"), ("spawn", "os.forkpty")])
+    # TOOL-aLoweredFloor-10 S5: every reason literal the sibling runner prints is a word of its tuple.
+    from pass_legs import SCOPE_REASONS  # noqa: PLC0415 - the scope words' one owner, read here alone
+
+    def scan_reason_literals(text):
+        """-> the words of `text`'s `!`-opening and `(False, "<word>")` literals outside their tuple, a
+        line naming `scope` read against SCOPE_REASONS and any other against PATHS_REASONS; a text
+        holding no such literal is the miss `no reason literal`, so a runner whose literals moved
+        elsewhere reds rather than passing on nothing."""
+        found = [(m.group(1) or m.group(2), "scope" in line) for line in text.splitlines()
+                 for m in re.finditer(r"""["']!([a-z][a-z ]*)["']|\(False, "([a-z][a-z ]*)"\)""", line)]
+        if not found:
+            return ["no reason literal"]
+        return [w for w, scoped in found if w not in (SCOPE_REASONS if scoped else PATHS_REASONS)]
+
+    check("every reason literal of run-gates.sh is a word of its tuple",
+          scan_reason_literals((HERE / "run-gates.sh").read_bytes().decode("utf-8")), [])
+    check("a reason literal outside both tuples is a miss",
+          scan_reason_literals('a = 1\nkpaths[x] = "!planted"\nb = 2\n'), ["planted"])
+    check("a text holding no reason literal is a miss", scan_reason_literals("a = 1\n"), ["no reason literal"])
     for line in failed:
         print(f"py-reads: selftest FAILED · {line}")
     print(f"py-reads: selftest · {len(ran) - len(failed)} of {len(ran)} plants held")

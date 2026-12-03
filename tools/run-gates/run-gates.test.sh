@@ -379,7 +379,9 @@ fail=0
 # suite.
 # 505 -> 524, TOOL-aLoweredFloor-6 AC7: arm 15's nineteen, the scope pass over a stub pair in six states, one
 # per `check_hv_line` and `check_hv_value` call. Not gated. Counted off the arm; this pass runs no suite.
-FLOOR_ASSERTIONS=524
+# 524 -> 526, TOOL-aLoweredFloor-10 AC3: arm 15a's and 15f's reads of the verdict record's `scoped`, one
+# `check_hv_value` call each. Counted off the arm; this pass runs no suite.
+FLOOR_ASSERTIONS=526
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -4844,6 +4846,7 @@ check_hv_value "scope: the fixture's pair is proven by the verb, so the arms bel
 rm -f "$SO/marks"/*; run_hv_bar "$SOR" "$SOM" GATE_FULL=1
 check_hv_line "scope: a proven child is skipped while its parent executes" '^GATE skip  kid  \(scoped: big runs in this bar\)$'
 check_hv_line "scope: the closing line counts it, outside the skipped note" '^gates GREEN — 1/1 legs passed \(1 scoped\)$'
+check_hv_value "scope: the verdict record counts the scoped child" "$(read_hv_record "$SOR" scoped)" 1
 check_hv_value "scope: the skipped child left no marker" "$(ls "$SO/marks" 2>/dev/null | tr -d '\n')" ""
 check_hv_value "scope: a clean full bar with a scoped child still stamps its full green" \
   "$([ -f "$SOR/.git/gate-full-green" ] && echo stamped || echo none)" stamped
@@ -4883,6 +4886,7 @@ check_hv_line "scope: control, the parent is reused" '^GATE reuse big  '
 #      Counted, not matched on `GATE ok`: the child earned a cache entry of its own in 15d and 15e, and
 #      whether this tree's key meets it is the cache's business, not this arm's.
 check_hv_value "scope: a child whose parent was reused is not scoped" "$(printf '%s\n' "$HV_OUT" | grep -c '(scoped: ')" 0
+check_hv_value "scope: ...and the verdict record counts none scoped" "$(read_hv_record "$SOR" scoped)" 0
 rm -rf "$SO" 2>/dev/null || true
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "canary: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; fail=1; }

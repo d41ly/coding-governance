@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.70   # gov:kit run-gates@1.70
+KIT_RUN_GATES_VERSION=1.71   # gov:kit run-gates@1.71
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -3227,8 +3227,9 @@ rowhashes=(); heldkeys=(); scopepars=(); ORDER=""; first=1
 # read by THIS LOOP ALONE: the declared `reads.paths` of an unguarded leg whose set is proven, which
 # then fill its key specs in place of a guard's, so its key hashes those paths and its argv's file
 # words and not the whole tree. An entry opening `!` is a declared set that is not used, and the leg
-# keeps the whole-tree fingerprint under one stderr line naming why. The paths never scope a run.
-keyspecs=(); keypaths=()
+# keeps its guard's key, or else the whole-tree fingerprint, under one stderr line naming why. The
+# paths never scope a run.
+keyspecs=()
 # THE DIRT RULE, ONCE (TOOL-dQuietDisk-5 S4 S5), shared by the guard pass, `build_input_keys` and the
 # loop below. check_plain_guard <guard>... -> 0 when every guard is PLAIN: only `[A-Za-z0-9._/@+=-]`,
 # and not empty, `.`, `./`, absolute, magic, or carrying `..` or `//`. Only for such a guard does the
@@ -3251,8 +3252,12 @@ while IFS= read -r line; do
     IFS=, read -ra _ks_av <<<"$kpt_"
     check_plain_guard "${_ks_av[@]}" || kpt_='!not plain'
   fi
-  keypaths+=("$kpt_")
-  [ "${kpt_#!}" = "$kpt_" ] || printf 'run-gates: paths — %s is keyed on the whole tree: %s\n' "$nm" "${kpt_#!}" >&2
+  # A guarded row keeps its guard's key, so the whole-tree line would name the wrong key for it
+  # (TOOL-aLoweredFloor-10 S2). The reason words are PATHS_REASONS in py_reads.py.
+  case $kpt_ in
+    '!guarded') printf "run-gates: paths — %s keeps its guard's key: its reads.paths is not used\n" "$nm" >&2 ;;
+    '!'*) printf 'run-gates: paths — %s is keyed on the whole tree: %s\n' "$nm" "${kpt_#!}" >&2 ;;
+  esac
   _ks=""
   # The pathspecs the key takes: a guard's, else a proven path set's.
   _ks_src=$gd_
@@ -6257,6 +6262,7 @@ if [ -f "$WORK/wall.breach" ]; then
       printf 'ran\t%s\n' "$ran"
       printf 'failed\t%s\n' "$fails"
       printf 'skipped\t%s\n' "$skips"
+      printf 'scoped\t%s\n' "${scopeds:-0}"
       printf 'held\t%s\n' "${HELD_N:-0}"
       printf '%s' "$HELD_KEYS"
       printf 'reused\t%s\n' "$reuses"
@@ -6287,6 +6293,7 @@ if [ "$fails" = 0 ] && [ "$ran" -le 0 ] && [ "${ondemands:-0}" -gt 0 ] \
       printf 'ran\t0\n'
       printf 'failed\t0\n'
       printf 'skipped\t%s\n' "$skips"
+      printf 'scoped\t0\n'
       printf 'held\t%s\n' "${HELD_N:-0}"
       printf '%s' "$HELD_KEYS"
       printf 'reused\t0\n'
@@ -6499,6 +6506,9 @@ if [ -n "$RUNDIR" ]; then
     printf 'ran\t%s\n' "$ran"
     printf 'failed\t%s\n' "$fails"
     printf 'skipped\t%s\n' "$skips"
+    # The legs a proven scope skipped, counted apart from `skipped` as the closing line counts them
+    # (TOOL-aLoweredFloor-10 S3).
+    printf 'scoped\t%s\n' "${scopeds:-0}"
     printf 'held\t%s\n' "${HELD_N:-0}"
     # One `held.<n>` per held leg, `<leg> · <source> · unrun` (TOOL-dWitnessedBar-5 S4), or `ok` or
     # `fail` for one a selection's `run` row executed outside the verdict (TOOL-dWitnessedBar-30 S1).

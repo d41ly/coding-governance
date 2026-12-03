@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.70` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.71` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -530,7 +530,10 @@ moment the row's argv, its `reads` or any other non-declarative key moves, or a 
 a new import included, since it needs an edit to a loaded module. A stale or missing proof costs the
 saving and never a verdict: the leg is keyed on the whole tree again and the runner says so once per
 run on stderr, `run-gates: paths — <leg> is keyed on the whole tree: <reason>`, the reason one of
-`no proof row`, `proof stale`, `no proof reader`, `not plain` and `guarded`. `python py_reads.py
+`no proof row`, `proof stale`, `no proof reader` and `not plain`. A row that also carries a guard
+keeps its guard's key and says so instead, `run-gates: paths — <leg> keeps its guard's key: its
+reads.paths is not used`, its reason `guarded`. The closed list of these words is `PATHS_REASONS` in
+`py_reads.py`, and its selftest fails on a reason literal of the runner outside it. `python py_reads.py
 --paths-check` prints `paths: <leg> · proven` or `paths: <leg> · unproven · <reason>` per declaring
 row, from the working tree's bytes. Both `py_reads.py` and the record are gov's own and withheld from
 the payload, so an adopter's runner reads `no proof reader`.
@@ -1531,13 +1534,16 @@ no manifest row is a Refusal: exit 2, before the run log is read or a byte is wr
 `scope_of` row beside the leg it names runs the same checks twice, so the runner skips the child
 when both would execute in the same run and the pair is PROVEN. It prints
 `GATE skip  <child>  (scoped: <parent> runs in this bar)`, counts the child in ` (<n> scoped)` on the
-closing line and never among the skipped, so a clean full bar still stamps its full green. The
+closing line and never among the skipped, so a clean full bar still stamps its full green. The run
+record's `verdict` file carries the same count as `scoped`, beside `skipped`, and 0 on a refused run. The
 parent must execute in that run: a parent held, guard-skipped, docs-skipped, refused for want of
 the opt-in, run outside the verdict or reused leaves the child running, and so does a parent that is
 itself a proven child. A child the reuse sample drew, or the age bound forced, runs too: its
 execution is the check on its cached `ok`, so it is never scoped. An unproven child that runs says why on stderr,
 `run-gates: scope — <child> runs: <reason>`, the reason one of `no parent row`, `no case entry`,
-`no proof row`, `proof stale` and `no entry script`. The pass-leg runner hands the runner the pass
+`no proof row`, `proof stale`, `no entry script` and `no proof was read`, the last when the proof
+module is absent or raised. The closed list is `SCOPE_REASONS` in `pass_legs.py`, which
+`py_reads.py`'s selftest holds the runner's literals to. The pass-leg runner hands the runner the pass
 rows alone, so a child always runs there, under `no parent row`.
 
 A pair is proven by test, never by declaration. `scope-cases.json` holds, per child, an ERE `rows`

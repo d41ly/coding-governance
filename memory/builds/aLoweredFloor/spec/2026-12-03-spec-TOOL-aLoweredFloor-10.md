@@ -1,11 +1,12 @@
 # TOOL-aLoweredFloor-10 — the runner's path and scope reasons are one closed set, each checked, and its record counts what it scoped
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-2 · base d6688718 · streams tooling · order 8
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-2 · base d6688718 · streams tooling · order 8
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-03-build-TOOL-aLoweredFloor-10-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-aLoweredFloor-10-1-acceptance-ledger.md) | journal | — |
 | [2026-12-03-prompt-TOOL-aLoweredFloor-10-brief.md](../prompts/2026-12-03-prompt-TOOL-aLoweredFloor-10-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

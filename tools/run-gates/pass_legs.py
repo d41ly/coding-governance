@@ -70,8 +70,10 @@ except ImportError:  # the kit dir is not on the path: the whole row is hashed, 
     DECLARATIVE_LEG_KEYS = ()
 SCOPE_CASES = "scope-cases.json"
 SCOPE_PROOF = "scope-proof.txt"
-# Why a pair is unproven. Closed: the runner prints the word and a reader may match on it.
-SCOPE_REASONS = ("no parent row", "no case entry", "no proof row", "proof stale", "no entry script")
+# Why a pair is unproven. Closed: the runner prints the word and a reader may match on it. The last is
+# the runner's own, for a sibling that raised; py_reads.py's selftest holds the runner to this tuple.
+SCOPE_REASONS = ("no parent row", "no case entry", "no proof row", "proof stale", "no entry script",
+                 "no proof was read")
 EVIDENCE = HERE / "pass-leg-evidence.txt"
 CEILINGS = HERE / "ceiling-evidence.txt"
 # The leg manifest is this kit dir's SIBLING, and GATE_LEGS outranks it, as in derive-ceilings.py.
