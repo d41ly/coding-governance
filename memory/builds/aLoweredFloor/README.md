@@ -46,6 +46,7 @@ mechanism counts here only when a real bar's own output shows it acting.
 - **Spec classification at opening:** all six units MISSING.
 - **Owner rulings, 2026-12-02.** Reuse extends to unguarded legs through authored path sets, each proven (unit 7). Lineage reuse takes no soundness sample. The fork counter may strip the agent marker from the commands it traces (unit 5); the opt-in block itself is untouched. Each answer is quoted in `prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md`.
 - **Owner rulings, 2026-12-03.** The `check-unattended` fork ceiling rises to the honest 834 (`build/2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md`). The slow suites stay owed. Every open finding of the closing review is fixed now, by units 8 to 10 and the revisions of specs 3 and 7. The shell ratchets clear by moving the runner's new logic to Python (unit 12) and widening the test suites' rows. Unit 7 stays off, tracked as `TOOL-aLoweredFloor-11` in `BACKLOG.md`. Landing waits for the fixes and a new bar. Each answer is quoted in the brief it caused under `prompts/`.
+- **Owner rulings after the fifth bar, 2026-12-03.** The branch merges and pushes now, on the fifth bar's RED. The runner's and the pre-push suite's shell rows are widened to their measures (`build/2026-12-03-build-TOOL-aLoweredFloor-12-widen-3.md`). The slow suites stay owed, so units 3, 5, 6 and 7 stay INPROGRESS and `drift-audit records` stays red until they run.
 
 ## Parked decisions
 
@@ -95,7 +96,7 @@ ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLowered
 | [TOOL-aLoweredFloor-12 — the runner's new key, scope and path-read logic moves to Python, and the suites fork no process for builtin work](spec/2026-12-03-spec-TOOL-aLoweredFloor-12.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 4 record folder(s).
+Records: 34 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -134,7 +135,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-03-prompt-TOOL-aLoweredFloor-9-brief.md`, `2026-12-03-prompt-TOOL-aLoweredFloor-8-brief.md` and 8 more under prompts/ |
 | reviews | `2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-12-03-build-TOOL-aLoweredFloor-7-red-fix-4.md`, `2026-12-03-build-TOOL-aLoweredFloor-6-red-fix-5.md` and 4 more under build/ |
-| widen | `2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md`, `2026-12-03-build-TOOL-aLoweredFloor-12-widen-2.md` |
+| widen | `2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md`, `2026-12-03-build-TOOL-aLoweredFloor-12-widen-3.md` and 1 more under build/ |
 | research | `2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md`, `2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md` |
 | logs | `2026-12-03-build-TOOL-aLoweredFloor-9-1-acceptance-ledger.md`, `2026-12-03-build-TOOL-aLoweredFloor-8-1-acceptance-ledger.md` and 10 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
