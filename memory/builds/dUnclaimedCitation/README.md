@@ -38,10 +38,10 @@ ids TOOL-dUnclaimedCitation-1 TOOL-dUnclaimedCitation-2 TOOL-dUnclaimedCitation-
 |---|---|---|---|---|---|
 | [TOOL-dUnclaimedCitation-1 — check 13 reads a foreign-slug anchor in a prompts record as a citation](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-1.md) | — | 2 | CLOSED | rev-3 | 2026-12-03 |
 | [TOOL-dUnclaimedCitation-2 — the `claims` column is denied off the `log` row, every walk note is advisory, and the AC6 arms stand on breaks that reach them](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-03 |
-| [TOOL-dUnclaimedCitation-3 — a corpus-ids arm reaches the `CLAIMS_KINDS` name test, and the class is recorded as the gotcha `filter-term-no-fixture-reaches`](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-3.md) | — | 2 | CLOSED | rev-1 | 2026-12-04 |
+| [TOOL-dUnclaimedCitation-3 — a corpus-ids arm reaches the `CLAIMS_KINDS` name test, and the class is recorded as the gotcha `filter-term-no-fixture-reaches`](spec/2026-12-03-spec-TOOL-dUnclaimedCitation-3.md) | — | 2 | CLOSED | rev-2 | 2026-12-04 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 4 record folder(s).
+Records: 19 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -67,7 +67,7 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-03-prompt-TOOL-dUnclaimedCitation-3-brief.md`, `2026-12-03-prompt-TOOL-dUnclaimedCitation-3-2-spec-writer.md` and 9 more under prompts/ |
 | reviews | `2026-12-03-review-TOOL-dUnclaimedCitation-2-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-03-review-TOOL-dUnclaimedCitation-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| override | `2026-12-03-build-TOOL-dUnclaimedCitation-2-override-2.md`, `2026-12-03-build-TOOL-dUnclaimedCitation-1-override-1.md` |
+| override | `2026-12-04-build-TOOL-dUnclaimedCitation-3-override-3.md`, `2026-12-03-build-TOOL-dUnclaimedCitation-2-override-2.md` and 1 more under build/ |
 | logs | `2026-12-03-build-TOOL-dUnclaimedCitation-3-1-acceptance-ledger.md`, `2026-12-03-build-TOOL-dUnclaimedCitation-2-1-acceptance-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/dUnclaimedCitation/card` |
 <!-- /gen:build-routes -->

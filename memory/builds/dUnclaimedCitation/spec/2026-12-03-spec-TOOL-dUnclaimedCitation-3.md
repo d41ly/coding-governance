@@ -1,12 +1,13 @@
 # TOOL-dUnclaimedCitation-3 — a corpus-ids arm reaches the `CLAIMS_KINDS` name test, and the class is recorded as the gotcha `filter-term-no-fixture-reaches`
 
-**Status:** CLOSED · rev-1 · 2026-12-04 · node d · Tier-2 · base 3cacadbf · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-04 · node d · Tier-2 · base 3cacadbf · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-03-build-TOOL-dUnclaimedCitation-3-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-dUnclaimedCitation-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-04-build-TOOL-dUnclaimedCitation-3-override-3.md](../build/2026-12-04-build-TOOL-dUnclaimedCitation-3-override-3.md) | override | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-3-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-3-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-3-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-3-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-3-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-3-brief.md) | research | — |
@@ -279,8 +280,9 @@ name, so `memory/map/generated/symbols.json` does not move.
   `files 21 foreign 318 claimed 0`. `python tools/memory-tree/corpus_ids.py --check | grep -c 'is
   claimed by'` prints 0. `git diff --stat 3cacadbf HEAD -- tools/memory-tree/record_kinds.py` prints
   nothing.
-  Red when: the unit changes the reader or the walk, so a foreign anchor in the 21 files is credited
-  again, a collision returns, or `record_kinds.py` is edited.
+  Red when: the unit changes the reader or the walk, so a foreign anchor in the
+  21 files, PINNED 2026-12-03 at `984cf8f9b`, is credited again, a collision returns, or
+  `record_kinds.py` is edited.
   figure: 21 and 318 are PINNED, the re-ground population measured at `d44a3aa46`. Every figure on
   this criterion was re-read on 2026-12-03 at `3cacadbf0`.
 
@@ -309,6 +311,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-03 · initial draft.
+- rev-2 · 2026-12-04 · AC4 · a record correction of this CLOSED spec under the owner's override
+  `2026-12-04-build-TOOL-dUnclaimedCitation-3-override-3`: the `21 files` fact in AC4's red-when is
+  pinned on its own line. No scope, design, other AC or gate line moves.
 
 ## 10. Reuse audit
 
