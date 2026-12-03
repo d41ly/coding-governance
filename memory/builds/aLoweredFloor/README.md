@@ -78,26 +78,30 @@ mechanism counts here only when a real bar's own output shows it acting.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 5 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** INPROGRESS · 9 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 TOOL-aLoweredFloor-8 TOOL-aLoweredFloor-9 TOOL-aLoweredFloor-10 TOOL-aLoweredFloor-11 TOOL-aLoweredFloor-12
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves](spec/2026-12-02-spec-TOOL-aLoweredFloor-3.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-02 |
+| [TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves](spec/2026-12-02-spec-TOOL-aLoweredFloor-3.md) | 1 | 2 | INPROGRESS | rev-3 | 2026-12-03 |
 | [TOOL-aLoweredFloor-4 — the leak shapes leg reads its broken copy over the row's own members, so the launcher above the bar no longer decides three cases](spec/2026-12-02-spec-TOOL-aLoweredFloor-4.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-02 |
 | [TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it](spec/2026-12-02-spec-TOOL-aLoweredFloor-5.md) | 3 | 2 | INPROGRESS | rev-3 | 2026-12-02 |
 | [TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run](spec/2026-12-02-spec-TOOL-aLoweredFloor-6.md) | 4 | 2 | INPROGRESS | rev-1 | 2026-12-03 |
-| [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | INPROGRESS | rev-1 | 2026-12-03 |
+| [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | INPROGRESS | rev-2 | 2026-12-03 |
+| [TOOL-aLoweredFloor-8 — `--scope-prove` runs its clone clean, bounds every leg it runs, and contains every write it plants](spec/2026-12-03-spec-TOOL-aLoweredFloor-8.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aLoweredFloor-9 — `--prove-paths` counts every read it cannot see as a gap, and its refusing side is gated](spec/2026-12-03-spec-TOOL-aLoweredFloor-9.md) | 7 | 2 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aLoweredFloor-10 — the runner's path and scope reasons are one closed set, each checked, and its record counts what it scoped](spec/2026-12-03-spec-TOOL-aLoweredFloor-10.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aLoweredFloor-12 — the runner's new key, scope and path-read logic moves to Python, and the suites fork no process for builtin work](spec/2026-12-03-spec-TOOL-aLoweredFloor-12.md) | 9 | 2 | SPECCED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
 Records: 27 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7.
+Ids no `spec-audit` record has ever named: TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 TOOL-aLoweredFloor-10 TOOL-aLoweredFloor-12 TOOL-aLoweredFloor-8 TOOL-aLoweredFloor-9.
 
-Ids whose spec moved past its audited revision: none — 0 of 5 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 9 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -109,6 +113,10 @@ Ids whose spec moved past its audited revision: none — 0 of 5 unit id(s) carry
 | 3 | `TOOL-aLoweredFloor-5` | no |
 | 4 | `TOOL-aLoweredFloor-6` | no |
 | 5 | `TOOL-aLoweredFloor-7` | no |
+| 6 | `TOOL-aLoweredFloor-8` | no |
+| 7 | `TOOL-aLoweredFloor-9` | no |
+| 8 | `TOOL-aLoweredFloor-10` | no |
+| 9 | `TOOL-aLoweredFloor-12` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->

@@ -1,6 +1,6 @@
 # TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree
 
-**Status:** INPROGRESS · rev-1 · 2026-12-03 · node a · Tier-2 · base d6688718 · streams tooling · order 5
+**Status:** INPROGRESS · rev-2 · 2026-12-03 · node a · Tier-2 · base d6688718 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
@@ -20,8 +20,9 @@
 
 An unguarded leg is keyed on the whole-tree fingerprint, so its recorded green misses on every
 commit. This unit lets such a leg declare the paths it reads as a key-only member of `reads`, keys
-its verdict on those paths only while a recorded trace of the leg proves the set, and declares the
-set for a first population of legs.
+its verdict on those paths only while a recorded trace of the leg proves the set, and measures a
+first population of legs against the trace. A leg that proves has its set declared. The first
+population proved no leg, so the mechanism ships built and off.
 
 ## 2. Scope (IN)
 
@@ -47,9 +48,15 @@ set for a first population of legs.
 - **S7** — `tools/govkit/govkit.py` gains `derive_impure_reason`, which leaves `paths` out of the
   legacy `impure` it writes into an adopter's row, and writes no `impure` when `paths` is the only
   member. Observed by AC7.
-- **S8** — The main loop proves each leg of section 4's first population at the close, declares
-  `paths` for the legs that prove, and commits the rows the verb writes. A leg that does not prove
-  gets no declaration. Observed by AC9 and AC10.
+- **S8** — The main loop runs the proving verb once over each leg of section 4's first population,
+  declares `paths` for a leg that proves, and commits the rows the verb writes. A leg that does not
+  prove gets no declaration. That population was measured on 2026-12-03, and none of its 14 legs
+  could be proven, by the acceptance ledger
+  `memory/builds/aLoweredFloor/build/2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md`.
+  No row of
+  `tools/gate-legs.json` declares `paths`, and `tools/run-gates/paths-proof.txt` holds no row. The
+  mechanism stays built and off until the owner decides which further git forms the trace admits,
+  section 8's F1. Observed by AC9 and AC10.
 - **S9** — The reuse section of `tools/run-gates/README.md` states the `paths` member, how a set is
   proven and what makes a proof stale, and `KIT_RUN_GATES_VERSION` moves. Observed by AC11.
 
@@ -256,15 +263,24 @@ The candidates are the default-tier rows with no `guard`, no legacy `impure`, no
 | `runlog record schema` | 8.0 | ok |
 
 Each leg's named proof is its `--prove-paths` run and the row it writes. The main loop runs the
-verb once per leg with no declaration, authors `paths` from the `observed` lines of a run that
-printed no `spawn`, `list` or `untraced child` gap, renders the manifest, and runs the verb again.
-A leg whose second run does not print PROVEN has its declaration removed before the commit.
+verb once per leg with no declaration. Only for a run that printed no `spawn`, `list` or
+`untraced child` gap does it author `paths` from the `observed` lines, render the manifest and run
+the verb again. A leg whose second run does not print PROVEN has its declaration removed before
+the commit.
 
-Which legs prove is UNVERIFIED: no checker's reads were traced for this spec. Two leads from code
-read here, neither a verdict. `py_reads.py#read_tracked_sources` spawns `git ls-files` over a
-wildcard pathspec, so `python reads` is expected to stay unproven. The sibling spec for
-TOOL-aLoweredFloor-6 reads `gov_tag.py`'s check as calling the positional check, whose row
-declares `git blame`, so `tags (the resolver's checks)` is expected to stay unproven.
+The first runs were taken on node `a` on 2026-12-03 at `26dd4fcf0`, and every one of the 14 printed
+`prove-paths: UNPROVEN` [PINNED, ledger 7-2]. Four legs exited 1 on that tree, and a red run is
+unproven whatever it read. Each of the other ten spawned a child outside the two admitted git
+forms: `git config`, `git remote`, `git rev-list`, `git log`, `git cat-file`, `git grep`, a
+wildcard `git ls-files`, or `bash`. So no first run qualified for a second, no leg declares
+`paths`, and the proof record holds its header alone. Ledger 7-2 keeps each run's first line, its
+gap counts by kind and its first spawn outside the admitted forms. The whole outputs were too long
+to keep, the largest at over 17000 read gaps.
+
+Admitting `git config` and `git remote` loses no read, since neither reads a tracked file. The forms
+that read history or the whole tree mean the leg reads more than a path set can name. Which forms
+count as proof is the owner's decision, section 8's F1, carried by the backlog ask
+`TOOL-aLoweredFloor-11`. This unit admits no further form.
 
 ### Figures
 
@@ -274,7 +290,8 @@ declares `git blame`, so `tags (the resolver's checks)` is expected to stay unpr
   [DERIVED, the table's `push_s` summed, over 8]. For the 10 that were green on the push run it is
   176.8 and 22.1.
 - The realised figure is the seconds of the legs that prove, on a run whose commits touched none
-  of their declared paths. AC10 records it. The wall does not move while the bar is floor-bound.
+  of their declared paths. It is 0 legs and 0 seconds, since none proved [PINNED, ledger 7-2,
+  2026-12-03]. The wall does not move while the bar is floor-bound.
 - The proving runs cost each leg's seconds twice, about 16 minutes in sequence [DERIVED, twice
   475.5 s].
 
@@ -308,7 +325,8 @@ declares `git blame`, so `tags (the resolver's checks)` is expected to stay unpr
 ### Rollout
 
 On by default: a proven declaration is keyed on its paths in every reuse mode from the commit
-that carries its row. The switch is the proof record, and a leg with no row is off.
+that carries its row. The switch is the proof record, and a leg with no row is off. The record
+holds no row, so the mechanism is off for every leg until F1 is decided.
 
 This unit edits `tools/run-gates/run-gates.sh`, which TOOL-aLoweredFloor-3 and TOOL-aLoweredFloor-6
 also edit, so it is sequenced after both and never dispatched beside either.
@@ -330,7 +348,7 @@ also edit, so it is sequenced after both and never dispatched beside either.
   are watched paths
 
 S8 also edits the descriptor that declares each proven leg, a kit's own `kit.toml` where the leg
-is not a registry row. Which ones is known only after the proving runs.
+is not a registry row. The first population proved no leg, so S8 edited none.
 
 ### Alternatives rejected
 
@@ -426,29 +444,33 @@ argv runs the fixture's `fx/reader.py`. That script imports `fx/helper.py`, open
   Red when: the read loop's fill of `keyspecs` from the field is deleted, so `pp` executes after
   the commit under `other/`.
   permission: the suite runs only from the main loop, on the owner's typed opt-in.
-- **AC9** — When the main loop runs `python tools/run-gates/py_reads.py --prove-paths <leg>` for
-  each leg of section 4's population table, each final run ends in a `prove-paths: PROVEN` or
-  `prove-paths: UNPROVEN` line and its whole output is kept in the unit's acceptance record. The
-  proof record then holds a row for exactly the legs that printed PROVEN, and
+- **AC9** — When the main loop runs `python tools/run-gates/py_reads.py --prove-paths <leg>` once
+  for each leg of section 4's population table, each run prints `prove-paths: PROVEN` or
+  `prove-paths: UNPROVEN`. The unit's acceptance record keeps, per leg, that first line and the
+  run's gap counts by kind, in place of its whole output. A second run is owed only for a leg whose
+  first run printed no `spawn`, `list` or `untraced child` gap. The proof record then holds a row
+  for exactly the legs whose last run printed PROVEN, and
   `python tools/run-gates/py_reads.py --paths-check` prints `proven` for each of them and no
   `unproven` line.
   Red when: a row of `tools/gate-legs.json` carries `paths` for a leg whose run did not print
-  PROVEN.
-  cost: about 16 minutes in sequence on node `a`, DERIVED in section 4.
+  PROVEN, or the record keeps no gap count for a leg that printed UNPROVEN.
+  cost: about 8 minutes in sequence on node `a` for the first runs, DERIVED from section 4's
+  475.5 s.
   permission: the runs start gate checkers, so they are the main loop's, with no other bar on the
   node.
-- **AC10** — When the close's push-shaped bar runs under `python tools/run-gates/profile_bar.py`
-  with `GATE_REUSE_LINEAGE` exported, its output holds one `GATE reuse` line for each leg AC9
-  proved whose ledger key equals the key that run computed, and no parent or sibling verdict
-  differs from the same bar's reading without this unit. The acceptance record states the reused
-  count and their summed seconds beside the before-figure.
-  Red when: the bar prints no `GATE reuse` line for a proven leg whose key matched, or reuses a
-  leg AC9 left unproven.
+  figure: 0 of 14 proved, so no second run was owed [PINNED, ledger 7-2, 2026-12-03].
+- **AC10** — With AC9's population empty, no leg is keyed on a path set. When
+  `grep -c '"paths"' tools/gate-legs.json` runs it prints 0, and
+  `python tools/run-gates/py_reads.py --paths-check` prints no `paths:` line. When the close's bar
+  runs, its stderr holds one `run-gates: paths — <leg> is keyed on the whole tree` line for each
+  manifest row that declares `paths` and is unproven, which is none while no row declares one. The
+  acceptance record states the reused count and their summed seconds beside the before-figure.
+  Red when: a row of `tools/gate-legs.json` declares `paths` while the proof record holds no row
+  for that leg and the bar prints no fallback line naming it, or the runner keys a leg on a path
+  set the proof record holds no row for.
   permission: the bar is the main loop's, once, at the close.
-  fixture: the worktree's ledger must hold a row with `full` reading `1` for the leg, earned on a
-  clean tree at an ancestor of the closing tip, after the commit that declared its `paths`.
-  figure: before, 0 of the 14 [PINNED, section 4]. After, the count is DERIVED from AC9's rows and
-  the closing bar's lines.
+  figure: before, 0 of the 14 [PINNED, section 4]. After, 0 legs and 0 seconds [PINNED, ledger
+  7-2, 2026-12-03], until F1 is decided.
 - **AC11** — When `grep -c 'prove-paths' tools/run-gates/README.md` runs, it prints at least 1,
   and `grep -n 'a class outside the four' tools/run-gates/README.md` prints a line that names
   `paths` as the member that is not a class. `git diff HEAD~1 -- tools/run-gates/run-gates.sh`
@@ -463,18 +485,35 @@ argv runs the fixture's `fx/reader.py`. That script imports `fx/helper.py`, open
 New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC8 · the stub leg of section 6 run through the runner in the five states AC8 lists, staged RED by deleting the read loop's fill of keyspecs from the appended field, so the leg executes after a commit outside its paths · FLOOR_ASSERTIONS raised by the count of new pass lines
 New arm: tools/govkit/selftest.py · covers AC7 · an applied fixture row whose descriptor declares paths alone carries no impure, staged RED by joining every member as today · the suite's assertion floor rises by the arm's count
 
-The pass verifies with AC1 to AC7. The close observes both arms RED then GREEN, runs AC9 with no
-other bar on the node, then runs the bar once. Both suites are slow and run only on the owner's
-typed opt-in.
+The pass verifies with AC1 to AC7. AC9's first runs were taken and are kept in ledger 7-2. The
+close observes both arms RED then GREEN, then runs the bar once, which answers AC10. Both suites
+are slow and run only on the owner's typed opt-in.
 
 ## 8. Open questions
 
-none
+- **F1 — Does this unit admit further git forms so that a candidate leg can prove, or ship the
+  mechanism off?** Ledger 7-2 measured 0 of 14 legs provable under the two admitted forms.
+  - (a) Admit `git config` and `git remote`, which read no tracked file. It loses no read, and
+    which legs it would free is UNVERIFIED, since each leg spawns other forms too.
+  - (b) Admit the forms that read history or the whole tree as well. A leg that needs them reads
+    more than a path set can name, so its proof would pass reads it never declared.
+  - (c) Ship the mechanism built and off, with no row declaring `paths`, and carry the choice of
+    forms as a backlog ask.
+  Recommendation: (c), since (a) changes what counts as proof and that is the owner's call.
+  RESOLVED (owner, 2026-12-03): (c), "Leave unit 7 off but document it so it doesn't get lost."
+  Which further forms the trace admits stays open outside this unit, as the backlog ask
+  `TOOL-aLoweredFloor-11`, with ledger 7-2 as its evidence.
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-02 · initial draft from the revision record
   `2026-12-02-prompt-TOOL-aLoweredFloor-3-revision`, items 2 to 4. Grounded at `d6688718`.
+- rev-2 · 2026-12-03 · §1 · S8 · §4 · AC9 · AC10 · §7 · §8 · the first population is measured
+  and none of its 14 legs proved, so the mechanism ships built and off. AC9 keeps each run's first
+  line and gap counts by kind, and AC10 reads an empty population. F1 records the owner's answer of
+  2026-12-03 and its ask `TOOL-aLoweredFloor-11`. Closes item M9 of
+  `2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1`, from the revision record
+  `2026-12-03-prompt-TOOL-aLoweredFloor-7-revision`. No code change.
 
 ## 10. Reuse audit
 

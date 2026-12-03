@@ -1,6 +1,6 @@
 # TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves
 
-**Status:** INPROGRESS · rev-2 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 1
+**Status:** INPROGRESS · rev-3 · 2026-12-03 · node a · Tier-2 · base d6688718 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -221,8 +221,8 @@ in the commit that stages the runner.
 
 ## 6. Acceptance criteria
 
-Each probe builds the suite's lineage fixture in a scratch repository under `%TEMP%`, outside the
-worktree, with this tree's runner files copied in, and runs fixture bars there. "The base copy" is
+Each probe builds the suite's lineage fixture in a scratch repository under the system temp
+directory, outside the worktree, with this tree's runner files copied in, and runs fixture bars there. "The base copy" is
 the same fixture holding the runner at `d6688718`.
 
 - **AC1** — When a probe earns a full run, appends a comment line to `pa`'s script, commits, and runs
@@ -335,6 +335,11 @@ evidence suite is a slow suite that runs only on the owner's typed opt-in.
 - rev-2 · 2026-12-02 · §8 F1 and F2 resolved by the owner, both (b), and §3 Non-goals and Edges reworded to match, per
   `2026-12-02-prompt-TOOL-aLoweredFloor-3-revision`; the hands-off edge to TOOL-aLoweredFloor-7
   declared. No scope, design or criterion moved.
+- rev-3 · 2026-12-03 · §6 · the criteria preamble places each probe's scratch repository under the
+  system temp directory, as specs 6 and 7 do, in place of the cmd.exe spelling a bash fixture
+  would create as a literal directory, per `2026-12-03-prompt-TOOL-aLoweredFloor-3-revision`,
+  closing item L5 of `2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1`. No
+  criterion's meaning moved.
 
 ## 10. Reuse audit
 
