@@ -48,8 +48,8 @@ mechanism counts here only when a real bar's own output shows it acting.
 
 ## Parked decisions
 
-- Levers 1 and 2 reach this branch only by a merge of `refs/heads/branch/two-leg-speed-design-d51d7c`,
-  which is the owner's to ask for. Until then the closing bar here reads both legs at their old cost.
+- Levers 1 and 2 reached this branch by the merge `ffa5a4486` of
+  `refs/heads/branch/two-leg-speed-design-d51d7c`, on the owner's ask of 2026-12-03.
 - Unit 7's path sets are built and off: none of its 14 candidate legs can be proven, since each is
   red or starts a git form the trace does not admit. Admitting more forms is the owner's, with
   `build/2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md` as its evidence.

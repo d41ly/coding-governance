@@ -53,3 +53,24 @@ The wall did not fall below the baseline, and it could not: both bars are bound 
 ## What these do not show
 
 A quiet node. The effect of levers 1 and 2, which are on `refs/heads/branch/two-leg-speed-design-d51d7c`. Any suite arm this build added, since each sits in a held slow suite.
+
+## The third bar, at `ffa5a4486`, run `ffa5a448-20261203T021448Z-w8`
+
+Taken after the owner asked for `refs/heads/branch/two-leg-speed-design-d51d7c` to be merged here, so it is the first reading with levers 1 and 2 beside this build's. Same command, lineage reuse exported.
+
+| Reading | This bar | The second bar | aDietedBar's baseline |
+|---|---|---|---|
+| wall | 1082.7 s (PINNED) | 1965.7 s (PINNED) | 1684.6 s (PINNED) |
+| `govkit acceptance matrix` | 979.0 s (PINNED) | 1854.5 s (PINNED) | 1587.8 s (PINNED) |
+| `routed commits name a specced unit` | 196.9 s (PINNED) | 881.1 s (PINNED) | 707.3 s (PINNED) |
+| total leg work | 4855.8 s (PINNED) | 6484.4 s (PINNED) | — |
+| regime | floor-bound, on the matrix leg | floor-bound | floor-bound |
+| legs | 106 ok, 3 reused, 2 skipped, 106 held, 17 failed (PINNED) | 102 ok, 7 reused, 2 skipped, 17 failed (PINNED) | — |
+
+The wall is 601.9 s under the baseline (DERIVED), 36 % (DERIVED).
+
+The bar waited 4189 s (PINNED) in the turnstile queue behind another session's bar and then held the turnstile alone. The profiler still marks the run not quiet: it saw 6 run-gates processes of another tree (PINNED) when it read the process table. The processor read 7 % (PINNED) before the wait.
+
+- **Reuse fell from 7 legs to 3.** The merge changed files under `tools/memory-tree/` and `tools/playbook/`, which sit inside the guards of four of the seven, so their keys moved and they ran. That is the invalidation rule working, read from a real bar.
+- **The red set is the same 17 legs.** No leg failed here that passed on the second bar, and none that failed there passes here. Both legs the merge sped up are still red.
+- **The scope skip, `leak shapes` and `spawn budget`** read as on the second bar.
