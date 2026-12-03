@@ -341,32 +341,52 @@ def check_scope_rows() -> int:
     return 0
 
 
-def run_scope_case(case: dict, root: str, head: str, argvs, bounds, env: dict, rows_re) -> dict:
+def run_scope_case(case: dict, root: str, head: str, argvs, bounds, rows_re, kill) -> dict:
     """One case in a fresh clone of `root` at `head`: its files planted and committed, the parent argv
-    run, then the child's. -> {parent, child (exit statuses), rows (the child's lines matching
-    `rows_re`), missing (those no whole line of the parent equals), why ('' when the case holds)}.
+    run, then the child's. -> {parent, child (exit statuses, or `timeout` for a leg past its bound),
+    rows (the child's lines matching `rows_re`), missing (those no whole line of the parent equals),
+    why ('' when the case holds)}.
 
-    The clone sits under the system temp directory and is removed either way.
-    ponytail: a leg past its ceiling loses its root process only; a tree it left keeps the clone's
-    files open and the removal is then best effort. Run the leg under the bar's reaper if that bites."""
+    Every command it starts, the clone, its git calls and both legs, runs with every `GIT_` and every
+    `GATE_` variable removed, so a caller's `GIT_DIR` reaches nothing inside the clone. A leg writes
+    to a temporary file outside the clone; past its bound `kill` (the kit's `run_tree_kill`) takes its
+    process tree and the file is read, so a descendant holding its output cannot hold the verb. A
+    plant or append whose parent directory resolves outside the clone, or into its `.git`, is a
+    Refusal before anything is written.
+
+    The clone sits under the system temp directory and is removed either way; a descendant the kill
+    missed can keep its files open, and the removal is then best effort."""
     tmp = tempfile.mkdtemp(prefix="scp")
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GATE_"))}
 
     def run_git(*args):
         p = subprocess.run(["git", "-C", tmp, *args], capture_output=True, text=True, encoding="utf-8",
-                           errors="replace")
+                           errors="replace", env=env)
         if p.returncode != 0:
             raise Refusal(f"case `{case.get('name')}`: git {args[0]} failed in the scratch clone: "
                           f"{(p.stderr or p.stdout).strip()[:300]}")
         return p.stdout.strip()
 
     def run_leg(argv, bound):
-        try:
-            p = subprocess.run(argv, cwd=tmp, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, timeout=bound)
-            rc, raw = p.returncode, p.stdout
-        except subprocess.TimeoutExpired as e:
-            rc, raw = 124, e.stdout or b""
-        return rc, raw.decode("utf-8", "replace").splitlines()
+        # OUTPUT THROUGH A FILE, NEVER A PIPE: regen.py's run_command measured why.
+        with tempfile.TemporaryFile() as sink:
+            proc = subprocess.Popen(argv, cwd=tmp, env=env, stdin=subprocess.DEVNULL, stdout=sink,
+                                    stderr=subprocess.STDOUT,
+                                    **({} if os.name == "nt" else {"start_new_session": True}))
+            try:
+                rc = proc.wait(timeout=bound)
+            except subprocess.TimeoutExpired:
+                kill(proc)
+                rc = "timeout"
+            sink.seek(0)
+            return rc, sink.read().decode("utf-8", "replace").splitlines()
+
+    def check_contained(rel, path):
+        where = os.path.normcase(os.path.realpath(path.parent))
+        top = os.path.normcase(os.path.realpath(tmp))
+        git = os.path.join(top, os.path.normcase(".git"))
+        if not (where == top or where.startswith(top + os.sep)) or where == git or where.startswith(git + os.sep):
+            raise Refusal(f"case `{case.get('name')}` writes `{rel}` outside the clone's tracked tree")
 
     def remove_locked(func, path, _exc):  # git writes its objects read-only, which Windows will not unlink
         os.chmod(path, stat.S_IWRITE)
@@ -374,17 +394,20 @@ def run_scope_case(case: dict, root: str, head: str, argvs, bounds, env: dict, r
 
     try:
         clone = subprocess.run(["git", "clone", "-q", root, tmp], capture_output=True, text=True,
-                               encoding="utf-8", errors="replace")
+                               encoding="utf-8", errors="replace", env=env)
         if clone.returncode != 0:
             raise Refusal(f"case `{case.get('name')}`: git clone failed: {clone.stderr.strip()[:300]}")
         if run_git("rev-parse", "HEAD") != head:  # a linked work tree's clone may open on another branch
             run_git("checkout", "-q", "-B", "scope-prove", head)
         for rel, text in (case.get("plant") or {}).items():
             path = pathlib.Path(tmp, rel)
+            check_contained(rel, path)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(str(text).encode("utf-8"))
         for rel, text in (case.get("append") or {}).items():
-            with open(pathlib.Path(tmp, rel), "ab") as fh:
+            path = pathlib.Path(tmp, rel)
+            check_contained(rel, path)
+            with open(path, "ab") as fh:
                 fh.write(str(text).encode("utf-8"))
         run_git("add", "-A")
         run_git("-c", "user.name=scope-prove", "-c", "user.email=scope-prove@invalid", "-c",
@@ -403,7 +426,11 @@ def run_scope_case(case: dict, root: str, head: str, argvs, bounds, env: dict, r
     expect = case.get("expect") or []
     unseen = [s for s in expect if not any(s in l for l in rows)]
     why = ""
-    if unseen:
+    if parent_rc == "timeout":
+        why = "the parent ran past its ceiling"
+    elif child_rc == "timeout":
+        why = "the child ran past its ceiling"
+    elif unseen:
         why = f"it plants nothing the child reports: no child row carries `{unseen[0]}`"
     elif expect and child_rc == 0:
         why = "the child is green over a planted violation"
@@ -420,11 +447,14 @@ def run_scope_prove(child: str) -> int:
 
     A case holds when every `expect` string occurs in a child line matching the entry's `rows`, the
     child exits non-zero where `expect` is not empty, the parent exits non-zero wherever the child
-    does, and every child line matching `rows` is a whole line of the parent's output. Both legs run
-    with every `GATE_` variable removed, each bounded by its row's `ceiling`.
+    does, and every child line matching `rows` is a whole line of the parent's output. Both legs, the
+    clone and its git calls run with every `GIT_` and every `GATE_` variable removed, and each leg is
+    bounded by its row's `ceiling`: a leg past it has its process tree killed and fails the case on
+    `the parent ran past its ceiling` or `the child ran past its ceiling`, before any other rule.
 
     A Refusal, nothing written, when the pair, its cases or `GOV_NODE` is missing, a planted path
-    leaves the clone, or the manifest, the case file or either entry script differs from HEAD: the
+    leaves the clone or names a `.git` component in any case or with trailing dots or spaces, or the
+    manifest, the case file or either entry script differs from HEAD: the
     digest reads the working tree and the clone reads HEAD, so the two must agree.
 
     WHAT IT DOES NOT CHECK: any input but the declared cases; `rows` is read as a Python regular
@@ -432,6 +462,7 @@ def run_scope_prove(child: str) -> int:
     remote or a mainline merge-base may behave there as it does not in a work tree."""
     from measure_legs import derive_leg_argv, resolve_prefix_token
     import profile_bar
+    from regen import run_tree_kill
     _text, legs = read_manifest()
     by = {l["name"]: l for l in legs}
     row = by.get(child)
@@ -455,7 +486,8 @@ def run_scope_prove(child: str) -> int:
     for case in cases:
         for rel in [*(case.get("plant") or {}), *(case.get("append") or {})]:
             parts = pathlib.PurePosixPath(str(rel).replace("\\", "/")).parts
-            if not parts or str(rel).startswith(("/", "\\")) or ":" in str(rel) or ".." in parts or parts[0] == ".git":
+            if not parts or str(rel).startswith(("/", "\\")) or ":" in str(rel) or ".." in parts \
+                    or any(p.casefold().rstrip(". ") == ".git" for p in parts):
                 raise Refusal(f"case `{case.get('name')}` plants `{rel}`, a path outside the clone's tracked tree")
     node = os.environ.get("GOV_NODE")
     if not node:
@@ -488,10 +520,9 @@ def run_scope_prove(child: str) -> int:
     argvs = [[bash, "-c", 'exec "$@"', "scope-prove"] + derive_leg_argv(r, troot, pybin) for r in (row, parent)]
     bounds = [r["ceiling"] if isinstance(r.get("ceiling"), int) and not isinstance(r.get("ceiling"), bool)
               and r["ceiling"] > 0 else None for r in (row, parent)]
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GATE_")}
     compared, failed = 0, None
     for case in cases:
-        got = run_scope_case(case, root, head, argvs, bounds, env, rows_re)
+        got = run_scope_case(case, root, head, argvs, bounds, rows_re, run_tree_kill)
         compared += len(got["rows"])
         print(f"scope-prove: case {case.get('name')} · parent exit {got['parent']} · child exit {got['child']} · "
               f"{len(got['rows'])} child row(s), {len(got['missing'])} missing from the parent", flush=True)

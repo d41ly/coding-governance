@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.68` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.69` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -1540,10 +1540,22 @@ A pair is proven by test, never by declaration. `scope-cases.json` holds, per ch
 that a failing row of the child matches and a list of cases, each naming files to `plant`, text to
 `append`, the commit `subject`, and the strings its child rows must carry in `expect`.
 `--scope-prove <child>` clones the repository at `HEAD` once per case, plants and commits the case,
-runs the parent argv and then the child's with every `GATE_` variable removed, and holds the case
-when every `expect` string occurs in a child row, the child is red where `expect` is not empty, the
-parent is red wherever the child is, and every child row is a whole line of the parent's output.
-With every case held it writes the pair's row to `scope-proof.txt`; otherwise it removes the row.
+runs the parent argv and then the child's, and holds the case when every `expect` string occurs in a
+child row, the child is red where `expect` is not empty, the parent is red wherever the child is,
+and every child row is a whole line of the parent's output. With every case held it writes the
+pair's row to `scope-proof.txt`; otherwise it removes the row.
+
+The clone, every git call inside it and both legs run with every `GIT_` and every `GATE_` variable
+dropped, so a hook's exported `GIT_DIR` or `GIT_INDEX_FILE` reaches nothing the verb starts there.
+The verb's own reads of the tree it grades keep the caller's environment. Each leg writes to a
+temporary file outside the clone and is bounded by its row's `ceiling`. A leg past it has its process
+tree killed (`run_tree_kill`, imported from `regen.py`, so the kit's `pass_legs.py` needs
+`regen.py` beside it), and the case fails on `the parent ran past its ceiling` or `the child ran
+past its ceiling` before any other rule, its case line printing `timeout` as that leg's exit. A
+descendant the kill misses outlives the verb but no longer holds it. A plant or append path with a
+`.git` component in any case, or with trailing dots or spaces, is refused before any clone is made,
+and each write is refused again when its parent directory resolves outside the clone or into its
+`.git`.
 
 The row carries a digest of five things: the child's manifest row and the parent's, each less the
 declarative keys the row hash leaves out, the child's case entry, and the bytes of each leg's entry
@@ -1557,7 +1569,7 @@ payload.
 
 | verb | what it does |
 |---|---|
-| `GOV_NODE=<tag> python pass_legs.py --scope-prove <child>` | runs the pair's cases and prints one line per case, then `scope-prove: PROVEN <child> under <parent>` with exit 0 and the row written, or `scope-prove: UNPROVEN <child>` naming the first failing case and each missing row, exit 1 and the row removed. Exit 2, nothing written, when the row, its parent, its case entry, an `expect` or `GOV_NODE` is missing, a planted path leaves the clone, or the manifest, the case file or an entry script differs from `HEAD` |
+| `GOV_NODE=<tag> python pass_legs.py --scope-prove <child>` | runs the pair's cases and prints one line per case, then `scope-prove: PROVEN <child> under <parent>` with exit 0 and the row written, or `scope-prove: UNPROVEN <child>` naming the first failing case, a leg that ran past its ceiling, and each missing row, exit 1 and the row removed. Exit 2, nothing written, when the row, its parent, its case entry, an `expect` or `GOV_NODE` is missing, a planted path leaves the clone or names its `.git`, or the manifest, the case file or an entry script differs from `HEAD` |
 | `python pass_legs.py --scope-check` | one line per `scope_of` row: `scope: <child> · proven under <parent>` or `scope: <child> · unproven · <reason>`. It reads the working tree, so an uncommitted edit to an entry script reads stale |
 | `GOV_NODE=<tag> python pass_legs.py --write` | distils this node's run log and ledgers into the evidence file, replacing every row, then applies. Exit 2 with `GOV_NODE` unset. A run log that is absent or holds no bar line is a `DEAD PROBE`: exit 1, nothing written |
 | `python pass_legs.py --apply` | writes the field onto each selected row and removes it from every other, from tracked files alone. It edits the manifest as text, one line after a row's `"name"` line, and refuses with exit 2 and nothing written unless the result parses to the old rows with only `pass_leg` differing |

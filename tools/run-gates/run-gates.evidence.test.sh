@@ -368,7 +368,9 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=372
+FLOOR_ASSERTIONS=380
+# RAISED 372 -> 380 by TOOL-aLoweredFloor-8 on 2026-12-03, the review's items M1, M5, M8 and L1: the
+# scope verb's arms, M1's two, M5's two, M8's one, L1's three. Counted one per executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 366 -> 372 by TOOL-aLoweredFloor-6 on 2026-12-03, the review's item H1: the sampled-child arm's
 # precondition, control and four. Counted one per executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 357 -> 366 by TOOL-aLoweredFloor-7 on 2026-12-03: the path-proof arms, the fixture's one, P1's two,
@@ -3662,20 +3664,20 @@ rk_out=$( eval "$rk_fn"; unset rk_head; read_record_keys "$tmp/rk-record-67" rk_
 # `pass_legs.py --scope-prove` runs a `scope_of` pair's declared cases in scratch clones and writes
 # the pair's proof row only when every case holds, and `--scope-check` reads a pair proven only
 # while that row carries the digest of the two manifest rows, the case entry and both entry scripts.
-# A fixture of its own: the proof module and the three siblings it imports, the manifest as the kit
+# A fixture of its own: the proof module and the four siblings it imports, the manifest as the kit
 # dir's sibling, and a stub pair. `big` prints `ROW <name>` per file under `bad/` and reds on any;
 # `kid`, carrying `scope_of` naming `big`, does the same for `bad/one` alone.
 # WHAT THIS DOES NOT CHECK: the runner's use of the proof, which is the runner suite's arm 15, and
 # the three real pairs, which the proving verb decides when the main loop runs it.
 SP_T=$(mktemp -d); SP_REL="${PFX}${KIT}"; SP_K="$SP_T/$SP_REL"
 mkdir -p "$SP_K" "$SP_T/fx"
-cp "$ROOT/$SP_REL/pass_legs.py" "$ROOT/$SP_REL/held_halves.py" "$ROOT/$SP_REL/measure_legs.py" "$ROOT/$SP_REL/profile_bar.py" "$SP_K/" \
+cp "$ROOT/$SP_REL/pass_legs.py" "$ROOT/$SP_REL/held_halves.py" "$ROOT/$SP_REL/measure_legs.py" "$ROOT/$SP_REL/profile_bar.py" "$ROOT/$SP_REL/regen.py" "$SP_K/" \
   || { echo "evidence-test: cannot copy the proof module and its siblings for the scope arms"; exit 2; }
 SP_M="$SP_T/${PFX}gate-legs.json"; SP_C="$SP_K/scope-cases.json"; SP_P="$SP_K/scope-proof.txt"
 SP_CASE='{"name": "two-bad", "subject": "case", "plant": {"bad/one": "x", "bad/two": "x"}, "expect": ["ROW one"]}'
-write_sp_big() { printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\nexit %s\n' "$1" > "$SP_T/fx/big.sh"; }   # its exit
+write_sp_big() { printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\n%bexit %s\n' "${2-}" "$1" > "$SP_T/fx/big.sh"; }   # its exit · a line ahead of it
 write_sp_kid() { printf '#!/usr/bin/env bash\n%b[ -e bad/one ] && { echo "ROW one"; exit 1; }\nexit 0\n' "$1" > "$SP_T/fx/kid.sh"; }   # a line ahead of its check
-write_sp_legs() { printf '[{"name": "kid", "purpose": "%s", "argv": ["bash", "fx/kid.sh"%s], "scope_of": "big", "ceiling": 60},\n {"name": "big", "argv": ["bash", "fx/big.sh"%s], "ceiling": 60}]\n' "$1" "$2" "$3" > "$SP_M"; }   # purpose · a word for kid · a word for big
+write_sp_legs() { printf '[{"name": "kid", "purpose": "%s", "argv": ["bash", "fx/kid.sh"%s], "scope_of": "big", "ceiling": %s},\n {"name": "big", "argv": ["bash", "fx/big.sh"%s], "ceiling": %s}]\n' "$1" "$2" "${4-60}" "$3" "${5-60}" > "$SP_M"; }   # purpose · a word for kid · a word for big · kid's ceiling · big's
 write_sp_cases() { printf '{"kid": {"rows": "^ROW ", "cases": [%s]}}\n' "$1" > "$SP_C"; }
 write_sp_commit() { ( cd "$SP_T" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
 run_sp() { # the verb and its operand -> SP_RC, and both streams in SP_OUT; GOV_NODE is `f` unless SP_NODE holds words for `env` instead
@@ -3748,6 +3750,73 @@ run_sp --scope-prove kid
 { [ "$SP_RC" = 1 ] && printf '%s\n' "$SP_OUT" | grep -q 'UNPROVEN kid · case two-bad: the parent is green under a red child'; } \
   && ok "aLF6-AC4 a parent green under a red child ends UNPROVEN, exit 1" \
   || nope "aLF6-AC4 a green parent under a red child was not refused (exit $SP_RC): $SP_OUT"
+
+# ---- TOOL-aLoweredFloor-8 AC1 to AC5: THE SCOPE VERB RUNS ITS CLONE CLEAN, BOUNDED AND CONTAINED ----
+# Review items M1, M5, M8 and L1, over the stub pair above. M1: with GIT_DIR exported to the fixture's
+# git dir the verb still proves the pair and leaves the fixture's HEAD, index and subject as they were.
+# M5: a leg past its ceiling fails the case on a word naming the leg, never as a red exit. M8: a
+# parent leaving a sleeping child behind does not hold the verb past its ceiling. L1: a `.git`
+# component in another case or with a trailing dot is refused, and a direct case planting `.git/x`
+# or appending beside the clone raises before it writes.
+# Staged RED by restoring the 18ba23293 run_leg, its pipe and 124, and the plant checks of that blob.
+# WHAT THIS DOES NOT CHECK: the process-group half of the tree kill off Windows, a descendant the
+# kill misses, and an NTFS short alias of `.git`, since 8.3 names may be off on the fixture's volume.
+write_sp_big '$rc'; write_sp_commit "the parent reds again"
+sp_gd=$(cd "$SP_T" && git rev-parse --absolute-git-dir)
+( cd "$SP_T" && git rev-parse HEAD && git ls-files --stage && git log -1 --format=%s ) > "$SP_T.before" 2>&1
+SP_NODE="GOV_NODE=f GIT_DIR=$sp_gd" run_sp --scope-prove kid
+( cd "$SP_T" && git rev-parse HEAD && git ls-files --stage && git log -1 --format=%s ) > "$SP_T.after" 2>&1
+[ "$SP_RC" = 0 ] && [[ "$SP_OUT" == *"scope-prove: PROVEN kid under big "* ]] \
+  && ok "aLF8-AC1 --scope-prove with GIT_DIR exported to the fixture's git dir proves the pair, exit 0" \
+  || nope "aLF8-AC1 --scope-prove under an exported GIT_DIR did not prove the pair (exit $SP_RC): $SP_OUT"
+[ -n "$sp_gd" ] && cmp -s "$SP_T.before" "$SP_T.after" \
+  && ok "aLF8-AC1 ...and the fixture's HEAD, index and last subject are unmoved, never the case's" \
+  || nope "aLF8-AC1 an exported GIT_DIR let the verb move the fixture: $(diff "$SP_T.before" "$SP_T.after")"
+rm -f "$SP_T.before" "$SP_T.after"
+write_sp_big '$rc' 'sleep 4\n'; write_sp_legs p '' '' 60 1; write_sp_commit "the parent outlives its ceiling"
+run_sp --scope-prove kid
+[ "$SP_RC" = 1 ] && [[ "$SP_OUT" == *"parent exit timeout"* ]] \
+  && [[ "$SP_OUT" == *"scope-prove: UNPROVEN kid · case two-bad: the parent ran past its ceiling"* ]] \
+  && ok "aLF8-AC2 a parent past its 1 s ceiling ends UNPROVEN on the parent's timeout word, exit 1" \
+  || nope "aLF8-AC2 a parent past its ceiling did not read as timed out (exit $SP_RC): $SP_OUT"
+write_sp_big '$rc'; write_sp_kid 'sleep 4\n'; write_sp_legs p '' '' 1 60; write_sp_commit "the child outlives its ceiling"
+run_sp --scope-prove kid
+[ "$SP_RC" = 1 ] && [[ "$SP_OUT" == *"scope-prove: UNPROVEN kid · case two-bad: the child ran past its ceiling"* ]] \
+  && ok "aLF8-AC2 a child past its 1 s ceiling ends UNPROVEN on the child's timeout word, exit 1" \
+  || nope "aLF8-AC2 a child past its ceiling did not read as timed out (exit $SP_RC): $SP_OUT"
+write_sp_kid ''; write_sp_big '$rc' 'sleep 30 & wait\n'; write_sp_legs p '' '' 60 2; write_sp_commit "the parent leaves a child behind"
+sp_t0=$SECONDS; run_sp --scope-prove kid; sp_dt=$((SECONDS - sp_t0))
+[ "$sp_dt" -le 12 ] && [[ "$SP_OUT" == *"scope-prove: UNPROVEN kid · case two-bad: the parent ran past its ceiling"* ]] \
+  && ok "aLF8-AC3 a parent leaving a sleeping child past its 2 s ceiling returns within 12 s, timed out" \
+  || nope "aLF8-AC3 a parent leaving a sleeping child held the verb ${sp_dt} s or was not timed out (exit $SP_RC): $SP_OUT"
+write_sp_big '$rc'; write_sp_legs p '' ''; write_sp_commit "the pair as it was"
+cp "$SP_P" "$SP_T.proof"
+write_sp_cases "${SP_CASE/bad\/two/.GIT/x}"; run_sp --scope-prove kid
+[ "$SP_RC" = 2 ] && [[ "$SP_OUT" == *"REFUSED — "*'`.GIT/x`'* ]] \
+  && ok "aLF8-AC4 a plant of .GIT/x is refused, exit 2" \
+  || nope "aLF8-AC4 a plant of .GIT/x was not refused (exit $SP_RC): $SP_OUT"
+write_sp_cases "${SP_CASE/bad\/two/sub/.git./x}"; run_sp --scope-prove kid; write_sp_cases "$SP_CASE"
+[ "$SP_RC" = 2 ] && [[ "$SP_OUT" == *"REFUSED — "*'`sub/.git./x`'* ]] && cmp -s "$SP_P" "$SP_T.proof" \
+  && ok "aLF8-AC4 a plant of sub/.git./x is refused, exit 2, and both leave the record byte-identical" \
+  || nope "aLF8-AC4 a plant of sub/.git./x was not refused or the record moved (exit $SP_RC): $SP_OUT"
+rm -f "$SP_T.proof"
+sp_probe="scp-probe-$RANDOM$RANDOM"
+SP_OUT=$( cd "$SP_T" && "$DC_PY" -c '
+import os, re, subprocess, sys, tempfile
+sys.path.insert(0, sys.argv[1])
+import pass_legs
+head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+hits = 0
+for case in ({"name": "g", "plant": {".git/x": "x"}}, {"name": "a", "append": {"../" + sys.argv[2]: "x"}}):
+    try:
+        pass_legs.run_scope_case(case, os.getcwd(), head, [[], []], [None, None], re.compile("^ROW "), None)
+    except pass_legs.Refusal:
+        hits += 1
+print("refused", hits, "present" if os.path.exists(os.path.join(tempfile.gettempdir(), sys.argv[2])) else "absent")
+' "$SP_REL" "$sp_probe" 2>&1 ); SP_RC=$?
+[ "$SP_RC" = 0 ] && [ "${SP_OUT%$'\r'}" = "refused 2 absent" ] \
+  && ok "aLF8-AC5 run_scope_case called directly refuses a .git/x plant and an append beside the clone, writing neither" \
+  || nope "aLF8-AC5 a direct run_scope_case wrote into .git or beside the clone (exit $SP_RC): $SP_OUT"
 rm -rf "$SP_T" 2>/dev/null || true
 
 # ---- TOOL-aLoweredFloor-6 fix, review item H1: A SAMPLED CHILD IS NEVER SCOPED ---------------------
@@ -3760,7 +3829,7 @@ rm -rf "$SP_T" 2>/dev/null || true
 # WHAT THIS DOES NOT CHECK: an `.aged` child, which the scope pass tests beside `.sampled`, and a
 # drawn leg holding any other word, which the sample block passes over by the same `case`.
 ru_repo || { echo "evidence-test: cannot build a reuse scratch for the sampled-child arm"; exit 2; }
-cp "$ROOT/$SP_REL/pass_legs.py" "$ROOT/$SP_REL/held_halves.py" "$ROOT/$SP_REL/measure_legs.py" "$ROOT/$SP_REL/profile_bar.py" "$RU_T/$SP_REL/" \
+cp "$ROOT/$SP_REL/pass_legs.py" "$ROOT/$SP_REL/held_halves.py" "$ROOT/$SP_REL/measure_legs.py" "$ROOT/$SP_REL/profile_bar.py" "$ROOT/$SP_REL/regen.py" "$RU_T/$SP_REL/" \
   || { echo "evidence-test: cannot copy the proof module for the sampled-child arm"; exit 2; }
 printf '__pycache__/\n' > "$RU_T/.gitignore"
 printf '{"kid": {"rows": "^ROW ", "cases": [%s]}}\n' "$SP_CASE" > "$RU_T/$SP_REL/scope-cases.json"

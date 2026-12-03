@@ -89,13 +89,13 @@ ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLowered
 | [TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it](spec/2026-12-02-spec-TOOL-aLoweredFloor-5.md) | 3 | 2 | INPROGRESS | rev-3 | 2026-12-02 |
 | [TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run](spec/2026-12-02-spec-TOOL-aLoweredFloor-6.md) | 4 | 2 | INPROGRESS | rev-1 | 2026-12-03 |
 | [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | INPROGRESS | rev-2 | 2026-12-03 |
-| [TOOL-aLoweredFloor-8 — `--scope-prove` runs its clone clean, bounds every leg it runs, and contains every write it plants](spec/2026-12-03-spec-TOOL-aLoweredFloor-8.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-03 |
+| [TOOL-aLoweredFloor-8 — `--scope-prove` runs its clone clean, bounds every leg it runs, and contains every write it plants](spec/2026-12-03-spec-TOOL-aLoweredFloor-8.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aLoweredFloor-9 — `--prove-paths` counts every read it cannot see as a gap, and its refusing side is gated](spec/2026-12-03-spec-TOOL-aLoweredFloor-9.md) | 7 | 2 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aLoweredFloor-10 — the runner's path and scope reasons are one closed set, each checked, and its record counts what it scoped](spec/2026-12-03-spec-TOOL-aLoweredFloor-10.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-03 |
 | [TOOL-aLoweredFloor-12 — the runner's new key, scope and path-read logic moves to Python, and the suites fork no process for builtin work](spec/2026-12-03-spec-TOOL-aLoweredFloor-12.md) | 9 | 2 | SPECCED | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 27 bound to this build, across 4 record folder(s).
+Records: 28 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -136,7 +136,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-03-build-TOOL-aLoweredFloor-7-red-fix-4.md`, `2026-12-03-build-TOOL-aLoweredFloor-6-red-fix-5.md` and 3 more under build/ |
 | widen | `2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md` |
 | research | `2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md`, `2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md` |
-| logs | `2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md`, `2026-12-03-build-TOOL-aLoweredFloor-7-1-acceptance-ledger.md` and 6 more under build/ |
+| logs | `2026-12-03-build-TOOL-aLoweredFloor-8-1-acceptance-ledger.md`, `2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md` and 7 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aLoweredFloor/card` |
 <!-- /gen:build-routes -->

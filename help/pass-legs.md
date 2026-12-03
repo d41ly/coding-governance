@@ -155,6 +155,12 @@ scratch clone, runs the full leg and the scoped leg there, and writes the pair's
 full leg prints too, and the full leg is red wherever the scoped leg is. It refuses while the
 manifest, the case file or either leg's script differs from `HEAD`. Commit the row it writes.
 
+Inside the clone every command runs with every `GIT_` and `GATE_` variable dropped, so a `GIT_DIR`
+exported by a hook cannot point the clone's commit at your repository. Each leg is held to its
+row's `ceiling`: one that runs past it has its process tree killed and the pair is unproven on
+`the parent ran past its ceiling` or `the child ran past its ceiling`, never read as a red leg. A
+case that plants into `.git`, spelled in any case or with a trailing dot, is refused.
+
 **What makes a proof stale.** The row pins both manifest rows, the leg's cases and the bytes of both
 legs' entry scripts. When any of them moves, the pair reads `proof stale`, the scoped leg runs at
 the bar again, and the bar says so on stderr: `run-gates: scope — <leg> runs: proof stale`. Nothing

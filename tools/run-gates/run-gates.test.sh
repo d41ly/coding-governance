@@ -4823,7 +4823,7 @@ rm -rf "$PL" 2>/dev/null || true
 SO=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the scope arm"; exit 2; }
 SOR="$SO/r"; mkdir -p "$SO/marks"
 build_hv_repo "$SOR"
-cp "$KITDIR/pass_legs.py" "$KITDIR/held_halves.py" "$KITDIR/measure_legs.py" "$KITDIR/profile_bar.py" "$SOR/$KIT_REL/" 2>/dev/null
+cp "$KITDIR/pass_legs.py" "$KITDIR/held_halves.py" "$KITDIR/measure_legs.py" "$KITDIR/profile_bar.py" "$KITDIR/regen.py" "$SOR/$KIT_REL/" 2>/dev/null
 mkdir -p "$SOR/watched"; printf 'w\n' > "$SOR/watched/w.txt"
 #    The runner's manifest program imports the proof module, and its bytecode must not dirty the tree
 #    arm 15a needs clean for the stamp.

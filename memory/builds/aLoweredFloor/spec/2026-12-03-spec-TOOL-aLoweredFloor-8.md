@@ -1,11 +1,12 @@
 # TOOL-aLoweredFloor-8 — `--scope-prove` runs its clone clean, bounds every leg it runs, and contains every write it plants
 
-**Status:** SPECCED · rev-1 · 2026-12-03 · node a · Tier-2 · base f2bdee7e · streams tooling · order 6
+**Status:** CLOSED · rev-1 · 2026-12-03 · node a · Tier-2 · base f2bdee7e · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-03-build-TOOL-aLoweredFloor-8-1-acceptance-ledger.md](../build/2026-12-03-build-TOOL-aLoweredFloor-8-1-acceptance-ledger.md) | journal | — |
 | [2026-12-03-prompt-TOOL-aLoweredFloor-8-brief.md](../prompts/2026-12-03-prompt-TOOL-aLoweredFloor-8-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
