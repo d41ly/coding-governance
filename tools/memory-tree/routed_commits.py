@@ -129,6 +129,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 
 # CPython writes bytecode beside the SOURCE, inside the tree a hook may be committing.
 sys.dont_write_bytecode = True
@@ -158,6 +159,8 @@ ZERO_SHA_RE = re.compile(r"^0+$")
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 #: Every git process this module starts, counted so the self-test can hold it constant (AC6).
 GIT_SPAWNS = [0]
+#: TOOL-aHonedLegs-3 S4: held for the one count, so the deviation join's concurrent pickaxe logs lose none.
+GIT_SPAWN_LOCK = threading.Lock()
 
 
 class Refusal(Exception):
@@ -171,7 +174,8 @@ def run_git(repo, *args, stdin: bytes | None = None, may_fail: bool = False):
     included (TOOL-dTrueNorth-26 S1): every call here names its repository explicitly, so dropping the
     variables a hook exports is always correct, and it is what keeps a self-test fixture from reading
     the real repository when the bar runs inside a hook."""
-    GIT_SPAWNS[0] += 1
+    with GIT_SPAWN_LOCK:
+        GIT_SPAWNS[0] += 1
     env = {k: v for k, v in build_git_env().items() if k not in GIT_ENV_LEAKS}
     argv = ["git", "--no-replace-objects", "-c", "log.showSignature=false", "-C", str(repo), *args]
     proc = subprocess.run(argv, input=stdin, capture_output=True, env=env)

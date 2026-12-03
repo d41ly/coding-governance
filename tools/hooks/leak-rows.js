@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * leak-rows — the two Bash idioms that must leave a process behind them, read as text
- * (TOOL-aTetheredBrood-4). gov:kit agent-cap@1.58 — ships inside the hooks kit entry.
+ * (TOOL-aTetheredBrood-4). gov:kit agent-cap@1.59 — ships inside the hooks kit entry.
  *
  * R1, a process substitution whose command does not end by itself: a `tail` with a follow option and
  * neither `--pid` nor an enclosing `timeout` inside the substitution; a `sleep` that is the

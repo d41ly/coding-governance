@@ -3221,6 +3221,67 @@ def check_ceiling_emission(tmp: pathlib.Path) -> None:
           str(read_rows().get(leg)) + (p.stdout + p.stderr)[-900:])
 
 
+def check_paths_emission(tmp: pathlib.Path) -> None:
+    """TOOL-aLoweredFloor-7 AC7 (S7) — a descriptor's `reads.paths` reaches no adopter: a row whose
+    descriptor declares `paths` alone carries no `impure`, and one declaring a class beside it carries
+    that class's reason and nothing of the path list.
+
+    MODULE-LEVEL so a pass can run it alone. A scratch gov holding ONE `demo` entry with the two legs,
+    applied by its own govkit into check_ceiling_emission's target shape. RED against the join of every
+    `reads` member: the first row then carries `impure`, which stops that leg's reuse in every adopter."""
+    g = tmp / "paths-gov"
+    (g / PFX / KIT_NAMES["govkit"]).mkdir(parents=True)
+    (g / PFX / "demo").mkdir(parents=True)
+    for name in ("govkit.py", "adopters.toml", "upgrade_steps.py"):
+        shutil.copy2(GOVKIT.parent / name, g / PFX / KIT_NAMES["govkit"] / name)
+    (g / PFX / KIT_NAMES["govkit"] / "registry.toml").write_text(
+        '[surface]\nglobs = ["{prefix}/*"]\n\n[selection]\ndefault = ["demo"]\n\n'
+        '[[entry]]\nid = "demo"\ndescriptor = "{prefix}/demo/kit.toml"\n\n'
+        '[[exempt]]\npath = "{prefix}/govkit"\nwhy = "the deployer itself"\n', encoding="utf-8", newline="\n")
+    (g / PFX / "demo" / "kit.toml").write_text(
+        'id = "demo"\nhome = "demo"\nversion_from = { none = "fixture" }\n\n[check]\nnone = "a fixture kit"\n\n'
+        '[[files]]\ninclude = "**"\nrole = "engine"\n\n'
+        '[adopt]\nwhy_no_regenerate = "a fixture adopter"\nargv = ["bash", "{kit}/adopt-demo.sh"]\n'
+        'mutates_index = false\n\n'
+        '[[gate_leg]]\nname = "paths alone"\nsubject = "repo"\nargv = ["true"]\nguard = []\n'
+        'reads = { paths = ["{kit}/"] }\n\n'
+        '[[gate_leg]]\nname = "paths beside a class"\nsubject = "repo"\nargv = ["true"]\nguard = []\n'
+        'reads = { clock = "c", paths = ["{kit}/"] }\n', encoding="utf-8", newline="\n")
+    (g / PFX / "demo" / "adopt-demo.sh").write_text("#!/usr/bin/env bash\ntrue\n", encoding="utf-8", newline="\n")
+    t = tmp / "paths-install"
+    (t / PFX).mkdir(parents=True)
+    (t / ".governance").mkdir()
+    legs = t / PFX / "legs.json"
+    legs.write_text(json.dumps([{"name": "control", "argv": ["true"]}], indent=2) + "\n",
+                    encoding="utf-8", newline="\n")
+    (t / PFX / "runner.sh").write_text('echo "GATE ok    control"\n', encoding="utf-8", newline="\n")
+    (t / ".governance" / "deploy.toml").write_text(
+        f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["demo"]\n\n'
+        '[answers]\nmemory_root = "memory"\n\n'
+        f'[gate_runner]\nkind = "manifest"\nfile = "{PFX}legs.json"\n'
+        'grammar = "json-array"\ndedupe_key = "name"\n'
+        f'command = ["bash", "{PFX}runner.sh"]\n'
+        'run_all_env = { GATE_FULL = "1" }\n'
+        'observed_ran = ["GATE ok    {name}"]\n'
+        'observed_failed = ["GATE FAIL  {name}"]\n',
+        encoding="utf-8", newline="\n")
+    for d in (g, t):
+        git(d, "init", "-q", "-b", "main"); git(d, "config", "user.email", "t@e")
+        git(d, "config", "user.name", "t"); git(d, "config", "core.autocrlf", "false")
+        git(d, "add", "-A"); git(d, "commit", "-qm", "base")
+    p = subprocess.run([sys.executable, str(g / PFX / KIT_NAMES["govkit"] / "govkit.py"), "apply",
+                        "--target", str(t), "--kits", "demo"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    rows = {x.get("name"): x for x in json.loads(legs.read_text(encoding="utf-8"))}
+    said = str(rows) + p.stdout[-600:] + p.stderr[-300:]
+    check("aLF7-AC7: an applied row whose descriptor declares paths alone carries no impure",
+          "paths alone" in rows and "impure" not in rows["paths alone"], said)
+    check("aLF7-AC7: ...and a class declared beside paths travels as its reason alone",
+          rows.get("paths beside a class", {}).get("impure") == "clock: c", said)
+    check("aLF7-AC7: ...and no applied row carries a reads key or a path list",
+          not any("reads" in x or "paths" in str(x.get("impure", "")) for x in rows.values()), said)
+
+
 def check_roles_default() -> None:
     """TOOL-aOrientedCast-8 S10, AC2, over gov's OWN registry and descriptors: `roles` is a default
     and the default closes over it; without its card writer it is an unsatisfied requirement; an aged
@@ -11563,6 +11624,8 @@ user_skills = "/tmp/gk-fake-skills"
               str(_rc6) + _p6.stdout[-600:] + _p6.stderr[-300:])
         # DEPL-aBenchedProbe-2: `ceiling` rides the same writer, kept rather than refused.
         check_ceiling_emission(tmp)
+        # TOOL-aLoweredFloor-7 AC7: `reads.paths` stays behind, on the same writer.
+        check_paths_emission(tmp)
 
         # AC5 — the header says what the check does NOT decide, in the generated file itself, where
         # a reader who found the pin will actually be looking.

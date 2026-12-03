@@ -88,6 +88,23 @@ role = "project-owned"
 include = ["pass-leg-evidence.txt"]
 role = "project-owned"
 
+# AND SO ARE THE SCOPE PROOF'S CASES AND ITS RECORD. TOOL-aLoweredFloor-6 S4. `scope-cases.json`
+# plants files under THIS repo's memory tree to red THIS repo's legs, and `scope-proof.txt` pins the
+# bytes of this repo's entry scripts, so an adopter receiving either gets cases for legs they do not
+# carry. `pass_legs.py` DOES ship: with no case entry a `scope_of` row reads unproven and its leg
+# runs, and an adopter's own case file and `--scope-prove` give it a proof.
+[[files]]
+include = ["scope-cases.json", "scope-proof.txt"]
+role = "project-owned"
+
+# AND SO IS THE PATH PROOF'S RECORD. TOOL-aLoweredFloor-7 S4. `paths-proof.txt` pins the bytes of the
+# modules THIS repo's legs loaded under trace, and `py_reads.py`, which writes and reads it, is
+# withheld below. An adopter's runner finds no proof reader, so a row declaring `reads.paths` there
+# is keyed on the whole tree, and govkit writes no path list into an adopter's row.
+[[files]]
+include = ["paths-proof.txt"]
+role = "project-owned"
+
 # THE SELF-TEST DECLARATION IS GOV'S TOO. Its rows name this repo's suites and carry
 # readings taken on this node, so an adopter receiving it gets a population they do not have
 # and a gate that reds on arrival. `run-selftests.sh` itself DOES ship — it is the mechanism

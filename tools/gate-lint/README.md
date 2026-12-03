@@ -328,7 +328,9 @@ cannot move reports the same zero a clean tree does.
 The ceilings file is the caller's, one row per entrypoint and bash `major.minor`:
 `<id>\t<bash>\t<ceiling>\t<base>\t<setup>\t<command>\t<reason>`. `setup` builds the fixture untraced
 in a fresh scratch directory and `command` is the one traced invocation; both see `ROOT` (the graded
-tree) and `SCRATCH`. A row whose setup fails, and an entrypoint with no row for the running bash,
+tree) and `SCRATCH`. Every `GIT_*`, `GATE_*` and `CLAUDE*` variable, the agent marker `CLAUDECODE` and
+the session ids alike, leaves the process before a row runs, so a count does not depend on who ran
+it. A row whose setup fails, and an entrypoint with no row for the running bash,
 print `skipped — <id> · <why>` and are never counted as passed. A count above its ceiling reds with
 the delta and the top ten `file:line` sites the forked subshells first traced at; a ceiling more
 than max(3, 5 %) above its count reds as a saving nobody banked.

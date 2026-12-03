@@ -2,7 +2,7 @@
 # fork-count.sh — forks per invocation of each declared hot entrypoint, against a shrink-only ceiling.
 #
 #   bash <this> <ceilings-file> [root] [--only <id>] [--sites]   # 0 every row within its ceiling, 1 a red, 2 a refusal
-#   bash <this> --selftest                             # the calibration twice, the declaration staged wrong, and the three graded-nothing outcomes
+#   bash <this> --selftest                             # the calibration twice, the declaration staged wrong, the three graded-nothing outcomes, and the agent marker scrubbed
 #
 # WHY A COUNT AND NOT A CLOCK. A fork costs 89 to 315 ms under MSYS and nothing in the source reads that
 # way, so a saving or a regrowth is invisible until a suite runs an hour slower. A timing arm flakes on a
@@ -46,10 +46,14 @@
 set -u
 # A FIXTURE MUST NOT REACH THE GRADED REPOSITORY. Git exports GIT_DIR into a hook, and a fixture's own
 # `git init` and `git commit` under an inherited one would act on the repository being graded; a bar's
-# GATE_* knobs and a session's CLAUDE_* ids change what an entrypoint does, so a count would depend on
-# who ran it. All three families leave this process before anything runs.
+# GATE_* knobs and a session's CLAUDE* names change what an entrypoint does, so a count would depend on
+# who ran it. The third family holds the session ids AND the agent marker CLAUDECODE, which carries no
+# underscore: a traced command that sees the marker can stop before it forks, as an entrypoint opening
+# with the slow-suite opt-in block does, and its row then reads 0 under an agent and its true count in
+# the owner's terminal. All three families leave this process before anything runs.
+# (TOOL-aLoweredFloor-5)
 for FC_V in $(compgen -e); do
-  case "$FC_V" in GIT_*|GATE_*|CLAUDE_*) unset "$FC_V" ;; esac
+  case "$FC_V" in GIT_*|GATE_*|CLAUDE*) unset "$FC_V" ;; esac
 done
 FC_FD=87
 FC_PS4='+${BASHPID}|${BASH_SOURCE##*/}:${LINENO}|'
@@ -404,8 +408,8 @@ check_budgets() { # scratch root · [only id] -> one verdict line per entrypoint
   [ "$red" = 0 ]
 }
 
-run_selftest() { # -> the calibration twice, a copy with the declaration moved by one refusing, and the three graded-nothing outcomes
-  local work rc rc1 rc2 rc3 rc4 rc5 got1 got2 out out3 out4 out5 want other
+run_selftest() { # -> the calibration twice, a copy with the declaration moved by one refusing, the three graded-nothing outcomes, and a row counted with the agent marker set
+  local work rc rc1 rc2 rc3 rc4 rc5 rc6 got1 got2 out out3 out4 out5 out6 want other
   work=$(mktemp -d) || return 2
   FC_ROOT_DIR=$work
   check_calibration "$work" >/dev/null 2>&1; rc1=$?; got1=$FC_COUNT
@@ -420,6 +424,12 @@ run_selftest() { # -> the calibration twice, a copy with the declaration moved b
   out3=$("$BASH" "${BASH_SOURCE[0]}" "$work/other.txt" "$work" --only no-such-id 2>&1); rc3=$?
   out4=$("$BASH" "${BASH_SOURCE[0]}" "$work/failed.txt" "$work" 2>&1); rc4=$?
   out5=$("$BASH" "${BASH_SOURCE[0]}" "$work/other.txt" "$work" 2>&1); rc5=$?
+  # The agent marker must not reach a traced command. This process scrubbed it at the top, so the
+  # assignment on the child's command line is what stages the case. Five forks under a ceiling of 5:
+  # a surviving marker reads 0, and 5 is more than the margin of 3 above 0, so the failing case is the
+  # stale-ceiling red the real leg prints and never a quiet pass. (TOOL-aLoweredFloor-5)
+  printf 'gamma\t%s\t5\ttrue\t[ -z "${CLAUDECODE:-}" ] || exit 77; ( : ); ( : ); ( : ); ( : ); ( : ); :\t5\tabcdef12\tseeded\n' "$want" > "$work/marker.txt"
+  out6=$(CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=fixture "$BASH" "${BASH_SOURCE[0]}" "$work/marker.txt" "$work" 2>&1); rc6=$?
   rm -rf "$work"
   local st=0
   [ "$rc1" = 0 ] && [ "$rc2" = 0 ] && [ "$got1" = "$got2" ] \
@@ -433,7 +443,9 @@ run_selftest() { # -> the calibration twice, a copy with the declaration moved b
   [ "$rc5" = 0 ] && [[ $out5 == *"fork-count: NOT MEASURED — no row declares bash $want, so the spawn budget was not measured on this bash"* ]] \
     && [[ $out5 == *"skipped — alpha · no ceiling is declared for bash $want"* ]] \
     || { echo "SELFTEST FAIL: a file declaring only bash $other did not exit 0 with the skipped shape and the NOT MEASURED line (rc $rc5): $out5"; st=1; }
-  [ "$st" = 0 ] && echo "PASS (5 assertions) — the specimen counted $got1 twice, a declaration of $((SPECIMEN_FORKS + 1)) refused, an --only typo and a declared row graded nothing refused, and an undeclared bash $want passed as NOT MEASURED"
+  [ "$rc6" = 0 ] && [[ $out6 == *"fork-count: ok gamma · measured 5 · ceiling 5 · base 5"* ]] \
+    || { echo "SELFTEST FAIL: a row whose command stops before forking under the agent marker CLAUDECODE did not count its five forks with the marker set, so the marker reached the traced command (rc $rc6): $out6"; st=1; }
+  [ "$st" = 0 ] && echo "PASS (6 assertions) — the specimen counted $got1 twice, a declaration of $((SPECIMEN_FORKS + 1)) refused, an --only typo and a declared row graded nothing refused, an undeclared bash $want passed as NOT MEASURED, and a row that stops under the agent marker counted its 5 forks"
   return "$st"
 }
 

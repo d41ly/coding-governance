@@ -377,7 +377,11 @@ fail=0
 # gated. Counted off the new `n=$((n+1))` and `check_gm_line` lines; this pass runs no suite.
 # 497 -> 505, TOOL-aWarnedSuite-2 S13: arm 9w's eight, none gated. Counted off the arm; that pass ran no
 # suite.
-FLOOR_ASSERTIONS=505
+# 505 -> 524, TOOL-aLoweredFloor-6 AC7: arm 15's nineteen, the scope pass over a stub pair in six states, one
+# per `check_hv_line` and `check_hv_value` call. Not gated. Counted off the arm; this pass runs no suite.
+# 524 -> 526, TOOL-aLoweredFloor-10 AC3: arm 15a's and 15f's reads of the verdict record's `scoped`, one
+# `check_hv_value` call each. Counted off the arm; this pass runs no suite.
+FLOOR_ASSERTIONS=526
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -4804,6 +4808,87 @@ else
   n=$((n+3))
 fi
 rm -rf "$PL" 2>/dev/null || true
+
+# ---- 15. THE SCOPE PASS. TOOL-aLoweredFloor-6 AC7 ---------------------------------------------------
+#    A scratch repository carrying the runner and the proof module's siblings, with the manifest as
+#    the kit dir's sibling: `kid` carries `scope_of` naming `big`, and `big` is guarded on `watched/`.
+#    `big` prints one `ROW <name>` per file under `bad/` and reds when it printed any; `kid` does the
+#    same for `bad/one` alone and leaves a marker OUTSIDE the repository, so "executed" is read off
+#    the disk. The pair is proven by the verb itself, in the fixture, and the proof row committed.
+#    Six states: both due, a planted violation, a stale proof, and the parent guard-skipped, held by
+#    a selection in both modes, and reused. `run_hv_bar`, `check_hv_line` and `check_hv_value` are
+#    arm 9's, so a failure here prints under their `honest verdicts` prefix with this arm's label.
+#
+#    WHAT THIS DOES NOT CHECK: the three real pairs, which the proving verb decides; a parent the
+#    docs mode skipped or the opt-in refused, which reach the pass as the same `.rc` file a guard
+#    skip writes; and a form of a form, which no manifest declares.
+SO=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the scope arm"; exit 2; }
+SOR="$SO/r"; mkdir -p "$SO/marks"
+build_hv_repo "$SOR"
+cp "$KITDIR/pass_legs.py" "$KITDIR/held_halves.py" "$KITDIR/measure_legs.py" "$KITDIR/profile_bar.py" "$KITDIR/regen.py" "$SOR/$KIT_REL/" 2>/dev/null
+mkdir -p "$SOR/watched"; printf 'w\n' > "$SOR/watched/w.txt"
+#    The runner's manifest program imports the proof module, and its bytecode must not dirty the tree
+#    arm 15a needs clean for the stamp.
+printf '__pycache__/\n' > "$SOR/.gitignore"
+printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\nexit $rc\n' > "$SOR/fx/big.sh"
+printf '#!/usr/bin/env bash\n[ -d "%s" ] && echo ran > "%s/kid"\n[ -e bad/one ] && { echo "ROW one"; exit 1; }\nexit 0\n' "$SO/marks" "$SO/marks" > "$SOR/fx/kid.sh"
+SOM="$SOR/${PFX}gate-legs.json"
+printf '[{"name": "kid", "argv": ["bash", "fx/kid.sh"], "scope_of": "big", "ceiling": 60},\n {"name": "big", "argv": ["bash", "fx/big.sh"], "guard": ["watched/"], "ceiling": 60}]\n' > "$SOM"
+printf '{"kid": {"rows": "^ROW ", "cases": [{"name": "two-bad", "subject": "case", "plant": {"bad/one": "x\\n", "bad/two": "x\\n"}, "expect": ["ROW one"]}]}}\n' > "$SOR/$KIT_REL/scope-cases.json"
+write_so_commit() { ( cd "$SOR" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
+write_so_commit "the stub pair"
+_so_prove=$( cd "$SOR" && env -u GATE_LEGS GOV_NODE=f "$PYBIN" $KIT_REL/pass_legs.py --scope-prove kid 2>&1 )
+write_so_commit "the proof row"
+_so_n=0; _so_r=$'\n'"$_so_prove"; _so_k=$'\n''scope-prove: PROVEN kid under big '; while [[ $_so_r == *"$_so_k"* ]]; do _so_r=${_so_r#*"$_so_k"}; _so_n=$((_so_n+1)); done
+check_hv_value "scope: the fixture's pair is proven by the verb, so the arms below are not vacuous" "$_so_n" 1
+# 15a. Both due on a clean full bar: the child is skipped under its own tail, counted apart from the
+#      skips, never executed, and the full green is still stamped.
+rm -f "$SO/marks"/*; run_hv_bar "$SOR" "$SOM" GATE_FULL=1
+check_hv_line "scope: a proven child is skipped while its parent executes" '^GATE skip  kid  \(scoped: big runs in this bar\)$'
+check_hv_line "scope: the closing line counts it, outside the skipped note" '^gates GREEN — 1/1 legs passed \(1 scoped\)$'
+check_hv_value "scope: the verdict record counts the scoped child" "$(read_hv_record "$SOR" scoped)" 1
+check_hv_value "scope: the skipped child left no marker" "$(ls "$SO/marks" 2>/dev/null | tr -d '\n')" ""
+check_hv_value "scope: a clean full bar with a scoped child still stamps its full green" \
+  "$([ -f "$SOR/.git/gate-full-green" ] && echo stamped || echo none)" stamped
+# 15b. A planted violation: the bar is red, the child is still skipped, and the parent carries its row.
+mkdir -p "$SOR/bad"; printf 'x\n' > "$SOR/bad/one"; write_so_commit "a violation"
+run_hv_bar "$SOR" "$SOM" GATE_FULL=1
+check_hv_value "scope: a planted violation reds the bar" "$HV_RC" 1
+check_hv_line "scope: ...with the child still skipped" '^GATE skip  kid  \(scoped: big runs in this bar\)$'
+check_hv_line "scope: ...and its row printed under the parent" '^ *ROW one$'
+( cd "$SOR" && git rm -q bad/one ) >/dev/null 2>&1; write_so_commit "the violation gone"
+# 15c. A byte added to the child's script: the proof is stale, the child executes, and stderr says why.
+cp "$SOR/fx/kid.sh" "$SO/kid.keep"; printf '#\n' >> "$SOR/fx/kid.sh"
+rm -f "$SO/marks"/*; run_hv_bar "$SOR" "$SOM" GATE_FULL=1
+check_hv_value "scope: a child whose proof is stale executes" "$(ls "$SO/marks" 2>/dev/null | tr -d '\n')" kid
+check_hv_line "scope: ...under the line naming the reason" '^run-gates: scope — kid runs: proof stale$'
+cp "$SO/kid.keep" "$SOR/fx/kid.sh"
+# 15d. The parent guard-skipped: nothing under `watched/` moved since the base, so the child runs.
+run_hv_bar "$SOR" "$SOM" GATE_BASE=HEAD
+check_hv_line "scope: control, the parent is guard-skipped" '^GATE skip  big  \(unchanged vs [^)]*\)$'
+check_hv_line "scope: a child whose parent was guard-skipped runs" '^GATE ok    kid$'
+# 15e. The parent held by a selection, unrun and then run outside the verdict: the child runs in both.
+printf 'held\tbig\tquarantine\tplanted\n' > "$SO/hold.sel"
+run_hv_bar "$SOR" "$SOM" GATE_FULL=1 GATE_SELECTION="$SO/hold.sel"
+check_hv_line "scope: control, the parent is held by the selection" '^GATE held  big  \(quarantine, planted\)$'
+check_hv_line "scope: a child whose parent is held runs" '^GATE ok    kid$'
+printf 'held\tbig\tquarantine\tplanted\trun\n' > "$SO/run.sel"
+run_hv_bar "$SOR" "$SOM" GATE_FULL=1 GATE_SELECTION="$SO/run.sel"
+check_hv_line "scope: control, the parent runs outside the verdict" '^GATE held  big  \(quarantine, planted; run outside the verdict: ok\)$'
+check_hv_line "scope: a child whose parent runs outside the verdict runs" '^GATE ok    kid$'
+# 15f. The parent reused. `watched/` moves so the guard fires; the first bar executes the parent, which
+#      skips the child and earns the cache entry, and the second reuses the parent, so the child runs.
+printf 'w2\n' > "$SOR/watched/w.txt"; write_so_commit "watched moves"
+run_hv_bar "$SOR" "$SOM" GATE_BASE=HEAD~1
+check_hv_line "scope: control, a scoped bar whose parent executes skips the child" '^GATE skip  kid  \(scoped: big runs in this bar\)$'
+run_hv_bar "$SOR" "$SOM" GATE_BASE=HEAD~1 GATE_REUSE=1
+check_hv_line "scope: control, the parent is reused" '^GATE reuse big  '
+#      Counted, not matched on `GATE ok`: the child earned a cache entry of its own in 15d and 15e, and
+#      whether this tree's key meets it is the cache's business, not this arm's.
+_so_n=0; _so_r=$HV_OUT; while [[ $_so_r == *'(scoped: '* ]]; do _so_r=${_so_r#*'(scoped: '}; _so_n=$((_so_n+1)); if [[ $_so_r == *$'\n'* ]]; then _so_r=${_so_r#*$'\n'}; else _so_r=; fi; done
+check_hv_value "scope: a child whose parent was reused is not scoped" "$_so_n" 0
+check_hv_value "scope: ...and the verdict record counts none scoped" "$(read_hv_record "$SOR" scoped)" 0
+rm -rf "$SO" 2>/dev/null || true
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "canary: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
