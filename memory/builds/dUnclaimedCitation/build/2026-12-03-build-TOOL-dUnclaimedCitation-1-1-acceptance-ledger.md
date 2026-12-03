@@ -42,9 +42,12 @@ but the naming lexicon ran in this pass.
   for each file, both at line 389, inside check 13's entry, and the paragraph is the same text in
   both files.
 
-The seen-red lines below were observed by the main loop at the close, in a detached scratch worktree of
-`70cd73525`, through probe P1 with each staged break applied and then restored. The held suites
-themselves did not run: they run only on the owner's `slow suites:` opt-in, and they stay owed.
+The seen-red lines below were observed by the main loop at the close, in detached scratch worktrees of
+`70cd73525` and `ec543e4b9`, through probe P1 with each staged break applied and then restored. Each is a
+probe reading of the path its arm guards, not an observation of the `arm(...)` literal: the held suites
+did not run, since they run only on the owner's `slow suites:` opt-in, so every arm's own red stays owed
+to that run. The no-registry and unreadable lines were added after the closing review's item 2 showed
+the spec's declared AC6 break cannot reach those paths; each names the break that does.
 
 - seen-red — `corpus-ids selftest` — red `d44a3aa46` — green `70cd73525` — the foreign arm: P1's `rule` line read `foreign True` at BASE and `foreign False` at the head
 - seen-red — `corpus-ids selftest` — red `70cd73525` — green `70cd73525` — the genuine and slugless arms: dropping every anchor in an own-slug home read `genuine False slugless False`; restored, both read True
@@ -52,3 +55,6 @@ themselves did not run: they run only on the owner's `slow suites:` opt-in, and 
 - seen-red — `corpus-ids selftest` — red `70cd73525` — green `70cd73525` — the no-column arm: an absent `claims` read as `own-slug` read `foreign False` on the no-column line; restored, `foreign True`
 - seen-red — `corpus-ids selftest` — red `70cd73525` — green `70cd73525` — the unreadable arm: the note dropped read `note False` on the unreadable line; restored, `note True`
 - seen-red — `record-kinds` — red `d44a3aa46` — green `70cd73525` — the record-kinds plant `claims-unknown`: at BASE the spec's AC7 `python -c` read two "is no column" reds and no reader; at the head, one red naming `'all'`
+- seen-red — `corpus-ids selftest` — red `ec543e4b9` — green `ec543e4b9` — the no-registry arm, probe P1 only: `read_claim_homes` returning the prompts glob on the no-row path read `foreign False` on the no-registry line; restored, `foreign True`
+- seen-red — `corpus-ids selftest` — red `ec543e4b9` — green `ec543e4b9` — the unreadable arm, probe P1 only: the same glob returned on the parse-error path read `foreign False` on the unreadable line; restored, `foreign True`
+- seen-red — `corpus-ids selftest` — red `ec543e4b9` — green `ec543e4b9` — the no-registry note arm, probe P1 only: a note returned on the no-row path read `note True` on the no-registry line; restored, `note False`

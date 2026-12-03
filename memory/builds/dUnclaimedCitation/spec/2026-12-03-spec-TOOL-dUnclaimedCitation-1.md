@@ -13,6 +13,7 @@
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-1-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-1-brief.md) | research | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-1-passleg-fix-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-1-passleg-fix-brief.md) | research | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-1-revision-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-1-revision-brief.md) | research | — |
+| [2026-12-03-review-TOOL-dUnclaimedCitation-1-diff-review-round1.md](../reviews/2026-12-03-review-TOOL-dUnclaimedCitation-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
