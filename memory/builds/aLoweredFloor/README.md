@@ -1,7 +1,7 @@
 ---
 slug: aLoweredFloor
 opened: 2026-12-02
-ids: TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7
+ids: TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 TOOL-aLoweredFloor-8 TOOL-aLoweredFloor-9 TOOL-aLoweredFloor-10 TOOL-aLoweredFloor-11
 ---
 
 # aLoweredFloor — the merge bar's five costliest causes, cut for the same end outcome
@@ -45,20 +45,20 @@ mechanism counts here only when a real bar's own output shows it acting.
 - **No bar, pass leg or suite runs while another bar holds the node.**
 - **Spec classification at opening:** all six units MISSING.
 - **Owner rulings, 2026-12-02.** Reuse extends to unguarded legs through authored path sets, each proven (unit 7). Lineage reuse takes no soundness sample. The fork counter may strip the agent marker from the commands it traces (unit 5); the opt-in block itself is untouched. Each answer is quoted in `prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-revision.md`.
+- **Owner rulings, 2026-12-03.** The `check-unattended` fork ceiling rises to the honest 834 (`build/2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md`). The slow suites stay owed. Every open finding of the closing review is fixed now, by units 8 to 10 and the revisions of specs 3 and 7. Unit 7 stays off, tracked as `TOOL-aLoweredFloor-11` in `BACKLOG.md`. Landing waits for the fixes and a new bar. Each answer is quoted in the brief it caused under `prompts/`.
 
 ## Parked decisions
 
 - Levers 1 and 2 reached this branch by the merge `ffa5a4486` of
   `refs/heads/branch/two-leg-speed-design-d51d7c`, on the owner's ask of 2026-12-03.
 - Unit 7's path sets are built and off: none of its 14 candidate legs can be proven, since each is
-  red or starts a git form the trace does not admit. Admitting more forms is the owner's, with
+  red or starts a git form the trace does not admit. Admitting more forms is the owner's, filed as
+  `TOOL-aLoweredFloor-11` in `BACKLOG.md`, with
   `build/2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md` as its evidence.
 - The suite arms units 3, 5, 6 and 7 added have never run: each sits in a slow suite that starts
-  only on the owner's typed opt-in. Their units read CLOSED with those criteria owed.
-- `spawn budget` counts 834 forks against a ceiling of 809 once it is not refused. Widening the
-  ceiling or removing the forks is the owner's.
-- The closing review's three highs and its mediums are carried, not fixed: it found no blocker.
-  They are in `reviews/2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md`.
+  only on the owner's typed opt-in, which the owner left owed on 2026-12-03. Those units stay
+  INPROGRESS until their owed criteria are observed, and the suites' budget rows are remeasured on
+  that first run.
 
 <!-- roster:units -->
 
@@ -71,23 +71,26 @@ mechanism counts here only when a real bar's own output shows it acting.
 | 5 | `TOOL-aLoweredFloor-5` | `spawn budget` measuring an entry point that is not refused under an agent |
 | 6 | `TOOL-aLoweredFloor-6` | a full bar skips a `scope_of` child proven a strict subset of its running parent |
 | 7 | `TOOL-aLoweredFloor-7` | a key-only path set under `reads` for unguarded legs, each set proven, so their verdicts reuse too |
+| 8 | `TOOL-aLoweredFloor-8` | `--scope-prove` runs its clone clean, bounds every leg it runs, and contains every write it plants |
+| 9 | `TOOL-aLoweredFloor-9` | `--prove-paths` counts every read it cannot see as a gap, and its refusing side is gated |
+| 10 | `TOOL-aLoweredFloor-10` | the runner's path and scope reasons are one closed set, each checked, and its record counts what it scoped |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 5 unit(s) · node a · opened 2026-12-02 · streams tooling
-ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7
+**Build status:** INPROGRESS · 5 unit(s) · node a · opened 2026-12-02 · streams tooling
+ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 TOOL-aLoweredFloor-8 TOOL-aLoweredFloor-9 TOOL-aLoweredFloor-10 TOOL-aLoweredFloor-11
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves](spec/2026-12-02-spec-TOOL-aLoweredFloor-3.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-02 |
+| [TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves](spec/2026-12-02-spec-TOOL-aLoweredFloor-3.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-02 |
 | [TOOL-aLoweredFloor-4 — the leak shapes leg reads its broken copy over the row's own members, so the launcher above the bar no longer decides three cases](spec/2026-12-02-spec-TOOL-aLoweredFloor-4.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-02 |
-| [TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it](spec/2026-12-02-spec-TOOL-aLoweredFloor-5.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-02 |
-| [TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run](spec/2026-12-02-spec-TOOL-aLoweredFloor-6.md) | 4 | 2 | CLOSED | rev-1 | 2026-12-03 |
-| [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-03 |
+| [TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it](spec/2026-12-02-spec-TOOL-aLoweredFloor-5.md) | 3 | 2 | INPROGRESS | rev-3 | 2026-12-02 |
+| [TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run](spec/2026-12-02-spec-TOOL-aLoweredFloor-6.md) | 4 | 2 | INPROGRESS | rev-1 | 2026-12-03 |
+| [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | INPROGRESS | rev-1 | 2026-12-03 |
 <!-- /gen:build-units -->
 
-Records: 20 bound to this build, across 4 record folder(s).
+Records: 26 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -119,10 +122,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-aLoweredFloor-6-fix.md`, `2026-12-02-prompt-TOOL-aLoweredFloor-4-revision.md` and 2 more under prompts/ |
+| briefs | `2026-12-03-prompt-TOOL-aLoweredFloor-9-brief.md`, `2026-12-03-prompt-TOOL-aLoweredFloor-8-brief.md` and 7 more under prompts/ |
 | reviews | `2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-12-03-build-TOOL-aLoweredFloor-7-red-fix-4.md`, `2026-12-03-build-TOOL-aLoweredFloor-6-red-fix-5.md` and 3 more under build/ |
+| widen | `2026-12-03-build-TOOL-aLoweredFloor-5-widen-1.md` |
 | research | `2026-12-02-build-TOOL-aLoweredFloor-5-1-probe.md`, `2026-12-02-build-TOOL-aLoweredFloor-4-1-probe.md` |
 | logs | `2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md`, `2026-12-03-build-TOOL-aLoweredFloor-7-1-acceptance-ledger.md` and 6 more under build/ |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aLoweredFloor/card` |
 <!-- /gen:build-routes -->
