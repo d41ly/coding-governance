@@ -16,7 +16,7 @@ TOOL-dUnclaimedCitation-1 read CLEAN WITH FIXES.
 The closing diff review of TOOL-dUnclaimedCitation-1, round 1
 (`memory/builds/dUnclaimedCitation/reviews/2026-12-03-review-TOOL-dUnclaimedCitation-1-diff-review-round1.md`),
 confirmed six findings in four items: no blocker or high, three medium and three low. The build method
-promotes every one into ONE unit (BUILD-METHOD M4, "At a DIFF exit"). This is that unit. It closes all
+promotes every one into ONE unit (`doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`, "At a DIFF exit"). This is that unit. It closes all
 four items in the memory-tree kit, and each item's left-shift gate is part of the unit. TOOL-dUnclaimedCitation-1's
 spec is CLOSED and stays frozen; this unit is its correction on top.
 

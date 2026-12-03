@@ -10,6 +10,7 @@
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-2-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-2-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-2-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-2-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dUnclaimedCitation-2-brief.md](../prompts/2026-12-03-prompt-TOOL-dUnclaimedCitation-2-brief.md) | research | — |
+| [2026-12-03-review-TOOL-dUnclaimedCitation-2-diff-review-round2.md](../reviews/2026-12-03-review-TOOL-dUnclaimedCitation-2-diff-review-round2.md) | diff-review | TOOL-dUnclaimedCitation-1 |
 
 <!-- /gen:spec-records -->
 

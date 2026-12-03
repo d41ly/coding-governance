@@ -36,3 +36,15 @@ self-test suite and no gate leg but the naming lexicon ran in this pass, so ever
 - AC6 — `files 21 foreign 318 claimed 0` — probe P2 over the real tree printed exactly that with the
   change, and `python tools/memory-tree/corpus_ids.py --check | grep -c 'is claimed by'` printed 0; the
   `--check` run exited 0 and printed only the check 15 advisory and the id-harvest leg-rows advisory.
+
+The seen-red lines below were observed by the main loop at the close by direct check. The plant arm
+was observed through the `record_kinds.py --fixture --plant claims-on-spec` CLI in a detached scratch
+worktree of `5a6d5e028`, with `CLAIMS_KINDS` widened to admit `spec` and then restored. The parity arm
+was observed through probe P5 with `805eef636`'s texts. Neither suite ran. `record_kinds.py
+--selftest` runs only under the `slow suites:` opt-in, and so does the held `corpus-ids selftest`
+(ceiling 2690s). So the plant and parity `arm(...)` literals, the five AC6 arms on breaks B1 to B5 and
+the `--offenders` arm all stay owed to that run. As §7 requires, no probe reading is filed as a
+`corpus-ids selftest` seen-red.
+
+- seen-red — `record-kinds` — red `5a6d5e028` — green `5a6d5e028` — the plant `claims-on-spec`, by direct check: with `CLAIMS_KINDS = ("log", "spec")` staged, `--fixture --plant claims-on-spec` printed `record-kinds: green` and exited 0; restored, it printed the one `row spec` red and exited 1
+- seen-red — `record-kinds` — red `805eef636` — green `5a6d5e028` — the column parity arm, by direct check: probe P5 read two reds naming `claims` on `805eef636`'s docstring and README, and `[]` at the head
