@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-42 — `gov-session` retired with an upgrade step: a hand-off becomes an `intake` message or a unit offered at placement, every reader re-pointed in the same unit
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 52 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 52 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0320@2dda5d80 whole
 
@@ -63,17 +63,21 @@ reference to its agent file is seen red (the owner's NT-21).
   fixture-only `gov-fx-off`; `adopt-roles.test.sh`'s arm 10 row for "the catalogue's one agent: false
   role" names a role its fixture plants with `agent: false`, so the arm keeps its subject. Observed by
   AC2.
-- **S3** — The hand-off as an `intake` message. `python handoff.py send --to <fleet tag>[/<session>]
-  --build <slug> --input question=<file> [--input <key>=<file>]…` in `tools/roles/handoff.py` posts one
+- **S3** — The hand-off as an `intake` message. `python handoff.py send --to build:<slug>|unit:<id>
+  --build <slug> --for <role> --input question=<file> [--input <key>=<file>]…` in `tools/roles/handoff.py` posts one
   mailbox message of kind `intake` (KICK-dKeptSession-10 S5) through the mailbox writer
-  (KICK-dKeptSession-5), its body the inputs `gov-session`'s `reads` named, `question`, `goal`, `todo`
+  (KICK-dKeptSession-5), its body one `for: <role>` line, the role the sender hands the work to, then
+  the inputs `gov-session`'s `reads` named, `question`, `goal`, `todo`
   and `route`, as content, and prints `handoff — sent · intake · <message id> · <to>`. As built, the
   writer, `unattended.sh --mail post <slug> --to <recipient> --kind <kind> --subject <text> <body file>`,
   admits four recipient forms only, `build:<slug>`, `unit:<id>`, `node:<fleet tag>` and `project`
   (`tools/unattended/unattended.sh#check_mail_recipient`), so neither a bare fleet tag nor a session is
   a recipient, and a post needs a `--subject` and the sender's slug. The boundary read,
   `tools/loop/position.py#read_mail_interrupts`, reads the rows addressed to the build and its units,
-  so a `node:<fleet tag>` message never surfaces there. Which form `--to` takes is §8 F4. This message is
+  so a `node:<fleet tag>` message never surfaces there. `--to` takes `build:<slug>` or `unit:<id>`
+  (§8 F4): the receiver is the session driving that build, whose boundary read surfaces it; `send`
+  posts with its `--build <slug>` as the post's `<slug>` and the question's first line as
+  `--subject`, and a recipient `check_mail_recipient` refuses is refused with its line. This message is
   the mailbox origin of TOOL-dWellOiledMachine-27's intake. A hand-off of a unit's work is an offer:
   `send --unit <id>` refuses `handoff — refused · a unit is offered: unit_holder.py offer <slug> <id>
   --to <target>`, the verb TOOL-dWellOiledMachine-41 S2 ships. Observed by AC3.
@@ -84,8 +88,9 @@ reference to its agent file is seen red (the owner's NT-21).
   render --role <role> --build <slug> --framed-by <its agent id>`, so the work order is rendered from the
   message's content where the sender's prose prompt was. `gov-prompt-writer` reads `input:work-order`,
   which only `--for <role>` fills; without it the render refuses, "not supplied; pass --for <role>"
-  (`tools/roles/handoff.py`, its module docstring's prompt writer's cycle). Which role an `intake`
-  message is framed for is §8 F5. Observed by AC3.
+  (`tools/roles/handoff.py`, its module docstring's prompt writer's cycle). The `<role>` is the
+  message's `for:` line, the one the sender named (§8 F5); a role with no body in the receiving
+  catalogue is refused by that render's own `--for` refusal, and nothing is spawned. Observed by AC3.
 - **S5** — The upgrade step, an `[[upgrade]]` row in `tools/roles/kit.toml` (TOOL-dSafePassage-1 S1):
   `id = "roles/gov-session-to-intake"`, `up` and `down` running `{gov}/roles/steps/gov_session.py`,
   `witness` exiting 0 when the target's `.claude/roles.json` names no `gov-session`,
@@ -196,11 +201,12 @@ re-rendered from the edited sources by `render_agents.py` and `handoff.py roster
 - **AC2** — When `python render_agents.py --check` runs, the renders match their sources, and
   `.claude/roles.json` holds no `gov-session` key while the re-pointed hook tests plant `gov-fx-off`.
   Red when: a render still carries the role, or a test's subject is lost.
-- **AC3** — When `python handoff.py send --to b --build fx --input question=q.md` runs in a scratch
-  clone under `%TEMP%` with the mailbox planted, it prints `handoff — sent · intake` and the mailbox
-  holds one `intake` message whose body carries the question; `handoff.py render --role
-  gov-prompt-writer --build fx --for <the role §8 F5 names> --input question=<that body>` renders a work
-  order holding it; and
+- **AC3** — When `python handoff.py send --to build:gy --build fx --for gov-researcher --input
+  question=q.md` runs in a scratch clone under `%TEMP%` with the mailbox planted, it prints `handoff —
+  sent · intake` and the mailbox holds one `intake` message to `build:gy` whose body carries `for:
+  gov-researcher` and the question; `handoff.py render --role gov-prompt-writer --build gy --for
+  gov-researcher --input question=<that body>` renders a work order holding it; `send --to b` exits
+  non-zero printing the mailbox's `mail — refused · recipient` line; and
   `send --unit TOOL-fx-2` prints `handoff — refused` naming `unit_holder.py offer`.
   Red when: a hand-off is written as a prose prompt, or a unit's hand-off is sent as a message.
 - **AC4** — When `python gov_session.py up` runs over a planted adopter tree with the shipped empty
@@ -242,14 +248,24 @@ New arm: tools/check-dead-paths.test.sh · covers AC5 · a planted reference to 
   addressed to its node; (c) a session-addressed form asked of the mailbox's owning build, a parent
   change. (b) and (c) each change a landed parent's reader or grammar. Recommendation: (a), the
   sender's own slug passed as the post's `<slug>` and the question's first line as its `--subject`.
-  OPEN, for the owner.
+  RESOLVED (agent, 2026-12-04, delegated): (a), rung 3, (b) and (c) each change a landed parent's
+  boundary read or recipient grammar (`tools/loop/position.py#read_mail_interrupts`,
+  `tools/unattended/unattended.sh#check_mail_recipient`), a public surface in another build's kit
+  that clause `cl-dClosedLoop-0320`'s `may:` grant does not name (veto 2); (a) is admitted and
+  surfaced as built, and AC3's bare `--to b`, the token this fork decides, is restated as
+  `build:gy`. widens: none · relaxes: none
 - **F5 — Which role is an `intake` message framed for?** As built, the prompt writer's render needs
   `--for <role>`, the role whose work order it frames. Options: (a) the role of the item the receiving
   driver is about to run at that boundary; (b) a role the sender names, carried in the message as a
   field `send --for <role>` writes; (c) one fixed role for every hand-off, such as `gov-researcher`.
   (a) frames a hand-off for whatever item happens to be next, and (c) fits a question but not a build
   or a review. Recommendation: (b), the sender naming the work it hands off and the receiving render
-  refusing a role its catalogue lacks. OPEN, for the owner.
+  refusing a role its catalogue lacks. RESOLVED (agent, 2026-12-04, delegated): (b), rung 3, the
+  most feature-rich: it frames a question, a build or a review for the work the sender hands off,
+  where (a) mis-frames any hand-off not matching the next item and (c) fits a question alone; the
+  role rides in `send`'s own body as a `for:` line, so no mailbox grammar changes, and the receiving
+  render's existing `--for` refusal (`tools/roles/handoff.py#render_for_work_order`) bounds it to
+  the receiver's catalogue, widening no surface. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -268,6 +284,7 @@ New arm: tools/check-dead-paths.test.sh · covers AC5 · a planted reference to 
   §7's `agent-cap self-test` becomes `spawn-guard self-test` beside `unattended-build self-test`, by
   the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 46, 47, 48, 49, 50.
+- rev-4 · 2026-12-04 · S3, S4, AC3, §8 F4, F5 · F4 resolved (a), `send --to build:<slug>|unit:<id>`; F5 resolved (b), `send --for <role>` written as the body's `for:` line and read by the receiving render; AC3 restated over both, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

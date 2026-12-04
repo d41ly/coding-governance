@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-54 — discovery and the pick: one read of a project's claimable ready set, a pure replaceable pick filtered by the node profile, and the preset check refusing a harness with no model
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 51 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 51 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0332@aef236e5 whole
 
@@ -58,9 +58,11 @@ no model for it (P40; the owner's CL-3 and FK-3-2; cloud-and-scale items 8 and 1
   TOOL-dBoundRoles-22 S2). As built no `[[workflow]]` row carries a `stage`, which R6 refuses as an
   unknown key; a workflow's build order is the loop definition's, read by
   `tools/roles/roles_lib.py#read_workflow_order` as `{workflow name: order}`, 0 for an any-time one
-  (TOOL-dDeclaredLoop-1), and §8 F6 holds how this filter reads it. The roles are read through the read-only roles verb TOOL-dWellOiledMachine-43 §8 F3 asks
+  (TOOL-dDeclaredLoop-1), and the filter keeps the workflows whose `order` is 0 or at or after the
+  `build` workflow's (§8 F6). The roles are read through the read-only roles verb TOOL-dWellOiledMachine-43 §8 F3 asks
   dBoundRoles for, `handoff.py stage-rows <harness>`, with no second ask: the filter reads each
-  workflow entry's `driver` and `stage` from that same verb's output, beside its stage roles; for each role, its harnesses from `roles_lib.py act <role>`
+  workflow entry's `driver` and `order`, the loop order that verb's output prints where it named a
+  `stage` (TOOL-dWellOiledMachine-43 §8 F6), from that same verb's output, beside its stage roles; for each role, its harnesses from `roles_lib.py act <role>`
   (TOOL-dWellOiledMachine-56 S4), its model on each harness from S6's `roles_lib.py model <role>
   <harness>` over `resolve_role_model` (TOOL-dBoundRoles-21 S5), and its `hardware` field (S5) from
   `roles_lib.py hardware <role>`, printing `cpus=<n>, memory-gb=<n>` or `none`. Observed by AC2.
@@ -295,7 +297,12 @@ New arm: tools/policy/check_policy.py · covers AC6 · the planted two-harness r
   asked of dBoundRoles beside the stage-row verb; (c) the loop kit's own reader of its definition, run
   as a bounded subprocess, since the order is the loop kit's. Recommendation (a): one verb and one ask,
   aligned with TOOL-dWellOiledMachine-43 §8 F3, where (b) adds a second ask over the same reader and
-  (c) a second consumer of the loop definition beside the roles kit. Open for the owner.
+  (c) a second consumer of the loop definition beside the roles kit. RESOLVED (agent, 2026-12-04,
+  delegated): (a), rung 3, (b) and (c) each need a new verb in another build's kit, a public surface
+  no `may:` grant names and a second ask (veto 2), and no loop-kit verb prints
+  `read_workflow_order` today (`tools/loop/loop_lib.py` has none); (a) changes one field of the verb
+  the owner ratified in TOOL-dWellOiledMachine-43 §8 F3, leaves no second ask, and keeps F3's "from
+  `build`'s stage on" as the loop order. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -315,6 +322,7 @@ New arm: tools/policy/check_policy.py · covers AC6 · the planted two-harness r
   leg line, tripped by `tools/roles/roles_lib.py` and `tools/memory-tree/gen_build_index.py`, by the
   brief 2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 62, 63, 64.
+- rev-5 · 2026-12-04 · S2, §8 F6 · F6 resolved (a), S2's filter reading each entry's `driver` and loop `order` from the one stage-row verb, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-41 — a unit of a leased build offered at placement to another session or node as `build.unit-holders` says, its holder driving only that unit's passes on its own branch
 
-**Status:** DEFERRED · rev-5 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 50 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 50 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0319@2ffabe1b whole
 **Carries:** node:policy-key.build.unit-holders
@@ -20,6 +20,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-41-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-41-1-spec-writer.md) | journal | — |
 | [2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md](../prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md) | research | TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-58 |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md) | journal | TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-41-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-41-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-2-spec-writer.md) | log | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -50,8 +53,11 @@ point 4; the owner's NT-20).
   status build <slug>` (TOOL-dPlacedRequest-34 S22) prints six TAB fields, `<tail> <fleet tag> <session>
   <status> <verdict> <epoch>`, with no class, and the class is computed by
   `tools/loop/placement.py#read_lease_class(root, build)`, which answers `free`, `mine` or the failing
-  fact by comparing the fleet tag and `CLAUDE_CODE_SESSION_ID`. Through which of the two S2 reads `mine`
-  is §8 F4. `unattended.sh --claims` cannot serve: it prints name, fleet tag, status, beat-age and
+  fact by comparing the fleet tag and `CLAUDE_CODE_SESSION_ID`. S2 reads `mine` through
+  `read_lease_class` itself (§8 F4): `unit_holder.py` carries the inline `resolve_kit_dir` block
+  (canonical `tools/lib/resolve_kit_dir.py`), finds the loop kit by it and imports `placement`, as
+  `tools/memory-tree/build_records.py#read_mint_authority` does; no loop kit found, or any answer but
+  `mine`, refuses the offer. `unattended.sh --claims` cannot serve: it prints name, fleet tag, status, beat-age and
   verdict, no session among them.
   `check_unit_offer(value, target, holder)` then refuses, under
   `driver-only`, every target that is not the build lease's own holder:
@@ -234,7 +240,11 @@ New arm: tools/runtime/unit_holder.py · covers AC1 AC2 AC3 AC4 AC5 · each plan
   verb printing `read_lease_class`'s answer, run as a subprocess. (b) is a second copy of the
   comparison TOOL-dTotalRecall-2 §8 F6 (b) kept one, and (a) is a sibling import TOOL-dGroundRules-1 §4
   forbids save where a precedent admits it. Recommendation: (c), the comparison kept one and no kit
-  imported, the ask named to the build run. OPEN, for the owner.
+  imported, the ask named to the build run. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3,
+  (c) needs a new loop-kit verb, a public surface in another build's kit no `may:` grant names (veto
+  2), and (b) a second copy of the comparison against TOOL-dTotalRecall-2 §8 F6 (b); (a) is the
+  precedent `read_mint_authority` sets, keeps the comparison one, adds no verb and no open ask, and
+  reuses the `read_lease_class` seam §10 names. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -250,6 +260,7 @@ New arm: tools/runtime/unit_holder.py · covers AC1 AC2 AC3 AC4 AC5 · each plan
   `prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md`; S2's driver check reads the
   lease holder through it.
 - rev-5 · 2026-12-03 · S2, §5, §8 F4, §10 · S2 states that no verb prints a `mine` class and no ask of dPlacedRequest was filed, TOOL-dTotalRecall-2 §8 F6 having resolved (b), names `--lease status`' six fields and `read_lease_class`, and F4 opens which of the two the driver check reads; §5's sentence about dTotalRecall's ask is removed and §10 re-pointed, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 45.
+- rev-6 · 2026-12-04 · S2, §8 F4 · F4 resolved (a), S2 reading `mine` through the imported `read_lease_class`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

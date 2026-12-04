@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-26 — the `step —` announcement before each act while attended, and once when attendance begins, rendered from `next` and the item's declaration
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 59 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 59 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0304@498bf1e8 whole
 
@@ -76,8 +76,9 @@ value announces, and arms KICK-dKeptSession-17's `announce` member, a stand-in u
   kit>/breakpoints.py list --build <slug>` (TOOL-dDeclaredLoop-19), run as a bounded subprocess found
   through the inline `resolve_kit_dir` block. `list` prints that line only under a value whose `adds`
   is non-empty, so an absent line reads as `unattended`. The value `list` prints is the policy read
-  `tools/loop/breakpoints.py#read_policy_values`, which knows no owner override at HEAD; where the
-  override enters is §8 F6. A refused list prints its refusal and announces nothing, and the act still
+  `tools/loop/breakpoints.py#read_policy_values`, which knows no owner override at HEAD; the override
+  enters that same line through TOOL-dWellOiledMachine-3 S8's re-point in
+  `tools/loop/breakpoints.py#read_breakpoints`, so this unit reads no override itself (§8 F6). A refused list prints its refusal and announces nothing, and the act still
   launches. When the value's `adds` holds `announce`,
   it calls
   `write_step_announce(slug, line, value)`, which appends `<utc> <line> · attendance <value>` to
@@ -274,7 +275,11 @@ New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `-
   --check`'s `loop: attendance <value> · adds <members|none>` lines. (b) reads a check's output as an
   interface, the form F4 rejected, and adds a second attendance reader beside §10's "no attendance
   reader is written". Recommendation: (a), the re-point being unit 3's to state against the landed
-  `read_policy_values`. OPEN, for the owner.
+  `read_policy_values`. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3, TOOL-dWellOiledMachine-3
+  S8 already states the re-point in `read_breakpoints`, which `breakpoints.py list` calls before it
+  prints the `breakpoints: attendance ·` line, so (a) carries the override once unit 3 lands with no
+  second reader; (b) reads a check's output as an interface, the form the owner's F4 pick rejected,
+  and writes the attendance reader §10 says none is. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -282,6 +287,7 @@ New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `-
 - rev-2 · 2026-10-28 · S2, S3, S4, §3 Edges, §6's fixture, §8 (F4 and F5 added) and §10 moved: the loop kit's `derive_position`, `resolve_item_declaration` and `read_attendance` and the roles kit's `extract_microformat_shapes` and `render_shape_line` are no longer called in process. `position.py --json` and `breakpoints.py list --build` run as subprocesses, and the declaration and shape-fill verbs are asked (TOOL-dGroundRules-1 §4; PLAY-dOrderedCharter-7 :202-205). Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 62.
 - rev-3 · 2026-10-29 · §8 F4 and F5 RESOLVED (owner) to (a) each, as each recommends; F4's ask is TOOL-dBoundRoles-3 §8 F5's own verb, filed once. S2 moved: it names both asked verbs. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-4 · 2026-12-03 · S2, S4, §3 Edges, §7, §8 F4, F6, §10 · S2 calls the landed `loop_lib.py declaration` verb, its object and exits 1 and 2 stated, and F4 records it landed with no ask filed; S4 parses the `breakpoints: attendance ·` line, an absent line read as `unattended`, and F6 opens where the owner's override enters; §7 gains `playbook render selftest`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 32, 33.
+- rev-5 · 2026-12-04 · S4, §8 F6 · F6 resolved (a), the override entering the list line through unit 3 S8's `read_breakpoints` re-point, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

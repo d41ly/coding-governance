@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-24 — the journal's count of map reads outside a slice: a record pack on every shell call that runs `gov map`, judged against the role's slice
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 55 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 55 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0302@0a747a85 whole
 
@@ -47,8 +47,9 @@ slice, and a reader that counts those lines per role.
   `--act <id>` when the environment carries `GOV_ACT`, through the resolved interpreter. It never
   blocks and exits 0 on every path, the record class's rule. As built, TOOL-dTotalRecall-14 is
   DEFERRED and held under ask TOOL-dTotalRecall-111, and neither `gov_map.py` nor a `gov map` command
-  is in the tree, so no command the pack matches can run yet; §8 F4 settles whether the unit waits.
-  Observed by AC1, AC4.
+  is in the tree, so no command the pack matches can run yet. The unit builds now (§8 F4): the pack,
+  the slice check and the count stand armed against the fixture's stub call and record nothing live
+  until a map command lands. Observed by AC1, AC4.
 - **S2** — The slice, `check_map_in_slice(role, value, roles)` in `tools/runtime/map_reads.py`,
   `value` the resolved `memory.project-map` (catalogue `tools/policy/catalogue.toml:1444-1448`,
   `structural-roles`, `every-role`, `owner-only`) read by running `<sys.executable> <policy
@@ -74,7 +75,9 @@ slice, and a reader that counts those lines per role.
   `map reads outside a slice — <n> · <role> <k> · …`, roles ordered by count then name, or
   `map reads outside a slice — 0` on none. Observed by AC3.
 - **S5** — The page `help/runtime.md` gains a section on the count: what a map read is, which slice
-  each `memory.project-map` value gives a role, and the count command. Observed by AC5.
+  each `memory.project-map` value gives a role, and the count command, and that until
+  TOOL-dTotalRecall-14's map command lands no live call matches, so the count reads 0 for want of a
+  call, not of a read (§8 F4). Observed by AC5.
 
 ## 3. Non-goals (OUT)
 
@@ -237,7 +240,12 @@ New arm: tools/runtime/map_reads.py · covers AC1 AC2 AC3 AC4 · each plant run 
   count stand armed against the fixture's stub call and record nothing live until a renderer lands,
   the count saying so; (c) re-point S1 at another map read in the meantime, which no record names
   today. Recommendation: (a): the unit's value is the count of real map reads, and a renderer retired
-  by that ask would leave a pack with no call to match. OPEN, for the owner.
+  by that ask would leave a pack with no call to match. RESOLVED (agent, 2026-12-04, delegated): (b),
+  rung 3, (a) cannot survive the README: its build-level rule has the build run build every carried
+  unit, "deferring none again", and its goal is each unit built and landed, which (a) ties to an
+  ask that may retire the map; (c) fails F1's resolution, a map read being a `gov map` call (veto 1);
+  (b) meets AC1 to AC5 over the fixture's stub call, which matches `MAP_CALL_RE` with no map command
+  in the tree, the page saying the count reads 0 until one lands. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -255,6 +263,7 @@ New arm: tools/runtime/map_reads.py · covers AC1 AC2 AC3 AC4 · each plant run 
 - rev-5 · 2026-12-03 · §9 · the rev-4 line's roles-index citation spelled with its tracked path,
   `tools/roles/render_agents.py#INDEX_REL`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-24-gate-reds-brief.
+- rev-6 · 2026-12-04 · S1, S5, §8 F4 · F4 resolved (b), the unit built now against the fixture's stub call, S5's page naming the count's 0 until a map command lands, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 
