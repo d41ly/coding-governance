@@ -1,0 +1,69 @@
+# harnesses/claude-code.toml — the measured capability rows of the claude-code harness adapter.
+# Written by `spike.py --live --write`, or `--transcript <dir> --write` over a live run's case
+# directories (TOOL-dWellOiledMachine-1 S5); never edited by hand.
+
+[[capability]]
+name = "subagent-start"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "subagent-stop"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "subagent-stop-owner-stopped"
+value = "unmeasured"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "subagent-stop-stalled"
+value = "unmeasured"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "subagent-stop-killed"
+value = "no"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "return-byte-match"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "schema-return"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "hook-hold-seconds"
+value = 600
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "hook-hold-timeout"
+value = "allow"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "permission-request"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "single-agent-backend"
+value = "headless"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"

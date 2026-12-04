@@ -6722,6 +6722,10 @@ STAMP = ("import sys, time\n"
          "time.sleep(20)\n"
          "with open(log, 'a', encoding='utf-8') as f:\n"
          "    f.write('end %s %d\\n' % (name, time.time_ns()))\n")
+# The one grant a live session carries, as its one `--settings` (TOOL-dWellOiledMachine-1 S7): every call
+# the three scenarios make, the stamp script's Bash call, AC15's and AC17's Workflow calls and AC16's
+# Agent calls. An untrusted fixture ignores a rule in its own `.claude/`, so the grant rides the argv.
+LIVE_GRANT = {"permissions": {"allow": ["Bash(python stamp.py *)", "Workflow", "Agent"]}}
 
 
 def render_workflow_prompt(runs, log):
@@ -6774,12 +6778,33 @@ def read_tool_errors(stream):
     return n
 
 
-def run_live_session(claude, repo, prompt, log):
-    """One headless session in `repo` -> (stamp lines, stream-json text, a failure or "")."""
-    env = {k: v for k, v in os.environ.items() if k not in (*policy.SETTINGS_VARS, "CLAUDE_PROJECT_DIR")}
+def read_launch_verb():
+    """-> the runtime kit's `launch.py`, found by `resolve_kit_dir` from this kit, or None. The policy kit
+    never loads it: it runs the verb as a subprocess (TOOL-dWellOiledMachine-1 S7, PLAY-dOrderedCharter-7)."""
     try:
-        p = subprocess.run([claude, "-p", prompt, "--output-format", "stream-json", "--verbose",
-                            "--permission-mode", "bypassPermissions"], cwd=repo, env=env, capture_output=True,
+        return resolve_kit_dir("runtime", "launch.py", KIT) / "launch.py"
+    except LookupError:
+        return None
+
+
+def run_live_session(claude, repo, prompt, log):
+    """One headless session in `repo` -> (stamp lines, stream-json text, a failure or ""). Its argv is the
+    runtime kit's `launch.py argv` with LIVE_GRANT as its one `--settings`, plus `--verbose`."""
+    env = {k: v for k, v in os.environ.items() if k not in (*policy.SETTINGS_VARS, "CLAUDE_PROJECT_DIR")}
+    verb = read_launch_verb()
+    if verb is None:
+        return [], "", "no runtime kit holding launch.py"
+    try:
+        made = subprocess.run([sys.executable, str(verb), "argv", "--prompt", prompt, "--output-format", "stream-json",
+                               "--settings", json.dumps(LIVE_GRANT)], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=60)
+        argv = json.loads(made.stdout) if made.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
+        argv, made = None, exc
+    if not isinstance(argv, list) or not argv:
+        return [], "", f"launch.py argv gave no argv: {getattr(made, 'stderr', made)}"
+    try:
+        p = subprocess.run([claude, *argv[1:], "--verbose"], cwd=repo, env=env, capture_output=True,
                            text=True, encoding="utf-8", errors="replace", timeout=LIVE_BOUND)
         why = "" if p.returncode == 0 else f"claude exited {p.returncode}: {(p.stderr or '').strip()[:300]}"
         stream = p.stdout
@@ -6802,6 +6827,9 @@ def run_live():
     claude = shutil.which("claude")
     if claude is None:
         print("policy-live: NOT RUN — no claude on PATH, and a run that observed nothing is never a pass")
+        return 2
+    if read_launch_verb() is None:
+        print("policy-live: NOT RUN — no runtime kit")
         return 2
     t = Path(tempfile.mkdtemp(prefix="pol-"))
     checks = []

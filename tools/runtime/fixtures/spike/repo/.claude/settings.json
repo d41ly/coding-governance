@@ -1,0 +1,8 @@
+{
+  "hooks": {
+    "SubagentStart": [{"hooks": [{"type": "command", "command": "python capture.py"}]}],
+    "SubagentStop": [{"hooks": [{"type": "command", "command": "python capture.py"}]}],
+    "PreToolUse": [{"matcher": "Workflow", "hooks": [{"type": "command", "command": "python capture.py", "timeout": 60}]}],
+    "PermissionRequest": [{"hooks": [{"type": "command", "command": "python capture.py"}]}]
+  }
+}

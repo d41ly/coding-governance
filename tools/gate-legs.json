@@ -5709,5 +5709,30 @@
     "stage": [
       "step.test"
     ]
+  },
+  {
+    "name": "runtime selftest",
+    "tag": "leg.gov.runtime-selftest",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "arms the runtime launcher and the spike decoder",
+    "argv": [
+      "python",
+      "{prefix}/runtime/selftest.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 180,
+    "enforces": [
+      "principle.p36"
+    ],
+    "stage": [
+      "step.test"
+    ]
   }
 ]

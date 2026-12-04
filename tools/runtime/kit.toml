@@ -1,0 +1,93 @@
+# kit.toml — this entry, declared as data. Read by <prefix>/govkit/.
+# Contract: memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md
+
+id = "runtime"
+home = "runtime"
+layer = "layer.runtime"
+scope = "repo"
+
+# Pinned at the launcher, which lands in the same unit as this descriptor.
+version_from = { file = "launch.py", pattern = "^KIT_RUNTIME_VERSION = " }
+
+# The launcher reads `runtime.spawn-backend` through the policy kit's `get` verb at each act's launch,
+# found by the inline resolve_kit_dir block; a kit imports no sibling kit (PLAY-dOrderedCharter-7).
+requires = ["policy"]
+
+[[files]]
+include = "**"
+role = "engine"
+
+# THIS KIT'S SELF-TEST AND ITS FIXTURES ARE WITHHELD, as the runlog descriptor withholds its suite: the
+# suite's subject is the code in this directory, so it has a job only where that code changes. The
+# `runtime selftest` leg is an [[exempt_leg]] row of the deployer's registry, never a [[gate_leg]]
+# here: govkit selfcheck 7j3 reds a descriptor leg running a path its own descriptor withholds. Each
+# fixture is NAMED, because a list include claims literal paths only; the self-test asserts this list
+# equals the files under `fixtures/`, so a new fixture reds there instead of shipping.
+[[files]]
+include = ["selftest.py"]
+role = "project-owned"
+
+[[files]]
+include = [
+  "fixtures/spike/green/workflow-agent/case.toml",
+  "fixtures/spike/green/workflow-agent/hooks.jsonl",
+  "fixtures/spike/green/workflow-agent/result.json",
+  "fixtures/spike/green/workflow-agent/stream.jsonl",
+  "fixtures/spike/hold/hold-120/case.toml",
+  "fixtures/spike/hold/hold-120/hooks.jsonl",
+  "fixtures/spike/hold/hold-120/result.json",
+  "fixtures/spike/hold/hold-120/stream.jsonl",
+  "fixtures/spike/hold/hold-30/case.toml",
+  "fixtures/spike/hold/hold-30/hooks.jsonl",
+  "fixtures/spike/hold/hold-30/result.json",
+  "fixtures/spike/hold/hold-30/stream.jsonl",
+  "fixtures/spike/hold/hold-300/case.toml",
+  "fixtures/spike/hold/hold-300/hooks.jsonl",
+  "fixtures/spike/hold/hold-300/result.json",
+  "fixtures/spike/hold/hold-300/stream.jsonl",
+  "fixtures/spike/hold/hold-60/case.toml",
+  "fixtures/spike/hold/hold-60/hooks.jsonl",
+  "fixtures/spike/hold/hold-60/result.json",
+  "fixtures/spike/hold/hold-60/stream.jsonl",
+  "fixtures/spike/hold/hold-timeout/case.toml",
+  "fixtures/spike/hold/hold-timeout/hooks.jsonl",
+  "fixtures/spike/hold/hold-timeout/result.json",
+  "fixtures/spike/hold/hold-timeout/stream.jsonl",
+  "fixtures/spike/red-bytes/workflow-agent/case.toml",
+  "fixtures/spike/red-bytes/workflow-agent/hooks.jsonl",
+  "fixtures/spike/red-bytes/workflow-agent/result.json",
+  "fixtures/spike/red-bytes/workflow-agent/stream.jsonl",
+  "fixtures/spike/red-no-structured/workflow-agent/case.toml",
+  "fixtures/spike/red-no-structured/workflow-agent/hooks.jsonl",
+  "fixtures/spike/red-no-structured/workflow-agent/result.json",
+  "fixtures/spike/red-no-structured/workflow-agent/stream.jsonl",
+  "fixtures/spike/red-stop-killed/killed/case.toml",
+  "fixtures/spike/red-stop-killed/killed/hooks.jsonl",
+  "fixtures/spike/red-stop-killed/killed/result.json",
+  "fixtures/spike/red-stop-killed/killed/stream.jsonl",
+  "fixtures/spike/red-stop-owner/owner-stopped/case.toml",
+  "fixtures/spike/red-stop-owner/owner-stopped/hooks.jsonl",
+  "fixtures/spike/red-stop-owner/owner-stopped/result.json",
+  "fixtures/spike/red-stop-owner/owner-stopped/stream.jsonl",
+  "fixtures/spike/red-stop-stalled/stalled/case.toml",
+  "fixtures/spike/red-stop-stalled/stalled/hooks.jsonl",
+  "fixtures/spike/red-stop-stalled/stalled/result.json",
+  "fixtures/spike/red-stop-stalled/stalled/stream.jsonl",
+  "fixtures/spike/red-stop-workflow/workflow-agent/case.toml",
+  "fixtures/spike/red-stop-workflow/workflow-agent/hooks.jsonl",
+  "fixtures/spike/red-stop-workflow/workflow-agent/result.json",
+  "fixtures/spike/red-stop-workflow/workflow-agent/stream.jsonl",
+  "fixtures/spike/repo/.claude/agents/spike-role.md",
+  "fixtures/spike/repo/.claude/settings.json",
+  "fixtures/spike/repo/capture.py",
+  "fixtures/spike/repo/spike.workflow.js",
+]
+role = "project-owned"
+
+[adopt]
+argv = ["bash", "{kit}/adopt-runtime.sh", "--scaffold"]
+mutates_index = false
+why_no_regenerate = "the adopter writes nothing: it reports the kit wired, so there is no artifact to go a vintage stale"
+
+[check]
+argv = ["bash", "{kit}/adopt-runtime.sh", "--check"]

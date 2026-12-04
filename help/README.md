@@ -28,6 +28,7 @@ One task-oriented page per user-facing feature: what it is, how to use it, a sho
 - [Overlay rows](overlay-rows.md) — how a repository adds, amends, replaces and excludes one of gov's structured rows, what a pin is, and what each `instructions.stale` value does to a row at update.
 - [Tags and the resolver](tags.md) — what a tag and a citation are, how to find, read and cite one with `gov_tag.py`, what `check` reds, and what `tags.slice`, `tags.retired-cites` and `tags.bare-refs` do.
 - [Process cleanup](process-cleanup.md) — what a session leaves behind: which idioms are refused and what to write instead, what is ended and when, what is only reported, what a session line means, and how to switch it off.
+- [The runtime kit](runtime.md) — how an act's role agent is launched, choosing `runtime.spawn-backend`, what a launch is granted, and the capability rows the platform spike recorded.
 - [The memory re-measure](memory-measure.md) — how many memory bytes each agent reads over every read channel, how to run `runlog.py memory`, what each verdict word means, and how the thirty-day ask is answered.
 - [The instruction layer](concepts/instruction-layer.md) — the ladder, units, the overlay and composition, and the reference pages rendered from each registry's rows.
 - [Change one of gov's rules](tasks/change-a-gov-rule.md) — amend, replace, exclude and re-pin one of gov's instruction units from your overlay, with the commands.

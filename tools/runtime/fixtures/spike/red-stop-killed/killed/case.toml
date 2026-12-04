@@ -1,0 +1,6 @@
+name = "killed"
+kind = "killed"
+backend = "in-session"
+triggered = true
+binary-version = "2.1.332"
+recorded = "live killed, 2026-12-04"

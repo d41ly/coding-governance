@@ -323,6 +323,16 @@ The line grammar the three run-log producers write, the one reader every consume
 - globs 3
 - cut 7 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
+## runtime
+
+The one act launcher, launch_act, which turns an act's work order into a claude -p argv under the backend runtime.spawn-backend names, and the platform spike...
+
+- status `shipped` · streams `tooling` · dossier `memory/map/features/runtime.md`
+- decisions 1: `TOOL-dWellOiledMachine-1`
+- gate-legs 1: `runtime selftest`
+- kits 1: `runtime`
+- globs 1: `tools/runtime/**`
+
 ## session-kickoff
 
 the /session-kickoff engine, its project manifest, and the ratchet that keeps the manifest true

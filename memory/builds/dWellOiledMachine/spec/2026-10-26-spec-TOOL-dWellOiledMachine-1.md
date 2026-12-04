@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1 — the platform spike, the runtime kit it founds, and the one act launcher
 
-**Status:** INPROGRESS · rev-8 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-8 · 2026-12-04 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0279@3b20f1d6 whole
 **Carries:** node:point.spawn-backends
@@ -25,6 +25,8 @@
 | [2026-10-28-build-TOOL-dWellOiledMachine-1-reground-returns.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-1-reground-returns.md) | research | — |
 | [2026-10-29-build-TOOL-dWellOiledMachine-1-deviation-13.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-1-deviation-13.md) | deviation | — |
 | [2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck.md](../build/2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck.md) | research | — |
+| [2026-12-04-build-TOOL-dWellOiledMachine-1-acceptance-ledger.md](../build/2026-12-04-build-TOOL-dWellOiledMachine-1-acceptance-ledger.md) | journal | — |
+| [2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md](../build/2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md) | research | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md) | journal | — |

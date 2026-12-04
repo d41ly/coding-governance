@@ -464,7 +464,7 @@ owner = "dDeclaredLoop"
 [[key]]
 name = "runtime.spawn-backend"
 allowed = { type = "enum", of = ["in-session", "headless"], registry = "a registered spawn backend" }
-default = "in-session"
+default = "headless"
 owner = "dWellOiledMachine"
 
 [[key]]

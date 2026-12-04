@@ -313,6 +313,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "LaunchRefused",
+      "kind": "class",
+      "file": "tools/runtime/launch.py"
+    },
+    {
       "id": "LevelError",
       "kind": "class",
       "file": "tools/playbook/instruction_units.py"
@@ -3798,6 +3803,11 @@
       "file": "tools/check-testsuite-counts.test.sh"
     },
     {
+      "id": "build_headless_argv",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
       "id": "build_history",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -4046,6 +4056,11 @@
       "id": "build_live_builds_without_activity",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "build_live_cases",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "build_live_fixture",
@@ -4481,6 +4496,11 @@
       "id": "build_reference_index",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
+    },
+    {
+      "id": "build_refusal",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
     },
     {
       "id": "build_regen_fixture",
@@ -5646,6 +5666,11 @@
       "id": "check",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "check",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "check",
@@ -6896,6 +6921,11 @@
       "id": "check_catalogue",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "check_catalogue",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "check_catalogue",
@@ -13883,6 +13913,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "derive_backend",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
       "id": "derive_ban_files",
       "kind": "function",
       "file": "tools/check-install-prefix.sh"
@@ -17148,6 +17183,11 @@
       "file": "tools/loop/guard.py"
     },
     {
+      "id": "derive_rows",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
       "id": "derive_rule_kind",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -20253,6 +20293,11 @@
       "file": "tools/memory-recall/query.py"
     },
     {
+      "id": "launch_act",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
       "id": "leading_verb",
       "kind": "function",
       "file": "tools/lexicon/subtokens.py"
@@ -22075,6 +22120,21 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/settings-merge.py"
     },
     {
@@ -22865,6 +22925,11 @@
     {
       "id": "meta",
       "kind": "const-export",
+      "file": "tools/runtime/fixtures/spike/repo/spike.workflow.js"
+    },
+    {
+      "id": "meta",
+      "kind": "const-export",
       "file": "tools/workflows/drift-audit-code.js"
     },
     {
@@ -23466,6 +23531,11 @@
       "id": "parse_carrier",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
+    },
+    {
+      "id": "parse_case",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "parse_ceilings",
@@ -24831,6 +24901,11 @@
       "id": "print_rows",
       "kind": "function",
       "file": "tools/roles/check_roles.py"
+    },
+    {
+      "id": "print_rows",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "print_scaffold_recipe",
@@ -27243,6 +27318,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_events",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
       "id": "read_evidence",
       "kind": "function",
       "file": "tools/run-gates/derive-ceilings.py"
@@ -28418,6 +28498,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "read_jsonl",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
       "id": "read_judge_cell",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -28661,6 +28746,11 @@
       "id": "read_last_valid_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "read_launch_verb",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "read_layer_kinds",
@@ -29736,6 +29826,11 @@
       "id": "read_pending_rows",
       "kind": "function",
       "file": "tools/loop/adapt.py"
+    },
+    {
+      "id": "read_persisted",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "read_pf_at",
@@ -30895,6 +30990,11 @@
     {
       "id": "read_resolved",
       "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
+      "id": "read_resolved",
+      "kind": "function",
       "file": "tools/unattended/history_store.py"
     },
     {
@@ -31768,6 +31868,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "read_spawn_backend",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
       "id": "read_spawn_floor",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
@@ -32061,6 +32166,11 @@
       "id": "read_stored_tree_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "read_stream_texts",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "read_stub_log",
@@ -32381,6 +32491,11 @@
       "id": "read_tool_errors",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "read_tool_errors",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "read_tool_versions",
@@ -33645,6 +33760,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/runtime/adopt-runtime.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/unattended/adopt-unattended.sh"
     },
     {
@@ -34331,6 +34451,11 @@
       "id": "remove_tree",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "remove_tree",
@@ -36473,9 +36598,19 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "render_session_text",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
       "id": "render_settings",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "render_settings",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "render_settings_path",
@@ -38215,6 +38350,16 @@
     {
       "id": "resolve_kit_dir",
       "kind": "function",
+      "file": "tools/runtime/adopt-runtime.sh"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
       "file": "tools/settings-merge.py"
     },
     {
@@ -39126,6 +39271,11 @@
       "id": "resolve_python",
       "kind": "function",
       "file": "tools/runlog/adopt-runlog.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
+      "file": "tools/runtime/adopt-runtime.sh"
     },
     {
       "id": "resolve_python",
@@ -40208,6 +40358,11 @@
       "file": "tools/policy/policy-mirror.js"
     },
     {
+      "id": "runSpikeAgent",
+      "kind": "function",
+      "file": "tools/runtime/fixtures/spike/repo/spike.workflow.js"
+    },
+    {
       "id": "runTether",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
@@ -40621,6 +40776,11 @@
       "id": "run_case",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "run_case_argv",
@@ -41870,6 +42030,11 @@
     {
       "id": "run_git",
       "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -42406,6 +42571,11 @@
       "id": "run_live",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "run_live",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "run_live_session",
@@ -44223,6 +44393,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_spike",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "run_splice_check",
       "kind": "function",
       "file": "tools/loop/splice.py"
@@ -44476,6 +44651,11 @@
       "id": "run_tree_kill",
       "kind": "function",
       "file": "tools/run-gates/regen.py"
+    },
+    {
+      "id": "run_tree_kill",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "run_trigger",
@@ -45161,6 +45341,11 @@
       "id": "scan_carries",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "scan_cases",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "scan_census_tick",
@@ -46638,6 +46823,11 @@
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
+      "id": "set_backend",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
       "id": "set_bg_key",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -46831,6 +47021,11 @@
       "id": "set_wake_stale",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_writable",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "settings_json",
@@ -47238,6 +47433,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "test_adopter",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_adopter_layout",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
@@ -47458,6 +47658,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_check",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_check_admit",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -47621,6 +47826,11 @@
       "id": "test_declared_sources_reach_the_corpus",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_decoder",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_digest_covers_grammar_epoch",
@@ -47943,6 +48153,11 @@
       "file": "tools/codebase-map/selftest.py"
     },
     {
+      "id": "test_fixture_list",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_fixtures_withheld",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -48208,6 +48423,11 @@
       "file": "tools/drift-audit/selftest.py"
     },
     {
+      "id": "test_launch",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_launch_failure",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -48256,6 +48476,11 @@
       "id": "test_live_builds_without_activity",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_live_launcher",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_live_read_sees_itself",
@@ -50451,6 +50676,11 @@
       "id": "write_case_file",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "write_case_toml",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
     },
     {
       "id": "write_census_case",
@@ -52658,6 +52888,11 @@
       "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
+      "id": "write_rows",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
       "id": "write_rows_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -53646,6 +53881,11 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/runtime/adopt-runtime.sh"
     },
     {
       "id": "wrong_shell_at",
