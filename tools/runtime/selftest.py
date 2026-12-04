@@ -28,6 +28,12 @@ import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
 FIX = HERE / "fixtures" / "spike"
+sys.path.insert(0, str(HERE))
+import launch  # noqa: E402
+# The tool root and both kits are read from this file's own place, never spelled: an install at any
+# other prefix still lays the scratch repository out as its own tree does.
+POLICY = launch.resolve_kit_dir("policy", "policy.py", HERE)
+KIT_REL, POLICY_REL = pathlib.Path(HERE.parent.name, HERE.name), pathlib.Path(HERE.parent.name, POLICY.name)
 BAD = ("--dangerously-skip-permissions", "--allow-dangerously-skip-permissions", "--permission-mode")
 # A runner's GIT_DIR or GOV_DEFAULT_BRANCH would retarget the scratch repository's git and `policy.py get`.
 SCRATCH_ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GOV_"))}
@@ -87,10 +93,10 @@ def test_launch():
     root = pathlib.Path(tempfile.mkdtemp(prefix="rt-"))
     repo = root / "r"
     try:
-        (repo / "tools" / "runtime").mkdir(parents=True)
+        (repo / KIT_REL).mkdir(parents=True)
         (repo / ".governance").mkdir()
-        shutil.copy(HERE / "launch.py", repo / "tools" / "runtime" / "launch.py")
-        shutil.copytree(HERE.parent / "policy", repo / "tools" / "policy", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy(HERE / "launch.py", repo / KIT_REL / "launch.py")
+        shutil.copytree(POLICY, repo / POLICY_REL, ignore=shutil.ignore_patterns("__pycache__"))
 
         def run_git(*a):
             subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=repo, env=SCRATCH_ENV,
@@ -102,7 +108,7 @@ def test_launch():
                                                                 encoding="utf-8", newline="\n")
                 run_git("add", "-A")
                 run_git("commit", "-q", "--no-verify", "--allow-empty", "-m", value)
-            p = subprocess.run([sys.executable, "-c", PROBE % repr(order)], cwd=repo / "tools" / "runtime",
+            p = subprocess.run([sys.executable, "-c", PROBE % repr(order)], cwd=repo / KIT_REL,
                                env=SCRATCH_ENV, capture_output=True, text=True, encoding="utf-8", timeout=120)
             return json.loads(p.stdout) if p.stdout.strip() else p.stderr
 
@@ -143,14 +149,15 @@ def test_launch():
 
 
 def test_adopter():
-    p = subprocess.run(["bash", str(HERE / "adopt-runtime.sh"), "--check"], capture_output=True, text=True, timeout=120)
+    p = subprocess.run(["bash", str(HERE / "adopt-runtime.sh"), "--check"], capture_output=True, text=True, encoding="utf-8",
+                       timeout=120)
     check("AC8 adopt-runtime.sh --check exits 0 in this tree", p.returncode == 0, p.stdout + p.stderr)
     root = pathlib.Path(tempfile.mkdtemp(prefix="rt-"))
     try:
-        shutil.copytree(HERE, root / "tools" / "runtime", ignore=shutil.ignore_patterns("__pycache__", "fixtures"))
+        shutil.copytree(HERE, root / KIT_REL, ignore=shutil.ignore_patterns("__pycache__", "fixtures"))
         subprocess.run(["git", "init", "-q"], cwd=root, env=SCRATCH_ENV, capture_output=True, timeout=60)
-        p = subprocess.run(["bash", str(root / "tools" / "runtime" / "adopt-runtime.sh"), "--check"], capture_output=True,
-                           text=True, timeout=120)
+        p = subprocess.run(["bash", str(root / KIT_REL / "adopt-runtime.sh"), "--check"], capture_output=True,
+                           text=True, encoding="utf-8", timeout=120)
         check("AC8 a copy with no policy kit beside it exits 2 naming policy",
               p.returncode == 2 and "runtime: refused · the policy kit does not resolve" in p.stdout,
               (p.returncode, p.stdout))
@@ -200,7 +207,7 @@ print(json.dumps({"seen": seen, "want": want, "launch": "launch" in sys.modules}
 
 def test_live_launcher():
     with tempfile.TemporaryDirectory() as t:
-        p = subprocess.run([sys.executable, "-c", RECORDER, str(HERE.parent / "policy"), str(pathlib.Path(t) / "log")],
+        p = subprocess.run([sys.executable, "-c", RECORDER, str(POLICY), str(pathlib.Path(t) / "log")],
                            capture_output=True, text=True, encoding="utf-8", timeout=120)
     try:
         got = json.loads(p.stdout)

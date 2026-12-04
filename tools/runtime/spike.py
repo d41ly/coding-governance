@@ -269,7 +269,7 @@ def remove_tree(path):
 
 def run_git(repo, *args):
     return subprocess.run(["git", "-c", "user.name=spike", "-c", "user.email=spike@localhost", *args], cwd=repo,
-                          capture_output=True, text=True, timeout=60)
+                          capture_output=True, text=True, encoding="utf-8", timeout=60)
 
 
 def render_settings(repo, pre_hold=None, start_hold=None):
@@ -375,7 +375,7 @@ def run_live(out_root):
     if claude is None:
         print("spike — NOT RUN · no claude on PATH, and a run that observed nothing is never a pass")
         return None
-    version = (subprocess.run([claude, "--version"], capture_output=True, text=True, timeout=60).stdout.split() or ["?"])[0]
+    version = (subprocess.run([claude, "--version"], capture_output=True, text=True, encoding="utf-8", timeout=60).stdout.split() or ["?"])[0]
     remove_tree(out_root)
     repo, out = out_root / "r", out_root / "cases"
     shutil.copytree(FIXTURE_REPO, repo)
