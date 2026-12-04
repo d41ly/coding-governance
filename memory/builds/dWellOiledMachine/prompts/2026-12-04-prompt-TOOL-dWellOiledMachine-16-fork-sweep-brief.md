@@ -13,8 +13,8 @@
 
 ### Goal
 
-The build run's `--plan dWellOiledMachine --paths` grades 20 specs (DERIVED, graded by `--plan dWellOiledMachine --paths`) FORKED, so the loop holds on the first of them
-and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`
+The build run's `--plan dWellOiledMachine --paths` grades 20 specs FORKED, so the loop holds on the first of them
+and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), BUILD-METHOD M3
 delegates the owner's resolver authority for this build's forks to the run. Resolve every open item under each
 spec's open-questions heading by M3, or leave it open as a park with its reason, so that each spec of your batch
 grades READY or names exactly the forks no delegated resolver can take.

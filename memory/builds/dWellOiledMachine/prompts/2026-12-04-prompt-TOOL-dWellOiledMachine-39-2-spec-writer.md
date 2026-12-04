@@ -113,7 +113,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### framing:job
 
-Run the fork sweep that brief:goal and brief:items set out on the five specs of batch 39. For each open item under a spec's open-questions heading that is not already marked RESOLVED, use the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority` under the run's delegated authority to resolve it in place or leave it open as a park. Then fold each resolution into the spec's other headings, bump rev once and add the revision-log line, following brief:items steps 2 to 4. Keep to brief:non-goals and to the paths under allowance. Run the checker that brief:gates names on each revised spec. Return in the shape that return names. List each revised spec's unit id under authored, and list a spec you leave unchanged under alreadyPresent. The template has no parked field, so put each parked fork in summary with its question, the options you saw and your reason for refusing each, as brief:items step 1 directs. Put every widens or relaxes value other than none in summary as well, along with any AMEND that brief:non-goals says you return rather than make.
+Run the fork sweep that brief:goal and brief:items set out on the five specs of batch 39. For each open item under a spec's open-questions heading that is not already marked RESOLVED, use BUILD-METHOD M3 under the run's delegated authority to resolve it in place or leave it open as a park. Then fold each resolution into the spec's other headings, bump rev once and add the revision-log line, following brief:items steps 2 to 4. Keep to brief:non-goals and to the paths under allowance. Run the checker that brief:gates names on each revised spec. Return in the shape that return names. List each revised spec's unit id under authored, and list a spec you leave unchanged under alreadyPresent. The template has no parked field, so put each parked fork in summary with its question, the options you saw and your reason for refusing each, as brief:items step 1 directs. Put every widens or relaxes value other than none in summary as well, along with any AMEND that brief:non-goals says you return rather than make.
 
 Framed by: memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md task-sha=5864cd6c5950
 
@@ -133,7 +133,7 @@ Framed by: memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellO
 
 ```
 The build run's `--plan dWellOiledMachine --paths` grades 20 specs FORKED, so the loop holds on the first of them
-and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`
+and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), BUILD-METHOD M3
 delegates the owner's resolver authority for this build's forks to the run. Resolve every open item under each
 spec's open-questions heading by M3, or leave it open as a park with its reason, so that each spec of your batch
 grades READY or names exactly the forks no delegated resolver can take.
@@ -235,7 +235,7 @@ Per member of the population, in its order, one row: `<member id> · <evidence o
 
 ### framing:added
 
-The run's delegated authority is the owner's resolver authority for this build's forks, which the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority` delegates to the run under the standing mandate that brief:prompt and brief:goal name.
+The run's delegated authority is the owner's resolver authority for this build's forks, which BUILD-METHOD M3 delegates to the run under the standing mandate that brief:prompt and brief:goal name.
 
 ### framing:no-stop
 

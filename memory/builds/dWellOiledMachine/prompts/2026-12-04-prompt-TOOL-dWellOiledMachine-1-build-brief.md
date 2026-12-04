@@ -42,7 +42,7 @@ ask row in its `BACKLOG.md` and the shared renders.
 ### Limitations
 
 Writes stay in this build's folder and the paths the pass declared with `--dispatch --writes`. A fork found while
-building is resolved by the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority` as the spec's own open questions were, or handed back. Every commit ends
+building is resolved by BUILD-METHOD M3 as the spec's own open questions were, or handed back. Every commit ends
 with the charter's `Co-Authored-By:` trailer.
 
 ### Reuse

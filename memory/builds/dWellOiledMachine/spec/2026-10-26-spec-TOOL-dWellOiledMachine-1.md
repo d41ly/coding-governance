@@ -32,6 +32,8 @@
 | [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-3.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-3.md) | red-fix | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-4.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-4.md) | red-fix | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-5.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-5.md) | red-fix | — |
+| [2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1.md) | widen | — |
+| [2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md) | journal | — |

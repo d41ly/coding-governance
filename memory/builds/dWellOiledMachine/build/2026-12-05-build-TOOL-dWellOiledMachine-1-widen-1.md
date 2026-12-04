@@ -1,0 +1,8 @@
+# TOOL-dWellOiledMachine-1 widen 1 — unpinned-facts widened
+
+**Serves:** widen TOOL-dWellOiledMachine-1
+
+- **Population:** unpinned-facts
+- **Keys:** `memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	11 units`, `memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	300s`, `memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	358s`, `memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	390s`, `memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	512s`, `memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	127 specs`, `memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-1-prompt-writer.md	20 specs`, `memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md	20 specs`, `memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md	20 specs`, `memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-1-prompt-writer.md	20 specs`, `memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md	20 specs`
+- **Reason:** each key is a record that quotes text as it was handed or rendered: four prompt-writer handoffs and the fork-sweep brief they quote carry their brief's figure byte for byte (an edit breaks the handoffs' task-sha), the packet's spec count is chain-packet.py's render (an edit reds its byte compare), and RUN.LANDED.9f33e979.md is the retired copy of RUN.md, whose five rows move with it (preflight 399254a5)
+- **Caused-by:** TOOL-dWellOiledMachine-1

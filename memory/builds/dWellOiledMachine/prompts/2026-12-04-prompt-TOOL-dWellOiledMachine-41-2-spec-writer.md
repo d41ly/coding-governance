@@ -113,7 +113,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### framing:job
 
-Revise each spec of batch 41 in the brief, at the spec path pattern brief:items gives. For every item under a spec's open-questions heading that is not already marked RESOLVED, resolve it by the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority` under the run's delegated authority, or leave it open as a park, following steps 1 to 5 of brief:items.
+Revise each spec of batch 41 in the brief, at the spec path pattern brief:items gives. For every item under a spec's open-questions heading that is not already marked RESOLVED, resolve it by BUILD-METHOD M3 under the run's delegated authority, or leave it open as a park, following steps 1 to 5 of brief:items.
 
 Framed by: memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-1-prompt-writer.md task-sha=70d4d49d2552
 
@@ -133,7 +133,7 @@ Framed by: memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellO
 
 ```
 The build run's `--plan dWellOiledMachine --paths` grades 20 specs FORKED, so the loop holds on the first of them
-and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`
+and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), BUILD-METHOD M3
 delegates the owner's resolver authority for this build's forks to the run. Resolve every open item under each
 spec's open-questions heading by M3, or leave it open as a park with its reason, so that each spec of your batch
 grades READY or names exactly the forks no delegated resolver can take.
