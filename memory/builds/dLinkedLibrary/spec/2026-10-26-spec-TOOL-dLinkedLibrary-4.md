@@ -470,14 +470,13 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   glob is narrowed in the same pass so one row admits it, an edit to a landed row; (c) no new row,
   the `view` row homing the file and the carried node `record-kind.annotation-index` answered under
   a deviation record. Recommendation: (a). This spec carries the node, the landed `code` row already
-  stands beside `gov-index` over one file, and (b) moves a row this unit does not own. Open: the
-  owner's choice.
+  stands beside `gov-index` over one file, and (b) moves a row this unit does not own. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F6 — What source does the row's purpose carry?** S5 named a `<path>:<line>` source. As built,
   `new --purpose` always writes `source = "owner"` (TOOL-dTotalRecall-16 S2), and a path source is set
   by hand or by `record_kinds.py --purpose-review --from <path> --write`. Options: (a) the row keeps
   `owner`, the text being this spec's; (b) the build run sets the path source by a second step, hand
   or `--purpose-review`, named in S5. Recommendation: (a): the landed `code` row carries `owner`, and
-  (b) adds a step for one cell no check compares. Open: the owner's choice.
+  (b) adds a step for one cell no check compares. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F7 — How does `annotations.py` reach the lexer, the memory-tree kit holding no copy?** The
   preconditions assumed a memory-tree copy from TOOL-dTotalRecall-8 S2, which built the playbook
   kit's. Options: (a) this unit adds `tools/memory-tree/extract_code.py` as a fourth copy under the
@@ -485,7 +484,7 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   by subprocess from a kit that holds a copy; (c) the scan moves out of the memory-tree kit.
   Recommendation: (a). The memory-tree kit's `requires` is empty, so (b) leaves a core check unarmed
   wherever the other kit is absent, and (c) re-homes `annotations.py`, which TOOL-dLinkedLibrary-12
-  creates in this kit. Open: the owner's choice.
+  creates in this kit. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F8 — Does a `gov:feature` anchor carry the bare name or the full tag?** S2, S8 and §4 "The line"
   write `gov:feature <name>`. The landed extractor, `tools/playbook/record_extract.py#extract_feature`
   through `#FEATURE_RE`, reads `gov:feature feature.<name>` alone. F3's pick stands: TOOL-dTotalRecall-9
@@ -495,7 +494,7 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   re-points `FEATURE_RE` to admit a bare segment, with `tools/playbook/record_extract.py` under Files
   touched and its plants re-observed. Recommendation: (a): the landed extractor is the reader that
   exists, and (b) changes a grammar a landed unit's rows are written in. Either option edits sibling
-  specs outside this one. Open: the owner's choice.
+  specs outside this one. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

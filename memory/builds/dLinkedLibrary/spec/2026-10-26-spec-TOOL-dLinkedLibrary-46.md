@@ -176,7 +176,7 @@ New arm: tools/playbook/code_record.py --selftest (the `code record selftest` le
   (c) a new leg running the three modules' selftests alone, the record's plants left to
   `playbook render selftest`. Recommendation: (a): one bar run per plant, no meta rows, and the arm
   lines of units 14, 15 and 21 name a leg that exists today; the aggregate's time then counts against
-  `playbook render selftest`'s ceiling, re-measured at the pass. Open: the owner's choice.
+  `playbook render selftest`'s ceiling, re-measured at the pass. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

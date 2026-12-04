@@ -202,7 +202,7 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
   against the 477 MB; (b) as (a) for the first half, and gap-mem-22's size half recorded as not closed
   by size, a deviation naming the shared index, with no size criterion; (c) AC2 kept as written, red
   until the index shrinks, which no unit plans. Recommendation: (a): both of the gap's halves stay
-  observed, each on the thing TR-21 changed. Open: the owner's choice.
+  observed, each on the thing TR-21 changed. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

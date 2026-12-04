@@ -359,7 +359,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the stale-doss
   the owner's; (b) this unit builds as written, landing a `MAP_CLI` that names no file, and unit 42
   repairs it one step later, as its spec states. Recommendation: (a). The branch unit 42 hedged
   against is now the fact, and (b) lands a tip at which `reuse-probed` takes its announced skip. (a)
-  needs unit 42's spec revised or closed, an edit outside this spec. Open: the owner's choice.
+  needs unit 42's spec revised or closed, an edit outside this spec. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F5 — How does `recall-index` stand beside the rows that already home the index?** S8 assumed a
   file `index.db` that no row homed. As built, the file is `index-s<INDEX_SCHEMA>.db`, the `gov-index`
   row homes `<git-common-dir>/gov/*`, the `code` row homes `<git-common-dir>/gov/index-s*.db`, and
@@ -370,7 +370,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the stale-doss
   `record-kind.recall-index` answered by the landed `gov-index` row under a deviation record.
   Recommendation: (a). This spec carries the node and S8's call spells (a); (b) removes a row whose
   home still holds files on a node until its owner runs the README's command; (c) drops a carried
-  node. Open: the owner's choice.
+  node. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

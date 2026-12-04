@@ -294,8 +294,7 @@ New arm: tools/workflows/replay_scorer.py · covers AC1 AC2 AC3 AC4 AC5 AC7 · t
   shape the owner ruled in F3, giving `code_file`, `code_row` and `code_edge` as built and leaving P
   as §4 writes it; (c) as (b), through `parse_code_record` over the subprocess dump, which still
   lacks `code_file`. Recommendation: (b), one reader per fact, and the home TOOL-dLinkedLibrary-14
-  §8 F3 recommends for `gov_code.py` then needs the same row and not the `memory-tree` one. Open:
-  the owner's choice.
+  §8 F3 recommends for `gov_code.py` then needs the same row and not the `memory-tree` one. RESOLVED (agent, 2026-12-04, delegated): (b). options: (b) > (c) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F5 — F1's premise no longer holds: what becomes of its ask, and of S3's own render?** F1,
   resolved to (a), reads "no dBoundRoles spec carries" the slot and addresses its ask to dBoundRoles'
   `BACKLOG.md`. At HEAD TOOL-dTotalRecall-8 §3 gives the `code` slot and `memory.code-budget` to
@@ -311,7 +310,7 @@ New arm: tools/workflows/replay_scorer.py · covers AC1 AC2 AC3 AC4 AC5 AC7 · t
   needs no edge reader of TOOL-dLinkedLibrary-14, the ask re-targeted as in (a); (c) no ask is
   filed, the verdict record standing as an input that spec may read. Recommendation: (b): the landed
   rows are candidate B's seed, one hop and kit siblings, so the experiment tests the slot that will
-  ship and builds no second render. Open: the owner's choice; under (a) or (b) the main loop files
+  ship and builds no second render. RESOLVED (agent, 2026-12-04, delegated): (b). options: (b) > (a) > (c) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none; under (a) or (b) the main loop files
   the re-targeted ask once.
 
 ## 9. Revision log

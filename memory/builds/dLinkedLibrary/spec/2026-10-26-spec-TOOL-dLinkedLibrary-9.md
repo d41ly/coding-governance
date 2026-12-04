@@ -314,7 +314,7 @@ New arm: tools/memory-tree/record_origin.py --selftest (the `record origin selft
   `BIND_HEAD_LINES` and the typed kinds' `build_records.FIELD`, the edge list unchanged; (c) the same
   reader in `record_origin.py`. Recommendation: (b): an origin is a value, not an edge to a target,
   so it stays out of the graded edge list, and it sits beside the head walk it shares, where
-  `record_find.py` reads it for S5 too. Open: the owner's choice.
+  `record_find.py` reads it for S5 too. RESOLVED (agent, 2026-12-04, delegated): (b). options: (b) > (c) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

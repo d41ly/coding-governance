@@ -306,7 +306,7 @@ New arm: tools/codebase-map/test_codebase_map.py · covers AC6 · `test_dossier_
   index owns; (c) `parse_dossier` imported in process per blob under a new `requires_if` row on
   `tools/playbook/kit.toml` for `codebase-map`, AC2's grep half then reversed. Recommendation: (a): it
   fits the contract as built, keeps `parse_dossier` the one header grammar and needs no edge, with
-  the version caveat stated in the extractor's docstring. Open: the owner's choice.
+  the version caveat stated in the extractor's docstring. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

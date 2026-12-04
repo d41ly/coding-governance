@@ -342,7 +342,7 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 · the playbook-
   moved into the playbook-render kit beside the record. Recommendation: (a): one reader of the record,
   a declared edge that already exists, and the read TOOL-dLinkedLibrary-14 §8 F3 and
   TOOL-dLinkedLibrary-15 §8 F4 settle for their own modules decided with it. Under (a) or (b), no kit
-  found makes `spans` exit 2 naming it. Open: the owner's choice.
+  found makes `spans` exit 2 naming it. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

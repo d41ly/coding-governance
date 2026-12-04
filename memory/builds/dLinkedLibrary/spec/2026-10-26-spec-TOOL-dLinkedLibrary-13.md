@@ -331,7 +331,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   its arm. Recommendation: (a), the answer TOOL-dLinkedLibrary-1 §8 F5 and TOOL-dLinkedLibrary-8 §8 F6
   recommend for their `rows` rows: every `header` row at HEAD (`spec`, `build-readme`, `run-record`,
   `dossier`, `claim`) was written by hand, and (b) builds a factory arm for one row (`[yagni]`). Under
-  either option AC7's observation is unchanged. Open: the owner's choice.
+  either option AC7's observation is unchanged. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

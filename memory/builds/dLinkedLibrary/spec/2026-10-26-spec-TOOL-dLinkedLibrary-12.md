@@ -262,7 +262,7 @@ The arm runs under the `annotations` leg TOOL-dLinkedLibrary-7 lands, which runs
   `tools/playbook/tag_index.py#read_roles_rows` reads the roles kit's `--print-rows`; (c) a parity copy
   of `MARKER_RE` in memory-tree under a parity row; (d) the check moved into the playbook kit, beside
   its extractor. Recommendation: (a), the seam memory-tree already holds for this exact reach, with no
-  new verb, copy or module move. Open: the owner's choice.
+  new verb, copy or module move. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (d) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

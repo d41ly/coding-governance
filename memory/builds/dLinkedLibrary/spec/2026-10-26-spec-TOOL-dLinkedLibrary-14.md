@@ -300,7 +300,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC7 · the `grep_words_py` `
   stay in reach; (d) is the runner-up, one reader too, at the cost of a second in-process read
   against that direction.
   TOOL-dLinkedLibrary-15, TOOL-dLinkedLibrary-16, TOOL-dLinkedLibrary-17 and TOOL-dLinkedLibrary-46
-  read the record through the home this fork picks. Open: the owner's choice.
+  read the record through the home this fork picks. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (d) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

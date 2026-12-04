@@ -335,7 +335,7 @@ New arm: tools/memory-tree/row_grammar.py · covers AC7 AC8 · its selftest's sc
   record's row proposes, `INDEX.md` then homed by the `gotcha` row though it is the rendered index and
   no class; (b) narrow it to `memory/gotchas/INDEX.md` with a `why` naming the rendered index, so both
   declarations stay true; (c) leave it, its `why` false. Recommendation: (b), each file's kind stated
-  once and truly; Files touched already names the registry. Open: the owner's choice.
+  once and truly; Files touched already names the registry. RESOLVED (agent, 2026-12-04, delegated): (b). options: (b) > (a) > (c) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F6 — How does the memory-tree adapter carry an allowed set?** F4, resolved by the owner, reads
   `get platforms.supported --allowed` "through the memory-tree adapter". That adapter is
   `tools/memory-tree/tree_lib.py#read_policy_value(key, root)`: it passes `get <key>` and nothing
@@ -346,7 +346,7 @@ New arm: tools/memory-tree/row_grammar.py · covers AC7 AC8 · its selftest's sc
   TOOL-aNimbleMend-8 S7 names it; (b) a second function beside it in `tree_lib.py` for the allowed
   set; (c) `gotchas.py` runs `policy.py get --allowed` itself, a second policy read in the kit.
   Recommendation: (a): the kit keeps one policy read. Under (a) or (b), Files touched gains
-  `tools/memory-tree/tree_lib.py` and the leg line the legs its guard trips. Open: the owner's choice.
+  `tools/memory-tree/tree_lib.py` and the leg line the legs its guard trips. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

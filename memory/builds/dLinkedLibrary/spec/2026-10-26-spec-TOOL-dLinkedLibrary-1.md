@@ -468,7 +468,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   as a scope item of this unit, with `tools/memory-tree/record_kinds.py` under Files touched and a
   plant for the new arm, and S9's call then runs with the landed flags. Recommendation: (a). Every
   `rows` row the registry holds at HEAD was written by hand, and (b) builds a factory arm for one row
-  (`[yagni]`). Under either option AC9's observation is unchanged. Open: the owner's choice.
+  (`[yagni]`). Under either option AC9's observation is unchanged. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

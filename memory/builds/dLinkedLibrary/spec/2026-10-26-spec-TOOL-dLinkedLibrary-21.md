@@ -285,7 +285,7 @@ New arm: tools/playbook/code_record.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `cod
   parent's commit; (c) build S1 to S8 as written, a second ctags reader beside the landed one.
   Recommendation: (a): the clause's stop and version are already met, (c) is the second reader the
   charter's `[reuse]` rule refuses, and (a) keeps the hardening the clause's security and skew lines
-  ask for. Open: the owner's choice.
+  ask for. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

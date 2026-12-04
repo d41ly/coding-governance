@@ -301,8 +301,7 @@ New arm: tools/memory-tree/code_enrich.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `
   under memory-tree's existing `requires_if` row for `playbook-render`, its `why` widened, as
   `record_find.py` imports `tag_index`, a read against the direction `tools/playbook/kit.toml`
   declares (its `requires` names memory-tree). Recommendation:
-  (a), decided with F3 as one choice: S8 edits `gov_code.py` and both read one record. Open: the
-  owner's choice.
+  (a), decided with F3 as one choice: S8 edits `gov_code.py` and both read one record. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 

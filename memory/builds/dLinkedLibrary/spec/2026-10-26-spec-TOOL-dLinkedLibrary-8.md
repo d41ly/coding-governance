@@ -487,7 +487,7 @@ New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   order, and `python record_kinds.py --write` re-renders the view; (b) `NEW_FORMS` gains `rows` in
   this unit or in TOOL-dLinkedLibrary-1, whose §8 F5 puts the same choice for the `decision` row.
   Recommendation: (a), one answer for both specs: every `rows` row at HEAD was written by hand.
-  Open: the owner's choice.
+  RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
