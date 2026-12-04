@@ -259,7 +259,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 44 specs of build dMindYourWords numbered in brief:items step 4. The handoff's unit TOOL-dMindYourWords-1 leads the batch and names it, but does not bound it.
+The 44 specs (DERIVED, counted from the specs `brief:items` lists) of build dMindYourWords numbered in brief:items step 4. The handoff's unit TOOL-dMindYourWords-1 leads the batch and names it, but does not bound it.
 
 ### row contract
 

@@ -247,7 +247,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 20 specs listed under step 5 of `brief:items`, each with its checker hit counts and record row numbers. The unit id TOOL-dWellOiledMachine-1 names the batch and is not its bound.
+The 20 specs (DERIVED, counted from the specs `brief:items` lists) listed under step 5 of `brief:items`, each with its checker hit counts and record row numbers. The unit id TOOL-dWellOiledMachine-1 names the batch and is not its bound.
 
 ### row contract
 
@@ -259,7 +259,7 @@ This is batch a of the build's re-ground, and you are its one spec writer: every
 
 ### framing:no-stop
 
-The job is complete when every bullet of `brief:acceptance` holds across all 20 specs: no checker hit line names a spec of the batch, every listed row number is named in your return as folded, forked or refused, and each revised spec carries its next rev and its one new revision-log line. Keep on through the whole batch until then; a spec whose hits or rows you cannot clear is named in your return with its reason, not left silent.
+The job is complete when every bullet of `brief:acceptance` holds across all 20 specs (DERIVED, counted from the specs `brief:items` lists): no checker hit line names a spec of the batch, every listed row number is named in your return as folded, forked or refused, and each revised spec carries its next rev and its one new revision-log line. Keep on through the whole batch until then; a spec whose hits or rows you cannot clear is named in your return with its reason, not left silent.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dWellOiledMachine/prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-1-6-spec-writer.md]

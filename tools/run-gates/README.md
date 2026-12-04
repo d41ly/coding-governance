@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.65` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.72` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -257,6 +257,9 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `pass_legs.py` | the pass-leg declaration: derives which legs a unit pass runs from recorded reds per evidenced second and writes `pass_leg` onto their manifest rows; see "The pass legs" below |
 | `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
 | `pass-leg-evidence.txt` | gov's recorded reds per leg, written by `pass_legs.py --write`; withheld from the payload |
+| `scope-cases.json` | gov's authored cases per `scope_of` child, what `pass_legs.py --scope-prove` plants and expects; withheld from the payload |
+| `scope-proof.txt` | gov's proven `scope_of` pairs, one row per pair with its digest, written by `pass_legs.py --scope-prove`; withheld from the payload |
+| `paths-proof.txt` | gov's proven `reads.paths` sets, one row per leg with its digest and the modules it pins, written by `py_reads.py --prove-paths`; withheld from the payload |
 | `kit.toml` | this entry, declared as data |
 
 ## Generated outputs — declared by the kit that writes them
@@ -436,9 +439,9 @@ a class to a one-line reason. The classes are closed, and each puts one thing in
 | `remote` | `HEAD`, the default branch's advertised tip and the digest of the whole `ls-remote --heads` advertisement | observes the remote |
 
 A leg that declares none is keyed on its inputs alone, so a landing that moves the baseline no longer
-misses it. A legacy `impure`, a class outside the four, or a `reads` that is no object is read as
-`remote` and never reused, so an adopter's `impure` keeps its meaning; govkit writes a descriptor's
-`reads` into an adopter's row as that legacy `impure`. A `remote` leg is keyed only when the runner
+misses it. A legacy `impure`, a class outside the four other than the `paths` member, which is no class, or a `reads` that is no object is read as
+`remote` and never reused, so an adopter's `impure` keeps its meaning; govkit writes the classes of a
+descriptor's `reads` into an adopter's row as that legacy `impure`, and never its `paths`. A `remote` leg is keyed only when the runner
 probes the remote (one bounded `ls-remote --heads`, on a clean tree, when such a leg is still to run)
 and caches its verdict only when a second probe after the legs end reads the same advertisement.
 
@@ -469,7 +472,15 @@ serial retry's where it had one, and prints `cache disagreement · <leg> · <key
 The key takes the leg's argv, its manifest row (classes and row hash), the declared reads above, and
 its inputs: for a guarded leg the `git ls-files -s` of its guards plus the walk rows under them, each
 `<XY> <blob-or-dash> <path>`, the blob hashed at run start from one `--untracked-files=all` walk; for
-an unguarded leg the working-tree fingerprint. Every key also takes `REUSE_SCHEMA`, a runner constant
+an unguarded leg the working-tree fingerprint, or its proven `reads.paths` where it declares one.
+A guarded leg's key also takes the files its argv names: each word that is a regular file under the
+directory the legs run from is keyed beside the guards, so an entry point outside its guard moves the
+key. What that file sources, executes or imports from outside the guard is not keyed; the `python
+reads` leg reds a walked import a guard does not cover. A file word that is no plain path makes the
+key a dash. These key specs, the scope proof and the path proof below are computed once per bar by
+`derive_key_fields` in `pass_legs.py`, inside the runner's manifest-reading process. A runner copied
+without `pass_legs.py` keys every leg on the whole tree and runs every `scope_of` child: the
+stricter reading, which costs a saving and never a verdict. Every key also takes `REUSE_SCHEMA`, a runner constant
 bumped when what a reusable `ok` means changes, and one digest per run of bash, the MSYS or Cygwin
 runtime, python and its UTF-8 mode, `git version` and its `core.autocrlf`/`core.eol`, the resolved
 location of every tool a leg names, and the exported `GATE_* GOV_* *_PY GIT_* PYTHON* LC_* LANG TZ
@@ -482,13 +493,74 @@ and a run that would have reused or cached says so once on stderr: `run-gates: r
 keys could not be measured (<step>), so nothing is reused or cached this run`.
 The header's `reuse_schema` and `reuse_sample` keys say how a run keyed and drew.
 
+**An unguarded leg may declare a proven path set** (TOOL-aLoweredFloor-7). `reads` admits one member
+beside the four classes, `paths`, a list of plain paths, each a file or a directory ending in `/`:
+`reads = { paths = ["{prefix}/playbook/", "memory/project/"] }`. It may sit beside `base` and `clock`,
+never beside `history` or `remote`, whose key takes `HEAD`, and never on a row carrying a `guard`.
+While the set is PROVEN the leg's key takes those paths and the files its argv names, exactly as a
+guarded leg's key takes its guards, in place of the working-tree fingerprint, so a commit outside the
+set no longer misses it. The paths key reuse and never scope a run: no bar prints `GATE skip` for the
+leg on their account, and the guard pass does not read them.
+
+A set is proven by a traced run, never by declaration. `GOV_NODE=<tag> python py_reads.py
+--prove-paths <leg>` runs the leg once, from the repository root and under its `ceiling`, with an
+audit hook loaded into it and into every Python child. The leg and the verb's git calls run with every
+`GATE_*` and `GIT_*` name dropped from the environment, so no such variable retargets what the leg
+reads. The hook records each `open` that reads, each directory listed (`os.listdir`, `os.scandir`,
+`os.walk`, `glob.glob` and `pathlib`'s two globs), each spawn, `os.fork` and `os.forkpty` among them,
+and the modules each process loaded. The verb writes the leg's row to `paths-proof.txt` only when the
+leg exited 0 and the trace holds no gap:
+
+| gap | what was traced |
+|---|---|
+| `read` | a file read inside the repository that is no declared file and under no declared directory; a file read or directory listed outside the repository, other than under the interpreter's prefixes, the system temp directory or the null device, named by its absolute path; and any read or listing under the git dir or the common git dir, named relative to it, so a linked worktree and the main checkout print the same gap |
+| `list` | a directory listed that is no declared directory and under none |
+| `spawn` | a child that is neither a Python interpreter nor `git rev-parse` over location flags alone nor `git ls-files -- <pathspecs the set covers>`, and an `os.fork` or `os.forkpty`, named by its event |
+| `untraced child` | more Python spawns than child trace blocks |
+| `dead path` | a declared path nothing read or listed, or that matches no tracked file |
+
+Otherwise it prints `prove-paths: UNPROVEN <leg>`, one `gap` line each and one `observed` line per
+file read and directory listed, removes the row, and exits 1. Run it over a leg with no `paths` yet
+and every read is a gap, so the `observed` lines are the set to declare from. A module's import also
+tries its `__pycache__` file, so a module is declared by its directory. It refuses, exit 2 and nothing
+written, a leg that is absent, guarded or not started by `python`, an unset `GOV_NODE`, a manifest
+that differs from `HEAD`, a `git rev-parse` that cannot name the git dir and the common git dir, and
+a run that wrote no trace.
+
+The row carries a digest of the manifest row, less the declarative keys the row hash leaves out, and
+of the bytes of every module the traced processes loaded from the repository. **A proof is stale the
+moment the row's argv, its `reads` or any other non-declarative key moves, or a loaded module moves**,
+a new import included, since it needs an edit to a loaded module. A stale or missing proof costs the
+saving and never a verdict: the leg is keyed on the whole tree again and the runner says so once per
+run on stderr, `run-gates: paths — <leg> is keyed on the whole tree: <reason>`, the reason one of
+`no proof row`, `proof stale`, `no proof reader` and `not plain`. A row that also carries a guard
+keeps its guard's key and says so instead, `run-gates: paths — <leg> keeps its guard's key: its
+reads.paths is not used`, its reason `guarded`. The closed list of these words is `PATHS_REASONS` in
+`py_reads.py`, and its selftest fails on a reason literal of the runner or of `derive_key_fields`
+outside it. `python py_reads.py
+--paths-check` prints `paths: <leg> · proven` or `paths: <leg> · unproven · <reason>` per declaring
+row, from the working tree's bytes. Both `py_reads.py` and the record are gov's own and withheld from
+the payload, so an adopter's runner reads `no proof reader`.
+
+What a proof does not cover: a read on a branch the traced run did not take; `os.stat` and
+`os.path.exists`, which raise no audit event, so a verdict that turns on whether an undeclared file
+exists; a read by a child that is not Python, which is why such a spawn is a gap and never covered; a
+read set that a declared file's content selects; an extension module's own reads; a read that a
+variable other than a `GATE_*` or `GIT_*` name moves into the temp directory or the prefixes, which
+are admitted, and state another process left there; and whether a stale proof is ever refreshed. A set narrower than the truth that passed its trace returns a stale green
+under reuse until its key moves or a run with no reuse mode executes the leg, which the post-merge
+full bar is.
+
 ### Lineage — `GATE_REUSE_LINEAGE`, at the boundary's FULL decision
 
 `GATE_REUSE_LINEAGE`, honoured only beside `GATE_FULL`, reuses a leg from `<git-dir>/gate-ledger.tsv`
 and never from the cache: the leg is not declared `impure`, a `remote` leg has an observed remote, its
 row says `ok`, the row's input key equals the one computed this run, its `full` field reads `1`,
-meaning the run that earned it set `GATE_FULL` on a clean tree, its `manifest_blob` is this run's, and
-its `head` is an ancestor of `HEAD`. A run whose every reuse meets those terms may still stamp
+meaning the run that earned it set `GATE_FULL` on a clean tree, its earning run's base is this
+run's, and its `head` is an ancestor of `HEAD`. The row term is the key, which hashes the leg's row
+hash: a guarded leg misses when its own row moves and never because another row moved, and an
+unguarded leg misses on any manifest edit, the manifest being a file of the tree its fingerprint
+covers. The ledger's eighth field is written and not compared. A run whose every reuse meets those terms may still stamp
 `gate-full-green`, which records the count as `reused`. `.githooks/pre-push` exports this mode on its
 own FULL decision for this runner, and on no other decision or bar. That FULL line ends `— reuse:
 lineage`. So after a red push, the fix push re-runs the failed legs and the legs whose key moved, and
@@ -1468,8 +1540,58 @@ The evidence row of a scoped leg therefore holds its own reds plus its parent's,
 reads the counts as logged, so a form of a form gains one parent's and no more. A `scope_of` naming
 no manifest row is a Refusal: exit 2, before the run log is read or a byte is written.
 
+**A proven child is skipped while its parent executes** (TOOL-aLoweredFloor-6). A bar that runs a
+`scope_of` row beside the leg it names runs the same checks twice, so the runner skips the child
+when both would execute in the same run and the pair is PROVEN. It prints
+`GATE skip  <child>  (scoped: <parent> runs in this bar)`, counts the child in ` (<n> scoped)` on the
+closing line and never among the skipped, so a clean full bar still stamps its full green. The run
+record's `verdict` file carries the same count as `scoped`, beside `skipped`, and 0 on a refused run. The
+parent must execute in that run: a parent held, guard-skipped, docs-skipped, refused for want of
+the opt-in, run outside the verdict or reused leaves the child running, and so does a parent that is
+itself a proven child. A child the reuse sample drew, or the age bound forced, runs too: its
+execution is the check on its cached `ok`, so it is never scoped. An unproven child that runs says why on stderr,
+`run-gates: scope — <child> runs: <reason>`, the reason one of `no parent row`, `no case entry`,
+`no proof row`, `proof stale`, `no entry script` and `no proof was read`, the last when the proof
+module is absent or raised. Which pairs are proven, and the rule that a child whose parent is itself
+a proven child runs, are `derive_key_fields`' in `pass_legs.py`. The closed list is `SCOPE_REASONS`
+there, which `py_reads.py`'s selftest holds the literals of the runner and of `derive_key_fields` to. The pass-leg runner hands the runner the pass
+rows alone, so a child always runs there, under `no parent row`.
+
+A pair is proven by test, never by declaration. `scope-cases.json` holds, per child, an ERE `rows`
+that a failing row of the child matches and a list of cases, each naming files to `plant`, text to
+`append`, the commit `subject`, and the strings its child rows must carry in `expect`.
+`--scope-prove <child>` clones the repository at `HEAD` once per case, plants and commits the case,
+runs the parent argv and then the child's, and holds the case when every `expect` string occurs in a
+child row, the child is red where `expect` is not empty, the parent is red wherever the child is,
+and every child row is a whole line of the parent's output. With every case held it writes the
+pair's row to `scope-proof.txt`; otherwise it removes the row.
+
+The clone, every git call inside it and both legs run with every `GIT_` and every `GATE_` variable
+dropped, so a hook's exported `GIT_DIR` or `GIT_INDEX_FILE` reaches nothing the verb starts there.
+The verb's own reads of the tree it grades keep the caller's environment. Each leg writes to a
+temporary file outside the clone and is bounded by its row's `ceiling`. A leg past it has its process
+tree killed (`run_tree_kill`, imported from `regen.py`, so the kit's `pass_legs.py` needs
+`regen.py` beside it), and the case fails on `the parent ran past its ceiling` or `the child ran
+past its ceiling` before any other rule, its case line printing `timeout` as that leg's exit. A
+descendant the kill misses outlives the verb but no longer holds it. A plant or append path with a
+`.git` component in any case, or with trailing dots or spaces, is refused before any clone is made,
+and each write is refused again when its parent directory resolves outside the clone or into its
+`.git`.
+
+The row carries a digest of five things: the child's manifest row and the parent's, each less the
+declarative keys the row hash leaves out, the child's case entry, and the bytes of each leg's entry
+script, the first argv word carrying a `/`. **A proof is stale the moment one of the five moves**,
+and a stale proof costs the saving and nothing else: the child runs again until the verb is run
+again. What the proof does not cover: an input no case plants, an import only one of the two legs
+takes, a check that reads the remote or a mainline merge-base and so behaves in a clone as it does
+not in a work tree, and a parent that stops before the shared checks, which is red without the
+child's rows while the child is still skipped. Both files are gov's own and withheld from the
+payload.
+
 | verb | what it does |
 |---|---|
+| `GOV_NODE=<tag> python pass_legs.py --scope-prove <child>` | runs the pair's cases and prints one line per case, then `scope-prove: PROVEN <child> under <parent>` with exit 0 and the row written, or `scope-prove: UNPROVEN <child>` naming the first failing case, a leg that ran past its ceiling, and each missing row, exit 1 and the row removed. Exit 2, nothing written, when the row, its parent, its case entry, an `expect` or `GOV_NODE` is missing, a planted path leaves the clone or names its `.git`, or the manifest, the case file or an entry script differs from `HEAD` |
+| `python pass_legs.py --scope-check` | one line per `scope_of` row: `scope: <child> · proven under <parent>` or `scope: <child> · unproven · <reason>`. It reads the working tree, so an uncommitted edit to an entry script reads stale |
 | `GOV_NODE=<tag> python pass_legs.py --write` | distils this node's run log and ledgers into the evidence file, replacing every row, then applies. Exit 2 with `GOV_NODE` unset. A run log that is absent or holds no bar line is a `DEAD PROBE`: exit 1, nothing written |
 | `python pass_legs.py --apply` | writes the field onto each selected row and removes it from every other, from tracked files alone. It edits the manifest as text, one line after a row's `"name"` line, and refuses with exit 2 and nothing written unless the result parses to the old rows with only `pass_leg` differing |
 | `python pass_legs.py --check` | exit 0 printing `pass-legs: <n> declared, <sum>s of <budget>s` when the manifest's text, line endings apart, is what `--apply` would write; exit 1 naming each leg that carries a field the rule does not give it and each selected leg that lacks one |

@@ -116,6 +116,7 @@ the instrument's.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import contextlib
 import datetime
 import functools
@@ -124,11 +125,13 @@ import io
 import os
 import pathlib
 import re
+import secrets
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import threading
 
 sys.dont_write_bytecode = True
 
@@ -381,6 +384,21 @@ def read_row_commit(root, row, path):
     return out[0].decode("ascii") if out else None
 
 
+PICKAXE_JOBS_MAX = 8     # the most pickaxe logs run at once, whatever the host holds
+
+
+def read_row_commits(root, requests):
+    """One `read_row_commit` answer per `(row, path)` of `requests`, in request order, the commands run
+    under `min(PICKAXE_JOBS_MAX, the host's CPUs)` workers (TOOL-aHonedLegs-3 S3). One command per request,
+    its argv `read_row_commit`'s, so the count of git processes is the serial loop's. An exception a
+    worker raises surfaces from the call, the first by request order."""
+    requests = list(requests)
+    if not requests:
+        return []
+    with concurrent.futures.ThreadPoolExecutor(min(PICKAXE_JOBS_MAX, os.cpu_count() or 1)) as pool:
+        return list(pool.map(lambda rq: read_row_commit(root, *rq), requests))
+
+
 def read_gen_region_awk(resolve=None):
     """The value of the `GEN_REGION_AWK=` assignment in the unattended kit's `lib-unattended.sh`, read from
     the file and never copied into this module, so check 23 and this join strip one way (P0.1 row 8a). The
@@ -442,22 +460,85 @@ def set_gen_strip(strip):
     global GEN_STRIP
     GEN_STRIP = strip
     read_gen_strip.cache_clear()
-    extract_authored.cache_clear()
+    AUTHORED.clear()
 
 
-@functools.lru_cache(maxsize=None)
+AUTHORED = {}            # the strip store, `{text: its stripped bytes}`, for this process; `set_gen_strip` clears it
+# The rule the batch puts ahead of the kit's program (TOOL-aHonedLegs-3 S1): at a document boundary it
+# resets `g`, the program's whole state, and prints the boundary line.
+STRIP_WRAP = "$0 == dj_mark { g = 0; print; next } "
+
+
 def extract_authored(text):
     """A spec's text less its `**Status:**` line and every generated region (P0.1 row 8a); under the
-    identity strip, less its `**Status:**` line alone."""
+    identity strip, less its `**Status:**` line alone. One awk process per text the store does not hold;
+    `extract_authored_set` fills the same store from one process for a set."""
+    if text not in AUTHORED:
+        awk, prog = read_gen_strip()
+        body = re.sub(r"(?m)^\*\*Status:\*\*.*$", "", text).encode("utf-8")
+        if awk is None:
+            AUTHORED[text] = body
+        else:
+            done = subprocess.run([awk, prog], input=body, capture_output=True)
+            if done.returncode:
+                raise Unmeasured(f"the generated-region strip exited {done.returncode}: "
+                                 f"{done.stderr.decode('utf-8', 'replace').strip()}")
+            AUTHORED[text] = done.stdout
+    return AUTHORED[text]
+
+
+def extract_authored_set(texts):
+    """Strip every text of `texts` the store does not hold through ONE awk process (TOOL-aHonedLegs-3 S1):
+    the kit's program behind `STRIP_WRAP`, each body followed by a line holding a token drawn for this
+    call, and the output cut at each token line. A text holding the token is stripped by its own process.
+    A helper thread feeds the process one text at a time while this one reads, and stderr goes to a
+    file, so the population is never joined into one buffer and no pipe waits on another. A non-zero
+    exit is Unmeasured in `extract_authored`'s shape; an exit 0 whose output does not cut into one
+    segment per text stores nothing, and each text is stripped by its own process."""
     awk, prog = read_gen_strip()
-    body = re.sub(r"(?m)^\*\*Status:\*\*.*$", "", text)
-    if awk is None:
-        return body.encode("utf-8")
-    done = subprocess.run([awk, prog], input=body.encode("utf-8"), capture_output=True)
-    if done.returncode:
-        raise Unmeasured(f"the generated-region strip exited {done.returncode}: "
-                         f"{done.stderr.decode('utf-8', 'replace').strip()}")
-    return done.stdout
+    todo = [t for t in dict.fromkeys(texts) if t not in AUTHORED]
+    # A token opening with a letter never reads as a number, so awk compares `$0 == dj_mark` as strings.
+    token = secrets.token_hex(16)
+    while not token[0].isalpha():
+        token = secrets.token_hex(16)
+    mark = token.encode("ascii") + b"\n"
+    batch = [t for t in todo if token not in t] if awk is not None else []    # the identity strip starts no process
+    if batch:
+        with tempfile.TemporaryFile() as err:
+            proc = subprocess.Popen([awk, "-v", f"dj_mark={token}", STRIP_WRAP + prog], stdin=subprocess.PIPE,
+                                    stdout=subprocess.PIPE, stderr=err)
+
+            def write_bodies():
+                try:
+                    for t in batch:
+                        body = re.sub(r"(?m)^\*\*Status:\*\*.*$", "", t).encode("utf-8")
+                        proc.stdin.write(body + (b"" if not body or body.endswith(b"\n") else b"\n") + mark)
+                except OSError:
+                    pass                # the process died: its exit code reports it
+                finally:
+                    with contextlib.suppress(OSError):
+                        proc.stdin.close()
+
+            feeder = threading.Thread(target=write_bodies, daemon=True)
+            feeder.start()
+            cuts, lines = [], []
+            with proc.stdout:
+                for line in proc.stdout:
+                    if line == mark:
+                        cuts.append(b"".join(lines))
+                        lines = []
+                    else:
+                        lines.append(line)
+            rc = proc.wait()
+            feeder.join()
+            if rc:
+                err.seek(0)
+                raise Unmeasured(f"the generated-region strip exited {rc}: "
+                                 f"{err.read().decode('utf-8', 'replace').strip()}")
+        if len(cuts) == len(batch) and not lines:
+            AUTHORED.update(zip(batch, cuts))
+    for t in todo:
+        extract_authored(t)
 
 
 def check_material(before, after):
@@ -634,6 +715,8 @@ def read_population(root, conf, commits):
             after_audit = unit in pins and sha not in read_ancestors(parents, pins[unit][1], reach)
             if after_pass or after_audit:
                 graded.append((b, path, unit, sha, before, after, after_pass, after_audit))
+    # ONE STRIP PROCESS (TOOL-aHonedLegs-3 S1): every text the loop below compares, stripped ahead of it.
+    extract_authored_set([t for g in graded if g[4] is not None for t in (g[4], g[5] or "")])
     for b, path, unit, sha, before, after, after_pass, after_audit in graded:
         if before is None or not check_material(before, after or ""):
             continue                                    # its creation, or no material change
@@ -656,7 +739,9 @@ def read_population(root, conf, commits):
             members.append({"kind": "audit", "build": b, "address": f"{unit}@rev-{pin_n}", "hand": "spec-revised",
                             "sha": sha, "what": f"{unit}'s spec changed at {sha[:9]}, past its audited revision "
                                                 f"rev-{pin_n} ({pin_sha[:9]})"})
-    # The ledger arm: an `amended rev-N` line under an `**Evidences:** <unit>` block of a log record.
+    # The ledger arm: an `amended rev-N` line under an `**Evidences:** <unit>` block of a log record. Its
+    # pickaxe requests, and the rescope arm's after them, are answered in one concurrent call below.
+    dated, asks = [], []
     for rel in rels:
         if resolve_kind(binds.get(rel, {}).get("kind")) != "log":
             continue
@@ -665,8 +750,10 @@ def read_population(root, conf, commits):
             if a:
                 k = int(a.group(2))
                 members.append({"kind": "ledger", "build": derive_slug(rel), "address": f"{unit}@rev-{k - 1}",
-                                "hand": "spec-revised", "sha": read_row_commit(root, ln, rel),
+                                "hand": "spec-revised", "sha": None,
                                 "what": f"{unit}'s ledger line {a.group(1)} amended rev-{k}, in {rel}:{n}"})
+                dated.append(members[-1])
+                asks.append((ln, rel))
     # The rescope arm and the hand-back arm, each addressed at its unit's header revision at its commit.
     rows, backs = [], []
     for b in builds:
@@ -677,7 +764,12 @@ def read_population(root, conf, commits):
                 rel = p.relative_to(root).as_posix()
                 for m in RESCOPE.finditer(p.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")):
                     if m.group(1) != "defer":
-                        rows.append((b, rel, m.group(1), m.group(2), m.group(0), read_row_commit(root, m.group(0), scope)))
+                        rows.append((b, rel, m.group(1), m.group(2), m.group(0)))
+                        asks.append((m.group(0), scope))
+    shas = read_row_commits(root, asks)
+    for member, sha in zip(dated, shas):
+        member["sha"] = sha
+    rows = [row + (sha,) for row, sha in zip(rows, shas[len(dated):])]
     for rel in handbacks:
         ids = binds.get(rel, {}).get("ids") or []
         backs.append((derive_slug(rel), rel, ids[0] if ids else None, adding.get(rel)))
@@ -1563,6 +1655,63 @@ def check_blob_reader():
         remove_tree(root)
 
 
+def check_strip_parity():
+    """`(held, what, detail)`, TOOL-aHonedLegs-3 AC1: a fixed set of texts strips to the same bytes through
+    one awk process per text (`extract_authored`) and through one process for the set
+    (`extract_authored_set`), each from an empty store, and at least one output differs from its body, so
+    a strip that strips nothing cannot hold it. The third text leaves a region open and the fourth holds
+    none, so a batch that does not reset the program's state between texts prints nothing for the fourth
+    and reds. It restores the store it found. NOT CHECKED: a state the kit's program keeps beside `g`,
+    unless one of these texts drives it."""
+    texts = ["a\n<!-- gen:x -->\ngenerated\n<!-- /gen:x -->\nb\n",
+             "a\n<!-- gen:x -->\n<!-- gen:y -->\ninner\n<!-- /gen:y -->\nouter\n<!-- /gen:x -->\nb\n",
+             "a\n<!-- gen:x -->\nnever closed\n",
+             "authored alone\nand a second line\n",
+             "a\r\n<!-- gen:x -->\r\ngenerated\r\n<!-- /gen:x -->\r\nb\r\n",
+             "a\nno final newline",
+             "",
+             "**Status:** OPEN · rev-1\n<!-- gen:x -->\ngenerated\n<!-- /gen:x -->\n"]
+    what = (f"TOOL-aHonedLegs-3 AC1 the {len(texts)} texts strip to the same bytes through one awk process per "
+            "text and through one process for the set")
+    found = dict(AUTHORED)
+    try:
+        AUTHORED.clear()
+        single = [extract_authored(t) for t in texts]
+        AUTHORED.clear()
+        extract_authored_set(texts)
+        batch = [AUTHORED.get(t) for t in texts]
+        held = single == batch and any(s != t.encode("utf-8") for s, t in zip(single, texts))
+        return held, what, "\n".join(f"{n}: single {s!r} · set {b!r}" for n, (s, b) in enumerate(zip(single, batch), 1))
+    except Unmeasured as exc:
+        return False, what, str(exc)
+    finally:
+        AUTHORED.clear()
+        AUTHORED.update(found)
+
+
+def check_pickaxe_parity():
+    """`(held, what, detail)`, TOOL-aHonedLegs-3 AC2: over the `rotated` plant's fixture, every rescope row
+    of the first build's `RUN*.md`, with that folder as its path, dates alike through `read_row_commit`
+    one call after another and through `read_row_commits`. It holds only on three answers or more, none
+    of them None and two of them distinct, so an answer handed to another row's request reds."""
+    what = ("TOOL-aHonedLegs-3 AC2 the rotated fixture's rescope rows date alike through one pickaxe after "
+            "another and through the concurrent call")
+    root = tempfile.mkdtemp(prefix="dj-")
+    try:
+        fx = build_fixture(root, ["rotated"])
+        scope = TN.rstrip("/")
+        asks = [(m.group(0), scope) for p in sorted((fx.root / scope).glob("RUN*.md")) if RUN_FILE.match(p.name)
+                for m in RESCOPE.finditer(p.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n"))]
+        serial = [read_row_commit(fx.root, row, path) for row, path in asks]
+        pooled = read_row_commits(fx.root, asks)
+        held = serial == pooled and len(serial) >= 3 and None not in serial and len(set(serial)) >= 2
+        return held, what, f"serial {serial}\nconcurrent {pooled}"
+    except (Unmeasured, RuntimeError) as exc:
+        return False, what, str(exc)
+    finally:
+        remove_tree(root)
+
+
 def check_composed_run(counts):
     """`(held, what, detail)` of the composed run (TOOL-dTrueNorth-12 S3): every plant `counts` holds, each
     mapped to the member count of the base and that plant alone, built over one base. Its members must be
@@ -1781,6 +1930,9 @@ def run_plant_arms(resolve=None):
                      "\n".join(f"{p}: findings {f}, planted {n}" for p, f, n in bites)))
         arms += check_tracked_population()
         arms.append(check_blob_reader())
+        if not skip:        # the identity strip strips nothing, so the two paths have nothing to differ on
+            arms.append(check_strip_parity())
+        arms.append(check_pickaxe_parity())
         arms.append(check_composed_run(counts))
         # TOOL-dTrueNorth-31 S9 (AC9): the `--fixture` entry point holds the ladder's keys too, last here
         # because its `finally` clears the strip. With GOV_DEFAULT_BRANCH=trunk exported around it, the

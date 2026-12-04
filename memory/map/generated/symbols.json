@@ -4368,6 +4368,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "build_pp_repo",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
       "id": "build_preflight_state",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -4946,6 +4951,11 @@
       "id": "build_scratch_dir",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
     },
     {
       "id": "build_scratch_dir",
@@ -7983,6 +7993,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "check_git_admitted",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
       "id": "check_git_arms",
       "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
@@ -8883,6 +8898,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "check_members_only",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "check_memory_arms",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -9443,9 +9463,19 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "check_path_rows",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
       "id": "check_path_shaped",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "check_paths_emission",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_paths_never_lost",
@@ -9471,6 +9501,11 @@
       "id": "check_phase_rows",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "check_pickaxe_parity",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "check_pid_alive",
@@ -9626,6 +9661,11 @@
       "id": "check_positional",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "check_pp_refusal",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "check_pp_value",
@@ -10633,6 +10673,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_scope_rows",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
       "id": "check_scout_return",
       "kind": "function",
       "file": "tools/loop/placement.py"
@@ -10873,6 +10918,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "check_sp_stale",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
       "id": "check_sp_value",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -11076,6 +11126,11 @@
       "id": "check_stream_plan",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "check_strip_parity",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "check_sub_context",
@@ -15258,6 +15313,11 @@
       "file": "tools/memory-tree/import_walk.py"
     },
     {
+      "id": "derive_impure_reason",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "derive_index_dir",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
@@ -15436,6 +15496,11 @@
       "id": "derive_key",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "derive_key_fields",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
     },
     {
       "id": "derive_key_line",
@@ -16243,6 +16308,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "derive_paths_digest",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
       "id": "derive_peak",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -16783,6 +16853,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "derive_rel",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
       "id": "derive_relation_base",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
@@ -17146,6 +17221,21 @@
       "id": "derive_scope",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
+    },
+    {
+      "id": "derive_scope_digest",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "derive_scope_root",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "derive_scope_script",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
     },
     {
       "id": "derive_scouted_evidence",
@@ -17598,6 +17688,11 @@
       "file": "tools/playbook/tag_bundle.py"
     },
     {
+      "id": "derive_spawn_words",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
       "id": "derive_spec_class_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -17986,6 +18081,11 @@
       "id": "derive_total",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
+    },
+    {
+      "id": "derive_trace_rows",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
     },
     {
       "id": "derive_tracked",
@@ -18704,6 +18804,11 @@
     },
     {
       "id": "extract_authored",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "extract_authored_set",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
     },
@@ -19891,6 +19996,11 @@
       "id": "init_pl_fixture",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "init_plant_rows",
+      "kind": "function",
+      "file": "tools/playbook/adopt-playbook.sh"
     },
     {
       "id": "init_preflight_probes",
@@ -29593,9 +29703,19 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "read_path_proofs",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
       "id": "read_path_tokens",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_paths_record",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
     },
     {
       "id": "read_pauses",
@@ -30106,6 +30226,11 @@
       "id": "read_post_claim_returns",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_pp_check",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "read_pp_key",
@@ -31028,6 +31153,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "read_row_commits",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "read_row_hold",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -31208,9 +31338,24 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "read_scope_cases",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
       "id": "read_scope_paths",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "read_scope_proofs",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "read_scope_record",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
     },
     {
       "id": "read_scope_reds",
@@ -34170,6 +34315,11 @@
     {
       "id": "remove_tree",
       "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
@@ -36398,6 +36548,11 @@
       "file": "tools/memory-tree/id_grammar.py"
     },
     {
+      "id": "render_spared",
+      "kind": "function",
+      "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
       "id": "render_spawn",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -36566,6 +36721,11 @@
       "id": "render_toml_value",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
+    },
+    {
+      "id": "render_trace_hook",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
     },
     {
       "id": "render_transition_conf",
@@ -41248,6 +41408,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "run_fixture_children",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "run_fixture_cli",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
@@ -42993,6 +43158,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "run_pp_prove",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
       "id": "run_pr4_staged",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -43146,6 +43316,11 @@
       "id": "run_propose",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "run_prove_paths",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
     },
     {
       "id": "run_provision_git",
@@ -43566,6 +43741,16 @@
       "id": "run_schema",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "run_scope_case",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "run_scope_prove",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
     },
     {
       "id": "run_scoped",
@@ -43991,6 +44176,11 @@
       "id": "run_sourced",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
+    },
+    {
+      "id": "run_sp",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "run_sp_bar",
@@ -45831,6 +46021,11 @@
       "id": "scan_touching",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "scan_trace_gaps",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
     },
     {
       "id": "scan_tracked_names",
@@ -51828,6 +52023,11 @@
       "file": "tools/loop/adapt.py"
     },
     {
+      "id": "write_paths_record",
+      "kind": "function",
+      "file": "tools/run-gates/py_reads.py"
+    },
+    {
       "id": "write_pause_row",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
@@ -52011,6 +52211,16 @@
       "id": "write_post_merge_record",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "write_pp_commit",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_pp_reader",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "write_pr4_ledger",
@@ -52548,6 +52758,11 @@
       "file": "tools/loop/scenario.py"
     },
     {
+      "id": "write_scope_record",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
       "id": "write_scratch_unit",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -52646,6 +52861,36 @@
       "id": "write_slug_claim",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "write_so_commit",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_sp_big",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_sp_cases",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_sp_commit",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_sp_kid",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_sp_legs",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "write_sparse_checkout",

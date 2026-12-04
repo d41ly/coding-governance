@@ -241,7 +241,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 14 specs that step 5 of `brief:items` lists, each with its checker hit counts and its row numbers, and no other spec. The unit id TOOL-dFurnishedOrders-1 names the batch, not its bound.
+The 14 specs (DERIVED, counted from the specs `brief:items` lists) that step 5 of `brief:items` lists, each with its checker hit counts and its row numbers, and no other spec. The unit id TOOL-dFurnishedOrders-1 names the batch, not its bound.
 
 ### row contract
 
@@ -253,7 +253,7 @@ This batch is batch a, and you are its one spec writer, so every spec of the bat
 
 ### framing:no-stop
 
-Keep on until every line of `brief:acceptance` holds for all 14 specs: the checker prints no hit for any of them, every listed row number is named in your return as folded, forked or refused, and each revised spec carries its next rev and its one new revision-log line. A checker refusal, a spec over the size ceiling, and an ask a fork needs are each named in your return rather than ending the pass early.
+Keep on until every line of `brief:acceptance` holds for all 14 specs (DERIVED, counted from the specs `brief:items` lists): the checker prints no hit for any of them, every listed row number is named in your return as folded, forked or refused, and each revised spec carries its next rev and its one new revision-log line. A checker refusal, a spec over the size ceiling, and an ask a fork needs are each named in your return rather than ending the pass early.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dFurnishedOrders/prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-6-spec-writer.md]

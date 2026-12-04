@@ -127,6 +127,7 @@ step gate's class readers and plants and the docs leg's `synopsis` rows, each re
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import functools
 import json
 import os
@@ -2635,6 +2636,23 @@ def check_reference_arms(check_arm) -> None:
                   f'clean {clean}, edited {drift}')
 
 
+FIXTURE_JOBS_MAX = 8
+
+
+def run_fixture_children(commands):
+    """One child per command, started in list order under a bounded worker count. Returns
+    {tuple(command): future}, in list order; each future holds its own child's result."""
+    keys = [tuple(command) for command in commands]
+    for key in keys:
+        if keys.count(key) > 1:  # two equal keys would start one child for two arms
+            raise ValueError(f'run_fixture_children: one command listed twice: {list(key)!r}')
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=min(FIXTURE_JOBS_MAX, os.cpu_count() or 1))
+    children = {key: pool.submit(subprocess.run, list(key), capture_output=True, text=True, encoding='utf-8',
+                                 errors='replace', stdin=subprocess.DEVNULL, timeout=600) for key in keys}
+    pool.shutdown(wait=False)
+    return children
+
+
 def run_selftest() -> int:
     import tempfile
     passed, failed = 0, 0
@@ -3213,22 +3231,6 @@ def run_selftest() -> int:
               'the rendered charter carries no version marker and the lock row carries it',
               f'rc {rc}, charter {left!r}, lock rows {rows!r}')
 
-    # PLAY-dOrderedCharter-32 — the overlay's plants, each staging its own failing case in a throwaway
-    # repository: add, amend, replace, exclude, the derived class, the repository keys and the writer.
-    done = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / 'overlay.py'), '--fixture'],
-                          capture_output=True, text=True, encoding='utf-8', errors='replace',
-                          stdin=subprocess.DEVNULL, timeout=600)
-    check_arm(done.returncode == 0, 'the overlay composes, refuses and writes as its plants say',
-              done.stdout[-2000:] + done.stderr[-500:])
-
-    # PLAY-dOrderedCharter-33 — pins and drift: each plant stages its own failing case in a throwaway
-    # repository: the mark's classes, the ruling's proof, the walk, the three stale modes and the orphans.
-    done = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / 'pins.py'), '--fixture'],
-                          capture_output=True, text=True, encoding='utf-8', errors='replace',
-                          stdin=subprocess.DEVNULL, timeout=600)
-    check_arm(done.returncode == 0 and 'pins: fixture · green' in done.stdout,
-              'pins mark, walk and drift as their plants say', done.stdout[-2000:] + done.stderr[-500:])
-
     # PLAY-dOrderedCharter-35 — the overlay's rows on the fixture kind: each plant composes in its own
     # throwaway repository, and each row is (argv, exit, every needle its stdout and stderr hold).
     row_kind = Path(__file__).resolve().parent / 'fixtures' / 'row_kind.py'
@@ -3239,8 +3241,8 @@ def run_selftest() -> int:
         roles_kit = bool(resolve_kit_dir('roles', 'check_roles.py', Path(__file__).resolve().parent))
     except LookupError as exc:
         roles_kit, no_roles = False, str(exc)
-    for argv, want, needles in [
-            (['add'], 0, ['state fixture.alpha · unchanged', 'state fixture.beta · unchanged',
+    row_plants = [
+            (['add'], 0,['state fixture.alpha · unchanged', 'state fixture.beta · unchanged',
                           'state fixture.gamma · unchanged', '"origin": "repository", "tag": "fixture.adopter.extra"']),
             (['typed-origin'], 1, ['fixture.adopter.extra', 'types `origin`']),
             (['adopter-tag'], 0, ['row fixture.adopter.extra']),
@@ -3323,12 +3325,51 @@ def run_selftest() -> int:
             (['front-matter-refused'], 1, ['gov-alpha.agent.md · check_roles.py --print-rows role refused it',
                                            'R2 — front-matter key is indented']),
             (['front-matter-unarmed'], 2, ['row-kind: unarmed · kind role · HEAD holds no ', '/*.agent.md, its '
-                                           'namespace source'])]:
+                                           'namespace source'])]
+    # PLAY-dOrderedCharter-34 — the composition: each plant in its own throwaway repository, its own
+    # expectations asserted inside it (each exit, line and written byte), and the line it must print here.
+    composition = Path(__file__).resolve().parent / 'fixtures' / 'composition.py'
+    composition_plants = [
+            (['project-block'], ["the key's lines, then the level-0 units'"]),
+            (['marked-part'], ['no second pair']),
+            (['unplaced'], ['one unplaced note']),
+            (['level-6'], ['naming it and its level']),
+            (['over-budget', '--enforce', 'warn'], ['key budgets."AGENTS.md" · largest: gov:playbook']),
+            (['over-budget', '--enforce', 'refuse'], ['no file written']),
+            (['over-codex', '--enforce', 'warn'], ['33210 bytes over CODEX_MAX 32768']),
+            (['alias-copy'], ['naming it', 'in the same run']),
+            (['seeded-template'], ['one retired note names playbook_path']),
+            (['installed-template'], ['naming both paths']),
+            (['delta'], ['widening           [repository   ]'])]
+
+    # TOOL-aHonedLegs-4 — every fixture child of the four arms below starts here, under a bounded worker
+    # count; each arm reads its own child's result by its own argv, in the order the arms always ran. A
+    # row-kind row that prints `not run` contributes no command.
+    overlay_command = (sys.executable, str(Path(__file__).resolve().parent / 'overlay.py'), '--fixture')
+    pins_command = (sys.executable, str(Path(__file__).resolve().parent / 'pins.py'), '--fixture')
+    children = run_fixture_children(
+        [overlay_command, pins_command]
+        + [(sys.executable, str(row_kind), '--plant', *argv) for argv, _, _ in row_plants
+           if roles_kit or argv[0] not in ('front-matter-rows', 'front-matter-refused')]
+        + [(sys.executable, str(composition), '--plant', *argv) for argv, _ in composition_plants])
+
+    # PLAY-dOrderedCharter-32 — the overlay's plants, each staging its own failing case in a throwaway
+    # repository: add, amend, replace, exclude, the derived class, the repository keys and the writer.
+    done = children[overlay_command].result()
+    check_arm(done.returncode == 0, 'the overlay composes, refuses and writes as its plants say',
+              done.stdout[-2000:] + done.stderr[-500:])
+
+    # PLAY-dOrderedCharter-33 — pins and drift: each plant stages its own failing case in a throwaway
+    # repository: the mark's classes, the ruling's proof, the walk, the three stale modes and the orphans.
+    done = children[pins_command].result()
+    check_arm(done.returncode == 0 and 'pins: fixture · green' in done.stdout,
+              'pins mark, walk and drift as their plants say', done.stdout[-2000:] + done.stderr[-500:])
+
+    for argv, want, needles in row_plants:
         if argv[0] in ('front-matter-rows', 'front-matter-refused') and not roles_kit:
             print(f'render_playbook.selftest: not run — `--plant {argv[0]}`, {no_roles}')
             continue
-        done = subprocess.run([sys.executable, str(row_kind), '--plant', *argv], capture_output=True, text=True,
-                              encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL, timeout=600)
+        done = children[(sys.executable, str(row_kind), '--plant', *argv)].result()
         said = done.stdout + done.stderr
         ok = done.returncode == want and all(n in said for n in needles)
         if argv == ['semantic', '--stale', 'warn']:
@@ -3359,23 +3400,8 @@ def run_selftest() -> int:
         check_arm(ok, f'the row kind composes as `--plant {" ".join(argv)}` says, exit {want}',
                   f'rc {done.returncode} · {said[-1500:]}')
 
-    # PLAY-dOrderedCharter-34 — the composition: each plant in its own throwaway repository, its own
-    # expectations asserted inside it (each exit, line and written byte), and the line it must print here.
-    composition = Path(__file__).resolve().parent / 'fixtures' / 'composition.py'
-    for argv, needles in [
-            (['project-block'], ["the key's lines, then the level-0 units'"]),
-            (['marked-part'], ['no second pair']),
-            (['unplaced'], ['one unplaced note']),
-            (['level-6'], ['naming it and its level']),
-            (['over-budget', '--enforce', 'warn'], ['key budgets."AGENTS.md" · largest: gov:playbook']),
-            (['over-budget', '--enforce', 'refuse'], ['no file written']),
-            (['over-codex', '--enforce', 'warn'], ['33210 bytes over CODEX_MAX 32768']),
-            (['alias-copy'], ['naming it', 'in the same run']),
-            (['seeded-template'], ['one retired note names playbook_path']),
-            (['installed-template'], ['naming both paths']),
-            (['delta'], ['widening           [repository   ]'])]:
-        done = subprocess.run([sys.executable, str(composition), '--plant', *argv], capture_output=True, text=True,
-                              encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL, timeout=600)
+    for argv, needles in composition_plants:
+        done = children[(sys.executable, str(composition), '--plant', *argv)].result()
         said = done.stdout + done.stderr
         check_arm(done.returncode == 0 and 'composition: green' in said and 'FAILED' not in said
                   and all(n in said for n in needles), f'the composition holds as `--plant {" ".join(argv)}` says',
@@ -4266,4 +4292,4 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
 if __name__ == '__main__':
     raise SystemExit(main(sys.argv[1:]))
 
-KIT_PLAYBOOK_RENDER_VERSION = "1.57"  # gov:kit playbook-render@1.57
+KIT_PLAYBOOK_RENDER_VERSION = "1.58"  # gov:kit playbook-render@1.58

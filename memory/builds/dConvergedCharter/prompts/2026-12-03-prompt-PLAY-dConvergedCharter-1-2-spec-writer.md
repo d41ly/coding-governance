@@ -232,7 +232,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 17 specs `brief:items` step 4 enumerates under `memory/builds/dConvergedCharter/spec/`, and no other. The unit id PLAY-dConvergedCharter-1 names the batch; it is not the batch's bound.
+The 17 specs (DERIVED, counted from the specs `brief:items` lists) `brief:items` step 4 enumerates under `memory/builds/dConvergedCharter/spec/`, and no other. The unit id PLAY-dConvergedCharter-1 names the batch; it is not the batch's bound.
 
 ### row contract
 

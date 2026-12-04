@@ -249,7 +249,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 34 specs of build dShippedRelease that brief:items step 4 lists, each memory/builds/dShippedRelease/spec/*-spec-DEPL-dShippedRelease-<n>.md, led by the spec of unit DEPL-dShippedRelease-1.
+The 34 specs (DERIVED, counted from the specs `brief:items` lists) of build dShippedRelease that brief:items step 4 lists, each memory/builds/dShippedRelease/spec/*-spec-DEPL-dShippedRelease-<n>.md, led by the spec of unit DEPL-dShippedRelease-1.
 
 ### row contract
 

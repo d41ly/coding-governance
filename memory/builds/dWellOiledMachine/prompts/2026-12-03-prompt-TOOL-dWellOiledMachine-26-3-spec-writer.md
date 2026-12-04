@@ -242,7 +242,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 15 specs and their row numbers listed under item 5 of `brief:items`: specs 26, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 41, 42, 43 and 44, and rows 32 to 52.
+The 15 specs (DERIVED, counted from the specs `brief:items` lists) and their row numbers listed under item 5 of `brief:items`: specs 26, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 41, 42, 43 and 44, and rows 32 to 52.
 
 ### row contract
 

@@ -248,7 +248,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 21 specs listed in item 5 of brief:items, led by spec 14, each with the checker hits and record rows listed against it there.
+The 21 specs (DERIVED, counted from the specs `brief:items` lists) listed in item 5 of brief:items, led by spec 14, each with the checker hits and record rows listed against it there.
 
 ### row contract
 
@@ -260,7 +260,7 @@ First, read the end of each spec's revision log. If it already has a line naming
 
 ### framing:no-stop
 
-Keep going until all 21 specs are done: each holds exactly one revision-log line naming the brief's file stem, the checker prints no hit line naming any of them, and every row number listed in brief:items is named in your return as folded, forked or refused.
+Keep going until all 21 specs (DERIVED, counted from the specs `brief:items` lists) are done: each holds exactly one revision-log line naming the brief's file stem, the checker prints no hit line naming any of them, and every row number listed in brief:items is named in your return as folded, forked or refused.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dLinkedLibrary/prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-14-4-spec-writer.md]

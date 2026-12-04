@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.65   # gov:kit run-gates@1.65
+KIT_RUN_GATES_VERSION=1.72   # gov:kit run-gates@1.72
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -426,7 +426,7 @@ except LookupError as e:
   SLUG_CLASS=$SLUG_LEGACY_ERE
   return 0
 }
-fails=0; n=0; skips=0; ondemands=0; optins=0; HELD_KIT=0; HELD_QUARANTINE=0; HELD_LEVEL=0; HELD_KEYS=""
+fails=0; n=0; skips=0; scopeds=0; ondemands=0; optins=0; HELD_KIT=0; HELD_QUARANTINE=0; HELD_LEVEL=0; HELD_KEYS=""
 HELD_N=0; HELD_RAN=0; HELD_RAN_FAIL=0
 
 # The leg manifest, overridable so a fixture can drive this runner without re-running the real bar.
@@ -3076,10 +3076,30 @@ reads = {}
 for l in data:
     r = l.get("reads")
     if "reads" in l:
-        known = isinstance(r, dict) and all(k in ("history", "base", "clock", "remote") for k in r)
-        reads[id(l)] = ",".join(sorted(r)) if known else "impure,remote"
+        # `paths` IS NO CLASS (TOOL-aLoweredFloor-7 S5): a list of strings beside the classes, read by
+        # the thirteenth field below and left out of this one. Any other shape of it is a shape this
+        # reader does not know, which reads as it always has.
+        known = (isinstance(r, dict) and all(k in ("history", "base", "clock", "remote", "paths") for k in r)
+                 and ("paths" not in r or (isinstance(r["paths"], list)
+                                           and all(isinstance(p, str) for p in r["paths"]))))
+        reads[id(l)] = ",".join(sorted(k for k in r if k != "paths")) if known else "impure,remote"
     else:
         reads[id(l)] = "impure,remote" if l.get("impure") else ""
+# THE KEY FIELDS (TOOL-aLoweredFloor-12), the twelfth to fourteenth fields below: the scope proof, the
+# path proof and the key specs, derived by derive_key_fields in the sibling pass_legs.py, imported as
+# held_halves is and handed the resolver above and the class reading of each row. A sibling that is
+# absent, older or raising leaves every row on the stricter reading under one stderr line where some
+# row carries scope_of: no key spec, so each leg is keyed on the whole tree, and every scope_of row
+# unproven, so the child runs. That costs a saving and never a verdict.
+try:
+    from pass_legs import derive_key_fields
+    keyf, scope_err = derive_key_fields(data, troot, resolve_prefix_token,
+                                        [reads[id(l)] == "impure,remote" for l in data])
+except Exception as e:
+    keyf, scope_err = [("!no proof was read" if "scope_of" in l else "", "", "") for l in data], str(e)
+if scope_err is not None and any("scope_of" in l for l in data):
+    sys.stderr.write("run-gates: scope — no proof was read (%s), so every scope_of leg runs\n"
+                     % " ".join(scope_err.split()))
 rows = [" ".join(str(i) for i in order) + "\x1e" + sys.version.replace("\n", " ")
         + " utf8_mode=" + str(sys.flags.utf8_mode)]
 # The fourth field is the `reads` declaration (TOOL-aSparedSpawn-13 S1): the sorted, comma-joined
@@ -3142,7 +3162,11 @@ rows += [l["name"] + "\x1e" + ",".join(resolve_prefix_token(g, troot) for g in l
          + "\x1e" + hashlib.sha1(json.dumps({k: v for k, v in l.items() if k not in DECLARATIVE_LEG_KEYS},
                                              sort_keys=True).encode()).hexdigest()
          + "\x1e" + hashlib.sha1(str(l["name"]).encode()).hexdigest()[:16]
-         for l in data]
+         # THE TWELFTH TO FOURTEENTH FIELDS, the key fields read above, appended for the reason every
+         # field since `subject` was: the scope proof (TOOL-aLoweredFloor-6 S5), the path proof
+         # (TOOL-aLoweredFloor-7 S5) and the key specs (TOOL-aLoweredFloor-12 S2).
+         + "\x1e" + kf[0] + "\x1e" + kf[1] + "\x1e" + kf[2]
+         for l, kf in zip(data, keyf)]
 if pm is not None:
     rows = [pm] + rows
 sys.stdout.buffer.write(("\n".join(rows) + "\n").encode())   # LF bytes (Windows text stdout is CRLF); \x1e field sep is non-whitespace so an empty guard field is preserved (a tab would collapse)
@@ -3161,14 +3185,46 @@ unset _pm_args
 # Rows stay 1:1 with the manifest so the dispatch indices address the same legs the reader reports.
 # An empty name is the drop-sentinel: kept in the arrays to hold the index, never run and never counted.
 names=(); guards=(); argvs=(); legreads=(); chunks=(); subjects=(); ceilings=(); signatures=(); docreads=()
-rowhashes=(); heldkeys=(); ORDER=""; first=1
+rowhashes=(); heldkeys=(); scopepars=(); ORDER=""; first=1
+# THE KEY SPECS (TOOL-aLoweredFloor-3 S1), the manifest's fourteenth field, one entry per row, read by
+# the input key alone: a leg's guards, or the proven `reads.paths` of an unguarded leg (TOOL-aLoweredFloor-7
+# S5 S6), then each argv word naming a regular file, joined by US (0x1f); empty for a leg keyed on the
+# whole tree. `derive_key_fields` in pass_legs.py composes it (TOOL-aLoweredFloor-12). The guard pass
+# and every other reader keep `guards`, so what a scoped bar skips does not move, and the paths never
+# scope a run. THE KEY PATHS, the thirteenth field, are read by THIS LOOP ALONE: a proven set is checked
+# plain here, and an entry opening `!` is a declared set that is not used, under one stderr line naming why.
+keyspecs=()
+# THE DIRT RULE, ONCE (TOOL-dQuietDisk-5 S4 S5), shared by the guard pass, `build_input_keys` and the
+# loop below. check_plain_guard <guard>... -> 0 when every guard is PLAIN: only `[A-Za-z0-9._/@+=-]`,
+# and not empty, `.`, `./`, absolute, magic, or carrying `..` or `//`. Only for such a guard does the
+# slice of `write_guard_slices` match exactly what git's pathspec matches; any other guard is answered
+# by git itself.
+check_plain_guard() {
+  local g
+  for g in "$@"; do
+    case "$g" in ''|.|./|/*|:*|*[!A-Za-z0-9._/@+=-]*|*..*|*//*) return 1 ;; esac
+  done
+}
 while IFS= read -r line; do
   if [ "$first" = 1 ]; then IFS=$'\x1e' read -r ORDER PY_ID <<<"$line"; first=0; continue; fi
-  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ <<<"$line"
+  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ scp_ kpt_ ks_ <<<"$line"
   names+=("$nm"); guards+=("$gd_"); argvs+=("$av"); legreads+=("${im:-}"); chunks+=("${ch:-default}")
   subjects+=("${sj:-repo}"); ceilings+=("${ce:-}"); signatures+=("${sg:-}"); docreads+=("${dr:-}")
-  rowhashes+=("${rwh_:-}"); heldkeys+=("${hky_:-}")
+  rowhashes+=("${rwh_:-}"); heldkeys+=("${hky_:-}"); scopepars+=("${scp_:-}")
+  kpt_=${kpt_:-}
+  if [ -z "$gd_" ] && [ -n "$kpt_" ] && [ "${kpt_#!}" = "$kpt_" ]; then
+    IFS=, read -ra _ks_av <<<"$kpt_"
+    check_plain_guard "${_ks_av[@]}" || { kpt_='!not plain'; ks_=; }
+  fi
+  # A guarded row keeps its guard's key, so the whole-tree line would name the wrong key for it
+  # (TOOL-aLoweredFloor-10 S2). The reason words are PATHS_REASONS in py_reads.py.
+  case $kpt_ in
+    '!guarded') printf "run-gates: paths — %s keeps its guard's key: its reads.paths is not used\n" "$nm" >&2 ;;
+    '!'*) printf 'run-gates: paths — %s is keyed on the whole tree: %s\n' "$nm" "${kpt_#!}" >&2 ;;
+  esac
+  keyspecs+=("${ks_:-}")
 done <<<"$legs"
+unset _ks_av kpt_ ks_
 total=${#names[@]}
 
 # ---- THE HOLD, ONE PREDICATE (TOOL-dWitnessedBar-5 S1, S2) ----------------------------------------
@@ -3317,16 +3373,7 @@ CENSUS_TOKENS="$WORK/census.tokens"
 } > "$CENSUS_TOKENS" 2>/dev/null || CENSUS_TOKENS=""
 unset _ct_av _ct_w
 
-# THE DIRT RULE, ONCE (TOOL-dQuietDisk-5 S4 S5), shared by the guard pass and `build_input_keys`.
-# check_plain_guard <guard>... -> 0 when every guard is PLAIN: only `[A-Za-z0-9._/@+=-]`, and not empty,
-# `.`, `./`, absolute, magic, or carrying `..` or `//`. Only for such a guard does the slice below
-# match exactly what git's pathspec matches; any other guard is answered by git itself.
-check_plain_guard() {
-  local g
-  for g in "$@"; do
-    case "$g" in ''|.|./|/*|:*|*[!A-Za-z0-9._/@+=-]*|*..*|*//*) return 1 ;; esac
-  done
-}
+# THE DIRT RULE is `check_plain_guard`, defined above the row-reading loop, which is its first caller.
 # write_guard_slices <guards file> <path list> <slice prefix>: one file `<prefix><i>` per row of the
 # guards file (`<i><TAB><g1,g2,...>`), holding the path list's lines that the leg's guards match, in
 # list order. A list line's path is what follows its first TAB, or the whole line where it has none
@@ -3719,8 +3766,10 @@ done
 # the reuse unit, which is what makes the two units' authority explicit rather than assumed —
 # that unit defines what the key means, this one is where the value is in scope to compute.
 #
-# A guarded leg is keyed on its own guard pathspecs; an unguarded leg declares by its silence
-# that it reads everything, so it is keyed on the whole-tree fingerprint. Both also take the
+# A guarded leg is keyed on its key specs, its own guard pathspecs and the files its argv names
+# (`keyspecs`, TOOL-aLoweredFloor-3 S1), so an entry point outside the guard moves the key; what that
+# entry point sources, executes or imports from outside the guard does not. An unguarded leg declares
+# by its silence that it reads everything, so it is keyed on the whole-tree fingerprint. Both also take the
 # argv, the manifest row and what the row declares it reads beyond its inputs (`build_key_text`),
 # because the same paths run by a different command, or diffed against a different baseline by a
 # leg that reads one, are not the same question.
@@ -3735,8 +3784,8 @@ done
 input_key() { # leg index -> the key, or a dash
   local i=$1 gp comp=""
   [ -n "$FPRINT_START" ] && [ "$WALK_OK" = yes ] && [ -n "$REUSE_DIGEST" ] || { printf '%s' -; return; }
-  if [ -n "${guards[$i]}" ]; then
-    IFS=, read -ra gp <<<"${guards[$i]}"
+  if [ -n "${keyspecs[$i]}" ]; then
+    IFS=$'\x1f' read -ra gp <<<"${keyspecs[$i]}"
     comp=$(git ls-files -s -- "${gp[@]}" 2>/dev/null | LC_ALL=C sort) || comp=""
   fi
   build_key_text "$i" "$comp"
@@ -3749,10 +3798,11 @@ input_key() { # leg index -> the key, or a dash
 # per-leg `input_key` above and the precompute below, so the two cannot disagree about what a key is.
 build_key_text() {
   local i=$1 comp=$2 gp dirt="" r p g
-  if [ -n "${guards[$i]}" ]; then
-    IFS=, read -ra gp <<<"${guards[$i]}"
-    # The guard's share of the dirt, matched the way the `ls-files` pathspec above matches: the path
-    # IS the guard, or sits under the directory it names, with or without its slash. A substring
+  if [ -n "${keyspecs[$i]}" ]; then
+    IFS=$'\x1f' read -ra gp <<<"${keyspecs[$i]}"
+    # The key specs' share of the dirt, the guards and the argv's file words (TOOL-aLoweredFloor-3
+    # S1), matched the way the `ls-files` pathspec above matches: the path
+    # IS the spec, or sits under the directory it names, with or without its slash. A substring
     # match also took `xga/f` for guard `ga/`. Without this share a guarded leg's key would not move
     # when a guarded file is edited but not committed, which is most of the edits a developer makes.
     # ponytail: rows x guards in builtins per leg; an index by top directory if a tree dirties thousands.
@@ -3784,7 +3834,7 @@ $dirt"
 # THE KEYS, COMPUTED ONCE BEFORE DISPATCH (TOOL-aSparedSpawn-4 S5) into `INPUT_KEYS`, which every
 # forked worker inherits, so neither the reuse block nor a ledger row asks git anything per leg. The
 # per-leg question was an `ls-files -s | sort` and a `hash-object`, asked twice for a reused leg. Here
-# it is one `ls-files -s` over the UNION of the guards, sorted once, so each leg's slice, taken in that
+# it is one `ls-files -s` over the UNION of the key specs, sorted once, so each leg's slice, taken in that
 # order, is already the sorted listing its own call printed; one `awk` pass writes each slice; and
 # one `hash-object --stdin-paths` hashes every key text. `--no-filters` because a path is hashed
 # through the attributes a `--stdin` never sees, and `--git-dir` with `-C` because the texts live in
@@ -3794,14 +3844,14 @@ $dirt"
 # THE SLICE IS THE DIRT RULE: the path IS the guard, or sits under it. That is what git's pathspec
 # does only for a PLAIN guard, so a guard holding a glob character, pathspec magic, a `..`, an absolute
 # or empty path, `.`, or any byte `ls-files` would quote, sends its leg to `input_key`, the per-leg
-# definition, unchanged. A quoted listing line is matched by its escaped text, which agrees with the raw
+# definition, unchanged; an argv file word of that kind gives the leg a dash. A quoted listing line is matched by its escaped text, which agrees with the raw
 # path on every plain prefix. Any failure in the bulk half reads as the dash `input_key` gives a
 # failed hash, never as a key: an unmeasurable input is not a reusable one. `KEYS_FAIL` names the step
 # that failed, which the caller prints (TOOL-aSparedSpawn-16 S18): a silent dash is a saving lost unseen.
 INPUT_KEYS=()
 KEYS_FAIL=""
 build_input_keys() {
-  local i g gp n_bulk=0 bulk="" union=() plain shas=() k=0 comp
+  local i g gp kp n_bulk=0 bulk="" union=() plain shas=() k=0 comp
   local -a lines=()
   for ((i=0; i<total; i++)); do
     [ -n "${names[$i]}" ] || continue
@@ -3810,10 +3860,16 @@ build_input_keys() {
       INPUT_KEYS[$i]=-; continue
     fi
     plain=1
-    if [ -n "${guards[$i]}" ]; then
+    if [ -n "${keyspecs[$i]}" ]; then
       IFS=, read -ra gp <<<"${guards[$i]}"
-      check_plain_guard "${gp[@]}" || plain=0
-      if [ "$plain" = 1 ]; then union+=("${gp[@]}"); fi
+      IFS=$'\x1f' read -ra kp <<<"${keyspecs[$i]}"
+      # A FILE WORD THAT IS NOT PLAIN IS A DASH (TOOL-aLoweredFloor-3 S1), never the per-leg path a
+      # non-plain guard takes: there git would read a file name carrying a glob byte as a pattern.
+      if ! check_plain_guard "${kp[@]:${#gp[@]}}"; then INPUT_KEYS[$i]=-; continue; fi
+      # `gp` is empty for an unguarded leg keyed on its proven paths (TOOL-aLoweredFloor-7 S5), whose
+      # specs were all graded plain by the two checks before this one.
+      check_plain_guard ${gp[@]+"${gp[@]}"} || plain=0
+      if [ "$plain" = 1 ]; then union+=("${kp[@]}"); fi
     fi
     if [ "$plain" = 1 ]; then bulk+=" $i"; n_bulk=$((n_bulk + 1))
     else INPUT_KEYS[$i]=$(input_key "$i"); fi
@@ -3823,7 +3879,7 @@ build_input_keys() {
   if [ "${#union[@]}" -gt 0 ]; then
     git ls-files -s -- "${union[@]}" 2>/dev/null | LC_ALL=C sort > "$WORK/keys.listing" 2>/dev/null
     for i in $bulk; do
-      [ -n "${guards[$i]}" ] && printf '%s\t%s\n' "$i" "${guards[$i]}"
+      [ -n "${keyspecs[$i]}" ] && printf '%s\t%s\n' "$i" "${keyspecs[$i]//$'\x1f'/,}"
     done > "$WORK/keys.guards"
     # One file per guarded leg, `keys.slice.<i>`, holding its lines of the listing in listing order.
     write_guard_slices "$WORK/keys.guards" "$WORK/keys.listing" "$WORK/keys.slice." \
@@ -3831,7 +3887,7 @@ build_input_keys() {
   fi
   for i in $bulk; do
     lines=(); comp=""
-    if [ -n "${guards[$i]}" ]; then
+    if [ -n "${keyspecs[$i]}" ]; then
       { mapfile -t lines < "$WORK/keys.slice.$i"; } 2>/dev/null || { KEYS_FAIL="the guard slices"; return 0; }
       [ "${#lines[@]}" -gt 0 ] && printf -v comp '%s\n' "${lines[@]}"
       comp=${comp%$'\n'}
@@ -3885,8 +3941,9 @@ esac
 # own blob, because the runner's comments move in most builds. TOOL-aSparedSpawn-1 S5. 3 since the key
 # carries declared reads and the cache replaced the ledger as the store (TOOL-aSparedSpawn-13). 4 since
 # a push's key reads the caller's restored environment and PATH reads `/bin` as `/usr/bin`
-# (TOOL-aSparedSpawn-33).
-REUSE_SCHEMA=4
+# (TOOL-aSparedSpawn-33). 5 since a guarded leg's key takes the files its argv names and the lineage
+# mode dropped its manifest term (TOOL-aLoweredFloor-3).
+REUSE_SCHEMA=5
 # THE TOOLCHAIN, ENVIRONMENT AND HOST DIGEST, one per run, the fourth section of EVERY key
 # (TOOL-aSparedSpawn-1 S4). Two runs over identical bytes under a different git, python, bash, MSYS
 # runtime or `PYTHONUTF8` are not the same question. Every `GATE_REUSE*` knob is left out so the
@@ -4190,15 +4247,19 @@ fi
 # ---- reuse a proven green from the LEDGER: the `lineage` mode (TOOL-aFrugalTurnstile-4) ------------
 # `lineage` is what `.githooks/pre-push` asks for, by `GATE_REUSE_LINEAGE`, on its own FULL decision
 # for this runner (TOOL-aFrugalTurnstile-4, design D5, which supersedes TOOL-aPacedTurnstile-6's rule
-# that the boundary never reuses): it takes only a verdict a FULL run on a CLEAN tree earned, on this
-# same manifest blob, at an ancestor of HEAD, and a run whose every reuse is of that kind may still
+# that the boundary never reuses): it takes only a verdict a FULL run on a CLEAN tree earned, under
+# this same key, at an ancestor of HEAD, and a run whose every reuse is of that kind may still
 # stamp `gate-full-green`. It reads the ledger and never a cache entry (TOOL-aSparedSpawn-32 S6); the
 # ledger's opt-in mode is the cache's `env` mode above since TOOL-aSparedSpawn-13.
 #
 # A leg is reused when ALL of: the leg is not declared `impure`, a `remote` leg has an observed remote,
-# its ledger row says `ok`, that row carries a key, the row's `full` is `1`, its `manifest_blob` is this
-# run's, its `head` is an ancestor of HEAD, and the key equals the one computed THIS run. Any missing
+# its ledger row says `ok`, that row carries a key, the row's `full` is `1`, its earning run's base is
+# this run's, its `head` is an ancestor of HEAD, and the key equals the one computed THIS run. Any missing
 # term means execute — every failure mode of this block is "did more work", never "checked less".
+# THE ROW TERM IS THE KEY (TOOL-aLoweredFloor-3 S2): the key hashes the row hash, so a leg misses when
+# its own row moves, and the whole manifest's blob, which voided every row when any row moved, is no
+# term. The ledger still writes it in field 8. An unguarded leg still misses on any manifest edit,
+# the manifest being a file of the tree its fingerprint covers.
 #
 # WHAT LINEAGE REUSE DOES NOT CHECK: that a reused leg's guard names every input the leg reads, or
 # that its verdict depends on the tree alone. A reused verdict is only as good as its input key, so
@@ -4238,7 +4299,9 @@ if [ "$REUSE_MODE" = lineage ] && [ -n "$LEDGER" ] && [ -s "$LEDGER" ]; then
     IFS=$'\x1f' read -r _n _sec _st _key _end _run _full _blob _head _ <<<"${_row//$'\t'/$'\x1f'}"
     [ "$_st" = ok ] || continue                     # a RED row is never reusable
     [ -n "$_key" ] && [ "$_key" != "-" ] || continue # no key recorded is not a match, it is a gap
-    [ "$_full" = 1 ] && [ -n "$_blob" ] && [ "$_blob" = "$MANIFEST_BLOB" ] || continue
+    # No manifest term (TOOL-aLoweredFloor-3 S2): field 8 is read and not compared. The key hashes
+    # the row hash, so a leg misses on its own row's move and never on another row's.
+    [ "$_full" = 1 ] || continue
     # The run id names a path, so it is shape-checked first; one outside the shape is not refused,
     # it only loses the shortcut. `?` memoizes "no header", `=<base>` the base it recorded.
     case $_run in
@@ -4267,6 +4330,34 @@ if [ "$REUSE_MODE" = lineage ] && [ -n "$LEDGER" ] && [ -s "$LEDGER" ]; then
   done
   unset _lrow _rbase _cls
 fi
+
+# ---- THE SCOPE PASS. TOOL-aLoweredFloor-6 S5, S7 ----------------------------------------------------
+# A row carrying `scope_of` is a cheap form of the leg it names, and a bar runs both, so the same
+# checks run twice. A PROVEN child is skipped here while its parent EXECUTES in this run: the child
+# and the parent each hold neither an `.rc` file nor a `.heldrun` marker, which is every way a leg is
+# held, guard-skipped, docs-skipped, refused for want of the opt-in, run outside the verdict or
+# reused. After both reuse blocks for that reason: a reused parent executes nothing, and its key does
+# not cover what the child reads. Which pairs are proven is the twelfth manifest field, read once by
+# `derive_key_fields`; this pass spawns nothing. An unproven child that is about to run says why on
+# stderr, the one place a proof that went stale is named.
+# A CHILD THE CACHE BLOCK CHOSE TO EXECUTE, by a `.sampled` or an `.aged` marker, is never scoped
+# (TOOL-aLoweredFloor-6 fix, review item H1): its execution IS the check on its cached `ok`, and a
+# `scoped` word over it sent the sample block a leg that never ran.
+# A parent that is itself a proven child is never a reason to skip, so a form of a form runs: that
+# chain rule is in `derive_key_fields`, which leaves such a child's field empty (TOOL-aLoweredFloor-12).
+# WHAT IT DOES NOT CHECK: that the parent RETURNS the child's rows. A parent that stops before the
+# shared checks is red without them, and the child is still skipped; the bar's verdict is the same.
+for ((i=0; i<total; i++)); do
+  _sp=${scopepars[$i]}
+  [ -n "$_sp" ] && [ -n "${names[$i]}" ] && [ ! -f "$WORK/$i.rc" ] || continue
+  case $_sp in
+    '!'*) echo "run-gates: scope — ${names[$i]} runs: ${_sp#!}" >&2 ;;
+    *) [ -f "$WORK/$i.heldrun" ] || [ -f "$WORK/$i.sampled" ] || [ -f "$WORK/$i.aged" ] \
+         || [ -f "$WORK/$_sp.rc" ] || [ -f "$WORK/$_sp.heldrun" ] \
+         || printf 'scoped' > "$WORK/$i.rc" ;;
+  esac
+done
+unset _sp
 
 # ---- CALIBRATION: THE SPAWN FLOOR. TOOL-dDerivedDocket-26 S5 ---------------------------------------
 # A leg killed by its ceiling on a loaded host reads FAIL exactly as a real hang does. The serial
@@ -4634,6 +4725,13 @@ report_one() { # leg index — emits exactly the line the serial bar has always 
     # stamp a green it did not earn. Its tail names the mode, because `unchanged vs <branch>` would be
     # a claim about the guard this leg was NOT decided by.
     skips=$((skips+1)); c_skip=$((c_skip+1)); printf 'GATE skip  %s  (docs-only: no path it reads moved)\n' "${names[$i]}"
+  elif [ "$rc" = scoped ]; then
+    # A PROVEN CHILD WHOSE PARENT EXECUTES IN THIS BAR (TOOL-aLoweredFloor-6 S6). Printed as a skip
+    # under a tail of its own and counted in `scopeds`, NEVER in the run total of skips: the full-green
+    # stamp requires that total to be 0, so counting a scoped child there would withhold the stamp
+    # from every full bar. The parent verdict covers the child by the proof, so the green is earned.
+    scopeds=$((scopeds+1)); c_skip=$((c_skip+1))
+    printf 'GATE skip  %s  (scoped: %s runs in this bar)\n' "${names[$i]}" "${names[${scopepars[$i]}]}"
   elif [ "$rc" = reuse ]; then
     # THE FOURTH VERB, padded to the same column as the other three and following the two-space tail
     # contract: a reader splits the remainder on a double space and gets the bare leg name back.
@@ -5791,6 +5889,9 @@ if [ -n "$REUSE_CACHE" ]; then
     _src="$WORK/$i.rc"; [ -f "$WORK/$i.retry.rc" ] && _src="$WORK/$i.retry.rc"
     _rc=""; { IFS= read -r _rc < "$_src"; } 2>/dev/null
     if [ -f "$WORK/$i.sampled" ]; then
+      # A drawn leg whose result is no exit status did not execute, so there is nothing to agree or
+      # disagree with: no second look, no line, no erase, no quarantine (TOOL-aLoweredFloor-6 fix).
+      case "$_rc" in ''|*[!0-9]*) continue ;; esac
       _key=""; { IFS= read -r _key < "$WORK/$i.sampled"; } 2>/dev/null
       if [ "$_rc" = 0 ]; then
         printf 'run-gates: sampled %s — it executed against its cached ok and agreed\n' "${names[$i]}" >&2
@@ -5806,7 +5907,7 @@ if [ -n "$REUSE_CACHE" ]; then
         [ "${#_key}" -ge 3 ] && rm -f "$REUSE_CACHE/${_key:0:2}/$_key" 2>/dev/null
       fi
     else
-      case "$_rc" in ''|0|ondemand|skip|docskip|reuse|optin) continue ;; esac
+      case "$_rc" in ''|0|ondemand|skip|docskip|scoped|reuse|optin) continue ;; esac
       _key=${INPUT_KEYS[$i]:--}
       [ "$_key" != - ] && [ "${#_key}" -ge 3 ] || continue
       _st=""; { IFS=$'\t' read -r _st _ < "$REUSE_CACHE/${_key:0:2}/$_key"; } 2>/dev/null
@@ -6019,6 +6120,7 @@ fi
 printf '%s' "$WARN_LINES"
 echo "----"
 skipnote=""; [ "$skips" -gt 0 ] && skipnote=" ($skips skipped)"
+[ "${scopeds:-0}" -gt 0 ] && skipnote="$skipnote (${scopeds} scoped)"
 [ "${reuses:-0}" -gt 0 ] && skipnote="$skipnote (${reuses} reused)"
 # THE HELD LEGS ARE NAMED, exactly as a guard-skip and a reuse are, and for the same reason: a
 # total that shrank silently reads as a bar that shrank for reasons nobody recorded. Naming the
@@ -6047,7 +6149,7 @@ fi
 # Three call sites recomputing one figure is how two of them end up disagreeing, and this figure is
 # the one a reader quotes. A leg that was held did not run, so counting it in the total is the
 # green-by-absence class stated as arithmetic. TOOL-dUnstalledConvoy-31.
-ran=$((n-skips-${ondemands:-0}-${HELD_RAN:-0}))
+ran=$((n-skips-${scopeds:-0}-${ondemands:-0}-${HELD_RAN:-0}))
 
 # A BAR THAT RAN NOTHING BECAUSE EVERYTHING WAS HELD IS NOT A GREEN BAR. It is the loudest possible
 # green-by-absence: a repository whose whole manifest is kit-subject would print `gates GREEN` on
@@ -6110,6 +6212,7 @@ if [ -f "$WORK/wall.breach" ]; then
       printf 'ran\t%s\n' "$ran"
       printf 'failed\t%s\n' "$fails"
       printf 'skipped\t%s\n' "$skips"
+      printf 'scoped\t%s\n' "${scopeds:-0}"
       printf 'held\t%s\n' "${HELD_N:-0}"
       printf '%s' "$HELD_KEYS"
       printf 'reused\t%s\n' "$reuses"
@@ -6140,6 +6243,7 @@ if [ "$fails" = 0 ] && [ "$ran" -le 0 ] && [ "${ondemands:-0}" -gt 0 ] \
       printf 'ran\t0\n'
       printf 'failed\t0\n'
       printf 'skipped\t%s\n' "$skips"
+      printf 'scoped\t0\n'
       printf 'held\t%s\n' "${HELD_N:-0}"
       printf '%s' "$HELD_KEYS"
       printf 'reused\t0\n'
@@ -6179,7 +6283,7 @@ if [ -n "${GATE_SELFTESTS:-}" ] && [ -n "$HELD_DIR" ] && [ -n "$RG_HEAD" ]; then
     derive_hold_source "$i"; [ "$HOLD_SRC" = kit ] || continue
     [ -n "${heldkeys[$i]}" ] || continue
     _hrc=""; { IFS= read -r _hrc < "$WORK/$i.rc"; } 2>/dev/null
-    case "$_hrc" in ondemand|skip|docskip|reuse|optin) continue ;; esac
+    case "$_hrc" in ondemand|skip|docskip|scoped|reuse|optin) continue ;; esac
     _hfile="$HELD_DIR/${heldkeys[$i]}"
     if [ "$_hrc" = 0 ]; then
       [ "$TREE_CLEAN" = yes ] && [ "$tree_moved" = no ] || continue
@@ -6210,7 +6314,7 @@ if [ -n "$REUSE_CACHE" ] && [ -n "$RG_HEAD" ]; then
   for ((i=0; i<total; i++)); do
     [ -z "${names[$i]}" ] && continue
     _crc=""; { IFS= read -r _crc < "$WORK/$i.rc"; } 2>/dev/null
-    case "$_crc" in ''|ondemand|skip|docskip|reuse|optin) continue ;; esac
+    case "$_crc" in ''|ondemand|skip|docskip|scoped|reuse|optin) continue ;; esac
     [ "$_crc" = 0 ] && [ "$TREE_CLEAN" = yes ] && [ "$tree_moved" = no ] || continue
     _ck=${INPUT_KEYS[$i]:--}
     [ "$_ck" != - ] && [ "${#_ck}" -ge 3 ] || continue
@@ -6352,6 +6456,9 @@ if [ -n "$RUNDIR" ]; then
     printf 'ran\t%s\n' "$ran"
     printf 'failed\t%s\n' "$fails"
     printf 'skipped\t%s\n' "$skips"
+    # The legs a proven scope skipped, counted apart from `skipped` as the closing line counts them
+    # (TOOL-aLoweredFloor-10 S3).
+    printf 'scoped\t%s\n' "${scopeds:-0}"
     printf 'held\t%s\n' "${HELD_N:-0}"
     # One `held.<n>` per held leg, `<leg> · <source> · unrun` (TOOL-dWitnessedBar-5 S4), or `ok` or
     # `fail` for one a selection's `run` row executed outside the verdict (TOOL-dWitnessedBar-30 S1).

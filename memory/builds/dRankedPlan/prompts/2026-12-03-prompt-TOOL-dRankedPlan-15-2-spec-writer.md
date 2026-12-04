@@ -247,7 +247,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 20 specs of step 5 of `brief:items`, each `memory/builds/dRankedPlan/spec/*-spec-TOOL-dRankedPlan-<n>.md`: 15, 16, 20, 25, 26, 27, 28, 29, 31, 32, 33, 36, 37, 41, 42, 45, 48, 52, 63 and 69, with the checker hit counts and record rows 38 to 62 listed there against each. The handoff's unit id `TOOL-dRankedPlan-15` names the batch and is not its bound.
+The 20 specs (DERIVED, counted from the specs `brief:items` lists) of step 5 of `brief:items`, each `memory/builds/dRankedPlan/spec/*-spec-TOOL-dRankedPlan-<n>.md`: 15, 16, 20, 25, 26, 27, 28, 29, 31, 32, 33, 36, 37, 41, 42, 45, 48, 52, 63 and 69, with the checker hit counts and record rows 38 to 62 listed there against each. The handoff's unit id `TOOL-dRankedPlan-15` names the batch and is not its bound.
 
 ### row contract
 
@@ -259,7 +259,7 @@ This batch is batch b of build `dRankedPlan`, and one spec writer covers all of 
 
 ### framing:no-stop
 
-The job is complete when every line of `brief:acceptance` holds across all 20 specs, not when the leading spec is done. Keep on until the checker prints no hit line naming a spec of the batch, each revised spec carries its next rev and its one new revision-log line, and your return places every unit of the batch by its unit id and names every listed row number as folded, forked or refused, with any refuting line, any ask a fork needs, and any spec over the size ceiling with its size.
+The job is complete when every line of `brief:acceptance` holds across all 20 specs (DERIVED, counted from the specs `brief:items` lists), not when the leading spec is done. Keep on until the checker prints no hit line naming a spec of the batch, each revised spec carries its next rev and its one new revision-log line, and your return places every unit of the batch by its unit id and names every listed row number as folded, forked or refused, with any refuting line, any ask a fork needs, and any spec over the size ceiling with its size.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dRankedPlan/prompts/2026-12-03-prompt-TOOL-dRankedPlan-15-2-spec-writer.md]

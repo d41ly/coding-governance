@@ -249,7 +249,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 22 specs of step 5 of `brief:items`, each with its checker hit counts and its record row numbers. Unit TOOL-dFurnishedOrders-15 leads the batch and names it; it does not bound it.
+The 22 specs (DERIVED, counted from the specs `brief:items` lists) of step 5 of `brief:items`, each with its checker hit counts and its record row numbers. Unit TOOL-dFurnishedOrders-15 leads the batch and names it; it does not bound it.
 
 ### row contract
 
@@ -261,7 +261,7 @@ You are the one spec writer for the whole of batch b, so no spec of the batch is
 
 ### framing:no-stop
 
-Keep on until every clause of `brief:acceptance` holds across all 22 specs. Your return then names every listed row number as folded, forked or refused (each refused row with the line that refutes it), any spec over the size ceiling with its size, and any ask a fork needs.
+Keep on until every clause of `brief:acceptance` holds across all 22 specs (DERIVED, counted from the specs `brief:items` lists). Your return then names every listed row number as folded, forked or refused (each refused row with the line that refutes it), any spec over the size ceiling with its size, and any ask a fork needs.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dFurnishedOrders/prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-15-2-spec-writer.md]

@@ -247,7 +247,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 20 specs and their row numbers listed under `brief:items` item 5, from spec 15 through spec 69.
+The 20 specs (DERIVED, counted from the specs `brief:items` lists) and their row numbers listed under `brief:items` item 5, from spec 15 through spec 69.
 
 ### row contract
 
@@ -259,7 +259,7 @@ An earlier writer of this batch stopped on a usage limit partway through and ret
 
 ### framing:no-stop
 
-The job is complete when three things hold for all 20 specs. The checker prints no hit line naming any of them. Each carries exactly one revision-log line naming the brief's file stem. Every row number listed under `brief:items` item 5 is named in the return as folded, forked or refused.
+The job is complete when three things hold for all 20 specs (DERIVED, counted from the specs `brief:items` lists). The checker prints no hit line naming any of them. Each carries exactly one revision-log line naming the brief's file stem. Every row number listed under `brief:items` item 5 is named in the return as folded, forked or refused.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dRankedPlan/prompts/2026-12-03-prompt-TOOL-dRankedPlan-15-4-spec-writer.md]

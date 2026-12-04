@@ -239,7 +239,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 12 specs that brief:items lists under its fifth item: specs 1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13 and 14, together carrying rows 1 through 37.
+The 12 specs (DERIVED, counted from the specs `brief:items` lists) that brief:items lists under its fifth item: specs 1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13 and 14, together carrying rows 1 through 37.
 
 ### row contract
 
@@ -251,7 +251,7 @@ This pass continues an earlier writer of this batch that stopped on a usage limi
 
 ### framing:no-stop
 
-The job is complete when check-spec-tokens.py prints no hit line for any of the 12 specs. Each spec must also have exactly one revision-log line naming the brief, at its next rev. Every row from 1 through 37 must be named in the return as folded, forked or refused. Any spec over 49152 bytes is named in the return with its size.
+The job is complete when check-spec-tokens.py prints no hit line for any of the 12 specs (DERIVED, counted from the specs `brief:items` lists). Each spec must also have exactly one revision-log line naming the brief, at its next rev. Every row from 1 through 37 must be named in the return as folded, forked or refused. Any spec over 49152 bytes is named in the return with its size.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dRankedPlan/prompts/2026-12-03-prompt-TOOL-dRankedPlan-1-8-spec-writer.md]
