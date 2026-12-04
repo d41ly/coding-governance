@@ -2,6 +2,12 @@
 
 # Revision brief — TOOL-dLinkedLibrary-25, after its builder's divergence
 
+## The prompt
+
+> /unattended dLinkedLibrary
+
+— the owner, 2026-12-04, starting this build run; the README at BASE is the mandate.
+
 ## The brief
 
 ### Goal
