@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-2 — the shared value ledger: its snapshot, its view, its row grammar and the `price` verb
 
-**Status:** DEFERRED · rev-9 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 1 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-10 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 1 · advances TOOL-dCalibratedLens-18
 
 **Carries:** cl-dClosedLoop-0459@facc646b whole
 **Carries:** node:record-kind.value-ledger
@@ -154,9 +154,14 @@ the `period-key` field), which S13 extends. The build run re-grounds on each and
   row whose `period-key` (its S8) admits `every-n-landings`, and refuses it on any other row and as any
   other value, naming the row and `landings`. Its S3 tick passes a `period-key` row's `landings` and the
   chain, and prints the not-due line for the row and runs nothing on `None`. The chain is the landing
-  records on the default branch's first-parent chain, whose reader is DEPL-dShippedRelease-1's, the ask
-  fold's row 7, held for the owner's ruling on E1: until that reader is built the tick prints `cadence —
-  <name> · every-n-landings · landings unread` and runs nothing, never a key over another count.
+  records on the default branch's first-parent chain: DEPL-dShippedRelease-1 S1's records at
+  `refs/gov/landing/<sha>`, a parent build's by chain edge E1 (deviation 482), listed by one bounded
+  `git ls-remote origin 'refs/gov/landing/*'` and kept in the order `git rev-list --first-parent
+  --reverse` gives over the default branch's remote-tracking ref, a listed sha off that chain left
+  out. The ref names are the shas, so no record is fetched: DEPL-dShippedRelease-1 S4's `read_landing`
+  reads one record by sha and lists none, and the tick reads the namespace as DEPL-dShippedRelease-3
+  S13 reads `refs/gov/landing/<tip>` in the same tick. A listing that does not answer prints `cadence —
+  <name> · every-n-landings · landings unread · <why>` and runs nothing, never a key over another count.
   `help/runtime.md`'s cadence section names both forms and the `landings` field. The build run closes
   ask row TOOL-dWellOiledMachine-128 when this unit lands. Observed by AC11.
 - **S14** — The cadence step value (TOOL-dCalibratedLens-3 §8 F5; this unit builds what ask
@@ -202,6 +207,7 @@ the `period-key` field), which S13 extends. The build run re-grounds on each and
 - **hands-off** `TOOL-dCalibratedLens-46` — the `loop-review selftest` row of S11, whose guard that unit widens, in the row's declaration, to the files the loop plants run (round-2 id 13, round-3 id 22)
 - **hands-off** `TOOL-dCalibratedLens-3` — S13's `monthly` and `every-n-landings` forms and the `landings` field, which its cadence row and its key check read, and S14's admission of `cadence.loop`, which its four rows take
 - **consumes-from** external — TOOL-dWellOiledMachine-13 S5 and -59 S2, S3 and S8: `derive_period`, `check_cadence_row`, the tick and the `period-key` field, which S13 extends; without them S13 has no period to widen
+- **consumes-from** external — DEPL-dShippedRelease-1 S1: the landing records at `refs/gov/landing/<sha>`, whose first-parent chain S13's `every-n-landings` counts, of the parent build dShippedRelease by chain edge E1 (deviation 482), DEFERRED at base
 
 ## 4. Design
 
@@ -308,7 +314,7 @@ by node and by day, and the view must equal its render on every node (§8 F2).
 | `landings` | cadence row field and `derive_period` argument (S13) | none |
 | `landed` | `derive_period` argument (S13) | none |
 | `--landings`, `--landed` | flags of `cadence.py period` (S13) | none |
-| `landings unread` | the tick's line for an `every-n-landings` row with no landing reader (S13) | none |
+| `landings unread` | the tick's line for an `every-n-landings` row whose landing listing does not answer (S13) | none |
 | `CADENCE_SEGMENTS` | constant in `loop_lib.py` (S14) | `py.constant` is undeclared in `.lexicon.conf` |
 
 §6 runs a sibling's file by its basename: `loop_lib.py` is `tools/loop/loop_lib.py` (TOOL-dDeclaredLoop-12).
@@ -510,10 +516,12 @@ proof.
   `cadence.py --check` over a planted `period-key` row reading `monthly` with `landings = 2`, and over
   one reading `every-n-landings` with `landings = 0`, refuses each naming `landings`; and `cadence.py
   tick --dry-run --now 2026-11-02T09:00:00Z` over a planted `period-key` row whose key reads `monthly`
-  prints its period `2026-11`, and over one reading `every-n-landings` with no landing reader prints
-  `landings unread` and runs nothing.
+  prints its period `2026-11`, and over one reading `every-n-landings` with `landings = 2` and five
+  landing refs planted on the fixture remote's first-parent chain and one off it prints `n2.` and the
+  first 12 hex of the fourth on the chain, and with the fixture's remote pointed at a missing path
+  prints `landings unread` and runs nothing.
   Red when: a form is missing or miscounted, `landings` passes on another row or as a non-positive
-  value, or the tick keys a landing row over another count.
+  value, or the tick keys a landing row over another count or counts a landing off the chain.
   figure: keys DERIVED from the fixed `--at` and the planted shas.
 
 ## 7. Gates
@@ -602,6 +610,13 @@ New arm: tools/runtime/selftest.py · covers AC11 · the monthly and every-n-lan
   and legs; asks TOOL-dWellOiledMachine-128 and TOOL-dDeclaredLoop-110 withdrawn, and S5's key re-cited
   to TOOL-dTendedCadence-1, by the brief 2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the
   record 2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 2, 3, 4.
+- rev-10 · 2026-12-04 · §2 S13 §3 §4 AC11 · S13's landing chain re-cited to DEPL-dShippedRelease-1 S1's
+  records, listed by one `ls-remote` over their namespace since its S4 `read_landing` reads one record
+  and lists none, the no-reader stand-in dropped and `landings unread` kept for a listing that does not
+  answer, dShippedRelease a parent by chain edge E1, by the record
+  2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 482, the brief
+  2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dCalibratedLens-1-askfold, row 7.
 
 ## 10. Reuse audit
 

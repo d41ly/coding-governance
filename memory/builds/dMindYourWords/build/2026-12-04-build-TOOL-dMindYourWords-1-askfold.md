@@ -31,8 +31,9 @@ Node d, 2026-12-04, on `land/dClosedLoop-askfold-1204` at `418a4dfed`. The owner
 ## Fold outcome
 
 - **Specs:** 6 specs revised (1, 9, 11, 12, 16, 17) (DERIVED: `git diff --stat` over the build's spec folder), each with one rev bump and one revision-log line; spec tokens and hygiene check 12 clean over each.
-- **Rows:** rows 3, 4 and 8 folded; 1, 2, 5, 6, 7 and 9 re-cited; none refused.
+- **Rows:** rows 3, 4 and 8 folded; 1, 2, 5, 6, 7 and 9 re-cited; none refused; after the owner's approval of E1 to E6 (PLAY-dClosedLoop-1005, record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges): TOOL-dMindYourWords-16 builds its legs on TOOL-dTendedCadence-18 S1's `run_signal_leg` (E5, deviation 522, AC9).
 - **Ask row to close:** TOOL-dMindYourWords-19 (unit 9), -20 (unit 11), -21 (unit 17), each when its unit lands.
+- **Ask row to close:** TOOL-dTendedCadence-26, when TOOL-dMindYourWords-16 lands.
 - **For the owner:** Row 4: spec 11 S12 adds pack fields to the landed derived commit-time list instead of rendering a hand-written lexicon block; spec 11 §8 F6 records it under principle.p18.
 - **Left as found:** Spec 9's leg-factory wait was re-cited to `tools/run-gates/leg_factory.py#run_write` at the main loop's follow-up.
 - **Left as found:** DEFERRED TOOL-dMindYourWords-29 still names unit 11's hook block; untouched.

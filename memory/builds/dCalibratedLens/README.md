@@ -5,7 +5,7 @@ opened: 2026-10-21
 streams: tooling
 roster: TOOL
 ids: TOOL-dCalibratedLens-1 TOOL-dCalibratedLens-2 TOOL-dCalibratedLens-3 TOOL-dCalibratedLens-4 TOOL-dCalibratedLens-5 TOOL-dCalibratedLens-6 TOOL-dCalibratedLens-7 TOOL-dCalibratedLens-8 TOOL-dCalibratedLens-9 TOOL-dCalibratedLens-10 TOOL-dCalibratedLens-11 TOOL-dCalibratedLens-12 TOOL-dCalibratedLens-13 TOOL-dCalibratedLens-14 TOOL-dCalibratedLens-15 TOOL-dCalibratedLens-16 TOOL-dCalibratedLens-17 TOOL-dCalibratedLens-18 TOOL-dCalibratedLens-19 TOOL-dCalibratedLens-20 TOOL-dCalibratedLens-21 TOOL-dCalibratedLens-22 TOOL-dCalibratedLens-23 TOOL-dCalibratedLens-24 TOOL-dCalibratedLens-25 TOOL-dCalibratedLens-26 TOOL-dCalibratedLens-27 TOOL-dCalibratedLens-28 TOOL-dCalibratedLens-29 TOOL-dCalibratedLens-30 TOOL-dCalibratedLens-31 TOOL-dCalibratedLens-32 TOOL-dCalibratedLens-33 TOOL-dCalibratedLens-34 TOOL-dCalibratedLens-35 TOOL-dCalibratedLens-36 TOOL-dCalibratedLens-37 TOOL-dCalibratedLens-38 TOOL-dCalibratedLens-39 TOOL-dCalibratedLens-40 TOOL-dCalibratedLens-41 TOOL-dCalibratedLens-42 TOOL-dCalibratedLens-43 TOOL-dCalibratedLens-44 TOOL-dCalibratedLens-45 TOOL-dCalibratedLens-46 TOOL-dCalibratedLens-47 TOOL-dCalibratedLens-48 TOOL-dCalibratedLens-49 TOOL-dCalibratedLens-50 TOOL-dCalibratedLens-51 TOOL-dCalibratedLens-52 TOOL-dCalibratedLens-53 TOOL-dCalibratedLens-54 TOOL-dCalibratedLens-55 TOOL-dCalibratedLens-56 TOOL-dCalibratedLens-57
-parents: dTendedCadence dFairHearing
+parents: dTendedCadence dFairHearing dShippedRelease
 may: PLAY-dClosedLoop-3
 ---
 
@@ -86,9 +86,9 @@ ids TOOL-dCalibratedLens-49 TOOL-dCalibratedLens-50 TOOL-dCalibratedLens-51 TOOL
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dCalibratedLens-2 — the shared value ledger: its snapshot, its view, its row grammar and the `price` verb](spec/2026-11-02-spec-TOOL-dCalibratedLens-2.md) | 1 | 2 | DEFERRED | rev-9 | 2026-11-04 |
+| [TOOL-dCalibratedLens-2 — the shared value ledger: its snapshot, its view, its row grammar and the `price` verb](spec/2026-11-02-spec-TOOL-dCalibratedLens-2.md) | 1 | 2 | DEFERRED | rev-10 | 2026-11-04 |
 | [TOOL-dCalibratedLens-26 — a catch source that observed no run of a leg reads `-`, never 0, so no unobserved leg is proposed for retirement](spec/2026-11-02-spec-TOOL-dCalibratedLens-26.md) | 2 | 2 | DEFERRED | rev-2 | 2026-11-02 |
-| [TOOL-dCalibratedLens-3 — the Loop Review: a cadence step run as `review.loop.cadence` says, its lease keyed by the selected period, its walk and its record](spec/2026-11-02-spec-TOOL-dCalibratedLens-3.md) | 2 | 2 | DEFERRED | rev-9 | 2026-11-04 |
+| [TOOL-dCalibratedLens-3 — the Loop Review: a cadence step run as `review.loop.cadence` says, its lease keyed by the selected period, its walk and its record](spec/2026-11-02-spec-TOOL-dCalibratedLens-3.md) | 2 | 2 | DEFERRED | rev-10 | 2026-11-04 |
 | [TOOL-dCalibratedLens-19 — the three Loop Review record kinds homed at their id-rules' globs, so no record sits under another kind's home](spec/2026-11-02-spec-TOOL-dCalibratedLens-19.md) | 3 | 2 | DEFERRED | rev-5 | 2026-11-04 |
 | [TOOL-dCalibratedLens-20 — every Loop Review record carries a `**Serves:**` line naming its kind, so the registry's field check reaches it](spec/2026-11-02-spec-TOOL-dCalibratedLens-20.md) | 3 | 2 | DEFERRED | rev-4 | 2026-11-04 |
 | [TOOL-dCalibratedLens-22 — one route from every item to `file`: the walk collects each item's proposals, and every producer spells the five fields](spec/2026-11-02-spec-TOOL-dCalibratedLens-22.md) | 3 | 2 | DEFERRED | rev-2 | 2026-11-02 |
@@ -116,7 +116,7 @@ ids TOOL-dCalibratedLens-49 TOOL-dCalibratedLens-50 TOOL-dCalibratedLens-51 TOOL
 | [TOOL-dCalibratedLens-5 — instruction effectiveness from returns and findings that cite unit tags, and the Loop Review's proposals under `review.loop.retire`, with the keep record](spec/2026-11-02-spec-TOOL-dCalibratedLens-5.md) | 11 | 2 | DEFERRED | rev-7 | 2026-11-04 |
 | [TOOL-dCalibratedLens-10 — instruction evals: a replay suite of recorded items with known outcomes, scored through the scorer factory, owed again by a held leg when an instruction unit changes](spec/2026-11-02-spec-TOOL-dCalibratedLens-10.md) | 12 | 2 | DEFERRED | rev-7 | 2026-11-04 |
 | [TOOL-dCalibratedLens-25 — the `returned` line's units field sits before the agent id, and the format guard's fixtures and guard follow the fence](spec/2026-11-02-spec-TOOL-dCalibratedLens-25.md) | 12 | 2 | DEFERRED | rev-4 | 2026-11-03 |
-| [TOOL-dCalibratedLens-11 — the Loop Review's delivery metrics and the owner queue's depth, read with no bound](spec/2026-11-02-spec-TOOL-dCalibratedLens-11.md) | 13 | 2 | DEFERRED | rev-4 | 2026-11-03 |
+| [TOOL-dCalibratedLens-11 — the Loop Review's delivery metrics and the owner queue's depth, read with no bound](spec/2026-11-02-spec-TOOL-dCalibratedLens-11.md) | 13 | 2 | DEFERRED | rev-5 | 2026-11-03 |
 | [TOOL-dCalibratedLens-23 — the instruction-eval seed lands held, and a guarded edit's owed replay is recorded before the close bar](spec/2026-11-02-spec-TOOL-dCalibratedLens-23.md) | 13 | 2 | DEFERRED | rev-5 | 2026-11-03 |
 | [TOOL-dCalibratedLens-31 — a shape's optional `[ · …]` group rendered as its content or dropped, and every fenced shape's rendered line admitted by the format guard](spec/2026-11-02-spec-TOOL-dCalibratedLens-31.md) | 13 | 2 | DEFERRED | rev-3 | 2026-11-03 |
 | [TOOL-dCalibratedLens-37 — a fence edit selects the format guard's suite through `AGENTS.md` alone, a guard pathspec check 7c classes exactly once](spec/2026-11-02-spec-TOOL-dCalibratedLens-37.md) | 13 | 2 | DEFERRED | rev-2 | 2026-11-03 |
@@ -135,15 +135,15 @@ ids TOOL-dCalibratedLens-49 TOOL-dCalibratedLens-50 TOOL-dCalibratedLens-51 TOOL
 | [TOOL-dCalibratedLens-48 — the round-3 spec audit's 25 minors batched: each correction carried by the sibling it lands on](spec/2026-11-03-spec-TOOL-dCalibratedLens-48.md) | 21 | 2 | DEFERRED | rev-1 | 2026-11-03 |
 <!-- /gen:build-units -->
 
-Records: 193 bound to this build, across 4 record folder(s).
+Records: 194 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
 Ids no `spec-audit` record has ever named: TOOL-dCalibratedLens-43 TOOL-dCalibratedLens-44 TOOL-dCalibratedLens-45 TOOL-dCalibratedLens-47 TOOL-dCalibratedLens-48.
 
-Ids whose spec moved past its audited revision: TOOL-dCalibratedLens-1@rev-5 TOOL-dCalibratedLens-10@rev-5 TOOL-dCalibratedLens-12@rev-1 TOOL-dCalibratedLens-13@rev-4 TOOL-dCalibratedLens-14@rev-3 TOOL-dCalibratedLens-16@rev-4 TOOL-dCalibratedLens-17@rev-1 TOOL-dCalibratedLens-19@rev-3
-TOOL-dCalibratedLens-2@rev-6 TOOL-dCalibratedLens-20@rev-3 TOOL-dCalibratedLens-21@rev-1 TOOL-dCalibratedLens-23@rev-4 TOOL-dCalibratedLens-24@rev-3 TOOL-dCalibratedLens-25@rev-1 TOOL-dCalibratedLens-29@rev-1 TOOL-dCalibratedLens-3@rev-6 TOOL-dCalibratedLens-31@rev-1 TOOL-dCalibratedLens-36@rev-3
-TOOL-dCalibratedLens-38@rev-1 TOOL-dCalibratedLens-5@rev-5 TOOL-dCalibratedLens-6@rev-5 TOOL-dCalibratedLens-7@rev-3 TOOL-dCalibratedLens-8@rev-5 TOOL-dCalibratedLens-9@rev-4 TOOL-dCalibratedLens-46@rev-2.
+Ids whose spec moved past its audited revision: TOOL-dCalibratedLens-1@rev-5 TOOL-dCalibratedLens-10@rev-5 TOOL-dCalibratedLens-11@rev-4 TOOL-dCalibratedLens-12@rev-1 TOOL-dCalibratedLens-13@rev-4 TOOL-dCalibratedLens-14@rev-3 TOOL-dCalibratedLens-16@rev-4 TOOL-dCalibratedLens-17@rev-1
+TOOL-dCalibratedLens-19@rev-3 TOOL-dCalibratedLens-2@rev-6 TOOL-dCalibratedLens-20@rev-3 TOOL-dCalibratedLens-21@rev-1 TOOL-dCalibratedLens-23@rev-4 TOOL-dCalibratedLens-24@rev-3 TOOL-dCalibratedLens-25@rev-1 TOOL-dCalibratedLens-29@rev-1 TOOL-dCalibratedLens-3@rev-6 TOOL-dCalibratedLens-31@rev-1
+TOOL-dCalibratedLens-36@rev-3 TOOL-dCalibratedLens-38@rev-1 TOOL-dCalibratedLens-5@rev-5 TOOL-dCalibratedLens-6@rev-5 TOOL-dCalibratedLens-7@rev-3 TOOL-dCalibratedLens-8@rev-5 TOOL-dCalibratedLens-9@rev-4 TOOL-dCalibratedLens-46@rev-2.
 <!-- /gen:build-index -->
 
 <!-- gen:build-coverage -->
@@ -199,7 +199,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 
 <!-- gen:build-edges -->
 
-- **Parent builds:** [dFairHearing](../dFairHearing/README.md), [dTendedCadence](../dTendedCadence/README.md)
+- **Parent builds:** [dFairHearing](../dFairHearing/README.md), [dShippedRelease](../dShippedRelease/README.md), [dTendedCadence](../dTendedCadence/README.md)
 - **Child builds:** [dConvergedCharter](../dConvergedCharter/README.md)
 <!-- /gen:build-edges -->
 
@@ -211,7 +211,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief.md`, `2026-12-04-prompt-TOOL-dCalibratedLens-1-2-spec-writer.md` and 51 more under prompts/ |
 | reviews | `2026-11-04-review-TOOL-dCalibratedLens-1-crosscheck-spec-audit.md` (CLEAN WITH FIXES), `2026-11-03-review-TOOL-dCalibratedLens-31-spec-audit.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
-| deviation | `2026-11-04-build-TOOL-dCalibratedLens-9-deviation-95.md`, `2026-11-04-build-TOOL-dCalibratedLens-8-deviation-87.md` and 123 more under build/ |
+| deviation | `2026-12-04-build-TOOL-dCalibratedLens-3-deviation-482.md`, `2026-11-04-build-TOOL-dCalibratedLens-9-deviation-95.md` and 124 more under build/ |
 | research | `2026-12-04-build-TOOL-dCalibratedLens-1-askfold.md`, `2026-11-04-build-TOOL-dCalibratedLens-1-audit-disposal-returns.md` and 6 more under build/ |
 | logs | `2026-11-03-build-TOOL-dCalibratedLens-1-departures-spec.md`, `2026-11-03-build-TOOL-dCalibratedLens-1-agent-ledger.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 9 open |

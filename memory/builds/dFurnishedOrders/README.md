@@ -5,7 +5,7 @@ opened: 2026-10-21
 streams: tooling
 roster: TOOL
 ids: TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-21 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-62
-parents: dBoundRoles
+parents: dBoundRoles dLinkedLibrary
 may: PLAY-dClosedLoop-3
 ---
 
@@ -121,7 +121,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-12 — the work order's `map` slot for the roles `memory.project-map` names, with each item's unfolds](spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md) | 15 | 2 | DEFERRED | rev-4 | 2026-10-28 |
 | [TOOL-dFurnishedOrders-17 — the `code` slot rendered per item from its declared seed, as ranges under `memory.code-budget`](spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md) | 16 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dFurnishedOrders-20 — the problems whose subject meets an item's seed, read from the register when the order is cut and handed as rows](spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md) | 17 | 2 | DEFERRED | rev-5 | 2026-10-28 |
-| [TOOL-dFurnishedOrders-18 — the work order selecting instruction units by `feature.*`, and its code-notes slot filled from the tag's bundle as `annotations.delivery` says](spec/2026-10-26-spec-TOOL-dFurnishedOrders-18.md) | 18 | 2 | DEFERRED | rev-4 | 2026-10-28 |
+| [TOOL-dFurnishedOrders-18 — the work order selecting instruction units by `feature.*`, and its code-notes slot filled from the tag's bundle as `annotations.delivery` says](spec/2026-10-26-spec-TOOL-dFurnishedOrders-18.md) | 18 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dFurnishedOrders-2 — prompt-writer calls batched by `prompts.batch`: one call frames a step's tasks of one role, split per task at render](spec/2026-10-26-spec-TOOL-dFurnishedOrders-2.md) | 19 | 2 | DEFERRED | rev-4 | 2026-10-28 |
 | [TOOL-dFurnishedOrders-16 — owner questions asked live while the build is attended, never decided at raise, and a late answer placed as an amendment that re-enters its item](spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md) | 20 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dFurnishedOrders-26 — presence read inside a run's window: `derive_attended` counts only owner turns after the run started, so the prompt that launched an unattended run never reads as the owner attending](spec/2026-10-26-spec-TOOL-dFurnishedOrders-26.md) | 21 | 2 | DEFERRED | rev-3 | 2026-10-26 |
@@ -154,7 +154,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: a reach and a landing rule read over the population and range they claim, one frozen parse compared, a guard fixture graded through the trip rule's own object, a registry-less root named, an empty prefix documented as `tools`, and every deploy key and row field refused at one check](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 156 bound to this build, across 4 record folder(s).
+Records: 157 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -235,8 +235,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 
 <!-- gen:build-edges -->
 
-- **Parent builds:** [dBoundRoles](../dBoundRoles/README.md)
-- **Child builds:** [dMindYourWords](../dMindYourWords/README.md), [dScopedBuild](../dScopedBuild/README.md), [dShippedRelease](../dShippedRelease/README.md), [dTendedCadence](../dTendedCadence/README.md)
+- **Parent builds:** [dBoundRoles](../dBoundRoles/README.md), [dLinkedLibrary](../dLinkedLibrary/README.md)
+- **Child builds:** [dIndexedDesign](../dIndexedDesign/README.md), [dMindYourWords](../dMindYourWords/README.md), [dScopedBuild](../dScopedBuild/README.md), [dShippedRelease](../dShippedRelease/README.md), [dTendedCadence](../dTendedCadence/README.md)
 <!-- /gen:build-edges -->
 
 <!-- gen:build-routes -->
@@ -247,7 +247,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief.md`, `2026-12-04-prompt-TOOL-dFurnishedOrders-7-2-spec-writer.md` and 47 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
-| deviation | `2026-11-05-build-TOOL-dFurnishedOrders-7-deviation-73.md`, `2026-11-05-build-TOOL-dFurnishedOrders-46-deviation-464.md` and 78 more under build/ |
+| deviation | `2026-12-04-build-TOOL-dFurnishedOrders-18-deviation-612.md`, `2026-11-05-build-TOOL-dFurnishedOrders-7-deviation-73.md` and 79 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
 | logs | `2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md`, `2026-10-27-build-TOOL-dFurnishedOrders-1-departures-spec.md` |
 | open asks | `BACKLOG.md`, 1 open |

@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-2 — the planner and triager role, the Plan workflow, and the plan's order as `plan.authority` says
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 5 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 5 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0370@23b0ac8f whole
 **Carries:** node:policy-key.plan.authority
@@ -92,16 +92,18 @@ its planted case.
   (TOOL-dDeclaredLoop-13 §4 "The stand-ins"), and `tools/loop/loop_table.py#check_transition_tables`
   reds a row naming any other item. The one stand-in naming one of the four is the `step.plan` row of
   `tools/loop/placement.py#STAND_INS`, dPlacedRequest's, which names `item.plan.input` and owner
-  dRankedPlan; whether this pass deletes it is §8 F10. As built, nothing calls a `plan_items.py`
-  reader: the inner `read_witness` of `tools/loop/position.py#derive_position_into` answers `None`
-  for each of the four (TOOL-dDeclaredLoop-7 §8 F5, its pick (a)), and how this unit's reader
-  reaches it is §8 F9.
+  dRankedPlan; whether this pass deletes it is §8 F10. The engine reaches the reader through the
+  witness-reader contract TOOL-dIndexedDesign-1 S7 builds, its `WITNESS_READERS` table, which
+  `tools/loop/position.py#derive_position_into` reads through `read_item_witness` (§8 F9): the pass
+  adds one entry per tag of the four, each a thin adapter over `read_plan_item_witness(repo, slug,
+  <tag>)` answering the contract's `(held, inputs)`, `held` true on `witnessed` and `inputs` the
+  commit its evidence names, empty where it names none. This unit edits no `position.py` line.
   **Readers:** by name: `read_stand_ins` in `tools/loop/loop_table.py`, read by
   `check_transition_tables`, by the `move` verb and by `write_transition` in
   `tools/loop/loop_transition.py`, none of which holds a row for the four · by value: `tools/loop/placement.py#STAND_INS`, read where a passed placement
   enters Plan, and the `witnesses` cell of `tools/loop/position.py#derive_position`, which reads
-  `unread` for each of the four until §8 F9 is settled.
-  Observed by AC7, AC9.
+  each of the four through its `WITNESS_READERS` entry.
+  Observed by AC7, AC9, AC11.
 - **S6** — The dedupe check for `item.plan.dedupe`: `check_plan_dupes(repo, slug)` in
   `tools/loop/plan_items.py`, run as `python tools/loop/plan_items.py dedupe --build <slug>`, compares
   the content key the build's claim carries (TOOL-dPlacedRequest-21 S2) with every other claim's and
@@ -141,6 +143,7 @@ its planted case.
 - **hands-off** `TOOL-dRankedPlan-3` — `check_plan_dupes`, the dedupe finding that unit records as the dupes record, arming `item.plan.dedupe` with its witness reader and deleting its stand-in row
 - **hands-off** `TOOL-dRankedPlan-15` — `gov-planner`, the slot that records a plan revision with `revise`, ratified as the plan is
 - **hands-off** `TOOL-dRankedPlan-6` — `gov-planner`, the author whose plan record and revision Plan Review reviews
+- **consumes-from** external — TOOL-dIndexedDesign-1 S7, a parent build under edge E6: the witness-reader contract, `WITNESS_READERS`, `read_item_witness` and `check_witness_readers`, through which `derive_position_into` reads S5's four entries
 - **consumes-from** external — dBoundRoles' `gov-planner.agent.md` and `plan` workflow entry (TOOL-dBoundRoles-1 S2, S4), the `never` field and R5 (TOOL-dBoundRoles-2 S2, S3); the landed `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8 S7), which no unit of dTotalRecall hands off; dDeclaredLoop's `loop.toml`, `read_workflow_order` and stand-in rows (TOOL-dDeclaredLoop-1, -12, -13); dPlacedRequest's claim, request record, content key and `--claims` lease rows (TOOL-dPlacedRequest-1, -19, -21)
 - **hands-off** `TOOL-dRankedPlan-21` — `check_ratified_order`'s `ratified` input, which that unit re-points to the recorded `plan.exit` crossing (round-1 spec audit, id 3)
 - **hands-off** `TOOL-dRankedPlan-29` — the plan-order hook arm and §3's armed-item count, which that unit's S11 and S12 correct (round-1 spec audit, ids 12, 13)
@@ -239,7 +242,7 @@ repository whose plan view lists no row admits every commit.
 - `.claude/agents/gov-planner.md`: its render, by `render_agents.py --write`
 - `tools/loop/loop.toml`: read only, the `plan` workflow row being landed and no stand-in row naming S5's four items
 - `tools/loop/placement.py`: the `step.plan` row of `STAND_INS`, only where §8 F10 takes (a)
-- `tools/loop/position.py`: the inner `read_witness`, only where §8 F9 takes (a)
+- `tools/loop/witness_readers.py` (TOOL-dIndexedDesign-1 S7's): S5's four `WITNESS_READERS` entries
 - `tools/loop/plan_items.py` (new): S5, S6 and their plants
 - `tools/memory-tree/gen_build_index.py`: S3 and its plants
 - `.githooks/pre-commit`: S4's block
@@ -328,6 +331,11 @@ repository whose plan view lists no row admits every commit.
 - **AC10** — When `grep -n "plan.authority" plan.md` runs over the help page, it finds S7's section
   naming the three values and the owner's terminal commit.
   Red when: the page does not describe the planner's authority.
+- **AC11** — When `python -c "import sys; sys.path.insert(0, 'tools/loop'); import witness_readers as w;
+  print(sorted(t for t in w.WITNESS_READERS if t.startswith('item.plan.')))"` runs at the pass tip,
+  the list it prints holds `item.plan.input`, `item.plan.lease`, `item.plan.place` and
+  `item.plan.research`.
+  Red when: an armed item has no entry, so the position engine reads it `unread`.
 
 ## 7. Gates
 
@@ -394,9 +402,12 @@ New arm: tools/loop/plan_items.py · covers AC7 AC8 · the `--fixture` plants, t
   joins Files touched; (b) each witness is recorded as a move naming its item, which `read_witness`
   already reads as held, and which owes a transition row per item that no parent declares; (c) the
   readers stay the `plan_items.py witness` verb, read by Plan's exit alone, and `derive_position`
-  keeps reading the four `unread`. Recommendation: (a), the one that makes the engine's next item
-  advance past an armed item, written as one reader lookup the three later readers of this build,
-  TOOL-dRankedPlan-3 S11's and TOOL-dRankedPlan-16's, extend and do not copy. Open for the owner.
+  keeps reading the four `unread`. RESOLVED (owner, 2026-12-04, decision PLAY-dClosedLoop-1005, edge
+  E6, the deviation 2026-12-04-build-TOOL-dRankedPlan-3-deviation-833): none of the three. dRankedPlan
+  gains dIndexedDesign as a parent, and the engine's per-item seam is TOOL-dIndexedDesign-1 S7's
+  witness-reader contract, which `derive_position_into` reads through `read_item_witness`; S5 adds
+  the four entries to its `WITNESS_READERS` and edits no engine line, so (a)'s edit, a second route,
+  is dropped. widens: none · relaxes: none
 - **F10 — Does this pass delete the `step.plan` row of `tools/loop/placement.py#STAND_INS`?** S5
   deleted four `[[stand-in]]` rows of `tools/loop/loop.toml` that do not exist. The one stand-in
   naming an item S5 arms is that row, dPlacedRequest's, which names `item.plan.input` and owner
@@ -426,6 +437,7 @@ New arm: tools/loop/plan_items.py · covers AC7 AC8 · the `--fixture` plants, t
   `item.plan.research` reads `gen_build_index.py --print-bindings` by subprocess, not `read_bindings`.
 - rev-4 · 2026-12-03 · S1 S2 S3 S5 · AC1 AC2 AC9 · §3 · §4 · §8 · §10 · the `plan` workflow row and F2's ask are landed by TOOL-dBoundRoles-1 S4, so S2 reads and writes none; S5 deletes no `loop.toml` stand-in row and names the landed readers, with the engine seam and the `placement.py` row opened as F9 and F10; the owners of the eleven item rows are nine and two; `plan.authority` is read through `tools/memory-tree/tree_lib.py#read_policy_value` and the edge on TOOL-dTotalRecall-8 goes; the planner's ceiling is its `budget` key, F11; `WORKFLOW_NAMES` and `BODY_CEILINGS` go, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 4, 5, 6, 7, 8, 9, 10, 11.
 - rev-5 · 2026-12-04 · §8 · F2's resolution is re-cited to the landed `[[workflow]]` rows `plan` and `design` of `tools/loop/loop.toml`, joined by `tools/roles/check_roles.py#check_roles` under R6, and its ask on dBoundRoles is dropped, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 1.
+- rev-6 · 2026-12-04 · S5 · AC11 · §3 · §4 · §8 F9 · S5's four readers reach the position engine through TOOL-dIndexedDesign-1 S7's witness-reader contract, one `WITNESS_READERS` entry each, observed by AC11, with a consumes-from external edge on that unit; F9 resolves to the contract and its option (a), this unit's own edit of `read_witness`, goes with `tools/loop/position.py` from Files touched, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and the deviation `2026-12-04-build-TOOL-dRankedPlan-3-deviation-833`, rows none.
 
 ## 10. Reuse audit
 

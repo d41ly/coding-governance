@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-3 — the Loop Review: a cadence step run as `review.loop.cadence` says, its lease keyed by the selected period, its walk and its record
 
-**Status:** DEFERRED · rev-9 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 2 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-10 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 2 · advances TOOL-dCalibratedLens-18
 
 **Carries:** cl-dClosedLoop-0460@401ecbd8 whole
 **Carries:** node:record-kind.loop-review
@@ -28,6 +28,7 @@
 | [2026-11-03-build-TOOL-dCalibratedLens-3-deviation-36.md](../build/2026-11-03-build-TOOL-dCalibratedLens-3-deviation-36.md) | deviation | — |
 | [2026-11-04-build-TOOL-dCalibratedLens-1-audit-disposal-returns.md](../build/2026-11-04-build-TOOL-dCalibratedLens-1-audit-disposal-returns.md) | research | TOOL-dCalibratedLens-1 TOOL-dCalibratedLens-2 TOOL-dCalibratedLens-5 TOOL-dCalibratedLens-7 TOOL-dCalibratedLens-8 TOOL-dCalibratedLens-9 TOOL-dCalibratedLens-10 TOOL-dCalibratedLens-12 TOOL-dCalibratedLens-14 TOOL-dCalibratedLens-15 TOOL-dCalibratedLens-16 TOOL-dCalibratedLens-17 TOOL-dCalibratedLens-19 TOOL-dCalibratedLens-20 TOOL-dCalibratedLens-24 |
 | [2026-11-04-build-TOOL-dCalibratedLens-3-deviation-37.md](../build/2026-11-04-build-TOOL-dCalibratedLens-3-deviation-37.md) | deviation | — |
+| [2026-12-04-build-TOOL-dCalibratedLens-3-deviation-482.md](../build/2026-12-04-build-TOOL-dCalibratedLens-3-deviation-482.md) | deviation | — |
 | [2026-11-02-prompt-TOOL-dCalibratedLens-1-edge-fix-brief.md](../prompts/2026-11-02-prompt-TOOL-dCalibratedLens-1-edge-fix-brief.md) | research | TOOL-dCalibratedLens-1 TOOL-dCalibratedLens-2 TOOL-dCalibratedLens-15 |
 | [2026-11-02-prompt-TOOL-dCalibratedLens-1-spec-brief.md](../prompts/2026-11-02-prompt-TOOL-dCalibratedLens-1-spec-brief.md) | research | TOOL-dCalibratedLens-1 TOOL-dCalibratedLens-2 TOOL-dCalibratedLens-4 TOOL-dCalibratedLens-5 TOOL-dCalibratedLens-6 TOOL-dCalibratedLens-7 TOOL-dCalibratedLens-8 TOOL-dCalibratedLens-9 TOOL-dCalibratedLens-10 TOOL-dCalibratedLens-11 TOOL-dCalibratedLens-12 TOOL-dCalibratedLens-13 TOOL-dCalibratedLens-14 TOOL-dCalibratedLens-15 TOOL-dCalibratedLens-16 TOOL-dCalibratedLens-17 |
 | [2026-11-02-prompt-TOOL-dCalibratedLens-1-token-fix-brief.md](../prompts/2026-11-02-prompt-TOOL-dCalibratedLens-1-token-fix-brief.md) | research | TOOL-dCalibratedLens-1 TOOL-dCalibratedLens-2 TOOL-dCalibratedLens-4 TOOL-dCalibratedLens-5 TOOL-dCalibratedLens-6 TOOL-dCalibratedLens-7 TOOL-dCalibratedLens-8 TOOL-dCalibratedLens-10 TOOL-dCalibratedLens-11 TOOL-dCalibratedLens-13 TOOL-dCalibratedLens-14 TOOL-dCalibratedLens-16 TOOL-dCalibratedLens-17 |
@@ -67,8 +68,10 @@ S5, S6 (`derive_period`, `run_cadence_period`) with its `every-session` kind; TO
 readiness following that hook's wiring, and `cadence.py tick --host <name>`, the `session-start` host);
 TOOL-dDeclaredLoop-12 (the item rows, `check_program`, `order_by_needs` and its inline `needs_graph_py`
 block); TOOL-dWellOiledMachine-27 S1 (`intake.py file --origin cadence`); TOOL-dTotalRecall-1 (the
-registry); DEPL-dShippedRelease-1 (the landing records `every-n-landings` counts). The build run
-re-grounds on each and stops the unit when one is absent.
+registry). The build run re-grounds on each and stops the unit when one is absent. The landing records
+`every-n-landings` counts, and their reader, are DEPL-dShippedRelease-1's (S1 the record at
+`refs/gov/landing/<sha>` and `render_landing_body`, S4 `read_landing`): dShippedRelease is a parent
+build since the owner's chain edge E1 (deviation 482), so an ancestor builds them and they are no wait.
 
 - **S1** — (amended, id 26) The rows. Four `[[item]]` rows in `tools/loop/loop.toml`, in TOOL-dDeclaredLoop-12 §4's row
   form, `step = "cadence.loop"`, `owner = "dCalibratedLens"`, as §4 "The items" tabulates:
@@ -165,7 +168,8 @@ re-grounds on each and stops the unit when one is absent.
 - The tick, the lease, the period witness, `derive_period` itself and the host adapters:
   dWellOiledMachine's and dTendedCadence's, as §2 names them; `derive_period`'s `monthly` and
   `every-n-landings` forms: TOOL-dCalibratedLens-2 S13 (§8 F2).
-- The landing record: DEPL-dShippedRelease-1's. This unit counts it and writes none.
+- The landing record: DEPL-dShippedRelease-1's (S1, S4), a parent build's by chain edge E1. This unit
+  counts it and writes none.
 - A host key of the Loop Review's own: `maintain.host` serves both cadence programs (§8 F1).
 
 ### Edges
@@ -183,7 +187,7 @@ re-grounds on each and stops the unit when one is absent.
 - **hands-off** `TOOL-dCalibratedLens-15` — `METRICS`, which gains `cap-breaches` and `cap-counted`; `run_loop_walk` and the proposal shape `run_loop_file` reads; the record's Metrics lines and its home
 - **hands-off** `TOOL-dCalibratedLens-16` — `tools/loop/loop_review.py`, its `gather`, `record` and `file` verbs and the `loop-review` record kind, which carry its fields and its proposals
 - **hands-off** `TOOL-dCalibratedLens-17` — `METRICS`, which gains four entries, the record whose Metrics lines carry them, its home the trend reads, and the `--fixture` plants its cases join
-- **consumes-from** external — TOOL-dWellOiledMachine-59 with its `period-key` field and -13 with its `every-session` kind; TOOL-dTendedCadence-1's `GOV_CADENCE_KEY` and -2's host `fragment` and `cadence.py tick --host`; TOOL-dDeclaredLoop-12; TOOL-dWellOiledMachine-27 S1; TOOL-dTotalRecall-1; DEPL-dShippedRelease-1; each DEFERRED at base
+- **consumes-from** external — TOOL-dWellOiledMachine-59 with its `period-key` field and -13 with its `every-session` kind; TOOL-dTendedCadence-1's `GOV_CADENCE_KEY` and -2's host `fragment` and `cadence.py tick --host`; TOOL-dDeclaredLoop-12; TOOL-dWellOiledMachine-27 S1; TOOL-dTotalRecall-1; DEPL-dShippedRelease-1 S1 and S4 (the landing records, `read_landing`), of the parent build dShippedRelease by chain edge E1 (deviation 482); each DEFERRED at base
 - **consumes-from** `TOOL-dCalibratedLens-2` — S13's `monthly` and `every-n-landings` forms of `derive_period` and the `landings` field, and S14's `check_program` admitting `cadence.loop`; without them S4's row has no monthly or landing period and S1's rows fail `loop_lib.py --check`
 - **hands-off** `TOOL-dCalibratedLens-19` — `write_loop_record`, the `loop-review` row and the `--fixture` frame that unit's `three-homes` plant joins (id 1)
 - **hands-off** `TOOL-dCalibratedLens-20` — `render_loop_record`, `write_loop_record` and the `--fixture` frame, which that unit's `serves-kinds` plant grades (id 36)
@@ -475,7 +479,8 @@ findings below, and its disposal amended this text. Its ids restart at 1, so eac
   Red when: a key of another value's form is taken, or a missing key runs the walk.
 - **AC2** — When the plants `cadence-weekly`, `cadence-monthly` and `cadence-every-n-landings` run
   `python cadence.py tick --dry-run --now 2026-11-02T09:00:00Z`, the `loop-review` row's
-  period keys are `2026-W45`, `2026-11` and, over five planted landing records with `landings = 2`,
+  period keys are `2026-W45`, `2026-11` and, over five landing records planted with
+  `render_landing_body` (DEPL-dShippedRelease-1 S1) with `landings = 2`,
   `n2.` and the first 12 hex of the fourth; with one landing record it prints the not-due line.
   Red when: the row's period ignores `review.loop.cadence`, or a first-parent count stands for landings.
   permission: `cadence.py` is TOOL-dWellOiledMachine-59's, its two forms TOOL-dCalibratedLens-2 S13's, both built before this unit's build run.
@@ -611,6 +616,11 @@ New arm: tools/loop/loop_review.py · covers AC1 AC3 AC4 AC5 AC6 AC7 AC10 · the
   the host `fragment` and `tick --host` to TOOL-dTendedCadence-2, dropping asks TOOL-dTendedCadence-27,
   -29 and -30, by the brief 2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the record
   2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 2, 3, 4, 5, 6.
+- rev-10 · 2026-12-04 · §2 §3 AC2 §10 · the landing records and `read_landing` re-cited to
+  DEPL-dShippedRelease-1 S1 and S4 and their wait dropped, dShippedRelease a parent by chain edge E1, by
+  the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 482, the brief
+  2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dCalibratedLens-1-askfold, row 7.
 
 ## 10. Reuse audit
 
@@ -627,7 +637,8 @@ name stems only (`run`, `write`, `records`, `build_run_model`, `resolveLease` in
 `tools/unattended/run-lease.js`, the run lease and not a period lease), so no existing seam fits the walk
 at base and it is new over the parent seams above. Where the brief and source disagree at this base: the
 brief's period form `n<k>.<landing-sha12>` counts landing records, and a first-parent commit count is
-not one (§4 Evidence), so S4 and F2 count DEPL-dShippedRelease-1's records.
+not one (§4 Evidence), so S4 and F2 count DEPL-dShippedRelease-1's records (its S1 record, read by its
+S4 `read_landing`).
 
 Recall terms used: `python tools/memory-recall/query.py "how is a gate leg priced by its catches and
 cost, and how does a periodic loop review retire what catches nothing" --terms "value ledger loop review

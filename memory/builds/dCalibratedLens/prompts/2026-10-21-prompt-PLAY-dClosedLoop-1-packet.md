@@ -69,7 +69,7 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 - instrument: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-bare-ids.py` blob `ea671312d2969bed2fc82f738bc02703d6f19c73`
 - repinned inside a live chain run: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py` blob `cab3bff165a1bb61a5854f58d350912e79a7b34b` at `399ec42de36b47647ccd0a03a6fdcc1e361a40c7` by an owner at a console, over memory/builds/dGroundRules/RUN.md (phase HELD)
 - repinned inside a live chain run: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-schedule.py` blob `6184e5717b5909ebff84695a6d317548b6ab2ff5` at `ca1c5a7824d93143367edefa64f3d876dc03c080` by an owner at a console, over memory/builds/dKeptSession/RUN.md (phase HELD); memory/builds/dWitnessedBar/RUN.md (phase HELD)
-- rendered at: `7c685cecc0379a6bd18a1a3a4027ece42132c6d1`
+- rendered at: `146e0747d2ab04c01bfeb7e95d905e4876514bd1`
 - generator: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py` version `cab3bff165a1bb61a5854f58d350912e79a7b34b`, its blob at HEAD
 
 ### Owned nodes
@@ -94,6 +94,7 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 
 - dTendedCadence: specs done yes, build done no, as the schedule script's `tree_state` reads HEAD. Its clauses this build's clauses name, by a backticked name both carry: `cl-dClosedLoop-0450@ff08f57f` (`off`)
 - dFairHearing: specs done yes, build done yes, as the schedule script's `tree_state` reads HEAD. Its clauses this build's clauses name, by a backticked name both carry: `cl-dClosedLoop-0070@00ce4e3c` (`review.opt-in`); `cl-dClosedLoop-0075@8c43970c` (`review.dispose`)
+- dShippedRelease: specs done yes, build done no, as the schedule script's `tree_state` reads HEAD. Its clauses this build's clauses name, by a backticked name both carry: none
 
 ### Children
 
@@ -122,7 +123,7 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 
 ### Later builds named
 
-- `cl-dClosedLoop-0468` names dShippedRelease: "…time every node reads from git and the landing read from the landing record DEPL-dShippedRelease-1 writes, landing frequency, change failure rate, time to…"
+- none
 
 ### Obligations
 

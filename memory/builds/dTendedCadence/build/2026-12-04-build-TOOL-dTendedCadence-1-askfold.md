@@ -12,7 +12,7 @@ Node d, 2026-12-04, on `land/dClosedLoop-askfold-1204` at `418a4dfed`. The owner
 - **The main loop** assembled the table by script from the readers' returns, sorted by spec, dropped the line numbers of code-file citations, and added the Fold column from the rules in `memory/builds/dClosedLoop/build/2026-12-04-build-PLAY-dClosedLoop-1-askfold.md`. It changed no verdict.
 - **What it does not check.** No gate, suite or self-test ran. No skeptic re-ran the verdicts; the writer re-reads the code and both specs before it edits.
 
-**Rows:** 23 (DERIVED from the returns): 8 LANDED, 3 CHAIN-BUILT, 12 WAIT. Fold: 3 CHAIN-BUILT, 1 HELD-E5, 8 LANDED, 10 OWN, 1 SHARED-WOM.
+**Rows:** 23 (DERIVED from the returns): 8 LANDED, 3 CHAIN-BUILT, 12 WAIT. Fold: 3 CHAIN-BUILT, 1 EDGE-E5, 8 LANDED, 10 OWN, 1 SHARED-WOM.
 
 ## Rows
 
@@ -38,14 +38,14 @@ Node d, 2026-12-04, on `land/dClosedLoop-askfold-1204` at `418a4dfed`. The owner
 | 18 | 15 | 7 | d | §2 — Until the factory lands (MISS) | LANDED | LANDED | dWitnessedBar | leg_factory.py new | tools/run-gates/leg_factory.py (tracked; 'pack' in its key set :222) | re-cite to tools/run-gates/leg_factory.py and drop the wait |
 | 19 | 16 | 14 | d | F4 — The commit reading needs a range commit_keys.py --check does not take | WAIT | OWN | dWellOiledMachine | commit_keys.py --check --repo <dir> --default-tip <sha> | absent: no commit_keys.py tracked; only WOM-39 S7's bindings.py takes the flags Ask row: TOOL-dTendedCadence-31, memory/builds/dTendedCadence/BACKLOG.md. Target terminal: no. Seam: commit_keys.py#check_commit_keys (WOM-33 S8, unbuilt). Readers: 16@14. | home: TOOL-dTendedCadence-16 (order 14) |
 | 20 | 16 | 14 | d | F5 — every-node vs one cadence run a period (+TC-2 S1 wait) | WAIT | OWN | dWellOiledMachine | per-node = true cadence rows, leased <period>.<node> | absent: grep 'per-node' over the WOM specs finds no cadence use; no tools/runtime Ask row: TOOL-dTendedCadence-32, memory/builds/dTendedCadence/BACKLOG.md. Target terminal: no. Seam: tools/runtime/cadence.py#run_cadence_period / #check_cadence_row (WOM-13 S6, WOM-59 S2). Readers: 35@3 (admits the key shape, §3), 16@14, 2@18. | home: TOOL-dTendedCadence-16 (order 14), the first that needs the behaviour; TC-35@3 only admits the key and can carry the shape |
-| 21 | 18 | 6 | d | §3 — the lexicon's signals re-pointed by ask TC-26 (MISS) | WAIT | HELD-E5 | dMindYourWords | TOOL-dMindYourWords-16's legs call run_signal_leg | absent: no tools/lib/signal_leg.py; grep 'signal_leg' in the MYW-16 spec is empty Ask row: TOOL-dTendedCadence-26, memory/builds/dTendedCadence/BACKLOG.md. Target terminal: no (dMindYourWords DEFERRED in LIVE). Seam: tools/lib/signal_leg.py#run_signal_leg (TC-18 S1, unbuilt). Readers: 18@6 (MYW-16@15 on the other side). | held for the owner's ruling on E5; with the edge, TOOL-dMindYourWords-16 builds its legs on this unit's run_signal_leg and this unit drops the wait |
+| 21 | 18 | 6 | d | §3 — the lexicon's signals re-pointed by ask TC-26 (MISS) | WAIT | EDGE-E5 | dMindYourWords | TOOL-dMindYourWords-16's legs call run_signal_leg | absent: no tools/lib/signal_leg.py; grep 'signal_leg' in the MYW-16 spec is empty Ask row: TOOL-dTendedCadence-26, memory/builds/dTendedCadence/BACKLOG.md. Target terminal: no (dMindYourWords DEFERRED in LIVE). Seam: tools/lib/signal_leg.py#run_signal_leg (TC-18 S1, unbuilt). Readers: 18@6 (MYW-16@15 on the other side). | the owner approved E5 (PLAY-dClosedLoop-1005): TOOL-dMindYourWords-16 builds its legs on this unit's run_signal_leg and this unit drops the wait |
 | 22 | 43 | 8 | d | §7 (MISS) | LANDED | LANDED | dTotalRecall | the record-kinds leg | tools/gate-legs.json leg 'record-kinds' | re-cite to tools/gate-legs.json and drop the wait |
 | 23 | 74 | 24 | d | §2 S12 (MISS) | CHAIN-BUILT | CHAIN-BUILT | dWellOiledMachine | secret scan at .githooks/pre-push for refs/gov pushes | absent at HEAD. Built by memory/builds/dWellOiledMachine/spec/*-TOOL-dWellOiledMachine-17.md S7 (:78, .githooks/pre-push) | none: the ancestor lands first |
 
 ## Fold outcome
 
 - **Specs:** 13 specs revised by one writer (DERIVED: `git diff --stat` over the build's spec folder), each with one rev bump and one revision-log line; spec tokens and hygiene check 12 clean over each.
-- **Rows:** the OWN rows folded and the LANDED rows re-cited; row on TOOL-dTendedCadence-18 held for E5.
+- **Rows:** the OWN rows folded and the LANDED rows re-cited; row on TOOL-dTendedCadence-18 held for E5; after the owner's approval of E1 to E6 (PLAY-dClosedLoop-1005, record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges): TOOL-dTendedCadence-18 drops its wait on ask TOOL-dTendedCadence-26 and hands `run_signal_leg` to TOOL-dMindYourWords-16 (E5, deviation 522); its S1 returns 2 only for a gateable record with no bound, a report-only record printing `report only, no pin` (AC12).
 - **Ask row to close:** TOOL-dTendedCadence-25, -27 and -28, when TOOL-dTendedCadence-1 lands.
 - **Ask row to close:** TOOL-dTendedCadence-30, when -2 lands.
 - **Ask row to close:** TOOL-dTendedCadence-21, when -8 lands.

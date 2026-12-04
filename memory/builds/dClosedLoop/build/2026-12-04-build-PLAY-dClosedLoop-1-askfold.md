@@ -22,11 +22,11 @@ Five read-only `gov-reviewer` agents classified every dependency of the 11 build
 - **SHARED-WOM:** dShippedRelease (DEPL-dShippedRelease-7, its session period ask) and dTendedCadence (TOOL-dTendedCadence-2, ask TOOL-dTendedCadence-29) both need a session period kind for cadence rows, and neither is the other's ancestor. Decided: their common ancestor dWellOiledMachine builds it once. TOOL-dWellOiledMachine-13 (order 8, which builds `derive_period`) gains the kind `every-session`, keyed by `GOV_SESSION_ID`. TOOL-dWellOiledMachine-59 (order 56, which grades cadence rows) admits that period and an optional `period-key` row field. Both readers re-cite to those units. The name `every-session` follows `every-n-landings`, the other count-shaped kind in the 11 builds' specs.
 - **SOFT:** the unit lands with its slot rendering not-installed, so nothing stalls. No edit.
 - **OPEN-FORK:** the fork is still open, so the owner's answer places the deliverable. No edit.
-- **HELD-E1 to HELD-E5:** the deliverable belongs to a sibling chain build that is not an ancestor of the waiting build. These rows wait for the owner's ruling below. No edit until then.
+- **EDGE-E1 to EDGE-E5** (held as HELD-E1 to HELD-E5 until the owner's ruling): the deliverable belongs to a sibling chain build that was not an ancestor of the waiting build. The owner approved the edges below, so each such row folds as its Change cell states.
 
-## Held for the owner: six chain edges
+## Six chain edges, approved by the owner
 
-v2's `[chain]` is frozen since the baseline at `59ff8f2ac`, and every change to a chain clause is a deviation record approved by its risk. So the edges below are the owner's decision, and no spec writer acts on a held row before it.
+v2's `[chain]` is frozen since the baseline at `59ff8f2ac`, and every change to it is a deviation record approved by its risk. So the edges below were the owner's decision. The owner approved all six on 2026-12-04, "Yes, approve E1–E6": decision PLAY-dClosedLoop-1005, recorded in `memory/builds/dClosedLoop/prompts/2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges.md`, with one deviation record per edge in the waiting build's `build/` folder. The Parents column of v2's `[chain]` and each waiting build's README `parents:` carry them; the column is outside every clause, so no clause hash moved.
 
 | Edge | The waiting build gains parent | The rows it serves |
 |---|---|---|
@@ -39,20 +39,23 @@ v2's `[chain]` is frozen since the baseline at `59ff8f2ac`, and every change to 
 
 **The cost, measured.** The chain schedule (`2026-10-20-build-PLAY-dClosedLoop-1-schedule.py`) ran against a probe commit of v2 carrying each edge alone, and then all six. The probe commit was never on a branch. On the two-node schedule the makespan stays at 98 units in every case (DERIVED: the schedule script's output over each probe). With unlimited nodes it moves from 80 to 88 (E1) and 90 (E2, or all six).
 
-**Without the edges,** each held row folds under OWN. The waiting build would build a second copy of a deliverable that a sibling spec already builds, and two builds would write one surface.
+**Without the edges,** each held row would have folded under OWN, the waiting build building a second copy of a deliverable that a sibling spec already builds.
 
 ## Outcome
 
 Thirteen `gov-spec-writer` agents, each framed by a `gov-prompt-writer` agent, revised the 11 builds' specs in place. Each handoff, brief and return sits in its build's `prompts/` folder. Each build's table record now ends with a Fold outcome section: its ask rows to close, the rows left for the owner, and what the writers left as found.
 
-- **No wait on a sibling build remains in a revised spec**, except the rows held for E1 to E6 and the rows below.
+- **No wait on a sibling build remains in a revised spec**, except the rows below, none of which stalls a run.
 - **Rows left for the owner**, with nothing stalling on them:
   - dShippedRelease rows 5 and 9 (asks DEPL-dShippedRelease-37 and -40);
   - dScopedBuild rows 1, 5 and 6 (asks TOOL-dScopedBuild-20, -19 and -22);
-  - dLinkedLibrary unit 16 §8 F5.
+  - dLinkedLibrary unit 16 §8 F5;
+  - dFurnishedOrders row 12, the item feature-tag reader no spec builds;
+  - dRankedPlan unit 16 §8 F6, and whether entry.orient's need on `item.entry.intake` takes a fallback.
 - **The main loop's follow-ups** went through the writers that made the edits, inside the same revs:
   - an edge pair between DEPL-dShippedRelease-13 and -69;
   - three stale lines in DEPL-dShippedRelease-22, -23 and -25;
   - TOOL-dMindYourWords-9's leg-factory re-cite;
   - PLAY-dConvergedCharter-10, re-cited once row 4 read as landed;
   - the record count in TOOL-dWellOiledMachine-32 and the subprocess bound in TOOL-dTendedCadence-15, pinned.
+- **After the owner's edge ruling,** the writers of the six waiting builds folded every held row in a second pass, each spec with one new rev bump naming the owner record and its deviation. Two rows the table had wrongly placed under E4 and E3 were re-judged: dFurnishedOrders row 12 reads SOFT, since no dLinkedLibrary spec builds its reader, and dIndexedDesign unit 14 builds ask TOOL-dIndexedDesign-28's carry itself. TOOL-dWellOiledMachine-4 now declares `item.entry.intake`, which TOOL-dRankedPlan-10's fixed row needs.

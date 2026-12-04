@@ -57,12 +57,13 @@ Node d, 2026-12-04, on `land/dClosedLoop-askfold-1204` at `418a4dfed`. The owner
 ## Fold outcome
 
 - **Specs:** 27 specs revised by two writers (batches a and b) (DERIVED: `git diff --stat` over the build's spec folder), each with one rev bump and one revision-log line; spec tokens and hygiene check 12 clean over each.
-- **Rows:** the OWN rows folded and the LANDED rows re-cited; SHARED-WOM: TOOL-dWellOiledMachine-13 S8 builds the `every-session` kind (key `s-` plus 12 hex of SHA-256 over `GOV_SESSION_ID`) and -59 admits it with `period-key`.
+- **Rows:** the OWN rows folded and the LANDED rows re-cited; SHARED-WOM: TOOL-dWellOiledMachine-13 S8 builds the `every-session` kind (key `s-` plus 12 hex of SHA-256 over `GOV_SESSION_ID`) and -59 admits it with `period-key`; after the owner's approval of E1 to E6 (PLAY-dClosedLoop-1005, record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges): TOOL-dWellOiledMachine-4 S9 declares `item.entry.intake` in tools/loop/loop.toml and joins it to entry.orient's needs, which TOOL-dRankedPlan-10 S9's fixed row requires (AC9).
 - **Ask row to close:** TOOL-dTotalRecall-105, when TOOL-dWellOiledMachine-19 lands.
 - **Ask row to close:** TOOL-dTendedCadence-29, when TOOL-dWellOiledMachine-13 and -59 land.
 - **Ask row to close:** TOOL-dBoundRoles-75, when TOOL-dWellOiledMachine-49 lands.
 - **Ask row to close:** TOOL-dTotalRecall-106, when TOOL-dWellOiledMachine-39 lands.
 - **Ask row to close:** DEPL-dShippedRelease-33 is served only in part here; it closes with DEPL-dShippedRelease-3.
+- **For the owner:** Joining `item.entry.intake` to entry.orient's needs makes orient wait on an intake witness every session; a harness with no prompt-submit event writes none. Whether orient's need becomes an any-of with a fallback (TOOL-dWellOiledMachine-5's per-harness drain, TOOL-dRankedPlan-10's intake-not-installed witness) is the owner's.
 - **Left as found:** Forks the fold decided: -39 F7 resolved to (c), -49 F6 answered by the fold, -19 F6 marked delegated.
 - **Left as found:** Readers left with stand-ins: -34, -44, -51 and -53 keep the 40-row-cap stand-ins; -54 keeps the node- columns.
 - **Over the 49152-byte ceiling, not trimmed:** TOOL-dWellOiledMachine-1 at 53296 bytes (DERIVED: `wc -c`).

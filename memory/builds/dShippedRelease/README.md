@@ -346,7 +346,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 <!-- gen:build-edges -->
 
 - **Parent builds:** [dBoundRoles](../dBoundRoles/README.md), [dFurnishedOrders](../dFurnishedOrders/README.md), [dLinkedLibrary](../dLinkedLibrary/README.md), [dTotalRecall](../dTotalRecall/README.md), [dWellOiledMachine](../dWellOiledMachine/README.md), [dWitnessedBar](../dWitnessedBar/README.md)
-- **Child builds:** [dConvergedCharter](../dConvergedCharter/README.md)
+- **Child builds:** [dCalibratedLens](../dCalibratedLens/README.md), [dConvergedCharter](../dConvergedCharter/README.md)
 <!-- /gen:build-edges -->
 
 <!-- gen:build-routes -->

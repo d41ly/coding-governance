@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0282@328da93b whole
 **Carries:** node:item.entry.intake
@@ -99,6 +99,25 @@ than lose it when it cannot write.
   strictly as `utf-8-sig` as a file's are, so a prompt piped in and the same bytes in a file key
   alike; a file named `-` is reached as `./-`. Bytes that do not decode are refused as a file's are,
   exit 2, naming `<stdin>`. `request.py`'s fixture gains the plant `stdin`. Observed by AC8.
+- **S9** — The item's declaration. `tools/loop/loop.toml`'s entry program gains, above
+  `item.entry.orient`, the row `[[item]] tag = "item.entry.intake"` in that row's shape: `step =
+  "none"`, `actor = "hook:UserPromptSubmit"`, `needs = []`, `outcomes = ["recorded", "skipped",
+  "refused"]`, `witness = { class = "hook-record", by = "the receipt intake.py hook appends to
+  <git-common-dir>/requests/<key>.intake, read by intake.py show" }`, the receipt S6 names, `owner =
+  "dWellOiledMachine"` and `routes = { recorded = "item.entry.orient", skipped = "item.entry.orient",
+  refused = "item.entry.intake" }`. `skipped` is S4's act or unbound session, and `refused` S5's
+  refused prompt, which the owner types again. Since a non-role item declares its own
+  (`tools/loop/loop_lib.py#check_item_declarations`), the row also carries `inputs =
+  ["layer.runtime:the owner's prompt and session id from the UserPromptSubmit payload"]`, `allowance =
+  "the request's .md and .intake files under <git-common-dir>/requests/"` and `returns = "the intake
+  receipt"`. `item.entry.orient`'s `needs` becomes `["item.entry.intake"]`, and the entry program's
+  comment drops "when dWellOiledMachine declares it" for a sentence naming this row as the one
+  `entry.orient` needs. The row is what TOOL-dRankedPlan-10 S9's `[[fixed-row]]` names, which
+  `tools/loop/loop_items.py#check_item_composition` refuses while no item declares it.
+  **Readers:** by name: `tools/loop/loop.toml`, whose entry-program comment is the only text under
+  `tools/` that spells the dropped words; by value: NO VALUE READERS, since a TOML comment is read by
+  no parser. Observed by
+  AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -121,6 +140,7 @@ than lose it when it cannot write.
 - **hands-off** `TOOL-dWellOiledMachine-27` — `requests/`, the record and `write_intake`, which that unit gives the mailbox and cadence origins
 - **hands-off** `TOOL-dWellOiledMachine-5` — `requests/`, the record and `read_intake`, which the re-pointed readers read the ratifying receipt from
 - **consumes-from** external — TOOL-dPlacedRequest-19's `request.py key` verb, whose stdin form `-` S8 builds, and the `requests/` directory, and TOOL-dTotalRecall-1's `record-kinds.toml` with TOOL-dTotalRecall-18's required cells
+- **hands-off** external — TOOL-dRankedPlan-10 S9, a child build under edge E2, which writes the `[[fixed-row]]` of `item.entry.intake` in `tools/loop/item-schema.toml` over the row S9 declares
 - **hands-off** `TOOL-dWellOiledMachine-75` — `intake.py hook` and its pack, whose write-error exit that unit makes a failed pack (finding 60)
 - **hands-off** `TOOL-dWellOiledMachine-79` — `intake.py`'s writer, reader and hook (findings 31, 61), which the spec audit's minors batch repairs
 
@@ -161,6 +181,7 @@ UserPromptSubmit -> dispatch.js -> pyrun.sh intake.py hook
 - `tools/runtime/intake.py` — S1, S2, S3, S4 (new)
 - `tools/runtime/intake.fragment.json` — S5 (new)
 - `tools/loop/request.py` — S8
+- `tools/loop/loop.toml` — S9's `[[item]]` row, `item.entry.orient`'s `needs` and the entry program's comment
 - `tools/memory-tree/record-kinds.toml` — S6
 - `tools/runtime/selftest.py` — the arm in §7
 - `help/runtime.md` — S7
@@ -228,10 +249,18 @@ repository with a planted session binding, feeding the pack the payload the case
   cp1252 byte exits 2 naming not UTF-8; and `python tools/loop/request.py --fixture --plant stdin`
   exits 0.
   Red when: the two keys differ, or `-` is opened as a file name.
+- **AC9** — When `python tools/loop/loop_items.py check` runs over this tree with S9's row, it exits 0;
+  in a scratch copy whose `tools/loop/item-schema.toml` carries TOOL-dRankedPlan-10 S9's `[[fixed-row]]
+  tag = "item.entry.intake"`, it exits 0 too; and in that copy with the `[[item]]` row removed, it
+  exits non-zero printing `the [[fixed-row]] item.entry.intake` and `names no declared item`.
+  `grep -n 'needs = \["item.entry.intake"\]' tools/loop/loop.toml` prints `item.entry.orient`'s line, and
+  `grep -c "when dWellOiledMachine declares it" tools/loop/loop.toml` prints 0.
+  Red when: the fixed row's copy passes with no declared item, `item.entry.orient` needs nothing, or
+  the comment still defers the item.
 
 ## 7. Gates
 
-`loop request fixtures` · `memory hygiene`
+`loop request fixtures` · `loop item kind` · `loop definition` · `memory hygiene`
 
 `tools/memory-tree/record-kinds.toml` sits under a broad guard the checker's floor excludes; the bar
 at the close runs the memory-tree legs with the rest.
@@ -298,6 +327,10 @@ New arm: tools/loop/request.py · covers AC8 · the `stdin` plant, staged agains
   `tools/loop/request.py#read_request_text`, by the brief
   2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
   2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 4.
+- rev-7 · 2026-12-04 · §2 S9 · §3 Edges · §4 Files touched · §6 AC9 · §7 · S9 declares the
+  `item.entry.intake` `[[item]]` row in `tools/loop/loop.toml`, joins it to `item.entry.orient`'s needs
+  and drops the comment's deferral, so TOOL-dRankedPlan-10 S9's `[[fixed-row]]` names a declared item
+  under edge E2, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 832.
 
 ## 10. Reuse audit
 

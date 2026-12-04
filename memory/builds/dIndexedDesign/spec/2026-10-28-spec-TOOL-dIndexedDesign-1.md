@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says
 
-**Status:** DEFERRED · rev-7 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-8 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0383@77f2882f whole
 **Carries:** node:item.design.ready
@@ -128,6 +128,7 @@ today's floor. Today `--dispatch` refuses only MISSING and THIN, so a FORKED uni
 - **consumes-from** `TOOL-dIndexedDesign-16` — `read_design_policy`, I3, whose shell form S2 spells as `policy.py get design.handoff`
 - **consumes-from** external — `tools/loop/loop.toml`'s `[[item]]` rows for `item.design.ready` and `item.design.exit`, the latter `step.design`'s exit, and the `[[stand-in]]` rows of both, owner dIndexedDesign, landed at HEAD `418a4dfed`
 - **hands-off** external — ask PLAY-dClosedLoop-21, which can read S3's mode
+- **hands-off** external — dRankedPlan, a child since edge E6: TOOL-dRankedPlan-2 and TOOL-dRankedPlan-3, whose Plan items' witness readers land through S7's `WITNESS_READERS` contract
 - **hands-off** `TOOL-dIndexedDesign-46` — S7's witness-reader contract, which that unit's S12 reads for the four `[[stand-in]]` rows unit 38 S4 keeps
 - **hands-off** `TOOL-dIndexedDesign-36` — the dispatch refusals this unit adds, which that unit names in BUILD-METHOD M6 (report id 33, HIGH)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 4, 9, 14, 24 and 44, each a scope item of that batch unit
@@ -409,6 +410,7 @@ New arm: tools/loop/position.py · covers AC13 · the `witness-armed` and `witne
   `2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck`, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-6 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-7 · 2026-12-04 · §2 S7 · §3 Edges · §4 Evidence, Inventory, Files touched · §6 AC13 · §7 · §8 F5 · the external edge re-cites `tools/loop/loop.toml`'s rows and drops the wait, F5's ask is withdrawn and S7 builds the witness-reader contract in `tools/loop/witness_readers.py`, consumed by TOOL-dIndexedDesign-46, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 1, 2, 37.
+- rev-8 · 2026-12-04 · §3 Edges · the Edges block gains the hands-off external line naming TOOL-dRankedPlan-2 and TOOL-dRankedPlan-3 as readers of S7's witness-reader contract under edge E6, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 532, row 2.
 
 ## 10. Reuse audit
 

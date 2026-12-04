@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-10 — `plan.exit` falls back to the owner gate while the intake is not installed for the harness
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0378@ed811c10 whole
 **Carries:** node:item.plan.exit
@@ -13,6 +13,7 @@
 | [2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-27-build-TOOL-dRankedPlan-10-deviation-101.md](../build/2026-10-27-build-TOOL-dRankedPlan-10-deviation-101.md) | deviation | — |
 | [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-12-04-build-TOOL-dRankedPlan-10-deviation-832.md](../build/2026-12-04-build-TOOL-dRankedPlan-10-deviation-832.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
 | [2026-11-05-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-6 TOOL-dRankedPlan-16 TOOL-dRankedPlan-33 |
@@ -102,6 +103,17 @@ the capability read it rests on, and the arming of `item.plan.exit`, whose witne
 - **S8** — `help/plan.md` (TOOL-dRankedPlan-16 S9), beside TOOL-dRankedPlan-9's "Ratification"
   section, gains a section, "Plan's exit without the intake hook": the fallback, its witness, the
   capability table's row shape, and how the owner releases the gate. Observed by AC9.
+- **S9** — The intake item's fixed row. `tools/loop/item-schema.toml` gains the `[[fixed-row]]`
+  `tag = "item.entry.intake"`, `fixed-by = ["principle=principle.p2"]`, the source the
+  `item.test.verdict` row carries, both being items whose witness a runner or a hook writes
+  (TOOL-dDeclaredLoop-24 §4 "The schema"). The row names the item TOOL-dWellOiledMachine-4 declares,
+  carrying `node:item.entry.intake`, in a parent build under edge E2, so the join in
+  `tools/loop/loop_items.py#check_item_composition`, which refuses a `[[fixed-row]]` naming no
+  declared item, holds at this unit's base. The plant `supersede-intake` joins `PLANTS` and `CASES`
+  of `tools/loop/loop_items.py` beside `supersede-floor`: an overlay `supersedes` of
+  `item.entry.intake`, refused naming the fixed row. A patch of the item's `witness` is refused
+  already by the schema's `witness` field, `principle=principle.p2` (the `patch-witness` case), so
+  the fixed row's own observation is the supersedes. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -123,6 +135,7 @@ the capability read it rests on, and the arming of `item.plan.exit`, whose witne
 
 - **consumes-from** `TOOL-dRankedPlan-9` — `read_plan_ratification`, the one predicate S3 asks under every value, and its `ratify.py --fixture` S7 joins; without it no ratification witness exists to count, and every exit falls to the owner gate
 - **consumes-from** external — dDeclaredLoop, landed and serving at HEAD, so this edge needs no other build run: `tools/loop/loop_lib.py#read_items` (TOOL-dDeclaredLoop-12 S1), `write_transition` and `TRANSITION_FIELDS` (-3 S1, S5), the `[[stand-in]]` row (-13 S8), `tools/loop/breakpoints.py#derive_breakpoints` and `tools/unattended/unattended.sh#check_owner_gates` (-19 S1, S6), the pre-placement exemption (-53 S2), `tools/loop/loop_lib.py#check_disposition_record` (-16 S5) and the owner-gate release `tools/loop/adapt.py#read_disposition_release` (-19 S6)
+- **consumes-from** external — TOOL-dWellOiledMachine-4, a parent build under edge E2: the `item.entry.intake` item it declares, over which S9 writes the fixed row
 - **hands-off** external — dWellOiledMachine: the `item.entry.intake` row, the capability table `tools/loop/adapters.toml` with each harness's measured `[[adapter]]` row, the `--harness` its executor passes, and readers that accept a `ratification=intake-not-installed` witness from an adapter lacking `prompt-submit` (`cl-dClosedLoop-0283`)
 - **hands-off** `TOOL-dRankedPlan-19` — `check_plan_exit`, which that unit gives the precondition of a witnessed plan record (round-1 spec audit, id 1)
 - **hands-off** `TOOL-dRankedPlan-21` — S5's `ratification` and `harness` fields on the `plan.exit` move, which that unit reads back as the durable fact of a ratified row (round-1 spec audit, id 3)
@@ -236,6 +249,7 @@ record and the policy file; the owner-origin intake is its `request` plant's typ
 | `ratification`, `harness` | `TRANSITION_FIELDS` members | none |
 | `[[adapter]]` with `name`, `events`, `measured` | capability-table row shape, read only | none |
 | `codex-adapter`, `claude-adapter`, `no-intake`, `no-table`, `unmeasured`, `other-value`, `pre-placement` | fixture plants | none |
+| `supersede-intake` | `loop_items.py` plant | none |
 
 ### Migration
 
@@ -260,6 +274,8 @@ not hold that wait as built, its plan gate reading `authorization`: S4's refusal
 - `tools/unattended/unattended.sh`: S6's hold, only where §8 F8 takes (b)
 - `tools/unattended/unattended.test.sh`: the arm §7 declares
 - `help/plan.md`: S8's section
+- `tools/loop/item-schema.toml`: S9's `[[fixed-row]]` for `item.entry.intake`
+- `tools/loop/loop_items.py`: S9's `supersede-intake` plant and its case
 
 ### Alternatives rejected
 
@@ -329,14 +345,22 @@ not hold that wait as built, its plan gate reading `authorization`: S4's refusal
 - **AC9** — When `grep -n "intake not installed" plan.md` runs over the help page, it finds S8's
   section naming `plan.ratification: request`, `prompt-submit` and the disposition record.
   Red when: the page does not describe the fallback.
+- **AC10** — When `python tools/loop/loop_items.py --fixture --plant supersede-intake` runs at the
+  pass tip, it exits 1 printing a `loop: refused` line naming `the fixed row item.entry.intake`; and
+  `grep -A1 'tag = "item.entry.intake"'` over `tools/loop/item-schema.toml` prints
+  `fixed-by = ["principle=principle.p2"]`.
+  Red when: the schema holds no fixed row for the intake item, so a repository overlay supersedes the
+  item whose witness the hook writes.
 
 ## 7. Gates
 
-`unattended kit gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`unattended kit gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `loop item kind`
 
 New arm: tools/loop/ratify.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · the seven plants under `--fixture`, the failing case the `codex-adapter` plant reaching `designing` with no disposition record · none
 
 New arm: tools/unattended/unattended.test.sh · covers AC8 · the plan gate under the fallback, the failing case a `--phase RESEARCHING` move admitted with no disposition record · none
+
+New arm: tools/loop/loop_items.py · covers AC10 · the `supersede-intake` plant, the failing case a `supersedes` of `item.entry.intake` admitted · none
 
 ## 8. Open questions
 
@@ -370,13 +394,13 @@ New arm: tools/unattended/unattended.test.sh · covers AC8 · the plan gate unde
 - **F6 — The ask on dDeclaredLoop: `item.entry.intake`'s fixed row is never armed.**
   TOOL-dDeclaredLoop-24 §4 "The schema" writes that fixed row "when dPlacedRequest declares it as an
   item", while dWellOiledMachine declares it (TOOL-dPlacedRequest-3 §3 and §8 F8), so the row S2 reads
-  would carry no fixed witness and an overlay patch could reshape it. The ask, for the main loop to
-  file once in dDeclaredLoop's `BACKLOG.md`: target dDeclaredLoop, TOOL-dDeclaredLoop-24's trigger
-  re-worded to "when dWellOiledMachine declares it". Accept: the pass that declares `item.entry.intake`
-  writes its `[[fixed-row]]` in `tools/loop/item-schema.toml`, seen as a patch of that item's
-  `witness` refused once `read_items` lists it. RESOLVED (agent, 2026-10-26, delegated): file the ask,
-  rung 3, since the parent spec is never edited here and S2 holds without it. widens: none · relaxes:
-  none
+  would carry no fixed witness and an overlay patch could reshape it. RESOLVED (owner, 2026-12-04,
+  decision PLAY-dClosedLoop-1005, edge E2, the deviation 2026-12-04-build-TOOL-dRankedPlan-10-deviation-832):
+  the ask on dDeclaredLoop is withdrawn and this unit builds the deliverable, S9. dRankedPlan gains
+  dWellOiledMachine as a parent, and S9 writes the `[[fixed-row]]` of `item.entry.intake` in
+  `tools/loop/item-schema.toml` over the item TOOL-dWellOiledMachine-4 declares. The build run closes
+  the filed ask row TOOL-dDeclaredLoop-108 in `memory/builds/dDeclaredLoop/BACKLOG.md` when this unit
+  lands. widens: none · relaxes: none
 - **F7 — Which item rows does the intake read take?** F5 picked `item.entry.intake` "declared in
   the composed item rows", read through `read_items`. As built `tools/loop/loop_lib.py#read_items`
   returns gov's own rows, uncomposed, and the composed rows are
@@ -409,6 +433,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC8 · the plan gate unde
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-32`, the hands-off edge to `TOOL-dRankedPlan-33`, the hands-off edge to `TOOL-dRankedPlan-37`, each the reciprocal of that promoted unit's own edge (spec audit of units 19 to 29, `reviews/2026-10-27-review-TOOL-dRankedPlan-19-spec-audit.md`); no other section moves.
 - rev-4 · 2026-12-03 · S2 S4 S5 S6 · AC1 AC7 AC8 · §3 · §4 · §5 · §7 · §8 · §10 · `recorded` is the one word that admits a plan.exit disposition and the outcome every plan.exit move spells; S5 names the landed stand-in readers and re-points three needles; the plan gate reads `authorization` and is never held by TOOL-dDeclaredLoop-19, so S6, Evidence, Rollout and AC8 state that and the hold's home opens as F8; the owner-gate release is `read_disposition_release`, where `check_owner_disposition` stood; the composed rows are `read_composed_items`, the intake read's population opening as F7; the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 22, 23, 24, 25, 26, 27.
 - rev-5 · 2026-12-04 · §3 · the consumes-from edge on dDeclaredLoop is re-cited to the landed `tools/loop/loop_lib.py#read_items`, `#check_disposition_record`, `tools/loop/breakpoints.py#derive_breakpoints`, `tools/unattended/unattended.sh#check_owner_gates` and `tools/loop/adapt.py#read_disposition_release`, and its wait on that build's run is dropped; F6, held for the owner's ruling on E2, is left as it stands, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 9.
+- rev-6 · 2026-12-04 · S9 · AC10 · §3 · §4 · §7 · §8 F6 · §10 · F6's ask on dDeclaredLoop is withdrawn under edge E2: S9 writes the `[[fixed-row]]` of `item.entry.intake` in `tools/loop/item-schema.toml` over the item TOOL-dWellOiledMachine-4 declares, with the `supersede-intake` plant, observed by AC10, its file, its leg `loop item kind`, its arm and a consumes-from edge on that unit, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and the deviation `2026-12-04-build-TOOL-dRankedPlan-10-deviation-832`, rows 10.
 
 ## 10. Reuse audit
 
@@ -425,6 +450,8 @@ harness's file path, not a runtime adapter, and the map's harness-hook inventory
 UserPromptSubmit, so no existing seam fits and S1 is new. The recall query returned the packet's
 clause, scout B's row and TOOL-dPlacedRequest-5's breakpoint disposition, which agree with source.
 Where records and source disagree: scout B cites the fixed-row gap as blocking "the intake kind
-lands" probe; S2 reads the item row, which needs no fixed row, so the gap is F6's ask, not a blocker.
+lands" probe; S2 reads the item row, which needs no fixed row, and S9 writes that fixed row in
+`tools/loop/item-schema.toml`, the `[[fixed-row]]` table `tools/loop/loop_items.py#check_item_composition`
+joins, beside the `item.test.verdict` row (F6).
 
 Recall terms used: `python tools/memory-recall/query.py "how does plan exit fall back to the owner gate when the intake hook is not installed for a harness" --terms "plan.exit plan.ratification request fallback owner gate intake prompt-submit adapter capability table Codex disposition"`

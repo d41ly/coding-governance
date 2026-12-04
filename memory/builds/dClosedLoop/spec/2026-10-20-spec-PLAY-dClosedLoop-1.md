@@ -561,6 +561,7 @@
 | [2026-12-04-prompt-PLAY-dClosedLoop-1-askfold-c-brief.md](../prompts/2026-12-04-prompt-PLAY-dClosedLoop-1-askfold-c-brief.md) | research | — |
 | [2026-12-04-prompt-PLAY-dClosedLoop-1-askfold-d-brief.md](../prompts/2026-12-04-prompt-PLAY-dClosedLoop-1-askfold-d-brief.md) | research | — |
 | [2026-12-04-prompt-PLAY-dClosedLoop-1-askfold-e-brief.md](../prompts/2026-12-04-prompt-PLAY-dClosedLoop-1-askfold-e-brief.md) | research | — |
+| [2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges.md](../prompts/2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges.md) | research | — |
 | [2026-10-15-review-PLAY-dClosedLoop-1-flow-a.md](../reviews/2026-10-15-review-PLAY-dClosedLoop-1-flow-a.md) | spec-audit | — |
 | [2026-10-15-review-PLAY-dClosedLoop-1-flow-b.md](../reviews/2026-10-15-review-PLAY-dClosedLoop-1-flow-b.md) | spec-audit | — |
 | [2026-10-15-review-PLAY-dClosedLoop-1-instruction-a.md](../reviews/2026-10-15-review-PLAY-dClosedLoop-1-instruction-a.md) | spec-audit | — |

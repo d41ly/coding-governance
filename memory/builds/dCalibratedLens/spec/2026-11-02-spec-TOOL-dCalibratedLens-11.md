@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-11 — the Loop Review's delivery metrics and the owner queue's depth, read with no bound
 
-**Status:** DEFERRED · rev-4 · 2026-11-03 · node a · Tier-2 · base 8bec4cef · streams tooling · order 13 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-5 · 2026-11-03 · node a · Tier-2 · base 8bec4cef · streams tooling · order 13 · advances TOOL-dCalibratedLens-18
 
 **Carries:** cl-dClosedLoop-0468@b4b68e80 whole
 
@@ -45,11 +45,14 @@ review from records every node can read.
 Build-run preconditions, each specced and unbuilt at base `8bec4cef`: TOOL-dCalibratedLens-3 (the module
 `tools/loop/loop_review.py`, its `METRICS` table read by `measure_loop_metrics` in `gather`, the
 `record` verb, the `loop-review` record and the window `derive_loop_window` returns under
-`review.loop.window-days`), DEPL-dShippedRelease-1 (the landing record and `read_landing`),
-DEPL-dShippedRelease-13 (its `core` field), DEPL-dShippedRelease-15 (the release exit record),
-TOOL-dWellOiledMachine-48 (`tools/runtime/owner_items.py`), TOOL-dRankedPlan-13 and -16 (the plan record
-and `tools/memory-tree/plan_fields.py`). The build run re-grounds on each and stops the unit when one is
-absent.
+`review.loop.window-days`), TOOL-dWellOiledMachine-48 (`tools/runtime/owner_items.py`),
+TOOL-dRankedPlan-13 and -16 (the plan record and `tools/memory-tree/plan_fields.py`). The build run
+re-grounds on each and stops the unit when one is absent. The landing record and its reader are
+DEPL-dShippedRelease-1's (S1 `render_landing_body` and `parse_landing_body`, S4 `read_landing`), its
+`core` field DEPL-dShippedRelease-13's (S7, set through DEPL-dShippedRelease-1 S6 `set_landing_field`),
+and the release exit record DEPL-dShippedRelease-15's (S11 `write_release_exit`, S15 the `release-exit`
+kind): dShippedRelease is a parent build since the owner's chain edge E1 (deviation 482), so an
+ancestor builds each and none is a wait.
 
 - **S1** — The eight fields, appended to TOOL-dCalibratedLens-3 S5's `METRICS` as eight `(name, reader)`
   entries in this order, the names held in `DELIVERY_FIELDS`: `lead-time`, `landing-frequency`,
@@ -66,7 +69,7 @@ absent.
   `time-to-restore` (§4). Observed by AC1 to AC4 and AC9.
 - **S3** — The release exits, for `change-failure-rate`: one bounded `git ls-remote origin
   'refs/gov/release-exit/*'`, and for each windowed landing it lists, the exit record's `outcome` read
-  through the integrations kit's exit reader as a subprocess (§8 F3). Observed by AC3.
+  through S9's `release.py read-exit <sha>` as a subprocess (§8 F3). Observed by AC3.
 - **S4** — The review rounds. A verb `python tools/runlog/runlog.py rounds [--since <utc>]` prints one
   JSON line per committed run record under `<MEMORY_ROOT>/builds/*/build/` whose window closes at or
   after `<utc>`: its slug, its runkey, its `merged` and `terminal` facts and its `rounds` rows, each read
@@ -89,6 +92,21 @@ absent.
   metrics" section naming each field, its source and its value grammar, and why the queue depth has no
   bound; `tools/runlog/README.md` names `rounds`; `tools/loop/README.md` names the fields. NOT OBSERVED
   by a criterion: prose, read by the closing review.
+- **S9** — The release exit's reader, built here over DEPL-dShippedRelease-15's exit record (§8 F3):
+  `read_release_exit(sha, root)` and its verb `python release.py read-exit <sha>`, in
+  `tools/integrations/release.py` beside that unit's `write_release_exit` and `RELEASE_EXIT_FIELDS`
+  (its S11 and §4 "The records"), so the kit that writes the record is the one that parses it. A
+  `<sha>` that is not 40 lowercase hex is refused, exit 1, before any git call. One bounded fetch of
+  `refs/gov/release-exit/<sha>` into `refs/gov/remote/release-exit/<sha>`, then the parse: it prints
+  one `<key><TAB><value>` line per field of `RELEASE_EXIT_FIELDS`, in that order, and exits 0; exit 1
+  printing `release-exit — <sha8> · absent` for no ref; exit 1 printing `release-exit — <sha8> ·
+  refused · <why>` for a record whose header or `sha` key differs from the ref's name, a missing or
+  unknown key, or an `outcome` outside DEPL-dShippedRelease-15's six; exit 2 printing `release-exit —
+  <sha8> · dead probe · <why>` for a failed fetch, never `absent`. The exits are `read-landing`'s
+  (DEPL-dShippedRelease-1 S4), so §4 "The states" reads both readers alike. The `release-exit` kind
+  row in `tools/memory-tree/record-kinds.toml` (DEPL-dShippedRelease-15 S15) names `release.py
+  read-exit` in its `readers`; `help/release.md` (that unit's S17 page) names the verb, and its
+  `[[usage]]` row joins `tools/govkit/usage.toml`. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -107,7 +125,7 @@ absent.
 ### Edges
 
 - **consumes-from** `TOOL-dCalibratedLens-3` — `METRICS`, which these eight entries join, `derive_loop_window`, the `record` verb and the `loop-review` record; without them the fields have no reader, no window and no record
-- **consumes-from** external — DEPL-dShippedRelease-1 S4 (`read_landing`), -13 (`core`), -15 (the release exit record), TOOL-dWellOiledMachine-48 S4 (`decide_owner_items`), TOOL-dRankedPlan-13 S3 and -16 S4 (`plan_fields.py`, the plan record), each specced and unbuilt at base `8bec4cef` and of an ancestor build
+- **consumes-from** external — DEPL-dShippedRelease-1 S1 and S4 (the landing record, `read_landing`), -13 S7 (`core`), -15 S11 and S15 (the release exit record, `write_release_exit`, `RELEASE_EXIT_FIELDS`, the `release-exit` kind row), of the parent build dShippedRelease by chain edge E1 (deviation 482); TOOL-dWellOiledMachine-48 S4 (`decide_owner_items`), TOOL-dRankedPlan-13 S3 and -16 S4 (`plan_fields.py`, the plan record); each specced and unbuilt at base `8bec4cef` and of an ancestor build
 - **hands-off** `TOOL-dCalibratedLens-30` — the delivery readings' dead-source lines, which the minors batch's `dead-sources` arm reads (id 11)
 
 ## 4. Design
@@ -152,7 +170,8 @@ drift otherwise.
 An `ls-remote` answering no ref is empty; one that fails is unread. `read_landing`'s exit 2 is a dead
 probe and unreads every landing field, never one landing dropped. An absent integrations kit unreads no
 field: `change-failure-rate` then counts `core` alone and its value carries ` · release-exit not
-installed`.
+installed`. S9's `read-exit` answering exit 2, or refusing a record, unreads `change-failure-rate`
+alone; its `absent`, for a ref listed and gone by the read, is no exit for that landing.
 
 ### The reads
 
@@ -160,7 +179,7 @@ installed`.
 gather
   read_delivery_inputs(root, window)
     git ls-remote origin 'refs/gov/landing/*'      -> read_landing(sha, root) per sha   (S2)
-    git ls-remote origin 'refs/gov/release-exit/*' -> the exit reader per listed sha    (S3)
+    git ls-remote origin 'refs/gov/release-exit/*' -> release.py read-exit <sha> per sha (S3, S9)
     git log --no-walk --format='%H %ct' <shas>     # one call for every committer time
     python <runlog kit>/runlog.py rounds --since <window start>                         (S4)
     python <memory-tree kit>/plan_fields.py drift <slug> --paths <file> per pair        (S5)
@@ -179,7 +198,8 @@ Minted: the constant `DELIVERY_FIELDS` and the functions `read_delivery_inputs` 
 `derive_delivery_metrics` (`tools/loop/loop_review.py`); the verb `rounds` and its function
 `read_run_rounds` (`tools/runlog/runlog.py`, `tools/runlog/record.py`); the verb `drift`
 (`tools/memory-tree/plan_fields.py`); the verb `depth` and the function `read_open_owner_items`
-(`tools/runtime/owner_items.py`); the eight field names. Each function was answered OK by
+(`tools/runtime/owner_items.py`); the verb `read-exit` and the function `read_release_exit`
+(`tools/integrations/release.py`, S9); the eight field names. Each function was answered OK by
 `python tools/lexicon/lexicon.py --suggest <name> --as py.function` at this base.
 
 ### Migration
@@ -217,7 +237,11 @@ names; the unit it names owns the finding and its proof.
 - `tools/runtime/owner_items.py` (S6)
 - `tools/loop/README.md` (S8)
 - `help/loop-review.md` (S8)
-- `tools/govkit/usage.toml` — the `[[usage]]` row of each verb or flag added (id 39)
+- `tools/govkit/usage.toml` — the `[[usage]]` row of each verb or flag added (id 39), `read-exit`'s among them (S9)
+- `tools/integrations/release.py` (S9, `read_release_exit` and `read-exit`)
+- `tools/integrations/release_fixture.py` (S9, the `read-exit` case of the arm in §7)
+- `tools/memory-tree/record-kinds.toml` (S9, the `release-exit` row's `readers`)
+- `help/release.md` (S9)
 
 ## 5. Production-readiness checklist
 
@@ -225,7 +249,8 @@ names; the unit it names owns the finding and its proof.
   unit 3's. The `--paths` file of `drift` is read as data, one repository-relative path per line,
   each refused when it is absolute, carries a drive letter or a `..` segment, or is empty, the four
   refusals of TOOL-dRankedPlan-13 S2's check ("an absolute path, a drive letter, a `..` segment or an
-  empty entry").
+  empty entry"). The `<sha>` of S9's `read-exit` is refused unless it is 40 lowercase hex, before it
+  reaches a ref name or a git argument.
 - perf / scale — two `ls-remote` calls, one `git log` and one `rounds` call per review, plus one
   `read_landing` fetch and one `drift` subprocess per windowed landing; a 60-day window held about
   fifty landings at this base's rate, measured nowhere yet (PINNED estimate, 2026-11-02, from the
@@ -298,16 +323,26 @@ line opening with the quoted text.
   copy, it exits 2 naming that record.
   Red when: a record is skipped silently, or a malformed one reads as having no rounds.
   figure: DERIVED, the count of tracked run records at the run (26 at `22a8efac3`).
+- **AC11** — When `python release_fixture.py --case read-exit`, run from the integrations kit directory,
+  plants an exit record written by `write_release_exit` with `outcome` `rolled-back`, `python release.py
+  read-exit <sha>` prints the four lines `sha`, `outcome`, `environment` and `release-id` in that order,
+  `outcome<TAB>rolled-back` among them, and exits 0; over an unplanted sha it exits 1 printing
+  `release-exit — <sha8> · absent`; over a planted record whose `sha` key names another commit it exits
+  1 printing `· refused ·`; over `HEAD~1` as the argument it exits 1 before any git call; with the
+  fixture's remote pointed at a missing path it exits 2 printing `· dead probe ·`.
+  Red when: a failed fetch reads as `absent`, or a record naming another sha is read as its ref's.
 
 ## 7. Gates
 
-`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
+`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `record-kinds`
 
-The loop kit's leg, `loop-review selftest` (TOOL-dCalibratedLens-2's), and the runtime kit's legs are not
-in the manifest at base; their arms are declared below and graded once those kits land.
+The loop kit's leg, `loop-review selftest` (TOOL-dCalibratedLens-2's), the runtime kit's legs and the
+integrations kit's leg, `integrations release` (DEPL-dShippedRelease-15's), are not in the manifest at
+base; their arms are declared below and graded once those kits land.
 
 New arm: tools/loop/loop_review.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 · the fixture's `delivery-*` cases, each planting one source, and the dead-remote case · none
 New arm: tools/runlog/selftest.py · covers AC10 · a scratch copy of a committed run record with its Data block truncated · none
+New arm: tools/integrations/release_fixture.py · covers AC11 · the `read-exit` case: a planted exit record, an unplanted sha, a record naming another sha, a malformed argument and a dead remote · none
 
 ## 8. Open questions
 
@@ -326,12 +361,13 @@ New arm: tools/runlog/selftest.py · covers AC10 · a scratch copy of a committe
   record being the model's committed rendering (`tools/runlog/record.py:3-6`). widens: none · relaxes:
   none
 - **F3 — What reads a release exit's `outcome`?** DEPL-dShippedRelease-15 names `release.py read` for
-  the release record and no reader verb for the exit record. Options: (a) the integrations kit's exit
-  reader as a subprocess, the build run grounding on the verb that unit lands, and where none exists
-  the build files the ask "dShippedRelease: a reader verb for `refs/gov/release-exit/<sha>`, printing
-  its four keys" in `memory/builds/dShippedRelease/BACKLOG.md` while the field reads `core` alone and
-  says `release-exit unread`; (b) a parser of the exit record's body in the loop kit. (b) is a second
-  parser of a record its kit owns. RESOLVED (agent, 2026-11-02, delegated): (a), rung 3. widens: none · relaxes: none
+  the release record and no reader verb for the exit record. Options: (a) a reader verb in the
+  integrations kit, beside the exit record's writer, run as a subprocess; (b) a parser of the exit
+  record's body in the loop kit. (b) is a second parser of a record its kit owns. RESOLVED (agent,
+  2026-11-02, delegated): (a), rung 3. The ask "dShippedRelease: a reader verb for
+  `refs/gov/release-exit/<sha>`, printing its four keys", never filed, is withdrawn: this unit builds
+  it, S9, over DEPL-dShippedRelease-15's exit record, dShippedRelease being a parent build by chain
+  edge E1 (deviation 482). widens: none · relaxes: none
 - **F4 — The brief's PRIMITIVE GAP: change failure rate and time to restore name no source record.**
   Options: (a) the landing record's `core` field (DEPL-dShippedRelease-13) and the release exit record,
   which are the night pass's "a default-branch red or a failed release verify"; (b) the bar's verdict
@@ -359,6 +395,13 @@ New arm: tools/runlog/selftest.py · covers AC10 · a scratch copy of a committe
   `route-backs-per-build` excludes TOOL-dDeclaredLoop-32 S5's `fix-pass` rows, which are no review rows,
   by the brief prompts/2026-11-03-prompt-TOOL-dCalibratedLens-1-ancestors-reground.md (cross-check
   rows 84)
+- rev-5 · 2026-12-04 · §2 S3 S9 §3 §4 §5 AC11 §7 §8 F3 §10 · the landing record and `read_landing`
+  re-cited to DEPL-dShippedRelease-1 S1 and S4 and `core` to DEPL-dShippedRelease-13 S7, their waits
+  dropped; the release exit's reader built here as S9 over DEPL-dShippedRelease-15 S11's exit record,
+  with its criterion, arm and legs, its unfiled ask withdrawn; dShippedRelease a parent by chain edge
+  E1, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 482, the brief
+  2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 12, 13.
 
 ## 10. Reuse audit
 
@@ -366,7 +409,9 @@ The seams extended are the run record's reader `parse_record` (`tools/runlog/rec
 runlog CLI beside `check-records` (`tools/runlog/runlog.py:475`, `:543`); the landing reader
 `read_landing` (DEPL-dShippedRelease-1 S4); the owner items' walk in `decide_owner_items`
 (TOOL-dWellOiledMachine-48 S4), whose reader this unit extracts; and `derive_affected_systems`
-(TOOL-dRankedPlan-13 S3), so the drift's kit rule is the plan field's own. `python
+(TOOL-dRankedPlan-13 S3), so the drift's kit rule is the plan field's own; and DEPL-dShippedRelease-15's
+`tools/integrations/release.py`, whose `RELEASE_EXIT_FIELDS` and `write_release_exit` S9's reader sits
+beside, its exits copied from `read-landing` (DEPL-dShippedRelease-1 S4). `python
 tools/codebase-map/reuse_lookup.py "measure delivery metrics lead time landing frequency change failure
 rate from landing records"` ranked name stems (`records`, `changed`, `leading_verb`) and runlog's
 `render_record` and `write_record`; it named no delivery metric and no reader of landings, and none
@@ -388,3 +433,6 @@ Recall terms used: `python tools/memory-recall/query.py "how does the Loop Revie
 - **First-pass read from review records' `## Verdict:` line.** Rejected by reading the review records'
   binding lines: a diff-review record carries its round only in prose or its file name, while the run
   record's `rounds` rows carry each round's verdict and exit in order.
+- **The exit read through `read_release_exit_for`** (DEPL-dShippedRelease-5 S5, `tools/loop/deploy_items.py`).
+  Rejected by reading its S5: it takes the newest exit record of any SHA containing `<sha>`, so a later
+  SHA's rollback would count against every earlier landing, and it prints nothing a subprocess reads.

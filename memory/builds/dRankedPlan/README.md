@@ -5,7 +5,7 @@ opened: 2026-10-21
 streams: tooling
 roster: TOOL
 ids: TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-17 TOOL-dRankedPlan-18 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83
-parents: dDeclaredLoop dTotalRecall dBoundRoles
+parents: dDeclaredLoop dTotalRecall dBoundRoles dWellOiledMachine dIndexedDesign
 may: PLAY-dClosedLoop-3
 ---
 
@@ -90,9 +90,9 @@ ids TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan
 | [TOOL-dRankedPlan-1 — `priority:` beside `parents:`, and the generated plan view `PLAN.md`](spec/2026-10-26-spec-TOOL-dRankedPlan-1.md) | 2 | 2 | DEFERRED | rev-4 | 2026-10-28 |
 | [TOOL-dRankedPlan-27 — the roles vocabulary admits the `plan:` reads keys gov-spec-writer gains](spec/2026-10-26-spec-TOOL-dRankedPlan-27.md) | 2 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dRankedPlan-9 — the ratification predicate: the session's owner-origin intake read as the plan's ratification by `plan.ratification`](spec/2026-10-26-spec-TOOL-dRankedPlan-9.md) | 3 | 2 | DEFERRED | rev-7 | 2026-10-29 |
-| [TOOL-dRankedPlan-10 — `plan.exit` falls back to the owner gate while the intake is not installed for the harness](spec/2026-10-26-spec-TOOL-dRankedPlan-10.md) | 4 | 2 | DEFERRED | rev-5 | 2026-10-27 |
+| [TOOL-dRankedPlan-10 — `plan.exit` falls back to the owner gate while the intake is not installed for the harness](spec/2026-10-26-spec-TOOL-dRankedPlan-10.md) | 4 | 2 | DEFERRED | rev-6 | 2026-10-27 |
 | [TOOL-dRankedPlan-24 — one reader of a build's disposition records for an item, bounded to the current crossing](spec/2026-10-26-spec-TOOL-dRankedPlan-24.md) | 4 | 2 | DEFERRED | rev-3 | 2026-10-28 |
-| [TOOL-dRankedPlan-2 — the planner and triager role, the Plan workflow, and the plan's order as `plan.authority` says](spec/2026-10-26-spec-TOOL-dRankedPlan-2.md) | 5 | 2 | DEFERRED | rev-5 | 2026-10-28 |
+| [TOOL-dRankedPlan-2 — the planner and triager role, the Plan workflow, and the plan's order as `plan.authority` says](spec/2026-10-26-spec-TOOL-dRankedPlan-2.md) | 5 | 2 | DEFERRED | rev-6 | 2026-10-28 |
 | [TOOL-dRankedPlan-25 — `plan.exit`'s owner disposition counts only for the crossing it was written for](spec/2026-10-26-spec-TOOL-dRankedPlan-25.md) | 5 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dRankedPlan-26 — a disposition of `ask` or `none` keeps `plan.exit` shut](spec/2026-10-26-spec-TOOL-dRankedPlan-26.md) | 5 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dRankedPlan-34 — a disposition record is dated by its first appearance under any name, so a rename does not refresh it](spec/2026-10-27-spec-TOOL-dRankedPlan-34.md) | 5 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -116,7 +116,7 @@ ids TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan
 | [TOOL-dRankedPlan-50 — a command run through `timeout` or a same-file `$@` wrapper function is read through its arguments](spec/2026-10-27-spec-TOOL-dRankedPlan-50.md) | 9 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dRankedPlan-51 — the op tokens `(`, `)`, `{` and `}` end a command, so a brace group, a subshell or a function body is read](spec/2026-10-27-spec-TOOL-dRankedPlan-51.md) | 9 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dRankedPlan-19 — `plan.exit` admits a move only over a witnessed plan record](spec/2026-10-26-spec-TOOL-dRankedPlan-19.md) | 10 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dRankedPlan-3 — triage as `plan.triage` says: declared rules, the planner judging the rest](spec/2026-10-26-spec-TOOL-dRankedPlan-3.md) | 10 | 2 | DEFERRED | rev-5 | 2026-11-05 |
+| [TOOL-dRankedPlan-3 — triage as `plan.triage` says: declared rules, the planner judging the rest](spec/2026-10-26-spec-TOOL-dRankedPlan-3.md) | 10 | 2 | DEFERRED | rev-6 | 2026-11-05 |
 | [TOOL-dRankedPlan-59 — a wrapper call reads its script word past the interpreter's options, as a bare call does](spec/2026-10-27-spec-TOOL-dRankedPlan-59.md) | 10 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dRankedPlan-28 — the `triage` and `dupes` record kinds join the binding reader, the factory table and the HYGIENE kind list](spec/2026-10-26-spec-TOOL-dRankedPlan-28.md) | 11 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dRankedPlan-33 — the shared `plan.exit` fixtures plant a witnessed plan record, so the precondition holds only where a plant removes it](spec/2026-10-27-spec-TOOL-dRankedPlan-33.md) | 11 | 2 | DEFERRED | rev-4 | 2026-10-27 |
@@ -169,7 +169,7 @@ ids TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan
 | [TOOL-dRankedPlan-83 — the routed commits leg's ceiling covers this run's close, sized through `derive-ceilings.py --observed` from the main loop's reading of the leg alone](spec/2026-10-28-spec-TOOL-dRankedPlan-83.md) | — | 1 | CLOSED | rev-1 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 211 bound to this build, across 4 record folder(s).
+Records: 213 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -252,7 +252,7 @@ Unordered: `TOOL-dRankedPlan-82`, `TOOL-dRankedPlan-83`.
 
 <!-- gen:build-edges -->
 
-- **Parent builds:** [dBoundRoles](../dBoundRoles/README.md), [dDeclaredLoop](../dDeclaredLoop/README.md), [dTotalRecall](../dTotalRecall/README.md)
+- **Parent builds:** [dBoundRoles](../dBoundRoles/README.md), [dDeclaredLoop](../dDeclaredLoop/README.md), [dIndexedDesign](../dIndexedDesign/README.md), [dTotalRecall](../dTotalRecall/README.md), [dWellOiledMachine](../dWellOiledMachine/README.md)
 - **Child builds:** [dTendedCadence](../dTendedCadence/README.md)
 <!-- /gen:build-edges -->
 
@@ -264,7 +264,7 @@ Unordered: `TOOL-dRankedPlan-82`, `TOOL-dRankedPlan-83`.
 | the units | the units table above |
 | briefs | `2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief.md`, `2026-12-04-prompt-TOOL-dRankedPlan-2-2-spec-writer.md` and 65 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dRankedPlan-68-spec-audit.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dRankedPlan-63-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
-| deviation | `2026-11-05-build-TOOL-dRankedPlan-3-deviation-32.md`, `2026-10-29-build-TOOL-dRankedPlan-9-deviation-94.md` and 110 more under build/ |
+| deviation | `2026-12-04-build-TOOL-dRankedPlan-3-deviation-833.md`, `2026-12-04-build-TOOL-dRankedPlan-10-deviation-832.md` and 112 more under build/ |
 | research | `2026-12-04-build-TOOL-dRankedPlan-1-askfold.md`, `2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck.md` and 18 more under build/ |
 | logs | `2026-10-28-build-TOOL-dRankedPlan-82-runlog-9fd80b4b.md`, `2026-10-28-build-TOOL-dRankedPlan-1-departures-spec.md` and 2 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |

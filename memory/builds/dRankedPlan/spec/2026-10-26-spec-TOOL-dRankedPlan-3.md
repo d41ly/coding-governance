@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-3 — triage as `plan.triage` says: declared rules, the planner judging the rest
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node a · Tier-2 · base 0689e7fa · streams tooling · order 10 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node a · Tier-2 · base 0689e7fa · streams tooling · order 10 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0371@3ec4f25f whole
 **Carries:** node:policy-key.plan.triage
@@ -21,6 +21,7 @@
 | [2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 |
 | [2026-11-05-build-TOOL-dRankedPlan-1-reground-returns.md](../build/2026-11-05-build-TOOL-dRankedPlan-1-reground-returns.md) | research | TOOL-dRankedPlan-1 |
 | [2026-11-05-build-TOOL-dRankedPlan-3-deviation-32.md](../build/2026-11-05-build-TOOL-dRankedPlan-3-deviation-32.md) | deviation | — |
+| [2026-12-04-build-TOOL-dRankedPlan-3-deviation-833.md](../build/2026-12-04-build-TOOL-dRankedPlan-3-deviation-833.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-reground.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-4 TOOL-dRankedPlan-9 TOOL-dRankedPlan-13 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-24 TOOL-dRankedPlan-29 TOOL-dRankedPlan-31 TOOL-dRankedPlan-37 TOOL-dRankedPlan-45 |
@@ -143,16 +144,18 @@ by its labels (walkthrough:380-383).
   `item.plan.triage-judge` by §4 "The witnesses", and the three `[[stand-in]]` rows naming those items
   are deleted from `tools/loop/loop.toml` in the same pass. The pass re-points the one needle that
   holds a deleted row's value, the `first-record-patch` plant of `tools/loop/claim.py`, which expects
-  `item=item.plan.dedupe` with `stand-in=dRankedPlan` on the trailer. As built, `derive_position`
-  calls no per-item reader (TOOL-dDeclaredLoop-7 §8 F5, its pick (a)), so how the three readers
-  reach it is §8 F8.
+  `item=item.plan.dedupe` with `stand-in=dRankedPlan` on the trailer. The three readers reach
+  `derive_position` through the witness-reader contract TOOL-dIndexedDesign-1 S7 builds (§8 F8): the
+  pass adds one `WITNESS_READERS` entry per tag, each a thin adapter over `read_plan_item_witness`
+  answering the contract's `(held, inputs)`, in the landing that deletes the tag's stand-in row, as
+  the contract's `check_witness_readers` requires. This unit edits no `position.py` line.
   **Readers:** by name: `read_stand_ins` in `tools/loop/loop_table.py`, read by
   `check_transition_tables`, by the `move` verb and by `write_transition` in
   `tools/loop/loop_transition.py`, each of which stops answering `stand-in dRankedPlan` for the
   three at this pass · by value: the `first-record-patch` plant of `tools/loop/claim.py`, whose
   needle `stand-in=dRankedPlan` this pass re-points, and the `witnesses` cell of `derive_position`,
-  which reads the three `unread` until §8 F8 is settled.
-  Observed by AC12.
+  which reads the three through their `WITNESS_READERS` entries.
+  Observed by AC12, AC14.
 
 ## 3. Non-goals (OUT)
 
@@ -176,6 +179,7 @@ by its labels (walkthrough:380-383).
 - **consumes-from** `TOOL-dRankedPlan-9` — `read_plan_ratification`, the witness S6 requires before a held `owner-batches` batch is written
 - **consumes-from** `TOOL-dRankedPlan-2` — `gov-planner`, the slot whose return S3 schema-checks as `plan.triage-judge`
 - **consumes-from** `TOOL-dRankedPlan-2` — `check_plan_dupes`, the dedupe finding S7 records as the dupes record, and `read_plan_item_witness` in `tools/loop/plan_items.py`, which S11 extends to arm `item.plan.dedupe`, `item.plan.triage-rule` and `item.plan.triage-judge`
+- **consumes-from** external — TOOL-dIndexedDesign-1 S7, a parent build under edge E6: the witness-reader contract, `WITNESS_READERS`, `read_item_witness` and `check_witness_readers`, through which `derive_position_into` reads S11's three entries
 - **consumes-from** external — dDeclaredLoop: the eleven Plan item rows (TOOL-dDeclaredLoop-12 S2) and the `[[stand-in]]` rule (TOOL-dDeclaredLoop-13 §4, S8) S11 follows
 - **consumes-from** external — dTotalRecall, landed: `record_kinds.py new` with its required flags and the door's writer cell `gov_record.py new <kind>` (TOOL-dTotalRecall-1 S9, TOOL-dTotalRecall-2 S2), and `gov_record.py new` with `write_new_record` and `derive_content_key` (TOOL-dTotalRecall-2 S1, S2, S5), and its refusal of a mint under a build another session holds, naming the holder (TOOL-dTotalRecall-2 S6, §4 "Minting"), which S5 skips on
 - **consumes-from** external — dGroundRules, landed: `policy.py get` and `policy.py lists --write`
@@ -346,6 +350,7 @@ backlog. Its fixture arms run inside the `build-index selftest` leg: `gen_build_
 - `tools/memory-tree/gen_build_index.py`: `cmd_selftest` runs the triage arms
 - `tools/memory-tree/record-kinds.toml`: the `triage` and `dupes` rows, through `record_kinds.py new`
 - `tools/loop/plan_items.py`: S7's `--record`, S11's three witness readers, the `triage-witness` plant
+- `tools/loop/witness_readers.py` (TOOL-dIndexedDesign-1 S7's): S11's three `WITNESS_READERS` entries
 - `tools/loop/loop.toml`: three `[[stand-in]]` rows deleted (S11)
 - `tools/loop/claim.py`: the `first-record-patch` plant's `stand-in=dRankedPlan` needle re-pointed (S11)
 - `.governance/triage-rules.toml`: S8's seed
@@ -449,6 +454,11 @@ backlog. Its fixture arms run inside the `build-index selftest` leg: `gen_build_
   `git status --porcelain -- <hA's folder>` prints nothing, and `hB` gains its row and its triage
   record. With the lease released, a second `pass` labels `hA`'s ask.
   Red when: the pass writes a row or a record into a home another session holds, or exits non-zero.
+- **AC14** — When `python -c "import sys; sys.path.insert(0, 'tools/loop'); import witness_readers as w;
+  print(sorted(t for t in w.WITNESS_READERS if t.startswith('item.plan.')))"` runs at the pass tip,
+  the list it prints holds `item.plan.dedupe`, `item.plan.triage-judge` and `item.plan.triage-rule`.
+  Red when: an armed item has no entry, so the position engine reads it `unread` once its stand-in
+  row is gone.
 
 ## 7. Gates
 
@@ -520,8 +530,10 @@ New arm: tools/loop/plan_items.py · covers AC12 · the `triage-witness` plant b
   calls no per-item reader as built. Options: (a) the seam that fork's pick lands, extended here by
   three tags and no second edit of the engine; (b) a recorded move naming each item, which
   `item.plan.dedupe`, `item.plan.triage-rule` and `item.plan.triage-judge` each have a transition
-  row for. Recommendation: (a) where TOOL-dRankedPlan-2 §8 F9 takes its (a), else (b). Open for the
-  owner.
+  row for. RESOLVED (owner, 2026-12-04, decision PLAY-dClosedLoop-1005, edge E6, the deviation
+  2026-12-04-build-TOOL-dRankedPlan-3-deviation-833): (a), the seam being TOOL-dIndexedDesign-1 S7's
+  witness-reader contract, which TOOL-dRankedPlan-2 §8 F9 also takes; S11 adds three
+  `WITNESS_READERS` entries and no route of its own. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -544,6 +556,7 @@ New arm: tools/loop/plan_items.py · covers AC12 · the `triage-witness` plant b
   "Minting" by row 6 of `build/2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md`, by the
   brief prompts/2026-11-05-prompt-TOOL-dRankedPlan-1-parents-reground.md
 - rev-5 · 2026-12-03 · S5 S7 S11 · §3 · §4 · §8 · §10 · the `triage` and `dupes` rows' writer cell is `gov_record.py new <kind>`, superseding rev-3's factory-and-flags form; §4 "The registration" spells `new` with its required flags, typed-first opening as F6; each door call passes `--caused-by`, its cause F7; `Rows` passes `derive_content_key` one pair per row; S11 names the landed stand-in readers, re-points the `claim.py` needle, and opens the engine seam as F8, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 12, 13, 14, 15, 16.
+- rev-6 · 2026-12-04 · S11 · AC14 · §3 · §4 · §8 F8 · S11's three readers reach the position engine through TOOL-dIndexedDesign-1 S7's witness-reader contract, one `WITNESS_READERS` entry each landed with its stand-in row's deletion, observed by AC14, with a consumes-from external edge on that unit; F8 resolves to that contract, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and the deviation `2026-12-04-build-TOOL-dRankedPlan-3-deviation-833`, rows none.
 
 ## 10. Reuse audit
 

@@ -101,7 +101,7 @@ ids TOOL-dTendedCadence-74
 | [TOOL-dTendedCadence-61 — unit 56's route set stated over the rows the siblings actually write, its evidence quoted as it stands](spec/2026-11-01-spec-TOOL-dTendedCadence-61.md) | 5 | 1 | DEFERRED | rev-1 | 2026-11-01 |
 | [TOOL-dTendedCadence-62 — unit 15's breach route spells the red leg's hold `red-leg` in its route list, its S3 and its diagram](spec/2026-11-01-spec-TOOL-dTendedCadence-62.md) | 5 | 1 | DEFERRED | rev-1 | 2026-11-01 |
 | [TOOL-dTendedCadence-63 — a drift-audit selftest case derives the record's route set from the shipped kit descriptor, never a planted copy](spec/2026-11-01-spec-TOOL-dTendedCadence-63.md) | 5 | 1 | DEFERRED | rev-1 | 2026-11-01 |
-| [TOOL-dTendedCadence-18 — five gateable drift signals as core legs, the reading tree, and the remote-CI reading's liveness](spec/2026-11-01-spec-TOOL-dTendedCadence-18.md) | 6 | 2 | DEFERRED | rev-2 | 2026-11-01 |
+| [TOOL-dTendedCadence-18 — five gateable drift signals as core legs, the reading tree, and the remote-CI reading's liveness](spec/2026-11-01-spec-TOOL-dTendedCadence-18.md) | 6 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dTendedCadence-15 — `maintain.file`: an offender over its pin filed as an ask, held by a red leg, or reported, as `maintain.on-breach` says](spec/2026-11-01-spec-TOOL-dTendedCadence-15.md) | 7 | 2 | DEFERRED | rev-5 | 2026-11-01 |
 | [TOOL-dTendedCadence-42 — the adopter instructions follow `PRODUCT_GLOBS` to `tools/loop/flow_layer.py`, from a Readers list built over the whole tree](spec/2026-11-01-spec-TOOL-dTendedCadence-42.md) | 7 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dTendedCadence-1 — the Maintain run as its step checklist: `[[item]]` rows walked in `needs` order by `maintain.py` under the period lease, never a recipe-mode playbook](spec/2026-11-01-spec-TOOL-dTendedCadence-1.md) | 8 | 2 | DEFERRED | rev-5 | 2026-11-01 |
@@ -223,7 +223,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 <!-- gen:build-edges -->
 
 - **Parent builds:** [dFurnishedOrders](../dFurnishedOrders/README.md), [dIndexedDesign](../dIndexedDesign/README.md), [dRankedPlan](../dRankedPlan/README.md), [dWellOiledMachine](../dWellOiledMachine/README.md), [dWitnessedBar](../dWitnessedBar/README.md)
-- **Child builds:** [dCalibratedLens](../dCalibratedLens/README.md)
+- **Child builds:** [dCalibratedLens](../dCalibratedLens/README.md), [dMindYourWords](../dMindYourWords/README.md)
 <!-- /gen:build-edges -->
 
 <!-- gen:build-routes -->

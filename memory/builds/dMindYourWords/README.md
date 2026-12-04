@@ -5,7 +5,7 @@ opened: 2026-10-21
 streams: tooling
 roster: TOOL
 ids: TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-18 TOOL-dMindYourWords-19 TOOL-dMindYourWords-20 TOOL-dMindYourWords-21 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52
-parents: dWellOiledMachine dWitnessedBar dLinkedLibrary dFurnishedOrders
+parents: dWellOiledMachine dWitnessedBar dLinkedLibrary dFurnishedOrders dTendedCadence
 may: PLAY-dClosedLoop-3
 ---
 
@@ -114,7 +114,7 @@ ids TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52
 | [TOOL-dMindYourWords-8 — packs detected from the import census and manifests and declared by the owner](spec/2026-10-29-spec-TOOL-dMindYourWords-8.md) | 12 | 2 | DEFERRED | rev-3 | 2026-10-29 |
 | [TOOL-dMindYourWords-10 — drift beyond verbs: one verb per declared family per object, and a noun canon](spec/2026-10-29-spec-TOOL-dMindYourWords-10.md) | 13 | 2 | DEFERRED | rev-3 | 2026-10-29 |
 | [TOOL-dMindYourWords-9 — enforcement: the work order's vocabulary slice, staged names at commit, offenders by name at the bar](spec/2026-10-29-spec-TOOL-dMindYourWords-9.md) | 14 | 2 | DEFERRED | rev-5 | 2026-10-29 |
-| [TOOL-dMindYourWords-16 — the lexicon's drift signals as its own leg pack, out of drift-audit's engine](spec/2026-10-29-spec-TOOL-dMindYourWords-16.md) | 15 | 2 | DEFERRED | rev-5 | 2026-10-29 |
+| [TOOL-dMindYourWords-16 — the lexicon's drift signals as its own leg pack, out of drift-audit's engine](spec/2026-10-29-spec-TOOL-dMindYourWords-16.md) | 15 | 2 | DEFERRED | rev-6 | 2026-10-29 |
 | [TOOL-dMindYourWords-13 — the tag-name vocabulary check: a tag's verbs and nouns graded, its name answered by `--suggest`, and no namespace word in `.lexicon.conf`](spec/2026-10-29-spec-TOOL-dMindYourWords-13.md) | 16 | 2 | DEFERRED | rev-4 | 2026-10-29 |
 | [TOOL-dMindYourWords-17 — the overloaded terms settled: attended, playbook and baseline each keep one sense, defined once and reworded where a carrier spends it on another](spec/2026-10-29-spec-TOOL-dMindYourWords-17.md) | 17 | 2 | DEFERRED | rev-5 | 2026-10-29 |
 | [TOOL-dMindYourWords-22 — the debt pin compares only the slice of `lexicon-debt` its own run measures](spec/2026-10-29-spec-TOOL-dMindYourWords-22.md) | 17 | 2 | DEFERRED | rev-3 | 2026-10-29 |
@@ -136,7 +136,7 @@ ids TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52
 | [TOOL-dMindYourWords-52 — the audit of units 30 to 37: its 18 lexicon-side minors, batched — honest git reasons, every reader observed, the drain edit's shells and states, and the carriers a move left behind](spec/2026-10-29-spec-TOOL-dMindYourWords-52.md) | 22 | 2 | DEFERRED | rev-2 | 2026-10-29 |
 <!-- /gen:build-units -->
 
-Records: 102 bound to this build, across 4 record folder(s).
+Records: 103 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -203,7 +203,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 
 <!-- gen:build-edges -->
 
-- **Parent builds:** [dFurnishedOrders](../dFurnishedOrders/README.md), [dLinkedLibrary](../dLinkedLibrary/README.md), [dWellOiledMachine](../dWellOiledMachine/README.md), [dWitnessedBar](../dWitnessedBar/README.md)
+- **Parent builds:** [dFurnishedOrders](../dFurnishedOrders/README.md), [dLinkedLibrary](../dLinkedLibrary/README.md), [dTendedCadence](../dTendedCadence/README.md), [dWellOiledMachine](../dWellOiledMachine/README.md), [dWitnessedBar](../dWitnessedBar/README.md)
 - **Child builds:** [dConvergedCharter](../dConvergedCharter/README.md)
 <!-- /gen:build-edges -->
 
@@ -215,7 +215,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-04-prompt-TOOL-dMindYourWords-1-askfold-brief.md`, `2026-12-04-prompt-TOOL-dMindYourWords-1-2-spec-writer.md` and 25 more under prompts/ |
 | reviews | `2026-10-29-review-TOOL-dMindYourWords-30-to-37-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-29-review-TOOL-dMindYourWords-22-to-29-spec-audit-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
-| deviation | `2026-11-03-build-TOOL-dMindYourWords-11-deviation-114.md`, `2026-10-29-build-TOOL-dMindYourWords-9-deviation-92.md` and 59 more under build/ |
+| deviation | `2026-12-04-build-TOOL-dMindYourWords-16-deviation-522.md`, `2026-11-03-build-TOOL-dMindYourWords-11-deviation-114.md` and 60 more under build/ |
 | research | `2026-12-04-build-TOOL-dMindYourWords-1-askfold.md`, `2026-11-03-build-TOOL-dMindYourWords-1-reground-returns.md` and 7 more under build/ |
 | logs | `2026-10-30-build-TOOL-dMindYourWords-1-departures-spec.md`, `2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md` |
 | open asks | `BACKLOG.md`, 0 open |

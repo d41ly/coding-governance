@@ -203,7 +203,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961
 | [TOOL-dWellOiledMachine-66 — refusal rows and rule lines for the act-binding and in-flight admission packs](spec/2026-10-27-spec-TOOL-dWellOiledMachine-66.md) | 37 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-53 — admission under `runtime.admission-scope`: the node's plan and hardware ledgers, charged by every project and weighed by the profile's shares](spec/2026-10-26-spec-TOOL-dWellOiledMachine-53.md) | 38 | 2 | DEFERRED | rev-2 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-52 — the node beat: the supervisor's beat carrying the node's capacity, free slots, load, holds and plan allowance, and nothing of another project](spec/2026-10-26-spec-TOOL-dWellOiledMachine-52.md) | 39 | 2 | DEFERRED | rev-5 | 2026-10-29 |
-| [TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped](spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md) | 40 | 2 | DEFERRED | rev-6 | 2026-10-29 |
+| [TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped](spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md) | 40 | 2 | DEFERRED | rev-7 | 2026-10-29 |
 | [TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained](spec/2026-10-26-spec-TOOL-dWellOiledMachine-27.md) | 41 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-75 — an intake that cannot be written fails its pack, so the dispatcher refuses the prompt](spec/2026-10-27-spec-TOOL-dWellOiledMachine-75.md) | 41 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-5 — Plan's ratification and the placement dispositions re-pointed to the intake record, RC-9's fallback drained per harness, and fallback witnesses kept readable](spec/2026-10-26-spec-TOOL-dWellOiledMachine-5.md) | 42 | 2 | DEFERRED | rev-4 | 2026-10-29 |
@@ -416,7 +416,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 <!-- gen:build-edges -->
 
 - **Parent builds:** [dBoundRoles](../dBoundRoles/README.md), [dKeptSession](../dKeptSession/README.md), [dTotalRecall](../dTotalRecall/README.md)
-- **Child builds:** [dMindYourWords](../dMindYourWords/README.md), [dScopedBuild](../dScopedBuild/README.md), [dShippedRelease](../dShippedRelease/README.md), [dTendedCadence](../dTendedCadence/README.md)
+- **Child builds:** [dMindYourWords](../dMindYourWords/README.md), [dRankedPlan](../dRankedPlan/README.md), [dScopedBuild](../dScopedBuild/README.md), [dShippedRelease](../dShippedRelease/README.md), [dTendedCadence](../dTendedCadence/README.md)
 <!-- /gen:build-edges -->
 
 <!-- gen:build-routes -->
