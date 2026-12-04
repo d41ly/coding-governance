@@ -52,3 +52,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-04T18:30:02Z resume · item dWellOiledMachine · reason held · keepalive ab128690 · manual
 
 2026-12-04T18:38:47Z rescope · item add TOOL-dWellOiledMachine-962 · reason TOOL-dWellOiledMachine-19 §8 F6 resolved (a): the shape-run kind's act form, asked as TOOL-dTotalRecall-105 and unbuilt at dTotalRecall's landing, is one mechanism consumed by units 19 S6 and 30 S5, so this build adds it as its own unit (M2)
+
+2026-12-04T19:37:22Z dispatch · item fc14451f TOOL-dWellOiledMachine-1 · reason tools/runtime/kit.toml tools/runtime/README.md tools/runtime/adopt-runtime.sh tools/runtime/launch.py tools/runtime/spike.py tools/runtime/fixtures/spike tools/runtime/harnesses/claude-code.toml tools/runtime/selftest.py tools/policy/catalogue.toml tools/policy/check_policy.py tools/govkit/registry.toml tools/govkit/subject-pins.tsv tools/run-gates/selftest-budgets.txt .lexicon.conf memory/map/features/runtime.md help/runtime.md help/README.md memory/builds/dWellOiledMachine/build/2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md
+
+2026-12-04T19:37:31Z brief · item TOOL-dWellOiledMachine-1 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

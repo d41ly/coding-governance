@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1 — the platform spike, the runtime kit it founds, and the one act launcher
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0279@3b20f1d6 whole
 **Carries:** node:point.spawn-backends
