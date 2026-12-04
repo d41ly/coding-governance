@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-25 — eight records that contradict the code, each corrected at its source
 
-**Status:** INPROGRESS · rev-3 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 1 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-4 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 1 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0500@84eb6d7a whole
 
@@ -13,6 +13,8 @@
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-12-04-prompt-TOOL-dLinkedLibrary-25-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-25-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dLinkedLibrary-25-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-25-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dLinkedLibrary-25-build-brief.md](../prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-25-build-brief.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dLinkedLibrary-25-fork-sweep-brief.md](../prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-25-fork-sweep-brief.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dLinkedLibrary-25-revision-brief.md](../prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-25-revision-brief.md) | journal | — |
@@ -33,7 +35,9 @@ describes, and where the record is a generated copy, makes the generator own it.
 ## 2. Scope (IN)
 
 Each item corrects one record. The figures were measured at base `5fede642` by the commands in §4
-"Evidence"; each criterion re-derives its own at the pass.
+"Evidence", and S3's and S4's again at the build base `1f80ac23`, where `memory/DECISIONS.md` holds
+45 rows more than at `5fede642` (PINNED) and is unchanged to HEAD `2c43aa99`; each criterion re-derives
+its own at the pass.
 
 - **S1** — The map README. `memory/map/README.md` is rendered from `gen_map._README`
   (`tools/codebase-map/gen_map.py:92-134`) only by `--scaffold` (:236-244), so the dogfood copy kept
@@ -47,24 +51,26 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
   (`tools/memory-tree/.memory-tree.conf.example:404`), this repo declares `builds`
   (`.memory-tree.conf:734`), and the generator, the hygiene gate and the merge driver import the module.
   No count is typed. Observed by AC3.
-- **S3** — The DEPL section. Its rows of other families (81 `TOOL`, 13 `PLAY` at base, among 6 `DEPL`,
-  under `## DEPL — deployer` at `memory/DECISIONS.md:140`) move byte-identical to the end of their own
+- **S3** — The DEPL section. Its rows of other families (111 `TOOL`, 14 `PLAY` among 6 `DEPL`, 125
+  strays, PINNED at `1f80ac23`, under the file's last heading `## DEPL — deployer`) move byte-identical to the end of their own
   family sections, in their present relative order, by TOOL-cSpliceWarden-4's rule: supersession plus
   evacuation, never a silent rewrite. A note under the DEPL heading, in the shape of the file's
-  rotation note (:3), states the false claim, the count moved and this unit's id. The DEPL section then
+  `> **Rotated 2026-08-10**` note, states the false claim, the count moved and this unit's id. The DEPL section then
   moves, with its rows and its note, above `## TOOL — tooling`, so a row appended at the end of the file
   lands in the TOOL section (§8 F2). Observed by AC4 and AC5.
-- **S4** — The duplicated ids. `TOOL-aUnmannedHelm-5` and `-6` (lines 46 and 50, 47 and 51) and
-  `TOOL-aWrittenMethod-1` (lines 58 to 61) are each written more than once, five surplus rows, pinned at base by
-  `ROW_DUPLICATE_PIN="3"`, a conf key that left `.memory-tree.conf` with TOOL-dWitnessedBar-17 S1:
-  at HEAD the three ids are the three rows of the shrink-only `row-duplicates` ledger
-  `memory/project/row-duplicates.txt`, keyed by shard and id. Each surplus row keeps its position and its bytes
+- **S4** — The duplicated ids. `TOOL-aUnmannedHelm-5` and `-6` (lines 48 and 52, 49 and 53, PINNED at
+  `1f80ac23`) and `TOOL-aWrittenMethod-1` (lines 60 to 63) are each written more than once, five surplus
+  rows, pinned at `5fede642` by `ROW_DUPLICATE_PIN="3"`, a conf key that left `.memory-tree.conf` with
+  TOOL-dWitnessedBar-17 S1: at `1f80ac23` the three ids are the three rows of the shrink-only
+  `row-duplicates` ledger `memory/project/row-duplicates.txt`, keyed by shard and id. Each surplus row keeps its position and its bytes
   after the id, and its id takes the revision suffix the row grammar already admits
   (`tools/memory-tree/row_grammar.py:194-200`): `-5b`, `-6b`, `-1b`, `-1c`, `-1d` in file order. A note
-  under the TOOL heading names each re-keyed row by its old id, its line and its new id. The pin is
-  lowered to `0` in the same commit, the direction that ledger admits;
-  `tools/drift-audit/drift_signals.py#RATCHETS` holds no row for it now, its conf-pin rows having
-  left with their keys. How AC6 and Files touched spell the lowering is §8 F5, open. Observed by AC6.
+  under the TOOL heading names each re-keyed row by its old id, its line and its new id. The same
+  commit drains the ledger's three rows, leaving its header line alone, the direction the ledger
+  admits (§8 F5 (a)); `tools/drift-audit/drift_signals.py#RATCHETS` holds no row for it, its conf-pin
+  rows having left with their keys. The check-20 comment in `.memory-tree.conf` that says "the three
+  are rows of `memory/project/row-duplicates.txt`" is rewritten to name the ledger as the population's
+  home without a count of its rows, since the drain makes the old sentence false. Observed by AC6.
 - **S5** — The spec template's security-model line. `tools/memory-tree/SPEC-TEMPLATE.template.md:414`
   says each guarded surface keeps a written security model in the decision log, and no decision row
   carries one (`grep -ci "security model" memory/DECISIONS.md` prints `0`). The line is rewritten to
@@ -86,21 +92,24 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
   edit; `memory/guides/ANNOTATION-STYLE.md` is its render, and the two move together
   (`tools/memory-tree/kit-dogfood-parity.test.sh:61`). Observed by AC9.
 - **S8** — `HYGIENE.md`'s `note` kind. The catalogue's kind sentence
-  (`tools/memory-tree/HYGIENE.template.md:783`) and `gotchas.KINDS` (`tools/memory-tree/gotchas.py:75`)
-  list `note`; no record under `memory/gotchas/` carries it (148 `kind: class`, 3 `kind: invariant` at
-  base, `memory/gotchas/INDEX.md:169`). `note` is retired from both: `parse_front_matter` (:233-259) refuses `kind: note` with a remedy
-  naming `kind: class` and `No machine gate`, the INDEX summary drops its `note` count, and the selftest
-  record that used it becomes a `superseded` one. `memory/gotchas/INDEX.md` is re-rendered. Observed
-  by AC10.
-  **Readers:** by name: `tools/memory-tree/gotchas.py` (`KINDS` :75, the summary line :475, the
-  selftest fixture :1017 and its arm :1060), `tools/memory-tree/HYGIENE.template.md:783`,
-  `memory/HYGIENE.md:783`, `memory/gotchas/INDEX.md` (the note count of its summary line) · by value: the
-  `kind not in KINDS` refusal (`tools/memory-tree/gotchas.py:254`) and the INDEX render's count
-  (:475); an adopter's own `kind: note` record is READER NOT IN TREE, answered by the refusal's remedy.
-- **S9** — The kit versions. `KIT_MEMORY_TREE_VERSION` (`tools/memory-tree/check-memory-hygiene.sh`)
-  and `KIT_CODEBASE_MAP_VERSION` (`tools/codebase-map/map_lib.py`) each move one step with their
-  `gov:kit` markers, as `check-kit-versions.sh` reads them. NOT OBSERVED by a criterion here: the `kit
-  version markers` leg observes it at the close.
+  (`tools/memory-tree/HYGIENE.template.md:783`) and `tools/memory-tree/gotchas.py#KINDS` list `note`;
+  no record under `memory/gotchas/` carries it (148 `kind: class`, 3 `kind: invariant` at base,
+  `memory/gotchas/INDEX.md:169`). `note` is retired from both:
+  `tools/memory-tree/gotchas.py#parse_front_matter` refuses `kind: note` with a remedy naming
+  `kind: class` and `No machine gate`, the INDEX summary drops its `note` count, and the selftest
+  record that used it becomes a `superseded` one. `memory/gotchas/INDEX.md` is re-rendered. The one
+  tracked writer of a `kind: note` record outside the build records,
+  `tools/memory-tree/check-memory-hygiene.test.sh`'s `treader-quote` gotcha (the fixture placed before
+  its case 217, which runs `gotchas.py --write` with its output silenced), becomes `kind: class` with
+  `No machine gate.` closing its body; its quoted `tQuotedInGotcha` line stays, so the fixture tree and
+  its INDEX render are what they were. Observed by AC10.
+  **Readers:** by name: `tools/memory-tree/gotchas.py` (`KINDS`, `render`'s summary line,
+  `cmd_selftest`'s `note.md` record and its arm "--for-diff omits a non-class record"),
+  `tools/memory-tree/check-memory-hygiene.test.sh` (the `treader-quote` fixture),
+  `tools/memory-tree/HYGIENE.template.md:783`, `memory/HYGIENE.md:783`, `memory/gotchas/INDEX.md`
+  (the note count of its summary line) · by value: the `kind not in KINDS` refusal in
+  `tools/memory-tree/gotchas.py#parse_front_matter` and `tools/memory-tree/gotchas.py#render`'s count;
+  an adopter's own `kind: note` record is READER NOT IN TREE, answered by the refusal's remedy.
 
 ## 3. Non-goals (OUT)
 
@@ -114,6 +123,10 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
   it when it retires the lookup; S1 makes that edit reach the copy through `--write`.
 - Annotation grammar: the guide's rewrite into a grammar is TOOL-dLinkedLibrary-4's.
 - The chain READMEs' `status:` key outside this build: PLAY-dClosedLoop-31 is that ask.
+- The kit version bumps. `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) says kit versions
+  are minted at landing and a branch owes no bump; `tools/govkit/govkit.py#cmd_mint` writes them into
+  the prepared merge, as commit `63f049dd6` did for another unit. This unit touches no
+  `KIT_*_VERSION` constant and no `gov:kit` marker.
 
 ### Edges
 
@@ -134,32 +147,34 @@ import gen_map as g, map_lib as m
 c = m.load_conf()
 print(g._README.format(map_root=c["MAP_ROOT"], kit=m.kit_rel(), regen=m.regen_cmd(), diff_cmd=g._diff_cmd(c)))
 EOF
-awk 'NR>140 && /^- /' memory/DECISIONS.md | sed -E 's/^- (\*\*)?([A-Z]+)-.*/\2/' | sort | uniq -c   # S3
+awk '/^## DEPL/{f=1} f && /^- /' memory/DECISIONS.md | sed -E 's/^- (\*\*)?([A-Z]+)-.*/\2/' | sort | uniq -c   # S3
 python tools/memory-tree/row_grammar.py --report        # S4: `duplicates   : 3`
 git grep -l '^status:' -- 'memory/builds/*/README.md'   # S6
 git grep -h '^kind:' -- memory/gotchas | sort | uniq -c # S8
 ```
 
-The rendered README differs from the copy in exactly the `codebase-map/` spellings at its lines 4, 5,
-17, 23, 35 and 36; its line 25 already reads `tools/codebase-map/map_diff.py`, because `_diff_cmd`
-derives it.
+At HEAD `2c43aa99` the rendered README differs from the copy in the `codebase-map/` spellings at its
+lines 4, 5, 17, 23, 35 and 36, and in the "a ledger population" wording of its lines 9 and 10, which
+the literal gained after the copy was scaffolded; its line 25 already reads
+`tools/codebase-map/map_diff.py`, because `_diff_cmd` derives it. S1's `--write` renders both kinds of
+difference away.
 
 ### The decision log after S3 and S4
 
 ```
 # decisions — index
 > **Rotated 2026-08-10** — …                      (unchanged)
-## PLAY — playbook      … its rows, then the 13 PLAY rows from DEPL, in their order
+## PLAY — playbook      … its rows, then the 14 PLAY rows from DEPL, in their order
 ## KICK — kickoff       (unchanged)
 ## DEPL — deployer
-> **Evacuated <date>** — 94 rows of the TOOL and PLAY families sat here because this was the file's
+> **Evacuated <date>** — 125 rows of the TOOL and PLAY families sat here because this was the file's
 > last section; moved byte-identical to their own sections by TOOL-dLinkedLibrary-25, under
 > TOOL-cSpliceWarden-4's rule. This section now sits above TOOL, so a row appended at the end lands there.
 … the 6 DEPL rows
 ## TOOL — tooling
 > **Re-keyed <date>** — five surplus rows of three ids took a revision suffix: TOOL-aUnmannedHelm-5
-> (line 50) → -5b, … ; each row's text after its id is unchanged (TOOL-dLinkedLibrary-25).
-… its rows with the five re-keyed in place, then the 81 TOOL rows from DEPL, in their order
+> (line 52) → -5b, … ; each row's text after its id is unchanged (TOOL-dLinkedLibrary-25).
+… its rows with the five re-keyed in place, then the 111 TOOL rows from DEPL, in their order
 ```
 
 A note's lines open with `> `, so `derive_row_re` (`tools/memory-tree/row_grammar.py:204-213`) never
@@ -190,24 +205,25 @@ an adopter record of `kind: note`, which this tree does not hold.
 
 ### Rollout
 
-One commit per item is the builder's choice; S3 and S4 land in one commit because both rewrite
-`memory/DECISIONS.md` and its pin.
+S3 and S4, with F5's drain of `memory/project/row-duplicates.txt`, land in one records commit of
+their own before the pass commit, because `memory/DECISIONS.md` is a shared record no dispatch may
+declare and the ledger drains with the rows it counts. Every other item lands in the pass commit.
 
 ### Files touched (estimate)
 
 - `tools/codebase-map/gen_map.py`: S1's artifact entry
 - `memory/map/README.md`: S1's render
 - `tools/codebase-map/selftest.py`: the arm the §7 line declares
-- `tools/codebase-map/map_lib.py`: `KIT_CODEBASE_MAP_VERSION`
 - `tools/memory-tree/backlog.py`: S2's docstring
 - `memory/DECISIONS.md`: S3 and S4
-- `.memory-tree.conf`: `ROW_DUPLICATE_PIN` to `0`
+- `memory/project/row-duplicates.txt`: its three rows drained (§8 F5 (a))
+- `.memory-tree.conf`: S4's check-20 comment
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, `memory/TEMPLATE-SPEC.md`: S5
 - `memory/builds/dLinkedLibrary/README.md`, and any other `memory/builds/*/README.md` S6's probe names
 - `tools/memory-tree/ANNOTATION-STYLE.template.md`, `memory/guides/ANNOTATION-STYLE.md`: S7
 - `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`: S8's sentence
 - `tools/memory-tree/gotchas.py`, `memory/gotchas/INDEX.md`: S8
-- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION`
+- `tools/memory-tree/check-memory-hygiene.test.sh`: S8's `treader-quote` fixture
 
 ### Alternatives rejected
 
@@ -228,7 +244,7 @@ One commit per item is the builder's choice; S3 and S4 land in one commit becaus
   written by `--write` and reported `STALE:` by `--check`, as an absent `MAP.md` is.
 - observability — `--check` names the stale README; `row_grammar.py --report` prints the duplicate
   count.
-- risks — S3 moves 94 rows in a file the merge driver governs; a branch forked before it that appends at
+- risks — S3 moves 125 rows in a file the merge driver governs; a branch forked before it that appends at
   the end of the file may meet a whole-file conflict the driver refuses (`no_misfiled_rows`,
   `tools/memory-tree/merge-rows.py:121`). That branch takes main's side and re-appends its own rows.
   S3 and S4 land first in this build (order 1) for that reason.
@@ -253,14 +269,17 @@ One commit per item is the builder's choice; S3 and S4 land in one commit becaus
   runs, it prints `0`, and the `## DEPL` heading's line number is below `## KICK`'s and above
   `## TOOL`'s.
   Red when: a row of another family remains under `## DEPL`, or the section still closes the file.
-- **AC5** — When `diff <(git show 5fede642:memory/DECISIONS.md | grep '^- ' | sort) <(grep '^- '
+- **AC5** — When `diff <(git show 1f80ac23:memory/DECISIONS.md | grep '^- ' | sort) <(grep '^- '
   memory/DECISIONS.md | sort)` runs, it prints exactly five pairs, each a surplus row and its re-keyed
   twin differing only in the id's suffix.
   Red when: a moved row's bytes changed, or a row was lost.
-  figure: PINNED, five surplus rows at `5fede642`.
-- **AC6** — When `python tools/memory-tree/row_grammar.py --report` runs, it prints `duplicates   : 0`,
-  and `grep '^ROW_DUPLICATE_PIN=' .memory-tree.conf` prints `ROW_DUPLICATE_PIN="0"`.
-  Red when: any id is still held twice in `memory/DECISIONS.md`, or the pin was not lowered with it.
+  figure: PINNED, five surplus rows at the build base `1f80ac23`, whose `memory/DECISIONS.md` is the
+  records commit's parent's.
+- **AC6** — When `python tools/memory-tree/row_grammar.py --report` runs, it prints `duplicates   : 0`;
+  `grep -vc '^#' memory/project/row-duplicates.txt` prints `0`, the ledger holding its header line
+  alone; and `grep -c "the three are rows" .memory-tree.conf` prints `0`.
+  Red when: any id is still held twice in `memory/DECISIONS.md`, the ledger still holds a row, or the
+  conf comment still says the ledger holds three.
 - **AC7** — When `grep -n "security model" tools/memory-tree/SPEC-TEMPLATE.template.md
   memory/TEMPLATE-SPEC.md` runs, both files print one identical line naming the §5 `security` row, and
   neither says "decision log".
@@ -278,12 +297,15 @@ One commit per item is the builder's choice; S3 and S4 land in one commit becaus
 - **AC10** — When `python tools/memory-tree/gotchas.py --check` runs over a scratch copy of
   `memory/gotchas/` holding one record of `kind: note`, it exits 1 naming the record and the remedy
   `kind: class`; over the tree it exits 0, and `grep "record(s):" memory/gotchas/INDEX.md` prints a
-  summary line with no `note` count.
-  Red when: `kind: note` is still admitted, or the HYGIENE sentence still lists it.
+  summary line with no `note` count. `grep -c "kind: note" tools/memory-tree/check-memory-hygiene.test.sh`
+  prints `0`, and the `treader-quote` fixture's `printf` line carries `kind: class` and
+  `No machine gate.`.
+  Red when: `kind: note` is still admitted, the HYGIENE sentence still lists it, or the hygiene suite's
+  fixture still writes a `kind: note` record.
 
 ## 7. Gates
 
-`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `gotchas selftest` · `row-grammar selftest` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `drift-audit selftest`
+`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `gotchas selftest` · `row-grammar selftest` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `memory-hygiene self-test` · `drift-audit selftest`
 
 New arm: tools/codebase-map/selftest.py · covers AC2 · a fixture map whose README carries the old kit spelling, the failing case `--check` exiting 0 over it · none
 
@@ -338,13 +360,15 @@ New arm: tools/memory-tree/gotchas.py · covers AC10 · its selftest's scratch c
   scout A's "Clause 25 sources", each source re-read at base `5fede642`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-52, TOOL-dLinkedLibrary-53, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
 - rev-3 · 2026-12-03 · §2 S4 · §7 · §8 F5 added, open · the leg line gains `branch-guard self-test` and `drift-audit selftest`, whose guards `tools/memory-tree/check-memory-hygiene.sh` and `tools/memory-tree/backlog.py` trip; S4's RATCHETS citation is re-cited as `tools/drift-audit/drift_signals.py#RATCHETS`, which holds no row for the pin at HEAD, the pin restated as the `row-duplicates` ledger TOOL-dWitnessedBar-17 S1 moved it into, and how AC6 and Files touched spell its lowering is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
+- rev-4 · 2026-12-04 · §2 S3 S4 S8 S9 · §3 · §4 Evidence, the decision-log sketch, Rollout, Files touched · §5 · §6 AC5 AC6 AC10 · §7 · §10 · S9 is dropped and §3 says why: `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) mints kit versions at landing through `tools/govkit/govkit.py#cmd_mint`, so `map_lib.py` and `check-memory-hygiene.sh` leave Files touched and `branch-guard self-test` leaves §7; AC5 diffs against the build base `1f80ac23`, since 45 rows landed after `5fede642`, and S3's and S4's figures and lines are re-pinned there; S8 names `tools/memory-tree/check-memory-hygiene.test.sh`'s `treader-quote` fixture as a reader, which becomes `kind: class` with `No machine gate.`, with AC10 and `memory-hygiene self-test` observing it; F5 (a) is written into S4, AC6, Rollout and Files touched, with the ledger drained and `.memory-tree.conf`'s check-20 comment rewritten; §4 Evidence names the README's lines 9 and 10 as a difference, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-25-revision-brief, rows none.
 
 ## 10. Reuse audit
 
 The seams extended are `gen_map._artifacts()` and its write-or-compare loop
 (`tools/codebase-map/gen_map.py:137-152`, :266-274), the README literal and the scaffold's format call
 (:92-134, :236-244); the row grammar's revision suffix and its duplicate pin
-(`tools/memory-tree/row_grammar.py:185-213`, `.memory-tree.conf:693`); TOOL-cSpliceWarden-4's
+(`tools/memory-tree/row_grammar.py:185-213`, the `row-duplicates` ledger
+`memory/project/row-duplicates.txt`); TOOL-cSpliceWarden-4's
 supersession-plus-evacuation rule (`memory/DECISIONS.md:26`); `derive_status`'s refusal
 (`tools/memory-tree/gen_build_index.py:801-822`); and `parse_front_matter`'s kind refusal
 (`tools/memory-tree/gotchas.py:233-259`). `python tools/codebase-map/reuse_lookup.py "re-render a
