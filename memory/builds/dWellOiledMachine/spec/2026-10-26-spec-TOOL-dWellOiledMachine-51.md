@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-51 — each build's spend derived from its `trace.cost` rows and trended, `build.spend-cap` measured by default and set from that evidence, and a build reaching a set cap ending as `flow.on-exhausted` says
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 54 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 54 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0329@4e8f519b whole
 **Carries:** node:policy-key.build.spend-cap
@@ -65,10 +65,20 @@ the parked debt's review).
   reaches it, it prints `spend — cap reached · <slug> · <tokens> of <cap>` and runs
   `unattended.sh --exhausted <slug> --by spend-cap`, TOOL-dDeclaredLoop-31 S3's verb, which reads
   `flow.on-exhausted`, picks the ending through `derive_ending` (its S2) and writes the exhaustion
-  record; the `--by spend-cap` form is the ask §8 F1 files. Under `measured` it does nothing.
+  record; the `--by spend-cap` form is S7's, built here (§8 F1). Under `measured` it does nothing.
   Observed by AC3.
 - **S6** — The page `help/runtime.md` gains the spend: how it is derived, the trend and its
   suggestion, the close refusal, and the cap's ending. Observed by AC4.
+- **S7** — The cap's ending with rework budget left, built here (§8 F1).
+  `tools/unattended/unattended.sh#run_exhausted` admits `--exhausted <slug> --by spend-cap`. Under it the
+  cap is the precondition, read where a plain `--exhausted` reads the spent budget and fails 37: the verb runs `python <runtime
+  kit>/spend.py cap <slug>`, a read of `check_spend_cap`'s answer that writes nothing, as a bounded
+  subprocess found through the inline `resolve_kit_dir` block, and refuses, writing nothing, unless it
+  answers the cap reached. It then picks the ending as today, through `budget.py ending`
+  (`read_exhausted_ending`), and writes the same exhaustion record with the reason `ending <ending> ·
+  spend <tokens>/<cap>`. `--exhausted <slug>` without `--by` is unchanged, and a `--by` value other than
+  `spend-cap` is refused as usage. The flag gains its row in the unattended kit's verb table and its line
+  in `help/loop.md`. Observed by AC5.
 
 ## 3. Non-goals (OUT)
 
@@ -83,7 +93,7 @@ the parked debt's review).
 
 - **consumes-from** `TOOL-dWellOiledMachine-32` — `act`, the act records whose `Tokens-In`, `Tokens-Out` and `Wall` the spend sums, and `write_act_record`, after which the cap is checked
 - **consumes-from** `TOOL-dWellOiledMachine-53` — `read_act_records`, the one read of act records, over `record find` and `record show`
-- **consumes-from** external — TOOL-dTotalRecall-9's `record find` and `record show`; TOOL-dDeclaredLoop-31's `--exhausted` and `derive_ending`; the unattended kit's `verb_close`
+- **consumes-from** external — TOOL-dTotalRecall-9's `record find` and `record show`; TOOL-dDeclaredLoop-31's `--exhausted`, which S7 extends, and `derive_ending`; the unattended kit's `verb_close`
 
 ## 4. Design
 
@@ -112,6 +122,8 @@ build.spend-cap — measured · the evidence suggests 88010; the owner sets it
 |---|---|---|
 | `read_spend_cap`, `derive_build_spend`, `derive_spend_trend`, `check_spend_recorded`, `check_spend_cap` | Python functions in `spend.py` | `read`, `derive`, `check`, OK |
 | `spend` | `[[command]]` verb of the runtime kit | none |
+| `spend.py cap <slug>` | `spend.py` verb, S7's read | none |
+| `--by spend-cap` | `unattended.sh --exhausted` flag | none |
 | `spend —`, `build.spend-cap — measured` | output lines | none |
 
 Each function name was asked of `python tools/lexicon/lexicon.py --suggest <name> --as py.function`;
@@ -127,7 +139,10 @@ of zero acts, which the close admits.
 - `tools/runtime/spend.py`
 - `tools/runtime/act.py`
 - `tools/runtime/kit.toml`
-- `tools/unattended/unattended.sh`
+- `tools/unattended/unattended.sh`: `verb_close`'s check (S4) and `run_exhausted`'s `--by spend-cap` (S7)
+- `tools/unattended/unattended.test.sh`: the `--by spend-cap` arm
+- `tools/unattended/VERBS.template.md`: the flag's row
+- `help/loop.md`: the flag's line
 - `help/runtime.md`
 
 ### Alternatives rejected
@@ -173,12 +188,19 @@ build `hz`, each with planted act records.
 - **AC4** — When `grep -n "spend-cap"` runs over the runtime kit's page `runtime.md`, the section
   names `measured`, the trend's suggestion, the close refusal and the cap's ending.
   Red when: any of the four is missing.
+- **AC5** — When `unattended.sh --exhausted hz --by spend-cap` runs in the fixture with rework budget
+  left and `hz`'s spend past a set cap, it writes the exhaustion record whose reason reads `ending
+  <ending> · spend <tokens>/<cap>`; with the cap not reached it refuses and writes nothing; and
+  `--exhausted hz` without `--by` still refuses with budget left.
+  Red when: a reached cap with budget left reaches no ending, or `--by spend-cap` ends a build under its
+  cap.
 
 ## 7. Gates
 
-`policy check` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`policy check` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `unattended kit gate`
 
 New arm: tools/runtime/spend.py · covers AC1 AC2 AC3 · each plant staged against a spend that counts withheld fields as zero and a cap check that never runs `--exhausted` · none
+New arm: tools/unattended/unattended.test.sh · covers AC5 · `--by spend-cap` with budget left, staged against today's `run_exhausted`, which fails 37 · none
 
 ## 8. Open questions
 
@@ -188,6 +210,8 @@ New arm: tools/runtime/spend.py · covers AC1 AC2 AC3 · each plant staged again
   same exhaustion record with `reason ending <ending> · spend <tokens>/<cap>`; accept line:
   `--exhausted fx --by spend-cap` with budget left and the cap reached writes the record, and without
   the cap reached it refuses. The main loop files it once. Rung 3: editing a parent spec is refused by the brief. RESOLVED (agent, 2026-10-26, delegated): file the ask. widens: none · relaxes: none
+  Ask fold (2026-12-04): the ask is withdrawn, never filed, and this unit builds `--by spend-cap`
+  itself as S7, beside its own `check_spend_cap`, its accept line AC5.
 - **F2 — What does "spend" count?** (a) Tokens in plus out, with wall time beside them; (b) a money
   figure from a price table. (b) needs a price source no clause names and changes with the provider.
   Rung 1, v2:1394's `trace.cost` values, tokens and wall. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
@@ -208,6 +232,11 @@ New arm: tools/runtime/spend.py · covers AC1 AC2 AC3 · each plant staged again
   `tools/unattended/unattended.sh`, which §4 Files touched names, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
+- rev-4 · 2026-12-04 · §2 S5, S7 · §3 Edges · §4 Inventory, Files touched · AC5 · §7 · §8 F1 · S7
+  builds `unattended.sh --exhausted <slug> --by spend-cap` over `run_exhausted` that F1 had asked of
+  dDeclaredLoop, the ask withdrawn, with AC5 and its arm, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 31.
 
 ## 10. Reuse audit
 

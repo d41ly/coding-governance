@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0297@c082d7d0 whole
 **Carries:** node:point.role-harnesses
@@ -54,7 +54,7 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
   TOOL-dWellOiledMachine-17 S1). `check_role_harness_rows()` in the new `tools/runtime/shape.py`,
   run as `python shape.py --check-rows`, reds a declared harness with no row, a row naming no declared
   harness, and a row whose `fan` differs from a stage row's default `fan` for the same key, the stage
-  rows read through the roles verb TOOL-dWellOiledMachine-43 §8 F3 asks dBoundRoles for, run as a
+  rows read through `handoff.py stage-rows` (TOOL-dWellOiledMachine-1 S11), run as a
   bounded subprocess, never `load_workflows` in process, since `shape.py` is the runtime kit's and a
   kit imports no sibling kit (PLAY-dOrderedCharter-7, oc7:202-205). Observed by AC2.
 - **S4** — The call compared with the shape. After TOOL-dWellOiledMachine-7 S4's fourth rule matches
@@ -73,9 +73,8 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
   AC3, AC4.
 - **S5** — The run reconciled against the shape. TOOL-dWellOiledMachine-7 S7's reconcile gains, for an
   act whose named call carries `shape`: each agent's `effort`, as the roles kit's
-  `load_agent_transcript` (`tools/roles/handoff.py:626`) reads it, reached through the roles-kit verb
-  TOOL-dWellOiledMachine-30 §8 F3 asks dBoundRoles for (`handoff.py agents --run <run-id> --session
-  <file> --json`), run as a bounded subprocess found through the inline `resolve_kit_dir` block and
+  `tools/roles/handoff.py#load_agent_transcript` reads it, reached through `handoff.py agents --run
+  <run-id> --session <file> --json` (TOOL-dWellOiledMachine-7 S9), run as a bounded subprocess found through the inline `resolve_kit_dir` block and
   never imported, since a kit imports no sibling kit (TOOL-dOrderedCharter-7, `:202-205`). A refused
   read, or no roles kit found, answers `void`, naming it, under either value of `roles.shape-enforce`,
   since nothing was compared. The effort must be the level `E` gives a stage whose role is the agent's type,
@@ -91,11 +90,23 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
   §8 F5: the door refuses a cause that is neither a defined family id nor a tracked record's stem
   (`tools/memory-tree/record_causes.py#check_cause_target`, called by
   `tools/memory-tree/build_records.py#write_new_record`), and an act id (I15) is neither, so the act id
-  rides in a field of its own. The act form is an ask to dTotalRecall (§8 F2), and as built the door's
-  handler takes `--review` alone (§8 F6). A second call for one act writes nothing, the door's content-addressed idempotence.
+  rides in a field of its own. The act form is S8's (§8 F2, F6). A second call for one act writes nothing, the door's content-addressed idempotence.
   Observed by AC6.
 - **S7** — `help/runtime.md` gains the shape digest, `roles.shape-enforce`'s two values, the
   role-harness rows and the shape-run row. Observed by AC7.
+- **S8** — The shape-run kind's act form, the one F2's ask named. `tools/memory-tree/gov_record.py#run_shape_run`
+  takes `--act <act>` as the other of a required pair with `--review`, with one `--field
+  <Name>=<value>` per field, and writes through `tools/memory-tree/build_records.py#write_new_record` a
+  shape-run record whose `Kind` is `act` and whose `Act` is the act id. `Workflow`, `Shape`,
+  `Shape-match`, `Agents`, `Out-tokens` and `Caused-by` are required, `Efforts`, `Variant`, `Effort`
+  and `Rerun` optional, and any other field is refused. `tools/memory-tree/build_records.py`'s
+  shape-run row grades the act form by its own required set beside the review form's, `act` admitted
+  as its `Kind` and never on a `review-shape` line, so `#SHAPE_KINDS` and the line grammar stay as
+  built. `tools/memory-tree/shape_run.py#check_shape_runs` grades an act-form record by its fields
+  alone, red on a missing required field, and skips the review-line compare, since an act holds no
+  review. Its `Caused-by` is resolved by the door as every cause is
+  (`tools/memory-tree/record_causes.py#check_cause_target`, §8 F5). The build run closes
+  TOOL-dTotalRecall-105 when this unit lands. Observed by AC8.
 
 ## 3. Non-goals (OUT)
 
@@ -115,10 +126,11 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-7` — `act_binding.py`, whose named call S2 extends and whose call check and reconcile S4 and S5 extend
+- **consumes-from** `TOOL-dWellOiledMachine-7` — `act_binding.py`, whose named call S2 extends and whose call check and reconcile S4 and S5 extend, and `handoff.py agents --json` (its S9), the agents' effort and tokens S5 and S6 read
+- **consumes-from** `TOOL-dWellOiledMachine-1` — `handoff.py stage-rows` (its S11), the stage rows S3's row check compares `fan` against
 - **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, where S3 adds the `point.role-harnesses` row and its three adapter rows
 - **hands-off** `TOOL-dWellOiledMachine-30` — `shape-digest`, the digest an experiment act's shape extends with its variant and effort, and S6's row an experiment act's row extends
-- **consumes-from** external — TOOL-dBoundRoles-16's `kind` and TOOL-dBoundRoles-22's stage rows; TOOL-dTotalRecall-11's shape-run kind through TOOL-dTotalRecall-2's door, with the act form §8 F2 asks of dTotalRecall; the `handoff.py agents --json` verb TOOL-dWellOiledMachine-30 §8 F3 asks of dBoundRoles
+- **consumes-from** external — TOOL-dBoundRoles-16's `kind` and TOOL-dBoundRoles-22's stage rows; TOOL-dTotalRecall-11's shape-run kind through TOOL-dTotalRecall-2's door, whose act form S8 builds
 
 ## 4. Design
 
@@ -158,6 +170,8 @@ Illustrative values, not measured: the build pass derives each from the tree.
 | `check_role_harness_rows` | Python function | `check`, OK |
 | `shape`, `shape-parts` | named-call fields | none |
 | `<act>.shape-mismatch.json` | node-local file | none |
+| `--act`, `--field` | `gov_record.py new shape-run` flags (S8) | none |
+| `act`, `Act` | shape-run `Kind` value and field (S8) | none |
 
 ### Files touched (estimate)
 
@@ -166,6 +180,7 @@ Illustrative values, not measured: the build pass derives each from the tree.
 - `tools/runtime/act_binding.py`, `tools/runtime/act-binding.js`
 - `tools/runtime/points.toml`
 - `tools/runtime/kit.toml`
+- `tools/memory-tree/gov_record.py`, `tools/memory-tree/build_records.py`, `tools/memory-tree/shape_run.py` — S8
 - `help/runtime.md`
 
 ### Alternatives rejected
@@ -221,15 +236,24 @@ stage rows, a named call, a role-harness row and a payload piped through
 - **AC7** — When `grep -n "roles.shape-enforce\|shape-digest" runtime.md` runs over the help page,
   both are named.
   Red when: the page omits either.
+- **AC8** — When `python tools/memory-tree/gov_record.py new shape-run --act act-0123456789ab --field
+  Workflow=spec-write --field Shape=3f9a1c0e2b4d --field Shape-match=yes --field Agents=3 --field
+  Out-tokens=1200 --field Caused-by=<unit id>` runs in a scratch memory tree, it writes one shape-run
+  record whose `Kind` is `act` and whose `Act` is the act id, and `python
+  tools/memory-tree/shape_run.py --check` there exits 0; the same call again prints `exists`; and a
+  planted act-form record with no `Shape` makes `--check` exit 1 naming `Shape`.
+  Red when: the act form is refused, a second call writes a second record, or the record with no
+  `Shape` passes.
 
 ## 7. Gates
 
-`policy fixtures` · `spawn-guard self-test` · `unattended-build self-test` · `lexicon naming predicates` · `memory hygiene`
+`policy fixtures` · `spawn-guard self-test` · `unattended-build self-test` · `tier2-review self-test` · `shape-run records (each record equals its review line)` · `lexicon naming predicates` · `memory hygiene`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
 New arm: tools/runtime/shape.py · covers AC2 AC3 AC4 AC5 AC6 · each plant staged against a call check with the digest compare removed and a reconcile that reads no effort · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row with its `fan` changed, staged against a digest over roles and efforts alone · none
+New arm: tools/memory-tree/shape_run.py · covers AC8 · an act-form plant with no `Shape`, staged against a check that grades the act form as a review form · none
 
 ## 8. Open questions
 
@@ -246,7 +270,8 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row wi
   `gov_record.py new shape-run --act <act>` writes a record whose `Kind` is `act`, with `Workflow`, `Shape`,
   `Shape-match`, `Agents`, `Out-tokens` and `Caused-by` required and `Efforts`, `Variant`, `Effort` and
   `Rerun` optional, `check_shape_runs` grading it, seen red on an act form missing `Shape`. widens:
-  none · relaxes: none
+  none · relaxes: none. The ask is withdrawn: this unit builds the act form, S8, and the build run
+  closes its filed row, TOOL-dTotalRecall-105, when this unit lands.
 - **F3 — How does a call's fan reach the compare?** (a) Each harness script's declared fan as a
   role-harness row; (b) every harness reading its fan from the call's args. (b) rewrites each harness's
   spawn loop, which TOOL-dBoundRoles-16 §3 leaves pinned. Rung 3. RESOLVED (agent, 2026-10-26,
@@ -271,7 +296,9 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row wi
   `tools/memory-tree/build_records.py#SHAPE_KINDS` is `("diff-review", "spec-audit")`, and
   `check_shape_runs` reds a record whose `Caused-by` names no tracked review. F2's ask is filed as
   TOOL-dTotalRecall-105 and reads OPEN at dTotalRecall's landing, and TOOL-dTotalRecall-11 is CLOSED.
-  S6 cannot build until the act form lands. The build run settles it before this unit is dispatched.
+  RESOLVED (agent, 2026-12-04, delegated): this unit builds it, S8, under the owner's ask fold of
+  2026-12-04, which builds each ask in the waiting build's own unit; TOOL-dTotalRecall-105 closes when
+  this unit lands. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -291,20 +318,28 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row wi
   self-test` added for `tools/roles/handoff.py`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 19, 20, 21, 22, 23, 24.
+- rev-4 · 2026-12-04 · §2 S3, S5, S6, S8 · §3 Edges · §4 Inventory, Files touched · §6 AC8 · §7 · §8
+  F2, F6 · §10 · the ask to dTotalRecall withdrawn: S8 builds the shape-run kind's act form,
+  `gov_record.py new shape-run --act`, and F6 resolved onto it, TOOL-dTotalRecall-105 closing when this
+  unit lands; also, as a reader not named in the brief's item 10, the stage rows consumed from
+  TOOL-dWellOiledMachine-1 S11 and the agents' read from TOOL-dWellOiledMachine-7 S9, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 14, 23, 28.
 
 ## 10. Reuse audit
 
 The seams extended: `tools/roles/roles_lib.py#derive_section_sha` for the digest rule, and the
 two printers a harness call already takes its args from, `tools/roles/handoff.py#print_harness_args`
 and `#print_stage_efforts`, so the digest hashes exactly what the call carries; TOOL-dWellOiledMachine-7's
-named call, call check and reconcile; the roles kit's `load_agent_transcript` (`:626`) for an agent's
-effort and tokens, reached by subprocess through the verb TOOL-dWellOiledMachine-30 §8 F3 asks for;
+named call, call check and reconcile; the roles kit's `tools/roles/handoff.py#load_agent_transcript` for an agent's
+effort and tokens, reached by subprocess through TOOL-dWellOiledMachine-7 S9's `agents --json`;
 the policy kit's `policy-mirror.js get` verb for `roles.shape-enforce`; and
-TOOL-dTotalRecall-11's kind through the door. The probe `python tools/codebase-map/reuse_lookup.py
+TOOL-dTotalRecall-11's kind through the door, whose act form S8 adds to
+`tools/memory-tree/gov_record.py#run_shape_run` and `tools/memory-tree/shape_run.py#check_shape_runs`. The probe `python tools/codebase-map/reuse_lookup.py
 "compare a Workflow call's roles efforts and fan with a digest"` ranked `digest`
 (`tools/run-gates/gate-fingerprint.sh`), `load_workflows`, `resolve_compare_base` and `RolesError`;
 `digest` hashes the gate fingerprint and is not this digest, and `load_workflows` is read in the
-roles kit by S1 and, from the runtime kit, through TOOL-dWellOiledMachine-43 §8 F3's verb. Scout A
+roles kit by S1 and, from the runtime kit, through TOOL-dWellOiledMachine-1 S11's `stage-rows`. Scout A
 cites `resolve_stage_efforts` at `roles_lib.py:596`, which holds at this base.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a Workflow call bound to the resolved

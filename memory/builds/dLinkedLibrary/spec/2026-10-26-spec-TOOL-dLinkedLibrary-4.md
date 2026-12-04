@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-4 — the `gov:note` grammar, the generated annotation index, its resolve check and `gov:feature` anchors joined both ways with reuse entries
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 12 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 12 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0241@0e5185f1 whole
 **Carries:** node:policy-key.annotations.grammar
@@ -156,14 +156,16 @@ is §8 F7, open.
   2 when a policy read refuses, naming the key. `--fixture --plant <case>` builds one plant's scratch
   repository, its `.governance/policy.toml` planted where a case names a value, and runs the arm;
   `--selftest` runs every plant. Observed by AC3 to AC9.
-- **S10** — The code-site adapter of PLAY-dOrderedCharter-28 S5 in `tools/playbook/edge_grammar.py`
-  reads each note's `refs=` from the `refs` field of the rows `annotations.py index` prints, run as a
+- **S10** — The code-site adapter of PLAY-dOrderedCharter-28 S5, `tools/playbook/edge_grammar.py#read_note_refs`,
+  which at HEAD parses the segment with its own `#NOTE_RE`, reads each note's `refs=` from the `refs`
+  field of the rows `annotations.py index` prints, run as a
   subprocess found through the module's inline `resolve_kit_dir`, so `parse_note_line` stays the one
   parser and the playbook kit imports no memory-tree module (TOOL-dGroundRules-1 §4); its own scan and
   parse of the segment are deleted, its plants' verdicts unchanged, and no memory-tree kit found exits
-  2 naming it. Observed by AC10 and AC15.
+  2 naming it. This item builds §8 F3's ask in this unit; the build run closes the ask row
+  TOOL-dLinkedLibrary-31 when this unit lands. Observed by AC10, AC15 and AC16.
   **Readers:** by name: the adapter's `refs=` parse is spelled only in `tools/playbook/edge_grammar.py`,
-  which is READER NOT IN TREE at base, since PLAY-dOrderedCharter-28 lands it · by value:
+  in its `read_note_refs` and `NOTE_RE`, landed by PLAY-dOrderedCharter-28 · by value:
   NO VALUE READERS — the adapter's edges are what its readers compare, and they are unchanged; at
   base a git grep for `refs=` over tools, skills and .githooks finds only shell variables of that
   name in the pre-push hook, its runlog suite and check-wiring, none reading a note.
@@ -219,7 +221,6 @@ is §8 F7, open.
 - **hands-off** `TOOL-dLinkedLibrary-15` — `parse_note_line`, the one parser of a `gov:note` line (S2), which that unit's enrichment reads under `in-code-notes`
 - **hands-off** `TOOL-dLinkedLibrary-7` — `parse_note_line`, with `check_grammar`, `check_resolve` and `check_feature_anchors` behind `annotations.py check`, the CLI the leg runs, and `annotations.json` for the lookup's map arm; and `pushed-at-read`, whose hook is that unit's
 - **consumes-from** external — dTotalRecall's lexer block (TOOL-dTotalRecall-13, -8), the memory-tree policy read `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8), dOrderedCharter's id grammar, join factory, tag grammar and code-site adapter (PLAY-dOrderedCharter-18, -19, -24, -28), and the record-kind factory (TOOL-dTotalRecall-1 S9)
-- **hands-off** external — the ask of §8 F3, that PLAY-dOrderedCharter-28 §3 names this build, not dTotalRecall, as owner of the `gov:note` grammar
 - **hands-off** `TOOL-dLinkedLibrary-39` — `check_feature_anchors`, whose entry-to-anchor direction unit 39 narrows to accepted entries; this unit's ledger answers AC11 AMENDED (id 2)
 - **hands-off** `TOOL-dLinkedLibrary-44` — `scan_comment_lines`, the default population unit 44 gives `check_resolve` under `every-comment-ref` (id 22)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `check_resolve`, whose defined set and citation cut unit 52 settles (ids 31, 68)
@@ -416,10 +417,13 @@ same build run. Under the defaults a repository with no note sees the grammar an
   pass, each prints nothing; `python annotations.py index` prints the bytes of the index file S5 renders under
   `memory/map/generated/`, and `python annotations.py defined-ids --json` one object holding `ids` and `slugs`.
   Red when: a kit imports another kit's module for a note, a tag or the defined set.
+- **AC16** — When `git grep -n "NOTE_RE" -- tools/playbook/edge_grammar.py` runs after S10 it prints
+  nothing, and `python tools/playbook/edge_grammar.py --fixture --plant bad-note-refs` still exits 1.
+  Red when: the adapter keeps its own pattern for the segment, or its verdict on the plant moves.
 
 ## 7. Gates
 
-`drift-audit selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `playbook render selftest` · `govkit acceptance matrix` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `memory hygiene` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test`
+`drift-audit selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `playbook render selftest` · `govkit acceptance matrix` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `memory hygiene` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `edges (every declared edge parses, is registered and resolves)`
 
 dGroundRules' `policy check` reads the two rows' summaries and the mirror's parity; the `annotations`
 leg that runs S9's CLI is TOOL-dLinkedLibrary-7's, so neither is graded here as this unit's own.
@@ -454,10 +458,12 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   `cl-dClosedLoop-0241` and the packet's owned nodes give it to this build, and TOOL-dTotalRecall-9 §3
   agrees ("The annotations system … dLinkedLibrary's"). Options: (a) build it here and ask
   dOrderedCharter to correct its non-goal; (b) wait for dTotalRecall. RESOLVED (agent, 2026-10-26,
-  delegated): (a), rung 1, v2 answers; the ask for the main loop to file: target build dOrderedCharter,
-  accept PLAY-dOrderedCharter-28 §3 names dLinkedLibrary's TOOL-dLinkedLibrary-4 as owner of the
-  `gov:note` grammar and its checks beyond `refs=`, and S5's code-site adapter reads `refs=` from the
-  rows of `annotations.py index`, which `parse_note_line` parsed. widens: none · relaxes: none
+  delegated): (a), rung 1, v2 answers. Revised 2026-12-04: the ask to dOrderedCharter is withdrawn.
+  That build is closed and PLAY-dOrderedCharter-28 is CLOSED, so its §3 stays as written and this
+  spec's ownership stands on v2 and TOOL-dTotalRecall-9 §3. The ask's code half,
+  `tools/playbook/edge_grammar.py#read_note_refs` reading `refs=` from the rows `parse_note_line`
+  parsed, is S10 of this unit, observed by AC10 and AC16; the build run closes the ask row
+  TOOL-dLinkedLibrary-31 when this unit lands. widens: none · relaxes: none
 - **F4 — What does `required` require?** Options: (a) a head line on each comment block a hunk touches
   since the compare base, as the retrofit round settled
   (`2026-10-17-build-PLAY-dClosedLoop-1-retrofit.md:155`); (b) a head line on every comment block in
@@ -512,6 +518,7 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   drift-audit, codebase-map and the playbook kit reach `annotations.py` through its `defined-ids` and
   `index` verbs by subprocess; the "may import" reasoning is gone.
 - rev-5 · 2026-12-03 · §2 preconditions, S2, S5 · §3 Edges · §4 Files touched · §6 AC15 · §7 · §8 F5 to F8 added, open · the leg line gains `branch-guard self-test`, whose guard a Files touched path trips; the `annotation-index` call is spelled with the landed verb's flags and its writer through the prefix token; the policy read is cited as `tools/memory-tree/tree_lib.py#read_policy_value`; the lexer's copies are stated as the three at HEAD; AC15 names the index file without a path not yet tracked; the row that homes the file, the purpose's source, the lexer's reach and the anchor's spelling are the open forks F5 to F8, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 8, 9, 10 and 11.
+- rev-6 · 2026-12-04 · §2 S10 · §3 Edges · §6 AC16 added · §7 · §8 F3 · §8 F3's ask to dOrderedCharter is withdrawn: S10 builds its code half here over `tools/playbook/edge_grammar.py#read_note_refs`, observed by AC16, and the closed PLAY-dOrderedCharter-28 §3 is left as written, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief and the record 2026-12-04-build-TOOL-dLinkedLibrary-1-askfold, rows 7.
 
 ## 10. Reuse audit
 

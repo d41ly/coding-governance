@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-14 — the scout's bug classes by intent: at most five from the catalogue's index, armed only by a replay that beats the anchor ranking's top five
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 12 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 12 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0396@bf718415 whole
 
@@ -44,9 +44,10 @@ Build-run preconditions this unit calls and does not build: the scout's return g
 `cmd_for_paths` with its gated cut and `record` tier, and `derive_gate_status` (TOOL-dLinkedLibrary-24
 S2, S5, S6);
 the experiment factory `experiment.js`, `experiment-args`, `--blind` and the `case_input` hook
-(TOOL-dIndexedDesign-5, I12); `replay_scorer.py`'s `INSTANCES`, `case_evidence`,
-`derive_paired_cases` and `--experiment` (TOOL-dFairHearing-12 S1, TOOL-dFairHearing-14 S1 to S5);
-and the `experiment` entry with its overlay row (TOOL-dBoundRoles-16 S4, TOOL-dBoundRoles-20 S3).
+(TOOL-dIndexedDesign-5, I12).
+Landed at HEAD 418a4dfed, and called here, not built: `tools/workflows/replay_scorer.py`'s `INSTANCES`,
+`tools/workflows/replay_scorer.py#check_case_evidence`, `tools/workflows/replay_scorer.py#derive_paired_cases`
+and `--experiment`; and the `experiment` entry of `tools/roles/workflows.toml` with its overlay row.
 
 The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
 
@@ -162,8 +163,8 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
 
 - **consumes-from** `TOOL-dIndexedDesign-5` — `experiment.js`, with `experiment-args` and `--blind`, which S5 and S6 run the replay on; without it the replay has no harness
 - **consumes-from** `TOOL-dIndexedDesign-13` — `read_reuse_scouts`, the widened reader whose `bug_classes` key the slot reads, and the `## Bug classes` slot S2 places, which S7 grades through `check_reuse_scout` and S8 arms; without them the classes have no section and no grade
-- **consumes-from** external — dFairHearing: `INSTANCES`, `case_evidence`, `derive_paired_cases` and `--experiment` (TOOL-dFairHearing-12 S1, TOOL-dFairHearing-14 S1 to S5)
-- **consumes-from** external — dBoundRoles: the `experiment` entry and the overlay row (TOOL-dBoundRoles-16 S4, TOOL-dBoundRoles-20 S3)
+- **consumes-from** external — dFairHearing, landed: `INSTANCES`, `tools/workflows/replay_scorer.py#check_case_evidence`, `tools/workflows/replay_scorer.py#derive_paired_cases` and `--experiment`
+- **consumes-from** external — dBoundRoles, landed: the `experiment` entry of `tools/roles/workflows.toml` and the overlay row
 - **consumes-from** external — dLinkedLibrary: `cmd_for_paths` with its gated cut and its `record` tier, and `derive_gate_status` (TOOL-dLinkedLibrary-24 S2, S5, S6), which S1 extracts and S2 calls
 - **hands-off** external — dFurnishedOrders: the spec's `### Bug classes` field reading the scout record's `## Bug classes`, the ask of §8 F4
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 41, each a scope item of that batch unit
@@ -378,6 +379,7 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC7 · check 3
   leaves the index, which that unit keeps, and gains the dLinkedLibrary edge, by the brief
   prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `drift-audit selftest`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 preamble · §3 Edges · the landed preconditions, dFairHearing's and dBoundRoles', re-cite `tools/workflows/replay_scorer.py#derive_paired_cases` and `tools/roles/workflows.toml` and drop the wait; dLinkedLibrary's and this build's stay preconditions, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 24.
 
 ## 10. Reuse audit
 

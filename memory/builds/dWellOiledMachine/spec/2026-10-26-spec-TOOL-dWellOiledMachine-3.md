@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-3 — the owner's lifecycle requests: pause, resume, withdraw, supersede, attend and unattend through one guarded command
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 45 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 45 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0281@b4f7b233 whole
 **Carries:** node:item.life.request
@@ -101,7 +101,8 @@ record scoped by `attendance.scope` (the night pass, point 1).
   its lease: `manifest-check.sh --card --follow --build <slug> --to <withdrawn|superseded> --terminal`
   (TOOL-dPlacedRequest-2 S4, S5), its witness the newest `card` record naming that state, printed
   `snapshot — <slug> · <state> · <record>`. A follow that writes no record stops the close before
-  `--unlease`, exit 2. Observed by AC3.
+  `--unlease`, exit 2. The transition's own terminal follow at T11 or T12 then writes no second record
+  (`skills/session-kickoff/manifest-check.sh#write_card_follow`, §8 F4). Observed by AC3.
 - **S7** — A request on a build no lease holds. Where `unattended.sh --claims` reads the build lease
   absent, `released` or terminal, the command declares an `owner-request` wait keyed by the request id
   and the slug (TOOL-dWellOiledMachine-18 S7) on `refs/gov/life/<slug>` before it writes the request,
@@ -312,8 +313,12 @@ New arm: tools/runtime/lifecycle_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   `--terminal` again at T11 or T12. (a) An ask for dPlacedRequest, target build dPlacedRequest, accept
   line: "`--card --follow --terminal` writes no second `card` record when the newest one already names
   the same terminal state"; (b) S6 skipped and the transition's follow taken as the snapshot, which
-  puts it after the leases are closed, against flow-steps' order. Rung 3, the parent left unedited and
-  the ask filed once by the main loop. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
+  puts it after the leases are closed, against flow-steps' order. Rung 3, the parent left unedited.
+  RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none. (a)'s accept line holds
+  at HEAD and no ask is filed: `skills/session-kickoff/manifest-check.sh#write_card_follow`, on a
+  terminal move whose state the newest `card` record already names, prints `card — snapshot kept:
+  <state> already recorded` and writes no second record, and `tools/loop/loop_transition.py#write_card_follow`
+  is the transition writer's caller of it.
 
 ## 9. Revision log
 
@@ -329,6 +334,10 @@ New arm: tools/runtime/lifecycle_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   as the read and puts the override in `read_breakpoints`; catalogue rows cited by name, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 3, 4.
+- rev-4 · 2026-12-04 · §2 S6 · §8 F4 · the ask to dPlacedRequest for an idempotent terminal follow
+  withdrawn: F4 (a) re-cited to `skills/session-kickoff/manifest-check.sh#write_card_follow`, which
+  writes no second `card` record, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief
+  and the record 2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 3.
 
 ## 10. Reuse audit
 

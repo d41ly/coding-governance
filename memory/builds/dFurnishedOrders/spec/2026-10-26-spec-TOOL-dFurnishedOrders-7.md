@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-7 — a false handed fact repaired in the return and filed as an ask against its producer's record, routed by `roles.on-contradiction` through the refusal outcome table
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 9 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 9 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0198@9197dfef whole
 **Carries:** node:policy-key.roles.on-contradiction
@@ -22,6 +22,9 @@
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer.md](../prompts/2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer.md) | journal | — |
 | [2026-11-05-prompt-TOOL-dFurnishedOrders-7-owner-forks.md](../prompts/2026-11-05-prompt-TOOL-dFurnishedOrders-7-owner-forks.md) | research | TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-46 |
+| [2026-12-04-prompt-TOOL-dFurnishedOrders-7-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dFurnishedOrders-7-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dFurnishedOrders-7-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dFurnishedOrders-7-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
 <!-- /gen:spec-records -->
@@ -70,8 +73,8 @@ route rides TOOL-dBoundRoles-26's refusal outcome table, never a second one.
 - **S6** — The verb `python tools/roles/handoff.py route-repair --return <file> --build <slug>`, which
   prints one JSON line per repair, `{n, actor, route, producer, family, handed, read}`; with
   `--row <n> --id <ask id> --filed <date>` it prints instead the three rows S7 files for repair `n`,
-  rendered by `render_ask_row`, `render_sev_row` and `render_status_row` (`tools/memory-tree/backlog.py:1516-1540`)
-  through `backlog.py render --json`, the memory-tree verb §8 F9 asks for, run as a subprocess of `backlog.py` found by
+  rendered by `tools/memory-tree/backlog.py#render_ask_row`, `#render_sev_row` and `#render_status_row`
+  through `backlog.py render --json`, the memory-tree verb S10 builds, run as a subprocess of `backlog.py` found by
   `resolve_kit_dir`; no file under `tools/roles/` imports `backlog.py`. Observed by AC4.
 - **S7** — The driver door, `bash tools/unattended/unattended.sh --repaired <slug> --return <file>`:
   for each `ask` route it mints the id in the producer's family (§8 F2), re-uses an open repair ask
@@ -87,6 +90,23 @@ route rides TOOL-dBoundRoles-26's refusal outcome table, never a second one.
 - **S9** — The docs: `tools/roles/README.md` (the arm and the verb), `help/roles.md` (a section "When a
   handed fact is wrong"), and the `--repaired` line of `tools/unattended/VERBS.template.md`, rendered
   to `memory/guides/UNATTENDED-VERBS.md`. Observed by AC7.
+- **S10** — The row-render verb, `python backlog.py render --json`, a mode of
+  `tools/memory-tree/backlog.py#main` beside `--selftest`, run by a new `cmd_render(text)`: it reads on
+  stdin a JSON list of `{shape, args}`, `shape` one of `ask`, `sev` and `status`, `args` the keyword
+  arguments of `render_ask_row`, `render_sev_row` or `render_status_row`, and prints one row per entry
+  through that shape's renderer, in order. An ask's `clauses` arrive as `[label, value]` pairs. A
+  shape outside the three, an argument its renderer does not take, a clause label outside
+  `CLAUSE_LABELS`, or stdin that is not such a list exits 2 naming it and prints no row. The verb
+  reads no file and writes none, and the values reaching it are S1's, refused there when they would
+  split a row. The module's usage line names the mode. This is §8 F9's verb, built here. Observed by
+  AC8.
+- **S11** — The `data` field of the ask rows: `tools/memory-tree/gen_build_index.py#build_ask_row` adds
+  `data`, the ask row's own `data` clause values in order, read by `backlog.read_clause_values(ask.clauses,
+  "data")`, `[]` for an ask carrying none. It is an addition every consumer reading by name passes, as
+  TOOL-aMendedFleet-10 added `pointer` and `summary`, and the selftest's pinned-field arm names it. S7's
+  door reads the producer's open asks through `gen_build_index.py --asks --build <producer> --json`,
+  keeping the rows whose `status` is `OPEN` and whose `data` holds the same `handed=` key (§4 "Two
+  repairs of one fact"); TOOL-dFurnishedOrders-14 S6's carry reads the same field. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -108,7 +128,8 @@ route rides TOOL-dBoundRoles-26's refusal outcome table, never a second one.
 - **consumes-from** `TOOL-dFurnishedOrders-19` — `render_return_schema` and the `repair` row kind, the rows a return declares its repairs in; without it a repair row is an invented row the schema refuses
 - **consumes-from** `TOOL-dFurnishedOrders-1` — `stale=`, the mark a handed fact carries when its source moved, copied into the ask's `data` clause
 - **hands-off** `TOOL-dFurnishedOrders-14` — `repair:`, the repair line S1 parses and the ask S7 files, which the carry reads to hand the repaired fact while the ask is open
-- **consumes-from** external — TOOL-dBoundRoles-26 S1 to S4, TOOL-dBoundRoles-5 S1, TOOL-dBoundRoles-2 S1, TOOL-dBoundRoles-11 S5, TOOL-dBoundRoles-13 S1, TOOL-dDeclaredLoop-14's `--refused` and TOOL-dTotalRecall-3 S1 and S3, each specced and unbuilt at base `2193e25d`; the row-render verb of `tools/memory-tree/backlog.py`, an ask (§8 F9)
+- **hands-off** `TOOL-dFurnishedOrders-14` — `data`, the field S11 adds to the `--asks` rows, which the carry reads to find each open repair
+- **consumes-from** external — TOOL-dBoundRoles-26 S1 to S4, TOOL-dBoundRoles-5 S1, TOOL-dBoundRoles-2 S1, TOOL-dBoundRoles-11 S5, TOOL-dBoundRoles-13 S1 and TOOL-dDeclaredLoop-14's `--refused`, each specced and unbuilt at base `2193e25d`; TOOL-dTotalRecall-3's counter, landed as the `ask` verb of `tools/memory-tree/gov-claim.sh#run_ask_mint`
 - **hands-off** `TOOL-dFurnishedOrders-29` — the `roles.on-contradiction` read and `derive_repair_producer`, which unit 29 S9 re-points and S28 validates (ids 29, 61)
 
 ## 4. Design
@@ -167,7 +188,7 @@ separator. A fact handed stale adds ` stale=<path>@<blob12>` to `data` (S8).
 ### Two repairs of one fact
 
 Before minting, the door reads the producer's open asks for a `data` clause carrying the same
-`handed=` key. The same `found` re-uses that ask and prints `reused <id>`: the first filed holds.
+`handed=` key, from the `data` field S11 adds to the `--asks` rows. The same `found` re-uses that ask and prints `reused <id>`: the first filed holds.
 A different `found` is a contradiction between roles: the door files one ask whose text carries both
 found lines and whose `data` carries both `read=` keys, and prints `route route-back · re-offer never`
 naming the producer, as item 7's last bound says. The carry keeps handing the first repair.
@@ -183,7 +204,8 @@ literal `gates-green:`, becomes its caller's verb name, so its lines name the ve
 
 Minted: `REPAIR_RE`, `parse_repair_line`, `derive_repair_route`, `derive_repair_producer`, the
 `[return.repair]` table, the outcome `contradicted`, the row kind text grammar, the `route-repair` verb
-of `handoff.py`, the driver verb `--repaired`, and the ask text `A HANDED FACT WAS FOUND FALSE.`. Each
+of `handoff.py`, the driver verb `--repaired`, the ask text `A HANDED FACT WAS FOUND FALSE.`, the
+`render --json` mode of `backlog.py` and its `cmd_render`, and the `--asks` row field `data`. Each
 function name was asked of `python tools/lexicon/lexicon.py --suggest <name> --as py.function` and
 answered OK.
 
@@ -208,6 +230,8 @@ every auto-filer of `write_ask_rows` is.
 - `tools/unattended/unattended.sh`
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`
 - `help/roles.md`
+- `tools/memory-tree/backlog.py`
+- `tools/memory-tree/gen_build_index.py`
 
 ### Alternatives rejected
 
@@ -232,7 +256,7 @@ every auto-filer of `write_ask_rows` is.
 - observability — one route line per repair, one `filed`, `reused` or dark line per ask.
 - risks — PLAY-dClosedLoop-32's residual: an id the producer's run minted on an unpushed branch
   (§8 F2); the backlog fold's V9 surfaces it at reconcile.
-- testing — AC1 to AC7 by probes and fixtures a pass runs; the arm of §7 at the close.
+- testing — AC1 to AC9 by probes and fixtures a pass runs; the arms of §7 at the close.
 - migration — none, per §4.
 - user docs — `help/roles.md`, per S9.
 
@@ -271,12 +295,25 @@ every auto-filer of `write_ask_rows` is.
 - **AC7** — When `grep -n -- '--repaired' VERBS.template.md` runs in `tools/unattended/` and
   `grep -n 'contradicted' roles.md` runs in `help/`, each prints at least one line.
   Red when: the verb ships with no line in the guide a driver reads.
+- **AC8** — When `python backlog.py render --json` runs in `tools/memory-tree/` with stdin
+  `[{"shape":"sev","args":{"target":"TOOL-tProd-7","level":"LOW","why":"w"}},{"shape":"status","args":{"verb":"KEEP","target":"TOOL-tProd-7","why":"k"}},{"shape":"ask","args":{"ask_id":"TOOL-tProd-7","filed":"2026-10-26","text":"T","clauses":[["data","handed=x"]]}}]`,
+  it prints three lines, `- SEV · TOOL-tProd-7 · LOW · w`, `- KEEP · TOOL-tProd-7 · k` and
+  `- TOOL-tProd-7 · filed 2026-10-26 · T · data handed=x`; with the first entry's shape `scope`, or an
+  `args` key `colour`, it exits 2 naming it and prints no row.
+  Red when: the verb spells a row its own way, so a filed row parses differently from the backlog's own.
+- **AC9** — When `python tools/memory-tree/gen_build_index.py --asks --build tProd --json` runs in the
+  AC5 fixture repository after the filing, the filed ask's row carries `data` holding one value that
+  opens `handed=` and carries the plant's `read=` key; a fixture ask written with no `data` clause
+  carries `data` `[]`.
+  Red when: the row drops the clause, so neither the door nor the carry can see which fact an open
+  ask repairs.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `unattended kit gate` · `unattended skill wiring` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `unattended kit gate` · `unattended skill wiring` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `backlog migration selftest` · `build-index selftest` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC4 · the three malformed repair lines, the evidence-less `contradicted` return and the three policy values over one plant, staged by making `derive_repair_route` answer `ask` for every value · none
+New arm: tools/memory-tree/gen_build_index.py · covers AC9 · the selftest's pinned-field arm of `--asks --json` names `data`, staged by dropping `data` from `build_ask_row` · none
 
 AC5 and AC6 are observed by the pass's own fixture run of the verb. No arm is added to the unattended
 kit's suites: they are waived for this build's landing (the README's build-level rule, owner,
@@ -292,14 +329,15 @@ kit's suites: they are waived for this build's landing (the README's build-level
   feature-rich survivor, tie-broken by reuse of the parent's table. widens: none · relaxes: none
 - **F2 — How is the repair ask's id minted in the producer's family so it cannot collide (brief D10)?**
   Options: (a) TOOL-dTotalRecall-3's counter, `gov-claim.sh ask <FAMILY> <slug> --claimant <key>`,
-  refusing to file until it lands; (b) the driver's `derive_ask_seq` (`tools/unattended/unattended.sh:9780`)
+  refusing to file while it is unbuilt; (b) the driver's `derive_ask_seq` (`tools/unattended/unattended.sh:9780`)
   alone; (c) the counter where it is installed, found by `resolve_kit_dir`, else `derive_ask_seq`, the
   claimant in both the repair's content key (the first 12 hex digits of the SHA-256 of its three
   fields) so a replay re-uses its ask. (a) files nothing until a later build lands; (b) keeps the
   collision PLAY-dClosedLoop-32 records with every other outside filer. A filer-owned id is refused
   by backlog V1 (`tools/memory-tree/backlog.py:1039-1045`), and a reserved range by the ids rule in
   `memory/HYGIENE.md`. RESOLVED (agent, 2026-10-26, delegated): (c), rung 3, the most feature-rich
-  survivor: it files now and serialises against every outside filer once the counter lands. Neither
+  survivor: it files now and serialises against every outside filer through the counter, landed as
+  `tools/memory-tree/gov-claim.sh#run_ask_mint` (TOOL-dTotalRecall-3, CLOSED). Neither
   arm sees an id the producer's run minted on an unpushed branch, so this unit carries no `closes`
   for PLAY-dClosedLoop-32 and names the residual in its return. widens: none · relaxes: none
 - **F3 — Where is the filing door?** Options: (a) a driver verb `--repaired` filing through
@@ -328,8 +366,9 @@ kit's suites: they are waived for this build's landing (the README's build-level
   2026-10-26, delegated): (a), rung 1, the gap register's line 169 rates a missing repair route LOW,
   and the carry keeps the false fact out of every work order meanwhile. widens: none · relaxes: none
 - **F8 — The parents and siblings this unit calls are unbuilt.** TOOL-dBoundRoles-26, -5, -2, -11 and
-  -13, TOOL-dDeclaredLoop-14 and TOOL-dTotalRecall-3 are specced and DEFERRED at `2193e25d`;
-  TOOL-dFurnishedOrders-1, -15 and -19 precede this unit in the build order. RESOLVED (agent,
+  -13 and TOOL-dDeclaredLoop-14 are specced and DEFERRED at `2193e25d`; TOOL-dTotalRecall-3 is CLOSED,
+  its counter serving at `tools/memory-tree/gov-claim.sh#run_ask_mint`, so §8 F2's mint calls it as
+  landed; TOOL-dFurnishedOrders-1, -15 and -19 precede this unit in the build order. RESOLVED (agent,
   2026-10-26, delegated): this spec calls them as their specs name them; the build run re-grounds on
   each section it cites and stops the unit if one is still absent then, rung 1 (the brief's chain
   rule). widens: none · relaxes: none
@@ -347,11 +386,11 @@ kit's suites: they are waived for this build's landing (the README's build-level
   `write_ask_rows` §4 rejects, and renders no `SEV` or `KEEP` row; (b) needs no parent change but is
   the in-process sibling edge the rule names; (a) is one verb over the three renderers that already
   exist, and its cost is a wait, since AC5 and AC6 pass only against the landed verb.
-  Recommendation (a). RESOLVED (owner, 2026-11-05): (a) one `backlog.py render --json` verb, asked
-  of memory-tree. The ask the build run files in the `BACKLOG.md` of the build that owns
-  `tools/memory-tree/backlog.py` at the pass (dTotalRecall today, whose units 7 and 41 extend its
-  ask door) is "`backlog.py` gains `render --json`, printing the row `render_ask_row`,
-  `render_sev_row` or `render_status_row` returns for each `{shape, args}` it reads on stdin".
+  Recommendation (a). RESOLVED (owner, 2026-11-05): (a) one `backlog.py render --json` verb. The ask
+  of memory-tree is withdrawn by the owner's ask fold of 2026-12-04, never filed, and this unit builds
+  the verb itself as S10, printing the row `render_ask_row`, `render_sev_row` or `render_status_row`
+  returns for each `{shape, args}` it reads on stdin, so AC5 and AC6 pass against this unit's own
+  verb.
 - **F10 — Does a `contradicted` return have to reach its producer?** F1 routes the `return` value
   through TOOL-dBoundRoles-26's table, and that unit built the producer route after this spec's rev-4:
   `resolve_refusal_route` answers `route-back` only where the return's `answers` names a work order
@@ -379,6 +418,7 @@ kit's suites: they are waived for this build's landing (the README's build-level
   `2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer`: S6 names the `render --json` verb, and the
   fork holds the ask the build run files in the owning build's `BACKLOG.md`.
 - rev-5 · 2026-12-03 · §2 S2 S4, §3, §4 The route, §6 AC2, §7, §8 F1 F10, §10 · the checker is named `check_return` and the route reader `resolve_refusal_route`, which `derive_repair_route` hands `repo` and whose returned dict it reads; the `return` row states the driver fallback as built, and whether a `contradicted` return must carry `answers` is the open fork F10; the leg line gains the five legs whose guards `tools/unattended/unattended.sh` and `tools/roles/roles_lib.py` trip, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 17, 18, 19.
+- rev-6 · 2026-12-04 · §2 S6 S10 S11, §3 Edges, §4 Two repairs of one fact, Inventory and Files touched, §5 testing, §6 AC8 AC9, §7, §8 F2 F8 F9, §10 · the mint re-cited to the landed counter `tools/memory-tree/gov-claim.sh#run_ask_mint`; the asks for `backlog.py render --json` and for the `data` field of the `--asks` rows withdrawn and both built here as S10 and S11, with AC8, AC9, their arm, the five legs whose guards the two memory-tree files trip, and a hands-off of `data` to TOOL-dFurnishedOrders-14, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 1, 2, 9.
 
 ## 10. Reuse audit
 
@@ -387,7 +427,9 @@ with `derive_ask_seq` (`:9780`), `read_roster_family` (`:9966`) and `read_ask_ba
 today file only inherited reds and held suites; `render_ask_row`, `render_sev_row` and
 `render_status_row` (`tools/memory-tree/backlog.py:1516-1540`), the one row renderers; the free `data`
 clause (`backlog.py:95`, `:1198`); TOOL-dBoundRoles-26's `REFUSAL_ROUTES` and
-`tools/roles/roles_lib.py#resolve_refusal_route` for the route. `python tools/codebase-map/reuse_lookup.py "file a repair of a handed fact as an ask row in the
+`tools/roles/roles_lib.py#resolve_refusal_route` for the route; `tools/memory-tree/backlog.py#main`,
+whose one mode is `--selftest`, for S10's verb over the three renderers; and
+`tools/memory-tree/gen_build_index.py#build_ask_row` with `backlog.read_clause_values` for S11's field. `python tools/codebase-map/reuse_lookup.py "file a repair of a handed fact as an ask row in the
 producer build backlog"` ranked name stems (`rows`, `build_*`) and surfaced `render_ask_row` and the
 driver's `ask_filed_in`, `asks_filed_in` and `id_rows` (`tools/unattended/lib-unattended.sh:692`,
 `:2198`, `:2207`); reading the driver around them found `write_ask_rows`. Scout A's row said "there

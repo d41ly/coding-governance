@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-2 — the planner and triager role, the Plan workflow, and the plan's order as `plan.authority` says
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 5 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 5 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0370@23b0ac8f whole
 **Carries:** node:policy-key.plan.authority
@@ -24,6 +24,9 @@
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-reground.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-9 TOOL-dRankedPlan-13 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-24 TOOL-dRankedPlan-29 TOOL-dRankedPlan-31 TOOL-dRankedPlan-37 TOOL-dRankedPlan-45 |
 | [2026-11-05-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-3 TOOL-dRankedPlan-6 TOOL-dRankedPlan-10 TOOL-dRankedPlan-16 TOOL-dRankedPlan-33 |
+| [2026-12-04-prompt-TOOL-dRankedPlan-2-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dRankedPlan-2-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dRankedPlan-2-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dRankedPlan-2-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md) | spec-audit | TOOL-dRankedPlan-16 TOOL-dRankedPlan-1 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-14 TOOL-dRankedPlan-13 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-15 TOOL-dRankedPlan-6 TOOL-dRankedPlan-8 TOOL-dRankedPlan-7 |
 
 <!-- /gen:spec-records -->
@@ -349,12 +352,12 @@ New arm: tools/loop/plan_items.py · covers AC7 AC8 · the `--fixture` plants, t
 - **F2 — Who writes the `plan` workflow's loop row, which no parent owes?** Options: (a) this unit
   writes it where absent, and an ask asks dBoundRoles to write it with its S4; (b) the ask alone; (c)
   this unit alone. (b) leaves this build's Plan workflow unplaced if the ask is not taken; (c) leaves
-  dBoundRoles' landing red on the join. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3. The ask,
-  for the main loop to file once in dBoundRoles' `BACKLOG.md`: target dBoundRoles, TOOL-dBoundRoles-1
-  S4 writes a `[[workflow]]` row in `tools/loop/loop.toml` for each entry it adds, `plan` with step
-  `step.plan` and `design` with step `step.design`. Accept: the roles check's join of every roles
-  workflow to a loop row exits 0 at dBoundRoles' landing tip, seen red on a fixture whose
-  `workflows.toml` lists `plan` with no loop row. widens: none · relaxes: none
+  dBoundRoles' landing red on the join. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3. The
+  landed code serves it, so no ask is filed and nothing waits: TOOL-dBoundRoles-1 S4 landed both
+  rows in `tools/loop/loop.toml`, the `[[workflow]]` row `plan` with step `step.plan` and the row
+  `design` with step `step.design`, each at order 0, and `tools/roles/check_roles.py#check_roles`
+  joins every roles workflow to a loop row both ways under R6. This unit's write "where absent" is
+  the no-op S2 states. widens: none · relaxes: none
 - **F3 — Are the planner and the triager one slot or two?** RESOLVED (agent, 2026-10-26, delegated):
   one, `gov-planner`, rung 1: flow-steps.md:183-184 names the actor of `plan.triage-judge` and
   `plan.record` `planner`. widens: none · relaxes: none
@@ -422,6 +425,7 @@ New arm: tools/loop/plan_items.py · covers AC7 AC8 · the `--fixture` plants, t
   reads them there; `plan.authority` is read through TOOL-dTotalRecall-8 S10's `read_policy_value`;
   `item.plan.research` reads `gen_build_index.py --print-bindings` by subprocess, not `read_bindings`.
 - rev-4 · 2026-12-03 · S1 S2 S3 S5 · AC1 AC2 AC9 · §3 · §4 · §8 · §10 · the `plan` workflow row and F2's ask are landed by TOOL-dBoundRoles-1 S4, so S2 reads and writes none; S5 deletes no `loop.toml` stand-in row and names the landed readers, with the engine seam and the `placement.py` row opened as F9 and F10; the owners of the eleven item rows are nine and two; `plan.authority` is read through `tools/memory-tree/tree_lib.py#read_policy_value` and the edge on TOOL-dTotalRecall-8 goes; the planner's ceiling is its `budget` key, F11; `WORKFLOW_NAMES` and `BODY_CEILINGS` go, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 4, 5, 6, 7, 8, 9, 10, 11.
+- rev-5 · 2026-12-04 · §8 · F2's resolution is re-cited to the landed `[[workflow]]` rows `plan` and `design` of `tools/loop/loop.toml`, joined by `tools/roles/check_roles.py#check_roles` under R6, and its ask on dBoundRoles is dropped, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 1.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-16 — the lexicon's drift signals as its own leg pack, out of drift-audit's engine
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 15 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 15 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0277@089f8d27 whole
 
@@ -31,10 +31,11 @@ importing nothing of the lexicon (lexicon review `[enforcement]` item 6 :351-353
 
 ## 2. Scope (IN)
 
-Build-run preconditions: PLAY-dOrderedCharter-19 S12, which admits the `pack` key into the run-gates
-canary's known-key set; TOOL-dWitnessedBar-12, which tags every leg; and TOOL-dWitnessedBar-11, whose
-`leg_factory.py` renders `tools/gate-legs.json` from the declarations. Until the factory lands, each
-leg below is also a hand-written row of `tools/gate-legs.json`.
+What this unit registers through has landed: the `pack` key PLAY-dOrderedCharter-19 S12 admits, in the
+leg key set (`tools/run-gates/held_halves.py#DECLARATIVE_LEG_KEYS`); the tags TOOL-dWitnessedBar-12
+puts on every leg, the lexicon's among them (`tools/lexicon/kit.toml`); and TOOL-dWitnessedBar-11's
+`tools/run-gates/leg_factory.py`, which renders `tools/gate-legs.json` from the declarations. Each leg
+below is declared in its descriptor and rendered by `leg_factory.py --write`.
 
 - **S1** — A new module `tools/lexicon/lexicon_signals.py` holding three signals moved out of
   `tools/drift-audit/drift_report.py`, each returning drift-audit's signal shape unchanged
@@ -52,8 +53,9 @@ leg below is also a hand-written row of `tools/gate-legs.json`.
 
   They read the declaration through `load_conf`, the population through `scan_corpus`, which honours
   `check_out_of_scope` (TOOL-dMindYourWords-15), rather than a second walk over `tracked_files`, and
-  a revision through `read_defs_at_sha` (`tools/lexicon/lexicon.py#read_defs_at_sha`), or `read_defs_at` once
-  TOOL-dTotalRecall-13 lands. Observed by AC1, AC2, AC3 and AC4.
+  a revision through the landed `read_defs_at` (`tools/lexicon/extract_code.py#read_defs_at`,
+  TOOL-dTotalRecall-13), which generalises `read_defs_at_sha` (`tools/lexicon/lexicon.py#read_defs_at_sha`).
+  Observed by AC1, AC2, AC3 and AC4.
 - **S2** — The module's CLI. `python lexicon_signals.py` prints one line per signal,
   `<signal> <value> of <of> · <state>`, the state `ok`, `over`, `not asked: <why>` or
   `dead probe: <why>`, and exits 1 when a gateable signal's value is above 0, 0 otherwise, and 2 on
@@ -62,7 +64,7 @@ leg below is also a hand-written row of `tools/gate-legs.json`.
 - **S3** — The leg. A `[[gate_leg]]` in `tools/lexicon/kit.toml`, `name = "lexicon drift signals"`,
   `subject = "repo"`, `argv = ["python", "{kit}/lexicon_signals.py"]`, `reads` naming the history it
   walks, and the guard of `lexicon naming predicates` (`tools/lexicon/kit.toml:167`): a records-only
-  change can lower either gateable signal and never raise it. Its fallback manifest row carries
+  change can lower either gateable signal and never raise it. Its `[gate_leg.gov]` table carries
   `chunk = "declarations"` and `ceiling = 300`, PINNED from the predicates leg until
   `measure_legs.py` reads it. The lexicon dossier claims it. Observed by AC5.
 - **S4** — The lexicon's leg pack. `pack = "lexicon"`, the key PLAY-dOrderedCharter-19 S12 adds and
@@ -108,7 +110,7 @@ leg below is also a hand-written row of `tools/gate-legs.json`.
   TOOL-dMindYourWords-11, which also renames the signal (I16). This unit moves what that unit left.
 - The by-name comparison leg: TOOL-dMindYourWords-9 builds it; this unit puts it in the pack.
 - The leg factory, the `pack` key and the tags: TOOL-dWitnessedBar-11, PLAY-dOrderedCharter-19 S12 and
-  TOOL-dWitnessedBar-12, cited and called, never re-specced.
+  TOOL-dWitnessedBar-12, landed (`tools/run-gates/leg_factory.py`), cited and called, never re-specced.
 - A raise door for `lexicon_verbs_declared_but_unused`: an aspirational verb is a vocabulary change
   through the write path, and the signal reds until a definition uses it, as its pin comment already
   intends (`drift_signals.py:280-289`).
@@ -170,7 +172,7 @@ both places or in neither.
 - `tools/lexicon/selftest.py`
 - `tools/lexicon/README.md`
 - `tools/govkit/registry.toml`
-- `tools/gate-legs.json` (the fallback rows; rendered by `leg_factory.py --write` once it lands)
+- `tools/gate-legs.json` (rendered by `leg_factory.py --write`)
 - `tools/drift-audit/drift_report.py`
 - `tools/drift-audit/drift_signals.py`
 - `tools/drift-audit/selftest.py`
@@ -238,7 +240,7 @@ the fixture as its working directory.
 - **AC6** — When `python leg_factory.py --list` runs, each of the five legs of §4's table is listed
   with its declaring file and carries `pack` `lexicon` and its tag.
   Red when: a leg is declared outside the lexicon's descriptor or the registry, or lacks its tag.
-  fixture: needs TOOL-dWitnessedBar-11 and -12 landed; before them, AC5's grep is the observation.
+  fixture: none; the factory and the tags serve at `tools/run-gates/leg_factory.py`.
 - **AC7** — When `grep -n "lexicon" tools/drift-audit/drift_report.py tools/drift-audit/drift_signals.py`
   runs, it prints no import, resolve or signal of the lexicon; `grep -c "resolve_kit_dir(\"lexicon\""
   tools/drift-audit/drift_report.py` prints 0.
@@ -276,6 +278,7 @@ New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 · the moved lexico
 - rev-3 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 audit of units 30 to 37
   declare toward this unit (TOOL-dMindYourWords-48); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §2, §7 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#read_defs_at_sha`); the §7 leg line gains `playbook render selftest`, whose guard §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 preamble, S1, S3, §3, §4 Files touched, §6 AC6 · the leg factory, the `pack` key and the tags re-cited to the landed `tools/run-gates/leg_factory.py` and `tools/run-gates/held_halves.py#DECLARATIVE_LEG_KEYS`, the revision read to `tools/lexicon/extract_code.py#read_defs_at`, and the hand-written fallback rows dropped with the wait, by the brief 2026-12-04-prompt-TOOL-dMindYourWords-1-askfold-brief and the record 2026-12-04-build-TOOL-dMindYourWords-1-askfold, rows 7.
 
 ## 10. Reuse audit
 

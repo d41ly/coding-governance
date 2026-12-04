@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0290@b1905801 whole
 **Carries:** node:record-kind.session-binding
@@ -109,9 +109,8 @@ summary drops; and the card is held under the harness's re-attachment cap (night
   runs every case: one `[[gate_leg]]` row of `tools/runtime/kit.toml` holding every manifest key,
   `enforces = ["principle.p22"]` (§8 F5), made by `python tools/run-gates/leg_factory.py new`, whose `--write` renders
   it into `tools/gate-legs.json` (TOOL-dWitnessedBar-11 S1 to S3; TOOL-dOrderedCharter-7 S3 reds a leg
-  with no `enforces`). `leg_factory.py` is not in the tree at this base, so until that unit lands the
-  pass hand-edits the manifest row to equal the declaration and records that it did. Observed by AC1 to
-  AC10.
+  with no `enforces`), as landed: `tools/run-gates/leg_factory.py#run_new` and `#run_write`. Observed by
+  AC1 to AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -354,6 +353,10 @@ New arm: tools/check-wiring.test.sh · covers AC2 · the merged settings carry a
 - rev-5 · 2026-10-29 · §2 S11 · §6 AC10 · §8 F5 · F5 resolved by the owner to (a), `principle.p22`, by the brief
   `prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md`; the tag is written into the
   leg's `[[gate_leg]]` row and AC10.
+- rev-6 · 2026-12-04 · §2 S11 · the hand-edit stand-in for the leg's manifest row dropped, the leg
+  factory re-cited to the landed `tools/run-gates/leg_factory.py#run_new`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 13.
 
 ## 10. Reuse audit
 

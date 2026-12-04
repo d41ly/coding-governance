@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-10 — `plan.exit` falls back to the owner gate while the intake is not installed for the harness
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0378@ed811c10 whole
 **Carries:** node:item.plan.exit
@@ -122,7 +122,7 @@ the capability read it rests on, and the arming of `item.plan.exit`, whose witne
 ### Edges
 
 - **consumes-from** `TOOL-dRankedPlan-9` — `read_plan_ratification`, the one predicate S3 asks under every value, and its `ratify.py --fixture` S7 joins; without it no ratification witness exists to count, and every exit falls to the owner gate
-- **consumes-from** external — dDeclaredLoop, built before this build run: `read_items` (TOOL-dDeclaredLoop-12 S1), `write_transition` and `TRANSITION_FIELDS` (-3 S1, S5), the `[[stand-in]]` row (-13 S8), `derive_breakpoints` and `check_owner_gates` (-19 S1, S6), the pre-placement exemption (-53 S2), `check_disposition_record` (-16 S5) and the owner-gate release `read_disposition_release` (-19 S6)
+- **consumes-from** external — dDeclaredLoop, landed and serving at HEAD, so this edge needs no other build run: `tools/loop/loop_lib.py#read_items` (TOOL-dDeclaredLoop-12 S1), `write_transition` and `TRANSITION_FIELDS` (-3 S1, S5), the `[[stand-in]]` row (-13 S8), `tools/loop/breakpoints.py#derive_breakpoints` and `tools/unattended/unattended.sh#check_owner_gates` (-19 S1, S6), the pre-placement exemption (-53 S2), `tools/loop/loop_lib.py#check_disposition_record` (-16 S5) and the owner-gate release `tools/loop/adapt.py#read_disposition_release` (-19 S6)
 - **hands-off** external — dWellOiledMachine: the `item.entry.intake` row, the capability table `tools/loop/adapters.toml` with each harness's measured `[[adapter]]` row, the `--harness` its executor passes, and readers that accept a `ratification=intake-not-installed` witness from an adapter lacking `prompt-submit` (`cl-dClosedLoop-0283`)
 - **hands-off** `TOOL-dRankedPlan-19` — `check_plan_exit`, which that unit gives the precondition of a witnessed plan record (round-1 spec audit, id 1)
 - **hands-off** `TOOL-dRankedPlan-21` — S5's `ratification` and `harness` fields on the `plan.exit` move, which that unit reads back as the durable fact of a ratified row (round-1 spec audit, id 3)
@@ -408,6 +408,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC8 · the plan gate unde
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-19`, the hands-off edge to `TOOL-dRankedPlan-21`, the hands-off edge to `TOOL-dRankedPlan-25`, the hands-off edge to `TOOL-dRankedPlan-26`, the hands-off edge to `TOOL-dRankedPlan-29`, each the reciprocal of that promoted unit's own edge (round-1 spec audit, `reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md`); no other section moves.
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-32`, the hands-off edge to `TOOL-dRankedPlan-33`, the hands-off edge to `TOOL-dRankedPlan-37`, each the reciprocal of that promoted unit's own edge (spec audit of units 19 to 29, `reviews/2026-10-27-review-TOOL-dRankedPlan-19-spec-audit.md`); no other section moves.
 - rev-4 · 2026-12-03 · S2 S4 S5 S6 · AC1 AC7 AC8 · §3 · §4 · §5 · §7 · §8 · §10 · `recorded` is the one word that admits a plan.exit disposition and the outcome every plan.exit move spells; S5 names the landed stand-in readers and re-points three needles; the plan gate reads `authorization` and is never held by TOOL-dDeclaredLoop-19, so S6, Evidence, Rollout and AC8 state that and the hold's home opens as F8; the owner-gate release is `read_disposition_release`, where `check_owner_disposition` stood; the composed rows are `read_composed_items`, the intake read's population opening as F7; the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 22, 23, 24, 25, 26, 27.
+- rev-5 · 2026-12-04 · §3 · the consumes-from edge on dDeclaredLoop is re-cited to the landed `tools/loop/loop_lib.py#read_items`, `#check_disposition_record`, `tools/loop/breakpoints.py#derive_breakpoints`, `tools/unattended/unattended.sh#check_owner_gates` and `tools/loop/adapt.py#read_disposition_release`, and its wait on that build's run is dropped; F6, held for the owner's ruling on E2, is left as it stands, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 9.
 
 ## 10. Reuse audit
 

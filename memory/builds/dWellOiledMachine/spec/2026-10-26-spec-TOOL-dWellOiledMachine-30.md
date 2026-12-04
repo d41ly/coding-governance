@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-30 — act binding and shape-run rows for an experiment's acts, read at the experiment kind's harness
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 34 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 34 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0308@afc642fa whole
 
@@ -54,7 +54,7 @@ still owed (dBoundRoles-16 S4: `reruns` keyed by variant and effort).
 - **S4** — The reconcile against the table. For an experiment act, the reconcile
   (TOOL-dWellOiledMachine-7 S7, -19 S5) reads each started agent's label, as `load_run_journal`
   (`tools/roles/handoff.py:686`) reads it, and its effort and tokens, as `load_agent_transcript`
-  (`:626`) reads them, through the roles-kit verb §8 F3 asks, `handoff.py agents --run <run-id> --session <file> --json`. The verb runs as a bounded subprocess
+  (`:626`) reads them, through the roles-kit verb TOOL-dWellOiledMachine-7 builds (§8 F3), `handoff.py agents --run <run-id> --session <file> --json`. The verb runs as a bounded subprocess
   found through the inline `resolve_kit_dir` block, never as an import (TOOL-dGroundRules-1 §4;
   PLAY-dOrderedCharter-7 :202-205), and a refusal or a kit not found answers `void`, naming it. It answers
   `void` for an agent whose label does not parse, whose variant is not in `variants`, whose
@@ -83,6 +83,7 @@ still owed (dBoundRoles-16 S4: `reruns` keyed by variant and effort).
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-19` — `shape-digest`, which S1 extends with the experiment table, and the act-form row, the role-harness contract and the reconcile S3 to S5 extend
+- **consumes-from** `TOOL-dWellOiledMachine-7` — `handoff.py agents --run <run-id> --session <file> --json`, the `--json` mode that unit builds, which S4 reads for each started agent's label, effort and tokens
 - **consumes-from** external — TOOL-dBoundRoles-16 S4's `[workflow.experiment]` table and `kind`; TOOL-dTotalRecall-11's shape-run kind with the act form asked of dTotalRecall
 
 ## 4. Design
@@ -203,8 +204,10 @@ New arm: tools/runtime/shape.py · covers AC1 AC2 AC3 AC4 AC5 · each plant stag
   serves all four, and this fork owns it for the build. The ask the build run would file with
   dBoundRoles: "a `--json` mode of `handoff.py agents` printing each started agent's id, label, type,
   effort and tokens as read". RESOLVED (owner, 2026-10-29): (b) the `--json` mode of `handoff.py agents`,
-  asked of dBoundRoles; the build run files it in the owning build's `BACKLOG.md`. widens: none ·
-  relaxes: none
+  asked of dBoundRoles; the build run files it in the owning build's `BACKLOG.md`. Ask fold
+  (2026-12-04): the ask is withdrawn, never filed. TOOL-dWellOiledMachine-7, the earliest reader, builds
+  the `--json` mode over `tools/roles/handoff.py#print_agent_lines`, and S4 consumes it from that unit.
+  widens: none · relaxes: none
 - **F4 — Where does the shape-run kind's act form land, now that dTotalRecall has landed without it?**
   UNKNOWN UNTIL BUILT: the build run settles it before this unit is dispatched. As built,
   `tools/memory-tree/gov_record.py#run_shape_run` takes `--review <path>` alone,
@@ -220,12 +223,13 @@ New arm: tools/runtime/shape.py · covers AC1 AC2 AC3 AC4 AC5 · each plant stag
 - rev-2 · 2026-10-28 · S4, §8 (F3 added) and §10 moved: the reconcile no longer calls the roles kit's `load_run_journal` and `load_agent_transcript` in process; it reads them through a roles-kit verb, run as a subprocess and asked of dBoundRoles in F3 (TOOL-dGroundRules-1 §4; PLAY-dOrderedCharter-7 :202-205). Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 68. Fork dedupe: §8 F3 moved; it owns the run-agents ask for the build and gains each agent's `type`, which TOOL-dWellOiledMachine-7 S7 reads.
 - rev-3 · 2026-10-29 · §8 F3 RESOLVED (owner) to (b), as it recommends. S4 moved: it names the asked verb. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-4 · 2026-12-03 · §7, §8 F4 · §8 F4 holds the build run's question of where the shape-run act form lands, since the landed door takes `--review` alone and ask TOOL-dTotalRecall-105 is OPEN; §7 gains `spawn-guard self-test` and `unattended-build self-test`, whose guards `tools/roles/handoff.py` trips, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 38.
+- rev-5 · 2026-12-04 · §2 S4 · §3 Edges · §8 F3 · §10 · the `handoff.py agents --json` ask is withdrawn and S4 consumes the mode from TOOL-dWellOiledMachine-7, its home, through a new Edges line, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record 2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 23.
 
 ## 10. Reuse audit
 
 The seams extended: TOOL-dWellOiledMachine-19's `derive_shape_digest`, role-harness contract, reconcile
 and act-form row; TOOL-dWellOiledMachine-7's `write_named_call`; the platform's run journal as `load_run_journal`
-(`tools/roles/handoff.py:686`) reads it, reached through the roles-kit verb §8 F3 asks for; and dBoundRoles-16's `[workflow.experiment]` table,
+(`tools/roles/handoff.py:686`) reads it, reached through the `--json` mode TOOL-dWellOiledMachine-7 builds (§8 F3); and dBoundRoles-16's `[workflow.experiment]` table,
 read and never redeclared. Scout A's row 8 names `orient-counterfactual.js` as the one experiment
 harness, unbound; read at this base, it is a measurement script over one arm, kept as §8 F2 says. The
 probe `python tools/codebase-map/reuse_lookup.py "experiment variants and reruns keyed by variant and

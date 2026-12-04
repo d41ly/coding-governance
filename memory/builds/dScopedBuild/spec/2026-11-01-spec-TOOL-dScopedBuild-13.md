@@ -1,6 +1,6 @@
 # TOOL-dScopedBuild-13 — the closing review handed each unit's acceptance criteria and MUST seams as rows every finder answers, recorded, gating once measured
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 15 · advances TOOL-dScopedBuild-16
+**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 15 · advances TOOL-dScopedBuild-16
 
 **Carries:** cl-dClosedLoop-0411@78cc90dd whole
 
@@ -76,7 +76,7 @@ return schema `render_return_schema` and its CLI `handoff.py return-schema --rol
   --write` reads the harness return, and for each unit and each lens calls `join_upstream` over that
   unit's rows and that lens's answers, at S7's gate; a row any lens left unanswered is a finding of
   that lens, in the unanswered-row class TOOL-dDeclaredLoop-29 S6 names. It writes each unit's answers and findings into TOOL-dDeclaredLoop-29 S8's record
-  through that unit's writer, never a second one, prints each finding line, and exits 1 when a
+  through that unit's writer, never a second one (`tools/loop/upstream.py#main`, §8 F4), prints each finding line, and exits 1 when a
   `measured` gate refuses, else 0. Observed by AC5 and AC6.
 - **S7** — The gate. `derive_review_gate(root)` in `review_rows.py` returns `record`, unless its
   constant `MEASURED`, empty at landing, names `{"measured-by": <path>, "measured-line": <line>}`, a
@@ -307,12 +307,13 @@ New arm: tools/unattended/unattended.test.sh · covers AC7 · the fixture close 
 - **F4 — Does TOOL-dDeclaredLoop-29 S8's writer take rows and answers a caller derived?** Options: (a)
   call its writer with this unit's rows and answers, and ask dDeclaredLoop that the writer accept them;
   (b) write the record here. (b) is a second writer of one record kind. RESOLVED (agent, 2026-11-01,
-  delegated): (a), rung 3, with an ask for the main loop to file once, target dDeclaredLoop's
-  `BACKLOG.md`: "THE UPSTREAM RECORD'S WRITER TAKES ONLY ITEM RETURNS. TOOL-dDeclaredLoop-29 S8 writes
-  `…-upstream-<n>.md` from `upstream.py join --write <slug> <unit id>`, and TOOL-dScopedBuild-13 joins
-  rows it derives from the specs and answers a review harness returns, which no item return holds",
-  accept "the S8 writer is callable with a rows file and an answers file a caller supplies, seen on a
-  fixture join whose rows came from no item return". widens: none · relaxes: none
+  delegated): (a), rung 3. The writer serves at HEAD `418a4dfed`, so no ask is owed:
+  `tools/loop/upstream.py#main`'s `join <item> --rows <rows file> --return <return path> --write
+  --build <slug> --unit <id>` reads any rows file inside the repository and any file holding an
+  `## Upstream` section, joins them through `check_upstream_answers` and writes the record through
+  `write_upstream_record`. Its one constraint is that `<item>` be a composed item tag. S6 hands it this
+  unit's rows and each lens's answers in those two shapes. The row filed as TOOL-dScopedBuild-23 is
+  answered by that code. widens: none · relaxes: none
 - **F5 — Where does `extract_acceptance` live once two readers need it?** Options: (a) moved into
   `design_lib.py` with `AC_HEAD` and `AC_LABEL`, the checker binding them; (b) loaded from the checker
   by path; (c) a copy in `review_rows.py`. (b) hands an adopter no criteria, the checker shipping in no
@@ -326,6 +327,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC7 · the fixture close 
   7 to 11, and the spec brief's I13, I14 and I15.
 - rev-2 · 2026-11-01 · §3 · the Edges block gains the bullets mirroring the edges of TOOL-dScopedBuild-35, promoted by the round-1 spec audit's disposal; nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dScopedBuild-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2, §8 · F4 and S6 re-cite the upstream record's writer to `tools/loop/upstream.py#main`, which takes a caller's rows file and answers file at HEAD, and drop the ask to dDeclaredLoop, by the brief 2026-12-04-prompt-TOOL-dScopedBuild-3-askfold-brief and the record 2026-12-04-build-TOOL-dScopedBuild-1-askfold, rows 7.
 
 ## 10. Reuse audit
 

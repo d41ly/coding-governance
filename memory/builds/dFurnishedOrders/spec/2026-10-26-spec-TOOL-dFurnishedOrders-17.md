@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-17 — the `code` slot rendered per item from its declared seed, as ranges under `memory.code-budget`
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 16 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 16 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0208@b6c1dedb whole
 **Carries:** node:policy-key.memory.code-budget
@@ -48,10 +48,12 @@ files the spec writer read and all 12 of the builder's
   TOOL-dBoundRoles-3 S1 refuses the `--item` render with exit 1 before any slot is built, so the
   slot has no missing-loop-kit state. Observed by AC2.
 - **S3** — The rows and their source: the slot's body is the rows `python code_record.py
-  neighbourhood <path>…` prints for the seed, the reader found by `resolve_kit_dir("memory-tree",
-  "code_record.py", KIT_DIR)`, each row in the grammar of §4 "The rows", ordered `def`, `caller`,
-  `callee`, `test`, `sibling`. No `code_record.py` resolved, or one answering the verb with exit 2,
-  renders `not-installed: dTotalRecall's code record has not landed`; a record that prints no row for
+  neighbourhood <path>…` prints for the seed, the reader landed as
+  `tools/playbook/code_record.py#print_neighbourhood` (TOOL-dTotalRecall-8, CLOSED) and found by
+  `resolve_kit_dir("playbook", "code_record.py", KIT_DIR)`, each row in the grammar of §4 "The rows",
+  ordered `def`, `caller`, `callee`, `test`, `sibling`. No `code_record.py` resolved, or one answering
+  the verb with exit 2, its degraded or refused answer, renders `not-installed: no code_record.py
+  answers (dTotalRecall's code record)`; a record that prints no row for
   the seed renders `searched-empty`. A printed row outside the grammar, a body line among them, is
   not handed, and the block's last line counts it. Observed by AC3 and AC4.
 - **S4** — The budget, `memory.code-budget`, a `<n>k` value read as n × 1,024 bytes (default `16k`,
@@ -76,9 +78,9 @@ files the spec writer read and all 12 of the builder's
 ## 3. Non-goals (OUT)
 
 - The `code` record, its derivation and its tables: TOOL-dTotalRecall-8. The reader of a seed's
-  neighbourhood over them, which ask TOOL-dTotalRecall-103 asks that unit to land: a later build's
-  surface this unit uses as a stand-in. This unit fixes the rows
-  it reads (§4) and names the hand-over; it builds no query over the record.
+  neighbourhood over them, which ask TOOL-dTotalRecall-103 asked that unit to land: landed as
+  `tools/playbook/code_record.py#print_neighbourhood`, the ask CLOSED by TOOL-dTotalRecall-8. This
+  unit fixes the rows it reads (§4) and builds no query over the record.
 - The `git grep` floor for a language with no extractor (night-pass.md:218): the record's readers'.
 - The seed resolver and the items' seed declarations: TOOL-dPlacedRequest-8.
 - The map slot itself and `memory.project-map`: unit 12. Purposes enriched by an agent workflow
@@ -92,7 +94,7 @@ files the spec writer read and all 12 of the builder's
 - **consumes-from** `TOOL-dFurnishedOrders-11` — `derive_slot_cut`, the whole-row cut S4 applies under `memory.code-budget`
 - **consumes-from** `TOOL-dFurnishedOrders-12` — `derive_role_set`, read for `memory.code-roles`, and its `structural-roles` row, which S5 extends with `gov-researcher`
 - **consumes-from** external — TOOL-dPlacedRequest-8 S4 (`resolve_item_seed`), TOOL-dBoundRoles-4 S1 (`render --for`), TOOL-dBoundRoles-17 S3 (`--item`); DEFERRED at base
-- **hands-off** external — dTotalRecall: a `neighbourhood` reader printing §4's rows over TOOL-dTotalRecall-8's `code` record fills this slot; TOOL-dTotalRecall-8 lands no such reader (its §3 gives the `code` slot to dBoundRoles), and the open asks TOOL-dTotalRecall-103 (the reader) and TOOL-dTotalRecall-102 (the delivery named here) are what would make it land one; until then the slot renders `not-installed`
+- **consumes-from** external — dTotalRecall: the `neighbourhood` reader printing §4's rows over TOOL-dTotalRecall-8's `code` record, landed as `tools/playbook/code_record.py#print_neighbourhood` (asks TOOL-dTotalRecall-103 and -102 CLOSED by that unit), which fills this slot; an install with no `code_record.py` renders `not-installed`
 - **hands-off** `TOOL-dFurnishedOrders-29` — the code slot's seed, its reader and its policy fixture, which unit 29 S10, S24 and S8 settle (ids 30, 16, 57, 26)
 
 ## 4. Design
@@ -142,16 +144,17 @@ v2:1366 states the working roles with "the prompt writer through its actor", whi
 | `render_code_slot` | function, `roles_lib.py` | `py.function`, OK |
 | `CODE_ROW_RE` | constant, `roles_lib.py` | no constant cell is declared |
 | `gov-researcher` in `ROLE_SETS["structural-roles"]` | data | none |
-| the reader's verb `neighbourhood`, named as the hand-over | none built here | none |
+| the reader's verb `neighbourhood`, read from `tools/playbook/code_record.py#print_neighbourhood` | none built here | none |
 
 ### Migration
 
-Additive: every work order under the default `every-role` gains one `### code` block reading
-`not-installed`, so each `task-sha` moves once at landing.
+Additive: every work order under the default `every-role` gains one `### code` block, so each
+`task-sha` moves once at landing.
 
 ### Rollout
 
-Live at landing; the block reads `not-installed` until dTotalRecall's record and reader land.
+Live at landing over the landed reader `tools/playbook/code_record.py#print_neighbourhood`; the block
+reads `not-installed` only where no `code_record.py` answers.
 
 ### Files touched (estimate)
 
@@ -178,8 +181,7 @@ Live at landing; the block reads `not-installed` until dTotalRecall's record and
 - error / empty / loading states — `not-installed` for an unarmed seed, no item, no record or no
   reader; `searched-empty` for a seed with no definition; a dropped row counted.
 - observability — the state line names its reason, and the cut line names the query for the rest.
-- risks — every work order grows by one block under the default; until the record lands it is one
-  line.
+- risks — every work order grows by one block under the default, bounded by `memory.code-budget`.
 - testing — AC1 to AC7 by a scratch adopter with planted stub kits; the arm of §7 at the close.
 - migration — as §4 says.
 - user docs — `help/roles.md` by S6.
@@ -245,7 +247,9 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 · a scratch adop
   and mechanism; (c) a query in the roles kit over the index's tables. (b) and (c) fail the packet's
   non-goal on dTotalRecall's surfaces (veto 1). RESOLVED (agent, 2026-10-26, delegated): (a), rung
   1, the brief's rule for a later build's surface; the disagreement with TOOL-dTotalRecall-8 §3 is
-  returned for an ask in dTotalRecall's `BACKLOG.md`. widens: none · relaxes: none
+  returned for an ask in dTotalRecall's `BACKLOG.md`. widens: none · relaxes: none. Re-cited
+  2026-12-04: that reader has landed as `tools/playbook/code_record.py#print_neighbourhood`, printing
+  §4's `def`, `caller`, `callee`, `test` and `sibling` rows, so S3 reads it with no wait.
 - **F2 — What are "their kit's siblings"?** Options: (a) the other files of each seed file's kit,
   one `sibling` row each, no range; (b) every definition of those files with its range. (b) spends
   the budget on code no seed calls before the callers and tests a role needs, and the cut would drop
@@ -280,6 +284,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 · a scratch adop
   through `read_policy_setting(..., with_default=True)`, the typed defaults kept only for no policy
   kit, and AC1's fixture names `get`.
 - rev-4 · 2026-12-03 · §3 Edges · §6 AC2 · §7 · §10 · AC2's stub takes the `--root <root>` the landed render passes and prints the `role:gov-builder` actor the render checks, the `declaration` verb restated as built by TOOL-dBoundRoles-3, the `--item` flag cited at TOOL-dBoundRoles-17 S3, `render_handoff` and `resolve_kit_dir` cited by symbol, and the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 40, 41, 42.
+- rev-5 · 2026-12-04 · §2 S3, §3 Non-goals and Edges, §4 Inventory, Migration and Rollout, §5 risks, §8 F1, §10 · the code record's `neighbourhood` reader re-cited to the landed `tools/playbook/code_record.py#print_neighbourhood`, found in the playbook kit, and the hand-over that waited on dTotalRecall becomes a consumes-from of it; the slot renders `not-installed` only where no `code_record.py` answers, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 10.
 
 ## 10. Reuse audit
 
@@ -292,7 +297,8 @@ loop kit's seed and the memory-tree kit's record reader. `python tools/codebase-
 noise (`seed`, `render`, `derive_budget_cut`, `read_history_range`); the closest code at base,
 `python_symbols`, `scan_js_definitions` and `fan_in` in `tools/codebase-map/map_lib.py` (scout B,
 row 17), carry no ranges or callers, so no existing seam gives the rows and the source is the
-hand-over of §8 F1. The recall probe returned scout B's row 17 and this build's brief; scout B cites
+hand-over of §8 F1, since landed as `tools/playbook/code_record.py#print_neighbourhood`, which S3
+reads. The recall probe returned scout B's row 17 and this build's brief; scout B cites
 `map_lib.py:318`, `:427` and `:960`, which this unit does not call.
 
 Recall terms used: `python tools/memory-recall/query.py "how is the code slot rendered from an item's

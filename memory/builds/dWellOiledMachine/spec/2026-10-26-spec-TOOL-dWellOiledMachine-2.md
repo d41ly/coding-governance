@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-2 — the `next` verb over the position function, the `next —` micro-format, and every declared command ending with one
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0280@62ada92d whole
 
@@ -73,11 +73,9 @@ the readers of `--plan` and `--status` that ask what comes next.
   registration names, "so the list has no home", and the write "creates no home, only the factory's
   seed does". The list is therefore a plain-name `[[ledger]]` population registered in
   `tools/runtime/kit.toml`, its home opening with the header the factory renders from that row and
-  holding one TAB row per name. §8 F4 picked a verb over a named kit's list asked of dKeptSession,
-  run as a subprocess; no such verb is built: `policy.py lists --check|--write` grades the policy
-  kit's own populations and `lists --derive <population>` prints a seed (`tools/policy/policy.py#main`).
-  §8 F5 settles the route that reaches the factory, and the runtime kit loads no policy module in
-  process (oc7:202-205). A derived laggard the list lacks, a listed
+  holding one TAB row per name. §8 F4 picked a verb over a named kit's list, run as a subprocess;
+  S11 builds it in the form §8 F5 settles, and `next.py` runs it, so the runtime kit loads no policy
+  module in process (oc7:202-205). A derived laggard the list lacks, a listed
   name that is no longer a laggard, and a name the compare base's list lacks are each red. Observed by
   AC5.
 - **S7** — The drain (M3). The build pass seeds the list over the rows at the pass, through the
@@ -103,6 +101,15 @@ the readers of `--plan` and `--status` that ask what comes next.
   that take the unit roster or its paths from `--plan <slug> --paths` keep it (§8 F2). Observed by AC6.
 - **S10** — The page `help/runtime.md` gains the verb, the tail, the two line forms and how a command
   declares itself terminal. Observed by AC7.
+- **S11** — The policy kit's verb over a registered population, the route S6 reaches the factory by.
+  `tools/policy/policy.py#main` gains `lists --check <population> --derived <file>` and `lists --write
+  <population> --derived <file>` beside its `lists --check` and `lists --write`, which keep their
+  meaning. Each reads one name per line of `<file>` and calls `tools/policy/policy.py#check_shrink_list`
+  or `#write_shrink_list` for the `[[ledger]]` population named. `--check` prints one `policy lists:
+  <population> · <name> · <why>` line per finding and exits 1 on any, else 0; `--write` prints the
+  names it drained. A population no registration names exits 2 with the refusal's line. It is written
+  in §8 F5 (a)'s form, the form to build once F5 is picked, and a pick of (b) or (c) rewrites this
+  item. Observed by AC8.
 
 ## 3. Non-goals (OUT)
 
@@ -124,7 +131,7 @@ the readers of `--plan` and `--status` that ask what comes next.
 - **hands-off** `TOOL-dWellOiledMachine-40` — `next —`, the line each committed role return's queue step ends with
 - **hands-off** `TOOL-dWellOiledMachine-26` — `next —`, the answer the `step —` line is rendered from
 - **hands-off** `TOOL-dWellOiledMachine-25` — `next —`, the answer the supervisor acts on as the only driver
-- **consumes-from** external — TOOL-dDeclaredLoop-7's `position.py <slug> [--json]` verb and line output, -18's `[[command]]` rows and `command` tag form, -6's command factory, and KICK-dKeptSession-19's `check_shrink_list` and `write_shrink_list`, built since as callers of the baseline ledger factory, through the route §8 F5 settles; the others specced and unbuilt at base `0689e7fa`
+- **consumes-from** external — TOOL-dDeclaredLoop-7's `position.py <slug> [--json]` verb and line output, -18's `[[command]]` rows and `command` tag form, -6's command factory, and KICK-dKeptSession-19's `check_shrink_list` and `write_shrink_list`, built since as callers of the baseline ledger factory, reached through S11's verb; the others specced and unbuilt at base `0689e7fa`
 - **hands-off** `TOOL-dWellOiledMachine-79` — the unattended Skill's `next.py` read and its leg (findings 55, 58), which the spec audit's minors batch repairs
 
 ## 4. Design
@@ -186,8 +193,8 @@ the tail or `terminal = true`.
 - `tools/runtime/next.py`
 - `tools/runtime/next-laggards.txt`
 - `tools/runtime/kit.toml` — the `[[command]]` row and the leg's `[[gate_leg]]` row; the manifest is
-  `leg_factory.py --write`'s render, and since `leg_factory.py` is not in the tree today the pass
-  records that a hand edit of the manifest row stands in until TOOL-dWitnessedBar-11 lands
+  `leg_factory.py --write`'s render (`tools/run-gates/leg_factory.py#run_write`)
+- `tools/policy/policy.py` — S11's verb
 - `coding-governance-agents.template.md`
 - `AGENTS.md`
 - `tools/roles/SKILL.template.md`
@@ -259,6 +266,13 @@ the population is empty.
 - **AC7** — When `grep -n "next — none\|terminal = true\|--tail" runtime.md` runs over the runtime
   kit's help page, each matches.
   Red when: the page omits either form or the terminal key.
+- **AC8** — When `python tools/policy/policy.py lists --check fx-names --derived <file>` runs in a
+  scratch repository whose `[[ledger]]` registration names `fx-names`, it exits 0 over a list holding
+  the file's names, and exits 1 naming `stale` for a name the list holds and the file lacks; `lists
+  --write fx-names --derived <file>` then drains that name; `lists --check fx-none --derived <file>`
+  exits 2 naming `has no home`; and `policy.py lists --check` with no further argument prints the
+  lines it prints at HEAD.
+  Red when: the stale name passes, the unregistered population exits 0, or the bare verb changes.
 
 ## 7. Gates
 
@@ -269,6 +283,7 @@ grades S3 as it grades every definition.
 
 New arm: tools/runtime/next.py · covers AC1 AC2 AC4 AC5 · the engine's plants, a bare command row and a stale and a new laggard, staged against a verb that prints the engine's lines alone · none
 New arm: tools/check-microformats.test.sh · covers AC3 · a second `next —` definition in a planted fence · none
+New arm: tools/policy/check_policy.py · covers AC8 · a scratch registration with a stale name and an unregistered population, staged against a `main` with the two new arms removed · none
 
 ## 8. Open questions
 
@@ -296,8 +311,9 @@ New arm: tools/check-microformats.test.sh · covers AC3 · a second `next —` d
   the runtime kit already requires the policy kit; (c) a copy of the factory in the runtime kit,
   which KICK-dKeptSession-19 exists to stop. Recommendation: (a), the ask the build run would file to
   dKeptSession: the factory stays one implementation and the rule's one seam, a verb, carries it,
-  where (b) widens the import surface for one list. RESOLVED (owner, 2026-10-29): (a) the ask to
-  dKeptSession for a verb over a named kit's list, run as a subprocess.
+  where (b) widens the import surface for one list. RESOLVED (owner, 2026-10-29): (a) a verb over a
+  named kit's list, run as a subprocess. The ask to dKeptSession is withdrawn: this unit builds the
+  verb, S11, in the form F5 settles.
 - **F5 — F4's pick against the factory as built: which route reaches the laggard list?** F4 (owner,
   2026-10-29) chose a verb over a named kit's list on the premise of a function with a `(kit, name, …)`
   signature. As built, `check_shrink_list(repo, kit, population, derived, unlisted)` and
@@ -312,7 +328,7 @@ New arm: tools/check-microformats.test.sh · covers AC3 · a second `next —` d
   intent, one shrink implementation reached as a subprocess, and the functions already take the
   population, so the ask is a CLI arm alone, where (b) adds a third inline copy and a drain the
   factory's CLI does not have, and (c) asks for a signature the parent no longer has. OPEN, for the
-  owner; the ask (a) names is filed by the main loop once picked.
+  owner. No ask is filed: S11 builds the verb in (a)'s form, and a pick of (b) or (c) rewrites S11.
 
 ## 9. Revision log
 
@@ -332,6 +348,12 @@ New arm: tools/check-microformats.test.sh · covers AC3 · a second `next —` d
   owner-resolved F4 for the route, and the leg `playbook render selftest` added for
   `coding-governance-agents.template.md`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief
   and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 2.
+- rev-6 · 2026-12-04 · §2 S6, S11 · §3 Edges · §4 Files touched · §6 AC8 · §7 · §8 F4, F5 · §10 · the
+  ask to dKeptSession withdrawn: S11 builds `policy.py lists --check|--write <population> --derived
+  <file>` in F5 (a)'s form, F5 left OPEN for the owner; the hand-edit stand-in for the leg's manifest
+  row dropped and re-cited to `tools/run-gates/leg_factory.py#run_write`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 1, 2.
 
 ## 10. Reuse audit
 
@@ -340,7 +362,7 @@ The seams extended are TOOL-dDeclaredLoop-7's position engine, run through its v
 template's micro-format fence and its checker (`coding-governance-agents.template.md:57-74`,
 `tools/check-microformats.sh`), TOOL-dDeclaredLoop-18's `[[command]]` rows and tag form, and
 KICK-dKeptSession-19's shrink-only list factory, now the baseline ledger factory's two callers in
-`tools/policy/policy.py`, reached by the route §8 F5 settles, the brief's proposed
+`tools/policy/policy.py`, reached through S11's verb in the form §8 F5 settles, the brief's proposed
 dead-path-waiver shape refined to it because the factory is that list's one implementation. The probe
 `python tools/codebase-map/reuse_lookup.py "print the next step a caller should run after a command"`
 ranked `run`, `step` (`tools/govkit/govkit.py`) and `run_git` by name stem; none prints a next step, so

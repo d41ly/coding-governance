@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-26 — the `step —` announcement before each act while attended, and once when attendance begins, rendered from `next` and the item's declaration
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 59 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 59 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0304@498bf1e8 whole
 
@@ -56,7 +56,7 @@ value announces, and arms KICK-dKeptSession-17's `announce` member, a stand-in u
   object for the composed row, its `allowance` the field read; its exit 1 (an item no composed row
   declares, a root in no work tree, a definition that does not hold) and its exit 2 (usage) each refuse
   the line. The definition is read from the governing doc's fence and filled, its list marker cut,
-  through the roles-kit verb §8 F5 asks, `handoff.py shape-line`, as `extract_microformat_shapes`
+  through the roles-kit verb S8 builds, `handoff.py shape-line`, as `extract_microformat_shapes`
   (`tools/roles/roles_lib.py:252`) and `render_shape_line` (`tools/roles/handoff.py:708`) fill a shape
   today, so a value holding ` · ` cannot add a field and a doc with no `step` shape refuses, exit 2,
   naming the doc: the line is never composed from a guess or typed. Neither kit is imported: each verb
@@ -95,6 +95,15 @@ value announces, and arms KICK-dKeptSession-17's `announce` member, a stand-in u
   stand-in. Observed by AC6.
 - **S7** — The page `help/runtime.md` gains a section on the announcement: the line, when it prints,
   where it is kept and the attendance values that turn it on. Observed by AC5.
+- **S8** — The shape-fill verb S2 calls, built here (§8 F5): `python tools/roles/handoff.py shape-line
+  <head> --doc <path> --field <name>=<value>…`, one subparser added to `tools/roles/handoff.py#main`'s
+  table. It reads the doc, takes the head's definition from
+  `tools/roles/roles_lib.py#extract_microformat_shapes`, fills it with
+  `tools/roles/handoff.py#render_shape_line`, and prints the filled line, exit 0. It exits 2 naming the
+  doc for a doc it cannot read or whose fence holds no `<head>` shape, naming the field for a
+  placeholder no `--field` gives (the `RolesError` `render_shape_line` raises), and on usage, a
+  `--field` that does not read `<name>=<value>` or names a field twice. No second filler is written,
+  so the ` · ` rule S2 relies on stays in `render_shape_line` alone. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -112,7 +121,8 @@ value announces, and arms KICK-dKeptSession-17's `announce` member, a stand-in u
 - **consumes-from** `TOOL-dWellOiledMachine-2` — `next —`, the answer the `step —` line is rendered from, and `next.py --tail`, which S3 prints for any other answer
 - **consumes-from** `TOOL-dWellOiledMachine-6` — `supervise.py`, whose launch S4 precedes with the announcement and whose beat S5 reads attendance at
 - **hands-off** `TOOL-dWellOiledMachine-25` — `step —`, the announce log the owner's session shows as the supervisor's client
-- **consumes-from** external — TOOL-dDeclaredLoop-7's `position.py <slug> --json`, -9's actor grammar and the resolved declaration (the `loop_lib.py declaration` verb §8 F4 names, landed with TOOL-dBoundRoles-3), -12's item `step`, -19's `breakpoints.py list`, and KICK-dKeptSession-17's `breakpoints: attendance ·` line and `ATTENDANCE_INTERACTIONS`, each specced and unbuilt at base `0689e7fa`; a roles-kit shape-fill verb, asked in §8 F5
+- **consumes-from** external — the resolved declaration through the `loop_lib.py declaration` verb §8 F4 names, served at HEAD `418a4dfed` by `tools/loop/loop_lib.py#run_declaration_command`
+- **consumes-from** external — TOOL-dDeclaredLoop-7's `position.py <slug> --json`, -9's actor grammar, -12's item `step`, -19's `breakpoints.py list`, and KICK-dKeptSession-17's `breakpoints: attendance ·` line and `ATTENDANCE_INTERACTIONS`, each specced and unbuilt at base `0689e7fa`
 
 ## 4. Design
 
@@ -147,6 +157,7 @@ unbuilt · writes product`.
 | `step.py` with `<slug>` and `--fixture` | runtime kit file | none |
 | `render_step_line`, `write_step_announce` | Python functions | `py.function`, OK |
 | `<git-common-dir>/gov/announce/<slug>.log` | node-local log | none |
+| `handoff.py shape-line <head> --doc <path> --field <name>=<value>` | roles-kit verb (S8) | none |
 
 ### Files touched (estimate)
 
@@ -157,6 +168,8 @@ unbuilt · writes product`.
 - `tools/runtime/supervise.py`: the announcement before each launch and the beginning check at the
   beat
 - `tools/loop/loop_lib.py`: the `announce` member armed
+- `tools/roles/handoff.py`: the `shape-line` verb (S8)
+- `tools/roles/adopt-roles.test.sh`: the `shape-line` arm
 - `help/runtime.md`
 
 ### Alternatives rejected
@@ -212,12 +225,20 @@ charter's fence, a planted `attendance` value and the supervisor's launch stubbe
 - **AC6** — When `python breakpoints.py list` runs under `announce`, the line names `announce` with no
   `stand-in dWellOiledMachine`.
   Red when: the member still answers as a stand-in.
+- **AC7** — When `python tools/roles/handoff.py shape-line step --doc <fixture doc> --field build=fx
+  --field step=step.build --field item=item.build.unit --field role=gov-builder --field "why=a · b"
+  --field set=product` runs over a doc whose fence holds S1's `step —` definition, it prints `- step —
+  fx · step.build · item.build.unit · gov-builder · a, b · writes product` and exits 0; with the `set`
+  field left off it exits 2 naming `set`; with `--doc` a file whose fence holds no `step` shape it exits
+  2 naming the doc.
+  Red when: a value holding ` · ` adds a field, or a line prints with a placeholder unfilled.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `micro-format definitions` · `playbook render wiring` · `playbook render selftest` · `policy fixtures`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `micro-format definitions` · `playbook render wiring` · `playbook render selftest` · `policy fixtures` · `roles adopter self-test` · `spawn-guard self-test` · `unattended-build self-test`
 
 New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `--fixture`, staged against a supervisor whose announcement call is moved after the launch and a beginning check that ignores the log · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC7 · a `shape-line` that joins the raw values without `render_shape_line`, so `a · b` adds a field · none
 
 ## 8. Open questions
 
@@ -250,7 +271,8 @@ New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `-
   `declaration --item <item tag> --json [--root <dir>]`, printing `derive_composed_declaration`'s object
   (the resolved `inputs`, `allowance`, `returns` and `source` beside `tag`, `actor`, `step`, `outcomes`
   and `witness`); it exits 1 on an undeclared tag, not 2 as option (a) put it, and 2 on usage. No ask is
-  filed: S2 calls the landed verb. widens: none · relaxes: none
+  filed: S2 calls the landed verb, which serves at HEAD `418a4dfed`, so nothing waits. widens: none ·
+  relaxes: none
 - **F5 — How does `step.py` fill the fence's `step` shape?** `extract_microformat_shapes` and
   `render_shape_line` are roles-kit functions, and no `handoff.py` verb prints a filled shape line: its
   verbs are `render`, `harness-args`, `stage-efforts`, `check`, `roster` and `agents`
@@ -262,7 +284,9 @@ New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `-
   functions. Recommendation: (a), so one filler stays. The ask the build run would file with dBoundRoles:
   "a `handoff.py` verb that fills one fence shape by name from given fields". RESOLVED (owner,
   2026-10-29): (a) the `handoff.py shape-line` verb, asked of dBoundRoles; the build run files it in
-  the owning build's `BACKLOG.md`. widens: none · relaxes: none
+  the owning build's `BACKLOG.md`. Ask fold (2026-12-04): the ask is withdrawn, never filed, and this
+  unit builds the verb itself as S8 over `tools/roles/handoff.py#render_shape_line`, the one filler
+  option (a) keeps. widens: none · relaxes: none
 - **F6 — Where does the owner's attend override enter the value S4 reads?** As built, `breakpoints.py
   list` prints the value of `tools/loop/breakpoints.py#read_policy_values`, a policy read with no
   override, and the rev-3 text read "the owner's attend override included" from that line.
@@ -282,13 +306,14 @@ New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `-
 - rev-2 · 2026-10-28 · S2, S3, S4, §3 Edges, §6's fixture, §8 (F4 and F5 added) and §10 moved: the loop kit's `derive_position`, `resolve_item_declaration` and `read_attendance` and the roles kit's `extract_microformat_shapes` and `render_shape_line` are no longer called in process. `position.py --json` and `breakpoints.py list --build` run as subprocesses, and the declaration and shape-fill verbs are asked (TOOL-dGroundRules-1 §4; PLAY-dOrderedCharter-7 :202-205). Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 62.
 - rev-3 · 2026-10-29 · §8 F4 and F5 RESOLVED (owner) to (a) each, as each recommends; F4's ask is TOOL-dBoundRoles-3 §8 F5's own verb, filed once. S2 moved: it names both asked verbs. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-4 · 2026-12-03 · S2, S4, §3 Edges, §7, §8 F4, F6, §10 · S2 calls the landed `loop_lib.py declaration` verb, its object and exits 1 and 2 stated, and F4 records it landed with no ask filed; S4 parses the `breakpoints: attendance ·` line, an absent line read as `unattended`, and F6 opens where the owner's override enters; §7 gains `playbook render selftest`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 32, 33.
+- rev-5 · 2026-12-04 · §2 S2, S8 · §3 Edges · §4 Inventory, Files touched · §6 AC7 · §7 · §8 F4, F5 · §10 · S8 builds the `handoff.py shape-line` verb F5 had asked of dBoundRoles, the ask withdrawn, with AC7 and its arm; F4 and the Edges re-cite the declaration verb to `tools/loop/loop_lib.py#run_declaration_command`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record 2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 19, 20.
 
 ## 10. Reuse audit
 
 The seams extended are the charter's micro-format fence with its one extractor
 `extract_microformat_shapes` (`tools/roles/roles_lib.py:252`) and the roles kit's
 `render_shape_line` (`tools/roles/handoff.py:708`), which already fill a fence shape by name, reached
-through the verb §8 F5 asks for and never imported; dDeclaredLoop's `position.py --json` and
+through the verb S8 adds to `handoff.py` and never imported; dDeclaredLoop's `position.py --json` and
 `breakpoints.py list`, run as subprocesses; unit 2's `next.py --tail`; the supervisor's beat and launch
 (unit 6); and KICK-dKeptSession-17's `breakpoints: attendance ·` line and interaction set, whose stand-in this unit
 arms. No format string and no

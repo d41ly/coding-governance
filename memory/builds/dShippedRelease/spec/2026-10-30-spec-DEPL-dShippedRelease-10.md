@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-10 — the kit factory, its conformance gate, and one version and one wiring verdict
 
-**Status:** DEFERRED · rev-6 · 2026-11-12 · node d · Tier-2 · base f4597719 · streams deployer · order 1 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-7 · 2026-11-12 · node d · Tier-2 · base f4597719 · streams deployer · order 1 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0420@7a9716bf whole
 **Carries:** node:item.kits.version
@@ -136,6 +136,16 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
 - **S12** — The docs. A section "The kit factory" in `tools/playbook/README.md`, and a page
   `help/kits.md` with its row in `help/README.md`, stating what `new tool-kit` writes and which legs an
   adopter loses at update. NOT OBSERVED as behaviour: prose.
+- **S13** — The `kits` program segment (DEPL-dShippedRelease-7 §8 F6's ask, withdrawn), extending
+  `tools/loop/loop_lib.py#PROGRAM_SEGMENTS` and `#check_program`. `kits` joins `PROGRAM_SEGMENTS` with
+  one rule of its own: an `item.kits.<name>` row names `step = "none"`, then it is the `kits`
+  program's, returned under `kits`, or a gov step, then it is that step's, so S11's `item.kits.version`
+  stays in `step.test` beside the step-less rows of DEPL-dShippedRelease-3 and -7. The route target
+  `end` is TOOL-dLinkedLibrary-8 S13's `ROUTE_END`, admitted there on an `item.adopt.*` row alone;
+  `#check_program` admits it on a step-less `item.kits.*` row too, and refuses it on a `kits` row at a
+  gov step as on any step row. Two plants join `PLANTS` and `PLANT_OWED`: `kits-no-step`, an
+  `item.kits.*` row naming no step, and `end-on-kits-step`, a `kits` row at a gov step routing to
+  `end`. The build run closes ask row DEPL-dShippedRelease-38 when this unit lands. Observed by AC14.
 
 ## 3. Non-goals (OUT)
 
@@ -158,6 +168,9 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
 - **hands-off** `DEPL-dShippedRelease-26` — `kit-schema.toml` and `read_python_floor`, the floor the factory reads for the platform matrix
 - **hands-off** `DEPL-dShippedRelease-17` — `read_kit_rows`, the order a fresh install's walk is compared with (review id 45)
 - **hands-off** `DEPL-dShippedRelease-25` — `read_python_floor`, the value the receipt records
+- **hands-off** `DEPL-dShippedRelease-3` — S13's `kits` program segment, which holds `item.kits.cut` and `item.kits.notes-review`
+- **hands-off** `DEPL-dShippedRelease-7` — S13's `kits` program segment, which holds `item.kits.currency` and `item.kits.adopters` at `step = "none"` and admits their route target `end`
+- **consumes-from** external — TOOL-dLinkedLibrary-8 S13's `ROUTE_END`, the route target `end` S13 admits on a step-less `item.kits.*` row
 - **consumes-from** external — PLAY-dOrderedCharter-7 S4 to S6 (`kinds.toml`, `core.py new`, `core-pending.txt`), PLAY-dOrderedCharter-16 (`check_layers.py`, `layers.toml`, `read_descriptors`), PLAY-dOrderedCharter-36 (`read_kind_schema`), TOOL-dWitnessedBar-11 and -45 (the leg factory, `exists:`), TOOL-dDeclaredLoop-12 (`loop.toml`, `needs_graph.py`), TOOL-dSafePassage-1 (`[[retired]]`), TOOL-dSafePassage-11 (`python-floor.txt`, `read_floor`), TOOL-dTotalRecall-1 (`record-kinds.toml`), each specced and unbuilt at this base, so each is a build-run precondition
 - **hands-off** `DEPL-dShippedRelease-65` — `derive_version_findings`, which that unit gives every failure line of the deleted script (review id 30)
 - **hands-off** `DEPL-dShippedRelease-66` — S9 and S10, the retirements that unit records for live specs (review id 58)
@@ -289,6 +302,8 @@ command row of the command kind.
 | `records`, `policies`, `resolves`, `dates`, `[check.gov]` | descriptor keys | none |
 | `kit conformance`, `kit version (one check)`, `kit wiring (every descriptor's check)` | legs | none |
 | the nine constants of §4 | constants | `sh.constant` or `py.constant`, screaming |
+| `kits` | a `PROGRAM_SEGMENTS` member (S13) | none |
+| `kits-no-step`, `end-on-kits-step` | `loop_lib.py` plants (S13) | none |
 
 ### Migration
 
@@ -320,6 +335,7 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
   `tools/check-microformats.sh`, `tools/check-testsuite-counts.sh`, `tools/push-main.sh`: S7, S11
 - `tools/memory-tree/import_walk.py`: S9
 - `tools/loop/loop.toml`: S11
+- `tools/loop/loop_lib.py`: S13
 - `tools/gate-legs.json`: rendered by `tools/run-gates/leg_factory.py` from the declarations
 - `tools/run-gates/ceiling-evidence.txt`, `.memory-tree.conf`, `.governance/deploy.toml`,
   `memory/project/spawn-idiom-sites.txt`, `memory/project/substitution-fed-loops.txt`,
@@ -413,6 +429,12 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
   `uses`; and a fixture with no govkit prints `slot point.flow.version · not-installed` naming the
   version check.
   Red when: the row fails the program check, or the fallback names a leg that no longer exists.
+- **AC14** — When `python tools/loop/loop_lib.py --fixture --plant kits-no-step` runs, it exits 1
+  naming the `item.kits.*` row that names no step; `--plant end-on-kits-step` exits 1 naming the
+  `kits` row at a gov step that routes to `end`; and `python tools/loop/loop_lib.py --check` holds
+  `item.kits.version` in `step.test`'s program.
+  Red when: a `kits` row naming neither a step nor `none` passes, `end` passes on a step row, or
+  `item.kits.version` leaves `step.test`.
 
 ## 7. Gates
 
@@ -421,7 +443,7 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the playbook-render selftest runs `kit_factory.py --fixture` under every plant, its failing case `unknown-key` · none
 New arm: tools/govkit/selftest.py · covers AC9 AC10 AC11 · scratch repositories for the five folded checks and a `dates` move, its failing case a moved shipped byte with no bump; the D-arm plants of 5, 5b and 5c move here · none
 New arm: tools/run-gates/adopt-run-gates.test.sh · covers AC12 · a scratch target applied with two kits, one `[check]` staged to exit 1 · none
-New arm: tools/loop/loop_lib.py · covers AC13 · `check_program` over a fixture row whose route names no item · none
+New arm: tools/loop/loop_lib.py · covers AC13 AC14 · `check_program` over a fixture row whose route names no item, and S13's two plants, staged against a `PROGRAM_SEGMENTS` without `kits` · none
 
 ## 8. Open questions
 
@@ -466,6 +488,9 @@ New arm: tools/loop/loop_lib.py · covers AC13 · `check_program` over a fixture
   file, and the slot is `point.flow.version` (PLAY-dOrderedCharter-17 §4). The tag's middle segment is
   the packet's node name, a program rather than a step, and `step = "step.test"` carries the step;
   TOOL-dDeclaredLoop-12's `check_program` binds no tag segment to `step`. RESOLVED (agent, 2026-10-30, delegated): (a), rung 3, pin C1's row home. widens: none · relaxes: none
+  At HEAD `418a4dfed` `tools/loop/loop_lib.py#check_program` does bind it: a tag's middle segment is a
+  gov step or a `PROGRAM_SEGMENTS` member, so S13's `kits` segment is what holds this row at
+  `step.test`.
 
 ## 9. Revision log
 
@@ -477,6 +502,7 @@ New arm: tools/loop/loop_lib.py · covers AC13 · `check_program` over a fixture
 - rev-4 · 2026-11-04 · S1, S4, S5, S12, AC4, AC6 · the kind tag `kind.kit` becomes `kind.tool-kit` and the factory `core.py new kit` becomes `core.py new tool-kit`, in those items, the Goal, the Design section's kind-row block and the readiness checklist. AC6's grep now counts `kind.tool-kit`, since the old spelling would print 0 for no reason. The reuse audit's recall-terms line keeps `kind.kit`, the query as it was run, and the schema's `name = "kit"` and every plain-prose kit stay. Cause: PLAY-dOrderedCharter-65 renamed the kind, and this is an outside write recorded by dOrderedCharter under `2026-11-04-prompt-PLAY-dOrderedCharter-65-kind-rename-fold-brief`; no other meaning moved.
 - rev-5 · 2026-11-12 · S10 · the agent-instructions kit's descriptor leaves the S10 Readers list, since PLAY-dOrderedCharter-31 retired that kit and no reader spells it; no scope, design or criterion moved.
 - rev-6 · 2026-12-03 · §7 · the leg line drops `agent-instructions self-test`, a leg PLAY-dOrderedCharter-31 retired with its kit, whose check the line's `playbook render selftest` now carries, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-7 · 2026-12-04 · §2 S13 · §3 Edges · §4 Inventory, Files touched · §6 AC14 · §7 · §8 F9 · DEPL-dShippedRelease-7 §8 F6's ask to dDeclaredLoop is withdrawn and S13 builds the `kits` program segment in `check_program`, admitting TOOL-dLinkedLibrary-8 S13's `end` on a step-less `item.kits.*` row and holding `item.kits.version` in `step.test`, observed by AC14, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 7.
 
 ## 10. Reuse audit
 

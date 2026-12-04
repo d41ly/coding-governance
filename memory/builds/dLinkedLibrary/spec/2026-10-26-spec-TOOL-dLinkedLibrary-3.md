@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-3 — `reuse_lookup.py` and its agent retired, every reader rewritten by name and by value, with its upgrade step, and memory-recall narrowed to its why-search
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 24 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 24 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0240@5773ca81 whole
 **Carries:** node:record-kind.recall-index
@@ -42,8 +42,9 @@ grammar and record, and `gen_build_index.py --reuse-scouts` (TOOL-dLinkedLibrary
 (TOOL-dTotalRecall-9 S3); `record_kinds.py new` (TOOL-dTotalRecall-1 S9, as built
 `tools/memory-tree/record_kinds.py#add_record_kind`); the five `fts_*` tables in the node's one
 index file, `<git-common-dir>/gov/index-s<INDEX_SCHEMA>.db` by
-`tools/playbook/tag_index.py#derive_index_path` (TOOL-dTotalRecall-21 S2); and the step row, the
-`[[retired]]` row and their reader `upgrade_steps.py` (TOOL-dSafePassage-1 S1 to S3).
+`tools/playbook/tag_index.py#derive_index_path` (TOOL-dTotalRecall-21 S2). The step row, the
+`[[retired]]` row and their reader serve at HEAD (TOOL-dSafePassage-1 S1 to S3):
+`tools/govkit/upgrade_steps.py#read_retired` admits S7's row as written (§8 F2).
 
 The map's CLI `tools/memory-tree/gov_map.py`, which S3, S6, AC4 and AC7 name, is not among them: it
 is not built. TOOL-dTotalRecall-14 is DEFERRED on the `lose · recall` verdict of
@@ -127,13 +128,13 @@ no tracked file bears the name. What those four name instead is §8 F4, open.
   `codebase-map/reuse-lookup`, successor `none`, surfaces the two `file:` items, per §8 F2. Observed
   by AC8.
   **Readers:** by name: `tools/govkit/govkit.py`, whose `load_registry` reads the registry whole and
-  reads no table it does not name, as TOOL-dSafePassage-1 S2 records · by value: NO VALUE READERS
-  until `upgrade_steps.py`'s `read_retired` lands with TOOL-dSafePassage-1 S3, which AC8 reads.
+  reads no table it does not name, as TOOL-dSafePassage-1 S2 records · by value:
+  `tools/govkit/upgrade_steps.py#read_retired`, which admits the row at HEAD and which AC8 reads.
 - **S8** — memory-recall narrowed. `tools/memory-recall/README.md` and `SKILL.template.md` describe
   the kit as the why-search, a plain-English question over decisions and records answered through
   `record find`'s ranking (TOOL-dTotalRecall-9 S3, `query.py` its adapter), and say it leaves the
-  reuse obligation, since it holds no code; its bench and union stay as they are until dBoundRoles
-  declares them an `experiment` entry (§3). The kind row `recall-index` lands through
+  reuse obligation, since it holds no code; its bench and union become the `experiment` entry S10
+  declares. The kind row `recall-index` lands through
   TOOL-dTotalRecall-1 S9's factory. As built that is one verb,
   `tools/memory-tree/record_kinds.py#add_record_kind`, whose `generated` form takes every column by
   flag and exits 2 with nothing written when `--home`, `--layer`, `--lifecycle` or the readers answer
@@ -153,6 +154,22 @@ no tracked file bears the name. What those four name instead is §8 F4, open.
   beside the three is §8 F5, open. Observed by AC9 and AC10.
 - **S9** — The docs: `help/reuse.md` (TOOL-dLinkedLibrary-2 S12) gains a section on what now stands
   where the lookup stood, the derived cutoff and the upgrade step. Observed by AC11.
+- **S10** — Recall's bench as an `experiment` instance (§8 F3, built here). `tools/roles/workflows.toml`
+  gains the `[[workflow]]` entry `recall-bench`: driver `program`, harness `python
+  {prefix}/memory-recall/union.py`, roles `[]`, kind `experiment`, an `enforced-by` of `none — <why>`,
+  a one-line trigger, and a `[workflow.experiment]` table in TOOL-dBoundRoles-16 S4's grammar, as
+  `tools/roles/check_roles.py#check_experiment_table` grades it: `cases =
+  "tools/memory-recall/recall-fixture.json"`, `variants` one seg word per ensemble of `union.py`'s
+  `DEFAULT_ENS` (`fts`, `fts-chunks`, `fts-weighted`, `lexical-all`), `fan = 1`, `scorer =
+  "recall-bench"`, and `reruns` keying each variant once. `tools/loop/loop.toml` gains the
+  `[[workflow]]` row placing it, `order = 0` and `step = "none"`, as `handoff` and `bookkeeping` are
+  placed, so R6's join holds both ways, and the workflows file's header counts thirteen.
+  `tools/workflows/replay_scorer.py#INSTANCES` and `INSTANCE_KEYS` gain the instance `recall-bench`:
+  its reader the JSON `union.py --json` writes, its measure each variant's recall@k and snippet bytes
+  over the paired cases, its `case_evidence` hook a query's expected targets, its `experiment` the
+  manifest run, and its manifest keys `instance`, `cases`, `results` and `arms`, `arms` mapping each
+  variant word to its ensemble. The build run closes the ask row TOOL-dLinkedLibrary-30 when this
+  unit lands. Observed by AC12.
 
 ## 3. Non-goals (OUT)
 
@@ -161,8 +178,6 @@ no tracked file bears the name. What those four name instead is §8 F4, open.
   moved recall's rows into the one index and left `<git-common-dir>/recall/cache/` for its owner to
   remove, by the command `tools/memory-recall/README.md` states; this unit does not touch recall's
   cache or its size (gap-mem-22).
-- Recall's bench and union as dBoundRoles' `experiment` instance: no dBoundRoles spec carries it, and
-  dBoundRoles is a later build (§8 F3).
 - The chunk arm's fate: measured by that experiment, never decided here.
 - Rewriting landed records that cite the lookup: records are frozen; the derived cutoff grandfathers
   every spec dated before the deletion.
@@ -171,8 +186,8 @@ no tracked file bears the name. What those four name instead is §8 F4, open.
 
 - **consumes-from** `TOOL-dLinkedLibrary-2` — `house_index.py`, the scout's `## Matches` record and `gen_build_index.py --reuse-scouts`, which S2, S4 and S5 read in place of the lookup; without them nothing replaces the evidence
 - **consumes-from** external — dTotalRecall, built before this build run: `record find`, `record_kinds.py new` with its purpose and columns, and the one index (TOOL-dTotalRecall-9 S3, -1 S9, -16 S2, -18 S1, -21 S2); `gov_map.py` (-14 S2) is not built, TOOL-dTotalRecall-14 being DEFERRED (§8 F4)
-- **consumes-from** external — dSafePassage: the `[[upgrade]]` and `[[retired]]` rows and `upgrade_steps.py` (TOOL-dSafePassage-1 S1 to S3)
-- **hands-off** external — dBoundRoles: recall's bench and union as an `experiment` workflow entry (TOOL-dBoundRoles-16 S4), the ask of §8 F3
+- **consumes-from** external — dSafePassage, landed: the `[[upgrade]]` and `[[retired]]` rows and `tools/govkit/upgrade_steps.py#read_retired` (TOOL-dSafePassage-1 S1 to S3)
+- **consumes-from** external — dBoundRoles, landed: the `experiment` kind and `tools/roles/check_roles.py#check_experiment_table` (TOOL-dBoundRoles-16 S4), which S10's entry is a row of
 - **hands-off** `TOOL-dLinkedLibrary-42` — `MAP_CLI` and the step's `up`, which unit 42 points at the house index; this unit's ledger answers AC4 and AC7 AMENDED (id 8)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `memory/project/encoding-posture-sites.txt` and the kit's `[[files]]` rows and selftest arms naming the three deleted files, which unit 52 drains (ids 44, 74)
 - **hands-off** `TOOL-dLinkedLibrary-53` — `tools/dead-path-waivers.txt` rows for the kept carriers, AC1's allowed hits and the protocol render's size, which unit 53 observes; this unit's ledger answers AC1 AMENDED (ids 12, 26, 43, 57)
@@ -215,6 +230,8 @@ line. Each is a reader of the retired name's past, not of a live file.
 | `retire_reuse_lookup.py` | step program, `tools/govkit/steps/` | none |
 | `codebase-map/reuse-lookup` | `[[retired]]` row id | none |
 | `recall-index` | record-kind row | none |
+| `recall-bench` | workflow entry, loop row and `INSTANCES` key | none |
+| `fts`, `fts-chunks`, `fts-weighted`, `lexical-all` | the entry's variant words | none |
 
 ### Migration
 
@@ -239,6 +256,7 @@ date, so every spec landed before it keeps its verdict.
 - `coding-governance-agents.template.md`, `WIRE-INTO-PROJECT.md`, `memory/guides/SESSION-KICKOFF.md`, `memory/map/features/codebase-map.md`, `.memory-tree.conf`, `.unattended.conf`, `.codebase-map.conf`: S2, S3, S5
 - renders: `AGENTS.md`, `memory/guides/BUILD-METHOD.md`, `memory/TEMPLATE-SPEC.md`, `memory/guides/UNATTENDED-PROTOCOL.md`, `tools/workflows/tier2-review.js`, `memory/map/README.md`, `memory/map/generated/symbols.json`
 - `help/reuse.md`: S9
+- `tools/roles/workflows.toml`, `tools/loop/loop.toml`, `tools/workflows/replay_scorer.py`: S10
 
 ### Alternatives rejected
 
@@ -296,7 +314,8 @@ date, so every spec landed before it keeps its verdict.
 - **AC8** — When `python upgrade_steps.py list` runs, it prints the step `codebase-map/retire-reuse-lookup`
   and the `[[retired]]` row `codebase-map/reuse-lookup` with its two surfaces.
   Red when: either row is missing or refused.
-  fixture: the reader admits the row's id once dSafePassage accepts §8 F2's ask.
+  fixture: `read_retired` in `tools/govkit/upgrade_steps.py` admits the row at HEAD, as it admits
+  `tools/govkit/registry.toml`'s `playbook/seeded-template` row.
 - **AC9** — When `python record_kinds.py --check` runs at this unit's tip, it exits 0, and `grep -n
   -A9 'name = "recall-index"' record-kinds.toml`, run in `tools/memory-tree`, prints the row with the
   form `generated`, a `generator:` writer naming memory-recall's `query.py`, and S8's purpose, home,
@@ -310,14 +329,24 @@ date, so every spec landed before it keeps its verdict.
 - **AC11** — When `grep -n "retire-reuse-lookup" reuse.md` runs over the help page, it finds the
   section naming the step and the cutoff.
   Red when: the page omits them.
+- **AC12** — When `python tools/memory-recall/union.py <data-dir> tools/memory-recall/recall-fixture.json
+  --json <out>` runs once and `python tools/workflows/replay_scorer.py --experiment <manifest>` reads
+  a manifest of instance `recall-bench` naming that output, it prints one figure line per variant of
+  the four, each naming its paired cases; and `python tools/roles/check_roles.py` prints no R6 or R9
+  line naming `recall-bench`.
+  Red when: the entry or its loop row is missing, its scorer is no `INSTANCES` key, or a variant's
+  figure is lost.
+  cost: one extract of the memory tree into `<data-dir>` by `tools/memory-recall/extract.py`.
 
 ## 7. Gates
 
-`memory hygiene` · `memory-hygiene self-test` · `kit/dogfood doc parity` · `straggler-guard arms` · `transition-audit arms` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `memory-recall kit selftest` · `recall floor` · `recall floor arms` · `policy check` · `policy fixtures` · `govkit selfcheck` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `review-join self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `playbook render wiring` · `tier2-review self-test` · `workflow script syntax` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `playbook render selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `spawn-guard self-test`
+`memory hygiene` · `memory-hygiene self-test` · `kit/dogfood doc parity` · `straggler-guard arms` · `transition-audit arms` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `memory-recall kit selftest` · `recall floor` · `recall floor arms` · `policy check` · `policy fixtures` · `govkit selfcheck` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `review-join self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `playbook render wiring` · `tier2-review self-test` · `workflow script syntax` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `playbook render selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `roles catalogue` · `loop definition` · `loop definition fixtures` · `review-replay selftest`
 
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC2 AC3 · a fixture whose history deletes the lookup, the failing case a D-dated spec citing `reuse_lookup` graded green, staged by restoring `reuse_lookup` to `hasP` · none
 
 New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the stale-dossier arm through `MAP_DIFF_CMD` and `reuse-probed` over a scout record, the failing case a query log counted as a probe · none, its reading owed with PLAY-dClosedLoop-19 under README rule 8
+
+New arm: tools/workflows/replay_scorer.py · covers AC12 · a `recall-bench` arm of `--selftest` over a two-case `union.py` output, its failing case a variant's answers dropped, which `derive_paired_cases` refuses · `ARMS_DECLARED` up by one
 
 ## 8. Open questions
 
@@ -336,20 +365,21 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the stale-doss
   for a retired part of a live entry, with an ask to dSafePassage; (b) no `[[retired]]` row, the
   step's surfaces carrying the files, a departure from the clause; (c) a step id invented to be
   retired. (b) drops a clause word and (c) records a step that never ran. RESOLVED (agent,
-  2026-10-26, delegated): (a), rung 3, with this ask for dSafePassage, target build dSafePassage:
-  "a `[[retired]]` row may retire a part of a live entry" · accept `read_retired` admits an id
-  `<entry>/<slug>` naming a retired part of a live entry, successor `none` or a live id, its surfaces
-  the part's `file:` items, seen on codebase-map's `codebase-map/reuse-lookup` row. A refusal at the
-  build run is a deviation record against this unit. widens: none · relaxes: none
+  2026-10-26, delegated): (a), rung 3. Revised 2026-12-04: the ask to dSafePassage is withdrawn,
+  since `tools/govkit/upgrade_steps.py#read_retired` serves it at HEAD: an id holding `/` is read as
+  a step-shaped id that must not be a live step, successor `none` is admitted, and the surfaces are
+  `file:` items, as `tools/govkit/registry.toml`'s `playbook/seeded-template` row already stands. A
+  live entry id as successor would be refused, and S7 names `none`. widens: none · relaxes: none
 - **F3 — Who makes recall's bench and union an `experiment` instance?** No dBoundRoles spec carries
   it, and the kind itself is TOOL-dBoundRoles-16 S4's, a later build. Options: (a) an ask to
   dBoundRoles; (b) this unit declaring the entry before the kind exists. (b) writes a table nothing
   reads yet. RESOLVED (agent, 2026-10-26, delegated): (a), rung 1, v2 names dBoundRoles as the
-  instance's owner (the packet's Later builds); ask for dBoundRoles, target build dBoundRoles:
-  "memory-recall's bench and union become an `experiment` workflow entry" · accept a `[[workflow]]`
-  entry of kind `experiment` whose `cases` name `tools/memory-recall/recall-fixture.json` and whose
-  variants are the union's ensembles, its scorer an `INSTANCES` row the entry names, seen run once
-  over the fixture. widens: none · relaxes: none
+  instance's owner (the packet's Later builds). Revised 2026-12-04: the ask to dBoundRoles is
+  withdrawn. That build is closed, and the kind now exists (`tools/roles/workflows.toml`'s `[[kind]]
+  experiment`), so (b)'s objection, a table nothing reads, no longer holds: S10 builds the entry, its
+  loop row and its scorer instance in this unit, and AC12 observes the ask's accept line, the entry
+  run once over the fixture. The build run closes the ask row TOOL-dLinkedLibrary-30 when this unit
+  lands. widens: none · relaxes: none
 - **F4 — Which file do `MAP_CLI` and the step's `up` name, now that `gov_map.py` is not built?** S3,
   S6, AC4 and AC7 name `tools/memory-tree/gov_map.py`. TOOL-dTotalRecall-14 is DEFERRED on
   TOOL-dTotalRecall-17's `lose` verdict, so the file does not exist. TOOL-dLinkedLibrary-42 was
@@ -381,6 +411,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the stale-doss
 - rev-3 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-57, TOOL-dLinkedLibrary-58, promoted from the spec audit of units 37 to 53; nothing else moved.
 - rev-4 · 2026-10-28 · §2 S8 · §3 Edges · §6 AC9 · re-grounded on the parents at `1a61f21a2` per the cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md`, row 11: the `recall-index` call spells its purpose and every column, and its writer is `generator:tools/playbook/tag_index.py`, not a function.
 - rev-5 · 2026-12-03 · §2 preconditions, S3, S8 · §3 non-goals, Edges · §6 AC9 · §7 · §8 F4 and F5 added, open · the leg line gains the five legs whose guards Files touched paths trip; the `recall-index` call is spelled with the landed verb's flags, its writer recall's `query.py` and its home the one index file by `derive_index_path`; AC9 reads the registry row in place of a `--template` call the verb refuses; `gov_map.py` is stated unbuilt and its replacement is the open fork F4; how the row stands beside `gov-index`, `code` and `recall-cache` is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 5, 6 and 7.
+- rev-6 · 2026-12-04 · §2 preconditions, S7, S8, S10 added · §3 non-goals, Edges · §4 Inventory, Files touched · §6 AC8, AC12 added · §7 · §8 F2, F3 · §10 · §8 F3's ask to dBoundRoles is withdrawn and S10 builds recall's bench as an `experiment` entry with its loop row and scorer instance, observed by AC12; §8 F2's ask to dSafePassage is withdrawn and S7 and AC8 are re-cited to `tools/govkit/upgrade_steps.py#read_retired`, which serves at HEAD, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief and the record 2026-12-04-build-TOOL-dLinkedLibrary-1-askfold, rows 4, 5, 6.
 
 ## 10. Reuse audit
 
@@ -389,7 +420,9 @@ shallow-clone skip of the §base arm (:2758-2762), `print_stale_dossiers` and `r
 (`tools/unattended/unattended.sh:10555`, :12035), the map conf's `MAP_DIFF_CMD`
 (`.codebase-map.conf:24`, read by `gen_map._diff_cmd`, `tools/codebase-map/gen_map.py:41`), the step
 and succession rows (TOOL-dSafePassage-1 S1, S2) and `record_kinds.py new` (TOOL-dTotalRecall-1 S9),
-each line verified at base. `python tools/codebase-map/reuse_lookup.py "retire a probe script and
+each line verified at base; and for S10, the `[[workflow]]` table of `tools/roles/workflows.toml`
+with its `experiment` kind and `tools/workflows/replay_scorer.py#INSTANCES`, the scorer factory
+whose three instances it joins. `python tools/codebase-map/reuse_lookup.py "retire a probe script and
 re-point every reader of its log and its conf key"` ranked name stems (`read`, `key`, `probe`,
 `load_conf`, `parse_conf`); none retires a tool, so no existing seam fits the retirement itself and
 the readers were found by `git grep`. Where the record and source disagree: scout A counted 38

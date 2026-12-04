@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-2 — the shared value ledger: its snapshot, its view, its row grammar and the `price` verb
 
-**Status:** DEFERRED · rev-8 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 1 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-9 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 1 · advances TOOL-dCalibratedLens-18
 
 **Carries:** cl-dClosedLoop-0459@facc646b whole
 **Carries:** node:record-kind.value-ledger
@@ -59,7 +59,8 @@ kit `tools/loop/`, its `kit.toml` and `loop.toml`) and TOOL-dDeclaredLoop-12 (th
 and `check_program`); TOOL-dLinkedLibrary-6 (`tools/memory-tree/library_views.py`, `VIEWS`,
 `render_library_views` and `LIBRARY_VIEWS`); TOOL-dTotalRecall-1 (`tools/memory-tree/record-kinds.toml`
 and its `record-kinds` leg); TOOL-dWitnessedBar-8 S3 (the flake record, the `verdict-records` source);
-TOOL-dDeclaredLoop-110 in `memory/builds/dDeclaredLoop/BACKLOG.md` (AC8, id 26). The build run re-grounds on each and stops the unit when one is absent.
+TOOL-dWellOiledMachine-13 S5 and -59 S2, S3 and S8 (`derive_period`, `check_cadence_row`, the tick and
+the `period-key` field), which S13 extends. The build run re-grounds on each and stops the unit when one is absent.
 
 - **S1** — The module, `tools/loop/loop_review.py`, created by this unit with one verb, `price`, and the
   argparse frame unit 3 adds its verbs to (§8 F1). `read_loop_policy(root, key)` is the module's one
@@ -94,8 +95,8 @@ TOOL-dDeclaredLoop-110 in `memory/builds/dDeclaredLoop/BACKLOG.md` (AC8, id 26).
   `false-reds` reads `-` under this value. Each value is seen on its planted case. Observed by AC1 and
   AC2.
 - **S5** — The `price` verb, `run_loop_price(root, key, at, dry_run)`, run as `python loop_review.py
-  price [--key <key>] [--at <utc>] [--dry-run]`. The key is `GOV_CADENCE_KEY` (ask
-  TOOL-dTendedCadence-27); `--key <key>` is admitted only with `--dry-run`, as TOOL-dTendedCadence-1 S3
+  price [--key <key>] [--at <utc>] [--dry-run]`. The key is `GOV_CADENCE_KEY`, which
+  TOOL-dTendedCadence-1 sets in a cadence run's environment; `--key <key>` is admitted only with `--dry-run`, as TOOL-dTendedCadence-1 S3
   admits it, and `--key` without `--dry-run` exits 2. No key at all exits 2,
   `price — refused: no key; run under cadence.py run loop-review`. The key is held to the period-key
   grammar of §4 "The snapshot" at the write boundary, anything else exit 2 before a read; `at` is now, or `--at`. It takes the window from
@@ -141,6 +142,34 @@ TOOL-dDeclaredLoop-110 in `memory/builds/dDeclaredLoop/BACKLOG.md` (AC8, id 26).
   each column's source, the two catch sources, the snapshot and the view, `price` and `--dry-run`),
   carrying the usage anchor `python tools/govkit/docs_leg.py --list` names for `loop_review.py`, and
   its line in `help/README.md`. Observed by AC9.
+- **S13** — The period forms (TOOL-dCalibratedLens-3 §8 F2; this unit builds what ask
+  TOOL-dWellOiledMachine-128 asked). TOOL-dWellOiledMachine-13 S5's `derive_period(kind, at)` in
+  `tools/runtime/cadence.py` gains `monthly`, the UTC `YYYY-MM` of `at`, and `every-n-landings`, taking
+  `landings`, the row's `n`, and `landed`, the landing shas in first-parent chain order: its key is
+  `n<k>.<sha12>`, `k` the count of `landed` divided by `n` rounded down and `<sha12>` the first 12 hex of
+  the `(k·n)`-th sha, as TOOL-dCalibratedLens-3 §4 "The periods" states; `k` 0 is no period, `None`.
+  `python cadence.py period` passes `--landings <n>` and the shas on stdin under `--landed -`, and prints
+  `cadence — every-n-landings · <count> of <n> landings · not due` for `None`.
+  TOOL-dWellOiledMachine-59 S2's `check_cadence_row` admits a `landings` field, a positive integer, on a
+  row whose `period-key` (its S8) admits `every-n-landings`, and refuses it on any other row and as any
+  other value, naming the row and `landings`. Its S3 tick passes a `period-key` row's `landings` and the
+  chain, and prints the not-due line for the row and runs nothing on `None`. The chain is the landing
+  records on the default branch's first-parent chain, whose reader is DEPL-dShippedRelease-1's, the ask
+  fold's row 7, held for the owner's ruling on E1: until that reader is built the tick prints `cadence —
+  <name> · every-n-landings · landings unread` and runs nothing, never a key over another count.
+  `help/runtime.md`'s cadence section names both forms and the `landings` field. The build run closes
+  ask row TOOL-dWellOiledMachine-128 when this unit lands. Observed by AC11.
+- **S14** — The cadence step value (TOOL-dCalibratedLens-3 §8 F5; this unit builds what ask
+  TOOL-dDeclaredLoop-110 asked). `tools/loop/loop_lib.py` gains `CADENCE_SEGMENTS = ("loop",)` beside
+  `PROGRAM_SEGMENTS`: the segments whose rows `loop.toml` holds as a cadence program, each row's `step`
+  `cadence.<segment>`, the form TOOL-dTendedCadence-1 S10 admits in a kit descriptor.
+  `tools/loop/loop_lib.py#check_program` admits an item tagged `item.<segment>.<name>` of
+  `CADENCE_SEGMENTS` whose `step` is `cadence.<segment>`, in the branch where it admits `step = "none"`
+  on a `PROGRAM_SEGMENTS` row, and refuses one with any other `step`, naming the item, its step and
+  `cadence.<segment>`. It grades the program's needs, outcomes and routes as every program's and grades
+  no step exit, a cadence program having no `[[step]]` row, as ask TOOL-dTendedCadence-25 asks, and
+  returns it under the key `cadence.loop`. The build run closes ask row TOOL-dDeclaredLoop-110 when this
+  unit lands. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -171,6 +200,8 @@ TOOL-dDeclaredLoop-110 in `memory/builds/dDeclaredLoop/BACKLOG.md` (AC8, id 26).
 - **hands-off** `TOOL-dCalibratedLens-26` — `read_catch_events`, `derive_ledger_rows` and `price`, whose observed-leg rule that unit's catch plants prove (id 48)
 - **hands-off** `TOOL-dCalibratedLens-30` — `price` and the `cost` grammar, which the minors batch's `cost-grammar` arm validates (id 9)
 - **hands-off** `TOOL-dCalibratedLens-46` — the `loop-review selftest` row of S11, whose guard that unit widens, in the row's declaration, to the files the loop plants run (round-2 id 13, round-3 id 22)
+- **hands-off** `TOOL-dCalibratedLens-3` — S13's `monthly` and `every-n-landings` forms and the `landings` field, which its cadence row and its key check read, and S14's admission of `cadence.loop`, which its four rows take
+- **consumes-from** external — TOOL-dWellOiledMachine-13 S5 and -59 S2, S3 and S8: `derive_period`, `check_cadence_row`, the tick and the `period-key` field, which S13 extends; without them S13 has no period to widen
 
 ## 4. Design
 
@@ -230,10 +261,9 @@ kind, then id.
 ```
 
 The key is held at the write boundary to `^\d{4}-(W\d{2}|\d{2})$` or `^n\d+\.[0-9a-f]{12}$`, so no
-key is a path. Only the weekly form has a source at base: `derive_period` gives `weekly` and `daily` only
-(TOOL-dWellOiledMachine-13 S5), and unit 3's monthly and `n<k>.<sha12>` forms come only from unit 3 §8
-F2's ask, THE PERIOD KEY HAS NO MONTH AND NO LANDING COUNT. Until that ask lands, `GOV_CADENCE_KEY`
-carries the weekly form alone. `<date>` in the file name is the
+key is a path. `derive_period` gives `weekly` and `daily` (TOOL-dWellOiledMachine-13 S5), and S13
+adds unit 3's `monthly` and `n<k>.<sha12>` forms, so `GOV_CADENCE_KEY` carries any of the three forms
+the key check holds. `<date>` in the file name is the
 UTC day of `at`. The five `**Key:**`-line fields are the kind's `fields` form; the table is the
 snapshot's body, written as the view will show it.
 
@@ -274,6 +304,12 @@ by node and by day, and the view must equal its render on every node (§8 F2).
 | `catching`, `new`, `idle` | state values | none |
 | `loop-review/` | memory-root folder, sanctioned by check 3 | none |
 | `loop-review selftest` | gate leg | none |
+| `monthly`, `every-n-landings` | `derive_period` kinds (S13) | none |
+| `landings` | cadence row field and `derive_period` argument (S13) | none |
+| `landed` | `derive_period` argument (S13) | none |
+| `--landings`, `--landed` | flags of `cadence.py period` (S13) | none |
+| `landings unread` | the tick's line for an `every-n-landings` row with no landing reader (S13) | none |
+| `CADENCE_SEGMENTS` | constant in `loop_lib.py` (S14) | `py.constant` is undeclared in `.lexicon.conf` |
 
 §6 runs a sibling's file by its basename: `loop_lib.py` is `tools/loop/loop_lib.py` (TOOL-dDeclaredLoop-12).
 
@@ -338,8 +374,8 @@ names; the unit it names owns the finding and its proof.
   gains its measured row in `tools/run-gates/selftest-budgets.txt`.
 - **id 26 · S9 (M10, `TOOL-dCalibratedLens-30`)** — The `cadence.loop` step value is
   TOOL-dCalibratedLens-3 §8 F5's fork, mirrored here: the rows stay in `tools/loop/loop.toml`, and
-  AC8's `loop_lib.py --check` passing them is a build-run precondition on F5's filed ask
-  TOOL-dDeclaredLoop-110, THE LOOP KIT REFUSES A CADENCE STEP VALUE.
+  AC8's `loop_lib.py --check` passing them is S14's, which builds what F5's ask TOOL-dDeclaredLoop-110
+  asked, THE LOOP KIT REFUSES A CADENCE STEP VALUE.
 - **id 24 · §4 Evidence (L9, `TOOL-dCalibratedLens-30`)** — Corrected in place: the manifest's
   history adds 536 `name` lines across both forms at `8bec4cef`
   (`git log -p -- tools/gate-legs.json` lines matching `^+.*"name"`, PINNED 2026-11-02), the
@@ -377,6 +413,10 @@ proof.
 - `tools/runlog/runlog.py` and `tools/runlog/README.md` — `--since` and `--until` on `journal --by-leg` (id 27)
 - `tools/govkit/usage.toml` — the `price` row (id 39)
 - `memory/map/features/loop.md`, `tools/govkit/subject-pins.tsv` and `tools/run-gates/selftest-budgets.txt` — the leg's claim, pin and budget (id 42)
+- `tools/runtime/cadence.py` — S13: the two forms, `check_cadence_row`'s `landings`, the tick's pass and the `period` flags
+- `tools/runtime/selftest.py` — S13's cases (§7)
+- `help/runtime.md` — S13's forms and field
+- `tools/loop/loop_lib.py` — S14: `CADENCE_SEGMENTS`, `check_program`'s branch and its selftest cases
 
 ### Alternatives rejected
 
@@ -456,17 +496,39 @@ proof.
 - **AC9** — (amended, id 39) When `grep -n 'review.loop.catch-source' loop-review.md` runs, it prints the section's
   line naming both values; `grep -n 'loop-review.md' help/README.md` prints the index line.
   Red when: the page or its index line is absent.
+- **AC10** — When `python tools/loop/loop_lib.py --check` runs over the tree after this pass, it exits
+  0 with the `item.loop.price` row at `step = "cadence.loop"`; when `python tools/loop/loop_lib.py
+  --selftest` runs, its case planting an `item.loop.x` row whose `needs` names `item.loop.none` is
+  refused naming that need, its case planting `item.loop.x` at `step = "none"` is refused naming
+  `cadence.loop`, and its case reading the tree's program finds the key `cadence.loop` holding
+  `item.loop.price`.
+  Red when: a `cadence.loop` row is refused, a dangling need on one passes, or the program asks a
+  `[[step]]` exit row of it.
+- **AC11** — When `python cadence.py period monthly --at 2026-11-02T09:00:00Z` runs from the runtime
+  kit directory, it prints `2026-11`; when five planted shas are piped to `cadence.py period every-n-landings --landings 2
+  --landed -`, it prints `n2.` and the first 12 hex of the fourth, and with one sha the not-due line;
+  `cadence.py --check` over a planted `period-key` row reading `monthly` with `landings = 2`, and over
+  one reading `every-n-landings` with `landings = 0`, refuses each naming `landings`; and `cadence.py
+  tick --dry-run --now 2026-11-02T09:00:00Z` over a planted `period-key` row whose key reads `monthly`
+  prints its period `2026-11`, and over one reading `every-n-landings` with no landing reader prints
+  `landings unread` and runs nothing.
+  Red when: a form is missing or miscounted, `landings` passes on another row or as a non-positive
+  value, or the tick keys a landing row over another count.
+  figure: keys DERIVED from the fixed `--at` and the planted shas.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `memory-hygiene self-test` · `build-index selftest` · `policy check` · `policy fixtures` · `docs` · `lexicon naming predicates` · `check-wiring self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `govkit selfcheck` · `codebase-map coverage + freshness` · `codebase-map gate coverage` · `branch-guard self-test` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `memory-hygiene self-test` · `build-index selftest` · `policy check` · `policy fixtures` · `docs` · `lexicon naming predicates` · `check-wiring self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `govkit selfcheck` · `codebase-map coverage + freshness` · `codebase-map gate coverage` · `branch-guard self-test` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `loop definition` · `loop definition fixtures`
 
 The pass adds the leg `loop-review selftest` (S11), which the manifest does not hold at base, so it is
-named here and not on the line above.
+named here and not on the line above. S13's arm runs in the runtime kit's selftest leg, which the
+manifest does not hold at base either: `tools/runtime/` is untracked there.
 
 New arm: tools/loop/loop_review.py · covers AC1 AC2 AC3 AC5 · its `--fixture` cases, staged red by a reader that counts a red-then-green row as a catch, a source switch that always reads flake records, a window that keeps every event, and a writer that takes the key unchecked · none
 New arm: tools/memory-tree/library_views.py · covers AC4 · the three view cases under `gen_build_index.py`'s run of every fixture case, staged red by a renderer that reads the oldest snapshot and one that re-prices · none
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC7 · a fixture tree holding `memory/loop-review/`, staged red by dropping `D:loop-review` from check 3's set · none
+New arm: tools/loop/loop_lib.py · covers AC10 · the `--selftest` cases of a dangling need and a `none` step on an `item.loop.*` row, staged red by a `check_program` with no `CADENCE_SEGMENTS` branch · none
+New arm: tools/runtime/selftest.py · covers AC11 · the monthly and every-n-landings periods, the `landings` row checks and the tick's two rows, staged red by a `derive_period` that reads `monthly` as `weekly` · none
 
 ## 8. Open questions
 
@@ -534,10 +596,19 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC7 · a fixtu
   `scratch-guard self-test`, each a leg whose guard a Files touched path trips, as the spec-token
   checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-TOOL-dCalibratedLens-1-spec-tokens-brief; nothing else moved.
+- rev-9 · 2026-12-04 · §2 S5 S13 S14 §3 §4 AC10 AC11 §7 §10 · the `monthly` and `every-n-landings`
+  period forms with the `landings` field moved into this unit as S13, its landing-chain read left to
+  the held row 7, and the loop kit's admission of `cadence.loop` as S14, each with its criterion, arm
+  and legs; asks TOOL-dWellOiledMachine-128 and TOOL-dDeclaredLoop-110 withdrawn, and S5's key re-cited
+  to TOOL-dTendedCadence-1, by the brief 2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the
+  record 2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 2, 3, 4.
 
 ## 10. Reuse audit
 
-The seams extended: the library-view seam of TOOL-dLinkedLibrary-6 (`VIEWS`, `render_library_views`
+S13 extends TOOL-dWellOiledMachine-13 S5's `derive_period` and -59's `check_cadence_row` and tick, the
+seams the ask-fold record names, not yet files at `418a4dfed`; S14 extends
+`tools/loop/loop_lib.py#check_program`'s program-segment branch, in the cadence form
+TOOL-dTendedCadence-1 S10 gives a kit descriptor. The seams extended: the library-view seam of TOOL-dLinkedLibrary-6 (`VIEWS`, `render_library_views`
 and its host in `gen_build_index.py`, `cmd_check` at `:2879` and `cmd_write` at `:3201` at this base,
 where that spec cites `:2865` and `:3187`); the record-kind registry of TOOL-dTotalRecall-1; the loop
 definition of TOOL-dDeclaredLoop-12; `runlog.py journal --producer gates` (`tools/runlog/runlog.py:151`);

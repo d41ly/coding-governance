@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-7 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0383@77f2882f whole
 **Carries:** node:item.design.ready
@@ -25,6 +25,7 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-deviation-13.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-deviation-13.md) | deviation | — |
 | [2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
+| [2026-12-04-build-TOOL-dIndexedDesign-1-askfold.md](../build/2026-12-04-build-TOOL-dIndexedDesign-1-askfold.md) | research | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-1-reuse-scout.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-1-reuse-scout.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-2-reuse-scout.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-2-reuse-scout.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-3-reuse-scout.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-3-reuse-scout.md) | journal | — |
@@ -40,6 +41,9 @@
 | [2026-12-03-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dIndexedDesign-1-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dIndexedDesign-1-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief.md](../prompts/2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dIndexedDesign-1-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dIndexedDesign-1-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md) | journal | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
 <!-- /gen:spec-records -->
@@ -86,6 +90,21 @@ today's floor. Today `--dispatch` refuses only MISSING and THIN, so a FORKED uni
   name the three values and what each refuses, copied to `memory/guides/UNATTENDED-VERBS.md`;
   `help/policy.md` names the driver as `design.handoff`'s consumer; `KIT_UNATTENDED_VERSION` and
   `KIT_MEMORY_TREE_VERSION` move. Observed by AC12.
+- **S7** — The witness-reader contract, in its own module `tools/loop/witness_readers.py`: the table
+  `WITNESS_READERS`, one entry per armed item tag, each a reader `reader(repo, slug) -> (held, inputs)`
+  answering as the inner `read_witness` of `tools/loop/position.py#derive_position_into` answers, `held`
+  a bool and `inputs` the witnessing commits; `read_item_witness(repo, slug, tag, readers)` answering
+  `(None, [])` for a tag no entry names; and `check_witness_readers(readers, stand_ins, items)`, which
+  refuses an entry whose tag still holds a `[[stand-in]]` row or names no declared item, the
+  `[[stand-in]]` rows read through `tools/loop/loop_table.py#read_stand_ins`. `derive_position_into`
+  gains `readers`, defaulting to `WITNESS_READERS`, grades it once per call through
+  `check_witness_readers` (a refusal is `invalid-input`), and its `read_witness` calls
+  `read_item_witness` where it returns `(None, [])` today. An owning build arms its item by landing its
+  entry and deleting its stand-in row in one landing; this unit arms none (§8 F5). The module docstring
+  and the loop README's "The position engine" state the shape, and position's `WHAT THIS DOES NOT
+  CHECK` names the table in place of "lands with the build that arms the item"; `KIT_LOOP_VERSION`
+  moves. The build run closes ask TOOL-dIndexedDesign-23 in `memory/builds/dIndexedDesign/BACKLOG.md`
+  when this unit lands. Observed by AC13.
 
 ## 3. Non-goals (OUT)
 
@@ -107,8 +126,9 @@ today's floor. Today `--dispatch` refuses only MISSING and THIN, so a FORKED uni
 
 - **consumes-from** `TOOL-dIndexedDesign-16` — `check_design_exit`, the I5 driver function S2 adds its arms into, with `derive_ready_state`, the I4 state S1 grades, and the rule that a `coverage-lens` record is no audit, which S3 keeps; without them S2 has no call site
 - **consumes-from** `TOOL-dIndexedDesign-16` — `read_design_policy`, I3, whose shell form S2 spells as `policy.py get design.handoff`
-- **consumes-from** external — TOOL-dDeclaredLoop-12 S2's `[[item]]` rows for `item.design.ready` and `item.design.exit` and TOOL-dDeclaredLoop-13 S8's stand-in rows for both, derived for every item owned outside dDeclaredLoop (§4 "The stand-ins"), each DEFERRED at base and built before this build run
-- **hands-off** external — §8 F5's ask to dDeclaredLoop, and ask PLAY-dClosedLoop-21, which can read S3's mode
+- **consumes-from** external — `tools/loop/loop.toml`'s `[[item]]` rows for `item.design.ready` and `item.design.exit`, the latter `step.design`'s exit, and the `[[stand-in]]` rows of both, owner dIndexedDesign, landed at HEAD `418a4dfed`
+- **hands-off** external — ask PLAY-dClosedLoop-21, which can read S3's mode
+- **hands-off** `TOOL-dIndexedDesign-46` — S7's witness-reader contract, which that unit's S12 reads for the four `[[stand-in]]` rows unit 38 S4 keeps
 - **hands-off** `TOOL-dIndexedDesign-36` — the dispatch refusals this unit adds, which that unit names in BUILD-METHOD M6 (report id 33, HIGH)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 4, 9, 14, 24 and 44, each a scope item of that batch unit
 - **hands-off** `TOOL-dIndexedDesign-41` — its `_hov` read and per-unit hand-off refusals, which that unit's S2 composes into `_dx_msg` in this unit's pass commit, adding no `fail` site (id 3)
@@ -135,6 +155,13 @@ Read at `4bf0f400d`; no product file differs from base `57bc3b91`.
 - Measured with `plan_state` over every non-terminal spec at `4bf0f400d`, the cutoff `2026-09-30`:
   49 read FORKED (38 DEFERRED, 6 SPECCED, 5 INPROGRESS) across 16 builds. PINNED at that sha; S5
   re-derives it at the pass's base.
+- Read at `418a4dfed` for S7: the inner `read_witness` of `tools/loop/position.py#derive_position_into`
+  reads three kinds of item, a unit-table forward item, a step's exit and an item a recorded move
+  names, and answers `(None, [])` for every other; the module docstring's `WHAT THIS DOES NOT CHECK`
+  leaves "a witness reader for any item outside the three kinds above" to "the build that arms the
+  item". `tools/loop/loop.toml` says a `[[stand-in]]` row's owner "deletes the row in the landing that
+  arms the item's witness", and `tools/loop/loop_table.py#read_stand_ins` reads those rows ungraded.
+  No module states the reader that landing adds.
 
 ### The hand-off table
 
@@ -189,6 +216,11 @@ per call, never per unit.
 | `--audit-pins` | mode of `gen_build_index.py` | none |
 | `current`, `past <N>`, `none`, `unread` | audit verdicts, S3 and S1 | none |
 | `…-TOOL-dIndexedDesign-1-forked-units.md` | research record | none |
+| `witness_readers.py` | module, `tools/loop/`, S7 | none, no `py.file` cell is declared |
+| `WITNESS_READERS` | module constant, S7's reader table | none, no `py.constant` cell is declared |
+| `read_item_witness` | function, S7 | `py.function`, asked at the pass |
+| `check_witness_readers` | function, S7 | `py.function`, asked at the pass |
+| `witness-armed`, `witness-armed-stand-in` | `position.py --fixture --plant` cases, S7 | none |
 
 ### Migration
 
@@ -212,6 +244,11 @@ today's floor; a parent build runs before this build's run, so no ancestor is st
 - `tools/policy/unsummarised-keys.txt`: drained by `lists --write`
 - `tools/unattended/VERBS.template.md` and its copy `memory/guides/UNATTENDED-VERBS.md`: S6
 - `help/policy.md`: S6
+- `tools/loop/witness_readers.py`: S7, new
+- `tools/loop/position.py`: S7's `readers` argument, its call in `read_witness`, the two plant cases and
+  the docstring line
+- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
+- `tools/loop/README.md`: S7's shape under "The position engine"
 
 ### Alternatives rejected
 
@@ -294,14 +331,26 @@ today's floor; a parent build runs before this build's run, so no ancestor is st
   `--dispatch` entry's sentence naming `derived-ready`, `ready-plus-audit` and `status-and-tier`, and
   the template `tools/unattended/VERBS.template.md` carries the same bytes.
   Red when: the guide and its template differ, or a value is unnamed.
+- **AC13** — When `python tools/loop/position.py --fixture --plant witness-armed` runs, over a fixture
+  definition whose item outside the three read kinds has its `[[stand-in]]` row deleted and a planted
+  reader entry in the `readers` it passes, the `witnesses` field maps that item `held` where it read
+  `unread` with no entry, and the run prints `position: fixture · witness-armed · held`; the plant
+  `witness-armed-stand-in`, the same entry with the stand-in row kept, answers `invalid-input` naming
+  the item and its stand-in row. `grep -n WITNESS_READERS tools/loop/README.md` prints the sentence
+  stating the reader's shape.
+  Red when: a planted reader's item still reads `unread`, or an entry beside a kept stand-in row is
+  admitted.
+  fixture: the plant builds its scratch repository; none exists in the tree.
 
 ## 7. Gates
 
-`unattended kit gate` · `build-index selftest` · `memory hygiene` · `policy check` · `policy fixtures` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `harness arms (fail branches armed or pinned)` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test`
+`unattended kit gate` · `build-index selftest` · `memory hygiene` · `policy check` · `policy fixtures` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `harness arms (fail branches armed or pinned)` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `loop position fixtures` · `loop definition`
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 AC6 AC7 AC8 AC9 · the slice cases and the fixture run's three committed policy values, its failing case a Tier-2 READY unit with no pinned audit dispatched under `ready-plus-audit` · none
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC5 · the `--selftest` arm building three units pinned current, past and not at all, its failing case an unpinned unit read `current` · none
+
+New arm: tools/loop/position.py · covers AC13 · the `witness-armed` and `witness-armed-stand-in` plant cases that `--selftest` runs, its failing case a reader entry admitted beside its kept `[[stand-in]]` row · none
 
 ## 8. Open questions
 
@@ -332,19 +381,14 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC5 · the `--selftest` 
 - **F5 — Does this unit arm `item.design.exit` by deleting its `[[stand-in]]` row?** Options: (a) keep
   the row TOOL-dDeclaredLoop-13 S8 lists, whose stand-in, the mover naming its witnessing commit, now
   carries this unit's refusal at the `BUILDING` move; (b) arm it now. (b) needs the witness reader an
-  owning build lands, and no spec states that contract: TOOL-dDeclaredLoop-13 names it in one sentence
-  (§4 "The stand-ins") and specs nothing, so building it here writes a parent's surface. The same
-  section gives `item.design.ready` a stand-in row too, since S8 derives one for every item owned
-  outside dDeclaredLoop, and this unit keeps that row on the same ground it keeps exit's: S2's arms
-  grade readiness at `--dispatch` and the `BUILDING` move, and no witness-reader contract exists to arm
-  it. RESOLVED (agent,
-  2026-10-28, delegated): (a), rung 3, with an ask for the main loop to file once, target dDeclaredLoop's
-  `BACKLOG.md`: "AN OWNING BUILD HAS NO WITNESS-READER CONTRACT TO ARM ITS STAND-IN ITEM.
-  TOOL-dDeclaredLoop-13 S8 has an owning build arm its item by landing its witness reader and deleting
-  its stand-in row, and no spec states what that reader is; TOOL-dIndexedDesign-1 refuses the Design exit
-  at the BUILDING move and keeps the item.design.exit row", accept "the loop kit states the shape of the
-  witness reader an owning build lands to arm a stand-in item, seen on a fixture item armed by a planted
-  reader with its stand-in row deleted". widens: none · relaxes: none
+  owning build lands, and at HEAD `418a4dfed` no module states that contract: `tools/loop/loop.toml`
+  names it in one comment and `tools/loop/position.py#derive_position_into` reads no item outside its
+  three kinds. The same table gives `item.design.ready` a stand-in row too, and this unit keeps that
+  row on the same ground it keeps exit's: S2's arms grade readiness at `--dispatch` and the `BUILDING`
+  move. RESOLVED (agent, 2026-10-28, delegated): (a), rung 3. The ask this fork once filed,
+  TOOL-dIndexedDesign-23, is withdrawn: this unit builds the witness-reader contract itself as S7,
+  and arms neither item with it. The build run closes that row when this unit lands.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -364,6 +408,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC5 · the `--selftest` 
   untouched, keeps that row on exit's ground and cites the parent by section, row 3 of
   `2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck`, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-6 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-7 · 2026-12-04 · §2 S7 · §3 Edges · §4 Evidence, Inventory, Files touched · §6 AC13 · §7 · §8 F5 · the external edge re-cites `tools/loop/loop.toml`'s rows and drops the wait, F5's ask is withdrawn and S7 builds the witness-reader contract in `tools/loop/witness_readers.py`, consumed by TOOL-dIndexedDesign-46, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 1, 2, 37.
 
 ## 10. Reuse audit
 
@@ -377,5 +422,8 @@ helpers first (`build`, `has`, `units`, `audit`) and then `read_spec_revisions` 
 none grades a hand-off, so the hand-off table is new and every reader it calls exists. Scout A's row 1
 holds against source at `4bf0f400d`: the THIN-only case is at `unattended.sh:13652-13656`. The recall
 probe surfaced ask TOOL-aHoistedPass-19 (`--dispatch` refuses no FORKED unit), which §3 scopes.
+S7 extends the inner `read_witness` of `tools/loop/position.py#derive_position_into` at its
+`(None, [])` return, and reads the stand-in rows through `tools/loop/loop_table.py#read_stand_ins`;
+`grep -rn 'witness reader' tools/loop/` at `418a4dfed` finds only the docstring line that defers it.
 
 Recall terms used: `python tools/memory-recall/query.py "how does the dispatch hand-off refuse a forked or unaudited unit spec" --terms "dispatch hard floor plan_state FORKED THIN READY spec-audit pin rev derive_past_pin_ids handoff"`

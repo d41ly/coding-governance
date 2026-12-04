@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-2 — the design index: overlaps between live designs, as `design.overlap` says
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 6 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 6 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0384@372bd58d whole
 **Carries:** node:item.design.overlaps
@@ -120,7 +120,7 @@ view alone.
 - **consumes-from** `TOOL-dIndexedDesign-16` — `read_design_policy`, I3, which S3 calls with `design.overlap` and whose shell form S4 spells `policy.py get design.overlap`
 - **hands-off** `TOOL-dIndexedDesign-6` — `record.overlap`, the row grammar and the `**overlaps**` acknowledgement its unpushed-spec read announces pairs in, through S1's join
 - **hands-off** `TOOL-dIndexedDesign-15` — `record.overlap`, the overlap record the stream planner reads beside the order and the write sets
-- **consumes-from** external — TOOL-dTotalRecall-1 S9's `record_kinds.py new`, with the `--purpose` TOOL-dTotalRecall-16 S2 requires and the columns TOOL-dTotalRecall-18 S1 requires; TOOL-dDeclaredLoop-12 S2's `[[item]]` row for `item.design.overlaps` and TOOL-dDeclaredLoop-13 S8's `[[stand-in]]` row for it, which S10 deletes; each DEFERRED at base and built before this build run
+- **consumes-from** external — the registry factory `tools/memory-tree/record_kinds.py#add_record_kind`, the `new` verb, which takes `--purpose`, and `tools/loop/loop.toml`'s `[[item]]` row for `item.design.overlaps`, which S10 arms, each landed at HEAD 418a4dfed
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 4, 22, 23, 24, 38 and 51, each a scope item of that batch unit
 
 ## 4. Design
@@ -304,7 +304,8 @@ spec until each acknowledges its paths, which §5 names.
   purpose, home `memory/builds/*/build/*-overlap-[0-9]*.md`, form `rows` and lifecycle `append-only`.
   Red when: the row is missing, its tag or writer differs, or it lacks a column TOOL-dTotalRecall-16 or
   -18 requires.
-  fixture: the registry is TOOL-dTotalRecall-1's, absent at base until it lands.
+  fixture: the registry `tools/memory-tree/record-kinds.toml`, written by the `new` verb of
+  `tools/memory-tree/record_kinds.py`, landed at HEAD 418a4dfed.
 - **AC10** — When `grep -n "overlaps" memory/TEMPLATE-SPEC.md` runs, it prints the §3 section's
   sentence naming the third verb and its two payloads, and `tools/memory-tree/SPEC-TEMPLATE.template.md`
   carries the same bytes; `grep -n "design.overlap" memory/guides/UNATTENDED-VERBS.md` prints the
@@ -314,7 +315,7 @@ spec until each acknowledges its paths, which §5 names.
   no `[[stand-in]]` row for `item.design.overlaps`, and that item's row's `witness` names
   `design_lib.py --overlaps`.
   Red when: the stand-in survives the witness, or the witness names no overlaps run.
-  fixture: `loop.toml` is TOOL-dDeclaredLoop-12's, absent at base until it lands.
+  fixture: `tools/loop/loop.toml`, landed at HEAD 418a4dfed.
 
 ## 7. Gates
 
@@ -371,6 +372,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 · `--overlaps` in a 
   TOOL-dDeclaredLoop-13 S8's stand-in row and pointing its witness at `--overlaps`, rows 7 and 9 of
   `2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck`, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §3 Edges · §6 AC9, AC11 · the external edge and the two fixture lines re-cite `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/loop.toml`, landed, and drop the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 3.
 
 ## 10. Reuse audit
 

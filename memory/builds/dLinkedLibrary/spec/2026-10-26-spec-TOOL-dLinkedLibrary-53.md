@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-53 — the records-and-observations half of the round-1 audit's minors: 11 findings closed by a criterion, a waiver row or a declaration
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -37,7 +37,7 @@ units, so it repairs none in particular.
 - **S2** — id 26, R21. The same allowance covers the generated `memory/map/generated/symbols.json` where
   it lists the step program's `retire_reuse_lookup`, an artifact rendered from a kept carrier. Observed by
   AC1.
-- **S3** — id 13, R22. gap-mem-22, owned by this build, is observed: once TOOL-dTotalRecall-21 has landed,
+- **S3** — id 13, R22. gap-mem-22, owned by this build, is observed: TOOL-dTotalRecall-21 being CLOSED,
   no per-worktree recall cache remains under `<git-common-dir>/recall/cache/`, and the one index file
   `<git-common-dir>/gov/index-s3.db`, the path `tools/playbook/tag_index.py#derive_index_path` derives
   from `INDEX_SCHEMA`, is smaller than the 477 MB cache the gap measured; both figures go into this
@@ -91,7 +91,7 @@ units, so it repairs none in particular.
 - **consumes-from** `TOOL-dLinkedLibrary-5` — its §7 leg line, which S7 completes (id 56)
 - **consumes-from** `TOOL-dLinkedLibrary-15` — `code-purposes.tsv` and `code-purpose-pending.txt`, whose merge lines S8 writes (id 76)
 - **consumes-from** `TOOL-dLinkedLibrary-25` — S6 and AC8, whose failing case and figure S9 and S10 restate (ids 10, 27)
-- **consumes-from** external — TOOL-dTotalRecall-21's move of recall's FTS tables into the one index file, `index-s3.db` at HEAD, which S3 measures
+- **consumes-from** external — TOOL-dTotalRecall-21's move of recall's FTS tables into the one index file, landed: `index-s3.db` at HEAD, its schema `tools/playbook/tag_index.py#INDEX_SCHEMA`, which S3 measures
 - **hands-off** `TOOL-dLinkedLibrary-64` — AC1, AC3 and AC8, which unit 64 re-observes after unit 52 (id 7 of the spec audit of units 37 to 53)
 
 ## 4. Design
@@ -150,8 +150,9 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
 - **AC2** — When `git rev-parse --git-common-dir` locates the common dir, `ls <common>/recall/cache` finds
   no per-worktree cache, and `wc -c <common>/gov/index-s3.db` prints fewer bytes than 477 MB.
   Red when: a per-worktree cache survives, or the one index is not smaller than the cache it replaced.
-  fixture: TOOL-dTotalRecall-21 landed in this tree; until it lands the ledger records the criterion
-  waiting, never green.
+  fixture: TOOL-dTotalRecall-21 is CLOSED, and the one index is `<common>/gov/index-s3.db`, the
+  schema `INDEX_SCHEMA` of `tools/playbook/tag_index.py` reads 3; what AC2 observes in place of its two
+  red halves is §8 F3's, still open.
 - **AC3** — When `python gen_build_index.py --check` prints the research view's count and
   `git grep -l '^kind: research-return$' -- 'memory/builds/*/build/'` counts the records, the two are
   equal, and the count is 72 or more.
@@ -211,6 +212,7 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-64, promoted from the spec audit of units 37 to 53; nothing else moved.
 - rev-3 · 2026-12-03 · §2 S3 · §3 Edges · §4 Evidence · §6 AC2 · §8 F3 added, open · the one index file is named `index-s3.db`, as `tools/playbook/tag_index.py#derive_index_path` derives it; S3 states that TOOL-dTotalRecall-21 writes no `recall/cache` and leaves the old tree to the README's removal command, the index holding tag rows and code facts beside recall's tables; the base-only `cache_dir` evidence is restated; what AC2 observes in place of its two red halves is the open fork F3, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 32.
 - rev-4 · 2026-12-03 · §8 F3 · the `index-s3.db` size is marked DERIVED on its line, naming `ls -la` as the command that re-derives it; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-5-gate-reds-brief.
+- rev-5 · 2026-12-04 · §2 S3 · §3 Edges · §6 AC2 · AC2's fixture and S3 drop the wait on TOOL-dTotalRecall-21, which is CLOSED, and are re-cited to `tools/playbook/tag_index.py#INDEX_SCHEMA`; §8 F3 stays open, the owner's, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief and the record 2026-12-04-build-TOOL-dLinkedLibrary-1-askfold, rows 20.
 
 ## 10. Reuse audit
 

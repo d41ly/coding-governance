@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-22 — `decides` on every decision row, `Decided:` trailers read as decision rows, and every bug class naming its cause, language and platform
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 4 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-7 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 4 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0259@2b91da03 whole
 **Carries:** node:record-kind.gotcha
@@ -42,8 +42,8 @@ gotchas module parses and checks, registering `gotcha` as a record kind.
 Build-run preconditions, each specced and unbuilt at base: TOOL-dDeclaredLoop-23 S3 and S4's
 `commit_trailers.decided(commit)` and `read_commits`, in the memory-tree copy
 `tools/memory-tree/commit_trailers.py`; PLAY-dOrderedCharter-24 S2 and S3's edge-target form and
-`parse_edge_target`, with `decides` widened to any node by PLAY-dOrderedCharter-28 S1; and
-`policy.py get <key> --allowed`, §8 F4's ask of dGroundRules. Landed at HEAD: the record-kind registry
+`parse_edge_target`, with `decides` widened to any node by PLAY-dOrderedCharter-28 S1.
+`policy.py get <key> --allowed`, §8 F4's mode, is built in this unit by S8. Landed at HEAD: the record-kind registry
 `tools/memory-tree/record-kinds.toml`, its columns those TOOL-dTotalRecall-16 S2 and -18 S1 require,
 whose `new` verb (`tools/memory-tree/record_kinds.py#add_record_kind`) writes only the forms of
 `tools/memory-tree/record_kinds.py#NEW_FORMS`, `fields`, `fence` and `generated`, and requires
@@ -59,8 +59,8 @@ raises `ValueError` unless its answer is exactly one token, so it cannot carry a
   of the `platforms.supported` row's allowed set, read through the memory-tree adapter
   `tools/memory-tree/tree_lib.py#read_policy_value`, which runs the policy kit's `get` as a
   subprocess, a kit importing no sibling kit (PLAY-dOrderedCharter-7 §4 "The policy reads"); `get`
-  prints a key's value and not its allowed set (`tools/policy/policy.py:1332-1360`), so the read is
-  `get platforms.supported --allowed`, the mode §8 F4 asks for, and how the one-token adapter carries
+  prints a key's value and not its allowed set (`tools/policy/policy.py#cmd_get`), so the read is
+  `get platforms.supported --allowed`, the mode S8 builds, and how the one-token adapter carries
   its many-member answer is §8 F6, open; `from` is a comma list of
   `<review record stem>#<finding id>`, each stem a tracked file under `memory/builds/*/reviews/` whose
   text carries the finding id, or `none — <reason>`. A value outside its set, or a `from` that does not
@@ -109,6 +109,15 @@ raises `ValueError` unless its answer is exactly one token, so it cannot carry a
   names the four keys, their sets and `GOTCHA_FIELDS`; its record-bindings section (:616) names a
   decision row's `decides=` segment and its derived commit target. `memory/HYGIENE.md` is the render.
   Observed by AC9.
+- **S8** — The allowed-set mode of `get` (§8 F4, built here), in `tools/policy/policy.py#cmd_get`:
+  a flag `--allowed` prints the key's catalogue row's closed set, one member per line, exit 0, read
+  from the row `load_catalogue` returns: a list `allowed` as itself, and a table `allowed`'s `of`
+  list, as `platforms.supported`'s `{ type = "set", of = [...] }` holds it. A key whose row names no
+  closed set exits 2 naming the key, and an unknown key is refused as `get` refuses it today;
+  `--allowed` beside `--rev`, `--build` or `--json` is refused, exit 2. `KIT_POLICY_VERSION` moves,
+  and `help/policy.md` names the flag. Two cases join `tools/policy/check_policy.py --fixture`: a
+  set key printing its members and a pattern key refused. The build run files no ask row in
+  dGroundRules: none was filed. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -128,7 +137,7 @@ raises `ValueError` unless its answer is exactly one token, so it cannot carry a
 - **hands-off** `TOOL-dLinkedLibrary-1` — `decides`, the decision rows with their targets that its routing of the log by kind reads
 - **hands-off** `TOOL-dLinkedLibrary-5` — `decides`, the rows and targets its holds-now view renders
 - **hands-off** `TOOL-dLinkedLibrary-17` — `decides`, `derive_decision_rows`, the decision rows its adapter emits as typed edges
-- **consumes-from** external — dDeclaredLoop's `read_commits` and `decided` (TOOL-dDeclaredLoop-23 S3, S4); dOrderedCharter's edge-target form and `parse_edge_target` (PLAY-dOrderedCharter-24 S2, S3; -28 S1); dTotalRecall's `record_kinds.py new` (TOOL-dTotalRecall-1 S9, -16 S2, -18 S1), the row landed by hand as `new` refuses the `header` form, and the memory-tree policy adapter `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8 S7); dGroundRules' `policy.py get`, with the allowed-set mode §8 F4 asks for
+- **consumes-from** external — dDeclaredLoop's `read_commits` and `decided` (TOOL-dDeclaredLoop-23 S3, S4); dOrderedCharter's edge-target form and `parse_edge_target` (PLAY-dOrderedCharter-24 S2, S3; -28 S1); dTotalRecall's `record_kinds.py new` (TOOL-dTotalRecall-1 S9, -16 S2, -18 S1), the row landed by hand as `new` refuses the `header` form, and the memory-tree policy adapter `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8 S7); dGroundRules' `policy.py get`, `tools/policy/policy.py#cmd_get`, whose `--allowed` mode S8 adds
 - **hands-off** `TOOL-dLinkedLibrary-52` — `derive_decision_rows`, whose edited rows, segment lead and trailer producer unit 52 settles; this unit's ledger answers AC6 AMENDED (ids 6, 19, 32)
 
 ## 4. Design
@@ -194,6 +203,7 @@ summary counts and the exit reds. Figures in the sample are illustrative; the CL
 | `derive_decision_rows` | Python, `row_grammar.py` | `py.function`, asked at the pass |
 | `--decisions` | flag of `row_grammar.py` | none |
 | the `gotcha` row | `record-kinds.toml` row, node `record-kind.gotcha` | none |
+| `--allowed` | flag of `policy.py get` | none |
 
 ### Migration
 
@@ -216,6 +226,9 @@ each; the decision-row reader after its preconditions land.
 - `tools/memory-tree/row_grammar.py`: S5, S6
 - `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`: S7
 - `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION`
+- `tools/policy/policy.py`: S8, `cmd_get`'s `--allowed` and `KIT_POLICY_VERSION`
+- `tools/policy/check_policy.py`: S8's two fixture cases
+- `help/policy.md`: S8's flag
 
 ### Alternatives rejected
 
@@ -239,7 +252,8 @@ each; the decision-row reader after its preconditions land.
   each value is reviewable in one diff.
 - testing — AC1 to AC9 by a pass; the arms of §7 at the close.
 - migration — §4.
-- user docs — no page under `help/` covers bug classes or the decision log.
+- user docs — no page under `help/` covers bug classes or the decision log; `help/policy.md` names
+  S8's `--allowed`.
 
 ## 6. Acceptance criteria
 
@@ -282,10 +296,14 @@ each; the decision-row reader after its preconditions land.
   memory/HYGIENE.md` runs, each file names the switch in the bug-class catalogue and the segment in the
   record-bindings section, and the two match.
   Red when: either is undocumented or the render differs from the template.
+- **AC10** — When `python tools/policy/policy.py get platforms.supported --allowed` runs, it prints
+  `windows-gitbash`, `linux`, `macos` and `pwsh-launch`, one per line, and exits 0; `get
+  memory.code-budget --allowed`, a key with no closed set, exits 2 naming it.
+  Red when: the mode prints the key's value in place of its set, or a key with no closed set exits 0.
 
 ## 7. Gates
 
-`gotchas selftest` · `row-grammar selftest` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test`
+`gotchas selftest` · `row-grammar selftest` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `policy check`
 
 New arm: tools/memory-tree/gotchas.py · covers AC1 AC2 AC3 · its selftest's scratch catalogue with an out-of-set value, an unresolving `from` and a blank `GOTCHA_FIELDS`, the failing case each passing · none
 
@@ -323,9 +341,11 @@ New arm: tools/memory-tree/row_grammar.py · covers AC7 AC8 · its selftest's sc
   under another, against the portability lens S1 serves; (c) `tomllib` over the policy kit's
   `catalogue.toml`, found by the inline `resolve_kit_dir`, a second reader of the catalogue beside
   `load_catalogue`, against `[core]`. Recommendation: (a). RESOLVED (owner, 2026-11-05): (a) ask
-  dGroundRules for `get <key> --allowed`. The ask the build run files in dGroundRules' `BACKLOG.md`: "`policy.py get` prints a key's allowed set" · accept `get
-  platforms.supported --allowed` prints `windows-gitbash`, `linux`, `macos` and `pwsh-launch`, one per
-  line, exit 0, and a key with no closed set exits 2 naming it.
+  dGroundRules for `get <key> --allowed`. Revised 2026-12-04: the ask is withdrawn, since dGroundRules
+  is closed and this unit is the mode's only reader; S8 builds `get <key> --allowed` in this unit over
+  `tools/policy/policy.py#cmd_get`, and AC10 observes the ask's accept line: `get platforms.supported
+  --allowed` prints `windows-gitbash`, `linux`, `macos` and `pwsh-launch`, one per line, exit 0, and a
+  key with no closed set exits 2 naming it.
 - **F5 — What becomes of the `not-records` entry `memory/gotchas/**`?** The registry declares the
   catalogue "a bug class the gotchas checklist reads, written by hand, no record", and S4's row homes
   `memory/gotchas/*.md` as records of kind `gotcha` (record
@@ -358,6 +378,7 @@ New arm: tools/memory-tree/row_grammar.py · covers AC7 AC8 · its selftest's sc
 - rev-4 · 2026-11-05 · §2 preconditions, S1 · §8 F4 · the owner resolved F4 to (a), by `2026-11-05-prompt-TOOL-dLinkedLibrary-8-owner-forks`: S1 reads the allowed set by `policy.py get platforms.supported --allowed`, the ask the build run files in dGroundRules' `BACKLOG.md`, now a build-run precondition.
 - rev-5 · 2026-11-05 · §2 S4 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 24, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
 - rev-6 · 2026-12-03 · §2 preconditions, S1, S4 · §3 Edges · §7 · §8 F5 and F6 added, open · §10 · the leg line gains `branch-guard self-test`, whose guard `tools/memory-tree/check-memory-hygiene.sh` trips; the `gotcha` row is landed by hand in the registry's column order and rendered by `--write`, since `new` refuses `--form header`, and the `not-records` entry for `memory/gotchas/**` is the open fork F5; the policy adapter is re-cited as `tools/memory-tree/tree_lib.py#read_policy_value`, and how its one-token answer carries an allowed set is the open fork F6, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 29, 30.
+- rev-7 · 2026-12-04 · §2 preconditions, S1, S8 added · §3 Edges · §4 Inventory, Files touched · §5 · §6 AC10 added · §7 · §8 F4 · §8 F4's ask to dGroundRules is withdrawn and S8 builds `policy.py get <key> --allowed` over `tools/policy/policy.py#cmd_get` in this unit, observed by AC10; F6, the adapter's reach, stays open, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief and the record 2026-12-04-build-TOOL-dLinkedLibrary-1-askfold, rows 15.
 
 ## 10. Reuse audit
 
@@ -367,7 +388,7 @@ arm (:519-595); the row grammar's `derive_row_re` and `row_docs` (`tools/memory-
 :290), the one row reader of the log and its archives; dDeclaredLoop's `decided(commit)` (TOOL-dDeclaredLoop-23
 S3), so no third trailer parse is written; and the memory-tree policy adapter
 `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8 S7) for the platform set, the policy kit
-reached by subprocess (§8 F4). `python tools/codebase-map/reuse_lookup.py "read every decision row and the commit that
+reached by subprocess (§8 F4), and `tools/policy/policy.py#cmd_get`, whose `--allowed` mode S8 adds. `python tools/codebase-map/reuse_lookup.py "read every decision row and the commit that
 added it, and the Decided trailers as decision rows"` ranked test helpers (`rows`, `row`) and name stems
 (`read`, `read_text`, `build_commit`); none reads decision rows with their origin, so no existing seam fits
 the derived target and S5 adds it beside the row grammar. `deviation_join.read_decision_rows`

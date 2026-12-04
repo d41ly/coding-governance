@@ -1,6 +1,6 @@
 # TOOL-dScopedBuild-8 — `build.unit-pass` and `build.scope` draining the legacy a unit touches as `retrofit.drain` says, and claiming the baselined map keys its write set holds as `retrofit.claim-on-touch` says
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 6 · advances TOOL-dScopedBuild-16
+**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 6 · advances TOOL-dScopedBuild-16
 
 **Carries:** cl-dClosedLoop-0406@c1850071 whole
 **Carries:** node:item.build.unit-pass
@@ -106,16 +106,29 @@ and its dispositions; TOOL-dWitnessedBar-13 S1, S2, S8, a parent).
 - **S9** — The docs: a section "The drain and the claim" on `help/build-scope.md`, the four keys, their
   values and what each owes; and the `map_diff.py` line of `tools/codebase-map/README.md` naming
   `--key-paths`. Observed by AC10.
-- **S10** — The ask, filed by the main loop: §8 F1's, in dWitnessedBar's `BACKLOG.md`. NOT OBSERVED by
-  a criterion: the main loop files it after the writers return.
+- **S10** — The ask §8 F1 filed, TOOL-dScopedBuild-21, is withdrawn: S11 builds its deliverable, and
+  the build run closes that row when this unit lands. NOT OBSERVED by a criterion: the row's
+  disposition is the build run's.
+- **S11** — The `--sites` convention, answered by the scanners. `--sites` beside `--measure` makes the
+  scanner print one `<path> TAB <line>` line per site of the population `--measure` counts, and exit
+  as `--measure` does: `main` of `tools/gate-lint/encoding_posture.py`
+  (`tools/gate-lint/encoding_posture.py#main`, over the hits `scan_tree` returns), and
+  `run_site_scan` and `run_shell_role_scan` of `tools/gate-lint/sh_hygiene.py`
+  (`tools/gate-lint/sh_hygiene.py#run_site_scan`, `tools/gate-lint/sh_hygiene.py#run_shell_role_scan`,
+  each code line a site of the shell-role population). Each strips `--sites` from its positionals as
+  it strips `--measure`, so the touched paths S3 appends stay pathspecs. These are the six seeds of
+  gov's `drain = "hunk"` registrations that name a scanner (`tools/gate-lint/kit.toml`); a `read-back`
+  seed of `convert_registry.py` names none and stays S3's `not-installed`. The convention is stated
+  once, in `read_site_lines`' docstring (S3), and each scanner's usage line names the flag. Observed by
+  AC11.
 
 ## 3. Non-goals (OUT)
 
 - The hunk set, the join's frame, the grace half of the claim arm and the `not-installed` state when
   the map is absent: TOOL-dScopedBuild-9.
 - The ledger factory, its registrations, dispositions and rename carry: TOOL-dWitnessedBar-13. Each
-  population's conversion into a ledger, and its scanner answering `--sites`: TOOL-dWitnessedBar-16
-  and its siblings, through §8 F1's ask.
+  population's conversion into a ledger: TOOL-dWitnessedBar-16 and its siblings. A `read-back` seed
+  answering `--sites`: no scanner stands behind it, so S11 leaves it `not-installed`.
 - The work order's legacy slot and its four states: TOOL-dFurnishedOrders-11 S3. This unit says what
   the builder does with it.
 - Populating `KEYED_ATTRIBUTORS`, which decides map attribution, not which key a path realizes
@@ -195,13 +208,15 @@ beyond its id or its key token; and a key no `KEY_PATHS` row derives, which is l
 | `derive_key_paths` | function in `map_lib.py` | `py.function`, OK at `--suggest` |
 | `KEY_PATHS` | table in `map_extractors.py` and its template | none |
 | `--key-paths` | flag of `map_diff.py` | none |
-| `--sites` | the scanner convention §8 F1 asks for | none |
+| `--sites` | flag of `encoding_posture.py` and `sh_hygiene.py`, the convention S11 builds | none |
 | `undrained`, `unclaimed`, `uncarried`, `carried under the cap`, `deferral names no ask` | findings | none |
 
 ### Migration
 
 None: no population is a ledger at base, so the drain arm reads `not-installed` in gov until
-TOOL-dWitnessedBar-16 converts one; the claim arm reads gov's 36 baselined keys from landing.
+TOOL-dWitnessedBar-16 converts one; the claim arm reads gov's 36 baselined keys from landing. A
+converted population whose seed is a scanner answers `--sites` from this unit's landing (S11); one
+whose seed is a `read-back` stays `not-installed`.
 
 ### Rollout
 
@@ -215,6 +230,7 @@ default `warn-and-ask`: an owed site or key warns and files an ask.
 - `tools/roles/agents/gov-builder.agent.md`, render `.claude/agents/gov-builder.md`: S7
 - `tools/policy/catalogue.toml`, render `tools/policy/unsummarised-keys.txt`: S8
 - `help/build-scope.md`, `tools/codebase-map/README.md`: S9
+- `tools/gate-lint/encoding_posture.py`, `tools/gate-lint/sh_hygiene.py`: S11, and their self-test arms
 
 ### Alternatives rejected
 
@@ -297,14 +313,23 @@ default `warn-and-ask`: an owed site or key warns and files an ask.
 - **AC10** — When `grep -n "retrofit.claim-cap" build-scope.md` runs, the section names the four keys and
   their values; `grep -n "key-paths" tools/codebase-map/README.md` finds the flag.
   Red when: a page is silent.
+- **AC11** — When `python tools/gate-lint/encoding_posture.py --measure . tools skills :!memory --sites`
+  runs in this tree, every line it prints is `<path> TAB <line>`, and per path the number of lines
+  equals the sum of that path's counts in `memory/project/encoding-posture-sites.txt`, the ledger the
+  registration seeds; and `python tools/gate-lint/sh_hygiene.py --shell-role --measure . :!memory/ --sites`
+  prints, per shell file, as many `<path> TAB <line>` lines as its `--measure` run counts for it.
+  Red when: a `--sites` line count disagrees with the ledger or the count, or `--sites` is read as a
+  pathspec and the `--measure` shape prints.
 
 ## 7. Gates
 
-`routed commits name a specced unit` · `routed-commits selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `policy fixtures` · `check-wiring self-test` · `roles catalogue` · `roles render wiring` · `roles render selftest` · `memory hygiene` · `kit/dogfood doc parity` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`routed commits name a specced unit` · `routed-commits selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `policy fixtures` · `check-wiring self-test` · `roles catalogue` · `roles render wiring` · `roles render selftest` · `memory hygiene` · `kit/dogfood doc parity` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `shell-hygiene selftest`
 
 New arm: tools/memory-tree/routed_commits.py · covers AC2 AC3 AC4 AC5 AC7 · a planted unit per value of each `retrofit.*` key, its sites and keys counted against each cap, staged by draining one fewer site than the cap obliges · none
 New arm: tools/codebase-map/selftest.py · covers AC6 · `--key-paths` over a fixture inventory with one row withheld, staged by withholding it · none
 New arm: tools/policy/check_policy.py · covers AC1 · reader coverage over the four `retrofit.*` keys once dScopedBuild lands, staged by renaming one literal · none
+New arm: tools/gate-lint/encoding_posture.py · covers AC11 · `--sites` over the self-test's planted tree, its lines counted per path against `--measure`, staged by printing the `--measure` shape under `--sites` · none
+New arm: tools/gate-lint/sh_hygiene.py · covers AC11 · `--sites` under `--quoting` and `--shell-role` over the self-test's planted tree, counted per path against `--measure`, staged by printing the `--measure` shape under `--sites` · none
 
 ## 8. Open questions
 
@@ -315,10 +340,11 @@ New arm: tools/policy/check_policy.py · covers AC1 · reader coverage over the 
   TOOL-dWitnessedBar-13's grammar that must land there first; (c) a sibling `[[drain]]` table in each
   kit descriptor, a second declaration of one population; (d) count only, `hunk` read at file grain,
   which fails the clause's two values. RESOLVED (agent, 2026-11-01, delegated): (a), rung 3, the
-  most feature-rich survivor, tie-broken by reuse of the registration's `seed`. Ask for the main loop
-  to file, target build dWitnessedBar: "TOOL-dScopedBuild-8's `hunk` drain reads each site's line from
-  a `[[ledger]]` population's `seed` argv with `--sites` appended, `<path> TAB <line>` per site, and
-  TOOL-dWitnessedBar-13 §4 states no such convention" · accept TOOL-dWitnessedBar-13 §4 states the `--sites` convention for every `drain = "hunk"` registration and each converting unit's scanner answers it, seen on one converted population's `--sites` lines matching its ledger counts. widens: none · relaxes: none
+  most feature-rich survivor, tie-broken by reuse of the registration's `seed`. The ask to dWitnessedBar,
+  filed as TOOL-dScopedBuild-21, is withdrawn: this unit builds the convention itself, S11 stating it at
+  `read_site_lines` and answering it in the scanners of gov's `drain = "hunk"` seeds, and AC11 is its
+  accept, one converted population's `--sites` lines matching its ledger counts. The build run closes
+  TOOL-dScopedBuild-21 when this unit lands. widens: none · relaxes: none
 - **F2 — Which paths realize a baselined map key?** Options: (a) a `KEY_PATHS` table in the project
   layer, read by a pure `derive_key_paths` and printed by `map_diff.py --key-paths`; (b) gov's
   `KEYED_ATTRIBUTORS` rows, which move every path of a claimed key off its glob owners in every
@@ -341,6 +367,7 @@ New arm: tools/policy/check_policy.py · covers AC1 · reader coverage over the 
   TOOL-dFurnishedOrders-11 S3.
 - rev-2 · 2026-11-01 · §3 · the Edges block gains the bullets mirroring the edges of TOOL-dScopedBuild-30, TOOL-dScopedBuild-35, promoted by the round-1 spec audit's disposal; nothing else moved.
 - rev-3 · 2026-12-03 · §1, §4, §6 · the two `attribute_paths` line citations become `tools/codebase-map/map_lib.py#attribute_paths` and the two citations of the map's baseline file and AC6's printed baseline path re-point at `memory/map/baseline.txt`, the tracked file holding it since TOOL-dWitnessedBar-16, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dScopedBuild-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · S11 and AC11 build the `--sites` convention in `encoding_posture.py` and `sh_hygiene.py` in place of F1's ask to dWitnessedBar, S10 withdraws that ask, and the Non-goals, Inventory, Migration, Files touched, leg line and arm lines follow, by the brief 2026-12-04-prompt-TOOL-dScopedBuild-3-askfold-brief and the record 2026-12-04-build-TOOL-dScopedBuild-1-askfold, rows 4.
 
 ## 10. Reuse audit
 

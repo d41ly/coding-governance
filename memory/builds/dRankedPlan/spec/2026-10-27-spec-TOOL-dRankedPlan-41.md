@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-41 — the shell caller reader tokenizes through the shared shell tokenizer, and a file it cannot tokenize exits 2
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 8 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 8 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -80,7 +80,7 @@ above it.
 ### Edges
 
 - **consumes-from** `TOOL-dRankedPlan-32` — `read_shell_callers` and S2's invocation forms, whose tokenizing S3 re-points; without them there is no reader to feed
-- **consumes-from** external — dTotalRecall's `tools/lib/extract_code.py`, its `scan_shell_tokens` and its parity row (TOOL-dTotalRecall-13 S1, S3), built before this build run
+- **consumes-from** external — dTotalRecall's `tools/lib/extract_code.py#scan_shell_tokens` and its parity row (TOOL-dTotalRecall-13 S1, S3), landed and serving at HEAD, so nothing waits
 - **hands-off** `TOOL-dRankedPlan-45` — S1's separators mode and S4's error rule, over which that unit's items for findings 13, 14 and 20 add the prefilter, the heredoc reading and the JavaScript tokenizer
 - **hands-off** `TOOL-dRankedPlan-49` — S3's commands and words, over which that unit collects the shell assignments a `$name` script word resolves through (spec audit of units 38 to 45, id 33)
 - **hands-off** `TOOL-dRankedPlan-51` — S3's command model, whose boundary that unit widens to the op tokens `(`, `)`, `{` and `}` (spec audit of units 38 to 45, id 35)
@@ -199,6 +199,7 @@ none
   item H3; finding 13 is its medium face), repairing `TOOL-dRankedPlan-32`.
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-49`, the hands-off edge to `TOOL-dRankedPlan-51`, the hands-off edge to `TOOL-dRankedPlan-52`, each the reciprocal of that promoted unit's own edge (spec audit of units 38 to 45, `reviews/2026-10-27-review-TOOL-dRankedPlan-38-spec-audit.md`); no other section moves.
 - rev-3 · 2026-12-03 · §4 · §7 · §10 · `scan_shell_tokens` is cited by symbol in `tools/lib/extract_code.py`, where it landed, every `lexicon.py` line dropped; two guarded legs that `tools/lexicon/extract_code.py` trips join the leg line, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, row 56.
+- rev-4 · 2026-12-04 · §3 · the consumes-from edge on dTotalRecall is re-cited to the landed `tools/lib/extract_code.py#scan_shell_tokens`, and its wait on that build's run is dropped, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 17.
 
 ## 10. Reuse audit
 

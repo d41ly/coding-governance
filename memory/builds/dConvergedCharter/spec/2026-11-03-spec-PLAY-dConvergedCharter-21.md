@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-21 — `tools/roles/house/policy.toml` retired as a seed: a repository's unruled efforts folded into `roles.effort.*` by an upgrade step, and the house-file fallback gone
 
-**Status:** DEFERRED · rev-7 · 2026-11-22 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 8 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-8 · 2026-11-22 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 8 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0495@53f4c9b2 whole
 
@@ -47,8 +47,8 @@ home mode; and `derive_readers` (unit 11's I1).
   customizations through `derive_house_proposals` (DEPL-dShippedRelease-28 S2), each keyed
   `<source>#<name>`; (2) the unruled set is DEPL-dShippedRelease-28's own, never re-derived here: the
   filter its S1 applies to `scan_declarations(root)` (S2) to print each unruled proposal, the same
-  reading its S3 uses to refuse a second ruling, called as the function `adopt_declarations.py`
-  exports for it, the ask the build run files in dShippedRelease's `BACKLOG.md` (§8 F4), so a key one
+  reading its S3 uses to refuse a second ruling, called as `derive_unruled_proposals(root)`, the
+  function `adopt_declarations.py` exports for it, which S6 builds (§8 F4), so a key one
   process reads as ruled the other never folds; each ruled key is
   dropped, an `accept` already written by DEPL-dShippedRelease-28 S4 and a `decline` read as a drop;
   (3) each unruled effort is written to its key, `[effort.roles] <r>` to `roles.effort.<r>`,
@@ -119,6 +119,13 @@ home mode; and `derive_readers` (unit 11's I1).
   role's declared level, and a grant the role's `gates` field or an overlay patch; `help/policy.md`
   names the legacy places without the house file. NOT OBSERVED by a criterion: prose, graded by the `docs`
   leg at the close.
+- **S6** — The unruled filter, one exported function. DEPL-dShippedRelease-28 S2 specs the scan,
+  `scan_declarations(root)` in `tools/playbook/adopt_declarations.py`, and its S1 and S3 apply a filter of
+  unruled proposals without naming one function for it. This unit lifts that filter into
+  `derive_unruled_proposals(root)` in the same module: the proposals `scan_declarations(root)` returns
+  whose key no `ruling` record names as its `Subject`. The module's no-flag print (that spec's S1) prints
+  exactly those, its refusal of a second ruling (its S3) reads a key as ruled through the same function,
+  and S1 step (2) of this unit calls it, so one reading of a ruling stands. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -169,6 +176,7 @@ Read at `d8a12f04`; no product file differs from base `0d1c1dda`.
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `derive_house_folds` | function, `tools/govkit/steps/house_seed.py` | `py.function`, OK by `--suggest` |
+| `derive_unruled_proposals` | function, `tools/playbook/adopt_declarations.py` (S6) | `py.function`, OK by `--suggest` at `418a4dfed` |
 | `roles/house-seed-to-policy` | `[[upgrade]]` id | none |
 | `house_seed.py` | step program | none, `py.file` is no declared cell |
 
@@ -186,6 +194,7 @@ forever.
 ### Files touched (estimate)
 
 - `tools/govkit/steps/house_seed.py` (new): S1, S2
+- `tools/playbook/adopt_declarations.py` (DEPL-dShippedRelease-28's module): S6
 - `tools/roles/kit.toml`, `tools/roles/house/policy.toml` (deleted): S1, S3
 - `tools/roles/roles_lib.py`, `tools/roles/check_roles.py`, `tools/roles/handoff.py`,
   `tools/roles/render_agents.py`, `tools/roles/README.md`: S4
@@ -265,6 +274,13 @@ forever.
   prints 0.
   Red when: the census reads an absent house file as an empty population, or still calls the deleted
   fallback.
+- **AC9** — When `grep -c "def derive_unruled_proposals" adopt_declarations.py` runs in `tools/playbook/`
+  at the unit's tip it prints 1 and `grep -c "derive_unruled_proposals" house_seed.py` in
+  `tools/govkit/steps/` prints at least 1; and over AC1's scratch target, `python core.py adopt
+  declarations` with no flag prints the unruled role's key and not the declined one, the set
+  `derive_unruled_proposals` returns there.
+  Red when: the module or the step reads a ruling outside the function, so a key one process reads as
+  ruled the other folds.
 
 ## 7. Gates
 
@@ -301,7 +317,9 @@ New arm: tools/roles/render_agents.py · covers AC5 · its fixture with a plante
   build-level rule routes a change to a foreign record as an ask row in that build's `BACKLOG.md`,
   written by whoever dispatched this stage, never by a spec writer. Recommendation: (a), the one
   option holding one reader. RESOLVED (owner, 2026-11-05): (a) the ask on dShippedRelease. The ask the
-  build run files in dShippedRelease's `BACKLOG.md` is (a)'s quoted text, its accept (a)'s.
+  build run files in dShippedRelease's `BACKLOG.md` is (a)'s quoted text, its accept (a)'s. Since rev-8
+  the ask is withdrawn, never having been filed, and (a)'s one named function stands as the owner chose
+  it: this unit builds it, `derive_unruled_proposals` in DEPL-dShippedRelease-28's module (S6, AC9).
 
 ## 9. Revision log
 
@@ -331,6 +349,7 @@ New arm: tools/roles/render_agents.py · covers AC5 · its fixture with a plante
 - rev-7 · 2026-12-03 · AC6 §7 · two legs added to the leg line, each guard tripped by §4's `roles_lib.py`; AC6
   spells the prefix-less house file as a name under its folder, as the spec-token checker named it at
   7c685cecc, by the brief 2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
+- rev-8 · 2026-12-04 · S1 S6 §4 AC9 §8 · F4's ask on dShippedRelease withdrawn, the owner's (a) kept, and S6 builds the exported filter `derive_unruled_proposals` in `tools/playbook/adopt_declarations.py` itself, S1 step (2) calling it, with AC9, by the brief 2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief and the record 2026-12-04-build-PLAY-dConvergedCharter-1-askfold, rows 7.
 
 ## 10. Reuse audit
 

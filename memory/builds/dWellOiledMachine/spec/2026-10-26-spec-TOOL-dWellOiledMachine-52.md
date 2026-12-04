@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-52 — the node beat: the supervisor's beat carrying the node's capacity, free slots, load, holds and plan allowance, and nothing of another project
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 39 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 39 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0330@9b33b8bb whole
 
@@ -72,11 +72,21 @@ or work, with membership derived from live beats (v2 P40, cloud-and-scale item 6
   free <m> · load <x> · beat <utc>`. The tag and the verdict are `unattended.sh --claims` fields 2 and
   5; `--claims` prints fields 1 to 5 only and `read_claims` keeps no `node-` key
   (TOOL-dPlacedRequest-1:206-208, `tools/unattended/unattended.sh:2168`, `:2204`), so the node values
-  are read through the read-only `read_claims` verb §8 F3 asks of dPlacedRequest, and `members` waits on
-  that verb's landing. Nothing is stored, and a
+  are read through the read-only verb S7 builds over `read_claims` (§8 F3). Nothing is stored, and a
   node whose beats went stale is no member. Observed by AC5.
 - **S6** — The page `help/runtime.md` gains the node beat's keys, what each counts, the load's two
   sources and `beat.py members`. Observed by AC6.
+- **S7** — The lease reader keeps the node keys, and a read-only verb prints them by name, built here
+  (§8 F3). `tools/unattended/unattended.sh#read_claims` keeps the seven `node-` keys as `CLAIM_ROWS`
+  columns after field 18, `last-fetch`, `-` where a record holds none, so every caller that reads the
+  first 18 columns reads them unchanged. `unattended.sh --lease fields <key>…`, a new act of the
+  `--lease` verb beside `tools/unattended/unattended.sh#print_lease_status`, runs one `read_claims
+  quiet` and prints one TAB-separated line per lease row, its name then each named key's column in the
+  order named, `-` where empty. It admits only the record keys past the five fields `--claims` prints,
+  `offer` and the seven `node-` keys among them, and refuses any other key, exit 2 naming it; with
+  `RUN_CLAIMS` off it prints `lease — off`, and a read that does not answer exits 2. It writes nothing,
+  and `--claims` keeps its five fields. The verb gains its row in the unattended kit's verb table.
+  TOOL-dWellOiledMachine-54 S1 reads `offer` through it. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -92,7 +102,7 @@ or work, with membership derived from live beats (v2 P40, cloud-and-scale item 6
 - **consumes-from** `TOOL-dWellOiledMachine-61` — `resolve_node_home` and `read_node_profile`, the capacity, harnesses and pools the beat publishes
 - **consumes-from** `TOOL-dWellOiledMachine-15` — `write_node_fact`, which keeps the previous load sample in the node facts
 - **consumes-from** `TOOL-dWellOiledMachine-53` — `charge_reservation`, whose reservations and pool readings `read_node_ledgers` gives the beat's free slots, holds and plan lines
-- **consumes-from** external — TOOL-dPlacedRequest-1's lease record and its `--claims` reader, which carry and read the beat
+- **consumes-from** external — TOOL-dPlacedRequest-1's lease record and its `--claims` reader, which carry and read the beat, served at HEAD `418a4dfed` by `tools/unattended/unattended.sh#read_claims` and `tools/unattended/unattended.sh#write_claim`
 
 ## 4. Design
 
@@ -127,12 +137,15 @@ millisecond, so the reading is the interval since the previous beat rather than 
 | `node-capacity`, `node-free-slots`, `node-load`, `node-load-source`, `node-hold`, `node-plan`, `node-unaccounted` | lease record keys | none |
 | `[load]` | node facts section | none |
 | `render`, `members`, `fixture` | `beat.py` verbs | none |
+| `--lease fields <key>…` | `unattended.sh` read-only lease act (S7) | none |
 
 ### Files touched (estimate)
 
 - `tools/runtime/beat.py` — S1, S2, S3, S5 (new)
 - `tools/runtime/facts.py` — the `[load]` section in the facts schema
-- `tools/unattended/unattended.sh` — S4, `write_claim_beat` and `write_claim`
+- `tools/unattended/unattended.sh` — S4, `write_claim_beat` and `write_claim`; S7, `read_claims`'
+  columns and `--lease fields`
+- `tools/unattended/VERBS.template.md` — S7's row
 - `tools/runtime/selftest.py` — the arm in §7
 - `help/runtime.md` — S6
 
@@ -181,8 +194,9 @@ Each case runs `python beat.py fixture --case <name>` from the runtime kit direc
 - **AC4** — When `--case wired` runs `unattended.sh --beat fx` in a scratch clone with a live run, the
   record on the remote's lease ref carries the seven node keys after `beat-utc`, and a non-beat write
   of the same record carries none.
-  fixture: needs TOOL-dPlacedRequest-1's lease record and TOOL-dWellOiledMachine-58's door, specced
-  and unbuilt at this base.
+  fixture: TOOL-dPlacedRequest-1's lease record serves at HEAD `418a4dfed` through `read_claims` and
+  `write_claim` in `tools/unattended/unattended.sh`;
+  TOOL-dWellOiledMachine-58's door is this build's own unit, earlier in order.
   Red when: a beat writes no node line, or a release or tombstone carries one.
 - **AC5** — When `--case members` plants two leases, one beating now and one whose last beat is past
   `leases.expiry-hours`, `python beat.py members` prints one line, the live node's tag.
@@ -190,6 +204,11 @@ Each case runs `python beat.py fixture --case <name>` from the runtime kit direc
 - **AC6** — When `grep -n "node-free-slots" runtime.md` runs over the runtime help page, it names the
   seven keys and `beat.py members`.
   Red when: a key or the verb is missing.
+- **AC7** — When `--case lease-fields` plants a lease record carrying `node-capacity: 6` and no
+  `offer`, `unattended.sh --lease fields node-capacity offer` prints the lease's name, `6` and `-` on
+  one line; `--lease fields host` exits 2 naming `host`; and `unattended.sh --claims` still prints
+  five fields per row.
+  Red when: a `node-` key is dropped by the reader, or `--claims` changes shape.
 
 ## 7. Gates
 
@@ -198,7 +217,7 @@ Each case runs `python beat.py fixture --case <name>` from the runtime kit direc
 The beat's wiring sits in `tools/unattended/unattended.sh`, whose self-test suites are waived for this
 build's landing (README rule 8); the fixture cases are this unit's observations.
 
-New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC5 · each fixture case, staged by its planted break: a project name read into the payload, a subprocess load read, a foreign build passed by the check, a stale beat counted · none
+New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC5 AC7 · each fixture case, staged by its planted break: a project name read into the payload, a subprocess load read, a foreign build passed by the check, a stale beat counted, a reader that drops the `node-` keys · none
 
 ## 8. Open questions
 
@@ -231,7 +250,9 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC5 · each fixture cas
   lease's fields after the fifth by name". TOOL-dWellOiledMachine-54 S1 reads `offer` through the
   same verb. RESOLVED (owner, 2026-10-29): (a) the `node-` columns and the read-only verb, asked of
   dPlacedRequest; the build run files it in the owning build's `BACKLOG.md`, and the pass builds no
-  `members` read before the verb lands. widens: none · relaxes: none
+  `members` read before the verb lands. Ask fold (2026-12-04): the ask is withdrawn, never filed, and
+  this unit builds the columns and the verb itself as S7, so `members` is built in the same pass.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -247,6 +268,12 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC5 · each fixture cas
   TOOL-dTotalRecall-2 §8 F6's (d), "a second copy", by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 61.
+- rev-5 · 2026-12-04 · §2 S5, S7 · §3 Edges · §4 Inventory, Files touched · AC4, AC7 · §7 · §8 F3 · S7
+  builds the `node-` columns of `read_claims` and the read-only `--lease fields` verb F3 had asked of
+  dPlacedRequest, the ask withdrawn, with AC7 and its arm, and S5's wait dropped; AC4's fixture and the
+  Edges re-cite the lease record to `tools/unattended/unattended.sh#read_claims`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 32, 33.
 
 ## 10. Reuse audit
 

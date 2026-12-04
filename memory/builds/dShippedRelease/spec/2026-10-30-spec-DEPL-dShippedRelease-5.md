@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-5 — the `deploy.released` wait: `build.release-ceiling` as its deadline and the release hold's one owner item
 
-**Status:** DEFERRED · rev-3 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0508@68f388b5 whole
 **Carries:** node:item.deploy.released
@@ -104,6 +104,14 @@ it.
   waits section gains the two kinds; `tools/unattended/VERBS.template.md`, rendered to
   `memory/guides/UNATTENDED-VERBS.md`, gains `--deploy released`. NOT OBSERVED by a criterion: prose, read
   by the memory hygiene leg at the close.
+- **S11** — A refused park of a landed build's item (§8 F3), extending TOOL-dWellOiledMachine-48 S4's
+  `decide_owner_items` in `tools/runtime/owner_items.py`, whose park runs `unattended.sh --park <build>`
+  (`tools/unattended/unattended.sh#verb_park`), which refuses a terminal run through
+  `#refuse_if_terminal`, its code 26. Where that park is refused so, as for a landed build waiting on
+  its release, the decision runs no lease release and posts `--mail ack` with the body `held · park
+  refused: run terminal · deadline <utc>`, so the item reads `held` and stays unanswered for the owner,
+  under `remind-then-park` and `wait` alike. A park refused for any other cause stays a refusal,
+  printed. The build run closes ask row DEPL-dShippedRelease-36 when this unit lands. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -124,7 +132,7 @@ it.
 - **consumes-from** `DEPL-dShippedRelease-4` — `run_unlease`, the walk and `check_released`, without which a passed wait closes nothing
 - **consumes-from** `DEPL-dShippedRelease-15` — `release-exit`, the record that wakes the wait
 - **hands-off** `DEPL-dShippedRelease-30` — `measure_keep_waiting`, the count its third-answer rule reads
-- **consumes-from** external — TOOL-dWellOiledMachine-18's waits, -48's owner items and TOOL-dPlacedRequest-17's clock, each specced and unbuilt at base `f4597719`
+- **consumes-from** external — TOOL-dWellOiledMachine-18's waits, -48's owner items and `decide_owner_items`, whose park S11 extends, and TOOL-dPlacedRequest-17's clock, each specced and unbuilt at base `f4597719`
 - **consumes-from** `DEPL-dShippedRelease-58` — the `deploy.released` adapter row, inert until this unit lifts the stand-in; without it the supervisor cannot run the item (review id 2)
 - **hands-off** `DEPL-dShippedRelease-78` — the close's outcome and its descriptor row, which the minors batch repairs (review ids 22, 66)
 
@@ -140,9 +148,9 @@ it.
   disagreement 9 reads these as three misfits. Each is met here by the extension points the unit leaves, so
   none needs a parent change: a new outcome row carries the two options, S5 re-declares after a spurious
   wake, and S3 here declares the seconds left rather than the whole ceiling.
-- `verb_park` (`tools/unattended/unattended.sh:12872`) needs a run-state file and refuses a terminal one
-  (`refuse_if_terminal`), and -48 S4 parks through it. A landed build's item under `remind-then-park` or
-  `wait` is therefore refused: §8 F3's ask.
+- `verb_park` (`tools/unattended/unattended.sh#verb_park`) needs a run-state file and refuses a terminal
+  one (`#refuse_if_terminal`), and -48 S4 parks through it. A landed build's item under
+  `remind-then-park` or `wait` is therefore refused at the park, which S11 reads as `held`.
 - `--landed`'s terminal write is `tools/unattended/unattended.sh:6381-6384`, which pin C4 stops.
 
 ### The hold's chain
@@ -222,7 +230,7 @@ Live at landing and inert by default: `build.closes` defaults to `at-landing`, s
   a failed fetch is no answer.
 - observability: `released —` lines, the wait's own `wait —` lines and the chain.
 - risks: a wake may close late, since a wake runs only at a tick. A landed build's item under a non-default
-  `run.on-owner-silence` is refused at the park (§8 F3). A post after the mailbox closed recreates a mail
+  `run.on-owner-silence` reads `held` at its deadline rather than parking (S11). A post after the mailbox closed recreates a mail
   ref that nothing prunes (§8 F4).
 - testing: planted exit records, planted answers and two clones, in `deploy_fixture.py`.
 - migration: N/A — a default-inert wait.
@@ -275,12 +283,18 @@ Live at landing and inert by default: `build.closes` defaults to `at-landing`, s
   `grep -c -E 'build.(closes|release-hold|release-ceiling)' tools/policy/unsummarised-keys.txt` prints 0,
   each key holding a literal reader the reader-coverage arm counts.
   Red when: a row lacks `summary`, or no literal call reads it.
+- **AC11** — When `python deploy_fixture.py --case release-hold-landed-park` drives a planted landed
+  build's `release-hold` item past `run.owner-deadline` under a planted `run.on-owner-silence = "wait"`,
+  then `"remind-then-park"`, `python owner_items.py decide --build <slug>` posts one `--mail ack`, the
+  item reads `held` in `--mail read project`, the build lease reads as before and no parked row is
+  written; a planted live run's item under the same values still parks.
+  Red when: a landed build's item is left with no route, or a refused park releases the lease.
 
 ## 7. Gates
 
 `policy fixtures` · `policy check` · `unattended kit gate` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC5 AC6 AC7 AC8 AC9 · each `--case` above, the failing case `release-ceiling-twice` with the duplicate rule bypassed · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC5 AC6 AC7 AC8 AC9 AC11 · each `--case` above, the failing case `release-ceiling-twice` with the duplicate rule bypassed · none
 New arm: tools/runtime/waits_fixture.py · covers AC4 · a declaration naming `no-such` · none
 
 ## 8. Open questions
@@ -298,9 +312,10 @@ New arm: tools/runtime/waits_fixture.py · covers AC4 · a declaration naming `n
   `unattended.sh --park <build>`, which refuses a terminal run, so an item of a landed build cannot park
   under `remind-then-park` or `wait`. Ask, target dWellOiledMachine: accept `decide_owner_items` reads a
   refused park of a landed build's item as `held`, posting `--mail ack` with no `--park`, seen on a planted
-  landed build under `run.on-owner-silence = "wait"`. RESOLVED (agent, 2026-10-30, delegated): the ask
-  stands, filed by the main loop; the default `apply-recommendation` needs no park, so the unit builds
-  without it. widens: none · relaxes: none
+  landed build under `run.on-owner-silence = "wait"`. RESOLVED (agent, 2026-10-30, delegated): the ask,
+  ask row DEPL-dShippedRelease-36, is withdrawn: this unit builds the arm itself, S11, extending
+  `decide_owner_items`, its criterion that accept line, AC11. The build run closes ask row
+  DEPL-dShippedRelease-36 when this unit lands. widens: none · relaxes: none
 - **F4 — An ask for dKeptSession.** Under `close-only` the item is raised after `run_unlease` pruned the
   mailbox, so the post recreates a mail ref that the door lets no agent prune (TOOL-dWellOiledMachine-58
   S5). Ask, target dKeptSession: accept a post to a build whose mailbox closed either lands under a
@@ -316,6 +331,7 @@ New arm: tools/runtime/waits_fixture.py · covers AC4 · a declaration naming `n
 - rev-1 · 2026-10-30 · initial draft, the spec run.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 58, 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2 S11 · §3 Edges · §4 Evidence · §5 · §6 AC11 · §7 · §8 F3 · the ask for a refused park of a landed build's item is withdrawn and S11 builds it in `decide_owner_items`, observed by AC11; §8 F4's ask stands, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 4.
 
 ## 10. Reuse audit
 
