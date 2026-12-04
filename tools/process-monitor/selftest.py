@@ -1899,6 +1899,15 @@ def test_a_dead_read_resumes_after_its_last_whole_row():
               % refusal)
         return
     seen, saved, shells, want_pid = [], os.environ.get("BASH_ENV"), owner._SHELL[:], None
+    # TOOL-aMendedHold-7: every dying start passes `dies_on` rows, so the every-start case walks
+    # `held` of them. The arm holds that many Git Bash rows of its own, in one kill-on-close job, and
+    # asserts that they outlived its last case; a child the job missed ends at the leg's ceiling.
+    dies_on = 3
+    held = dies_on * owner.MSYS_STARTS
+    with open(os.path.join(HERE, os.pardir, "gate-legs.json"), encoding="utf-8") as fh:
+        ceiling = next(leg["ceiling"] for leg in json.load(fh)
+                       if leg["name"] == "process-monitor census selftest")
+    job, spawner, alive = build_kill_job(), None, None
     with build_scratch_dir() as tmp:
         os.environ["BASH_ENV"] = rc_file = os.path.join(tmp, "rc.sh")
         starts = os.path.join(tmp, "starts").replace("\\", "/")
@@ -1908,10 +1917,23 @@ def test_a_dead_read_resumes_after_its_last_whole_row():
         # runs before the body's `trap '' HUP`, so a hangup there ends a start before its first row.
         rc = (r"""case $BASH_EXECUTION_STRING in *'/proc/[0-9]'*) echo >>'@S@'; mapfile -t c <'@S@'; k=0; @PRE@
   mapfile() { printf '%s %s %s\n' "${#c[@]}" "$d" "$w" >>'@W@'
-    if (( ++k == 3 )) && @WHEN@; then trap - HUP; kill -HUP $$; while :; do :; done; fi
+    if (( ++k == @K@ )) && @WHEN@; then trap - HUP; kill -HUP $$; while :; do :; done; fi
     builtin mapfile "$@"; } ;; esac
-""").replace("@S@", starts).replace("@W@", walk)
+""").replace("@S@", starts).replace("@W@", walk).replace("@K@", str(dies_on))
         try:
+            # The spawner starts nothing until it is a member of the job, as `run_gated` does.
+            spawner = subprocess.Popen(
+                [found, "-c", "read -r _ || exit 1; trap '' HUP; "
+                 'for ((i = 0; i < $1; i++)); do /usr/bin/sleep "$2" >/dev/null 2>&1 & done; '
+                 "echo held; read -r _ || exit 1; j=($(jobs -pr)); echo ${#j[@]}",
+                 "_", str(held), str(ceiling)], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            if not owner.K32.AssignProcessToJobObject(job, int(spawner._handle)):
+                spawner.kill()
+                raise OSError("the spawner could not be put in its job")
+            spawner.stdin.write(b"go\n")
+            spawner.stdin.flush()
+            if spawner.stdout.readline().strip() != b"held":
+                raise OSError("the spawner did not hold its %d Git Bash rows" % held)
             for row, when, pre in (("none", "false", ":"), ("once", "(( ${#c[@]} == 1 ))", ":"),
                                    ("every", ":", ":"),
                                    ("pretrap", "(( ${#c[@]} == 1 ))", "(( ${#c[@]} == 2 )) && kill -HUP $$")):
@@ -1956,7 +1978,13 @@ def test_a_dead_read_resumes_after_its_last_whole_row():
                     on = all(len(by.get(k, [])) == 3 for k in range(1, n + 1)) and len(by) == n and all(
                         d > by[k - 1][2][0] for k in range(2, n + 1) for d, _w in by[k])
                     seen.append((got if isinstance(got, str) else answer, n, on))
+            spawner.stdin.write(b"count\n")
+            spawner.stdin.flush()
+            alive = spawner.stdout.readline().strip()
         finally:
+            owner.K32.CloseHandle(job)
+            if spawner:
+                spawner.communicate(timeout=30)
             owner._SHELL[:] = shells
             os.environ.pop("BASH_ENV")
             if saved is not None:
@@ -1968,10 +1996,11 @@ def test_a_dead_read_resumes_after_its_last_whole_row():
         seen.append("answered")
     except owner.OwnerRefused as exc:
         seen.append(str(exc))
+    seen.append(alive == b"%d" % held)
     check("test_a_dead_read_resumes_after_its_last_whole_row", seen,
           [(1, True, True), (2, (0, None, None, [], want_pid), True, True),
            ("exit 256 on each of %d starts" % owner.MSYS_STARTS, owner.MSYS_STARTS, True),
-           (3, [], True, True), "the shell listed 3 rows and printed 2"])
+           (3, [], True, True), "the shell listed 3 rows and printed 2", True])
 
 
 def test_no_other_variable_leaves_an_environment():

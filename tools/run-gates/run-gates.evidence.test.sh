@@ -368,7 +368,25 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=320
+FLOOR_ASSERTIONS=399
+# RAISED 389 -> 399 by TOOL-aLoweredFloor-10 on 2026-12-03, the review's items H2 and M7: P5's fallback
+# control, N1's three, N2's one, N3's one, N4's three and N5's one. Counted one per executed
+# `ok … || nope` pair; this pass runs no suite.
+# RAISED 380 -> 389 by TOOL-aLoweredFloor-9 on 2026-12-03, the review's item M6: the proving verb's refusing
+# arms R1 to R6, the environment arm R7 and the --paths-check arms R8 and R9, one each. Counted one per
+# executed `ok … || nope` pair; this pass runs no suite.
+# RAISED 372 -> 380 by TOOL-aLoweredFloor-8 on 2026-12-03, the review's items M1, M5, M8 and L1: the
+# scope verb's arms, M1's two, M5's two, M8's one, L1's three. Counted one per executed `ok … || nope` pair; this pass runs no suite.
+# RAISED 366 -> 372 by TOOL-aLoweredFloor-6 on 2026-12-03, the review's item H1: the sampled-child arm's
+# precondition, control and four. Counted one per executed `ok … || nope` pair; this pass runs no suite.
+# RAISED 357 -> 366 by TOOL-aLoweredFloor-7 on 2026-12-03: the path-proof arms, the fixture's one, P1's two,
+# P2's one, P3's two, P4's two and P5's one. Counted one per executed `ok … || nope` pair; this pass runs no suite.
+# RAISED 336 -> 357 by TOOL-aLoweredFloor-3 on 2026-12-02: the key-spec and lineage-row arms, K1's one, K2's
+# one, K3's one, K4's three, K5's three, K6's six, K7's two and K8's six, twenty-three, less the two of the
+# retired manifest-blob arm. Counted one per executed `ok … || nope` pair; this pass runs no suite.
+# RAISED 320 -> 336 by TOOL-aLoweredFloor-6 on 2026-12-02: the scope proof, AC2's three, AC3's six, AC5's three
+# and AC4's four. Counted one per executed `ok … || nope` pair, the stale check's five calls among them;
+# this pass runs no suite.
 # RAISED 317 -> 320 by TOOL-aTetheredBrood-5 on 2026-11-25: the post-merge bar's owner, its control and the
 # option's refusal, one assertion each. Counted one per `ok … || nope` pair; this pass runs no suite.
 # RAISED 316 -> 317 by TOOL-dWitnessedBar-67 on 2026-11-21: the runner's record reader over an unterminated
@@ -1444,13 +1462,15 @@ rm -f "$REC_OUT"
 ru_repo() {   # -> RU_T, RU_GD, RU_E (an empty-tree base), RU_C2 (a second base with an empty tree)
   RU_T=$(mktemp -d)
   mkdir -p "$RU_T/${PFX}${KIT}" "$RU_T/${PFX}${LIB}" "$RU_T/fx" "$RU_T/ga" "$RU_T/gb"
+  # pass_legs.py computes the guarded and path keys these arms grade (TOOL-aLoweredFloor-12 S5).
   cp "$ROOT/${PFX}${KIT}/run-gates.sh" "$ROOT/${PFX}${KIT}/gate-fingerprint.sh" \
-     "$ROOT/${PFX}${KIT}/gate-profiles.txt" "$RU_T/${PFX}${KIT}/" || return 1
+     "$ROOT/${PFX}${KIT}/gate-profiles.txt" "$ROOT/${PFX}${KIT}/pass_legs.py" "$RU_T/${PFX}${KIT}/" || return 1
   cp "$ROOT/${LIB_DIR}/resolve-python.sh" "$RU_T/${PFX}${LIB}/" 2>/dev/null || true
   ( cd "$RU_T" && git init -q --template= -b main . ) >/dev/null 2>&1 || return 1
   printf '#!/usr/bin/env bash\necho a\nexit 0\n' > "$RU_T/fx/a.sh"
   printf '#!/usr/bin/env bash\necho b\nexit 0\n' > "$RU_T/fx/b.sh"
   echo x > "$RU_T/ga/f"; echo y > "$RU_T/gb/f"; echo o > "$RU_T/other"
+  printf '__pycache__/\n' > "$RU_T/.gitignore"   # the bar imports pass_legs.py, and its bytecode is no dirt
   printf '%s\n' '[' \
     '  {"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]},' \
     '  {"name": "pb", "argv": ["bash", "fx/b.sh"], "guard": ["gb/"]}' \
@@ -1957,8 +1977,9 @@ fi
 
 # =================================================================================================
 # LINEAGE REUSE (TOOL-aFrugalTurnstile-4). `GATE_FULL=1 GATE_REUSE_LINEAGE=1` reuses only a row that a
-# FULL run on a CLEAN tree earned, on this manifest blob, at an ancestor of HEAD, and a run whose every
-# reuse is of that kind may still stamp. The scratch is ru_repo's plus an unguarded leg `pu`, which
+# FULL run on a CLEAN tree earned, under this run's key, at an ancestor of HEAD, and a run whose every
+# reuse is of that kind may still stamp. The manifest blob is no term since TOOL-aLoweredFloor-3: arms
+# K1 to K8 below pin the key's row, entry-point and read-class terms in its place. The scratch is ru_repo's plus an unguarded leg `pu`, which
 # writes the three reuse knobs it sees into the git dir, and a `pb` that stays red until `gb/f` says fixed.
 # RE-STAGED BY TOOL-aSparedSpawn-32 S10: the mode is asked for by `GATE_REUSE_LINEAGE`, and the opt-in
 # control below runs the cache's `env` mode, the opt-in store since TOOL-aSparedSpawn-13.
@@ -1983,8 +2004,19 @@ read_lin_stamp() { awk -F'\t' '$1 == "reused" { print $2 }' "$RU_GD/gate-full-gr
 # check_lin_control <AC label> — prove the refusal is the named term's, not a key that never matched:
 # pa's saved row (field 4, the input key) equals the key the lineage run computed. Not the cache's env
 # mode, which runs without GATE_FULL, a key input, so its key never equals a full bar's.
+#
+# check_lin_control <label> <leg> (TOOL-aLoweredFloor-3) — the form for an arm whose refusal IS the key
+# term, where the refused leg's key moved by design and a reused leg writes no leg record to read a key
+# from: <leg>'s `GATE reuse` line in the lineage run just taken. Key equality is a lineage term, so that
+# line says the mode was matching saved keys in that run, and the refusal beside it is the moved key's.
 check_lin_control() {
   local led run
+  if [ -n "${2:-}" ]; then
+    grep -q "^GATE reuse $2  " "$REC_OUT" \
+      && ok "$1 control: $2 was reused in that run, so the mode matched a saved key and the refusal is the moved key's" \
+      || nope "$1 control: $2 was not reused in that run, so the refusal above proves nothing"
+    return
+  fi
   led=$(awk -F'\t' '$1 == "pa" { print $4; exit }' "$tmp/ru.led" 2>/dev/null); run=$(read_ru_key pa)
   [ -n "$led" ] && [ "$led" != - ] && [ "$led" = "$run" ] \
     && ok "$1 control: pa's saved row carries the key the lineage run computed, so the key matched" \
@@ -2039,17 +2071,129 @@ grep -q '^GATE reuse ' "$REC_OUT" && nope "AC3 lineage reused a row whose full i
 check_lin_control AC3
 ru_done
 
-# AC4: a row earned on another manifest blob.
-build_lin_repo
-ru_run GATE_FULL=1 >/dev/null; write_lin_fix
-sed 's#"guard": \["gb/"\]},#"guard": ["gb/"]}, {"name": "pd", "argv": ["bash", "fx/a.sh"], "guard": ["gd/"]},#' \
-  "$RU_T/${PFX}gate-legs.json" > "$tmp/ru.legs" && cp "$tmp/ru.legs" "$RU_T/${PFX}gate-legs.json"
-( cd "$RU_T" && git add -A && git commit -qm leg4 ) >/dev/null 2>&1; cp "$RU_GD/gate-ledger.tsv" "$tmp/ru.led"
+# K1 TO K6 (TOOL-aLoweredFloor-3 AC1 AC2 AC4). K1 replaces TOOL-aFrugalTurnstile-4's AC4, which pinned
+# the manifest term this unit retired: a row earned on another manifest blob is reused while its own
+# key holds. ONE LOOP, six states staged after the two earning bars on a green tree: a plain bar, which
+# writes the env mode's cache entries, then a full bar, which writes the lineage mode's `full` 1 rows.
+# Each state is then run three ways, lineage, env and with no reuse, and K6 compares the three: the
+# failing legs, each `GATE FAIL  <leg>` row cut before its tail, which carries the leg's seconds, and
+# the exit code. A REUSE that carried a planted red green would drop the row and move the exit.
+# THE CONTROLS: K2 and K3 assert the sibling's reuse beside the leg that executes. K4 and K5, the
+# planted reds, take `check_lin_control` in its two-argument form, the sibling reused in that run.
+for lin_st in same row ceiling comment exit1 broken; do
+  build_lin_repo; write_lin_fix
+  ru_run >/dev/null
+  ru_run GATE_FULL=1 >/dev/null; rm -f "$RU_GD/gate-full-green"
+  case $lin_st in
+    row) sed 's#"guard": \["gb/"\]},#"guard": ["gb/"]}, {"name": "pd", "argv": ["bash", "fx/a.sh"], "guard": ["gd/"]},#' \
+           "$RU_T/${PFX}gate-legs.json" > "$tmp/ru.legs" && cp "$tmp/ru.legs" "$RU_T/${PFX}gate-legs.json" ;;
+    ceiling) sed 's#"guard": \["ga/"\]}#"guard": ["ga/"], "ceiling": 600}#' \
+           "$RU_T/${PFX}gate-legs.json" > "$tmp/ru.legs" && cp "$tmp/ru.legs" "$RU_T/${PFX}gate-legs.json" ;;
+    comment) echo '# a comment' >> "$RU_T/fx/a.sh" ;;
+    exit1) printf '#!/usr/bin/env bash\nexit 1\n' > "$RU_T/fx/a.sh" ;;
+    broken) echo broken > "$RU_T/gb/f" ;;
+  esac
+  ( cd "$RU_T" && git add -A && git commit -qm "$lin_st" ) >/dev/null 2>&1   # `same` commits nothing
+  lin_rc=$(ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1); cp "$REC_OUT" "$tmp/ru.lin"
+  case $lin_st in
+    row)
+      grep -q '^GATE reuse pa  ' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" && grep -q '^GATE ok    pu$' "$REC_OUT" \
+        && grep -q '^GATE ok    pd$' "$REC_OUT" && [ "$(read_lin_stamp)" = 2 ] \
+        && ok "K1 a fourth row added to the manifest leaves pa and pb reused, runs pu and pd, and stamps reused 2" \
+        || { nope "K1 another row's edit voided a guarded leg's lineage row (stamp '$(read_lin_stamp)')"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+    ceiling)
+      grep -q '^GATE ok    pa$' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" \
+        && ok "K2 a ceiling added to pa's own row executes pa while pb is reused" \
+        || { nope "K2 pa's own row moved and pa did not execute beside a reused pb"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+    comment)
+      grep -q '^GATE ok    pa$' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" \
+        && ok "K3 a comment committed to pa's script, outside its guard, executes pa while pb is reused" \
+        || { nope "K3 pa's entry point moved outside its guard and pa did not execute beside a reused pb"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+    exit1)
+      grep -q '^GATE FAIL  pa  ' "$REC_OUT" && ! grep -q '^GATE reuse pa  ' "$REC_OUT" \
+        && ok "K4 lineage: pa's script rewritten to exit 1 fails pa" \
+        || { nope "K4 lineage carried a red entry point green"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+      check_lin_control K4 pb ;;
+    broken)
+      grep -q '^GATE FAIL  pb  ' "$REC_OUT" && ! grep -q '^GATE reuse pb  ' "$REC_OUT" \
+        && ok "K5 lineage: gb/f set back to broken fails pb" \
+        || { nope "K5 lineage carried a red guarded file green"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+      check_lin_control K5 pa ;;
+  esac
+  env_rc=$(ru_run GATE_REUSE=1); cp "$REC_OUT" "$tmp/ru.env"
+  case $lin_st in
+    exit1)
+      grep -q '^GATE FAIL  pa  ' "$REC_OUT" && ! grep -q '^GATE reuse pa  ' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" \
+        && ok "K4 env: the cache mode fails pa on its rewritten script, with pb reused in that run" \
+        || { nope "K4 env carried a red entry point green, or reused nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+    broken)
+      grep -q '^GATE FAIL  pb  ' "$REC_OUT" && ! grep -q '^GATE reuse pb  ' "$REC_OUT" && grep -q '^GATE reuse pa  ' "$REC_OUT" \
+        && ok "K5 env: the cache mode fails pb on the broken file, with pa reused in that run" \
+        || { nope "K5 env carried a red guarded file green, or reused nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; } ;;
+  esac
+  non_rc=$(ru_run GATE_FULL=1)
+  non_rows=$(awk '$1 == "GATE" && $2 == "FAIL" { print $3 }' "$REC_OUT" | LC_ALL=C sort | tr '\n' ' ')
+  lin_rows=$(awk '$1 == "GATE" && $2 == "FAIL" { print $3 }' "$tmp/ru.lin" | LC_ALL=C sort | tr '\n' ' ')
+  env_rows=$(awk '$1 == "GATE" && $2 == "FAIL" { print $3 }' "$tmp/ru.env" | LC_ALL=C sort | tr '\n' ' ')
+  [ -n "$non_rc" ] && [ "$lin_rc" = "$non_rc" ] && [ "$env_rc" = "$non_rc" ] && [ "$lin_rows" = "$non_rows" ] && [ "$env_rows" = "$non_rows" ] \
+    && grep -q '^GATE reuse ' "$tmp/ru.lin" && grep -q '^GATE reuse ' "$tmp/ru.env" \
+    && ok "K6 state $lin_st: the lineage and env runs, each reusing, fail the legs and exit as the run with no reuse does (exit $non_rc, failing '${non_rows% }')" \
+    || nope "K6 state $lin_st: no reuse exits '$non_rc' failing '$non_rows', lineage '$lin_rc' failing '$lin_rows', env '$env_rc' failing '$env_rows', or a mode reused nothing"
+  ru_done
+done
+rm -f "$tmp/ru.lin" "$tmp/ru.env"
+
+# K7 (AC3): a row earned under schema 4 is not reused. The fixture's runner copy is committed reading 4,
+# earns, and is committed back, so both bars run on a clean tree and pa's and pb's guards and scripts
+# never move: only the schema in the digest does. A runner whose schema still read 4 would make the
+# rewrite a no-op and reuse. The control is the second lineage run, which reuses what the first re-earned.
+build_lin_repo; write_lin_fix
+cp "$RU_T/${PFX}${KIT}/run-gates.sh" "$tmp/ru.runner"
+sed 's/^REUSE_SCHEMA=[0-9]*/REUSE_SCHEMA=4/' "$tmp/ru.runner" > "$RU_T/${PFX}${KIT}/run-gates.sh"
+( cd "$RU_T" && git add -A && git commit -qm schema4 ) >/dev/null 2>&1
+ru_run GATE_FULL=1 >/dev/null; rm -f "$RU_GD/gate-full-green"
+[ "$(read_lin_header reuse_schema)" = 4 ] || nope "K7 fixture: the earning bar's header reads reuse_schema '$(read_lin_header reuse_schema)', not 4"
+cp "$tmp/ru.runner" "$RU_T/${PFX}${KIT}/run-gates.sh"
+( cd "$RU_T" && git add -A && git commit -qm schema-back ) >/dev/null 2>&1
 ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
-grep -q '^GATE ok    pd$' "$REC_OUT" || nope "AC4 fixture: the fourth leg did not run, so the manifest did not move"
-grep -q '^GATE reuse ' "$REC_OUT" && nope "AC4 lineage reused a row earned on another manifest blob" \
-                                  || ok "AC4 lineage reuses nothing once the manifest blob moved"
-check_lin_control AC4
+grep -q '^GATE reuse ' "$REC_OUT" && nope "K7 lineage reused a row earned under schema 4" \
+                                  || ok "K7 lineage reuses nothing from rows earned under schema 4"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+check_lin_control K7 pa
+rm -f "$tmp/ru.runner"
+ru_done
+
+# K8 (AC5): one leg per read class, none of which the arms above pin under lineage (AC7 pins `impure`).
+# The control run moves nothing and reuses the history, clock and base legs. Then ONE run moves what
+# each names: an unrelated commit, GATE_REUSE_DAY, and GATE_BASE. THE BASE MOVE NEEDS THE EARNING
+# RECORD'S HEADER GONE: lineage compares the earning run's base with this run's before any key, so a
+# moved base refuses every leg and would show nothing about pe's key. A swept record falls through to
+# the key, which is where pe misses and pb does not. The remote leg executes on both runs: the
+# fixture's remote answers nothing, so no remote is observed and the leg is never reusable.
+build_lin_repo; write_lin_fix
+write_ru_legs '{"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]}' \
+        '{"name": "pb", "argv": ["bash", "fx/b.sh"], "guard": ["gb/"]}' \
+        '{"name": "ph", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"], "reads": {"history": "fixture"}}' \
+        '{"name": "pk", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"], "reads": {"clock": "fixture"}}' \
+        '{"name": "pe", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"], "reads": {"base": "fixture"}}' \
+        '{"name": "pr", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"], "reads": {"remote": "fixture"}}'
+ru_run GATE_FULL=1 GATE_REUSE_DAY=5 >/dev/null; rm -f "$RU_GD/gate-full-green"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 GATE_REUSE_DAY=5 >/dev/null
+grep -q '^GATE reuse ph  ' "$REC_OUT" && grep -q '^GATE reuse pk  ' "$REC_OUT" && grep -q '^GATE reuse pe  ' "$REC_OUT" \
+  && ok "K8 control: with nothing moved the history, clock and base legs are reused" \
+  || { nope "K8 control: a class leg executed with nothing moved, so the arms below prove nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+grep -q '^GATE ok    pr$' "$REC_OUT" && ok "K8 remote: with no remote observed the remote leg executes on an unmoved tree" \
+                                    || nope "K8 remote: the remote leg did not execute with no remote observed"
+echo o2 > "$RU_T/other"; ( cd "$RU_T" && git commit -qam other ) >/dev/null 2>&1
+rm -f "$RU_GD"/gate-run/*/header
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 GATE_REUSE_DAY=6 GATE_BASE="$RU_C2" >/dev/null
+grep -q '^GATE ok    ph$' "$REC_OUT" && ok "K8 history: the history leg executes after an unrelated commit" \
+                                    || nope "K8 history: the history leg was reused across a commit"
+grep -q '^GATE ok    pk$' "$REC_OUT" && ok "K8 clock: the clock leg executes on another pinned day" \
+                                    || nope "K8 clock: the clock leg was reused across days"
+grep -q '^GATE ok    pe$' "$REC_OUT" && ok "K8 base: the base leg executes once GATE_BASE moved" \
+                                    || nope "K8 base: the base leg was reused across another base"
+check_lin_control K8 pb
 ru_done
 
 # AC5: a row whose head is a SIBLING of HEAD, with the same ga/ bytes and the same base.
@@ -2075,6 +2219,249 @@ grep -q '^GATE ok    pa$' "$REC_OUT" && grep -q '^GATE reuse pb  ' "$REC_OUT" &&
   && [ "$(read_lin_stamp)" = 2 ] \
   && ok "AC7 lineage runs the impure pa, reuses pb and pu, and stamps reused 2" \
   || { nope "AC7 lineage over an impure leg did not run it and stamp reused 2 (stamp '$(read_lin_stamp)')"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+ru_done
+
+# P1 TO P5 (TOOL-aLoweredFloor-7 AC8): AN UNGUARDED LEG KEYED ON ITS PROVEN PATHS. The lineage scratch
+# plus the proof module and the three siblings it imports, and the stub leg `pp`: `python fx/reader.py`,
+# which imports `fx/helper.py`, reads `gp/f`, lists `gp/` and exits 1 when `gp/f` says broken. Its row
+# declares `reads.paths` as `fx/` and `gp/` and carries no guard, and `--prove-paths` writes its proof
+# row before the earning bars. ONE scratch, five states in the order P1, P5, P2, P3, P4, after a plain
+# bar, which writes the env mode's cache entries, and a full bar, which writes the lineage mode's
+# `full` 1 rows; P5's bar is not full, so it writes no row P2 to P4 read.
+# THE CONTROLS: P2 and P3 execute `pp` in the modes P1 reused it in, so P1's reuse is the key holding
+# and not a mode that reuses everything; P4 and P5 each read `pa` beside `pp`, reused in the lineage
+# run and guard-skipped in the scoped one, so the mode and the guard pass were both live there.
+# RED against a `derive_key_fields` that no longer fills the key spec from a proven set: `pp` then keeps the
+# whole-tree fingerprint and executes after the commit outside its paths, which is P1.
+# WHAT THIS DOES NOT CHECK: a real leg's set, which the proving verb decides when the main loop runs it.
+write_pp_commit() { ( cd "$RU_T" && git add -A && git commit -qm "$1" ) >/dev/null 2>&1; }
+# write_pp_reader [lines] — the stub reader, the lines (each ending in a newline) ahead of its own read.
+write_pp_reader() {
+  printf 'import os, sys\nimport helper\n%stext = open("gp/f").read()\nos.listdir("gp")\nsys.exit(1 if "broken" in text else 0)\n' \
+    "${1-}" > "$RU_T/fx/reader.py"
+}
+run_pp_prove() { ( cd "$RU_T" && env -u GATE_LEGS GOV_NODE=f "$DC_PY" $KIT_REL/py_reads.py --prove-paths pp 2>&1 | tr -d '\r'; exit "${PIPESTATUS[0]}" ); }
+# build_pp_repo — the lineage scratch, the proof module and its three siblings, the reader, the helper,
+# gp/f, the rows pa and pp, and pp's proof row committed; the proving run's output in pp_out.
+build_pp_repo() {
+  build_lin_repo || return 1
+  write_lin_fix
+  cp "$ROOT/${PFX}${KIT}/py_reads.py" "$ROOT/${PFX}${KIT}/held_halves.py" "$ROOT/${PFX}${KIT}/measure_legs.py" \
+     "$ROOT/${PFX}${KIT}/profile_bar.py" "$RU_T/${PFX}${KIT}/" \
+    || { echo "evidence-test: cannot copy the proof module and its siblings for the path arms"; return 1; }
+  mkdir -p "$RU_T/gp"
+  write_pp_reader
+  printf 'x = 1\n' > "$RU_T/fx/helper.py"
+  echo fine > "$RU_T/gp/f"; printf '__pycache__/\n' > "$RU_T/.gitignore"
+  write_ru_legs '{"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]}' \
+          '{"name": "pp", "argv": ["python", "fx/reader.py"], "ceiling": 60, "reads": {"paths": ["fx/", "gp/"]}}'
+  pp_out=$(run_pp_prove)
+  write_pp_commit "the proof row"
+}
+build_pp_repo || { echo "evidence-test: cannot build the path-proof scratch"; exit 2; }
+[[ $'\n'$pp_out == *$'\n''prove-paths: PROVEN pp '* ]] && [ "$(grep -c "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" 2>/dev/null)" = 1 ] \
+  && ok "aLF7-AC8 fixture: --prove-paths proves the stub leg and the record gains its row" \
+  || nope "aLF7-AC8 fixture: the stub leg was not proven, so the arms below prove nothing: $pp_out"
+ru_run >/dev/null
+ru_run GATE_FULL=1 >/dev/null; rm -f "$RU_GD/gate-full-green"
+# P1: a commit outside the declared paths. Both modes reuse pp.
+echo o2 > "$RU_T/other"; write_pp_commit other
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^GATE reuse pp  ' "$REC_OUT" \
+  && ok "P1 lineage: after a commit outside its declared paths the unguarded pp is reused" \
+  || { nope "P1 lineage: pp executed after a commit outside its declared paths"; grep -E '^GATE |paths —' "$REC_OUT" | sed 's/^/      /'; }
+ru_run GATE_REUSE=1 >/dev/null
+grep -q '^GATE reuse pp  ' "$REC_OUT" \
+  && ok "P1 env: the cache mode reuses pp after the same commit" \
+  || { nope "P1 env: pp executed after a commit outside its declared paths"; grep -E '^GATE |paths —' "$REC_OUT" | sed 's/^/      /'; }
+# P5: the paths never scope a run. A scoped bar whose diff is `other` alone skips the guarded pa and not pp.
+# It sits here, on P1's fresh proof, because only a proven pp has key specs a guard pass could misread:
+# RED against a guard pass reading `keyspecs` in place of `guards`, which skips pp on its proven paths.
+# Its control fails the arm whenever pp is on the whole-tree fallback (TOOL-aLoweredFloor-10 S1).
+ru_run GATE_BASE="$(cd "$RU_T" && git rev-parse HEAD~1)" >/dev/null
+grep -q '^GATE skip  pa' "$REC_OUT" && ! grep -q '^GATE skip  pp' "$REC_OUT" \
+  && ok "P5 a scoped bar over a diff outside both skips the guarded pa and never pp" \
+  || { nope "P5 the scoped bar skipped pp on its paths, or skipped nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+! grep -q '^run-gates: paths — pp is keyed on the whole tree' "$REC_OUT" \
+  && ok "P5 control: pp's proof was fresh in that run, so its paths were there to be misread" \
+  || { nope "P5 control: pp was on the whole-tree fallback, so P5 proves nothing"; grep 'paths —' "$REC_OUT" | sed 's/^/      /'; }
+# P2: a line added under a declared path. pp executes, green.
+echo more >> "$RU_T/gp/f"; write_pp_commit "a line in gp/f"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^GATE ok    pp$' "$REC_OUT" \
+  && ok "P2 a line committed to gp/f, a declared path, executes pp" \
+  || { nope "P2 pp did not execute after a declared path moved"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+# P3: a planted violation in a declared input reds in both modes, through the absence of a hit.
+echo broken > "$RU_T/gp/f"; write_pp_commit "gp/f broken"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^GATE FAIL  pp  ' "$REC_OUT" && ! grep -q '^GATE reuse pp  ' "$REC_OUT" \
+  && ok "P3 lineage: gp/f set to broken fails pp" \
+  || { nope "P3 lineage carried a red declared input green"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+ru_run GATE_REUSE=1 >/dev/null
+grep -q '^GATE FAIL  pp  ' "$REC_OUT" && ! grep -q '^GATE reuse pp  ' "$REC_OUT" \
+  && ok "P3 env: the cache mode fails pp on the broken file" \
+  || { nope "P3 env carried a red declared input green"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+# P4: a byte added to a traced module stales the proof. Re-earned on the whole tree, pp then executes
+# after a commit outside its paths and the runner says why, while pa is reused in that run.
+echo fine > "$RU_T/gp/f"; printf '#\n' >> "$RU_T/fx/reader.py"; write_pp_commit "a byte in the reader"
+ru_run >/dev/null
+ru_run GATE_FULL=1 >/dev/null; rm -f "$RU_GD/gate-full-green"
+echo o3 > "$RU_T/other"; write_pp_commit "other again"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^GATE ok    pp$' "$REC_OUT" && grep -q '^GATE reuse pa  ' "$REC_OUT" \
+  && ok "P4 a stale proof executes pp after a commit outside its paths, with pa reused in that run" \
+  || { nope "P4 pp was reused on a stale proof, or the run reused nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+grep -q '^run-gates: paths — pp is keyed on the whole tree: proof stale$' "$REC_OUT" \
+  && ok "P4 ...and the runner names the fallback and its reason on stderr" \
+  || { nope "P4 the fallback to the whole tree was silent"; grep 'paths —' "$REC_OUT" | sed 's/^/      /'; }
+# N1 TO N5 (TOOL-aLoweredFloor-10 S6): ONE ARM PER REASON THE READ LOOP PRINTS that P1 to P5 leave
+# unreached, on the same scratch after P4, each after a commit outside the leg's paths.
+# N1 `not plain`: pn declares fx/ and `g p/`, and its proof row is written by the module's own functions,
+# since the row is the precondition and not the subject. The loop grades the proven set not plain, so
+# pn keeps the whole-tree key and executes. RED against a loop that drops the `not plain` assignment.
+pa_row='{"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]}'
+write_ru_legs "$pa_row" '{"name": "pp", "argv": ["python", "fx/reader.py"], "ceiling": 60, "reads": {"paths": ["fx/", "gp/"]}}' \
+        '{"name": "pn", "argv": ["python", "fx/reader.py"], "ceiling": 60, "reads": {"paths": ["fx/", "g p/"]}}'
+( cd "$RU_T" && "$DC_PY" -c 'import json, sys
+sys.path.insert(0, sys.argv[1])
+import py_reads as m
+row = next(r for r in json.load(open(sys.argv[2], encoding="utf-8")) if r["name"] == "pn")
+rec = m.read_paths_record(sys.argv[1])
+rec["pn"] = ["pn", m.derive_paths_digest(row, ["fx/reader.py"], "."), "fx/reader.py", "1", "f", "2026-12-03"]
+m.write_paths_record(rec, sys.argv[1])' "${PFX}${KIT}" "${PFX}gate-legs.json" ) >/dev/null 2>&1
+write_pp_commit "pn's proof row"
+pp_out=$( cd "$RU_T" && "$DC_PY" $KIT_REL/py_reads.py --paths-check 2>&1 | tr -d '\r' )
+[[ $'\n'$pp_out$'\n' == *$'\n''paths: pn · proven'$'\n'* ]] \
+  && ok "N1 control: --paths-check reads pn's planted row proven, so the run below grades a proven set" \
+  || nope "N1 control: pn's planted row does not read proven: $pp_out"
+ru_run >/dev/null
+ru_run GATE_FULL=1 >/dev/null; rm -f "$RU_GD/gate-full-green"
+echo o4 > "$RU_T/other"; write_pp_commit "other, for N1"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^run-gates: paths — pn is keyed on the whole tree: not plain$' "$REC_OUT" \
+  && ok "N1 a proven set holding a non-plain path is named not plain on stderr" \
+  || { nope "N1 the non-plain set was not named on stderr"; grep 'paths —' "$REC_OUT" | sed 's/^/      /'; }
+grep -q '^GATE ok    pn$' "$REC_OUT" && ! grep -q '^GATE reuse pn  ' "$REC_OUT" && grep -q '^GATE reuse pa  ' "$REC_OUT" \
+  && ok "N1 ...and pn executes after a commit outside its paths, with pa reused in that run" \
+  || { nope "N1 pn was reused on a non-plain set, or the run reused nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+# N2 `no proof reader`: py_reads.py deleted from the scratch kit, as an adopter's tree holds it. The bar
+# still exits 0 and pp executes under the reason. RED against a manifest program whose import re-raises.
+( cd "$RU_T" && git rm -q "${PFX}${KIT}/py_reads.py" ) >/dev/null 2>&1
+echo o5 > "$RU_T/other"; write_pp_commit "no proof reader"
+pp_rc=$(ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1)
+[ "$pp_rc" = 0 ] && grep -q '^run-gates: paths — pp is keyed on the whole tree: no proof reader$' "$REC_OUT" \
+  && grep -q '^GATE ok    pp$' "$REC_OUT" \
+  && ok "N2 with no proof module the bar exits 0, names no proof reader for pp and executes it" \
+  || { nope "N2 a missing proof module stopped the bar or went unnamed (exit $pp_rc)"; grep -E '^GATE |paths —' "$REC_OUT" | sed 's/^/      /'; }
+# N3 `no proof row`: the module back and pp's row deleted from the record. RED against a read_path_proofs
+# that answers proven for a missing row.
+cp "$ROOT/${PFX}${KIT}/py_reads.py" "$RU_T/${PFX}${KIT}/"
+grep -v "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" > "$tmp/pp-record"; cp "$tmp/pp-record" "$RU_T/${PFX}${KIT}/paths-proof.txt"
+echo o6 > "$RU_T/other"; write_pp_commit "no proof row"
+ru_run GATE_FULL=1 GATE_REUSE_LINEAGE=1 >/dev/null
+grep -q '^run-gates: paths — pp is keyed on the whole tree: no proof row$' "$REC_OUT" && grep -q '^GATE ok    pp$' "$REC_OUT" \
+  && ok "N3 a deleted proof row is named no proof row on stderr, and pp executes" \
+  || { nope "N3 the deleted proof row went unnamed, or pp did not execute"; grep -E '^GATE |paths —' "$REC_OUT" | sed 's/^/      /'; }
+# N4 `guarded`: pg declares fx/ and gp/ and carries the guard gg/, so it keeps its guard's key and the
+# runner says so. The two commits discriminate: a key on the paths moves on gp/ and holds on gg/, a key
+# on the guard does the opposite. The gp/ commit writes another word, since the reader reds only on
+# `broken`. RED against a loop printing the whole-tree line for every reason.
+mkdir -p "$RU_T/gg"; echo g > "$RU_T/gg/f"
+write_ru_legs "$pa_row" \
+        '{"name": "pg", "argv": ["python", "fx/reader.py"], "ceiling": 60, "guard": ["gg/"], "reads": {"paths": ["fx/", "gp/"]}}'
+ru_run >/dev/null
+grep -q "^run-gates: paths — pg keeps its guard's key: its reads.paths is not used$" "$REC_OUT" \
+  && ! grep -q '^run-gates: paths — pg is keyed on the whole tree' "$REC_OUT" \
+  && ok "N4 a guarded row declaring paths is named as keeping its guard's key, not the whole tree" \
+  || { nope "N4 the guarded row's stderr line names the wrong key"; grep 'paths —' "$REC_OUT" | sed 's/^/      /'; }
+echo moved > "$RU_T/gp/f"; write_pp_commit "a word in gp/f"
+ru_run GATE_REUSE=1 >/dev/null
+grep -q '^GATE reuse pg  ' "$REC_OUT" \
+  && ok "N4 ...a commit under its declared gp/ alone leaves pg reused" \
+  || { nope "N4 pg's key moved on its unused paths"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+echo g2 > "$RU_T/gg/f"; write_pp_commit "gg moves"
+ru_run GATE_REUSE=1 >/dev/null
+grep -q '^GATE ok    pg$' "$REC_OUT" \
+  && ok "N4 ...and a commit under its guard gg/ executes it" \
+  || { nope "N4 pg's key held when its guard moved"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+# N5 a non-plain argv word: pd runs `fx/a b.sh` under the guard gd/, so its key specs carry a file word
+# that is not plain, its key is a dash and it is never reused; pa reused in that run is the control.
+# RED against a build_input_keys that loses its dash branch.
+mkdir -p "$RU_T/gd"; echo d > "$RU_T/gd/f"; printf '#!/usr/bin/env bash\nexit 0\n' > "$RU_T/fx/a b.sh"
+write_ru_legs "$pa_row" '{"name": "pd", "argv": ["bash", "fx/a b.sh"], "guard": ["gd/"]}'
+ru_run >/dev/null
+echo o7 > "$RU_T/other"; write_pp_commit "other, for N5"
+ru_run GATE_REUSE=1 >/dev/null
+grep -q '^GATE ok    pd$' "$REC_OUT" && ! grep -q '^GATE reuse pd  ' "$REC_OUT" && grep -q '^GATE reuse pa  ' "$REC_OUT" \
+  && ok "N5 a leg whose argv names a non-plain file executes under GATE_REUSE, with pa reused in that run" \
+  || { nope "N5 the non-plain argv leg was reused, or the run reused nothing"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+unset pp_out pp_rc pa_row
+ru_done
+
+# R1 TO R9 (TOOL-aLoweredFloor-9 AC8): THE PROVING VERB'S REFUSING SIDE, over a fresh `pp` scratch. R1 to
+# R6 each commit one change to the proven state, run the verb, and want exit 1, the UNPROVEN line, the
+# named gap and no `pp` row after the committed one; `git reset --hard HEAD~1` restores the proven state
+# for the next. R7 proves a reader that opens `GATE_LEGS` when it is set, unset and then exported, and
+# wants an UNPROVEN line or the first run's PROVEN line. R8 and R9 read `--paths-check` on the restored
+# state and then on a stale proof and on a deleted row.
+# RED against a `run_prove_paths` that writes the row whatever its gaps (R1 to R6), one that hands the leg
+# the caller's environment (R7), and a `read_path_proofs` that reads every row proven (R8, R9).
+# WHAT THIS DOES NOT CHECK: a read outside the root or under the git dir, and a fork, which the module's
+# selftest plants carry, since no fixed out-of-root path exists on every node and this node has no fork.
+build_pp_repo || { echo "evidence-test: cannot build the path-proof scratch for R1 to R9"; exit 2; }
+# check_pp_refusal <arm label> <a line the output must hold> — after the arm committed its one change.
+check_pp_refusal() {
+  local had out rc
+  had=$(git -C "$RU_T" show "HEAD:${PFX}${KIT}/paths-proof.txt" 2>/dev/null | grep -c "^pp	")
+  out=$(run_pp_prove); rc=$?
+  [ "$had" = 1 ] && [ "$rc" = 1 ] && [[ $'\n'$out == *$'\n''prove-paths: UNPROVEN pp '* ]] \
+    && [[ $out == *"$2"* ]] && ! grep -q "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" 2>/dev/null \
+    && ok "$1" || { nope "$1 (committed rows $had, exit $rc)"; printf '      %s\n' "${out//$'\n'/$'\n'      }"; }
+  ( cd "$RU_T" && git reset -q --hard HEAD~1 ) >/dev/null 2>&1
+}
+write_pp_reader $'open("gb/f").read()\n'; write_pp_commit R1
+check_pp_refusal "R1 a reader that also opens gb/f ends unproven on its read gap" 'prove-paths: gap · read · gb/f'
+write_pp_reader $'os.listdir(".")\n'; write_pp_commit R2
+check_pp_refusal "R2 a reader that also lists the root ends unproven on its list gap" 'prove-paths: gap · list · .'
+write_pp_reader $'import subprocess\nsubprocess.run(["git", "ls-files"], stdout=subprocess.DEVNULL)\n'; write_pp_commit R3
+check_pp_refusal "R3 a reader spawning git ls-files with no pathspec ends unproven on its spawn gap" \
+  'prove-paths: gap · spawn · git ls-files'
+write_pp_reader $'import subprocess\nsubprocess.run(["bash", "-c", "true"])\n'; write_pp_commit R4
+check_pp_refusal "R4 a reader spawning bash ends unproven on its spawn gap" 'prove-paths: gap · spawn · bash'
+write_ru_legs '{"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]}' \
+        '{"name": "pp", "argv": ["python", "fx/reader.py"], "ceiling": 60, "reads": {"paths": ["fx/", "gp/", "unused/"]}}'
+check_pp_refusal "R5 a row also declaring unused/ ends unproven on its dead path" 'prove-paths: gap · dead path · unused/'
+echo broken > "$RU_T/gp/f"; write_pp_commit R6
+check_pp_refusal "R6 a leg exiting 1 ends unproven on its exit" 'prove-paths: UNPROVEN pp · the leg exited 1'
+# R7: GATE_LEGS never reaches the traced leg, so the exported run reads gp/f as the unset one did.
+printf 'import os, sys\nimport helper\ntext = open(os.environ.get("GATE_LEGS") or "gp/f").read()\nos.listdir("gp")\nsys.exit(1 if "broken" in text else 0)\n' \
+  > "$RU_T/fx/reader.py"; write_pp_commit R7; echo fine > "$tmp/pp-legs"
+pp_bare=$(run_pp_prove | grep '^prove-paths: \(UN\)\{0,1\}PROVEN pp')
+pp_set=$( ( cd "$RU_T" && GATE_LEGS="$tmp/pp-legs" GOV_NODE=f "$DC_PY" $KIT_REL/py_reads.py --prove-paths pp 2>&1 | tr -d '\r' ) \
+  | grep '^prove-paths: \(UN\)\{0,1\}PROVEN pp')
+if [ "${pp_bare#prove-paths: PROVEN pp }" != "$pp_bare" ] \
+   && { [ "$pp_set" = "$pp_bare" ] || [ "${pp_set#prove-paths: UNPROVEN pp }" != "$pp_set" ]; }; then
+  ok "R7 a GATE_LEGS export moves no proven read of the traced leg"
+else
+  nope "R7 the unset run did not prove, or the exported GATE_LEGS moved the proof: '$pp_set' against '$pp_bare'"
+fi
+( cd "$RU_T" && git reset -q --hard HEAD~1 ) >/dev/null 2>&1
+unset pp_bare pp_set
+read_pp_check() { ( cd "$RU_T" && "$DC_PY" $KIT_REL/py_reads.py --paths-check 2>&1 | tr -d '\r' ); }
+# R8: a byte in the reader stales the proof. R9: a deleted row reads as no proof row.
+pp_was=$(read_pp_check); printf '#\n' >> "$RU_T/fx/reader.py"; write_pp_commit R8
+pp_now=$(read_pp_check)
+[ "$pp_was" = "paths: pp · proven" ] && [ "$pp_now" = "paths: pp · unproven · proof stale" ] \
+  && ok "R8 --paths-check reads the proven row proven, then a byte in the reader stale" \
+  || nope "R8 --paths-check read '$pp_was', then '$pp_now'"
+( cd "$RU_T" && git reset -q --hard HEAD~1 ) >/dev/null 2>&1
+pp_was=$(read_pp_check)
+grep -v "^pp	" "$RU_T/${PFX}${KIT}/paths-proof.txt" > "$tmp/pp-record"; cp "$tmp/pp-record" "$RU_T/${PFX}${KIT}/paths-proof.txt"
+pp_now=$(read_pp_check)
+[ "$pp_was" = "paths: pp · proven" ] && [ "$pp_now" = "paths: pp · unproven · no proof row" ] \
+  && ok "R9 --paths-check reads the proven row proven, then the deleted row as no proof row" \
+  || nope "R9 --paths-check read '$pp_was', then '$pp_now'"
+unset pp_was pp_now pp_out
 ru_done
 
 # TOOL-aFrugalTurnstile-14: a FULL run on a clean tree whose leg `pu` edits tracked `m` mid-bar (once,
@@ -3001,9 +3388,9 @@ rm -rf "$PW_T"
 # WHAT THIS DOES NOT CHECK: a mode where the host ignores `chmod`, announced as a skip; and the spawn
 # count itself, which the run-log suite's SPAWNS arm holds.
 SB_T=$(mktemp -d); SB_K=$(mktemp -d)
-build_sb_kit() { # name · runner file -> $SB_K/<name>/run-gates.sh beside its two siblings
+build_sb_kit() { # name · runner file -> $SB_K/<name>/run-gates.sh beside its three siblings
   mkdir -p "$SB_K/$1" && cp "$2" "$SB_K/$1/run-gates.sh" \
-    && cp "$ROOT/${PFX}${KIT}/gate-fingerprint.sh" "$ROOT/${PFX}${KIT}/gate-profiles.txt" "$SB_K/$1/"
+    && cp "$ROOT/${PFX}${KIT}/gate-fingerprint.sh" "$ROOT/${PFX}${KIT}/gate-profiles.txt" "$ROOT/${PFX}${KIT}/pass_legs.py" "$SB_K/$1/"
 }
 run_sb_bar() { # tree · kit name · manifest · VAR=value… -> its rc, its output in $SB_K/<kit>.out
   local t=$1 k=$2 m=$3; shift 3
@@ -3445,6 +3832,208 @@ rk_out=$( eval "$rk_fn"; unset rk_head; read_record_keys "$tmp/rk-record-67" rk_
 [ -n "$rk_fn" ] && [ "$rk_out" = "head=[z]" ] \
   && ok "67-AC9 read_record_keys reads an unterminated last line head<TAB>z as z" \
   || nope "67-AC9 read_record_keys read an unterminated last line head<TAB>z as ${rk_out#head=}, or did not cut from the runner"
+
+# ---- TOOL-aLoweredFloor-6 AC2 AC3 AC4 AC5: THE SCOPE PROOF, the proving verb and the check ----------
+# `pass_legs.py --scope-prove` runs a `scope_of` pair's declared cases in scratch clones and writes
+# the pair's proof row only when every case holds, and `--scope-check` reads a pair proven only
+# while that row carries the digest of the two manifest rows, the case entry and both entry scripts.
+# A fixture of its own: the proof module and the four siblings it imports, the manifest as the kit
+# dir's sibling, and a stub pair. `big` prints `ROW <name>` per file under `bad/` and reds on any;
+# `kid`, carrying `scope_of` naming `big`, does the same for `bad/one` alone.
+# WHAT THIS DOES NOT CHECK: the runner's use of the proof, which is the runner suite's arm 15, and
+# the three real pairs, which the proving verb decides when the main loop runs it.
+SP_T=$(mktemp -d); SP_REL="${PFX}${KIT}"; SP_K="$SP_T/$SP_REL"
+mkdir -p "$SP_K" "$SP_T/fx"
+cp "$ROOT/$SP_REL/pass_legs.py" "$ROOT/$SP_REL/held_halves.py" "$ROOT/$SP_REL/measure_legs.py" "$ROOT/$SP_REL/profile_bar.py" "$ROOT/$SP_REL/regen.py" "$SP_K/" \
+  || { echo "evidence-test: cannot copy the proof module and its siblings for the scope arms"; exit 2; }
+SP_M="$SP_T/${PFX}gate-legs.json"; SP_C="$SP_K/scope-cases.json"; SP_P="$SP_K/scope-proof.txt"
+SP_CASE='{"name": "two-bad", "subject": "case", "plant": {"bad/one": "x", "bad/two": "x"}, "expect": ["ROW one"]}'
+write_sp_big() { printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\n%bexit %s\n' "${2-}" "$1" > "$SP_T/fx/big.sh"; }   # its exit · a line ahead of it
+write_sp_kid() { printf '#!/usr/bin/env bash\n%b[ -e bad/one ] && { echo "ROW one"; exit 1; }\nexit 0\n' "$1" > "$SP_T/fx/kid.sh"; }   # a line ahead of its check
+write_sp_legs() { printf '[{"name": "kid", "purpose": "%s", "argv": ["bash", "fx/kid.sh"%s], "scope_of": "big", "ceiling": %s},\n {"name": "big", "argv": ["bash", "fx/big.sh"%s], "ceiling": %s}]\n' "$1" "$2" "${4-60}" "$3" "${5-60}" > "$SP_M"; }   # purpose · a word for kid · a word for big · kid's ceiling · big's
+write_sp_cases() { printf '{"kid": {"rows": "^ROW ", "cases": [%s]}}\n' "$1" > "$SP_C"; }
+write_sp_commit() { ( cd "$SP_T" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
+run_sp() { # the verb and its operand -> SP_RC, and both streams in SP_OUT; GOV_NODE is `f` unless SP_NODE holds words for `env` instead
+  SP_OUT=$( cd "$SP_T" && env -u GATE_LEGS ${SP_NODE-GOV_NODE=f} "$DC_PY" "$SP_REL/pass_legs.py" "$@" 2>&1 | tr -d '\r'; exit "${PIPESTATUS[0]}" ); SP_RC=$?
+}
+write_sp_big '$rc'; write_sp_kid ''; write_sp_legs p '' ''; write_sp_cases "$SP_CASE"
+printf '__pycache__/\n' > "$SP_T/.gitignore"
+( cd "$SP_T" && git init -q --template= -b main . ) >/dev/null 2>&1; write_sp_commit "the stub pair"
+# AC2: the verb proves the pair, the record gains its row, and the check reads the digest the verb wrote.
+run_sp --scope-prove kid
+{ [ "$SP_RC" = 0 ] && [[ $'\n'$SP_OUT == *$'\n''scope-prove: PROVEN kid under big '* ]]; } \
+  && ok "aLF6-AC2 --scope-prove over a pair whose cases hold exits 0 on its PROVEN line" \
+  || nope "aLF6-AC2 --scope-prove did not prove the stub pair (exit $SP_RC): $SP_OUT"
+[ "$(grep -c "^kid	big	" "$SP_P" 2>/dev/null)" = 1 ] \
+  && ok "aLF6-AC2 ...and the record gains one row for the pair" \
+  || nope "aLF6-AC2 the proof record holds no single row for kid under big"
+run_sp --scope-check
+[ "$SP_OUT" = "scope: kid · proven under big" ] \
+  && ok "aLF6-AC2 ...which --scope-check reads as proven" \
+  || nope "aLF6-AC2 --scope-check did not read the proven pair: $SP_OUT"
+# AC3: each of the five declared inputs, moved alone, stales the proof; a reworded purpose does not.
+check_sp_stale() { # label -> one counted assertion that the pair now reads stale
+  run_sp --scope-check
+  [ "$SP_OUT" = "scope: kid · unproven · proof stale" ] \
+    && ok "aLF6-AC3 $1 stales the proof" \
+    || nope "aLF6-AC3 $1 left the pair reading: $SP_OUT"
+}
+write_sp_legs p ', "w"' '';  check_sp_stale "a word added to the child's argv"
+write_sp_legs p '' ', "w"';  check_sp_stale "a word added to the parent's argv"
+write_sp_legs p '' ''
+printf '#\n' >> "$SP_T/fx/kid.sh"; check_sp_stale "a byte added to the child's script"; write_sp_kid ''
+printf '#\n' >> "$SP_T/fx/big.sh"; check_sp_stale "a byte added to the parent's script"; write_sp_big '$rc'
+write_sp_cases "$SP_CASE, {\"name\": \"second\"}"; check_sp_stale "a second case added to the entry"; write_sp_cases "$SP_CASE"
+write_sp_legs reworded '' ''; run_sp --scope-check
+[ "$SP_OUT" = "scope: kid · proven under big" ] \
+  && ok "aLF6-AC3 a reworded purpose, a declarative key, leaves the pair proven" \
+  || nope "aLF6-AC3 a reworded purpose moved the proof: $SP_OUT"
+write_sp_legs p '' ''
+# AC5: a tree the clone would not read, and no node, each refuse and leave the record as it was.
+cp "$SP_P" "$SP_T.proof"
+printf '#\n' >> "$SP_T/fx/kid.sh"; run_sp --scope-prove kid; write_sp_kid ''
+{ [ "$SP_RC" = 2 ] && [[ $SP_OUT =~ REFUSED\ —\ [^$'\n']*differs\ from\ HEAD ]]; } \
+  && ok "aLF6-AC5 an entry script edited and not committed refuses the proof, exit 2" \
+  || nope "aLF6-AC5 a dirty entry script was not refused (exit $SP_RC): $SP_OUT"
+SP_NODE='-u GOV_NODE' run_sp --scope-prove kid
+{ [ "$SP_RC" = 2 ] && [[ $SP_OUT =~ REFUSED\ —\ [^$'\n']*GOV_NODE ]]; } \
+  && ok "aLF6-AC5 GOV_NODE unset refuses the proof, exit 2" \
+  || nope "aLF6-AC5 an unset GOV_NODE was not refused (exit $SP_RC): $SP_OUT"
+cmp -s "$SP_P" "$SP_T.proof" \
+  && ok "aLF6-AC5 ...and both refusals leave the proof record byte-identical" \
+  || nope "aLF6-AC5 a refused proof moved the record"
+rm -f "$SP_T.proof"
+# AC4: a child row the parent lacks, a case that plants nothing the child reports, and a parent
+# green under a red child each end UNPROVEN, and the first removes the row the pair held.
+write_sp_kid 'echo "ROW extra"\n'; write_sp_commit "the child prints a row of its own"
+run_sp --scope-prove kid
+{ [ "$SP_RC" = 1 ] && [[ $'\n'$SP_OUT == *$'\n''scope-prove: UNPROVEN kid '* && $SP_OUT$'\n' == *'missing: ROW extra'$'\n'* ]]; } \
+  && ok "aLF6-AC4 a child row the parent lacks ends UNPROVEN naming the row, exit 1" \
+  || nope "aLF6-AC4 a child row the parent lacks was not refused (exit $SP_RC): $SP_OUT"
+[ "$(grep -c "^kid	" "$SP_P" 2>/dev/null)" = 0 ] \
+  && ok "aLF6-AC4 ...and the record no longer holds the pair's row" \
+  || nope "aLF6-AC4 an UNPROVEN pair kept its proof row"
+write_sp_kid ''; write_sp_cases "${SP_CASE/ROW one/ROW nine}"; write_sp_commit "a case expecting a row nothing prints"
+run_sp --scope-prove kid
+{ [ "$SP_RC" = 1 ] && [[ $SP_OUT == *'UNPROVEN kid · case two-bad: it plants nothing the child reports'* ]]; } \
+  && ok "aLF6-AC4 a vacuous case ends UNPROVEN naming the case, exit 1" \
+  || nope "aLF6-AC4 a vacuous case was not refused (exit $SP_RC): $SP_OUT"
+write_sp_cases "$SP_CASE"; write_sp_big 0; write_sp_commit "the parent exits 0"
+run_sp --scope-prove kid
+{ [ "$SP_RC" = 1 ] && [[ $SP_OUT == *'UNPROVEN kid · case two-bad: the parent is green under a red child'* ]]; } \
+  && ok "aLF6-AC4 a parent green under a red child ends UNPROVEN, exit 1" \
+  || nope "aLF6-AC4 a green parent under a red child was not refused (exit $SP_RC): $SP_OUT"
+
+# ---- TOOL-aLoweredFloor-8 AC1 to AC5: THE SCOPE VERB RUNS ITS CLONE CLEAN, BOUNDED AND CONTAINED ----
+# Review items M1, M5, M8 and L1, over the stub pair above. M1: with GIT_DIR exported to the fixture's
+# git dir the verb still proves the pair and leaves the fixture's HEAD, index and subject as they were.
+# M5: a leg past its ceiling fails the case on a word naming the leg, never as a red exit. M8: a
+# parent leaving a sleeping child behind does not hold the verb past its ceiling. L1: a `.git`
+# component in another case or with a trailing dot is refused, and a direct case planting `.git/x`
+# or appending beside the clone raises before it writes.
+# Staged RED by restoring the 18ba23293 run_leg, its pipe and 124, and the plant checks of that blob.
+# WHAT THIS DOES NOT CHECK: the process-group half of the tree kill off Windows, a descendant the
+# kill misses, and an NTFS short alias of `.git`, since 8.3 names may be off on the fixture's volume.
+write_sp_big '$rc'; write_sp_commit "the parent reds again"
+sp_gd=$(cd "$SP_T" && git rev-parse --absolute-git-dir)
+( cd "$SP_T" && git rev-parse HEAD && git ls-files --stage && git log -1 --format=%s ) > "$SP_T.before" 2>&1
+SP_NODE="GOV_NODE=f GIT_DIR=$sp_gd" run_sp --scope-prove kid
+( cd "$SP_T" && git rev-parse HEAD && git ls-files --stage && git log -1 --format=%s ) > "$SP_T.after" 2>&1
+[ "$SP_RC" = 0 ] && [[ "$SP_OUT" == *"scope-prove: PROVEN kid under big "* ]] \
+  && ok "aLF8-AC1 --scope-prove with GIT_DIR exported to the fixture's git dir proves the pair, exit 0" \
+  || nope "aLF8-AC1 --scope-prove under an exported GIT_DIR did not prove the pair (exit $SP_RC): $SP_OUT"
+[ -n "$sp_gd" ] && cmp -s "$SP_T.before" "$SP_T.after" \
+  && ok "aLF8-AC1 ...and the fixture's HEAD, index and last subject are unmoved, never the case's" \
+  || nope "aLF8-AC1 an exported GIT_DIR let the verb move the fixture: $(diff "$SP_T.before" "$SP_T.after")"
+rm -f "$SP_T.before" "$SP_T.after"
+write_sp_big '$rc' 'sleep 4\n'; write_sp_legs p '' '' 60 1; write_sp_commit "the parent outlives its ceiling"
+run_sp --scope-prove kid
+[ "$SP_RC" = 1 ] && [[ "$SP_OUT" == *"parent exit timeout"* ]] \
+  && [[ "$SP_OUT" == *"scope-prove: UNPROVEN kid · case two-bad: the parent ran past its ceiling"* ]] \
+  && ok "aLF8-AC2 a parent past its 1 s ceiling ends UNPROVEN on the parent's timeout word, exit 1" \
+  || nope "aLF8-AC2 a parent past its ceiling did not read as timed out (exit $SP_RC): $SP_OUT"
+write_sp_big '$rc'; write_sp_kid 'sleep 4\n'; write_sp_legs p '' '' 1 60; write_sp_commit "the child outlives its ceiling"
+run_sp --scope-prove kid
+[ "$SP_RC" = 1 ] && [[ "$SP_OUT" == *"scope-prove: UNPROVEN kid · case two-bad: the child ran past its ceiling"* ]] \
+  && ok "aLF8-AC2 a child past its 1 s ceiling ends UNPROVEN on the child's timeout word, exit 1" \
+  || nope "aLF8-AC2 a child past its ceiling did not read as timed out (exit $SP_RC): $SP_OUT"
+write_sp_kid ''; write_sp_big '$rc' 'sleep 30 & wait\n'; write_sp_legs p '' '' 60 2; write_sp_commit "the parent leaves a child behind"
+sp_t0=$SECONDS; run_sp --scope-prove kid; sp_dt=$((SECONDS - sp_t0))
+[ "$sp_dt" -le 12 ] && [[ "$SP_OUT" == *"scope-prove: UNPROVEN kid · case two-bad: the parent ran past its ceiling"* ]] \
+  && ok "aLF8-AC3 a parent leaving a sleeping child past its 2 s ceiling returns within 12 s, timed out" \
+  || nope "aLF8-AC3 a parent leaving a sleeping child held the verb ${sp_dt} s or was not timed out (exit $SP_RC): $SP_OUT"
+write_sp_big '$rc'; write_sp_legs p '' ''; write_sp_commit "the pair as it was"
+cp "$SP_P" "$SP_T.proof"
+write_sp_cases "${SP_CASE/bad\/two/.GIT/x}"; run_sp --scope-prove kid
+[ "$SP_RC" = 2 ] && [[ "$SP_OUT" == *"REFUSED — "*'`.GIT/x`'* ]] \
+  && ok "aLF8-AC4 a plant of .GIT/x is refused, exit 2" \
+  || nope "aLF8-AC4 a plant of .GIT/x was not refused (exit $SP_RC): $SP_OUT"
+write_sp_cases "${SP_CASE/bad\/two/sub/.git./x}"; run_sp --scope-prove kid; write_sp_cases "$SP_CASE"
+[ "$SP_RC" = 2 ] && [[ "$SP_OUT" == *"REFUSED — "*'`sub/.git./x`'* ]] && cmp -s "$SP_P" "$SP_T.proof" \
+  && ok "aLF8-AC4 a plant of sub/.git./x is refused, exit 2, and both leave the record byte-identical" \
+  || nope "aLF8-AC4 a plant of sub/.git./x was not refused or the record moved (exit $SP_RC): $SP_OUT"
+rm -f "$SP_T.proof"
+sp_probe="scp-probe-$RANDOM$RANDOM"
+SP_OUT=$( cd "$SP_T" && "$DC_PY" -c '
+import os, re, subprocess, sys, tempfile
+sys.path.insert(0, sys.argv[1])
+import pass_legs
+head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+hits = 0
+for case in ({"name": "g", "plant": {".git/x": "x"}}, {"name": "a", "append": {"../" + sys.argv[2]: "x"}}):
+    try:
+        pass_legs.run_scope_case(case, os.getcwd(), head, [[], []], [None, None], re.compile("^ROW "), None)
+    except pass_legs.Refusal:
+        hits += 1
+print("refused", hits, "present" if os.path.exists(os.path.join(tempfile.gettempdir(), sys.argv[2])) else "absent")
+' "$SP_REL" "$sp_probe" 2>&1 ); SP_RC=$?
+[ "$SP_RC" = 0 ] && [ "${SP_OUT%$'\r'}" = "refused 2 absent" ] \
+  && ok "aLF8-AC5 run_scope_case called directly refuses a .git/x plant and an append beside the clone, writing neither" \
+  || nope "aLF8-AC5 a direct run_scope_case wrote into .git or beside the clone (exit $SP_RC): $SP_OUT"
+rm -rf "$SP_T" 2>/dev/null || true
+
+# ---- TOOL-aLoweredFloor-6 fix, review item H1: A SAMPLED CHILD IS NEVER SCOPED ---------------------
+# The reuse fixture, with the proof module beside the runner and the stub pair above, proven by the
+# verb: `kid` guarded on `ga/`, `big` on `gb/`, so the proof row's commit moves neither key. A plain
+# bar earns both cache entries; the parent's is erased, so under GATE_REUSE=1 at sample rate 1 the
+# parent executes and the child is drawn against its cached `ok`. Before the fix the scope pass wrote
+# `scoped` over the drawn child, and the sample block ran it once, printed `nondeterministic · kid`
+# and quarantined it.
+# WHAT THIS DOES NOT CHECK: an `.aged` child, which the scope pass tests beside `.sampled`, and a
+# drawn leg holding any other word, which the sample block passes over by the same `case`.
+ru_repo || { echo "evidence-test: cannot build a reuse scratch for the sampled-child arm"; exit 2; }
+cp "$ROOT/$SP_REL/pass_legs.py" "$ROOT/$SP_REL/held_halves.py" "$ROOT/$SP_REL/measure_legs.py" "$ROOT/$SP_REL/profile_bar.py" "$ROOT/$SP_REL/regen.py" "$RU_T/$SP_REL/" \
+  || { echo "evidence-test: cannot copy the proof module for the sampled-child arm"; exit 2; }
+printf '__pycache__/\n' > "$RU_T/.gitignore"
+printf '{"kid": {"rows": "^ROW ", "cases": [%s]}}\n' "$SP_CASE" > "$RU_T/$SP_REL/scope-cases.json"
+printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\nexit $rc\n' > "$RU_T/fx/big.sh"
+printf '#!/usr/bin/env bash\n[ -e bad/one ] && { echo "ROW one"; exit 1; }\nexit 0\n' > "$RU_T/fx/kid.sh"
+write_ru_legs '{"name": "kid", "argv": ["bash", "fx/kid.sh"], "scope_of": "big", "guard": ["ga/"], "ceiling": 60}' \
+        '{"name": "big", "argv": ["bash", "fx/big.sh"], "guard": ["gb/"], "ceiling": 60}'
+ru_run >/dev/null; ru_kk=$(read_ru_key kid); ru_bk=$(read_ru_key big)
+ru_sp=$( cd "$RU_T" && env -u GATE_LEGS GOV_NODE=f "$DC_PY" "$SP_REL/pass_legs.py" --scope-prove kid 2>&1 | tr -d '\r' )
+( cd "$RU_T" && git add -A && git commit -qm proof ) >/dev/null 2>&1
+[ "${#ru_bk}" -ge 3 ] && rm -f "$RU_GD/gate-cache/${ru_bk:0:2}/$ru_bk"
+{ [[ $'\n'$ru_sp == *$'\n''scope-prove: PROVEN kid under big '* ]] && [ "${#ru_kk}" -ge 3 ] && [ -f "$RU_GD/gate-cache/${ru_kk:0:2}/$ru_kk" ]; } \
+  && ok "aLF6-H1 precondition: the pair is proven and the child's key holds a cached ok" \
+  || nope "aLF6-H1 the pair is unproven or the child's key '$ru_kk' holds no entry, so the arm below proves nothing: $ru_sp"
+ru_rc=$(ru_run GATE_REUSE=1 GATE_REUSE_SAMPLE=1)
+{ [ "$ru_rc" = 0 ] && grep -qx 'GATE ok    big' "$REC_OUT"; } \
+  && ok "aLF6-H1 control: the parent executes and the run is green" \
+  || { nope "aLF6-H1 the parent did not execute, or the run was not green (rc=$ru_rc)"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+grep -qxF 'GATE ok    kid  (sampled against a cached ok)' "$REC_OUT" \
+  && ok "aLF6-H1 a child the sample drew executes as a sampled leg while its parent executes" \
+  || { nope "aLF6-H1 the drawn child did not execute as a sampled leg"; grep '^GATE ' "$REC_OUT" | sed 's/^/      /'; }
+grep -q '^GATE skip  kid  (scoped: ' "$REC_OUT" \
+  && nope "aLF6-H1 the drawn child was scoped" \
+  || ok "aLF6-H1 ...and no GATE skip line scopes it"
+grep -qE '^(nondeterministic · kid$|cache disagreement · kid · )' "$REC_OUT" \
+  && nope "aLF6-H1 a line calls the drawn child nondeterministic or a cache disagreement" \
+  || ok "aLF6-H1 ...and no nondeterministic or cache disagreement line names it"
+ls "$RU_GD/gate-cache"/quarantine.* >/dev/null 2>&1 \
+  && nope "aLF6-H1 a quarantine file was written: $(ls "$RU_GD/gate-cache"/quarantine.* 2>/dev/null | tr '\n' ' ')" \
+  || ok "aLF6-H1 ...and no quarantine file is written"
+ru_done
 
 echo
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "run-gates evidence: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; bad=1; }

@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-53 — the records-and-observations half of the round-1 audit's minors: 11 findings closed by a criterion, a waiver row or a declaration
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-53-deviation-531.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-53-deviation-531.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-52 |
@@ -39,8 +39,13 @@ units, so it repairs none in particular.
   AC1.
 - **S3** — id 13, R22. gap-mem-22, owned by this build, is observed: once TOOL-dTotalRecall-21 has landed,
   no per-worktree recall cache remains under `<git-common-dir>/recall/cache/`, and the one index file
-  `<git-common-dir>/gov/index.db` is smaller than the 477 MB cache the gap measured; both figures go into
-  this unit's ledger. Observed by AC2.
+  `<git-common-dir>/gov/index-s3.db`, the path `tools/playbook/tag_index.py#derive_index_path` derives
+  from `INDEX_SCHEMA`, is smaller than the 477 MB cache the gap measured; both figures go into this
+  unit's ledger. As landed, TOOL-dTotalRecall-21 writes no `recall/cache` (no tracked code under `tools/`
+  names it but the README's removal command), and it leaves the directory to its owner,
+  `tools/memory-recall/README.md` stating `rm -rf "$(git rev-parse --git-common-dir)/recall/cache"`;
+  the one index holds the tag rows, the code facts and recall's `fts_*` tables together. What AC2
+  observes in its place is §8 F3, open. Observed by AC2.
 - **S4** — id 16, R25. `TOOL-dLinkedLibrary-6` AC7 compares the research view's count with one source
   predicate, `git grep -l '^kind: research-return$'` over the record folders, and its 72-record floor
   separately; this unit's AC3 makes that comparison. Observed by AC3.
@@ -86,7 +91,7 @@ units, so it repairs none in particular.
 - **consumes-from** `TOOL-dLinkedLibrary-5` — its §7 leg line, which S7 completes (id 56)
 - **consumes-from** `TOOL-dLinkedLibrary-15` — `code-purposes.tsv` and `code-purpose-pending.txt`, whose merge lines S8 writes (id 76)
 - **consumes-from** `TOOL-dLinkedLibrary-25` — S6 and AC8, whose failing case and figure S9 and S10 restate (ids 10, 27)
-- **consumes-from** external — TOOL-dTotalRecall-21's move of recall's FTS tables into the one index file, which S3 measures
+- **consumes-from** external — TOOL-dTotalRecall-21's move of recall's FTS tables into the one index file, `index-s3.db` at HEAD, which S3 measures
 - **hands-off** `TOOL-dLinkedLibrary-64` — AC1, AC3 and AC8, which unit 64 re-observes after unit 52 (id 7 of the spec audit of units 37 to 53)
 
 ## 4. Design
@@ -108,7 +113,8 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
   and `merge.ours.driver` is configured.
 - `wc -c memory/guides/UNATTENDED-PROTOCOL.md` printed 66859 at HEAD `823440497` against its high-water
   row of 66860.
-- `query.py`'s `cache_dir` is `<git-common-dir>/recall/cache/<key>` (`tools/memory-recall/query.py:291`).
+- At base, `query.py`'s `cache_dir` was `<git-common-dir>/recall/cache/<key>`; at HEAD `query.py` names no
+  `recall/cache`, and `tools/memory-recall/README.md` holds the one command that removes the old tree.
 
 ### Files touched (estimate)
 
@@ -142,7 +148,7 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
   `[[retired]]` row, or in `memory/map/generated/symbols.json`.
   Red when: a live reader of the retired lookup remains, or a kept carrier is counted as one.
 - **AC2** — When `git rev-parse --git-common-dir` locates the common dir, `ls <common>/recall/cache` finds
-  no per-worktree cache, and `wc -c <common>/gov/index.db` prints fewer bytes than 477 MB.
+  no per-worktree cache, and `wc -c <common>/gov/index-s3.db` prints fewer bytes than 477 MB.
   Red when: a per-worktree cache survives, or the one index is not smaller than the cache it replaced.
   fixture: TOOL-dTotalRecall-21 landed in this tree; until it lands the ledger records the criterion
   waiting, never green.
@@ -185,12 +191,26 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
   TOOL-dTotalRecall-21; (b) a deviation moving the gap to dTotalRecall and the owned-gap list amended. (b)
   edits the README's goal statement, which a run may not amend (BUILD-METHOD M3). RESOLVED (agent,
   2026-10-26, delegated): (a), rung 1. widens: none · relaxes: none
+- **F3 — What does AC2 observe, now that TOOL-dTotalRecall-21 landed?** F2's pick, a criterion, stands.
+  AC2 as written is red on both halves at HEAD: on node d four per-worktree directories, 1.8 GB by
+  `du -sh`, remain under `recall/cache`, since TR-21's §4 leaves them for their owner, and the one
+  index, `index-s3.db`, measured 5,489,971,200 bytes, DERIVED by `ls -la` of it, because it holds tag rows and code facts
+  beside recall's tables (record `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row 32).
+  Options: (a) AC2 observes what TR-21 delivers: `git grep -n "recall/cache" -- tools/` prints only the
+  README's removal command, and after the pass runs that command `ls <common>/recall/cache` finds
+  nothing; its size half measures recall's `fts_*` tables alone, by SQLite's page counts per table,
+  against the 477 MB; (b) as (a) for the first half, and gap-mem-22's size half recorded as not closed
+  by size, a deviation naming the shared index, with no size criterion; (c) AC2 kept as written, red
+  until the index shrinks, which no unit plans. Recommendation: (a): both of the gap's halves stay
+  observed, each on the thing TR-21 changed. Open: the owner's choice.
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft, promoted from the round-1 spec audit of the 25 unit specs, 8
   MEDIUM and 3 LOW findings batched, split by write set from `TOOL-dLinkedLibrary-52`.
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-64, promoted from the spec audit of units 37 to 53; nothing else moved.
+- rev-3 · 2026-12-03 · §2 S3 · §3 Edges · §4 Evidence · §6 AC2 · §8 F3 added, open · the one index file is named `index-s3.db`, as `tools/playbook/tag_index.py#derive_index_path` derives it; S3 states that TOOL-dTotalRecall-21 writes no `recall/cache` and leaves the old tree to the README's removal command, the index holding tag rows and code facts beside recall's tables; the base-only `cache_dir` evidence is restated; what AC2 observes in place of its two red halves is the open fork F3, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 32.
+- rev-4 · 2026-12-03 · §8 F3 · the `index-s3.db` size is marked DERIVED on its line, naming `ls -la` as the command that re-derives it; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-5-gate-reds-brief.
 
 ## 10. Reuse audit
 

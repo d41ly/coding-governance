@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-3 — `reuse_lookup.py` and its agent retired, every reader rewritten by name and by value, with its upgrade step, and memory-recall narrowed to its why-search
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 24 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 24 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0240@5773ca81 whole
 **Carries:** node:record-kind.recall-index
@@ -9,7 +9,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-3-deviation-31.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-3-deviation-31.md) | deviation | — |
@@ -39,10 +39,16 @@ SA-6).
 Build-run preconditions this unit calls and does not build: `house_index.py`, the scout's return
 grammar and record, and `gen_build_index.py --reuse-scouts` (TOOL-dLinkedLibrary-2 S2, S5, S6), with
 `load_corpus` and `seed_affordances` already moved into `map_lib.py` (its S1); `record find`
-(TOOL-dTotalRecall-9 S3); the map's CLI `tools/memory-tree/gov_map.py` (TOOL-dTotalRecall-14 S2);
-`record_kinds.py new` (TOOL-dTotalRecall-1 S9); the FTS tables in `<git-common-dir>/gov/index.db`
-(TOOL-dTotalRecall-21 S2); and the step row, the `[[retired]]` row and their reader
-`upgrade_steps.py` (TOOL-dSafePassage-1 S1 to S3).
+(TOOL-dTotalRecall-9 S3); `record_kinds.py new` (TOOL-dTotalRecall-1 S9, as built
+`tools/memory-tree/record_kinds.py#add_record_kind`); the five `fts_*` tables in the node's one
+index file, `<git-common-dir>/gov/index-s<INDEX_SCHEMA>.db` by
+`tools/playbook/tag_index.py#derive_index_path` (TOOL-dTotalRecall-21 S2); and the step row, the
+`[[retired]]` row and their reader `upgrade_steps.py` (TOOL-dSafePassage-1 S1 to S3).
+
+The map's CLI `tools/memory-tree/gov_map.py`, which S3, S6, AC4 and AC7 name, is not among them: it
+is not built. TOOL-dTotalRecall-14 is DEFERRED on the `lose · recall` verdict of
+`memory/builds/dTotalRecall/build/2026-11-23-build-TOOL-dTotalRecall-17-map-replay-verdict.md`, and
+no tracked file bears the name. What those four name instead is §8 F4, open.
 
 - **S1** — The lookup retired. `tools/codebase-map/reuse_lookup.py`, `tools/codebase-map/reuse-lookup.agent.md`,
   the harnesses that score only its ranking (`tools/codebase-map/rank_harness.py`,
@@ -82,7 +88,7 @@ grammar and record, and `gen_build_index.py --reuse-scouts` (TOOL-dLinkedLibrary
   `.memory-tree.conf:127`, the example conf (:48) and `tools/memory-tree/README.md:73` describe it.
   Observed by AC2 and AC3.
 - **S3** — `MAP_CLI` re-pointed at the map's CLI: `.unattended.conf:190` names
-  `tools/memory-tree/gov_map.py`; `MAP_CLI` stays the declaration that the map is adopted, read by
+  `tools/memory-tree/gov_map.py`, a file that is unbuilt at HEAD, its replacement §8 F4's; `MAP_CLI` stays the declaration that the map is adopted, read by
   S4's `reuse-probed`. `print_stale_dossiers` (`tools/unattended/unattended.sh:10555`) stops deriving
   `map_diff.py` from `MAP_CLI`'s directory and reads the map kit's own declaration of its range
   reader, `MAP_DIFF_CMD` in `.codebase-map.conf` (:24), the key `gen_map.py`'s `_diff_cmd` already
@@ -128,26 +134,33 @@ grammar and record, and `gen_build_index.py --reuse-scouts` (TOOL-dLinkedLibrary
   `record find`'s ranking (TOOL-dTotalRecall-9 S3, `query.py` its adapter), and say it leaves the
   reuse obligation, since it holds no code; its bench and union stay as they are until dBoundRoles
   declares them an `experiment` entry (§3). The kind row `recall-index` lands through
-  TOOL-dTotalRecall-1 S9's factory, `python record_kinds.py new recall-index --tag record.recall-index
-  --writer generator:tools/playbook/tag_index.py --check "recall floor" --purpose "the FTS tables
-  record find ranks for recall's why-search"`, the `--purpose` TOOL-dTotalRecall-16 S2 requires, with
-  every column TOOL-dTotalRecall-18 S1 requires, as TOOL-dTotalRecall-25 S1 spells its row: layer
-  `layer.memory.recall` (PLAY-dOrderedCharter-16's row, "the record finder for why-questions"), home
-  `<git-common-dir>/gov/index.db`, whose FTS tables TOOL-dTotalRecall-21 S2 adds, id-rule `""`, schema
-  `{ form = "generated" }`, lifecycle `generated`, and `readers = []` with `readers-none = "no
-  work-order read key hands the tables; record find and query.py read them"`. The `writer` is a door,
-  `generator:<path>` for a generated kind (TOOL-dTotalRecall-1 §4), and the tables' one writer is
-  `build_index` in that module (TOOL-dTotalRecall-21 S1, S2). S9's verb takes no flag for those six
-  columns, so the build run sets them through TOOL-dTotalRecall-18's landed verb. Observed by AC9 and
-  AC10.
+  TOOL-dTotalRecall-1 S9's factory. As built that is one verb,
+  `tools/memory-tree/record_kinds.py#add_record_kind`, whose `generated` form takes every column by
+  flag and exits 2 with nothing written when `--home`, `--layer`, `--lifecycle` or the readers answer
+  is missing: `python record_kinds.py new recall-index --tag record.recall-index --form generated
+  --writer generator:{prefix}/memory-recall/query.py --check "recall floor" --home
+  "<git-common-dir>/gov/index-s*.db" --layer layer.memory.recall --lifecycle generated --readers-none
+  "no work-order read key hands the tables; record find and query.py read them" --purpose "the FTS
+  tables record find ranks for recall's why-search"`. The verb itself writes the id-rule `""` and the
+  purpose's source `owner`. The layer is PLAY-dOrderedCharter-16's row, "the record finder for
+  why-questions". The home is the node's one index file, spelled as the landed `code` row spells it.
+  The `writer` is a door, `generator:<path>` for a generated kind (TOOL-dTotalRecall-1 §4), written
+  through the prefix token as the landed `code` row writes its own. The `fts_*` tables' one writer is
+  `tools/memory-recall/query.py#write_recall_rows`, through
+  `tools/memory-tree/id_grammar.py#build_fts_rows`, and never `build_index` of the tag index
+  (TOOL-dTotalRecall-21's deviation 1003). Two landed rows home that file already, `gov-index` and
+  `code`, and `recall-cache` still homes `<git-common-dir>/recall/*`; how `recall-index` stands
+  beside the three is §8 F5, open. Observed by AC9 and AC10.
 - **S9** — The docs: `help/reuse.md` (TOOL-dLinkedLibrary-2 S12) gains a section on what now stands
   where the lookup stood, the derived cutoff and the upgrade step. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
 - The house index, the scout's record and its reader: TOOL-dLinkedLibrary-2's.
-- `record find` and the FTS tables: dTotalRecall's (TOOL-dTotalRecall-9, -21); recall's cache size
-  (gap-mem-22) falls with TOOL-dTotalRecall-21's move to one index, which this unit does not touch.
+- `record find` and the FTS tables: dTotalRecall's (TOOL-dTotalRecall-9, -21). TOOL-dTotalRecall-21
+  moved recall's rows into the one index and left `<git-common-dir>/recall/cache/` for its owner to
+  remove, by the command `tools/memory-recall/README.md` states; this unit does not touch recall's
+  cache or its size (gap-mem-22).
 - Recall's bench and union as dBoundRoles' `experiment` instance: no dBoundRoles spec carries it, and
   dBoundRoles is a later build (§8 F3).
 - The chunk arm's fate: measured by that experiment, never decided here.
@@ -157,7 +170,7 @@ grammar and record, and `gen_build_index.py --reuse-scouts` (TOOL-dLinkedLibrary
 ### Edges
 
 - **consumes-from** `TOOL-dLinkedLibrary-2` — `house_index.py`, the scout's `## Matches` record and `gen_build_index.py --reuse-scouts`, which S2, S4 and S5 read in place of the lookup; without them nothing replaces the evidence
-- **consumes-from** external — dTotalRecall, built before this build run: `record find`, `gov_map.py`, `record_kinds.py new` with its purpose and columns, and the one index (TOOL-dTotalRecall-9 S3, -14 S2, -1 S9, -16 S2, -18 S1, -21 S2)
+- **consumes-from** external — dTotalRecall, built before this build run: `record find`, `record_kinds.py new` with its purpose and columns, and the one index (TOOL-dTotalRecall-9 S3, -1 S9, -16 S2, -18 S1, -21 S2); `gov_map.py` (-14 S2) is not built, TOOL-dTotalRecall-14 being DEFERRED (§8 F4)
 - **consumes-from** external — dSafePassage: the `[[upgrade]]` and `[[retired]]` rows and `upgrade_steps.py` (TOOL-dSafePassage-1 S1 to S3)
 - **hands-off** external — dBoundRoles: recall's bench and union as an `experiment` workflow entry (TOOL-dBoundRoles-16 S4), the ask of §8 F3
 - **hands-off** `TOOL-dLinkedLibrary-42` — `MAP_CLI` and the step's `up`, which unit 42 points at the house index; this unit's ledger answers AC4 and AC7 AMENDED (id 8)
@@ -284,9 +297,12 @@ date, so every spec landed before it keeps its verdict.
   and the `[[retired]]` row `codebase-map/reuse-lookup` with its two surfaces.
   Red when: either row is missing or refused.
   fixture: the reader admits the row's id once dSafePassage accepts §8 F2's ask.
-- **AC9** — When `python record_kinds.py --template recall-index` runs, it prints the kind's skeleton,
-  exit 0, and `python record_kinds.py --check` exits 0 with the row's writer
-  `generator:tools/playbook/tag_index.py` and S8's purpose and six columns.
+- **AC9** — When `python record_kinds.py --check` runs at this unit's tip, it exits 0, and `grep -n
+  -A9 'name = "recall-index"' record-kinds.toml`, run in `tools/memory-tree`, prints the row with the
+  form `generated`, a `generator:` writer naming memory-recall's `query.py`, and S8's purpose, home,
+  layer, lifecycle and readers-none. The `--template recall-index` call is no observation:
+  `render_template` in `tools/memory-tree/record_kinds.py` returns None for a row whose form is not
+  `fields`, so the verb refuses a generated kind.
   Red when: the kind has no row, or its writer is not a door TOOL-dTotalRecall-1 §4 admits.
 - **AC10** — When `grep -n "why-search" README.md SKILL.template.md` runs in `tools/memory-recall`,
   each file names the why-search and the reuse scout as the reuse evidence.
@@ -297,7 +313,7 @@ date, so every spec landed before it keeps its verdict.
 
 ## 7. Gates
 
-`memory hygiene` · `memory-hygiene self-test` · `kit/dogfood doc parity` · `straggler-guard arms` · `transition-audit arms` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `memory-recall kit selftest` · `recall floor` · `recall floor arms` · `policy check` · `policy fixtures` · `govkit selfcheck` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `review-join self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `playbook render wiring` · `tier2-review self-test` · `workflow script syntax` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`memory hygiene` · `memory-hygiene self-test` · `kit/dogfood doc parity` · `straggler-guard arms` · `transition-audit arms` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `memory-recall kit selftest` · `recall floor` · `recall floor arms` · `policy check` · `policy fixtures` · `govkit selfcheck` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `review-join self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `playbook render wiring` · `tier2-review self-test` · `workflow script syntax` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `playbook render selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `spawn-guard self-test`
 
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC2 AC3 · a fixture whose history deletes the lookup, the failing case a D-dated spec citing `reuse_lookup` graded green, staged by restoring `reuse_lookup` to `hasP` · none
 
@@ -334,6 +350,27 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the stale-doss
   entry of kind `experiment` whose `cases` name `tools/memory-recall/recall-fixture.json` and whose
   variants are the union's ensembles, its scorer an `INSTANCES` row the entry names, seen run once
   over the fixture. widens: none · relaxes: none
+- **F4 — Which file do `MAP_CLI` and the step's `up` name, now that `gov_map.py` is not built?** S3,
+  S6, AC4 and AC7 name `tools/memory-tree/gov_map.py`. TOOL-dTotalRecall-14 is DEFERRED on
+  TOOL-dTotalRecall-17's `lose` verdict, so the file does not exist. TOOL-dLinkedLibrary-42 was
+  written for that branch: it re-points both at `tools/codebase-map/house_index.py` one step after
+  this unit and answers this unit's AC4 and AC7 AMENDED. Options: (a) S3, S6, AC4 and AC7 name
+  `house_index.py` in this unit, which leaves unit 42's S1 to S4 nothing to change, that spec's fate
+  the owner's; (b) this unit builds as written, landing a `MAP_CLI` that names no file, and unit 42
+  repairs it one step later, as its spec states. Recommendation: (a). The branch unit 42 hedged
+  against is now the fact, and (b) lands a tip at which `reuse-probed` takes its announced skip. (a)
+  needs unit 42's spec revised or closed, an edit outside this spec. Open: the owner's choice.
+- **F5 — How does `recall-index` stand beside the rows that already home the index?** S8 assumed a
+  file `index.db` that no row homed. As built, the file is `index-s<INDEX_SCHEMA>.db`, the `gov-index`
+  row homes `<git-common-dir>/gov/*`, the `code` row homes `<git-common-dir>/gov/index-s*.db`, and
+  `recall-cache` still homes the directory TOOL-dTotalRecall-21 §4 leaves for its owner to remove.
+  Options: (a) `recall-index` is a third row over the same file, for the `fts_*` tables alone, as
+  `code` stands beside `gov-index`, and the `recall-cache` row is left as it is; (b) as (a), and this
+  unit also takes the `recall-cache` row out of the registry; (c) no new row, the carried node
+  `record-kind.recall-index` answered by the landed `gov-index` row under a deviation record.
+  Recommendation: (a). This spec carries the node and S8's call spells (a); (b) removes a row whose
+  home still holds files on a node until its owner runs the README's command; (c) drops a carried
+  node. Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -343,6 +380,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the stale-doss
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-42, TOOL-dLinkedLibrary-52, TOOL-dLinkedLibrary-53, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
 - rev-3 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-57, TOOL-dLinkedLibrary-58, promoted from the spec audit of units 37 to 53; nothing else moved.
 - rev-4 · 2026-10-28 · §2 S8 · §3 Edges · §6 AC9 · re-grounded on the parents at `1a61f21a2` per the cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md`, row 11: the `recall-index` call spells its purpose and every column, and its writer is `generator:tools/playbook/tag_index.py`, not a function.
+- rev-5 · 2026-12-03 · §2 preconditions, S3, S8 · §3 non-goals, Edges · §6 AC9 · §7 · §8 F4 and F5 added, open · the leg line gains the five legs whose guards Files touched paths trip; the `recall-index` call is spelled with the landed verb's flags, its writer recall's `query.py` and its home the one index file by `derive_index_path`; AC9 reads the registry row in place of a `--template` call the verb refuses; `gov_map.py` is stated unbuilt and its replacement is the open fork F4; how the row stands beside `gov-index`, `code` and `recall-cache` is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 5, 6 and 7.
 
 ## 10. Reuse audit
 

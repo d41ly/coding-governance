@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-46 — the kit refuses any added-set argv of its own that drops the rename rule
 
-**Status:** DEFERRED · rev-1 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 21 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-2 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 21 · advances TOOL-dMindYourWords-18
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-46-deviation-461.md](../build/2026-10-29-build-TOOL-dMindYourWords-46-deviation-461.md) | deviation | — |
 
 <!-- /gen:spec-records -->
@@ -35,7 +35,7 @@ must carry the rename rule, or the kit's own run reds.
   literal that does not is a problem naming the file and line. A walk that judges zero literals reds as
   `DEAD PROBE`, the token `check_self_containment` already prints. Observed by AC1 and AC2.
 - **S3** — Where it runs. The measurement pass calls `check_rename_rule()` beside
-  `check_self_containment()` (`tools/lexicon/lexicon.py:2867`) and extends `problems` with its result,
+  `check_self_containment()` (`tools/lexicon/lexicon.py#measure_pass`) and extends `problems` with its result,
   so `lexicon naming predicates` reds on a violating spelling. Observed by AC2.
 
 ## 3. Non-goals (OUT)
@@ -138,7 +138,7 @@ first run finds both spellings carrying `-M`.
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `codebase-map kit selftest`
+`lexicon naming predicates` · `lexicon selftest` · `codebase-map kit selftest` · `playbook render selftest` · `drift-audit selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 · a kit copy with `-M` removed from one added-set literal, its failing case the `-M` test cut from `check_rename_rule`, under which the copy reports no problem · none
 
@@ -150,6 +150,7 @@ none
 
 - rev-1 · 2026-10-29 · initial draft, promoted from review id 29 (HIGH, item H1, shared with ids 1, 16
   and 23) of the round-1 audit of units 30 to 37.
+- rev-2 · 2026-12-03 · §2, §7 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#measure_pass`); the §7 leg line gains `playbook render selftest` and `drift-audit selftest`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

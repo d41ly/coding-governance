@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-25 — eight records that contradict the code, each corrected at its source
 
-**Status:** DEFERRED · rev-2 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 1 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 1 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0500@84eb6d7a whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-24 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 |
@@ -52,13 +52,16 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
   moves, with its rows and its note, above `## TOOL — tooling`, so a row appended at the end of the file
   lands in the TOOL section (§8 F2). Observed by AC4 and AC5.
 - **S4** — The duplicated ids. `TOOL-aUnmannedHelm-5` and `-6` (lines 46 and 50, 47 and 51) and
-  `TOOL-aWrittenMethod-1` (lines 58 to 61) are each written more than once, five surplus rows, pinned by
-  `ROW_DUPLICATE_PIN="3"` (`.memory-tree.conf:693`). Each surplus row keeps its position and its bytes
+  `TOOL-aWrittenMethod-1` (lines 58 to 61) are each written more than once, five surplus rows, pinned at base by
+  `ROW_DUPLICATE_PIN="3"`, a conf key that left `.memory-tree.conf` with TOOL-dWitnessedBar-17 S1:
+  at HEAD the three ids are the three rows of the shrink-only `row-duplicates` ledger
+  `memory/project/row-duplicates.txt`, keyed by shard and id. Each surplus row keeps its position and its bytes
   after the id, and its id takes the revision suffix the row grammar already admits
   (`tools/memory-tree/row_grammar.py:194-200`): `-5b`, `-6b`, `-1b`, `-1c`, `-1d` in file order. A note
   under the TOOL heading names each re-keyed row by its old id, its line and its new id. The pin is
-  lowered to `0` in the same commit, the direction its RATCHETS row admits
-  (`tools/drift-audit/drift_signals.py:450`). Observed by AC6.
+  lowered to `0` in the same commit, the direction that ledger admits;
+  `tools/drift-audit/drift_signals.py#RATCHETS` holds no row for it now, its conf-pin rows having
+  left with their keys. How AC6 and Files touched spell the lowering is §8 F5, open. Observed by AC6.
 - **S5** — The spec template's security-model line. `tools/memory-tree/SPEC-TEMPLATE.template.md:414`
   says each guarded surface keeps a written security model in the decision log, and no decision row
   carries one (`grep -ci "security model" memory/DECISIONS.md` prints `0`). The line is rewritten to
@@ -277,7 +280,7 @@ One commit per item is the builder's choice; S3 and S4 land in one commit becaus
 
 ## 7. Gates
 
-`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `gotchas selftest` · `row-grammar selftest` · `kit version markers` · `spec tokens (a spec's own names resolve)`
+`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `gotchas selftest` · `row-grammar selftest` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `drift-audit selftest`
 
 New arm: tools/codebase-map/selftest.py · covers AC2 · a fixture map whose README carries the old kit spelling, the failing case `--check` exiting 0 over it · none
 
@@ -315,12 +318,23 @@ New arm: tools/memory-tree/gotchas.py · covers AC10 · its selftest's scratch c
   clause (veto 1). Recommendation (a). Rung 3. RESOLVED (agent, 2026-10-26, delegated): (a).
   grants: PLAY-dClosedLoop-3 the spec template's security line, the annotation guide's reader sentence
   and the hygiene catalogue's kind sentence. widens: none · relaxes: none
+- **F5 — How is the duplicate pin lowered, now that it is a ledger?** AC6's second half greps
+  `^ROW_DUPLICATE_PIN=` in `.memory-tree.conf`, and Files touched sets that key to `0`. The key left the
+  conf with TOOL-dWitnessedBar-17 S1, and the three duplicated ids are the rows of
+  `memory/project/row-duplicates.txt`, whose header declares `direction shrink-only`. Options: (a) S4's
+  commit drains the three ledger rows beside the re-key, AC6's second half reads that the ledger holds
+  no row under its header, and Files touched names the ledger in place of the conf key; (b) the ledger
+  is left to drain by the ratchet pack after landing, and AC6 keeps its `duplicates   : 0` half alone,
+  which drops half a criterion; (c) the conf key is restored to carry the pin, a second home for one
+  population. Recommendation: (a): the population and its rows leave in one commit, in the direction
+  the ledger admits, and AC6 keeps two observations. Open: the owner's choice.
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft, from the packet's Items 25, gap-mem-11, the brief's I26, and
   scout A's "Clause 25 sources", each source re-read at base `5fede642`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-52, TOOL-dLinkedLibrary-53, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
+- rev-3 · 2026-12-03 · §2 S4 · §7 · §8 F5 added, open · the leg line gains `branch-guard self-test` and `drift-audit selftest`, whose guards `tools/memory-tree/check-memory-hygiene.sh` and `tools/memory-tree/backlog.py` trip; S4's RATCHETS citation is re-cited as `tools/drift-audit/drift_signals.py#RATCHETS`, which holds no row for the pin at HEAD, the pin restated as the `row-duplicates` ledger TOOL-dWitnessedBar-17 S1 moved it into, and how AC6 and Files touched spell its lowering is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
 
 ## 10. Reuse audit
 

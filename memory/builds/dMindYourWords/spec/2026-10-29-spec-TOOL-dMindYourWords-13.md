@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-13 — the tag-name vocabulary check: a tag's verbs and nouns graded, its name answered by `--suggest`, and no namespace word in `.lexicon.conf`
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 16 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 16 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0274@5185348f whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 |
 | [2026-10-29-build-TOOL-dMindYourWords-11-reuse-scout-c.md](../build/2026-10-29-build-TOOL-dMindYourWords-11-reuse-scout-c.md) | research | TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-16 |
 | [2026-10-29-build-TOOL-dMindYourWords-13-deviation-131.md](../build/2026-10-29-build-TOOL-dMindYourWords-13-deviation-131.md) | deviation | — |
@@ -53,7 +53,7 @@ re-specs them. It also needs TOOL-dMindYourWords-1, -6, -10 and -11 built (§3 E
   `shrink-only`, through `check_debt_pin`, the pin verdict TOOL-dMindYourWords-1 S4 gives a code offender absent from
   the population, so the key's other values reach tag rows exactly as they reach code rows and this unit adds no read
   of the key. `--tags` exits 1 when the parent's shape rule or this verdict reds. Observed by AC3 and AC8.
-- **S3** — The tag answer, `render_tag_answer`, the `tag.<ns>` branch of `run_suggest` (`lexicon.py:3719`). It swaps
+- **S3** — The tag answer, `render_tag_answer`, the `tag.<ns>` branch of `run_suggest` (`tools/lexicon/lexicon.py#run_suggest`). It swaps
   the leaf's verb finding and each noun finding for its answer, then, when the first name segment is a namespace word
   the registry read returns, joins the first two segments with a hyphen (§8 F4). A one-segment name whose only
   segment is, or would become, a namespace word gets the rule and no answer. No path through it prints a name whose
@@ -221,7 +221,7 @@ fixtures.
 
 ## 7. Gates
 
-`lexicon selftest` · `codebase-map kit selftest` · `lexicon naming predicates` · `check-wiring self-test` · `recall floor` · `recall floor arms`
+`lexicon selftest` · `codebase-map kit selftest` · `lexicon naming predicates` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `playbook render selftest` · `drift-audit selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · a fixture `namespaces.toml` and `lexicon-debt.txt` under a scratch root plant each case, and two scratch confs plant the namespace key and the `tag.` cell · none
 
@@ -239,13 +239,14 @@ New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · a fi
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-22, TOOL-dMindYourWords-23, TOOL-dMindYourWords-27, TOOL-dMindYourWords-29); no scope, design or criterion moved.
 - rev-3 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 audit of units 22 to 29
   declare toward this unit (TOOL-dMindYourWords-37); no scope, design or criterion moved.
+- rev-4 · 2026-12-03 · §2, §7, §10 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#run_suggest`, `#render_offender_keys`); the §7 leg line gains `playbook render selftest` and `drift-audit selftest`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 
-The seams extended: `run_suggest` (`tools/lexicon/lexicon.py:3719`) gains its `tag.<ns>` branch beside the parent's
+The seams extended: `run_suggest` (`tools/lexicon/lexicon.py#run_suggest`) gains its `tag.<ns>` branch beside the parent's
 `resolve_cell` extension (`:3632`); `subtokens` and `leading_verb` (`tools/lexicon/subtokens.py:33`, `:39`) split and
 head the leaf; `canon.build_clusters` and `canon.build_form_index` (`tools/lexicon/canon.py:84`, `:150`) build both
-form indexes, the noun one through `clusters=canon.NOUNS`; `render_offender_keys` (`lexicon.py:3482`) keys the
+form indexes, the noun one through `clusters=canon.NOUNS`; `render_offender_keys` (`tools/lexicon/lexicon.py#render_offender_keys`) keys the
 finding; `load_conf`'s branches (`tools/lexicon/lexicon_conf.py:139`, `:159`) and `_parse_cells` (`:260`) host the conf
 refusal, beside `check_declaration` (`:413`). The probe
 `python tools/codebase-map/reuse_lookup.py "grade the verbs and nouns of a dotted tag name against a declared vocabulary"`

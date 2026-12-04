@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-15 — code purposes: derived first from docstrings and headers, an agent's pass for the rest as `memory.code-enrich` says, keyed to body hashes and joined both ways with a pending population
 
-**Status:** DEFERRED · rev-2 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 18 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 18 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0252@5aa0f94b whole
 **Carries:** node:policy-key.memory.code-enrich
@@ -9,7 +9,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-c.md) | research | TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-15-deviation-151.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-15-deviation-151.md) | deviation | — |
@@ -35,10 +35,18 @@ checked both ways against the record (night pass point 3, item 3; the owner's NP
 The record, its definition key `<path>::<qualified name>` and its body hash `code_row.hash` are
 TOOL-dTotalRecall-8's S2 and S7 (shared interface I18), cited and never re-spelled; a row with no hash
 is never fresh. The ledger factory, its `[[ledger]]` registration, `write_rows` and its both-ways
-compare are TOOL-dWitnessedBar-13's S1, S2, S4 and S10. The memory-tree policy adapter
-`read_policy_value` is TOOL-dTotalRecall-8 S10's `tools/memory-tree/policy_value.py`, over
-dGroundRules' `resolve` (`tools/policy/policy.py:752`). All but `resolve` are DEFERRED at base
-`5fede642` and are a build-run precondition.
+compare are TOOL-dWitnessedBar-13's S1, S2, S4 and S10. The memory-tree policy adapter is
+`tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8 S7), not a `policy_value.py` of
+TOOL-dTotalRecall-8 S10: it runs `policy.py get <key>` as a process over dGroundRules' `resolve`
+(`tools/policy/policy.py#resolve`), returns one token, and raises `LookupError` where no policy kit
+resolves and `ValueError` where the reader refuses. The record landed in the playbook kit, as
+`tools/playbook/code_record.py`, and `tools/memory-tree/kit.toml` declares `requires = []`, so a
+memory-tree module imports it only under that descriptor's `requires_if` row for `playbook-render`,
+found at call time by the inline `resolve_kit_dir` block as
+`tools/memory-tree/record_find.py#load_tag_index` reaches `tag_index.py`: how `code_enrich.py` reads
+`code_row` is §8 F4, open. The
+record, the adapter and `resolve` are landed at HEAD; the rest were DEFERRED at base `5fede642` and
+are a build-run precondition.
 
 - **S1** — The module, `tools/memory-tree/code_enrich.py`. `derive_source_purpose(lang, text, line,
   end_line)` reads one definition's own text: for Python, the first sentence of its docstring through
@@ -114,7 +122,7 @@ dGroundRules' `resolve` (`tools/policy/policy.py:752`). All but `resolve` are DE
 
 - **consumes-from** `TOOL-dLinkedLibrary-14` — `gov_code.py`, whose `show` line S8 extends with the purpose
 - **consumes-from** `TOOL-dLinkedLibrary-4` — `parse_note_line`, the one parser of a `gov:note` line, read under `in-code-notes`
-- **consumes-from** external — TOOL-dTotalRecall-8 S2, S7 and S10 (the record, `code_row.hash`, `policy_value.py`), TOOL-dTotalRecall-16 §4 (`derive_purpose`'s text rules), TOOL-dWitnessedBar-13 S1, S2, S4 and S10 (the ledger factory) and PLAY-dOrderedCharter-19 S4 (`build_index`), DEFERRED at base and built before this unit's pass
+- **consumes-from** external — TOOL-dTotalRecall-8 S2 and S7 (the record and `code_row`'s hash cell, landed in `tools/playbook/code_record.py`), TOOL-aNimbleMend-8 S7 (`tools/memory-tree/tree_lib.py#read_policy_value`), TOOL-dTotalRecall-16 §4 (`derive_purpose`'s text rules), TOOL-dWitnessedBar-13 S1, S2, S4 and S10 (the ledger factory) and PLAY-dOrderedCharter-19 S4 (`build_index`), DEFERRED at base and built before this unit's pass
 - **hands-off** `TOOL-dLinkedLibrary-46` — `code record selftest`, the leg that runs `code_enrich.py --selftest`; this unit's ledger names it for the arm line (id 49)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `derive_source_purpose`, whose header unit 52 reads through `extract_comment_spans` (id 39)
 - **hands-off** `TOOL-dLinkedLibrary-53` — `code-purpose-pending.txt` and the purposes file, whose merge lines unit 53 writes (id 76)
@@ -129,8 +137,9 @@ dGroundRules' `resolve` (`tools/policy/policy.py:752`). All but `resolve` are DE
 - The catalogue row `memory.code-enrich` is at `tools/policy/catalogue.toml:1416-1419` with allowed
   `symbol-hash-slots`, `in-code-notes`, `derived-only`, and the name is on
   `tools/policy/unsummarised-keys.txt:125` (verified at base).
-- Dossier staleness is read by path today (`measure_dossier_staleness`,
-  `tools/codebase-map/map_lib.py:1812`), the granularity the research measured losing.
+- Dossier staleness is read by path today
+  (`tools/codebase-map/map_lib.py#measure_dossier_staleness`), the granularity the research measured
+  losing.
 
 ### The values
 
@@ -254,7 +263,7 @@ definition without a docstring or header is pending and `show` says so.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit epoch (shipped bytes move, the version moves)` · `policy fixtures` · `policy check` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit epoch (shipped bytes move, the version moves)` · `policy fixtures` · `policy check` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `branch-guard self-test`
 
 New arm: tools/memory-tree/code_enrich.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `code_enrich.py --selftest` runs every plant, called by the `code record` leg beside `code_record.py --selftest`, its failing case staged by a `--check` that skips the orphan arm · none
 
@@ -279,6 +288,21 @@ New arm: tools/memory-tree/code_enrich.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `
   fact; (c) reds ordinary work the clause does not forbid. RESOLVED (agent, 2026-10-26, delegated):
   (a), rung 3, re-rendered at landing by a `[[generated]]` row whose check is the same compare.
   widens: none · relaxes: none
+- **F4 — How does `code_enrich.py` read `code_row`, now that the record landed in the playbook kit?**
+  S1 put the module in the memory-tree kit and read the record in process. `derive_code_record` is
+  `tools/playbook/code_record.py`'s, and memory-tree's `requires` is empty (record
+  `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row 20). The key
+  `<path>::<qualified name>` and the hash cell, 12 hex, agree with S1 to S4 as written. Options: (a)
+  `code_enrich.py` homed where TOOL-dLinkedLibrary-14 §8 F3 homes `gov_code.py`, the playbook kit
+  under that fork's recommendation, with S6's `[[ledger]]` and S7's `[[generated]]` rows, the seed
+  argv and Files touched re-pointed at that kit; (b) the memory-tree path kept, the rows read from
+  `code_record.py --dump` as a process, whose `d` lines carry name, range and hash, parsed by a
+  second reader of the record text; (c) the memory-tree path kept, importing `code_record` in process
+  under memory-tree's existing `requires_if` row for `playbook-render`, its `why` widened, as
+  `record_find.py` imports `tag_index`, a read against the direction `tools/playbook/kit.toml`
+  declares (its `requires` names memory-tree). Recommendation:
+  (a), decided with F3 as one choice: S8 edits `gov_code.py` and both read one record. Open: the
+  owner's choice.
 
 ## 9. Revision log
 
@@ -286,6 +310,7 @@ New arm: tools/memory-tree/code_enrich.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `
   night pass point 3 item 3, research-code-orientation.md:87-92, TOOL-dTotalRecall-8 S7 and S10,
   TOOL-dTotalRecall-16 §4, TOOL-dWitnessedBar-13 and scout C's row for cl-0252.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-46, TOOL-dLinkedLibrary-52, TOOL-dLinkedLibrary-53, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
+- rev-3 · 2026-12-03 · §2 preamble · §3 Edges · §4 Evidence · §7 · §8 F4 added, open · the leg line gains `branch-guard self-test`, whose guard `tools/memory-tree/check-memory-hygiene.sh` trips; the dossier-staleness citation is by symbol; the policy adapter is cited as `tools/memory-tree/tree_lib.py#read_policy_value` with what it raises, and how `code_enrich.py` reads the record across the kit boundary is the open fork F4, its option (c) the in-process read under memory-tree's existing `requires_if` row for `playbook-render`, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 20.
 
 ## 10. Reuse audit
 

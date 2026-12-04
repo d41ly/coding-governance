@@ -11,6 +11,7 @@
 - TOOL-dTrackedAtlas-16 · filed 2026-11-19 · held red: suite unattended pass-order selftest red at 9e21ac76 on the daily held job, run 44311333936 · seen `.github/workflows/remote-ci.yml`@9e21ac76 · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dTrackedAtlas-17 · filed 2026-11-19 · held red: suite unattended pass-tree selftest red at 9e21ac76 on the daily held job, run 44311333936 · seen `.github/workflows/remote-ci.yml`@9e21ac76 · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dTrackedAtlas-19 · filed 2026-11-19 · THE FLAGGED BAR THIS BUILD'S `tools/` ROWS OWE WAS NOT RUN. Units 4 and 18 edit `tools/loop/loop.toml` and `tools/chain-packet.py`, so `SELFTESTS_OWED_PATHS` announced the flagged bar at `VERIFYING`; the run kept `GATE_SELFTESTS` unset, because its prompt record pins it unset and the owner's standing rule forbids the unattended kit's suites. · seen `.unattended.conf` matching `SELFTESTS_OWED_PATHS="tools/"` run `GATE_FULL=1 GATE_SELFTESTS=1 bash tools/run-gates/run-gates.sh` · accept the owner runs the flagged bar, or rules it waived for this build, and `loop stage coverage` and `chain-packet self-test` read green in it
+- TOOL-dTrackedAtlas-23 · filed 2026-12-03 · MAIN'S FULL BAR REDS ON TWO HISTORIC BRIEF-RECORDED VIOLATIONS NO WAIVER NAMES. With HEAD at the remote tip the brief-recorded leg grades the whole history, so no push bar sees them: TOOL-aTetheredBrood-46, built at 220cf5f4e, and TOOL-dBoundRoles-110, built at de01abb34, carry no brief row in their builds' RUN.md, and a build commit cannot be rewritten (P19). Both builds are node a's and hands-off, so on the owner's choice a new node-d build owns the two waiver rows. · seen `tools/unattended/check-brief-recorded.sh`@222b73299 run `bash tools/unattended/check-brief-recorded.sh` · accept the leg reads green with both units waived through `ratchet.py widen brief-recorded-waiver`, one widen record each · out aTetheredBrood's and dBoundRoles' own folders, and the leg's whole-history grading
 
 ## Dispositions
 
@@ -32,3 +33,5 @@
 - KEEP · TOOL-dTrackedAtlas-7 · held by TOOL-dTrackedAtlas-4, DEFERRED against it until the owner picks its spec's fork F3
 - SEV · TOOL-dTrackedAtlas-19 · MED · two kit edits land with their kits' held self-tests unrun
 - WONTDO · TOOL-dTrackedAtlas-19 · the owner, 2026-11-19: "remove the ask TOOL-dTrackedAtlas-19" — the flagged bar is waived for this build, and no run owes it
+- SEV · TOOL-dTrackedAtlas-23 · MED · main's full bar reads red on a whole-history leg no push bar grades
+- KEEP · TOOL-dTrackedAtlas-23 · filed for the owning builds on the owner's choice; outside this build's goal, and dPardonedBriefs is opened against it

@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-16 — the artifact levels: one plan record per build, and a brief that renders it and never types it
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0498@e9d43f26 whole
 **Carries:** node:record-kind.plan
@@ -14,7 +14,7 @@
 | [2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-a.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 |
 | [2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 |
 | [2026-10-27-build-TOOL-dRankedPlan-16-deviation-161.md](../build/2026-10-27-build-TOOL-dRankedPlan-16-deviation-161.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-28-build-TOOL-dRankedPlan-16-deviation-162.md](../build/2026-10-28-build-TOOL-dRankedPlan-16-deviation-162.md) | deviation | — |
 | [2026-10-29-build-TOOL-dRankedPlan-16-deviation-163.md](../build/2026-10-29-build-TOOL-dRankedPlan-16-deviation-163.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-fix-brief.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-13 TOOL-dRankedPlan-15 |
@@ -39,20 +39,26 @@ that types a plan field.
 
 ## 2. Scope (IN)
 
-- **S1** — The kind's row. `python record_kinds.py new plan --tag record.plan --writer "build_records.py
-  --build <slug> --unit <id> <plan's field flags>" --check record-kinds --field Problem --field Goal --field Scope --field Non-goals --field
+- **S1** — The kind's row. `python record_kinds.py new plan --tag record.plan --writer "gov_record.py
+  new plan" --check record-kinds --home "memory/builds/*/build/*-1-plan-1.md" --layer layer.memory
+  --lifecycle current-state --purpose <one line> --field Problem --field Goal --field Scope --field Non-goals --field
   Acceptance --field "Affected systems" --field "Open questions" --field "Probes owed" --field "Read
-  sets" --field Scenario --field "Scenario reason"` (TOOL-dTotalRecall-1 S9) appends the `plan` row to
-  `tools/memory-tree/record-kinds.toml`: `layer.memory`, home `memory/builds/*/build/*-1-plan-1.md`,
-  id-rule `<date>-build-<FAMILY>-<slug>-1-plan-1.md`, `schema.form = "fields"`. Its `writer` is the
-  factory and its flags, as TOOL-dTotalRecall-1 §4 spells the writer of a `TYPED_RECORD_KINDS` member
-  whose owning spec names no command of its own, and the build run re-grounds the cell on the landed
-  factory as that section says; S3's `gov_record.py new plan` is the door's adapter call over that
-  factory, which TOOL-dTotalRecall-2 S2 admits. The eleven fields are I3's, refined in §8 F1. Observed
-  by AC1 and AC2.
+  sets" --field Scenario --field "Scenario reason"`, with `--reader` or `--readers-none` as §8 F7
+  settles, appends the `plan` row to `tools/memory-tree/record-kinds.toml` with `schema.form =
+  "fields"`. `tools/memory-tree/record_kinds.py#add_record_kind` refuses a `new` that lacks
+  `--home`, `--layer`, `--lifecycle`, `--purpose` or one of the two reader flags, so the command
+  carries all five; the lifecycle is `current-state`, since a re-pick and a revision rewrite the
+  record's fields in `planning`. No flag sets `id-rule`: the factory writes a typed member's as
+  `<date>-build-<unit id>-plan-<n>.md`, and the name `-1-plan-1` follows from the unit
+  `<FAMILY>-<slug>-1` and the door's first `<n>`. The `writer` cell is `gov_record.py new plan`,
+  the one spelling `tools/memory-tree/build_records.py#read_kind_row` admits for the door and the
+  form the `deviation` row carries; any other cell is refused as another door. S2's join of `plan`
+  to `TYPED_RECORD_KINDS` and the factory's kind table is written before `new` runs, since `new`
+  reads the tuple to set the row's `source` and `id-rule`. The eleven fields are I3's, refined in
+  §8 F1, and §8 F8 holds whether `Caused-by` joins them as a twelfth. Observed by AC1 and AC2.
 - **S2** — The typed kind. `plan` joins `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py` and the
   record factory's kind table in `tools/memory-tree/build_records.py` (PLAY-dOrderedCharter-42 S1, S2;
-  PLAY-dOrderedCharter-7 S7), its required fields the row's eleven, and the closed kind list of
+  PLAY-dOrderedCharter-7 S7), its required fields the row's, eleven or twelve as §8 F8 settles, and the closed kind list of
   `tools/memory-tree/HYGIENE.template.md`, rendered to `memory/HYGIENE.md`. A plan record is served
   `**Serves:** plan <FAMILY>-<slug>-1`, the build's first id (TOOL-dPlacedRequest-21 F6's anchor). The
   typed-kind file-name join (PLAY-dOrderedCharter-42 S3) reads a file as named for a kind only on the
@@ -60,22 +66,25 @@ that types a plan field.
   `…-execution-return-plan-<n>.md` stay bound (§8 F5). Observed by AC2 and AC3.
 - **S3** — `item.plan.record`, its write and its witness. The planner writes the build's one plan record
   through the door, `python tools/memory-tree/gov_record.py new plan --build <slug> --unit
-  <FAMILY>-<slug>-1 --title "Plan — <slug>" --field <Name>=<value>…` (TOOL-dTotalRecall-2 S1), each value
-  one line, `none` where the field holds nothing. The witness is the plan-record schema check
+  <FAMILY>-<slug>-1 --title "Plan — <slug>" --caused-by <id or record stem> --field <Name>=<value>…` (TOOL-dTotalRecall-2 S1), each value
+  one line, `none` where the field holds nothing. As built, the door
+  (`tools/memory-tree/gov_record.py`) refuses the write of a kind whose row is no `root` when no
+  cause is given, appends a typed kind's `Caused-by` and `Made-by` as its last fields, and refuses
+  a cause that is neither a family id the corpus defines nor a tracked record's stem; the plan's
+  cause is the selected ask or request where one exists, else the build's first id. The witness is the plan-record schema check
   (flow-steps.md:184), `check_plan_record(root, slug)` in the new module
   `tools/memory-tree/plan_record.py`, run as `python tools/memory-tree/plan_record.py check <slug>`:
   the row's generated field check (TOOL-dTotalRecall-1 S4) over the record `find_plan_record` returns,
   then each field owner's check, which units 11 to 14 add as calls inside it. It prints
   `item.plan.record — witnessed · <path>` or `item.plan.record — unwitnessed · <why>`, exit 0 either
   way, in the line form of TOOL-dRankedPlan-2's `plan_items.py witness`. The item's row is
-  TOOL-dDeclaredLoop-12 S2's; it is armed as TOOL-dDeclaredLoop-13 §4 "The stand-ins" says an owning
-  build arms its item, by landing this witness reader and deleting the `[[stand-in]]` row naming
-  `item.plan.record` from `tools/loop/loop.toml` in the same pass.
-  **Readers:** by name: READER NOT IN TREE — the loop kit is absent at base 0689e7fa; the row's readers
-  are TOOL-dDeclaredLoop-13's stand-in reader in its `loop_table.py` and TOOL-dDeclaredLoop-7's
-  `derive_position`, both specced and unbuilt · by value: NO VALUE READERS — the row carries only the
-  item and its owner, and each reader stops answering `stand-in dRankedPlan` for it at this pass, the
-  arming the row waits for. Observed by AC2.
+  TOOL-dDeclaredLoop-12 S2's. As built, no `[[stand-in]]` row of `tools/loop/loop.toml` names
+  `item.plan.record`: a stand-in row exists only per row item (TOOL-dDeclaredLoop-13 S8), this item
+  fires no row, and a row for it would red as stale, so this unit writes no edit to that table. The position engine
+  reads no reader for it either: `tools/loop/position.py#derive_position_into` holds an item
+  witnessed only as a step's exit, a unit-table item or an item a recorded move names
+  (TOOL-dDeclaredLoop-7 §8 F5), and reads this one `unread`. How `plan_record.py check` reaches that
+  engine is §8 F6's, open for the owner. Observed by AC2.
 - **S4** — One plan record per build. `find_plan_record(root, slug)` returns the one tracked file under
   the build's `build/` folder matching the row's home, `None` for none, and raises naming both paths for
   two; `read_plan_fields(root, slug)` returns that record's fields by the factory's `read_record`, the
@@ -206,6 +215,8 @@ A plan record, as the door writes it:
 - **Scenario reason:** none
 ```
 
+The door adds `Caused-by` and `Made-by` below these as the record's last fields (S3, §8 F8).
+
 ### Inventory
 
 | Minted | Kind | Lexicon cell |
@@ -237,7 +248,6 @@ measured none it would red.
 - `tools/memory-tree/HYGIENE.template.md`: S2's kind list line
 - `memory/HYGIENE.md`: its render, by `adopt-memory-tree.sh --render`
 - `tools/memory-tree/gen_build_index.py`: S8, and its `--selftest` arm
-- `tools/loop/loop.toml`: S3's `[[stand-in]]` row for `item.plan.record`, deleted
 - `tools/memory-tree/README.md`: S9's section
 - `tools/memory-tree/kit.toml`: the kit version moved
 - `tools/roles/handoff.py`: S7
@@ -254,8 +264,8 @@ measured none it would red.
 - **The levels as prose in `HYGIENE.md` or the kit README.** Nothing could read them, so the red on a
   typed field would rest on a list spelled again inside the check.
 - **Plan fields carried in the README's front matter.** The front-matter parser reads flat
-  `key: value` lines (`tools/memory-tree/gen_build_index.py:405-456`) and TOOL-dTotalRecall-4 closes the
-  key set; eleven free-text values there would put the plan back into the README.
+  `key: value` lines (`tools/memory-tree/gen_build_index.py#parse_front_matter`) and TOOL-dTotalRecall-4
+  closes the key set (`tools/memory-tree/gen_build_index.py#FRONT_MATTER_KEYS`); eleven free-text values there would put the plan back into the README.
 - **The handoff reading the record itself.** A second reader of the record's grammar in the roles kit;
   S7 runs the one reader as a subprocess, as TOOL-dTotalRecall-9 S8 runs its budget.
 
@@ -285,9 +295,9 @@ measured none it would red.
   and `gen_build_index.py --print-bindings` lists it bound; the same call without `--field Goal=…`
   exits 2 naming `Goal` and writes nothing; with the record removed, `plan_record.py check tFix` prints
   `item.plan.record — unwitnessed`. At the pass tip `grep -n "item.plan.record" loop.toml` finds no
-  `[[stand-in]]` row for it.
-  Red when: a plan record with no `Goal` is written, its `plan` Serves kind reads malformed, or the
-  stand-in row survives beside its armed reader.
+  `[[stand-in]]` row for it, as it finds none at HEAD.
+  Red when: a plan record with no `Goal` is written, its `plan` Serves kind reads malformed, or a
+  stand-in row names the item.
 - **AC3** — When `python tools/memory-tree/gen_build_index.py --print-bindings` runs at the pass tip,
   the rows of the six `-execution-return-plan-<n>.md` records are byte-identical to the rows it prints
   at base, each of kind `research`; the selftest's `plan-name-join` plant reds a file named
@@ -313,21 +323,22 @@ measured none it would red.
   names, `2026-10-26-build-TOOL-tFix-1-plan-1.md` and `2026-10-27-build-TOOL-tFix-1-plan-1.md`, and
   writes nothing.
   Red when: the render picks one of two plan records.
-- **AC10** — When the same arm runs `python tools/memory-tree/plan_record.py path tFix` on AC7's
-  fixture, it prints the record's path and exits 0 with one plan record, exits 1 with none and exits 2
-  with two.
-  Red when: `path` prints a path for none, or picks one of two.
-- **AC8** — When `python tools/memory-tree/gen_build_index.py --selftest` runs its placed-build arm, a
-  patch `tPatch` with origin `tOrigin` stages its README and `<date>-build-TOOL-tPatch-1-plan-1.md`
+- **AC8** — When `python tools/memory-tree/gen_build_index.py --placed-build` runs with
+  TOOL-dPlacedRequest-21 S4's arguments in a scratch fixture repository, for a patch `tPatch` with
+  origin `tOrigin`, it stages its README and `<date>-build-TOOL-tPatch-1-plan-1.md`
   whose `Problem` is `request <key>`, `Goal` is `patch of tOrigin` and every other field `none`.
   Red when: `--placed-build` writes the README alone.
 - **AC9** — When `grep -n "## The artifact levels" plan.md` runs over the help page, it finds S9's
   section naming `card`, `plan`, `brief`, the `plan:` keys and `check_brief_derived`.
   Red when: the page does not describe the levels.
+- **AC10** — When the same arm as AC7's runs `python plan_record.py path tFix`, the memory-tree
+  kit's new module, on AC7's fixture, it prints the record's path and exits 0 with one plan record,
+  exits 1 with none and exits 2 with two.
+  Red when: `path` prints a path for none, or picks one of two.
 
 ## 7. Gates
 
-`memory hygiene` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `build-index selftest` · `roles adopter self-test` · `roles catalogue` · `spec tokens (a spec's own names resolve)`
+`memory hygiene` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `build-index selftest` · `roles adopter self-test` · `roles catalogue` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test`
 
 New arm: tools/memory-tree/record_kinds.py · covers AC1 AC2 AC3 AC4 AC5 · the `record-kinds` leg's `--selftest` gaining the `plan-kind`, `plan-name-join`, `level-order` and `brief-types-plan-field` plants, staged by a `check_brief_derived` that passes a typed `Scope` line · none
 
@@ -380,6 +391,36 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC8 · the `--selftest` 
   `-build-<unit id>-<kind>-<n>.md`, seen on a research record named `…-return-plan-2.md` staying bound
   once `plan` joins `TYPED_RECORD_KINDS`", which S2 satisfies if that build has not.
   widens: none · relaxes: none
+- **F6 — How does `plan_record.py check` reach the position engine?** S3 took the item to be armed
+  by deleting a stand-in row; no such row exists, and `tools/loop/position.py#derive_position_into`
+  reads `item.plan.record` `unread`, since TOOL-dDeclaredLoop-7 §8 F5 gave a reader to three kinds
+  of item only and that build has landed. Options: (a) no engine seam: the witness line is read by
+  TOOL-dRankedPlan-19's gate before Plan's exit, and the engine keeps the item `unread`, its next
+  item in Plan staying the step's first unwitnessed root item; (b) an ask to dDeclaredLoop for a
+  per-item witness reader in the engine, which this unit's `check` then answers by subprocess;
+  (c) this unit adds that reader to `tools/loop/position.py` itself, a write into another build's
+  module and a new edge from the loop kit to the memory-tree kit. Recommendation: (a) for this
+  unit, with (b) filed as the ask. OPEN for the owner.
+- **F7 — Which reader flag does the `plan` row carry?** `add_record_kind` takes `--reader <key>` or
+  `--readers-none <reason>` and only one, and holds each key to the roles kit's `READ_KEYS` and to
+  a key some role's `reads:` names. S7 fills `plan:goal`, `plan:acceptance` and `plan:non-goals`
+  into a work order, so the kind has readers, and those keys join `READ_KEYS` only at
+  TOOL-dRankedPlan-27, one order after this unit. Options: (a) `--reader` with the three `plan:`
+  keys, which `new` refuses until unit 27's vocabulary lands, so unit 27 moves ahead of S1 or S1
+  moves behind it; (b) `--readers-none` at this pass, and unit 27 re-points the row to the three
+  keys in the pass that admits them, a change to that unit's scope; (c) `--readers-none` for good,
+  which states that no role reads a kind S7 renders into a handoff. Recommendation: (b). OPEN for
+  the owner.
+- **F8 — Is `Caused-by` the plan row's twelfth field?** Every landed typed row the door writes
+  lists `Caused-by` in its `fields` and in `KINDS.<kind>.required`
+  (`tools/memory-tree/record-kinds.toml`, `tools/memory-tree/build_records.py`), and the registry's
+  check holds the two equal. F1 resolved the field set to eleven before the door wrote a cause.
+  Options: (a) twelve: `Caused-by` joins S1's `--field` flags and S2's tuple, AC1 prints it last,
+  and S8's record names its request as the cause; (b) eleven and `root = true` on the row, a plan
+  record needing no cause, which makes every plan a root of the orphan walk; (c) eleven with the
+  door's appended `Caused-by` outside the row's fields, which the equality check has no landed
+  precedent for. Recommendation: (a). This fork names F1, which stays as resolved for its eleven
+  intent fields. OPEN for the owner.
 
 ## 9. Revision log
 
@@ -397,6 +438,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC8 · the `--selftest` 
 - rev-6 · 2026-10-29 · S4 · §3 · §4 Inventory · §6 AC10 · §7 · gains the verb `plan_record.py path
   <slug>`, TOOL-dRankedPlan-9 §8 F6 resolved by the owner to (a), by the owner-forks brief
   `prompts/2026-10-29-prompt-TOOL-dRankedPlan-9-1-spec-writer.md`; no other section moves.
+- rev-7 · 2026-12-03 · S1 · S2 · S3 · §4 · AC2 · AC8 · AC10 · §7 · §8 F6 · §8 F7 · §8 F8 · S1's command carries the factory's five required flags and the `gov_record.py new plan` writer cell, which supersedes rev-5's reasoning, and states the typed `id-rule`; S3's door call gains `--caused-by` and loses the stand-in row deletion and its Readers clause, no such row existing; the front-matter citation reads by symbol; AC8 runs `--placed-build` on a fixture, AC10 follows AC9 and names the module bare; Files touched drops `tools/loop/loop.toml`; six guarded legs join the leg line; F6, F7 and F8 open for the owner, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 40, 41, 42, 43, 44.
 
 ## 10. Reuse audit
 

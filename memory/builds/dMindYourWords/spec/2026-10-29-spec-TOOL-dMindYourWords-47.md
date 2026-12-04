@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-47 — one pinned git runner, so the kit's history pin is a property of a function and not of each call site
 
-**Status:** DEFERRED · rev-1 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 21 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-2 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 21 · advances TOOL-dMindYourWords-18
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-47-deviation-471.md](../build/2026-10-29-build-TOOL-dMindYourWords-47-deviation-471.md) | deviation | — |
 
 <!-- /gen:spec-records -->
@@ -35,7 +35,7 @@ moves the call sites unit 31 pinned onto it, so the class claim holds by constru
 - **S2** — The pinned call sites moved. Every spawn unit 31 pinned by hand calls `run_git` instead:
   `read_blame_lines` (unit 31 S2), each `diff-tree` of `read_vocabulary_record`'s `rev` mode, the
   single-commit and the per-parent read (units 32, 33, 36, 43 and 44), the `ls-tree` and `cat-file
-  --batch` reads of `read_defs_at_sha` (`tools/lexicon/lexicon.py:4129`, `:4145`), and any spawn of the
+  --batch` reads of `read_defs_at_sha` (`tools/lexicon/lexicon.py#read_defs_at_sha`), and any spawn of the
   contract walk that carries the pin when this unit is built. Observed by AC2 and AC3.
 
 ## 3. Non-goals (OUT)
@@ -64,7 +64,7 @@ moves the call sites unit 31 pinned onto it, so the class claim holds by constru
 
 - Unit 31 §1: "has `read_blame_lines` and every other history read in the kit run under it"; §5: "no
   replace ref or graft file can re-parent a commit under any reader"; S3 names the contract walk and
-  `tools/lexicon/lexicon.py:4129-4145` (`spec/2026-10-29-spec-TOOL-dMindYourWords-31.md`).
+  the ancestor reads of `tools/lexicon/lexicon.py#read_defs_at_sha` (`spec/2026-10-29-spec-TOOL-dMindYourWords-31.md`).
 - At base the kit spawns git at `tools/lexicon/lexicon.py:411`, `:4129`, `:4145`, `:4197`, `:4347` and
   `:4406`, and `scaffold_lexicon.py:207`, each with its own `subprocess.run(["git", …])`.
 - The repository's pinned runners already have this shape: `run_git` in
@@ -140,7 +140,7 @@ at the same order, which sort after it.
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `codebase-map kit selftest`
+`lexicon naming predicates` · `lexicon selftest` · `codebase-map kit selftest` · `playbook render selftest` · `drift-audit selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 · the runner under a replace ref and a graft file staged by `build_graft_fixture`, its failing case `--no-replace-objects` cut from `run_git`, under which the replace-ref half prints one word · none
 
@@ -156,6 +156,7 @@ New arm: tools/lexicon/selftest.py · covers AC1 · the runner under a replace r
 
 - rev-1 · 2026-10-29 · initial draft, promoted from review id 3 (HIGH, item H2, shared with ids 21 and
   22) of the round-1 audit of units 30 to 37.
+- rev-2 · 2026-12-03 · §2, §4, §7 · the `tools/lexicon/lexicon.py` cites of lines 4129 and 4145, past its end, re-cited as `tools/lexicon/lexicon.py#read_defs_at_sha`, as unit 31 now cites them; the §7 leg line gains `playbook render selftest` and `drift-audit selftest`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

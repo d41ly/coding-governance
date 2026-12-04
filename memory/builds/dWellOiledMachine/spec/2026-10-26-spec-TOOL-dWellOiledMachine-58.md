@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-58 — the record door: every coordination write bound to its writer's session binding, and the two closing items it admits
 
-**Status:** DEFERRED · rev-5 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 26 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 26 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0505@d65ddfae whole
 **Carries:** node:item.life.unlease
@@ -13,7 +13,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-c.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-58-deviation-581.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-58-deviation-581.md) | deviation | — |
 | [2026-10-27-build-TOOL-dWellOiledMachine-58-deviation-582.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-58-deviation-582.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-58-deviation-583.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-58-deviation-583.md) | deviation | — |
@@ -76,10 +76,12 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
 - **S4** — The tombstone rule: a lease record whose `status` is `landed` or `withdrawn` is admitted
   only when (a) the tip read names the writer, its holder; (b) `GOV_DOOR_VERB` is `lease.take-over`;
   or (c) `GOV_DOOR_VERB` is one of `DOOR_CLOSING_VERBS` and the writer holds the build lease
-  `refs/gov/leases/<slug>/build` live, its holder read through the read-only holder verb over
-  `read_claims` that TOOL-dTotalRecall-2 §8 F6 (a) picked as the one ask of dPlacedRequest, printing a
-  lease's `fleet-tag`, `session`, `lease`-mode class and `epoch`, since `--claims` prints no session
-  (§8 F5), and, for a unit lease whose tip names
+  `refs/gov/leases/<slug>/build` live, its holder read through `tools/loop/placement.py#read_lease_class`
+  over `--lease status build <slug>` (TOOL-dPlacedRequest-34 S22), which prints `<tail> <fleet tag>
+  <session> <status> <verdict> <epoch>` and is read as `free`, `mine` or the fact that fails, as
+  `tools/memory-tree/build_records.py#read_mint_authority` reads it, since `--claims` prints no
+  session (§8 F5); TOOL-dTotalRecall-2 §8 F6 was re-decided to (b), that split, with no ask filed, and
+  no verb prints a `lease`-mode class. For a unit lease whose tip names
   another holder, the build's newest `quiesce` record (S8) names that ref `ack` or `ceiling`. Any
   other tombstone is refused `forged-tombstone`. Observed by AC2, AC6.
 - **S5** — The prune rule, for a write with an empty `<src>`: pruning a ref under the build's own
@@ -129,7 +131,8 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
   each unit lease written `withdrawn` through `--lease release unit <slug> <id> --as withdrawn`
   (TOOL-dPlacedRequest-16 S2); the mailbox closed, each message on every ref under
   `refs/gov/mail/<slug>/` read through `read_mailbox` (KICK-dKeptSession-5 S6) and given a
-  `mailbox-message` record where it has none, titled `<id> — undisposed at close`, and only then each
+  `mailbox-message` record where it has none, titled `<id> — undisposed at close` (its writer and the
+  mark's field are §8 F6's), and only then each
   ref pruned through `write_gov_ref <ref> <tip read> ""`, a missing ref counting as done; then the
   build lease written `withdrawn`. It prints `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) ·
   build lease withdrawn`. Observed by AC4, AC6.
@@ -167,7 +170,7 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
 - **hands-off** `TOOL-dWellOiledMachine-57` — `check_writer_binding`, the door that unit adds its token-shape refusal and its request-record proof to
 - **hands-off** `TOOL-dWellOiledMachine-3` — `check_writer_binding` and the `--quiesce` and `--unlease` verbs, which that unit's withdraw and supersede call and whose tombstones and mailbox close the door admits
 - **hands-off** `TOOL-dWellOiledMachine-41` — `check_writer_binding`, through which that unit's offers and holder writes on a unit lease pass
-- **consumes-from** external — TOOL-dTotalRecall-2's `gov_record.py` and §8 F6's holder verb, TOOL-dTotalRecall-1's `record-kinds.toml` and PLAY-dOrderedCharter-42's typed join, the door, registry and kind list this unit grows
+- **consumes-from** external — TOOL-dTotalRecall-2's `gov_record.py` and §8 F6's holder read, `read_lease_class` over `--lease status`, TOOL-dTotalRecall-1's `record-kinds.toml` and PLAY-dOrderedCharter-42's typed join, the door, registry and kind list this unit grows
 - **consumes-from** external — TOOL-dPlacedRequest-11's `write_gov_ref`, -12's `derive_ref_segment`, -1's lease record and `--lease` verb, -16's tombstone and `--as withdrawn`, -17's `check_deadline_passed`
 - **consumes-from** external — KICK-dKeptSession-5's `read_mailbox`, `--mail post`, `--mail ack` and `mailbox-message` kind, and KICK-dKeptSession-28's `unit:` recipient
 - **hands-off** external — dShippedRelease's `deploy.unlease` and dTendedCadence's Maintain's prune, each joining `DOOR_CLOSING_VERBS`
@@ -321,7 +324,7 @@ fixture's clones, never `gov_record.py door` itself.
 
 ## 7. Gates
 
-`unattended kit gate` · `push-main self-test` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms`
+`unattended kit gate` · `push-main self-test` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `policy fixtures` · `kit/dogfood doc parity` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8); the
 fixture is this unit's own observation and the arm below its home.
@@ -357,6 +360,16 @@ New arm: tools/memory-tree/door_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
   verb; this unit files no second ask, since dTotalRecall's build run files the one in dPlacedRequest's
   `BACKLOG.md`. RESOLVED (owner, 2026-11-02): TOOL-dTotalRecall-2 §8 F6 (a), the holder verb; S4 (c)
   and S5 read the holder through it.
+  The verb serving it is the landed `--lease status build <slug>` (TOOL-dPlacedRequest-34 S22), read
+  through `tools/loop/placement.py#read_lease_class`, not an asked one: TOOL-dTotalRecall-2 §8 F6 was
+  re-decided to (b) on 2026-11-22 with no ask filed.
+- **F6 — Which writer gives an undisposed message its `mailbox-message` record, and where is
+  "undisposed at close" carried? UNKNOWN UNTIL BUILT; the build run settles it before this unit is
+  dispatched.** This names F3. As built the kind is "written by the loop kit's transition writer, no
+  `new` door" (`tools/memory-tree/build_records.py`'s kind table, KICK-dKeptSession-5 S12), and it
+  requires `Id`, `From`, `To`, `Kind`, `Subject`, `Answers`, `State`, `Reply` and `Ref` plus one
+  fenced body block, with no title field. The build run states which writer S9 calls (the loop kit's,
+  through a verb, or an ask for a door) and where the mark is carried, such as `State`.
 
 ## 9. Revision log
 
@@ -372,6 +385,13 @@ New arm: tools/memory-tree/door_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
 - rev-5 · 2026-11-02 · §2 S4 · §8 F5 · §9 rev-4 line · F5 resolved by the owner through
   TOOL-dTotalRecall-2 §8 F6 (a), the holder verb, by the brief `prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md`;
   S4 (c) and S5 read the holder through it, and the rev-4 line no longer reads F6 as awaited.
+- rev-6 · 2026-12-03 · §2 S4, S9 · §3 Edges · §7 Gates · §8 F5, F6 · S4 (c) and S5 read the holder
+  through `read_lease_class` over the landed `--lease status`, F5's owner resolution kept with a
+  sentence naming that verb; question F6 (the `mailbox-message` writer and the mark's field, naming F3)
+  added for the build run; eight legs join the leg line, tripped by `tools/memory-tree/tree_lib.py`,
+  `memory/HYGIENE.md` and `tools/unattended/unattended.sh`, by the brief
+  2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
+  2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 65, 66.
 
 ## 10. Reuse audit
 

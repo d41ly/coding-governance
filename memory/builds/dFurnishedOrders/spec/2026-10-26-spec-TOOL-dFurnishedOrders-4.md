@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-4 — the work order's optional slots in three states, and bug classes as a core field the spec names
 
-**Status:** DEFERRED · rev-2 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 4 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 4 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0195@d3ad9dda whole
 
@@ -11,7 +11,7 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-b.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
@@ -53,7 +53,7 @@ their readers inventoried by value and an upgrade step for each.
   whose `kind` is not `class`, is one `HYGIENE gotchas: --for-names: <name>: <why>` line at exit 1,
   the refusal shape `--for-diff` uses for a bad range. `cmd_for_names(root, conf, names)` reads
   `records` (`:289`) and selects by name, never by anchor. Observed by AC2.
-- **S4** — The core field rendered. `render_handoff` (`tools/roles/handoff.py:312`) renders
+- **S4** — The core field rendered. `tools/roles/handoff.py#render_handoff` renders
   `render_slot("bug-classes", ...)` on every order rendered for a unit, in TOOL-dBoundRoles-23's
   `boundaries` frame slot: `read_bug_class_names(spec_text)` in `roles_lib.py` takes the names from the
   `### Bug classes` sub-head of the spec the order's `input:spec` hands, and the memory-tree kit's
@@ -130,7 +130,7 @@ their readers inventoried by value and an upgrade step for each.
 - **hands-off** `TOOL-dFurnishedOrders-20` — `render_slot`, through which the `problems` slot renders
 - **hands-off** `TOOL-dFurnishedOrders-18` — `render_slot`, through which the code-notes slot's delivery and the `instructions` slot render
 - **consumes-from** `TOOL-dFurnishedOrders-8` — `doc.build-method#m6-passes-commits-parallelism`, the slice `gov-builder` carries, so S6's edit to M6 re-renders that role's file
-- **consumes-from** external — TOOL-dBoundRoles-3's work order and TOOL-dBoundRoles-23's `boundaries` frame slot, PLAY-dOrderedCharter-17 S9's slot grammar and TOOL-dSafePassage-1's `[[upgrade]]` rows and `upgrade_steps.py`, each specced and unbuilt at base
+- **consumes-from** external — TOOL-dBoundRoles-3's work order and TOOL-dBoundRoles-23's `boundaries` frame slot (`tools/roles/roles_lib.py#FRAME_SLOTS`, `tools/roles/roles_lib.py#derive_frame`), PLAY-dOrderedCharter-17 S9's slot grammar and TOOL-dSafePassage-1's `[[upgrade]]` rows and `upgrade_steps.py`, each built and CLOSED at `7c685cecc`
 - **hands-off** `TOOL-dFurnishedOrders-25` — `retired_dispatch_args.py` and the two `[[upgrade]]` rows, whose `witness` and `up` scan unit 25 bounds to executable call sites (id 50)
 - **hands-off** `TOOL-dFurnishedOrders-29` — `render_slot`, `ORDER_SLOTS` and the `--for-names` lookup, whose reader unit 29 S24 bounds and whose slot list S26 holds once (ids 57, 10)
 - **hands-off** `TOOL-dFurnishedOrders-30` — the retired dispatch keys, their step ids, the Skill's per-pass line and the gotchas contract, which unit 30 S1, S2, S4 and S10 settle (ids 6, 20, 49, 11, 21, 40, 46)
@@ -320,7 +320,7 @@ pass re-renders the agent files with `render_agents.py --write`.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `gotchas selftest` · `kit/dogfood doc parity` · `build-method size` · `unattended skill size` · `unattended kit gate` · `unattended skill wiring` · `unattended-build self-test` · `tier2-review self-test` · `verifier fan-out self-test` · `review-join self-test` · `workflow script syntax` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `gotchas selftest` · `kit/dogfood doc parity` · `build-method size` · `unattended skill size` · `unattended kit gate` · `unattended skill wiring` · `unattended-build self-test` · `tier2-review self-test` · `verifier fan-out self-test` · `review-join self-test` · `workflow script syntax` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `lexicon naming predicates` · `spawn-guard self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/memory-tree/gotchas.py · covers AC2 · `--selftest` gains a named hit, a universal, an unnamed anchored miss and an unknown name, staged by selecting by anchor · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 · a fixture spec naming one class, none, and an unknown one, staged by rendering no block for a spec without the sub-head · none
@@ -340,9 +340,13 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC5 AC6 · the `preb
   `--for-diff` prints them; (b) only the named classes; (c) only when a spec names them. A universal is
   selected by no write set, so the retirement does not reach it. RESOLVED (agent, 2026-10-26,
   delegated): (a), rung 3, the most feature-rich survivor. widens: none · relaxes: none
-- **F3 — Which frame slot carries `### bug-classes`?** Options: (a) `boundaries`, beside `### allowance`
-  and the charter blocks; (b) `material`, beside the inputs. A class is a constraint on the change, not
-  an input to it. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, tie-broken by TOOL-dBoundRoles-23
+- **F3 — Which frame slot carries `### bug-classes`?** Options: (a) `boundaries`, beside `### allowance`;
+  (b) `material`, beside the inputs. A class is a constraint on the change, not
+  an input to it. As built at `7c685cecc` the slot holds `### allowance` alone: no work order carries a
+  charter block, since `tools/roles/roles_lib.py#derive_harness_kind` derives `static` for every route
+  and the charter rides once, in the agent file (TOOL-dBoundRoles-23 §4 "The slots"). `### bug-classes`
+  joins the slot through a `tools/roles/handoff.py#FRAME_BLOCK_SLOTS` entry, sorted by
+  `tools/roles/roles_lib.py#derive_frame`. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, tie-broken by TOOL-dBoundRoles-23
   §4's slot meanings. widens: none · relaxes: none
 - **F4 — Is a retired dispatch key refused or ignored?** Options: (a) refused before any spawn, naming
   the key and the step; (b) ignored. (b) lets a caller believe a checklist runs, the failure the
@@ -364,9 +368,12 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC5 AC6 · the `preb
   the field it adds lives in the spec format. RESOLVED (agent, 2026-10-26, delegated): yes, rung 3
   with veto 2 lifted by the grant. grants: PLAY-dClosedLoop-3 BUILD-METHOD M5, M6 and M8, the
   unattended Skill and verbs file, and TEMPLATE-SPEC's recurring sub-heads. widens: none · relaxes: none
-- **F8 — The parents this unit calls are specced and unbuilt at base `2193e25d`.** TOOL-dBoundRoles-3's
-  work order, TOOL-dBoundRoles-23's frame, PLAY-dOrderedCharter-17 S9's grammar and TOOL-dSafePassage-1's
-  rows and reader do not exist in the tree. RESOLVED (agent, 2026-10-26, delegated): the build run
+- **F8 — The parents this unit calls were specced and unbuilt at base `2193e25d`.** As built at
+  `7c685cecc` TOOL-dBoundRoles-3's work order, TOOL-dBoundRoles-23's frame
+  (`tools/roles/roles_lib.py#FRAME_SLOTS`, `tools/roles/roles_lib.py#derive_frame`),
+  PLAY-dOrderedCharter-17 S9's grammar and TOOL-dSafePassage-1's rows and reader
+  (`tools/govkit/upgrade_steps.py`) are in the tree and their units CLOSED, so the stop below fires
+  for none of them; the re-derivation of S5's and S6's readers stands. RESOLVED (agent, 2026-10-26, delegated): the build run
   re-grounds on each at the pass, re-derives S5's and S6's readers with `git grep -n -e prebuild -e
   CHECKLIST -e "for-diff HEAD~1"`, and stops the unit if a called section is still absent then, rung 1
   (the brief's rule for DEFERRED parents). widens: none · relaxes: none
@@ -376,6 +383,7 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC5 AC6 · the `preb
 - rev-1 · 2026-10-26 · initial draft, from the packet's Items 4, the brief's J4, J5, J21 and D3,
   scout B's row 4, and the source at `1a3ce03d`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-25, TOOL-dFurnishedOrders-29, TOOL-dFurnishedOrders-30, promoted from the round-1 spec audit (`memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md`); nothing else moved.
+- rev-3 · 2026-12-03 · §2 S4, §3 Edges, §7, §8 F3 F8 · `render_handoff` is cited by symbol; F3 states that `boundaries` holds `### allowance` alone, with no charter block, and that the block joins through `FRAME_BLOCK_SLOTS` and `derive_frame`; F8 and the Edges line state the parents as built; the leg line gains `spawn-guard self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 8, 9, 10.
 
 ## 10. Reuse audit
 

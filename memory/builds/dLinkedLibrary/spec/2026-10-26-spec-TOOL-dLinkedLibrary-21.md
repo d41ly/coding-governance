@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-21 — the ctags extractor pack: definitions and ranges for every language the built-in extractors do not read
 
-**Status:** DEFERRED · rev-2 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0258@bbce050b whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-c.md) | research | TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
@@ -29,14 +29,32 @@ the ctags version, and a missing or failing ctags stops the run rather than degr
 ## 2. Scope (IN)
 
 The `code` record, its tables, its key switch and its stop on a missing ctags are
-TOOL-dTotalRecall-8's: S2 (`extract_ranges` and the definition key `<path>::<qualified name>`), S7
-(`code_row`, `code_file`, `code_meta(tree, extractors, ctags, languages, degraded)`), S9 (the bounds and
-`degraded`) and S10 (`memory.code-languages` read by `read_policy_value`, `builtin`, `builtin+ctags`,
-`ctags`, a missing ctags exiting 2 naming the key), with its AC8. All are DEFERRED at base `5fede642`
-and are a build-run precondition: this unit is built on their landed code and re-specs none of them.
+TOOL-dTotalRecall-8's, landed in the playbook-render kit as `tools/playbook/code_record.py`: S2
+(`extract_ranges` and the definition key `<path>::<qualified name>`), S7 (the stored tables
+`code_facts` and `code_tree`, and the `CodeRecord` that
+`tools/playbook/code_record.py#derive_code_record` returns, whose `code_row` is `(path, key, kind,
+name, line, end_line, hash)`, whose `code_file` is `(path, blob, lang, kit, test, skipped)`, and whose
+`code_meta` is a dict of `extractors`, `languages`, `ambiguous` and `degraded`, with no `tree` or
+`ctags` key: the ctags version sits inside `extractors`, as `builtin,ctags <version line>`), S9 (the
+bounds and `degraded`) and S10 (`memory.code-languages`, `builtin`, `builtin+ctags`, `ctags`, a
+missing ctags exiting 2 naming the key), with its AC8. This unit is built on that landed code and
+re-specs none of it.
 
-- **S1** — The pack, `tools/memory-tree/code_ctags.py`, beside `code_record.py` in the memory-tree
-  kit. `read_ctags_version(env)` resolves the binary with `shutil.which("ctags")` and runs
+The parent's S10 already landed a ctags arm (record
+`2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row 28):
+`tools/playbook/code_record.py#read_code_config` resolves `ctags` on `PATH`, runs `--version`, and
+raises `CodeRecordError`, exit 2 naming the key, when it is absent or does not answer;
+`tools/playbook/code_record.py#read_ctags_defs` runs one
+`ctags --output-format=json --fields=+neKS -f - -L -` over copies in a scratch directory and keeps the kinds of `CTAGS_FUNCTIONS` and
+`CTAGS_CLASSES`, a tag with no `end` taking `end = line` and a hash;
+`tools/playbook/code_record.py#derive_language` dispatches on `BUILTIN` (py, sh, js, mjs, cjs) and
+`DEFINITION_CARRYING_EXTS`, not on `BUILTIN_ARMED`; and the record's selftest plants a ctags stub. It
+does not check for Universal Ctags, pass `--options=NONE` or strip `CTAGS` and `ETAGS`, suffix
+overloads, or list a language with the extractor `none`. Which of S1 to S8 this unit still builds, as
+changes to those landed functions, is §8 F3, open, and settled before the unit is dispatched.
+
+- **S1** — The pack, `tools/playbook/code_ctags.py`, beside `code_record.py` in the playbook-render
+  kit, the kit §8 F1's (b) meant by "beside `code_record.py`". `read_ctags_version(env)` resolves the binary with `shutil.which("ctags")` and runs
   `ctags --version` with no shell; it returns the version token of a first line starting
   `Universal Ctags`, and raises `CtagsRefused` naming `memory.code-languages` when the binary is
   absent, exits non-zero, or is not Universal Ctags (Exuberant Ctags has no JSON output). It is the
@@ -57,18 +75,19 @@ and are a build-run precondition: this unit is built on their landed code and re
   with `end_line` and `hash` empty, which every reader treats as never fresh. Two tags of one blob
   sharing a key (overloads) keep the first key and suffix the later ones `#2`, `#3` in line order.
   Observed by AC2 and AC3.
-- **S4** — The dispatch, in `derive_code_record` of `tools/memory-tree/code_record.py`. Under
-  `builtin+ctags`, the pack reads every file whose extension `BUILTIN_ARMED` (TOOL-dTotalRecall-13)
-  does not map, and the built-in extractors read the rest as before. Under `ctags`, the pack reads
+- **S4** — The dispatch, in `derive_code_record` of `tools/playbook/code_record.py`. Under
+  `builtin+ctags`, the pack reads every file whose extension `derive_language` does not map to a
+  `BUILTIN` language, and the built-in extractors read the rest as before. Under `ctags`, the pack reads
   every file, the built-in extractors give Python, shell and JavaScript no definition rows, and each
   built-in call site's enclosing key is re-anchored to the innermost ctags definition whose range
   holds the call's line, or to the file key `<path>` when none does, so no `calls` edge has a
   dangling `src`. Under `builtin` the pack is never imported. Observed by AC2 and AC4.
-- **S5** — The record names its sources. `code_meta.extractors` lists `builtin` and `ctags` as the
-  value read them, `code_meta.ctags` holds S1's version token, and `code_meta.languages` lists each
+- **S5** — The record names its sources. `code_meta`'s `extractors` lists `builtin` and `ctags` as the
+  value read them, with S1's version token in the `ctags <version line>` entry the record already
+  spells, since `code_meta` holds no `ctags` key, and its `languages` lists each
   language read with its extractor, ctags's `language` field naming the ctags ones; each `code_file`
   row the pack read takes that `language` as its `lang`. Under `builtin`, a file no built-in
-  extractor reads keeps its file-level row, and `code_meta.languages` lists its extension with the
+  extractor reads keeps its file-level row, and `code_meta`'s `languages` lists its extension with the
   extractor `none`, the state TOOL-dLinkedLibrary-14 reads as "not extracted". Observed by AC4.
 - **S6** — Version skew. A blob's ctags rows are cached stamped with the version that wrote them; a
   run under another version re-parses those blobs, so one record never mixes two ctags versions,
@@ -101,7 +120,7 @@ and are a build-run precondition: this unit is built on their landed code and re
 ### Edges
 
 - **hands-off** `TOOL-dLinkedLibrary-14` — `degraded`, with the per-language extractor `none` of S5: the two states in which `gov_code.py` names `where`, the `git grep` floor, as the fallback
-- **consumes-from** external — TOOL-dTotalRecall-8 S2, S7, S9 and S10 (the `code` record, its tables, `degraded`, `memory.code-languages` and the stop) and TOOL-dTotalRecall-13 S2 (`BUILTIN_ARMED`), DEFERRED at base and built before this unit's pass
+- **consumes-from** external — TOOL-dTotalRecall-8 S2, S7, S9 and S10 (the `code` record, its tables, `degraded`, `memory.code-languages`, the stop and the ctags arm, landed in `tools/playbook/code_record.py`) and its dispatch `derive_language` over `BUILTIN` and TOOL-dTotalRecall-13's `DEFINITION_CARRYING_EXTS`
 - **hands-off** `TOOL-dLinkedLibrary-46` — `code record selftest`, the leg that runs `code_ctags.py --selftest`; this unit's ledger names it for the arm line (id 49)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `extract_ctags_defs`, whose temp names unit 52 fixes (id 79)
 
@@ -134,7 +153,7 @@ blobs not yet holding ctags rows at this version
   -> mkdtemp(): <blob><.ext> per blob
   -> ctags --options=NONE --output-format=json --fields=+nel -f - -L -   (cwd = the temp dir, no shell)
   -> one JSON object per line: {"_type":"tag","name","path","line","end","kind","scope","language"}
-  -> code_row(blob, kind, key, name, line, end_line, hash, text) per S3
+  -> code_row (path, key, kind, name, line, end_line, hash) per S3
 ```
 
 The environment handed to ctags is the caller's with `CTAGS` and `ETAGS` removed, so no variable
@@ -143,7 +162,7 @@ adds options. One spawn per run, whatever the blob count, the batched shape of t
 
 ### Inventory
 
-Minted: `tools/memory-tree/code_ctags.py` with `read_ctags_version`, `extract_ctags_defs`,
+Minted: `tools/playbook/code_ctags.py` with `read_ctags_version`, `extract_ctags_defs`,
 `CtagsRefused` and `CTAGS_DEFINITION_KINDS`; the fixture plants of §6; `help/code-languages.md`.
 Naming cells: `read_ctags_version` and `extract_ctags_defs` are asked of the lexicon's `--suggest`
 under `--as py.function` at the pass.
@@ -159,10 +178,10 @@ Dark by default: the pack runs only under a ctags value an adopter commits to it
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/code_ctags.py` (new)
-- `tools/memory-tree/code_record.py`
-- `tools/memory-tree/README.md`
-- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION` moved with the kit's shipped bytes
+- `tools/playbook/code_ctags.py` (new)
+- `tools/playbook/code_record.py`
+- `tools/playbook/README.md`
+- `tools/playbook/render_playbook.py`: `KIT_PLAYBOOK_RENDER_VERSION` moved with the kit's shipped bytes
 - `help/code-languages.md` (new)
 - `help/README.md`
 
@@ -213,7 +232,7 @@ Dark by default: the pack runs only under a ctags value an adopter commits to it
   Red when: a hash covers more than its range, or a row without an end carries a hash.
 - **AC4** — When the plant `ctags-all` runs under `ctags`, `d.py`'s definition rows come from the
   stub, the `calls` edge from its call site has a `src` the record holds, and `code_meta` reads
-  `extractors` naming `ctags`, `ctags` naming the stub's version and `languages` naming `Go`;
+  `extractors` naming `ctags` with the stub's version and `languages` naming `Go`;
   under `builtin` the plant finds `a.go` at file level and `go` listed with extractor `none`.
   Red when: a call's `src` names a definition no row holds, or the meta omits the version.
 - **AC5** — When the plant `options` places a `.ctags.d` directory in the fixture repository whose
@@ -222,7 +241,7 @@ Dark by default: the pack runs only under a ctags value an adopter commits to it
   Red when: the run's argv or working directory lets the repository's option files apply.
 - **AC6** — When the plant `skew` derives the record under a stub reporting `6.1.0`, then runs
   `code_record.py --check` under a stub reporting `6.2.0`, the second run re-parses the ctags blobs
-  and the record's `code_meta.ctags` reads `6.2.0`.
+  and the record's `code_meta` `extractors` names `6.2.0`.
   Red when: rows written under one version are read as fresh under another.
 - **AC7** — When `grep -n "builtin+ctags" code-languages.md` runs over the help page, it finds the
   section naming all three values and the stop on a missing ctags, and `grep -n "code-languages.md"
@@ -233,7 +252,7 @@ Dark by default: the pack runs only under a ctags value an adopter commits to it
 
 `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit epoch (shipped bytes move, the version moves)` · `policy fixtures`
 
-New arm: tools/memory-tree/code_record.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `code_record.py --selftest` runs `code_ctags.py --selftest`'s plants, its failing case staged by a stub ctags that is absent while the dispatch falls back to `builtin` · none
+New arm: tools/playbook/code_record.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `code_record.py --selftest` runs `code_ctags.py --selftest`'s plants, its failing case staged by a stub ctags that is absent while the dispatch falls back to `builtin` · none
 
 ## 8. Open questions
 
@@ -251,6 +270,22 @@ New arm: tools/memory-tree/code_record.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `
   (c) varies with the installed version, the skew S6 contains. RESOLVED (agent, 2026-10-26,
   delegated): (b), rung 3, `CTAGS_DEFINITION_KINDS` with the uncounted kinds printed, matching the
   built-in rows' function, method and class granularity. widens: none · relaxes: none
+- **F3 — What does this unit build, now that the parent landed a ctags arm?** TOOL-dTotalRecall-8
+  S10 built the stop, the run and the stub plant this spec assumed it would add (§2's second
+  paragraph; record `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row 28). The landed
+  arm differs from S1 to S5 where it keeps a tag with no `end` as a one-line hashed row, keeps a
+  name defined twice as its first, reads the kinds of `CTAGS_FUNCTIONS` and `CTAGS_CLASSES` rather
+  than `CTAGS_DEFINITION_KINDS`, and names no `none` language. Options: (a) re-scope to what the
+  landed arm lacks, each a change to `read_code_config`, `read_ctags_defs` or `derive_language`: the
+  Universal Ctags check, `--options=NONE` with `CTAGS` and `ETAGS` stripped, overload suffixes,
+  re-anchoring call sites under `ctags`, and the per-language `none` entry TOOL-dLinkedLibrary-14
+  reads, with no `code_ctags.py` module, S3's empty-hash rule and AC3's empty-hash half restated to
+  the landed one-line row, and the help page of S8; (b) mark cl-dClosedLoop-0258 built by the parent
+  except S8's page and the `none` entry, the unit narrowed to those two with a deviation naming the
+  parent's commit; (c) build S1 to S8 as written, a second ctags reader beside the landed one.
+  Recommendation: (a): the clause's stop and version are already met, (c) is the second reader the
+  charter's `[reuse]` rule refuses, and (a) keeps the hardening the clause's security and skew lines
+  ask for. Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -258,6 +293,7 @@ New arm: tools/memory-tree/code_record.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `
   (night-pass.md:530, :658, :673-679), TOOL-dTotalRecall-8 S2, S7, S9, S10 and AC8, and scout C's
   row for cl-0258.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-46, TOOL-dLinkedLibrary-52, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
+- rev-3 · 2026-12-03 · §2 preamble, S1, S4, S5 · §3 Edges · §4 The run, Inventory, Files touched · §6 AC4, AC6 · §7 New arm · §8 F3 added, open · every path is re-homed to `tools/playbook/`, the kit version moved being `KIT_PLAYBOOK_RENDER_VERSION`, so `tools/memory-tree/check-memory-hygiene.sh` leaves Files touched and its `branch-guard self-test` guard no longer trips; `code_row` and `code_meta` are restated as built, the ctags version read from `extractors`; the parent's landed ctags arm is stated, and what this unit still builds is the open fork F3, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 27, 28.
 
 ## 10. Reuse audit
 

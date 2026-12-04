@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0305@f0329aee whole
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-48 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-59 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-27-deviation-271.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-27-deviation-271.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
@@ -38,10 +38,17 @@ than at its README or claim (night pass, point 1).
   tag>` writes `origin=cadence filer=<item tag>`. Each receipt carries `received-utc`, `redacted`,
   `bytes` and `capped` as the hook's does. Observed by AC1.
 - **S2** — The mailbox origin. KICK-dKeptSession-10 S5's mail kind `intake`, an amendment from a
-  session that does not hold the build's lease, is filed where it is read: `read_mail_interrupts`
-  (`tools/loop/position.py`, KICK-dKeptSession-10 S2) files each `intake` row it prints, before
-  printing it, with the message's text and its `from-session` and `from-tag` keys
-  (KICK-dKeptSession-5 S4) and, where the message names a request ref, `--proof` its content key.
+  session that does not hold the build's lease, is filed where it is read:
+  `tools/loop/position.py#read_mail_interrupts` (KICK-dKeptSession-10 S2) files each `intake` row it
+  prints, before printing it, and, where the message names a request ref, `--proof` its content key.
+  As built the function returns lines only, an intake row printing `interrupt — mailbox · <id> intake
+  from <from-build> · amendment`, and its rows are `read_mail_rows`' dicts of
+  `tools/loop/loop_transition.py#MAIL_COLUMNS`, `id` to `reply`, which carry no body, `from-session` or
+  `from-tag`. Those three are read from the mail commit the row's `commit` column names, whose message
+  is `gov-mail <slug>/<id>`, then the keys `id`, `build`, `from-tag`, `from-session`, `to`, `kind` and
+  the rest, then the body (KICK-dKeptSession-5 S4). Under `mailbox.reads`
+  `every-item-amendments-at-transitions` intake rows are counted, not printed, and under
+  `transitions-only` no row is read: what is filed under those two values is §8 F3.
   Govkit's `intake` verb (`cmd_intake`, `tools/govkit/govkit.py:13122`) writes a kit target
   descriptor and is unrelated to this record. Observed by AC1.
 - **S3** — Which intake ratifies, `check_intake_ratifies(receipt, repo)` in `intake.py`, and `python
@@ -62,15 +69,26 @@ than at its README or claim (night pass, point 1).
   `owner: yes` and `--request-publish` refuses it (TOOL-dWellOiledMachine-57 S4). Observed by AC3.
 - **S5** — The interim roots drained. The `build-readme` and `claim` rows of
   `tools/memory-tree/record-kinds.toml`, `root = true` as TOOL-dTotalRecall-19 S3 stands them in,
-  gain `root-until = "<date>"`, the date this unit's build pass lands; `check_causes`
+  gain `root-until = "<date>"`, the date this unit's build pass lands. The registry's columns are
+  closed: `tools/memory-tree/record_kinds.py#check_row` reds a key outside `COLUMNS` and `LATER_COLUMNS`
+  (`root`, `sections`, `cardinality`, `unarmed`), so `root-until` joins `LATER_COLUMNS`, with its
+  grammar in `check_row` and a line in the registry's header comment. `check_causes`
   (`tools/memory-tree/record_causes.py`, TOOL-dTotalRecall-19 S8) reads a record of either kind dated
   on or after it, a README by its `opened:` key and a claim by its commit date, as no root, so its
-  `Caused-by` must resolve. Records dated before it stay roots, so nothing landed turns red. A new
+  `Caused-by` must resolve. As built, `tools/memory-tree/record_causes.py#check_causes` grades neither:
+  its set is `read_grading`'s, over `tools/memory-tree/tree_lib.py#record_paths`, the files under a
+  build's non-spec kind folders, so `builds/<slug>/README.md` is outside it, a claim is a ref, and both
+  are roots only in `check_orphans`, which reads no `root` column; how they become gradable is §8 F4.
+  Records dated before it stay roots, so nothing landed turns red. A new
   root resolves through one of three native classes: `intake-key`, a `[[native]]` row this unit adds
   to `tools/playbook/namespaces.toml` (PLAY-dOrderedCharter-28 S2) with `pattern = "intake:KEY_RE"`,
   twelve lower-case hex, and `resolver = "intake:print_keys"`, the keys of the local `.intake` files
   and of `refs/gov/requests/*`; and TOOL-dWellOiledMachine-35's `act` and `session` classes for a
-  build an act or a session opened with no request. The README's writer, the one the `build-readme`
+  build an act or a session opened with no request. As built a cause resolves as two classes only:
+  `tools/memory-tree/record_causes.py#check_cause_target`, which the door
+  (`tools/memory-tree/build_records.py#write_new_record`) and `check_causes` both call, answers "<target>
+  is neither a family id nor a record key" for any other, so a `[[native]]` row alone admits nothing;
+  how the three classes reach it is §8 F5. The README's writer, the one the `build-readme`
   row names, writes `**Caused-by:** <content key>` from the claim's `content-key`
   (TOOL-dPlacedRequest-21) where it has one, else the writing session's id. Observed by AC4, AC5.
 - **S6** — The page `help/runtime.md` gains the three origins, what ratifies, the routing and the
@@ -133,6 +151,8 @@ origin=cadence filer=item.maintain.sweep received-utc=… …                   
 - `tools/loop/placement.py` — S4
 - `tools/unattended/unattended.sh` — S3's `--request-check`
 - `tools/memory-tree/record-kinds.toml`, `tools/memory-tree/record_causes.py` — S5
+- `tools/memory-tree/record_kinds.py` — S5's `root-until` in `LATER_COLUMNS`, its grammar in
+  `check_row` and the registry's header comment
 - `tools/playbook/namespaces.toml` — S5's `[[native]]` row
 - the writer the `build-readme` row names — S5's `Caused-by`
 - `tools/runtime/selftest.py` — the arm in §7
@@ -195,7 +215,7 @@ repository with planted bindings, mail rows and request refs.
 
 ## 7. Gates
 
-`govkit acceptance matrix` · `playbook render selftest` · `memory hygiene`
+`govkit acceptance matrix` · `playbook render selftest` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, staged by its planted break: a receipt with no origin, a forged proof accepted, a missing native row · none
 
@@ -211,12 +231,46 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, s
   `Caused-by`; (c) the intake and binding kinds added as roots beside the two, which stay. (b)
   rewrites landed records, which this repository does not do, and (c) drains nothing. RESOLVED
   (agent, 2026-10-26, delegated): (a), rung 3. widens: none · relaxes: none
+- **F3 — What does S2 file under the two `mailbox.reads` values that print no intake row?** As built,
+  `read_mail_interrupts` counts intake rows under `every-item-amendments-at-transitions` and reads no
+  row under `transitions-only`. Options: (a) file every open `intake` row of the build at each boundary
+  whatever the value, S2 calling `read_mail_rows` itself where the function reads none, since filing is
+  idempotent by message id and records a request rather than interrupting a session; (b) file only the
+  rows printed, a held row filed where the transition read prints it; (c) file at the transition read
+  alone. (b) and (c) leave a request with no intake record until a transition, so S4 has no receipt to
+  route on meanwhile. Recommendation: (a). OPEN, for the owner.
+- **F4 — How do a build README and a claim become gradable by `check_causes`, as F2's dated ratchet
+  assumes?** As built, neither is in `read_grading`'s set, and both are roots only in `check_orphans`.
+  Options: (a) widen the graded set to `builds/<slug>/README.md` opened on or after `root-until`, the
+  README carrying `Caused-by` in its closed front matter (a key in `gen_build_index.py`'s
+  `FRONT_MATTER_KEYS` and the `build-readme` row's `fields`), a claim graded through its cached ref's
+  `content-key`, and `check_orphans`' root rule reading `root-until`; (b) drain the roots another way:
+  keep both roots, and grade instead that each build opened on or after the date has an intake or a
+  binding reaching it; (c) move the drain out of this unit into one that owns the memory-tree changes.
+  AC4's observation holds only under (a). Recommendation: (a), the ratchet F2 chose, its touched
+  readers named in Files touched once picked. OPEN, for the owner.
+- **F5 — How do `intake-key`, `act` and `session` reach `check_cause_target`?** As built, it admits
+  `record-key` and `family-id` alone, through `derive_target_class`, and the playbook kit's
+  `edge_grammar.read_native_classes` is the one reader of `[[native]]` rows. Options: (a)
+  `derive_target_class` gains the native classes read from `tools/playbook/namespaces.toml`'s
+  `[[native]]` rows through a playbook-kit verb run as a subprocess, each class's `pattern` and
+  `resolver` its owner's; (b) the three classes typed beside the two in `record_causes.py`; (c) a new
+  root's `Caused-by` names a tracked record's stem only, the intake key carried in a field of its own.
+  (b) types a second copy of each row's pattern. Recommendation: (a), so the door and `check_causes`
+  read one registration. OPEN, for the owner.
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft.
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit round 1's
   promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-76.
+- rev-3 · 2026-12-03 · S2, S5, §4 Files touched, §7, §8 F3 to F5 · S2 reads the body and the
+  `from-session` and `from-tag` keys from the mail commit, not the row, and F3 opens what is filed
+  under the two values that print no intake row; S5 joins `root-until` through `record_kinds.py`,
+  which Files touched gains, and states that `check_causes` grades no README or claim (F4) and that
+  `check_cause_target` admits two classes only (F5); §7 gains the driver, scratch-guard and
+  tier2-review legs, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the
+  record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 34, 35, 36, 37.
 
 ## 10. Reuse audit
 

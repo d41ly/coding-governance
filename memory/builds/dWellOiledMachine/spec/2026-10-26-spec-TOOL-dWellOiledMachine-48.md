@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-48 — owner items: a deadline on every question left to the owner, the silence rule past it, and the push to an absent owner
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 43 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 43 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0326@9cee3bd1 whole
 **Carries:** node:item.life.notify
@@ -16,7 +16,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-44 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-59 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-28-build-TOOL-dWellOiledMachine-48-deviation-481.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-48-deviation-481.md) | deviation | — |
 | [2026-10-29-build-TOOL-dWellOiledMachine-48-deviation-482.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-48-deviation-482.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
@@ -61,8 +61,11 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   every question raised while the owner attends, is an item; under `best-effort-recorded` an away
   `fork` is the role's to resolve and raises none. `owner-question` can also refuse: a `get` exit 2,
   or no policy kit found, refuses naming the key and the reader's line or the kit
-  (TOOL-dBoundRoles-11:63-65). On its non-zero exit `ask` raises nothing, prints the refusal line it
-  read and exits 2. Observed by AC4.
+  (TOOL-dBoundRoles-11 S5, `tools/roles/roles_lib.py#resolve_owner_question`), exit 2 with
+  `handoff: owner-question: …` on stderr. On its non-zero exit `ask` raises nothing, prints the
+  refusal line it read and exits 2. As built the verb answers `resolve`, `park-item`, `park-build`,
+  `stop-run` or `owner`, never `choose-ending`, since it passes no `budget_spent`; the reader also
+  answers the kind `refusal`, whose place among the items §8 F5 holds. Observed by AC4.
 - **S3** — The loosening rule, `check_loosening(change, flow_change, repo)`: an `approval` loosens
   when its `--change <key>=<value>` names a key whose catalogue row declares `direction =
   "raise-loosens"`, read by running `policy.py get <key> --row`, the flag this unit adds (§8 F4), and the value exceeds the key's value, read by running
@@ -75,7 +78,13 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   loosens <key or flow>`; an item whose options lack `decline` is refused. Observed by AC1, AC5.
 - **S4** — The decision past the deadline, `decide_owner_items(repo, build=None)` and `python
   owner_items.py decide [--build <slug>]`, run at the node tick by `resume-tick.sh` after its worktree
-  scan. For each `open` row of `--mail read project` whose subject opens `owner item`, it calls
+  scan. As built, every post records a `deadline`, the hours `flow.wait-ceiling` reads, and
+  `read_mailbox` reads an `open` row past it as `expired`, the asker's `default` its answer
+  (`tools/unattended/unattended.sh#write_mail_post`, `#read_mailbox`; KICK-dKeptSession-24 S5), so an
+  item stops reading `open` at `flow.wait-ceiling` with its recommended option as the mailbox's answer,
+  whatever `run.owner-deadline` says; §8 F6 holds how this step and S5 meet that expiry, and §8 F9
+  whether the word `project` reaches the recipient. For each `open` row of `--mail read project` whose
+  subject opens `owner item`, it calls
   `check_deadline_passed <ref> <commit> <run.owner-deadline × 3600>` (TOOL-dPlacedRequest-17 S4): rc 1
   and rc 2 leave the item open, so an unsighted item is never decided; rc 0 applies §4 "The silence
   table" under `run.on-owner-silence`, read by a `policy.py get` subprocess as S3 reads, whose refusal,
@@ -84,7 +93,14 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   run.on-owner-silence <value>`. A park runs `unattended.sh --park <build>` (`verb_park`,
   `tools/unattended/unattended.sh:12872`), releases the build's lease as a hand-over through `--lease
   release build <build>` (TOOL-dPlacedRequest-16 S1), and posts `--mail ack` with the body `held ·
-  parked at deadline <utc>`, so the item reads `held` and stays unanswered for the owner. Observed by
+  parked at deadline <utc>`, so the item reads `held` and stays unanswered for the owner. As built,
+  `--mail ack <slug> [<id> ...]` takes ids alone and posts each ack with its subject and an empty body,
+  refusing the batch, exit 2, for an id that is no row addressed to `<slug>`
+  (`tools/unattended/unattended.sh#write_mail_ack`), and `--mail answer <slug> <id> <body file>`
+  answers only a question addressed to `<slug>`, printing `answer — <id> · <state>` and exiting 1 for
+  one reading `answered`, `acked` or `expired` (`#write_mail_answer`, KICK-dKeptSession-25). Where the
+  park's witness is carried is §8 F7's, and as which `<slug>` the ack, the decision and the owner's
+  answer are posted, and how an acked or expired item is still answered, §8 F8's. Observed by
   AC1, AC2, AC5, AC7.
 - **S5** — Owner-only kinds. `OWNER_ONLY_KINDS = ("ratification", "owner-write")`: under every value of
   `run.on-owner-silence` such an item is never decided; under `apply-recommendation` it parks its build
@@ -186,9 +202,13 @@ deadline-hours: <run.owner-deadline at the raise>
 ```
 
 `OWNER_ITEM_KINDS` ships `fork`, `owner-gate`, `ratification`, `owner-write` and `approval`, the
-kinds `owner-question` reads plus an approval of a change. The item's states are the mailbox's
+kinds `owner-question` reads plus an approval of a change. As built the reader's kinds are five,
+`tools/roles/roles_lib.py#OWNER_QUESTION_KINDS` adding `refusal` for an `owner`-actor refusal
+(TOOL-dBoundRoles-26 S5); whether an item may carry it is §8 F5. The item's states are the mailbox's
 (KICK-dKeptSession-5 S7) read through this unit: `open`, `held` when acked by a park, `answered` with
-the owner's answer, and `decided` with an answer whose body opens `decided`.
+the owner's answer, and `decided` with an answer whose body opens `decided`. As built the mailbox's
+states are `reply`, `answered`, `acked`, `expired` and `open` (`tools/unattended/unattended.sh#read_mailbox`),
+and an ack carries no body; the map of `held` and `decided` onto them is §8 F7's.
 
 ### The silence table
 
@@ -294,14 +314,14 @@ repository's mailbox.
 - **AC9** — When `--case push-token` raises an item whose text carries a planted token shape with the
   owner away, the channel row records no push and the run prints the `scan — refused · adapter` line.
   Red when: the planted token reaches the recording channel.
-- **AC11** — When `--case notify-dependents` runs `owner_items.py notify-dependents fx superseded --by
-  fy` twice over two builds whose README `parents:` names `fx`, each dependent's mailbox holds exactly
-  one `superseded` message naming `fy`.
-  Red when: a dependent gets no notice, or two.
 - **AC10** — When `grep -n "run.on-owner-silence" runtime.md` runs over the help page, it names the
   section, and the page names `notify.owner-items`, `notify.channel`, `run.owner-deadline` and the
   `answer` command.
   Red when: any of the four keys or the command is absent.
+- **AC11** — When `--case notify-dependents` runs `owner_items.py notify-dependents fx superseded --by
+  fy` twice over two builds whose README `parents:` names `fx`, each dependent's mailbox holds exactly
+  one `superseded` message naming `fy`.
+  Red when: a dependent gets no notice, or two.
 
 ## 7. Gates
 
@@ -342,6 +362,58 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
   one matcher behind the one seam and waits on no build. Recommendation (a).
   RESOLVED (owner, 2026-10-29): (a) this unit adds `policy.py get --row`, `tools/policy/policy.py`
   joining Files touched. widens: none · relaxes: none
+- **F5 — Is `refusal` an owner-item kind?** As built `owner-question` reads five kinds, `refusal`
+  among them for an `owner`-actor refusal (`tools/roles/roles_lib.py#OWNER_QUESTION_KINDS`, added by
+  TOOL-dBoundRoles-26 S5), and §4 "The item" ships `OWNER_ITEM_KINDS` without it, so `ask refusal`
+  is refused, exit 2. Options: (a) `OWNER_ITEM_KINDS` gains `refusal`, an ordinary item the silence
+  table decides; (b) it stays out: the refusal's route is TOOL-dBoundRoles-26's `route-refusal`, and
+  §3's first non-goal leaves a producer to add its kind in its own unit; (c) `refusal` joins
+  `OWNER_ONLY_KINDS`, never decided by silence. Recommendation (a): S2 raises an item for every
+  answer but `resolve`, and a kind the reader answers that `ask` refuses leaves that question with no
+  deadline, the gap §1 closes, while its producer, TOOL-dBoundRoles-26, has landed with no unit left to
+  add it. Open for the owner.
+- **F6 — How do S4 and S5 meet the mailbox's own expiry?** As built a question's `deadline` is
+  `flow.wait-ceiling`'s hours (72 by default) and `read_mailbox` reads it `expired` past them, its
+  `default`, the recommended option, its answer (`tools/unattended/unattended.sh#write_mail_post`,
+  `#read_mailbox`); S4 reads `open` rows alone, so an item outliving `flow.wait-ceiling` is never
+  decided by this unit and reads as defaulted, an owner-only kind included. Options: (a) S4 reads
+  `open` and `expired` rows alike and the item's deadline is the earlier of `run.owner-deadline` and
+  `flow.wait-ceiling`, the raise printing when the mailbox's is the earlier; (b) an ask to
+  dKeptSession for a per-post deadline, the raise posting `run.owner-deadline` as the record's
+  `deadline`, and S4 reading `expired` rows as past it; (c) leave S4 on `open` rows and document an
+  item outliving `flow.wait-ceiling` as decided by the mailbox's default. Recommendation (b): one
+  deadline per item, the key the owner sets, where (a) caps that key silently and (c) decides an
+  owner-only kind by silence, against S5. Open for the owner; an ask it needs is the main loop's to
+  file.
+- **F7 — Where does a park's witness live, and how do the item's states map onto the mailbox's?**
+  This names F3, resolved (agent, 2026-10-26) to an ack with the body `held · parked at deadline
+  <utc>`: as built an ack takes ids alone and carries an empty body
+  (`tools/unattended/unattended.sh#write_mail_ack`, KICK-dKeptSession-62 to -64), and the mailbox's
+  states are `reply`, `answered`, `acked`, `expired` and `open`. Options: (a) keep F3's ack, body-less,
+  `held` read as `acked` and `decided` as `answered` with a reply whose body opens `decided`, the
+  witness `parked at deadline <utc>` carried by the park's own outputs, `verb_park`'s line and S8's
+  push; (b) an ask to dKeptSession for an ack body, restoring F3's premise; (c) the park writes its
+  witness to a build-folder record beside the ack. Recommendation (a): it keeps F3's purpose, one ack
+  that stops the park repeating at a second node, with no ask and no new record. Open for the owner.
+- **F8 — As which `<slug>` are an item's ack, decision and owner answer posted, and how is an acked
+  or expired item still answered?** As built both verbs read the rows addressed to the `<slug>` they
+  take, and `--mail answer` refuses a question reading `answered`, `acked` or `expired`, exit 1
+  (`tools/unattended/unattended.sh#write_mail_answer`), so an item the park acked or the mailbox
+  expired cannot take S6's later owner answer, which §4 "The silence table" says is still read.
+  Options: (a) both are posted as `project`, the word the item is addressed to, and a park posts no
+  ack, its repeat stopped by `verb_park`'s `already parked, unchanged`, so the item stays open for the
+  owner, at the cost of F3's guard against a second node's reminder; (b) both are posted as `project`, and
+  an ask to dKeptSession lets `--mail answer` answer an `acked` or `expired` row, an owner's answer
+  superseding a park's ack or a mailbox default; (c) the owner's later answer is a new item raised by
+  `answer`, answering the old one by reference. Recommendation (b): it keeps F3's ack and S6's answer
+  both, one change at the mailbox's answer guard. Open for the owner; the slug rests on F9.
+- **F9 — Does the word `project` reach the `project` recipient? UNKNOWN UNTIL BUILT; the build run
+  settles it before this unit is dispatched.** `project` is a legal recipient for a post
+  (`tools/unattended/unattended.sh#check_mail_recipient`), but `read_mailbox` tests `check_slug_shape`
+  first and reads a slug-shaped word as `build:<who>`, and `write_mail_ack`'s `sent` read refuses a
+  word that is no slug. The slug grammar is the repository's policy, so the build run shows
+  `--mail read project`, `--mail answer project` and `--mail ack project` reach the rows addressed to
+  `project` under gov's slug grammar and a default adopter's.
 
 ## 9. Revision log
 
@@ -351,6 +423,14 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
   a refused `owner-question` raises nothing and `ask` exits 2; the run keys are read by `policy.py get`
   subprocesses, and the row's `direction` through F4.
 - rev-3 · 2026-10-29 · §8 F4 RESOLVED (owner) to (a), as it recommends: this unit adds `policy.py get --row`. S3, §4 Evidence, Inventory and Files touched moved: S3 and the Evidence read the row through the added flag, which joins Inventory and Files touched. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
+- rev-4 · 2026-12-03 · §2 S2, S4 · §4 The item · §6 · §8 F5 to F9 · S2 re-cited to TOOL-dBoundRoles-11
+  S5 and `resolve_owner_question`; S2, S4 and The item state the mailbox as built: the reader's five
+  kinds, the expiry at `flow.wait-ceiling`, the body-less id-only ack, the answer's refusal of an acked
+  or expired row and the five states; AC10 moved before AC11, every label kept; forks F5 (`refusal` as a
+  kind), F6 (the mailbox expiry), F7 (the park's witness, naming F3) and F8 (the slug and a late answer)
+  opened for the owner, and F9 (`project` as a word) added for the build run, by the brief
+  2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
+  2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 54, 55, 56, 57, 58.
 
 ## 10. Reuse audit
 

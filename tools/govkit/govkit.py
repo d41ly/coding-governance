@@ -4518,11 +4518,13 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
                     # A descriptor's `reads` TRAVELS AS THE LEGACY `impure` (TOOL-aSparedSpawn-13 S1),
                     # its reasons joined: every runner reads `impure` as never-reuse, whatever its
                     # version, so an adopter's verdict keeps its meaning and no canary meets a key
-                    # its pinned set predates.
+                    # its pinned set predates. The `paths` member stays behind (TOOL-aLoweredFloor-7 S7):
+                    # a set is proven against gov's tree alone, and joined in it would stop that leg's
+                    # reuse in every adopter.
                     if leg.get("impure"):
                         row["impure"] = leg["impure"]
-                    elif isinstance(leg.get("reads"), dict) and leg["reads"]:
-                        row["impure"] = "; ".join(f"{k}: {v}" for k, v in sorted(leg["reads"].items()))
+                    elif derive_impure_reason(leg.get("reads")):
+                        row["impure"] = derive_impure_reason(leg.get("reads"))
                 if guards:
                     row["guard"] = guards      # OMITTED, never `[]`, when everything dropped
                 # DOC READS TRAVEL, all or nothing, and only into a runner that reads them: below
@@ -6196,6 +6198,14 @@ STAGE_FLOOR_RUN_GATES = (1, 49)
 # `level`: 1.54, where `LEG_KEYS` gained it (TOOL-dWitnessedBar-9 S1). No descriptor row carries it, so
 # the emitter writes none: a runner adapter's rows reach a manifest through the leg factory alone.
 LEG_KEY_FLOORS = {"tag": (1, 51), "purpose": (1, 52), "precommit": (1, 53), "level": (1, 54)}
+
+
+def derive_impure_reason(reads) -> str:
+    """The legacy `impure` a descriptor's `reads` travels as into an adopter's row: its classes'
+    reasons joined, the `paths` member left out, and an empty string when no class is left."""
+    if not isinstance(reads, dict):
+        return ""
+    return "; ".join(f"{k}: {v}" for k, v in sorted(reads.items()) if k != "paths")
 
 
 def derive_doc_reads(leg: dict, ctx: dict[str, str], have: set[str]) -> tuple[list[str] | None, str]:

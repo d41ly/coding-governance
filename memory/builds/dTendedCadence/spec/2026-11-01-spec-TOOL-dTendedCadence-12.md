@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-12 — bundle members whose code moved under an unchanged head line, and the body-moved test extracted at its second caller
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 12 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 12 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0453@42f1bc0c whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md) | journal | TOOL-dTendedCadence-1 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-5 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 TOOL-dTendedCadence-35 TOOL-dTendedCadence-36 TOOL-dTendedCadence-37 TOOL-dTendedCadence-38 TOOL-dTendedCadence-39 TOOL-dTendedCadence-40 TOOL-dTendedCadence-41 TOOL-dTendedCadence-42 TOOL-dTendedCadence-43 TOOL-dTendedCadence-44 TOOL-dTendedCadence-45 TOOL-dTendedCadence-46 TOOL-dTendedCadence-47 TOOL-dTendedCadence-48 TOOL-dTendedCadence-49 TOOL-dTendedCadence-50 TOOL-dTendedCadence-51 TOOL-dTendedCadence-52 TOOL-dTendedCadence-53 TOOL-dTendedCadence-54 TOOL-dTendedCadence-55 TOOL-dTendedCadence-56 TOOL-dTendedCadence-57 TOOL-dTendedCadence-58 TOOL-dTendedCadence-59 TOOL-dTendedCadence-60 TOOL-dTendedCadence-61 TOOL-dTendedCadence-62 TOOL-dTendedCadence-63 TOOL-dTendedCadence-64 TOOL-dTendedCadence-65 TOOL-dTendedCadence-66 TOOL-dTendedCadence-67 TOOL-dTendedCadence-68 TOOL-dTendedCadence-69 TOOL-dTendedCadence-70 TOOL-dTendedCadence-71 TOOL-dTendedCadence-72 TOOL-dTendedCadence-73 TOOL-dTendedCadence-74 |
+| [2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md) | log | TOOL-dTendedCadence-1 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-5 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 TOOL-dTendedCadence-35 TOOL-dTendedCadence-36 TOOL-dTendedCadence-37 TOOL-dTendedCadence-38 TOOL-dTendedCadence-39 TOOL-dTendedCadence-40 TOOL-dTendedCadence-41 TOOL-dTendedCadence-42 TOOL-dTendedCadence-43 TOOL-dTendedCadence-44 TOOL-dTendedCadence-45 TOOL-dTendedCadence-46 TOOL-dTendedCadence-47 TOOL-dTendedCadence-48 TOOL-dTendedCadence-49 TOOL-dTendedCadence-50 TOOL-dTendedCadence-51 TOOL-dTendedCadence-52 TOOL-dTendedCadence-53 TOOL-dTendedCadence-54 TOOL-dTendedCadence-55 TOOL-dTendedCadence-56 TOOL-dTendedCadence-57 TOOL-dTendedCadence-58 TOOL-dTendedCadence-59 TOOL-dTendedCadence-60 TOOL-dTendedCadence-61 TOOL-dTendedCadence-62 TOOL-dTendedCadence-63 TOOL-dTendedCadence-64 TOOL-dTendedCadence-65 TOOL-dTendedCadence-66 TOOL-dTendedCadence-67 TOOL-dTendedCadence-68 TOOL-dTendedCadence-69 TOOL-dTendedCadence-70 TOOL-dTendedCadence-71 TOOL-dTendedCadence-72 TOOL-dTendedCadence-73 TOOL-dTendedCadence-74 |
 | [2026-11-01-build-TOOL-dTendedCadence-1-spec-stage-returns.md](../build/2026-11-01-build-TOOL-dTendedCadence-1-spec-stage-returns.md) | research | TOOL-dTendedCadence-1 TOOL-dTendedCadence-2 TOOL-dTendedCadence-3 TOOL-dTendedCadence-4 TOOL-dTendedCadence-5 TOOL-dTendedCadence-6 TOOL-dTendedCadence-7 TOOL-dTendedCadence-8 TOOL-dTendedCadence-9 TOOL-dTendedCadence-10 TOOL-dTendedCadence-11 TOOL-dTendedCadence-13 TOOL-dTendedCadence-14 TOOL-dTendedCadence-15 TOOL-dTendedCadence-16 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 |
 | [2026-11-01-build-TOOL-dTendedCadence-12-deviation-121.md](../build/2026-11-01-build-TOOL-dTendedCadence-12-deviation-121.md) | deviation | — |
 | [2026-11-01-build-TOOL-dTendedCadence-5-reuse-scout-c.md](../build/2026-11-01-build-TOOL-dTendedCadence-5-reuse-scout-c.md) | research | TOOL-dTendedCadence-5 TOOL-dTendedCadence-7 TOOL-dTendedCadence-17 TOOL-dTendedCadence-18 |
@@ -45,7 +45,7 @@ S2 and S12 (`extract_ranges` with a body hash per definition, and the anchored s
   `None` when either text holds no such definition or the extension has no profile. It is pure: no
   git, no index, no file read. Observed by AC1.
 - **S2** — The first caller re-pointed. The comparison TOOL-dTotalRecall-8 S12 writes inside
-  `measure_dossier_staleness` (`tools/codebase-map/map_lib.py:1812`), an anchored definition's body
+  `measure_dossier_staleness` (`tools/codebase-map/map_lib.py#measure_dossier_staleness`), an anchored definition's body
   hash at HEAD against its hash at the dossier's last commit, becomes a call of codebase-map's copy of
   `check_body_moved` over the two blobs' texts, so the rule has one implementation. Its verdicts on
   TOOL-dTotalRecall-8 AC9's fixture do not move, and TOOL-dTendedCadence-5's reading of it is
@@ -114,7 +114,7 @@ S2 and S12 (`extract_ranges` with a body hash per definition, and the anchored s
 At this base nothing under `tools/` names a `gov:note` line: `git grep -n "gov:note" -- tools` finds
 nothing, and `parse_note_line`, `scan_annotations`, `derive_note_span`, `code_record.py` and
 `tools/lib/extract_code.py` are all specced and unbuilt (scout C's record, row 3). The closest built
-rule is `measure_dossier_staleness` (`tools/codebase-map/map_lib.py:1812-1858`): prose older than the
+rule is `measure_dossier_staleness` (`tools/codebase-map/map_lib.py#measure_dossier_staleness`): prose older than the
 code it claims, by ancestry. TOOL-dTotalRecall-8 S12 gives that rule its body-hash form for an anchored
 dossier; this unit applies the same test per note span.
 
@@ -230,7 +230,7 @@ working directory; the probes import the worktree's modules.
 
 ## 7. Gates
 
-`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `drift-audit selftest` · `lexicon selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `policy fixtures` · `memory hygiene`
+`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `drift-audit selftest` · `lexicon selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `policy fixtures` · `memory hygiene` · `playbook render selftest`
 
 The `annotations` leg, which runs `annotations.py`'s arms, is TOOL-dLinkedLibrary-7's and does not exist
 at this base, so it is not on the line above.
@@ -262,6 +262,7 @@ New arm: tools/drift-audit/selftest.py · covers AC6 · the reading's three stat
 
 - rev-1 · 2026-11-01 · initial draft.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 48); no scope, design or criterion moved.
+- rev-3 · 2026-12-03 · §2, §4, §7, §10 · the three citations of `measure_dossier_staleness` re-cited by symbol, and the leg line gains `playbook render selftest`, whose guard `tools/lexicon/extract_code.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dTendedCadence-5-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 
@@ -271,7 +272,7 @@ base, as scout C's record found. The probe `python tools/codebase-map/reuse_look
 definition body hash between two commits"` ranked name-stem neighbours (`build_commit`,
 `resolve_compare_base`, `derive_clause_hash`) and nothing that hashes a definition's body; the lookup
 answers by name stem, so a miss there is a stem miss. The seams called: `measure_dossier_staleness`
-(`tools/codebase-map/map_lib.py:1812`) as TOOL-dTotalRecall-8 S12 changes it, whose comparison S2
+(`tools/codebase-map/map_lib.py#measure_dossier_staleness`) as TOOL-dTotalRecall-8 S12 changes it, whose comparison S2
 extracts; `read_stale_dossiers` (`tools/drift-audit/drift_report.py:3423-3438`), the shape S4's
 subprocess read copies for a sibling kit; and the parents' `scan_annotations`, `derive_note_span` and
 `extract_ranges`. Where scout C's record disagrees: it proposes the helper in

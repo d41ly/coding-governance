@@ -19306,15 +19306,12 @@ memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-5
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	BUILD-METHOD M3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	manifest-check.sh:555	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	map_lib.py:1208	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	map_lib.py:1812-1858	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	skills/session-kickoff/manifest-check.sh:1141	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/codebase-map/map_diff.py:130	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/codebase-map/map_lib.py:1812	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/drift-audit/drift_report.py:3441	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/hooks/scratch-guard.test.sh:1117	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/memory-recall/query.py:172	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/roles/check_roles.py:51-53	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/roles/roles_lib.py:632	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:43-49	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:532	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19332,17 +19329,10 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/policy/catalogue.toml:1386	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/roles/handoff.py:312-424	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/roles/kit.toml:12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/roles/kit.toml:19	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/roles/roles_lib.py:97	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md	roles_lib.py:97	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md	tools/policy/catalogue.toml:1446	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md	tools/policy/catalogue.toml:1446-1449	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md	tools/roles/handoff.py:312-424	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md	tools/roles/render_agents.py:207	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md	tools/roles/roles_lib.py:355	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-13.md	skills/session-kickoff/manifest-check.sh:546-553	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/hooks/scratch-guard.js:1279	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/memory-recall/bench.py:165	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19352,34 +19342,22 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/roles/kit.toml:12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/runlog/extract.py:48	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-15.md	tools/roles/roles_lib.py:604	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-15.md	tools/roles/workflows.toml:72-78	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/policy/catalogue.toml:60-63	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/runlog/extract.py:52	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/runlog/extract.py:946-949	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/runlog/runlog.py:318-342	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/runlog/selftest.py:1736-1754	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/unattended/unattended.sh:12537	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md	map_lib.py:318	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md	tools/policy/catalogue.toml:1398	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md	tools/roles/handoff.py:1001-1040	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md	tools/roles/handoff.py:312-424	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md	tools/roles/roles_lib.py:97	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-18.md	tools/policy/catalogue.toml:1349-1353	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-18.md	tools/policy/catalogue.toml:1350	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-18.md	tools/roles/handoff.py:381-416	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-19.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-19.md	tools/workflows/unattended-build.template.js:2460-2490	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-19.md	tools/workflows/unattended-unit.js:206	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-19.md	unattended-unit.js:206-216	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-2.md	handoff.py:825-828	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-2.md	tools/policy/catalogue.toml:610-614	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-2.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-2.md	tools/roles/handoff.py:945	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/memory-tree/design_lib.py:601	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/memory-tree/design_lib.py:718-720	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/roles/handoff.py:381-416	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/lib-unattended.sh:737-750	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/lib-unattended.sh:750	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/unattended.sh:114	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19405,16 +19383,12 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-28.md	
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-28.md	tools/runlog/extract.py:946-949	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	extract.py:619-627	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	handoff.py:755-792	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	skills/session-kickoff/manifest-check.sh:413	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/hooks/agent-cap.js:465-467	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/hooks/scratch-guard.js:1113	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/hooks/scratch-guard.js:952	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/hooks/scratch-guard.js:952-988	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/policy/policy.py:752-756	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/roles/handoff.py:755-792	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/roles/roles_lib.py:77	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/roles/roles_lib.py:97	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	extract.py:46-47	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	extract.py:6-9	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	extract.py:63	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19477,7 +19451,6 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	t
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	tools/memory-tree/gotchas.py:289	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	tools/memory-tree/kit.toml:433-439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	tools/memory-tree/kit.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	tools/roles/handoff.py:412-414	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	tools/roles/roles_lib.py:97	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	tools/unattended/adopt-unattended.sh:215-222	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19487,16 +19460,10 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	u
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tier2-review.template.js:1114-1128	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tier2-review.template.js:94	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/policy/catalogue.toml:272-275	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/roles/render_agents.py:144-155	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/roles/render_agents.py:207	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/roles/roles_lib.py:604	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/workflows/check-protocol-parity.test.sh:541-564	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/workflows/tier2-review.template.js:1114-1164	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/workflows/tier2-review.template.js:1126	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	skills/session-kickoff/manifest-check.sh:406-415	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/hooks/agent-cap.js:1626	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/hooks/agent-cap.js:466-469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/hooks/scratch-guard.js:1529	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/hooks/scratch-guard.js:952	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/policy/catalogue.toml:472	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19519,19 +19486,13 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	c
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	check_roles.py:171-172	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	extract.py:259	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	extract.py:604-606	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	handoff.py:401-407	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	roles_lib.py:66	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	roles_lib.py:97	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/memory-recall/extract.py:730	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/policy/catalogue.toml:1356-1359	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/check_roles.py:110-111	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/handoff.py:401-407	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/render_agents.py:144-155	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/roles_lib.py:216-221	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/roles_lib.py:309-328	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/roles_lib.py:325-327	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/roles_lib.py:67	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-9.md	tools/roles/render_agents.py:207	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-38.md	tools/unattended/adopt-unattended.test.sh:141-144	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	check_roles.py:426	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	handoff.py:250	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19565,7 +19526,6 @@ memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	tools/policy/budgets.py:360-399	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	tools/policy/budgets.py:4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	tools/roles/roles_lib.py:140-156	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	tools/roles/roles_lib.py:604-617	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/govkit/govkit.py:13256-13280	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/govkit/govkit.py:13283	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/govkit/govkit.py:452	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19588,7 +19548,6 @@ memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	skills/session-kickoff/manifest-check.sh:403-409	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/lexicon/lexicon.py:2359	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/lexicon/lexicon.py:4358-4360	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/lib/resolve-python.test.sh:168-187	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/roles/handoff.py:269-270	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/roles/kit.toml:46-48	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22591,17 +22550,13 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md	tool
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md	tools/codebase-map/map_lib.py:878	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md	tools/drift-audit/drift_report.py:2119	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md	tools/codebase-map/map_lib.py:1404	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md	tools/codebase-map/map_lib.py:1812	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md	tools/lexicon/lexicon.py:425	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md	tools/policy/catalogue.toml:1416	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md	tools/policy/catalogue.toml:1416-1419	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md	tools/policy/policy.py:752	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md	tools/run-gates/run-gates.evidence.test.sh:1902	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md	tools/check-spec-tokens.py:564	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md	tools/runlog/extract.py:266	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md	tools/runlog/runlog.py:490-545	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md	tools/workflows/kit.toml:10	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-17.md	gotchas.py:233	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-17.md	tools/codebase-map/map_lib.py:1022	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-17.md	tools/memory-tree/gotchas.py:233	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22628,16 +22583,13 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md	tool
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md	tools/unattended/unattended.sh:1328-1339	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	gen_map.py:213	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	map_lib.py:1143	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	map_lib.py:1812	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	map_lib.py:49	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	map_lib.py:59	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	tools/codebase-map/gen_map.py:103-104	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	tools/codebase-map/map_lib.py:1022	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	tools/codebase-map/map_lib.py:59	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	tools/codebase-map/replay-phrases.py:31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	tools/codebase-map/test_codebase_map.py:185	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	tools/codebase-map/test_codebase_map.template.py:185	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md	-1-4-bench.py:493	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md	gen_map.py:85	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md	memory/builds/aScoutedSeam/build/2026-10-11-build-TOOL-aScoutedSeam-1-4-bench.py:493-552	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22685,7 +22637,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tool
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/codebase-map/gen_map.py:92-134	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/codebase-map/map_lib.py:143	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/drift-audit/drift_report.py:2204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/drift-audit/drift_signals.py:450	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/backlog.py:11-13	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/gen_build_index.py:801-822	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/gotchas.py:233-259	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22770,7 +22721,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-48.md	tool
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-49.md	tools/gate-legs.json:530	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-49.md	tools/memory-tree/gotchas.py:191	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md	gen_build_index.py:1474	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md	tools/memory-recall/extract.py:673	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-51.md	tools/govkit/census.py:1-26	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-52.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-52.md	tools/codebase-map/gen_map.py:121	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22783,7 +22733,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-52.md	tool
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md	BUILD-METHOD M3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md	tools/gate-legs.json:1368	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md	tools/memory-recall/query.py:291	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-6.md	check-memory-hygiene.sh:770-771	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-6.md	check-memory-hygiene.sh:850	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-6.md	gen_build_index.py:1425	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22812,7 +22761,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-8.md	tree_
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md	tools/memory-tree/routed_commits.py:228	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md	tools/memory-tree/tree_lib.py:302	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md	tools/memory-tree/tree_lib.py:328	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md	tools/memory-tree/tree_lib.py:401	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md	tools/memory-tree/tree_lib.py:471	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md	tools/roles/handoff.py:104	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-100.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23639,16 +23587,12 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	cano
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	canon.py:55-82	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	canon.py:72	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	canon.py:84	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	lexicon.py:2930-2965	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	lexicon.py:2941-2965	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	lexicon_conf.py:115-117	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	subtokens.py:33	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	tools/codebase-map/map_extractors.py:246-275	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	tools/codebase-map/map_extractors.py:250	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	tools/codebase-map/map_lib.py:1063	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	tools/lexicon/canon.py:84	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	tools/lexicon/lexicon.py:2930-2965	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	tools/lexicon/lexicon.py:3536	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	tools/lexicon/lexicon_conf.py:37	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	tools/lexicon/subtokens.py:33	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-10.md	tools/policy/catalogue.toml:406	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23674,14 +23618,11 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-12.md	lexi
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-12.md	tools/lexicon/lexicon.py:2527	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-12.md	tools/lexicon/lexicon.py:425	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	canon.py:72	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	lexicon.py:3482	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	lexicon.py:3719	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	lexicon.py:3727-3730	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	lexicon.py:90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	lexicon_conf.py:139	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	lexicon_conf.py:413	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	tools/lexicon/canon.py:84	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	tools/lexicon/lexicon.py:3719	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	tools/lexicon/lexicon_conf.py:139	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-13.md	tools/lexicon/subtokens.py:33	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-14.md	adopt-lexicon.sh:330	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23701,7 +23642,6 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-14.md	self
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-14.md	tools/codebase-map/map_lib.py:1281	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-14.md	tools/codebase-map/reuse_lookup.py:165	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-14.md	tools/lexicon/lexicon.py:2527	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-14.md	tools/lexicon/lexicon.py:2941	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-14.md	tools/lexicon/lexicon_conf.py:139-157	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-14.md	tools/memory-tree/backlog.py:2312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-15.md	.githooks/gate-env.sh:108	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23738,7 +23678,6 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-16.md	tool
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-16.md	tools/lexicon/kit.toml:163-175	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-16.md	tools/lexicon/kit.toml:167	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-16.md	tools/lexicon/lexicon.py:2262	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-16.md	tools/lexicon/lexicon.py:4113	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-17.md	check-unattended.sh:1094	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-17.md	check-unattended.sh:2170	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-17.md	check-unattended.sh:3893-3968	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23760,23 +23699,18 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-17.md	unat
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-17.md	unattended.sh:7221	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	lexicon.py:250-254	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	lexicon.py:2532-2540	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	lexicon.py:2941-2965	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	lexicon.py:3390	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	lexicon.py:469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	lexicon.py:469-475	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	lexicon.py:90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	subtokens.py:39-48	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	tools/govkit/govkit.py:1641	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	tools/lexicon/lexicon.py:2941-2965	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	tools/memory-recall/query.py:968	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	tools/policy/catalogue.toml:394	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	tools/policy/check_policy.py:518	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	tools/policy/policy.py:1332-1360	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-2.md	tools/unattended/unattended.test.sh:130	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-23.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-23.md	lexicon.py:3518-3520	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-23.md	tools/lexicon/lexicon.py:3518	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-23.md	tools/lexicon/lexicon.py:3552-3574	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-24.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-24.md	adopt-lexicon.sh:66-103	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-24.md	tools/lexicon/adopt-lexicon.sh:66-103	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23811,9 +23745,6 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tool
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tools/hooks/format-guard.js:12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tools/lexicon/lexicon.py:2335	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tools/lexicon/lexicon.py:2383-2387	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tools/lexicon/lexicon.py:3054-3057	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tools/lexicon/lexicon.py:3552-3574	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tools/lexicon/lexicon.py:4432	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tools/policy/catalogue.toml:387-415	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tools/policy/catalogue.toml:388	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-29.md	tools/policy/policy-mirror.js:4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23823,10 +23754,8 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	gen_m
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	gen_map.py:149	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	gen_map.py:38	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	lexicon.py:2359	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	lexicon.py:2796-2808	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	lexicon_conf.py:37	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	tools/codebase-map/kit.toml:35-36	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	tools/lexicon/lexicon.py:2796	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	tools/lexicon/lexicon.py:90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-3.md	tools/lexicon/lexicon_conf.py:37	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-30.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23837,8 +23766,6 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-30.md	tool
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-30.md	tools/unattended/check-pass-order.sh:43-46	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-31.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-31.md	tools/lexicon/lexicon.py:2359	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-31.md	tools/lexicon/lexicon.py:4129	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-31.md	tools/lexicon/lexicon.py:4129-4145	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-31.md	tools/memory-tree/tree_lib.py:232	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-31.md	tools/memory-tree/tree_lib.py:232-243	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-31.md	tools/push-main.sh:26-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23858,7 +23785,6 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-34.md	tool
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-34.md	tools/govkit/selftest.py:6139	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-34.md	tools/push-main.sh:26-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-35.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-35.md	tools/lexicon/lexicon.py:3518	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-35.md	tools/push-main.sh:26-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-36.md	tools/push-main.sh:26-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-37.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23908,21 +23834,15 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-45.md	tool
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-46.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-46.md	tools/lexicon/lexicon.py:2359	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-46.md	tools/lexicon/lexicon.py:2359-2410	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-46.md	tools/lexicon/lexicon.py:2867	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-46.md	tools/lexicon/selftest.py:5353	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-46.md	tools/push-main.sh:26-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-47.md	scaffold_lexicon.py:207	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-47.md	tools/lexicon/lexicon.py:2359	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-47.md	tools/lexicon/lexicon.py:411	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-47.md	tools/lexicon/lexicon.py:4129	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-47.md	tools/lexicon/lexicon.py:4129-4145	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-47.md	tools/memory-tree/routed_commits.py:86-100	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-47.md	tools/memory-tree/transition_audit.py:82	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-47.md	tools/memory-tree/transition_audit.py:82-89	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-47.md	tools/push-main.sh:26-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-48.md	lexicon.py:4129-4145	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-48.md	tools/lexicon/lexicon.py:4197	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-48.md	tools/lexicon/lexicon.py:4323	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-48.md	tools/memory-tree/transition_audit.py:82	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-48.md	tools/push-main.sh:26-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-48.md	tools/unattended/unattended.test.sh:3120-3131	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23935,7 +23855,6 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-5.md	tools
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-50.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-50.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-50.md	tools/lexicon/lexicon.py:2359	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-50.md	tools/lexicon/lexicon.py:2867	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-50.md	tools/lexicon/lexicon.py:411	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-50.md	tools/lexicon/scaffold_lexicon.py:207	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-50.md	tools/push-main.sh:26-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23957,9 +23876,6 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-52.md	tool
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-52.md	tools/policy/policy.py:68-86	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-52.md	tools/push-main.sh:26-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-6.md	lexicon.py:90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-6.md	tools/lexicon/lexicon.py:3719	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-6.md	tools/lexicon/lexicon.py:3719-3912	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-6.md	tools/lexicon/lexicon.py:4396-4405	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-7.md	lexicon.py:117-119	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-7.md	lexicon.py:2384-2387	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-7.md	lexicon.py:950	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23984,15 +23900,11 @@ memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-8.md	tools
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-8.md	tools/lexicon/lexicon_conf.py:37	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-8.md	tools/policy/catalogue.toml:411-415	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-8.md	tools/policy/policy.py:1332-1360	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	lexicon.py:3482-3515	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	lexicon.py:4113-4164	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	run-gates.sh:256	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	run-gates.sh:4774-4799	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	run-gates.sh:4788-4789	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	tools/gate-legs.json:1455-1477	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	tools/lexicon/kit.toml:163-167	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	tools/lexicon/lexicon.py:2796	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	tools/lexicon/lexicon.py:3482-3515	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	tools/lib/compare_base.py:15-50	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	tools/policy/catalogue.toml:400	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/spec/2026-10-29-spec-TOOL-dMindYourWords-9.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -25807,17 +25719,12 @@ memory/builds/dRankedPlan/reviews/2026-10-27-review-TOOL-dRankedPlan-68-spec-aud
 memory/builds/dRankedPlan/reviews/2026-10-27-review-TOOL-dRankedPlan-68-spec-audit.md	tools/gate-lint/sh_hygiene.py:659	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/reviews/2026-10-27-review-TOOL-dRankedPlan-68-spec-audit.md	tools/lexicon/lexicon.py:1587	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-1.md	skills/session-kickoff/manifest-check.sh:529	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-1.md	tools/memory-tree/gen_build_index.py:405	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-10.md	tools/policy/catalogue.toml:505-509	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-10.md	tools/policy/catalogue.toml:530-534	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-10.md	tools/roles/roles_lib.py:620	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-11.md	tools/memory-tree/backlog.py:1758	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-11.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-11.md	tools/policy/catalogue.toml:1428	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-11.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-12.md	tools/memory-tree/backlog.py:1758	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-12.md	tools/policy/catalogue.toml:679-683	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-13.md	tools/codebase-map/map_lib.py:1777	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-13.md	tools/memory-tree/check-memory-hygiene.sh:69	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-13.md	tools/memory-tree/deviation_join.py:145	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-13.md	tools/memory-tree/gen_build_index.py:3256	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -25826,14 +25733,11 @@ memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-15.md	tools/memo
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-15.md	tools/unattended/unattended.sh:4458	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-16.md	deviation_join.py:145	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-16.md	skills/session-kickoff/manifest-check.sh:119	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-16.md	tools/memory-tree/gen_build_index.py:405-456	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-16.md	tools/memory-tree/tree_lib.py:491	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-16.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-16.md	tools/roles/render_agents.py:144-155	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-16.md	tools/unattended/unattended.sh:3719	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-16.md	tools/unattended/unattended.sh:3731-3741	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-2.md	check_roles.py:90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-2.md	tools/memory-tree/gen_build_index.py:405	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-2.md	tools/memory-tree/gen_build_index.py:690	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-2.md	tools/policy/catalogue.toml:895-899	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-2.md	tools/policy/guard.py:18-23	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -25880,7 +25784,6 @@ memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-3.md	tools/memor
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-3.md	tools/memory-tree/backlog.py:84	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-3.md	tools/memory-tree/gen_build_index.py:3599	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-3.md	tools/policy/catalogue.toml:907-911	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-3.md	tools/roles/handoff.py:307	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-3.md	tools/unattended/unattended.sh:9791	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-4.md	tools/drift-audit/drift_report.py:3479	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-4.md	tools/memory-tree/gen_build_index.py:2079	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -25935,7 +25838,6 @@ memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-32.md	tools/drif
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-32.md	tools/drift-audit/selftest.py:2061	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-32.md	tools/govkit/govkit.py:1200	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-32.md	tools/govkit/selftest.py:115	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-32.md	tools/lexicon/lexicon.py:747	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-32.md	tools/unattended/unattended.sh:1268	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-32.md	unattended.sh:1272	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-33.md	tools/unattended/unattended.test.sh:81	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -25970,7 +25872,6 @@ memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-40.md	tools/govk
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-40.md	tools/memory-tree/merge-rows.sh:60	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-40.md	tools/run-gates/run-gates.sh:224	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-41.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-41.md	tools/lexicon/lexicon.py:469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-42.md	tools/memory-tree/gen_build_index.py:3282	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-42.md	tools/memory-tree/gen_build_index.py:4382	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-42.md	tools/memory-tree/routed_commits.py:159	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -25998,7 +25899,6 @@ memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-46.md	tools/runl
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-47.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-47.md	tools/check-hook-destinations.sh:105	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-48.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-48.md	tools/lexicon/lexicon.py:950	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-49.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-50.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-50.md	tools/check-wiring.sh:1941	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -26048,7 +25948,6 @@ memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-62.md	tools/memo
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-62.md	tools/process-monitor/scope.py:38-39	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-63.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-63.md	lexicon.py:1587	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-63.md	tools/lexicon/lexicon.py:1587	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-64.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-64.md	tools/lexicon/lexicon.py:1587	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/spec/2026-10-27-spec-TOOL-dRankedPlan-65.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -30326,11 +30225,9 @@ memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-7.md	unattende
 memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-7.md	unattended.sh:11157-11169	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	map_extractors.py:193	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	map_lib.py:1107	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	memory/map/baseline.toml:1-5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	tools/codebase-map/map_extractors.py:193	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	tools/codebase-map/map_extractors.py:408	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	tools/codebase-map/map_lib.py:1107	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	tools/codebase-map/map_lib.py:1792-1799	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	tools/gate-lint/encoding_posture.py:130	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	tools/gate-lint/encoding_posture.py:40	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/spec/2026-11-01-spec-TOOL-dScopedBuild-8.md	tools/policy/catalogue.toml:1488-1510	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -32104,8 +32001,6 @@ memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-11.md	unat
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-11.md	unattended.sh:3958	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-11.md	unattended.sh:3958-3961	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-11.md	unattended.sh:4220-4229	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-12.md	tools/codebase-map/map_lib.py:1812	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-12.md	tools/codebase-map/map_lib.py:1812-1858	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-12.md	tools/drift-audit/drift_report.py:3423-3438	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-12.md	tools/drift-audit/drift_signals.py:213	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-13.md	catalogue.toml:1175-1179	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -32303,11 +32198,8 @@ memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	map_d
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	map_lib.py:1798	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	map_lib.py:1828-1829	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	tools/codebase-map/map_diff.py:278-297	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	tools/codebase-map/map_lib.py:1812	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	tools/codebase-map/map_lib.py:1812-1858	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	tools/drift-audit/drift_report.py:3423-3466	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	tools/drift-audit/drift_report.py:3441-3466	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	tools/drift-audit/drift_signals.py:357	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-5.md	tools/drift-audit/selftest.py:3246-3292	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-50.md	drift_signals.py:476	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-50.md	tools/runlog/record.py:1179-1201	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -32395,7 +32287,6 @@ memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-7.md	tools
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-7.md	tools/drift-audit/drift_report.py:941-1025	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-7.md	tools/drift-audit/drift_report.py:946-1025	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-7.md	tools/drift-audit/drift_report.py:968-1025	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-7.md	tools/drift-audit/drift_signals.py:476	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-7.md	tools/drift-audit/selftest.py:3204-3245	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-7.md	tools/gate-legs.json:1367-1377	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-7.md	tools/gate-legs.json:1367-1389	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35762,15 +35653,10 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-18.m
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-18.md	tools/unattended/unattended.sh:1191-1215	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-18.md	tools/unattended/unattended.sh:6848	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-18.md	unattended.sh:453-454	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md	handoff.py:453-488	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md	roles_lib.py:596	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md	tools/hooks/agent-cap.js:1735-1760	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md	tools/policy/catalogue.toml:1380	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md	tools/roles/handoff.py:307	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md	tools/roles/handoff.py:626	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md	tools/roles/handoff.py:626-640	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md	tools/workflows/tier2-review.template.js:1354	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md	tools/workflows/unattended-build.template.js:942	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md	tools/runlog/model.py:120	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md	tools/unattended/stop-guard.js:166-169	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md	tools/unattended/unattended.sh:5899	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35797,7 +35683,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.m
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md	tools/hooks/scratch-guard.js:1168	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md	tools/policy/catalogue.toml:1444-1448	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md	tools/roles/handoff.py:97	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md	tools/roles/render_agents.py:13	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-25.md	tools/policy/catalogue.toml:1602-1605	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-25.md	tools/roles/adopt-roles.sh:134-172	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-25.md	tools/unattended/lib-unattended.sh:660	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35840,7 +35725,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-28.m
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-28.md	unattended.sh:7058-7061	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-28.md	unattended.sh:7058-7077	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-28.md	unattended.sh:9177-9182	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-3.md	tools/policy/catalogue.toml:66	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-3.md	tools/unattended/unattended.sh:14562-14567	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-3.md	tools/unattended/unattended.sh:6848	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-30.md	handoff.py:902-906	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35918,7 +35802,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-40.m
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-41.md	tools/policy/catalogue.toml:1003-1007	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-41.md	tools/unattended/unattended.sh:2077	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-41.md	tools/unattended/unattended.sh:2118	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-41.md	unattended.sh:2204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md	.claude/roles.json:43-48	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md	tools/check-dead-paths.sh:22-27	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md	tools/roles/kit.toml:31-34	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35934,7 +35817,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.m
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.md	tools/policy/policy.py:912-990	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.md	tools/process-monitor/census.py:260	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.md	tools/process-monitor/census.py:317-327	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.md	tools/roles/handoff.py:453-471	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.md	tools/roles/handoff.py:576	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.md	tools/roles/handoff.py:686	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.md	tools/roles/handoff.py:848-870	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36033,7 +35915,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-6.md
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-60.md	push-main.sh:978	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-60.md	tools/push-main.sh:342	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-60.md	tools/push-main.sh:978	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-60.md	tools/unattended/unattended.sh:6316	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-61.md	render_playbook.py:509-512	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-61.md	tools/lib/health_log.py:9	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-61.md	tools/lib/resolve-python.test.sh:168-186	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36052,7 +35933,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-7.md
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md	handoff.py:686	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md	tier2-review.template.js:1312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md	tools/hooks/agent-cap.js:1700-1712	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md	tools/policy/catalogue.toml:259	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md	tools/roles/handoff.py:307	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md	tools/settings-merge.py:247	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md	tools/workflows/unattended-unit.js:344	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
