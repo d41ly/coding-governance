@@ -204,7 +204,7 @@ the 2026-12-03 as-built cross-check (memory/builds/dWellOiledMachine/prompts/202
 
 ### framing:population
 
-The 7 specs and their row numbers in item 10 of brief:items, specs 3, 4, 5, 7, 9, 10 and 13, with that item's notes on spec 7's two asks and on spec 3's session period.
+The 7 specs (DERIVED, counted from the specs `brief:items` lists) and their row numbers in item 10 of brief:items, specs 3, 4, 5, 7, 9, 10 and 13, with that item's notes on spec 7's two asks and on spec 3's session period.
 
 ### row contract
 
@@ -216,7 +216,7 @@ Each spec gets one rev bump and one revision-log line, in the form given in item
 
 ### framing:no-stop
 
-The job is complete when each of the 7 specs has been revised once and returned as authored. Every listed row must be named in the return as folded, re-cited or refused, with any order inversion and any ask row to close also named there. Each line under brief:acceptance must hold, and both brief:gates must run clean over every spec of the batch.
+The job is complete when each of the 7 specs (DERIVED, counted from the specs `brief:items` lists) has been revised once and returned as authored. Every listed row must be named in the return as folded, re-cited or refused, with any order inversion and any ask row to close also named there. Each line under brief:acceptance must hold, and both brief:gates must run clean over every spec of the batch.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dShippedRelease/prompts/2026-12-04-prompt-DEPL-dShippedRelease-3-2-spec-writer.md]

@@ -212,7 +212,7 @@ the 2026-12-03 as-built cross-check (memory/builds/dWellOiledMachine/prompts/202
 
 ### framing:population
 
-The 13 specs that item 10 of brief:items lists for build dTendedCadence (specs 1, 2, 4, 5, 6, 8, 9, 10, 11, 14, 15, 16 and 43), each with the row numbers listed against it. Spec 18 and the SOFT, CHAIN-BUILT, OPEN-FORK and HELD rows of specs 3, 15, 18 and 74 stay untouched.
+The 13 specs (DERIVED, counted from the specs `brief:items` lists) that item 10 of brief:items lists for build dTendedCadence (specs 1, 2, 4, 5, 6, 8, 9, 10, 11, 14, 15, 16 and 43), each with the row numbers listed against it. Spec 18 and the SOFT, CHAIN-BUILT, OPEN-FORK and HELD rows of specs 3, 15, 18 and 74 stay untouched.
 
 ### row contract
 

@@ -220,7 +220,7 @@ the 2026-12-03 as-built cross-check (memory/builds/dWellOiledMachine/prompts/202
 
 ### framing:population
 
-The 22 specs listed in item 10 of brief:items, each against the row numbers given there. The handoff's unit id TOOL-dIndexedDesign-1 names the batch, not its bound. Rows that brief:items leaves untouched stay as they are.
+The 22 specs (DERIVED, counted from the specs `brief:items` lists) listed in item 10 of brief:items, each against the row numbers given there. The handoff's unit id TOOL-dIndexedDesign-1 names the batch, not its bound. Rows that brief:items leaves untouched stay as they are.
 
 ### row contract
 

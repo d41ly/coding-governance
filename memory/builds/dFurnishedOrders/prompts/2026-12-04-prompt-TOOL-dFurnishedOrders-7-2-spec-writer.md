@@ -206,7 +206,7 @@ the 2026-12-03 as-built cross-check (memory/builds/dWellOiledMachine/prompts/202
 
 ### framing:population
 
-The 9 specs that brief:items item 10 lists by spec number and row number: specs 7, 9, 11, 14, 17, 20, 29, 34 and 46. Spec 18 and the rows item 10 leaves untouched are not part of the job.
+The 9 specs (DERIVED, counted from the specs `brief:items` lists) that brief:items item 10 lists by spec number and row number: specs 7, 9, 11, 14, 17, 20, 29, 34 and 46. Spec 18 and the rows item 10 leaves untouched are not part of the job.
 
 ### row contract
 

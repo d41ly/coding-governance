@@ -205,7 +205,7 @@ the 2026-12-03 as-built cross-check (memory/builds/dWellOiledMachine/prompts/202
 
 ### framing:population
 
-The 9 specs of dConvergedCharter that step 10 of brief:items lists, with their row numbers: specs 2, 3, 7, 10, 12, 19, 21, 22 and 23, covering rows 1 to 12.
+The 9 specs (DERIVED, counted from the specs `brief:items` lists) of dConvergedCharter that step 10 of brief:items lists, with their row numbers: specs 2, 3, 7, 10, 12, 19, 21, 22 and 23, covering rows 1 to 12.
 
 ### row contract
 

@@ -212,7 +212,7 @@ the 2026-12-03 as-built cross-check (memory/builds/dWellOiledMachine/prompts/202
 
 ### framing:population
 
-The 15 specs of batch b, by the row numbers brief:items gives them: specs 20, 23, 26, 27, 30, 32, 39, 41, 43, 49, 51, 52, 58, 59 and 61 of TOOL-dWellOiledMachine, under memory/builds/dWellOiledMachine/spec/.
+The 15 specs (DERIVED, counted from the specs `brief:items` lists) of batch b, by the row numbers brief:items gives them: specs 20, 23, 26, 27, 30, 32, 39, 41, 43, 49, 51, 52, 58, 59 and 61 of TOOL-dWellOiledMachine, under memory/builds/dWellOiledMachine/spec/.
 
 ### row contract
 
