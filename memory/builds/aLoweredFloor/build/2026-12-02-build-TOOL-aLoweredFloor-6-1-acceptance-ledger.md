@@ -101,3 +101,11 @@ runner, over a scratch `git init` repository under the user temp directory, sinc
 - `bash -n tools/run-gates/run-gates.test.sh` exited 0.
 - Owed to the main loop: the fixture bar that runs 15b and then 15f's two bars outside the suite,
   and the canary suite's run, which is slow and starts only on the owner's typed opt-in.
+
+### 2026-12-04 — the main loop's canary run
+
+The main loop ran `bash tools/run-gates/run-gates.test.sh` on node a over the runner and suite of
+`eebc2fc92`, under the owner's `slow suites: all`, from 11:54 to 12:52. No assertion of arm 15
+failed, its control `scope: control, the parent is reused` included. The suite exited 1 on one line
+only, `memory pause — AC14 the FIFO server serve.sh died before the run ended`, which the same suite
+prints at `4bcf07ff9` and at main `6dbd38193`, so it is not this unit's.
