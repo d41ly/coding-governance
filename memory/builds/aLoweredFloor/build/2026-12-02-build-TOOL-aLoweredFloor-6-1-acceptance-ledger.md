@@ -74,3 +74,30 @@ against the working copy.
   assertions raise the suite's floor from 366 to 372. Its run, and its RED-first observation
   against the runner before the fix, are owed to the close; the evidence suite is slow and runs
   only on the owner's typed opt-in.
+
+## 2026-12-04 — arm 15's stub parent guards what it reads
+
+The brief is `2026-12-04-prompt-TOOL-aLoweredFloor-6-fix-3`. The canary at `4bcf07ff9` failed
+arm 15f because the stub parent `big` read `bad/` but guarded only `watched/`. Its key could not see
+15b's planted violation, so 15b's red met 15a's cached `ok` under one key, the cache disagreement
+quarantined the row, and 15f's second bar ran `big` instead of reusing it. The pass adds `bad/` to
+`big`'s guard in the stub manifest and corrects the arm's two comments. The runner, `pass_legs.py`,
+the kit version and the README are unchanged, and so are the assertions of 15f. The pass lines are
+unchanged too, so the floor stays at `FLOOR_ASSERTIONS=526`.
+
+No merge bar, no suite and no runner ran in this pass. The fixture bar the brief names would start
+the runner, which this pass's dispatch forbids, so it is owed to the main loop together with the
+canary suite's run. Observed instead, by a probe under the session scratchpad that starts no
+runner, over a scratch `git init` repository under the user temp directory, since removed:
+
+- `pass_legs.derive_key_fields` gave `big` the keyspec `watched/ fx/big.sh` under the old guard, and
+  the `git ls-files -s` listing the runner's key hashes was the same at 15a's tree and at 15b's.
+  With the new guard the keyspec is `watched/ bad/ fx/big.sh`, and the listing differs between the
+  two trees. The rest of the key text, the argv, row hash and toolchain digest, is the same in both
+  bars, so the old guard gave 15a and 15b one key and the new guard gives them two.
+- The assertions of 15a to 15e mean what they meant before. 15a, 15b, 15c and 15e run under
+  `GATE_FULL=1`, which ignores guards. In 15d nothing under `watched/` or `bad/` moved since
+  `GATE_BASE=HEAD`, so `big` is still guard-skipped. In 15f only `watched/` moves.
+- `bash -n tools/run-gates/run-gates.test.sh` exited 0.
+- Owed to the main loop: the fixture bar that runs 15b and then 15f's two bars outside the suite,
+  and the canary suite's run, which is slow and starts only on the owner's typed opt-in.

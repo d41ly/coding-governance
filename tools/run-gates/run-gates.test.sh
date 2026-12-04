@@ -4811,7 +4811,10 @@ rm -rf "$PL" 2>/dev/null || true
 
 # ---- 15. THE SCOPE PASS. TOOL-aLoweredFloor-6 AC7 ---------------------------------------------------
 #    A scratch repository carrying the runner and the proof module's siblings, with the manifest as
-#    the kit dir's sibling: `kid` carries `scope_of` naming `big`, and `big` is guarded on `watched/`.
+#    the kit dir's sibling: `kid` carries `scope_of` naming `big`, and `big` is guarded on `watched/`
+#    and on `bad/`, which it reads. A guarded leg's key covers its guard, its row and its entry script
+#    alone (TOOL-aLoweredFloor-3), so a guard without `bad/` keyed 15b's red tree as 15a's green one:
+#    the cache disagreed, quarantined `big`'s row, and 15f's second bar could not reuse it.
 #    `big` prints one `ROW <name>` per file under `bad/` and reds when it printed any; `kid` does the
 #    same for `bad/one` alone and leaves a marker OUTSIDE the repository, so "executed" is read off
 #    the disk. The pair is proven by the verb itself, in the fixture, and the proof row committed.
@@ -4833,7 +4836,7 @@ printf '__pycache__/\n' > "$SOR/.gitignore"
 printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\nexit $rc\n' > "$SOR/fx/big.sh"
 printf '#!/usr/bin/env bash\n[ -d "%s" ] && echo ran > "%s/kid"\n[ -e bad/one ] && { echo "ROW one"; exit 1; }\nexit 0\n' "$SO/marks" "$SO/marks" > "$SOR/fx/kid.sh"
 SOM="$SOR/${PFX}gate-legs.json"
-printf '[{"name": "kid", "argv": ["bash", "fx/kid.sh"], "scope_of": "big", "ceiling": 60},\n {"name": "big", "argv": ["bash", "fx/big.sh"], "guard": ["watched/"], "ceiling": 60}]\n' > "$SOM"
+printf '[{"name": "kid", "argv": ["bash", "fx/kid.sh"], "scope_of": "big", "ceiling": 60},\n {"name": "big", "argv": ["bash", "fx/big.sh"], "guard": ["watched/", "bad/"], "ceiling": 60}]\n' > "$SOM"
 printf '{"kid": {"rows": "^ROW ", "cases": [{"name": "two-bad", "subject": "case", "plant": {"bad/one": "x\\n", "bad/two": "x\\n"}, "expect": ["ROW one"]}]}}\n' > "$SOR/$KIT_REL/scope-cases.json"
 write_so_commit() { ( cd "$SOR" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
 write_so_commit "the stub pair"
@@ -4863,7 +4866,7 @@ rm -f "$SO/marks"/*; run_hv_bar "$SOR" "$SOM" GATE_FULL=1
 check_hv_value "scope: a child whose proof is stale executes" "$(ls "$SO/marks" 2>/dev/null | tr -d '\n')" kid
 check_hv_line "scope: ...under the line naming the reason" '^run-gates: scope — kid runs: proof stale$'
 cp "$SO/kid.keep" "$SOR/fx/kid.sh"
-# 15d. The parent guard-skipped: nothing under `watched/` moved since the base, so the child runs.
+# 15d. The parent guard-skipped: nothing under `watched/` or `bad/` moved since the base, so the child runs.
 run_hv_bar "$SOR" "$SOM" GATE_BASE=HEAD
 check_hv_line "scope: control, the parent is guard-skipped" '^GATE skip  big  \(unchanged vs [^)]*\)$'
 check_hv_line "scope: a child whose parent was guard-skipped runs" '^GATE ok    kid$'
