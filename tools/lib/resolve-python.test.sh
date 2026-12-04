@@ -2321,15 +2321,15 @@ sg_py=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID "$REALPY" fxs
 # copy discovery finds the format guard's copy, and a one-byte edit inside the block of a scratch copy of
 # it differs from the canonical where the unedited copy does not. WHAT THIS DOES NOT CHECK: the tree-wide
 # `0 site(s)`, owed to TOOL-dLinkedLibrary-43, whose exclusions complete the population (the unit's §8 F9).
-RC_D="$TMP/census"; mkdir -p "$RC_D/tools/lib" "$RC_D/tools/kit"
-cp "$HERE/region.py" "$RC_D/tools/lib/region.py"
-printf 'FOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n' > "$RC_D/tools/kit/plant.py"
+RC_D="$TMP/census"; RC_PLANT="${KIT_REL%/*}/kit/plant.py"; mkdir -p "$RC_D/$KIT_REL" "$RC_D/${RC_PLANT%/*}"
+cp "$HERE/region.py" "$RC_D/$KIT_REL/region.py"
+printf 'FOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n' > "$RC_D/$RC_PLANT"
 (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D" && git init -q . && git add -A) >/dev/null 2>&1
-out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/tools/lib" && "$REALPY" region.py --census 2>&1); rc=$?
-{ [ "$rc" = 1 ] && [[ $out == *"tools/kit/plant.py:5 — "* ]] && [[ $out == *"region census — 1 site(s) outside the factory"* ]]; } \
+out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/$KIT_REL" && "$REALPY" region.py --census 2>&1); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"$RC_PLANT:5 — "* ]] && [[ $out == *"region census — 1 site(s) outside the factory"* ]]; } \
   || bad "DL18 the region census did not name a planted marker find outside the factory, exit 1: rc=$rc $out"; ok
-printf '# >>> region_py\nFOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n# <<< region_py\n' > "$RC_D/tools/kit/plant.py"
-out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/tools/lib" && "$REALPY" region.py --census 2>&1); rc=$?
+printf '# >>> region_py\nFOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n# <<< region_py\n' > "$RC_D/$RC_PLANT"
+out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/$KIT_REL" && "$REALPY" region.py --census 2>&1); rc=$?
 { [ "$rc" = 0 ] && [[ $out == *"region census — 0 site(s) outside the factory"* ]]; } \
   || bad "DL18 the region census counted a marker find inside a region_py block: rc=$rc $out"; ok
 rj_copies=$(cd "$ROOT" && git grep -l -E "^(# |// )>>> region_js" -- '*.js' | grep -v "^$KIT_REL/region" || true)

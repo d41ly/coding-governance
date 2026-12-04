@@ -176,8 +176,9 @@ def scan_family(text, families):
 
 
 # --------------------------------------------------------------------------- the census (S7)
-# The factory's own files and blocks, which are the factory and never a site.
-FACTORY_FILES = ("tools/lib/region.py", "tools/lib/region.sh", "tools/lib/region.js")
+# The factory's own files and blocks, which are the factory and never a site; the files are the three
+# twins beside this one, their paths derived from its location, never spelled.
+FACTORY_EXTS = ("py", "sh", "js")
 FACTORY_STEMS = ("region_py", "region_sh", "gen_region_awk", "region_js")
 # The spec's two queries. The first picks the constants; its use is read by `ast` (Python) or by the
 # JavaScript regexes below; the second is read line by line in every tracked file.
@@ -262,12 +263,15 @@ def scan_js_sites(text):
 
 def scan_census(root):
     """`[(path, line, why), ...]`, every region-parsing site of the tracked `tools/` and `skills/`
-    files of the repository at `root` outside the factory, sorted."""
-    out = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", "tools", "skills"],
+    files of the repository at `root` outside the factory, sorted. The tools root is the parent of this
+    file's directory, wherever the kits are installed."""
+    here = os.path.relpath(os.path.dirname(os.path.abspath(__file__)), root).replace(os.sep, "/")
+    factory = {"%s/region.%s" % (here, ext) for ext in FACTORY_EXTS}
+    out = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", os.path.dirname(here) or ".", "skills"],
                          capture_output=True, check=True).stdout.decode("utf-8", "replace")
     sites = []
     for rel in sorted(p for p in out.split("\0") if p):
-        if rel in FACTORY_FILES:
+        if rel in factory:
             continue
         try:
             with open(os.path.join(root, rel), "rb") as fh:
@@ -293,6 +297,7 @@ def main(argv):
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")   # a path or the dash on any console
     try:
         root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
+                              encoding="utf-8",
                               check=True).stdout.strip()
         sites = scan_census(root)
     except (OSError, subprocess.CalledProcessError) as e:
