@@ -1,6 +1,6 @@
 # TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run
 
-**Status:** CLOSED · rev-1 · 2026-12-04 · node a · Tier-2 · base d6688718 · streams tooling · order 4
+**Status:** CLOSED · rev-2 · 2026-12-04 · node a · Tier-2 · base d6688718 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -199,8 +199,8 @@ a plant that produces no child row fails its own case.
 
 | Child | Case | What is planted | `expect` |
 |---|---|---|---|
-| `memory hygiene (the pass checks)` | `unbound-record` | a dated build record under this build's folder with no `**Serves:**` line | `HYGIENE check 21 FAILED`, `HYGIENE check 9 FAILED` |
-| `memory hygiene (the pass checks)` | `unevidenced-criterion` | a CLOSED Tier-2 fixture spec whose criterion no ledger line answers | `HYGIENE check 23 FAILED` |
+| `memory hygiene (the pass checks)` | `unbound-record` | a dated build record under this build's folder with no `**Serves:**` line | the hygiene leg's FAILED lines for its checks 21 and 9, as `tools/run-gates/scope-cases.json` spells them |
+| `memory hygiene (the pass checks)` | `unevidenced-criterion` | a CLOSED Tier-2 fixture spec whose criterion no ledger line answers | the hygiene leg's FAILED line for its check 23, as `tools/run-gates/scope-cases.json` spells it |
 | `positional (the citation check alone)` | `unlisted-citation` | a tracked Markdown file citing a file and line the list does not hold | `tags: positional · unlisted` |
 | `spec tokens (the pass's own spec)` | `live-spec` | a live fixture spec carrying a backticked path that resolves to nothing, committed under a subject naming its unit | `spec-tokens: ` |
 | `spec tokens (the pass's own spec)` | `frozen-spec` | the same spec with a CLOSED status header | none |
@@ -418,6 +418,9 @@ none
 
 - rev-1 · 2026-12-02 · initial draft from brief `2026-12-02-prompt-TOOL-aLoweredFloor-3-brief`,
   item 6. Grounded at `d6688718`.
+- rev-2 · 2026-12-04 · §4 the case table's `expect` cells for the hygiene child name the FAILED lines
+  `tools/run-gates/scope-cases.json` spells, in place of quoting them, since the tags check reads a
+  quoted hygiene check number as an unlisted positional citation. No case, scope or criterion moved.
 
 ## 10. Reuse audit
 

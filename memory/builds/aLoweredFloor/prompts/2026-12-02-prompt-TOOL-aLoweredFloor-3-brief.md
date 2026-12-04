@@ -1,6 +1,7 @@
 # Brief — aLoweredFloor: levers 1 to 5 of the merge-bar redesign plan
 
 **Serves:** research TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6
+**Caused-by:** TOOL-aLoweredFloor-3
 
 ## The prompt
 

@@ -11,16 +11,16 @@ fork-count: calibrated — the specimen's 5 fork(s) counted exactly
 fork-count: ok unattended-status · measured 51 · ceiling 51 · base 57
 fork-count: ok unattended-plan-handover · measured 216 · ceiling 216 · base 1100
 fork-count: RED check-unattended · measured 834 · ceiling 809 · delta +25 · base 709 — the sites the most forked subshells first traced at:
-    141 check-unattended.sh:5730
-    75 check-unattended.sh:6381
-    54 check-unattended.sh:6380
-    48 check-unattended.sh:5603
-    36 check-unattended.sh:5591
-    34 check-unattended.sh:5527
-    27 check-unattended.sh:5725
+    141 tools/unattended/check-unattended.sh@056624de:5730
+    75 tools/unattended/check-unattended.sh@056624de:6381
+    54 tools/unattended/check-unattended.sh@056624de:6380
+    48 tools/unattended/check-unattended.sh@056624de:5603
+    36 tools/unattended/check-unattended.sh@056624de:5591
+    34 tools/unattended/check-unattended.sh@056624de:5527
+    27 tools/unattended/check-unattended.sh@056624de:5725
     18 _:44
     16 _:21
-    12 check-unattended.sh:5697
+    12 tools/unattended/check-unattended.sh@056624de:5697
 fork-count:   a site that grew by one can tie below these ten: run --only check-unattended --sites here and at the parent, and diff the two
 fork-count: ok run-gates-1leg · measured 58 · ceiling 58 · base 72
 fork-count: ok run-gates-2leg · measured 60 · ceiling 60 · base 97
