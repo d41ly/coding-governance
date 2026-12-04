@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-6 — the answered-call hook: a role agent's call its work order already answers refused, warned or recorded by `roles.answered-calls`, a verifier's read of its subject exempt, and each hook failure recorded
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 11 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 11 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0197@ced122c4 whole
 **Carries:** node:policy-key.roles.answered-calls
@@ -12,7 +12,7 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-a.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-6-deviation-61.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-6-deviation-61.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
@@ -44,8 +44,8 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
 - **S2** — The work order, read by `readWorkOrderText(data)`: the first `user` record of the agent's
   transcript, located as TOOL-dBoundRoles-7 S4's `readWorkOrderAllowance` locates it, extracted at
   this, its second caller, into `tools/hooks/scratch-guard.js`'s exports so both read one locator.
-  Its marker (`extractHandoffMarker`, `tools/hooks/agent-cap.js:1626`, with TOOL-dBoundRoles-17's
-  `item=`) gives the role and the item. No transcript, no first record or no marker: the call runs and
+  Its marker (`tools/hooks/scratch-guard.js#extractHandoffMarker`, exported, with TOOL-dBoundRoles-17's
+  `item=`, returned as the string or null) gives the role and the item. No transcript, no first record or no marker: the call runs and
   nothing is recorded. Observed by AC3.
 - **S3** — The three answered classes, per §4 "The classes": a read of a handed range at the same
   blob, decided by TOOL-dFurnishedOrders-14's `deriveCallRead`, `readHandedRanges` and the matcher
@@ -85,9 +85,13 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
   because a kit names no file of another. The threshold literal is `2.1.295`. Observed by AC5.
 - **S8** — The wiring: `tools/roles/answered-calls.fragment.json` (event `PreToolUse`, matcher
   `Read|Grep|Bash`, marker `answered-calls.js`), laid out as TOOL-dBoundRoles-25 S2's
-  `spawn-guard.fragment.json`; gov's `.claude/settings.json` wired by `settings-merge.py --fragment`;
-  `adopt-roles.sh --scaffold` merging it as TOOL-dBoundRoles-5 S5 merges `return-check.fragment.json`;
-  and the roles arm of `tools/check-wiring.sh` grading it. Observed by AC9.
+  `spawn-guard.fragment.json`; gov's `.claude/settings.json` merged once by the pass with
+  `settings-merge.py --fragment`; an install wired by govkit's `run_fragment_merges`
+  (`tools/govkit/govkit.py`), which merges every landed `*.fragment.json`, as TOOL-dBoundRoles-5 §8 F6
+  settled for `return-check.fragment.json`, `adopt-roles.sh` merging no fragment; and the roles arm of
+  `tools/check-wiring.sh` gaining its own `check_fragments` call naming
+  `answered-calls.fragment.json`, since that arm grades only the fragment each call names. Observed by
+  AC9.
 - **S9** — The suite and its leg: `tools/roles/answered-calls.test.sh`, withheld from adopters as
   `project-owned` in `tools/roles/kit.toml`, run by a new leg `answered-calls self-test`. The leg is
   declared once, by `python tools/run-gates/leg_factory.py new --exempt <why>`, as an `[[exempt_leg]]`
@@ -194,8 +198,8 @@ answered OK.
 ### Migration
 
 Additive. A session with no work order is unjudged, so the main loop and any agent spawned without a
-rendered handoff see nothing new. An adopter receives the fragment through `adopt-roles.sh
---scaffold` at its next update.
+rendered handoff see nothing new. An adopter receives the fragment at its next `govkit apply`,
+whose `run_fragment_merges` wires it.
 
 ### Rollout
 
@@ -209,7 +213,6 @@ Live at landing, `refuse` by default as F3-2 settled. An owner who wants to obse
 - `tools/roles/answered-calls.test.sh` (new)
 - `tools/roles/roles_lib.py`
 - `tools/roles/kit.toml`
-- `tools/roles/adopt-roles.sh`
 - `tools/roles/README.md`
 - `tools/hooks/scratch-guard.js`
 - `tools/hooks/scratch-guard.test.sh`
@@ -298,7 +301,7 @@ Live at landing, `refuse` by default as F3-2 settled. An owner who wants to obse
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `agent-cap self-test` · `hook destinations (every declared hook path ships)` · `hook destinations self-test` · `check-wiring self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `transition-audit arms` · `straggler-guard arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `hook destinations (every declared hook path ships)` · `hook destinations self-test` · `check-wiring self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `transition-audit arms` · `straggler-guard arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 The leg `answered-calls self-test` is new in this unit and is not in the manifest at base, so it is
 named here in prose.
@@ -360,14 +363,15 @@ New arm: tools/check-wiring.test.sh · covers AC9 · a fixture settings file lac
   §10 · re-grounded on the parents at `1a61f21a2` by the cross-check record
   `memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md`,
   rows 26 and 27.
+- rev-4 · 2026-12-03 · §2 S2 S8, §4 Migration and Files touched, §7, §10 · S8 wires `answered-calls.fragment.json` through govkit's `run_fragment_merges`, gov's settings merged once by the pass, and adds its own `check_fragments` call to the roles arm, so `adopt-roles.sh` leaves Files touched; `extractHandoffMarker` is cited in `tools/hooks/scratch-guard.js` and the `readWriterBound` comparison goes with `tools/hooks/agent-cap.js`; the leg line names `spawn-guard self-test` where it named `agent-cap self-test` and gains `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 15, 16.
 
 ## 10. Reuse audit
 
 The seams extended: scratch-guard's role-agent payload handling and fail-closed wrap (`main`,
 `tools/hooks/scratch-guard.js:1529`), `loadRoleIndex` (`:952`) and `resolveCommonDir` (`:652`), all
-exported (`:1615`); the marker parse `extractHandoffMarker` (`tools/hooks/agent-cap.js:1626`);
+exported (`:1615`); the marker parse `tools/hooks/scratch-guard.js#extractHandoffMarker`;
 the policy reader's CLI (`tools/policy/policy-mirror.js:160-186`), spawned as KICK-dKeptSession-8 S5
-spawns it rather than `require`d as `readWriterBound` does (`tools/hooks/agent-cap.js:466-469`); the
+spawns it rather than `require`d; the
 leg factory's `new --exempt` (TOOL-dWitnessedBar-11 S3) for S9's declaration; the `AI_AGENT` rule (`skills/session-kickoff/manifest-check.sh:406-415`),
 which the driver also reads (`read_cli_version`, `tools/unattended/unattended.sh:8936`); the fragment
 shape of `tools/memory-recall/recall-opened.fragment.json`; and the transcript locator

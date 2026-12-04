@@ -301,8 +301,10 @@ kind, or `[]` beside `readers-none`, the reason no role reads it; `lifecycle`, o
 `{ text, source }`, one line of at most `PURPOSE_BYTES` bytes, cited `<path>:<line>` or `owner`, or
 `{ pending = "<id>" }` (TOOL-dTotalRecall-16). The four columns
 `home`, `lifecycle`, `readers` (or `readers-none`) and `layer` are REQUIRED on every row, as are
-`name`, `tag`, `schema`, `writer`, `check` and `purpose`; `root`, `sections` and `cardinality` are admitted
-for their owners, and `unarmed`, set by hand on a typed kind's `fields` or `fence` row whose home holds no
+`name`, `tag`, `schema`, `writer`, `check` and `purpose`; `root`, `sections`, `cardinality` and `claims` are
+admitted for their owners, `claims` on a `CLAIMS_KINDS` row alone, the `log` row, with its one value
+`own-slug`, which check 13 reads, and an absent `claims` meaning every anchor claims
+(TOOL-dUnclaimedCitation-1, -2); and `unarmed`, set by hand on a typed kind's `fields` or `fence` row whose home holds no
 record yet, is the reason its unarmed line gives, naming the writer that will arm it (TOOL-dTotalRecall-42):
 red on an untyped row, on any other form, as an empty or non-string value, and once the row grades a
 record. A tracked-path home names its records' glob: one ending in `/`, or one with no `**` segment for

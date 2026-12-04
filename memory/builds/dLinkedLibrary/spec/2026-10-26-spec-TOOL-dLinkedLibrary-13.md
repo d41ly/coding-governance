@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-13 — the research-return kind: its declared line, its check, and the dated backfill over the existing returns
 
-**Status:** DEFERRED · rev-3 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 6 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 6 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0250@9ea3dfcf whole
 **Carries:** node:record-kind.research-return
@@ -9,7 +9,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-28-build-TOOL-dLinkedLibrary-13-deviation-131.md](../build/2026-10-28-build-TOOL-dLinkedLibrary-13-deviation-131.md) | deviation | — |
@@ -43,17 +43,20 @@ selects returns by what they declare rather than by what they are named.
   column 0, `<name>` matching `[a-z][a-z0-9-]*`, read within the first `BIND_HEAD_LINES` (:401)
   unfenced lines through `unfenced` (:390). It returns `(name, None)`, `(None, None)` when no line is
   present, and `(None, "<why>")` when two kind lines are present. Observed by AC1.
-- **S2** — The kind's row. `research-return` appended to `tools/memory-tree/record-kinds.toml` through
-  TOOL-dTotalRecall-1 S9's factory, `python record_kinds.py new research-return --tag
-  record.research-return --writer hand --check "memory hygiene" --purpose "a research record's final
-  return, selected by its declared kind line for the research view"`, the `--purpose`
+- **S2** — The kind's row. `research-return` appended to `tools/memory-tree/record-kinds.toml`
+  with tag `record.research-return`, writer `hand`, check `memory hygiene` and purpose "a research
+  record's final return, selected by its declared kind line for the research view", the purpose
   TOOL-dTotalRecall-16 S2 requires, with every column TOOL-dTotalRecall-18 S1 requires, as
   TOOL-dTotalRecall-25 S1 spells its row: layer `layer.memory`, home `memory/builds/*/*/*.md`, id-rule
   `""`, schema `{ form = "header" }` (a grammar its owner grades, TOOL-dTotalRecall-1 §4 "Data model"),
   lifecycle `append-only`, and `readers = []` with `readers-none = "no work-order read key hands a
-  return; TOOL-dLinkedLibrary-6's view selects them through S3"`. S9's verb takes no flag for those six
-  columns (TOOL-dTotalRecall-1 S9), so the build run sets them through TOOL-dTotalRecall-18's
-  landed verb. Its node is `record-kind.research-return`. `writer` stays `hand`, which
+  return; TOOL-dLinkedLibrary-6's view selects them through S3"`. As built, the factory's one verb
+  `tools/memory-tree/record_kinds.py#add_record_kind` writes the forms of `NEW_FORMS` alone (`fields`,
+  `fence`, `generated`): it refuses `--form header`, and with no `--form` it demands `--field`, so
+  `new` cannot write this row; how it lands is §8 F4, open. The home overlaps the `log` and `research`
+  rows' homes; `tools/memory-tree/record_kinds.py#derive_record_kind` picks a record's row by its Serves
+  kind, so a record bound `research` is graded by the `research` row and S3's selector, not the home,
+  is the kind's reader. Its node is `record-kind.research-return`. `writer` stays `hand`, which
   TOOL-dTotalRecall-2 S9 keeps on a row whose form is not `fields`, until the flow's `plan.research`
   and `design.research` items write the line. Observed by AC7.
 - **S3** — The selector, `read_research_returns(root, tracked, conf)` in the new module
@@ -121,7 +124,7 @@ selects returns by what they declare rather than by what they are named.
 ### Edges
 
 - **hands-off** `TOOL-dLinkedLibrary-6` — `research-return`, the kind whose records `read_research_returns` selects for the research view
-- **consumes-from** external — TOOL-dTotalRecall-1 S9's factory `record_kinds.py new` and its registry `record-kinds.toml`, whose row names arm (c) reads, with the purpose and columns of TOOL-dTotalRecall-16 S2 and -18 S1; DEFERRED at base, built before this build run
+- **consumes-from** external — TOOL-dTotalRecall-1 S9's factory `record_kinds.py new` and its registry `record-kinds.toml`, whose row names arm (c) reads, with the purpose and columns of TOOL-dTotalRecall-16 S2 and -18 S1; landed, its `new` writing no `header` row (§8 F4)
 - **hands-off** external — the flow items `plan.research` and `design.research`, which write `kind: research-return` on every return they produce
 
 ## 4. Design
@@ -208,7 +211,7 @@ Live at landing: gov declares the cutoff; an adopter's example conf ships it bla
 - `tools/memory-tree/tree_lib.py`: S1
 - `tools/memory-tree/research_returns.py`: new, S3 to S6 and S8
 - `tools/memory-tree/gen_build_index.py`: S4's call in `cmd_check`, S8's selftest arm
-- `tools/memory-tree/record-kinds.toml`: S2's row, written by its factory
+- `tools/memory-tree/record-kinds.toml`: S2's row, landed as §8 F4 picks
 - `.memory-tree.conf`: `RESEARCH_RETURN_CUTOFF`
 - `tools/memory-tree/.memory-tree.conf.example`: the blank key
 - `tools/memory-tree/HYGIENE.template.md` and its render `memory/HYGIENE.md`: S9
@@ -292,7 +295,7 @@ Live at landing: gov declares the cutoff; an adopter's example conf ships it bla
 
 ## 7. Gates
 
-`memory hygiene` · `build-index selftest` · `tier2-review self-test` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)`
+`memory hygiene` · `build-index selftest` · `tier2-review self-test` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `branch-guard self-test` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC10 · the `--selftest` arm running `research_returns.py --fixture` per case, its failing case the `design-unmarked` plant passing the check · none
 
@@ -318,6 +321,17 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   `kind: research-return` over the existing returns", and a sidecar is a second place for a fact the
   record declares, which `[one-fact]` refuses; TOOL-dTotalRecall-47 S1 backfills `**Caused-by:**` the
   same way. widens: none · relaxes: none
+- **F4 — How does the `research-return` row land, now that the factory refuses a `header` row?** S2
+  assumed `record_kinds.py new` would write the row and TOOL-dTotalRecall-18's verb its other columns.
+  As built, `tools/memory-tree/record_kinds.py#add_record_kind` is the one verb and refuses every
+  `--form` outside `NEW_FORMS`. Options: (a) the row is appended by hand to
+  `tools/memory-tree/record-kinds.toml` in the registry's column order, form `header`, and
+  `python record_kinds.py --write` re-renders the view from it; (b) `NEW_FORMS` gains `header` as a
+  scope item of this unit, with `tools/memory-tree/record_kinds.py` under Files touched and a plant for
+  its arm. Recommendation: (a), the answer TOOL-dLinkedLibrary-1 §8 F5 and TOOL-dLinkedLibrary-8 §8 F6
+  recommend for their `rows` rows: every `header` row at HEAD (`spec`, `build-readme`, `run-record`,
+  `dossier`, `claim`) was written by hand, and (b) builds a factory arm for one row (`[yagni]`). Under
+  either option AC7's observation is unchanged. Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -325,13 +339,14 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   debt comparison's `[probes-library]`, TOOL-dTotalRecall-1 S9 and -42 S5, and scout A's row 13.
 - rev-2 · 2026-10-28 · §2 S2 · §3 non-goals, Edges · §6 AC7 · re-grounded on the parents at `1a61f21a2` per the cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md`, rows 39 and 40: the `research-return` call spells its purpose and every column, and the record door is no longer named a writer of the `kind:` line.
 - rev-3 · 2026-11-05 · §2 S2 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 17, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
+- rev-4 · 2026-12-03 · §2 S2 · §4 Files touched · §7 · §8 F4 added, open · §10 · the leg line gains the five legs whose guards `tools/memory-tree/tree_lib.py` and `tools/memory-tree/check-memory-hygiene.sh` trip; S2 states the factory as built, which refuses a `header` row, and the row's home overlapping the `log` and `research` homes with the row picked by Serves kind; how the row lands is the open fork F4, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 17.
 
 ## 10. Reuse audit
 
 The seams extended are `tree_lib.py`'s head reader, `BIND_RE` (:410), `BIND_HEAD_LINES` (:401),
 `unfenced` (:390) and `read_bindings` (:471), which S1 and S3 call rather than re-reading the head;
-`gen_build_index.py`'s `cmd_check` (:2865), whose verdict printing the check joins; TOOL-dTotalRecall-1
-S9's factory for the row; and the predicate of `research_count.py`, ported because an instrument is a
+`gen_build_index.py`'s `cmd_check` (:2865), whose verdict printing the check joins; the registry
+`record-kinds.toml`, whose row lands as §8 F4 picks; and the predicate of `research_count.py`, ported because an instrument is a
 build record and never imported. `python tools/codebase-map/reuse_lookup.py "mark existing research
 return records with a declared kind field line and backfill them"` ranked name stems (`records` in
 `gotchas.py`, `field`, `check_line`, `declares`); none reads or writes a record's kind line, so no

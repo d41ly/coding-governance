@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-19 — the dossier's header becomes the feature node, and its prose moves into units and records
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 10 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 10 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0256@aea4db49 whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-fix-return.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-fix-return.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-23 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-c.md) | research | TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
@@ -36,17 +36,20 @@ feature, and gates the dossier so prose does not grow back.
 ## 2. Scope (IN)
 
 - **S1** — The node. `read_feature_nodes(root)` in `tools/codebase-map/map_lib.py` returns one
-  `FeatureNode` per dossier `load_map_tree` (:1120) parses: `tag` `feature.<feature>` (shared interface
+  `FeatureNode` per dossier `tools/codebase-map/map_lib.py#load_map_tree` parses: `tag` `feature.<feature>` (shared interface
   I16), `title` (the node's declared purpose, the field TOOL-dTotalRecall-16 names), `status`,
   `streams`, `decisions`, `globs`, the `symbols` TOOL-dTotalRecall-8 S12 admits where present, and
-  `path`. The header's grammar, `parse_dossier` (:1022), is unchanged. `python
+  `path`. The header's grammar, `tools/codebase-map/map_lib.py#parse_dossier`, is unchanged. `python
   tools/codebase-map/gen_map.py --feature-nodes`, a new mode of its mode group (`gen_map.py:213`),
   prints them, one JSON object per node, the rows S2 reads. Observed by AC1 and AC2.
-- **S2** — The node in the namespace. `extract_feature` (TOOL-dTotalRecall-9 S1, in
-  `tools/memory-tree/record_extract.py`) gains the header as its second source: where the
-  codebase-map kit resolves as an optional sibling through the inlined `resolve_kit_dir`, one row per
-  object `gen_map.py --feature-nodes` prints (S1), run as a subprocess, since a kit imports no sibling
-  kit (TOOL-dGroundRules-1 §4) and `tools/memory-tree/kit.toml:8` declares no codebase-map edge; tag
+- **S2** — The node in the namespace. `extract_feature` (TOOL-dTotalRecall-9 S1), landed in the
+  playbook-render kit as `tools/playbook/record_extract.py#extract_feature(_ctx, path, text=None)`,
+  a per-blob extractor under `tag_index`'s contract whose rows are cached per blob, extractor and
+  version, gains the header as its second source: where the codebase-map kit resolves as an optional
+  sibling through the inlined `resolve_kit_dir`, one row per node `gen_map.py --feature-nodes` prints
+  (S1), read outside the process, since a kit imports no sibling kit (TOOL-dGroundRules-1 §4) and
+  `tools/playbook/kit.toml` declares no codebase-map edge; how that read fits the per-blob contract is
+  §8 F4, open, settled before the unit is dispatched; tag
   its `tag`, `text` its title, `path` its dossier; a header row and a `gov:feature
   <tag>` anchor row of one tag fold into one member, the header its node and the anchor its site.
   Where the map does not resolve, anchor rows alone, as TOOL-dTotalRecall-9 lands them. Observed by AC2
@@ -102,7 +105,7 @@ feature, and gates the dossier so prose does not grow back.
 - The affordance check, its grace list and `map_diff.py --drop-affordance-exempt`: they stay, reading
   the block the dossier keeps (§8 F1).
 - Turning a constraint's prose into a typed directive unit: §8 F2.
-- Dossier staleness: `measure_dossier_staleness` (`map_lib.py:1812`) is untouched, and TOOL-dTotalRecall-8
+- Dossier staleness: `tools/codebase-map/map_lib.py#measure_dossier_staleness` is untouched, and TOOL-dTotalRecall-8
   S12 re-keys it to body hashes.
 
 ### Edges
@@ -110,7 +113,7 @@ feature, and gates the dossier so prose does not grow back.
 - **consumes-from** `TOOL-dLinkedLibrary-1` — `reuse.toml`, the `propose` verb S3 files each dossier's seam lines through, and the proposal records it writes
 - **hands-off** `TOOL-dLinkedLibrary-20` — `feature.<name>`, the members derived from each dossier header that a feature-scoped unit selects
 - **hands-off** `TOOL-dLinkedLibrary-4` — `feature.<name>`, the node a `gov:feature <tag>` anchor and a reuse entry's `reuse.tag` must both name, checked both ways
-- **consumes-from** external — TOOL-dTotalRecall-9 S1's `extract_feature` and the `feature` row, TOOL-dTotalRecall-8 S12's `symbols` key and TOOL-dTotalRecall-16's purpose field; DEFERRED at base and built before this build run
+- **consumes-from** external — TOOL-dTotalRecall-9 S1's `extract_feature` and the `feature` row, landed in `tools/playbook/record_extract.py` and `tools/playbook/namespaces.toml`, TOOL-dTotalRecall-8 S12's `symbols` key and TOOL-dTotalRecall-16's purpose field; DEFERRED at base and built before this build run
 - **hands-off** `TOOL-dLinkedLibrary-38` — `<feature>.<n>`, the part name unit 38 gives each seam's proposal (id 1)
 - **hands-off** `TOOL-dLinkedLibrary-39` — the proposals anchored `gov:feature <feature>`, which unit 39 lists without red until accepted (id 2)
 - **hands-off** `TOOL-dLinkedLibrary-50` — `--build` and `--unit`, the arguments unit 50 makes `apply` require (id 65)
@@ -187,7 +190,7 @@ update's step.
 - `tools/codebase-map/gen_map.py` and its render `memory/map/README.md`: S1's `--feature-nodes`, S4's dossier-shape sentence
 - `tools/codebase-map/README.md`: S4, S7
 - `tools/codebase-map/replay-phrases.py`: S4's re-point
-- `tools/memory-tree/record_extract.py`: S2
+- `tools/playbook/record_extract.py`: S2
 - `memory/map/features/`: the 32 dossiers
 - `memory/map/generated/`: regenerated artifacts
 - `memory/builds/dLinkedLibrary/build/`: the 32 moved-prose records and the proposal records
@@ -223,12 +226,14 @@ update's step.
   two nodes, tags `feature.alpha` and `feature.beta`, each with its dossier's title and path.
   Red when: a dossier yields no node or a node's tag differs from its `feature` key.
 - **AC2** — When `python record_extract.py` runs its `feature` extractor over a fixture holding the
-  dossier `alpha` and the anchors `gov:feature alpha` and `gov:feature gamma`, the namespace holds two
+  dossier `alpha` and the anchors `gov:feature feature.alpha` and `gov:feature feature.gamma`, in the
+  grammar the landed extractor's `FEATURE_RE` reads (TOOL-dLinkedLibrary-4 §8 F8 settles
+  whether a bare name is admitted, and the fixture's anchors follow it), the namespace holds two
   members, `feature.alpha` with its title and one site, and `feature.gamma`; under the plant
   `map-absent` it holds the two anchor members alone; `git grep -n -E "(import|from) map_lib\b" --
-  tools/memory-tree/` prints nothing.
+  tools/playbook/` prints nothing.
   Red when: `feature.alpha` is counted twice, the header is unread where the map resolves, or
-  memory-tree imports the map's library.
+  the extractor's kit imports the map's library.
 - **AC3** — When `python gov_tag.py check` runs over the index built at this unit's tip, its summary
   names the `feature` namespace with 32 members, never `unarmed`.
   Red when: the header nodes do not reach the namespace.
@@ -286,6 +291,22 @@ New arm: tools/codebase-map/test_codebase_map.py · covers AC6 · `test_dossier_
   splits one tag across two rows, and (c) makes the map kit write the core index, which a kit never
   does to a sibling (TOOL-dGroundRules-1 §4); (a) reads the optional map from the core, as the core
   reads every optional sibling. widens: none · relaxes: none
+- **F4 — How does the landed per-blob `extract_feature` read the header nodes?** F3's pick stands;
+  this fork is its mechanism under the extractor as built. S2 placed the extractor in the memory-tree
+  kit and read `gen_map.py --feature-nodes` once over the tree. It is
+  `tools/playbook/record_extract.py#extract_feature(_ctx, path, text=None)`, called per blob and cached
+  by blob, extractor and version, returning `None` for a Markdown path today; the owning descriptor is
+  `tools/playbook/kit.toml` (record `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row
+  25). Options: (a) per dossier blob: for a path under the map's `features/` directory the extractor
+  pipes that blob's text to a one-dossier form of S1's verb, `gen_map.py --feature-nodes -`, so each
+  row depends on its blob alone and is cached as every extractor row is; the extractor's version
+  covers its own bytes and imports, not the verb's, so a `parse_dossier` change re-reads no cached
+  dossier until the extractor moves; (b) one whole-tree run of `gen_map.py --feature-nodes` per index
+  build, outside the per-blob cache, a change to `tag_index`'s contract that PLAY-dOrderedCharter's
+  index owns; (c) `parse_dossier` imported in process per blob under a new `requires_if` row on
+  `tools/playbook/kit.toml` for `codebase-map`, AC2's grep half then reversed. Recommendation: (a): it
+  fits the contract as built, keeps `parse_dossier` the one header grammar and needs no edge, with
+  the version caveat stated in the extractor's docstring. Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -300,11 +321,12 @@ New arm: tools/codebase-map/test_codebase_map.py · covers AC6 · `test_dossier_
   `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck`, row 56: `record_extract.py` reads the
   header nodes from `gen_map.py --feature-nodes`, a codebase-map verb this unit mints over its own
   `read_feature_nodes`, run by subprocess, and AC2 reds a memory-tree import of `map_lib`.
+- rev-6 · 2026-12-03 · §2 S1, S2 · §3 Non-goals, Edges · §4 Files touched · §6 AC2 · §8 F4 added, open · §10 · `load_map_tree`, `parse_dossier` and `measure_dossier_staleness` are cited by symbol; `extract_feature` is restated as the landed per-blob extractor of `tools/playbook/record_extract.py`, its descriptor `tools/playbook/kit.toml`, Files touched re-pointed there, and how it reads the header nodes is the open fork F4; AC2's anchors are spelled in the landed `FEATURE_RE` grammar, deferring to TOOL-dLinkedLibrary-4 §8 F8, and its import grep reads the extractor's kit, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 25, 26.
 
 ## 10. Reuse audit
 
-The seams extended are `parse_dossier` (`tools/codebase-map/map_lib.py:1022`) and `load_map_tree`
-(:1120), which S1 reads rather than re-parsing; `parse_affordance` (:1290), which S3 reads for the seam
+The seams extended are `tools/codebase-map/map_lib.py#parse_dossier` and
+`tools/codebase-map/map_lib.py#load_map_tree`, which S1 reads rather than re-parsing; `parse_affordance` (:1290), which S3 reads for the seam
 lines; TOOL-dTotalRecall-9 S1's `extract_feature`, which S2 widens to a second source; and
 TOOL-dLinkedLibrary-1's `propose`, through which every seam becomes a proposal. `python
 tools/codebase-map/reuse_lookup.py "make the dossier header the feature node and move dossier prose

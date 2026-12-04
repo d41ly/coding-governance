@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-43 — the in-flight ledger: a slot per agent at SubagentStart and SubagentStop, Workflow reservations converted by run, a sweep keyed to the session's liveness, and its split fallback
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 36 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 36 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0321@f02a952d whole
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-56 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-59 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-43-deviation-431.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-43-deviation-431.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-43-deviation-432.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-43-deviation-432.md) | deviation | — |
 | [2026-10-29-build-TOOL-dWellOiledMachine-43-deviation-433.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-43-deviation-433.md) | deviation | — |
@@ -51,10 +51,12 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
   S3). An `Agent` call asks `add_reservation` (TOOL-dWellOiledMachine-9 S3) for one slot, run
   `call:<tool_use_id>`; a `Workflow` call asks for its harness's declared cap, the largest stage `cap`
   of the workflows whose harness is its `scriptPath`, since a stage's `cap` is the most of its agents
-  in flight at once and its `fan` the most it spawns in one call (TOOL-dBoundRoles-22:108-109). The
-  stage rows are read only through the roles kit's `load_workflows` (TOOL-dBoundRoles-22:38-44), and no
-  roles verb prints `cap` (`handoff.py harness-args` prints `{key: role}`), so the read is §8 F3's
-  asked verb, `handoff.py stage-rows <harness>`, run as a bounded subprocess through the inline `resolve_kit_dir`. In an act session whose act
+  in flight at once and its `fan` the most it spawns in one call (TOOL-dBoundRoles-22 §4 "The row").
+  The stage rows are read only through the roles kit's `load_workflows` (TOOL-dBoundRoles-22 S2), a
+  row's `fan` and `cap` are `tools/roles/roles_lib.py#derive_stage_rows`' answer, its kind's default
+  applied where the row declares none, and the roles kit's verbs read the composed workflows through
+  `tools/roles/handoff.py#load_composition`. No roles verb prints `cap`
+  (`tools/roles/handoff.py#print_harness_args` prints `{key: role}`), so the read is §8 F3's asked verb, `handoff.py stage-rows <harness>`, run as a bounded subprocess through the inline `resolve_kit_dir`. In an act session whose act
   already holds a supervisor reservation, `set_reservation_run` re-keys that reservation to the call
   instead of reserving twice. Each slot's `owner` is `session:<session id>`. Observed by AC2, AC5.
 - **S3** — The hold. A reservation refused by `SlotsShort`, or in `split` mode a `Workflow` call while
@@ -252,7 +254,7 @@ directory with run journals and a transcript, and hook payloads piped through ea
 
 ## 7. Gates
 
-`policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene`
+`policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spawn-guard self-test` · `process-monitor census selftest` · `measure-legs selftest`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -273,12 +275,12 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
   undefined behaviour by the spike's own row, `hook-hold-timeout`. Rung 3. RESOLVED (agent,
   2026-10-26, delegated): (a). widens: none · relaxes: none
 - **F3 — Through which surface does the runtime kit read a harness's stage rows?** The stage rows are
-  read only by `load_workflows` in `tools/roles/roles_lib.py` (TOOL-dBoundRoles-22:38-44), and
-  `handoff.py harness-args` prints the `{key: role}` map alone (`tools/roles/handoff.py:453-471`).
+  read only by `load_workflows` in `tools/roles/roles_lib.py` (TOOL-dBoundRoles-22 S2), and
+  `handoff.py harness-args` prints the `{key: role}` map alone (`tools/roles/handoff.py#print_harness_args`).
   Options: (a) an ask to dBoundRoles for `handoff.py stage-rows <harness>`, keyed as `harness-args`
   is, printing one line of sorted JSON `{workflow: {"driver": d, "stage": s, "keys": {key: {"role": r,
   "fan": n, "cap": n}}}}` over the
-  stage rows of the workflows whose harness is that script (br22:34-45, :108-109) and exiting 1 as
+  stage rows of the workflows whose harness is that script (TOOL-dBoundRoles-22 S1, §4 "The row") and exiting 1 as
   `harness-args` does for none, run by S2 as a bounded subprocess, S2 reserving the largest `cap`; (b) a declared `requires_if` row on `tools/runtime/kit.toml` naming `roles`, S2
   importing `load_workflows` in process, a declaration `govkit selfcheck` grades and that installs
   nothing (`tools/memory-tree/kit.toml:8`); (c) reserve the limit `L` for every `Workflow` call until
@@ -320,6 +322,18 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
   build owns process-monitor, so (a) edits that kit's own CLI and adds no import. Recommendation (a).
   RESOLVED (owner, 2026-10-29): (a) this unit adds `scope.py --self-chain`,
   `tools/process-monitor/scope.py` joining Files touched. widens: none · relaxes: none
+- **F6 — F3's resolution asks for each workflow entry's `stage`, which the parent no longer carries:
+  what does the asked verb print in its place?** F3's pick, the `handoff.py stage-rows` verb, is not
+  re-opened. As built, a workflow entry carries no `stage`: `tools/roles/workflows.toml`'s header says
+  R6 "refuses a `stage` or a `step` key here as unknown", the build order living in the loop kit's
+  definition and read by `tools/roles/roles_lib.py#read_workflow_order` (`{workflow name: order}`, 0
+  for an any-time one). The verb's `fan` and `cap` are `derive_stage_rows`' over the composed workflows
+  `load_composition` reads. Options: (a) drop `stage` from the asked verb's output, the entry's
+  `driver` and stage keys kept, and TOOL-dWellOiledMachine-54 S2 filter by `driver` alone; (b) print
+  `read_workflow_order`'s value under its own name, `order`, beside `driver`; (c) TOOL-dWellOiledMachine-54
+  read the order from the loop kit itself. (b) keeps -54's filter one read and names the field for
+  what it is. Recommendation: (b), the asked line restated as each workflow's `driver`, `order` and
+  stage keys with their `role`, `fan` and `cap`. OPEN, for the owner.
 
 ## 9. Revision log
 
@@ -335,6 +349,7 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
   `role`, `fan` and `cap`, and F4 narrows to the runs and notifications, citing
   TOOL-dWellOiledMachine-30 §8 F3 for the started agents.
 - rev-4 · 2026-10-29 · §8 F3, F4 and F5 RESOLVED (owner) to (a) each, as each recommends, F3 widened: `handoff.py stage-rows` also prints each workflow entry's `driver` and `stage`, which TOOL-dWellOiledMachine-54 S2 filters by. S2, S7, S8, §4 Inventory and Files touched moved: S2 and S7 name the asked verbs, S8 the added `scope.py --self-chain`, which joins Inventory and Files touched. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
+- rev-5 · 2026-12-03 · S2, §7, §8 F3, F6 · S2 and F3 cite TOOL-dBoundRoles-22 by section and the roles kit by symbol, and S2 states that `fan` and `cap` are `derive_stage_rows`' over the composed workflows; F6 opens what replaces the `stage` F3's verb was to print, since a workflow entry carries none; §7 gains `spawn-guard self-test`, `process-monitor census selftest` and `measure-legs selftest`, whose guards `tools/roles/spawn-guard.js` and `tools/process-monitor/scope.py` trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 51.
 
 ## 10. Reuse audit
 

@@ -100,7 +100,7 @@
       "expected_ids": ["TOOL-aUnmannedHelm-9"],
       "from": "memory/DECISIONS.md -- 'an adopter's refusals are ordered before it READS anything'",
       "terms": ["adopter", "refusals", "ordered", "before", "reads", "conf", "foreign", "repo", "remedy", "operator"],
-      "naive_terms": ["adopter", "script", "refuse", "refusal", "configuration", "read", "order", "before", "install", "check"], "hits": {"terms": true, "naive_terms": false}
+      "naive_terms": ["adopter", "script", "refuse", "refusal", "configuration", "read", "order", "before", "install", "check"], "hits": {"terms": true, "naive_terms": true}
     },
     {
       "query": "can a plain phase move put a run into its final state",

@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-31 — the kit's one history pin, carried by the shared blame reader into the drift blame
 
-**Status:** DEFERRED · rev-2 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 20 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 20 · advances TOOL-dMindYourWords-18
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-31-deviation-311.md](../build/2026-10-29-build-TOOL-dMindYourWords-31-deviation-311.md) | deviation | — |
 | [2026-10-29-review-TOOL-dMindYourWords-30-to-37-spec-audit-round1.md](../reviews/2026-10-29-review-TOOL-dMindYourWords-30-to-37-spec-audit-round1.md) | spec-audit | TOOL-dMindYourWords-34 TOOL-dMindYourWords-30 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 |
 
@@ -37,7 +37,7 @@ commit's time for each. This unit spells the repository's history pin once in th
 - **S3** — The inline pins folded. The pin TOOL-dMindYourWords-30 S1 carries at the provenance blame and
   the one TOOL-dMindYourWords-32 S1 carries at `read_vocabulary_record`'s `rev` read are replaced by S1's
   helper, and the other history reads the kit makes over commits it did not just create, the contract
-  walk of TOOL-dMindYourWords-29 S31 and the ancestor reads at `tools/lexicon/lexicon.py:4129-4145`,
+  walk of TOOL-dMindYourWords-29 S31 and the ancestor reads of `tools/lexicon/lexicon.py#read_defs_at_sha`,
   take it too. Observed by AC3.
   **Readers:** by name: READER NOT IN TREE — the inline pins are minted by TOOL-dMindYourWords-30 and
   -32 at order 8, and no tracked file under `tools/lexicon/` spells `GIT_GRAFT_FILE` at base ccd1292e ·
@@ -74,8 +74,9 @@ commit's time for each. This unit spells the repository's history pin once in th
   `blame --porcelain --root` attributed the first commit's line to `c2`; `--no-replace-objects` with
   `GIT_GRAFT_FILE=/dev/null` attributed it to `c1`, for a replace ref and for an `info/grafts` line
   alike. PINNED 2026-10-29.
-- `tools/lexicon/lexicon.py:4129` and `:4145` read a tree and its blobs at a commit sha
-  (`git ls-tree`, `git cat-file --batch`), the ancestor reads the kit already makes.
+- `tools/lexicon/lexicon.py#read_defs_at_sha` reads a tree and its blobs at a commit sha through `read_defs_at`
+  (`tools/lexicon/extract_code.py#read_state_listing`, `tools/lexicon/extract_code.py#read_blob_batch`: `git ls-tree`,
+  `git cat-file --batch`), the ancestor reads the kit already makes.
 - `build_git_env` is the name the repository's pin already carries (`tools/memory-tree/tree_lib.py:232`);
   `lexicon.py --suggest build_git_env --as py.function` answered `OK` at writing.
 
@@ -132,7 +133,7 @@ Live at landing, one order after TOOL-dMindYourWords-29, which mints `read_blame
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `codebase-map kit selftest`
+`lexicon naming predicates` · `lexicon selftest` · `codebase-map kit selftest` · `playbook render selftest` · `drift-audit selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 · the drift fixture grafted by a replace ref and by a graft file, its failing case the pin cut out of `read_blame_lines`, under which AC1 prints a different `drift` key · none
 
@@ -150,6 +151,7 @@ New arm: tools/lexicon/selftest.py · covers AC1 AC2 · the drift fixture grafte
   23) of the round-1 audit of units 22 to 29.
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 audit of units 30 to 37
   declare toward this unit (TOOL-dMindYourWords-41, TOOL-dMindYourWords-42, TOOL-dMindYourWords-47, TOOL-dMindYourWords-52); no scope, design or criterion moved.
+- rev-3 · 2026-12-03 · §2, §4, §7 · the `tools/lexicon/lexicon.py` cites of lines 4129 and 4145, past its end, re-cited as `tools/lexicon/lexicon.py#read_defs_at_sha`, whose `git ls-tree` and `git cat-file --batch` reads now sit in `tools/lexicon/extract_code.py#read_state_listing` and `tools/lexicon/extract_code.py#read_blob_batch`; the §7 leg line gains `playbook render selftest` and `drift-audit selftest`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

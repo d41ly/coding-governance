@@ -2726,6 +2726,7 @@ const hits = [
   ['timeout 5 tail -f x & tail -f y', 'R2'],
   ["bash -c \"bash -c 'tail -f x'\"", 'R2'],
   ['coproc W { tail -f x; }', 'R2'],
+  ['/usr/bin/coproc tail -f x', 'R2'],
   ['read < <(until false; do :; done)', 'R1'],
 ]
 const misses = [
@@ -2932,7 +2933,7 @@ renderVerdict(walks.length > 0 && walks.join() === named.join(), 'TOOL-aTethered
   `walks ${walks.join(' ') || 'none'}, rows ${named.join(' ')}`)
 LEAKJS
 # 149 = 147 + the 2 rows the red fix of TOOL-aTetheredBrood-13 added (1 miss and 1 R2 hit), counted by hand.
-check_leak_lines "$sglk/table.out" 149 "TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7, TOOL-aTetheredBrood-12 AC1-AC4, TOOL-aTetheredBrood-13 AC3-AC10"
+check_leak_lines "$sglk/table.out" 150 "TOOL-aTetheredBrood-4 AC1-AC3, TOOL-aTetheredBrood-11 AC1-AC7, TOOL-aTetheredBrood-12 AC1-AC4, TOOL-aTetheredBrood-13 AC3-AC10"
 
 # ---- AC4 AC5 AC6: the hook driven end to end; a copy with the call removed, one with no file, one --
 # ---- whose checkLeak throws. write_roles absent, so a role agent's payload meets no role index -----

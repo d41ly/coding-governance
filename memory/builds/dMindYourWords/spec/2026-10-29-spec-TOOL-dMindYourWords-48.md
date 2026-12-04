@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-48 — the history reads unit 31 never pinned run through the kit's pinned runner
 
-**Status:** DEFERRED · rev-1 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 21 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-2 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 21 · advances TOOL-dMindYourWords-18
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-48-deviation-481.md](../build/2026-10-29-build-TOOL-dMindYourWords-48-deviation-481.md) | deviation | — |
 | [2026-10-29-prompt-TOOL-dMindYourWords-38-promoted-fix-brief.md](../prompts/2026-10-29-prompt-TOOL-dMindYourWords-38-promoted-fix-brief.md) | research | TOOL-dMindYourWords-38 TOOL-dMindYourWords-40 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 
@@ -18,7 +18,7 @@
 
 Close finding id 21 of `reviews/2026-10-29-review-TOOL-dMindYourWords-30-to-37-spec-audit-round1.md`,
 HIGH, which shares item H2 with ids 3 (TOOL-dMindYourWords-47) and 22 (TOOL-dMindYourWords-49).
-TOOL-dMindYourWords-31 S3 pins the contract walk and the ancestor reads at `lexicon.py:4129-4145` and
+TOOL-dMindYourWords-31 S3 pins the contract walk and the ancestor reads of `tools/lexicon/lexicon.py#read_defs_at_sha` and
 nothing else, while the kit already makes, or by order 21 will make, other reads over commits it did not
 create: `check_merge_losses`' `git` lambda, which `--merge-losses` runs from the pre-push hook; the
 signals of `lexicon_signals.py`; `read_rename_map`; and the ledger's index read. Under a graft the
@@ -27,7 +27,7 @@ can skip a merge or invent a loss. This unit moves each of those spawns onto `ru
 
 ## 2. Scope (IN)
 
-- **S1** — The merge-loss guard. `check_merge_losses`' `git` lambda (`tools/lexicon/lexicon.py:4197`)
+- **S1** — The merge-loss guard. `check_merge_losses`' `git` lambda (`tools/lexicon/lexicon.py#check_merge_losses`)
   calls `run_git(root, *args, text=True, encoding="utf-8", errors="replace")`, so its `rev-parse`,
   `rev-list --merges --parents`, `merge-base`, `diff` and `log` reads (`:4203`, `:4204`, `:4230`,
   `:4235`, `:4258`) run pinned. Observed by AC1 and AC3.
@@ -61,8 +61,8 @@ can skip a merge or invent a loss. This unit moves each of those spawns onto `ru
 
 ### Evidence
 
-- `check_merge_losses` defines `git = lambda *args: subprocess.run(["git", *args], cwd=root, …)` at
-  `tools/lexicon/lexicon.py:4197` and calls it at `:4203`, `:4204`, `:4230`, `:4235` and `:4258`; the
+- `check_merge_losses` defines `git = lambda *args: subprocess.run(["git", *args], cwd=root, …)` in
+  `tools/lexicon/lexicon.py#check_merge_losses` and, at base, calls it at `:4203`, `:4204`, `:4230`, `:4235` and `:4258`; the
   parents it reads feed `read_defs_at_sha` (`:4246`).
 - `tools/unattended/unattended.test.sh:3120-3131` measured that a two-line `info/grafts` gives two
   unrelated histories a merge-base, so an unpinned `merge-base` is a graft-sensitive read.
@@ -71,7 +71,7 @@ can skip a merge or invent a loss. This unit moves each of those spawns onto `ru
   over `git diff -M --name-status -z` (`spec/2026-10-29-spec-TOOL-dMindYourWords-9.md` S4); unit 35 S1
   reads `git show :<home>` (`spec/2026-10-29-spec-TOOL-dMindYourWords-35.md` S1).
 - `--merge-losses` prints one summary line, `merge-losses: graded=<n> skipped=<n> …`
-  (`tools/lexicon/lexicon.py:4323`), and names a skipped merge `SKIPPED <sha8> — its parents share no
+  (`tools/lexicon/lexicon.py#check_merge_losses`), and names a skipped merge `SKIPPED <sha8> — its parents share no
   merge base` (`:4233`).
 
 ### Inventory
@@ -129,7 +129,7 @@ Live at landing, after TOOL-dMindYourWords-47 at the same order, which sorts fir
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `codebase-map kit selftest`
+`lexicon naming predicates` · `lexicon selftest` · `codebase-map kit selftest` · `playbook render selftest` · `drift-audit selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 · a merge whose first parent is grafted onto no parent, its failing case the lambda restored to a bare `subprocess.run`, under which the merge prints `SKIPPED` · none
 
@@ -141,6 +141,7 @@ none
 
 - rev-1 · 2026-10-29 · initial draft, promoted from review id 21 (HIGH, item H2, shared with ids 3 and
   22) of the round-1 audit of units 30 to 37.
+- rev-2 · 2026-12-03 · §1, §2, §4, §7 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#check_merge_losses`, and the ancestor reads as `#read_defs_at_sha`, as unit 31 now cites them); the §7 leg line gains `playbook render selftest` and `drift-audit selftest`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

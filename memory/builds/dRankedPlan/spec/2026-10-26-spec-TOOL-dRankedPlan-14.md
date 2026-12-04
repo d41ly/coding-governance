@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-14 — the plan record's scenario field, set from the placement and re-picked at Plan with its reason
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 6 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 6 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0382@182ba9ba whole
 
@@ -11,7 +11,7 @@
 | [2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-reuse-scout-a.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-16 |
 | [2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dRankedPlan-1-spec-stage-returns.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-27-build-TOOL-dRankedPlan-14-deviation-141.md](../build/2026-10-27-build-TOOL-dRankedPlan-14-deviation-141.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-37 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
 | [2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md) | spec-audit | TOOL-dRankedPlan-16 TOOL-dRankedPlan-1 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-2 TOOL-dRankedPlan-13 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-15 TOOL-dRankedPlan-6 TOOL-dRankedPlan-8 TOOL-dRankedPlan-7 |
@@ -46,21 +46,27 @@ record's `Scenario` field its meaning: set from the placement, revisable by the 
   tools/loop/scenario.py plan --build <slug> --check`, refusing, each naming the build:
   `scenario re-picked without a reason` when `Scenario` differs from the placement's pin and
   `Scenario reason` is `none` or empty; `scenario not registered <tag>` for a tag the scenario kind's
-  population (`scenario.py members`, TOOL-dDeclaredLoop-27) does not hold; `scenario order <tags>`
-  when the tags are not in that population's declared order; and `scenario re-picked after Plan · only
+  population does not hold, that population the composed rows of `tools/loop/scenarios.toml` that
+  `tools/loop/scenario.py#read_scenario_rows` answers (`scenario.py` has no `members` verb; its verbs
+  are `select`, `check`, `slots` and `--fixture --plant`); `scenario order <tags>` when the tags are
+  not in that population's composition order; and `scenario re-picked after Plan · only
   through a plan revision` when the build's latest transition leaves it outside `planning` and
   `Scenario` differs from the scenario its latest move out of `planning` pinned. Exit 0 admitted, 1
   refused, 2 on an unknown build. Observed by AC3, AC4, AC5, AC6.
-- **S3** — The pin at the step boundary: TOOL-dDeclaredLoop-27's `derive_step_scenarios(build)`, which
-  every transition into a step asks, runs S2 first and refuses on its refusal; for a move out of
-  `planning` it starts from S1's answer instead of the previous record's scenarios, then applies each
-  scenario's `then` successor for the step exited and recomputes the settlement as that unit states.
-  So the record of Plan's exit pins the re-pick, and a scenario still changes only at a step
-  boundary. Observed by AC1, AC2, AC3, AC5, AC6.
-- **S4** — The plants of §6, joined to `scenario.py --fixture` (TOOL-dDeclaredLoop-27 S10):
+- **S3** — The pin at the step boundary: `tools/loop/scenario.py#derive_move_scenarios(root, state,
+  facts, moves)`, which `tools/loop/loop_transition.py#write_transition` calls for every move before
+  any record is written (TOOL-dDeclaredLoop-27 S8), runs S2 first and refuses on its refusal; for a
+  move whose `state` is `planning` it starts from S1's answer instead of the newest move's
+  `scenario`, then passes it through `tools/loop/scenario.py#derive_step_scenarios(placed, step,
+  rows)`, the pure successor step, and recomputes the settlement as that unit states. How the build's
+  slug, which S1 and S2 take and `derive_move_scenarios` does not, reaches the check is §8 F5. So the
+  record of Plan's exit pins the re-pick, and a scenario still changes only at a step boundary.
+  Observed by AC1, AC2, AC3, AC5, AC6.
+- **S4** — The plants of §6, joined to `scenario.py --fixture` (TOOL-dDeclaredLoop-27 S12):
   `plan-placement`, `plan-repick`, `plan-repick-no-reason`, `plan-unknown`, `plan-order`,
   `plan-after-exit` and `plan-revised`. Observed by AC1 to AC6.
-- **S5** — The scenarios section of `help/loop.md` (TOOL-dDeclaredLoop-27 S11) gains a paragraph: the
+- **S5** — The scenarios section of `help/loop.md`, "Choosing a build's scenario" (TOOL-dDeclaredLoop-27
+  S13), gains a paragraph: the
   planner's re-pick at Plan, its reason, the pin at Plan's exit, and the plan revision as the only
   later route. Observed by AC7.
 
@@ -68,7 +74,8 @@ record's `Scenario` field its meaning: set from the placement, revisable by the 
 
 - The plan record kind, its file, its writer and its field reader: TOOL-dRankedPlan-16's (I3). This
   unit gives two of its fields their meaning and check.
-- The scenario kind, its rows, `select_scenarios`, composition and conflicts: TOOL-dDeclaredLoop-27's.
+- The scenario kind, its rows, `derive_admitted_scenarios`, composition and conflicts:
+  TOOL-dDeclaredLoop-27's.
 - The placement's selection and its re-evaluation: TOOL-dPlacedRequest-10's `placement.check`. A
   re-pick is not re-admitted over the placement's facts (§8 F2).
 - The plan revision, its record region, its ratification and the move back to `planning`:
@@ -81,7 +88,7 @@ record's `Scenario` field its meaning: set from the placement, revisable by the 
 
 - **consumes-from** `TOOL-dRankedPlan-16` — `record-kind.plan`, the plan record whose `Scenario` and `Scenario reason` fields S1 reads through `read_plan_fields`; without it there is no field to re-pick in
 - **hands-off** `TOOL-dRankedPlan-15` — `Scenario reason`, the reason a later re-pick carries once that unit's plan revision moves the build back to `planning`, where S2 admits the re-pick and S3 pins it at the next exit
-- **consumes-from** external — dDeclaredLoop's `derive_step_scenarios`, `members` and `scenario.py --fixture` (TOOL-dDeclaredLoop-27 S5, S8, S10) and `read_transitions` (-3 S7); dPlacedRequest's placement pin on the first transition record (TOOL-dPlacedRequest-10 S5, -21 S7)
+- **consumes-from** external — dDeclaredLoop's `derive_move_scenarios`, `read_scenario_rows`, `scenario.py --fixture` and the help section "Choosing a build's scenario" (TOOL-dDeclaredLoop-27 S5, S8, S12, S13) and `read_transitions` (-3 S7); dPlacedRequest's placement pin on the first transition record (TOOL-dPlacedRequest-10 S5, -21 S7)
 - **hands-off** `TOOL-dRankedPlan-20` — `read_plan_scenario` and `check_plan_scenario`, whose reading of `none` and whose pin for a build with no move into `planning` that unit corrects (round-1 spec audit, id 2)
 - **hands-off** `TOOL-dRankedPlan-29` — `read_plan_scenario`'s field read, which that unit holds to the field verb's exit codes (round-1 spec audit, id 40)
 - **hands-off** `TOOL-dRankedPlan-36` — `check_plan_scenario` and S3's call of it in `derive_step_scenarios`, which that unit gives the first move's own pin (spec audit of units 19 to 29, id 29)
@@ -92,9 +99,11 @@ record's `Scenario` field its meaning: set from the placement, revisable by the 
 
 - The pin: every transition record into a step carries ` · scenario=<tag>+<tag>…`, the placed
   scenarios in declared order, and "a scenario changes only at a step boundary" (TOOL-dDeclaredLoop-27
-  S8); at a transition the writer asks `derive_step_scenarios(build)`, "the scenarios of the previous
-  record, each replaced by the scenario its `then` names for the step just exited" (its §4 "The switch
-  at a step boundary").
+  S8); at a transition `write_transition` asks `derive_move_scenarios(root, state, facts, moves)`,
+  which at a build's first move admits over the move's `--fact` values and at every later move passes
+  the newest move's scenarios through `derive_step_scenarios(placed, step, rows)`, `step` the step
+  whose `state` the move leaves (its §4 "The switch at a step boundary"). `scenario` and
+  `scenario-settled` are derived, and a `--field` naming either exits 2 (its S8).
 - The placement: the placement record's `scenarios:` reaches the claim commit and the build's first
   transition record (TOOL-dPlacedRequest-10 S5; TOOL-dPlacedRequest-21 S2, S7).
 - The fields: `Scenario` and `Scenario reason` are I3's, in `deviation_join.py`'s `FIELD` form, whose
@@ -116,11 +125,11 @@ re-pick ratified at Plan stays valid through Design and Build, and an edit after
 next boundary until a revision moves the build back.
 
 ```
-derive_step_scenarios(build)
+derive_move_scenarios(root, state, facts, moves)   # the build's slug reaches it as §8 F5 settles
   check_plan_scenario(repo, build)            # S2; a refusal stops the move
-  if the move leaves planning: start = read_plan_scenario(repo, build).scenario
-  else:                        start = the previous record's scenarios
-  then each tag's `then` for the step exited; settlement recomputed      # TOOL-dDeclaredLoop-27, unchanged
+  if state == "planning": start = read_plan_scenario(repo, build).scenario
+  else:                   start = the newest move's `scenario`, or the admission over `facts` at a first move
+  derive_step_scenarios(start, step, rows); settlement recomputed        # TOOL-dDeclaredLoop-27, unchanged
 ```
 
 ### Inventory
@@ -134,7 +143,7 @@ derive_step_scenarios(build)
 ### Migration
 
 None. A build with no plan record, or a plan record with no `Scenario`, reads its placement's pin,
-which is what `derive_step_scenarios` reads today.
+which is what `derive_move_scenarios` carries today.
 
 ### Rollout
 
@@ -227,6 +236,16 @@ New arm: tools/loop/scenario.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · the seven `
   exit, an edit past it inert until the next. (b) leaves the record naming one scenario while the
   build runs another. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3. widens: none · relaxes:
   none
+- **F5 — How does the build's slug reach S3's check?** As built, the seam is
+  `tools/loop/scenario.py#derive_move_scenarios(root, state, facts, moves)`, which takes no build,
+  and S1 and S2 read the plan record by slug; `tools/loop/loop_transition.py#write_transition` holds
+  `build` and makes the one call. Options: (a) `derive_move_scenarios` gains a `build` argument and
+  the writer's call passes it, so Files touched gains that call in `tools/loop/loop_transition.py`,
+  the call site `TOOL-dRankedPlan-45` S19 also widens; (b) `write_transition` runs S2 and S1 itself
+  before the call and passes S1's answer in as a new `start` argument, the check living in the writer;
+  (c) the slug read from `moves`, which carries no build field as built, so (c) needs a field no
+  unit writes. Recommendation: (a), one seam holding the check and the start, and one call site
+  edited, shared with unit 45's widening. OPEN, for the owner.
 
 ## 9. Revision log
 
@@ -234,20 +253,22 @@ New arm: tools/loop/scenario.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · the seven `
   S5, S8 and §4, TOOL-dPlacedRequest-10 and -21 at base, and scout A's row for unit 14.
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-20`, the hands-off edge to `TOOL-dRankedPlan-29`, each the reciprocal of that promoted unit's own edge (round-1 spec audit, `reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md`); no other section moves.
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-36`, each the reciprocal of that promoted unit's own edge (spec audit of units 19 to 29, `reviews/2026-10-27-review-TOOL-dRankedPlan-19-spec-audit.md`); no other section moves.
+- rev-4 · 2026-12-03 · S2 S3 S4 S5 · §3 · §4 · §8 · §10 · S3 extends the landed `derive_move_scenarios(root, state, facts, moves)`, where `derive_step_scenarios(build)` stood, `derive_step_scenarios(placed, step, rows)` its pure successor step, and how the slug reaches the check opens as F5; S2 reads the population through `read_scenario_rows`, `scenario.py` having no `members` verb; `select_scenarios` is `derive_admitted_scenarios`; the fixture and leg are TOOL-dDeclaredLoop-27 S12 and the help section, "Choosing a build's scenario", its S13, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 35, 36, 37.
 
 ## 10. Reuse audit
 
-The seam is TOOL-dDeclaredLoop-27's `derive_step_scenarios`, the one place a build's scenario moves,
-extended by one starting point for a move out of `planning` and one check before it, with the
-population read through that unit's `members`; the placement's pin is read through
+The seam is TOOL-dDeclaredLoop-27's `tools/loop/scenario.py#derive_move_scenarios`, the one place a
+build's scenario moves, extended by one starting point for a move out of `planning` and one check
+before it, with the population read through `tools/loop/scenario.py#read_scenario_rows`; the placement's pin is read through
 TOOL-dDeclaredLoop-3's `read_transitions`, and the fields through TOOL-dRankedPlan-16's reader.
 `python tools/codebase-map/reuse_lookup.py "the scenario a build runs re-picked by the planner with a
 reason and pinned at the next step boundary"` ranked name stems (`run`, `build`, `step`,
 `build_commit`); none reads a scenario, because the loop kit is absent at base, so no existing seam
 fits in source and the parent's specced function is the seam. The recall query returned scout A's row,
 NT-2 and KICK-dKeptSession-20's reading of `derive_step_scenarios`, which agree with
-TOOL-dDeclaredLoop-27. Where records disagree: scout A's F14b reads the re-pick as re-admitted (F2);
-TOOL-dDeclaredLoop-27's Files touched names `loop_transition.py` beside `derive_step_scenarios`, which
-its Inventory places in `scenario.py`, the caller and the definition respectively.
+TOOL-dDeclaredLoop-27. Where records disagree: scout A's F14b reads the re-pick as re-admitted (F2).
+As built, TOOL-dDeclaredLoop-27's Files touched names `derive_move_scenarios` called from
+`loop_transition.py`, and `derive_step_scenarios(placed, step, rows)` is the pure step it calls in
+`scenario.py`, reading no build.
 
 Recall terms used: `python tools/memory-recall/query.py "how does the planner re-pick a build's scenario at Plan and when may it change later" --terms "scenario re-pick NT-2 placement scenarios plan record Scenario reason step boundary derive_step_scenarios plan revision"`

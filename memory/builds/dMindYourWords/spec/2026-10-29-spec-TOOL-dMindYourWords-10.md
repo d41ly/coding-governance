@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-10 — drift beyond verbs: one verb per declared family per object, and a noun canon
 
-**Status:** DEFERRED · rev-2 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 13 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 13 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0271@09fb0fff whole
 **Carries:** node:policy-key.lexicon.drift
@@ -9,7 +9,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | journal | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
+| [2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-agent-ledger.md) | log | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 TOOL-dMindYourWords-22 TOOL-dMindYourWords-23 TOOL-dMindYourWords-24 TOOL-dMindYourWords-25 TOOL-dMindYourWords-26 TOOL-dMindYourWords-27 TOOL-dMindYourWords-28 TOOL-dMindYourWords-29 TOOL-dMindYourWords-30 TOOL-dMindYourWords-31 TOOL-dMindYourWords-32 TOOL-dMindYourWords-33 TOOL-dMindYourWords-34 TOOL-dMindYourWords-35 TOOL-dMindYourWords-36 TOOL-dMindYourWords-37 TOOL-dMindYourWords-38 TOOL-dMindYourWords-39 TOOL-dMindYourWords-40 TOOL-dMindYourWords-41 TOOL-dMindYourWords-42 TOOL-dMindYourWords-43 TOOL-dMindYourWords-44 TOOL-dMindYourWords-45 TOOL-dMindYourWords-46 TOOL-dMindYourWords-47 TOOL-dMindYourWords-48 TOOL-dMindYourWords-49 TOOL-dMindYourWords-50 TOOL-dMindYourWords-51 TOOL-dMindYourWords-52 |
 | [2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md](../build/2026-10-29-build-TOOL-dMindYourWords-1-spec-stage-returns.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-16 TOOL-dMindYourWords-17 |
 | [2026-10-29-build-TOOL-dMindYourWords-10-deviation-101.md](../build/2026-10-29-build-TOOL-dMindYourWords-10-deviation-101.md) | deviation | — |
 | [2026-10-29-build-TOOL-dMindYourWords-10-deviation-102.md](../build/2026-10-29-build-TOOL-dMindYourWords-10-deviation-102.md) | deviation | — |
@@ -41,7 +41,7 @@ governed by `lexicon.drift` (lexicon review `[drift]` :355-388, L-3 :535-541, se
 - **S2** — The owner's noun overlay, a `NOUNS:` block in `.lexicon.conf`: one `BLOCK_KEYS` row
   (`tools/lexicon/lexicon_conf.py:37`) and one `_BLOCK_PARSERS` row (`:401`) that reuses
   `_parse_canon` (`:365`), which gains a `block` argument naming the block in its two refusals. `run()`
-  merges it beside the `CANON:` merge (`tools/lexicon/lexicon.py:3536`) as
+  merges it beside the `CANON:` merge (`tools/lexicon/lexicon.py#run`) as
   `canon.build_clusters(conf.get("NOUNS") or {}, clusters=canon.NOUNS, label="NOUNS")`, so its
   refusals land with the other declaration refusals, above the corpus walk. Observed by AC2.
 - **S3** — Families, declared and never inferred. A `FAMILIES:` block, rows
@@ -56,7 +56,7 @@ governed by `lexicon.drift` (lexicon review `[drift]` :355-388, L-3 :535-541, se
   a representative that two families claim. The block changes only through `instructions.edit`, the
   write path TOOL-dMindYourWords-11 guards. Observed by AC3.
 - **S4** — The family predicate, in `measure_pass` after the forced check and the P1 split
-  (`lexicon.py:2930-2965`). Its population is every graded function definition whose leading verb is
+  (`tools/lexicon/lexicon.py#measure_pass`). Its population is every graded function definition whose leading verb is
   a declared `VERBS` row whose representative belongs to a declared family, that the forced check
   (TOOL-dMindYourWords-2, `Offender.source`) does not grade forced, and whose object is not empty. The
   object is the subtokens after the verb (`subtokens.py:33`), each mapped through the noun form index
@@ -146,7 +146,7 @@ governed by `lexicon.drift` (lexicon review `[drift]` :355-388, L-3 :535-541, se
 
 ### Evidence
 
-At this base the P1 loop reads the leading verb and nothing after it (`lexicon.py:2941-2965`); no
+At this base the P1 loop reads the leading verb and nothing after it (`tools/lexicon/lexicon.py#measure_pass`); no
 code in `tools/lexicon/` groups definitions by object or models a noun (the population research,
 `memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-research-lexicon-population.md`
 :140-154: 57 objects carry two or more acquire-family verbs over 165 definitions; `sha` 13, `oid` 4,
@@ -315,7 +315,7 @@ directory and this repository's `tools/lexicon/lexicon.py` as the engine.
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `govkit acceptance matrix` · `policy fixtures` · `straggler-guard arms` · `recall floor` · `recall floor arms` · `memory hygiene`
+`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `govkit acceptance matrix` · `policy fixtures` · `straggler-guard arms` · `recall floor` · `recall floor arms` · `memory hygiene` · `playbook render selftest` · `drift-audit selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC7 AC8 · the drift fixture with a reversed commit order, a tie, a non-canon noun, each `lexicon.drift` value and each refused overlay row, staged against today's engine, which keys none of them · none
 New arm: tools/lexicon/selftest.py · covers AC6 · a forced `read_conf` under a packed base, staged with the forced check removed from the drift population · none
@@ -354,6 +354,7 @@ New arm: tools/lexicon/selftest.py · covers AC6 · a forced `read_conf` under a
 
 - rev-1 · 2026-10-29 · initial draft.
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-29); no scope, design or criterion moved.
+- rev-3 · 2026-12-03 · §2, §4, §7, §10 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#run`, `#measure_pass`); the §7 leg line gains `playbook render selftest` and `drift-audit selftest`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 
@@ -362,7 +363,7 @@ and `read_gloss` (`tools/lexicon/canon.py:84`, `:150`, `:167`), which already ta
 parameter; the conf reader's block door, `BLOCK_KEYS` and `_BLOCK_PARSERS`
 (`tools/lexicon/lexicon_conf.py:37`, `:401`), with `_parse_canon` (`:365`) reused for `NOUNS:`; the
 splitter `subtokens` and `leading_verb` (`tools/lexicon/subtokens.py:33`, `:39`); the P1 loop in
-`measure_pass` (`tools/lexicon/lexicon.py:2930-2965`); and the map's verb inventory
+`measure_pass` (`tools/lexicon/lexicon.py#measure_pass`); and the map's verb inventory
 `_read_lexicon_verbs` (`tools/codebase-map/map_extractors.py:246-275`), extracted at its second
 instance rather than copied. The probe `python tools/codebase-map/reuse_lookup.py "group definitions
 by the object after the verb and refuse two verbs of one family over one object"` ranked

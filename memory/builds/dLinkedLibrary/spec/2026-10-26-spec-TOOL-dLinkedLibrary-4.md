@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-4 — the `gov:note` grammar, the generated annotation index, its resolve check and `gov:feature` anchors joined both ways with reuse entries
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 12 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 12 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0241@0e5185f1 whole
 **Carries:** node:policy-key.annotations.grammar
@@ -11,7 +11,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-fix-return.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-fix-return.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-23 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-b.md) | research | TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
@@ -43,13 +43,19 @@ systems `[design-annotations]`, `2026-10-16-build-PLAY-dClosedLoop-1-systems.md:
 
 Preconditions this unit calls and does not build, each DEFERRED at base `5fede642` and landed before
 this build run: the lexer block `tools/lib/extract_code.py` with `_LEX_PROFILES` moved into it and its
-kit copies (TOOL-dTotalRecall-13 S1, S3, S6; the memory-tree copy TOOL-dTotalRecall-8 S2), the
-memory-tree policy adapter `tools/memory-tree/policy_value.py` (TOOL-dTotalRecall-8 S10), the id
+kit copies (TOOL-dTotalRecall-13 S1, S3, S6), the
+memory-tree kit's one policy read `tools/memory-tree/tree_lib.py#read_policy_value`
+(TOOL-aNimbleMend-8), the id
 grammar `tools/memory-tree/id_grammar.py` (PLAY-dOrderedCharter-18 S1), the join factory
 `tools/memory-tree/coverage_join.py` (PLAY-dOrderedCharter-19 S9), `TAG_RE` and `TAG_MAX_BYTES`
 (PLAY-dOrderedCharter-19 S1), the edge-target form and the code-site adapter (PLAY-dOrderedCharter-24 S2, -28 S5), and the
 record-kind factory `record_kinds.py new` (TOOL-dTotalRecall-1 S9). The reuse entries are
 TOOL-dLinkedLibrary-1's, the `marker` namespace TOOL-dLinkedLibrary-12's.
+
+The lexer's kit copies at HEAD are three, `tools/lexicon/extract_code.py`,
+`tools/codebase-map/extract_code.py` and `tools/playbook/extract_code.py`, the last built by
+TOOL-dTotalRecall-8 S2. The memory-tree kit holds no copy, so how `annotations.py` reaches the lexer
+is §8 F7, open.
 
 - **S1** — The shipped-evidence signal re-checked first, in the unit's first commit. Signal 2,
   `signal_spec_status` (`tools/drift-audit/drift_report.py:713`, its record named
@@ -67,7 +73,9 @@ TOOL-dLinkedLibrary-1's, the `marker` namespace TOOL-dLinkedLibrary-12's.
   `tag_re` `PARITY_ROWS` row of `tools/lib/resolve-python.test.sh` and `annotations.py` carrying a copy,
   as TOOL-dTotalRecall-8 S5 moves `invocation_segments`; an anchor's `<tag>` is one tag segment, the feature's `<name>`, and its node is `feature.<name>`, the spelling
   TOOL-dLinkedLibrary-1's entries and TOOL-dLinkedLibrary-19's nodes write
-  (`anchors = ["gov:feature <tag>"]`); the definition is at most 80 characters; `<target>` is a unit tag, a repo path or a
+  (`anchors = ["gov:feature <tag>"]`). As built, `tools/playbook/record_extract.py#FEATURE_RE` reads
+  an anchor only where it carries the full tag, `gov:feature feature.<name>`, so a bare segment
+  yields a `marker.feature` row and no `feature` row; which spelling stands is §8 F8, open. The definition is at most 80 characters; `<target>` is a unit tag, a repo path or a
   backticked command; each `<ref>` is an id or a repo path in PLAY-dOrderedCharter-24 S2's edge-target
   form, no space, comma or bracket inside it. It returns a `Note(word, tags, definition, target, refs)`
   or a `NoteRefused(rule)` naming the broken rule; no other module parses these lines. Observed by AC3.
@@ -91,16 +99,21 @@ TOOL-dLinkedLibrary-1's, the `marker` namespace TOOL-dLinkedLibrary-12's.
   it does `symbols.json`. `gen_map.py` takes the bytes from the stdout of `annotations.py index` (S9),
   run as a subprocess found by `resolve_kit_dir("memory-tree", "annotations.py", …)`, the inline copy
   `tools/codebase-map/map_extractors.py:45-82` carries, and never imports `annotations.py`; no kit
-  found raises `MapError` naming memory-tree. The kind's row lands through `python record_kinds.py new
-  annotation-index --tag record.annotation-index --writer generator:tools/codebase-map/gen_map.py
-  --check "codebase-map coverage + freshness" --purpose "gov:note and gov:feature rows of tracked
-  code, queried by tag and never loaded whole"`, its purpose source
+  found raises `MapError` naming memory-tree. The kind's row lands through the record-kind factory.
+  As built that is one verb, `tools/memory-tree/record_kinds.py#add_record_kind`, which takes every
+  column of a `generated` row by flag and exits 2 with nothing written when one is missing: `python
+  record_kinds.py new annotation-index --tag record.annotation-index --form generated --writer
+  generator:{prefix}/codebase-map/gen_map.py --check "codebase-map coverage + freshness" --home
+  memory/map/generated/annotations.json --layer layer.memory --lifecycle generated --readers-none
+  "<why>" --purpose "gov:note and gov:feature rows of tracked code, queried by tag and never loaded
+  whole"`, the `<why>` naming TOOL-dLinkedLibrary-7's lookup, which no work-order key hands. The
+  writer is spelled through the prefix token, as the landed `code` row spells its own. The verb
+  writes the id-rule `""` itself, and the purpose's source as `owner`: the source this item intended,
   `memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:809`
-  (TOOL-dTotalRecall-16 S1, S2), with every column TOOL-dTotalRecall-18 S1 requires: layer
-  `layer.memory`, home `memory/map/generated/annotations.json`, id-rule `""`, schema form `generated`,
-  lifecycle `generated`, and `readers = []` with `readers-none` naming TOOL-dLinkedLibrary-7's lookup,
-  which no work-order key hands. TOOL-dTotalRecall-1 S9's verb has no flag for those columns, so the
-  build run sets them through TOOL-dTotalRecall-18's landed verb. Where the map is not installed there
+  (TOOL-dTotalRecall-16 S1, S2), reaches a row only by hand or through the `--purpose-review` verb,
+  which is §8 F6, open. The home is matched already by the landed `view` row's
+  `memory/map/generated/*` and by the `not-records` glob `memory/map/**`; which row homes the file is
+  §8 F5, open. Where the map is not installed there
   is no index file, and the checks of S6 to S8 read `scan_annotations` directly. Observed by AC5.
 - **S6** — The grammar arm, `check_grammar(rows, value)`, under `annotations.grammar` read once per run
   by `read_policy_value("annotations.grammar", root)`: every row S2 refused is red with its path, line
@@ -205,7 +218,7 @@ TOOL-dLinkedLibrary-1's, the `marker` namespace TOOL-dLinkedLibrary-12's.
 - **hands-off** `TOOL-dLinkedLibrary-11` — `parse_note_line`, with `check_resolve`, `derive_defined_ids` and `derive_touched_blocks`, whose findings and touched blocks that unit's legacy populations and budget read, and whose `derive_defined_ids` is left with `check_resolve` its one caller when that unit deletes the drift builder S7 re-points at it
 - **hands-off** `TOOL-dLinkedLibrary-15` — `parse_note_line`, the one parser of a `gov:note` line (S2), which that unit's enrichment reads under `in-code-notes`
 - **hands-off** `TOOL-dLinkedLibrary-7` — `parse_note_line`, with `check_grammar`, `check_resolve` and `check_feature_anchors` behind `annotations.py check`, the CLI the leg runs, and `annotations.json` for the lookup's map arm; and `pushed-at-read`, whose hook is that unit's
-- **consumes-from** external — dTotalRecall's lexer block and policy adapter (TOOL-dTotalRecall-13, -8), dOrderedCharter's id grammar, join factory, tag grammar and code-site adapter (PLAY-dOrderedCharter-18, -19, -24, -28), and the record-kind factory (TOOL-dTotalRecall-1 S9)
+- **consumes-from** external — dTotalRecall's lexer block (TOOL-dTotalRecall-13, -8), the memory-tree policy read `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8), dOrderedCharter's id grammar, join factory, tag grammar and code-site adapter (PLAY-dOrderedCharter-18, -19, -24, -28), and the record-kind factory (TOOL-dTotalRecall-1 S9)
 - **hands-off** external — the ask of §8 F3, that PLAY-dOrderedCharter-28 §3 names this build, not dTotalRecall, as owner of the `gov:note` grammar
 - **hands-off** `TOOL-dLinkedLibrary-39` — `check_feature_anchors`, whose entry-to-anchor direction unit 39 narrows to accepted entries; this unit's ledger answers AC11 AMENDED (id 2)
 - **hands-off** `TOOL-dLinkedLibrary-44` — `scan_comment_lines`, the default population unit 44 gives `check_resolve` under `every-comment-ref` (id 22)
@@ -288,8 +301,9 @@ same build run. Under the defaults a repository with no note sees the grammar an
 
 - `tools/memory-tree/annotations.py` (TOOL-dLinkedLibrary-12 creates it): S2, S3, S5's renderer, S6 to S9
 - `tools/memory-tree/marker-words.toml`: S14's three rows
-- `tools/lib/extract_code.py`, `tools/memory-tree/extract_code.py`, `tools/codebase-map/extract_code.py`,
-  `tools/lexicon/extract_code.py`: S4, the block and its copies
+- `tools/lib/extract_code.py`, `tools/codebase-map/extract_code.py`, `tools/lexicon/extract_code.py`,
+  `tools/playbook/extract_code.py`: S4, the block and its three copies at HEAD;
+  `tools/memory-tree/extract_code.py` is new, and only under §8 F7's option (a)
 - `tools/lib/resolve-python.test.sh`: the `extract_code` parity row's behaviour section gains the
   comment-span cases, and the `tag_re` row is new
 - `tools/lib/tag_re.py` (new), `tools/playbook/tag_index.py`: S2's canonical block and its inline copy
@@ -399,13 +413,13 @@ same build run. Under the defaults a repository with no note sees the grammar an
   Red when: a grammar word is missing from the registry.
 - **AC15** — When `git grep -n -E "(import|from) annotations\b" -- tools/drift-audit tools/codebase-map
   tools/playbook` and `git grep -n -E "(import|from) tag_index\b" -- tools/memory-tree` run after the
-  pass, each prints nothing; `python annotations.py index` prints the bytes of `memory/map/generated/annotations.json`,
-  and `python annotations.py defined-ids --json` one object holding `ids` and `slugs`.
+  pass, each prints nothing; `python annotations.py index` prints the bytes of the index file S5 renders under
+  `memory/map/generated/`, and `python annotations.py defined-ids --json` one object holding `ids` and `slugs`.
   Red when: a kit imports another kit's module for a note, a tag or the defined set.
 
 ## 7. Gates
 
-`drift-audit selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `playbook render selftest` · `govkit acceptance matrix` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `memory hygiene` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spec tokens (a spec's own names resolve)`
+`drift-audit selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `playbook render selftest` · `govkit acceptance matrix` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `memory hygiene` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test`
 
 dGroundRules' `policy check` reads the two rows' summaries and the mirror's parity; the `annotations`
 leg that runs S9's CLI is TOOL-dLinkedLibrary-7's, so neither is graded here as this unit's own.
@@ -449,6 +463,39 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   (`2026-10-17-build-PLAY-dClosedLoop-1-retrofit.md:155`); (b) a head line on every comment block in
   the tree. (b) reds every existing block on the day an adopter switches the value. RESOLVED (agent,
   2026-10-26, delegated): (a), rung 1, the retrofit round's M25 revision. widens: none · relaxes: none
+- **F5 — Which row homes `annotations.json`?** S5 assumed no row homed it. As built, the `view` row's
+  home list holds `memory/map/generated/*`, and the registry's `not-records` list declares
+  `memory/map/**` no record. Options: (a) the `annotation-index` row lands with the one path as its
+  home, beside the `view` row's glob, so two rows admit the file; (b) as (a), and the `view` row's
+  glob is narrowed in the same pass so one row admits it, an edit to a landed row; (c) no new row,
+  the `view` row homing the file and the carried node `record-kind.annotation-index` answered under
+  a deviation record. Recommendation: (a). This spec carries the node, the landed `code` row already
+  stands beside `gov-index` over one file, and (b) moves a row this unit does not own. Open: the
+  owner's choice.
+- **F6 — What source does the row's purpose carry?** S5 named a `<path>:<line>` source. As built,
+  `new --purpose` always writes `source = "owner"` (TOOL-dTotalRecall-16 S2), and a path source is set
+  by hand or by `record_kinds.py --purpose-review --from <path> --write`. Options: (a) the row keeps
+  `owner`, the text being this spec's; (b) the build run sets the path source by a second step, hand
+  or `--purpose-review`, named in S5. Recommendation: (a): the landed `code` row carries `owner`, and
+  (b) adds a step for one cell no check compares. Open: the owner's choice.
+- **F7 — How does `annotations.py` reach the lexer, the memory-tree kit holding no copy?** The
+  preconditions assumed a memory-tree copy from TOOL-dTotalRecall-8 S2, which built the playbook
+  kit's. Options: (a) this unit adds `tools/memory-tree/extract_code.py` as a fourth copy under the
+  `extract_code` `PARITY_ROWS` row, a scope item of its own; (b) `annotations.py` reads comment spans
+  by subprocess from a kit that holds a copy; (c) the scan moves out of the memory-tree kit.
+  Recommendation: (a). The memory-tree kit's `requires` is empty, so (b) leaves a core check unarmed
+  wherever the other kit is absent, and (c) re-homes `annotations.py`, which TOOL-dLinkedLibrary-12
+  creates in this kit. Open: the owner's choice.
+- **F8 — Does a `gov:feature` anchor carry the bare name or the full tag?** S2, S8 and §4 "The line"
+  write `gov:feature <name>`. The landed extractor, `tools/playbook/record_extract.py#extract_feature`
+  through `#FEATURE_RE`, reads `gov:feature feature.<name>` alone. F3's pick stands: TOOL-dTotalRecall-9
+  §3 gives the annotations system to this build, and this fork names it without re-opening it.
+  Options: (a) the anchor carries the full tag, and S2, S8, §4 "The line", TOOL-dLinkedLibrary-1's
+  `anchors` strings and TOOL-dLinkedLibrary-19's criteria follow the landed grammar; (b) this unit
+  re-points `FEATURE_RE` to admit a bare segment, with `tools/playbook/record_extract.py` under Files
+  touched and its plants re-observed. Recommendation: (a): the landed extractor is the reader that
+  exists, and (b) changes a grammar a landed unit's rows are written in. Either option edits sibling
+  specs outside this one. Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -464,6 +511,7 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   `annotation-index` row spells every column; `TAG_RE` is carried inline under a `tag_re` parity row;
   drift-audit, codebase-map and the playbook kit reach `annotations.py` through its `defined-ids` and
   `index` verbs by subprocess; the "may import" reasoning is gone.
+- rev-5 · 2026-12-03 · §2 preconditions, S2, S5 · §3 Edges · §4 Files touched · §6 AC15 · §7 · §8 F5 to F8 added, open · the leg line gains `branch-guard self-test`, whose guard a Files touched path trips; the `annotation-index` call is spelled with the landed verb's flags and its writer through the prefix token; the policy read is cited as `tools/memory-tree/tree_lib.py#read_policy_value`; the lexer's copies are stated as the three at HEAD; AC15 names the index file without a path not yet tracked; the row that homes the file, the purpose's source, the lexer's reach and the anchor's spelling are the open forks F5 to F8, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 8, 9, 10 and 11.
 
 ## 10. Reuse audit
 

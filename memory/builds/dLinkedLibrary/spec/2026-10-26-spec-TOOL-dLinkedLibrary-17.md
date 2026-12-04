@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-17 — typed edges from annotations, front matter, dossiers and decision rows, and the span rule with `gov:end <tag>`
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 13 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 13 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0254@e703feac whole
 
@@ -8,7 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | journal | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-b.md) | research | TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-17-deviation-171.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-17-deviation-171.md) | deviation | — |
@@ -43,9 +43,16 @@ this build run: the edge registry `tools/playbook/edges.toml` with `part-of`, `i
 and `caused-by` (PLAY-dOrderedCharter-24 S1, -28 S1), the parser, its record shape and
 `parse_edge_target` (PLAY-dOrderedCharter-24 S3), the site-adapter table in
 `tools/playbook/edge_grammar.py` (PLAY-dOrderedCharter-28 S5), the definition extents, which
-TOOL-dTotalRecall-8 S2's `extract_ranges` adds on TOOL-dTotalRecall-13's lexer block and S7 stores as
-`code_row(blob, kind, key, name, line, end_line, hash, text)`, keyed `<path>::<qualified name>` (I18),
-and the bug-class `class` namespace (TOOL-dTotalRecall-9 S1). From this build: `parse_note_line` and
+TOOL-dTotalRecall-8 S2's `extract_ranges` adds on TOOL-dTotalRecall-13's lexer block, landed in the
+playbook-render kit as `tools/playbook/code_record.py`: S7 stores the tables `code_facts` and
+`code_tree` (`tools/playbook/code_record.py#TABLES`), and the `CodeRecord` that
+`tools/playbook/code_record.py#derive_code_record` returns derives `code_row` as the seven cells
+`(path, key, kind, name, line, end_line, hash)`, keyed `<path>::<qualified name>` (I18), with no
+`blob` and no `text` cell. Every row carries an `end_line`: a ctags tag with no `end` takes its own
+line (`tools/playbook/code_record.py#read_ctags_defs`). A definition's text, where a reader wants it,
+is read from its file at that range. How `annotations.py spans`, a memory-tree module, reads
+`code_row` across the kit boundary is §8 F5, open. The last parent precondition is the bug-class
+`class` namespace (TOOL-dTotalRecall-9 S1). From this build: `parse_note_line` and
 `scan_annotations` (TOOL-dLinkedLibrary-4), `read_region` and `iter_family` in `tools/lib/region.py`
 and its memory-tree copy (TOOL-dLinkedLibrary-18 S2), `derive_decision_rows` with each log row's
 `decides` and the `from:` field on bug classes (TOOL-dLinkedLibrary-22 S1, S5, S6). A kit imports no
@@ -84,8 +91,8 @@ mints by §8 F4, `gotchas.py --front-matter` and `gen_map.py --dossiers`; no kit
   a note whose comment block (`block_end`, TOOL-dLinkedLibrary-4 S3) is followed on its next
   non-blank line by a definition's head line spans that definition's `line` to `end_line`; a note
   inside a definition's body, with no `gov:end`, spans to that definition's `end_line`; any other note
-  spans to the first later `gov:end <tag>` in its file naming one of its tags. A definition whose
-  `code_row` carries no `end_line` derives no extent. The verb `annotations.py spans --json` prints one
+  spans to the first later `gov:end <tag>` in its file naming one of its tags. Every `code_row`
+  carries an `end_line` (§2 preconditions), so every definition derives an extent. The verb `annotations.py spans --json` prints one
   object per `scan_annotations` row with its span's `line` and `end_line`, and for a `gov:feature` row
   the key of the definition its line heads, or none, the rows S1 reads. Observed by AC4 and AC7.
 - **S5** — The span arm, `check_note_spans(rows, code_rows)` (I10), a `span` entry in `annotations.py`'s
@@ -229,8 +236,9 @@ Live at landing. The adapters feed the index on its next build; the span arm run
   parent's writer owns.
 - perf / scale — the annotation adapter reads `scan_annotations`' rows, already narrowed by one
   `git grep -l`; the span rule reads one file's `code_row` rows at a time.
-- error / empty / loading states — a class with no `from:`, a row with no `decides=` and a definition
-  with no `end_line` each yield nothing, never a guessed edge or extent.
+- error / empty / loading states — a class with no `from:` and a row with no `decides=` each yield
+  nothing, never a guessed edge; a ctags definition with no `end` spans its own line, as the record
+  stores it.
 - observability — every span refusal prints its verdict word, path and line; `span-share` prints its
   counts and verdict.
 - risks — a note just above a decorator or a blank-separated definition; S4 reads the next non-blank
@@ -279,7 +287,7 @@ Live at landing. The adapters feed the index on its next build; the span arm run
 
 ## 7. Gates
 
-`playbook render selftest` · `govkit acceptance matrix` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`playbook render selftest` · `govkit acceptance matrix` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `policy fixtures` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e`
 
 The `annotations` leg that runs S5's arm and the `tags` leg that reads the adapters' edges are
 TOOL-dLinkedLibrary-7's and PLAY-dOrderedCharter-19's, and neither exists at this spec's base.
@@ -322,6 +330,19 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 · the playbook-
   other build owns either module's verbs; this build already edits both kits (TOOL-dLinkedLibrary-22,
   TOOL-dLinkedLibrary-2), so (a) needs no ask. Recommendation (a). RESOLVED (owner, 2026-11-05): (a)
   this unit mints the two subprocess verbs; no ask.
+- **F5 — How does `annotations.py`, in the memory-tree kit, read `code_row` for S4 and S6?** Rev-4
+  read the rows as a stored table. They are the derived attribute of the `CodeRecord` that the
+  playbook-render kit's `tools/playbook/code_record.py#derive_code_record` returns (record
+  `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck`, row 24). Options: (a) in process, the
+  module found by the inline `resolve_kit_dir` block under `tools/memory-tree/kit.toml`'s existing
+  `requires_if` row for `playbook-render`, its `why` gaining this read, the shape
+  `tools/memory-tree/record_find.py#load_tag_index` already takes for `tag_index.py`; (b) a
+  subprocess read of `code_record.py --dump`, whose `d` lines carry each definition's depth, name,
+  `line-end_line` range and hash, parsed by a second reader of the record text; (c) the span rule
+  moved into the playbook-render kit beside the record. Recommendation: (a): one reader of the record,
+  a declared edge that already exists, and the read TOOL-dLinkedLibrary-14 §8 F3 and
+  TOOL-dLinkedLibrary-15 §8 F4 settle for their own modules decided with it. Under (a) or (b), no kit
+  found makes `spans` exit 2 naming it. Open: the owner's choice.
 
 ## 9. Revision log
 
@@ -336,6 +357,7 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 · the playbook-
   `annotations.py spans` and `row_grammar.py --decisions` among them, the two verbs no kit prints yet
   being F4's, and AC7 reds an import.
 - rev-4 · 2026-11-05 · §2 preconditions · §4 Files touched · §8 F4 · the owner resolved F4 to (a), by `2026-11-05-prompt-TOOL-dLinkedLibrary-8-owner-forks`: this unit mints `gotchas.py --front-matter` and `gen_map.py --dossiers`, read by subprocess; no ask is filed.
+- rev-5 · 2026-12-03 · §2 preconditions, S4 · §5 error states · §7 · §8 F5 added, open · the leg line gains `policy fixtures`, `codebase-map kit selftest`, `codebase-map gate coverage` and `codebase-map adopter e2e`, whose guards `tools/playbook/edge_grammar.py` and `tools/codebase-map/gen_map.py` trip; `code_row` is restated as the record's seven-cell derived tuple with no `blob` or `text` and an `end_line` on every row, the dead no-extent branch removed, and how `annotations.py spans` reads it across the kit boundary is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 24.
 
 ## 10. Reuse audit
 

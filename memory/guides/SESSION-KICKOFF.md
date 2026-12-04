@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-03T23:30:45+02:00 @ 7ecd44a64181908faf1516b03239ef729e0fa08c
+last-audit: 2026-12-04T02:11:42+02:00 @ 19801f13af1c7241fa7e62c0c8f685b824f722c1
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: d37a471d5cdc21caacf0978d707c105d494ce475
+last-body-change: 19801f13af1c7241fa7e62c0c8f685b824f722c1
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->

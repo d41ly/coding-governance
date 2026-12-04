@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-7 — a false handed fact repaired in the return and filed as an ask against its producer's record, routed by `roles.on-contradiction` through the refusal outcome table
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 9 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 9 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0198@9197dfef whole
 **Carries:** node:policy-key.roles.on-contradiction
@@ -13,7 +13,7 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-27-build-TOOL-dFurnishedOrders-7-deviation-71.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-7-deviation-71.md) | deviation | — |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-7-deviation-72.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-7-deviation-72.md) | deviation | — |
 | [2026-11-05-build-TOOL-dFurnishedOrders-7-deviation-73.md](../build/2026-11-05-build-TOOL-dFurnishedOrders-7-deviation-73.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
@@ -49,15 +49,17 @@ route rides TOOL-dBoundRoles-26's refusal outcome table, never a second one.
   `contradicted` with the fields `handed`, `found` and `read`, and the row kind `repair` whose text is
   S1's grammar. A return's repairs are `repair` rows of its `## Establishes` block in
   TOOL-dFurnishedOrders-19's grammar (J18), so the schema `render_return_schema` renders admits them.
-  `validate_return` (TOOL-dBoundRoles-5 S1) refuses a `contradicted` return missing a field and a
+  `tools/roles/roles_lib.py#check_return` (TOOL-dBoundRoles-5 S1) refuses a `contradicted` return missing a field and a
   `repair` row whose text S1 refuses, naming the field or the row id. Observed by AC2 and AC3.
 - **S3** — The bounds rendered with the arm: one line under the composed template stating that a
   repair whose correction would change what the role was asked to produce is a divergence, returned
   as `diverged`, and that a repair changes no record but the role's own return (item 7's "Mandate" and
   "Records"). Observed by AC3.
-- **S4** — The route, `derive_repair_route(repair, value, producer)` in `roles_lib.py`: it maps the
-  policy value to an actor of TOOL-dBoundRoles-26 S3's `REFUSAL_ROUTES` and answers through that
-  unit's `route_refusal`, per §4 "The route". `roles.on-contradiction` is read through
+- **S4** — The route, `derive_repair_route(repair, value, producer, repo)` in `roles_lib.py`: it maps the
+  policy value to an actor of TOOL-dBoundRoles-26 S3's `REFUSAL_ROUTES`, a table keyed by actor kind,
+  `build` for a `build:<slug>` actor, and answers through that table's one reader,
+  `tools/roles/roles_lib.py#resolve_refusal_route`, handing it `repo` and reading the route from the
+  dict it returns (`actor`, `route`, `reoffer`, `draw`, `fields`), per §4 "The route". `roles.on-contradiction` is read through
   `read_policy_setting("roles.on-contradiction", root, with_default=True)` (TOOL-dBoundRoles-21 S1),
   the roles kit's one runner of `policy.py get` (TOOL-dBoundRoles-43 S21), never with `tomllib` (J1),
   so the catalogue answers its default; a None then means only that no policy kit was found, and
@@ -93,7 +95,7 @@ route rides TOOL-dBoundRoles-26's refusal outcome table, never a second one.
 - The row grammar, the upstream rows and `render_return_schema`: TOOL-dFurnishedOrders-19's. This unit
   adds the `repair` kind's text grammar and validates it, nothing of the row mechanism.
 - The arm factory `derive_return_arms`: TOOL-dFurnishedOrders-15's, extracted at `[return.probe]`.
-- `REFUSAL_ROUTES`, `route_refusal`, the `refusal` row and `--refused`: TOOL-dBoundRoles-26's and
+- `REFUSAL_ROUTES`, `resolve_refusal_route`, the `refusal` row and `--refused`: TOOL-dBoundRoles-26's and
   TOOL-dDeclaredLoop-14's, read here and never re-specced.
 - Fixing the producer's record. The ask asks for it; a frozen built spec is fixed by a new unit (P19).
 - Closing PLAY-dClosedLoop-32. §8 F2 mints so that no outside filer and no landed id collides; an id
@@ -139,10 +141,11 @@ the same way and the route parks it.
 | `roles.on-contradiction` | What the role returns | Actor in `REFUSAL_ROUTES` | Route | Item |
 |---|---|---|---|---|
 | `repair-and-record` | its outcome, plus `repair` rows | `build:<producer>` | `ask`, filed by S7 | finished |
-| `return` | `contradicted` | `producer` | `route-back` | never re-offered |
+| `return` | `contradicted` | `producer` | `route-back` to the item of the first `### upstream:rows` row of the work order the return's `answers` names; with no `answers` or no such row, `driver` | never re-offered |
 | `ask` | `contradicted` | `owner` | `owner`, `resolve_owner_question(kind="refusal")` | never re-offered |
 
-One table, TOOL-dBoundRoles-26's, answers every row: `derive_repair_route` only names the actor, so a
+The `return` row's fallback is `resolve_refusal_route`'s as built, its route line's field saying why
+(§8 F10). One table, TOOL-dBoundRoles-26's, answers every row: `derive_repair_route` only names the actor, so a
 change to how an actor routes is made once. The owner row asks with the kind `refusal`, which
 TOOL-dBoundRoles-11's reader already answers; unattended it follows `run.on-owner-question`.
 
@@ -240,7 +243,7 @@ every auto-filer of `write_ask_rows` is.
   returns the three fields; on a line whose `found` is empty, one whose `handed` is `path:a.py`, and
   one whose `found` carries ` · `, each raises naming that field.
   Red when: a malformed repair parses, so an ask carries a key no cut can resolve.
-- **AC2** — When `validate_return` runs in a scratch copy of the roles kit over a planted
+- **AC2** — When `roles_lib.check_return` runs in a scratch copy of the roles kit over a planted
   `contradicted` return lacking `read`, it returns a line naming `read`; over a return whose `repair`
   row text lacks `found=`, a line naming the row id; over a well-formed one, no line.
   Red when: the arm is not composed, so a `contradicted` return carrying no evidence validates.
@@ -271,7 +274,7 @@ every auto-filer of `write_ask_rows` is.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `unattended kit gate` · `unattended skill wiring` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `unattended kit gate` · `unattended skill wiring` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC4 · the three malformed repair lines, the evidence-less `contradicted` return and the three policy values over one plant, staged by making `derive_repair_route` answer `ask` for every value · none
 
@@ -282,7 +285,8 @@ kit's suites: they are waived for this build's landing (the README's build-level
 ## 8. Open questions
 
 - **F1 — Does the repair route through TOOL-dBoundRoles-26's `REFUSAL_ROUTES` or a table of its own?**
-  Options: (a) the policy value names an actor of `REFUSAL_ROUTES` and `route_refusal` answers; (b) a
+  Options: (a) the policy value names an actor of `REFUSAL_ROUTES` and its reader, built as
+  `resolve_refusal_route`, answers; (b) a
   `REPAIR_ROUTES` table beside it. (b) is the second route table the brief's unit row rules out, and
   two tables routing one actor drift. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, the most
   feature-rich survivor, tie-broken by reuse of the parent's table. widens: none · relaxes: none
@@ -348,6 +352,17 @@ kit's suites: they are waived for this build's landing (the README's build-level
   `tools/memory-tree/backlog.py` at the pass (dTotalRecall today, whose units 7 and 41 extend its
   ask door) is "`backlog.py` gains `render --json`, printing the row `render_ask_row`,
   `render_sev_row` or `render_status_row` returns for each `{shape, args}` it reads on stdin".
+- **F10 — Does a `contradicted` return have to reach its producer?** F1 routes the `return` value
+  through TOOL-dBoundRoles-26's table, and that unit built the producer route after this spec's rev-4:
+  `resolve_refusal_route` answers `route-back` only where the return's `answers` names a work order
+  whose first `### upstream:rows` row names an item, and `driver` otherwise. Options: (a) take the
+  fallback as built: §4's row states it, and AC4's `return` plant carries an `answers` line naming a
+  fixture work order with one upstream row, with a second plant lacking it printing `route driver`;
+  (b) S4 requires a `contradicted` return to carry `answers`, and `check_return` refuses one without
+  it, so the route is always `route-back` or a refusal. (b) refuses a role whose work order had no
+  upstream row, a first item's, for telling the truth. Recommended: (a), the parent's route unchanged.
+  OPEN (2026-12-03, the owner's): §4 "The route" is written to (a); AC4 keeps its text until the
+  answer.
 
 ## 9. Revision log
 
@@ -363,6 +378,7 @@ kit's suites: they are waived for this build's landing (the README's build-level
 - rev-4 · 2026-11-05 · §2 S6 · §8 F9 · F9 resolved by the owner to (a), per the brief
   `2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer`: S6 names the `render --json` verb, and the
   fork holds the ask the build run files in the owning build's `BACKLOG.md`.
+- rev-5 · 2026-12-03 · §2 S2 S4, §3, §4 The route, §6 AC2, §7, §8 F1 F10, §10 · the checker is named `check_return` and the route reader `resolve_refusal_route`, which `derive_repair_route` hands `repo` and whose returned dict it reads; the `return` row states the driver fallback as built, and whether a `contradicted` return must carry `answers` is the open fork F10; the leg line gains the five legs whose guards `tools/unattended/unattended.sh` and `tools/roles/roles_lib.py` trip, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 17, 18, 19.
 
 ## 10. Reuse audit
 
@@ -370,8 +386,8 @@ The seams extended: the driver's ask auto-file, `write_ask_rows` (`tools/unatten
 with `derive_ask_seq` (`:9780`), `read_roster_family` (`:9966`) and `read_ask_back` (`:9945`), which
 today file only inherited reds and held suites; `render_ask_row`, `render_sev_row` and
 `render_status_row` (`tools/memory-tree/backlog.py:1516-1540`), the one row renderers; the free `data`
-clause (`backlog.py:95`, `:1198`); TOOL-dBoundRoles-26's `REFUSAL_ROUTES` and `route_refusal` for the
-route. `python tools/codebase-map/reuse_lookup.py "file a repair of a handed fact as an ask row in the
+clause (`backlog.py:95`, `:1198`); TOOL-dBoundRoles-26's `REFUSAL_ROUTES` and
+`tools/roles/roles_lib.py#resolve_refusal_route` for the route. `python tools/codebase-map/reuse_lookup.py "file a repair of a handed fact as an ask row in the
 producer build backlog"` ranked name stems (`rows`, `build_*`) and surfaced `render_ask_row` and the
 driver's `ask_filed_in`, `asks_filed_in` and `id_rows` (`tools/unattended/lib-unattended.sh:692`,
 `:2198`, `:2207`); reading the driver around them found `write_ask_rows`. Scout A's row said "there

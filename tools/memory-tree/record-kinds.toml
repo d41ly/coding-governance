@@ -21,9 +21,12 @@
 # the writer that will arm it, red once the row grades a record (TOOL-dTotalRecall-42), set by hand as
 # `cardinality` is; `sections`, after `purpose` on the spec row alone, each section's { tag, required,
 # heading }, `heading` its title with its `<n>. ` stripped, read by `record_kinds.py`'s `read_sections`,
-# the door's scaffold refusing a new record lacking a required one (TOOL-dTotalRecall-9 S2). A
+# the door's scaffold refusing a new record lacking a required one (TOOL-dTotalRecall-9 S2); `claims`,
+# after `purpose`, `own-slug` its one value, on a kind whose anchors claim an id for the record's build
+# folder only where the id carries that folder's slug or none, so memory-hygiene check 13 reads a
+# foreign-slug anchor there as a citation, absent read as every anchor claiming (TOOL-dUnclaimedCitation-1). A
 # tracked-path home names its records' glob, never a directory. Every column but
-# `id-rule`, `root`, `cardinality`, `sections` and `unarmed` is required and non-empty. A kind
+# `id-rule`, `root`, `cardinality`, `sections`, `unarmed` and `claims` is required and non-empty. A kind
 # joins through `python <prefix>/memory-tree/record_kinds.py new`, a `fence` row through its
 # `--form fence --validator <module>:<function>`, a `generated` row through its `--form generated` with no
 # field and no validator (TOOL-dTotalRecall-8), and `record_kinds.py --check` grades
@@ -126,6 +129,7 @@ readers = ["brief:prompt", "brief:goal", "brief:items", "brief:acceptance", "bri
 lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "the journal grammar moved into the core; writer item not named", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:446" }
+claims = "own-slug"
 
 [[record-kind]]
 name = "research"
@@ -895,3 +899,17 @@ readers-none = "a cache or a mechanic is read by its own writer, never filled in
 lifecycle = "out"
 check = "record-kinds"
 purpose = { text = "the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries", source = "owner" }
+
+[[record-kind]]
+name = "suite-grants"
+tag = "record.suite-grants"
+layer = "layer.runtime"
+home = "<git-common-dir>/suite-grants/*"
+id-rule = ""
+schema = { form = "generated", fields = [] }
+writer = "scratch-guard.js"
+readers = []
+readers-none = "a grant is read by check_suite_grant in a slow suite's opt-in block, never filled into a work order"
+lifecycle = "out"
+check = "record-kinds"
+purpose = { text = "a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant", source = "help/slow-suites.md:34" }

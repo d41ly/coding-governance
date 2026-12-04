@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-12 — the work order's `map` slot for the roles `memory.project-map` names, with each item's unfolds
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 15 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 15 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0203@325cbb22 whole
 **Carries:** node:policy-key.memory.project-map
@@ -12,7 +12,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-b.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-12-deviation-121.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-12-deviation-121.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
@@ -25,8 +25,8 @@
 
 The work order's `map` slot for the roles `memory.project-map` names, with the unfolds each item
 declares, none or all as `memory.map-unfold` says (PM-6), rendering "not installed" until
-dTotalRecall's renderer lands. Today no work order carries the project map: `render_handoff`
-(`tools/roles/handoff.py:312`) renders no slot, and `memory/map/generated/MAP.md` is the codebase-map
+dTotalRecall's renderer lands. Today no work order carries the project map: `tools/roles/handoff.py#render_handoff`
+renders no slot, and `memory/map/generated/MAP.md` is the codebase-map
 kit's dossier map, not the project map (scout B, row 12). The delivery the owner chose, PM-1's
 "Structural roles (Recommended)", has no reader.
 
@@ -43,7 +43,12 @@ kit's dossier map, not the project map (scout B, row 12). The delivery the owner
   `structural-roles`, the work order's item declares `map = "base"` (TOOL-dPlacedRequest-6 S1) or
   the work order names no item. Under `every-role` the item's `map` is not read; under `owner-only`
   no work order carries the slot. A role outside the set gets no block, as the delivery table's unit
-  workers "get no map". Observed by AC2 and AC3.
+  workers "get no map". As built the declaration the render reads carries neither `map` nor
+  `unfolds`: `tools/roles/handoff.py#read_item_declaration` runs the loop kit's `declaration` verb,
+  and `tools/loop/loop_lib.py#derive_composed_declaration` returns `inputs`, `allowance`, `returns`,
+  `source`, `tag`, `actor`, `step`, `outcomes` and `witness` only, though the loop kit holds both row
+  fields (`tools/loop/loop_lib.py#check_item_maps`). Which reader hands them to the render is §8 F5.
+  Observed by AC2 and AC3.
 - **S3** — The unfolds, PM-6, as `memory.map-unfold` says: `item-declared`, the item's `unfolds`
   list (TOOL-dPlacedRequest-6 S2), empty with no item; `none`, no unfold; `all`, every `ns` of the
   namespace registry `tools/playbook/namespaces.toml` (PLAY-dOrderedCharter-19 S2), read through
@@ -85,7 +90,7 @@ kit's dossier map, not the project map (scout B, row 12). The delivery the owner
 
 - **consumes-from** `TOOL-dFurnishedOrders-4` — `render_slot`, the head and state line `### map` renders through
 - **hands-off** `TOOL-dFurnishedOrders-17` — `derive_role_set`, which unit 17 reads for `memory.code-roles` and whose `structural-roles` row it extends with the researcher
-- **consumes-from** external — TOOL-dBoundRoles-1 (the roster's slots and `acts-as`), TOOL-dBoundRoles-3 S1 (the item's declaration at render), TOOL-dPlacedRequest-6 S1 and S2 (`map`, `unfolds`), TOOL-dTotalRecall-14 S2 and S6 (`gov_map.py` and its budget), PLAY-dOrderedCharter-19 S2 (`namespaces.toml`); DEFERRED at base
+- **consumes-from** external — TOOL-dBoundRoles-1 (the roster's slots and `acts-as`), TOOL-dBoundRoles-3 S1 (the item's declaration at render, which as built carries no `map` and no `unfolds`, §8 F5), TOOL-dPlacedRequest-6 S1 and S2 (`map`, `unfolds`), TOOL-dTotalRecall-14 S2 and S6 (`gov_map.py` and its budget), PLAY-dOrderedCharter-19 S2 (`namespaces.toml`); DEFERRED at base
 - **hands-off** external — TOOL-dTotalRecall-14's renderer fills the slot this unit declares; its §3 line 96 and PLAY-dOrderedCharter-17:72 give the delivery to dBoundRoles, which the clause gives here
 - **hands-off** `TOOL-dFurnishedOrders-29` — `derive_role_set`, the map slot's key reads, its unfolds and its renderer, which unit 29 S25, S9, S11, S8 and S24 settle (ids 59, 29, 31, 26, 57)
 
@@ -215,7 +220,7 @@ Live at landing; the slot renders `not-installed` until TOOL-dTotalRecall-14 lan
 
 ## 7. Gates
 
-`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC4 · each `memory.project-map` and `memory.map-unfold` value rendered over a planted index, item and registry · none
 
@@ -253,6 +258,18 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC4 · each `memory.proje
   is the `not-installed` state, an absent item field reads `none` as TOOL-dPlacedRequest-6's
   Migration states, and an absent registry is `unarmed`. Rung 1, the build order the brief fixes.
   widens: none · relaxes: none
+- **F5 — Which reader hands an item's `map` and `unfolds` to the render?** S2, S3 and AC3 read both
+  off the item's declaration, and TOOL-dBoundRoles-3 built that declaration without them (its §8 F6,
+  option a, and TOOL-dBoundRoles-91). Options: (a) this unit widens
+  `tools/loop/loop_lib.py#derive_composed_declaration` by the two row fields, an additive change to
+  the one verb `read_item_declaration` already runs, and Files touched gains `tools/loop/loop_lib.py`;
+  (b) the same widening as an ask in the `BACKLOG.md` of the build that owns the loop kit at the pass,
+  this unit waiting on it; (c) a second bounded loop-kit read beside the declaration, a new verb and
+  a second subprocess per render. (c) is a second reader of one row. Under each, AC3's fixture plants
+  the item row in a fixture loop definition and reads it through that reader, never through a stub
+  declaration, which is the only thing that makes a planted `map` appear today. Recommended: (a), one
+  reader and no wait. OPEN (2026-12-03, the owner's): S2, S3 and AC3 keep their text until it is
+  answered.
 
 ## 9. Revision log
 
@@ -265,13 +282,14 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC4 · each `memory.proje
   range its re-ground moved, its answer unchanged; both keys are read through
   `read_policy_setting(..., with_default=True)`, the typed defaults kept only for no policy kit, and
   AC2's fixture names `get`.
+- rev-4 · 2026-12-03 · §1, §2 S2, §3 Edges, §7, §8 F5, §10 · S2 and the Edges line state that the `declaration` verb's JSON carries no `map` and no `unfolds`, and the open fork F5 asks which reader hands them to the render and re-plants AC3's fixture through it; `render_handoff`, `load_roles`, `render_roles_index` and `resolve_kit_dir` are cited by symbol; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 30, 31.
 
 ## 10. Reuse audit
 
-The seams extended: `render_handoff`'s `## Task` composition (`tools/roles/handoff.py:312-424`);
-unit 4's `render_slot`; `load_roles` (`tools/roles/roles_lib.py:355`) and the role index
-`render_roles_index` writes (`tools/roles/render_agents.py:207`), which `every-role` reads; and
-`resolve_kit_dir` (`roles_lib.py:97`) for the renderer and the registry; TOOL-dBoundRoles-21 S1's
+The seams extended: `tools/roles/handoff.py#render_handoff`'s `## Task` composition;
+unit 4's `render_slot`; `tools/roles/roles_lib.py#load_roles` and the role index
+`tools/roles/render_agents.py#render_roles_index` writes, which `every-role` reads; and
+`tools/roles/roles_lib.py#resolve_kit_dir` for the renderer and the registry; TOOL-dBoundRoles-21 S1's
 `read_policy_setting` for both keys. `python
 tools/codebase-map/reuse_lookup.py "hand a role the project map for the roles a policy key names"`
 ranked name-stem noise (`key`, `map_root`, `render_map_md`, `load_policy`); `render_map_md` renders

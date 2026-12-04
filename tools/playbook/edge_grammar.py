@@ -629,14 +629,18 @@ def build_resolve_context(root, ns_path) -> dict:
     import design_lib
     root = pathlib.Path(root)
     return {"root": root, "ns_path": pathlib.Path(ns_path), "conf": design_lib.read_design_conf(root),
-            "classes": read_native_classes(ns_path, root), "members": {}, "con": None, "history": {}}
+            "classes": read_native_classes(ns_path, root), "members": {}, "con": None, "armed": None,
+            "history": {}}
 
 
 def read_tag_rows(rc, address):
-    if rc["con"] is None:
+    """The index rows of one tag address. The namespace state is derived whenever the context holds none,
+    on the connection opened here or on one the caller supplied with its view loaded (TOOL-aMendedHold-8)."""
+    if rc["armed"] is None:
         ctx = ti.derive_context(rc["root"], rc["ns_path"])
-        rc["con"] = ti.load_index(rc["root"])
-        ti.load_view(rc["con"], rc["root"], ctx)
+        if rc["con"] is None:
+            rc["con"] = ti.load_index(rc["root"])
+            ti.load_view(rc["con"], rc["root"], ctx)
         rc["armed"] = ti.derive_namespace_state(rc["con"], ctx)
     return ti.resolve_address(rc["con"], address, "leaf")
 

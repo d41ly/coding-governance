@@ -377,7 +377,9 @@ build_repo() {
   build_line — 400 > L/em400
   printf '%s\n' '```' > L/fence
   # The interpreter dies AFTER the resolver's probe accepted it — the shape a resolver cannot catch.
-  printf '#!/usr/bin/env bash\n[ "$1" = "-c" ] && exit 0\nexit 4\n' > deadpy
+  # A call carrying `-c` is the probe, handed to the launcher this suite resolved, so the stub restates
+  # neither the floor nor the probe's shape; a scan call carries a script path and dies at exit 4.
+  printf '#!/usr/bin/env bash\nfor a in "$@"; do [ "$a" = "-c" ] && exec %q "$@"; done\nexit 4\n' "$_rkd_py" > deadpy
   chmod +x deadpy
   # The policy kit's reader and a policy file at `warn`, staged aside: only the switch arm moves them in.
   mkdir -p P/kit P/gov || return 2

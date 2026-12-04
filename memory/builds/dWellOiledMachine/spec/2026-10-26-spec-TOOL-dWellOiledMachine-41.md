@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-41 — a unit of a leased build offered at placement to another session or node as `build.unit-holders` says, its holder driving only that unit's passes on its own branch
 
-**Status:** DEFERRED · rev-4 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 50 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 50 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0319@2ffabe1b whole
 **Carries:** node:policy-key.build.unit-holders
@@ -11,7 +11,7 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-c.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-59 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-41-deviation-411.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-41-deviation-411.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-41-deviation-412.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-41-deviation-412.md) | deviation | — |
 | [2026-11-02-build-TOOL-dWellOiledMachine-41-deviation-413.md](../build/2026-11-02-build-TOOL-dWellOiledMachine-41-deviation-413.md) | deviation | — |
@@ -44,15 +44,15 @@ point 4; the owner's NT-20).
   Observed by AC1, AC2.
 - **S2** — The offer at placement, `python unit_holder.py offer <slug> <unit> --to <target>`, the
   target a fleet tag or `<fleet tag>/<session>`. `run_unit_offer` first reads whether this session
-  holds the build lease `refs/gov/leases/<slug>/build` through the read-only holder verb
-  TOOL-dTotalRecall-2 §8 F6 (a) picked as the one ask of dPlacedRequest, printing a lease's
-  `fleet-tag`, `session`, `lease`-mode class (`mine` or foreign, TOOL-dPlacedRequest-1:90-92) and
-  `epoch` over `read_claims`
-  (`tools/unattended/unattended.sh:2118`), and refuses `offer refused — not the driver · <slug>`
-  unless it answers `mine`. `unattended.sh --claims` cannot serve: it prints fields 1 to 5, name,
-  fleet tag, status, beat-age and verdict, no session among them (TOOL-dPlacedRequest-1:206-208,
-  `unattended.sh:2204`). This unit files no second ask, since dTotalRecall's build run files the one, and S2's driver
-  check reads the holder through that verb.
+  holds the build lease `refs/gov/leases/<slug>/build`, and refuses `offer refused — not the driver ·
+  <slug>` unless the answer is `mine`. As built, no verb prints a `mine` or foreign class and no ask of
+  dPlacedRequest was filed: TOOL-dTotalRecall-2 §8 F6 resolved (b) on 2026-11-22. `unattended.sh --lease
+  status build <slug>` (TOOL-dPlacedRequest-34 S22) prints six TAB fields, `<tail> <fleet tag> <session>
+  <status> <verdict> <epoch>`, with no class, and the class is computed by
+  `tools/loop/placement.py#read_lease_class(root, build)`, which answers `free`, `mine` or the failing
+  fact by comparing the fleet tag and `CLAUDE_CODE_SESSION_ID`. Through which of the two S2 reads `mine`
+  is §8 F4. `unattended.sh --claims` cannot serve: it prints name, fleet tag, status, beat-age and
+  verdict, no session among them.
   `check_unit_offer(value, target, holder)` then refuses, under
   `driver-only`, every target that is not the build lease's own holder:
   `offer refused — driver-only · <slug>/unit/<unit> · <target>`, exit 1, before any write. Otherwise
@@ -169,8 +169,7 @@ None: the key's catalogue row exists, the verb is new, and nothing offers a unit
   integration names the commit.
 - observability — `offer refused —`, `holder decision —` and `integrate — refused` lines.
 - risks — the session-target offer waits on the dPlacedRequest ask (§8 F1); until it lands an offer
-  names a node. S2's driver check reads the holder through the verb TOOL-dTotalRecall-2 §8 F6 (a) picked,
-  which dTotalRecall's build run asks of dPlacedRequest.
+  names a node.
 - testing — the fixture cases AC1 to AC5 and the arm in §7.
 - migration — none.
 - user docs — `help/runtime.md` (S7).
@@ -226,6 +225,16 @@ New arm: tools/runtime/unit_holder.py · covers AC1 AC2 AC3 AC4 AC5 · each plan
   unit branch carrying a `Gov-Transition:` trailer or another unit's `Pass:`; (b) at the holder's
   transition writer. (b) edits TOOL-dDeclaredLoop-3's writer, a parent's, and a transition written on
   a unit branch moves no build position until it is merged. Rung 3. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
+- **F4 — Through which read does S2's driver check learn the lease is `mine`?** As built, the class is
+  `tools/loop/placement.py#read_lease_class`, a loop-kit function with no verb, and `--lease status build
+  <slug>` prints the fields it compares. Options: (a) call `read_lease_class` as the record door does,
+  the loop kit found through `resolve_kit_dir` and imported (`tools/memory-tree/build_records.py#read_mint_authority`,
+  "the loop kit's lease comparison, kept one"); (b) run `--lease status build <slug>` and compare its
+  fleet tag and session with this node's and `CLAUDE_CODE_SESSION_ID` here; (c) ask the loop kit for a
+  verb printing `read_lease_class`'s answer, run as a subprocess. (b) is a second copy of the
+  comparison TOOL-dTotalRecall-2 §8 F6 (b) kept one, and (a) is a sibling import TOOL-dGroundRules-1 §4
+  forbids save where a precedent admits it. Recommendation: (c), the comparison kept one and no kit
+  imported, the ask named to the build run. OPEN, for the owner.
 
 ## 9. Revision log
 
@@ -240,12 +249,14 @@ New arm: tools/runtime/unit_holder.py · covers AC1 AC2 AC3 AC4 AC5 · each plan
   as open or awaited moved to its owner pick (a), the holder verb, by the brief
   `prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md`; S2's driver check reads the
   lease holder through it.
+- rev-5 · 2026-12-03 · S2, §5, §8 F4, §10 · S2 states that no verb prints a `mine` class and no ask of dPlacedRequest was filed, TOOL-dTotalRecall-2 §8 F6 having resolved (b), names `--lease status`' six fields and `read_lease_class`, and F4 opens which of the two the driver check reads; §5's sentence about dTotalRecall's ask is removed and §10 re-pointed, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 45.
 
 ## 10. Reuse audit
 
 The seams extended are the lease verb `--lease offer` (TOOL-dPlacedRequest-20 S1), its one reader
-`read_claims` (`tools/unattended/unattended.sh:2118`) and the holder verb over it that
-TOOL-dTotalRecall-2 §8 F6 (a) picked, the door `check_writer_binding`
+`read_claims` (`tools/unattended/unattended.sh:2118`) and the lease class
+`tools/loop/placement.py#read_lease_class` over `--lease status` (TOOL-dTotalRecall-2 §8 F6, resolved
+(b)), the door `check_writer_binding`
 (TOOL-dWellOiledMachine-58 S1), the workspace allocator and `integrate_unit`
 (TOOL-dWellOiledMachine-11 S3, S7), the branch push `run_build_push` (TOOL-dWellOiledMachine-40 S3),
 the decision registers (TOOL-dPlacedRequest-12 S4) and the trailer reader `read_commits`

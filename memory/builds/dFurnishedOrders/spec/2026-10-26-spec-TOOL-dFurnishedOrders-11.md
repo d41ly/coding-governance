@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-11 — the work order's memory, code-notes, legacy and house-index slots, each under its own budget and its own answer
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0202@504bb58f whole
 **Carries:** node:policy-key.retrofit.slot-bytes
@@ -13,7 +13,7 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-b.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-fix-return.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
-| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | journal | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-11-deviation-111.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-11-deviation-111.md) | deviation | — |
 | [2026-11-05-build-TOOL-dFurnishedOrders-11-deviation-112.md](../build/2026-11-05-build-TOOL-dFurnishedOrders-11-deviation-112.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
@@ -98,7 +98,7 @@ house index lands, each value seen on a planted work order. Today `render_handof
 - **consumes-from** `TOOL-dFurnishedOrders-4` — `render_slot`, the one renderer of a slot's head and state line, whose closed state set S6 extends with `not-seeded`
 - **hands-off** `TOOL-dFurnishedOrders-18` — `### code-notes`, the slot, its 2 KB cap and `render_code_notes_slot`, which unit 18 fills from the tag's bundle as `annotations.delivery` says
 - **hands-off** `TOOL-dFurnishedOrders-17` — `derive_slot_cut`, the whole-row cut unit 17 applies to the `code` slot under `memory.code-budget`
-- **consumes-from** external — TOOL-dTotalRecall-9 S5 and S8 (`record show`, the `reads:` list), TOOL-dWitnessedBar-13 S1, S2, S8 and S10 (the legacy ledger, its memory-tree copy and its CLI, which §8 F5 asks to widen), TOOL-dPlacedRequest-8 S4 (`resolve_item_seed`), TOOL-dBoundRoles-17 S1 (the `--item` flag naming the item a seed is resolved for); each absent at base, and its absence is this unit's `not-installed` state
+- **consumes-from** external — TOOL-dTotalRecall-9 S5 and S8 (`record show`, the `reads:` list), TOOL-dWitnessedBar-13 S1, S2, S8 and S10 (the legacy ledger, its memory-tree copy and its CLI, which §8 F5 asks to widen), TOOL-dPlacedRequest-8 S4 (`resolve_item_seed`), TOOL-dBoundRoles-17 S3 (the `--item` flag naming the item a seed is resolved for); each absent at base, and its absence is this unit's `not-installed` state
 - **hands-off** external — TOOL-dTotalRecall-9 S8 writes its `reads:` list as the body of `### memory`; dLinkedLibrary's house index fills `### house-index` and carries the map for the reuse scout
 - **hands-off** `TOOL-dFurnishedOrders-29` — the legacy slot's seed, its two key reads and its ledger read, which unit 29 S10, S9, S6, S8 and S24 settle (ids 30, 16, 29, 27, 26, 57)
 
@@ -256,7 +256,7 @@ Live at landing; every slot but the legacy one renders its stand-in state until 
 
 ## 7. Gates
 
-`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adopter rendering each slot over each planted source, and each `roles.orientation.house-index` value · none
 
@@ -324,13 +324,14 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adop
 - rev-4 · 2026-11-05 · §8 F5 · F5 resolved by the owner to (a), per the brief
   `2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer`: the fork holds the ask the build run files
   in dWitnessedBar's `BACKLOG.md`; nothing else moved.
+- rev-5 · 2026-12-03 · §3 Edges, §7, §10 · `resolve_kit_dir` and `render_handoff` are cited by symbol; the `--item` flag is TOOL-dBoundRoles-17 S3's; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 28, 29.
 
 ## 10. Reuse audit
 
-The seams extended: `render_handoff`'s `## Task` composition (`tools/roles/handoff.py:312-424`),
-whose `Not supplied, optional:` line (`:412-414`) is today's only absent-input rendering; unit 4's
-`render_slot`, the one state-line renderer, which S6 extends rather than copies; `resolve_kit_dir`
-(`tools/roles/roles_lib.py:97`) for the memory-tree and loop kits' commands, each run by subprocess;
+The seams extended: `tools/roles/handoff.py#render_handoff`'s `## Task` composition,
+whose `Not supplied, optional:` line is today's only absent-input rendering; unit 4's
+`render_slot`, the one state-line renderer, which S6 extends rather than copies; `tools/roles/roles_lib.py#resolve_kit_dir`
+for the memory-tree and loop kits' commands, each run by subprocess;
 TOOL-dBoundRoles-21 S1's `read_policy_setting` for both keys. `python tools/codebase-map/reuse_lookup.py "render an optional
 work order slot with its own byte budget and a not installed state"` ranked name-stem noise
 (`note`, `render`, `render_cards_md`, `derive_budget_cut` in `reuse_lookup.py`); `derive_budget_cut`

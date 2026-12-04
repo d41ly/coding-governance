@@ -433,10 +433,18 @@ def read_kit_version(runner_text):
     return m.group(1) if m else "unknown"
 
 
+BASH_LOADER = 's=$MEASURE_LEGS_SCRIPT; unset MEASURE_LEGS_SCRIPT; eval "$s"'
+
+
 def run_bash(bash, script, args=(), env=None, cwd=None, timeout=120):
-    """One `bash -c <script> measure-legs <args…>` run: (rc, stdout, stderr), decoded, CR-free."""
+    """One bash run of `script` as `measure-legs <args…>`: (rc, stdout, stderr), decoded, CR-free.
+    The script travels in one variable of the child's environment and a fixed `-c` loader evaluates
+    it, because a Windows command line cuts a multi-line word at 8186 characters and the runner's
+    `resolve_python` is longer (TOOL-aMendedHold-18). The loader unsets the variable first, so the
+    script reads the caller's environment."""
+    env = dict(os.environ if env is None else env, MEASURE_LEGS_SCRIPT=script)
     try:
-        done = subprocess.run([bash, "-c", script, "measure-legs"] + [str(a) for a in args],
+        done = subprocess.run([bash, "-c", BASH_LOADER, "measure-legs"] + [str(a) for a in args],
                               env=env, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True,
                               timeout=timeout)
     except (OSError, subprocess.SubprocessError) as exc:
@@ -2485,6 +2493,17 @@ def test_extract_refuses(_tmp):
         check_arm("test_extract_refuses", True)
 
 
+def test_long_script(_tmp):
+    """TOOL-aMendedHold-18 AC1: `run_bash` carries a script past the 8186 characters a Windows command
+    line delivers of one multi-line word. Red when the script travels as the `-c` word: it arrives
+    cut inside a comment and prints no marker."""
+    bash, _tried = profile_bar.resolve_bash(RUNNER)
+    script = ("#" * 62 + "\n") * 200 + "printf '%s' \"$1\"\n"
+    got = run_bash(bash, script, ["marker"])
+    check_arm("a script longer than the command line carries arrives whole",
+              len(script) > 8186 and got[:2] == (0, "marker"), repr(got))
+
+
 def test_app_alias(tmp):
     """AC16's probe half: `check_app_alias` reads False for this interpreter and for a path that does
     not exist and, on a host whose PYBIN is an alias, True for PYBIN's file. Red when it tests
@@ -4097,6 +4116,7 @@ def cmd_selftest():
         # the resolved bash spells it, so `scratch_posix` still reads as the legs see it.
         with set_environ({"TMPDIR": resolve_msys_dir(tmp)}):
             for arm in (test_platform_refusal, test_check_admit, test_scrub_derivation, test_extract_refuses,
+                        test_long_script,
                         test_app_alias, test_foreign_parity, test_serial_run, test_resolution_disabled,
                         test_concurrent_run, test_stall_run, test_turnstile_run, test_turnstile_key,
                         test_hold_beacon, test_redact_parity, test_no_bare_bash_argv, test_fork_count,

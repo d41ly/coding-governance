@@ -1,6 +1,6 @@
 # TOOL-dScopedBuild-1 — one exit contract with a history-derived base
 
-**Status:** DEFERRED · rev-4 · 2026-11-03 · node a · Tier-2 · base f4597719 · streams tooling · order 1 · advances TOOL-dScopedBuild-16
+**Status:** DEFERRED · rev-5 · 2026-11-03 · node a · Tier-2 · base f4597719 · streams tooling · order 1 · advances TOOL-dScopedBuild-16
 
 **Carries:** cl-dClosedLoop-0399@182b9f2d whole
 **Carries:** node:item.build.base
@@ -10,7 +10,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md) | journal | TOOL-dScopedBuild-2 TOOL-dScopedBuild-3 TOOL-dScopedBuild-4 TOOL-dScopedBuild-5 TOOL-dScopedBuild-6 TOOL-dScopedBuild-7 TOOL-dScopedBuild-8 TOOL-dScopedBuild-9 TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-12 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 TOOL-dScopedBuild-25 TOOL-dScopedBuild-26 TOOL-dScopedBuild-27 TOOL-dScopedBuild-28 TOOL-dScopedBuild-29 TOOL-dScopedBuild-30 TOOL-dScopedBuild-31 TOOL-dScopedBuild-32 TOOL-dScopedBuild-33 TOOL-dScopedBuild-34 TOOL-dScopedBuild-35 TOOL-dScopedBuild-36 TOOL-dScopedBuild-37 TOOL-dScopedBuild-38 TOOL-dScopedBuild-39 TOOL-dScopedBuild-40 TOOL-dScopedBuild-41 TOOL-dScopedBuild-42 TOOL-dScopedBuild-43 |
+| [2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md) | log | TOOL-dScopedBuild-2 TOOL-dScopedBuild-3 TOOL-dScopedBuild-4 TOOL-dScopedBuild-5 TOOL-dScopedBuild-6 TOOL-dScopedBuild-7 TOOL-dScopedBuild-8 TOOL-dScopedBuild-9 TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-12 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 TOOL-dScopedBuild-25 TOOL-dScopedBuild-26 TOOL-dScopedBuild-27 TOOL-dScopedBuild-28 TOOL-dScopedBuild-29 TOOL-dScopedBuild-30 TOOL-dScopedBuild-31 TOOL-dScopedBuild-32 TOOL-dScopedBuild-33 TOOL-dScopedBuild-34 TOOL-dScopedBuild-35 TOOL-dScopedBuild-36 TOOL-dScopedBuild-37 TOOL-dScopedBuild-38 TOOL-dScopedBuild-39 TOOL-dScopedBuild-40 TOOL-dScopedBuild-41 TOOL-dScopedBuild-42 TOOL-dScopedBuild-43 |
 | [2026-11-01-build-TOOL-dScopedBuild-1-departures-spec.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-departures-spec.md) | journal | — |
 | [2026-11-01-build-TOOL-dScopedBuild-1-deviation-11.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-deviation-11.md) | deviation | — |
 | [2026-11-01-build-TOOL-dScopedBuild-1-deviation-12.md](../build/2026-11-01-build-TOOL-dScopedBuild-1-deviation-12.md) | deviation | — |
@@ -29,6 +29,9 @@
 | [2026-11-03-prompt-TOOL-dScopedBuild-1-2-spec-writer.md](../prompts/2026-11-03-prompt-TOOL-dScopedBuild-1-2-spec-writer.md) | journal | — |
 | [2026-11-03-prompt-TOOL-dScopedBuild-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-TOOL-dScopedBuild-1-parents-crosscheck.md) | research | TOOL-dScopedBuild-7 |
 | [2026-11-03-prompt-TOOL-dScopedBuild-1-parents-reground.md](../prompts/2026-11-03-prompt-TOOL-dScopedBuild-1-parents-reground.md) | research | — |
+| [2026-12-03-prompt-TOOL-dScopedBuild-1-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dScopedBuild-1-1-prompt-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dScopedBuild-1-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dScopedBuild-1-2-spec-writer.md) | log | — |
+| [2026-12-03-prompt-TOOL-dScopedBuild-1-spec-tokens-brief.md](../prompts/2026-12-03-prompt-TOOL-dScopedBuild-1-spec-tokens-brief.md) | journal | — |
 | [2026-11-01-review-TOOL-dScopedBuild-1-spec-audit-round1.md](../reviews/2026-11-01-review-TOOL-dScopedBuild-1-spec-audit-round1.md) | spec-audit | TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-12 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 TOOL-dScopedBuild-2 TOOL-dScopedBuild-3 TOOL-dScopedBuild-4 TOOL-dScopedBuild-5 TOOL-dScopedBuild-6 TOOL-dScopedBuild-7 TOOL-dScopedBuild-8 TOOL-dScopedBuild-9 |
 
 <!-- /gen:spec-records -->
@@ -293,7 +296,7 @@ state the exit refuses. An attended build's last stage runs one bar, as it does 
 
 ## 7. Gates
 
-`unattended kit gate` · `routed commits name a specced unit` · `routed-commits selftest` · `memory hygiene` · `policy fixtures` · `roles render wiring` · `roles render selftest` · `roles catalogue` · `check-wiring self-test` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `kit version markers` · `harness arms (fail branches armed or pinned)` · `spec tokens (a spec's own names resolve)`
+`unattended kit gate` · `routed commits name a specced unit` · `routed-commits selftest` · `memory hygiene` · `policy fixtures` · `roles render wiring` · `roles render selftest` · `roles catalogue` · `check-wiring self-test` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `kit version markers` · `harness arms (fail branches armed or pinned)` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: tools/memory-tree/routed_commits.py · covers AC2 AC3 · the selftest's scratch histories for a passed, an unpassed and an unknown build, its failing case a first pass printed as the base · none
 
@@ -329,6 +332,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 AC6 AC7 · the sl
 - rev-4 · 2026-11-03 · §3 · the `build.exit` transition record's owner in the non-goal moves from
   TOOL-dWellOiledMachine-6 to TOOL-dDeclaredLoop-3 S5's `write_transition`, reached through `python
   loop_transition.py record`, by the brief prompts/2026-11-03-prompt-TOOL-dScopedBuild-1-parents-reground.md
+- rev-5 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `tier2-review self-test`, each tripped by a path Files touched names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dScopedBuild-1-spec-tokens-brief; nothing else moved.
 
 ## 10. Reuse audit
 

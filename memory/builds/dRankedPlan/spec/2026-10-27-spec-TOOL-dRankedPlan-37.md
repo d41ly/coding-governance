@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-37 — the spec audit of units 19 to 29: its 25 medium and low findings, closed in one batch
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,7 +11,7 @@
 | [2026-10-27-build-TOOL-dRankedPlan-30-promoted-fix-return.md](../build/2026-10-27-build-TOOL-dRankedPlan-30-promoted-fix-return.md) | research | TOOL-dRankedPlan-30 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 |
 | [2026-10-27-build-TOOL-dRankedPlan-37-deviation-371.md](../build/2026-10-27-build-TOOL-dRankedPlan-37-deviation-371.md) | deviation | — |
 | [2026-10-27-build-TOOL-dRankedPlan-37-deviation-372.md](../build/2026-10-27-build-TOOL-dRankedPlan-37-deviation-372.md) | deviation | — |
-| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | journal | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
+| [2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dRankedPlan-1-agent-ledger.md) | log | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-20 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-34 TOOL-dRankedPlan-35 TOOL-dRankedPlan-36 TOOL-dRankedPlan-38 TOOL-dRankedPlan-39 TOOL-dRankedPlan-40 TOOL-dRankedPlan-41 TOOL-dRankedPlan-42 TOOL-dRankedPlan-43 TOOL-dRankedPlan-44 TOOL-dRankedPlan-45 TOOL-dRankedPlan-46 TOOL-dRankedPlan-47 TOOL-dRankedPlan-48 TOOL-dRankedPlan-49 TOOL-dRankedPlan-50 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-53 TOOL-dRankedPlan-54 TOOL-dRankedPlan-55 TOOL-dRankedPlan-56 TOOL-dRankedPlan-57 TOOL-dRankedPlan-58 TOOL-dRankedPlan-59 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-63 TOOL-dRankedPlan-64 TOOL-dRankedPlan-65 TOOL-dRankedPlan-66 TOOL-dRankedPlan-67 TOOL-dRankedPlan-68 TOOL-dRankedPlan-69 TOOL-dRankedPlan-70 TOOL-dRankedPlan-71 TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan-75 TOOL-dRankedPlan-76 TOOL-dRankedPlan-77 TOOL-dRankedPlan-78 TOOL-dRankedPlan-79 TOOL-dRankedPlan-80 TOOL-dRankedPlan-81 TOOL-dRankedPlan-82 TOOL-dRankedPlan-83 |
 | [2026-10-28-build-TOOL-dRankedPlan-37-deviation-373.md](../build/2026-10-28-build-TOOL-dRankedPlan-37-deviation-373.md) | deviation | — |
 | [2026-10-27-prompt-TOOL-dRankedPlan-30-promoted-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dRankedPlan-30-promoted-fix-brief.md) | research | TOOL-dRankedPlan-30 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 |
 | [2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-1 TOOL-dRankedPlan-2 TOOL-dRankedPlan-3 TOOL-dRankedPlan-4 TOOL-dRankedPlan-5 TOOL-dRankedPlan-6 TOOL-dRankedPlan-7 TOOL-dRankedPlan-8 TOOL-dRankedPlan-9 TOOL-dRankedPlan-10 TOOL-dRankedPlan-11 TOOL-dRankedPlan-12 TOOL-dRankedPlan-13 TOOL-dRankedPlan-14 TOOL-dRankedPlan-15 TOOL-dRankedPlan-16 TOOL-dRankedPlan-19 TOOL-dRankedPlan-21 TOOL-dRankedPlan-22 TOOL-dRankedPlan-23 TOOL-dRankedPlan-24 TOOL-dRankedPlan-25 TOOL-dRankedPlan-26 TOOL-dRankedPlan-27 TOOL-dRankedPlan-28 TOOL-dRankedPlan-29 TOOL-dRankedPlan-30 TOOL-dRankedPlan-31 TOOL-dRankedPlan-32 TOOL-dRankedPlan-33 TOOL-dRankedPlan-38 TOOL-dRankedPlan-42 TOOL-dRankedPlan-45 TOOL-dRankedPlan-48 TOOL-dRankedPlan-51 TOOL-dRankedPlan-52 TOOL-dRankedPlan-57 TOOL-dRankedPlan-60 TOOL-dRankedPlan-61 TOOL-dRankedPlan-62 TOOL-dRankedPlan-64 TOOL-dRankedPlan-67 TOOL-dRankedPlan-74 TOOL-dRankedPlan-77 TOOL-dRankedPlan-81 |
@@ -149,11 +149,16 @@ item, so its builder reads the change before building.
   line naming this unit and finding 18. Observed by AC16.
 - **S20** — Id 25, item L1. The same correction covers unit 16 §5's perf line (:248), "697 files", so no
   line of that spec states 697. Observed by AC16.
-- **S21** — Id 14, item L2. §4 records why `Item` and ancestry stand beside `Hold`. `Hold` names the
-  run-state `decision` row a driver hold writes (TOOL-dDeclaredLoop-56 S13). `check_plan_exit` runs
+- **S21** — Id 14, item L2. §4 records why a disposition is matched by `Item` and ancestry alone.
+  As built there is no `Hold`: the kind's fields are `Item`, `Disposition`, `Channel`, `Caused-by`
+  and an optional `Reason` (`tools/memory-tree/build_records.py`), and every landed reader matches
+  `Item` through `tools/loop/adapt.py#read_disposition_release`, none matching a run-state
+  `decision` row (TOOL-dDeclaredLoop-56's already-built row S13). `check_plan_exit` runs
   inside `write_transition` in any session, attended ones included, where no run-state and no `decision`
-  row exist. An ask row in `memory/builds/dDeclaredLoop/BACKLOG.md` asks that `loop_lib.py disposition`
-  carry the one freshness bound `read_item_disposition` holds. Observed by AC17.
+  row exist. An ask row in `memory/builds/dDeclaredLoop/BACKLOG.md` asks that
+  `read_disposition_release` carry the one freshness bound `read_item_disposition` holds;
+  `tools/loop/loop_lib.py` has no `disposition` verb to ask it of, and dDeclaredLoop has landed, so
+  §8 F1 holds where the ask goes, open for the owner. Observed by AC17.
 - **S22** — Id 16, item L3. `show` in `tools/loop/plan_revision.py` (`TOOL-dRankedPlan-23` S2) tests
   `how in RATIFYING_EXITS`, imported from `ratify.py` (`TOOL-dRankedPlan-21` S2). A re-entry whose
   `how` is `before-placement` prints `revision — <n> · admitted · before-placement · no owner act ·
@@ -396,7 +401,7 @@ mints that kit's version, which is S24's own rule.
 
 ## 7. Gates
 
-`build-index selftest` · `routed-commits selftest` · `gotchas selftest` · `unattended kit gate` · `tier2-review self-test` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `install-prefix (shipped surface)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`build-index selftest` · `routed-commits selftest` · `gotchas selftest` · `unattended kit gate` · `tier2-review self-test` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `install-prefix (shipped surface)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `codebase-map gate coverage` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
 
 New arm: tools/loop/plan_revision.py · covers AC3 AC4 AC6 AC18 · the de-stubbed plants, `reentry-later-session` in a second process and `before-placement-reentry`, staged by a `show` that asks `read_plan_ratification` · none
 
@@ -412,7 +417,15 @@ New arm: tools/memory-tree/routed_commits.py · covers AC19 · its self-test's `
 
 ## 8. Open questions
 
-none
+- **F1 — Where does S21's freshness ask go, now that dDeclaredLoop has landed?** S21 files a row in
+  that build's `BACKLOG.md` and AC17 greps it; the build's `RUN.md` reads `phase: LANDED`, and the
+  reader the ask names is `tools/loop/adapt.py#read_disposition_release`, which releases on the
+  newest record naming the tag with no bound. Options: (a) the row stands in dDeclaredLoop's
+  `BACKLOG.md` as S21 and AC17 spell it, for whichever build next opens over the loop kit; (b) this
+  unit bounds `read_disposition_release` itself, a write into a landed build's module that adds
+  `tools/loop/adapt.py` to Files touched and moves the responsibility here; (c) no ask:
+  `TOOL-dRankedPlan-24`'s `read_item_disposition` bounds Plan's exit, and the other gates keep the
+  newest record. Recommendation: (a). OPEN for the owner.
 
 ## 9. Revision log
 
@@ -422,6 +435,7 @@ none
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-42`, the hands-off edge to `TOOL-dRankedPlan-45`, each the reciprocal of that promoted unit's own edge (spec audit of units 30 to 37, `reviews/2026-10-27-review-TOOL-dRankedPlan-30-spec-audit.md`); no other section moves.
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-61`, each the reciprocal of that promoted unit's own edge (spec audit of units 46 to 52, `reviews/2026-10-27-review-TOOL-dRankedPlan-46-spec-audit.md`); no other section moves.
 - rev-4 · 2026-10-28 · §2 S1, S13, S17 · §4 Evidence, Files touched · §6 AC11 · re-grounded by the cross-check record `build/2026-10-28-build-TOOL-dRankedPlan-1-parents-crosscheck.md`, rows 60 and 61: guards widen in each leg's one `[[gate_leg]]` declaration and `tools/gate-legs.json` is rendered by `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1, S2), hand-written as the stand-in until that unit lands; the generator and its plant run the loop kit's CLIs as subprocesses and import none of its modules (PLAY-dOrderedCharter-7 §4), S17's ratified set read through `--exited`'s verdict.
+- rev-5 · 2026-12-03 · S21 · §7 · §8 F1 · S21 drops `Hold`, the disposition kind holding `Item` and no such field, and its ask names `read_disposition_release`, `loop_lib.py` having no `disposition` verb; F1 opens for the owner where the ask goes now that dDeclaredLoop has landed; five guarded legs that `tools/memory-tree/tree_lib.py` and `tools/unattended/unattended.test.sh` trip join the leg line, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, row 55.
 
 ## 10. Reuse audit
 
