@@ -37,6 +37,8 @@
 - TOOL-dBoundRoles-107 · filed 2026-11-29 · held red: suite unattended stop-guard selftest red at 9dcc07a9 on the daily held job, run 46148752964 · seen `.github/workflows/remote-ci.yml`@9dcc07a9 · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dBoundRoles-108 · filed 2026-11-29 · held red: suite unattended stall-recorder selftest red at 9dcc07a9 on the daily held job, run 46148752964 · seen `.github/workflows/remote-ci.yml`@9dcc07a9 · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dBoundRoles-109 · filed 2026-11-29 · held red: suite verdict-epoch self-test red at 9dcc07a9 on the daily held job, run 46148752964 · seen `{prefix}/memory-tree/check-verdict-epoch.test.sh`@9dcc07a9 run `bash {prefix}/memory-tree/check-verdict-epoch.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dBoundRoles-112 · filed 2026-12-04 · THE STAGE-ROWS VERB HAS NO STAGE TO PRINT. TOOL-dWellOiledMachine-43 F3 asks `handoff.py stage-rows <harness>` of TOOL-dBoundRoles-22 for each workflow's `stage`, and `tools/roles/workflows.toml` refuses a `stage` key, the order living in `roles_lib.py#read_workflow_order` (TOOL-dWellOiledMachine-43 §8 F6) · accept `handoff.py stage-rows <harness>` prints each workflow's `driver`, its `order` from `read_workflow_order` and its stage keys with their `role`, `fan` and `cap` as one line of sorted JSON, keyed by harness as `harness-args` is
+- TOOL-dBoundRoles-113 · filed 2026-12-04 · THE REFUSAL ARM REFUSES THE BREAKER'S FIELDS. `roles_lib.py#check_return` reads any key beyond TOOL-dBoundRoles-26 S1's refusal arm as a field the template does not name, so TOOL-dWellOiledMachine-49 S4's refused return carrying `breaker` and `count` fails it twice; TOOL-dBoundRoles-75's accept line already presumes the field (TOOL-dWellOiledMachine-49 §8 F5) · accept `check_return` passes a refused return carrying `"breaker": "open"` and an integer `count` beside the arm's fields, and still refuses any other unnamed key
 
 ## Dispositions
 
@@ -106,3 +108,7 @@
 - KEEP · TOOL-dBoundRoles-108 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dBoundRoles-109 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dBoundRoles-109 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dBoundRoles-112 · MED · TOOL-dWellOiledMachine-43 and -54 read their stage rows through it
+- KEEP · TOOL-dBoundRoles-112 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dBoundRoles-113 · MED · TOOL-dWellOiledMachine-49's breaker return is graded by it; grants: PLAY-dClosedLoop-3
+- KEEP · TOOL-dBoundRoles-113 · filed by an unattended run for the owning build; outside this build's goal

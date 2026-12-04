@@ -21,19 +21,19 @@ hold-code: owner-decision
 held-from: RUNNING
 refreshed-at: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 6c21f65838e0d224f4508ef4089553d7777e7390
-phase: HELD
+witness: 505723791f648d325993bae7dda08c7ded40a2e4
+phase: RUNNING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-04T17:34:55Z
+lease-utc: 2026-12-04T18:29:50Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
 pid: 16844
 session: e60f74ec-91c8-4520-be9d-4395b8b3fc51
-keepalive: b0caba4b
+keepalive: ab128690
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 anchor-ref: refs/heads/main
@@ -48,3 +48,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-04T18:20:28Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dWellOiledMachine && bash tools/push-main.sh --land --slug dWellOiledMachine && bash tools/unattended/unattended.sh --settle dWellOiledMachine
 
 2026-12-04T18:20:28Z hold · item owner-decision · reason until owner · reaped b0caba4b · resume none(owner)
+
+2026-12-04T18:30:02Z resume · item dWellOiledMachine · reason held · keepalive ab128690 · manual
+
+2026-12-04T18:38:47Z rescope · item add TOOL-dWellOiledMachine-962 · reason TOOL-dWellOiledMachine-19 §8 F6 resolved (a): the shape-run kind's act form, asked as TOOL-dTotalRecall-105 and unbuilt at dTotalRecall's landing, is one mechanism consumed by units 19 S6 and 30 S5, so this build adds it as its own unit (M2)

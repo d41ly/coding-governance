@@ -50,3 +50,5 @@ Cite ids, never line numbers.
 | [KICK-dKeptSession-85](../builds/dKeptSession/BACKLOG.md) | OPEN | LOW | — | 2026-11-24 | THE TEXT DEBTS OF UNITS 21 AND 53 AND THE WRAPPED SPANS.… |
 | [KICK-dKeptSession-86](../builds/dKeptSession/BACKLOG.md) | OPEN | LOW | — | 2026-11-24 | THE ARMS NOT SEEN RED AT THE CLOSE.… |
 | [KICK-dKeptSession-88](../builds/dKeptSession/BACKLOG.md) | OPEN | LOW | — | 2026-11-24 | THE PINNED CLI READING AND UNIT 56'S AC24. Units 44 S7 and 56 AC16 owe… |
+| [KICK-dKeptSession-90](../builds/dKeptSession/BACKLOG.md) | OPEN | MED | — | 2026-12-04 | THE SHRINK LIST HAS NO VERB FOR ANOTHER KIT. check_shrink_list and… |
+| [KICK-dKeptSession-91](../builds/dKeptSession/BACKLOG.md) | OPEN | MED | — | 2026-12-04 | THE MAILBOX POST TAKES NO DEADLINE. unattended.sh#write_mail_post sets… |

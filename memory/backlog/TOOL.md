@@ -506,6 +506,8 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-107](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stop-guard selftest red at 9dcc07a9 on the… |
 | [TOOL-dBoundRoles-108](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stall-recorder selftest red at 9dcc07a9 on… |
 | [TOOL-dBoundRoles-109](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite verdict-epoch self-test red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-112](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-12-04 | THE STAGE-ROWS VERB HAS NO STAGE TO PRINT. TOOL-dWellOiledMachine-43 F3… |
+| [TOOL-dBoundRoles-113](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-12-04 | THE REFUSAL ARM REFUSES THE BREAKER'S FIELDS. roles_lib.py#check_return… |
 | [TOOL-dBriefedPass-6](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | THE --dispatch ORDER GATE HAS NO TEST ARM AND ITS FAILING CASE HAS… |
 | [TOOL-dBriefedPass-7](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | tools/workflows/unattended-build.test.sh is a 21-arm suite registered… |
 | [TOOL-dCalibratedLens-18](../builds/dCalibratedLens/BACKLOG.md) | DEFERRED | MED | TOOL-dCalibratedLens-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
@@ -776,7 +778,7 @@ Cite ids, never line numbers.
 | [TOOL-dTotalRecall-35](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE SLICE CHANNEL HAS NO PRODUCER. TOOL-dTotalRecall-12 counts the work… |
 | [TOOL-dTotalRecall-101](../builds/dTotalRecall/BACKLOG.md) | OPEN | HIGH | — | 2026-10-26 | held red: suite policy fixtures red at 60d90cb7 on the daily held job,… |
 | [TOOL-dTotalRecall-104](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE MEMORY READ LIST IS RENDERED AS A SECOND BLOCK. TOOL-dTotalRecall-9… |
-| [TOOL-dTotalRecall-105](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE SHAPE-RUN KIND HAS NO ACT FORM. TOOL-dTotalRecall-11 admits only a… |
+| [TOOL-dTotalRecall-105](../builds/dTotalRecall/BACKLOG.md) | SPECCED | MED | TOOL-dWellOiledMachine-962 | 2026-10-26 | THE SHAPE-RUN KIND HAS NO ACT FORM. TOOL-dTotalRecall-11 admits only a… |
 | [TOOL-dTotalRecall-106](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE CAUSES CHECK READS NO BINDING. TOOL-dTotalRecall-19 S8's… |
 | [TOOL-dTotalRecall-107](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | THE ITEM BUDGET HAS NO PER-ROLE FORM. v2:1370 gives memory.item-budget… |
 | [TOOL-dTotalRecall-108](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | THE RECORD-KIND CHECK READS NO SERVES LINE OUTSIDE THE BUILD FOLDERS.… |
@@ -785,6 +787,7 @@ Cite ids, never line numbers.
 | [TOOL-dTotalRecall-112](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | THE THIRTY-DAY MEMORY VERDICT IS OWED. TOOL-dTotalRecall-12 lands the… |
 | [TOOL-dTotalRecall-113](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-11-23 | THE BUILD METHOD HAS NO ROOM FOR ITS OWN CAUSE LINE.… |
 | [TOOL-dTotalRecall-126](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE LEGS NOT SEEN RED AT THE CLOSE. python… |
+| [TOOL-dTotalRecall-128](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-12-04 | RECORD FIND HAS NO UNCAPPED MODE. gov_record.py find prints at most 40… |
 | [TOOL-dTracedLedger-2](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aSparedSpawn's owner: memory hygiene check 23 is red at origin/main… |
 | [TOOL-dTracedLedger-3](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aOrientedCast's owner: memory hygiene check 23 is red at origin/main… |
 | [TOOL-dTrackedAtlas-13](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite pre-push run-log line red at 9e21ac76 on the daily held… |

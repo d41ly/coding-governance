@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0305@f0329aee whole
 
@@ -14,6 +14,7 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-27-deviation-271.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-27-deviation-271.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-962-amend-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-962-amend-brief.md) | journal | TOOL-dWellOiledMachine-962 |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -87,9 +88,16 @@ than at its README or claim (night pass, point 1).
   reads `root-until` (§8 F4).
   Records dated before it stay roots, so nothing landed turns red. A new
   root resolves through one of three native classes: `intake-key`, a `[[native]]` row this unit adds
-  to `tools/playbook/namespaces.toml` (PLAY-dOrderedCharter-28 S2) with `pattern = "intake:KEY_RE"`,
-  twelve lower-case hex, and `resolver = "intake:print_keys"`, the keys of the local `.intake` files
-  and of `refs/gov/requests/*`; and TOOL-dWellOiledMachine-35's `act` and `session` classes for a
+  to `tools/playbook/namespaces.toml` (PLAY-dOrderedCharter-28 S2) with `owner = "dWellOiledMachine"`,
+  `pattern = "gen_build_index:PLACED_REQUEST_KEY"`, the request content key's twelve lower-case hex,
+  which keys an intake record (TOOL-dWellOiledMachine-4), and `resolver =
+  "record_causes:--print-intake-keys"`, a new flag of `tools/memory-tree/record_causes.py` printing
+  the keys of the local `<git-common-dir>/requests/*.intake` files and of `refs/gov/requests/*`, one
+  per line, exit 3 where the node holds none, as its `--print-*` siblings do. Both live in the
+  memory-tree kit because `tools/playbook/edge_grammar.py#read_native_classes` imports a pattern's
+  module with only that kit on `sys.path`, and `#read_native_members` runs a `--<flag>` resolver as
+  that kit's script, so a pattern or resolver in `tools/runtime/intake.py` would not resolve (§8 F6);
+  and TOOL-dWellOiledMachine-35's `act` and `session` classes for a
   build an act or a session opened with no request. As built a cause resolves as two classes only:
   `tools/memory-tree/record_causes.py#check_cause_target`, which the door
   (`tools/memory-tree/build_records.py#write_new_record`) and `check_causes` both call, answers "<target>
@@ -99,7 +107,8 @@ than at its README or claim (night pass, point 1).
   `read_native_classes` with its `pattern` and `resolver`, as a bounded subprocess, so the door and
   `check_causes` read one registration (§8 F5). The README's writer, the one the `build-readme`
   row names, writes the front-matter key `caused-by: <content key>` from the claim's `content-key`
-  (TOOL-dPlacedRequest-21) where it has one, else the writing session's id. Observed by AC4, AC5.
+  (TOOL-dPlacedRequest-21) where it has one, else the writing session's id. Observed by AC4, AC5,
+  AC7.
 - **S6** — The page `help/runtime.md` gains the three origins, what ratifies, the routing and the
   drain date. Observed by AC6.
 
@@ -146,9 +155,9 @@ origin=cadence filer=item.maintain.sweep received-utc=… …                   
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `check_intake_ratifies`, `print_keys` | functions, `tools/runtime/intake.py` | `check`, `print`, OK |
-| `KEY_RE` | compiled pattern, `intake.py` | none |
-| `file`, `ratifies`, `print-keys` | `intake.py` verbs | none |
+| `check_intake_ratifies` | function, `tools/runtime/intake.py` | `check`, OK |
+| `file`, `ratifies` | `intake.py` verbs | none |
+| `--print-intake-keys` | `record_causes.py` verb | none |
 | `--request-check` | `unattended.sh` verb | none |
 | `intake-key` | native-id class row | none |
 | `root-until` | `record-kinds.toml` column | none |
@@ -157,11 +166,12 @@ origin=cadence filer=item.maintain.sweep received-utc=… …                   
 
 ### Files touched (estimate)
 
-- `tools/runtime/intake.py` — S1, S3, the resolver (S5)
+- `tools/runtime/intake.py` — S1, S3
 - `tools/loop/position.py` — S2
 - `tools/loop/placement.py` — S4
 - `tools/unattended/unattended.sh` — S3's `--request-check`
-- `tools/memory-tree/record-kinds.toml`, `tools/memory-tree/record_causes.py` — S5
+- `tools/memory-tree/record-kinds.toml`, `tools/memory-tree/record_causes.py` — S5, and the
+  `intake-key` resolver `--print-intake-keys` (§8 F6)
 - `tools/memory-tree/record_kinds.py` — S5's `root-until` in `LATER_COLUMNS`, its grammar in
   `check_row` and the registry's header comment
 - `tools/playbook/namespaces.toml` — S5's `[[native]]` row
@@ -219,12 +229,19 @@ repository with planted bindings, mail rows and request refs.
   fixture: needs TOOL-dTotalRecall-19's `record_causes.py`, specced and unbuilt at this base.
   Red when: a record before the date turns red, or one on it passes with no cause.
 - **AC5** — When `grep -n -A4 'class = "intake-key"' namespaces.toml` runs over the namespace
-  registry, it prints the row with `intake:KEY_RE` and `intake:print_keys`, and `python intake.py
-  print-keys` prints a planted local key and a planted `refs/gov/requests/` key.
-  Red when: the row is missing or a planted key is not printed.
+  registry, it prints the row with `gen_build_index:PLACED_REQUEST_KEY` and
+  `record_causes:--print-intake-keys`, and `python record_causes.py --print-intake-keys` prints a
+  planted local key and a planted `refs/gov/requests/` key, and exits 3 with neither planted.
+  Red when: the row is missing, a planted key is not printed, or a node with no key exits 0 and the
+  tags check reads the class as resolving nothing.
 - **AC6** — When `grep -n "origin=cadence" runtime.md` runs over the runtime help page, it names the
   three origins and which ratify.
   Red when: an origin or the ratifying rule is missing.
+- **AC7** — When `python tools/playbook/edge_grammar.py --native-classes` runs over the tree, it
+  prints the `intake-key` row with `gen_build_index:PLACED_REQUEST_KEY` and
+  `record_causes:--print-intake-keys`, and exits 0.
+  Red when: the row's pattern names a module outside the memory-tree kit, as `intake:KEY_RE` does,
+  and `read_native_classes` raises `EdgeError`, so the verb and every edge check refuse.
 
 ## 7. Gates
 
@@ -287,6 +304,22 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, s
   `edge_grammar.py --native-classes`, serves the same drain clause. grants: PLAY-dClosedLoop-3 the
   playbook kit gains the read-only verb `edge_grammar.py --native-classes`. widens: none · relaxes:
   none
+- **F6 — Where do the `intake-key` row's `pattern` and `resolver` live, so the reader resolves
+  them?** As built, `tools/playbook/edge_grammar.py#read_native_classes` imports a pattern's module
+  with only the memory-tree kit on `sys.path`, and `#read_native_members` runs a `--<flag>` resolver
+  as that kit's script and calls a function resolver as `read_design_view`, with the conf's
+  `DESIGN_VIEW`; `intake:KEY_RE` and `intake:print_keys` name `tools/runtime/intake.py`, so the read
+  raises `EdgeError` and every edge check refuses. Options: (a) the pattern
+  `gen_build_index:PLACED_REQUEST_KEY`, the request content key the memory-tree kit already owns and
+  which keys an intake record, and the resolver `record_causes:--print-intake-keys`, a flag beside
+  `record_causes.py`'s two `--print-*` resolvers in a file S5 already touches; (b) `read_native_classes`
+  and `read_native_members` widened to a `<kit>/<module>` form that resolves any kit, the row naming
+  `runtime/intake`; (c) a new memory-tree module holding `KEY_RE` and its printer. (b) changes the
+  playbook kit's reader for every class, beyond the one `--native-classes` verb F5's grant names, and
+  (c) types the request key's pattern a second time. RESOLVED (agent, 2026-12-04, delegated): (a),
+  rung 3. (a) meets AC5 and AC7 with one source for the key's shape, and reuses TOOL-dTotalRecall-19's
+  causes module, which §10 names and whose `--print-*` flags already resolve two native classes; (b) trips veto 2, a change to a shared reader no grant names, and (c) fails one fact in one
+  place. options: (a) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -301,6 +334,11 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, s
   tier2-review legs, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the
   record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 34, 35, 36, 37.
 - rev-4 · 2026-12-04 · §2 S2, S5 · §4 Inventory, Files touched · §6 AC4 · §8 F3, F4, F5 · F3, F4 and F5 resolved (agent, delegated) to (a) each, F4 and F5 grant-lifted under PLAY-dClosedLoop-3: S2 files every open `intake` row whatever `mailbox.reads` reads, S5 grades a README by its front-matter `caused-by` and reads the native classes through the added `edge_grammar.py --native-classes`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-5 · 2026-12-04 · §2 S5 · §4 Inventory, Files touched · §6 AC5, AC7 · §8 F6 · the `intake-key`
+  row names `gen_build_index:PLACED_REQUEST_KEY` and `record_causes:--print-intake-keys`, which the
+  native-class reader resolves, in place of `intake:KEY_RE` and `intake:print_keys`, which it cannot;
+  AC7 observes `edge_grammar.py --native-classes` printing the row; F6 resolved (agent, delegated) to
+  (a), by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-962-amend-brief.
 
 ## 10. Reuse audit
 

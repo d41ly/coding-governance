@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry
 
-**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-8 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0310@6e643d4a whole
 **Carries:** node:record-kind.act
@@ -18,10 +18,14 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-32-deviation-322.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-32-deviation-322.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-32-deviation-323.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-32-deviation-323.md) | deviation | — |
 | [2026-10-29-build-TOOL-dWellOiledMachine-32-deviation-324.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-32-deviation-324.md) | deviation | — |
+| [2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md](../build/2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md) | disposition | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-32-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-32-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-32-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-32-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.md) | journal | TOOL-dWellOiledMachine-48 |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -94,7 +98,8 @@ say, and makes the run log's closed-schema leg read the same key.
   TOOL-dDeclaredLoop-3 §8 F2's rule gives. `tools/memory-tree/build_records.py#write_new_record` refuses
   a call with no `--build` or no `--title`, exit 2, and the title is part of the content key
   (TOOL-dTotalRecall-117), so the title is the one string stable per act and a second call for the act
-  keeps one write. Which process calls it is §8 F7.
+  keeps one write. The supervisor calls it at the act's exit (TOOL-dWellOiledMachine-6 S4), a process
+  with no `CLAUDE_CODE_SESSION_ID`, its mint admitted under the build lease by S12's node-writer arm (§8 F7).
   The door mints `<date>` and `<n>` (TOOL-dTotalRecall-2 §4 "Minting"), and the act id is the `Act`
   field, not part of the name (§8 F4). A call with no `--caused-by` is refused (TOOL-dTotalRecall-19
   S3), so the writer passes a target that resolves (§8 F5). Observed by AC5 and AC9.
@@ -128,6 +133,20 @@ say, and makes the run log's closed-schema leg read the same key.
   refused every session id (`:8`) now refuses exactly what the key forbids. Observed by AC7.
 - **S11** — The page `help/runtime.md` gains the act id, `session: pending`, the start-event bound, the
   act record's fields and the two keys' values. Observed by AC8.
+- **S12** — The record door's node-writer arm (§8 F7). As built, `read_mint_authority`
+  (`tools/memory-tree/build_records.py`) refuses every mint by a process with no
+  `CLAUDE_CODE_SESSION_ID` while the build lease reads live, and the supervisor that calls S7's writer
+  has none. With `CLAUDE_CODE_SESSION_ID` unset or empty, the door reads `read_run_session(root, build)`:
+  the `session:` fact under `## Run facts` of `<memory root>/builds/<build>/RUN.md`, or none where the
+  file or the fact is absent. `read_lease_class(root, build, session=None)` (`tools/loop/placement.py`)
+  gains the optional `session`, compared in place of `CLAUDE_CODE_SESSION_ID` where it is given, so it
+  answers `mine` only where the lease reads `live` or `held` under this node's fleet tag and that
+  session. `mine` mints with `Made-by: lease-<build>`, as the lease's own session does; any other class
+  refuses as today, naming the holder; with no run session the door reads as it does today. The claim
+  arm is unchanged, so a sessionless process gains nothing where the lease is free. The reach is the
+  hosted run's, the one TOOL-dWellOiledMachine-63 gives the refs door: a process on this node that has
+  no session id mints under the lease its build's run holds, and under no other. The authority paragraph
+  of `tools/memory-tree/README.md` says so. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -199,6 +218,9 @@ state: launching
 | `act-id`, `harness-session` | value classes | `RECORD_SCHEMA`, `tools/runlog/record.py` |
 | `Acts` | record table | `tools/runlog/record.py` |
 | `act — launch failed` | output line | `tools/runtime/launch.py` |
+| `read_run_session` | function | `tools/memory-tree/build_records.py` |
+| `session` | `read_lease_class` parameter | `tools/loop/placement.py` |
+| `node-writer` | `build_records.py --fixture --plant` case | `tools/memory-tree/build_records.py` |
 
 Naming cells: each function is asked of `python tools/lexicon/lexicon.py --suggest <name> --as
 py.function` at the pass.
@@ -217,6 +239,11 @@ id to session ids under `act-only` and `salted`, so no landed record turns red.
 - `tools/memory-tree/tree_lib.py`, `tools/memory-tree/build_records.py` and
   `tools/memory-tree/HYGIENE.template.md`: `act` joins `TYPED_RECORD_KINDS`, the factory's table and the
   closed kind list, rendered into `memory/HYGIENE.md`
+- `tools/memory-tree/build_records.py`: `read_run_session`, the node-writer arm of
+  `read_mint_authority` and the `node-writer` plant (S12)
+- `tools/loop/placement.py`: `read_lease_class`'s `session` (S12)
+- `tools/memory-tree/README.md`: the authority paragraph (S12)
+- `tools/memory-tree/check-memory-hygiene.test.sh`: the `node-writer` plant beside the door's lease arms
 - `tools/runlog/record.py`
 - `tools/runlog/selftest.py`
 - `help/runtime.md`
@@ -232,7 +259,9 @@ id to session ids under `act-only` and `salted`, so no landed record turns red.
 ## 5. Production-readiness checklist
 
 - security — under `act-only` and `salted` no harness session id reaches a committed record; the
-  pending record is node-local under the git common dir.
+  pending record is node-local under the git common dir. S12 widens the record door: a process on
+  this node with no session id mints under a live build lease held by this node's fleet tag and the
+  session the build's `RUN.md` names, and under no other lease.
 - perf / scale — one record per act, written once; one door call.
 - error / empty / loading states — a missing start event fails the launch with a named line and exit
   3; a missing JSON result writes `withheld` for cost and wall and says so.
@@ -288,15 +317,24 @@ second, one never printing it, one printing a JSON result.
   "{prefix}/memory-tree/build_records.py:KINDS.act.required"`; and `grep -n '`act`' memory/HYGIENE.md` names the kind.
   Red when: `act` is missing from `TYPED_RECORD_KINDS`, the factory's table or HYGIENE's list, or the
   row lacks a cell TOOL-dTotalRecall-18 S1 requires.
+- **AC10** — When `python build_records.py --fixture --plant node-writer` stages a bare remote and one
+  clone with the unattended kit resolved, a build `xLeased` whose `RUN.md` names `session: s-run`, and
+  runs `gov_record.py new deviation` for it with `CLAUDE_CODE_SESSION_ID` removed: under a live build
+  lease held by this node's fleet tag and `s-run` it prints `wrote` and the record's `Made-by` reads
+  `lease-xLeased`; under a lease held by `s-other`, or by another fleet tag, it is refused exit 2 naming
+  the holder; and run with `CLAUDE_CODE_SESSION_ID=s-other` under the `s-run` lease it is refused as today.
+  Red when: a sessionless mint is admitted under a lease another session or node holds, or refused
+  under its own run's.
 
 ## 7. Gates
 
-`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms`
+`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `memory-hygiene self-test` · `loop placement fixtures` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms`
 
 The record-kind registry's leg (TOOL-dTotalRecall-1) joins the manifest with dTotalRecall; the close
 runs it where it exists.
 
 New arm: tools/runtime/act.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · the two adapter tables and three stubs, staged against a launcher that mints no act · none
+New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC10 · the `node-writer` plant run beside the record door's lease arms, staged against the base `read_mint_authority`, which refuses every sessionless mint under a live lease · none
 New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row under each `trace.identity` value, staged against the base schema, which refuses every session id · none
 
 ## 8. Open questions
@@ -338,12 +376,29 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   2026-10-29): (b) the uncapped `find --all`, asked of dTotalRecall; the build run files it in the
   owning build's `BACKLOG.md`. widens: none · relaxes: none
 - **F7 — Which process calls `write_act_record`, and does it carry the lease holder's session id?**
-  UNKNOWN UNTIL BUILT: the build run settles it before this unit is dispatched. As built, the door mints
-  only where `tools/loop/placement.py#read_lease_class` answers `free` or `mine`; `mine` needs this
-  process's `CLAUDE_CODE_SESSION_ID` to equal the lease's session, and a build lease held live by
-  another session, or read from a process with no session id, is refused exit 2 naming the holder
-  (`tools/memory-tree/build_records.py#read_mint_authority`; TOOL-dTotalRecall-121 S2). Neither this spec
-  nor TOOL-dWellOiledMachine-6's says which process writes at the act's exit.
+  As built, the door mints only where `tools/loop/placement.py#read_lease_class` answers `free` or
+  `mine`; `mine` needs this process's `CLAUDE_CODE_SESSION_ID` to equal the lease's session, and a build
+  lease held live by another session, or read from a process with no session id, is refused exit 2
+  naming the holder (`tools/memory-tree/build_records.py#read_mint_authority`; TOOL-dTotalRecall-121 S2).
+  Options: (a) the supervisor, as TOOL-dWellOiledMachine-6 S4 has it; (b) the supervisor passes the
+  lease holder's session id in the writer's environment; (c) a node-writer arm on the record door like
+  TOOL-dWellOiledMachine-63's on the refs door, admitting a process with no session id under a lease
+  held by this node's fleet tag and the session its build's `RUN.md` names, the supervisor then writing
+  as (a) has it; (d) the act session writes its own record; (e) the lease-holding session writes it
+  later. Re-read at HEAD: `read_lease_class` answers `mine` only where the lease's session equals a
+  present `CLAUDE_CODE_SESSION_ID` (`tools/loop/placement.py:794-796`), so (a) under every live lease,
+  and (d), whose session is the act's and not the lease's, are refused and write no record (veto 1);
+  (e) misses the exit S7 and F2 require (veto 1). (b) and (c) meet every criterion: (b) hands the door
+  a session id its process does not hold, so the door's identity check reads a forgery (veto 3); (c)
+  widens a landed parent door's mint authority to a sessionless node writer, a write-surface change
+  (veto 3) that none of this build's `[chain]` clauses names (veto 2 outside the grant).
+  Recommendation (c). RESOLVED (agent, 2026-12-04, delegated): (c), rung 5, ruling ER:388, (b) and (c)
+  each pass veto 1 and fail only veto 3 or veto 2 outside the grant, meeting the same criteria; (c)
+  takes the tie on its reuse of TOOL-dWellOiledMachine-63's seam and keeps the door's identity check
+  true where (b) defeats it; S7 and S12 carry it. widens: the record door's mint authority admits a
+  process with no session id under a live build lease held by this node's fleet tag and the session the
+  build's `RUN.md` names · relaxes: none
+  options: (c) > (b) · pick: (c) · admitted-by: principle.p18
 - **F8 — Where is F6's `find --all` ask filed and built, now that dTotalRecall has landed?** UNKNOWN
   UNTIL BUILT: the build run settles it before this unit is dispatched. As built,
   `tools/memory-tree/gov_record.py#run_read_verb` parses `find` with a question, `--terms`, `--kind`,
@@ -373,6 +428,7 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
 - rev-5 · 2026-10-29 · §8 F6 RESOLVED (owner) to (b), as it recommends. S10 moved: its refusal holds until the asked `find --all` lands. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-6 · 2026-12-03 · S7, S10, AC9, §7, §8 F7, F8 · S7's row gains its `purpose` cell and the factory-sourced `schema.source`, joined through `record_kinds.py new`, and AC9's grep names both; S7's door call names `--build` and a `--title` stable per act; F7 holds the build run's question of which process writes the act record under the lease, and F8 where the unfiled `find --all` ask lands; §7 gains the codebase-map, drift-audit, scratch-guard, doc-parity and recall-floor legs, whose guards `tools/memory-tree/tree_lib.py` and `memory/HYGIENE.md` trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 39, 40, 41, 42.
 - rev-7 · 2026-12-04 · §8 F8 · F8 resolved (a), F6's ask filed in dTotalRecall's `BACKLOG.md` by the main loop; F7 left open and parked, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-8 · 2026-12-04 · S7, S12 (added), §4 Inventory and Files touched, §5, AC10 (added), §7, §8 F7, §10 · F7 resolved (c) under rung 5: the supervisor writes the act record at the act's exit, admitted by a node-writer arm on the record door, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.
 
 ## 10. Reuse audit
 
@@ -380,7 +436,10 @@ The seams extended are `launch_act` (I2), the harness adapter's capability rows 
 record door and kind registry, the run log's closed schema and its leg (`tools/runlog/record.py:1749`),
 `SESSION_ID_RE` (`tools/roles/handoff.py:119`), `resolve_session_tree`'s glob (`tools/runlog/extract.py:266`), reached through TOOL-dWellOiledMachine-34's inline `session_glob_py` block,
 PLAY-dOrderedCharter-42's typed-kind lists, which `act` joins, and the wall forms of `render_wall`
-(`tools/roles/handoff.py:737`), carried in the runtime kit rather than imported. The probe
+(`tools/roles/handoff.py:737`), carried in the runtime kit rather than imported. S12 extends the record
+door's `read_mint_authority` (`tools/memory-tree/build_records.py:1090`) and the loop kit's one lease
+comparison, `read_lease_class` (`tools/loop/placement.py:768`), by a parameter rather than a second
+comparison, after TOOL-dWellOiledMachine-63's node writer on the refs door. The probe
 `python tools/codebase-map/reuse_lookup.py "mint an id for a launched headless session and record its
 cost and duration"` ranked `records`, `extract_session` and `render_record` by name stem: the last is
 the run log's renderer this unit extends, and none mints an act, so no existing seam fits the mint.

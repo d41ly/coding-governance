@@ -22,6 +22,8 @@
 - KICK-dKeptSession-86 · filed 2026-11-24 · THE ARMS NOT SEEN RED AT THE CLOSE. `2026-11-24-build-KICK-dKeptSession-80-seen-red` lists each `New arm:` line and what was observed. The unattended driver's mailbox, landing and progress arms, the pass-tree arms, the resolver parity rows, the `adopt-policy.test.sh` arms and the notice hook's launch arms were not, since each needs its suite run whole · accept each listed arm is seen red on its staged break and green restored, in an owner-started run
 - KICK-dKeptSession-87 · filed 2026-11-24 · THE TAG INDEX GROWS AND `--gc` CANNOT COLLECT IT. `<git-common-dir>/gov/index-s3.db` holds the rows of every extractor version each worktree on the node derives, and `gov_tag.py --gc` refuses while any live worktree predates `tools/playbook/namespaces.toml`. KICK-dKeptSession-80's `0200dd0cc` made the reads cheap over it, and the file still grows with each edit to `tools/playbook/tag_index.py` · accept `--gc` names an unreadable worktree and collects the versions no readable one derives, or the index evicts by age
 - KICK-dKeptSession-88 · filed 2026-11-24 · THE PINNED CLI READING AND UNIT 56'S AC24. Units 44 S7 and 56 AC16 owe a reading under the pinned CLI, which this node has no `claude` on PATH to take; and unit 56's AC24 reads red against two landed-run commits of units 40 and 41 whose messages cannot be rewritten, green at the head (`2026-11-23-build-KICK-dKeptSession-80-close-debts`, units 44 and 56) · accept the pinned-CLI count is taken on a node that has it, and AC24's two commits are recorded as a deviation
+- KICK-dKeptSession-90 · filed 2026-12-04 · THE SHRINK LIST HAS NO VERB FOR ANOTHER KIT. `check_shrink_list` and `write_shrink_list` take `(repo, kit, population, …)` and are reached only by `policy.py lists` over the policy kit's own populations, so TOOL-dWellOiledMachine-2's `next.py` cannot grade its laggard list as a subprocess (TOOL-dWellOiledMachine-2 §8 F5) · accept `policy.py lists --check|--write <population> --derived <file>` grades or writes any registered `[[ledger]]` population's shrink list, exit 1 on a grown list
+- KICK-dKeptSession-91 · filed 2026-12-04 · THE MAILBOX POST TAKES NO DEADLINE. `unattended.sh#write_mail_post` sets every question's `deadline` from `flow.wait-ceiling`, so TOOL-dWellOiledMachine-48's owner item cannot carry `run.owner-deadline` and reads defaulted past the ceiling (TOOL-dWellOiledMachine-48 §8 F6) · accept `--mail post` takes `--deadline <utc>`, writes it as the row's `deadline`, and `read_mailbox` reads that row `expired` past it, the default `flow.wait-ceiling` kept when absent
 
 ## Dispositions
 
@@ -64,3 +66,7 @@
 - KEEP · KICK-dKeptSession-87 · awaiting the owner
 - SEV · KICK-dKeptSession-88 · LOW · two criteria read observed that were not
 - KEEP · KICK-dKeptSession-88 · awaiting the owner
+- SEV · KICK-dKeptSession-90 · MED · TOOL-dWellOiledMachine-2 grades its laggard list through it
+- KEEP · KICK-dKeptSession-90 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · KICK-dKeptSession-91 · MED · TOOL-dWellOiledMachine-48 posts each item under its own deadline; grants: PLAY-dClosedLoop-3
+- KEEP · KICK-dKeptSession-91 · filed by an unattended run for the owning build; outside this build's goal
