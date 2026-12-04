@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed
 
-**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0288@c845fe18 whole
 **Carries:** node:point.hook-packs
@@ -22,6 +22,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-10-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-10-1-spec-writer.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-10-one-settings-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-10-one-settings-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -89,9 +92,18 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`, :592-717; RT-2,
   source. Observed by AC6.
 - **S7** — The permission baseline. `tools/runtime/baseline.settings.json` is the one source of the
   gated tools, `Bash`, `PowerShell`, `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Agent` and
-  `Workflow`, as a `permissions.ask` list. `launch_act` (I2) passes it to every act session as an extra
-  settings source, `--settings <file>`, and sets `GOV_SESSION_KIND=act` in the launch environment.
-  Tracked `.claude/settings.json` carries the same ask rules only under `runtime.attended-judge`
+  `Workflow`, as a `permissions.ask` list. `launch_act` (I2) merges that list into the one
+  `{"permissions": …}` mapping it already hands `build_headless_argv` as `settings`
+  (TOOL-dWellOiledMachine-1 S2), never a second `--settings`: of two, the binary keeps only the
+  later's grant (TOOL-dWellOiledMachine-1 §8 F7). The merge (§8 F7): the mapping's `ask`
+  is the act's own `ask`, then each baseline rule it does not already hold, in the baseline's order;
+  an act `allow` rule on a gated tool, the bare name or `<tool>(…)` for a tool the baseline's `ask`
+  lists, is left out of the mapping, since S8 makes the PermissionRequest decision that tool's only allow path; every
+  other rule of the act's grant passes unchanged. A work order with no `permissions` gets
+  `{"permissions": {"ask": <the baseline's list>}}`, so every act launch carries exactly one
+  `--settings`. `launch_act` reads the baseline beside its own file, refuses the launch naming that
+  path when it cannot, and sets `GOV_SESSION_KIND=act` in the launch environment. Tracked
+  `.claude/settings.json` carries the same ask rules only under `runtime.attended-judge`
   `allowance` or `person`; under `classifier-or-person` it carries none. A dispatcher entry for
   `PermissionRequest` is rendered whenever the baseline exists. Observed by AC7.
 - **S8** — The PermissionRequest decision, the gated tools' only allow path. The dispatcher's
@@ -159,7 +171,7 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`, :592-717; RT-2,
 
 - **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, the point registry S15 adds the `point.hook-packs` row to, and the `hook` tag namespace its packs are tagged in
 - **consumes-from** `TOOL-dWellOiledMachine-14` — `[[capability]]`, the harness adapter's row `on-failure` per binary, which S5's session line reads to say whether `onFailure` takes effect on the running binary
-- **consumes-from** `TOOL-dWellOiledMachine-1` — `launch_act`, which S7 extends with the baseline settings source and `GOV_SESSION_KIND`
+- **consumes-from** `TOOL-dWellOiledMachine-1` — `launch_act`, whose one `--settings` mapping S7 extends with the baseline's `ask` list, and `GOV_SESSION_KIND`; that unit's selftest cases for its AC5 and AC6 move to the merged mapping here, and a `spike.py --live` run after this unit launches under the baseline
 - **consumes-from** `TOOL-dWellOiledMachine-22` — `purpose`, the optional fragment field the pack contract keeps beside its six
 - **consumes-from** `TOOL-dWellOiledMachine-16` — `write_journal_line`, through which S6 journals a pack that failed open as class `hook-failure`
 - **hands-off** `TOOL-dWellOiledMachine-31` — `dispatch.js`, whose refusal output that unit makes name the pack's declared rule, remedy and actor
@@ -268,7 +280,9 @@ judging is unchanged until the owner sets another value.
 - `tools/runtime/baseline.settings.json`
 - `tools/runtime/witnesses.toml`
 - `tools/runtime/points.toml`
-- `tools/runtime/launch.py`
+- `tools/runtime/launch.py` — S7's merge into the one `settings` mapping
+- `tools/runtime/selftest.py` — TOOL-dWellOiledMachine-1's AC5 and AC6 cases, which expect no
+  `--settings` without a grant, re-expected to the merged mapping
 - `tools/runtime/kit.toml`
 - `tools/settings-merge.py`
 - `tools/check-wiring.sh`
@@ -308,6 +322,9 @@ never edited by hand.
 - **The dispatcher globbing fragments at call time.** It would run packs a target never installed and
   pay a directory walk per call; the rendered table is the installed set.
 - **A second `PermissionRequest` hook per kit.** Two allow paths are exactly what S9 refuses.
+- **The baseline as a second `--settings <file>`.** The binary keeps the later of two and drops the
+  earlier's grant, in either order (TOOL-dWellOiledMachine-1 §8 F7), so it would cancel every act's
+  grant or the baseline itself.
 
 ## 5. Production-readiness checklist
 
@@ -357,11 +374,17 @@ feeds payloads on stdin to `node dispatch.js <Event>`.
   under `open` admits each and writes one `hook-failure` journal line per case.
   Red when: a failed pack is admitted under `closed`, or passes silently under `open`.
   figure: the three failure modes and the 8-second sleep against a 500 ms budget are PINNED.
-- **AC7** — When `launch_act` builds an act launch, its argv carries `--settings` naming
-  `baseline.settings.json` and its environment `GOV_SESSION_KIND=act`; and the rendered tracked
-  settings carry the baseline's ask rules under `runtime.attended-judge = "allowance"` and none under
-  the default.
-  Red when: an act launch lacks the baseline, or the default puts ask rules in tracked settings.
+- **AC7** — When `python -c "import launch; print(launch.launch_act('item.x', {'role': 'r', 'fan': 3,
+  'schema': {}, 'text': 'x', 'permissions': {'allow': ['Bash(python pa.py)', 'Read'], 'ask':
+  ['Workflow']}}, 'claude-code', {}))"` runs in `tools/runtime/`, its argv carries exactly one
+  `--settings`, whose JSON parses to `{"permissions": {"allow": ["Read"], "ask": ["Workflow", "Bash",
+  "PowerShell", "Write", "Edit", "MultiEdit", "NotebookEdit", "Agent"]}}`, and its environment
+  `GOV_SESSION_KIND=act`; without the `permissions` key the one `--settings` holds the baseline's
+  `ask` list alone; with `baseline.settings.json` moved aside it raises naming that path. And the
+  rendered tracked settings carry the baseline's ask rules under `runtime.attended-judge =
+  "allowance"` and none under the default.
+  Red when: an act launch carries two `--settings` or none, lacks a baseline rule, keeps
+  `Bash(python pa.py)` in `allow` or drops `Read`, or the default puts ask rules in tracked settings.
 - **AC8** — When `node dispatch.js PermissionRequest` gets a `Bash` call with
   `GOV_SESSION_KIND=act` and no approving pack, it answers `deny`; outside an act session under
   `allowance` with `runtime.attended-allowance = ["Bash(git status*)"]`, `git status` is answered
@@ -449,6 +472,21 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   the landed seam, with no spawn or timeout left open. widens: none · relaxes: none
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
+- **F7 — Which rule wins where the act's grant allows a gated tool the baseline asks?** S7 merges both
+  into TOOL-dWellOiledMachine-1's one mapping (its S2, §8 F7). Options: (a) the baseline wins by
+  construction: its `ask` rules appended and each act `allow` rule on a gated tool dropped, so the call
+  reaches the PermissionRequest decision whatever order the binary weighs `ask` against `allow`; (b)
+  both lists appended verbatim, which keeps S8's only allow path only if the binary weighs `ask` first,
+  an order no probe in this build's records measures, so it leaves that question open; (c) the act's
+  grant wins, its tool removed from the baseline's `ask`, so the call runs with no PermissionRequest
+  decision, which fails S8 and AC8 (veto 1) and widens an act's write surface (veto 3).
+  Recommendation: (a). (a) and (b) both meet AC8, whose dispatcher sees a call only once it reaches
+  PermissionRequest; (a) leaves no question open, and the rule it drops is one S8 already overrides,
+  an act's gated call being answered by TOOL-dWellOiledMachine-7's binding pack (§3). RESOLVED (agent,
+  2026-12-04, delegated): (a), rung 3, the most feature-rich survivor, tie-broken by fewer open
+  questions. widens: none · relaxes: none
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft.
@@ -467,6 +505,9 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 15.
 - rev-6 · 2026-12-04 · §2 S6, S8 · §5 · §8 F6 · §10 · F6 resolved (a), the dispatcher reading its keys through
   `readPolicy` in process, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-7 · 2026-12-04 · §2 S7 · §3 Edges · §4 Files touched, Alternatives rejected · §6 AC7 · §8 F7 ·
+  §10 · the baseline merged into TOOL-dWellOiledMachine-1's one `--settings` mapping, never a second
+  flag, F7 resolved (a), by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-10-one-settings-brief.
 
 ## 10. Reuse audit
 
@@ -477,7 +518,8 @@ The seams extended are settings-merge's fragment loader and renderer (`load_frag
 (`.githooks/pre-push:72-85`), the policy kit's readers, `policy.py get` run as a subprocess by
 settings-merge (S5) and `readPolicy` (`tools/policy/policy-mirror.js:211`) required in process by the
 dispatcher, the seam KICK-dKeptSession-8's hooks read through (§8 F6), and
-`launch_act` (I2). The probe
+`launch_act` (I2) with the one `settings` mapping it hands `build_headless_argv`, which S7's baseline
+joins (TOOL-dWellOiledMachine-1 S2, §8 F7). The probe
 `python tools/codebase-map/reuse_lookup.py "run every registered hook for one event in order and fail
 closed when one crashes"` ranked `run`, `fail` and `run_git` by name stem, none a dispatcher; no
 existing seam fits the dispatcher itself, so it is new, over the fragments as they stand. Scout B's
