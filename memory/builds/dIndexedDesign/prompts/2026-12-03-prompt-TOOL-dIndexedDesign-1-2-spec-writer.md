@@ -247,7 +247,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 32 specs under item 4 of `brief:items`, each `memory/builds/dIndexedDesign/spec/*-spec-TOOL-dIndexedDesign-<n>.md`. Unit `TOOL-dIndexedDesign-1` names the batch and leads it; it is not the batch's bound. No other spec is covered.
+The 32 specs (DERIVED, counted from the specs `brief:items` lists) under item 4 of `brief:items`, each `memory/builds/dIndexedDesign/spec/*-spec-TOOL-dIndexedDesign-<n>.md`. Unit `TOOL-dIndexedDesign-1` names the batch and leads it; it is not the batch's bound. No other spec is covered.
 
 ### row contract
 

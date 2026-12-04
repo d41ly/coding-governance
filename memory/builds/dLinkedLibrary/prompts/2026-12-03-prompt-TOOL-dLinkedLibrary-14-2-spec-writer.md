@@ -248,7 +248,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 21 specs listed under `brief:items` step 5, each with its checker hit counts and its record row numbers. Unit id `TOOL-dLinkedLibrary-14` names the batch and leads it; it is not the batch's bound.
+The 21 specs (DERIVED, counted from the specs `brief:items` lists) listed under `brief:items` step 5, each with its checker hit counts and its record row numbers. Unit id `TOOL-dLinkedLibrary-14` names the batch and leads it; it is not the batch's bound.
 
 ### row contract
 

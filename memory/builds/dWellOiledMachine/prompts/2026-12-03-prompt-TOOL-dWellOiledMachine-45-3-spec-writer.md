@@ -250,7 +250,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 23 specs of the batch listed under brief:items, together with every record row number listed there.
+The 23 specs (DERIVED, counted from the specs `brief:items` lists) of the batch listed under brief:items, together with every record row number listed there.
 
 ### row contract
 

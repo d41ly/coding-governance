@@ -221,7 +221,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 6 specs under `brief:items` step 4, specs 5, 6, 7, 10, 11 and 12 of `memory/builds/dTendedCadence/spec/`. The unit id `TOOL-dTendedCadence-5` names the batch, not its bound: you alone revise all six, and no other spec.
+The 6 specs (DERIVED, counted from the specs `brief:items` lists) under `brief:items` step 4, specs 5, 6, 7, 10, 11 and 12 of `memory/builds/dTendedCadence/spec/`. The unit id `TOOL-dTendedCadence-5` names the batch, not its bound: you alone revise all six, and no other spec.
 
 ### row contract
 

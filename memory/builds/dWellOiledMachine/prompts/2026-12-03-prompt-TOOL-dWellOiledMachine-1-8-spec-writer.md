@@ -247,7 +247,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 20 specs that item 5 of brief:items lists, with their checker hits and record rows.
+The 20 specs (DERIVED, counted from the specs `brief:items` lists) that item 5 of brief:items lists, with their checker hits and record rows.
 
 ### row contract
 

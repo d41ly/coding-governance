@@ -239,7 +239,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 12 specs of `brief:items` step 5: specs 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12 and 13 under `memory/builds/dLinkedLibrary/spec/`, with rows 1 to 17 of the record as that step assigns them. The unit id TOOL-dLinkedLibrary-1 names the batch and does not bound it.
+The 12 specs (DERIVED, counted from the specs `brief:items` lists) of `brief:items` step 5: specs 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12 and 13 under `memory/builds/dLinkedLibrary/spec/`, with rows 1 to 17 of the record as that step assigns them. The unit id TOOL-dLinkedLibrary-1 names the batch and does not bound it.
 
 ### row contract
 

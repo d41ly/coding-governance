@@ -239,7 +239,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 24 specs `brief:items` step 4 lists, each `memory/builds/dScopedBuild/spec/*-spec-TOOL-dScopedBuild-<n>.md`, and no other. The handoff's unit id `TOOL-dScopedBuild-1` names the batch and is not its bound.
+The 24 specs (DERIVED, counted from the specs `brief:items` lists) `brief:items` step 4 lists, each `memory/builds/dScopedBuild/spec/*-spec-TOOL-dScopedBuild-<n>.md`, and no other. The handoff's unit id `TOOL-dScopedBuild-1` names the batch and is not its bound.
 
 ### row contract
 

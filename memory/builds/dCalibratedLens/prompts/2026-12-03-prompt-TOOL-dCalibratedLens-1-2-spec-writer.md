@@ -233,7 +233,7 @@ the 2026-11-19 token sweep (memory/builds/dWitnessedBar/prompts/2026-11-19-promp
 
 ### framing:population
 
-The 18 specs under `memory/builds/dCalibratedLens/spec/` that `brief:items` step 4 lists, and no other. The unit id `TOOL-dCalibratedLens-1` names the batch and leads it; it is not the batch's bound.
+The 18 specs (DERIVED, counted from the specs `brief:items` lists) under `memory/builds/dCalibratedLens/spec/` that `brief:items` step 4 lists, and no other. The unit id `TOOL-dCalibratedLens-1` names the batch and leads it; it is not the batch's bound.
 
 ### row contract
 
