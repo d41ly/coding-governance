@@ -33,9 +33,9 @@ Revise `memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMach
    `tools/gate-legs.json`. Drop the hand-edit fallback, and add every path the leg's landing writes
    (`tools/gate-legs.json` included) to Files touched.
 3. **Line citations.** Re-cite the drifted anchors by symbol or current line: `run_live_session`
-   (`tools/policy/check_policy.py:6777`, bypass flag `:6782`), `cmd_get` (`tools/policy/policy.py:1984`), the
-   `runtime.spawn-backend` row (`tools/policy/catalogue.toml:465-468`), `resolve_kit_dir`
-   (`tools/lib/resolve_kit_dir.py:18`), and §8 F2's binary version note where it names one (PATH `claude` is 2.1.332).
+   (`tools/policy/check_policy.py@0c8610c6:6777`, bypass flag `:6782`), `cmd_get` (`tools/policy/policy.py@82f06a99:1984`), the
+   `runtime.spawn-backend` row (`tools/policy/catalogue.toml@0b5d861a:465-468`), `resolve_kit_dir`
+   (`tools/lib/resolve_kit_dir.py@00b26e94:18`), and §8 F2's binary version note where it names one (PATH `claude` is 2.1.332).
 4. Leave every `**Carries:**` line and quoted clause token byte-identical, the status word INPROGRESS, and every owner
    resolution as it stands. Nothing parks: a fork resolves by M3 and the README's rungs; a rung 5 or 6 choice cites its
    ruling (ER:240, ER:388, ER:328) and carries `widens:` and `relaxes:`.

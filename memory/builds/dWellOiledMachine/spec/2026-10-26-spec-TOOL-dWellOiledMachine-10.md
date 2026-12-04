@@ -516,7 +516,7 @@ The seams extended are settings-merge's fragment loader and renderer (`load_frag
 (`tools/check-wiring.sh:159,746`), govkit's fragment wiring (`run_fragment_merges`,
 `remove_wired_fragments`, `tools/govkit/govkit.py:6109,6180`), pre-push's signal traps
 (`.githooks/pre-push:72-85`), the policy kit's readers, `policy.py get` run as a subprocess by
-settings-merge (S5) and `readPolicy` (`tools/policy/policy-mirror.js:211`) required in process by the
+settings-merge (S5) and `readPolicy` (`tools/policy/policy-mirror.js@a338c19c:211`) required in process by the
 dispatcher, the seam KICK-dKeptSession-8's hooks read through (§8 F6), and
 `launch_act` (I2) with the one `settings` mapping it hands `build_headless_argv`, which S7's baseline
 joins (TOOL-dWellOiledMachine-1 S2, §8 F7). The probe

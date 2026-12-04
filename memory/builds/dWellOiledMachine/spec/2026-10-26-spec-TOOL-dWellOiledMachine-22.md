@@ -75,7 +75,7 @@ orders and TOOL-dTotalRecall-16 does for the record kinds (the clause's "reviewe
   the registry's rows"), and its §3 leaves the purposes of hooks and points to this build's
   registrations. Nobody grades these two namespaces' `pending` under those values: the key's
   catalogue row scopes it to "a record kind with no declared purpose"
-  (`tools/policy/catalogue.toml:1650-1653`), §8 F3.
+  (`tools/policy/catalogue.toml@0b5d861a:1650-1653`), §8 F3.
 - Rendering purposes into the map: no map renders the fields while TOOL-dTotalRecall-14, the
   renderer, is DEFERRED and held under ask TOOL-dTotalRecall-111; `gov_map.py` is not in the tree.
 - Answering the ask: the owner's; a `pending` member stays pending until the answer is written.
@@ -221,7 +221,7 @@ New arm: tools/settings-merge.py --selftest · covers AC4 · fragments carrying 
   one grammar for the one line format S3 keeps, at the cost of a node id that is not the member's tag.
   (a) fails AC1 as written, which prints `derived hook.solo` and `none
   hook.pair-a`, and the one reader it serves does not exist: outside the landed review's own selftest
-  (`tools/memory-tree/record_kinds.py:2533`), no tool under `tools/` parses a `derived <node>` line,
+  (`tools/memory-tree/record_kinds.py@0c56370f:2533`), no tool under `tools/` parses a `derived <node>` line,
   let alone both reviews' lines; members are tagged
   `hook.<name>` in the tag index (TOOL-dWellOiledMachine-20 S1), where the ask's reader looks them up.
   RESOLVED (agent, 2026-12-04, delegated): (b), rung 3, the one survivor of veto 1, meeting AC1 to
@@ -237,7 +237,7 @@ New arm: tools/settings-merge.py --selftest · covers AC4 · fragments carrying 
   S2 already own their field, at the cost of a second reader of the key's values.
   (a) breaks the §3 non-goal that keeps those values off hooks and points (veto 1). (b) asks the
   CLOSED PLAY-dOrderedCharter-22 to stretch the key past its catalogue row, "How a record kind with
-  no declared purpose is graded" (`tools/policy/catalogue.toml:1653`), a public-surface change no
+  no declared purpose is graded" (`tools/policy/catalogue.toml@0b5d861a:1653`), a public-surface change no
   `may:` grant names (veto 2). (c) meets AC1 to AC5 and leaves nothing open. RESOLVED (agent, 2026-12-04,
   delegated): (c), rung 3, the one survivor, the key's own declared scope. widens: none · relaxes:
   none

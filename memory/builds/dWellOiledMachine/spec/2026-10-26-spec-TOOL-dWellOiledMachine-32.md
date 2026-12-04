@@ -387,7 +387,7 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   held by this node's fleet tag and the session its build's `RUN.md` names, the supervisor then writing
   as (a) has it; (d) the act session writes its own record; (e) the lease-holding session writes it
   later. Re-read at HEAD: `read_lease_class` answers `mine` only where the lease's session equals a
-  present `CLAUDE_CODE_SESSION_ID` (`tools/loop/placement.py:794-796`), so (a) under every live lease,
+  present `CLAUDE_CODE_SESSION_ID` (`tools/loop/placement.py@a7447bbf:794-796`), so (a) under every live lease,
   and (d), whose session is the act's and not the lease's, are refused and write no record (veto 1);
   (e) misses the exit S7 and F2 require (veto 1). (b) and (c) meet every criterion: (b) hands the door
   a session id its process does not hold, so the door's identity check reads a forgery (veto 3); (c)
@@ -408,7 +408,7 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   resolution stands; until the mode lands, S10's `Acts` table is never rendered past 40 act records.
   Re-read at HEAD: `memory/builds/dTotalRecall/BACKLOG.md` still takes asks after that build landed
   (TOOL-dTotalRecall-126 filed 2026-11-26, -127 filed 2026-11-28) and holds none for an uncapped mode,
-  and `FIND_CAP` is 40 (`tools/memory-tree/record_find.py:60`). Options: (a) the main loop files F6's
+  and `FIND_CAP` is 40 (`tools/memory-tree/record_find.py@d746c45f:60`). Options: (a) the main loop files F6's
   ask, in F6's words, as a row of `memory/builds/dTotalRecall/BACKLOG.md`, built by the run that next
   takes that build's asks, S10's refusal holding until it lands; (b) a unit of this build adds
   `find --all` to `tools/memory-tree/` itself; (c) no ask, S10 capped at 40 for good. (c) drops the
@@ -439,8 +439,8 @@ record door and kind registry, the run log's closed schema and its leg (`tools/r
 `SESSION_ID_RE` (`tools/roles/handoff.py:119`), `resolve_session_tree`'s glob (`tools/runlog/extract.py:266`), reached through TOOL-dWellOiledMachine-34's inline `session_glob_py` block,
 PLAY-dOrderedCharter-42's typed-kind lists, which `act` joins, and the wall forms of `render_wall`
 (`tools/roles/handoff.py:737`), carried in the runtime kit rather than imported. S12 extends the record
-door's `read_mint_authority` (`tools/memory-tree/build_records.py:1090`) and the loop kit's one lease
-comparison, `read_lease_class` (`tools/loop/placement.py:768`), by a parameter rather than a second
+door's `read_mint_authority` (`tools/memory-tree/build_records.py@588abac6:1090`) and the loop kit's one lease
+comparison, `read_lease_class` (`tools/loop/placement.py@a7447bbf:768`), by a parameter rather than a second
 comparison, after TOOL-dWellOiledMachine-63's node writer on the refs door. The probe
 `python tools/codebase-map/reuse_lookup.py "mint an id for a launched headless session and record its
 cost and duration"` ranked `records`, `extract_session` and `render_record` by name stem: the last is

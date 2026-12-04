@@ -226,7 +226,7 @@ Revise `memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMach
 1. **The presets.** `python tools/policy/presets.py check` refuses a preset whose value differs from the catalogue
    default: the builder's probe printed `presets: refused · preset.standard · runtime.spawn-backend · "in-session" is
    not the row's default "headless"`. All four preset tables hold `"runtime.spawn-backend" = "in-session"`
-   (`tools/policy/presets.toml:81`, `:332`, `:583`, `:834`), and the key is in neither `literal` (`:21`) nor `never`.
+   (`tools/policy/presets.toml@cc6a7809:81`, `:332`, `:583`, `:834`), and the key is in neither `literal` (`:21`) nor `never`.
    Decide by M3 how the presets move with the default: through their one writer, `core.py new preset`, or by a
    `literal`/`never` change. Read the writer and the two lists before choosing.
 2. **The mirror.** `.governance/policy.json` carries `catalogue_blob` and the key's value (`:1204-1207`), and

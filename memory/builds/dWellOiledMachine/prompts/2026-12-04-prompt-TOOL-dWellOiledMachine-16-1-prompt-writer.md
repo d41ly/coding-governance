@@ -72,7 +72,7 @@ Not supplied, optional: `input:code`.
 
 <!-- gov:fact key=cmd:379a5c6efebc:01bb934624b9 class=claimed -->
 
-Frame a gov-spec-writer task: resolve or park every open fork of the specs in batch 16 of the brief (the brief's Items name the batch and each spec path), by BUILD-METHOD M3 under the run's delegated authority
+Frame a gov-spec-writer task: resolve or park every open fork of the specs in batch 16 of the brief (the brief's Items name the batch and each spec path), by the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority` under the run's delegated authority
 
 ### input:work-order
 
@@ -196,8 +196,8 @@ Not supplied, optional: `input:spec`, `input:code`.
 <!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md@b4fb543a0e04 class=claimed -->
 
 ```
-The build run's `--plan dWellOiledMachine --paths` grades 20 specs FORKED, so the loop holds on the first of them
-and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), BUILD-METHOD M3
+The build run's `--plan dWellOiledMachine --paths` grades 20 specs (DERIVED, graded by `--plan dWellOiledMachine --paths`) FORKED, so the loop holds on the first of them
+and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`
 delegates the owner's resolver authority for this build's forks to the run. Resolve every open item under each
 spec's open-questions heading by M3, or leave it open as a park with its reason, so that each spec of your batch
 grades READY or names exactly the forks no delegated resolver can take.

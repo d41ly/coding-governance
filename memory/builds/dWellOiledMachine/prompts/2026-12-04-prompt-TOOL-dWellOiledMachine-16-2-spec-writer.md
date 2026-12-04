@@ -113,7 +113,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### framing:job
 
-Revise the specs of batch 16 under brief:items. Work through every open fork in their open-questions headings. Under the delegated authority in brief:goal, resolve each fork by BUILD-METHOD M3, or leave it open as a park with its reason. Follow the steps under brief:items, within the bounds of brief:non-goals and brief:gates.
+Revise the specs of batch 16 under brief:items. Work through every open fork in their open-questions headings. Under the delegated authority in brief:goal, resolve each fork by the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, or leave it open as a park with its reason. Follow the steps under brief:items, within the bounds of brief:non-goals and brief:gates.
 
 Framed by: memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-1-prompt-writer.md task-sha=228ecd91c70a
 
@@ -133,7 +133,7 @@ Framed by: memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellO
 
 ```
 The build run's `--plan dWellOiledMachine --paths` grades 20 specs FORKED, so the loop holds on the first of them
-and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), BUILD-METHOD M3
+and no unit is dispatched. Under the run's standing mandate (the build README at BASE `1f80ac236`), the build method's `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`
 delegates the owner's resolver authority for this build's forks to the run. Resolve every open item under each
 spec's open-questions heading by M3, or leave it open as a park with its reason, so that each spec of your batch
 grades READY or names exactly the forks no delegated resolver can take.

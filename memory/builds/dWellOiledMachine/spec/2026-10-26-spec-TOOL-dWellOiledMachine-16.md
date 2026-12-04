@@ -90,7 +90,7 @@ each line keyed by `act=` or `session=`, and prunes every journal at the node ti
   no line itself, and `runlog` is its first reader. The `[[point]]` row is
   TOOL-dWellOiledMachine-20's to write. `record-kind.journal` is this line journal under
   `<git common dir>/runlog/`: its schema is grammar v1 and its producers `PRODUCER_FILES`. Its
-  registry row is the landed `runlog-journal` (`tools/memory-tree/record-kinds.toml:565-576`),
+  registry row is the landed `runlog-journal` (`tools/memory-tree/record-kinds.toml@f8913ab5:565-576`),
   unchanged: `tools/memory-tree/tree_lib.py#KIND_ALIASES` still reads the word `journal` as `log`, so
   no row takes that name (§8 F2). Observed by AC4.
 
@@ -274,14 +274,14 @@ New arm: tools/runlog/selftest.py · covers AC4 · the location arm's producer s
   this unit is dispatched. Probe at HEAD: `tools/memory-tree/tree_lib.py#resolve_kind` answers `log`
   for `journal`, and three landed readers compare a kind through it, the door's
   `tools/memory-tree/build_records.py#read_kind_row`, the legacy keys
-  (`tools/memory-tree/record_kinds.py:1420`) and the purpose review's `--from` keying (`:1841`);
+  (`tools/memory-tree/record_kinds.py@0c56370f:1420`) and the purpose review's `--from` keying (`:1841`);
   `runlog-journal` is the one row whose `home` is the pocket. Options: (a) that row renamed `journal`
   and re-layered `layer.runtime`; (b) a second row named `journal` over the same pocket; (c) the
   landed `runlog-journal` row is the kind's registry row, unchanged, and S7 says so. (a) and (b) each
   name a row those three readers read as `log`, leaving the alias's retirement in dTotalRecall's
   `tree_lib.py` open as an ask, and (b) also states one pocket twice. Re-layering under (c) would name
   `layer.runtime` for a pocket whose producer files `runlog.py` still writes three of four, where a
-  row's layer is that of "the kit whose writer writes the kind" (`record_kinds.py:500`).
+  row's layer is that of "the kit whose writer writes the kind" (`tools/memory-tree/record_kinds.py@0c56370f:500`).
   RESOLVED (agent, 2026-12-04, delegated): (c), rung 3, the probe showing a row named `journal` misread
   by three landed readers, and (c) the one option with no follow-up, reusing the landed row. widens:
   none · relaxes: none

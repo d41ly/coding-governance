@@ -1218,6 +1218,8 @@ memory/builds/aDeferredBar/spec/2026-09-13-spec-TOOL-aDeferredBar-3.md	57815 byt
 memory/builds/aDeferredBar/spec/2026-09-13-spec-TOOL-aDeferredBar-3.md	60 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aDeferredBar/spec/2026-09-13-spec-TOOL-aDeferredBar-3.md	70 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aDeployScout/spec/governance-deployer-research.md	16 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/aDietedBar/prompts/2026-12-02-prompt-TOOL-aDietedBar-2-3-prompt-writer.md	7202 s	1	4895b5783dc5cb4664640e5fc4541d4deeb89ba4	widened:2026-12-03-build-TOOL-aDietedBar-2-widen-1
+memory/builds/aDietedBar/prompts/2026-12-02-prompt-TOOL-aDietedBar-2-4-planner.md	7202 s	1	4895b5783dc5cb4664640e5fc4541d4deeb89ba4	widened:2026-12-03-build-TOOL-aDietedBar-2-widen-1
 memory/builds/aDistilledCharter/README.md	12 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aDistilledCharter/README.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aDistilledCharter/README.md	48 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -6005,6 +6007,24 @@ memory/builds/aSwiftRefusal/build/2026-11-10-build-TOOL-aSwiftRefusal-3-1-accept
 memory/builds/aSwiftRefusal/prompts/2026-11-10-prompt-TOOL-aSwiftRefusal-2-edge-fix-brief.md	3 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aSwiftRefusal/spec/2026-11-10-spec-TOOL-aSwiftRefusal-3.md	4 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aSwiftRefusal/spec/2026-11-10-spec-TOOL-aSwiftRefusal-4.md	10 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/aTetheredBrood/build/2026-11-30-build-TOOL-aTetheredBrood-46-1-acceptance-ledger.md	30 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/build/2026-11-30-build-TOOL-aTetheredBrood-46-1-acceptance-ledger.md	4 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	1 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	2 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	20 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	3 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	30 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	300 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	4 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	40 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	45 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	5 rows	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	5 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	521 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	60 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	7 records	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	90 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-brief.md	60 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
 memory/builds/aTetheredBrood/spec/2026-11-27-spec-TOOL-aTetheredBrood-23.md	20 s	1	934e2fd27bdd80211979ba62eea3ae61bcd94020	widened:2026-11-27-build-TOOL-aTetheredBrood-23-widen-13
 memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	180 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
 memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	20 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-41-widen-14
@@ -6013,6 +6033,21 @@ memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-41.md	600 
 memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md	300 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-42-widen-15
 memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-42.md	600 s	1	4f3946e27d1338883ce331622452383a462209ce	widened:2026-11-28-build-TOOL-aTetheredBrood-42-widen-15
 memory/builds/aTetheredBrood/spec/2026-11-28-spec-TOOL-aTetheredBrood-43.md	5 rows	1	053250355ac0ef09c80d4666666e807c16e89b42	widened:2026-11-29-build-TOOL-aTetheredBrood-43-widen-16
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	1 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	2 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	20 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	3 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	30 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	300 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	4 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	40 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	45 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	5 rows	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	5 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	521 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	60 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	7 records	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	90 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
 memory/builds/aTetheredConvoy/build/2026-08-16-build-DEPL-aTetheredConvoy-1-1.md	2 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aTetheredConvoy/reviews/2026-08-16-review-DEPL-aTetheredConvoy-1-1.md	4 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aTetheredConvoy/reviews/2026-08-16-review-DEPL-aTetheredConvoy-1-1.md	4 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -6312,6 +6347,9 @@ memory/builds/aWalkedCorpus/spec/2026-08-17-spec-TOOL-aWalkedCorpus-3.md	8 recor
 memory/builds/aWalkedCorpus/spec/2026-08-17-spec-TOOL-aWalkedCorpus-3.md	8 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aWardedAudit/build/2026-10-05-build-TOOL-aWardedAudit-1-runlog-030cb510.md	3744s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aWardedAudit/reviews/2026-10-05-review-TOOL-aWardedAudit-1-closing-diff-round1.md	55 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/aWarnedSuite/reviews/2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md	11750 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aWarnedSuite/reviews/2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md	2300 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
+memory/builds/aWarnedSuite/reviews/2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md	2730 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
 memory/builds/aWeighedCanon/README.md	29 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aWeighedCanon/README.md	61,908 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aWeighedCanon/build/2026-09-04-build-TOOL-aWeighedCanon-1-spec-format-measurements.md	1,456 B	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -12416,6 +12454,8 @@ memory/builds/dOrderedCharter/spec/2026-11-12-spec-PLAY-dOrderedCharter-86.md	50
 memory/builds/dOrderedCharter/spec/2026-11-12-spec-PLAY-dOrderedCharter-87.md	18 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/spec/2026-11-12-spec-PLAY-dOrderedCharter-88.md	11 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/spec/2026-11-12-spec-PLAY-dOrderedCharter-88.md	13 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dPardonedBriefs/prompts/2026-12-03-prompt-TOOL-dPardonedBriefs-1-4-prompt-writer.md	900 s	1	c38607e25f70d3beb0b2139834a83be5915d8b3b	widened:2026-12-03-build-TOOL-dPardonedBriefs-1-widen-3
+memory/builds/dPardonedBriefs/spec/2026-12-03-spec-TOOL-dPardonedBriefs-1.md	900 s	1	c38607e25f70d3beb0b2139834a83be5915d8b3b	widened:2026-12-03-build-TOOL-dPardonedBriefs-1-widen-3
 memory/builds/dPavedRoad/build/2026-11-10-build-TOOL-dPavedRoad-1-ledger.md	338 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPavedRoad/build/2026-11-10-build-TOOL-dPavedRoad-1-ledger.md	386 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPavedRoad/build/2026-11-10-build-TOOL-dPavedRoad-1-ledger.md	7 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14741,11 +14781,11 @@ memory/builds/dUnstuckLanding/spec/2026-10-04-spec-TOOL-dUnstuckLanding-18.md	65
 memory/builds/dUnstuckLanding/spec/2026-10-04-spec-TOOL-dUnstuckLanding-20.md	4 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dUnstuckLanding/spec/2026-10-04-spec-TOOL-dUnstuckLanding-20.md	49 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dUnstuckLanding/spec/2026-10-04-spec-TOOL-dUnstuckLanding-27.md	4 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/RUN.md	11 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/RUN.md	300s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/RUN.md	358s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/RUN.md	390s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/RUN.md	512s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	11 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	300s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	358s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	390s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	512s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md	101 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md	2008 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md	5,000 tokens	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14780,7 +14820,6 @@ memory/builds/dWellOiledMachine/build/2026-10-28-build-TOOL-dWellOiledMachine-1-
 memory/builds/dWellOiledMachine/build/2026-10-28-build-TOOL-dWellOiledMachine-1-reground-returns.md	9 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/build/2026-10-28-build-TOOL-dWellOiledMachine-127-runlog-0487772d.md	125971s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/build/2026-11-03-build-TOOL-dWellOiledMachine-6-owner-fork-returns.md	18 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	126 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	13 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	140 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -15172,6 +15211,7 @@ memory/guides/BUILD-METHOD.md	20 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	s
 memory/guides/BUILD-METHOD.md	24 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/guides/BUILD-METHOD.md	250 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/guides/BUILD-METHOD.md	27 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/guides/BUILD-METHOD.md	31744 bytes	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
 memory/guides/BUILD-METHOD.md	400 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/guides/MERGE-BAR.md	26 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/guides/REVIEW-PROTOCOL.md	30 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -15194,44 +15234,3 @@ memory/map/features/row-grammar.md	137 rows	1	9e21ac760dc0a43d6ed007396922722cce
 memory/map/features/runlog.md	100,000 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/features/unattended-mandate.md	2 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/aTetheredBrood/build/2026-11-30-build-TOOL-aTetheredBrood-46-1-acceptance-ledger.md	30 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/build/2026-11-30-build-TOOL-aTetheredBrood-46-1-acceptance-ledger.md	4 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	1 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	2 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	20 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	3 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	30 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	300 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	4 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	40 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	45 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	5 rows	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	5 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	521 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	60 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	7 records	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-4-prompt-writer.md	90 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/prompts/2026-11-30-prompt-TOOL-aTetheredBrood-46-brief.md	60 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	1 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	2 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	20 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	3 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	30 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	300 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	4 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	40 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	45 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	5 rows	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	5 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	521 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	60 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	7 records	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aTetheredBrood/spec/2026-11-30-spec-TOOL-aTetheredBrood-46.md	90 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aWarnedSuite/reviews/2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md	11750 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aWarnedSuite/reviews/2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md	2300 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/aWarnedSuite/reviews/2026-11-17-review-TOOL-aWarnedSuite-1-3-closing-diff-round1.md	2730 s	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/guides/BUILD-METHOD.md	31744 bytes	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-15
-memory/builds/dPardonedBriefs/prompts/2026-12-03-prompt-TOOL-dPardonedBriefs-1-4-prompt-writer.md	900 s	1	c38607e25f70d3beb0b2139834a83be5915d8b3b	widened:2026-12-03-build-TOOL-dPardonedBriefs-1-widen-3
-memory/builds/dPardonedBriefs/spec/2026-12-03-spec-TOOL-dPardonedBriefs-1.md	900 s	1	c38607e25f70d3beb0b2139834a83be5915d8b3b	widened:2026-12-03-build-TOOL-dPardonedBriefs-1-widen-3
-memory/builds/aDietedBar/prompts/2026-12-02-prompt-TOOL-aDietedBar-2-3-prompt-writer.md	7202 s	1	4895b5783dc5cb4664640e5fc4541d4deeb89ba4	widened:2026-12-03-build-TOOL-aDietedBar-2-widen-1
-memory/builds/aDietedBar/prompts/2026-12-02-prompt-TOOL-aDietedBar-2-4-planner.md	7202 s	1	4895b5783dc5cb4664640e5fc4541d4deeb89ba4	widened:2026-12-03-build-TOOL-aDietedBar-2-widen-1

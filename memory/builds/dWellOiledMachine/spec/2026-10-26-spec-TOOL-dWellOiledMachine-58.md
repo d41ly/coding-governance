@@ -133,7 +133,7 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
   `refs/gov/mail/<slug>/` read through `read_mailbox` (KICK-dKeptSession-5 S6) and given a
   `mailbox-message` record where it has none, its `State` reading `undisposed`, through the loop
   kit's verb `loop_transition.py mail-records --build=<slug>`, run by `run_loop_verb`
-  (`tools/unattended/unattended.sh:9660`): it writes one record, through the kind's one writer
+  (`tools/unattended/unattended.sh@816b63a1:9660`): it writes one record, through the kind's one writer
   `tools/loop/loop_transition.py#write_mail_records` and with each row's `state` set to `undisposed`,
   for each row `read_mail_rows` returns whose id no `mailbox-message` record of the build carries
   (§8 F6), and only then each

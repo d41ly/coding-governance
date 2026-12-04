@@ -315,7 +315,7 @@ New arm: tools/check-microformats.test.sh · covers AC3 · a second `next —` d
   factory's CLI does not have, and (c) asks for a signature the parent no longer has. Re-read at
   HEAD: both functions take `(repo, kit, population, …)`, and `kit` only loads the factory, while
   `read_legacy_registration` finds the registration by `population` over every tracked descriptor
-  (`tools/policy/policy.py:1451-1467`), so (c)'s `<kit>` argument names nothing the parent reads.
+  (`tools/policy/policy.py@82f06a99:1451-1467`), so (c)'s `<kit>` argument names nothing the parent reads.
   (b) drops F4's pick, a verb asked of dKeptSession and run as a subprocess, which re-opens the
   owner's resolution, and adds a third inline copy of the factory. (a) and (c) each meet AC5; (a)
   carries F4's intent in the parent's own terms and extends the `lists` verb the factory's callers

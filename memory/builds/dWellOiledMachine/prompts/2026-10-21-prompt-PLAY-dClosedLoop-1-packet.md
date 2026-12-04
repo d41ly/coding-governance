@@ -428,7 +428,7 @@ Open asks in dClosedLoop's `BACKLOG.md` naming a chain build:
 
 `carries.py --report dWellOiledMachine`:
 
-Coverage of dWellOiledMachine's 61 clauses and 69 owned nodes, over 127 specs:
+Coverage of dWellOiledMachine's 61 clauses and 69 owned nodes, over 127 specs (DERIVED, the roster's spec count):
 - carried whole: 61; carried in parts: 0 (none)
 - moved, retired or deferred: none
 - uncarried: none; stale: none; ambiguous: none

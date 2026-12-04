@@ -29,6 +29,9 @@
 | [2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md](../build/2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md) | research | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-1.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-1.md) | red-fix | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-2.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-2.md) | red-fix | — |
+| [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-3.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-3.md) | red-fix | — |
+| [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-4.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-4.md) | red-fix | — |
+| [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-5.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-5.md) | red-fix | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md) | journal | — |
@@ -120,7 +123,7 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   `agent()` runs inside the act session. `headless` builds the `--agent <role>` form.
   An act whose `fan` exceeds 1 is `in-session` under every value, since a fan's harness script
   lives in a Workflow (layer-runtime `[spawn]`). A value the catalogue row refuses makes `get`
-  exit 2 with the refusal on stderr (`cmd_get`, `tools/policy/policy.py:1984-2013`), and the
+  exit 2 with the refusal on stderr (`cmd_get`, `tools/policy/policy.py@82f06a99:1984-2013`), and the
   launch is refused with `launch — refused · runtime.spawn-backend <value> · <reason>`, the reason
   being `get`'s stderr line; no policy kit found refuses it the same way. Observed by AC6.
 - **S4** — The spike, `tools/runtime/spike.py`, two arms over one decoder. `--live` builds a scratch
@@ -164,11 +167,11 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   naming both values when they differ. A `headless` pick also moves the key's line in each of the
   four `[preset.<name>]` tables of `tools/policy/presets.toml` (§8 F6), in the catalogue's commit.
   The mirror `.governance/policy.json` renders HEAD and `mirror` refuses an uncommitted input
-  (`cmd_mirror`, `tools/policy/policy.py:2054-2057`), so `policy.py mirror --write` runs after that
+  (`cmd_mirror`, `tools/policy/policy.py@82f06a99:2054-2057`), so `policy.py mirror --write` runs after that
   commit and the next commit holds the mirror alone, which the policy guard admits as `equals its
-  render at HEAD` (`check_mirror_render`, `tools/policy/guard.py:132-160`, :414-417). An
+  render at HEAD` (`check_mirror_render`, `tools/policy/guard.py@9689f797:132-160`, :414-417). An
   `in-session` pick moves none of the three. Observed by AC9 and AC11.
-- **S7** — The second instance re-pointed. `run_live_session` (`tools/policy/check_policy.py:6777`)
+- **S7** — The second instance re-pointed. `run_live_session` (`tools/policy/check_policy.py@74a442e9:6777`)
   takes its argv from the runtime kit's verb `launch.py argv --prompt <p> --output-format
   stream-json`, which prints `build_headless_argv`'s list as one JSON array, plus `--verbose`. The
   verb runs as a bounded subprocess, found through `resolve_kit_dir("runtime", "launch.py", kit)`
@@ -178,7 +181,7 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   `--settings` holding `LIVE_GRANT`, a constant beside `STAMP`,
   `{"permissions": {"allow": ["Bash(python stamp.py *)", "Workflow", "Agent"]}}`, every call the
   three scenarios make: the stamp script's Bash call, AC15's and AC17's Workflow calls and AC16's
-  Agent calls (`render_workflow_prompt`, `render_spawn_prompt`, `tools/policy/check_policy.py:6727-6745`).
+  Agent calls (`render_workflow_prompt`, `render_spawn_prompt`, `tools/policy/check_policy.py@74a442e9:6727-6745`).
   A rule in the fixture's `.claude/` would grant nothing (§8 F7). Observed by AC10.
 - **S8** — The record. The live pass commits
   `memory/builds/dWellOiledMachine/build/<date>-build-TOOL-dWellOiledMachine-1-spike.md`,
@@ -421,7 +424,7 @@ and each `launch` probe from the kit directory.
 
 ## 7. Gates
 
-`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `straggler-guard arms` · `memory hygiene`
+`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `straggler-guard arms` · `memory hygiene` · `runtime selftest`
 
 The broad guards, `{prefix}/`, `{prefix}/run-gates/` and `{prefix}/lib/`, leave the line by the
 checker's floor; the bar at the close runs them all.
@@ -450,7 +453,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
 - **F3 — Does the catalogue row `runtime.spawn-backend` change shape?** Scout A reads its literal
   `of` as against layer-runtime `[extend]`'s "validated against the registry". (a) Keep the shape:
   `of` lists the two built-in backends `[spawn]` names, `registry` the third kind, and a name
-  outside both is refused by `check_value`'s deny-by-default (`policy.py:177`); (b) a `name`
+  outside both is refused by `check_value`'s deny-by-default (`tools/policy/policy.py@82f06a99:177`); (b) a `name`
   type admitting any token. RESOLVED (agent, 2026-10-26, delegated): (a), rung 1, layer-runtime
   `[extend]` itself: "a name no installed layer registers is refused, or falls back to the
   built-in", and (b) would admit an unregistered name. widens: none · relaxes: none
@@ -473,13 +476,13 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
   rows; F4's `principle.p36` rides on that row.
   widens: none · relaxes: none
 - **F6 — How do the presets move with a moved default?** `presets.py check` holds the default
-  preset `standard` to each row's default (`check_presets`, `tools/policy/presets.py:285-310`), and
-  all four tables assign the key `in-session` (`tools/policy/presets.toml:81`, :332, :583, :834),
+  preset `standard` to each row's default (`check_presets`, `tools/policy/presets.py@e2cfc24c:285-310`), and
+  all four tables assign the key `in-session` (`tools/policy/presets.toml@410cd02f:81`, :332, :583, :834),
   v2's one-value row (v2:1531). (a) Set each table's line to the pick, as commit 8e0a3ba6b set
   three keys; (b) the writer `core.py new preset`, which appends a new table and refuses a name the
-  store holds (`write_preset`, `tools/loop/factories.py:649-670`); (c) `literal`, refused for a row
-  whose default is literal (`presets.py:265-268`); (d) `never`, whose class is the guard and the
-  invariants (`presets.toml:10`) and which would refuse the key in a repository's preset.
+  store holds (`write_preset`, `tools/loop/factories.py@e6ea8237:649-670`); (c) `literal`, refused for a row
+  whose default is literal (`tools/policy/presets.py@e2cfc24c:265-268`); (d) `never`, whose class is the guard and the
+  invariants (`tools/policy/presets.toml@cc6a7809:10`) and which would refuse the key in a repository's preset.
   RESOLVED (agent, 2026-12-04, delegated): (a), rung 1, v2:1531's one value across the four presets
   and the check's tie of `standard` to the default; (b) and (c) cannot write it, (d) narrows what a
   preset may set. widens: none · relaxes: none
@@ -533,19 +536,19 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
 
 ## 10. Reuse audit
 
-The seams extended: `run_live_session` (`tools/policy/check_policy.py:6777-6789`), which already
+The seams extended: `run_live_session` (`tools/policy/check_policy.py@74a442e9:6777-6789`), which already
 drives a headless `claude -p` with stream-json in a fixture repository and is the launcher's first
-instance (S7 re-points it); the inlined `resolve_kit_dir` (`tools/lib/resolve_kit_dir.py:18`)
+instance (S7 re-points it); the inlined `resolve_kit_dir` (`tools/lib/resolve_kit_dir.py@00b26e94:18`)
 for finding each sibling kit; the binary's own `--settings` source for each launch's grant (§8 F7),
-the shape TOOL-dWellOiledMachine-10 S7's baseline extends; the policy kit's `get` verb (`cmd_get`, `tools/policy/policy.py:1984`),
+the shape TOOL-dWellOiledMachine-10 S7's baseline extends; the policy kit's `get` verb (`cmd_get`, `tools/policy/policy.py@82f06a99:1984`),
 run as a subprocess, for the key, the one seam a sibling kit may reach (oc7:379-380); the catalogue row
-(`tools/policy/catalogue.toml:465-468`); the runlog descriptor's `project-owned` withholding of
+(`tools/policy/catalogue.toml@ce118b2d:465-468`); the runlog descriptor's `project-owned` withholding of
 its suite (`tools/runlog/kit.toml`) for the kit's shape, and its registry row `runlog selftest`
 and `leg_factory.py new --exempt` for the leg's home. `python tools/codebase-map/reuse_lookup.py
 "launch a headless claude session with an argv and environment and read its structured output"`
 ranked `read`, `read_text`, `read_conf`, `read_journal` and other name-stem neighbours: lexical
 noise, so no existing seam fits the spike's decoder, which reads hook payloads nothing else in the
-tree captures. Scout A's row holds against source: the bypass flag sits at `check_policy.py:6782`
+tree captures. Scout A's row holds against source: the bypass flag sits at `tools/policy/check_policy.py@0c8610c6:6782`
 and the resume launch at `tools/unattended/resume-tick.sh:385`.
 
 Recall terms used: `python tools/memory-recall/query.py "what did the platform spike measure about SubagentStop and the PreToolUse hold" --terms "spike SubagentStop PreToolUse hold headless claude -p json-schema structured_output spawn-backend in-session Workflow agent"`
