@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 127 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 127 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -145,7 +145,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dWellOiledMachine-1 — the platform spike, the runtime kit it founds, and the one act launcher](spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md) | 1 | 2 | CLOSED | rev-8 | 2026-12-04 |
-| [TOOL-dWellOiledMachine-16 — the journal grammar moved into the core, its runtime producer, and its retention by `runtime.journal`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-16.md) | 2 | 2 | DEFERRED | rev-5 | 2026-10-28 |
+| [TOOL-dWellOiledMachine-16 — the journal grammar moved into the core, its runtime producer, and its retention by `runtime.journal`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-16.md) | 2 | 2 | INPROGRESS | rev-5 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-61 — the node profile at the node's home: read whole, schema-checked both ways, written only by the owner's guarded command](spec/2026-10-26-spec-TOOL-dWellOiledMachine-61.md) | 3 | 2 | DEFERRED | rev-1 | 2026-10-26 |
 | [TOOL-dWellOiledMachine-72 — runlog verify reports a record whose journal lines retention pruned as `pruned`, never as tampering](spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.md) | 3 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-20 — the `hook` and `point` tag namespaces, and the point registry they read](spec/2026-10-26-spec-TOOL-dWellOiledMachine-20.md) | 4 | 2 | DEFERRED | rev-4 | 2026-10-29 |
