@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry
 
-**Status:** DEFERRED · rev-8 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-9 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0310@6e643d4a whole
 **Carries:** node:record-kind.act
@@ -168,7 +168,8 @@ say, and makes the run log's closed-schema leg read the same key.
 - **hands-off** `TOOL-dWellOiledMachine-33` — `act`, the act record and its session field, from which the act and session trailers are written, and the salted digest S9 leaves withheld
 - **hands-off** `TOOL-dWellOiledMachine-6` — `act`, minted at each launch the supervisor makes, and the act record writer it calls at the act's exit
 - **hands-off** `TOOL-dWellOiledMachine-51` — `act`, the act records whose token and wall fields the spend reads
-- **hands-off** `TOOL-dWellOiledMachine-35` — `act`, the act record whose session field joins an act to its session, and the act module where the act id grammar lives
+- **hands-off** `TOOL-dWellOiledMachine-35` — `act`, the act record whose session field joins an act to its session
+- **hands-off** `TOOL-dWellOiledMachine-63` — `read_run_session`, S12's read of the hosted run's session, which the refs door's node writer reads through
 - **hands-off** `TOOL-dWellOiledMachine-53` — `act`, the act whose launch admission charges
 - **consumes-from** external — TOOL-dTotalRecall-2's `gov_record.py new` and `record-kinds.toml`, TOOL-dTotalRecall-9's `record find`, TOOL-dDeclaredLoop-7's instance key and TOOL-dDeclaredLoop-3's anchor rule, specced and unbuilt at base `0689e7fa`
 
@@ -429,6 +430,7 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
 - rev-6 · 2026-12-03 · S7, S10, AC9, §7, §8 F7, F8 · S7's row gains its `purpose` cell and the factory-sourced `schema.source`, joined through `record_kinds.py new`, and AC9's grep names both; S7's door call names `--build` and a `--title` stable per act; F7 holds the build run's question of which process writes the act record under the lease, and F8 where the unfiled `find --all` ask lands; §7 gains the codebase-map, drift-audit, scratch-guard, doc-parity and recall-floor legs, whose guards `tools/memory-tree/tree_lib.py` and `memory/HYGIENE.md` trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 39, 40, 41, 42.
 - rev-7 · 2026-12-04 · §8 F8 · F8 resolved (a), F6's ask filed in dTotalRecall's `BACKLOG.md` by the main loop; F7 left open and parked, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-8 · 2026-12-04 · S7, S12 (added), §4 Inventory and Files touched, §5, AC10 (added), §7, §8 F7, §10 · F7 resolved (c) under rung 5: the supervisor writes the act record at the act's exit, admitted by a node-writer arm on the record door, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.
+- rev-9 · 2026-12-04 · §3 Edges · the `hands-off` to TOOL-dWellOiledMachine-63 for `read_run_session`, and the edge to TOOL-dWellOiledMachine-35 no longer names the act module, since the act id's pattern moves to the memory-tree kit, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
 
 ## 10. Reuse audit
 

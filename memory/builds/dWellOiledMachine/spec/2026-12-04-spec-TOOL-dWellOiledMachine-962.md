@@ -1,11 +1,12 @@
 # TOOL-dWellOiledMachine-962 — the shape-run record kind's act form: the door's `--act` handler, the form's fields, and its grade in `check_shape_runs`
 
-**Status:** OPEN · rev-1 · 2026-12-04 · node d · Tier-2 · base 50572379 · streams tooling · order 32 · closes TOOL-dTotalRecall-105
+**Status:** OPEN · rev-2 · 2026-12-04 · node d · Tier-2 · base 50572379 · streams tooling · order 32 · closes TOOL-dTotalRecall-105
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.md) | journal | TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-63 |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-962-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-962-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-962-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-962-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-962-amend-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-962-amend-brief.md) | journal | TOOL-dWellOiledMachine-27 |
@@ -61,9 +62,6 @@ TOOL-dWellOiledMachine-19 §8 F5's `Act` field.
 
 ## 3. Non-goals (OUT)
 
-- The callers. TOOL-dWellOiledMachine-19 S6 writes a non-review act's row through this handler, and
-  TOOL-dWellOiledMachine-30 S5 writes an experiment act's rows; each is that unit's to build. This unit
-  closes TOOL-dTotalRecall-105's need for this build and builds no caller.
 - `Caused-by` resolution. The door already refuses a cause that is neither a family id nor a record
   key (`tools/memory-tree/record_causes.py#check_cause_target`), and `record_causes.py --check` grades
   causes; `check_shape_runs` does not re-check either.
@@ -74,6 +72,9 @@ TOOL-dWellOiledMachine-19 §8 F5's `Act` field.
 
 ### Edges
 
+- **hands-off** `TOOL-dWellOiledMachine-19` — `--act`, the act form's door handler, through which S6's `shape.py row` writes a non-review act's row; this unit builds no caller
+- **hands-off** `TOOL-dWellOiledMachine-30` — `--act`, the act form's door handler, through which S5 writes an experiment act's rows, one per variant and level
+- **consumes-from** `TOOL-dWellOiledMachine-35` — `ACT_RE`, the act id's one compiled form in `record_causes.py`, by which the act form grades `Act`
 - **consumes-from** external — TOOL-dTotalRecall-2's record door `write_new_record` and its content key, and TOOL-dTotalRecall-11's shape-run kind and `check_shape_runs`, which this unit extends with the act form ask TOOL-dTotalRecall-105 names
 
 ## 4. Design
@@ -117,7 +118,7 @@ TOOL-dWellOiledMachine-19 §8 F5's `Act` field.
 | `Agents` | yes | `\d+`, as the line grammar | the caller |
 | `Efforts` | no | one line | the caller |
 | `Out-tokens` | yes | `\d+\|unknown`, as the line grammar | the caller |
-| `Act` | yes | `act-[0-9a-f]{12}`, I15's act id (§8 F2) | the door, from `--act` |
+| `Act` | yes | `record_causes.ACT_RE`, I15's act id (§8 F2) | the door, from `--act` |
 | `Caused-by` | yes | the anchor unit id | the door, from `--unit` |
 
 "One line" is the door's existing rule: `write_new_record` refuses a value holding a line break or
@@ -183,9 +184,8 @@ for the same review line, so a repeat call still prints `exists`.
   neither, is a usage refusal.
 - observability — the door's `wrote`, `exists` and `refused` lines; the check names each malformed
   field by record.
-- risks — `Act`'s grammar types I15's shape beside TOOL-dWellOiledMachine-35's `ACT_RE` in the
-  runtime kit, which the memory-tree kit cannot import (§8 F2); a change to the act id's shape moves
-  both.
+- risks — `Act`'s grammar is TOOL-dWellOiledMachine-35's `record_causes.ACT_RE`, the act id's one
+  compiled form (§8 F2), so a change to the act id's shape moves it there and nowhere here.
 - testing — the three plants of §6 in the shape-run plant table, and the two probes of AC4 and AC5.
 - migration — none, §4 "Migration".
 - user docs — N/A — no page under `help/` documents the shape-run kind; the door's usage line in
@@ -240,17 +240,20 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 AC3 ·
   per-`Kind` precedent of `check_probe_fields` that §10 names.
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — Is `Act` held to I15's act id shape at the write boundary?** Options: (a) yes,
-  `act-[0-9a-f]{12}` in `SHAPE_ACT_VALUES`, graded by the door and the check alike; (b) any one-line
-  value. (a) types I15's shape a second time beside TOOL-dWellOiledMachine-35's `ACT_RE`, which lives
-  in the runtime kit and which a memory-tree module cannot import; (b) admits a value no reader can
-  join to an act. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3. Neither fails a criterion,
-  gate or non-goal; (a) validates once at the write boundary, as the charter's security rule asks, and
-  its second copy is named in §5 risks.
+  `SHAPE_ACT_VALUES` grading `Act` by TOOL-dWellOiledMachine-35's `record_causes.ACT_RE`, by the door
+  and the check alike; (b) any one-line value. (b) admits a value no reader can join to an act.
+  RESOLVED (agent, 2026-12-04, delegated): (a), rung 3. Neither fails a criterion, gate or non-goal;
+  (a) validates once at the write boundary, as the charter's security rule asks, and reads the act id's
+  one compiled form, which TOOL-dWellOiledMachine-35 rev-5 moves into the memory-tree kit (its §8 F3).
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-04 · initial draft, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-962-amend-brief.
+- rev-2 · 2026-12-04 · §3 Edges · §4 The act form · §5 · §8 F2 · the callers' prose becomes the `hands-off`
+  edges to TOOL-dWellOiledMachine-19 and -30, and `Act` is graded by TOOL-dWellOiledMachine-35's
+  `record_causes.ACT_RE`, now in the memory-tree kit, with its `consumes-from` edge, in place of a second
+  copy of the act id's shape, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
 
 ## 10. Reuse audit
 

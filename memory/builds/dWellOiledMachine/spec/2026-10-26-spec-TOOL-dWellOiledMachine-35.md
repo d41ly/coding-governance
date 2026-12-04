@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-35 — the session node derived from bindings: `runs-in` and `after`, acts and sessions as native-id classes, the live inbox and the card's session list
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0313@ab83255b whole
 
@@ -16,6 +16,7 @@
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-35-1-spec-reviewer.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-35-1-spec-reviewer.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.md) | journal | TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-962 |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -32,13 +33,21 @@ adapter (P33, P36; memory-plan `[sessions]`).
 ## 2. Scope (IN)
 
 - **S1** — The two classes, as PLAY-dOrderedCharter-28 S2's `[[native]]` rows in
-  `tools/playbook/namespaces.toml`: `class = "act"` with `pattern = "act:ACT_RE"` and
-  `resolver = "session_node:resolve_act"`, and `class = "session"` with
-  `pattern = "handoff:SESSION_ID_RE"` and `resolver = "session_node:resolve_session"`, each
-  `owner = "dWellOiledMachine"`. `SESSION_ID_RE` is the existing lowercase-UUID pattern
-  (`tools/roles/handoff.py:119`); `ACT_RE`, compiling I15's act id `act-<12 hex>`, is added to
-  `tools/runtime/act.py` beside TOOL-dWellOiledMachine-32's `mint_act`, which mints no pattern of
-  its own. Each is the one compiled form of its id (§8 F1). Observed by AC1.
+  `tools/playbook/namespaces.toml`: `class = "act"` with `pattern = "record_causes:ACT_RE"` and
+  `resolver = "record_causes:--print-act-ids"`, and `class = "session"` with
+  `pattern = "record_causes:SESSION_ID_RE"` and `resolver = "record_causes:--print-session-ids"`, each
+  `owner = "dWellOiledMachine"`. All four live in `tools/memory-tree/record_causes.py`, beside its
+  `STAND_IN_RE` and its `--print-stand-ins` and `--print-record-keys` resolvers, because
+  `tools/playbook/edge_grammar.py#read_native_classes` imports a pattern's module with only the
+  memory-tree kit on `sys.path`, and `#read_native_members` runs a `--<flag>` resolver as that kit's
+  script (§8 F3). `ACT_RE` compiles I15's act id `act-<12 hex>` and is its one compiled form:
+  TOOL-dWellOiledMachine-32's `mint_act` mints no pattern, and TOOL-dWellOiledMachine-962 grades the
+  act form's `Act` by it. `SESSION_ID_RE` carries the roles kit's lowercase-UUID pattern
+  (`tools/roles/handoff.py#SESSION_ID_RE`) into the memory-tree kit, which imports no sibling kit.
+  `--print-session-ids` prints the stem of each `<git-common-dir>/gov/session-bindings/*.md` that
+  `SESSION_ID_RE` matches, and `--print-act-ids` the `<act>` of each `refs/gov/bindings/<act>` this
+  clone holds that `ACT_RE` matches, one per line, each exiting 3 where the node holds none, as its
+  `--print-*` siblings do. Observed by AC1, AC8.
 - **S2** — The node, `read_session_node(repo, session)` in the new `tools/runtime/session_node.py`,
   derived from the bindings alone: the I17 session binding
   `<git-common-dir>/gov/session-bindings/<session>.md`, read through TOOL-dWellOiledMachine-12's
@@ -56,7 +65,8 @@ adapter (P33, P36; memory-plan `[sessions]`).
   `not-local` for answers `not-local: node unknown`; an id no binding names answers `unresolved`.
   Neither resolver writes a row into the index PLAY-dOrderedCharter-19's `build_index` writes.
   Observed by AC1, AC3, AC4.
-- **S4** — The CLI: `python <prefix>/runtime/session_node.py show <session|act>` prints one
+- **S4** — The CLI: `python <prefix>/runtime/session_node.py show <session|act>`, which hands a token
+  opening `act-` to `resolve_act` and any other to `resolve_session`, prints one
   `session — <id> · node <tag> · build <slug> · owner <yes|act>` line, one `runs-in — <act>` line
   per act, one `after — <session|none>` line and one `commit — <sha8>` line per commit, or the
   single line `not-local: node <x>`; exit 0 resolved, 1 `unresolved`, 2 refused. Observed by AC2,
@@ -93,14 +103,15 @@ adapter (P33, P36; memory-plan `[sessions]`).
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-32` — `act`, the act record whose `harness-session` joins an act to its session, and `mint_act`'s module, where `ACT_RE` is added
+- **consumes-from** `TOOL-dWellOiledMachine-32` — `act`, the act record whose `harness-session` joins an act to its session
 - **consumes-from** `TOOL-dWellOiledMachine-39` — `refs/gov/bindings` and `read_binding`, which `resolve_act` and the `not-local` answer read
 - **consumes-from** `TOOL-dWellOiledMachine-12` — `session-bindings`, the I17 records every session node is derived from
 - **consumes-from** `TOOL-dWellOiledMachine-33` — `Gov-Act:` and `Gov-Session`, the trailers that join a commit to its session
 - **consumes-from** `TOOL-dWellOiledMachine-14` — `[[capability]]`, the `live-inbox` row that admits a live post
-- **consumes-from** external — PLAY-dOrderedCharter-28's `[[native]]` table, `runs-in` and `after` rows; PLAY-dOrderedCharter-19's resolver and `build_index`; TOOL-dDeclaredLoop-23's `read_commits`; KICK-dKeptSession-5's `read_mailbox`, -6's `run_mail_ring` and -13's `render_pointers`
+- **consumes-from** external — PLAY-dOrderedCharter-28's `[[native]]` table, `runs-in` and `after` rows; PLAY-dOrderedCharter-19's resolver and `build_index`; TOOL-dDeclaredLoop-23's `read_commits`; KICK-dKeptSession-5's `read_mailbox`, -6's `run_mail_ring` and -13's `render_pointers`; TOOL-dTotalRecall-19's `record_causes.py`, whose `--print-*` resolvers S1 extends
 
 - **hands-off** `TOOL-dWellOiledMachine-27` — `[[native]]`, the `act` and `session` classes a drained root's `Caused-by` may name
+- **hands-off** `TOOL-dWellOiledMachine-962` — `ACT_RE`, the act id's one compiled form, by which the act form grades `Act`
 - **hands-off** `TOOL-dWellOiledMachine-79` — `session_node.py` (finding 11), which the spec audit's minors batch repairs
 - **hands-off** `TOOL-dWellOiledMachine-90` — the session node keyed on `owner`, which treats `machine` as `yes` (finding 38)
 ## 4. Design
@@ -118,6 +129,12 @@ adapter (P33, P36; memory-plan `[sessions]`).
   So the post is gated on the measured row and never assumed.
 - PLAY-dOrderedCharter-28 S2 says each later native class "is registered, and its resolution armed,
   by the build that brings it", and S1 widens `after` to session to session.
+- `tools/playbook/edge_grammar.py#read_native_classes` puts only the memory-tree kit on `sys.path`
+  before it imports a row's pattern module, and raises `EdgeError` on an import that fails;
+  `#read_native_members` runs a `<module>:--<flag>` resolver as `<memory-tree>/<module>.py <flag>`,
+  reading exit 3 as unarmed, and calls a `<module>:<function>` resolver with the conf's `DESIGN_VIEW`
+  alone. Every shipped row names a memory-tree module, `record_causes:STAND_IN_RE` with
+  `record_causes:--print-stand-ins` among them (`tools/playbook/namespaces.toml`).
 
 ### The node
 
@@ -153,7 +170,8 @@ TOOL-dWellOiledMachine-14's `value` field for that one name; its return proposes
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `tools/runtime/session_node.py` | module, CLI verbs `show`, `ring`, `sessions`, `--selftest` | none |
-| `ACT_RE` | compiled pattern in `tools/runtime/act.py` | none |
+| `ACT_RE`, `SESSION_ID_RE` | compiled patterns in `tools/memory-tree/record_causes.py` | none |
+| `--print-act-ids`, `--print-session-ids` | `record_causes.py` verbs | none |
 | `read_session_node`, `read_live_sessions` | Python functions | `read`, OK |
 | `resolve_session`, `resolve_act` | Python functions | `resolve`, OK |
 | `render_session_lines` | Python function | `render`, OK |
@@ -171,7 +189,7 @@ None: the classes, the module and the card line are additive, and no record is r
 ### Files touched (estimate)
 
 - `tools/runtime/session_node.py`
-- `tools/runtime/act.py`
+- `tools/memory-tree/record_causes.py`
 - `tools/runtime/harnesses/claude-code.toml`
 - `tools/playbook/namespaces.toml`
 - `tools/unattended/unattended.sh`
@@ -199,8 +217,10 @@ None: the classes, the module and the card line are additive, and no record is r
   `not-local: node <x>`, no sessions `sessions — none`, a failed listing
   `sessions — skipped: <why>`.
 - observability — every ring prints one `ring —` line naming the adapter and its row value.
-- risks — a stale session binding lists a dead session; its listed status shows it.
-- testing — the fixture cases AC1 to AC6 and the arms in §7.
+- risks — a stale session binding lists a dead session; its listed status shows it. The session
+  class's pattern is a second compiled copy of the roles kit's `SESSION_ID_RE`, carried because the
+  native-class reader imports no other kit (§8 F3); a change to the session id's shape moves both.
+- testing — the fixture cases AC1 to AC6 and AC8, and the arms in §7.
 - migration — none.
 - user docs — `help/runtime.md`'s section (S7).
 
@@ -214,7 +234,7 @@ local session binding; and a stub adapter `stub.toml` whose `[inbox]` and `[sess
 file under the fixture.
 
 - **AC1** — When `grep -n -A3 '^\[\[native\]\]' namespaces.toml` runs, the `act` and `session` rows
-  name `act:ACT_RE` and `handoff:SESSION_ID_RE`; and `python session_node.py show act-000000000000`
+  name `record_causes:ACT_RE` and `record_causes:SESSION_ID_RE`; and `python session_node.py show act-000000000000`
   exits 1 printing `unresolved`.
   Red when: a class is missing, or an unbound id resolves.
 - **AC2** — When `python session_node.py show <s2>` runs, it prints `after — <s1>` and the commit's
@@ -238,12 +258,23 @@ file under the fixture.
 - **AC7** — When `grep -n "runs-in"` runs over the runtime kit's page `runtime.md`, the section
   names the two edges, the two classes, `not-local` and the three `live-inbox` values.
   Red when: any of them is missing.
+- **AC8** — When `python -c "import sys, pathlib; sys.path.insert(0, 'tools/playbook'); import
+  edge_grammar as e; c = e.read_native_classes(pathlib.Path('tools/playbook/namespaces.toml'),
+  pathlib.Path('.')); print([(k, c[k]['pattern'], c[k]['resolver']) for k in ('act', 'session')])"`
+  runs over the tree, it prints the `act` row with `record_causes:ACT_RE` and
+  `record_causes:--print-act-ids` and the `session` row with `record_causes:SESSION_ID_RE` and
+  `record_causes:--print-session-ids`; and in the fixture `python record_causes.py
+  --print-session-ids` prints `<s1>` and `<s2>`, `--print-act-ids` prints `act-ffffffffffff`, and each
+  exits 3 in a clone holding no binding.
+  Red when: a row names a module outside the memory-tree kit, as `act:ACT_RE` and
+  `handoff:SESSION_ID_RE` do, and `read_native_classes` raises `EdgeError`, so every edge check
+  refuses; or a planted member is not printed.
 
 ## 7. Gates
 
 `govkit acceptance matrix` · `playbook render selftest` · `manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `unattended kit gate` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test`
 
-New arm: tools/runtime/session_node.py · covers AC1 AC2 AC3 AC4 AC5 · the `--selftest` fixture's bindings and stub adapter, staged against a resolver that reads no binding · none
+New arm: tools/runtime/session_node.py · covers AC1 AC2 AC3 AC4 AC5 AC8 · the `--selftest` fixture's bindings and stub adapter, staged against a resolver that reads no binding and against a native row naming `act:ACT_RE` · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `sessions —` line open and none, staged by a planted pointers writer omitting it · none
 
 ## 8. Open questions
@@ -254,10 +285,37 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `ses
   second regex for a session id the tree already compiles, which PLAY-dOrderedCharter-28 S2's
   `pattern` field forbids. Rung 1, PLAY-dOrderedCharter-28 S2: "the module and name that compile it,
   never a second regex". RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
+  F3 moves both patterns into the memory-tree kit, since the native-class reader imports neither
+  module F1 names.
 - **F2 — Which sessions does a ring reach?** (a) The live sessions bound to the message's recipient;
   (b) every live session on the node. (b) wakes sessions of other builds for one build's mail. Rung
   3, the most capable option. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes:
   none
+- **F3 — Where do the `act` and `session` rows' patterns and resolvers live, so the native-class
+  reader resolves them?** As built, `tools/playbook/edge_grammar.py#read_native_classes` imports a
+  pattern's module with only the memory-tree kit on `sys.path`, and `#read_native_members` runs a
+  `--<flag>` resolver as that kit's script and calls a function resolver with the conf's
+  `DESIGN_VIEW` alone; `act:ACT_RE`, `handoff:SESSION_ID_RE` and `session_node:resolve_*`, where F1
+  and rev-4's S1 put them, name the runtime and roles kits, so the read raises `EdgeError` and every
+  edge check refuses. TOOL-dWellOiledMachine-27 met the same defect (its §8 F6). Options: (a) both
+  patterns, `ACT_RE` and a carried `SESSION_ID_RE`, and the resolvers `--print-act-ids` and
+  `--print-session-ids` in `tools/memory-tree/record_causes.py`, beside `STAND_IN_RE` and its two
+  `--print-*` resolvers; (b) `read_native_classes` and `read_native_members` widened to a
+  `<kit>/<module>` form that resolves any kit; (c) the rows as rev-4 wrote them. (c) fails AC8 and
+  refuses every edge check (veto 1); (b) changes the playbook kit's shared reader for every class,
+  which no grant names (veto 2), as TOOL-dWellOiledMachine-27 §8 F6 ruled. RESOLVED (agent,
+  2026-12-04, delegated): (a), rung 3, the one survivor. It makes `ACT_RE` the act id's one compiled
+  form, which TOOL-dWellOiledMachine-962 reads, and reuses the causes module whose `--print-*` flags
+  already resolve two native classes; its one cost, the session pattern's second copy, is named in §5
+  risks. options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F4 — Which command observes that the reader resolves the two rows?** Options: (a) a `python -c`
+  probe of `read_native_classes`, the reader every edge check calls, beside the two `--print-*`
+  verbs run in the fixture; (b) `edge_grammar.py --native-classes`, which prints that reader's rows.
+  (b) is added by TOOL-dWellOiledMachine-27 S5 at order 41, after this unit's 22, so this unit's close
+  cannot observe it, and a `consumes-from` edge to it runs against the order join (veto 1). RESOLVED
+  (agent, 2026-12-04, delegated): (a), rung 3, the one survivor; it reads the same rows the verb
+  prints, through the same function, and AC8 states it.
+  options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -267,13 +325,21 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `ses
 - rev-3 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-1
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
 - rev-4 · 2026-12-03 · §7 · the leg line gains the driver populations and `tier2-review self-test` legs, whose guards `tools/unattended/unattended.sh` trips, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief; the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck lists no row for this spec.
+- rev-5 · 2026-12-04 · §2 S1, S4 · §3 Edges · §4 Evidence, Inventory, Files touched · §5 · §6 AC1, AC8
+  (added) · §7 · §8 F1, F3, F4 (added) · §10 · the `act` and `session` rows name
+  `record_causes:ACT_RE`, `record_causes:SESSION_ID_RE`, `record_causes:--print-act-ids` and
+  `record_causes:--print-session-ids`, which the native-class reader resolves, in place of
+  `act:ACT_RE`, `handoff:SESSION_ID_RE` and `session_node:resolve_*`, which it cannot; AC8 observes
+  the reader printing both rows; `ACT_RE` handed to TOOL-dWellOiledMachine-962; F3 and F4 resolved
+  (agent, delegated) to (a), by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
 
 ## 10. Reuse audit
 
 The seams extended are PLAY-dOrderedCharter-28's `[[native]]` table and its `runs-in` and `after`
 rows, KICK-dKeptSession-6's ring point `run_mail_ring`, KICK-dKeptSession-13's `render_pointers` and
-`POINTER_LINES`, TOOL-dDeclaredLoop-23's `read_commits`, and the session id's existing compiled form
-`SESSION_ID_RE` (`tools/roles/handoff.py:119`). No existing seam fits the derivation
+`POINTER_LINES`, TOOL-dDeclaredLoop-23's `read_commits`, TOOL-dTotalRecall-19's `record_causes.py`
+with its `--print-*` resolvers, and the session id's existing compiled form
+`tools/roles/handoff.py#SESSION_ID_RE`, carried into that module (§8 F3). No existing seam fits the derivation
 itself: the grep in §4 Evidence finds no session node, binding or native class at this base. The
 probe `python tools/codebase-map/reuse_lookup.py "derive a session node from binding records and join
 it to its act and predecessor"` ranked `records`, `extract_session` and `read_records`
