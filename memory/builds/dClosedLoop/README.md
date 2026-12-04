@@ -76,7 +76,7 @@ ids PLAY-dClosedLoop-1005
 | [PLAY-dClosedLoop-1 — the architecture and the chain plan for gov's one lifecycle loop](spec/2026-10-20-spec-PLAY-dClosedLoop-1.md) | — | 2 | INPROGRESS | rev-4 | 2026-10-21 |
 <!-- /gen:build-units -->
 
-Records: 613 bound to this build, across 4 record folder(s).
+Records: 614 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -102,7 +102,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges.md`, `2026-12-04-prompt-PLAY-dClosedLoop-1-askfold-e-brief.md` and 179 more under prompts/ |
 | reviews | `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-c.md` (BLOCKED), `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-b.md` (BLOCKED) and 57 more under reviews/ |
-| override | `2026-12-04-build-PLAY-dClosedLoop-1-override-2.md`, `2026-12-03-build-PLAY-dClosedLoop-1-override-1.md` |
+| override | `2026-12-04-build-PLAY-dClosedLoop-1-override-3.md`, `2026-12-04-build-PLAY-dClosedLoop-1-override-2.md` and 1 more under build/ |
 | research | `2026-12-04-build-PLAY-dClosedLoop-1-askfold.md`, `2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md` and 368 more under build/ |
 | logs | `2026-10-21-build-PLAY-dClosedLoop-1-agent-ledger.md` |
 | open asks | `BACKLOG.md`, 25 open |
