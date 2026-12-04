@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-18 — the region-parser factory in `tools/lib`, and every region parser re-pointed to it
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 2 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-5 · 2026-12-04 · node d · Tier-2 · base 5fede642 · streams tooling · order 2 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0255@c0b78911 whole
 
@@ -22,7 +22,7 @@
 
 ## 1. Goal
 
-Eighteen sites in eleven kits and three languages find a slice of text between two marker lines, and
+Eighteen sites (PINNED at base `5fede642`) in eleven kits and three languages find a slice of text between two marker lines, and
 they agree on no contract: `render_playbook.py` counts substrings, `check_roles.py` takes the first
 `str.find`, govkit's selftest matches a substring anywhere in a line, and only the generator and the
 unattended kit's awk readers hold column 0, one trailing CR and close-after-open (gap-mem-33, the
@@ -38,7 +38,8 @@ govkit selftest's hold-region scan among them beside the register's five.
   included; a call that admits a label also takes the marker followed by one space and any text. A line
   that begins with the marker and is not one of those is MALFORMED and refused. A pair is exactly one
   open and one close, the close after the open; anything else is refused naming the marker and the rule.
-  The case table of `tools/memory-tree/marker-contract.test.sh:198-207` is this contract, unchanged.
+  The case table of `tools/memory-tree/marker-contract.test.sh@70fd8369:198` to :207 is this contract,
+  unchanged.
   Observed by AC1.
 - **S2** — The Python factory, `tools/lib/region.py`, one block between `# >>> region_py -- canonical
   copy: region.py in the gov lib dir (byte-identical; gated)` and `# <<< region_py`: `RegionError`
@@ -53,32 +54,37 @@ govkit selftest's hold-region scan among them beside the register's five.
   by AC1, AC2 and AC3.
 - **S3** — The shell twin, `tools/lib/region.sh`: the block `region_sh` holding `region <file> <open>
   <close>` and `splice <file> <open> <close> <payload-file>`, each exit 3 on a malformed pair, the
-  bodies of today's canonical (`tools/unattended/check-unattended.sh:211-216`) and of `splice`
-  (`tools/unattended/unattended.sh:1328-1339`); the block `gen_region_awk` holding the one-line
+  bodies of today's canonical (the `kickoff_region` block, `tools/unattended/check-unattended.sh@d72f2165:416`
+  to :423) and of `splice` (`tools/unattended/unattended.sh#splice`); the block `gen_region_awk` holding the one-line
   assignment `GEN_REGION_AWK='…'`, the gen family's strip, its two marker patterns anchored at the end
   of the line (§8 F3); and, outside both blocks, `region_nth <open> <close> <k> <file>`, the k-th
   labelled block printed whole, which only gov-internal suites source. Observed by AC1, AC4 and AC5.
 - **S4** — The JavaScript twin, `tools/lib/region.js`: the block `region_js` between `// >>> region_js`
   and `// <<< region_js` holding `readMarkerRegion(text, openMark, closeMark)`, the lines between or
   `{ error }` naming the rule broken, on S1's contract. Observed by AC1.
-- **S5** — The parity rows. `PARITY_ROWS` in `tools/lib/resolve-python.test.sh:168-187` gains
-  `region_py`, `region_sh`, `gen_region_awk` and `region_js` rows, each canonical in `tools/lib`; the
-  `kickoff_region` row is retired in their favour, its two copies renamed `region_sh`; and `blk` (:221)
-  and the copy discovery (:226) read the `//` leader beside `#`, so a JavaScript copy is graded as a
-  shell or Python one is. Observed by AC4.
-  **Readers:** by name: `tools/lib/resolve-python.test.sh` (the `kickoff_region` row :170 and its
-  comment :205), `tools/unattended/check-unattended.sh:210` and :217, `skills/session-kickoff/manifest-check.sh:1289`
-  and :1296 · by value: `tools/lib/resolve-python.test.sh`'s copy discovery (:226), which greps the stem
-  to find the copies it grades; `tools/codebase-map/map_lib.py`'s install-site scan (:860), which counts
-  each stem's copies as fan-in.
+- **S5** — The parity rows. `PARITY_ROWS` in `tools/lib/resolve-python.test.sh@15057afb:461` to :517
+  gains `region_py`, `region_sh`, `gen_region_awk` and `region_js` rows, each canonical in `tools/lib`;
+  the `kickoff_region` row is retired in their favour, its two copies renamed `region_sh`. `blk`
+  (`tools/lib/resolve-python.test.sh@15057afb:637`) and the copy discovery (:642) already read the `//`
+  leader beside `#` (TOOL-dWitnessedBar-26 S4), so the `region_js` row is graded as a shell or Python
+  one is with no edit to either. Observed by AC4.
+  **Readers:** by name: `tools/lib/resolve-python.test.sh` (its `kickoff_region` row and the two
+  comments naming it), `tools/unattended/check-unattended.sh` and `skills/session-kickoff/manifest-check.sh`
+  (each its `# >>> kickoff_region` and `# <<< kickoff_region` lines) · by value:
+  `tools/lib/resolve-python.test.sh`'s copy discovery (:642), which greps the stem to find the copies it
+  grades; `tools/codebase-map/map_lib.py#_INSTALL_MARKER_RE`, the install-site scan, which counts each
+  stem's copies as fan-in.
 - **S6** — The re-points, every site the query of §4 returns at the pass, the table of §4 "The
-  population" being its reading at base. Each Python site inlines the `region_py` block once per kit
-  module that reads a region and calls the factory; each keeps its own names and messages, so
-  `apply_region`, `check_marker_line` and `_marker_index` in `tools/memory-tree/gen_build_index.py`
-  become thin callers of `splice_region`, `is_marker_line` and `find_pair`. Each shell site carries the
-  `region_sh` block in place of its own body, `unattended.sh`'s near-copy at :1310 among them; the
-  unattended library carries `gen_region_awk`; `format-guard.js` carries `region_js`. Observed by AC6
-  and AC7.
+  population" being its reading at HEAD `fd5fefa1`. Each Python site inlines the `region_py` block once
+  per kit module that reads a region and calls the factory; each keeps its own names and messages. The
+  memory-tree kit carries the block once, in `tools/memory-tree/tree_lib.py`, beside
+  `tools/memory-tree/tree_lib.py#check_marker_line`, the predicate `gen_build_index.py` and
+  `routed_commits.py` already import from it: `check_marker_line` becomes a thin caller of
+  `is_marker_line`, and `tools/memory-tree/gen_build_index.py#apply_region` and
+  `tools/memory-tree/gen_build_index.py#_marker_index` thin callers of `splice_region` and `find_pair`,
+  imported from `tree_lib` beside it. Each shell site carries the `region_sh` block in place of its own
+  body, `unattended.sh`'s near-copy (`tools/unattended/unattended.sh#region`) among them; the unattended
+  library carries `gen_region_awk`; `format-guard.js` carries `region_js`. Observed by AC6 and AC7.
 - **S7** — The census, `python tools/lib/region.py --census`, the query of §4 run over the tracked tree:
   it prints each region-parsing site outside the factory and its inline blocks as `<path>:<line> —
   <why>`, then `region census — <n> site(s) outside the factory`, exit 1 when `n` is not `0`. Observed
@@ -87,16 +93,16 @@ govkit selftest's hold-region scan among them beside the register's five.
   twins on its contract-1 case table, adds the family cases of S2 (orphan close, unclosed open, crossed
   pair, a close naming another name, a nested pair) for `iter_family` and for `GEN_REGION_AWK`'s strip,
   and its header's "why a conformance test and not a shared function" paragraph is rewritten: the
-  function is now shared, and the suite proves its three languages agree. Observed by AC1 and AC5.
-- **S9** — The kit versions of every kit whose engine file changes move one step with their `gov:kit`
-  markers: memory-tree, playbook-render, roles, runlog, govkit, codebase-map, drift-audit, unattended,
-  kickoff-manifest and agent-cap. NOT OBSERVED by a criterion here: the `kit version markers` leg
-  observes it at the close.
+  function is now shared, and the suite proves its three languages agree. Its `[CR tolerance @source]`
+  arm, which greps `tree_lib.py` for the one-CR strip and asserts `gen_build_index`, `routed_commits`
+  and `tree_lib` share one `check_marker_line`, reads the strip from the `region_py` block that
+  `tree_lib.py` now carries. Observed by AC1 and AC5.
 
 ## 3. Non-goals (OUT)
 
-- A marker FIND that reads no region: `render_playbook.py`'s `REGION_MARKER_RE.search(v)` (:885) asks
-  whether a value carries a marker, and `tools/govkit/matrix.py:834` asks whether a file carries one.
+- A marker FIND that reads no region: `REGION_MARKER_RE.search(v)` in
+  `tools/playbook/render_playbook.py#read_charter_table` asks whether a value carries a marker, and
+  `tools/govkit/matrix.py#main` (`tools/govkit/matrix.py@71f6de99:859`) asks whether a file carries one.
   Neither slices text, and the census of S7 does not count them.
 - The `gov:note`/`gov:end <tag>` span rule: TOOL-dLinkedLibrary-17 reads it from `iter_family` and
   `read_region`; this unit builds the verdicts, not that grammar.
@@ -104,8 +110,14 @@ govkit selftest's hold-region scan among them beside the register's five.
   through `splice_region`.
 - Changing what any region holds, or any marker's spelling. The govkit hold markers stay indented, read
   as indented markers (S1).
-- `deviation_join.py`'s reader of `GEN_REGION_AWK` (`read_gen_region_awk`, `tools/memory-tree/deviation_join.py:357`): it
+- `deviation_join.py`'s reader of `GEN_REGION_AWK` (`tools/memory-tree/deviation_join.py#read_gen_region_awk`): it
   reads the assignment from the unattended library as today, and that line is now the factory's copy.
+- The kit version bumps. `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) says kit versions
+  are minted at landing and a branch owes no bump; `tools/govkit/govkit.py#cmd_mint` writes them into
+  the prepared merge, as commit `63f049dd6` did for another unit. This unit touches no
+  `KIT_*_VERSION` constant and no `gov:kit` marker.
+- The query's hits at HEAD outside §4's table: `TOOL-dLinkedLibrary-43` states the census predicate,
+  writes its exclusions and re-points the parsers among them (its S2 to S4).
 
 ### Edges
 
@@ -136,28 +148,34 @@ git grep -nE "^[A-Z_]*(OPEN|CLOSE|BEGIN|END|MARK)[A-Z_]*(, [A-Z_]+)? *= *['\"](<
 git grep -nE "index\(ln, ?[oc]\) ?== ?1|^GEN_REGION_AWK=|\^# >>> |\(\?:#\|//\) >>> " -- 'tools/*' 'skills/*'
 ```
 
-Its reading at base `5fede642`, every site verified at the line cited:
+Its reading at base `5fede642` was eighteen sites (PINNED). Re-read at HEAD `fd5fefa1`, each site
+cited by symbol or by blob-pinned line and its contract verified there, the table is unchanged in its
+sites but for the memory-tree row, whose predicate moved into `tree_lib.py`, and one sibling reader
+of `roles_lib.py`'s that the query now returns. At HEAD the two commands return 34 files (DERIVED by
+the two commands above; 20 at `5fede642`): the table's files among them, every other hit one §3
+hands to `TOOL-dLinkedLibrary-43`.
 
 | Site | Contract today | Re-pointed to |
 |---|---|---|
-| `tools/memory-tree/gen_build_index.py` `apply_region` :1874, `check_marker_line` :2166, `_marker_index` :2178 | column 0, one CR, one pair, order | `splice_region`, `is_marker_line`, `find_pair` |
-| `tools/playbook/render_playbook.py` `build_region` :757-776 | substring count, no order check | `find_pair` and `splice_region`; an absent pair still appends |
-| `tools/playbook/render_playbook.py` :1836 | a regex split around the pair | `find_pair`, the text outside it |
-| `tools/playbook/render_playbook.py` `check_one_line_regions` :698 | `.strip()`, so indented; nesting refused | `iter_regions` |
-| `tools/playbook/render_playbook.py` `check_fences` :582, `remove_fenced` :613 | a regex over `kit:` and `when:`, whitespace tolerated, one stack | `iter_family` over both families |
-| `tools/roles/check_roles.py` :114, `check_catalogue_region` :148-152, the write :392-395 | first `str.find`, no doubled check | `read_region`, `splice_region` |
-| `tools/roles/roles_lib.py` :212-215 | `find` and a count of one, else the whole text | `find_pair`; no pair keeps the whole text, a malformed pair is a `RolesError` |
-| `tools/roles/roles_lib.py` :260-262 | `in lines`, `lines.index` | `read_region` |
-| `tools/runlog/prose.py` :63-65 | `in lines`, `lines.index`, no CR | `read_region` |
-| `tools/govkit/selftest.py` `scan_hold_region` :1539-1560 | substring in a line, indented and labelled markers | `find_pair` with the indented marks, `labelled=True` |
-| `tools/codebase-map/map_lib.py` `_INSTALL_MARKER_RE` :860 | `^\s*(#\|//) >>> name`, openers only | `iter_family` over the `# >>> `/`# <<< ` and `// >>> `/`// <<< ` families |
-| `tools/drift-audit/drift_report.py` `_GEN_MARK` :1821, :1917 | the first line opening `<!-- gen:` | `iter_family`, the first span's open line |
-| `tools/unattended/check-unattended.sh` `region` :210-217 | the canonical, column 0, exit 3 | the `region_sh` copy |
-| `skills/session-kickoff/manifest-check.sh` :1289-1296 | a parity copy of it | the `region_sh` copy |
-| `tools/unattended/unattended.sh` `region` :1310, `splice` :1328 | a near-copy outside any marker, so parity never saw it | the `region_sh` copy |
-| `tools/unattended/lib-unattended.sh` `GEN_REGION_AWK` :1136 | a regex family strip, unanchored at the end | the `gen_region_awk` copy |
-| `tools/lib/resolve-python.test.sh` `blk` :221 | a prefix regex, the k-th block | `region_nth`, sourced from `tools/lib/region.sh` |
-| `tools/hooks/format-guard.js` :187-189 | `indexOf` of an exact line, close after open | `readMarkerRegion` |
+| `tools/memory-tree/tree_lib.py#check_marker_line`, shared by `tools/memory-tree/gen_build_index.py#apply_region`, `tools/memory-tree/gen_build_index.py#_marker_index` and `routed_commits.py` | column 0, one CR, one pair, order | `is_marker_line`, `splice_region`, `find_pair` |
+| `tools/playbook/render_playbook.py#build_region` | substring count, no order check | `find_pair` and `splice_region`; an absent pair still appends |
+| `tools/playbook/render_playbook.py#run_charter_scope`, its `REGION_MARKER_RE.split` (`tools/playbook/render_playbook.py@f27046bb:4219`) | a regex split around the pair | `find_pair`, the text outside it |
+| `tools/playbook/render_playbook.py#check_one_line_regions` | `.strip()`, so indented; nesting refused | `iter_regions` |
+| `tools/playbook/render_playbook.py#check_fences`, `tools/playbook/render_playbook.py#remove_fenced` | a regex over `kit:` and `when:`, whitespace tolerated, one stack | `iter_family` over both families |
+| `tools/roles/check_roles.py@9559d38b:258` (`REGION_OPEN`), `tools/roles/check_roles.py#check_catalogue_region`, the write in `tools/roles/check_roles.py#check_roles` (:1006 to :1009) | first `str.find`, no doubled check | `read_region`, `splice_region` |
+| `tools/roles/roles_lib.py#parse_charter`, its `PLAYBOOK_OPEN` slice | `find` and a count of one, else the whole text | `find_pair`; no pair keeps the whole text, a malformed pair is a `RolesError` |
+| `tools/roles/roles_lib.py#parse_charter`, its `PRACTICES_OPEN` slice | `in`, `.index` | `read_region` |
+| `tools/roles/roles_lib.py#extract_microformat_shapes` | `in lines`, `lines.index` | `read_region` |
+| `tools/runlog/prose.py#read_charter_shapes` | `in lines`, `lines.index`, no CR | `read_region` |
+| `tools/govkit/selftest.py#scan_hold_region` | substring in a line, indented and labelled markers | `find_pair` with the indented marks, `labelled=True` |
+| `tools/codebase-map/map_lib.py#_INSTALL_MARKER_RE` | `^\s*(?:#\|//) >>> name`, openers only | `iter_family` over the `# >>> `/`# <<< ` and `// >>> `/`// <<< ` families |
+| `tools/drift-audit/drift_report.py#build_readme_mechanism_drift`, its `_GEN_MARK` cut | the first line opening `<!-- gen:` | `iter_family`, the first span's open line |
+| `tools/unattended/check-unattended.sh` `region`, the `kickoff_region` block (`@d72f2165:416` to :423) | the canonical, column 0, exit 3 | the `region_sh` copy |
+| `skills/session-kickoff/manifest-check.sh@2f7a616a:3668` to :3675 | a parity copy of it | the `region_sh` copy |
+| `tools/unattended/unattended.sh#region`, `tools/unattended/unattended.sh#splice` | a near-copy outside any marker, so parity never saw it | the `region_sh` copy |
+| `tools/unattended/lib-unattended.sh@0405c6bb:1276` (`GEN_REGION_AWK`) | a regex family strip, unanchored at the end | the `gen_region_awk` copy |
+| `tools/lib/resolve-python.test.sh@15057afb:637` (`blk`) | a prefix regex over the `# ` and `// ` leaders, the k-th block | `region_nth`, sourced from `tools/lib/region.sh` |
+| `tools/hooks/format-guard.js#readCharterShapes` | `indexOf` of an exact line, close after open | `readMarkerRegion` |
 
 ### The factory, in one place
 
@@ -177,17 +195,18 @@ def iter_family(text, families): ...   # families: [(open_lead, close_lead, tail
 
 The factory exports no marker constants. Shared interface I14 proposed `REGION_OPEN` and
 `REGION_CLOSE` in `region.py`; a default pair would be a guess at every caller's markers, so the two
-names stay what the clause uses them for, each consumer's own constant pair (`render_playbook.py:121`,
-`check_roles.py:114`), and the census query reads them. I14's `apply_region(text, open, close, body)`
-is spelled `splice_region` here: `tools/memory-tree/gen_build_index.py:1874` already defines an
-`apply_region` with another signature, which the marker-contract suite calls, and an inline block
-defining the same name in that module would shadow it; `splice_region` also matches the shell twin's
-`splice`.
+names stay what the clause uses them for, each consumer's own constant pair
+(`tools/playbook/render_playbook.py@f27046bb:334`, `tools/roles/check_roles.py@9559d38b:258`), and the
+census query reads them. I14's `apply_region(text, open, close, body)` is spelled `splice_region` here:
+`tools/memory-tree/gen_build_index.py#apply_region` already exists with another signature, which the
+marker-contract suite calls, and a factory name equal to it would shadow it where `gen_build_index.py`
+imports the factory from `tree_lib`; `splice_region` also matches the shell twin's `splice`.
 
 `tail` pins what follows the name: `" -->"` for the HTML-comment families, `None` for the copy
 families, whose openers carry a free label. A Python consumer that already defines one of these names
-is refused by the census, so the block never shadows a local; at base no tracked file defines any of
-them (`git grep -nE "def (read_region|splice_region|find_pair|iter_regions|iter_family|is_marker_line)\b"`
+is refused by the census, so the block never shadows a local; at HEAD `fd5fefa1` no tracked file
+under `tools/` or `skills/` defines any of them
+(`git grep -nE "def (read_region|splice_region|find_pair|iter_regions|iter_family|is_marker_line)\b" -- tools skills`
 prints nothing).
 
 ### Inventory
@@ -217,16 +236,16 @@ suite green. Live at landing.
 - `tools/lib/region.py`, `tools/lib/region.sh`, `tools/lib/region.js`: S2 to S4, S7
 - `tools/lib/resolve-python.test.sh`: S5 and the census arm
 - `tools/memory-tree/marker-contract.test.sh`: S8
-- `tools/memory-tree/gen_build_index.py`, `tools/memory-tree/check-memory-hygiene.sh`
-- `tools/playbook/render_playbook.py`
-- `tools/roles/check_roles.py`, `tools/roles/roles_lib.py`
-- `tools/runlog/prose.py`, `tools/runlog/runlog_lib.py`
-- `tools/govkit/selftest.py`, `tools/govkit/govkit.py` (`KIT_GOVKIT_VERSION`)
-- `tools/codebase-map/map_lib.py`
-- `tools/drift-audit/drift_report.py`
-- `tools/unattended/check-unattended.sh`, `tools/unattended/unattended.sh`, `tools/unattended/lib-unattended.sh`
-- `skills/session-kickoff/manifest-check.sh`
-- `tools/hooks/format-guard.js`, `tools/hooks/scratch-guard.js` (`KIT_AGENT_CAP_VERSION`, which TOOL-dBoundRoles-25 moved there when it retired `agent-cap.js`)
+- `tools/memory-tree/tree_lib.py`, `tools/memory-tree/gen_build_index.py`: S6
+- `tools/playbook/render_playbook.py`: S6
+- `tools/roles/check_roles.py`, `tools/roles/roles_lib.py`: S6
+- `tools/runlog/prose.py`: S6
+- `tools/govkit/selftest.py`: S6
+- `tools/codebase-map/map_lib.py`: S6
+- `tools/drift-audit/drift_report.py`: S6
+- `tools/unattended/check-unattended.sh`, `tools/unattended/unattended.sh`, `tools/unattended/lib-unattended.sh`: S5, S6
+- `skills/session-kickoff/manifest-check.sh`: S5, S6
+- `tools/hooks/format-guard.js`: S6
 
 ### Alternatives rejected
 
@@ -300,7 +319,7 @@ suite green. Live at landing.
 
 ## 7. Gates
 
-`python resolver (behaviour + inline parity + idiom ban)` · `marker contracts` · `manifest-check self-test` · `spawn-guard self-test` · `scratch-guard self-test` · `format-guard self-test` · `routed-commits selftest` · `pre-push run-log line` · `verifier fan-out self-test` · `tier2-review self-test` · `review-join self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `recall floor arms` · `drift-audit selftest` · `runlog selftest` · `run-gates run-log line` · `hook destinations self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `roles catalogue` · `unattended kit gate` · `build-index selftest` · `kit version markers` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `unattended-build self-test`
+`python resolver (behaviour + inline parity + idiom ban)` · `marker contracts` · `manifest-check self-test` · `spawn-guard self-test` · `scratch-guard self-test` · `format-guard self-test` · `routed-commits selftest` · `pre-push run-log line` · `verifier fan-out self-test` · `tier2-review self-test` · `review-join self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `recall floor arms` · `drift-audit selftest` · `runlog selftest` · `run-gates run-log line` · `hook destinations self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `roles catalogue` · `unattended kit gate` · `build-index selftest` · `kit version markers` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `unattended-build self-test` · `leak shapes (every leftover ends within its bound)`
 
 New arm: tools/lib/resolve-python.test.sh · covers AC4 AC8 · the four new parity rows and the census, the failing cases a one-byte edit in the `region_js` copy and a planted marker find outside the factory · none
 
@@ -325,7 +344,7 @@ New arm: tools/memory-tree/marker-contract.test.sh · covers AC1 AC5 · the fact
   RESOLVED (agent, 2026-10-26, delegated): (b). widens: none · relaxes: none
 - **F3 — How is `GEN_REGION_AWK` re-pointed when another kit reads its text?** `deviation_join.py`
   reads exactly one single-line `GEN_REGION_AWK='…'` assignment from the unattended library
-  (`deviation_join.py:357`). Options: (a) the assignment becomes the factory's `gen_region_awk`
+  (`tools/memory-tree/deviation_join.py#read_gen_region_awk`). Options: (a) the assignment becomes the factory's `gen_region_awk`
   block, copied into the library under a parity row, so its reader is untouched; (b) the strip moves into
   a shell function and `deviation_join.py` calls the Python `iter_family`, a change to a parent build's
   instrument design (P0.1 row 8a); (c) it stays outside the factory. (c) fails the clause's "every region
@@ -335,8 +354,10 @@ New arm: tools/memory-tree/marker-contract.test.sh · covers AC1 AC5 · the fact
 - **F4 — Is the JavaScript reader in the population?** `format-guard.js` holds the microformats pair as
   `FENCE_OPEN`/`FENCE_CLOSE` and slices by `indexOf`. Options: (a) a JS twin with a `region_js` parity
   row, `blk` reading the `//` leader `map_lib.py`'s scan already reads; (b) leave it, the parity table
-  being `#`-only today. (b) leaves a marker-pair find the query returns (veto 1). Recommendation (a).
-  Rung 3. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
+  being `#`-only at base `5fede642`. (b) leaves a marker-pair find the query returns (veto 1). Recommendation (a).
+  Rung 3. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none. At HEAD `fd5fefa1`
+  `blk` and the copy discovery already read the `//` leader (TOOL-dWitnessedBar-26 S4), so (a) adds the
+  row alone (S5).
 - **F5 — Is the census a standing arm or a one-time probe?** Options: (a) a probe AC8 runs once; (b) an
   arm of the parity suite that already grades the factory's copies. (a) lets the next hand-rolled
   `str.find` of a marker pass every gate, the class the charter's `[class]` rule names; (b) is the same
@@ -350,21 +371,25 @@ New arm: tools/memory-tree/marker-contract.test.sh · covers AC1 AC5 · the fact
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-41, TOOL-dLinkedLibrary-43, TOOL-dLinkedLibrary-45, TOOL-dLinkedLibrary-52, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
 - rev-3 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-54, TOOL-dLinkedLibrary-56, TOOL-dLinkedLibrary-64, promoted from the spec audit of units 37 to 53; nothing else moved.
 - rev-4 · 2026-12-03 · §4 Files touched · §7 · the leg line names `spawn-guard self-test` for `agent-cap self-test`, the leg TOOL-dBoundRoles-25 renamed when it retired `agent-cap.js`, and gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test` and `unattended-build self-test`, whose guards `tools/unattended/unattended.sh`, `tools/memory-tree/check-memory-hygiene.sh` and `tools/roles/roles_lib.py` trip; Files touched re-points `KIT_AGENT_CAP_VERSION` at `tools/hooks/scratch-guard.js`, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
+- rev-5 · 2026-12-04 · §1 · §2 S1 S3 S5 S6 S8 S9 · §3 · §4 The population, the factory, Files touched · §7 · §8 F3 F4 · §10 · S9 is dropped and §3 says why: `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) mints kit versions at landing through `tools/govkit/govkit.py#cmd_mint`, so `tools/govkit/govkit.py`, `tools/hooks/scratch-guard.js`, `tools/runlog/runlog_lib.py` and `tools/memory-tree/check-memory-hygiene.sh`, edited for their version constants alone, leave Files touched and `branch-guard self-test` leaves §7, which gains `leak shapes (every leftover ends within its bound)`, whose guard `skills/session-kickoff/manifest-check.sh` trips; `kit version markers` stays, an unguarded leg every change trips; every code claim is re-read at HEAD `fd5fefa1` and cited by symbol or blob-pinned line: `check_marker_line` moved to `tools/memory-tree/tree_lib.py`, so S6 carries the memory-tree block there and Files touched gains it, S8 re-points the suite's `[CR tolerance @source]` arm, `blk` and the copy discovery already read the `//` leader so S5 drops that edit, the table gains `roles_lib.py`'s `extract_microformat_shapes`, and the query's other HEAD hits are §3's hand-off to TOOL-dLinkedLibrary-43, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-18-revision-brief, rows none.
 
 ## 10. Reuse audit
 
-The seams extended are the awk `region` and `splice` contract (`tools/unattended/check-unattended.sh:210-217`,
-`tools/unattended/unattended.sh:1310-1339`), the generator's `check_marker_line` and `apply_region`
-(`tools/memory-tree/gen_build_index.py:2166`, :1874), the case table that pins them
-(`tools/memory-tree/marker-contract.test.sh:198-207`), and the canonical-copy route with its parity
-table (`tools/lib/resolve-python.test.sh:160-226`, rows at :168-187), which `compare_base_py` and `health_log_py` already
+The seams extended are the awk `region` and `splice` contract (the `kickoff_region` block,
+`tools/unattended/check-unattended.sh@d72f2165:416` to :423, and `tools/unattended/unattended.sh#region`
+and `tools/unattended/unattended.sh#splice`), the memory-tree kit's one marker predicate
+`tools/memory-tree/tree_lib.py#check_marker_line` and the generator's
+`tools/memory-tree/gen_build_index.py#apply_region`, the case table that pins them
+(`tools/memory-tree/marker-contract.test.sh@70fd8369:198` to :207), and the canonical-copy route with
+its parity table (`PARITY_ROWS`, `tools/lib/resolve-python.test.sh@15057afb:461` to :517, graded by
+`blk` and the copy discovery at :637 to :657), which `compare_base_py` and `health_log_py` already
 travel. `python tools/codebase-map/reuse_lookup.py "read the lines between an opening and a closing
 marker line and refuse a doubled or reversed pair"` ranked name stems (`read`, `read_text`, a test
 helper `pair`, `read_conf`), none a region reader; scout B's runs found `region` in
 `check-unattended.sh`, `apply_region` in `gen_build_index.py`, `marker_pair` in `govkit.py` and
 `check_gen_region_only` in `lib-unattended.sh`, and missed the rest, so the population of §4 comes from
-the query, not the lookup. Scout B's table placed `kickoff_region`'s canonical at
-`check-unattended.sh:211` (verified) and did not list `render_playbook.py:1836`'s split,
+the query, not the lookup. Scout B's table placed `kickoff_region`'s canonical in
+`check-unattended.sh` (verified at base `5fede642`) and did not list `run_charter_scope`'s split,
 `check_fences`, `remove_fenced` or `iter_regions`' need in `check_one_line_regions`, which §4 adds.
 The recall query returned scout B's row 18, TOOL-aMouldedFolio-4 (the unit that proved one contract
 across four readers and wrote the case table S1 adopts) and TOOL-aPromptedMandate-14 (the open-coded
