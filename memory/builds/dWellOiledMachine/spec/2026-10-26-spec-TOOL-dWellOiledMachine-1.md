@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1 — the platform spike, the runtime kit it founds, and the one act launcher
 
-**Status:** INPROGRESS · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0279@3b20f1d6 whole
 **Carries:** node:point.spawn-backends
@@ -49,7 +49,10 @@
 | [2026-12-03-prompt-TOOL-dWellOiledMachine-1-asbuilt-crosscheck-a.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-1-asbuilt-crosscheck-a.md) | research | — |
 | [2026-12-03-prompt-TOOL-dWellOiledMachine-1-asbuilt-crosscheck-b.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-1-asbuilt-crosscheck-b.md) | research | — |
 | [2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -74,7 +77,8 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   `gov:kit runtime@<version>` marker, `adopt-runtime.sh` with `--scaffold` (writes nothing, reports
   the kit wired) and `--check` (exit 2 naming the sibling when `policy.py` does not resolve through
   the inlined `resolve_kit_dir`), and an `[[entry]]` `id = "runtime"` in
-  `tools/govkit/registry.toml`. Observed by AC8.
+  `tools/govkit/registry.toml`, where the `runtime selftest` leg is an `[[exempt_leg]]` row (§8 F5).
+  Observed by AC8.
 - **S2** — The act launcher (I2). `launch_act(item, work_order, harness, env)` in
   `tools/runtime/launch.py` returns `(argv, env, backend)` and starts nothing. `item` is the loop
   item's tag; `work_order` a mapping carrying `role`, `fan` (default 1), `schema` (a JSON Schema
@@ -98,7 +102,7 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   role-typed `agent()` runs inside the act session. `headless` builds the `--agent <role>` form.
   An act whose `fan` exceeds 1 is `in-session` under every value, since a fan's harness script
   lives in a Workflow (layer-runtime `[spawn]`). A value the catalogue row refuses makes `get`
-  exit 2 with the refusal on stderr (`cmd_get`, `tools/policy/policy.py:1332-1355`), and the
+  exit 2 with the refusal on stderr (`cmd_get`, `tools/policy/policy.py:1984-2013`), and the
   launch is refused with `launch — refused · runtime.spawn-backend <value> · <reason>`, the reason
   being `get`'s stderr line; no policy kit found refuses it the same way. Observed by AC6.
 - **S4** — The spike, `tools/runtime/spike.py`, two arms over one decoder. `--live` builds a scratch
@@ -135,7 +139,7 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   `[spawn]`). The pass writes the pick as `single-agent-backend` and as `runtime.spawn-backend`'s
   `default` in `tools/policy/catalogue.toml`; `spike.py --check [--catalogue <path>]` exits 1
   naming both values when they differ. Observed by AC9.
-- **S7** — The second instance re-pointed. `run_live_session` (`tools/policy/check_policy.py:4289`)
+- **S7** — The second instance re-pointed. `run_live_session` (`tools/policy/check_policy.py:6777`)
   takes its argv from the runtime kit's verb `launch.py argv --prompt <p> --output-format
   stream-json`, which prints `build_headless_argv`'s list as one JSON array, plus `--verbose`. The
   verb runs as a bounded subprocess, found through `resolve_kit_dir("runtime", "launch.py", kit)`
@@ -204,7 +208,7 @@ launch_act(item, work_order, harness, env)
 ```
 
 `--agent <agent>`, `--json-schema <schema>` and `--output-format <format>` are in `claude --help` on
-2.1.292, read 2026-10-26. `build_headless_argv` and `launch_act` name the argv; neither spawns. `launch.py argv` prints the
+2.1.332, read 2026-12-04. `build_headless_argv` and `launch_act` name the argv; neither spawns. `launch.py argv` prints the
 factory's argv for a caller in another kit, and spawns nothing either.
 
 ### A case directory
@@ -241,7 +245,7 @@ The decoder reads every case the same way under both arms, so the offline fixtur
 | `launch.py argv` | CLI | `tools/runtime/launch.py` |
 | `spike.py` verbs `--live`, `--transcript`, `--write`, `--check` | CLI | `tools/runtime/spike.py` |
 | the S5 row names | capability rows | `tools/runtime/harnesses/claude-code.toml` |
-| `runtime selftest` | gate leg | a `[[gate_leg]]` row of `tools/runtime/kit.toml`, `enforces = ["principle.p36"]` (§8 F4) |
+| `runtime selftest` | gate leg | an `[[exempt_leg]]` row of `tools/govkit/registry.toml`, tag `leg.gov.runtime-selftest`, `subject = "kit"`, `enforces = ["principle.p36"]` (§8 F4, F5) |
 
 `launch_act` is the interface's own spelling across five units, and `launch` is no verb of
 `.lexicon.conf`'s table, so it is one `VERB_OFFENDER_PIN` arrival, re-measured with the lexicon's
@@ -255,11 +259,14 @@ The live arm runs once, in this unit's build pass, on the node that holds the ru
 ### Files touched (estimate)
 
 - `tools/runtime/kit.toml`, `tools/runtime/README.md`, `tools/runtime/adopt-runtime.sh` — S1 (new);
-  the descriptor holds the `runtime selftest` leg's `[[gate_leg]]` row, every manifest key and
-  `enforces = ["principle.p36"]` among them, made with `leg_factory.py new` and rendered into the manifest by
-  `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1-S3, wb11:36-49). `leg_factory.py` is not in
-  the tree today, so the pass records that a hand edit of the manifest row stands in until wb11
-  lands.
+  the descriptor declares no `[[gate_leg]]` (§8 F5).
+- `tools/govkit/registry.toml` — S1's `[[entry]]`, and the `runtime selftest` leg's `[[exempt_leg]]`
+  row, written by `python tools/run-gates/leg_factory.py new "runtime selftest" --exempt <why>
+  --argv '["python", "{prefix}/runtime/selftest.py"]' --guard '["{prefix}/runtime/", "{prefix}/policy/"]'
+  --subject kit --chunk selftests --stage step.test --tests feature.runtime --enforces principle.p36
+  --purpose <one line> --ceiling <measured worst x1.5>`, which then runs `--write`.
+- `tools/gate-legs.json` — its manifest row, by that `--write`.
+- `tools/govkit/subject-pins.tsv` — its pin row, by `govkit.py selfcheck --write`.
 - `tools/runtime/launch.py` — S2, S3 (new)
 - `tools/runtime/spike.py` — S4, S6 (new)
 - `tools/runtime/fixtures/spike/` — the fixture repository and the recorded case directories (new)
@@ -267,7 +274,6 @@ The live arm runs once, in this unit's build pass, on the node that holds the ru
 - `tools/runtime/selftest.py` — the arm in §7 (new)
 - `tools/policy/catalogue.toml` — S6, the default
 - `tools/policy/check_policy.py` — S7
-- `tools/govkit/registry.toml`, `tools/govkit/subject-pins.tsv` — S1
 - `tools/run-gates/selftest-budgets.txt` — the `runtime selftest` leg's budget
 - `.lexicon.conf` — the pin
 - `memory/map/features/runtime.md` — the kit's dossier
@@ -375,8 +381,8 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
   optional `--live` mode runs the verb and prints NOT RUN without it, and it narrows a permission
   surface rather than widening one. widens: none · relaxes: none
 - **FACT-QUESTION · F2 — How does the headless backend type its agent?** Probe: `claude --help`
-  on the build node, read 2026-10-26 at 2.1.292. Observation: `--agent <agent>` is listed ("Agent
-  for the current session"), beside `--agents <json-or-file>` and `--append-system-prompt`.
+  on the build node, read 2026-10-26 at 2.1.292, re-read 2026-12-04 at 2.1.332. Observation:
+  `--agent <agent>` is listed ("Agent for the current session"), beside `--agents <json-or-file>` and `--append-system-prompt`.
   Liveness: the probe lists no such flag on a binary without it, which would have left only the
   system-prompt form. RESOLVED (agent, 2026-10-26, delegated): `--agent <role>`, rung 2, the
   probe's observation; the live arm's `schema-return` row under `headless` re-observes it.
@@ -384,7 +390,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
 - **F3 — Does the catalogue row `runtime.spawn-backend` change shape?** Scout A reads its literal
   `of` as against layer-runtime `[extend]`'s "validated against the registry". (a) Keep the shape:
   `of` lists the two built-in backends `[spawn]` names, `registry` the third kind, and a name
-  outside both is refused by `check_value`'s deny-by-default (`policy.py:143-159`); (b) a `name`
+  outside both is refused by `check_value`'s deny-by-default (`policy.py:177`); (b) a `name`
   type admitting any token. RESOLVED (agent, 2026-10-26, delegated): (a), rung 1, layer-runtime
   `[extend]` itself: "a name no installed layer registers is refused, or falls back to the
   built-in", and (b) would admit an unregistered name. widens: none · relaxes: none
@@ -397,6 +403,15 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
   factory is the one portable launch. (b) and (c) describe how the unit works, while (a) is what the
   leg checks. Recommendation: (a). RESOLVED (owner, 2026-10-29): (a) `principle.p36`, the leg's
   `enforces = ["principle.p36"]`.
+- **F5 — Where does the `runtime selftest` leg live?** S1 withholds `selftest.py` as `project-owned`,
+  and govkit selfcheck 7j3 (`tools/govkit/govkit.py`, DEPL-aRepatriatedFork-14 S4) reds a descriptor
+  `[[gate_leg]]` running a path its own descriptor withholds. (a) An `[[exempt_leg]]` row of
+  `tools/govkit/registry.toml`, as `runlog selftest` and `memory-recall kit selftest` are, carrying
+  `enforces`, which `leg_factory.py new --exempt` requires (`run_new`); (b) ship `selftest.py` as
+  `engine`, which those rows' `why` withholds from adopters by the owner ruling of 2026-08-23.
+  RESOLVED (agent, 2026-12-04, delegated): (a), rung 1, 7j3's own remedy line and the two precedent
+  rows; F4's `principle.p36` rides on that row.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -419,20 +434,24 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
   TOOL-dBoundRoles-3 S2, S3 and `tools/roles/roles_lib.py#WORK_ORDER_BLOCKS`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 1.
+- rev-6 · 2026-12-04 · §2 S1, S3, S7 · §4 The launch, Inventory, Files touched · §8 F2, F3, F5 · §10 · the
+  builder's divergence, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief: F5's
+  `[[exempt_leg]]` row, written by `leg_factory.py`, and the drifted anchors re-cited.
 
 ## 10. Reuse audit
 
-The seams extended: `run_live_session` (`tools/policy/check_policy.py:4289-4302`), which already
+The seams extended: `run_live_session` (`tools/policy/check_policy.py:6777-6789`), which already
 drives a headless `claude -p` with stream-json in a fixture repository and is the launcher's first
-instance (S7 re-points it); the inlined `resolve_kit_dir` (`tools/lib/resolve_kit_dir.py:15`)
-for finding each sibling kit; the policy kit's `get` verb (`cmd_get`, `tools/policy/policy.py:1332`),
+instance (S7 re-points it); the inlined `resolve_kit_dir` (`tools/lib/resolve_kit_dir.py:18`)
+for finding each sibling kit; the policy kit's `get` verb (`cmd_get`, `tools/policy/policy.py:1984`),
 run as a subprocess, for the key, the one seam a sibling kit may reach (oc7:379-380); the catalogue row
-(`tools/policy/catalogue.toml:424-428`); the runlog descriptor's `project-owned` withholding of
-its suite (`tools/runlog/kit.toml`) for the kit's shape. `python tools/codebase-map/reuse_lookup.py
+(`tools/policy/catalogue.toml:465-468`); the runlog descriptor's `project-owned` withholding of
+its suite (`tools/runlog/kit.toml`) for the kit's shape, and its registry row `runlog selftest`
+and `leg_factory.py new --exempt` for the leg's home. `python tools/codebase-map/reuse_lookup.py
 "launch a headless claude session with an argv and environment and read its structured output"`
 ranked `read`, `read_text`, `read_conf`, `read_journal` and other name-stem neighbours: lexical
 noise, so no existing seam fits the spike's decoder, which reads hook payloads nothing else in the
-tree captures. Scout A's row holds against source: the bypass flag sits at `check_policy.py:4295`
+tree captures. Scout A's row holds against source: the bypass flag sits at `check_policy.py:6782`
 and the resume launch at `tools/unattended/resume-tick.sh:385`.
 
 Recall terms used: `python tools/memory-recall/query.py "what did the platform spike measure about SubagentStop and the PreToolUse hold" --terms "spike SubagentStop PreToolUse hold headless claude -p json-schema structured_output spawn-backend in-session Workflow agent"`
