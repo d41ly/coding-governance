@@ -13,6 +13,7 @@
 | [2026-12-03-build-TOOL-aLoweredFloor-6-red-fix-5.md](../build/2026-12-03-build-TOOL-aLoweredFloor-6-red-fix-5.md) | red-fix | — |
 | [2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md](../prompts/2026-12-02-prompt-TOOL-aLoweredFloor-3-brief.md) | research | TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 |
 | [2026-12-03-prompt-TOOL-aLoweredFloor-6-fix.md](../prompts/2026-12-03-prompt-TOOL-aLoweredFloor-6-fix.md) | research | — |
+| [2026-12-04-prompt-TOOL-aLoweredFloor-6-fix-2.md](../prompts/2026-12-04-prompt-TOOL-aLoweredFloor-6-fix-2.md) | research | — |
 | [2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md](../reviews/2026-12-03-review-TOOL-aLoweredFloor-3-closing-diff-review-round1.md) | diff-review | TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-7 |
 
 <!-- /gen:spec-records -->
