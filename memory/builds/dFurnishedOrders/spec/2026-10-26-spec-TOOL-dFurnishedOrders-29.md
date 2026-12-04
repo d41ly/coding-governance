@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-29 — the round-1 audit's 35 roles, hooks and runlog minors: one reader per value, bounded slot readers, the verifier hooks' failure paths and registries, and fixtures that read only what they plant
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-7 · 2026-11-05 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -90,7 +90,7 @@ named once below and closed by its scope item; `TOOL-dFurnishedOrders-30` takes 
   roles kit reaches runlog only through runlog's own verbs, run as subprocesses found by
   `resolve_kit_dir("runlog", "runlog.py", KIT_DIR)`: unit 3 S4's `notices` and unit 10 S2's
   `orientation`, each minted by its unit, as unit 16 S2 mints `turns`. Unit 11's ledger is read by
-  `legacy_ledger.py registrations --json` (unit 11 §8 F5). No file under `tools/roles/` loads a
+  `legacy_ledger.py registrations --json` (unit 11 S9). No file under `tools/roles/` loads a
   sibling kit's module by file or imports one by its bare name, so memory-recall's `extract.py` can
   shadow nothing, and neither unit 3 nor unit 10 is the origin of a load the other reuses. Observed
   by AC5.
@@ -111,10 +111,9 @@ named once below and closed by its scope item; `TOOL-dFurnishedOrders-30` takes 
   problems slots of units 11, 17 and 20 read its one answer. Observed by AC8.
 - **S11** — id 31. Unit 12's `all` unfold reads the namespaces that `read_namespaces` of the playbook
   kit's `gov_tag.py` returns (PLAY-dOrderedCharter-19 S2), through the `gov_tag.py namespaces --json`
-  verb §8 F6 asks for, run by `run_slot_reader` (S24) and found by `resolve_kit_dir`. No file under
+  verb S32 builds, run by `run_slot_reader` (S24) and found by `resolve_kit_dir`. No file under
   `tools/roles/` parses `namespaces.toml` or loads `gov_tag.py`. With no playbook kit the list stays
-  `unarmed`; any other failure, the verb not yet landed among them, takes S24's `not-installed:`
-  state. Observed by AC8.
+  `unarmed`; any other failure takes S24's `not-installed:` state. Observed by AC8.
 - **S12** — id 32. One rule, one checker. `check_return` evaluates with `check_return_schema` only
   the per-order properties the parent cannot see, `upstream` and S13's `tasks`; template fields stay
   TOOL-dBoundRoles-5 S1's, establishes rows unit 19 S2's. The whole schema is rendered for the order's
@@ -183,6 +182,14 @@ named once below and closed by its scope item; `TOOL-dFurnishedOrders-30` takes 
 - **S31** — id 7. The repair carry's two rows planted: an ask whose `handed=` is a `blob:` excerpt of
   the spec renders the `### repair:<ask id>` block; one whose `handed=` is the spec's `record:` key
   renders the repaired fact in place. Observed by AC21.
+- **S32** — The namespaces verb. `python gov_tag.py namespaces --json` prints one JSON list holding an
+  object per row `tools/playbook/tag_index.py#read_namespaces` returns for the kit's `namespaces.toml`,
+  each with every field its row carries, unfiltered. It is a verb of `tools/playbook/gov_tag.py#main`,
+  dispatched after the repository root resolves and before any index is opened, as `anchors` is,
+  since the registry read needs no index; without `--json` it exits 2 naming the flag, and the usage
+  lines name the verb. An unreadable registry or a malformed row is `read_namespaces`' `TagError`,
+  which `main` prints as `tags: refused` with exit 2. S11 runs it. This is §8 F6's verb, built here.
+  Observed by AC22.
 
 ## 3. Non-goals (OUT)
 
@@ -238,7 +245,8 @@ landed unit already left it so.
 
 Minted: `read_item_seed` (moved, its name unit 20's), `resolve_build_record` and
 `run_slot_reader`, each answered OK by `python tools/lexicon/lexicon.py --suggest <name> --as
-py.function`; the attribute value `stale=unchecked`; the label `truncated`. No loader and no private
+py.function`; the attribute value `stale=unchecked`; the label `truncated`; the `gov_tag.py` verb
+`namespaces`, which mints no function. No loader and no private
 module name: S6 loads no sibling module.
 
 ### Migration
@@ -247,8 +255,8 @@ None: no stored data changes shape. S23's attribute is additive to the fact line
 
 ### Rollout
 
-Live at landing, at order 22, after every unit it lands on. `KIT_ROLES_VERSION`, the hooks kit's and the
-runlog kit's versions move for the kit epoch leg.
+Live at landing, at order 22, after every unit it lands on. `KIT_ROLES_VERSION`, the hooks kit's, the
+runlog kit's and, for S32, the playbook kit's versions move for the kit epoch leg.
 
 ### Files touched (estimate)
 
@@ -266,6 +274,7 @@ runlog kit's versions move for the kit epoch leg.
 - `tools/roles/spawn-guard.js`
 - `tools/runlog/extract.py`
 - `tools/runlog/selftest.py`
+- `tools/playbook/gov_tag.py`
 - `tools/govkit/registry.toml` (the `answered-calls self-test` declaration's guard, S19)
 - `tools/gate-legs.json` (rendered by `leg_factory.py --write`, never edited)
 - `memory/map/features/roles.md`
@@ -290,7 +299,7 @@ runlog kit's versions move for the kit epoch leg.
 - error / empty / loading states — S1, S23 and S24 each turn a failure into a named state.
 - observability — S1's record, S23's note and S24's state line name the cause.
 - risks — S12 narrows the Python evaluator; AC9 shows each defect still reported once.
-- testing — AC1 to AC21 by probes and fixtures a pass builds; the arms of §7 at the close.
+- testing — AC1 to AC22 by probes and fixtures a pass builds; the arms of §7 at the close.
 - migration — none.
 - user docs — `help/roles.md` by S7.
 
@@ -393,10 +402,19 @@ runlog kit's versions move for the kit epoch leg.
   `establishes:list` and no `- or outcome:` line names `establishes`; and unit 14's render over a
   `blob:` repair ask holds a `### repair:` block, over a `record:` one the fact in place.
   Red when: a field renders as an outcome, or the carry's block row is never planted.
+- **AC22** — When `python tools/playbook/gov_tag.py namespaces --json` runs at the repository root, its
+  stdout parses as a JSON list as long as the `[[namespace]]` tables `python -c` counts in
+  `tools/playbook/namespaces.toml` with `tomllib`, each object carrying `ns` and `role`; without
+  `--json` it exits 2; and in a scratch copy of the kit whose `namespaces.toml` registers one `ns`
+  twice, it exits 2 printing `tags: refused` and no JSON.
+  Red when: the verb prints a filtered or re-parsed registry, so unit 12's `all` unfold reads
+  namespaces the resolver does not.
+  fixture: a scratch repository under `%TEMP%` holding a copy of `tools/playbook/`.
+  figure: the count is DERIVED from the registry at observation.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `method carriers (every pointer declared)` · `method-carriers self-test` · `codebase-map coverage + freshness` · `testsuite counts (every bar self-test prints one)` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `unattended-build self-test`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `method carriers (every pointer declared)` · `method-carriers self-test` · `codebase-map coverage + freshness` · `testsuite counts (every bar self-test prints one)` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `unattended-build self-test` · `tags (the resolver's checks)`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC6 AC7 AC8 AC9 AC10 AC11 AC12 AC16 AC17 AC18 AC19 AC20 AC21 · stub readers, a batch, a fenced section, a planted repair ask and the policy fixtures of units 11, 12 and 17, staged by restoring the second seed call and a fixture's uncommitted policy file · none
 New arm: tools/hooks/scratch-guard.test.sh · covers AC3 · a `gov-tester` write inside and outside the repository, staged by dropping the new step · none
@@ -430,9 +448,9 @@ New arm: tools/runlog/selftest.py · covers AC4 AC6 · a labelled log line, a li
   no reason the rule admits holds for one registry read. (a) is one verb over a reader that already
   exists. Its cost is a wait, since AC8's second arm passes only against the landed verb, and the unfold
   renders `not-installed:` until then. Recommendation (a). RESOLVED (owner, 2026-11-05): (a) a `namespaces --json`
-  verb, asked of dOrderedCharter. The ask the build run files in dOrderedCharter's `BACKLOG.md` is
-  "PLAY-dOrderedCharter-19: `gov_tag.py` gains `namespaces --json`, printing one JSON object
-  per row `read_namespaces` returns".
+  verb. The ask of dOrderedCharter, a closed build, is withdrawn by the owner's ask fold of
+  2026-12-04, never filed, and this unit builds the verb itself as S32: `gov_tag.py` gains
+  `namespaces --json`, printing one JSON object per row `read_namespaces` returns.
 
 ## 9. Revision log
 
@@ -448,11 +466,13 @@ New arm: tools/runlog/selftest.py · covers AC4 AC6 · a labelled log line, a li
   `2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer`: the fork holds the ask the build run files
   in dOrderedCharter's `BACKLOG.md`; nothing else moved.
 - rev-6 · 2026-12-03 · §2 S12, S13, S14, S20, S23 · §3 Edges · §4 Files touched · §6 AC9, AC10 · §7 · §10 · the return checker respelled `check_return`, `resolve_kit_dir` and `write_agent_ledger` cited by symbol, the retired `tools/hooks/agent-cap.js` re-pointed at `tools/roles/spawn-guard.js` where TOOL-dBoundRoles-25 moved the guard, and on the leg line `agent-cap self-test`, no name in `tools/gate-legs.json`, replaced by `spawn-guard self-test`, the leg that now carries that check, with `unattended-build self-test` added, a leg whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 49, 50.
+- rev-7 · 2026-12-04 · §2 S6 S11 S32, §4 Inventory, Rollout and Files touched, §5 testing, §6 AC22, §7, §8 F6, §10 · the ask of dOrderedCharter for `gov_tag.py namespaces --json` withdrawn and built here as S32, with AC22 and the legs `tools/playbook/gov_tag.py` trips, so S11 runs this unit's own verb; S6 cites the ledger verb at unit 11 S9, which now builds it, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 14, 4.
 
 ## 10. Reuse audit
 
 The seams extended: `tools/roles/roles_lib.py#resolve_kit_dir` for S6's and S11's subprocess
-reaches; `read_policy_setting` (TOOL-dBoundRoles-21 S1) and its `with_default` form for S9 and S16; the locator of
+reaches; `tools/playbook/gov_tag.py#main`'s no-index dispatch, beside `anchors`, over
+`tools/playbook/tag_index.py#read_namespaces` for S32; `read_policy_setting` (TOOL-dBoundRoles-21 S1) and its `with_default` form for S9 and S16; the locator of
 `tools/roles/handoff.py#write_agent_ledger`, extracted at its second caller by S14; `loadRoleIndex` and the
 write gate's step order (`tools/hooks/scratch-guard.js:952`, `:1090-1112`) for S1 and S3; the sibling
 path of `tools/roles/spawn-guard.js#resolvePromptsAuthor` for S20. `python tools/codebase-map/reuse_lookup.py "locate

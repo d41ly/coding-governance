@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-13 — the research-return kind: its declared line, its check, and the dated backfill over the existing returns
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 6 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 6 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0250@9ea3dfcf whole
 **Carries:** node:record-kind.research-return
@@ -278,7 +278,8 @@ Live at landing: gov declares the cutoff; an adopter's example conf ships it bla
   research_returns.py --check` exits 0 over the tree.
   Red when: the row is missing or lacks a column TOOL-dTotalRecall-16 or -18 requires, or the tree
   carries a finding.
-  fixture: the registry is TOOL-dTotalRecall-1's, absent at base until it lands.
+  fixture: the registry `tools/memory-tree/record-kinds.toml`, read by `read_record_kinds` in
+  `tools/memory-tree/record_kinds.py`; it serves at HEAD.
 - **AC8** — When `python research_returns.py --population 1b759b620` runs, it prints `research returns
   at 1b759b620: 72 files in 10 builds`.
   Red when: the ported predicate prints another count than the instrument's.
@@ -340,6 +341,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
 - rev-2 · 2026-10-28 · §2 S2 · §3 non-goals, Edges · §6 AC7 · re-grounded on the parents at `1a61f21a2` per the cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md`, rows 39 and 40: the `research-return` call spells its purpose and every column, and the record door is no longer named a writer of the `kind:` line.
 - rev-3 · 2026-11-05 · §2 S2 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 17, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
 - rev-4 · 2026-12-03 · §2 S2 · §4 Files touched · §7 · §8 F4 added, open · §10 · the leg line gains the five legs whose guards `tools/memory-tree/tree_lib.py` and `tools/memory-tree/check-memory-hygiene.sh` trip; S2 states the factory as built, which refuses a `header` row, and the row's home overlapping the `log` and `research` homes with the row picked by Serves kind; how the row lands is the open fork F4, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 17.
+- rev-5 · 2026-12-04 · §6 AC7 · AC7's fixture is re-cited from TOOL-dTotalRecall-1's registry, absent at base, to `tools/memory-tree/record_kinds.py#read_record_kinds` over `tools/memory-tree/record-kinds.toml`, which serves at HEAD, and its wait is dropped, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief and the record 2026-12-04-build-TOOL-dLinkedLibrary-1-askfold, rows 12.
 
 ## 10. Reuse audit
 

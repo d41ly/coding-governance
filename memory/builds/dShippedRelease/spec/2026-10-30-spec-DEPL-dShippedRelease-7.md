@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-7 — the adopter register read and the currency watch: `kits.currency` in each adopter, `kits.adopters` in gov
 
-**Status:** DEFERRED · rev-2 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 19 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 19 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0417@3e86117a whole
 **Carries:** node:item.kits.currency
@@ -38,7 +38,7 @@ each register row's committed receipt and reports it, offers an update or record
 
 Build-run preconditions this unit calls and does not build, each specced and unbuilt at base
 `f4597719`: `tools/runtime/points.toml`, `point.cadence-items`, `cadence.py` and `hosts.py`
-(TOOL-dWellOiledMachine-13 S1 to S6, -59 S1 to S3); `raise_owner_item` and `OWNER_ITEM_KINDS`
+(TOOL-dWellOiledMachine-13 S1 to S6 and S8, -59 S1 to S3 and S8); `raise_owner_item` and `OWNER_ITEM_KINDS`
 (TOOL-dWellOiledMachine-48 S1); `read_secret_ref` (TOOL-dWellOiledMachine-17 S4); the item schema and
 `check_program` in `tools/loop/` (TOOL-dDeclaredLoop-12 S1, S3); the `[[command]]` row and `new command`
 (TOOL-dDeclaredLoop-6 S3); the record-kind registry and `record_kinds.py new` (TOOL-dTotalRecall-1 S9,
@@ -120,11 +120,13 @@ Build-run preconditions this unit calls and does not build, each specced and unb
   adopters`, a dispatcher that resolves `adopter_reading.py` through `resolve_kit_dir("govkit",
   "adopter_reading.py", here)` and prints `kits.adopters — not installed: no adopter register here` where
   it is absent, because the row ships to every adopter and govkit does not. Each carries `host-key =
-  "kits.host"`, `period = "daily"`, the finest period TOOL-dWellOiledMachine-59 S1 admits, and `events =
-  []`. The program applies `kits.watch-cadence` itself, §4 "The cadence", read with
-  `read_policy_value("kits.watch-cadence", root)`, and states the `kits.host` value it ran under, read
-  with `read_policy_value("kits.host", root)`, on the record. `every-session` runs through §8 F4's line
-  in `tools/runtime/session-tick.sh`. Observed by AC8 and AC9.
+  "kits.host"`, `period-key = "kits.watch-cadence"` in place of a `period` (TOOL-dWellOiledMachine-59
+  S8), and `events = []`, so the tick keys each row's period by that key's value, `daily`, `weekly` or
+  `every-session`, the last by `GOV_SESSION_ID` (TOOL-dWellOiledMachine-13 S8), which
+  DEPL-dShippedRelease-3 S7's `session-tick.sh` sets before its tick, §4 "The cadence". The program
+  states the `kits.host` and `kits.watch-cadence` values it ran under on the record, read with
+  `read_policy_value("kits.host", root)` and `read_policy_value("kits.watch-cadence", root)`. Observed
+  by AC8 and AC9.
 - **S10** — The rows. `[[item]]` rows `item.kits.currency` and `item.kits.adopters` in
   `tools/loop/loop.toml`, §4 "The items"; `[[command]]` rows `kits.currency` in
   `tools/run-gates/kit.toml` and `kits.adopters` in the govkit descriptor (DEPL-dShippedRelease-21) by
@@ -145,7 +147,7 @@ Build-run preconditions this unit calls and does not build, each specced and unb
 - The cut, the tag and `read_release_tags`: DEPL-dShippedRelease-3.
 - `kits.offer`'s run: DEPL-dShippedRelease-16. This unit calls it and writes the route.
 - The `session-start` host row and its hook: DEPL-dShippedRelease-3 S7 registers them (the brief's C10);
-  this unit reads the row and adds one line to the hook's script.
+  this unit reads the row, and the hook's tick runs this unit's rows.
 - A per-kit distance in the adopter's own record: §8 F3.
 - A fetch of gov's objects into an adopter. `measure` reads an advertisement and nothing else.
 
@@ -153,9 +155,11 @@ Build-run preconditions this unit calls and does not build, each specced and unb
 
 - **consumes-from** `DEPL-dShippedRelease-31` — `read_adopter_rows`, I6's `adopter_rows`, the one register reader S7 walks, with `registered`, the rows' `remote`, `branch` and `grant`, and the `adopters` record's home
 - **consumes-from** `DEPL-dShippedRelease-3` — `read_release_tags`, the tag list and order S2 and S7 count over, and `session-start`, the default host S9 reads
+- **consumes-from** `DEPL-dShippedRelease-10` — S13's `kits` program segment, which holds `item.kits.currency` and `item.kits.adopters` at `step = "none"` and admits their route target `end`
 - **consumes-from** `DEPL-dShippedRelease-25` — `read_receipt_release`, the receipt's `release`, `source_remote` and `install_from`, without which "releases behind" is undefined
 - **hands-off** `DEPL-dShippedRelease-16` — `adopter_reading.py`, whose route runs `kits.offer` for one row and whose `load_committed_receipt` credential path S4 of that unit reuses
 - **consumes-from** external — TOOL-dWellOiledMachine-13, -17, -48 and -59, TOOL-dDeclaredLoop-6 and -12, TOOL-dTotalRecall-1 and -18, TOOL-dSafePassage-2, -6 and -7, each specced and unbuilt at base `f4597719`
+- **consumes-from** external — TOOL-dWellOiledMachine-13 S8's period `every-session` and -59 S8's `period-key`, the session period S9's rows read, and TOOL-dLinkedLibrary-8 S13's route target `end`, `ROUTE_END`
 - **hands-off** `DEPL-dShippedRelease-78` — the inline block, the helper's spelling, currency's bound and its rows, which the minors batch repairs (review ids 8, 12, 16, 36, 50, 53, 62, 63, 69, 103)
 
 ## 4. Design
@@ -183,6 +187,7 @@ Read at `5d1c82ac0`; no product file differs from base `f4597719`.
 
 ```json
 {"schema": 1, "head": "<HEAD sha>", "at": "<utc>", "host": "<kits.host value>",
+ "watch": "<kits.watch-cadence value>",
  "verdict": "level|within|over|source|unverified", "behind": 3,
  "release": "<receipt release or null>", "newest": "<newest tag or null>",
  "install_from": "release-tag|any-commit|source", "kits": ["<id>"], "shim_calls": 0,
@@ -239,17 +244,16 @@ not re-push.
 
 ### The cadence
 
-`tick` reads `kits.watch-cadence`: `daily` measures; `weekly` measures when the newest record's `at`
-falls in an earlier ISO week than now, by `date.isocalendar()`, the form `derive_period` uses; and
-`every-session` measures. A cadence row's period witness caps the tick at one run a day (TOOL-dWellOiledMachine-13 S6),
-so a second session that day reaches `measure` by §8 F4's entry alone.
+The row's `period-key` gives its period: `daily` one run a day, `weekly` one an ISO week, and
+`every-session` one per `GOV_SESSION_ID`, each witnessed by the period lease (TOOL-dWellOiledMachine-13
+S6, S8). `tick` measures whenever the tick runs it, so the program holds no cadence rule of its own.
 
 ### The items
 
 ```toml
 [[item]]
 tag = "item.kits.currency"
-program = "kits"
+step = "none"
 actor = "command:kits.currency"
 needs = []
 inputs = ["layer.distribution:the receipt and gov's remote tag list"]
@@ -266,8 +270,9 @@ unverified = "end"
 
 `item.kits.adopters` has the same shape: actor `command:kits.adopters`, `returns =
 "record-kind.adopters"`, `outcomes = ["reported", "offered", "recorded", "unverified"]`, `offered =
-"item.kits.offer"` and the rest `end`, witness "the adopter record, per release". `program = "kits"`
-and the target `end` are §8 F6's ask, the one TOOL-dLinkedLibrary-8 §8 F2 and F5 file for `adopt`.
+"item.kits.offer"` and the rest `end`, witness "the adopter record, per release". `step = "none"`
+and the target `end` are §8 F6's: the `kits` segment that holds a step-less `item.kits.*` row is
+DEPL-dShippedRelease-10 S13's, and the target `end` is TOOL-dLinkedLibrary-8 S13's `ROUTE_END`.
 
 ### Inventory
 
@@ -275,7 +280,7 @@ Minted: `tools/lib/remote_probe.py` with `read_remote_refs`, `derive_release_row
 the parity marker `remote_probe_py`;
 `tools/run-gates/check_currency.py` with `measure_currency`, `write_currency_record`,
 `read_currency_record`, `derive_on_behind_route`, `check_currency_leg`, `read_shim_calls` and
-`read_policy_value`, its verbs `measure`, `tick`, `adopters`, `session`, `--leg`, `--fixture`, `--plant`;
+`read_policy_value`, its verbs `measure`, `tick`, `adopters`, `--leg`, `--fixture`, `--plant`;
 `tools/govkit/adopter_reading.py` with `read_adopter_reading`, `load_committed_receipt`,
 `derive_adopter_route`, `write_adopter_record`, its verbs `read`, `credential`, `--fixture`, `--plant`;
 the owner-item kinds `currency-behind`, `adopter-behind`; the leg `currency (releases behind gov)`.
@@ -300,7 +305,7 @@ is source mode, so gov's tick reads `source`.
 - `tools/run-gates/check_currency.py` (new), `tools/run-gates/kit.toml`: S2 to S6, S9, S10
 - `tools/gate-legs.json`: rendered by `tools/run-gates/leg_factory.py` from the declaration
 - `tools/run-gates/ceiling-evidence.txt`: the new leg's first clean reading
-- `tools/runtime/session-tick.sh`, `tools/govkit/kit_release.py`: §8 F4, S1
+- `tools/govkit/kit_release.py`: S1
 - `tools/govkit/adopter_reading.py` (new), `tools/govkit/selftest.py`: S7, S8
 - `tools/runtime/points.toml`, `tools/runtime/owner_items.py`: S9, S10
 - `tools/loop/loop.toml`: S10
@@ -370,11 +375,13 @@ is source mode, so gov's tick reads `source`.
   Red when: an absent record passes, or the leg spawns `git ls-remote` (the plant's `PATH` shim for `git`
   logs each spawn, and a spawn reds).
 - **AC8** — When `python check_currency.py --fixture --plant watch-daily`, `watch-weekly` and
-  `watch-every-session` run, `tick` measures twice over two days under `daily`, once over two days of
-  one ISO week under `weekly`, and `session` measures twice in a day under `every-session` and does
-  nothing under the other two.
+  `watch-every-session` run `cadence.py tick` over the `kits-currency` row, `measure` runs twice over
+  two days under `daily`, once over two days of one ISO week under `weekly`, and twice in a day under
+  `every-session`, once for each of two planted `GOV_SESSION_ID` values, the record's `watch` naming
+  the value.
   Red when: `weekly` runs daily, or `every-session` reads as `daily`.
-  fixture: `tick` runs directly with `--now`; the cadence row's witness is TOOL-dWellOiledMachine-13's.
+  fixture: the tick runs with `--now`; the row's period and witness are TOOL-dWellOiledMachine-59 S8's
+  and -13's.
 - **AC9** — When `--plant host-session-start`, `host-os-scheduler`, `host-cloud-routine` and
   `host-registered` each commit that `kits.host` value and run `tick`, the record's `host` carries it;
   and when `python cadence.py tick --dry-run` runs under `host-cloud-routine` with no such host row, it
@@ -444,13 +451,17 @@ New arm: tools/lib/resolve-python.test.sh · covers AC12 · the `remote_probe_py
   DEPL-dShippedRelease-31 §4's field states. widens: none · relaxes: none
 - **F4 — How `every-session` runs.** TOOL-dWellOiledMachine-59 S1 admits `daily` and `weekly`, and a
   cadence row's witness stops a second run that day (scout D fork 14, the brief's C10). Options: (a) ask
-  for a `session` period kind and hold the value until it lands; (b) this build's own entry, the shape
+  for a `session` period kind and hold the value while it is unbuilt; (b) this build's own entry, the shape
   DEPL-dShippedRelease-3 S7 and S8 give `kits_cut.py session`: `tools/runtime/session-tick.sh` gains one
   line, `python check_currency.py session`, found through `resolve_kit_dir`, which reads `kits.host` and
   `kits.watch-cadence` and measures only when they read `session-start` and `every-session`; (c) a
   fragment of this unit's own, which wires a second hook for one line. (a) leaves a declared value dead
   at landing, against the clause's "each value seen". RESOLVED (agent, 2026-10-30, delegated): (b), rung
-  3, with the extension offered back by the ask below. widens: none · relaxes: none
+  3, with the extension offered back by the ask below. Revised 2026-12-04: the ask is withdrawn, since
+  TOOL-dWellOiledMachine-13 S8 builds the kind `every-session` and -59 S8 admits it with the row field
+  `period-key`, once for this build and dTendedCadence, in an ancestor that lands first. So the value is
+  live at landing with no wait, and (a)'s defect is gone: S9's rows read `kits.watch-cadence` as their
+  `period-key`, and (b)'s `session` line is not built. widens: none · relaxes: none
 - **F5 — What `any-commit` counts from.** layer-expansions:458 says tags dated after the installed
   commit, and an adopter holds no gov object to date it. Options: (a) fetch `gov_commit` to date it; (b)
   the date of the adopter commit that last changed `.governance/install.json`, `git log -1 --format=%cs`;
@@ -459,12 +470,14 @@ New arm: tools/lib/resolve-python.test.sh · covers AC12 · the `remote_probe_py
   and never overcounts. RESOLVED (agent, 2026-10-30, delegated): (b), rung 3. widens: none · relaxes: none
 - **F6 — The ask this unit's rows need.** `item.kits.*` names no step, and `check_program` admits a
   route only to a declared item, `transition` or `stand-in`. RESOLVED (agent, 2026-10-30, delegated):
-  `program = "kits"` and route target `end`, as TOOL-dLinkedLibrary-8 §8 F2 and F5 ask for `adopt`, rung
-  3. Ask for dDeclaredLoop, its `BACKLOG.md`: "a `kits` program's item rows name a program and route a
-  terminal outcome to `end`" · accept `check_program` passes `item.kits.currency`, seen red on a row
-  naming neither a step nor a program. A second ask for dWellOiledMachine, its `BACKLOG.md`, joined with
-  DEPL-dShippedRelease-3 §8 F3's: "a `session` period kind for cadence rows" · accept `derive_period`
-  admits it and the `session` verbs can go, seen on a row with `period = "session"`. widens: none · relaxes: none
+  a `kits` program and route target `end`, as TOOL-dLinkedLibrary-8 §8 F2 and F5 ask for `adopt`, rung
+  3. Both asks are withdrawn. The first, ask row DEPL-dShippedRelease-38, is served in this build:
+  DEPL-dShippedRelease-10 S13 adds `kits` to `tools/loop/loop_lib.py#PROGRAM_SEGMENTS`, so a
+  step-less `item.kits.*` row names `step = "none"`, and admits TOOL-dLinkedLibrary-8 S13's route target
+  `end`, `ROUTE_END`, on such a row; AC13 sees `check_program` pass `item.kits.currency`. The second,
+  the session period of ask row DEPL-dShippedRelease-33, is TOOL-dWellOiledMachine-13 S8's
+  `every-session` with -59 S8's `period-key`, which S9's rows read, and the `session` verb is not built
+  (F4). widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -472,6 +485,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC12 · the `remote_probe_py
   scout D's unit 7 row, its disagreements 4, 10, 11 and 14, its forks 2, 3, 11 and 14, and the brief's
   C10 and I6, I15, I16.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
+- rev-3 · 2026-12-04 · §2 S9 · §3 Non-goals, Edges · §4 Data model, The cadence, The items, Inventory, Files touched · §6 AC8 · §8 F4, F6 · both asks of F6 are withdrawn: the rows sit in DEPL-dShippedRelease-10 S13's `kits` segment at `step = "none"` and route to TOOL-dLinkedLibrary-8 S13's `end`, and S9's rows take `period-key = "kits.watch-cadence"` over TOOL-dWellOiledMachine-13 S8's `every-session` and -59 S8's field, the `session` verb and its hook line no longer built and the record gaining `watch`, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 6, 7.
 
 ## 10. Reuse audit
 

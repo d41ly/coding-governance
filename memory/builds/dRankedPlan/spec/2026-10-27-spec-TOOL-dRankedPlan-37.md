@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-37 — the spec audit of units 19 to 29: its 25 medium and low findings, closed in one batch
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -113,8 +113,8 @@ item, so its builder reads the change before building.
 - **S13** — Id 11, item M8 (high face `TOOL-dRankedPlan-31`). Two guards widen in their kits'
   `[[gate_leg]]` declarations, each leg's one declaration, under a `[gate_leg.gov]` sub-table where
   gov's guard differs from an adopter's, and `python tools/run-gates/leg_factory.py --write` renders
-  `tools/gate-legs.json` (TOOL-dWitnessedBar-11 S1, S2); until that unit lands, the manifest edit is
-  the hand-written stand-in the pass's deviation record names. `build-index selftest` gains
+  `tools/gate-legs.json` (TOOL-dWitnessedBar-11 S1, S2), landed as
+  `tools/run-gates/leg_factory.py#run_write`, so no manifest edit is hand-written. `build-index selftest` gains
   `{prefix}/loop/ratify.py`, which `TOOL-dRankedPlan-21` S4's plant runs. `loop selftest` gains
   `{prefix}/memory-tree/plan_record.py` and `{prefix}/memory-tree/plan_fields.py`, which
   `TOOL-dRankedPlan-19`'s plants run. Unit 22's tree run has left the guarded leg through
@@ -286,8 +286,8 @@ mints that kit's version, which is S24's own rule.
 - `tools/loop/ratify.py`: S14, S16, S17, S25
 - `tools/loop/scenario.py`: S10
 - `tools/memory-tree/kit.toml`, `tools/loop/kit.toml`: S13's declarations
-- `tools/gate-legs.json`: S13, rendered by `leg_factory.py --write`, hand-written as the stand-in
-  until TOOL-dWitnessedBar-11 lands
+- `tools/gate-legs.json`: S13, rendered by `leg_factory.py --write`
+  (`tools/run-gates/leg_factory.py#run_write`)
 - `tools/unattended/unattended.test.sh`: S15
 - `tools/memory-tree/tree_lib.py`, `tools/memory-tree/routed_commits.py`, `tools/memory-tree/plan_fields.py`: S23
 - `memory/builds/dRankedPlan/spec/2026-10-26-spec-TOOL-dRankedPlan-16.md`: S19, S20
@@ -363,7 +363,8 @@ mints that kit's version, which is S24's own rule.
   the same guard, and `python tools/run-gates/leg_factory.py --check` exits 0.
   Red when: a suite reads a sibling kit file its leg's guard does not name, or a guard is widened in
   the manifest alone.
-  fixture: `leg_factory.py` lands with TOOL-dWitnessedBar-11; before it, the two reads are compared.
+  fixture: `tools/run-gates/leg_factory.py` is landed at `418a4dfed`, so the two reads and the
+  factory's check are all read.
 - **AC12** — When the plant `reader-bound` runs its `merged-add` case, the record from the branch
   forked after the newest transition is kept and the one forked before it is not. `grep -c
   "diff-filter=A" ratify.py` over the loop kit's module prints 1.
@@ -436,6 +437,7 @@ New arm: tools/memory-tree/routed_commits.py · covers AC19 · its self-test's `
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-61`, each the reciprocal of that promoted unit's own edge (spec audit of units 46 to 52, `reviews/2026-10-27-review-TOOL-dRankedPlan-46-spec-audit.md`); no other section moves.
 - rev-4 · 2026-10-28 · §2 S1, S13, S17 · §4 Evidence, Files touched · §6 AC11 · re-grounded by the cross-check record `build/2026-10-28-build-TOOL-dRankedPlan-1-parents-crosscheck.md`, rows 60 and 61: guards widen in each leg's one `[[gate_leg]]` declaration and `tools/gate-legs.json` is rendered by `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1, S2), hand-written as the stand-in until that unit lands; the generator and its plant run the loop kit's CLIs as subprocesses and import none of its modules (PLAY-dOrderedCharter-7 §4), S17's ratified set read through `--exited`'s verdict.
 - rev-5 · 2026-12-03 · S21 · §7 · §8 F1 · S21 drops `Hold`, the disposition kind holding `Item` and no such field, and its ask names `read_disposition_release`, `loop_lib.py` having no `disposition` verb; F1 opens for the owner where the ask goes now that dDeclaredLoop has landed; five guarded legs that `tools/memory-tree/tree_lib.py` and `tools/unattended/unattended.test.sh` trip join the leg line, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, row 55.
+- rev-6 · 2026-12-04 · S13 · AC11 · §4 · the leg factory is re-cited to the landed `tools/run-gates/leg_factory.py#run_write`, so S13's hand-written manifest stand-in, its Files touched note and AC11's fixture wait go, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 16.
 
 ## 10. Reuse audit
 

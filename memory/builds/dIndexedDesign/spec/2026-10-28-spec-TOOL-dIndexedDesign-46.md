@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-46 — the round-1 audit of units 31 to 38: its 27 minors batched, one writer and one allocator per typed name, one predicate per question, and every vacuous criterion made to observe
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -131,14 +131,13 @@ Every item builds at this unit's pass, on the code its unit built, unless it nam
   `:3975-3980`, `:4033`): a dated README `spec-audit:` key, else a dated `SPEC_AUDIT_DEFAULT` on the
   default branch. An undated value reads absent. Observed by AC9.
 - **S12** — id 24. An act ahead of this unit's order, at unit 38's pass: unit 38 S4's four
-  `[[stand-in]]` rows stay in `tools/loop/loop.toml` until ask TOOL-dIndexedDesign-23's reader shape
-  lands, the ruling unit 1 §8 F5 made for `item.design.exit`. Unit 38's pass deletes none of them.
-  Ledger note under unit 38 AC4 citing F5 and the ask.
-  **Readers:** by name: `tools/loop/loop.toml` and its `[[stand-in]]` rows; READER NOT IN TREE, because
-  `tools/loop/` is not tracked at HEAD, the loop kit being TOOL-dDeclaredLoop-13's and unbuilt, and
-  `git grep` finds `loop.toml` and `[[stand-in]]` spelled only in records under `memory/builds/`
-  · by value: NO VALUE READERS — this item deletes no row, so no reader loses one, and the loop kit's
-  stand-in reader, TOOL-dDeclaredLoop-13 S8's, is unbuilt at base. Observed by AC10.
+  `[[stand-in]]` rows stay in `tools/loop/loop.toml`, the ruling unit 1 §8 F5 made for
+  `item.design.exit`: a row goes only in the landing that adds its item's entry to the witness-reader
+  table TOOL-dIndexedDesign-1 S7 builds, and unit 38's pass adds none, so it deletes none of them.
+  Ledger note under unit 38 AC4 citing F5 and TOOL-dIndexedDesign-1 S7.
+  **Readers:** by name: `tools/loop/loop.toml` and its `[[stand-in]]` rows, which
+  `tools/loop/loop_table.py` reads, tracked at HEAD 418a4dfed
+  · by value: NO VALUE READERS — this item deletes no row, so no reader loses one. Observed by AC10.
 - **S13** — id 28. The roles carriers. `python tools/roles/check_roles.py --write` re-renders the
   `gen:roles-catalogue` region of `tools/roles/README.md` after unit 38 S18's `plan` change.
   `tools/roles/README.md:283` and `tools/roles/kit.toml:14` and `:19` say "the harnesses
@@ -205,7 +204,8 @@ Every item builds at this unit's pass, on the code its unit built, unless it nam
 - **consumes-from** `TOOL-dIndexedDesign-37` — S10: `check_meet_path`
 - **consumes-from** `TOOL-dIndexedDesign-38` — S1 to S5, S9, S11 to S13, S15, S19 to S24, S26: its items, criteria and ledger
 - **consumes-from** `TOOL-dIndexedDesign-44` — S14: the coverage stage's finder bookkeeping, beside which the yield row is counted
-- **consumes-from** external — TOOL-dDeclaredLoop-19 S8's opt-in table, whose order S11 reads, DEFERRED at base and an ancestor's
+- **consumes-from** `TOOL-dIndexedDesign-1` — S12: S7's witness-reader contract, its table `WITNESS_READERS`, whose entry for an item is the only landing that deletes its `[[stand-in]]` row
+- **consumes-from** external — the opt-in table, whose order S11 reads, landed at HEAD `418a4dfed` as `tools/loop/breakpoints.py#read_stage_review` and `tools/unattended/unattended.sh#read_design_review`
 - **hands-off** `TOOL-dIndexedDesign-52` — S11's opt-in reader and AC9, which that unit restates in this unit's pass commit: a present undated value and a cut-short conf refuse (id 26)
 - **hands-off** `TOOL-dIndexedDesign-53` — S8, S10, S22, §8 F1 and the criteria that unit restates, several at this unit's pass: the pure number derivation, the moved `check_path_shaped`, the `PROBE_TIMEOUT_SECONDS` readers and `tree_lib.py` declared for S15 (ids 5, 6, 7, 8, 15, 16, 23, 24 and 25)
 
@@ -334,7 +334,7 @@ there. S1's reading runs last, before the close.
 - **AC10** — When `grep -n "TOOL-dIndexedDesign-46 S"` runs over the acceptance ledgers of units 20, 34,
   35, 36 and 38 at this pass, it prints the notes of S1, S3, S6, S7, S9, S12, S21, S23, S26 and S27, each
   under its criterion. A `tomllib` read of `loop.toml` still lists the four `[[stand-in]]` rows
-  while ask TOOL-dIndexedDesign-23 is open in `BACKLOG.md`.
+  while TOOL-dIndexedDesign-1 S7's `WITNESS_READERS` holds no entry for their items.
   Red when: a note is missing or is its own `- AC` line, or a stand-in row was deleted.
 - **AC11** — When `python tools/roles/check_roles.py` runs, it exits 0. When `grep -c "three harnesses"`
   runs over `tools/roles/README.md` and `tools/roles/kit.toml`, it prints 0 for each.
@@ -389,11 +389,12 @@ New arm: tools/memory-tree/build_records.py · covers AC3 AC6 · the `typed-kind
   unattended run, with no value to read. RESOLVED (agent, 2026-10-28, delegated): (b), rung 3, the most
   feature-rich survivor; AC9 holds it to the driver's verdicts. widens: none · relaxes: none
 - **F2 — The stand-in rows (id 24): keep, gate on the ask, or reconcile?** Options: (a) keep the four
-  rows until ask TOOL-dIndexedDesign-23's reader shape lands; (b) make their deletion a build-run
-  precondition on that ask; (c) record why they differ from `item.design.exit`. (c) has no ground,
-  since unit 38 S4 itself records the loop kit's reader as not in tree. (b) leaves unit 38 unable to close
-  while the ask is open. RESOLVED (agent, 2026-10-28, delegated): (a), rung 3, the one survivor,
-  matching unit 1 §8 F5. widens: none · relaxes: none
+  rows until an entry for their items lands in the witness-reader table; (b) gate their deletion at
+  the build run on that table; (c) record why they differ from `item.design.exit`. (c) has no
+  ground, since unit 38 S4 itself records the loop kit's reader as not in tree. (b) leaves unit 38 unable
+  to close while no entry has landed. RESOLVED (agent, 2026-10-28, delegated): (a), rung 3, the one
+  survivor, matching unit 1 §8 F5. Ask TOOL-dIndexedDesign-23 is withdrawn: TOOL-dIndexedDesign-1 S7, at
+  order 4, builds the witness-reader contract this unit reads. widens: none · relaxes: none
 - **F3 — BUILD-METHOD and the verbs guide are governance carriers (S20, S25).** Options: (a) edit them
   under the README's `may: PLAY-dClosedLoop-3` grant, the sentences naming the refusals and the coverage
   stage the build's own clauses add; (b) leave them stale. (b) fails AC17 and AC20. RESOLVED (agent,
@@ -412,6 +413,7 @@ New arm: tools/memory-tree/build_records.py · covers AC3 AC6 · the `typed-kind
   `SPEC_AUDIT_DEFAULT` only under `opt-in`, and cites it; AC9 plants `off` with a present README key,
   by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line spells the retired agent-cap self-test leg by the name `tools/gate-legs.json` holds for it, `spawn-guard self-test` and gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 S12 · §3 Edges · §6 AC10 · §8 F2 · S12, AC10 and F2 read TOOL-dIndexedDesign-1 S7's witness-reader table in place of ask TOOL-dIndexedDesign-23, which is withdrawn, through a new consumes-from edge, and the opt-in edge re-cites `tools/loop/breakpoints.py#read_stage_review`, dropping the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 37, 38.
 
 ## 10. Reuse audit
 

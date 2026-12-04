@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0310@6e643d4a whole
 **Carries:** node:record-kind.act
@@ -117,17 +117,24 @@ say, and makes the run log's closed-schema leg read the same key.
   (`tools/runlog/record.py`) gains the value classes `act-id` (`act-[0-9a-f]{12}`) and
   `harness-session` (the UUID shape of `SESSION_ID_RE`, `tools/roles/handoff.py:119`), and the record
   gains an `Acts` table, one row per act record of the run: `act`, `session`, `tokens` and `wall`. The
-  rows are found with `python gov_record.py find --kind act --build <slug>` (TOOL-dTotalRecall-9 S3),
-  run as a subprocess found through the inline `resolve_kit_dir` block, which prints keys only, at most
-  40, and has no run filter. Each key's `Act`, `Session`, `Tokens-Out` and `Wall` are read through
+  rows are found with `python gov_record.py find --all --kind act --build <slug>` (TOOL-dTotalRecall-9
+  S3, uncapped by S12), run as a subprocess found through the inline `resolve_kit_dir` block, which
+  prints keys only and has no run filter. Each key's `Act`, `Session`, `Tokens-Out` and `Wall` are read through
   `gov_record.py show <key>` (its S5). The rows kept are those whose record was added by a commit inside
   the run's own `window` (`tools/runlog/record.py:227`).
-  A `find` whose last line is the `<total> rows match` line is never read as a whole population: the
-  table is not rendered, and the record says why, naming the total, until the uncapped `find --all` §8 F6 asks of dTotalRecall lands (§8 F8). `check_records` (`:1749`) reads
+  A `find` output whose last line is still the `<total> rows match` line is never read as a whole
+  population: the table is not rendered, and the record says why, naming the total. `check_records` (`:1749`) reads
   `trace.identity` and refuses a `harness-session` value unless it is `session`, so the leg that
   refused every session id (`:8`) now refuses exactly what the key forbids. Observed by AC7.
 - **S11** — The page `help/runtime.md` gains the act id, `session: pending`, the start-event bound, the
   act record's fields and the two keys' values. Observed by AC8.
+- **S12** — The uncapped `record find` mode for code readers (§8 F6, F8), built here:
+  `tools/memory-tree/gov_record.py#run_read_verb` gains the flag `--all` on `find`, passed to
+  `tools/memory-tree/record_find.py#run_find`, which then prints every matching row, its rows, order and
+  filters unchanged, and no `<total> rows match` line. Without the flag `FIND_CAP`'s 40 rows and the total
+  line stand, so an agent's read is unchanged. `record_find.py --fixture` gains the plant `cap-all`,
+  `cap`'s records, one past `FIND_CAP`, read through `find --all`. The memory-tree kit's README section on the read verbs
+  gains the flag. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -198,6 +205,8 @@ state: launching
 | `act` | record kind row | `tools/memory-tree/record-kinds.toml` |
 | `act-id`, `harness-session` | value classes | `RECORD_SCHEMA`, `tools/runlog/record.py` |
 | `Acts` | record table | `tools/runlog/record.py` |
+| `--all` | `gov_record.py find` flag | `tools/memory-tree/gov_record.py` |
+| `cap-all` | fixture plant | `tools/memory-tree/record_find.py` |
 | `act — launch failed` | output line | `tools/runtime/launch.py` |
 
 Naming cells: each function is asked of `python tools/lexicon/lexicon.py --suggest <name> --as
@@ -219,6 +228,9 @@ id to session ids under `act-only` and `salted`, so no landed record turns red.
   closed kind list, rendered into `memory/HYGIENE.md`
 - `tools/runlog/record.py`
 - `tools/runlog/selftest.py`
+- `tools/memory-tree/gov_record.py`, `tools/memory-tree/record_find.py`: S12's `find --all` and its plant
+- `tools/memory-tree/check-memory-hygiene.test.sh`: the `cap-all` arm
+- `tools/memory-tree/README.md`: the flag on the read verbs' section
 - `help/runtime.md`
 
 ### Alternatives rejected
@@ -288,16 +300,21 @@ second, one never printing it, one printing a JSON result.
   "{prefix}/memory-tree/build_records.py:KINDS.act.required"`; and `grep -n '`act`' memory/HYGIENE.md` names the kind.
   Red when: `act` is missing from `TYPED_RECORD_KINDS`, the factory's table or HYGIENE's list, or the
   row lacks a cell TOOL-dTotalRecall-18 S1 requires.
+- **AC10** — When `python tools/memory-tree/record_find.py --fixture --plant cap-all` runs, it prints 41
+  record rows, no `rows match` line and `record-find: fixture cap-all · exit 0`; `--plant cap` still
+  prints 40 rows and `41 rows match; narrow with --kind, --build or --paths`.
+  Red when: `--all` stops short of a matching row, or the default loses its cap.
 
 ## 7. Gates
 
-`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms`
+`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `memory-hygiene self-test` · `unattended-build self-test`
 
 The record-kind registry's leg (TOOL-dTotalRecall-1) joins the manifest with dTotalRecall; the close
 runs it where it exists.
 
 New arm: tools/runtime/act.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · the two adapter tables and three stubs, staged against a launcher that mints no act · none
 New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row under each `trace.identity` value, staged against the base schema, which refuses every session id · none
+New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC10 · the `cap-all` plant, staged against a `run_find` that keeps `FIND_CAP` under `--all` · none
 
 ## 8. Open questions
 
@@ -336,7 +353,9 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   same cap, so one ask serves all of them. The ask the build run would file with dTotalRecall: "an
   uncapped `record find` mode for code readers, its rows and filters unchanged". RESOLVED (owner,
   2026-10-29): (b) the uncapped `find --all`, asked of dTotalRecall; the build run files it in the
-  owning build's `BACKLOG.md`. widens: none · relaxes: none
+  owning build's `BACKLOG.md`. Ask fold (2026-12-04): the ask is withdrawn, never filed, and this unit
+  builds `find --all` itself as S12 over `tools/memory-tree/record_find.py#run_find`. widens: none ·
+  relaxes: none
 - **F7 — Which process calls `write_act_record`, and does it carry the lease holder's session id?**
   UNKNOWN UNTIL BUILT: the build run settles it before this unit is dispatched. As built, the door mints
   only where `tools/loop/placement.py#read_lease_class` answers `free` or `mine`; `mine` needs this
@@ -344,12 +363,12 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   another session, or read from a process with no session id, is refused exit 2 naming the holder
   (`tools/memory-tree/build_records.py#read_mint_authority`; TOOL-dTotalRecall-121 S2). Neither this spec
   nor TOOL-dWellOiledMachine-6's says which process writes at the act's exit.
-- **F8 — Where is F6's `find --all` ask filed and built, now that dTotalRecall has landed?** UNKNOWN
-  UNTIL BUILT: the build run settles it before this unit is dispatched. As built,
+- **F8 — Where is F6's `find --all` ask filed and built, now that dTotalRecall has landed?** As built,
   `tools/memory-tree/gov_record.py#run_read_verb` parses `find` with a question, `--terms`, `--kind`,
   `--tag`, `--build` and `--paths` only, `tools/memory-tree/record_find.py#FIND_CAP` is 40 with no
-  bypass, and `memory/builds/dTotalRecall/BACKLOG.md` holds no row asking for an uncapped mode. F6's
-  resolution stands; until the mode lands, S10's `Acts` table is never rendered past 40 act records.
+  bypass, and `memory/builds/dTotalRecall/BACKLOG.md` holds no row asking for an uncapped mode.
+  Answered by the ask fold of 2026-12-04, the owner's direction that a build builds its own asks: it is
+  filed nowhere and built here as S12, so S10's `Acts` table reads every act record.
 
 ## 9. Revision log
 
@@ -361,6 +380,7 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
 - rev-4 · 2026-10-28 · S7, S8, S10, §4 Inventory and Files touched, AC5, AC9 (added), §8 (F4, F5 and F6 added) and §10 moved. The `act` row carries `tag = "record.act"`, `layer = "layer.runtime"`, `lifecycle`, `readers` and an `id-rule` of minted placeholders. `act` joins `TYPED_RECORD_KINDS`, the factory's table and HYGIENE's list in one pass. The writer passes `--caused-by`. `render_wall` is carried in the runtime kit. The `Acts` table reads `record find` within its 40-row cap. Parents: TOOL-dTotalRecall-1, -2, -9, -18 and -19; PLAY-dOrderedCharter-7 and -42. Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 69, 70, 71, 74, 75 and 76. S6, S9 and §10 moved too: the transcript pointer resolves through TOOL-dWellOiledMachine-34's inline `session_glob_py` block (its §8 F4), not runlog's `resolve_session_tree`, and S9 states only the `policy.py get` subprocess; writer-found, not a record row.
 - rev-5 · 2026-10-29 · §8 F6 RESOLVED (owner) to (b), as it recommends. S10 moved: its refusal holds until the asked `find --all` lands. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-6 · 2026-12-03 · S7, S10, AC9, §7, §8 F7, F8 · S7's row gains its `purpose` cell and the factory-sourced `schema.source`, joined through `record_kinds.py new`, and AC9's grep names both; S7's door call names `--build` and a `--title` stable per act; F7 holds the build run's question of which process writes the act record under the lease, and F8 where the unfiled `find --all` ask lands; §7 gains the codebase-map, drift-audit, scratch-guard, doc-parity and recall-floor legs, whose guards `tools/memory-tree/tree_lib.py` and `memory/HYGIENE.md` trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 39, 40, 41, 42.
+- rev-7 · 2026-12-04 · S10, S12 · §4 Inventory, Files touched · AC10 · §7 · §8 F6, F8 · S12 builds the uncapped `find --all` F6 had asked of dTotalRecall, the ask withdrawn, with AC10 and its arm, and S10 reads through it, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record 2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 24, and its record count pinned.
 
 ## 10. Reuse audit
 

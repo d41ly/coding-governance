@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-58 — the record door: every coordination write bound to its writer's session binding, and the two closing items it admits
 
-**Status:** DEFERRED · rev-6 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 26 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 26 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0505@d65ddfae whole
 **Carries:** node:item.life.unlease
@@ -77,7 +77,7 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
   only when (a) the tip read names the writer, its holder; (b) `GOV_DOOR_VERB` is `lease.take-over`;
   or (c) `GOV_DOOR_VERB` is one of `DOOR_CLOSING_VERBS` and the writer holds the build lease
   `refs/gov/leases/<slug>/build` live, its holder read through `tools/loop/placement.py#read_lease_class`
-  over `--lease status build <slug>` (TOOL-dPlacedRequest-34 S22), which prints `<tail> <fleet tag>
+  over `--lease status build <slug>` (TOOL-dPlacedRequest-34 S22, `tools/unattended/unattended.sh#print_lease_status`), which prints `<tail> <fleet tag>
   <session> <status> <verdict> <epoch>` and is read as `free`, `mine` or the fact that fails, as
   `tools/memory-tree/build_records.py#read_mint_authority` reads it, since `--claims` prints no
   session (§8 F5); TOOL-dTotalRecall-2 §8 F6 was re-decided to (b), that split, with no ask filed, and
@@ -362,7 +362,9 @@ New arm: tools/memory-tree/door_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
   and S5 read the holder through it.
   The verb serving it is the landed `--lease status build <slug>` (TOOL-dPlacedRequest-34 S22), read
   through `tools/loop/placement.py#read_lease_class`, not an asked one: TOOL-dTotalRecall-2 §8 F6 was
-  re-decided to (b) on 2026-11-22 with no ask filed.
+  re-decided to (b) on 2026-11-22 with no ask filed. It serves at HEAD `418a4dfed` as
+  `tools/unattended/unattended.sh#print_lease_status`, so S4 (c) and S5 wait on no ask and nothing is
+  filed for them.
 - **F6 — Which writer gives an undisposed message its `mailbox-message` record, and where is
   "undisposed at close" carried? UNKNOWN UNTIL BUILT; the build run settles it before this unit is
   dispatched.** This names F3. As built the kind is "written by the loop kit's transition writer, no
@@ -392,6 +394,10 @@ New arm: tools/memory-tree/door_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
   `memory/HYGIENE.md` and `tools/unattended/unattended.sh`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 65, 66.
+- rev-7 · 2026-12-04 · §2 S4 · §8 F5 · the door's holder read re-cited to the landed
+  `tools/unattended/unattended.sh#print_lease_status`, and F5 states that no ask waits, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 34.
 
 ## 10. Reuse audit
 

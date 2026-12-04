@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-61 — the node profile at the node's home: read whole, schema-checked both ways, written only by the owner's guarded command
 
-**Status:** DEFERRED · rev-1 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 3 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 3 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0338@3c1ea0eb whole
 **Carries:** node:record-kind.node-profile
@@ -58,8 +58,10 @@ through its guarded owner command, as the policy file is (v2 P40; cloud-and-scal
   with the reason for a file that does not parse as TOML, fails `check_profile`, or names a newer
   major. It reads the file whole, once, and never substitutes a default for an invalid profile. A
   project with no `share` reads 1, so shares are equal unless the owner sets them. With `repo`, the
-  profile's `fleet-tag` is compared with the tag `render_playbook.py --fleet-tag --user <u> --host
-  <h>` answers in that repository (`resolve_fleet_tag`, TOOL-dPlacedRequest-1 S11), and a
+  profile's `fleet-tag` is compared with the tag `render_playbook.py --fleet-tag --user <u>` answers in
+  that repository (TOOL-dPlacedRequest-1 S11, served at HEAD `418a4dfed` by
+  `tools/playbook/render_playbook.py#read_fleet_tag`, which takes the user and `--node`, `--host` being
+  parsed and not read), and a
   disagreement is `invalid` naming both; where the repository's fleet answers no tag, nothing is
   compared. `python profile.py show [--repo <root>]` prints the profile and exits 0, prints
   `profile — absent · <path>` and exits 1, or prints `profile — invalid · <path> · <reason>` and
@@ -220,7 +222,8 @@ Each command runs with `GOV_NODE_HOME` naming a scratch directory, from the runt
   scratch repository whose fleet answers `a` for this user and host, it prints `profile — invalid`
   naming `d` and `a`.
   Red when: the disagreeing tags read `read`.
-  fixture: needs TOOL-dPlacedRequest-1 S11's `--fleet-tag`, specced and unbuilt at this base.
+  fixture: TOOL-dPlacedRequest-1 S11's `--fleet-tag` serves at HEAD `418a4dfed` as `read_fleet_tag`
+  in `tools/playbook/render_playbook.py`, and the case runs against it.
 
 ## 7. Gates
 
@@ -247,6 +250,10 @@ New arm: tools/lib/resolve-python.test.sh · covers AC1 · the `node_home_py` ro
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft.
+- rev-2 · 2026-12-04 · §2 S3 · AC6 · the fleet-tag read and AC6's fixture re-cited to the landed
+  `tools/playbook/render_playbook.py#read_fleet_tag` and the wait dropped, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 35.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-23 — the deployer's definition, registered as an expansion's item role
 
-**Status:** DEFERRED · rev-2 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 3 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 3 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0433@ff09e77e whole
 
@@ -46,9 +46,11 @@ expansion's items, which TOOL-dBoundRoles-1 S7 refuses as specced.
 - **S5** — The item arm (§8 F3, C12). `check_item_roles` (`tools/loop/loop_items.py`,
   TOOL-dBoundRoles-1 S7) admits an expansion role on an item whose tag's program a registering layer
   row lists. `tools/playbook/layers.toml` gains `programs` on two rows, `layer.distribution` with
-  `kits` and `layer.integrations` with `release`, graded by `check_layer_roles`. Every other refusal
-  of that arm stands, so a core item naming the role is still refused, as is an adopter's. Observed
-  by AC3 and AC4.
+  `kits` and `layer.integrations` with `release`, graded by `check_layer_roles`. An item so admitted
+  escapes both expansion-role refusals of `tools/loop/loop_items.py#check_item_roles`, the
+  registered-role refusal and the refusal of a role whose layer is not core, as deviation 232 states;
+  every other refusal of that arm stands, so a core item naming the role is still refused, as is an
+  adopter's. Observed by AC3 and AC4.
 - **S6** — The charter's roster. `print_roster` (`tools/roles/handoff.py:491`) omits a role whose
   `layer` names an expansion row of `layers.toml`, read as data, because the core roster never names
   an expansion's role (layer-roles:484); with no `layers.toml` it omits nothing. `AGENTS.md`'s roster
@@ -59,6 +61,14 @@ expansion's items, which TOOL-dBoundRoles-1 S7 refuses as specced.
 - **S8** — The docs: the roster section of `help/roles.md` names the expansion role. The typed counts
   in `tools/govkit/selftest.py` (`:2837-2839`) each rise by one. NOT OBSERVED as behaviour: prose and
   a count a suite re-reads at the close.
+- **S9** — The change record (§8 F3). dBoundRoles is terminal, so the record its parent would have
+  written is this unit's: deviation 232, written by `gov_record.py new deviation` and committed with S5's
+  change, Departs from `TOOL-dBoundRoles-1@rev-8 [S7]`, Supersedes deviation 231, whose departure it
+  restates against the closed revision. Its After states `programs` on the two registering rows, and
+  the admission: an item whose tag's program a layer row registering its role lists under `programs`
+  meets neither the registered-role refusal nor the not-core-layer refusal of
+  `tools/loop/loop_items.py#check_item_roles`, and TOOL-dBoundRoles-1 AC6's three refusals are
+  unchanged. Risk `loosening`, Follow-through `ask DEPL-dShippedRelease-44`. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -76,8 +86,8 @@ expansion's items, which TOOL-dBoundRoles-1 S7 refuses as specced.
 
 - **hands-off** `DEPL-dShippedRelease-15` — `gov-deployer`, the actor of `release.verify`'s judgment, and its `verify` return values
 - **hands-off** `DEPL-dShippedRelease-3` — `gov-deployer`, the actor of the notes review on a cut, and its `notes` return values
-- **consumes-from** external — TOOL-dBoundRoles-1 (`layer`, `acts-as`, `check_layer_roles`, `check_item_roles`, the index), TOOL-dBoundRoles-2 (`role-schema.toml`, `never`, `return`), TOOL-dBoundRoles-20 (the workflow registry), PLAY-dOrderedCharter-16 (`layers.toml`), TOOL-dDeclaredLoop-1 (`[[workflow]]` rows), each specced and unbuilt at this base, so each is a build-run precondition
-- **hands-off** external — the TOOL-dBoundRoles-1 ask of §8 F3, for dBoundRoles
+- **consumes-from** external — TOOL-dBoundRoles-1's `layer`, `acts-as`, `tools/playbook/check_layers.py#check_layer_roles`, `tools/loop/loop_items.py#check_item_roles` and the index, landed at HEAD `418a4dfed`, which S5 widens and S9 records the departure from
+- **consumes-from** external — TOOL-dBoundRoles-2 (`role-schema.toml`, `never`, `return`), TOOL-dBoundRoles-20 (the workflow registry), PLAY-dOrderedCharter-16 (`layers.toml`), TOOL-dDeclaredLoop-1 (`[[workflow]]` rows), each specced and unbuilt at this base, so each is a build-run precondition
 
 ## 4. Design
 
@@ -173,6 +183,7 @@ program no item carries is not a red, since this unit lands before the items do.
 | `deploy` | workflow | `tools/roles/workflows.toml`, `tools/loop/loop.toml` |
 | `programs` | layer row key | `tools/playbook/layers.toml` |
 | `accurate`, `inaccurate`, `real-failure`, `probe-failure`, `undecided` | return values | the role's `return` |
+| deviation 232 | a `deviation` record | this build's `build/` folder, its name in memory hygiene's grammar |
 
 No function is minted; `check_item_roles` and `print_roster` are extended.
 
@@ -193,6 +204,7 @@ Live at landing. Nothing spawns the role until units 3 and 15 land.
 - `tools/loop/loop.toml`, `tools/loop/loop_items.py`
 - `tools/playbook/layers.toml`, `tools/playbook/check_layers.py`
 - `tools/govkit/selftest.py`, `help/roles.md`
+- deviation 232, a new record in this build's `build/` folder: S9
 - `.claude/agents/gov-deployer.md` and `.claude/roles.json`, rendered by
   `tools/roles/render_agents.py` from the role file
 
@@ -248,10 +260,15 @@ Live at landing. Nothing spawns the role until units 3 and 15 land.
   exists and `.claude/roles.json` carries `layer` and `acts-as` for the slot, `writes` `none` and no
   `gates`.
   Red when: the render misses the role, or grants it a write or a gate.
+- **AC7** — When `grep -nE '^- \*\*(Departs from|After|Supersedes|Follow-through):\*\*'` runs over S9's
+  record, it prints a Departs-from line naming `TOOL-dBoundRoles-1@rev-8 [S7]`, an After line naming
+  `programs`, the admission on a registering layer's program and AC6's three refusals unchanged, a
+  Supersedes line naming deviation 231's stem, and Follow-through `ask DEPL-dShippedRelease-44`.
+  Red when: S5's admission lands with no change record, or the record drops one of AC6's refusals.
 
 ## 7. Gates
 
-`roles catalogue` · `playbook render selftest` · `govkit selftest` · `check-wiring self-test` · `recall floor arms` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test`
+`roles catalogue` · `playbook render selftest` · `govkit selftest` · `check-wiring self-test` · `recall floor arms` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test` · `loop item kind`
 
 New arm: tools/loop/loop_items.py · covers AC3 · a fixture composition with the role on its own program and on a core step, its failing case the core step passing · none
 New arm: tools/playbook/adopt-playbook.sh · covers AC4 · the `core-programs` plant, its failing case a `programs` list on a core row · none
@@ -274,9 +291,11 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC5 AC6 · a scratch copy
   S7 and give the role no item, which refutes I5 and leaves the clause's jobs with no caller; (c) mark
   each item with an exception. (b) fails veto 1. (a) changes a gate no clause of this build names, so
   it trips veto 2 outside the grant. RESOLVED (agent, 2026-10-30, delegated): (a), rung 5, the standing ruling ER:388, recorded as deviation 231. widens: tools/loop/loop_items.py check_item_roles · relaxes: none
-  Ask for dBoundRoles, target build dBoundRoles: "TOOL-dBoundRoles-1 S7's arm admits an expansion role
-  on its registering layer's program"; accept: a change record states `programs` and the admission,
-  with AC6's three refusals unchanged.
+  The ask for dBoundRoles is withdrawn, and this unit builds the deliverable: dBoundRoles is terminal,
+  `tools/loop/loop_items.py#check_item_roles` still refuses every registered expansion slot at HEAD
+  `418a4dfed`, S5 admits it here, and S9's deviation 232 is the change record the ask's accept line
+  names, written in the parent's place. The build run closes the filed ask row DEPL-dShippedRelease-44
+  when this unit lands.
 - **F4 — Which of the two layers the role file names.** `layer` takes one tag, and
   `check_layer_roles` accepts either registering row. Options: (a) `layer.distribution`, the first the
   roster names; (b) a list, a schema change for one role. RESOLVED (agent, 2026-10-30, delegated):
@@ -288,6 +307,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC5 AC6 · a scratch copy
   TOOL-dBoundRoles-1 S5, S7 and §4, layer-roles:480-484, scout E's row and disagreement 7, the spec
   brief's I5 and pin C12.
 - rev-2 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, whose guards Files touched's `tools/roles/handoff.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-3 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · F3's ask withdrawn, and S9, AC7, deviation 232 and the `loop item kind` leg added, so this unit writes the change record its terminal parent would have, the Edges re-cite TOOL-dBoundRoles-1 to the landed `check_item_roles`, and S5 says an admitted item escapes both expansion-role refusals, as deviation 232 does, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 13.
 
 ## 10. Reuse audit
 

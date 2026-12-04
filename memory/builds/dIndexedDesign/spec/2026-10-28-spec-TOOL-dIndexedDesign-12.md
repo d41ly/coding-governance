@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-12 — the structured spec's typed edges: `implements=` and `decides=` read through one spec-site adapter, and `design.seams` reading a tag's bundle
 
-**Status:** DEFERRED · rev-4 · 2026-11-03 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 2 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-03 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 2 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0394@97e00df6 whole
 
@@ -31,12 +31,9 @@ build's parser and adds no grammar, and gives `design.seams` its read of a tag's
 
 ## 2. Scope (IN)
 
-Build-run preconditions, each specced and DEFERRED at base, each landed before this build run because
-dOrderedCharter is an ancestor through dDeclaredLoop (`memory/builds/dDeclaredLoop/README.md` front
-matter, `parents: dOrderedCharter dFairHearing`): `tools/playbook/edge_grammar.py`'s
-`parse_edge_lines(text, path)` and `parse_edge_target` (PLAY-dOrderedCharter-24 S2, S3), the
-`implements` and `decides` rows of `tools/playbook/edges.toml` (-24 S1, -28 S1), and
-`python tools/playbook/gov_tag.py bundle <address>` (-25 S1, S2). From this build:
+Landed at HEAD 418a4dfed, and called here, not built: `tools/playbook/edge_grammar.py#parse_edge_lines`
+and `tools/playbook/edge_grammar.py#parse_edge_target`, the `implements` and `decides` rows of
+`tools/playbook/edges.toml`, and `python tools/playbook/gov_tag.py bundle <address>`. From this build:
 `read_spec_headings` and `read_spec_section` (`TOOL-dIndexedDesign-9` S1, S2, order 1).
 
 - **S1** — The adapter, shared interface I2: `read_spec_edge_lines(text, path="<spec>")` in
@@ -78,6 +75,15 @@ matter, `parents: dOrderedCharter dFairHearing`): `tools/playbook/edge_grammar.p
   clause binding a chain spec writes and `implements=<clause>@<hash8>` joins as a whole carrier
   (§8 F1), that §3's `### Edges` bullets stay the hand-off grammar, and `edge_grammar.py` as the one
   parser; `memory/TEMPLATE-SPEC.md` is its render. Observed by AC6.
+- **S8** — The registry admits the clause target. The `implements` row of `tools/playbook/edges.toml`
+  holds `to = ["feature", "spec"]` and `pin = "none"` at HEAD 418a4dfed, so the edge check reds S2's
+  `implements=cl-…@<hash8>` as a pin on a type that admits none. The row's `to` gains the native class
+  `clause-id` and its `pin` becomes `clause`, as the `carries-clause` row spells them, and its
+  `declared-at` names a spec's `**Edges:**` line. A spec's header needs no new site: the `--check`
+  walk of `edge_grammar.py` already reads every `**Edges:**` line of a tracked Markdown file under the
+  memory root through `tools/playbook/edge_grammar.py#read_section_edges`, header lines included, the
+  lines S1's adapter reads. The build run closes ask TOOL-dIndexedDesign-26 in
+  `memory/builds/dIndexedDesign/BACKLOG.md` when this unit lands. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -86,8 +92,7 @@ matter, `parents: dOrderedCharter dFairHearing`): `tools/playbook/edge_grammar.p
 - `item.design.seams`, `record-kind.seams` and the scout's use of the bundle:
   `TOOL-dIndexedDesign-13`'s. This unit owns no node.
 - The edge registry, the closed set, the inverses and the site-wide type check
-  (PLAY-dOrderedCharter-24 S1, S4, S5; -25 S5): read, never re-specced. Its spec-site gap is an ask
-  (§8 F3).
+  (PLAY-dOrderedCharter-24 S1, S4, S5; -25 S5): read, never re-specced, beside S8's one row (§8 F3).
 - §3's `consumes-from` and `hands-off` bullets and check 12's verb list: unchanged.
 - A spec-tokens arm grading every spec's edge lines: the site-wide grade is dOrderedCharter's
   type-registered check (§8 F3).
@@ -98,7 +103,7 @@ matter, `parents: dOrderedCharter dFairHearing`): `tools/playbook/edge_grammar.p
 - **hands-off** `TOOL-dIndexedDesign-16` — `read_spec_edge_lines`, whose `implements=` pinned clause targets the coverage join counts as whole carriers
 - **hands-off** `TOOL-dIndexedDesign-8` — `read_spec_edge_lines`, the one reader of `implements=feature.<seg>`, the feature membership it joins on
 - **hands-off** `TOOL-dIndexedDesign-13` — `bundle`, `derive_tag_bundles`, the bundle `design.seams` reads for a tag the request names
-- **consumes-from** external — dOrderedCharter's `edge_grammar.py`, `edges.toml` and `gov_tag.py bundle` (PLAY-dOrderedCharter-24 S1-S3, -25 S1-S2, -28 S1), DEFERRED at base, built before this build run; dTotalRecall's `requires_if` row (TOOL-dTotalRecall-43 S10)
+- **consumes-from** external — `tools/playbook/edge_grammar.py#parse_edge_lines`, `tools/playbook/edges.toml` and `gov_tag.py bundle`, landed at HEAD 418a4dfed; dTotalRecall's `requires_if` row (TOOL-dTotalRecall-43 S10)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 11 and 43, each a scope item of that batch unit
 
 ## 4. Design
@@ -153,6 +158,7 @@ in-service instrument `carries.py` reads only that line.
 | `read_spec_edge_lines` | Python function, `design_lib.py` | `py.function` |
 | `derive_tag_bundles` | Python function, `design_lib.py` | `py.function` |
 | `--edges`, `--bundle` | flags of `design_lib.py` | none |
+| `spec-implements-clause` | `edge_grammar.py --fixture --plant` case, S8 | none |
 
 ### Migration
 
@@ -171,6 +177,8 @@ format document.
 - `tools/check-spec-tokens.test.sh`: the arm of §7
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, and `memory/TEMPLATE-SPEC.md` its render: S7
 - `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION`
+- `tools/playbook/edges.toml`: S8's `implements` row
+- `tools/playbook/edge_grammar.py`: S8's plant case
 
 ### Alternatives rejected
 
@@ -226,12 +234,22 @@ format document.
   memory/TEMPLATE-SPEC.md` runs, both carry the `**Edges:**` section with the three forms and the
   `**Carries:**` rule, and the render matches its template.
   Red when: the format document omits the line or its forms, or the render drifts.
+- **AC7** — When `python tools/playbook/edge_grammar.py --fixture --plant spec-implements-clause` runs,
+  over a scratch spec whose header holds `**Edges:** implements=cl-dFix-0001@1a2b3c4d` and
+  `**Edges:** implements=feature.record-door`, the edge check prints no red for either; the same plant's
+  second spec, holding `**Edges:** tests=cl-dFix-0001@1a2b3c4d`, reds `pins a target`; and
+  `python tools/playbook/edge_grammar.py --list` prints the `implements` row with `clause-id` in its
+  `to` and `pin clause`.
+  Red when: a pinned clause target on `implements` is refused, or the pin is admitted on `tests`.
+  fixture: the plant builds its scratch site; none exists in the tree.
 
 ## 7. Gates
 
-`spec-tokens self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `policy fixtures` · `playbook render selftest` · `branch-guard self-test`
+`spec-tokens self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `policy fixtures` · `playbook render selftest` · `branch-guard self-test` · `edges (every declared edge parses, is registered and resolves)`
 
 New arm: tools/check-spec-tokens.test.sh · covers AC1 AC2 AC3 AC5 · a scratch spec with header, section, fenced and malformed edge lines and the parser stubbed, staged by the adapter admitting a pinned unit id or reading a fenced line · none
+
+New arm: tools/playbook/edge_grammar.py · covers AC7 · the `spec-implements-clause` plant case, staged by the `implements` row keeping `pin = "none"` · none
 
 ## 8. Open questions
 
@@ -256,14 +274,11 @@ New arm: tools/check-spec-tokens.test.sh · covers AC1 AC2 AC3 AC5 · a scratch 
   sites name a record's header bindings and its section lines. Those specs are another build's and are
   never edited here. Options: (a) one ask in dOrderedCharter's `BACKLOG.md`; (b) a stand-in admitting
   the target in this adapter alone. (b) is a second rule for one edge, which the tag index would then
-  red at the site-wide check. Rung 3. RESOLVED (agent, 2026-10-28, delegated): (a). The ask, filed by
-  the main loop: target dOrderedCharter, "`implements` admits a pinned clause id, its row's `to`
-  naming the `clause-id` native class and its pin `clause`, and the spec header, the lines under a
-  spec's H1 above its first section, is a site read through `design_lib.read_spec_edge_lines`" ·
-  accept "`edge_grammar.py --parse` over a spec whose header holds
-  `**Edges:** implements=cl-dFix-0001@1a2b3c4d` and `**Edges:** decides=feature.x` exits 0, the same
-  pin on `tests=` exits 1, and `gov_tag.py bundle feature.x` lists the spec's `decides` edge".
-  widens: none · relaxes: none
+  red at the site-wide check. Rung 3. RESOLVED (agent, 2026-10-28, delegated): (a). The ask once filed
+  for dOrderedCharter, TOOL-dIndexedDesign-26, is withdrawn: dOrderedCharter has landed, and this unit
+  widens the `implements` row itself as S8. At HEAD 418a4dfed a spec header's `**Edges:**` lines are
+  already read by `tools/playbook/edge_grammar.py#read_section_edges`, so no site is added. The build
+  run closes that row when this unit lands. widens: none · relaxes: none
 - **F4 — Where does `design.seams` read a bundle?** Options: (a) `derive_tag_bundles` in `design_lib`,
   handed to `TOOL-dIndexedDesign-13` as `bundle`; (b) the scout's harness calls `gov_tag.py bundle`
   itself. The clause gives the reading to this unit, and (a) gives it an observable criterion (AC4);
@@ -279,6 +294,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC1 AC2 AC3 AC5 · a scratch 
   promoted by the round-1 spec audit of this build; nothing else moved.
 - rev-3 · 2026-11-03 · §7 · the leg line gains `playbook render selftest`, whose guard PLAY-dOrderedCharter-51 widened to `tools/memory-tree/design_lib.py` (`1f078024a`), by `2026-11-03-prompt-PLAY-dOrderedCharter-63-spec-brief`; nothing else moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 preamble, S8 · §3 non-goal, Edges · §4 Inventory, Files touched · §6 AC7 · §7 · §8 F3 · the landed preconditions re-cite `tools/playbook/edge_grammar.py#parse_edge_lines` and `tools/playbook/edges.toml` and drop the wait, and F3's ask is withdrawn as S8 widens the `implements` row to the pinned clause target, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 19, 20.
 
 ## 10. Reuse audit
 

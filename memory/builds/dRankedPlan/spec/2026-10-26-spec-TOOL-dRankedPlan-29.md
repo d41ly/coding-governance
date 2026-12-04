@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-29 — the round-1 spec audit's 39 medium and low findings, closed in one batch
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -190,8 +190,8 @@ write sets under M6's clauses.
   `corpus-ids selftest` at `:125` is), and its `chunk` and `ceiling` on its one declaration, the
   `[[gate_leg]]` row of `tools/memory-tree/kit.toml` (`TOOL-dRankedPlan-13` S10), from which
   `python tools/run-gates/leg_factory.py --write` renders `tools/gate-legs.json`
-  (TOOL-dWitnessedBar-11 S1, S2); until that unit lands, the manifest row is hand-written as the
-  stand-in unit 13's pass names. Observed by AC20.
+  (TOOL-dWitnessedBar-11 S1, S2), landed as `tools/run-gates/leg_factory.py#run_write`, so no
+  manifest row is hand-written. Observed by AC20.
 - **S26** — Id 31, item M13. `TOOL-dRankedPlan-15`'s leg `loop plan revision`, declared once with its
   `enforces` in its `[[gate_leg]]` row of `tools/loop/kit.toml` (that unit's S6, the tag its §8
   F8's) and rendered into `tools/gate-legs.json` as S25's leg is, gains its claim in the
@@ -344,7 +344,7 @@ watched change.
 - `tools/roles/adopt-roles.test.sh`, `tools/roles/handoff.py`: S22, S33
 - `tools/memory-tree/kit.toml`: S24, S25's `chunk` and `ceiling`
 - `tools/run-gates/selftest-budgets.txt`, `tools/run-gates/foreign-prefix.gov.test.sh`, `tools/run-gates/ceiling-evidence.txt`: S25, S26
-- `tools/gate-legs.json`: S25, S26, rendered by `leg_factory.py --write`, hand-written as the stand-in until TOOL-dWitnessedBar-11 lands
+- `tools/gate-legs.json`: S25, S26, rendered by `leg_factory.py --write` (`tools/run-gates/leg_factory.py#run_write`)
 - `memory/map/features/loop.md`: S26
 - `memory/guides/SESSION-KICKOFF.md`: S27
 - `tools/unattended/unattended.sh`, `tools/unattended/ASKS.template.md`, `memory/guides/UNATTENDED-ASKS.md`: S28
@@ -461,8 +461,8 @@ watched change.
   `enforces` on the `loop plan revision` row; and `python tools/run-gates/leg_factory.py --check`
   exits 0.
   Red when: a new leg lacks a row it owes, or a manifest key is written beside its declaration.
-  fixture: `leg_factory.py` lands with TOOL-dWitnessedBar-11; before it, the two descriptor probes are
-  read, and the manifest rows are the stand-ins the passes name.
+  fixture: `tools/run-gates/leg_factory.py` is landed at `418a4dfed`, so the two descriptor probes
+  and the factory's check are all read and no manifest row is a hand-written stand-in.
 - **AC21** — When `git rev-list -1 <re-stamp commit>..HEAD -- <the watch: paths of
   memory/guides/SESSION-KICKOFF.md>` runs at the tip, it prints nothing.
   Red when: a watched file changed after the last re-stamp.
@@ -546,6 +546,7 @@ New arm: skills/session-kickoff/card-store.fixture.sh · covers AC3 AC5 · `plan
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-37`, each the reciprocal of that promoted unit's own edge (spec audit of units 19 to 29, `reviews/2026-10-27-review-TOOL-dRankedPlan-19-spec-audit.md`); no other section moves.
 - rev-3 · 2026-10-28 · §2 S25, S26 · §4 Files touched · §6 AC20 · re-grounded by the cross-check record `build/2026-10-28-build-TOOL-dRankedPlan-1-parents-crosscheck.md`, rows 54 and 55: each leg's keys go on its one `[[gate_leg]]` declaration, `enforces` among them, and `tools/gate-legs.json` is rendered by `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1, S2), hand-written as the stand-in until that unit lands.
 - rev-4 · 2026-12-03 · S26 · §7 · the loop dossier is attributed to TOOL-dDeclaredLoop-1 S7, which creates it; four guarded legs that `tools/memory-tree/backlog.py`, `tools/unattended/unattended.sh` and `tools/workflows/review_replay.py` trip join the leg line, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, row 50.
+- rev-5 · 2026-12-04 · S25 · AC20 · §4 · the leg factory is re-cited to the landed `tools/run-gates/leg_factory.py#run_write`, so S25's hand-written manifest stand-in, its Files touched note and AC20's fixture wait go, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 14.
 
 ## 10. Reuse audit
 

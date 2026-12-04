@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-6 — the supervisor: `resume-tick.sh` grown into the executor's seam, one act session per role act, relaunch by policy, and a reconcile before the first beat
 
-**Status:** DEFERRED · rev-7 · 2026-11-03 · node a · Tier-2 · base 0689e7fa · streams tooling · order 28 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-8 · 2026-11-03 · node a · Tier-2 · base 0689e7fa · streams tooling · order 28 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0284@8ad94483 whole
 **Carries:** node:point.command-adapters
@@ -351,9 +351,10 @@ New arm: tools/runtime/supervise.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 ·
   here, a second parser of the record `read_claims` is the one parser of (pr1:71). Recommendation:
   (a), the ask the build run would file to dPlacedRequest (TOOL-dPlacedRequest-1). RESOLVED (owner,
   2026-10-29): (a) the ask to dPlacedRequest for a read-only epoch verb over `read_claims`; S6 and S7
-  read the epoch through it and build no epoch read of their own. The verb that serves F4 is
-  TOOL-dPlacedRequest-34 S22's read-only `--lease status build <slug>`, which already prints `<epoch>`
-  as its sixth TAB field, so this build files no epoch row of its own. TOOL-dTotalRecall-2 §8 F6 later
+  read the epoch through it and build no epoch read of their own. The ask is withdrawn: the landed
+  `tools/unattended/unattended.sh#print_lease_status`, TOOL-dPlacedRequest-34 S22's read-only `--lease
+  status build <slug>`, prints `<epoch>` as its sixth TAB field, so this build files no epoch row of
+  its own. TOOL-dTotalRecall-2 §8 F6 later
   resolved to (b), `tools/loop/placement.py#read_lease_class` with no new field and no ask, so the verb
   stands as built with no holder field of dTotalRecall's.
 
@@ -384,6 +385,10 @@ New arm: tools/runtime/supervise.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 ·
   the epoch is TOOL-dPlacedRequest-34 S22's `--lease status` sixth field alone, and F4 states unit 2's F6
   as resolved (b); no fork re-opened, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief
   and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 8.
+- rev-8 · 2026-12-04 · §8 F4 · the ask to dPlacedRequest for a read-only epoch verb withdrawn, F4
+  re-cited to the landed `tools/unattended/unattended.sh#print_lease_status`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 7.
 
 ## 10. Reuse audit
 

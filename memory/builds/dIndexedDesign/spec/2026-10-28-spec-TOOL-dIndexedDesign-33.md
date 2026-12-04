@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-33 — the scout record's `seams` kind binds as an untyped kind, so its reader, check 31 and unit 4's outcome join read a real population
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -33,10 +33,10 @@ the record keeps its `-reuse-scout[-<x>].md` home outside the typed file-name jo
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build: the untyped head of
-`RECORD_KIND_TOKENS` and `TYPED_RECORD_KINDS` (PLAY-dOrderedCharter-42 S1, S3); the `seams` registry
-row unit 13 S1 writes through `record_kinds.py new` (TOOL-dTotalRecall-1 S9); and unit 13's widened
-`read_reuse_scouts` and check 31 (its S3, S8).
+Landed at HEAD 418a4dfed, and called here, not built: the untyped head of `RECORD_KIND_TOKENS` and
+`TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py`, with its file-name join. From this build: the
+`seams` registry row unit 13 S1 writes through `tools/memory-tree/record_kinds.py#add_record_kind`, and
+unit 13's widened `read_reuse_scouts` and check 31 (its S3, S8).
 
 - **S1** — `seams`, an untyped kind. `seams` joins the untyped head of `RECORD_KIND_TOKENS` in
   `tools/memory-tree/tree_lib.py`, beside `spec-audit` and `research`, and never
@@ -60,7 +60,7 @@ row unit 13 S1 writes through `record_kinds.py new` (TOOL-dTotalRecall-1 S9); an
 ### Edges
 
 - **consumes-from** `TOOL-dIndexedDesign-13` — the `seams` kind of its S1 and its widened `read_reuse_scouts`, which read through `read_bindings` and return no `seams` record until S1 binds the token (id 20)
-- **consumes-from** external — PLAY-dOrderedCharter-42 S1's untyped head of `RECORD_KIND_TOKENS` and its S3 file-name join, DEFERRED at base and an ancestor's
+- **consumes-from** external — the untyped head of `RECORD_KIND_TOKENS` and the file-name join of `tools/memory-tree/tree_lib.py`, landed at HEAD 418a4dfed
 
 ## 4. Design
 
@@ -143,6 +143,7 @@ none
   (HIGH, item H1, shared with ids 19 and 21), on the skeptic's corrected fix, repairing
   TOOL-dIndexedDesign-13 S1 and S3.
 - rev-2 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-3 · 2026-12-04 · §2 preamble · §3 Edges · the landed preconditions re-cite `tools/memory-tree/tree_lib.py` and drop the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 34.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-11 — the vocabulary changed only with the write path's record, which takes over from `ratified`
 
-**Status:** DEFERRED · rev-4 · 2026-11-03 · node d · Tier-2 · base ccd1292e · streams tooling · order 5 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-5 · 2026-11-03 · node d · Tier-2 · base ccd1292e · streams tooling · order 5 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0272@51d03a52 whole
 **Carries:** node:record-kind.lexicon-declaration
@@ -67,11 +67,14 @@ S7 (the factory `tools/memory-tree/build_records.py`, whose `new change` verb is
   declaration does not parse. A debt pin raised means, under unit 1's ledger (I4), a row the ledger
   `memory/project/lexicon-debt.txt` gains, and that row's disposition must be `widened:<record>`
   naming a record the index adds. Observed by AC4.
-- **S4** — The hook block. `.githooks/pre-commit` gains one block, `lexicon vocabulary record, staged
-  leg`, beside the memory-tree hygiene staged leg: it runs only when `.lexicon.conf`, a lexicon waiver
-  registry or the debt ledger is staged, resolves the kit with `resolve_kit_gate lexicon lexicon.py`,
-  and runs `with_hook_index "$py" "$g" --check-record || rc=1`, announcing a skip with `print_kit_miss`
-  when no kit resolves. Observed by AC5.
+- **S4** — The commit arm. The `lexicon naming predicates` row of `tools/lexicon/kit.toml` gains
+  `precommit = ["python", "{kit}/lexicon.py", "--check-record"]` and S12's pack, `owner` `dMindYourWords`,
+  `class` `refuse`, `failure` `closed`, `budget-ms` 2000 and `key` `none`, so `.githooks/pre-commit` runs
+  it through its derived commit-time list on the index git handed the hook whenever a staged path trips
+  that leg's guard, which holds `.lexicon.conf`, the waiver registries under `{prefix}/` and the debt
+  ledger TOOL-dMindYourWords-1 §4 adds. `--check-record` reads the staged names first and exits 0 with
+  one line when no vocabulary file is among them. No block is written into the hook by hand, and a kit
+  absent from the tree is the derived list's announced skip. Observed by AC5.
 - **S5** — The stamp's readers by value move to the record, and the key `ratified` retires.
   **Readers:** by name: `ratified`, spelled in `.lexicon.conf` (line 370), `drift_report.py` (line
   1215, its `conf.get` read), `adopt-lexicon.sh` (lines 15, 430, 566 and 587), the writer
@@ -129,6 +132,23 @@ S7 (the factory `tools/memory-tree/build_records.py`, whose `new change` verb is
 - **S11** — The docs: the lexicon README's adoption section and `LEXICON.md`'s curation paragraph name the
   record, the check and the re-baseline. NOT OBSERVED by a criterion: the `lexicon wiring` leg renders the
   Skill from the conf and grades it, and prose has no other grader.
+- **S12** — The git-hook pack, the deliverable ask TOOL-dMindYourWords-20 asked of dWellOiledMachine, built
+  here on the hook's derived commit-time list (TOOL-dWitnessedBar-10, `tools/run-gates/precommit.py`;
+  §8 F6). A leg row may carry `precommit_pack` beside its `precommit` argv: a table of
+  TOOL-dWellOiledMachine-10 S1's pack fields, `owner`, `class` (`refuse`, `warn` or `record`), `failure`
+  (`closed` or `open`), `budget-ms` (a positive integer) and `key` (a catalogue key or `none`). The key
+  joins the leg key set the factory renders through (`LEG_KEYS` in `tools/run-gates/run-gates.test.sh`),
+  `tools/run-gates/held_halves.py#DECLARATIVE_LEG_KEYS`, since it changes nothing the bar runs, and
+  `tools/govkit/govkit.py#LEG_KEY_FLOORS` at the run-gates kit version that admits it, as `precommit`
+  took its row. `run_precommit` (`tools/run-gates/precommit.py#run_precommit`) reads a packed row so: its
+  trigger and its run read the index git handed the hook, which `.githooks/pre-commit` passes to its
+  derived call as `--hook-index "$hook_index"` when set; a run past `budget-ms` is killed, a failure under
+  `failure` `closed` and a printed pass under `open`; a failure counts toward the hook's `rc` under
+  `class` `refuse` only, and under `warn` or `record` prints `pre-commit: <name> FAILED (rc <n>) ·
+  <class>, not counted`; every FAILED line of a packed row names its `owner` and `key`. A pack missing a
+  field, or carrying a value outside its set, exits 2 naming the row and the field before any row runs.
+  A row with no pack runs as today. The build run closes ask TOOL-dMindYourWords-20 in
+  `memory/builds/dMindYourWords/BACKLOG.md` when this unit lands. Observed by AC12.
 
 ## 3. Non-goals (OUT)
 
@@ -172,6 +192,7 @@ S7 (the factory `tools/memory-tree/build_records.py`, whose `new change` verb is
 - **hands-off** `TOOL-dMindYourWords-28` — `read_vocabulary_record` with `rev` a commit, whose added set that unit defines for a parentless commit (review id 49)
 - **consumes-from** `TOOL-dMindYourWords-27` — the ledger home `.lexicon-debt.txt`, the debt ledger S3's `--check-record` reads and S4's hook block runs for, in place of `memory/project/lexicon-debt.txt` (review id 45)
 - **hands-off** `TOOL-dMindYourWords-29` — `read_vocabulary_record`, `--check-record`, the hook block and the stamp's other readers, which the minors batch repairs (review ids 16, 26, 34, 35, 52)
+- **hands-off** `TOOL-dMindYourWords-9` — `precommit_pack` and the derived list's run on the hook's index (S12), through which that unit's commit arm `--staged` reaches `.githooks/pre-commit`
 
 ## 4. Design
 
@@ -227,7 +248,8 @@ counted `unjudgeable` and skipped.
 Minted: `read_vocabulary_record`, `derive_vocabulary_hash`, `read_vocabulary_surface` and `RECORD_TAGS`
 in `tools/lexicon/lexicon_conf.py`; the modes `--print-record` and `--print-hash` there; the modes
 `--check-record` and `--rebaseline` of `tools/lexicon/lexicon.py`; the hole id `lexicon-recorded`; the
-signal name `lexicon_record_older_than_language_surface`; the record kind `lexicon-declaration`. Naming
+signal name `lexicon_record_older_than_language_surface`; the record kind `lexicon-declaration`; the leg
+key `precommit_pack` and the flag `--hook-index` of `tools/run-gates/precommit.py` (S12). Naming
 cells: the three functions answer `OK` under `lexicon.py --suggest <name> --as py.function` at base;
 `RECORD_TAGS` sits in cell `py.constant`, which the conf does not declare at base.
 
@@ -239,8 +261,9 @@ naming the command (§8 F4); its leftover `ratified=` line is an unread scalar `
 
 ### Rollout
 
-Live when built. The hook block runs only when a vocabulary file is staged, so an ordinary commit
-spawns nothing new.
+Live when built. The commit arm runs when a staged path trips the predicates leg's guard and stops at
+its first read when no vocabulary file is staged, so an ordinary commit pays one interpreter start. A
+leg row with no `precommit_pack` runs at commit exactly as before S12.
 
 ### Files touched (estimate)
 
@@ -261,7 +284,12 @@ spawns nothing new.
 - `tools/memory-tree/HYGIENE.template.md`, the kinds region `record_kinds.py --write` renders
 - `memory/HYGIENE.md`, the render of the template above, regenerated by `adopt-memory-tree.sh --render`
   and never the edit; it trips `kit/dogfood doc parity`, as the template does
-- `.githooks/pre-commit`
+- `.githooks/pre-commit`, the derived call's `--hook-index` (S12)
+- `.githooks/pre-commit.test.sh` (S12)
+- `tools/run-gates/precommit.py`, `tools/run-gates/held_halves.py`, `tools/run-gates/run-gates.test.sh`,
+  `tools/run-gates/run-gates.sh` (its version marker) and `tools/run-gates/README.md` (S12)
+- `tools/govkit/govkit.py`, `LEG_KEY_FLOORS` (S12)
+- `tools/gate-legs.json`, rendered by `leg_factory.py --write` (S4)
 - `.lexicon.conf`
 - `memory/builds/dMindYourWords/build/`, gov's first vocabulary record
 
@@ -282,8 +310,9 @@ spawns nothing new.
 
 - security — the check refuses by default: a changed tag with no record refuses, a declaration that does
   not parse exits 2, and the hook refuses rather than passes on a refusal.
-- perf / scale — the hook runs only on a staged vocabulary file: two `git show` reads, one `git diff
-  --cached`, two parses. The signal is two git calls and one parse per conf blob, stopped at the first
+- perf / scale — the commit arm reads the staged names once and stops when no vocabulary file is among
+  them; on a staged vocabulary file it costs two `git show` reads, one `git diff --cached` and two
+  parses, inside its 2000 ms `budget-ms`. The signal is two git calls and one parse per conf blob, stopped at the first
   differing pair.
 - error / empty / loading states — no record anywhere: `--print-record` prints nothing, the signal is
   not asked, `--check` refuses with the remedy; an unparseable historical blob is `unjudgeable`.
@@ -323,7 +352,8 @@ spawns nothing new.
   raise without a record is refused with the `--check-record` line, and the same commit with its record
   lands.
   Red when: the hook block admits the raise.
-  fixture: as AC4, the clone carrying `.githooks/pre-commit` and the kit.
+  fixture: as AC4, the clone carrying `.githooks/pre-commit`, the kit, the run-gates kit and a leg
+  manifest holding the predicates leg's row with its `precommit` and `precommit_pack`.
 - **AC6** — When `drift_report.py` runs over the drift-audit fixture that commits a vocabulary record
   dated 1999-01-01 and then arms `js:js-regex:probe` in LANGS, `lexicon_record_older_than_language_surface` reads value 1; the same
   with a VERBS row added instead reads 1; with only `zz::dark` added it reads 0; with a record dated
@@ -357,14 +387,28 @@ spawns nothing new.
 - **AC11** — When `bash adopt-lexicon.sh --scaffold` seeds a fixture repository, the written `.lexicon.conf`
   carries no `ratified` line and `adopt-lexicon.sh --check` there refuses on the missing record.
   Red when: the scaffold still writes the stamp.
+- **AC12** — When `git commit` runs in a fixture clone whose leg manifest holds row `A`, guarded on `a/`,
+  with a `precommit` argv exiting 1 and a `precommit_pack` of `class` `refuse`, a commit staging `a/x` is
+  refused, its FAILED line naming `A`'s `owner` and `key`; with `class` `warn` the commit lands and
+  prints `not counted`; with an argv sleeping past `budget-ms` the commit is refused under `failure`
+  `closed` and lands under `open`; under `git commit -a` with `a/x` modified and nothing staged, the row
+  runs and its argv's `git diff --cached --name-only` prints `a/x`; a pack missing `budget-ms` makes
+  `python tools/run-gates/precommit.py --legs <manifest>` exit 2 naming the row and the field; and after
+  this unit `grep -c lexicon .githooks/pre-commit` prints 0, the lexicon's arms reaching the hook as packs.
+  Red when: a `refuse` pack's failure commits, a `warn` pack's refuses, a budget is not enforced, or a
+  packed arm reads the real index under `git commit -a`.
+  fixture: a scratch clone under the system temp directory, built as the hook's derived-arm clone is
+  built today, with a two-row manifest.
 
 ## 7. Gates
 
-`lexicon selftest` · `lexicon wiring` · `lexicon naming predicates` · `codebase-map kit selftest` · `drift-audit selftest` · `drift-audit records` · `straggler-guard arms` · `govkit acceptance matrix` · `govkit selftest` · `govkit refusal join` · `policy fixtures` · `kit/dogfood doc parity` · `memory hygiene` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `playbook render selftest`
+`lexicon selftest` · `lexicon wiring` · `lexicon naming predicates` · `codebase-map kit selftest` · `drift-audit selftest` · `drift-audit records` · `straggler-guard arms` · `govkit acceptance matrix` · `govkit selftest` · `govkit refusal join` · `policy fixtures` · `kit/dogfood doc parity` · `memory hygiene` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `playbook render selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC7 AC8 AC11 · the fixture repositories and the scratch clone, each failing case staged by a planted pin raise, a planted un-armed cell and a planted re-baseline with no record · none
 
 New arm: tools/drift-audit/selftest.py · covers AC6 · the fixture's planted LANGS and VERBS changes newer than the record, staged by comparing LANGS alone · none
+
+New arm: .githooks/pre-commit.test.sh · covers AC12 · the derived-arm clone's packed row under each class, failure and budget, a `git commit -a` run and a malformed pack, staged on today's `precommit.py`, which reads no pack and counts the `warn` row's failure · none
 
 ## 8. Open questions
 
@@ -402,6 +446,21 @@ New arm: tools/drift-audit/selftest.py · covers AC6 · the fixture's planted LA
   dOrderedCharter; (c) the record's prose, which nothing grades. RESOLVED (agent, 2026-10-29,
   delegated): (a), rung 3: it reuses TOOL-dWitnessedBar-13's `widened:<record>` disposition, so the
   ledger's own shrink-only compare reads the record, and it asks no parent change. widens: none · relaxes: none
+- **F6 — How does a kit's staged arm reach `.githooks/pre-commit` under the hook-pack contract, now
+  that this build builds it (ask TOOL-dMindYourWords-20, withdrawn by the 2026-12-04 ask fold)?**
+  Options: (a) the pack fields on a leg row's `precommit` arm, read by the derived commit-time list the
+  hook already calls (`tools/run-gates/precommit.py#run_precommit`), the lexicon's arms declared there
+  with no block written by hand; (b) a renderer writing each pack's block into `.githooks/pre-commit`,
+  byte-identical to a hand-written form, the ask's own accept line; (c) hand-written blocks declaring
+  the pack fields in a header comment no code reads. (b) is a second route from a kit to the hook beside
+  the derived list TOOL-dWitnessedBar-10 built so that no leg is named in the hook by hand; (c) leaves
+  the fields with no reader. (a) holds the accept line's two observations, a kit's arm reaching the hook
+  from its pack fields and a `refuse` pack setting the hook's `rc`, and drops only the byte-identical
+  render, which (b) alone needs. RESOLVED (agent, 2026-12-04, delegated): (a), the most feature-rich
+  survivor, every packed commit arm gaining the contract rather than the lexicon's alone, on the
+  landed seam.
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: the ask's
+  byte-identical render, which no reader needs once no block is hand-written
 
 ## 9. Revision log
 
@@ -413,6 +472,7 @@ New arm: tools/drift-audit/selftest.py · covers AC6 · the fixture's planted LA
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-23, TOOL-dMindYourWords-26, TOOL-dMindYourWords-28, TOOL-dMindYourWords-27, TOOL-dMindYourWords-29); no scope, design or criterion moved.
 - rev-3 · 2026-11-03 · §2 S10 · the `lexicon-declaration` row's writer stays `hand` as a `rows` kind TOOL-dTotalRecall-2 S9 leaves at `hand` (tr2:80-84) with no door planned, no longer awaiting a tr2 door; no scope, design or criterion moved, by the brief prompts/2026-11-03-prompt-TOOL-dMindYourWords-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the §7 leg line gains `playbook render selftest`, whose guard §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 S4, S12, §3 Edges, §4 Inventory, Rollout, Files touched, §5, §6 AC5, AC12, §7, §8 F6, §10 · ask TOOL-dMindYourWords-20 withdrawn and its git-hook pack built here as S12, the pack fields on the hook's derived commit-time list, observed by AC12; S4's arm declared through it in place of a hand-written block; TOOL-dMindYourWords-9's arm handed off to it, by the brief 2026-12-04-prompt-TOOL-dMindYourWords-1-askfold-brief and the record 2026-12-04-build-TOOL-dMindYourWords-1-askfold, rows 4.
 
 ## 10. Reuse audit
 
@@ -425,7 +485,11 @@ blob read of `read_defs_at_sha` (`lexicon.py:4113`); `render_offender_keys` (`le
 "find the latest change record for a vocabulary and compare its date with a declaration edit"` ranked
 `records`, `read_records` (`tools/memory-tree/deviation_join.py`) and `read_first_commit_date`; each reads
 another kit's records and a copy-installed kit may not import one (`check_self_containment`,
-`lexicon.py:2359`), so no existing reader fits the record and S1 is new, the one reader. Where record and
+`lexicon.py:2359`), so no existing reader fits the record and S1 is new, the one reader. S12 extends
+the hook's derived commit-time list (`tools/run-gates/precommit.py#run_precommit`), the seam through
+which a leg's `precommit` argv already reaches `.githooks/pre-commit`, rather than adding a renderer
+beside it (§8 F6); the pack fields are TOOL-dWellOiledMachine-10 S1's, named as that contract names
+them. Where record and
 source disagree: the clause names the `lexicon-pins` hole and reads in `lexicon.py` and `lexicon_conf.py`;
 source shows the hole is `lexicon-ratified` and no by-value read in either module (scout C, disagreements
 1 and 2, re-verified with `git grep -nw ratified` at `ba8b3c8c4`), recorded as deviation 111. Scout C's

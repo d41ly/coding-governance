@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-41 — a unit of a leased build offered at placement to another session or node as `build.unit-holders` says, its holder driving only that unit's passes on its own branch
 
-**Status:** DEFERRED · rev-5 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 50 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 50 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0319@2ffabe1b whole
 **Carries:** node:policy-key.build.unit-holders
@@ -58,7 +58,8 @@ point 4; the owner's NT-20).
   `offer refused — driver-only · <slug>/unit/<unit> · <target>`, exit 1, before any write. Otherwise
   it writes the offer through `unattended.sh --lease offer unit <slug> <unit> --to <target>`
   (TOOL-dPlacedRequest-20 S1), whose `offer` field and `offered` class are the token this unit hands
-  to discovery. A session target is the ask §8 F1 files. Observed by AC1, AC2, AC5.
+  to discovery. A session target is admitted at HEAD `418a4dfed` by
+  `tools/unattended/unattended.sh#run_lease_verb` (§8 F1). Observed by AC1, AC2, AC5.
 - **S3** — The holder's write refused at the boundary. `check_holder_lease(ref, record, value)` is a
   rule of TOOL-dWellOiledMachine-58's door `check_writer_binding` (`tools/memory-tree/gov_record.py`):
   under `driver-only`, a write to `refs/gov/leases/<slug>/unit/<id>` whose record's `session` and
@@ -168,8 +169,7 @@ None: the key's catalogue row exists, the verb is new, and nothing offers a unit
 - error / empty / loading states — a refused offer writes nothing and names the value; a refused
   integration names the commit.
 - observability — `offer refused —`, `holder decision —` and `integrate — refused` lines.
-- risks — the session-target offer waits on the dPlacedRequest ask (§8 F1); until it lands an offer
-  names a node.
+- risks — none from the session target: `--to <fleet tag>/<session>` serves at HEAD (§8 F1).
 - testing — the fixture cases AC1 to AC5 and the arm in §7.
 - migration — none.
 - user docs — `help/runtime.md` (S7).
@@ -218,6 +218,10 @@ New arm: tools/runtime/unit_holder.py · covers AC1 AC2 AC3 AC4 AC5 · each plan
   deadline; accept line: `--lease offer unit fx TOOL-fx-2 --to b/<B>` writes `offer: b/<B>`, and
   `acquire` from node `b` in another session prints `lease refused — offered`. The main loop files it
   once. Rung 3: editing a parent spec is refused by the brief. RESOLVED (agent, 2026-10-26, delegated): file the ask. widens: none · relaxes: none
+  As built (2026-12-04): the behaviour landed, so the ask is served and no wait stands.
+  `tools/unattended/unattended.sh#run_lease_verb` admits `--to <fleet tag>[/<session>]`, and
+  `tools/unattended/unattended.sh#check_claim_writable` classes the lease `offered` unless the offer
+  names this node and session, so another session on the named node is refused `offered`.
 - **F2 — Where is `driver-only` enforced?** (a) At the offer and at the door; (b) at the offer only.
   (b) admits an acquisition no one offered, and the door is the one write boundary every lease write
   crosses (charter `[security]`). Rung 3, the most capable option that passes the vetoes. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
@@ -250,6 +254,7 @@ New arm: tools/runtime/unit_holder.py · covers AC1 AC2 AC3 AC4 AC5 · each plan
   `prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md`; S2's driver check reads the
   lease holder through it.
 - rev-5 · 2026-12-03 · S2, §5, §8 F4, §10 · S2 states that no verb prints a `mine` class and no ask of dPlacedRequest was filed, TOOL-dTotalRecall-2 §8 F6 having resolved (b), names `--lease status`' six fields and `read_lease_class`, and F4 opens which of the two the driver check reads; §5's sentence about dTotalRecall's ask is removed and §10 re-pointed, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 45.
+- rev-6 · 2026-12-04 · S2 · §5 · §8 F1 · the session-target offer is re-cited to the landed `tools/unattended/unattended.sh#run_lease_verb` and the wait in S2 and §5's risk dropped, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record 2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 27.
 
 ## 10. Reuse audit
 

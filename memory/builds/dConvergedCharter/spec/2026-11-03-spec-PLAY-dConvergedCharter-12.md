@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-12 — the unattended kit, its four guides and `/unattended` retired once the driver carries every run, every reader by path and by value re-pointed or retired with it
 
-**Status:** DEFERRED · rev-6 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 4 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-7 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 4 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0486@36def3b5 whole
 
@@ -46,9 +46,10 @@ before this unit's pass begins:
   "explains"`, `inverse = "explained-by"`, `from = ["unit"]`, `to = ["doc"]`, `pin = "none"`, `status =
   "declared"`. A unit row writes it in its `edges` list as `explains=doc.<name>#<seg>`, the section
   address of PLAY-dOrderedCharter-19 S3. This unit is the row's one writer, at order 4, because S1 is
-  its first reader; PLAY-dConvergedCharter-7, at order 17, reads it and writes no row. The closed set
-  and the target-resolves check are dOrderedCharter's, and the ask that set names `explains` is the one
-  PLAY-dConvergedCharter-7 §8 F2 files. Observed by AC9.
+  its first reader; PLAY-dConvergedCharter-7, at order 17, reads it and writes no row. The row is the
+  closed set's own entry (`tools/playbook/edges.toml`, read by `tools/playbook/edge_grammar.py#read_edge_types`),
+  and S8 makes the retirement rule and the target-resolves read admit an `explains` target, so no ask
+  on dOrderedCharter stands. Observed by AC9.
 
 - **S1** — The guides' rationale kept before they go (the owner's FQ-6). Each `##` section of
   `memory/guides/UNATTENDED-PROTOCOL.md`, `-VERBS.md`, `-STOPS.md` and `-ASKS.md` whose rule survives in
@@ -203,6 +204,37 @@ before this unit's pass begins:
   Observed by AC6.
 - **S6** — The spawn-budget leg seen on a scratch clone of the tip where `tools/unattended/` is absent:
   `fork-count.sh` run over the ceilings file there exits 0. Observed by AC7.
+- **S8** — A section an `explains=` edge targets reads retired with a successor, in the same pass as S1
+  and before S2 removes the four guides, so neither the `tags` leg nor the `edges` leg reds the removal.
+  Three changes in the playbook kit. (1) `derive_retired_sections(root)` in `tools/playbook/tag_index.py`
+  returns `{doc.<name>#<seg>: (guide path, commit)}` for every `<memory_root>/guides/*.md` that a
+  first-parent commit of `HEAD` takes out of the tree, plus one absent from the index or the working
+  tree, each cut at that commit's parent by `tools/playbook/tag_index.py#extract_doc`, the extractor
+  that derives the guide's live section rows; its walk is `git log --first-parent
+  --diff-merges=first-parent --diff-filter=D -M --name-status` with NO pathspec, keeping the `D` entries
+  under `<memory_root>/guides/`, so a guide renamed out of the folder is no retirement (the rule
+  PLAY-dConvergedCharter-7 S6 states for its arm, which calls this function). (2)
+  `tools/playbook/tag_index.py#check_retired` takes the set of `explains=` targets the tip's unit rows
+  declare, read in `tools/playbook/gov_tag.py#run_check` through
+  `tools/playbook/edge_grammar.py#read_unit_edges`, and a compare-base section gone at the tip that
+  one of them targets is no red: it prints `tags: retired section · <address> · explained by <unit
+  tag>`. A gone section no edge and no `[[alias]]` row names stays red, as today. (3)
+  `tools/playbook/edge_grammar.py#run_resolve` reads an `explains` target that `resolve_edge` finds in
+  no tag-index row as `resolved` when `derive_retired_sections` holds it, its line `retired · explained`,
+  and red otherwise, so an edge to a section that never existed still reds. Observed by AC10.
+  **Readers:** by name: `tools/playbook/gov_tag.py`, whose `retired-section` plants spell
+  `check_retired`'s red line `retired section` and keep their verdict, declaring no `explains` edge ·
+  by value: `tools/playbook/gov_tag.py`, whose `run_check` exit reads the red count, and
+  `tools/playbook/edge_grammar.py`, whose `run_resolve` counts gain one `resolved` per explained target.
+- **S9** — The seven asks this unit's removal answers. PLAY-dClosedLoop-11 to -17 ask for an owner run
+  of `tools/unattended/run-unattended-gates.sh --selftests` at or after each chain build's landing, and
+  S2 removes those suites. In this unit's pass, `memory/builds/dClosedLoop/BACKLOG.md` gains one
+  disposition row per ask under `## Dispositions`, `- CLOSED · PLAY-dClosedLoop-<n> · by
+  PLAY-dConvergedCharter-12 · <reason>`, the reason naming the suites' removal with the kit, in the
+  grammar `tools/memory-tree/backlog.py#parse_file` reads. Observed by AC11.
+  **Readers:** by name: the seven ask rows and their `SEV` rows in `memory/builds/dClosedLoop/BACKLOG.md`,
+  which stay as written · by value: `tools/memory-tree/backlog.py#build_corpus`, whose ask states read
+  each `CLOSED` disposition as the ask's close.
 
 ## 3. Non-goals (OUT)
 
@@ -225,7 +257,7 @@ before this unit's pass begins:
 - **hands-off** `PLAY-dConvergedCharter-20` — `tools/unattended/`, removed from gov's tree, which the upgrade step removes from an adopter's, the `unattended.*` catalogue rows a reader outside the kit still reads, which its step moves, the tick forwarder's `unattended/resume-tick` row, which that unit's S4 holds to its window, and `.memory-tree.conf` as the moved checkers' cutoff home (S3), into which its step carries an adopter's cutoffs
 - **hands-off** `PLAY-dConvergedCharter-2` — `tools/unattended/`, gone, so `DIRECTIVES_CORE`'s M-number keys no longer hold a positional reference
 - **hands-off** `PLAY-dConvergedCharter-19` — `tools/unattended/`, gone with its guides and its line-ending pin rows, so the tag and class-pin migration never reaches them
-- **hands-off** `PLAY-dConvergedCharter-7` — `explains=`, the edges from units' `help` to the four guides' sections, which its no-lost-rationale arm grades, and the `explains` `[[edge]]` row of `edges.toml` S7 writes, which that unit reads and writes no second time
+- **hands-off** `PLAY-dConvergedCharter-7` — `explains=`, the edges from units' `help` to the four guides' sections, which its no-lost-rationale arm grades, and the `explains` `[[edge]]` row of `edges.toml` S7 writes, which that unit reads and writes no second time; and `derive_retired_sections` with `check_retired` and `run_resolve` admitting an `explains`-targeted retired section (S8), which that unit's arm calls and its edges resolve through
 - **consumes-from** external — TOOL-dWellOiledMachine-25, -28, TOOL-dDeclaredLoop-7, PLAY-dOrderedCharter-9, -15, -24, each specced and unbuilt at base `0d1c1dda`
 
 ## 4. Design
@@ -284,7 +316,10 @@ tree this commit leaves.
 ### Inventory
 
 Minted: the `[[retired]]` row `unattended`; the shim id `unattended/resume-tick`; the edge type
-`explains` with its inverse `explained-by` (S7). No function is minted: the inventory is
+`explains` with its inverse `explained-by` (S7). One function is minted, `derive_retired_sections`
+in `tools/playbook/tag_index.py` (S8, `py.function`, OK by `python tools/lexicon/lexicon.py --suggest
+derive_retired_sections --as py.function` at `418a4dfed`), with the `gov_tag.py --fixture` plant
+`retired-section-explained` and the line `explained by <unit tag>`; the inventory of readers is
 PLAY-dConvergedCharter-11's `derive_readers`, and `plan_state` moves with its name.
 
 ### Rollout
@@ -299,6 +334,9 @@ carried to the runtime kit by the `successor` of the `[[retired]]` row.
   `tools/runtime/check-playbook.sh`, `tools/runtime/PLAYBOOK-TEMPLATE.template.md` and their suites
   (moved), `tools/runtime/kit.toml`, the runtime library that takes `GEN_REGION_AWK` and `plan_state`
 - `tools/playbook/edges.toml` (the `explains` row, S7)
+- `tools/playbook/tag_index.py`, `tools/playbook/gov_tag.py`, `tools/playbook/edge_grammar.py` (S8 and
+  its plant)
+- `memory/builds/dClosedLoop/BACKLOG.md` (S9's seven disposition rows)
 - `tools/lib/resolve-python.test.sh`, `tools/memory-tree/deviation_join.py`,
   `tools/check-spec-tokens.test.sh`, `tools/run-gates/run-selftests.test.sh`,
   `tools/drift-audit/selftest.py`, `tools/runlog/selftest.py`, `tools/memory-tree/marker-contract.test.sh`,
@@ -431,6 +469,18 @@ Each scratch clone is built under `%TEMP%` with a short name from the tip of thi
   `explained-by=` is red; `git grep -c 'type = "explains"' -- edges.toml` there prints 1.
   Red when: the type is missing when S1 writes its first edge, its inverse may be declared, or a second
   row spells it.
+- **AC10** — When `python gov_tag.py --fixture --plant retired-section-explained` runs in
+  `tools/playbook/`, a fixture unit whose `explains=doc.alpha#intro` edge targets the `## Intro` section
+  of a guide the plant's last commit removes passes `gov_tag.py check`, printing `explained by` and the
+  unit's tag, and the plant's `run_resolve` over that edge reads it `resolved` with `retired ·
+  explained`; with the edge cut (the existing `retired-section` plant) the check reds `retired section ·
+  doc.alpha#intro`, and an `explains=doc.alpha#never` edge reds in `run_resolve`.
+  Red when: an explained section reds at its guide's removal, an unexplained one passes, or an edge to a
+  section no commit ever held resolves.
+- **AC11** — When `grep -cE '^- CLOSED · PLAY-dClosedLoop-1[1-7] · by PLAY-dConvergedCharter-12 · '
+  memory/builds/dClosedLoop/BACKLOG.md` runs at this unit's tip it prints 7, and `grep -cE
+  '^- SEV · PLAY-dClosedLoop-1[1-7] · '` over the same file still prints 7, each severity row kept.
+  Red when: one of the seven asks is left open with the suites it asks a run of already removed.
 
 ## 7. Gates
 
@@ -440,6 +490,7 @@ The legs this unit removes are named in §4 "The legs"; the kit's suites are wai
 landing (README rule 8) and leave with it. The arm below is declared for the main loop's close.
 
 New arm: tools/policy/check_policy.py · covers AC2 · the `--readers` run over a scratch clone staged with one surviving path reader and one surviving value reader · none
+New arm: tools/playbook/gov_tag.py · covers AC10 · the plant `retired-section-explained` beside `retired-section`, staged red with `check_retired` ignoring its `explains` targets · none
 
 The `explains` row's grammar arm is PLAY-dOrderedCharter-24's edge-grammar check, which AC9 reads; it is
 not in the manifest at base.
@@ -475,6 +526,8 @@ not in the manifest at base.
   accept: each of the seven asks reads answered or closed in dClosedLoop's `BACKLOG.md` at
   dConvergedCharter's landing. Rung 1, the brief routes a foreign record's change as an ask. RESOLVED
   (agent, 2026-11-03, delegated): filed as an ask by the main loop. widens: none · relaxes: none
+  Since rev-7 the ask is withdrawn, never having been filed: this unit, which removes the suites, writes
+  the seven closing dispositions itself in its pass (S9, AC11).
 
 ## 9. Revision log
 
@@ -514,6 +567,7 @@ not in the manifest at base.
 - rev-6 · 2026-12-03 · S4 §7 · two legs added to the leg line, each one a guard §4's write set trips; S4's
   fork-ceilings rows re-cited by their keys, as the spec-token checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
+- rev-7 · 2026-12-04 · S7 S8 S9 §3 §4 AC10 AC11 §7 §8 · the `explains` ask PLAY-dConvergedCharter-7 filed on dOrderedCharter folded here as S8 (`derive_retired_sections`, `check_retired` and `run_resolve` admitting an `explains`-targeted retired section), the hands-off edge to unit 7 naming it; F5's ask on dClosedLoop withdrawn and S9 writing the seven closing dispositions; AC10, AC11 and the `gov_tag.py` arm added, by the brief 2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief and the record 2026-12-04-build-PLAY-dConvergedCharter-1-askfold, rows 3, 5.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-15 — `maintain.file`: an offender over its pin filed as an ask, held by a red leg, or reported, as `maintain.on-breach` says
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 7 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-5 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 7 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0509@9b0389cc whole
 **Carries:** node:policy-key.maintain.on-breach
@@ -39,9 +39,10 @@ and `read_newest_record`), TOOL-dTendedCadence-8 (the `[[reading]]` row, the off
 cadence intake call I6), TOOL-dTendedCadence-14 (the band edges I8),
 TOOL-dTendedCadence-18 (`run_signal_leg`, I12, and the `maintain` pack value, I13); TOOL-dWellOiledMachine-27 S1
 (`intake.py file --origin cadence`) and S4 (a cadence receipt placed only as `breakpoint` or `ask`);
-TOOL-dPlacedRequest-4's `ask` disposition; TOOL-dWellOiledMachine-48 S7 with ask TOOL-dTendedCadence-22 (the one sender for a non-owner
-item); TOOL-dWitnessedBar-11 S1-S3 (`leg_factory.py new`) and PLAY-dOrderedCharter-19 S12 (the `pack` key). Until the
-factory lands, the leg of S4 is also a hand-written row of `tools/gate-legs.json`.
+TOOL-dPlacedRequest-4's `ask` disposition; TOOL-dWellOiledMachine-48 S7 (`push_owner_item` and
+`point.notification-adapters`), whose sender S11 extends. The leg factory is landed, `tools/run-gates/leg_factory.py`
+with its `new` and `--write` verbs and `pack` among the keys it renders (TOOL-dWitnessedBar-11 S1-S3,
+PLAY-dOrderedCharter-19 S12), so S4's leg is declared through it and its manifest row rendered, never hand-written.
 
 - **S1** — The route. `run_breach_route(root, key, breaches)` in the new module
   `tools/drift-audit/maintain_file.py`, the body of `item.maintain.file`. `breaches` is the list the walk hands it
@@ -102,8 +103,9 @@ factory lands, the leg of S4 is also a hand-written row of `tools/gate-legs.json
   adapter is written here. Observed by AC5.
 - **S7** — `report`, `run_breach_report(root, record_path)`. At the route nothing is filed, route `reported`. Once
   `item.maintain.record` has written the period's record, the walk (TOOL-dTendedCadence-1) calls this with its path;
-  it sends the record's text through the one sender ask TOOL-dTendedCadence-22 asks of dWellOiledMachine, over the adapter
-  `notify.channel` names at `point.notification-adapters` (TOOL-dWellOiledMachine-48 S7), which scans the text with
+  it sends the record's text through S11's sender, `python <runtime kit>/owner_items.py send` run as a bounded
+  subprocess, over the adapter `notify.channel` names at `point.notification-adapters` (TOOL-dWellOiledMachine-48
+  S7), which scans the text with
   `secret_scan.py payload adapter` first: a refused scan sends nothing and its refusal line is printed. It prints
   `report — <record path> · sent <channel>` or the refusal. Observed by AC5.
 - **S8** — The catalogue row `maintain.on-breach` (`tools/policy/catalogue.toml:1133-1136`) gains `summary` and
@@ -116,6 +118,15 @@ factory lands, the leg of S4 is also a hand-written row of `tools/gate-legs.json
   the ask's marker, the leg and its dead probe; `tools/drift-audit/README.md` names `maintain_file.py`. The page and
   its `help/README.md` line are written by the first unit of this build whose build pass reaches them. Observed by
   AC8.
+- **S11** — One sender for any item (§8 F4; this unit builds what ask TOOL-dTendedCadence-22 asked).
+  `run_adapter_item(text, repo)` in `tools/runtime/owner_items.py`, beside `push_owner_item`
+  (TOOL-dWellOiledMachine-48 S7), runs `secret_scan.py payload adapter` over the text first, a refused scan
+  sending nothing and printing its refusal line; then, as a bounded subprocess (30 s, PINNED), the `run` argv of the
+  adapter row `notify.channel` names at `point.notification-adapters` with the text on stdin, or under
+  `terminal` prints the text where the caller runs; it returns the channel's name. `push_owner_item` sends
+  through it, so one sender holds the scan and the dispatch for an owner item and a maintenance record alike.
+  `python owner_items.py send` reads a text on stdin, sends it and prints `sent <channel>`. `help/runtime.md`
+  names the sender. The build run closes ask row TOOL-dTendedCadence-22 when this unit lands. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -124,7 +135,8 @@ factory lands, the leg of S4 is also a hand-written row of `tools/gate-legs.json
 - The reading, its registration, its band and its probe: TOOL-dTendedCadence-8 and TOOL-dTendedCadence-14. The
   breach list arrives formed.
 - Writing the maintenance record and its `over-pin:` lines: TOOL-dTendedCadence-6.
-- The sender over a notification adapter for a non-owner item: ask TOOL-dTendedCadence-22, dWellOiledMachine's.
+- The notification point, its channel key and `push_owner_item`'s push rule: TOOL-dWellOiledMachine-48 S7 and S8;
+  S11 adds the sender both share.
 - The `currency` leg itself and its record: dShippedRelease's, not an ancestor; layer-expansions:463-467 is cited for
   the rule only, never for a function.
 - The `release-verify-failed` join key (SHA, environment) with `release.route`: dShippedRelease's half of that join,
@@ -146,7 +158,7 @@ factory lands, the leg of S4 is also a hand-written row of `tools/gate-legs.json
 - **hands-off** `TOOL-dTendedCadence-17` — `item.maintain.file`, the filing route under `maintain.interpreter-eol: file` where the detector files an ask
 - **hands-off** `TOOL-dTendedCadence-16` — `item.maintain.file`, the one route a node-scoped reading's finding takes, never a bar or push leg
 - **hands-off** `TOOL-dTendedCadence-13` — `item.maintain.file`, where the recurring security review's findings go
-- **consumes-from** external — dWellOiledMachine's `intake.py file` and the notification sender of ask TOOL-dTendedCadence-22, dPlacedRequest's `ask` placement, dRankedPlan's `triage.py pass`, and dWitnessedBar's `leg_factory.py new`, each specced and unbuilt at base
+- **consumes-from** external — dWellOiledMachine's `intake.py file` and `push_owner_item` with its notification point (TOOL-dWellOiledMachine-48 S7), which S11 extends, dPlacedRequest's `ask` placement and dRankedPlan's `triage.py pass`, each specced and unbuilt at base; and dWitnessedBar's `tools/run-gates/leg_factory.py`, landed
 - **hands-off** `TOOL-dTendedCadence-43` — `check_breach_record`, which that unit points at the newest committed period record (review id 40)
 - **hands-off** `TOOL-dTendedCadence-47` — `write_breach_ask`, to which that unit adds the closed-ask case (review id 45)
 - **hands-off** `TOOL-dTendedCadence-48` — the hashed ask text, the help index line, the citation, the leg's dossier, the manifest re-stamp and the recurrence route, which the minors batch repairs (review ids 10, 19, 24, 36, 37, 38, 44)
@@ -191,7 +203,8 @@ maintain_file.py leg ── red-leg? ── read_newest_record at HEAD ── ov
 ### Inventory
 
 Names this unit mints, each asked of `lexicon.py --suggest <name> --as py.function` at this base and answered OK:
-`run_breach_route`, `write_breach_ask`, `check_breach_record`, `run_breach_report`. The module
+`run_breach_route`, `write_breach_ask`, `check_breach_record`, `run_breach_report`, and S11's `run_adapter_item`
+in `tools/runtime/owner_items.py`, answered OK at `418a4dfed`, with its verb `owner_items.py send`. The module
 `maintain_file.py` (the `py.file` cell is undeclared at this base). The leg `maintain breach record`, its tag
 `leg.drift-audit.maintain-breach-record`, the signal line `maintain_offenders_over_pin`, the ask marker
 `maintain key <16 hex>`, and the CLI modes `route`, `leg` and `report` of `maintain_file.py`.
@@ -200,13 +213,15 @@ Names this unit mints, each asked of `lexicon.py --suggest <name> --as py.functi
 
 - `tools/drift-audit/maintain_file.py` (new)
 - `tools/drift-audit/kit.toml`
-- `tools/gate-legs.json` (the fallback row; rendered by `leg_factory.py --write` once it lands)
+- `tools/gate-legs.json` (the leg's row, rendered by `leg_factory.py --write`, never hand-edited)
 - `tools/drift-audit/selftest.py`
 - `tools/drift-audit/README.md`
 - `tools/policy/catalogue.toml`
 - `tools/policy/unsummarised-keys.txt` (rendered by `policy.py lists --write`)
 - `help/maintain.md`
 - `help/README.md`
+- `tools/runtime/owner_items.py` (S11: `run_adapter_item`, the `send` verb, `push_owner_item` sending through it)
+- `help/runtime.md` (S11)
 
 ### Alternatives rejected
 
@@ -267,7 +282,7 @@ its working directory.
   the record's text in that file; with a planted token in the record it sends nothing and prints the scan's refusal;
   with `on-breach = "page"` committed, `route` prints `NOTE: maintain.on-breach refused` and files as AC1.
   Red when: `report` files, sends an unscanned text, or a refused value stops the route.
-  fixture: needs TOOL-dWellOiledMachine-48 S7 and ask TOOL-dTendedCadence-22's sender landed.
+  fixture: needs TOOL-dWellOiledMachine-48 S7 and S11's sender built.
 - **AC6** — When `grep -n "maintain breach record" kit.toml` runs in `tools/drift-audit/` and the same grep runs over
   `tools/gate-legs.json`, each finds the leg, the declaration carrying `pack = "maintain"` and the row
   `"pack": "maintain"`.
@@ -279,12 +294,22 @@ its working directory.
   Red when: the row lacks a summary or usage, or no literal call reads the key.
 - **AC8** — When `grep -n "maintain breach record\|file-ask\|red-leg" maintain.md` runs in `help/`, each matches.
   Red when: the page omits one.
+- **AC9** — When `notify.channel` names a fixture adapter row at `point.notification-adapters` whose `run`
+  writes its stdin to a file, piping a maintenance record into `python owner_items.py send` puts the record's
+  text in that file and prints `sent <channel>`; `push_owner_item` on an owner item writes through the same
+  call, one more entry in the file; and a text carrying a planted token sends nothing and prints the scan's
+  refusal.
+  Red when: a non-owner item cannot be sent, `push_owner_item` keeps a dispatch of its own, or an unscanned
+  text reaches the adapter.
+  fixture: `owner_items.py` and `secret_scan.py` are TOOL-dWellOiledMachine-48's and -57's, an ancestor's,
+  built before this unit's build run.
 
 ## 7. Gates
 
 `drift-audit selftest` · `drift-audit wiring` · `policy fixtures` · `policy check` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene`
 
 New arm: tools/drift-audit/selftest.py · covers AC1 AC2 AC3 AC4 AC5 · the breach fixture's route under each `maintain.on-breach` value, the leg over a committed, a newer clean, an uncommitted and an absent record, staged against a `maintain_file.py` absent at this base · none
+New arm: tools/runtime/owner_fixture.py · covers AC9 · a fixture adapter writing its stdin to a file, a maintenance record and an owner item sent through one sender and a planted token, staged against an `owner_items.py` whose `push_owner_item` dispatches alone · none
 
 ## 8. Open questions
 
@@ -304,10 +329,11 @@ New arm: tools/drift-audit/selftest.py · covers AC1 AC2 AC3 AC4 AC5 · the brea
   period key among the records at `HEAD`, read here. (b) orders an event run's `<event>.<sha12>` against a date by no
   rule and copies the kind's reader beside its owner's, against the charter's [reuse] rule; (a) is derived from git
   alone and read once. Rung 3. RESOLVED (agent, 2026-11-01, delegated): (a). widens: none · relaxes: none
-- **F4 — Through what does `report` send?** (a) The one sender ask TOOL-dTendedCadence-22 asks dWellOiledMachine for, beside
-  `push_owner_item`, over the adapter's `run` and the secret scan; (b) a dispatcher of this unit's own calling the
-  adapter's argv. (b) is a second dispatcher over one adapter row, against the charter's [core] rule. Rung 3, with ask
-  TOOL-dTendedCadence-22 a build-run precondition. RESOLVED (agent, 2026-11-01, delegated): (a). widens: none · relaxes: none
+- **F4 — Through what does `report` send?** (a) One sender beside `push_owner_item`, over the adapter's `run` and
+  the secret scan, which `push_owner_item` calls too; (b) a dispatcher of this unit's own calling the adapter's argv.
+  (b) is a second dispatcher over one adapter row, against the charter's [core] rule. Rung 3. RESOLVED (agent,
+  2026-11-01, delegated): (a). Ask TOOL-dTendedCadence-22 is withdrawn: this unit builds the sender in the runtime
+  kit, S11, and the build run closes its row when this unit lands. widens: none · relaxes: none
 - **F5 — What does a refused `maintain.on-breach` read do?** (a) Take the catalogue default `file-ask` with one
   `NOTE:` line, as `triage.py pass` does (TOOL-dRankedPlan-3 S2); (b) refuse the run. (a) files the breach, the most
   feature-rich survivor. Rung 3. RESOLVED (agent, 2026-11-01, delegated): (a). widens: none · relaxes: none
@@ -318,6 +344,7 @@ New arm: tools/drift-audit/selftest.py · covers AC1 AC2 AC3 AC4 AC5 · the brea
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 43, 47, 48); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 35 to 48 declare toward this unit (units 56 and 59); no scope, design or criterion moved.
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 49 to 59 declare toward this unit (units 62); no scope, design or criterion moved.
+- rev-5 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · ask TOOL-dTendedCadence-22 folded into this unit as S11, one sender for any item beside `push_owner_item`, with AC9, S7 sending through it, its files and arm, and F4's resolution withdrawing the ask; and the leg factory re-cited to the landed `tools/run-gates/leg_factory.py`, the hand-written fallback row dropped, and its subprocess bound pinned, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 17, 18.
 
 ## 10. Reuse audit
 

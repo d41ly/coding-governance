@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-23 — the session-start hook loading the set `memory.default-load` names, ending with `next`'s line, held under the hook channel's measured cap
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0301@29109ea6 whole
 **Carries:** node:policy-key.memory.default-load
@@ -81,8 +81,9 @@ letting the harness cut it silently (night pass, point 5).
   row of `tools/runtime/kit.toml` holding every manifest key, `enforces = ["principle.p27"]` (§8 F4), made by `python
   tools/run-gates/leg_factory.py new`, whose `--write` renders it into `tools/gate-legs.json`
   (TOOL-dWitnessedBar-11 S1 to S3; TOOL-dOrderedCharter-7 S3 reds a leg with no `enforces`).
-  `leg_factory.py` is not in the tree at this base, so until that unit lands the pass hand-edits the
-  manifest row to equal the declaration and records that it did. Observed by AC1 to AC8.
+  The factory serves at HEAD `418a4dfed`: `tools/run-gates/leg_factory.py#run_new` declares the row
+  and `tools/run-gates/leg_factory.py#run_write` renders it, so the pass makes the row with the
+  factory and never hand-edits the manifest. Observed by AC1 to AC8.
 
 ## 3. Non-goals (OUT)
 
@@ -267,6 +268,10 @@ New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachme
   TOOL-dTotalRecall-111 with no `gov_map.py` in the tree, and F5 opens what `card-and-map` loads
   meanwhile, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 29.
+- rev-7 · 2026-12-04 · §2 S9 · the hand-edit stand-in for `leg_factory.py` is dropped and the leg is
+  made by the landed factory, re-cited to `tools/run-gates/leg_factory.py#run_new`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 17.
 
 ## 10. Reuse audit
 

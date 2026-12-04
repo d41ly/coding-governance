@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-11 — a cyclic playbook's cadence item, filing one repeat intake per cycle
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 16 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 16 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0452@6c0e77f7 whole
 
@@ -71,7 +71,7 @@ cyclic playbook per cycle.
   the playbook's path, filer the row's name (`--origin cadence --filer playbook-cycle-<cycle>`,
   TOOL-dWellOiledMachine-27 S1), and the request text of §4 "The intake", which names the disposition
   `repeat`, the playbook and its piece count. The period is the one the row's lease serves, read from
-  `GOV_CADENCE_KEY`, which ask TOOL-dTendedCadence-27 asks `run_cadence_period` to set (§8 F4). It prints `playbook-cycle —
+  `GOV_CADENCE_KEY`, which `run_cadence_period` sets (TOOL-dTendedCadence-1 S12, §8 F4). It prints `playbook-cycle —
   <path> · filed <content key>`, or `playbook-cycle — <cycle> · 0 cyclic playbook(s)` when none
   matches. Observed by AC5.
 - **S6** — The recurrence. A playbook whose previous cycle's intake is still open, by the filing key
@@ -79,8 +79,8 @@ cyclic playbook per cycle.
   intake, so a cycle whose build has not finished never stacks a second build; it prints
   `playbook-cycle — <path> · seen <period>`. Observed by AC6.
 - **S7** — The docs: the page `help/maintain.md` gains a section "Cyclic playbooks": the two keys, the
-  two rows, one intake per cycle, the `seen` recurrence, and the owner breakpoint a cadence intake
-  reaches until ask TOOL-dTendedCadence-21 lands (§8 F5). `KIT_DRIFT_AUDIT_VERSION` (`drift_report.py`) and
+  two rows, one intake per cycle, the `seen` recurrence, and how a cyclic `repeat` intake ratifies
+  under its playbook's `cycle` at the landed revision (TOOL-dTendedCadence-8 S9, §8 F5). `KIT_DRIFT_AUDIT_VERSION` (`drift_report.py`) and
   `KIT_UNATTENDED_VERSION` (`unattended.sh`) each move once per pass that changes their kit. Observed by
   AC7.
 
@@ -89,20 +89,22 @@ cyclic playbook per cycle.
 - Placing, claiming or running the `repeat` build: `entry.place` places it (TOOL-dPlacedRequest-4,
   its `repeat` fact resolved by TOOL-dIndexedDesign-10 S4), `entry.claim` writes its derived README
   (TOOL-dPlacedRequest-21 S4), and recipe mode runs it. This unit's last act is the intake.
-- Ratifying a cadence intake. TOOL-dWellOiledMachine-27 S3 says a `cadence` receipt never ratifies,
-  so until ask TOOL-dTendedCadence-21 lands a cyclic `repeat` reaches the owner as a breakpoint (§8 F5).
-- The derived README's front matter. The driver reads `authorized-by:` and requires `pieces:`
-  (`unattended.sh:3958`, `:4221`), and TOOL-dPlacedRequest-21 S4 writes neither; ask TOOL-dTendedCadence-24 asks for both.
-  This unit supplies the piece count it needs.
+- Ratifying a cadence intake: TOOL-dTendedCadence-8 S9 makes a `cadence` receipt whose text carries
+  `playbook:` and `cycle:` ratify when that playbook declares that cycle at the landed revision, read
+  through this unit's `--cycles` (§8 F5).
+- The derived README's front matter. The driver reads `authorized-by:` and requires `pieces:`, and
+  `tools/memory-tree/gen_build_index.py#render_placed_build_readme`, landed, writes `authorized-by:
+  recipe`, `playbook:` and `pieces:` on a repeat. This unit supplies the piece count it reads.
 - Any expansion of the seat: a cycle tied to an event, a playbook-chosen host, a cycle count or end
   date. The night pass leaves them to the owner (night-pass:110).
 - Moving any playbook, or a home playbooks must live under (TOOL-dIndexedDesign-10 §3).
 
 ### Edges
 
-- **consumes-from** `TOOL-dTendedCadence-8` — `item.maintain.patch`, the keyed intake filing and its `seen` recurrence (I5, I6), which S5 and S6 call with this unit's own filer and text
+- **consumes-from** `TOOL-dTendedCadence-8` — `item.maintain.patch`, the keyed intake filing and its `seen` recurrence (I5, I6), which S5 and S6 call with this unit's own filer and text, and S9's ratification of a `cadence` receipt whose text carries `playbook:` and `cycle:`, which places a cyclic `repeat` as a build (§8 F5)
+- **consumes-from** `TOOL-dTendedCadence-1` — `GOV_CADENCE_KEY`, set by its S12, from which S5 reads the period its row's lease serves (§8 F4)
 - **consumes-from** external — TOOL-dIndexedDesign-10's `check_is_playbook`, TOOL-dWellOiledMachine-59's `point.cadence-items` and tick, TOOL-dWellOiledMachine-13's `run_cadence_period`, TOOL-dWellOiledMachine-27's `intake.py file`; each DEFERRED at base and an ancestor's
-- **hands-off** external — dPlacedRequest: ask TOOL-dTendedCadence-24, the derived README's `authorized-by: recipe` and `pieces:`; dWellOiledMachine: ask TOOL-dTendedCadence-21 as §8 F5 reads it, and ask TOOL-dTendedCadence-27
+- **consumes-from** external — dPlacedRequest's `tools/memory-tree/gen_build_index.py#render_placed_build_readme`, landed, which writes a repeat build's `authorized-by: recipe`, `playbook:` and `pieces:` from its placed intake
 - **hands-off** `TOOL-dTendedCadence-45` — `run_repeat_intakes`' intake text, which that unit states without the period (review id 42)
 - **hands-off** `TOOL-dTendedCadence-48` — the repeat filing's text and filer on unit 8's call and the version rows, which the minors batch repairs (review ids 11, 32)
 
@@ -129,8 +131,9 @@ pieces: <cycle_pieces>
 cycle: <daily|weekly> <period>
 ```
 
-The first line is the request; `playbook:` and `pieces:` are what ask TOOL-dTendedCadence-24's derived README copies into
-its front matter.
+The first line is the request; `playbook:` and `pieces:` are what the derived README,
+`tools/memory-tree/gen_build_index.py#render_placed_build_readme`, writes into its front matter, and `playbook:` and
+`cycle:` are what TOOL-dTendedCadence-8 S9 reads to ratify the receipt.
 
 ### Inventory
 
@@ -258,23 +261,24 @@ New arm: tools/drift-audit/selftest.py · covers AC5 AC6 · the plants `file-wee
   it: the Maintain program, the maintenance record and the `seen` key alike. (a) Recompute it from
   the clock, a second spelling of `derive_period` that can disagree with the lease across midnight;
   (b) ask dWellOiledMachine to set it. Rung 3, the same answer TOOL-dTendedCadence-1 §8 F3 gives the
-  Maintain program. RESOLVED (agent, 2026-11-01, delegated): (b), ask TOOL-dTendedCadence-27 as TOOL-dTendedCadence-1 §8 F3
-  states it, `GOV_CADENCE` and `GOV_CADENCE_KEY` in the argv's environment; this unit adds no second
-  ask. Build-run precondition. widens: none · relaxes: none
+  Maintain program. RESOLVED (agent, 2026-11-01, delegated): (b), `GOV_CADENCE` and `GOV_CADENCE_KEY`
+  in the argv's environment, as TOOL-dTendedCadence-1 §8 F3 states it. Ask TOOL-dTendedCadence-27 is
+  withdrawn: TOOL-dTendedCadence-1 S12 sets both, and this unit consumes them from that unit.
+  widens: none · relaxes: none
 - **F5 — Can a cadence-filed `repeat` become a build?** TOOL-dWellOiledMachine-27 S3 and S4 let a
-  `cadence` intake be placed only as `breakpoint` or `ask`. Ask TOOL-dTendedCadence-21 asks that a cadence receipt ratify
-  when the policy key naming its run holds its standing-ask value; a cyclic playbook's standing ask is
-  its own `cycle` declaration at the landed revision, which no policy key holds. Until then the intake
-  reaches the owner's breakpoint, which is a correct outcome under deny-by-default. Rung 3, ask TOOL-dTendedCadence-21 read
-  for this unit: the main loop extends ask TOOL-dTendedCadence-21's accept line to "or, for a `playbook-cycle-*` row, the
-  playbook's `cycle` key at the landed revision". RESOLVED (agent, 2026-11-01, delegated): file through
-  the breakpoint route now; ask TOOL-dTendedCadence-21 carries the extension. widens: none · relaxes: none
+  `cadence` intake be placed only as `breakpoint` or `ask`; a cyclic playbook's standing ask is its own
+  `cycle` declaration at the landed revision, which no policy key holds. Rung 3. RESOLVED (agent,
+  2026-11-01, delegated): file through the cadence intake. Ask TOOL-dTendedCadence-21 is withdrawn:
+  TOOL-dTendedCadence-8 S9 builds the ratification, its playbook form reading the intake's `playbook:` and
+  `cycle:` lines against this unit's `--cycles` at the landed revision, and this unit consumes it from
+  that unit. widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-11-01 · initial draft.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 45, 48); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains the three legs whose guards `tools/unattended/unattended.sh` trips, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dTendedCadence-5-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2, §3, §4, §8, §10 · the derived README's front matter re-cited to the landed `tools/memory-tree/gen_build_index.py#render_placed_build_readme` and ask TOOL-dTendedCadence-24's wait dropped; the period's key consumed from TOOL-dTendedCadence-1 S12 and the cadence receipt's ratification from TOOL-dTendedCadence-8 S9, F4 and F5 withdrawing asks TOOL-dTendedCadence-27 and -21, with their Edges and S7's docs following, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 14, 3, 10.
 
 ## 10. Reuse audit
 
@@ -288,7 +292,8 @@ seam taken) and otherwise matched name stems only (`declares` in `gotchas.py`, `
 `corpus_files`), none of which files an intake; so no existing seam fits the filer itself, and it is
 new over the seams above. Where scout D's record and source disagree at this base: its
 `check-playbook.sh:179-197` and `unattended.sh:3958-3961`, `:4183-4229` hold; its "the playbook
-declaration block (`:33-67`) has no cycle field" holds; its disagreement 3 holds and is ask TOOL-dTendedCadence-24.
+declaration block (`:33-67`) has no cycle field" holds; its disagreement 3 held at this base and is landed
+since, in `tools/memory-tree/gen_build_index.py#render_placed_build_readme`.
 
 Recall terms used: `python tools/memory-recall/query.py "where does a cyclic playbook declare its cycle
 and who files its repeat intakes" --terms "cyclic playbook repeat disposition intake cadence recipe pieces

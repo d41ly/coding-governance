@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-3 — `kits.cut`: the annotated release tag and its generated notes
 
-**Status:** DEFERRED · rev-2 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 17 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 17 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0414@d9d47e83 whole
 **Carries:** node:item.kits.cut
@@ -15,6 +15,9 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md](../build/2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md) | research | DEPL-dShippedRelease-6 DEPL-dShippedRelease-8 DEPL-dShippedRelease-15 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-26 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-04-prompt-DEPL-dShippedRelease-3-1-prompt-writer.md](../prompts/2026-12-04-prompt-DEPL-dShippedRelease-3-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-DEPL-dShippedRelease-3-2-spec-writer.md](../prompts/2026-12-04-prompt-DEPL-dShippedRelease-3-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief.md](../prompts/2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief.md) | journal | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
 <!-- /gen:spec-records -->
@@ -32,8 +35,8 @@ landing. It closes `gap-deploy-11`'s no-tag half, with DEPL-dShippedRelease-10 h
 **Build-run preconditions**, each specced and unbuilt at this base: `read_landing` (DEPL-dShippedRelease-1),
 `gov-deployer` (DEPL-dShippedRelease-23), `tools/runtime/points.toml`, `hosts.py` and `cadence.py`
 (TOOL-dWellOiledMachine-13, -20, -59), `raise_owner_item` (TOOL-dWellOiledMachine-48), `read_releases`
-(TOOL-dSafePassage-6), `record-kinds.toml` (TOOL-dTotalRecall-1), `tools/loop/loop.toml` and the `program`
-row form DEPL-dShippedRelease-7 §8 F6 asks for.
+(TOOL-dSafePassage-6), `record-kinds.toml` (TOOL-dTotalRecall-1) and `tools/loop/loop.toml`. The `kits`
+program segment S9's rows sit in is DEPL-dShippedRelease-10 S13's.
 
 - **S1** — The tag reader. `read_release_tags(root)` in the new `tools/govkit/kit_release.py` lists the tags
   matching `TAG_RE`, `gov/v(\d{4}-\d{2}-\d{2})\.(\d+)`, each an annotated tag on the default branch's
@@ -79,12 +82,15 @@ row form DEPL-dShippedRelease-7 §8 F6 asks for.
   `hosts.py ready` answers it from the environment: `session-start` is ready where `GOV_TICK_HOST` reads
   `session-start` and `not registered` elsewhere, so no OS task is asked for a host that has none. The new
   `tools/runtime/cadence-session.fragment.json`, event `SessionStart`, runs `tools/runtime/session-tick.sh`,
-  which sets that variable and starts `python cadence.py tick` then `python kits_cut.py session`, detached,
+  which sets that variable, and `GOV_SESSION_ID` to the session's id, `CLAUDE_CODE_SESSION_ID` as
+  `tools/unattended/unattended.sh#write_mail_post` reads it, the key of the period `every-session`
+  (TOOL-dWellOiledMachine-13 S8, admitted on a row by -59 S8), and starts `python cadence.py tick` then
+  `python kits_cut.py session`, detached,
   its output to a log under the git common directory, so a session never waits on a tag and a failed tick
   never fails a session. This is the registration unit 7 and every other `kits.host` reader rely on.
   Observed by AC11.
 - **S8** — The row. One `[[adapter]]` row at `point.cadence-items`, `name = "kits-cut"`,
-  `host-key = "kits.host"`, `period = "daily"`, the finest period TOOL-dWellOiledMachine-59 S1 admits,
+  `host-key = "kits.host"`, `period = "daily"`, the finest clock period TOOL-dWellOiledMachine-59 S1 admits,
   `events = ["landed"]`, `run = kits_cut.py tick`. `tools/runtime/kits_cut.py` is the dispatcher: it finds
   `govkit.py` through `resolve_kit_dir`, prints `kits.cut — not installed: no deployer here` and exits 0
   where govkit is absent, because the row ships to every adopter and govkit does not, and otherwise runs
@@ -92,7 +98,7 @@ row form DEPL-dShippedRelease-7 §8 F6 asks for.
   `every-landing`, or under `owner-cut` with `kits.watch-cadence` at `every-session`, since the daily row's
   witness would cap both at one a day; under any other value it does nothing. Observed by AC7, AC8.
 - **S9** — The rows of record. An `[[item]]` row `item.kits.cut` in `tools/loop/loop.toml`,
-  `program = "kits"`, `actor = "command:kits.cut"`, `returns = "record-kind.kit-release"`, outcomes `cut`,
+  `step = "none"`, the `kits` program's (DEPL-dShippedRelease-10 S13), `actor = "command:kits.cut"`, `returns = "record-kind.kit-release"`, outcomes `cut`,
   `skipped`, `declined` and `refused`; a `[[command]]` row `kits.cut` in the govkit descriptor; a
   `kit-release` row in `tools/memory-tree/record-kinds.toml`, §4 "The kind row"; `kits-cut` in
   `OWNER_ITEM_KINDS`. Observed by AC12.
@@ -107,6 +113,18 @@ row form DEPL-dShippedRelease-7 §8 F6 asks for.
 - **S12** — The page `help/releases.md`, and its line in `help/README.md`: the tag, how to read notes,
   `kits.cadence`'s four values, and how a cut can be declined. `KIT_GOVKIT_VERSION` moves. NOT OBSERVED by a
   criterion: prose, read by the memory hygiene leg at the close.
+- **S13** — The `landed` wake (§8 F3), extending TOOL-dWellOiledMachine-59 S3's tick, `run_cadence_tick`
+  in `tools/runtime/cadence.py`, unbuilt at HEAD `418a4dfed`. After a row's host reads ready, a row
+  whose `events` names `landed` reads the advertised default-branch tip and `refs/gov/landing/<tip>`
+  (DEPL-dShippedRelease-1 S1) through one bounded `git ls-remote`. Where that landing record exists,
+  the tick runs `run_cadence_period(<name>, <tip sha12>, <run>)` (TOOL-dWellOiledMachine-13 S6), so the
+  lease `run/<name>/<tip sha12>` witnesses one wake per landed tip, even where the row's own period is
+  already witnessed. A tip with no landing record wakes nothing, and a read that does not answer
+  prints `cadence — <name> · landed · <why>` and wakes nothing, never a wake. `check_cadence_row`
+  (TOOL-dWellOiledMachine-59 S2) refuses an event outside `CADENCE_EVENTS = ("landed",)`, naming the
+  row. S8's row is woken so, and `every-landing` cuts at the first tick after a landing rather than
+  once a day. The build run closes the `landed` half of ask row DEPL-dShippedRelease-33 when this unit
+  lands. Observed by AC14.
 
 ## 3. Non-goals (OUT)
 
@@ -117,8 +135,8 @@ row form DEPL-dShippedRelease-7 §8 F6 asks for.
 - No release of artifacts, no changelog file and no platform row on the notes: DEPL-dShippedRelease-26 adds
   its verdict.
 - No version mint: `cmd_mint` and `item.kits.version`, DEPL-dShippedRelease-10's.
-- No `landed` wake: the row's `events` field is unread by TOOL-dWellOiledMachine-59 S3's tick, so
-  `every-landing` runs at the next wake of `kits.host`, and §8 F3 offers the extension back.
+- No event but `landed`: S13's `CADENCE_EVENTS` holds one, and an event wait woken by its record
+  stays TOOL-dWellOiledMachine-18's.
 - No landing that left no record: a push nothing recorded is invisible to S2 and S4, which read landing
   records only.
 - No tag at an adopter: `cut` is gov's, and `kits_cut.py` announces its skip.
@@ -131,7 +149,9 @@ row form DEPL-dShippedRelease-7 §8 F6 asks for.
 - **hands-off** `DEPL-dShippedRelease-7` — `read_release_tags`, the tag list and order it counts over, and `session-start`, the default host row it reads
 - **hands-off** `DEPL-dShippedRelease-18` — `read_release_tags` and `govkit.py cut`, the cut its refusal sits in
 - **hands-off** `DEPL-dShippedRelease-26` — `govkit.py cut` and its notes, where that unit reports the matrix
+- **consumes-from** `DEPL-dShippedRelease-10` — S13's `kits` program segment, which holds `item.kits.cut` and `item.kits.notes-review`
 - **consumes-from** external — TOOL-dWellOiledMachine-13, -20, -48 and -59, TOOL-dSafePassage-6's `read_releases`, and TOOL-dTotalRecall-1's registry, each specced and unbuilt at base `f4597719`
+- **consumes-from** external — TOOL-dWellOiledMachine-13 S8's period `every-session`, keyed by the `GOV_SESSION_ID` S7's hook sets, and -59 S3's `run_cadence_tick`, which S13 extends
 - **hands-off** `DEPL-dShippedRelease-78` — S2, S4, S5, S7 and its descriptor, which the minors batch repairs (review ids 12, 66, 68, 69, 102)
 
 ## 4. Design
@@ -149,9 +169,10 @@ row form DEPL-dShippedRelease-7 §8 F6 asks for.
 - TOOL-dWellOiledMachine-13 §3 and -59 §3 leave `session-start` unregistered, and `hosts.py ready` asks only
   the OS tick probe, so at the default `kits.host` the tick would print `not ready` for ever. S7 is that
   registration.
-- The `period` of a row is static and takes `daily` or `weekly` (TOOL-dWellOiledMachine-59 S1), and
-  `kits.cadence` is policy, so S6 reads the value inside the program, under the daily row, as
-  DEPL-dShippedRelease-7 does for its own key.
+- The `period` of a row takes `daily`, `weekly` or `every-session`, or a `period-key` naming one
+  (TOOL-dWellOiledMachine-59 S1, S8), and `kits.cadence`'s `every-landing` and `owner-cut` are no period
+  kind, so S6 reads the value inside the program, under the daily row; DEPL-dShippedRelease-7's rows,
+  whose key's values are period kinds, take `period-key`.
 
 ### The notes
 
@@ -210,6 +231,8 @@ check = "govkit selftest"
 | `cut` | a govkit verb, with `--tip`, `--tick`, `--check`, `--notes`, `--prev`, `--head` |
 | `GOV_TICK_HOST` | the hook's environment variable |
 | `kits-cut`, `session-start` | an `[[adapter]]` name each; `kits-cut` also an `OWNER_ITEM_KINDS` member and the program slug items are posted under |
+| `CADENCE_EVENTS` | `py.constant`, `cadence.py` (S13) |
+| `landed-wake` | a `cadence.py --fixture` plant (S13) |
 
 ### Migration
 
@@ -230,6 +253,7 @@ landing record exists. At an adopter the hook runs the tick, and `kits-cut` prin
   `tools/runtime/cadence-session.fragment.json` (new)
 - `tools/runtime/hosts.py`, `tools/runtime/points.toml`, `tools/runtime/owner_items.py`,
   `tools/runtime/kit.toml`
+- `tools/runtime/cadence.py`: S13
 - `tools/loop/loop.toml`, `tools/memory-tree/record-kinds.toml`
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`
 - `help/releases.md` (new), `help/README.md`
@@ -302,8 +326,9 @@ landing record exists. At an adopter the hook runs the tick, and `kits-cut` prin
 - **AC11** — When `python hosts.py ready session-start` runs with `GOV_TICK_HOST=session-start` it exits 0
   printing `ready`, and with the variable unset it exits 1; `python hosts.py --check` passes the row;
   `settings-merge.py` wires the fragment on a scratch target; and `session-tick.sh` exits 0 with its tick
-  stubbed to fail.
-  Red when: the default host stays `not ready`, or a failed tick fails a session.
+  stubbed to fail, the stub reading `GOV_SESSION_ID` equal to the session's id.
+  Red when: the default host stays `not ready`, a failed tick fails a session, or the tick runs with no
+  session key.
 - **AC12** — When `python kit_release.py --fixture --case rows` runs, `check_program` passes `item.kits.cut`
   and `item.kits.notes-review`, `record_kinds.py --check` passes the `kit-release` row,
   `kits.cut — not installed` prints in a scratch tree with no govkit, and
@@ -313,6 +338,13 @@ landing record exists. At an adopter the hook runs the tick, and `kits-cut` prin
   allowed value planted reads back, and `grep -c kits.cadence tools/policy/unsummarised-keys.txt` prints 0,
   the reader-coverage arm counting the literal call in `kit_release.py`.
   Red when: the row has no `summary`, or no literal reader.
+- **AC14** — When `python cadence.py --fixture --plant landed-wake` ticks twice over a row with
+  `events = ["landed"]` whose daily period is already witnessed, plants a landing record at a new tip
+  and ticks twice more, the row's program runs once, after the planted landing, and not before; with
+  the remote unreachable the tick prints `landed` and its cause and runs nothing; and
+  `python cadence.py --check` over a row with `events = ["pushed"]` exits 1 naming the row.
+  Red when: a landing waits for the next period, one tip wakes twice, a dead read wakes, or an unknown
+  event registers.
 
 ## 7. Gates
 
@@ -320,6 +352,7 @@ landing record exists. At an adopter the hook runs the tick, and `kits-cut` prin
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC10 AC12 · `kit_release.py --fixture` for each case, its failing case planted notes missing a landing · none
 New arm: tools/runtime/hosts.py · covers AC11 · `ready session-start` with the variable unset · none
+New arm: tools/runtime/cadence.py · covers AC14 · the `landed-wake` plant, staged against a tick that reads no row's `events` · none
 
 ## 8. Open questions
 
@@ -335,9 +368,13 @@ New arm: tools/runtime/hosts.py · covers AC11 · `ready session-start` with the
 - **F3 — How `every-landing`, `owner-cut` and `every-session` run, given TOOL-dWellOiledMachine-59 S1 admits
   `daily` and `weekly`.** Pin C10: this build's own program over that unit's rows. Options: (a) a daily row,
   the session hook for the two values a period caps; (b) extend `period` now. RESOLVED (agent, 2026-10-30,
-  delegated): (a), rung 3, pin C10. An ask for dWellOiledMachine offers it back, joined with
-  DEPL-dShippedRelease-7's: accept `run_cadence_tick` reads a row's `events`, so a `landed` event wakes the
-  row, seen on a planted landing under `every-landing`. widens: none · relaxes: none
+  delegated): (a), rung 3, pin C10. The ask for dWellOiledMachine, ask row DEPL-dShippedRelease-33, is
+  withdrawn: this unit builds the `landed` wake itself, S13, extending TOOL-dWellOiledMachine-59 S3's
+  `run_cadence_tick`, its criterion the ask's accept line, AC14; and the session period is
+  TOOL-dWellOiledMachine-13 S8's `every-session`, admitted by -59 S8, keyed by the `GOV_SESSION_ID` S7's
+  hook sets. `kits.cadence` names no period kind, so the daily row and S8's `session` stay. The build
+  run closes ask row DEPL-dShippedRelease-33 when this unit, TOOL-dWellOiledMachine-13 and -59 have
+  landed. widens: none · relaxes: none
 - **F4 — What `session-start` readiness means.** `hosts.py ready` asks the OS tick probe, and a session hook
   registers no task. Options: (a) the hook names its host in the environment; (b) `ready` reads the wired
   fragment from settings. (b) answers "wired" where a tick needs "running on this host now", and it reads a
@@ -353,6 +390,7 @@ New arm: tools/runtime/hosts.py · covers AC11 · `ready session-start` with the
 
 - rev-1 · 2026-10-30 · initial draft, the spec run.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
+- rev-3 · 2026-12-04 · §2 S7, S9, S13 · §3 Non-goals, Edges · §4 Evidence, Inventory, Files touched · §6 AC11, AC14 · §7 · §8 F3 · the ask for the `landed` wake is withdrawn and S13 builds it in `run_cadence_tick`, observed by AC14; the session period is re-cited to TOOL-dWellOiledMachine-13 S8 and -59 S8, S7's hook setting `GOV_SESSION_ID`; and S9's row sits in DEPL-dShippedRelease-10 S13's `kits` segment at `step = "none"`, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 1, 6, 7.
 
 ## 10. Reuse audit
 

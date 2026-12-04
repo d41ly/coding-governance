@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-2 — the cadence: Maintain's row on Runtime's hosts, its period, its event runs and the session-start host
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 18 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 18 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0443@06da9bab whole
 **Carries:** node:policy-key.maintain.host
@@ -39,21 +39,19 @@ to this one (TOOL-dWellOiledMachine-13 §3, TOOL-dWellOiledMachine-59 §3).
   "maintain.cadence"`, `run = ["python", "tools/drift-audit/maintain.py"]` (I1, TOOL-dTendedCadence-1)
   and `events = ["default-branch-red", "release-verify-failed", "session-start-breach"]`, with the
   grant, tenancy, retention and region fields the point's rows carry. The period is the policy value,
-  read by the tick as it reads `host-key`, and `every-session` is keyed by the waking session (ask TOOL-dTendedCadence-29,
-  §8 F1). Build-run precondition: TOOL-dWellOiledMachine-59 and ask TOOL-dTendedCadence-29 landed. Observed by AC1 and AC3.
+  read by the tick as it reads `host-key`, through the `period-key` row field TOOL-dWellOiledMachine-59 admits,
+  and `every-session` is keyed by the waking session, the kind TOOL-dWellOiledMachine-13 adds to `derive_period`,
+  keyed by `GOV_SESSION_ID` (§8 F1). Build-run precondition: TOOL-dWellOiledMachine-59 landed. Observed by AC1 and AC3.
   The node pass's row beside it: a second `[[adapter]]` row, `name = "maintain-node"`, the same
   `host-key` and `period-key`, `run = ["python", "tools/drift-audit/maintain.py", "--scope", "node"]`,
-  the `--scope node` pass TOOL-dTendedCadence-16 S6 adds, `per-node = true` so its period lease is
-  keyed `<period>.<node>` and each node runs it once a period, and no `events`. It waits on ask
-  TOOL-dTendedCadence-32, which gives a cadence row `per-node`: until that lands the row is not
-  registered, and only the period's lease holder reads node-scoped readings, the `lease-holder`
-  behaviour (TOOL-dTendedCadence-16 §8 F5). Observed by AC1.
+  the `--scope node` pass TOOL-dTendedCadence-16 S6 adds, `per-node = true`, the row field
+  TOOL-dTendedCadence-16 S12 adds, so its period lease is keyed `<period>.<node>` and each node runs it once
+  a period, and no `events`. Observed by AC1.
 - **S2** — The host. `maintain.host`'s values are host rows at `point.host-adapters`:
   `os-scheduler` and `requesting-node` are the node tick (TOOL-dWellOiledMachine-13 S2), `session-start`
   is S5's, and `cloud-routine` has no row until integrations registers one, so the tick prints `host
   cloud-routine not ready` and runs nothing (TOOL-dWellOiledMachine-59 S3). Each wake runs only the rows
-  its own host serves, `cadence.py tick --host <name>` (ask TOOL-dTendedCadence-30, §8 F2). Build-run precondition: ask TOOL-dTendedCadence-30
-  landed. Observed by AC2.
+  its own host serves, `cadence.py tick --host <name>`, which S10 builds (§8 F2). Observed by AC2.
 - **S3** — Maintain's event wake, added to the tables TOOL-dTendedCadence-13 S7 builds in
   `tools/drift-audit/cadence_events.py`. `EVENT_WAKES` gains `maintain`, host key `maintain.host`,
   whose selector reads `maintain.events` through I2, a bounded `policy.py get maintain.events`
@@ -65,7 +63,7 @@ to this one (TOOL-dWellOiledMachine-13 §3, TOOL-dWellOiledMachine-59 §3).
   selected event whose producer names a sha runs once through `run_event_runs`, keyed
   `<event>.<sha12>`, the period segment `derive_event_key` returns (TOOL-dTendedCadence-8 S6), under the
   `maintain` cadence segment (I7), so Maintain's program reads the event from its
-  `GOV_CADENCE_KEY` (ask TOOL-dTendedCadence-27) and carries only the readings whose events name it (TOOL-dTendedCadence-1
+  `GOV_CADENCE_KEY` (TOOL-dTendedCadence-1 S12) and carries only the readings whose events name it (TOOL-dTendedCadence-1
   S3, TOOL-dTendedCadence-8). Observed by
   AC4.
 - **S4** — `release-verify-failed` rendered not installed. Integrations is installed when a kit
@@ -80,7 +78,7 @@ to this one (TOOL-dWellOiledMachine-13 §3, TOOL-dWellOiledMachine-59 §3).
   "tools/drift-audit/maintain-session.fragment.json"`, `remote-time = "http-date"`, `grant = { service
   = "local", scopes = [], secret = "anonymous" }` and I4's `tenancy`, `retention` and `region`, which
   `check_host_row` accepts (TOOL-dWellOiledMachine-13 S3) and whose readiness is that fragment wired,
-  asked as `settings-merge.py --check --fragment <path>` asks it (ask TOOL-dTendedCadence-30). The fragment is
+  asked as `settings-merge.py --check --fragment <path>` asks it (S10). The fragment is
   `{"name": "maintain-session", "event": "SessionStart", "matcher": "startup", "marker":
   "maintain_session.py", "hook_path": "{kit}/drift-audit/maintain_session.py"}`, the shape of
   `tools/process-monitor/procmon-session.fragment.json`, listed in `tools/drift-audit/kit.toml` as an
@@ -90,7 +88,7 @@ to this one (TOOL-dWellOiledMachine-13 §3, TOOL-dWellOiledMachine-59 §3).
 - **S6** — The hook, `tools/drift-audit/maintain_session.py`, the session-start host's wake. It reads
   the SessionStart payload from stdin, at most 64 KiB, takes `session_id` only when it matches
   `[A-Za-z0-9-]{1,64}`, and starts two detached processes, `python <runtime kit>/cadence.py tick --host
-  session-start` with `GOV_SESSION_ID` set to that id (ask TOOL-dTendedCadence-29's every-session key source) and `python
+  session-start` with `GOV_SESSION_ID` set to that id (the key source of TOOL-dWellOiledMachine-13's `every-session` kind) and `python
   cadence_events.py tick --tick gov-maintain-session`, then exits 0 at once, writing nothing on stdout,
   which a SessionStart hook would put into the session's context. A missing or malformed id, an
   unreadable payload or a failed start writes one line on stderr, starts nothing and still exits 0, so
@@ -115,29 +113,42 @@ to this one (TOOL-dWellOiledMachine-13 §3, TOOL-dWellOiledMachine-59 §3).
   hosts, the three periods, the three events and their producers, the not-installed line, the
   session-start hook and how to unwire it. `KIT_DRIFT_AUDIT_VERSION` moves once per pass that changes
   the kit. Observed by AC12.
+- **S10** — A host's readiness by its fragment, and the per-host wake (§8 F2; this unit builds what ask
+  TOOL-dTendedCadence-30 asked), extending TOOL-dWellOiledMachine-13 S3 and S4 in `tools/runtime/hosts.py`
+  and TOOL-dWellOiledMachine-59 S3 in `tools/runtime/cadence.py`. `check_host_row` admits a host row
+  carrying `fragment = "<path>"` in place of `tick`, and refuses one carrying both or neither. `hosts.py
+  ready <name>` answers a row with a `fragment` by running `python <prefix>/settings-merge.py --check
+  --fragment <path>` as a bounded subprocess, in place of the tick probe: exit 0 prints `host — <name> ·
+  ready`, exit 1 `host — <name> · not registered`, and exit 2 or a timeout `host — <name> · could not ask
+  · <why>`, never read as either answer. `cadence.py tick --host <name>` runs only the rows whose
+  `host-key` value is `<name>`, and the tick with no `--host`, the node tick's call, runs only the rows
+  whose host row carries a `tick`, so a `session-start` row never runs at the node tick. `help/runtime.md`
+  names the field and the flag. The build run closes ask row TOOL-dTendedCadence-30 when this unit lands.
+  Observed by AC13.
 
 ## 3. Non-goals (OUT)
 
 - The Maintain program, its items and its readings: TOOL-dTendedCadence-1 and -8. This unit names
   `maintain.py` as the row's argv and registers nothing it runs.
 - The tick, the period key, the period witness, the lease and the budget: TOOL-dWellOiledMachine-59
-  and -13, and the two changes asks TOOL-dTendedCadence-29 and TOOL-dTendedCadence-30 ask of them.
+  and -13, which build the `period-key` row field and the `every-session` kind once for this build and
+  dShippedRelease; S10 extends their host check, readiness and tick.
 - The release slot's exit record and its reader: dShippedRelease's; S4 renders the event's absence.
 - A breach cell of the card's own: the card's cells are rendered by the kickoff engine, and S6 reads
   the `drift —` cell's source rather than adding a cell.
 - `kits.host` and `kits.watch-cadence`: dShippedRelease's keys, which name the same `session-start`
-  host and the same `every-session` kind and reuse S5 and ask TOOL-dTendedCadence-29.
+  host and the same `every-session` kind and reuse S5 and TOOL-dWellOiledMachine-13's kind.
 - Reaping a hook-started process that outlives its session: process-monitor's census and
   TOOL-dTendedCadence-3's `reap` fix.
 
 ### Edges
 
-- **consumes-from** `TOOL-dTendedCadence-1` — `maintain.py`, the argv S1's row runs, reading its key from `GOV_CADENCE_KEY`, a period or S3's `<event>.<sha12>`
+- **consumes-from** `TOOL-dTendedCadence-1` — `maintain.py`, the argv S1's row runs, reading its key from `GOV_CADENCE_KEY`, a period or S3's `<event>.<sha12>`, which that unit's S12 sets in `run_cadence_period`
 - **consumes-from** `TOOL-dTendedCadence-13` — `run_event_runs`, with `EVENT_PRODUCERS` and `EVENT_WAKES`, which S3, S4 and S6 extend with Maintain's wake and its three events
-- **consumes-from** `TOOL-dTendedCadence-16` — `--scope node`, the node pass S1's `maintain-node` row runs once a period on each node, under ask TOOL-dTendedCadence-32
+- **consumes-from** `TOOL-dTendedCadence-16` — `--scope node`, the node pass S1's `maintain-node` row runs once a period on each node, and `per-node`, the row field its S12 adds, which that row declares
 - **consumes-from** `TOOL-dTendedCadence-8` — the event run key I7 spells, `<event>.<sha12>` as `derive_event_key` returns it, under the `maintain` segment, which S3's event runs take
-- **consumes-from** external — TOOL-dWellOiledMachine-59's `point.cadence-items`, `check_cadence_row` and tick, -13's `point.host-adapters`, `check_host_row`, `hosts.py ready` and `cadence.py run`, each with asks TOOL-dTendedCadence-29 and TOOL-dTendedCadence-30; PLAY-dOrderedCharter-16's `layer` key; `tools/settings-merge.py`, landed
-- **hands-off** external — dShippedRelease registers `release-verify-failed`'s producer in `EVENT_PRODUCERS`; dWellOiledMachine builds asks TOOL-dTendedCadence-29 and TOOL-dTendedCadence-30
+- **consumes-from** external — TOOL-dWellOiledMachine-59's `point.cadence-items`, `check_cadence_row`, tick and `period-key` field, -13's `point.host-adapters`, `check_host_row`, `hosts.py ready`, `cadence.py run` and `every-session` kind, the `period-key` field and the `every-session` kind built once for this build and dShippedRelease, and S10 extending the host check, readiness and tick; PLAY-dOrderedCharter-16's `layer` key; `tools/settings-merge.py`, landed
+- **hands-off** external — dShippedRelease registers `release-verify-failed`'s producer in `EVENT_PRODUCERS`; dCalibratedLens, a descendant, takes S10's `fragment` readiness and `cadence.py tick --host` for its own host rows
 - **hands-off** `TOOL-dTendedCadence-41` — `maintain-session.fragment.json` and its hook, which that unit launches through a `bash` shim (review id 30)
 - **consumes-from** `TOOL-dTendedCadence-35` — the `session` family of `RECORD_KEY_FAMILIES`, which admits the `s-<12hex>` key an `every-session` run writes its record under (review id 1)
 - **hands-off** `TOOL-dTendedCadence-48` — the `maintain.events` read through the one adapter, the version rows and the hook's dossier claim, which the minors batch repairs (review ids 26, 32, 36)
@@ -173,7 +184,8 @@ and at the node tick under `os-scheduler` or `requesting-node`.
 | `maintain` | `[[adapter]]` row at `point.cadence-items` and its cadence segment | none |
 | `maintain-node` | `[[adapter]]` row at `point.cadence-items`, the node pass's, and its cadence segment | none |
 | `session-start`, `gov-maintain-session` | host row and its tick name | none |
-| `fragment` | host-row field, ask TOOL-dTendedCadence-30's | none |
+| `fragment` | host-row field, S10's | none |
+| `cadence.py tick --host` | CLI form, S10's | none |
 | `maintain-session.fragment.json`, `maintain_session.py` | hook fragment and hook | none |
 | `read_bar_red`, `read_session_breach`, `read_installed_layers` | Python functions | `py.function`, `read`, OK |
 | `cadence_events.py --check` | CLI form | none |
@@ -181,6 +193,9 @@ and at the node tick under `os-scheduler` or `requesting-node`.
 ### Files touched (estimate)
 
 - `tools/runtime/points.toml`: the `maintain` row and the `session-start` host row
+- `tools/runtime/hosts.py`: S10's `fragment` in `check_host_row` and `hosts.py ready`
+- `tools/runtime/cadence.py`: S10's `tick --host` and the node tick's host filter
+- `help/runtime.md`: S10's field and flag
 - `tools/drift-audit/cadence_events.py`: Maintain's wake, its producers, `--check` and plants
 - `tools/drift-audit/maintain_session.py`: the hook
 - `tools/drift-audit/maintain-session.fragment.json`: the fragment
@@ -231,11 +246,11 @@ and at the node tick under `os-scheduler` or `requesting-node`.
 ## 6. Acceptance criteria
 
 - **AC1** — When `python cadence.py --check` runs over the tree, it registers `maintain` with no
-  refusal line naming it, and, once ask TOOL-dTendedCadence-32 has landed, `maintain-node` with
-  `per-node = true` and a `run` ending `--scope node`.
+  refusal line naming it, and `maintain-node` with `per-node = true` (TOOL-dTendedCadence-16 S12) and a
+  `run` ending `--scope node`.
   Red when: the row's `host-key` or `period-key` names no catalogue row, or `maintain-node` runs the
   period walk rather than the node pass.
-  permission: `cadence.py` is TOOL-dWellOiledMachine-59's, built with ask TOOL-dTendedCadence-29 before this unit's build run.
+  permission: `cadence.py` is TOOL-dWellOiledMachine-59's, built with its `period-key` field and -13's `every-session` kind before this unit's build run.
 - **AC2** — When `python cadence_events.py --fixture --plant host-os-scheduler` commits `maintain.host
   = "os-scheduler"` and runs `cadence.py tick --host os-scheduler --dry-run` and `--host session-start
   --dry-run`, the first prints a decision to run `maintain` and the second none; `host-session-start`
@@ -274,7 +289,7 @@ and at the node tick under `os-scheduler` or `requesting-node`.
   `settings-merge.py --fragment` merges the fragment into the fixture's settings and `host —
   session-start · not registered` before.
   Red when: readiness follows the resume tick's registration instead of the fragment.
-  permission: `hosts.py` is TOOL-dWellOiledMachine-13's, built with ask TOOL-dTendedCadence-30 before this unit's build run.
+  permission: `hosts.py` is TOOL-dWellOiledMachine-13's, built before this unit's build run; S10 adds its `fragment` readiness.
 - **AC9** — When `python maintain_session.py --dry-run` reads `{"session_id": "abc-123"}` on stdin, it
   prints the two argvs with `GOV_SESSION_ID=abc-123` and exits 0 with nothing else on stdout; given
   `{"session_id": "../x"}` or 70 KiB of input it prints nothing on stdout, one line on stderr, starts
@@ -292,12 +307,22 @@ and at the node tick under `os-scheduler` or `requesting-node`.
 - **AC12** — When `grep -n 'session-start-breach' maintain.md` runs over the help page, it prints the
   section's line naming the event and its producer.
   Red when: the section is absent.
+- **AC13** — When a fixture holds one cadence row hosted on `os-scheduler` and one on `session-start`,
+  `python cadence.py tick --dry-run` prints a decision to run the first and none for the second, and
+  `--host session-start --dry-run` the reverse; `python hosts.py ready session-start` prints `ready` with
+  the fragment wired into the fixture's settings and `not registered` without it; and `python hosts.py
+  --check` refuses a host row carrying both `tick` and `fragment`.
+  Red when: the node tick runs a `session-start` row, or readiness follows the tick probe for a row with a
+  `fragment`.
+  fixture: `hosts.py` and `cadence.py` are TOOL-dWellOiledMachine-13's and -59's, built before this unit's
+  build run.
 
 ## 7. Gates
 
 `drift-audit selftest` · `drift-audit wiring` · `hook destinations (every declared hook path ships)` · `check-wiring self-test` · `settings-merge selftest` · `lexicon naming predicates` · `policy fixtures` · `policy check` · `unattended kit gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/drift-audit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC9 AC10 · the fixture plants, staged against a selector that ignores `maintain.events`, a producer table missing `release-verify-failed`'s not-installed arm, a breach read at the node tick, and a hook that exports an unchecked id · none
+New arm: tools/runtime/selftest.py · covers AC13 · a fixture with a row on each host, a `session-start` host with its fragment wired and unwired and a host row carrying both keys, staged against a `hosts.py` that asks only the tick probe and a tick with no `--host` · none
 
 ## 8. Open questions
 
@@ -306,12 +331,11 @@ New arm: tools/drift-audit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC9 AC1
   2). (a) Two literal rows that exit when the key names the other, which certify empty periods (§4);
   (b) ask dWellOiledMachine for a key-read period and a session kind; (c) drop `every-session` from the
   catalogue, a departure from v2:1320. (b) meets every value of the key and serves dShippedRelease's
-  `kits.watch-cadence` too. Rung 3. RESOLVED (agent, 2026-11-01, delegated): (b), new ask TOOL-dTendedCadence-29 ·
-  dWellOiledMachine · a `point.cadence-items` row may carry `period-key`, a catalogue key the tick reads
-  through `policy.py get` as it reads `host-key`, in place of `period`; `derive_period` takes
-  `every-session`, its key `s-` and the first 12 hex of SHA-256 over `GOV_SESSION_ID` · accept the tick
-  over a row whose `period-key` holds `weekly` runs it once per ISO week, and one holding
-  `every-session` once per session id, seen on two plants. Build-run precondition.
+  `kits.watch-cadence` too. Rung 3. RESOLVED (agent, 2026-11-01, delegated): (b). Ask
+  TOOL-dTendedCadence-29 is withdrawn: dWellOiledMachine builds it once for this build and
+  dShippedRelease, TOOL-dWellOiledMachine-13 the `every-session` kind of `derive_period` keyed by
+  `GOV_SESSION_ID`, the key `s-` and the first 12 hex of SHA-256 over it as AC3 reads it, and
+  TOOL-dWellOiledMachine-59 the optional `period-key` row field, and this unit consumes both.
   widens: none · relaxes: none
 - **F2 — How is the `session-start` host ready, and how does a wake run only its own rows?**
   `check_host_row` requires a `tick` and `hosts.py ready` asks the resume tick's probe (scout A
@@ -319,13 +343,9 @@ New arm: tools/drift-audit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC9 AC1
   a session-start row. (a) Ask dWellOiledMachine for a host row's `fragment` readiness and a `--host`
   filter on the tick; (b) move `maintain.host`'s default to `os-scheduler`, a departure from v2:1319;
   (c) a hook that calls `cadence.py run` itself, bypassing the tick's budget. Rung 3, (a) the only
-  option keeping the default and the budget. RESOLVED (agent, 2026-11-01, delegated): (a), new ask TOOL-dTendedCadence-30 ·
-  dWellOiledMachine · a host row may carry `fragment = "<path>"`, and `hosts.py ready` answers it as
-  `settings-merge.py --check --fragment <path>` answers, in place of the tick probe; `cadence.py tick
-  --host <name>` runs only the rows whose host key's value is `<name>`, and the node tick passes each
-  host whose row's `tick` is `gov-resume-tick` · accept on a fixture with one row on `os-scheduler` and
-  one on `session-start`, the node tick runs only the first and `--host session-start` only the
-  second, and `hosts.py ready session-start` follows the fragment's wiring. Build-run precondition.
+  option keeping the default and the budget. RESOLVED (agent, 2026-11-01, delegated): (a). Ask
+  TOOL-dTendedCadence-30 is withdrawn: this unit builds the `fragment` readiness and `cadence.py tick
+  --host`, S10, and the build run closes its row when this unit lands.
   widens: none · relaxes: none
 - **F3 — What fires an event run?** WOM-59 S1 declares a row's `events` and no parent fires them.
   (a) TOOL-dTendedCadence-13's `run_event_runs`, extended here; (b) an ask that the tick fire them;
@@ -339,21 +359,23 @@ New arm: tools/drift-audit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC9 AC1
   answer; (c) the card's `BUDGET WARN` lines (`manifest-check.sh:1313`), a size cap's breach, which
   `budgets.enforce` already owns. Rung 3. RESOLVED (agent, 2026-11-01, delegated): (a), read at the
   session-start wake only. widens: none · relaxes: none
-- **F5 — How does the program learn its period?** As TOOL-dTendedCadence-1 §8 F3: ask TOOL-dTendedCadence-27,
-  `GOV_CADENCE_KEY` set by `run_cadence_period`; an event run's key is `<event>.<sha12>`, so no
-  argument carries the event. RESOLVED (agent, 2026-11-01, delegated): ask TOOL-dTendedCadence-27.
+- **F5 — How does the program learn its period?** As TOOL-dTendedCadence-1 §8 F3: `GOV_CADENCE_KEY`
+  set by `run_cadence_period`; an event run's key is `<event>.<sha12>`, so no argument carries the
+  event. RESOLVED (agent, 2026-11-01, delegated): `GOV_CADENCE_KEY`. Ask TOOL-dTendedCadence-27 is
+  withdrawn: TOOL-dTendedCadence-1 S12 sets it, and this unit consumes it from that unit.
   widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-11-01 · initial draft.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 35, 41, 48); no scope, design or criterion moved.
+- rev-3 · 2026-12-04 · §2, §3, §4, §6, §7, §8, §10 · ask TOOL-dTendedCadence-30 folded into this unit as S10, a host's `fragment` readiness and `cadence.py tick --host`, with AC13, its files and arm and F2's resolution withdrawing the ask; the `period-key` field and the `every-session` kind re-cited to TOOL-dWellOiledMachine-59 and -13, F1 withdrawing ask TOOL-dTendedCadence-29; the key consumed from TOOL-dTendedCadence-1 S12 and `per-node` from TOOL-dTendedCadence-16 S12, F5 withdrawing ask TOOL-dTendedCadence-27 and S1 its wait on ask TOOL-dTendedCadence-32; and an Edge to dCalibratedLens, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 5, 4, 3, 20.
 
 ## 10. Reuse audit
 
 The seams extended: the cadence row of TOOL-dWellOiledMachine-59 S1 and its tick (S3), the host rows,
-`check_host_row` and `hosts.py ready` of TOOL-dWellOiledMachine-13 S2-S4, each with the change asks TOOL-dTendedCadence-29
-and TOOL-dTendedCadence-30 name; TOOL-dTendedCadence-13's `run_event_runs` and its two tables; the SessionStart fragment
+`check_host_row` and `hosts.py ready` of TOOL-dWellOiledMachine-13 S2-S4, which S10 extends, with the
+`every-session` kind and `period-key` field TOOL-dWellOiledMachine-13 and -59 build; TOOL-dTendedCadence-13's `run_event_runs` and its two tables; the SessionStart fragment
 shape of `tools/process-monitor/procmon-session.fragment.json` merged by `tools/settings-merge.py
 --fragment`; the bar's red ref, `tools/run-gates/post-merge.sh:252`; the `drift —` cell's source,
 `skills/session-kickoff/manifest-check.sh:441-472`; and the layer key of PLAY-dOrderedCharter-16 S2.
@@ -363,7 +385,7 @@ and its period and run it once per period at the node tick or at session start"`
 §4) and otherwise matched name stems only (`run`, `run_git`, `extract_session`); so no existing seam
 fits the wakes themselves, and they are new over the seams above. Where scout A's record and source
 disagree at this base: its catalogue lines `:1114`, `:1120` and `:1139` are each row's `name` line, the
-rows opening one line earlier; its disagreements 2 and 3 hold and are asks TOOL-dTendedCadence-29 and TOOL-dTendedCadence-30; its "event run key
+rows opening one line earlier; its disagreements 2 and 3 hold, the first served by TOOL-dWellOiledMachine-13 and -59 and the second by S10; its "event run key
 … must pass `check_cadence_segment`" holds for the cadence segment only, the period segment being held
 by `check_lease_segment` (TOOL-dPlacedRequest-1 S1, TOOL-dPlacedRequest-18 S1), so `<event>.<sha12>`
 with its dot is legal there.

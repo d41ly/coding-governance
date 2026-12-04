@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-43 — the red leg reads the newest committed period record, each record names its run kind, and `on-finding` writes the clean record that clears a standing one
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 8 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 8 · advances TOOL-dTendedCadence-19
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -128,10 +128,10 @@ clean record that replaces a standing one.
 
 ## 7. Gates
 
-`drift-audit selftest` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`drift-audit selftest` · `record-kinds` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-The registry's own leg, `record-kinds` (TOOL-dTotalRecall-1 S3), grades S2's row once that build
-lands; it is not in the manifest at base, so it is named here in prose.
+The registry's own leg, `record-kinds` (`tools/gate-legs.json`, landed with TOOL-dTotalRecall-1 S3),
+grades S2's row; it is on the leg line above.
 
 New arm: tools/drift-audit/selftest.py · covers AC1 AC2 AC3 AC4 · committed period and event records in a scratch worktree and a clean `on-finding` run, staged against the reader of any kind · none
 
@@ -145,6 +145,7 @@ none
   audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 35 to 48 declare toward this unit (units 55 and 59); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 49 to 59 declare toward this unit (units 74); no scope, design or criterion moved.
+- rev-4 · 2026-12-04 · §7 · the `record-kinds` leg re-cited to the landed leg in `tools/gate-legs.json` and put on the leg line, its wait dropped, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 22.
 
 ## 10. Reuse audit
 

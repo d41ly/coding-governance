@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-31 — the caller check over the tree runs on its own unguarded repo leg, on every bar
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -50,9 +50,8 @@ sits one order above it.
   `TOOL-dRankedPlan-45` S6 sets and `enforces = ["principle.p2"]` (§8 F1; PLAY-dOrderedCharter-7 S3
   reds a leg with none). `leg_factory.py --write` renders its row of `tools/gate-legs.json`, argv with
   `{prefix}/loop/ratify.py` and no `guard` key, as the `review-join ban (no ref-keyed join)` row reads
-  (`tools/gate-legs.json:717`). `leg_factory.py` is not in the tree at `d1721ef20`: until
-  TOOL-dWitnessedBar-11 lands it, the pass hand-writes the row the render would write, and its
-  deviation record names that hand edit as the stand-in. Observed by AC1.
+  (`tools/gate-legs.json:717`). The factory is landed, `tools/run-gates/leg_factory.py#run_write`, so
+  the pass renders the row and hand-writes none. Observed by AC1.
 - **S2** — The rows a new leg owes, by the landed convention of the loop kit's legs, each of which
   names its subject pin, budget row and map entry itself (TOOL-dDeclaredLoop-75's already-built row
   S21), with S1's declaration and its `enforces` before them:
@@ -129,8 +128,8 @@ The close's bar reads it after both have landed.
 ### Files touched (estimate)
 
 - `tools/loop/kit.toml`: S1's `[[gate_leg]]`, the leg's one declaration
-- `tools/gate-legs.json`: S1's row, rendered by `leg_factory.py --write`, hand-written as the stand-in
-  until TOOL-dWitnessedBar-11 lands
+- `tools/gate-legs.json`: S1's row, rendered by `leg_factory.py --write`
+  (`tools/run-gates/leg_factory.py#run_write`)
 - `tools/govkit/subject-pins.tsv`: S2's row
 - `memory/map/features/loop.md`: S2's dossier entry
 - the loop-kit module holding unit 22 S3's tree run, named once §8 F2 is answered: S3
@@ -167,8 +166,8 @@ The close's bar reads it after both have landed.
   tools/run-gates/leg_factory.py --check` exits 0.
   Red when: the leg is guarded, kit-subject or in the `selftests` chunk, carries no `enforces` or another tag, or its
   manifest row differs from its declaration.
-  fixture: `leg_factory.py` lands with TOOL-dWitnessedBar-11; before it, the descriptor probe is read,
-  and the manifest row is the stand-in the pass's deviation record names.
+  fixture: `tools/run-gates/leg_factory.py` is landed at `418a4dfed`, so the descriptor probe and the
+  factory's check are both read and no manifest row is hand-written.
 - **AC2** — When `grep -cE "check-callers|check_predicate_callers"` runs over the loop
   kit's selftest module §8 F2 names, it prints 0, while that selftest still runs `ratify.py --fixture --plant
   caller-guard`.
@@ -218,6 +217,7 @@ New arm: tools/loop/ratify.py · covers AC3 · the leg `session-predicate caller
   and AC1 name the tag.
 - rev-5 · 2026-12-03 · §1 · S2 · S3 · §4 · AC2 · §8 F2 · the finding is re-grounded on the landed per-module loop legs, which carry no guard and are held by the `selftests` chunk, no `loop selftest` leg or `tools/loop/selftest.py` existing; S2 names the meta rows by the landed convention; F2 opens for the owner which module and leg carry the `caller-guard` plant, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, row 51.
 - rev-6 · 2026-12-03 · §1 · the count of the loop kit's legs is pinned DERIVED from `tools/gate-legs.json` at `f4c945f01`, re-counted there; no other section moves, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-31-gate-reds-brief.
+- rev-7 · 2026-12-04 · S1 · AC1 · §4 · the leg factory is re-cited to the landed `tools/run-gates/leg_factory.py#run_write`, so S1's hand-written stand-in row, its Files touched note and AC1's fixture wait go, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 15.
 
 ## 10. Reuse audit
 

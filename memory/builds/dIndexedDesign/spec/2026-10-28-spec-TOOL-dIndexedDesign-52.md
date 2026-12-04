@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-52 — the standalone `--design-exit` opt-in reader refuses a present undated value and a conf it cannot evaluate, as the driver does
 
-**Status:** DEFERRED · rev-2 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 20 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-3 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 20 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -67,7 +67,7 @@ a missing key reads absent. It repairs `TOOL-dIndexedDesign-46` and takes order 
 
 - **consumes-from** `TOOL-dIndexedDesign-46` — S11's `check_spec_audit_declared` and AC9, which S1 restates in that unit's pass commit and S3 supersedes (id 26)
 - **consumes-from** `TOOL-dIndexedDesign-38` — S3's `check_spec_audit_declared` and S22's reading of a `--design-exit` exit 2 as a refusal, on which S1's exit rests (id 26)
-- **consumes-from** external — TOOL-dDeclaredLoop-19 S8's opt-in table, whose `opt-in` branch §4's table answers, DEFERRED at base and an ancestor's
+- **consumes-from** external — the opt-in table, whose `opt-in` branch §4's table answers, landed at HEAD 418a4dfed as `tools/loop/breakpoints.py#read_stage_review`
 - **hands-off** `TOOL-dIndexedDesign-53` — the restated reader, which that unit's parity arm runs beside the driver over one fixture set, and AC9's claim in unit 46 §8 F1 (ids 6 and 11)
 
 ## 4. Design
@@ -175,6 +175,7 @@ none
   TOOL-dIndexedDesign-46 S11's reader follows its rev-3: §4's table is the `opt-in` branch of
   TOOL-dDeclaredLoop-19 S8's table, `review.design` read first, and AC1 plants `off` with a present
   README key, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
+- rev-3 · 2026-12-04 · §3 Edges · the opt-in edge re-cites `tools/loop/breakpoints.py#read_stage_review`, landed, and drops the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 39.
 
 ## 10. Reuse audit
 

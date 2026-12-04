@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-10 — the protocols and skills scopes of the one renderer: protocol slices and Skill entries rendered from units
 
-**Status:** DEFERRED · rev-1 · 2026-11-03 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 16 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-2 · 2026-11-03 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 16 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0484@7e1eaeeb whole
 
@@ -169,7 +169,7 @@ through both scopes. An adopter renders a Skill entry when its kit's adopter cal
 - error / empty / loading states — an empty scope prints its `unarmed` line; a missing source refuses
   exit 2 naming the path; a malformed `skill` value reds the drive check.
 - observability — each red names the path, the first differing line and the command that re-renders.
-- risks — a derived unit has no manifest row; §8 F1's ask makes the lock and status arms read it.
+- risks — a derived unit has no manifest row; the landed lock and status arms already admit it (§8 F1).
 - testing — AC1 to AC6 and the arm of §7.
 - migration — none at this pass: units 7 and 9 move documents and Skills onto the scopes.
 - user docs — `tools/playbook/README.md`.
@@ -220,7 +220,13 @@ New arm: tools/playbook/instruction_units.py · covers AC1 AC2 AC3 AC4 AC6 · th
   (c) the entry rendered from the drive row with no unit, a departure from this clause. RESOLVED (agent,
   2026-11-03, delegated): (a), rung 3, the most feature-rich survivor: it meets both clauses with one
   authored fact, where (b) types the trigger and command twice and (c) fails this clause (veto 1).
-  widens: none · relaxes: none · Ask, target dOrderedCharter: "PLAY-dOrderedCharter-12 S4's lock row and PLAY-dOrderedCharter-20 S3's derived status admit a unit a renderer derives from a `[[drive]]` row, its tag `unit.<kit>.<skill>`, read `active` while that row stands", accept "a Skill entry rendered by the `skills` scope leaves `instructions-legacy.txt` with its lock row listing its derived units and the status arm green, seen on a fixture entry".
+  widens: none · relaxes: none · The ask on dOrderedCharter this fork filed (the lock row and the derived
+  status admitting a unit a renderer derives from a `[[drive]]` row, its tag `unit.<kit>.<skill>`) is
+  withdrawn since rev-2, the landed code serving it: `tools/playbook/instruction_units.py#LOCK_SHAPES`
+  admits any dotted `<tag>@<hash8>` unit, `tools/playbook/instruction_units.py#check_legacy` reads every
+  lock row that lists units as rendered, so the entry leaves `instructions-legacy.txt`, and
+  `tools/playbook/instruction_units.py#derive_status` reads `active` for a tag no change record names,
+  so a derived unit reads `active` while the render that lists it stands.
 - **F2 — Where does the `protocols` scope find a target's source?** Options: (a) the `source` field of
   the target's `documents.toml` row; (b) a `source` column on the `[[target]]` row; (c) each kit's
   `rendered` rows. RESOLVED (agent, 2026-11-03, delegated): (a), rung 3: one declaration already names
@@ -230,6 +236,7 @@ New arm: tools/playbook/instruction_units.py · covers AC1 AC2 AC3 AC4 AC6 · th
 ## 9. Revision log
 
 - rev-1 · 2026-11-03 · initial draft, the spec run's carrier of `cl-dClosedLoop-0484`.
+- rev-2 · 2026-12-04 · §5 §8 · F1's ask on dOrderedCharter withdrawn and re-cited to `tools/playbook/instruction_units.py#LOCK_SHAPES`, `#check_legacy` and `#derive_status`, which serve it at HEAD; no scope item or criterion moved, by the brief 2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief and the record 2026-12-04-build-PLAY-dConvergedCharter-1-askfold, rows 4 (re-cited as LANDED by the main loop).
 
 ## 10. Reuse audit
 

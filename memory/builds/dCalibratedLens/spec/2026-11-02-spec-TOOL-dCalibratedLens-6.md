@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-6 — each role's `memory.item-budget` derived from its p90 over 30 sliced work orders under `measured`
 
-**Status:** DEFERRED · rev-6 · 2026-11-03 · node a · Tier-2 · base 8bec4cef · streams tooling · order 8 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-7 · 2026-11-03 · node a · Tier-2 · base 8bec4cef · streams tooling · order 8 · advances TOOL-dCalibratedLens-18
 
 **Carries:** cl-dClosedLoop-0463@33710e39 whole
 
@@ -56,7 +56,7 @@ role win.
   commit. Per role, the newest 30 counted work orders go to `derive_measured_value(rows, "bytes", 30)`
   (TOOL-dCalibratedLens-4 S1). Observed by AC2, AC3 and AC4.
 - **S3** — The owner's own setting wins. A role whose value at `HEAD` is the owner's, the per-role
-  member ask TOOL-dTotalRecall-107 admits (§8 F4), or a scalar `96` or `128` for every role, reads `owner-set <value>`:
+  member S9 admits (§8 F4), or a scalar `96` or `128` for every role, reads `owner-set <value>`:
   no measured value is recorded as its budget and no proposal is made for it. Observed by AC5.
 - **S4** — (amended, id 2) The field: the `loop-review` record kind (the brief's S4, TOOL-dCalibratedLens-3) gains the
   field `item-budgets`, one line per role S2 or S3 names, `<role> · work orders <n> · p90 <bytes> B ·
@@ -80,27 +80,39 @@ role win.
   winning, and the proposal. Observed by AC9.
 - **S8** — The fixture plants of §6 in `measure.py --fixture`, behind the leg TOOL-dCalibratedLens-4
   S9 adds. Observed by AC2.
+- **S9** — The per-role form (§8 F4; this unit builds what ask TOOL-dTotalRecall-107 asked). The
+  catalogue row `memory.item-budget` in `tools/policy/catalogue.toml` admits, beside `measured`, 96 and
+  128, a table whose `default` member takes one of those three and whose every other member names a
+  role with a KB count, a positive integer: its `allowed` gains `per = "role"`, and
+  `tools/policy/policy.py#check_value` admits a table value of a row whose `allowed` carries `per`,
+  checking `default` against the row's own `of` and every other member as a role name with a positive
+  integer, and refuses any other member shape naming the member. The row's `summary` and `usage` and
+  `help/size-caps.md`'s sentence on `memory.item-budget` name the table form. `tools/memory-tree/record_find.py#read_item_cap` takes
+  the role, `read_item_cap(root, role)`, and reads the key once, as the JSON `policy.py get
+  memory.item-budget --json` prints (the form S2 reads): the role's member, else `default`, else the
+  scalar; `#check_read_set` passes its `role`. The build run closes ask row TOOL-dTotalRecall-107 when
+  this unit lands. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
 - Writing `memory.item-budget`. The step proposes; the owner writes through `policy_edit.py set` at a
   terminal (TOOL-dDeclaredLoop-2 S4).
-- The per-role form of the key and its grammar: ask TOOL-dTotalRecall-107 (§8 F4), filed in
-  `memory/builds/dTotalRecall/BACKLOG.md`, dTotalRecall being the key's owner.
+- Any other reader of `memory.item-budget`: dTotalRecall owns the key, and S9 widens its grammar and
+  its one reader, `read_item_cap`, and nothing else.
 - The slice manifest and the bytes an executor actually inlined: dWellOiledMachine's executor and ask
   TOOL-dTotalRecall-35 (§8 F1).
 - `memory.over-budget` and the over-budget line: TOOL-dTotalRecall-9 S6. This unit changes only which
   cap that check reads under `measured`.
 - Build-run preconditions, each landed before this unit's build pass: TOOL-dTotalRecall-9 (`record
   find`, `record show`, `check_read_set`, the `reads:` list), TOOL-dDeclaredLoop-2 (`policy_edit.py`),
-  TOOL-dCalibratedLens-3 and -4, and ask TOOL-dTotalRecall-107 (§8 F4), filed in
-  `memory/builds/dTotalRecall/BACKLOG.md`.
+  TOOL-dCalibratedLens-3 and -4.
 
 ### Edges
 
 - **consumes-from** `TOOL-dCalibratedLens-4` — `derive_measured_value` and `render_measured_proposal` in `tools/loop/measure.py`, the factory and the proposal every role's value goes through
 - **consumes-from** `TOOL-dCalibratedLens-3` — `tools/loop/loop_review.py`, its `gather`, `record` and `file` verbs and the `loop-review` record kind, which carry S4's field and S5's proposals
 - **consumes-from** external — TOOL-dTotalRecall-9's `render_handoff` `reads:` list, `check_read_set`, `record find` and `record show`; TOOL-dDeclaredLoop-2's `policy_edit.py propose`; the policy kit's `policy.py get --rev`, landed
+- **consumes-from** external — the policy kit's `check_value` and dTotalRecall's `read_item_cap` and `check_read_set` in `tools/memory-tree/record_find.py`, landed, which S9 widens to the per-role form
 - **hands-off** `TOOL-dCalibratedLens-29` — `handoff.py reads -` and `derive_role_item_budgets`, which that unit times over the real tree (id 52)
 - **hands-off** `TOOL-dCalibratedLens-38` — `derive_role_item_budgets`' history read, which that unit's `item-budget-history` plant holds to the newest add (round-2 id 19, round-3 id 15)
 
@@ -143,6 +155,8 @@ Under `measured`, `check_read_set` then caps `gov-builder` at 28,000 bytes, `gov
 | `read_measured_item_budget` | Python function in `tools/memory-tree/record_find.py` | `py.function`, OK |
 | `item-budgets` | `loop-review` record field | none |
 | `item-budgets —`, `memory budget — measured` | output lines | none |
+| `per` | key of a catalogue row's `allowed`, `"role"` on `memory.item-budget` (S9) | none |
+| `item-budget-role-member` | `measure.py --fixture` plant (S9) | none |
 
 Each function name was asked of `python tools/lexicon/lexicon.py --suggest <name> --as py.function`
 and printed OK.
@@ -151,8 +165,8 @@ and printed OK.
 
 **Waits on:** TOOL-dTotalRecall-9 (the `reads:` list, `check_read_set`, `record find`, `record show`),
 TOOL-dDeclaredLoop-2 (`policy_edit.py propose`), TOOL-dCalibratedLens-3 (the module, the verbs and the
-record kind), TOOL-dCalibratedLens-4 (the factory, the proposal and the fixture's leg), and ask
-TOOL-dTotalRecall-107 (§8 F4, the per-role form).
+record kind), and TOOL-dCalibratedLens-4 (the factory, the proposal and the fixture's leg). The
+per-role form is S9's (§8 F4).
 
 ### Migration
 
@@ -243,6 +257,9 @@ findings below, and its disposal amended this text. Its ids restart at 1, so eac
 - `tools/loop/loop_review.py` — S4's step in `gather` and field in `record`
 - `tools/memory-tree/record_find.py` — S6
 - `help/loop.md` — S7
+- `tools/policy/catalogue.toml` — S9, the `memory.item-budget` row's `allowed`, `summary` and `usage`
+- `tools/policy/policy.py` — S9, `check_value`'s `per` branch
+- `help/size-caps.md` — S9, the table form
 
 ### Alternatives rejected
 
@@ -293,8 +310,7 @@ findings below, and its disposal amended this text. Its ids restart at 1, so eac
 - **AC5** — When the plant `item-budget-owner` sets the per-role member `gov-builder = 64` at `HEAD`
   over the same 31 work orders, the line reads `owner-set 64` and no `policy_edit.py` line follows it.
   Red when: a measured value or a proposal is made for an owner-set role.
-  permission: the per-role form is ask TOOL-dTotalRecall-107 (§8 F4), landed by dTotalRecall before this
-  unit's pass.
+  permission: the per-role form is S9's (§8 F4), built in this pass.
 - **AC6** — When `item-budget-measured` finishes, its output carries `policy_edit.py propose
   memory.item-budget."gov-builder" 28` and the lines that verb prints, and `git status --porcelain` in
   the scratch repository prints nothing.
@@ -317,12 +333,21 @@ findings below, and its disposal amended this text. Its ids restart at 1, so eac
   Red when: the field is absent or the measured role files no proposal.
 - **AC9** — When `grep -n "Each role's item budget" loop.md` runs, it names the section.
   Red when: the section is absent.
+- **AC10** — When `python measure.py --fixture --plant item-budget-role-member` commits a
+  `.governance/policy.toml` whose `[memory.item-budget]` table sets `default = "measured"` and
+  `gov-builder = 64`, `python tools/policy/policy.py check` there exits 0, and `python gov_record.py
+  budget --role gov-builder <key>` over a 70,000-byte slice under `memory.over-budget = "report"` prints
+  `memory over budget: gov-builder 70000 B > 64000 B`, while `--role gov-reviewer` over the same slice
+  prints no over-budget line, reading `default`'s 96,000 bytes; the same check over a table whose
+  `gov-builder` reads `"big"`, and over one whose `default` reads `200`, exits non-zero naming the member.
+  Red when: a role's member is not read before `default`, or a member of another shape passes.
 
 ## 7. Gates
 
-`policy fixtures` · `docs` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test`
+`policy fixtures` · `docs` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test` · `policy check`
 
 New arm: tools/loop/measure.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the plants of §6, staged against a population that counts the oldest work order, one that counts a work order rendered under `128`, a step that writes the policy file, and a budget check that ignores the record · none
+New arm: tools/loop/measure.py · covers AC10 · the `item-budget-role-member` plant, its table read for two roles and refused for two malformed members, staged red by a `read_item_cap` that reads `default` alone · none
 
 ## 8. Open questions
 
@@ -350,14 +375,15 @@ New arm: tools/loop/measure.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the 
   dTotalRecall, the key's owner, whose S6 already reads "a per-role value"; (b) this unit widens the
   catalogue row and the policy kit's `allowed` grammar itself, another build's key in a built kit;
   (c) no per-role setting, which fails the clause's "the owner's own setting for a role winning".
-  Rung 3. RESOLVED (agent, 2026-11-03, delegated): (a), filed as TOOL-dTotalRecall-107 in
-  `memory/builds/dTotalRecall/BACKLOG.md` · THE ITEM BUDGET HAS NO PER-ROLE FORM. v2:1370 gives
-  `memory.item-budget` "KB per role (each role's cap the owner's to adjust)" and TOOL-dTotalRecall-9 S6
-  reads "a per-role value", and the catalogue row (`tools/policy/catalogue.toml:1457-1461`) admits only
-  `measured`, 96 and 128, in a grammar with no table of counts · accept `memory.item-budget` admits,
-  beside those three, a table whose `default` member takes one of them and whose every other member
-  names a role with a KB count, `check_read_set` reading a role's member before `default`, seen on a
-  planted per-role table and refused on a member of another shape. Build-run precondition.
+  Rung 3. RESOLVED (agent, 2026-12-04, delegated): (b), S9, by the owner's request of 2026-12-04 that
+  each build build its asks in its own units. v2:1370 gives `memory.item-budget` "KB per role (each
+  role's cap the owner's to adjust)" and TOOL-dTotalRecall-9 S6 reads "a per-role value", and the
+  catalogue row admits only `measured`, 96 and 128, in a grammar with no table of counts. Ask
+  TOOL-dTotalRecall-107, THE ITEM BUDGET HAS NO PER-ROLE FORM, is withdrawn: this unit builds it, S9,
+  and the build run closes its row when this unit lands. Its accept is AC10's source:
+  "`memory.item-budget` admits, beside those three, a table whose `default` member takes one of them
+  and whose every other member names a role with a KB count, `check_read_set` reading a role's member
+  before `default`, seen on a planted per-role table and refused on a member of another shape".
   widens: none · relaxes: none
 
 ## 9. Revision log
@@ -386,10 +412,17 @@ New arm: tools/loop/measure.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the 
   `unattended-build self-test`, each a leg whose guard a Files touched path trips, as the spec-token
   checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-TOOL-dCalibratedLens-1-spec-tokens-brief; nothing else moved.
+- rev-7 · 2026-12-04 · §2 S3 S9 §3 §4 AC5 AC10 §7 §8 F4 §10 · the per-role form of
+  `memory.item-budget` moved into this unit as S9, the catalogue row's `per = "role"` table checked by
+  `check_value` and read by `read_item_cap` for the role, with AC10, its arm and its leg, and ask
+  TOOL-dTotalRecall-107 withdrawn, and a line citation re-cited as a symbol, by the brief
+  2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief
+  and the record 2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 8.
 
 ## 10. Reuse audit
 
-The seams extended: the role handoff renderer `render_handoff` (`tools/roles/handoff.py:312`), whose
+S9 extends `tools/memory-tree/record_find.py#read_item_cap`, the seam the ask-fold record names, and
+`tools/policy/policy.py#check_value`, the one value check every catalogue row goes through. The seams extended: the role handoff renderer `render_handoff` (`tools/roles/handoff.py#render_handoff`), whose
 module gains the reader of the `reads:` list it writes and a verb beside `check` and `roster`
 (`handoff.py:938-962`); `check_read_set` of TOOL-dTotalRecall-9 S6, which gains its `measured`
 reading; `record find` and `record show` as the one route to a committed record; `policy.py get --rev`

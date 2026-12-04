@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-11 — the work order's memory, code-notes, legacy and house-index slots, each under its own budget and its own answer
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0202@504bb58f whole
 **Carries:** node:policy-key.retrofit.slot-bytes
@@ -39,13 +39,15 @@ house index lands, each value seen on a planted work order. Today `render_handof
 ## 2. Scope (IN)
 
 - **S1** — The memory slot, `### memory`, in every work order: `render_memory_slot` in
-  `tools/roles/roles_lib.py`, through unit 4's `render_slot` (J4). It renders
-  `not-installed: dTotalRecall's section extractors and record show have not landed` while no
-  `record_find.py` resolves through `resolve_kit_dir("memory-tree", "record_find.py", KIT_DIR)`
-  (TOOL-dTotalRecall-9 S5); once it resolves, the slot's body is TOOL-dTotalRecall-9 S8's `reads:`
-  list, and `searched-empty` when the work order names no memory key. Its budget and its answer are
-  `memory.item-budget` and `memory.over-budget`, run by S8's `gov_record.py budget`; this unit prices
-  nothing a second time (D4). Observed by AC1.
+  `tools/roles/roles_lib.py`, through unit 4's `render_slot` (J4). Its body is the `reads:` list
+  TOOL-dTotalRecall-9 S8 landed in `tools/roles/handoff.py#render_handoff` from the `--read` keys, the
+  sections found by `tools/memory-tree/record_find.py` (TOOL-dTotalRecall-9 S5, CLOSED), and
+  `searched-empty` when the work order names no memory key. Where no `record_find.py` resolves through
+  `resolve_kit_dir("memory-tree", "record_find.py", KIT_DIR)`, an install without that reader, it
+  renders `not-installed: record show is not installed (no record_find.py in the memory-tree kit)`.
+  Its budget and its answer are `memory.item-budget` and `memory.over-budget`, run by
+  `gov_record.py budget` (`tools/memory-tree/gov_record.py#run_read_verb`); this unit prices nothing
+  a second time (D4). Observed by AC1.
 - **S2** — The code-notes slot, `### code-notes`, in every work order but one whose
   `annotations.delivery` is `off`: `render_code_notes_slot(rows, rest)` in `roles_lib.py`, capped at
   2 KB, `CODE_NOTES_BYTES = 2048`, its rows cut by S5. With no rows source it renders
@@ -78,6 +80,17 @@ house index lands, each value seen on a planted work order. Today `render_handof
 - **S8** — The docs: `help/roles.md` "How a task reaches an agent" (`:13-27`) names the four slots,
   their states and the two keys; `tools/roles/README.md`'s handoff section names the renderers.
   Observed by AC7.
+- **S9** — The ledger's verbs in the memory-tree copy. The CLI of `tools/lib/legacy_ledger.py`,
+  `_print_finding`, `cmd_read`, `cmd_compare`, `cmd_carry` and `main`, moves inside that file's
+  `legacy_ledger_py` block, so `tools/memory-tree/legacy_ledger.py` carries it byte-identical under the
+  parity table's `legacy_ledger_py` row (`tools/lib/resolve-python.test.sh`), and that copy's
+  `__main__` runs `main(sys.argv)` in place of admitting `seed` alone, its docstring saying so. `main`
+  gains `registrations --json`, run by a new `cmd_registrations(root)` over
+  `tools/memory-tree/legacy_ledger.py#read_registrations`: one JSON list holding, per registration,
+  `population`, `home` and `seeded`, true where a file sits at `home`; a refused registration exits 2
+  as the other verbs do. Both host files import `json`. S3 runs `registrations --json` and
+  `read <population>` on the memory-tree copy by subprocess. This is §8 F5's verb, built here.
+  Observed by AC8.
 
 ## 3. Non-goals (OUT)
 
@@ -85,8 +98,9 @@ house index lands, each value seen on a planted work order. Today `render_handof
   their bytes; inlining slice content is not this unit's either.
 - Filling the code-notes slot from the tag's bundle and `annotations.delivery`: unit 18
   (`cl-dClosedLoop-0209`).
-- The legacy ledger, its registrations and its rows: TOOL-dWitnessedBar-13. Draining the rows is the
-  builder's pass, not the renderer's.
+- The legacy ledger, its registrations and its rows: TOOL-dWitnessedBar-13's, beyond S9's carry of
+  its CLI into the memory-tree copy and the `registrations` verb. Draining the rows is the builder's
+  pass, not the renderer's.
 - The house index and the map it carries for the reuse scout
   (`memory/builds/dClosedLoop/build/2026-10-17-build-PLAY-dClosedLoop-1-project-map.md:624`):
   dLinkedLibrary's, which has no spec. This unit renders the stand-in only.
@@ -98,7 +112,7 @@ house index lands, each value seen on a planted work order. Today `render_handof
 - **consumes-from** `TOOL-dFurnishedOrders-4` — `render_slot`, the one renderer of a slot's head and state line, whose closed state set S6 extends with `not-seeded`
 - **hands-off** `TOOL-dFurnishedOrders-18` — `### code-notes`, the slot, its 2 KB cap and `render_code_notes_slot`, which unit 18 fills from the tag's bundle as `annotations.delivery` says
 - **hands-off** `TOOL-dFurnishedOrders-17` — `derive_slot_cut`, the whole-row cut unit 17 applies to the `code` slot under `memory.code-budget`
-- **consumes-from** external — TOOL-dTotalRecall-9 S5 and S8 (`record show`, the `reads:` list), TOOL-dWitnessedBar-13 S1, S2, S8 and S10 (the legacy ledger, its memory-tree copy and its CLI, which §8 F5 asks to widen), TOOL-dPlacedRequest-8 S4 (`resolve_item_seed`), TOOL-dBoundRoles-17 S3 (the `--item` flag naming the item a seed is resolved for); each absent at base, and its absence is this unit's `not-installed` state
+- **consumes-from** external — TOOL-dTotalRecall-9 S5 and S8 (`record show`, the `reads:` list), landed as `tools/memory-tree/record_find.py`, `gov_record.py show|budget` and the `reads:` list of `tools/roles/handoff.py#render_handoff`; TOOL-dWitnessedBar-13 S1, S2, S8 and S10 (the legacy ledger, its memory-tree copy and its CLI), landed as `tools/lib/legacy_ledger.py` and its memory-tree copy, which S9 widens; TOOL-dPlacedRequest-8 S4 (`resolve_item_seed`), TOOL-dBoundRoles-17 S3 (the `--item` flag naming the item a seed is resolved for); an absent source is this unit's `not-installed` state
 - **hands-off** external — TOOL-dTotalRecall-9 S8 writes its `reads:` list as the body of `### memory`; dLinkedLibrary's house index fills `### house-index` and carries the map for the reuse scout
 - **hands-off** `TOOL-dFurnishedOrders-29` — the legacy slot's seed, its two key reads and its ledger read, which unit 29 S10, S9, S6, S8 and S24 settle (ids 30, 16, 29, 27, 26, 57)
 
@@ -120,7 +134,7 @@ slot house-index · not-installed: dLinkedLibrary's house index has not landed (
 
 ### memory
 
-slot memory · not-installed: dTotalRecall's section extractors and record show have not landed
+slot memory · not-installed: record show is not installed (no record_find.py in the memory-tree kit)
 
 ### code-notes             <- absent under annotations.delivery = off
 
@@ -148,7 +162,8 @@ marker's `task-sha` covers them (`handoff.py:417-421`). Each head is J4's, spell
 The states follow `memory/builds/dClosedLoop/build/2026-10-17-build-PLAY-dClosedLoop-1-retrofit.md:380-385`.
 The ledger is read by subprocess and never loaded, since a kit imports no sibling kit
 (TOOL-dGroundRules-1 §4): `python legacy_ledger.py registrations --json` once per render, then
-`read <population>` (TOOL-dWitnessedBar-13 S10) once per seeded population, the verbs §8 F5 asks for.
+`read <population>` (TOOL-dWitnessedBar-13 S10) once per seeded population, the verbs S9 carries into
+the memory-tree copy.
 
 ### The budgets, one key and one answer per slot
 
@@ -171,6 +186,7 @@ systems.md `[cross]` (`memory/builds/dClosedLoop/build/2026-10-16-build-PLAY-dCl
 | `derive_slot_cut` | function, `roles_lib.py` | `py.function`, OK |
 | `CODE_NOTES_BYTES` | constant | no constant cell is declared |
 | `not-seeded` | a member of `render_slot`'s state set | none |
+| `cmd_registrations`, the verb `registrations --json` | function and verb, `legacy_ledger.py`, both copies | `py.function`, OK |
 
 ### Migration
 
@@ -179,7 +195,9 @@ a handoff rendered before it is judged as before.
 
 ### Rollout
 
-Live at landing; every slot but the legacy one renders its stand-in state until its source lands.
+Live at landing; the code-notes and house-index slots render their stand-in state until their
+sources land, the memory slot reads `tools/memory-tree/record_find.py`, landed, and the legacy slot
+reads S9's verbs.
 
 ### Files touched (estimate)
 
@@ -188,6 +206,8 @@ Live at landing; every slot but the legacy one renders its stand-in state until 
 - `tools/roles/adopt-roles.test.sh`
 - `tools/roles/README.md`
 - `help/roles.md`
+- `tools/lib/legacy_ledger.py`
+- `tools/memory-tree/legacy_ledger.py`
 
 ### Alternatives rejected
 
@@ -206,9 +226,10 @@ Live at landing; every slot but the legacy one renders its stand-in state until 
 - error / empty / loading states — the four legacy states, `not-installed` for every absent source,
   `searched-empty` never confused with not run.
 - observability — each state line names its reason; the render's notes name a policy fallback.
-- risks — the legacy ledger's reader is unbuilt; S3 is written to TOOL-dWitnessedBar-13's S1 and S2
-  names, and §8 F4 says what the build run does if they differ.
-- testing — AC1 to AC7 by a scratch adopter and planted stub kits; the arm of §7 at the close.
+- risks — S3 is written to TOOL-dWitnessedBar-13's S1 and S2 names, and §8 F4 says what the build run
+  does if they differ; S9 moves the canonical CLI inside the parity block, so a copy that drifts from
+  it is the `legacy_ledger_py` parity row's red, and an import the block needs lives in each host.
+- testing — AC1 to AC8 by a scratch adopter, planted stub kits and a scratch ledger repository; the arm of §7 at the close.
 - migration — as §4 says.
 - user docs — `help/roles.md` by S8.
 
@@ -231,7 +252,7 @@ Live at landing; every slot but the legacy one renders its stand-in state until 
   under them); for `gov-spec-writer` it renders no `### legacy` block.
   Red when: an unseeded population renders `searched-empty`, so an unarmed check reads as clean.
   fixture: stub `legacy_ledger.py` and `loop_lib.py` commands under the scratch adopter's kit dirs,
-  answering §8 F5's `registrations --json`, TOOL-dWitnessedBar-13 S10's `read` and
+  answering S9's `registrations --json`, TOOL-dWitnessedBar-13 S10's `read` and
   TOOL-dPlacedRequest-8 S4's `seed`; the tree holds none.
 - **AC4** — When the AC3 `filled` fixture holds 30 rows under the seed and a committed
   `.governance/policy.toml` sets `retrofit.slot-bytes` to `512`, `1024` and `2048` in turn, the
@@ -253,10 +274,21 @@ Live at landing; every slot but the legacy one renders its stand-in state until 
 - **AC7** — When `grep -n 'retrofit.slot-bytes' roles.md` and `grep -n 'house-index' roles.md` run
   in `help/`, each names its key and its values.
   Red when: the page describes a task with no slots.
+- **AC8** — When `python <worktree>/tools/memory-tree/legacy_ledger.py registrations --json` runs in a
+  scratch repository whose tracked `kit.toml` declares two `[[ledger]]` tables, one whose `home` file
+  is committed and one whose `home` is absent, it prints a JSON list of two objects whose `seeded`
+  reads `true` and `false`; `read <the seeded population>` on the same copy prints its rows and exits
+  0; and `python -c`, comparing the text between `# >>> legacy_ledger_py` and `# <<< legacy_ledger_py`
+  in `tools/lib/legacy_ledger.py` and in `tools/memory-tree/legacy_ledger.py`, finds it byte-identical
+  and holding `def cmd_registrations`.
+  Red when: the memory-tree copy still admits `seed` alone, so the legacy slot's reads exit 2 and
+  every state reads `not-installed`.
+  fixture: a scratch repository under `%TEMP%` whose `kit.toml` holds the two tables in
+  TOOL-dWitnessedBar-13's grammar; the tree holds none.
 
 ## 7. Gates
 
-`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `python resolver (behaviour + inline parity + idiom ban)` · `codebase-map gate coverage` · `codebase-map kit selftest`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adopter rendering each slot over each planted source, and each `roles.orientation.house-index` value · none
 
@@ -305,10 +337,10 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adop
   (`tools/roles/kit.toml:19`); (a) is one verb over a function that already exists, the shape
   TOOL-dBoundRoles-3 §8 F5 asks dDeclaredLoop for, and its cost is a wait, since AC3's `not-seeded`,
   `searched-empty` and `filled` cases pass only against the landed verb. Recommendation (a). RESOLVED
-  (owner, 2026-11-05): (a) a `registrations --json` verb, asked of dWitnessedBar. The ask the build
-  run files in dWitnessedBar's `BACKLOG.md` is "TOOL-dWitnessedBar-13: the memory-tree copy of
-  `legacy_ledger.py` carries S10's CLI and gains `registrations --json`, printing each registration's
-  population, home and whether its ledger file exists".
+  (owner, 2026-11-05): (a) a `registrations --json` verb. The ask of dWitnessedBar is withdrawn by the
+  owner's ask fold of 2026-12-04, never filed, and this unit builds the deliverable itself as S9: the
+  memory-tree copy of `legacy_ledger.py` carries S10's CLI and gains `registrations --json`, printing
+  each registration's population, home and whether its ledger file exists.
 
 ## 9. Revision log
 
@@ -325,13 +357,16 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adop
   `2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer`: the fork holds the ask the build run files
   in dWitnessedBar's `BACKLOG.md`; nothing else moved.
 - rev-5 · 2026-12-03 · §3 Edges, §7, §10 · `resolve_kit_dir` and `render_handoff` are cited by symbol; the `--item` flag is TOOL-dBoundRoles-17 S3's; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 28, 29.
+- rev-6 · 2026-12-04 · §2 S1 S9, §3 Non-goals and Edges, §4 The blocks, The legacy states, Inventory, Rollout and Files touched, §5 risks and testing, §6 AC3 AC8, §7, §8 F5, §10 · the memory slot re-cited to the landed `tools/memory-tree/record_find.py`, `gov_record.py budget` and `render_handoff`'s `reads:` list, its `not-installed` state kept for an install without the reader; the ask of dWitnessedBar for `registrations --json` withdrawn and built here as S9, which carries the canonical CLI into the memory-tree copy, with AC8 and the legs its two files trip, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 4, 5.
 
 ## 10. Reuse audit
 
 The seams extended: `tools/roles/handoff.py#render_handoff`'s `## Task` composition,
 whose `Not supplied, optional:` line is today's only absent-input rendering; unit 4's
 `render_slot`, the one state-line renderer, which S6 extends rather than copies; `tools/roles/roles_lib.py#resolve_kit_dir`
-for the memory-tree and loop kits' commands, each run by subprocess;
+for the memory-tree and loop kits' commands, each run by subprocess; the `legacy_ledger_py` block of
+`tools/lib/legacy_ledger.py`, inlined into the memory-tree copy under its parity row, and that copy's
+`tools/memory-tree/legacy_ledger.py#read_registrations`, for S9's verbs;
 TOOL-dBoundRoles-21 S1's `read_policy_setting` for both keys. `python tools/codebase-map/reuse_lookup.py "render an optional
 work order slot with its own byte budget and a not installed state"` ranked name-stem noise
 (`note`, `render`, `render_cards_md`, `derive_budget_cut` in `reuse_lookup.py`); `derive_budget_cut`

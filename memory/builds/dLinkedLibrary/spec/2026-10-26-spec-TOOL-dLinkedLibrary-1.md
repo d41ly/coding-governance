@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-1 — decisions split by kind: reuse entries as level-3 units, the major-decision log, its rows routed by two raters, and the `[records]` rule reworded
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 8 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-7 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 8 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0238@b2c1827b whole
 **Carries:** node:policy-key.decisions.major
@@ -30,6 +30,7 @@
 | [2026-11-05-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 |
 | [2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md](../build/2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md) | research | TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 |
 | [2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md](../build/2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md) | research | — |
+| [2026-12-04-build-TOOL-dLinkedLibrary-1-askfold.md](../build/2026-12-04-build-TOOL-dLinkedLibrary-1-askfold.md) | research | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md) | journal | — |
@@ -59,6 +60,9 @@
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-1-6-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-6-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-1-asbuilt-crosscheck-a.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-asbuilt-crosscheck-a.md) | research | — |
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dLinkedLibrary-1-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-1-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dLinkedLibrary-1-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-1-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
 <!-- /gen:spec-records -->
@@ -197,6 +201,17 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
   --selftest` runs every case. Observed by AC1 to AC8.
 - **S13** — The docs: `tools/memory-tree/README.md` names both modules and their verbs;
   `KIT_MEMORY_TREE_VERSION` moves. NOT OBSERVED by a criterion: prose, graded by `memory hygiene`.
+- **S14** — The instruction layer reads a reuse part (§8 F1 (a), built here). In
+  `tools/playbook/instructions_edit.py`, `#read_manifests` lists, beside each kit's manifest and the
+  overlay, every `*.reuse.toml` part under `memory/map/features/` and `memory/map/conventions/`, keyed
+  by its repo-relative path and read with no kit origin, as the overlay is; `#read_target` then admits
+  `--manifest <part path>` for a listed part and still exits 2 on any other id or path. `add` gains
+  one flag, `--reuse '<json object>'`, which `#derive_row` keeps as the row's `reuse` table and
+  `#render_row` writes as a `[unit.reuse]` table after the row's keys; a part holds one row, so `add`
+  to a part that holds one refuses. In `tools/playbook/instruction_units.py`, `#check_unit_row`
+  admits the key `reuse` on a row whose tag opens `unit.reuse.`, and still reds it on any other row.
+  The later readers of the parts, TOOL-dLinkedLibrary-60, -38, -75 and -86, consume this item. The
+  build run closes the ask row TOOL-dLinkedLibrary-27 when this unit lands. Observed by AC13.
 
 ## 3. Non-goals (OUT)
 
@@ -221,7 +236,6 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
 - **hands-off** `TOOL-dLinkedLibrary-8` — `derive_kappa`, the two-rater agreement `adopt.decisions` calls
 - **hands-off** `TOOL-dLinkedLibrary-19` — `reuse.toml`, the `propose` verb each dossier's `seam:` line seeds an entry through
 - **consumes-from** external — PLAY-dOrderedCharter-9 S1 and S4, -15 S2 and S3, -20 S1 (the unit row, `propose`, `add`, `instructions.edit`, the schema check); TOOL-dDeclaredLoop-30 S3 and -31 S3 (the draw and the ending); TOOL-dTotalRecall-1 S9 (the kind factory), -16 S2 and -18 S1 (its purpose and columns), -18 S7 and S8 (the `log` value), -19 and -36 S3 (the cause checks S3's head answers) and TOOL-aNimbleMend-8 (the memory-tree policy read, `tools/memory-tree/tree_lib.py#read_policy_value`); each DEFERRED at base and built before this build run
-- **hands-off** external — §8 F1's ask to dOrderedCharter, without which S3's `accept` refuses naming it
 - **hands-off** `TOOL-dLinkedLibrary-38` — `check_reuse_entries` and `propose`, whose feature rule unit 38 keys on the part name's stem before its first dot (id 1 of the round-1 spec audit)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `decision_rubric.py`, whose labels reader and settler unit 52 exports for the adopt program, and the pointer row whose segment lead it fixes (ids 38, 19)
 - **hands-off** `TOOL-dLinkedLibrary-59` — `decision_rubric.py` and S8's routing record, which unit 59's `log-diff` reads to class the log's removed lines (id 1 of the spec audit of units 37 to 53)
@@ -315,6 +329,7 @@ the live index.
 | `- **Disposition:**` | proposal record field | none |
 | the pointer row | a log row under this unit's id | none |
 | `decision` | registry row, node `record-kind.decision` | none |
+| `--reuse`, `reuse-part` | flag of `instructions_edit.py add`, and its fixture plant | none |
 
 ### Migration
 
@@ -335,6 +350,8 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
 - `tools/memory-tree/check-memory-hygiene.sh`: S10, `KIT_MEMORY_TREE_VERSION`
 - `tools/memory-tree/HYGIENE.template.md` and its render `memory/HYGIENE.md`: S10
 - `tools/memory-tree/README.md`: S13
+- `tools/playbook/instructions_edit.py`: S14, `read_manifests`, `read_target`, `--reuse`, the `reuse-part` plant
+- `tools/playbook/instruction_units.py`: S14, `check_unit_row` admits the `reuse` table
 - `tools/policy/catalogue.toml`: the two rows' `summary` and `usage`
 - `tools/policy/unsummarised-keys.txt`: drained by `policy.py lists --write`
 - `coding-governance-agents.template.md` and its render `AGENTS.md`: S11
@@ -358,7 +375,7 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
 - perf / scale — `rows` reads one file; `derive_kappa` is linear in the rows; S2 reads the parts, 0
   at base.
 - error / empty / loading states — `agree` refuses mismatched or empty label sets; `route` refuses
-  before `pass`; `accept` refuses naming §8 F1's ask while the instruction layer lists no part.
+  before `pass`; `accept` refuses where `instructions_edit.py` refuses the part's write (S14).
 - observability — the routing record lists every row, its labels and its fate; every budget draw is
   a transition row.
 - risks — a mis-rated row leaves the log for the archive, where its id still resolves and the routing
@@ -409,7 +426,8 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
 - **AC9** — When `python record_kinds.py --check` runs at this unit's tip, it passes with the
   `decision` row present, carrying S9's purpose and six columns.
   Red when: the row is missing, names no leg, or lacks a column TOOL-dTotalRecall-16 or -18 requires.
-  fixture: the registry is TOOL-dTotalRecall-1's, absent at base until it lands.
+  fixture: the registry `tools/memory-tree/record-kinds.toml`, read by `read_record_kinds` and graded
+  by `check_row` in `tools/memory-tree/record_kinds.py`; it serves at HEAD.
 - **AC10** — When `bash tools/memory-tree/check-memory-hygiene.sh --only 3` runs at this unit's tip
   with a convention part tracked, it prints no `unexpected entries` line naming `conventions`.
   Red when: check 3 refuses the folder.
@@ -421,12 +439,19 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
   no policy file setting them, they print `author-rubric` and `new-seam`, and after `policy.py lists
   --write` neither key is in `unsummarised-keys.txt`.
   Red when: a row lacks `summary` or `usage`.
+- **AC13** — When `python tools/playbook/instructions_edit.py fixture --plant reuse-part` runs, `add
+  --manifest memory/map/features/demo.reuse.toml` with a `--reuse` table writes a part whose row
+  `instructions_edit.py check` passes and `derive_unit_selection` selects, and `add --manifest
+  memory/map/features/demo.md` exits 2.
+  Red when: `read_manifests` omits the part, `read_target` refuses its path, or `check_unit_row` reds
+  its `reuse` table.
 
 ## 7. Gates
 
-`memory hygiene` · `build-index selftest` · `tier2-review self-test` · `policy fixtures` · `policy check` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `playbook render wiring` · `playbook parity` · `charter size` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `playbook render selftest` · `branch-guard self-test`
+`memory hygiene` · `build-index selftest` · `tier2-review self-test` · `policy fixtures` · `policy check` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `playbook render wiring` · `playbook parity` · `charter size` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `playbook render selftest` · `branch-guard self-test` · `instruction edits selftest` · `instruction units selftest`
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the `--selftest` arm running both modules' `--fixture` cases, its failing case the `accept-unproven` plant writing a part · none
+New arm: tools/playbook/instructions_edit.py · covers AC13 · the `reuse-part` plant of `fixture`, its failing case a part path `read_target` refuses · none
 
 ## 8. Open questions
 
@@ -438,10 +463,11 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   the facts beside the dossier; (c) a writer of this unit's own that writes the part after its own
   proof test. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, the most feature-rich survivor:
   (b) puts the unit away from its dossier, failing the clause's "beside their dossiers" (veto 1), and
-  (c) is a second door beside `instructions.edit` and a copy of its proof (veto 3, and `[core]`). The
-  ask, for dOrderedCharter's `BACKLOG.md`: accept `python instructions_edit.py add --manifest
-  memory/map/features/<f>.reuse.toml` writes a part whose row `instruction_units.py schema` passes and
-  `derive_unit_selection` selects, seen on a fixture part. widens: none · relaxes: none
+  (c) is a second door beside `instructions.edit` and a copy of its proof (veto 3, and `[core]`).
+  Revised 2026-12-04: the ask to dOrderedCharter is withdrawn, since that build is closed and this unit
+  writes the first part; S14 builds (a)'s deliverable over `tools/playbook/instructions_edit.py#read_manifests`
+  and `#read_target`, and AC13 observes the ask's accept line on a fixture part. The build run closes
+  the ask row TOOL-dLinkedLibrary-27 when this unit lands. widens: none · relaxes: none
 - **F2 — Where does a routed row go?** Options: (a) rotated byte-identical into an archive with one
   pointer row naming the archive and the routing record; (b) a pointer row per routed row; (c) the row
   left in place with a status. RESOLVED (agent, 2026-10-26, delegated): (a), rung 1: layer-memory
@@ -480,6 +506,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
 - rev-4 · 2026-10-28 · §2 S3, S4, S7, S9, S12 · §3 Edges · §6 AC4, AC9 · §10 · re-grounded on the parents at `1a61f21a2` per the cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md`, rows 1, 4 and 5: the `decision` row's call spells its purpose and every column; the proposal record serves `log`; both keys are read through the memory-tree policy adapter, the fixture's policy committed.
 - rev-5 · 2026-11-05 · §2 S9 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 3, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
 - rev-6 · 2026-12-03 · §2 S3, S4, S9 · §3 Edges · §4 Files touched · §7 · §8 F5 added, open · §10 · the leg line gains `playbook render selftest` and `branch-guard self-test`, whose guards two Files touched paths trip; the policy read is cited as `tools/memory-tree/tree_lib.py#read_policy_value` with its `LookupError` fallback; the proposal record's head names its `Caused-by` line; S9 states the factory as built and the `not-records` entry it deletes, and how a `rows` row lands is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 1, 2 and 3.
+- rev-7 · 2026-12-04 · §2 S14 added · §3 Edges · §4 Inventory, Files touched · §5 · §6 AC9, AC13 added · §7 · §8 F1 · §10 · §8 F1's ask to dOrderedCharter is withdrawn and S14 builds the reuse part's listing, its `--manifest` path and its `reuse` table in this unit, observed by AC13; AC9's registry is re-cited to `tools/memory-tree/record_kinds.py#read_record_kinds`, which serves at HEAD, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief and the record 2026-12-04-build-TOOL-dLinkedLibrary-1-askfold, rows 1, 2, 3.
 
 ## 10. Reuse audit
 
@@ -487,7 +514,8 @@ The seams extended are PLAY-dOrderedCharter-9 S1's unit row and -15 S2's `propos
 entry is a row of and is written through; `row_grammar.parse_row` (`tools/memory-tree/row_grammar.py:598`)
 for the rows; the log's existing rotation and its note, which check 10 and check 24 already grade;
 TOOL-dDeclaredLoop-30's `budget.py draw` and -31's `--exhausted` for the re-run; TOOL-dTotalRecall-1
-S9's factory; and the memory-tree kit's one policy read, `tools/memory-tree/tree_lib.py#read_policy_value`
+S9's factory; `tools/playbook/instructions_edit.py#read_manifests` and `#read_target`, which S14 widens
+to list and admit a reuse part; and the memory-tree kit's one policy read, `tools/memory-tree/tree_lib.py#read_policy_value`
 (TOOL-aNimbleMend-8), the policy kit's `get` reached by subprocess. `python tools/codebase-map/reuse_lookup.py
 "split decision log rows into major decisions and reuse entries rated by two raters with agreement"`
 ranked test helpers first (`rows` with fan-in 128, `row` 123) and then `extract_row` and

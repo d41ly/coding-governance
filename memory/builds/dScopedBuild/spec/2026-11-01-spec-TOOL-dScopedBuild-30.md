@@ -1,6 +1,6 @@
 # TOOL-dScopedBuild-30 — the gate keys read through the memory-tree kit's one policy adapter, `read_policy_value`, not a second reader in `routed_commits.py`
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 3 · advances TOOL-dScopedBuild-16
+**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 3 · advances TOOL-dScopedBuild-16
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -34,19 +34,21 @@ the legs' exit 2. It repairs `TOOL-dScopedBuild-14` and builds one step after it
 ## 2. Scope (IN)
 
 - **S1** — The reader. Every read unit 14 S1 gives to `read_gate_value` calls
-  `read_policy_value(key, root)` from `tools/memory-tree/policy_value.py`, a module of the same kit,
-  with the key a string literal first: `read_policy_value("deviation.gate", root)` in unit 14 S4, S5
+  `read_policy_value(key, root)`, landed as `tools/memory-tree/tree_lib.py#read_policy_value`, a
+  module of the same kit that `routed_commits.py` already imports it from, with the key a string
+  literal first: `read_policy_value("deviation.gate", root)` in unit 14 S4, S5
   and S7. `read_gate_value` is not minted. Unit 14 §4's last rejected-alternative bullet is answered:
   the memory-tree adapter is the reader, and it reads the landed revision as `policy.py get` does
   (PLAY-dOrderedCharter-7 §4 "The policy reads"). Observed by AC1 and AC3.
-- **S2** — The check. `check_gate_value(key, lines, allowed)` in `routed_commits.py`, pure, returns
-  the first line of `lines` when it is a member of `allowed` and otherwise raises `Refusal` naming the
-  key and the value. Each call site passes the closed set its code branches on: `POLICIES`
+- **S2** — The check. `check_gate_value(key, value, allowed)` in `routed_commits.py`, pure, returns
+  `value`, the one word the landed adapter returns, when it is a member of `allowed` and otherwise
+  raises `Refusal` naming the key and the value. Each call site passes the closed set its code branches on: `POLICIES`
   (`tools/memory-tree/deviation_join.py:142`, unit 14 S3's order) for `deviation.gate`. Observed by
   AC2.
 - **S3** — The refusal. The two CLIs that read a key, `routed_commits.py` and
-  `deviation_join.py --staged`, read `policy_value.PolicyRefused` as they read `Refusal`: exit 2 with
-  one line naming the key and the adapter's stderr line, never a default. Observed by AC1.
+  `deviation_join.py --staged`, read the landed adapter's two refusals, `ValueError` where the reader
+  refuses and `LookupError` where no policy kit resolves, as they read `Refusal`: exit 2 with one line
+  naming the key and the adapter's message, never a default. Observed by AC1.
 - **S4** — Units 14 AC1 and AC10's third clause are superseded. AC1 is restated by this unit's AC1,
   and AC10's `grep -c 'read_gate_value("deviation.gate"' tools/memory-tree/routed_commits.py` by AC3.
   Unit 14's acceptance ledger answers both with a note naming `TOOL-dScopedBuild-30 S4`. Observed by
@@ -54,7 +56,7 @@ the legs' exit 2. It repairs `TOOL-dScopedBuild-14` and builds one step after it
 
 ## 3. Non-goals (OUT)
 
-- The adapter itself: TOOL-dTotalRecall-8 S10 builds it, to PLAY-dOrderedCharter-7's contract.
+- The adapter itself: TOOL-dTotalRecall-8 S10's, landed as `tools/memory-tree/tree_lib.py#read_policy_value`.
 - What each value does: unit 14's three values and unit 3's and unit 8's stand.
 - The reads of units 3 and 8, which their own builds spell through S1 and S2 as their §3 lines say.
 - The left-shift scout-brief rule the report names. No clause of this build names it.
@@ -64,7 +66,7 @@ the legs' exit 2. It repairs `TOOL-dScopedBuild-14` and builds one step after it
 - **consumes-from** `TOOL-dScopedBuild-14` — S1's `read_gate_value`, which S1 to S3 answer with the adapter, the check and the refusal, and AC1 and AC10's third clause, which S4 supersedes (id 19)
 - **hands-off** `TOOL-dScopedBuild-3` — S4's `build.scope` read, spelled `check_gate_value("build.scope", read_policy_value("build.scope", root), <the three values>)` by that unit's build
 - **hands-off** `TOOL-dScopedBuild-8` — S1's four `retrofit.*` reads, each spelled through `read_policy_value` with its key literal and checked by `check_gate_value` against that key's own closed set
-- **consumes-from** external — TOOL-dTotalRecall-8 S10's `read_policy_value` and `PolicyRefused`, DEFERRED at base and an ancestor's, landed before this build runs
+- **consumes-from** external — TOOL-dTotalRecall-8 S10's `read_policy_value`, landed as `tools/memory-tree/tree_lib.py#read_policy_value` with its `ValueError` and `LookupError` refusals
 - **hands-off** `TOOL-dScopedBuild-39` — S2's `check_gate_value`, which that unit's S20 calls, AC3, which its S7 completes, and §4's last command, which its S27 respells (ids 8, 12, 18)
 - **hands-off** `TOOL-dScopedBuild-41` — the ledger note answering §4's last Evidence command, naming TOOL-dScopedBuild-39 S27, which that unit's AC3 reads (ids 2, 14, 23)
 
@@ -72,12 +74,14 @@ the legs' exit 2. It repairs `TOOL-dScopedBuild-14` and builds one step after it
 
 ### Evidence
 
-- TOOL-dTotalRecall-8 S10 (`memory/builds/dTotalRecall/spec/2026-10-26-spec-TOOL-dTotalRecall-8.md:81-82`)
-  specs `read_policy_value` in `tools/memory-tree/policy_value.py`, and its §8 F4 rules a kit-local
-  adapter because a kit imports no sibling. Its §3 hands the module to TOOL-dTotalRecall-16.
-- PLAY-dOrderedCharter-7 §4 "The policy reads" (`.../2026-10-23-spec-PLAY-dOrderedCharter-7.md:196-211`):
-  the adapter runs `get <key> --explain` in `root`, returns the stdout lines and the explain line, and
-  raises `PolicyRefused` on exit 2 or with no policy kit.
+- TOOL-dTotalRecall-8 S10 specced `read_policy_value` as the kit-local adapter, its §8 F4 ruling one
+  because a kit imports no sibling; TOOL-dTotalRecall-8 is CLOSED, and the adapter serves at HEAD
+  `418a4dfed` as `tools/memory-tree/tree_lib.py#read_policy_value`, which `routed_commits.py` imports.
+- The landed adapter runs `policy.py get <key>` in `root` at the landed revision and returns its one
+  word; it raises `ValueError`, naming the key and the reader's last line, where the reader refuses, and
+  `LookupError` where no policy kit resolves (`tools/memory-tree/tree_lib.py#read_policy_value`). The
+  list return and the `PolicyRefused` class PLAY-dOrderedCharter-7 §4 "The policy reads" specced are
+  not what landed, so S2 takes the one value and S3 reads the two built-in classes.
 - `policy.py get` refuses a value its catalogue row does not admit (`tools/policy/policy.py:596`), so
   S2 refuses only what a future row widens past the code's closed set.
 - The reader-coverage arm counts `read_policy_value("deviation.gate", root)` by its first row
@@ -88,8 +92,8 @@ the legs' exit 2. It repairs `TOOL-dScopedBuild-14` and builds one step after it
 ### The read, after this unit
 
 ```
-lines = read_policy_value("deviation.gate", root)          # PolicyRefused -> exit 2 naming the key
-value = check_gate_value("deviation.gate", lines, POLICIES) # Refusal -> exit 2 naming key and value
+word = read_policy_value("deviation.gate", root)           # ValueError, LookupError -> exit 2 naming the key
+value = check_gate_value("deviation.gate", word, POLICIES)  # Refusal -> exit 2 naming key and value
 ```
 
 ### Inventory
@@ -124,10 +128,9 @@ Built at order 3, one step after unit 14 (order 2), tied with unit 2. Units 3 (o
 
 - security — deny by default: a refused read and an unknown value each exit 2, as unit 14 S1 asked.
 - perf / scale — one `get` per key per run, as before.
-- error / empty / loading states — no policy kit raises `PolicyRefused`, exit 2 naming the key.
-- observability — the refusal line carries the adapter's stderr line.
-- risks — the adapter lands with an ancestor; until it lands the build cannot run this unit, which
-  is the precondition §3 names.
+- error / empty / loading states — no policy kit raises `LookupError`, exit 2 naming the key.
+- observability — the refusal line carries the adapter's message.
+- risks — none from the adapter: it serves at HEAD as `tools/memory-tree/tree_lib.py#read_policy_value`.
 - testing — AC1 and AC2 in the routed-commits selftest, AC3 by probe.
 - migration — none.
 - user docs — none under `help/`; no user-facing surface changes.
@@ -141,8 +144,8 @@ Built at order 3, one step after unit 14 (order 2), tied with unit 2. Units 3 (o
   `deviation.gate`.
   Red when: an unread key returns a value, or a refused read exits 0 or 1.
   fixture: built by the selftest; the file is committed on the commit the remote's `main` names.
-- **AC2** — When `python -c` calls `routed_commits.check_gate_value("k", ["bogus"], ("a", "b"))`, it
-  raises `Refusal` naming `k` and `bogus`; over `["a"]` it returns `a`.
+- **AC2** — When `python -c` calls `routed_commits.check_gate_value("k", "bogus", ("a", "b"))`, it
+  raises `Refusal` naming `k` and `bogus`; over `"a"` it returns `a`.
   Red when: an out-of-set value is returned.
 - **AC3** — When `git grep -n read_gate_value -- tools/` runs on the built tree it prints nothing, and
   `check_policy.scan_reader_keys(".")` holds `deviation.gate`.
@@ -169,6 +172,7 @@ New arm: tools/memory-tree/routed_commits.py · covers AC1 AC2 · the selftest's
   the promotions of the round-1 spec audit of units 25 to 35 (ids 8, 12, 18).
 - rev-3 · 2026-11-01 · §3 · the Edges block gains the bullet mirroring the edges of TOOL-dScopedBuild-41,
   the promotions of the round-1 spec audit of units 36 to 39 (ids 2, 14, 23).
+- rev-4 · 2026-12-04 · §2, §3, §4, §5, §6 · S1, S3, the Non-goals, the Edges, the Evidence, the read and §5 re-cite the adapter to `tools/memory-tree/tree_lib.py#read_policy_value` and drop §5's wait on it; S2 and AC2 take the one word it returns, and S3 its `ValueError` and `LookupError`, as it landed, by the brief 2026-12-04-prompt-TOOL-dScopedBuild-3-askfold-brief and the record 2026-12-04-build-TOOL-dScopedBuild-1-askfold, rows 8.
 
 ## 10. Reuse audit
 

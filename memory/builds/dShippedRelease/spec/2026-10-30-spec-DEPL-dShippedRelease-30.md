@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-30 — the patch build's shared budget: one red, one patch, a draw on the root's lease and the third keep-waiting
 
-**Status:** DEFERRED · rev-2 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 16 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 16 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0440@a7f19c9e whole
 
@@ -31,25 +31,30 @@ This unit owns no node. It reads `item.deploy.core` and `item.deploy.released`, 
 count hang from, and the keys `flow.rework-budget`, `leases.queued-claim-days` and `patch.ratify`, each read
 through its owner's reader.
 
-**Build-run preconditions**, each specced and unbuilt at this base: `budget.py` (TOOL-dDeclaredLoop-30);
-`--lease acquire build <slug> --for draw`, tombstones and `--lease prune` (TOOL-dPlacedRequest-16); the
-claim's `origin-slug` and `read_claim_body` (TOOL-dPlacedRequest-21); `intake.py` with the `landing` origin
+`budget.py` (TOOL-dDeclaredLoop-30) and the lease verb's `--lease acquire build <slug> --for draw`,
+tombstones and `--lease prune` (TOOL-dPlacedRequest-16) serve at HEAD `418a4dfed`
+(`tools/loop/budget.py#record_draw`, `tools/unattended/unattended.sh#run_lease_verb`), and
+DEPL-dShippedRelease-69 S5 to S9 extend them with what this unit draws through: `resolve_budget_root`,
+`release-retry`, `--lease draw`, `--for draw` over an absent ref and the landing-origin patch admission.
+
+**Build-run preconditions**, each specced and unbuilt at this base: the claim's `origin-slug` and
+`read_claim_body` (TOOL-dPlacedRequest-21); `intake.py` with the `landing` origin
 (TOOL-dWellOiledMachine-27, unit 13's ask); `read_landing` (DEPL-dShippedRelease-1); `read_core_verdict` and
 `derive_red_key` (DEPL-dShippedRelease-13); and `measure_keep_waiting` and the hold's chain
 (DEPL-dShippedRelease-5). The post-close row is stated at DEPL-dShippedRelease-13 §4 "The post-close row".
 
-- **S1** — The root. `resolve_budget_root(slug, root)` in `tools/loop/deploy_items.py` reads `origin-slug`
-  from `read_claim_body refs/gov/claims/<slug>` and walks until a claim holds none, falling back to the
-  first `parents:` entry of the build's README where no claim exists, as TOOL-dDeclaredLoop-30 S7 does. A
-  build with no origin is its own root. A cycle, or more than 32 steps, refuses naming the chain. So a patch
-  of a patch draws on the root, where S7 of that spec drew on the middle build. Observed by AC1.
+- **S1** — The root. Every draw of this unit names the root `resolve_budget_root` walks to, the function
+  DEPL-dShippedRelease-69 S5 builds in `tools/loop/budget.py` over `origin-slug` and the README's first
+  `parents:` entry, a cycle or more than 32 steps refused there. So a patch of a patch draws on the root,
+  where TOOL-dDeclaredLoop-30 S7 drew on the middle build. Observed by AC1.
 - **S2** — The draw, `run_root_draw(build, cause, item, root)`. `python budget.py draw`
   (TOOL-dDeclaredLoop-30) calls it for a build whose root is another build, and for the causes
   `patch:<slug>` and `release-retry`; every other draw is unchanged. It reads the root's lease class and
   takes the route of §4 "The draw". On a tombstone: `--lease acquire build <root> --for draw`, whose
   compare-and-swap serialises concurrent draws and bumps the epoch; then
   `read_root_budget(root_slug, root)`, always after the acquisition, so a loser re-reads the remaining
-  budget before it draws; then one push, `--lease draw build <root> --row <row>`, writing a record with
+  budget before it draws; then one push, `--lease draw build <root> --row <row>` (DEPL-dShippedRelease-69
+  S7), writing a record with
   status `landed` at the same epoch, parented on the hold, whose body key `draw` is the row
   `draw · <cause> · <item> · <spent>/<total>`. That one commit is both the append and the release (pin C8).
   `exhausted` releases with no row and answers `exhausted`. A lost acquisition retries up to
@@ -66,10 +71,11 @@ claim's `origin-slug` and `read_claim_body` (TOOL-dPlacedRequest-21); `intake.py
   waiting on the draw. Observed by AC6.
 - **S5** — A root with no lease (pin C8). An absent lease ref on a root whose README's `**Build status:**`
   line reads a token in `tree_lib`'s `TERMINAL` at the advertised tip is a closed root: `--for draw` creates
-  the hold at epoch 1, parentless, and S2's push leaves the tombstone that root never had, so its first draw
+  the hold at epoch 1, parentless (DEPL-dShippedRelease-69 S8), and S2's push leaves the tombstone that
+  root never had, so its first draw
   mints it. An absent ref on a slug with no README refuses `no-root`, exit 2; on a live README it answers
   `contention`. Observed by AC7.
-- **S6** — `release-retry`. `CAUSES` in `tools/loop/budget.py` gains `release-retry`. Each retry in
+- **S6** — `release-retry`, the member of `CAUSES` DEPL-dShippedRelease-69 S6 adds. Each retry in
   `run_release_promote` (`tools/integrations/release.py`, DEPL-dShippedRelease-15 S8), the first and each
   the owner's "retry again" orders, first draws
   `python budget.py draw --build <the landing's build> --cause release-retry --item item.release.promote`,
@@ -78,7 +84,8 @@ claim's `origin-slug` and `read_claim_body` (TOOL-dPlacedRequest-21); `intake.py
 - **S7** — One red, one patch. `derive_patch_slug(key, origin_slug)` gives
   `<the origin's node letter>Patch<key>`, a legal `SLUG_RE` slug holding the 12-hex key `derive_red_key`
   gives, so two nodes filing one red name one slug. `placement.py record` (TOOL-dPlacedRequest-4 S7) takes
-  it for a patch whose intake carries that key, and the create of `refs/gov/claims/<slug>` is the fence. A
+  it for a patch whose intake carries that key, its check admitting a `landing` intake's patch on a root not
+  yet terminal by DEPL-dShippedRelease-69 S9, and the create of `refs/gov/claims/<slug>` is the fence. A
   filer that loses the create and reads the same `content-key` in the claim body prints
   `patch — already filed · <slug>`, exit 0, and draws nothing, whichever origin filed: a landing, or a
   Maintain patch whose offender is a landed SHA, filed `--origin cadence` under the same key. dRankedPlan's
@@ -105,7 +112,7 @@ claim's `origin-slug` and `read_claim_body` (TOOL-dPlacedRequest-21); `intake.py
 - No new policy key: "the third" is the clause's fixed word, not a value (§8 F1).
 - No ending for a spent budget: `exhausted` is read by `flow.on-exhausted`, TOOL-dDeclaredLoop-31's.
 - No tracked-file row for a draw on a root that has one on its lease: the tracked rows stay for a build
-  drawing on itself, and the ask of §8 F5 aligns TOOL-dDeclaredLoop-30.
+  drawing on itself, and DEPL-dShippedRelease-69 S5 points `derive_patch_origin` at the root.
 - No raising of a budget: the owner's alone (flow-steps:446).
 - No lease verb for a live holder's own draw: a root's holder does not draw on behalf of a patch.
 
@@ -115,7 +122,9 @@ claim's `origin-slug` and `read_claim_body` (TOOL-dPlacedRequest-21); `intake.py
 - **consumes-from** `DEPL-dShippedRelease-13` — `read_core_verdict` and `derive_red_key`, the verdict behind a filing and the key one red files one patch under
 - **consumes-from** `DEPL-dShippedRelease-5` — `measure_keep_waiting`, the count the third answer reads, and `run_released_wake`, where the check sits
 - **consumes-from** `DEPL-dShippedRelease-15` — `run_release_promote`, the retry site that draws `release-retry`
-- **consumes-from** external — TOOL-dDeclaredLoop-30's `budget.py`, TOOL-dPlacedRequest-16's lease verbs and -21's claim body, TOOL-dWellOiledMachine-27's `intake.py`, each specced and unbuilt at base `f4597719`
+- **consumes-from** `DEPL-dShippedRelease-69` — `resolve_budget_root`, `release-retry`, `--lease draw`, `--for draw` over an absent ref and the landing-origin patch admission, which S1, S2, S5, S6 and S7 call (the 2026-12-04 ask fold, rows 16 and 17)
+- **consumes-from** external — TOOL-dDeclaredLoop-30's `budget.py` and TOOL-dPlacedRequest-16's lease verb, landed at HEAD `418a4dfed` and extended by DEPL-dShippedRelease-69
+- **consumes-from** external — TOOL-dPlacedRequest-21's claim body and TOOL-dWellOiledMachine-27's `intake.py`, each specced and unbuilt at base `f4597719`
 - **hands-off** external — dTendedCadence's `maintain.patch`, which reads the same key and slug and has no spec to cite
 
 ## 4. Design
@@ -135,7 +144,7 @@ claim's `origin-slug` and `read_claim_body` (TOOL-dPlacedRequest-21); `intake.py
   cannot park through it.
 - `SLUG_RE` is `^(?=.*[A-Z])[A-Za-z0-9]+$` (`tools/memory-tree/backlog.py:129`), which S7's slug meets.
 - TOOL-dPlacedRequest-4's `patch` check requires the patched build to be terminal, and a landing-origin red
-  files before its root closes: §8 F6's ask.
+  files before its root closes, which DEPL-dShippedRelease-69 S9 admits for a `landing` intake.
 
 ### The draw
 
@@ -164,12 +173,9 @@ draw: draw · patch:dPatch0a1b2c3d4e5f · item.entry.claim · 3/10
 
 | Minted | Cell or kind |
 |---|---|
-| `resolve_budget_root`, `run_root_draw`, `read_root_budget`, `derive_patch_slug`, `check_keep_waiting_limit` | `py.function`, `deploy_items.py`, OK from `lexicon.py --suggest` or put to it in the build pass |
+| `run_root_draw`, `read_root_budget`, `derive_patch_slug`, `check_keep_waiting_limit` | `py.function`, `deploy_items.py`, OK from `lexicon.py --suggest` or put to it in the build pass |
 | `DRAW_ATTEMPTS`, `KEEP_WAITING_LIMIT` | `py.constant` |
-| `release-retry` | a member of `CAUSES` |
-| `--lease draw` | a sub-verb of `--lease` |
 | `hold-close` | a `deploy_items.py` verb |
-| `draw` | a lease record body key |
 
 ### Migration
 
@@ -184,9 +190,8 @@ is the first use.
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`
-- `tools/loop/budget.py`: the root route, `CAUSES`, the lease rows in the reader
+- `tools/loop/budget.py`: the root route and the lease rows in the reader
 - `tools/loop/placement.py`: `derive_patch_slug` taken for a red's patch
-- `tools/unattended/unattended.sh`: `--lease draw`, and `--for draw` over an absent ref
 - `tools/integrations/release.py`: the `release-retry` draw in `run_release_promote`
 - `help/deploy.md`
 
@@ -286,14 +291,23 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 
   transition record, and S3's closed set lacks a release retry. Ask, target dDeclaredLoop: accept S7 says a
   patch's draw lands on the root's lease ref as DEPL-dShippedRelease-30 S2 writes it, S3's set admits
   `release-retry`, and S7's originating slug is the root `resolve_budget_root` walks to, seen as
-  `budget.py --fixture` green with those three. RESOLVED (agent, 2026-10-30, delegated): the ask stands,
-  filed by the main loop, pin C8. widens: none · relaxes: none
+  `budget.py --fixture` green with those three. RESOLVED (agent, 2026-10-30, delegated): pin C8. The ask is
+  withdrawn, and DEPL-dShippedRelease-69 (order 11) builds the deliverable as its S5, S6 and S7, which this
+  unit consumes: at HEAD `418a4dfed` `tools/loop/budget.py#CAUSES` lacks `release-retry`,
+  `tools/loop/budget.py#derive_patch_origin` answers a first parent, and no `resolve_budget_root` exists.
+  The build run closes the filed ask row DEPL-dShippedRelease-46 when unit 69 lands.
+  widens: none · relaxes: none
 - **F6 — An ask for dPlacedRequest.** TOOL-dPlacedRequest-16 S4 shows the draw as three pushes and defines
   `--for draw` over a tombstone or a hold only, and TOOL-dPlacedRequest-4's `patch` check requires a
   terminal build. Ask, target dPlacedRequest: accept `--lease draw` appends and releases in one commit,
   `--for draw` over an absent ref on a closed root creates the hold, and a `patch` placement from a
   `landing` intake admits a root not yet terminal, each seen on a fixture. RESOLVED (agent, 2026-10-30,
-  delegated): the ask stands, filed by the main loop, pin C8. widens: none · relaxes: none
+  delegated): pin C8. The ask is withdrawn, and DEPL-dShippedRelease-69 (order 11) builds the deliverable
+  as its S7, S8 and S9, which this unit consumes: at HEAD `418a4dfed`
+  `tools/unattended/unattended.sh#run_lease_verb` takes `--for draw` on `acquire build` alone with no
+  `draw` act and no absent-ref hold, and `tools/loop/placement.py#check_disposition_fact` requires a
+  terminal build for every `patch`. The build run closes the filed ask row DEPL-dShippedRelease-47 when
+  unit 69 lands. widens: none · relaxes: none
 - **F7 — "Always finding the root's tombstone", when most roots have none.** Options: (a) the first draw
   mints it; (b) a backfill of tombstones; (c) an absent ref reads as an empty budget. (b) is a mass write to
   the remote, and (c) refuses a patch on every old build. RESOLVED (agent, 2026-10-30, delegated): (a), rung
@@ -303,6 +317,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 
 
 - rev-1 · 2026-10-30 · initial draft, the spec run.
 - rev-2 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-3 · 2026-12-04 · §2, §3, §4, §8 · F5's and F6's asks withdrawn: S1, S2, S5, S6 and S7 consume `resolve_budget_root`, `release-retry`, `--lease draw`, `--for draw` over an absent ref and the landing-origin patch admission from DEPL-dShippedRelease-69, which builds them, so the Inventory and Files touched drop them, and the preconditions and Edges re-cite the landed `budget.py` and lease verb, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 16, 17.
 
 ## 10. Reuse audit
 

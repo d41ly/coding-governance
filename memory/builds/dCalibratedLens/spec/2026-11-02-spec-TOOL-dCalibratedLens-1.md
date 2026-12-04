@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-1 — each stage review's lenses and effort: four stage literals in the lens catalogue, chosen by the breakpoint's stage, run at `review.<stage>.effort`
 
-**Status:** DEFERRED · rev-7 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 16 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-8 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 16 · advances TOOL-dCalibratedLens-18
 
 **Carries:** cl-dClosedLoop-0458@5429e502 whole
 **Carries:** node:policy-key.review.<stage>.effort
@@ -24,6 +24,7 @@
 | [2026-11-03-build-TOOL-dCalibratedLens-1-reground-returns.md](../build/2026-11-03-build-TOOL-dCalibratedLens-1-reground-returns.md) | research | TOOL-dCalibratedLens-2 TOOL-dCalibratedLens-3 TOOL-dCalibratedLens-4 TOOL-dCalibratedLens-8 TOOL-dCalibratedLens-9 TOOL-dCalibratedLens-10 TOOL-dCalibratedLens-11 TOOL-dCalibratedLens-13 TOOL-dCalibratedLens-15 TOOL-dCalibratedLens-16 TOOL-dCalibratedLens-23 TOOL-dCalibratedLens-24 TOOL-dCalibratedLens-30 TOOL-dCalibratedLens-36 TOOL-dCalibratedLens-41 TOOL-dCalibratedLens-46 |
 | [2026-11-04-build-TOOL-dCalibratedLens-1-audit-disposal-returns.md](../build/2026-11-04-build-TOOL-dCalibratedLens-1-audit-disposal-returns.md) | research | TOOL-dCalibratedLens-2 TOOL-dCalibratedLens-3 TOOL-dCalibratedLens-5 TOOL-dCalibratedLens-7 TOOL-dCalibratedLens-8 TOOL-dCalibratedLens-9 TOOL-dCalibratedLens-10 TOOL-dCalibratedLens-12 TOOL-dCalibratedLens-14 TOOL-dCalibratedLens-15 TOOL-dCalibratedLens-16 TOOL-dCalibratedLens-17 TOOL-dCalibratedLens-19 TOOL-dCalibratedLens-20 TOOL-dCalibratedLens-24 |
 | [2026-11-04-build-TOOL-dCalibratedLens-1-deviation-17.md](../build/2026-11-04-build-TOOL-dCalibratedLens-1-deviation-17.md) | deviation | — |
+| [2026-12-04-build-TOOL-dCalibratedLens-1-askfold.md](../build/2026-12-04-build-TOOL-dCalibratedLens-1-askfold.md) | research | — |
 | [2026-11-02-prompt-TOOL-dCalibratedLens-1-1-reuse-scout.md](../prompts/2026-11-02-prompt-TOOL-dCalibratedLens-1-1-reuse-scout.md) | journal | — |
 | [2026-11-02-prompt-TOOL-dCalibratedLens-1-2-spec-writer.md](../prompts/2026-11-02-prompt-TOOL-dCalibratedLens-1-2-spec-writer.md) | journal | — |
 | [2026-11-02-prompt-TOOL-dCalibratedLens-1-3-spec-writer.md](../prompts/2026-11-02-prompt-TOOL-dCalibratedLens-1-3-spec-writer.md) | journal | — |
@@ -45,6 +46,9 @@
 | [2026-12-03-prompt-TOOL-dCalibratedLens-1-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dCalibratedLens-1-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dCalibratedLens-1-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dCalibratedLens-1-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dCalibratedLens-1-spec-tokens-brief.md](../prompts/2026-12-03-prompt-TOOL-dCalibratedLens-1-spec-tokens-brief.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dCalibratedLens-1-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dCalibratedLens-1-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dCalibratedLens-1-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dCalibratedLens-1-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief.md) | journal | — |
 | [2026-11-02-review-TOOL-dCalibratedLens-1-spec-audit.md](../reviews/2026-11-02-review-TOOL-dCalibratedLens-1-spec-audit.md) | spec-audit | TOOL-dCalibratedLens-2 TOOL-dCalibratedLens-3 TOOL-dCalibratedLens-7 TOOL-dCalibratedLens-9 TOOL-dCalibratedLens-12 TOOL-dCalibratedLens-15 TOOL-dCalibratedLens-4 TOOL-dCalibratedLens-6 TOOL-dCalibratedLens-16 TOOL-dCalibratedLens-17 TOOL-dCalibratedLens-5 TOOL-dCalibratedLens-10 TOOL-dCalibratedLens-11 TOOL-dCalibratedLens-8 TOOL-dCalibratedLens-13 TOOL-dCalibratedLens-14 |
 | [2026-11-04-review-TOOL-dCalibratedLens-1-crosscheck-spec-audit.md](../reviews/2026-11-04-review-TOOL-dCalibratedLens-1-crosscheck-spec-audit.md) | spec-audit | TOOL-dCalibratedLens-2 TOOL-dCalibratedLens-3 TOOL-dCalibratedLens-4 TOOL-dCalibratedLens-5 TOOL-dCalibratedLens-6 TOOL-dCalibratedLens-7 TOOL-dCalibratedLens-8 TOOL-dCalibratedLens-9 TOOL-dCalibratedLens-10 TOOL-dCalibratedLens-11 TOOL-dCalibratedLens-13 TOOL-dCalibratedLens-14 TOOL-dCalibratedLens-15 TOOL-dCalibratedLens-16 TOOL-dCalibratedLens-19 TOOL-dCalibratedLens-20 TOOL-dCalibratedLens-23 TOOL-dCalibratedLens-24 TOOL-dCalibratedLens-30 TOOL-dCalibratedLens-36 TOOL-dCalibratedLens-41 TOOL-dCalibratedLens-42 TOOL-dCalibratedLens-46 |
 
@@ -143,21 +147,36 @@ and `maintain`, selects one by the stage of the breakpoint that fires, and runs 
   `--cause` and `--stage` for a review breakpoint, an `owner gate` or `owner item` line that takes no
   `--trigger`, and a step outside `REVIEW_STAGES` that takes no `--stage`; `help/policy.md`'s key
   table (`:206-213`) gains the key's row. Observed by AC11.
+- **S8** — The Maintain review placed (§8 F4; this unit builds what ask TOOL-dDeclaredLoop-109 asked).
+  `tools/loop/breakpoints.py#STAGE_REVIEWS` gains the row `"maintain": ("maintain review", "before",
+  "item.maintain.record")`, the Maintain run's last item, which records the period
+  (TOOL-dTendedCadence-1 S1). No gov step is `maintain` (`tools/loop/loop_lib.py#STEP_TAGS` holds five,
+  and TOOL-dTendedCadence-1 S10 keeps Maintain's rows a cadence program with no `[[step]]`), so
+  `tools/loop/breakpoints.py#derive_breakpoints`, after its loop over the gov steps, places the review of
+  each `STAGE_REVIEWS` stage that no step's tag names where `tags` holds its position, under the same
+  rule as a step's: `owed`, or `owed-above-tier` with a Tier-2 unit; `opt-in` and `off` place none; and
+  `tags` lacking the position places none and refuses nothing. `read_policy_values` reads
+  `review.maintain` as a string literal beside the five, an unset key reading the catalogue's derived
+  default `opt-in`. `PLACED_REVIEWS` excludes `maintain` as it excludes `plan`, so an owner's placed
+  request keeps its four names. `breakpoints.py stage --stage maintain` answers through the same rule.
+  S5's main loop reads a `maintain review` line as a review breakpoint, the name joining S5's list, and
+  its step segment `maintain` gives `--stage maintain`. `help/loop.md`'s stage-review paragraph names
+  Maintain's review before `item.maintain.record`. The build run closes ask row TOOL-dDeclaredLoop-109
+  when this unit lands. Observed by AC12.
 
 **Build-run precondition.** TOOL-dFairHearing-13, -2, -3, -16, -18 and -23, TOOL-dRankedPlan-6, TOOL-dIndexedDesign-3,
 TOOL-dBoundRoles-21, TOOL-dDeclaredLoop-19 and -20 are DEFERRED at `8bec4cef`, as is
 TOOL-dTendedCadence-1, whose S1 declares the `item.maintain.*` rows a Maintain breakpoint is placed
-at. TOOL-dDeclaredLoop-109 is the ask §8 F4 relies on, filed 2026-11-03 in
-`memory/builds/dDeclaredLoop/BACKLOG.md`. The build run builds this unit once each unit is CLOSED,
-reads the ask's state, and re-grounds every line this spec cites against its base.
+at. The build run builds this unit once each unit is CLOSED, and re-grounds every line this spec
+cites against its base.
 
 ## 3. Non-goals (OUT)
 
 - Where a stage's breakpoint sits, when it fires and who disposes it: TOOL-dDeclaredLoop-19's
-  `derive_breakpoints` and `review.<stage>`, read as built. A Maintain review runs where
-  `review.breakpoints` (TOOL-dDeclaredLoop-19 S4) places one at a boundary of TOOL-dTendedCadence-1
-  S1's `item.maintain.*` rows; `review.maintain` itself is read by no row of `derive_breakpoints`,
-  the ask TOOL-dDeclaredLoop-109 in `memory/builds/dDeclaredLoop/BACKLOG.md` (§8 F4).
+  `derive_breakpoints` and `review.<stage>`, read as built, but for S8's Maintain row. A Maintain
+  review also runs where `review.breakpoints` (TOOL-dDeclaredLoop-19 S4) places one at a boundary of
+  TOOL-dTendedCadence-1 S1's `item.maintain.*` rows. Whether a build's composed rows hold those rows is
+  TOOL-dTendedCadence-1's composition: S8 places the review wherever they do.
 - The Design review's lenses and the spec-audit presets: TOOL-dFairHearing-2 and its replay. The
   Build review keeps the diff literal; this unit reads its effort only.
 - The opt-in swap, the lens notes after a swap and the six opt-in rows: TOOL-dFairHearing-3 and -9.
@@ -178,7 +197,6 @@ reads the ask's state, and re-grounds every line this spec cites against its bas
 - **consumes-from** external — TOOL-dIndexedDesign-3 S4's step 1a and TOOL-dBoundRoles-21's `read_policy_setting`, the effort order this unit widens from one stage to six
 - **consumes-from** external — TOOL-dDeclaredLoop-19 and -20: `derive_breakpoints`, `--plan`'s `breakpoint:` lines and `--trigger`
 - **consumes-from** external — TOOL-dTendedCadence-1 S1: the `item.maintain.*` rows, the Maintain boundary
-- **hands-off** external — dDeclaredLoop reads `review.maintain` in `derive_breakpoints` (§8 F4's ask, TOOL-dDeclaredLoop-109)
 - **consumes-from** external — TOOL-dFairHearing-16 S2's `tools/workflows/check-verifier-fanout.js`, rule 2's home, which AC3 runs; TOOL-dFairHearing-18 and -23 S15's `whole-design` literal and receiver branch; TOOL-dFairHearing-23 S35's `render_lenses.py --markers`
 - **hands-off** `TOOL-dCalibratedLens-24` — the rendered `tools/workflows/tier2-review.js` and its stage receiver, which that unit feeds to `check-verifier-fanout.js --hook` beside a looped copy (id 16)
 
@@ -297,6 +315,8 @@ which is the catalogue's derived default, "the role's declared effort".
 | `BUILD_REVIEW_WORKFLOWS` | Python constant, `roles_lib.py` | `py.constant` is undeclared in `.lexicon.conf` |
 | `--stage` | flag of `review_pin.py` and of `--trigger` | none |
 | `--review-stage` | flag of `handoff.py stage-efforts` | none |
+| `maintain review` | breakpoint name, the `maintain` row of `STAGE_REVIEWS` (S8) | none |
+| `maintain` | `breakpoints.py --fixture` plant (S8) | none |
 
 ### Migration
 
@@ -371,7 +391,8 @@ proof.
 - `tools/policy/catalogue.toml`
 - `tools/policy/unsummarised-keys.txt`
 - `help/policy.md`
-- `help/loop.md` — the Plan Review paragraph (id 43)
+- `help/loop.md` — the Plan Review paragraph (id 43), and the Maintain review's position (S8)
+- `tools/loop/breakpoints.py` — S8: the `maintain` row of `STAGE_REVIEWS`, its placement, its read and the `maintain` plant
 
 ### Alternatives rejected
 
@@ -480,17 +501,27 @@ proof.
   has the main loop trigger every `breakpoint:` line. The build stages the break: it deletes the
   guide's sentences on the call, and the three greps print 0, which neither TOOL-dDeclaredLoop-19
   nor -20 can turn green, since neither writes `--stage`.
+- **AC12** — When `python tools/loop/breakpoints.py --fixture --plant maintain` runs, it prints `held`:
+  over composed tags holding `item.maintain.record`, `derive_breakpoints` lists one `breakpoint:
+  maintain review · before item.maintain.record · reviewer · owed` line under `review.maintain =
+  "owed"`, the same line under `owed-above-tier` with a Tier-2 unit and none with only Tier-1 units,
+  and none under `opt-in` or `off`; over tags lacking `item.maintain.record` under `owed`, none and no
+  refusal; and `breakpoints.py stage --stage maintain --build <the plant's slug>` under `owed` prints
+  `breakpoints: stage maintain · owed · owed`. `grep -c 'maintain review' help/loop.md` prints at least 1.
+  Red when: `review.maintain = "owed"` places nothing, a value is read as another, or a tree without
+  the Maintain rows refuses the list. Each value is seen on its planted case.
 
 ## 7. Gates
 
-`verifier fan-out` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `kit placeholders (a declared token its adopter substitutes)` · `roles catalogue` · `roles adopter self-test` · `policy check` · `policy fixtures` · `unattended kit gate` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test`
+`verifier fan-out` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `kit placeholders (a declared token its adopter substitutes)` · `roles catalogue` · `roles adopter self-test` · `policy check` · `policy fixtures` · `unattended kit gate` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `loop breakpoint fixtures`
 
-The loop kit's legs are not on the line: `tools/loop/` holds no leg at base, and this unit writes no
-file there.
+The loop kit's one file this unit writes is `tools/loop/breakpoints.py` (S8), whose legs the line
+names.
 
 New arm: tools/workflows/tier2-review.test.sh · covers AC1 AC4 AC5 · the render over the shipped catalogue, `review_pin.py` with each stage, an unknown one and `unit-spec`, and a planted plan record, each red against the parents' tree with no stage literal · FLOOR_ASSERTIONS in that suite, raised by the arms added
 New arm: tools/roles/adopt-roles.test.sh · covers AC6 AC7 AC8 · fixture policy files setting a stage's key beside the design key, the build key, an unknown stage, a kind mismatch, an unknown level, an install with no review-harness kit, a `review_pin.py` with no `REVIEW_STAGES` line, one whose line is not a tuple of strings and a set member with no literal read, red against step 1a reading the design key alone · none
 New arm: tools/unattended/unattended.test.sh · covers AC9 · a `--trigger` call with `--stage deploy` in a fixture setting the deploy key, and in one holding no roles kit, red against the verb as TOOL-dDeclaredLoop-20 lands it, which takes no stage · none
+New arm: tools/loop/breakpoints.py · covers AC12 · the `maintain` plant, each `review.maintain` value over tags with and without `item.maintain.record`, staged red by a `STAGE_REVIEWS` with no `maintain` row · none
 
 ## 8. Open questions
 
@@ -520,13 +551,14 @@ New arm: tools/unattended/unattended.test.sh · covers AC9 · a `--trigger` call
   a breakpoint name outside I23's closed list. (b) changes dDeclaredLoop's `--plan` lines and name set,
   a public surface no clause of this build names, so it fails veto 2 outside the grant; (a) runs the
   Maintain lenses through dDeclaredLoop's breakpoints as the clause says. Recommendation (a).
-  RESOLVED (agent, 2026-11-03, delegated): (a), rung 3, the boundary TOOL-dTendedCadence-1 S1's
-  `item.maintain.*` rows. The ask is TOOL-dDeclaredLoop-109, filed 2026-11-03 in
-  `memory/builds/dDeclaredLoop/BACKLOG.md`: "DERIVE_BREAKPOINTS READS NO REVIEW.MAINTAIN · v2:1656
-  lists `review.maintain` under every preset and TOOL-dDeclaredLoop-19 S1 reads `review.<stage>` for
-  plan, design, build, test and deploy only, so `review.maintain: owed` places nothing · accept
-  `derive_breakpoints` reads `review.maintain` and places a Maintain review breakpoint at a position
-  the Maintain step declares, each value seen on its planted case". widens: none · relaxes: none
+  RESOLVED (agent, 2026-12-04, delegated): (b), in S8's form, by the owner's request of 2026-12-04
+  that each build build its asks in its own units: the Maintain row of `STAGE_REVIEWS` sits before
+  `item.maintain.record`, a position TOOL-dTendedCadence-1 S1 declares, under the name `maintain
+  review`. That request is the grant for `tools/loop/breakpoints.py`, a file F6's grant does not name.
+  Ask TOOL-dDeclaredLoop-109 is withdrawn: this unit builds it, S8, and the build run closes its row
+  when this unit lands. Its accept is AC12's source: "`derive_breakpoints` reads `review.maintain` and
+  places a Maintain review breakpoint at a position the Maintain step declares, each value seen on its
+  planted case". widens: none · relaxes: none
 - **F5 — Does the Build review's effort belong here?** (a) Yes: step 1a reads `review.build.effort`
   for `closing-review`. (b) No: the Build review keeps its house levels. TOOL-dIndexedDesign-3 §3 names
   "Effort for the Plan, Build, Test, Deploy and Maintain reviews" as this build's, and the clause says
@@ -586,10 +618,16 @@ New arm: tools/unattended/unattended.test.sh · covers AC9 · a `--trigger` call
   `scratch-guard self-test` and `spawn-guard self-test`, each a leg whose guard a Files touched path
   trips, as the spec-token checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-TOOL-dCalibratedLens-1-spec-tokens-brief; nothing else moved.
+- rev-8 · 2026-12-04 · §2 S8 §3 §4 AC12 §7 §8 F4 §10 · the Maintain review's placement moved into
+  this unit as S8, a `maintain` row of `STAGE_REVIEWS` placed where the composed tags hold
+  `item.maintain.record`, with AC12, its arm and its leg, and F4's ask TOOL-dDeclaredLoop-109
+  withdrawn, by the brief 2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 1.
 
 ## 10. Reuse audit
 
-The seams extended are three. The effort is `resolve_stage_efforts`
+The seams extended are four. S8 extends `tools/loop/breakpoints.py#STAGE_REVIEWS`, read by
+`#derive_breakpoints`, the seam the ask-fold record names for the Maintain review. The effort is `resolve_stage_efforts`
 (`tools/roles/roles_lib.py:596-601`), which `python tools/codebase-map/reuse_lookup.py "choose a
 review preset lens set for a stage"` ranked among its candidates, its step 1a TOOL-dIndexedDesign-3's
 and widened here from one stage to six. The rows are TOOL-dFairHearing-13's catalogue, rendered by its

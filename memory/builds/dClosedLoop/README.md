@@ -4,7 +4,7 @@ node: d
 opened: 2026-10-14
 streams: playbook+kickoff+tooling+deployer
 roster: PLAY
-ids: PLAY-dClosedLoop-1 PLAY-dClosedLoop-2 PLAY-dClosedLoop-3 PLAY-dClosedLoop-4 PLAY-dClosedLoop-5 PLAY-dClosedLoop-6 PLAY-dClosedLoop-7 PLAY-dClosedLoop-8 PLAY-dClosedLoop-9 PLAY-dClosedLoop-10 PLAY-dClosedLoop-11 PLAY-dClosedLoop-12 PLAY-dClosedLoop-13 PLAY-dClosedLoop-14 PLAY-dClosedLoop-15 PLAY-dClosedLoop-16 PLAY-dClosedLoop-17 PLAY-dClosedLoop-18 PLAY-dClosedLoop-19 PLAY-dClosedLoop-20 PLAY-dClosedLoop-21 PLAY-dClosedLoop-22 PLAY-dClosedLoop-23 PLAY-dClosedLoop-24 PLAY-dClosedLoop-25 PLAY-dClosedLoop-26 PLAY-dClosedLoop-27 PLAY-dClosedLoop-28 PLAY-dClosedLoop-29 PLAY-dClosedLoop-30 PLAY-dClosedLoop-31 PLAY-dClosedLoop-32 PLAY-dClosedLoop-33 PLAY-dClosedLoop-34 PLAY-dClosedLoop-35 PLAY-dClosedLoop-36 PLAY-dClosedLoop-37 PLAY-dClosedLoop-38 PLAY-dClosedLoop-39 PLAY-dClosedLoop-1001 PLAY-dClosedLoop-1002 PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004
+ids: PLAY-dClosedLoop-1 PLAY-dClosedLoop-2 PLAY-dClosedLoop-3 PLAY-dClosedLoop-4 PLAY-dClosedLoop-5 PLAY-dClosedLoop-6 PLAY-dClosedLoop-7 PLAY-dClosedLoop-8 PLAY-dClosedLoop-9 PLAY-dClosedLoop-10 PLAY-dClosedLoop-11 PLAY-dClosedLoop-12 PLAY-dClosedLoop-13 PLAY-dClosedLoop-14 PLAY-dClosedLoop-15 PLAY-dClosedLoop-16 PLAY-dClosedLoop-17 PLAY-dClosedLoop-18 PLAY-dClosedLoop-19 PLAY-dClosedLoop-20 PLAY-dClosedLoop-21 PLAY-dClosedLoop-22 PLAY-dClosedLoop-23 PLAY-dClosedLoop-24 PLAY-dClosedLoop-25 PLAY-dClosedLoop-26 PLAY-dClosedLoop-27 PLAY-dClosedLoop-28 PLAY-dClosedLoop-29 PLAY-dClosedLoop-30 PLAY-dClosedLoop-31 PLAY-dClosedLoop-32 PLAY-dClosedLoop-33 PLAY-dClosedLoop-34 PLAY-dClosedLoop-35 PLAY-dClosedLoop-36 PLAY-dClosedLoop-37 PLAY-dClosedLoop-38 PLAY-dClosedLoop-39 PLAY-dClosedLoop-1001 PLAY-dClosedLoop-1002 PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005
 spec-audit: 2026-10-14
 authorized-by: prompt
 ---
@@ -68,6 +68,7 @@ asks, 435 of them unlabelled. The owner's prompt is recorded verbatim under `pro
 ids PLAY-dClosedLoop-1 PLAY-dClosedLoop-2 PLAY-dClosedLoop-3 PLAY-dClosedLoop-4 PLAY-dClosedLoop-5 PLAY-dClosedLoop-6 PLAY-dClosedLoop-7 PLAY-dClosedLoop-8 PLAY-dClosedLoop-9 PLAY-dClosedLoop-10 PLAY-dClosedLoop-11 PLAY-dClosedLoop-12 PLAY-dClosedLoop-13 PLAY-dClosedLoop-14 PLAY-dClosedLoop-15
 ids PLAY-dClosedLoop-16 PLAY-dClosedLoop-17 PLAY-dClosedLoop-18 PLAY-dClosedLoop-19 PLAY-dClosedLoop-20 PLAY-dClosedLoop-21 PLAY-dClosedLoop-22 PLAY-dClosedLoop-23 PLAY-dClosedLoop-24 PLAY-dClosedLoop-25 PLAY-dClosedLoop-26 PLAY-dClosedLoop-27 PLAY-dClosedLoop-28 PLAY-dClosedLoop-29
 ids PLAY-dClosedLoop-30 PLAY-dClosedLoop-31 PLAY-dClosedLoop-32 PLAY-dClosedLoop-33 PLAY-dClosedLoop-34 PLAY-dClosedLoop-35 PLAY-dClosedLoop-36 PLAY-dClosedLoop-37 PLAY-dClosedLoop-38 PLAY-dClosedLoop-39 PLAY-dClosedLoop-1001 PLAY-dClosedLoop-1002 PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004
+ids PLAY-dClosedLoop-1005
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -75,7 +76,7 @@ ids PLAY-dClosedLoop-30 PLAY-dClosedLoop-31 PLAY-dClosedLoop-32 PLAY-dClosedLoop
 | [PLAY-dClosedLoop-1 — the architecture and the chain plan for gov's one lifecycle loop](spec/2026-10-20-spec-PLAY-dClosedLoop-1.md) | — | 2 | INPROGRESS | rev-4 | 2026-10-21 |
 <!-- /gen:build-units -->
 
-Records: 596 bound to this build, across 4 record folder(s).
+Records: 613 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -99,10 +100,10 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-10-21-prompt-PLAY-dClosedLoop-1-4-builder.md`, `2026-10-21-prompt-PLAY-dClosedLoop-1-3-spec-writer.md` and 163 more under prompts/ |
+| briefs | `2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges.md`, `2026-12-04-prompt-PLAY-dClosedLoop-1-askfold-e-brief.md` and 179 more under prompts/ |
 | reviews | `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-c.md` (BLOCKED), `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-b.md` (BLOCKED) and 57 more under reviews/ |
 | override | `2026-12-04-build-PLAY-dClosedLoop-1-override-2.md`, `2026-12-03-build-PLAY-dClosedLoop-1-override-1.md` |
-| research | `2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md`, `2026-10-21-build-PLAY-dClosedLoop-1-phase0-checks.md` and 367 more under build/ |
+| research | `2026-12-04-build-PLAY-dClosedLoop-1-askfold.md`, `2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md` and 368 more under build/ |
 | logs | `2026-10-21-build-PLAY-dClosedLoop-1-agent-ledger.md` |
 | open asks | `BACKLOG.md`, 25 open |
 | card ref | `refs/gov/builds/dClosedLoop/card` |

@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-23 — `adopt.instructions`: an adopter's own instruction files kept verbatim as a legacy block, every harness file wired at once, each paragraph ruled once
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 25 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 25 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0260@c677f704 whole
 **Carries:** node:item.adopt.instructions
@@ -94,8 +94,8 @@ the generator already defines an `apply_region` of another signature); the `mark
   (flow-steps.md:718): one `command` actor, `inputs` each naming a layer tag, an `allowance`, `returns`
   written `record-kind.ruling@1` (TOOL-dDeclaredLoop-24 §4 "Records at a version"), a closed outcome set
   with one route per outcome, proven by the legacy pairs and the `ruling` records, each proposal an
-  owner item ruled once, and `program = "adopt"` in place of `step`, TOOL-dLinkedLibrary-8 §8 F2's open
-  ask. flow-steps' Needs cell, the install, names the item's caller and no declared item, and
+  owner item ruled once, and `step = "none"`, its program the tag's `adopt` segment, which
+  TOOL-dLinkedLibrary-8 S13 adds to `PROGRAM_SEGMENTS`. flow-steps' Needs cell, the install, names the item's caller and no declared item, and
   `check_program` refuses a need naming no row, so `needs` is empty. Observed by AC8.
 - **S9** — The marker member `marker.legacy` (I13), registered through TOOL-dLinkedLibrary-12's
   namespace rows with the check that reads it, `render_playbook.py --check-render`. Observed by AC8.
@@ -127,6 +127,7 @@ the generator already defines an `apply_region` of another signature); the `mark
 
 - **consumes-from** `TOOL-dLinkedLibrary-18` — `read_region`, with `splice_region`, the one region contract each legacy pair is read and rewritten through
 - **consumes-from** `TOOL-dLinkedLibrary-12` — `marker`, the namespace `marker.legacy` joins, so the `gov:legacy` word is registered and not refused as unregistered
+- **consumes-from** `TOOL-dLinkedLibrary-8` — `PROGRAM_SEGMENTS`, whose `adopt` segment (its S13) holds S8's `item.adopt.instructions` row in `check_program`; without it the row is refused as opening no step
 - **consumes-from** `TOOL-dLinkedLibrary-8` — `origin`, the `imported:<path>` value each ruling record carries through the door's `--imported-from`, beside the `adopt` dispatcher's reserved `instructions` verb, the `ruling` kind and the census class `instruction-file`
 - **consumes-from** external — dOrderedCharter, built before this build run: `render_playbook.py`'s `entry-files` scope and `--check-render`, `instructions_edit.py`, the overlay (PLAY-dOrderedCharter-20 S5, S8, -15 S2, -32 S8)
 - **consumes-from** external — dWitnessedBar: the `instructions-legacy` population and the factory (TOOL-dWitnessedBar-18 S1, -13 §4)
@@ -182,7 +183,7 @@ space, so a key survives a re-wrap and two identical paragraphs share one ruling
 # tools/loop/loop.toml
 [[item]]
 tag = "item.adopt.instructions"
-program = "adopt"                   # in place of `step`: TOOL-dLinkedLibrary-8 §8 F2's ask
+step = "none"                       # the adopt program, its segment TOOL-dLinkedLibrary-8 S13's
 actor = "command:adopt.instructions"
 needs = []                          # the install runs it; no declared item precedes it
 inputs = ["layer.instruction:the harness files the entry-files scope wires", "layer.instruction:the instructions-legacy list"]
@@ -199,8 +200,9 @@ none = "transition"
 
 `captured` leaves paragraphs to rule, and today's tool for the owner gate flow-steps names is S7's
 `--rule`; `ruled` is every pair drained, `none` no harness file to capture. `returns` names the `ruling`
-kind at version 1, its first pin. Whether a `transition` route from an item outside the five steps
-joins TOOL-dDeclaredLoop-13's tables waits on the same F2 ask.
+kind at version 1, its first pin. A `transition` route from a step-less program's item is admitted
+by `check_program` as `item.entry.claim`'s `claimed` route is in `tools/loop/loop.toml`; whether it
+reaches a transition-table row is `loop_table.py`'s to check (TOOL-dDeclaredLoop-13).
 
 ### Inventory
 
@@ -300,8 +302,7 @@ Live at landing. The `refuse` path is the strict preset's and lands with it; the
   row drops its `none` route it exits 1 naming the item and the outcome; and `grep -n "marker.legacy"
   namespaces.toml` finds its row.
   Red when: the item row is missing or outside the program check, or the namespace row is missing.
-  fixture: needs TOOL-dLinkedLibrary-8 §8 F2's ask landed in dDeclaredLoop; until then the row is a
-  stand-in the check names.
+  fixture: the row is held by TOOL-dLinkedLibrary-8 S13's `adopt` segment, built before this unit.
 - **AC9** — When `grep -n "legacy block" adopting-instructions.md` runs over the help page, it finds
   the sections on the block, the list, ruling and the strict case.
   Red when: the page is absent or omits one.
@@ -357,6 +358,7 @@ New arm: tools/playbook/adopt_instructions.py --selftest (the `adopt instruction
   drops the `ruling` row's values, since TOOL-dTotalRecall-1's row has no value column and the paragraph
   values sit on TOOL-dLinkedLibrary-8's `ruling` row of the factory's per-kind table.
 - rev-5 · 2026-12-03 · §7 · the leg line drops `agent-instructions self-test`, a leg PLAY-dOrderedCharter-31 deleted with the agent-instructions kit it retired into the renderer, no leg carrying that suite now; `agent-instructions wiring`, which the renderer now runs, stays, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
+- rev-6 · 2026-12-04 · §2 S8 · §3 Edges · §4 The item · §6 AC8 · the wait on TOOL-dLinkedLibrary-8 §8 F2's ask is dropped: the item row carries `step = "none"` under the `adopt` segment TOOL-dLinkedLibrary-8 S13 builds, consumed from that unit, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief and the record 2026-12-04-build-TOOL-dLinkedLibrary-1-askfold, rows 16.
 
 ## 10. Reuse audit
 

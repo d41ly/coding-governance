@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-20 — the `feature` namespace armed as an instruction selector
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 11 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 11 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0257@ac01a5f8 whole
 
@@ -42,10 +42,13 @@ row with `extract_feature` (TOOL-dTotalRecall-9 S1). The members are the `featur
 TOOL-dLinkedLibrary-19 derives from each dossier header.
 
 - **S1** — The row's role. The `feature` row of `tools/playbook/namespaces.toml`, which
-  TOOL-dTotalRecall-9 S1 registers, carries `role = "selects"`. Where the landed row already reads
-  `selects`, the pass leaves the row unchanged and says so in its commit's `Decided:` trailer; where
-  it reads `describes`, the pass sets `selects` and changes no other field. No second `feature` row is
-  written. Observed by AC1 and AC2.
+  TOOL-dTotalRecall-9 S1 registers, carries `role = "selects"`. At HEAD the landed row reads
+  `describes`, TOOL-dTotalRecall-9 being CLOSED with it, so the pass sets `selects` and changes no
+  other field; were the row to read `selects` at the pass, the pass leaves it unchanged and says so in
+  its commit's `Decided:` trailer. No second `feature` row is written. This item builds §8 F1's ask in
+  this unit: `tools/playbook/load_sets.py#check_selector_armed` reads the field, as TOOL-dFurnishedOrders-18
+  S1 does through it, and the build run closes the ask row TOOL-dLinkedLibrary-34 when this unit
+  lands. Observed by AC1, AC2 and AC7.
 - **S2** — The selection reaches every existing reader with no edit to any of them. An instruction
   unit whose scope names `feature.<name>` is: a legal `instructs=feature.<name>` edge, since
   PLAY-dOrderedCharter-24 S6 opens `instructs` to every `selects` row; read into that edge by the
@@ -89,7 +92,6 @@ TOOL-dLinkedLibrary-19 derives from each dossier header.
 
 - **consumes-from** `TOOL-dLinkedLibrary-19` — `feature.<name>`, the members derived from each dossier header that a unit scoped to a feature selects; without them `feature-selects` has no real member to name
 - **consumes-from** external — dTotalRecall's `feature` row and `extract_feature` (TOOL-dTotalRecall-9 S1); dOrderedCharter's registry, resolver, fixture, `selects` class, joins, selection, site adapters and bundle (PLAY-dOrderedCharter-19, -24, -10, -9, -28, -25)
-- **hands-off** external — the ask of §8 F1, that TOOL-dTotalRecall-9 S1 spells `role = "selects"` on the row it registers
 
 ## 4. Design
 
@@ -210,6 +212,11 @@ check's verdict.
   namespace's arming build names dTotalRecall for `feature` and `TOOL-dLinkedLibrary-20` for its
   selector.
   Red when: the README still names no build arming the `feature` selector.
+- **AC7** — When `python tools/playbook/edge_grammar.py --parse <file>` runs after the pass over a
+  scratch file holding `**Edges:** instructs=feature.roles`, against the tree's own
+  `tools/playbook/namespaces.toml` with no edit by a later build, it prints one `instructs` edge and
+  exits 0.
+  Red when: the landed `feature` row still reads `describes` and the edge is refused.
 
 ## 7. Gates
 
@@ -230,11 +237,11 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC2 AC3 AC4 AC5 · the playb
   dTotalRecall lands the row as `describes`, and (c) is a second row for one namespace, which
   PLAY-dOrderedCharter-19's registry refuses. RESOLVED (agent, 2026-10-26, delegated): (a), rung 1:
   v2's chain row gives this build the arming (`cl-dClosedLoop-0257`), NP-13 settles the value, and
-  PLAY-dOrderedCharter-24 S6 and -25 §3 already read the row as a selector; the parent spec is never
-  edited here, so the ask goes to dTotalRecall for the main loop to file: target build dTotalRecall,
-  accept TOOL-dTotalRecall-9 S1's `feature` row is written with `role = "selects"`, seen as
-  `edge_grammar.py --parse` admitting `instructs=feature.<name>` over the landed registry with no
-  edit by a later build. widens: none · relaxes: none
+  PLAY-dOrderedCharter-24 S6 and -25 §3 already read the row as a selector. Revised 2026-12-04: the
+  ask to dTotalRecall is withdrawn. TOOL-dTotalRecall-9 is CLOSED with the row reading `describes`,
+  so S1 sets the field in this unit, and AC7 observes the ask's accept line, `edge_grammar.py --parse`
+  admitting `instructs=feature.<name>` over the landed registry. The build run closes the ask row
+  TOOL-dLinkedLibrary-34 when this unit lands. widens: none · relaxes: none
 - **F2 — Does a declared feature no unit selects red, as an unused `reader` or `practice` does?**
   Options: (a) no: the dead-selector arm stays named to `reader` and `practice`, and an unused feature
   is printed; (b) yes: the arm reads every `role = "selects"` row, through a selector-set function this
@@ -256,6 +263,7 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC2 AC3 AC4 AC5 · the playb
   cite the id after their opening words, so hygiene check 13 no longer reads it as defined here;
   nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `policy fixtures`, whose guard `tools/playbook/gov_tag.py` trips, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
+- rev-4 · 2026-12-04 · §2 S1 · §3 Edges · §6 AC7 added · §8 F1 · §8 F1's ask to dTotalRecall is withdrawn: the landed `feature` row reads `describes`, so S1 sets `selects` in this unit, read by `tools/playbook/load_sets.py#check_selector_armed`, and AC7 observes the ask's accept line, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief and the record 2026-12-04-build-TOOL-dLinkedLibrary-1-askfold, rows 14.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-59 — a cadence run's own rework budget on its period lease, the cadence-items point, and the tick that runs them
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 56 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 56 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0336@cd3fcb78 whole
 **Carries:** node:point.cadence-items
@@ -38,7 +38,7 @@ exhaustion ends the period as `flow.on-exhausted` says.
   beside I4's fields, `host-key` (the catalogue key whose value names the host adapter it runs on,
   `maintain.host`, `kits.host` or `run.host`, since "Runtime adds no host key", layer-runtime
   `[schedule]` :791-798), `period` (`daily` or `weekly`, the kinds `derive_period` takes,
-  TOOL-dWellOiledMachine-13 S5), `run` (a non-empty argv list) and `events` (the core record events it
+  TOOL-dWellOiledMachine-13 S5, and `every-session` by S8, or in its place S8's `period-key`), `run` (a non-empty argv list) and `events` (the core record events it
   names, possibly empty). The row's `name` is its cadence segment. Observed by AC1.
 - **S2** — The row check, `check_cadence_row(row, catalogue)` in `tools/runtime/cadence.py`: it
   refuses a `host-key` the policy catalogue holds no row for, a `period` outside `derive_period`'s
@@ -88,6 +88,17 @@ exhaustion ends the period as `flow.on-exhausted` says.
   exit unchanged. Observed by AC5.
 - **S7** — The page `help/runtime.md` gains a section on cadence items: the row fields, the tick, the
   period's budget and its two endings. Observed by AC6.
+- **S8** — The session period and the period read from a key, built here for two readers.
+  `check_cadence_row` admits the `period` `every-session`, the kind TOOL-dWellOiledMachine-13 builds in
+  `derive_period`, keyed by `GOV_SESSION_ID`, and an optional row field `period-key`, a catalogue key
+  naming the row's period. A row carries exactly one of `period` and `period-key`, and a `period-key`
+  the policy catalogue holds no row for is refused as `host-key` is. At the tick, S3 reads a
+  `period-key`'s value by the same bounded `policy.py get` subprocess it runs for `host-key`, an exit 2
+  printing `cadence — <name> · <key> refused` and running nothing, and a value outside `derive_period`'s
+  kinds printing `cadence — <name> · period <value> refused` and running nothing; the value then stands
+  where `period` stands. It serves ask TOOL-dTendedCadence-29, the `maintain` row's `period-key =
+  "maintain.cadence"` (TOOL-dTendedCadence-2 S1), and DEPL-dShippedRelease-7's session period. S7's
+  section names both. Observed by AC8.
 
 ## 3. Non-goals (OUT)
 
@@ -105,8 +116,10 @@ exhaustion ends the period as `flow.on-exhausted` says.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-13` — `point.host-adapters`, whose `hosts.py ready` S3 asks for the host a row's key names, and `cadence.py`'s `derive_period` and `run_cadence_period`, which S3 runs
+- **consumes-from** `TOOL-dWellOiledMachine-13` — `point.host-adapters`, whose `hosts.py ready` S3 asks for the host a row's key names, and `cadence.py`'s `derive_period` and `run_cadence_period`, which S3 runs, `derive_period`'s `every-session` kind among the periods S8 admits
 - **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, where S1 adds the `point.cadence-items` row and its adapter rows register
+- **hands-off** external — TOOL-dTendedCadence-2's `maintain` row reads S8's `period-key` and `every-session`, serving ask TOOL-dTendedCadence-29
+- **hands-off** external — DEPL-dShippedRelease-7's session period reads S8's `every-session`
 - **consumes-from** external — TOOL-dDeclaredLoop-30's `budget.py` (`budget_state`, the `flow.rework-budget` parser), TOOL-dDeclaredLoop-31's `endings.py derive`, the policy kit's `policy.py get`, TOOL-dPlacedRequest-1's `--lease` verbs and `--as aborted`, TOOL-dPlacedRequest-16's `released` status and TOOL-dPlacedRequest-18's `check_cadence_segment`, each specced and unbuilt at base `0689e7fa`
 
 ## 4. Design
@@ -164,6 +177,8 @@ The total of 4 is the catalogue default `4+2`'s base (DERIVED from `flow.rework-
 |---|---|---|
 | `point.cadence-items` | `[[point]]` row | none |
 | `host-key`, `period`, `run`, `events` | `[[adapter]]` fields at that point | none |
+| `period-key` | optional `[[adapter]]` field at that point (S8) | none |
+| `every-session` | `period` value, `derive_period`'s kind (S8) | none |
 | `check_cadence_row`, `run_cadence_tick` | Python functions, `cadence.py` | `py.function`, OK |
 | `derive_period_budget` | Python function, `budget.py` | `py.function`, `derive`, OK |
 | `cadence.py tick`, `--check`, `budget.py state` | CLI forms | none |
@@ -236,6 +251,14 @@ The fixture is `python cadence.py --fixture --plant <case>`: a bare remote and a
 - **AC7** — When `--plant unreachable` points the clone's remote at a missing path and runs the tick
   three times, then restores it, the next tick runs the program with its budget at `0/4`.
   Red when: a wake with no answering remote spends a draw.
+- **AC8** — When `python cadence.py --check` runs over a planted row with `period = "every-session"`
+  and one with `period-key = "fx.cadence"`, a planted catalogue key, and no `period`, it registers both;
+  a row carrying both fields and one whose `period-key` names no catalogue row each exit 1 naming the
+  row. When `--plant period-key` runs the tick with `fx.cadence` set to `weekly`, the program runs once
+  across a week of ticks, and with it set to `every-session`, once per `GOV_SESSION_ID` across two
+  planted sessions.
+  Red when: a session-period row is refused, or a `period-key` row runs at a period other than its
+  key's value.
 
 ## 7. Gates
 
@@ -244,7 +267,7 @@ The fixture is `python cadence.py --fixture --plant <case>`: a bare remote and a
 The unattended kit's self-test suites are waived for this build's landing (README rule 8); S6's tick
 call is observed by AC5's dry run.
 
-New arm: tools/runtime/cadence.py · covers AC1 AC2 AC3 AC4 AC5 AC7 · each plant run by `--fixture`, staged against `derive_period_budget` stubbed open and `check_cadence_row` stubbed to admit every row · none
+New arm: tools/runtime/cadence.py · covers AC1 AC2 AC3 AC4 AC5 AC7 AC8 · each plant run by `--fixture`, staged against `derive_period_budget` stubbed open, `check_cadence_row` stubbed to admit every row, and a tick that reads `period` alone · none
 
 ## 8. Open questions
 
@@ -270,6 +293,11 @@ New arm: tools/runtime/cadence.py · covers AC1 AC2 AC3 AC4 AC5 AC7 · each plan
   the keys read through a `policy.py get` subprocess, the budget through a `budget.py state` verb and
   the ending through `endings.py derive`, and contention drawing nothing, per the parents' cross-check
   `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 156, 157 and 158.
+- rev-3 · 2026-12-04 · §2 S1, S8 · §3 Edges · §4 Inventory · AC8 · §7 · S8 admits the period
+  `every-session` and the optional `period-key` row field in the row check and the tick, with AC8,
+  serving ask TOOL-dTendedCadence-29 and DEPL-dShippedRelease-7, both named in the Edges, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows none: the SHARED-WOM item.
 
 ## 10. Reuse audit
 

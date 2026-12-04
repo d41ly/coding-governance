@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-8 — Maintain's readings registered by layer, keyed, and filed as patch intakes, with event runs keyed by event
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 3 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 3 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0449@503e50af whole
 **Carries:** node:item.maintain.patch
@@ -75,6 +75,30 @@ Each is of an ancestor build; the build run re-grounds on each and stops the uni
 - **S8** — The docs: `tools/drift-audit/README.md` gains a section on the registry, its row keys, the
   check, `--readings` and the patch intake. NOT OBSERVED by a criterion: prose, read by the closing
   review.
+- **S9** — A `cadence` receipt that ratifies under its standing ask (§8 F7; this unit builds what ask
+  TOOL-dTendedCadence-21 asked). `check_intake_ratifies(receipt, repo)` in `tools/runtime/intake.py`
+  (TOOL-dWellOiledMachine-27 S3), whose `cadence` arm answers no, gains two forms read from the intake's
+  text; every other `cadence` receipt still never ratifies:
+  - a line `standing-ask: <key> = <value>` ratifies when `python <policy kit>/policy.py standing-ask
+    <key> <value>` exits 0. That verb, `check_standing_ask(key, value, repo)` in `tools/policy/policy.py`,
+    holds when the catalogue row of `<key>` declares `standing-ask` and the key's value at the landed
+    revision (`tools/policy/policy.py#derive_landed_revision`) equals `<value>` where the row lists
+    `<value>` in its `standing-ask`, or, on a set-valued row declaring `standing-ask = true`, holds
+    `<value>` as a member. It prints `standing ask — <key> = <value> · holds` (exit 0), `· does not hold`
+    (exit 1) or its refusal (exit 2). The field joins the catalogue's optional fields, `OPTIONAL` as
+    `tools/policy/policy.py#check_shape` grades them, which refuses a list on a set row, `true` on a scalar
+    row and a listed value its own row refuses. This unit marks two rows, `retrofit.cadence` with
+    `standing-ask = ["hot-first"]` and `maintain.fixes` with `standing-ask = true`, and `render_patch_intake`
+    adds the line `standing-ask: maintain.fixes = <fix>` for a reading that has a fix.
+  - the lines `playbook: <path>` and `cycle: <kind> <period>` ratify when `bash <unattended
+    kit>/check-playbook.sh --cycles --at <landed sha>` (TOOL-dTendedCadence-11 S3) prints `<path>` with the
+    cycle `<kind>`; a run that exits 2, that mode absent included, does not ratify.
+
+  Each subprocess is bounded (30 s), its kit found through the inline `resolve_kit_dir`. `python intake.py
+  ratifies <key>` prints its line as TOOL-dWellOiledMachine-27 S3 spells it, so `placement.py check` (its
+  S4) admits the `patch` placement of a ratified intake. `help/policy.md` names the field and the verb, and
+  `help/runtime.md` the cadence arm. The build run closes ask row TOOL-dTendedCadence-21 when this unit
+  lands. Observed by AC9 and AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -109,11 +133,11 @@ Each is of an ancestor build; the build run re-grounds on each and stops the uni
 - **hands-off** `TOOL-dTendedCadence-15` — `item.maintain.patch`, whose `survivor` outcome and offender keys `item.maintain.file` files under
 - **hands-off** `TOOL-dTendedCadence-1` — `item.maintain.patch`, which the Maintain program calls for each patch-routed offender, with `--readings` and `derive_event_key`
 - **hands-off** `TOOL-dTendedCadence-3` — `item.maintain.patch`, the filer of the fixes routed `patch`
-- **hands-off** `TOOL-dTendedCadence-9` — `item.maintain.patch`, the filer of each period's retrofit sweep
-- **hands-off** `TOOL-dTendedCadence-11` — `item.maintain.patch`, whose intake shape a `repeat` filing follows
+- **hands-off** `TOOL-dTendedCadence-9` — `item.maintain.patch`, the filer of each period's retrofit sweep, and S9's `standing-ask:` line, in which the sweep's intake names `retrofit.cadence = hot-first` so its receipt ratifies
+- **hands-off** `TOOL-dTendedCadence-11` — `item.maintain.patch`, whose intake shape a `repeat` filing follows, and S9's playbook form, which ratifies a `repeat` intake by its `playbook:` and `cycle:` lines against that unit's `check-playbook.sh --cycles`
 - **hands-off** `TOOL-dTendedCadence-13` — `<event>.<sha12>`, the event run key `derive_event_key` returns, which its event runs take
 - **hands-off** `TOOL-dTendedCadence-2` — `<event>.<sha12>`, the event run key `derive_event_key` returns, which the cadence row's event runs take
-- **consumes-from** external — TOOL-dWellOiledMachine-27 S1, TOOL-dWellOiledMachine-4 S1 and S3, TOOL-dWellOiledMachine-13 S6, TOOL-dPlacedRequest-19 S1 and PLAY-dOrderedCharter-16 S2, all DEFERRED at base and of ancestor builds
+- **consumes-from** external — TOOL-dWellOiledMachine-27 S1, S3 and S4 (S3's `check_intake_ratifies`, which S9 extends), TOOL-dWellOiledMachine-4 S1 and S3, TOOL-dWellOiledMachine-13 S6, TOOL-dPlacedRequest-19 S1 and PLAY-dOrderedCharter-16 S2, all DEFERRED at base and of ancestor builds
 - **hands-off** `TOOL-dTendedCadence-38` — `check_reading_rows`' `route` finding, which that unit keys on the closed set `ask | patch | file` (review id 4)
 - **hands-off** `TOOL-dTendedCadence-46` — `write_patch_intake`, through which that unit lands a recorded disposal (review id 43)
 - **hands-off** `TOOL-dTendedCadence-48` — `write_patch_intake`'s text and filer parameters and the `route` row comment, which the minors batch repairs (review ids 11, 21)
@@ -204,6 +228,7 @@ render_patch_intake(reading, key):
     Maintain reading <name> stands over its pin.
     Offender: <key>                       # the I5 offender key, verbatim
     Fix: <fix or "none">, registered by <layer>.
+    standing-ask: maintain.fixes = <fix>  # S9: only where the reading has a fix
     Accept: the reading's next value carries no offender under this key.
 
 write_patch_intake(root, reading, key):
@@ -227,9 +252,10 @@ same period. Each subprocess is bounded (30 s), its kit found through drift-audi
 `resolve_kit_dir` (`drift_report.py` carries the canonical block); a refused call returns `refused` with
 its reason, and nothing is filed.
 
-A `cadence` receipt never ratifies (TOOL-dWellOiledMachine-27 S3), so placement refuses the patch
-disposition for such an intake and routes it to an ask or a breakpoint (S4): ask TOOL-dTendedCadence-21, which the main loop
-files, makes the receipt ratify under the policy value naming the run (§8 F7).
+A `cadence` receipt never ratifies as TOOL-dWellOiledMachine-27 S3 specs it, so placement refuses the
+patch disposition for such an intake (its S4). S9 makes the receipt ratify when its text names a standing
+ask the committed policy holds: a fix's patch intake names `maintain.fixes = <fix>`, so it becomes a build
+while the owner keeps that fix in the set, and is placed as an ask once the owner drops it (§8 F7).
 
 ### Inventory
 
@@ -238,7 +264,9 @@ Minted: the row kind `[[reading]]` and its ten keys; the module `readings.py`; t
 `render_patch_intake`, `write_patch_intake` (`readings.py`) and `derive_offender_keys`
 (`drift_report.py`), each answered OK by `python tools/lexicon/lexicon.py --suggest <name> --as
 py.function` at this base (`select_event_readings` and `file_patch_intake` were refused there as verbs
-outside the table and renamed); the flags `--readings` and `--event`; the finding prefix `readings`.
+outside the table and renamed); the flags `--readings` and `--event`; the finding prefix `readings`. S9
+mints `check_standing_ask` in `tools/policy/policy.py`, answered OK at `418a4dfed`, the catalogue field
+`standing-ask`, the verb `policy.py standing-ask` and the intake line `standing-ask:`.
 
 ### Rollout
 
@@ -252,6 +280,10 @@ row reds that leg. `--offenders` keeps its bytes on a tree with no registration 
 - `tools/drift-audit/kit.toml` (S3's 27 rows)
 - `tools/drift-audit/selftest.py` (the arm in §7)
 - `tools/drift-audit/README.md` (S8)
+- `tools/runtime/intake.py` (S9: `check_intake_ratifies`' two `cadence` forms)
+- `tools/policy/policy.py` (S9: the `standing-ask` field in `OPTIONAL` and `check_shape`, `check_standing_ask` and its verb)
+- `tools/policy/catalogue.toml` (S9: `standing-ask` on `retrofit.cadence` and `maintain.fixes`)
+- `help/policy.md` and `help/runtime.md` (S9)
 
 ## 5. Production-readiness checklist
 
@@ -309,12 +341,30 @@ row reds that leg. `--offenders` keeps its bytes on a tree with no registration 
   Red when: a recurrence files a second record, or a landed patch's offender is patched again.
   fixture: `intake.py` and `request.py` are TOOL-dWellOiledMachine-27's and TOOL-dPlacedRequest-19's,
   absent at `f4597719`.
+- **AC9** — When a fixture clone files a `cadence` intake whose text carries `standing-ask:
+  retrofit.cadence = hot-first`, `python intake.py ratifies <key>` prints `intake — <key> · ratifies ·
+  cadence` and `placement.py check` admits its placement as `patch`; with `main` committing
+  `retrofit.cadence = "off"` it prints `does not ratify` and `placement.py check` refuses `patch` and
+  admits `ask`; an intake naming `standing-ask: maintain.host = session-start` does not ratify, that row
+  declaring no standing ask; and an intake carrying `playbook: p.md` and `cycle: weekly 2026-W44`
+  ratifies when a stub `check-playbook.sh --cycles` prints `p.md`, `weekly` and `1`, and does not when it
+  prints nothing.
+  Red when: `off` ratifies, `hot-first` does not, or a key whose row declares no standing ask ratifies.
+  fixture: `intake.py` and the ratification fact of `placement.py check` are TOOL-dWellOiledMachine-27's,
+  an ancestor's, built before this unit's build run.
+- **AC10** — When `python tools/policy/policy.py standing-ask maintain.fixes reap` runs over the tree, it
+  exits 0, and with `maintain.fixes = []` committed it exits 1; and `python tools/policy/check_policy.py`
+  over a catalogue copy whose `retrofit.cadence` row declares `standing-ask = ["sometimes"]` names that
+  row and exits 1.
+  Red when: a standing-ask value its own row refuses passes the catalogue's shape check.
 
 ## 7. Gates
 
-`drift-audit selftest` · `drift-audit records` · `drift-audit wiring` · `policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`drift-audit selftest` · `drift-audit records` · `drift-audit wiring` · `policy fixtures` · `policy check` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/drift-audit/selftest.py · covers AC2 AC3 AC5 AC6 AC7 · fixtures planting a missing row, an orphan row, each shape fault, an event-named row and a recurring offender's intake text · none
+New arm: tools/runtime/selftest.py · covers AC9 · a fixture clone's cadence intakes naming a standing ask under `hot-first` and `off`, a key with no standing ask and a playbook form against a stub `--cycles`, staged against a `check_intake_ratifies` whose `cadence` arm answers no · none
+New arm: tools/policy/check_policy.py · covers AC10 · a catalogue copy whose `standing-ask` value its row refuses and a committed empty `maintain.fixes`, staged against a `check_shape` that admits no `standing-ask` · none
 
 ## 8. Open questions
 
@@ -348,12 +398,11 @@ New arm: tools/drift-audit/selftest.py · covers AC2 AC3 AC5 AC6 AC7 · fixtures
   parent change this clause does not need. RESOLVED (agent, 2026-11-01, delegated): (a), rung 3, a
   reuse of the intake record's one-receipt-per-arrival shape. widens: none · relaxes: none
 - **F7 — How does a patch intake become a build while a `cadence` receipt never ratifies
-  (TOOL-dWellOiledMachine-27 S3, scout D disagreement 1)?** Options: (a) file the intake as specced and
-  carry ask TOOL-dTendedCadence-21, which the main loop files in dWellOiledMachine's `BACKLOG.md`, so placement takes the
-  patch once a receipt ratifies under the policy value naming its run; (b) file an ask instead of an
+  (TOOL-dWellOiledMachine-27 S3, scout D disagreement 1)?** Options: (a) file the intake as specced, so
+  placement takes the patch once a receipt ratifies under the policy value naming its run; (b) file an ask instead of an
   intake. (b) drops the clause's "patch intakes rendered from keyed detector readings". RESOLVED
-  (agent, 2026-11-01, delegated): (a), rung 3, ask TOOL-dTendedCadence-21 cited, its target and accept line the brief's;
-  until it lands placement routes each intake to an ask or a breakpoint. widens: none · relaxes: none
+  (agent, 2026-11-01, delegated): (a), rung 3. Ask TOOL-dTendedCadence-21 is withdrawn: this unit builds the
+  ratification, S9, and the build run closes its row when this unit lands. widens: none · relaxes: none
 - **F8 — Which test holds the event key's `<event>.<sha12>` segment?** The brief's I7 says it passes
   `check_cadence_segment` (TOOL-dPlacedRequest-18 S1), whose grammar `[a-z0-9][a-z0-9-]*` refuses a dot;
   that test grades the cadence segment, `maintain`, and `check_lease_segment` (TOOL-dPlacedRequest-1 S1)
@@ -369,6 +418,7 @@ New arm: tools/drift-audit/selftest.py · covers AC2 AC3 AC5 AC6 AC7 · fixtures
   `f4597719`.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 38, 46, 48); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 35 to 48 declare toward this unit (units 53, 57 and 59); no scope, design or criterion moved.
+- rev-4 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · ask TOOL-dTendedCadence-21 folded into this unit as S9, a `cadence` receipt that ratifies under the standing ask its text names, or under its playbook's `cycle` at the landed revision, with AC9 and AC10, the patch intake's `standing-ask:` line, the files, legs and arms, F7's resolution withdrawing the ask, and the Edges toward TOOL-dTendedCadence-9 and -11, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 10.
 
 ## 10. Reuse audit
 
