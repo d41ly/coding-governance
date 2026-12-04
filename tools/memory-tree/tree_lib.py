@@ -52,7 +52,7 @@ FM_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 # `Red-fix: <leg name>`, one leg per trailer line, and `routed_commits.py` reads it through this name.
 RED_FIX_TRAILER = "Red-fix"
 
-CR = chr(13)   # one carriage return; see check_marker_line()
+CR = chr(13)   # one carriage return
 
 # TOOL-dFramedEntrypoint-6 — records render inside the SPEC they serve. The pair sits between a
 # spec's status header and its first numbered section, which is the one place in a spec that hygiene
@@ -65,16 +65,157 @@ SPEC_RECORDS_OPEN = "<!-- gen:spec-records -->"
 SPEC_RECORDS_CLOSE = "<!-- /gen:spec-records -->"
 
 
-def check_marker_line(line: str, mark: str) -> bool:
-    """The ONE spelling of "is this line exactly this marker", CR-stripped.
+# The marker-region factory, carried inline once for the kit (TOOL-dLinkedLibrary-18 S6): its
+# `check_marker_line` is the ONE spelling of "is this line exactly this marker" (R2-L2, closing review
+# round 2, which found four), and `gen_build_index.py` and `routed_commits.py` import it and
+# `set_region` from here; `resolve-python.test.sh` in the gov lib dir reds this copy once it drifts.
+# >>> region_py -- canonical copy: region.py in the gov lib dir (byte-identical; gated)
+import collections
 
-    R2-L2 (closing review round 2). This predicate had FOUR live spellings in `gen_build_index.py` — two
-    nested `_is` helpers, `_marker_index`'s inline compare, and `slot_violations`' own — inside a module
-    whose comments forbid two answers to one question. They agreed, which is why nothing caught it;
-    the cost of four copies is that the NEXT edit makes them disagree, and this build already spent
-    two rounds on exactly that between that file and the driver.
-    """
-    return (line[:-1] if line.endswith(CR) else line) == mark
+
+class RegionError(ValueError):
+    """A marker region refused. `rule` is `absent`, `malformed`, `count`, `order`, `nesting`,
+    `orphan`, `unclosed`, `crossed` or `mismatched`; the message names the marker and the rule, and a
+    reader with a fallback for an absent region keeps it by catching the `absent` rule."""
+
+    def __init__(self, message, rule):
+        super().__init__(message)
+        self.rule = rule
+
+
+class Span(collections.namedtuple("Span", "family name open close depth")):
+    """One span of a marker family: the family's index in the list given, its name, the 0-based
+    open and close line indexes, and its depth, 1 for an outermost span."""
+    __slots__ = ()
+
+
+def check_marker_line(line, mark, labelled=False):
+    """True when `line`, ONE trailing CR stripped, is the marker `mark`: equal to it, or, `labelled`,
+    `mark`, one space and any text. One CR, never all of them: awk's `sub(/\\r$/, "")` removes one."""
+    line = line[:-1] if line.endswith("\r") else line
+    return line == mark or (labelled and line.startswith(mark + " "))
+
+
+def scan_pair(lines, open_mark, close_mark, labelled=False):
+    """`(o, c)`, the 0-based indexes of the one open and the one close marker line of `lines`, the
+    close after the open; RegionError naming the marker and the rule otherwise."""
+    found = {open_mark: [], close_mark: []}
+    for i, line in enumerate(lines):
+        hit = [m for m in found if check_marker_line(line, m, labelled)]
+        if hit:
+            found[hit[0]].append(i)
+            continue
+        bare = line[:-1] if line.endswith("\r") else line
+        for m in found:
+            if bare.startswith(m):
+                raise RegionError("line %d: %r begins with the marker %r and is not it, so it is a "
+                                  "malformed marker" % (i + 1, bare, m), "malformed")
+    opens, closes = found[open_mark], found[close_mark]
+    if not opens and not closes:
+        raise RegionError("no %r / %r marker pair" % (open_mark, close_mark), "absent")
+    if len(opens) != 1 or len(closes) != 1:
+        raise RegionError("%d %r and %d %r marker line(s), where a pair is exactly one of each"
+                          % (len(opens), open_mark, len(closes), close_mark), "count")
+    if closes[0] < opens[0]:
+        raise RegionError("the %r marker at line %d precedes its open %r at line %d"
+                          % (close_mark, closes[0] + 1, open_mark, opens[0] + 1), "order")
+    return opens[0], closes[0]
+
+
+def read_region(text, open_mark, close_mark, labelled=False):
+    """The lines of `text` between its one marker pair, as split on newline; RegionError otherwise."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    return lines[o + 1:c]
+
+
+def set_region(text, open_mark, close_mark, body, labelled=False):
+    """`text` with `body` written between its one marker pair, both marker lines and every byte
+    outside them kept; RegionError, before any write, otherwise. `body` is the text from the open
+    line's newline to the close line: `""` writes no line, and a body not ending in a newline gets one."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    if body and not body.endswith("\n"):
+        body += "\n"
+    return "\n".join(lines[:o + 1]) + "\n" + body + "\n".join(lines[c:])
+
+
+def scan_regions(text, open_mark, close_mark, labelled=False):
+    """`[(o, c), ...]`, every pair of a repeated, non-nested region in file order; RegionError on a
+    malformed marker, an open inside another, a close with none open, or an open never closed."""
+    pairs, at = [], None
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        if check_marker_line(line, open_mark, labelled):
+            if at is not None:
+                raise RegionError("line %d: %r opens inside another, opened at line %d"
+                                  % (i + 1, open_mark, at + 1), "nesting")
+            at = i
+        elif check_marker_line(line, close_mark, labelled):
+            if at is None:
+                raise RegionError("line %d: %r closes with none open" % (i + 1, close_mark), "orphan")
+            pairs.append((at, i))
+            at = None
+        elif bare.startswith(open_mark) or bare.startswith(close_mark):
+            raise RegionError("line %d: %r begins with a marker and is not one, so it is a malformed "
+                              "marker" % (i + 1, bare), "malformed")
+    if at is not None:
+        raise RegionError("line %d: %r is never closed" % (at + 1, open_mark), "unclosed")
+    return pairs
+
+
+def scan_family(text, families):
+    """`[Span, ...]` in file order: every span of the marker families given, each family
+    `(open_lead, close_lead, tail)`, a marker being its lead, a name of `[A-Za-z0-9_.-]`, then `tail`
+    exactly, or with `tail` None nothing or a space and any text. Spans nest by depth across every
+    family; RegionError on a malformed marker, an orphan close, an unclosed open, a crossed pair and a
+    close naming another name."""
+    allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")
+    stack, spans = [], []
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        for f, (open_lead, close_lead, tail) in enumerate(families):
+            closing = bare.startswith(close_lead)
+            if not closing and not bare.startswith(open_lead):
+                continue
+            rest = bare[len(close_lead if closing else open_lead):]
+            n = 0
+            while n < len(rest) and rest[n] in allowed:
+                n += 1
+            name, after = rest[:n], rest[n:]
+            if tail is None:
+                bad = after != "" and not after.startswith(" ")
+            else:
+                bad = after != tail
+            if not name or bad:
+                raise RegionError("line %d: %r begins with the marker %r and is not one, so it is a "
+                                  "malformed marker" % (i + 1, bare, close_lead if closing else open_lead),
+                                  "malformed")
+            if not closing:
+                stack.append((f, name, i))
+            elif not stack:
+                raise RegionError("line %d: %r closes with none open, an orphan close" % (i + 1, bare),
+                                  "orphan")
+            elif stack[-1][:2] != (f, name):
+                held = [s for s in stack if s[:2] == (f, name)]
+                if held:
+                    raise RegionError("line %d: %r closes across %r opened at line %d, a crossed pair"
+                                      % (i + 1, bare, families[stack[-1][0]][0] + stack[-1][1],
+                                         stack[-1][2] + 1), "crossed")
+                raise RegionError("line %d: %r closes, but the open one is %r at line %d, a close "
+                                  "naming another name" % (i + 1, bare, families[stack[-1][0]][0]
+                                                           + stack[-1][1], stack[-1][2] + 1),
+                                  "mismatched")
+            else:
+                f0, name0, at = stack.pop()
+                spans.append(Span(f0, name0, at, i, len(stack) + 1))
+            break
+    if stack:
+        f, name, at = stack[-1]
+        raise RegionError("line %d: %r is never closed, an unclosed open"
+                          % (at + 1, families[f][0] + name), "unclosed")
+    return sorted(spans, key=lambda s: s.open)
+# <<< region_py
 
 
 # The one bash rule, carried inline once for the kit (TOOL-dWitnessedBar-57 S7): `row_grammar.py`'s

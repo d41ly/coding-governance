@@ -50,3 +50,12 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-04T20:31:32Z dispatch · item c9267c6c TOOL-dLinkedLibrary-18 · reason tools/lib/region.py tools/lib/region.sh tools/lib/region.js tools/lib/resolve-python.test.sh tools/memory-tree/marker-contract.test.sh tools/memory-tree/tree_lib.py tools/memory-tree/gen_build_index.py tools/playbook/render_playbook.py tools/roles/check_roles.py tools/roles/roles_lib.py tools/runlog/prose.py tools/govkit/selftest.py tools/codebase-map/map_lib.py tools/drift-audit/drift_report.py tools/unattended/check-unattended.sh tools/unattended/unattended.sh tools/unattended/lib-unattended.sh skills/session-kickoff/manifest-check.sh tools/hooks/format-guard.js memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md memory/builds/dLinkedLibrary/build/2026-12-04-build-TOOL-dLinkedLibrary-18-acceptance-ledger.md
 
 2026-12-04T20:31:39Z brief · item TOOL-dLinkedLibrary-18 · reason a0afb040bde0 memory/builds/dLinkedLibrary/prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-18-build-brief.md
+2026-12-04T21:39:33Z draw · re-dispatch · TOOL-dLinkedLibrary-18 · 5/186 · 20261204T213933Z-934eb8
+
+2026-12-04T21:39:33Z dispatch · item 0868b102 TOOL-dLinkedLibrary-18 · reason .lexicon.conf
+2026-12-04T22:37:32Z draw · re-dispatch · TOOL-dLinkedLibrary-18 · 6/186 · 20261204T223732Z-dbda99
+
+2026-12-04T22:37:32Z dispatch · item 0868b102 TOOL-dLinkedLibrary-18 · reason memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json
+2026-12-04T22:53:54Z draw · re-dispatch · TOOL-dLinkedLibrary-18 · 7/186 · 20261204T225354Z-36a5cc
+
+2026-12-04T22:53:54Z dispatch · item 0868b102 TOOL-dLinkedLibrary-18 · reason memory/builds/dLinkedLibrary/build/2026-12-04-build-TOOL-dLinkedLibrary-18-acceptance-ledger.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md skills/session-kickoff/manifest-check.sh tools/drift-audit/drift_report.py tools/govkit/selftest.py tools/hooks/format-guard.js tools/lib/region.js tools/lib/region.py tools/lib/region.sh tools/lib/resolve-python.test.sh tools/memory-tree/gen_build_index.py tools/memory-tree/marker-contract.test.sh tools/memory-tree/tree_lib.py tools/playbook/render_playbook.py tools/roles/check_roles.py tools/roles/roles_lib.py tools/runlog/prose.py tools/unattended/check-unattended.sh tools/unattended/lib-unattended.sh tools/unattended/unattended.sh

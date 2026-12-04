@@ -189,17 +189,45 @@ function buildShapeRegex(def) {
   return new RegExp('^- ' + body.replace(/(?: …|…)$/, '(?: · .+)*') + '\\s*$')
 }
 
+// The marker-region factory (TOOL-dLinkedLibrary-18 S6), INLINED byte-identically from the canonical
+// copy named in the gov lib dir and gated by the resolve-python self-test's parity table; exported, so
+// the memory-tree kit's marker-contract suite grades this copy beside its Python and shell twins.
+// >>> region_js
+/**
+ * The lines of `text` between its one `openMark` / `closeMark` pair, as split on newline, or
+ * `{ error }` naming the marker and the rule broken.
+ */
+function readMarkerRegion(text, openMark, closeMark) {
+  const lines = String(text).split('\n')
+  const found = { open: [], close: [] }
+  for (let i = 0; i < lines.length; i++) {
+    const bare = lines[i].endsWith('\r') ? lines[i].slice(0, -1) : lines[i]
+    if (bare === openMark) found.open.push(i)
+    else if (bare === closeMark) found.close.push(i)
+    else if (bare.startsWith(openMark) || bare.startsWith(closeMark)) {
+      return { error: `line ${i + 1}: ${JSON.stringify(bare)} begins with a marker and is not one, so it is a malformed marker` }
+    }
+  }
+  if (!found.open.length && !found.close.length) return { error: `no ${openMark} / ${closeMark} marker pair` }
+  if (found.open.length !== 1 || found.close.length !== 1) {
+    return { error: `${found.open.length} ${openMark} and ${found.close.length} ${closeMark} marker line(s), where a pair is exactly one of each` }
+  }
+  if (found.close[0] < found.open[0]) {
+    return { error: `the ${closeMark} marker at line ${found.close[0] + 1} precedes its open ${openMark} at line ${found.open[0] + 1}` }
+  }
+  return lines.slice(found.open[0] + 1, found.close[0])
+}
+// <<< region_js
+
 /** `{ shapes: { head: { def, re } }, error }` from the charter's fence; `error` names what is missing. */
 function readCharterShapes(top) {
   const file = path.join(top, CHARTER_FILE)
   let text
   try { text = fs.readFileSync(file, 'utf8') } catch { return { shapes: null, error: `no ${CHARTER_FILE} at ${top}` } }
-  const lines = text.split(/\r?\n/)
-  const a = lines.indexOf(FENCE_OPEN)
-  const b = lines.indexOf(FENCE_CLOSE)
-  if (a < 0 || b < a) return { shapes: null, error: `${CHARTER_FILE} carries no ${FENCE_OPEN} fence` }
+  const held = readMarkerRegion(text.replace(/\r\n/g, '\n'), FENCE_OPEN, FENCE_CLOSE)
+  if (!Array.isArray(held)) return { shapes: null, error: `${CHARTER_FILE} carries no ${FENCE_OPEN} fence: ${held.error}` }
   const shapes = {}
-  for (const line of lines.slice(a + 1, b)) {
+  for (const line of held) {
     const m = /^- `(.*)`$/.exec(line)
     if (!m) continue
     const head = m[1].split(' — ')[0]
@@ -723,7 +751,7 @@ if (require.main === module) {
   process.exitCode = 0
 }
 module.exports = {
-  buildShapeRegex, readCharterShapes, scanMessageLines, checkPair, checkCommitLines, checkStop, readLiveSlugs, readHeadSha,
+  buildShapeRegex, readCharterShapes, readMarkerRegion, scanMessageLines, checkPair, checkCommitLines, checkStop, readLiveSlugs, readHeadSha,
   scanTurnRecords, extractTurnAgents, readJournalAgents, checkAgentLines, renderBlockReason,
   readHandoffLines, deriveOwedLines, renderShapeLine, readHeadBranch, extractNewCommits,
 }

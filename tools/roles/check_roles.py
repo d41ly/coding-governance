@@ -289,12 +289,17 @@ def render_catalogue_region(roles, workflows):
 
 
 def check_catalogue_region(text, region):
-    """None when the README carries the region as rendered; else what is wrong with it."""
-    i = text.find(REGION_OPEN)
-    j = text.find(REGION_CLOSE, i + 1) if i >= 0 else -1
-    if i < 0 or j < 0:
-        return "the catalogue region's markers are absent; restore them and run --write"
-    if text[i + len(REGION_OPEN):j] != region:
+    """None when the README carries the region as rendered; else what is wrong with it. `region` is
+    the text from the end of the open marker to the close marker, its first byte the open line's
+    newline; the lines between are the kit's `read_region` (TOOL-dLinkedLibrary-18 S6), so a doubled,
+    reversed or malformed pair is named, never read."""
+    try:
+        held = lib.read_region(text, REGION_OPEN, REGION_CLOSE)
+    except lib.RegionError as e:
+        if e.rule == "absent":
+            return "the catalogue region's markers are absent; restore them and run --write"
+        return "the catalogue region's markers are malformed, %s; repair them and run --write" % e
+    if "\n" + "".join(ln + "\n" for ln in held) != region:
         return "the catalogue region differs from a fresh render; run --write"
     return None
 
@@ -1003,12 +1008,13 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     readme = kit_dir / "README.md"
     region = render_catalogue_region(parsed, own_workflows)   # the kit's README renders gov's own catalogue
     text = lib.load_text(readme) if readme.is_file() else ""
-    i = text.find(REGION_OPEN)
-    j = text.find(REGION_CLOSE, i + 1) if i >= 0 else -1
-    if write and j >= 0:
-        text = text[:i + len(REGION_OPEN)] + region + text[j:]
-        with open(readme, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(text)
+    if write:
+        try:   # `set_region` scans the pair before it writes, so a bad one writes nothing
+            text = lib.set_region(text, REGION_OPEN, REGION_CLOSE, region[1:])   # past the open's newline
+            with open(readme, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+        except lib.RegionError:
+            pass   # check_catalogue_region below names the pair
     problem = check_catalogue_region(text, region)
     if problem:
         add_defect(readme, "R11", problem)

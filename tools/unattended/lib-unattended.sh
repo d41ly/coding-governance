@@ -1272,8 +1272,13 @@ check_unit_deferred() { # run-state file · unit · spec status -> 0 deferred, 1
 # commit against its parent, `--check-commit` of the index against HEAD; two copies of the strip would
 # let the close forgive what the commit-time step refused. Regions NEST, the build README's unit table
 # inside its index, so the strip counts depth rather than toggling. WHAT THIS DOES NOT SEE: a hand edit
-# inside a gen region is not told from a render.
-GEN_REGION_AWK='{ sub(/\r$/, "") } /^<!-- gen:[^ ]+ -->/ { g++; next } /^<!-- \/gen:[^ ]+ -->/ { if (g > 0) g--; next } !g'
+# inside a gen region is not told from a render. The strip is the marker-region factory's
+# `gen_region_awk` (TOOL-dLinkedLibrary-18 S3), INLINED byte-identically from the canonical copy named on
+# its marker line and gated by the resolve-python self-test's parity table: each marker pattern is
+# anchored at the end of the line, so a gen marker carrying trailing text reads as content.
+# >>> gen_region_awk -- canonical copy: region.sh in the gov lib dir (byte-identical; gated)
+GEN_REGION_AWK='{ sub(/\r$/, "") } /^<!-- gen:[^ ]+ -->$/ { g++; next } /^<!-- \/gen:[^ ]+ -->$/ { if (g > 0) g--; next } !g'
+# <<< gen_region_awk
 check_gen_region_only() { # before object · after object -> 0 when both exist and differ only inside gen regions
   local _ga _gb
   _ga=$(GIT show "$1" 2>/dev/null) || return 1

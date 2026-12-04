@@ -1656,36 +1656,32 @@ UNITS_OPEN='<!-- gen:build-units -->'; UNITS_CLOSE='<!-- /gen:build-units -->'
 # `splice` emitted everything up to the close, then dropped from the open marker to EOF — and the
 # caller, seeing exit 0, moved that truncation over the run-state file. That deletes the
 # owner-authored mandate block. Recording the two line numbers and comparing them is the whole fix.
-region() { # file · open · close   (reads stdin when file is `-`)
-  awk -v o="$2" -v c="$3" '
-    { ln = $0; sub(/\r$/, "", ln) }
-    index(ln, o) == 1 { if (ln != o) bad = 1; no++; if (no == 1) oat = NR; if (nc == 0) inside = 1; next }
-    index(ln, c) == 1 { if (ln != c) bad = 1; nc++; if (nc == 1) cat = NR; inside = 0; next }
-    inside { print }
-    END { if (bad || no != 1 || nc != 1 || cat < oat) exit 3 }
-  ' "$1"
-}
-
-# Replace the slice between the markers with the payload, keeping both markers. Same contract, and
-# the same order check — this is the copy whose absence destroyed data rather than merely lying.
 #
-# NO LIVE CALLER since the unit list became derived rather than copied. KEPT, deliberately and with
-# the reason in place rather than left to be rediscovered: it is the marker-region WRITE half of a
-# contract whose read half (`region`) is still load-bearing, the two are gated together by
-# `marker-contract.test.sh`'s case table, and deleting it would leave that contract with only a
-# reader. A function retained for a stated reason is not the same thing as one nobody noticed.
-splice() { # file · open · close · payload-file
-  awk -v o="$2" -v c="$3" -v pf="$4" '
-    { ln = $0; sub(/\r$/, "", ln) }
-    index(ln, o) == 1 { if (ln != o) bad = 1; no++; if (no == 1) oat = NR; print
-                        while ((getline pl < pf) > 0) { sub(/\r$/, "", pl); print pl }
-                        close(pf); skip = 1; next }
-    index(ln, c) == 1 { if (ln != c) bad = 1; nc++; if (nc == 1) cat = NR; skip = 0; print; next }
-    skip { next }
-    { print }
-    END { if (bad || no != 1 || nc != 1 || cat < oat) exit 3 }
-  ' "$1"
-}
+# `region <file> <open> <close>` reads stdin when <file> is `-`. `splice <file> <open> <close>
+# <payload-file>` replaces the slice with the payload, keeping both markers: the same contract and the
+# same order check, the copy whose absence destroyed data rather than merely lying. NO LIVE CALLER
+# since the unit list became derived rather than copied; KEPT as the WRITE half of a contract whose
+# read half is load-bearing, gated with it by `marker-contract.test.sh`'s case table.
+# Both are the marker-region factory's shell twin (TOOL-dLinkedLibrary-18 S3), INLINED byte-identically
+# from the canonical copy named on its marker line and gated by the resolve-python self-test's parity
+# table; until that unit this near-copy sat outside any marker, so parity never saw it.
+# >>> region_sh -- canonical copy: region.sh in the gov lib dir (byte-identical; gated)
+region()   { awk -v o="$2" -v c="$3" '
+               { ln=$0; sub(/\r$/,"",ln) }
+               index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; if (nc==0) inside=1; next }
+               index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; inside=0; next }
+               inside { print }
+               END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
+splice()   { awk -v o="$2" -v c="$3" -v pf="$4" '
+               { ln=$0; sub(/\r$/,"",ln) }
+               index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; print
+                                while ((getline pl < pf) > 0) { sub(/\r$/,"",pl); print pl }
+                                close(pf); skip=1; next }
+               index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; skip=0; print; next }
+               skip { next }
+               { print }
+               END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
+# <<< region_sh
 
 # THE THREE READERS BELOW LEAVE THEIR ANSWER IN A FIXED GLOBAL and still print it, the convention
 # `normpath` set in the kit library: a hot caller writes `fact f k >/dev/null; v=$_fact`, which runs

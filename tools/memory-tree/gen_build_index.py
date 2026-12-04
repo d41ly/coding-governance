@@ -191,7 +191,7 @@ CONTRACT_BINDINGS = ("bound", "exempt")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tree_lib import (  # noqa: E402  the kit's shared helpers
     BIND_HEAD_LINES, BIND_RE, CR, GIT_ENV_LEAKS, HDR_RE, RECORD_KIND_TOKENS, RECORD_KINDS, SPEC_RECORDS_CLOSE,
-    SPEC_RECORDS_OPEN, STATUS_TOKENS, TERMINAL, TYPED_RECORD_KINDS, UNBOUND_RE, resolve_kind,
+    SPEC_RECORDS_OPEN, STATUS_TOKENS, TERMINAL, TYPED_RECORD_KINDS, UNBOUND_RE, RegionError, resolve_kind, set_region,
     _expand_ids, _id_alternation, build_id_token_re, build_spec_path_re, check_marker_line,
     derive_constant_charges, kit_rel,
     parse_conf, parse_spec_h1, read_adding_commits, read_bindings, read_blobs_at, read_id_pins, read_policy_value,
@@ -2891,35 +2891,25 @@ def apply_front_matter_ids(readme_text: str, roster: list, readme: str) -> str:
 def apply_region(readme_text: str, region: str, readme: str,
                  mark_open: str = MARK_OPEN, mark_close: str = MARK_CLOSE) -> str:
     """Replace the marked slice EXACTLY. Never a regex substitution over the whole file: this
-    generator owns a region inside an AUTHORED file, and getting it wrong eats prose."""
-    lines = readme_text.split("\n")
-    # COLUMN 0, EXACT EQUALITY after one trailing CR — the contract the three awk readers in the
-    # unattended kit already enforce. `.strip()` was permissive AND mutating: it accepted an
-    # indented marker and a marker with trailing whitespace (two spaces is a Markdown hard break,
-    # so an authored construct), then re-emitted the bare marker — silently rewriting a line the
-    # author wrote, in a file they ran this tool over for another reason. Refusing is the only
-    # reading that cannot edit prose behind the author.
-    def _is(line, mark):
-        # ONE trailing CR, not all of them. awk's `sub(/\r$/, "")` in the three unattended readers
-        # removes exactly one, so `rstrip("\r")` would accept a line ending in two CRs that they
-        # refuse — a divergence introduced by the very change that removed two others. It cannot be
-        # demonstrated on an MSYS node, where the runtime strips CR before awk sees a byte, so it is
-        # asserted at SOURCE level here rather than by a fixture that would pass either way.
-        return check_marker_line(line, mark)
-    opens = [i for i, l in enumerate(lines) if _is(l, mark_open)]
-    closes = [i for i, l in enumerate(lines) if _is(l, mark_close)]
-    if not opens and not closes:
+    generator owns a region inside an AUTHORED file, and getting it wrong eats prose.
+
+    A THIN CALLER of the kit's `set_region` (TOOL-dLinkedLibrary-18 S6): column 0, exact equality
+    after ONE trailing CR, a marker-prefixed line refused, exactly one pair, close after open — the
+    contract the awk readers in the unattended kit hold. `region` is rendered with its own two marker
+    lines, so the body written is the lines between them."""
+    rendered = region.split("\n")
+    try:
+        return set_region(readme_text, mark_open, mark_close, "".join(l + "\n" for l in rendered[1:-1]))
+    except RegionError as e:
         # NAMES THE PAIR IT WAS CALLED WITH, not the module constants. "Preserved verbatim per named
         # pair" is impossible for a message built from the constants: it would be both unchanged and
         # wrong about a different region (TOOL-aRuledFrontispiece-1 S3a).
-        raise Problem(f"{readme}: no '{mark_open}' / '{mark_close}' marker pair — the generated "
-                      f"region has nowhere to go, and a README without one leaves the index silently")
-    if len(opens) != 1 or len(closes) != 1:
-        raise Problem(f"{readme}: expected exactly one '{mark_open}' marker pair, found "
-                      f"{len(opens)} open and {len(closes)} close")
-    if closes[0] < opens[0]:
-        raise Problem(f"{readme}: the '{mark_close}' marker precedes its opening one")
-    return "\n".join(lines[: opens[0]] + region.split("\n") + lines[closes[0] + 1 :])
+        if e.rule == "absent":
+            raise Problem(f"{readme}: no '{mark_open}' / '{mark_close}' marker pair — the generated "
+                          f"region has nowhere to go, and a README without one leaves the index silently")
+        if e.rule == "order":
+            raise Problem(f"{readme}: the '{mark_close}' marker precedes its opening one")
+        raise Problem(f"{readme}: expected exactly one well-formed '{mark_open}' marker pair: {e}")
 
 
 def derive_last_record(build: dict, asks) -> str:

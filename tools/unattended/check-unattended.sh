@@ -413,14 +413,25 @@ check_selected() { [ -z "$ONLY" ] && return 0; local _cs
 # empty result. The clause then compared an empty id set against the BASE roster, found no new ids,
 # and reported that nothing had been promoted - dead while it was silent, and a FALSE RED the moment
 # a run finally exited non-convergent. Fifth silent-skip mechanism found in this one check.
-# >>> kickoff_region
+# The marker-region factory's shell twin (TOOL-dLinkedLibrary-18 S3), INLINED byte-identically from the
+# canonical copy named on its marker line and gated by the resolve-python self-test's parity table.
+# >>> region_sh -- canonical copy: region.sh in the gov lib dir (byte-identical; gated)
 region()   { awk -v o="$2" -v c="$3" '
                { ln=$0; sub(/\r$/,"",ln) }
                index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; if (nc==0) inside=1; next }
                index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; inside=0; next }
                inside { print }
                END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
-# <<< kickoff_region
+splice()   { awk -v o="$2" -v c="$3" -v pf="$4" '
+               { ln=$0; sub(/\r$/,"",ln) }
+               index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; print
+                                while ((getline pl < pf) > 0) { sub(/\r$/,"",pl); print pl }
+                                close(pf); skip=1; next }
+               index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; skip=0; print; next }
+               skip { next }
+               { print }
+               END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
+# <<< region_sh
 # <file> -> every `--<name>` token on a non-comment line between the file's bare argv sentinel pair,
 # one per line and sorted; NOTHING when that pair is absent, doubled or out of order, which check 26
 # refuses by name rather than reading as a parser that takes no flag. TOOL-dDerivedDocket-30 S4.

@@ -3657,22 +3657,32 @@ fi
 status=0
 fail() { echo "MANIFEST check $1 FAILED — $2"; status=1; }
 
-# LIFTED VERBATIM from <prefix>/unattended/check-unattended.sh, and gated as an inline copy by the
-# parity table in resolve-python.test.sh, in gov's lib dir. Do not re-type it:
+# The marker-region factory's shell twin (TOOL-dLinkedLibrary-18 S3), INLINED byte-identically from
+# region.sh in gov's lib dir and gated by the parity table in resolve-python.test.sh beside it. Do not
+# re-type it:
 # it carries two fixes that were each reproduced before they were written. A marker line IS the marker
 # or it is malformed — the prefix test IDENTIFIES the line and equality JUDGES it, because the older
 # form let a run append its own text to a marker line and still compare byte-equal. And the pair must
 # be exactly one open, one close, CLOSE AFTER OPEN: a transposed pair satisfies a count-only check and
 # once truncated a file. CR-normalised before comparing, because the prefix test tolerated a CRLF
 # worktree by accident and an equality test does not.
-# >>> kickoff_region
+# >>> region_sh -- canonical copy: region.sh in the gov lib dir (byte-identical; gated)
 region()   { awk -v o="$2" -v c="$3" '
                { ln=$0; sub(/\r$/,"",ln) }
                index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; if (nc==0) inside=1; next }
                index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; inside=0; next }
                inside { print }
                END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
-# <<< kickoff_region
+splice()   { awk -v o="$2" -v c="$3" -v pf="$4" '
+               { ln=$0; sub(/\r$/,"",ln) }
+               index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; print
+                                while ((getline pl < pf) > 0) { sub(/\r$/,"",pl); print pl }
+                                close(pf); skip=1; next }
+               index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; skip=0; print; next }
+               skip { next }
+               { print }
+               END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
+# <<< region_sh
 
 # The block's last-audit VALUE from a manifest body on stdin (block-scoped: body decoys don't count).
 blockstamp() {

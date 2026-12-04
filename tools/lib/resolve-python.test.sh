@@ -449,8 +449,8 @@ out=$(bash "$FD/$KIT_REL/python-floor.sh" down 3.11 "$FD" 2>&1); rc=$?; out=${ou
 # ---- 2. PARITY ----------------------------------------------------------------------------------
 # A TABLE of (marker, canonical source, exclude-prefix), not one hardcoded predicate. It held exactly
 # one row for a long time and read as a population; it was not one — the marker was hardcoded in both
-# the extractor and the discovery grep, so a second shared predicate had nowhere to join. The kickoff
-# kit's `region()` is that second predicate: `<prefix>/lib/` is gov-internal and ships nothing, so a
+# the extractor and the discovery grep, so a second shared predicate had nowhere to join. The marker
+# region's `region()` was that second predicate: `<prefix>/lib/` is gov-internal and ships nothing, so a
 # copy-installed kit cannot source a shared library and must carry the function inline. An inline copy
 # of a hard-won predicate with no parity gate is precisely what this arm exists to police.
 #
@@ -460,7 +460,10 @@ out=$(bash "$FD/$KIT_REL/python-floor.sh" down 3.11 "$FD" 2>&1); rc=$?; out=${ou
 SG_HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit 2
 PARITY_ROWS="
 resolve_python|$CANON|$KIT_REL/resolve-python
-kickoff_region|$ROOT/$UNATTENDED_DIR/check-unattended.sh|$UNATTENDED_DIR/check-unattended
+region_py|$ROOT/$KIT_REL/region.py|$KIT_REL/region
+region_sh|$ROOT/$KIT_REL/region.sh|$KIT_REL/region
+gen_region_awk|$ROOT/$KIT_REL/region.sh|$KIT_REL/region
+region_js|$ROOT/$KIT_REL/region.js|$KIT_REL/region
 render_doc|$ROOT/$KIT_REL/render-doc.sh|$KIT_REL/render-doc
 resolve_kit_dir|$ROOT/$KIT_REL/resolve_kit_dir.py|$KIT_REL/resolve_kit_dir
 derive_self_rel|$ROOT/$KIT_REL/kit-rel.sh|$KIT_REL/kit-rel
@@ -531,8 +534,13 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # over the same lines, and §2i below holds the canonical to its filter and its set.
 # resolve_prefix_token and resolve_prefix_sh (TOOL-aRepatriatedFork-47) are the `{prefix}` token's
 # two canonicals, one per language; §2b below holds them to one answer. mempause_sh
-# (TOOL-aGraftedHelix-7) is the memory pause both of the run-gates kit's dispatchers carry inline; like
-# kickoff_region its canonical is a kit file, the bar's runner, and the self-test runner holds the copy.
+# (TOOL-aGraftedHelix-7) is the memory pause both of the run-gates kit's dispatchers carry inline; its
+# canonical is a kit file, the bar's runner, and the self-test runner holds the copy.
+# region_py, region_sh, gen_region_awk and region_js (TOOL-dLinkedLibrary-18 S5) are the marker-region
+# factory, one canonical per language beside this file, region.py, region.sh and region.js: every Python
+# reader of a marker region, the unattended kit's and the kickoff engine's shell readers, the unattended
+# library's generated-region strip and the format guard each carry their block inline, and part 2s below
+# holds the factory's census to its population.
 # health_log_sh and health_log_py (TOOL-aGraftedHelix-8) are the health log's appender, one canonical
 # per language beside this file; every writer kit and the card engine carry one inline, and §2c below
 # holds the two canonicals to one format. The runbook's embedded migration program carries the Python one, so the population grep reads that one Markdown file too.
@@ -588,7 +596,7 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # Each kit copy also carries a resolve_bash_py block, through which a seed argv's `bash` head resolves
 # (TOOL-dWitnessedBar-51 S32), and the row of that name reads it.
 # acceptance_reader and arm_walk (TOOL-dWitnessedBar-51 S19, S20) are the spec-token checker's own
-# readers, a canonical in a tool file as kickoff_region's is: the acceptance section by heading text and
+# readers, a canonical in a tool file as mempause_sh's is: the acceptance section by heading text and
 # its backticked tokens, which the unattended kit's fix_keeps.py carries, and the Gates section by
 # heading text and its `New arm:` walk, which the memory-tree kit's seen_red.py carries. hold_predicate
 # (S21) is the run-gates kit's hold predicate, `held_halves.py#test_held`, which drift-audit's
@@ -634,7 +642,16 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # block's ordinal: the extractor used to stop at the first closing marker, so a second copy in one
 # file — `run-selftests.sh` carries two, one per embedded program — was never compared at all.
 # A JavaScript copy opens `// >>> ` (TOOL-dWitnessedBar-26 S4), so both read that marker beside `# >>> `.
-blk() { awk -v s="$1" -v k="${3:-1}" '$0 ~ ("^(# |// )>>> " s){i++; if(i==k)f=1} f{print} f && $0 ~ ("^(# |// )<<< " s){exit}' "$2" | tr -d '\r'; }
+# The k-th block is the marker-region factory's `print_block` (TOOL-dLinkedLibrary-18 S5), sourced from
+# region.sh beside this file: the open line IS `<leader> >>> <stem>` or that, a space and a label, so a
+# stem that merely prefixes another is not read as its block. The `# ` leader is tried first.
+. "$HERE/region.sh" || { echo "FAIL the marker-region factory region.sh beside this suite does not source"; exit 2; }
+blk() {
+  local _b
+  _b=$(print_block "# >>> $1" "# <<< $1" "${3:-1}" "$2")
+  [ -n "$_b" ] || _b=$(print_block "// >>> $1" "// <<< $1" "${3:-1}" "$2")
+  printf '%s\n' "$_b" | tr -d '\r'
+}
 while IFS='|' read -r stem canon excl; do
   [ -n "$stem" ] || continue
   want=$(blk "$stem" "$canon")
@@ -2296,6 +2313,34 @@ rm -f "$SG_GF"
 sg_sh=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID bash fxsuite.sh 2>&1 | od -An -tx1)
 sg_py=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID "$REALPY" fxsuite.py 2>&1 | od -An -tx1)
 [ -n "$sg_sh" ] && [ "$sg_sh" = "$sg_py" ] || bad "WS2 the opt-in block and its twin print different refusal bytes"; ok
+
+# ---- 2s. THE MARKER-REGION FACTORY'S CENSUS AND ITS JS ROW (TOOL-dLinkedLibrary-18 S5, S7) -----------
+# The census of region.py beside this file, over a scratch tree holding the canonical and one planted
+# tool module: a module-level marker constant read by `.find` is named by its line, exit 1; the same two
+# lines inside a `region_py` block are the factory and count nothing, exit 0. Then the `region_js` row: the
+# copy discovery finds the format guard's copy, and a one-byte edit inside the block of a scratch copy of
+# it differs from the canonical where the unedited copy does not. WHAT THIS DOES NOT CHECK: the tree-wide
+# `0 site(s)`, owed to TOOL-dLinkedLibrary-43, whose exclusions complete the population (the unit's §8 F9).
+RC_D="$TMP/census"; mkdir -p "$RC_D/tools/lib" "$RC_D/tools/kit"
+cp "$HERE/region.py" "$RC_D/tools/lib/region.py"
+printf 'FOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n' > "$RC_D/tools/kit/plant.py"
+(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D" && git init -q . && git add -A) >/dev/null 2>&1
+out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/tools/lib" && "$REALPY" region.py --census 2>&1); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"tools/kit/plant.py:5 — "* ]] && [[ $out == *"region census — 1 site(s) outside the factory"* ]]; } \
+  || bad "DL18 the region census did not name a planted marker find outside the factory, exit 1: rc=$rc $out"; ok
+printf '# >>> region_py\nFOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n# <<< region_py\n' > "$RC_D/tools/kit/plant.py"
+out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/tools/lib" && "$REALPY" region.py --census 2>&1); rc=$?
+{ [ "$rc" = 0 ] && [[ $out == *"region census — 0 site(s) outside the factory"* ]]; } \
+  || bad "DL18 the region census counted a marker find inside a region_py block: rc=$rc $out"; ok
+rj_copies=$(cd "$ROOT" && git grep -l -E "^(# |// )>>> region_js" -- '*.js' | grep -v "^$KIT_REL/region" || true)
+[[ $'\n'"$rj_copies"$'\n' == *$'\n'"$SG_HOOKS_DIR/format-guard.js"$'\n'* ]] \
+  || bad "DL18 the copy discovery did not find the format guard's region_js copy: [$rj_copies]"; ok
+cp "$ROOT/$SG_HOOKS_DIR/format-guard.js" "$RC_D/fg.js"
+[ "$(blk region_js "$RC_D/fg.js")" = "$(blk region_js "$HERE/region.js")" ] \
+  || bad "DL18 the format guard's region_js copy differs from its canonical before any edit"; ok
+sed -i 's/precedes its open/precedes its opeN/' "$RC_D/fg.js"
+[ "$(blk region_js "$RC_D/fg.js")" != "$(blk region_js "$HERE/region.js")" ] \
+  || bad "DL18 a one-byte edit inside the region_js block of a copy was not seen by the comparison"; ok
 
 # ---- 3. THE BAN ---------------------------------------------------------------------------------
 # The retired idiom, in any tracked `*.sh`. Comments are stripped first: this file and the resolver

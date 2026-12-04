@@ -628,6 +628,41 @@
       "file": "tools/workflows/review_pin.py"
     },
     {
+      "id": "RegionError",
+      "kind": "class",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "RegionError",
+      "kind": "class",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "RegionError",
+      "kind": "class",
+      "file": "tools/lib/region.py"
+    },
+    {
+      "id": "RegionError",
+      "kind": "class",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "RegionError",
+      "kind": "class",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "RegionError",
+      "kind": "class",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "RegionError",
+      "kind": "class",
+      "file": "tools/runlog/prose.py"
+    },
+    {
       "id": "Registration",
       "kind": "class",
       "file": "tools/gate-lint/legacy_ledger.py"
@@ -731,6 +766,41 @@
       "id": "SlugPattern",
       "kind": "class",
       "file": "tools/memory-tree/id_grammar.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/lib/region.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/runlog/prose.py"
     },
     {
       "id": "StaleHeader",
@@ -7688,6 +7758,11 @@
       "file": "tools/memory-tree/check-arms.py"
     },
     {
+      "id": "check_family_case",
+      "kind": "function",
+      "file": "tools/memory-tree/marker-contract.test.sh"
+    },
+    {
       "id": "check_family_view",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -8880,7 +8955,37 @@
     {
       "id": "check_marker_line",
       "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "check_marker_line",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_marker_line",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
+      "id": "check_marker_line",
+      "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "check_marker_line",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "check_marker_line",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "check_marker_line",
+      "kind": "function",
+      "file": "tools/runlog/prose.py"
     },
     {
       "id": "check_marker_repaired",
@@ -21475,6 +21580,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/lib/resolve_bash.js"
     },
     {
@@ -24278,6 +24388,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "print_block",
+      "kind": "function",
+      "file": "tools/lib/region.sh"
+    },
+    {
       "id": "print_breakpoint_lines",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -25273,6 +25388,16 @@
       "file": "tools/unattended/mail-notice.js"
     },
     {
+      "id": "readMarkerRegion",
+      "kind": "function",
+      "file": "tools/hooks/format-guard.js"
+    },
+    {
+      "id": "readMarkerRegion",
+      "kind": "function",
+      "file": "tools/lib/region.js"
+    },
+    {
       "id": "readMemoryRoot",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
@@ -26026,6 +26151,11 @@
       "id": "read_block",
       "kind": "function",
       "file": "tools/playbook/fixtures/composition.py"
+    },
+    {
+      "id": "read_block_lines",
+      "kind": "function",
+      "file": "tools/lib/region.py"
     },
     {
       "id": "read_body_ceiling",
@@ -27181,6 +27311,11 @@
       "id": "read_edge_types",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_end_line",
+      "kind": "function",
+      "file": "tools/memory-tree/marker-contract.test.sh"
     },
     {
       "id": "read_ending",
@@ -28406,6 +28541,11 @@
       "id": "read_js_regions",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
+    },
+    {
+      "id": "read_js_verdict",
+      "kind": "function",
+      "file": "tools/memory-tree/marker-contract.test.sh"
     },
     {
       "id": "read_json_file",
@@ -30668,6 +30808,41 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_region",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "read_region",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "read_region",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
+      "id": "read_region",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "read_region",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "read_region",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "read_region",
+      "kind": "function",
+      "file": "tools/runlog/prose.py"
+    },
+    {
       "id": "read_register",
       "kind": "function",
       "file": "tools/playbook/core.py"
@@ -31971,6 +32146,11 @@
       "id": "read_start",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "read_start_line",
+      "kind": "function",
+      "file": "tools/memory-tree/marker-contract.test.sh"
     },
     {
       "id": "read_stash",
@@ -33761,6 +33941,11 @@
       "id": "region",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "region",
+      "kind": "function",
+      "file": "tools/lib/region.sh"
     },
     {
       "id": "region",
@@ -45163,6 +45348,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "scan_census",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
       "id": "scan_census_tick",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -45433,6 +45623,41 @@
       "file": "tools/unattended/runlog-writer.test.sh"
     },
     {
+      "id": "scan_family",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "scan_family",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "scan_family",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
+      "id": "scan_family",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "scan_family",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "scan_family",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "scan_family",
+      "kind": "function",
+      "file": "tools/runlog/prose.py"
+    },
+    {
       "id": "scan_feed_writers",
       "kind": "function",
       "file": "tools/lib/gov-feed.sh"
@@ -45536,6 +45761,11 @@
       "id": "scan_js_io",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
+    },
+    {
+      "id": "scan_js_sites",
+      "kind": "function",
+      "file": "tools/lib/region.py"
     },
     {
       "id": "scan_keys",
@@ -45668,6 +45898,41 @@
       "file": "tools/runlog/extract.py"
     },
     {
+      "id": "scan_pair",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "scan_pair",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "scan_pair",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
+      "id": "scan_pair",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "scan_pair",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "scan_pair",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "scan_pair",
+      "kind": "function",
+      "file": "tools/runlog/prose.py"
+    },
+    {
       "id": "scan_pairing_sites",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -45728,6 +45993,11 @@
       "file": "tools/gate-lint/encoding_posture.py"
     },
     {
+      "id": "scan_python_sites",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
       "id": "scan_python_stdout",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
@@ -45781,6 +46051,41 @@
       "id": "scan_refusal_sites",
       "kind": "function",
       "file": "tools/memory-tree/check-arms.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/runlog/prose.py"
     },
     {
       "id": "scan_rename_calls",
@@ -46778,6 +47083,41 @@
       "file": "tools/chain-packet.py"
     },
     {
+      "id": "set_region",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "set_region",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "set_region",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
+      "id": "set_region",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "set_region",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "set_region",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "set_region",
+      "kind": "function",
+      "file": "tools/runlog/prose.py"
+    },
+    {
       "id": "set_row_block",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -47001,6 +47341,21 @@
       "id": "spell",
       "kind": "function",
       "file": "tools/check-kit-placeholders.test.sh"
+    },
+    {
+      "id": "splice",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "splice",
+      "kind": "function",
+      "file": "tools/lib/region.sh"
+    },
+    {
+      "id": "splice",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
     },
     {
       "id": "splice",

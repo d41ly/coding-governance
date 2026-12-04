@@ -328,8 +328,161 @@ def read_envelopes(text):
 # <<< render_envelope
 
 
-OPEN_RE = re.compile(r'^[ \t]*<!--\s*(kit|when):([A-Za-z0-9_-]+)\s*-->[ \t]*$')
-CLOSE_RE = re.compile(r'^[ \t]*<!--\s*/(kit|when):([A-Za-z0-9_-]+)\s*-->[ \t]*$')
+# The marker-region factory (TOOL-dLinkedLibrary-18 S6), INLINED byte-identically from the canonical
+# copy named on its marker line and gated by the resolve-python self-test's parity table: the fence
+# pass, the one-line regions, the playbook region's write and the charter scope's outside read.
+# >>> region_py -- canonical copy: region.py in the gov lib dir (byte-identical; gated)
+import collections
+
+
+class RegionError(ValueError):
+    """A marker region refused. `rule` is `absent`, `malformed`, `count`, `order`, `nesting`,
+    `orphan`, `unclosed`, `crossed` or `mismatched`; the message names the marker and the rule, and a
+    reader with a fallback for an absent region keeps it by catching the `absent` rule."""
+
+    def __init__(self, message, rule):
+        super().__init__(message)
+        self.rule = rule
+
+
+class Span(collections.namedtuple("Span", "family name open close depth")):
+    """One span of a marker family: the family's index in the list given, its name, the 0-based
+    open and close line indexes, and its depth, 1 for an outermost span."""
+    __slots__ = ()
+
+
+def check_marker_line(line, mark, labelled=False):
+    """True when `line`, ONE trailing CR stripped, is the marker `mark`: equal to it, or, `labelled`,
+    `mark`, one space and any text. One CR, never all of them: awk's `sub(/\\r$/, "")` removes one."""
+    line = line[:-1] if line.endswith("\r") else line
+    return line == mark or (labelled and line.startswith(mark + " "))
+
+
+def scan_pair(lines, open_mark, close_mark, labelled=False):
+    """`(o, c)`, the 0-based indexes of the one open and the one close marker line of `lines`, the
+    close after the open; RegionError naming the marker and the rule otherwise."""
+    found = {open_mark: [], close_mark: []}
+    for i, line in enumerate(lines):
+        hit = [m for m in found if check_marker_line(line, m, labelled)]
+        if hit:
+            found[hit[0]].append(i)
+            continue
+        bare = line[:-1] if line.endswith("\r") else line
+        for m in found:
+            if bare.startswith(m):
+                raise RegionError("line %d: %r begins with the marker %r and is not it, so it is a "
+                                  "malformed marker" % (i + 1, bare, m), "malformed")
+    opens, closes = found[open_mark], found[close_mark]
+    if not opens and not closes:
+        raise RegionError("no %r / %r marker pair" % (open_mark, close_mark), "absent")
+    if len(opens) != 1 or len(closes) != 1:
+        raise RegionError("%d %r and %d %r marker line(s), where a pair is exactly one of each"
+                          % (len(opens), open_mark, len(closes), close_mark), "count")
+    if closes[0] < opens[0]:
+        raise RegionError("the %r marker at line %d precedes its open %r at line %d"
+                          % (close_mark, closes[0] + 1, open_mark, opens[0] + 1), "order")
+    return opens[0], closes[0]
+
+
+def read_region(text, open_mark, close_mark, labelled=False):
+    """The lines of `text` between its one marker pair, as split on newline; RegionError otherwise."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    return lines[o + 1:c]
+
+
+def set_region(text, open_mark, close_mark, body, labelled=False):
+    """`text` with `body` written between its one marker pair, both marker lines and every byte
+    outside them kept; RegionError, before any write, otherwise. `body` is the text from the open
+    line's newline to the close line: `""` writes no line, and a body not ending in a newline gets one."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    if body and not body.endswith("\n"):
+        body += "\n"
+    return "\n".join(lines[:o + 1]) + "\n" + body + "\n".join(lines[c:])
+
+
+def scan_regions(text, open_mark, close_mark, labelled=False):
+    """`[(o, c), ...]`, every pair of a repeated, non-nested region in file order; RegionError on a
+    malformed marker, an open inside another, a close with none open, or an open never closed."""
+    pairs, at = [], None
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        if check_marker_line(line, open_mark, labelled):
+            if at is not None:
+                raise RegionError("line %d: %r opens inside another, opened at line %d"
+                                  % (i + 1, open_mark, at + 1), "nesting")
+            at = i
+        elif check_marker_line(line, close_mark, labelled):
+            if at is None:
+                raise RegionError("line %d: %r closes with none open" % (i + 1, close_mark), "orphan")
+            pairs.append((at, i))
+            at = None
+        elif bare.startswith(open_mark) or bare.startswith(close_mark):
+            raise RegionError("line %d: %r begins with a marker and is not one, so it is a malformed "
+                              "marker" % (i + 1, bare), "malformed")
+    if at is not None:
+        raise RegionError("line %d: %r is never closed" % (at + 1, open_mark), "unclosed")
+    return pairs
+
+
+def scan_family(text, families):
+    """`[Span, ...]` in file order: every span of the marker families given, each family
+    `(open_lead, close_lead, tail)`, a marker being its lead, a name of `[A-Za-z0-9_.-]`, then `tail`
+    exactly, or with `tail` None nothing or a space and any text. Spans nest by depth across every
+    family; RegionError on a malformed marker, an orphan close, an unclosed open, a crossed pair and a
+    close naming another name."""
+    allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")
+    stack, spans = [], []
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        for f, (open_lead, close_lead, tail) in enumerate(families):
+            closing = bare.startswith(close_lead)
+            if not closing and not bare.startswith(open_lead):
+                continue
+            rest = bare[len(close_lead if closing else open_lead):]
+            n = 0
+            while n < len(rest) and rest[n] in allowed:
+                n += 1
+            name, after = rest[:n], rest[n:]
+            if tail is None:
+                bad = after != "" and not after.startswith(" ")
+            else:
+                bad = after != tail
+            if not name or bad:
+                raise RegionError("line %d: %r begins with the marker %r and is not one, so it is a "
+                                  "malformed marker" % (i + 1, bare, close_lead if closing else open_lead),
+                                  "malformed")
+            if not closing:
+                stack.append((f, name, i))
+            elif not stack:
+                raise RegionError("line %d: %r closes with none open, an orphan close" % (i + 1, bare),
+                                  "orphan")
+            elif stack[-1][:2] != (f, name):
+                held = [s for s in stack if s[:2] == (f, name)]
+                if held:
+                    raise RegionError("line %d: %r closes across %r opened at line %d, a crossed pair"
+                                      % (i + 1, bare, families[stack[-1][0]][0] + stack[-1][1],
+                                         stack[-1][2] + 1), "crossed")
+                raise RegionError("line %d: %r closes, but the open one is %r at line %d, a close "
+                                  "naming another name" % (i + 1, bare, families[stack[-1][0]][0]
+                                                           + stack[-1][1], stack[-1][2] + 1),
+                                  "mismatched")
+            else:
+                f0, name0, at = stack.pop()
+                spans.append(Span(f0, name0, at, i, len(stack) + 1))
+            break
+    if stack:
+        f, name, at = stack[-1]
+        raise RegionError("line %d: %r is never closed, an unclosed open"
+                          % (at + 1, families[f][0] + name), "unclosed")
+    return sorted(spans, key=lambda s: s.open)
+# <<< region_py
+
+
+# The two fence families `scan_family` reads, in the order `check_fences` names a fence's namespace.
+FENCE_FAMILIES = (('<!-- kit:', '<!-- /kit:', ' -->'), ('<!-- when:', '<!-- /when:', ' -->'))
+FENCE_NAMESPACES = ('kit', 'when')
 PLACEHOLDER_RE = re.compile(r'\{\{([A-Z][A-Z0-9_]*)\}\}')
 REGION_OPEN = '<!-- gov:playbook -->'
 REGION_CLOSE = '<!-- /gov:playbook -->'
@@ -893,54 +1046,38 @@ PROBES = {
 
 # --------------------------------------------------------------------------- the fence pass
 def check_fences(text: str, entries: set[str], blocks: set[str]) -> list[tuple[str, str]]:
-    """Return every (namespace, name) fence, refusing on an unbalanced or undeclared one."""
-    stack, seen = [], []
-    for n, line in enumerate(text.splitlines(), 1):
-        m = OPEN_RE.match(line)
-        if m:
-            ns, name = m.group(1), m.group(2)
-            if ns == 'kit' and name not in entries:
-                raise Refusal(f'line {n}: a kit fence names `{name}`, which is not a registry entry '
-                              f'id. An unrecognised id would leave the block in place, which is the '
-                              f'failure that reads as success')
-            if ns == 'when' and name not in blocks:
-                raise Refusal(f'line {n}: a when fence names `{name}`, which the descriptor declares '
-                              f'nowhere. Declare it as a [[block]] row or remove the fence')
-            stack.append((ns, name, n))
-            seen.append((ns, name))
-            continue
-        m = CLOSE_RE.match(line)
-        if m:
-            if not stack:
-                raise Refusal(f'line {n}: a closing fence with no opener: {m.group(1)}:{m.group(2)}')
-            ons, oname, _ = stack.pop()
-            if (ons, oname) != (m.group(1), m.group(2)):
-                raise Refusal(f'line {n}: fence closes {m.group(1)}:{m.group(2)} but the open one is '
-                              f'{ons}:{oname}')
-    if stack:
-        ns, name, n = stack[-1]
-        raise Refusal(f'line {n}: fence {ns}:{name} is never closed')
-    return seen
+    """Return every (namespace, name) fence in file order, refusing on an unbalanced, malformed or
+    undeclared one. The structure is `scan_family`'s over both families (TOOL-dLinkedLibrary-18 S6):
+    a fence line is column 0 and exact, so an indented or space-padded one is refused, not read."""
+    try:
+        spans = scan_family(text, FENCE_FAMILIES)
+    except RegionError as e:
+        raise Refusal(f'a kit or when fence: {e}')
+    for s in spans:
+        ns = FENCE_NAMESPACES[s.family]
+        if ns == 'kit' and s.name not in entries:
+            raise Refusal(f'line {s.open + 1}: a kit fence names `{s.name}`, which is not a registry entry '
+                          f'id. An unrecognised id would leave the block in place, which is the '
+                          f'failure that reads as success')
+        if ns == 'when' and s.name not in blocks:
+            raise Refusal(f'line {s.open + 1}: a when fence names `{s.name}`, which the descriptor declares '
+                          f'nowhere. Declare it as a [[block]] row or remove the fence')
+    return [(FENCE_NAMESPACES[s.family], s.name) for s in spans]
 
 
 def remove_fenced(text: str, drop: set[tuple[str, str]]) -> str:
-    """Remove every fenced block whose (namespace, name) is in `drop`, fences included."""
-    out, skip_depth = [], 0
-    for line in text.splitlines(keepends=True):
-        m = OPEN_RE.match(line.rstrip('\n'))
-        if m:
-            key = (m.group(1), m.group(2))
-            if skip_depth or key in drop:
-                skip_depth += 1
-            continue          # a SURVIVING block loses its markers; a dropped one loses its body too
-        m = CLOSE_RE.match(line.rstrip('\n'))
-        if m:
-            if skip_depth:
-                skip_depth -= 1
-            continue
-        if not skip_depth:
-            out.append(line)
-    return ''.join(out)
+    """Remove every fenced block whose (namespace, name) is in `drop`, fences included; a SURVIVING
+    block loses its markers. The spans are `scan_family`'s, so a dropped block takes its nested ones."""
+    try:
+        spans = scan_family(text, FENCE_FAMILIES)
+    except RegionError as e:
+        raise Refusal(f'a kit or when fence: {e}')
+    gone = set()
+    for s in spans:
+        gone.update(range(s.open, s.close + 1) if (FENCE_NAMESPACES[s.family], s.name) in drop
+                    else (s.open, s.close))
+    parts = text.split('\n')
+    return ''.join(p + ('\n' if i < len(parts) - 1 else '') for i, p in enumerate(parts) if i not in gone)
 
 
 # --------------------------------------------------------------------------- substitution
@@ -1022,22 +1159,15 @@ def check_one_line_regions(text: str, cap: tuple | None = None) -> list:
     -> the warned lines."""
     limit, mode, rule = cap or (ONE_LINE_MAX, 'refuse', '')
     warned = []
-    inside = 0
-    for n, line in enumerate(text.split('\n'), 1):
+    try:   # the regions are `scan_regions`' (TOOL-dLinkedLibrary-18 S6): column 0, never nested
+        pairs = scan_regions(text, ONE_LINE_OPEN, ONE_LINE_CLOSE)
+    except RegionError as e:
+        raise Refusal(f'a one-line region: {e}')
+    lines = text.split('\n')
+    for n, line in ((n + 1, lines[n]) for o, c in pairs for n in range(o + 1, c)):
         bare = line.strip()
-        if bare == ONE_LINE_OPEN:
-            if inside:
-                raise Refusal(f'line {n}: a one-line region opens inside another one, opened at '
-                              f'line {inside}')
-            inside = n
-            continue
-        if bare == ONE_LINE_CLOSE:
-            if not inside:
-                raise Refusal(f'line {n}: a one-line region closes with none open')
-            inside = 0
-            continue
-        if not inside or not bare or bare in (REPO_OPEN, REPO_CLOSE):   # the marked pair, as a blank line
-            continue
+        if not bare or check_marker_line(line, REPO_OPEN) or check_marker_line(line, REPO_CLOSE):
+            continue   # the marked pair, as a blank line
         quoted = line.strip()[:60]
         if not re.match(r'- \S', line):
             raise Refusal(f'line {n}: a one-line region holds a line that is not a `- ` bullet, '
@@ -1056,8 +1186,6 @@ def check_one_line_regions(text: str, cap: tuple | None = None) -> list:
             raise Refusal(f'line {n}: a rule in a one-line region is {len(line.rstrip())} '
                           f'characters, past the {limit} a one-line rule may take: {quoted!r}'
                           + (f' ({rule})' if rule else ''))
-    if inside:
-        raise Refusal(f'line {inside}: a one-line region is never closed')
     return warned
 
 
@@ -1166,15 +1294,14 @@ def build_region(charter: str | None, body: str) -> str:
     block = f'{REGION_OPEN}\n{body.rstrip()}\n{REGION_CLOSE}\n'
     if charter is None:
         return block
-    if REGION_OPEN not in charter:
-        sep = '' if charter.endswith('\n\n') else ('\n' if charter.endswith('\n') else '\n\n')
-        return charter + sep + block
-    if charter.count(REGION_OPEN) != 1 or charter.count(REGION_CLOSE) != 1:
-        raise Refusal('the charter carries more than one gov:playbook region, so which one the render '
-                      'replaces is a matter of scan order')
-    head = charter.split(REGION_OPEN)[0]
-    tail = charter.split(REGION_CLOSE, 1)[1]
-    return head + block.rstrip('\n') + tail
+    try:   # `set_region` scans the pair first (TOOL-dLinkedLibrary-18 S6), so a bad one writes nothing
+        return set_region(charter, REGION_OPEN, REGION_CLOSE, body.rstrip() + '\n')
+    except RegionError as e:
+        if e.rule != 'absent':
+            raise Refusal(f'the charter carries no one well-formed gov:playbook region, so which bytes '
+                          f'the render replaces is a guess: {e}')
+    sep = '' if charter.endswith('\n\n') else ('\n' if charter.endswith('\n') else '\n\n')
+    return charter + sep + block
 
 
 # --------------------------------------------------------------------------- the render
@@ -4216,8 +4343,13 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
     # TOOL-aDistilledCharter-2 S6. The kickoff card reads the FIRST `## Node registry` of the
     # charter, so an authored one above the region keeps this repository's old tags in force.
     if charter_path.is_file():
-        parts = REGION_MARKER_RE.split(charter_path.read_text(encoding='utf-8'))
-        if re.search(r'^## Node registry', parts[0] + (parts[2] if len(parts) > 2 else ''), re.M):
+        lines = charter_path.read_text(encoding='utf-8').split('\n')
+        try:   # the text outside the region, `scan_pair`'s (TOOL-dLinkedLibrary-18 S6)
+            o, c = scan_pair(lines, REGION_OPEN, REGION_CLOSE)
+            lines = lines[:o] + lines[c + 1:]
+        except RegionError:
+            pass   # no one well-formed region: the whole charter is outside it
+        if re.search(r'^## Node registry', '\n'.join(lines), re.M):
             print('render-playbook: NOTE — the charter carries its own `## Node registry` outside '
                   'the rendered region, and readers take the first one, so this repository still '
                   'reads its old tags. Delete that section to adopt the fleet tags')

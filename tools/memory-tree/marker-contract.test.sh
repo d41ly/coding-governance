@@ -1,20 +1,28 @@
 #!/usr/bin/env bash
-# The reader CONTRACTS this repo cannot express as shared code, and the live readers that must obey
-# each one. Two contracts live here now, which is why the leg is named in the plural:
+# The reader CONTRACTS this repo's kits share, and the live readers that must obey each one. Three
+# contracts live here now, which is why the leg is named in the plural:
 #
-#   1. MARKER-REGION well-formedness — four readers, three awk in the unattended kit and one Python
-#      here. The original contract, and the reason this harness exists.
+#   1. MARKER-REGION well-formedness — the marker-region factory's three twins, Python, shell and
+#      JavaScript, graded through the copies the kits carry, beside the generator's region writer. The
+#      original contract, and the reason this harness exists.
 #   2. The section-8 RESOLUTION MARK — two readers, one per kit, grading whether a fork is resolved.
 #      Added when both were tightened from a first-line substring to a per-item shaped mark; they
 #      cannot share code across a kit boundary, so AGREEMENT is proven instead.
+#   3. The review-verdict vocabulary, below.
 #
 #   bash <prefix>/memory-tree/marker-contract.test.sh    # "PASS (…cases × …readers)" + exit 0 = good
 #
-# WHY A CONFORMANCE TEST AND NOT A SHARED FUNCTION. Three readers are awk inside the unattended kit
-# and one is Python here; no single implementation serves both languages. A three-way lift INSIDE the
-# unattended kit is legitimate and is deliberately deferred — the kit-independence argument does not
-# forbid it, because all three awk copies live in one kit. What is forbidden is a cross-kit edge, so
-# the deliverable is AGREEMENT, proven, rather than unification.
+# THE FUNCTION IS NOW SHARED, AND THIS SUITE PROVES ITS THREE LANGUAGES AGREE (TOOL-dLinkedLibrary-18
+# S8). The header used to say why there was no shared function: three readers were awk in the
+# unattended kit and one was Python here, and a cross-kit edge is forbidden. The parity table of gov's
+# lib dir made one legal: the factory's canonical copies live there, each kit carries its language's
+# block inline, byte-identical, and that table reds a copy that drifts. So the deliverable is one
+# contract in three languages, and AGREEMENT between them is what this file proves. It ships in the
+# memory-tree kit and gov's lib dir ships to no adopter, so it reads no file of that dir: the Python
+# twin through the `region_py` block `tree_lib.py` carries, the shell twin and the generated-region strip
+# through the unattended kit's copies, and the JavaScript twin through the hooks kit's format guard, each
+# kit found by the resolver below and each absence a loud SKIP. In gov the parity rows hold every copy
+# byte-identical to its canonical, so this verdict is the canonical's.
 #
 # THE CASE TABLE BELOW IS THE CONTRACT. No reader restates it in prose; this file is where it lives.
 # It was written after the readers DISAGREED in two places, both of them the Python side being
@@ -111,6 +119,15 @@ print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
 UNATTENDED_DIR=$(resolve_kit_dir "$PY" unattended unattended.sh "$ROOT/$KIT_MT" 2>/dev/null) || UNATTENDED_DIR=""
 U="${UNATTENDED_DIR:-/nonexistent}/unattended.sh"
 K="${UNATTENDED_DIR:-/nonexistent}/check-unattended.sh"
+L="${UNATTENDED_DIR:-/nonexistent}/lib-unattended.sh"
+# The JavaScript twin's home, the hooks kit's format guard, found the same way; absent, or with no
+# `node`, its arm is one named SKIP line and the other twins are still graded.
+HOOKS_DIR=$(resolve_kit_dir "$PY" hooks format-guard.js "$ROOT/$KIT_MT" 2>/dev/null) || HOOKS_DIR=""
+FG="${HOOKS_DIR:-/nonexistent}/format-guard.js"
+JS=1
+if [ ! -f "$FG" ] || ! command -v node >/dev/null 2>&1; then
+  JS=""
+fi
 
 st=0; ncase=0
 O='<!-- gen:build-index -->'
@@ -118,26 +135,37 @@ C='<!-- /gen:build-index -->'
 
 if [ ! -f "$U" ] || [ ! -f "$K" ]; then
   echo "marker-contract: SKIP — no unattended kit is installed beside this kit or in the install receipt,"
-  echo "marker-contract: so 3 of the 4 readers do not exist here. The Python reader is covered by"
+  echo "marker-contract: so the shell twin's copies do not exist here. The Python twin is covered by"
   echo "marker-contract: gen_build_index.py --selftest; this leg asserts AGREEMENT and needs both sides."
   exit 0
 fi
+[ -n "$JS" ] || echo "marker-contract: SKIP the JavaScript twin — no hooks kit's format-guard.js is installed beside this kit or in the install receipt, or no node is on PATH, so contract 1 grades the Python and shell twins alone"
 
 T=$(mktemp -d) || exit 2
 trap 'rm -rf "$T"' EXIT
+# THE PYTHON TWIN, two ways: the kit's `read_region`, the factory block `tree_lib.py` carries, and the
+# generator's `apply_region`, its thin caller of `set_region`. A verdict is theirs only when they agree.
 cat > "$T/reader.py" <<PYR
 import sys, os
 sys.path.insert(0, os.path.join("$KIT_MT"))
 import gen_build_index as G
+import tree_lib as L
 mode, path = sys.argv[1], sys.argv[2]
 t = open(path, encoding="utf-8", newline="").read()
 try:
+    L.read_region(t, G.MARK_OPEN, G.MARK_CLOSE)
+    read = "accept"
+except L.RegionError:
+    read = "refuse"
+try:
     out = G.apply_region(t, G.MARK_OPEN + chr(10) + "X" + chr(10) + G.MARK_CLOSE, path)
+    wrote = "accept"
 except G.Problem:
-    print("refuse" if mode == "verdict" else "REFUSED")
-    raise SystemExit(0)
+    wrote = "refuse"
 if mode == "verdict":
-    print("accept")
+    print(read if read == wrote else "split(read_region %s, apply_region %s)" % (read, wrote))
+elif wrote == "refuse":
+    print("REFUSED")
 else:
     # The MARKER LINES as rendered, so a caller can compare them against the input bytes. Counting
     # markers could not see a rewrite: a permissive reader that re-emits the bare marker still
@@ -147,7 +175,7 @@ else:
             print(repr(line))
 PYR
 
-# ---- the four readers, each invoked as SHIPPED. The awk bodies are sliced out of the kit files at
+# ---- the readers, each invoked as SHIPPED. The awk bodies are sliced out of the kit files at
 # ---- run time rather than transcribed here, so an edit to the kit changes this test's verdict —
 # ---- and a slice that fails to define its function is an ERROR, never a silent zero-reader pass.
 slice() { sed -n "$2,$3p" "$1"; }
@@ -160,11 +188,21 @@ mk_awk() { # name · file · from · to  -> defines <name> in this shell from th
     exit 2
   }
 }
-mk_awk r_check  "$K" "$(grep -n '^region()' "$K" | cut -d: -f1)" "$(( $(grep -n '^region()' "$K" | cut -d: -f1) + 5 ))"
-mk_awk r_unatt  "$U" "$(grep -n '^region()' "$U" | cut -d: -f1)" "$(( $(grep -n '^region()' "$U" | cut -d: -f1) + 8 ))"
-mk_awk r_splice "$U" "$(grep -n '^splice()' "$U" | cut -d: -f1)" "$(( $(grep -n '^splice()' "$U" | cut -d: -f1) + 12 ))"
+# The shell twin's two functions in a kit copy of its `region_sh` block, each from its own line to the
+# first line after it that closes its awk program, a DERIVED end rather than a counted one.
+read_end_line() { awk -v s="${2:-0}" 'NR >= s && /"\$1"; }[[:space:]]*$/ {print NR; exit}' "$1"; }
+read_start_line() { grep -n "^$2()" "$1" | head -1 | cut -d: -f1; }
+mk_awk r_check  "$K" "$(read_start_line "$K" region)" "$(read_end_line "$K" "$(read_start_line "$K" region)")"
+mk_awk r_unatt  "$U" "$(read_start_line "$U" region)" "$(read_end_line "$U" "$(read_start_line "$U" region)")"
+mk_awk r_splice "$U" "$(read_start_line "$U" splice)" "$(read_end_line "$U" "$(read_start_line "$U" splice)")"
 
 py_verdict() { "$PY" "$T/reader.py" verdict "$1"; }
+# The JavaScript twin, the format guard's exported `readMarkerRegion`, required from the hooks kit.
+read_js_verdict() { # file -> accept|refuse|error
+  node -e 'const g = require(process.argv[1]); const t = require("fs").readFileSync(process.argv[2], "utf8")
+const r = g.readMarkerRegion(t, process.argv[3], process.argv[4])
+console.log(Array.isArray(r) ? "accept" : (r && r.error ? "refuse" : "error"))' "$ROOT/$FG" "$1" "$O" "$C" 2>/dev/null || echo error
+}
 
 # ONLY the readers' documented refusal code counts as a refusal. Mapping every nonzero status to
 # `refuse` made a crash — an awk syntax error, a missing file, a reader that was never defined —
@@ -188,7 +226,8 @@ case_run() { # name · want · file-content...
   for pair in "r_check:$(verdict_awk r_check "$T/case.md")" \
               "r_unatt:$(verdict_awk r_unatt "$T/case.md")" \
               "splice:$(verdict_splice "$T/case.md")" \
-              "python:$(py_verdict "$T/case.md")"; do
+              "python:$(py_verdict "$T/case.md")" \
+              ${JS:+"javascript:$(read_js_verdict "$T/case.md")"}; do
     got=${pair#*:}
     [ "$got" = "$want" ] || { echo "FAIL [$name] ${pair%%:*} said $got, contract says $want"; st=1; }
   done
@@ -226,8 +265,14 @@ done
 # exactly ONE CR, both sides: awk's `sub(/\r$/,"")` removes one, and the Python predicate must too —
 # `rstrip("\r")` would remove all of them, which is a divergence no fixture on this host can show.
 # The second half is that the one predicate is the one every Python caller holds: a local copy passes the
-# grep (TOOL-aTemperedLane-3 S7).
-{ grep -q 'line\[:-1\] if line.endswith(CR) else line' "$KIT_MT/tree_lib.py" && "$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import gen_build_index as G, routed_commits as R, tree_lib as L; sys.exit(not (G.check_marker_line is R.check_marker_line is L.check_marker_line))' "$KIT_MT"; } || {
+# grep (TOOL-aTemperedLane-3 S7). The strip is read from the `region_py` block `tree_lib.py` carries, the
+# factory's Python twin, and from nowhere else in that file, the block itself read by the factory's own
+# `read_region`, its markers labelled (TOOL-dLinkedLibrary-18 S8).
+{ "$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import gen_build_index as G, routed_commits as R, tree_lib as L
+text = open(sys.argv[1] + "/tree_lib.py", encoding="utf-8").read().replace(chr(13) + chr(10), chr(10))
+block = L.read_region(text, "# >>> region_py", "# <<< region_py", labelled=True)
+strip = "line = line[:-1] if line.endswith(" + chr(34) + chr(92) + "r" + chr(34) + ") else line"
+sys.exit(not (any(ln.strip() == strip for ln in block) and G.check_marker_line is R.check_marker_line is L.check_marker_line))' "$KIT_MT"; } || {
   echo "FAIL [CR tolerance @source] the Python marker predicate no longer strips exactly one CR, or gen_build_index, routed_commits and tree_lib do not share one check_marker_line"; st=1; }
 # and the behavioural half, for the one reader whose CR handling this host CAN observe
 printf 'head\r\n%s\r\nbody\r\n%s\r\ntail\r\n' "$O" "$C" > "$T/case.md"
@@ -245,6 +290,50 @@ for shape in "   $O" "$O  "; do
     st=1
   }
 done
+
+# ---- THE FAMILY CASES (TOOL-dLinkedLibrary-18 S2, S8). A marker FAMILY is a lead, a name and a tail:
+# ---- the gen family `<!-- gen:<name> -->` and its close. The Python twin's `scan_family` reads its spans
+# ---- nesting by depth and refuses an orphan close, an unclosed open, a crossed pair, a close naming
+# ---- another name and a marker carrying trailing text; the unattended library's GEN_REGION_AWK strips
+# ---- the same family without refusing anything. Each row pins both: scan_family's verdict, and the
+# ---- lines the strip leaves. On a well-formed document the two strips must leave the same lines; the
+# ---- trailing-text row is the one difference the contract pins, content to the strip and refused by
+# ---- scan_family. WHAT THIS DOES NOT CHECK: any family but gen, which `scan_family` takes as data.
+GEN_AWK=$(tr -d '\r' < "$L" | sed -n "s/^GEN_REGION_AWK='\(.*\)'\$/\1/p" | head -1)
+[ -n "$GEN_AWK" ] || { echo "FAIL [family] no GEN_REGION_AWK assignment was read out of $L, so every strip row would compare nothing"; st=1; }
+cat > "$T/family.py" <<PYF
+import sys, os
+sys.path.insert(0, os.path.join("$KIT_MT"))
+import tree_lib as L
+lines = open(sys.argv[1], encoding="utf-8", newline="").read().split(chr(10))[:-1]
+try:
+    spans = L.scan_family(chr(10).join(lines), [("<!-- gen:", "<!-- /gen:", " -->")])
+except L.RegionError as e:
+    print("refuse:%s" % e.rule)
+    raise SystemExit(0)
+held = {i for s in spans for i in range(s.open, s.close + 1)}
+print("accept:%s %s" % (",".join("%s@%d" % (s.name, s.depth) for s in spans),
+                        "|".join(ln for i, ln in enumerate(lines) if i not in held)))
+PYF
+check_family_case() { # name · want from scan_family · want from the strip · document lines...
+  local name=$1 want_py=$2 want_awk=$3 got_py got_awk; shift 3
+  printf '%s\n' "$@" > "$T/family.md"
+  ncase=$((ncase+1))
+  got_py=$("$PY" "$T/family.py" "$T/family.md" 2>&1 | tr -d '\r')
+  got_awk=$(awk "$GEN_AWK" "$T/family.md" | tr -d '\r' | paste -sd '|' -)
+  [ "${got_py%% *}" = "$want_py" ] || { echo "FAIL [family/$name] scan_family said ${got_py%% *}, contract says $want_py"; st=1; }
+  [ "$got_awk" = "$want_awk" ] || { echo "FAIL [family/$name] GEN_REGION_AWK left [$got_awk], contract says [$want_awk]"; st=1; }
+  case $got_py in accept:*) [ "${got_py#* }" = "$got_awk" ] || {
+    echo "FAIL [family/$name] the two strips disagree on a well-formed document: scan_family [${got_py#* }], GEN_REGION_AWK [$got_awk]"; st=1; } ;; esac
+}
+#           name              scan_family                       the strip            the document
+check_family_case "nested pair"     "accept:build-index@1,build-units@2" "head|tail" \
+  "head" "<!-- gen:build-index -->" "idx" "<!-- gen:build-units -->" "| u |" "<!-- /gen:build-units -->" "idx" "<!-- /gen:build-index -->" "tail"
+check_family_case "trailing text"   "refuse:malformed"  "head|<!-- gen:a --> x|body|tail" "head" "<!-- gen:a --> x" "body" "<!-- /gen:a -->" "tail"
+check_family_case "orphan close"    "refuse:orphan"     "a|b" "a" "<!-- /gen:c -->" "b"
+check_family_case "unclosed open"   "refuse:unclosed"   "a"   "a" "<!-- gen:x -->" "b"
+check_family_case "crossed pair"    "refuse:crossed"    "a|z" "a" "<!-- gen:a -->" "<!-- gen:b -->" "<!-- /gen:a -->" "<!-- /gen:b -->" "z"
+check_family_case "another name"    "refuse:mismatched" "a|z" "a" "<!-- gen:a -->" "<!-- /gen:b -->" "z"
 
 
 # =============================================================================================
@@ -285,8 +374,8 @@ _ps_end=$(awk -v s="$_ps_start" 'NR>s && /^}/ {print NR; exit}' "$U")
 [ -n "$_ps_end" ] && [ "$_ps_end" -gt "$_ps_start" ] || { echo "FAIL cannot find the closing brace of plan_state in $U, so the sliced reader below would be graded against a fragment"; exit 1; }
 mk_awk r_plan "$U" "$_ps_start" "$_ps_end"
 # The planning side's cutoff reader and the second planning caller, both DERIVED from the install
-# prefix like the driver above. The reader is sliced the same way, so the harness grades shipped bytes.
-L="${UNATTENDED_DIR:-/nonexistent}/lib-unattended.sh"
+# prefix like the driver above, the library `L` at the head of this file. The reader is sliced the same
+# way, so the harness grades shipped bytes.
 PO="${UNATTENDED_DIR:-/nonexistent}/check-pass-order.sh"
 _rc_start=$(grep -n '^read_fork_cutoff()' "$L" | cut -d: -f1)
 _rc_end=$(awk -v s="${_rc_start:-0}" 'NR>s && /^}/ {print NR; exit}' "$L")
