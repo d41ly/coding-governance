@@ -56,6 +56,13 @@ mandate (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
   answered in §8.
 - Files touched and §7 match the revised scope; `python tools/check-spec-tokens.py` resolves the spec's names.
 
+### Gates
+
+Run no gate leg, no suite, no bar. Verify each fold by a read-only probe at HEAD: `lexicon.py --suggest`
+for every minted name, `python tools/check-spec-tokens.py` for the spec's own names, and
+`python tools/playbook/positional.py check` with `python tools/playbook/writing_practice.py check pinned-facts`
+over the revised spec.
+
 ### Non-goals
 
 - Code. This is a spec revision; the builder runs after it.
