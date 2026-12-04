@@ -4,6 +4,7 @@
 act. Its launcher, `launch_act` in `launch.py`, turns an act's work order into a `claude -p` command
 line and starts nothing itself. Beside it, `spike.py` is the platform spike that measured how a
 headless act session behaves, and wrote what it measured as rows of `harnesses/claude-code.toml`.
+<!-- usage: entry:runtime -->
 
 ## Choosing the backend
 

@@ -781,6 +781,21 @@ selection holding `roles` and not `loop` is refused. `govkit apply` installs it,
    `no loop kit places the workflows`, and the `/build` Skill cannot order its workflows. Put the kit
    back with `govkit update --write`.
 
+<!-- govkit:entry runtime -->
+## 3k — Adopt the runtime kit (optional)
+
+The one act launcher, `<prefix>/runtime/launch.py`, whose `launch_act` turns an act's work order into a
+`claude -p` command line and starts nothing, and the platform spike `spike.py` that measured what it
+launches. `help/runtime.md` is its page. It requires the policy kit, whose `runtime.spawn-backend` key
+it reads at each launch, so `govkit` refuses a selection naming `runtime` without `policy`.
+
+1. A selection other than the default adds `runtime` to `kits` in `.governance/deploy.toml`.
+2. **What the install runs.** The kit renders nothing and seeds nothing:
+   `bash <prefix>/runtime/adopt-runtime.sh --check` exits 0 where the policy kit resolves beside it,
+   and 2 naming `policy` where none does.
+3. **Its suite is gov's.** `selftest.py` and its fixtures are withheld from the install, so the
+   `runtime selftest` leg runs on gov's bar and not yours.
+
 <!-- govkit:entry branch-reconcile -->
 ## 3h — Adopt the branch-reconcile kit (optional)
 
