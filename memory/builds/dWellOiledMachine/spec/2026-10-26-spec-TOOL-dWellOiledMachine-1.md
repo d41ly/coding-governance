@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1 — the platform spike, the runtime kit it founds, and the one act launcher
 
-**Status:** INPROGRESS · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0279@3b20f1d6 whole
 **Carries:** node:point.spawn-backends
@@ -51,7 +51,10 @@
 | [2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-3-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-3-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-4-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-4-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-default-move-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-default-move-brief.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
@@ -110,7 +113,8 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   `spike-role`, a Workflow script running one role-typed `agent()` with a schema, and capture hooks
   for SubagentStart, SubagentStop, PreToolUse and PermissionRequest that append each payload to
   `hooks.jsonl`), launches each case through `launch_act`, and keeps every case's `hooks.jsonl`,
-  `stream.jsonl` and `result.json` in a case directory. `--transcript <dir>` reads such case
+  `stream.jsonl` and `result.json` in a case directory, `stream.jsonl` copied from the session
+  transcript the payloads' `transcript_path` names (§4 "A case directory"). `--transcript <dir>` reads such case
   directories offline. Both print one `spike — <row> · <value>` line per row of S5 and exit 0
   when every row is measured and holds, 1 naming each red case, 3 when a case could not be
   triggered (`NOT MEASURED`, never a pass). Observed by AC1 to AC4 and AC7.
@@ -138,7 +142,13 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   `result.json`, a tie going to `in-session`, the default until the spike runs (layer-runtime
   `[spawn]`). The pass writes the pick as `single-agent-backend` and as `runtime.spawn-backend`'s
   `default` in `tools/policy/catalogue.toml`; `spike.py --check [--catalogue <path>]` exits 1
-  naming both values when they differ. Observed by AC9.
+  naming both values when they differ. A `headless` pick also moves the key's line in each of the
+  four `[preset.<name>]` tables of `tools/policy/presets.toml` (§8 F6), in the catalogue's commit.
+  The mirror `.governance/policy.json` renders HEAD and `mirror` refuses an uncommitted input
+  (`cmd_mirror`, `tools/policy/policy.py:2054-2057`), so `policy.py mirror --write` runs after that
+  commit and the next commit holds the mirror alone, which the policy guard admits as `equals its
+  render at HEAD` (`check_mirror_render`, `tools/policy/guard.py:132-160`, :414-417). An
+  `in-session` pick moves none of the three. Observed by AC9 and AC11.
 - **S7** — The second instance re-pointed. `run_live_session` (`tools/policy/check_policy.py:6777`)
   takes its argv from the runtime kit's verb `launch.py argv --prompt <p> --output-format
   stream-json`, which prints `build_headless_argv`'s list as one JSON array, plus `--verbose`. The
@@ -215,10 +225,14 @@ factory's argv for a caller in another kit, and spawns nothing either.
 
 ```
 <case>/hooks.jsonl     one hook payload per line, as the capture hook received it
-<case>/stream.jsonl    the act session's stream, where agent() resolved
+<case>/stream.jsonl    the act session's transcript, where agent() resolved
 <case>/result.json     the --output-format json result: structured_output, total_cost_usd
 <case>/case.toml       name, backend, and what the case planted (kill, owner-stop, stalls, hold)
 ```
+
+One `claude -p` run emits one format, so S2's argv stays `--output-format json`, whose stdout is
+`result.json`. `stream.jsonl` is a copy, taken once the session exits, of the JSONL transcript at
+the `transcript_path` every hook payload carries (read so by `tools/hooks/README.md:747`).
 
 The decoder reads every case the same way under both arms, so the offline fixtures under
 `tools/runtime/fixtures/spike/` are recorded case directories, and a planted red is one edited file.
@@ -272,7 +286,9 @@ The live arm runs once, in this unit's build pass, on the node that holds the ru
 - `tools/runtime/fixtures/spike/` — the fixture repository and the recorded case directories (new)
 - `tools/runtime/harnesses/claude-code.toml` — S5 (new)
 - `tools/runtime/selftest.py` — the arm in §7 (new)
-- `tools/policy/catalogue.toml` — S6, the default
+- `tools/policy/catalogue.toml`, `tools/policy/presets.toml` — S6, the default and the four preset
+  lines (§8 F6), one commit
+- `.governance/policy.json` — S6, the mirror, by `policy.py mirror --write`, the next commit alone
 - `tools/policy/check_policy.py` — S7
 - `tools/run-gates/selftest-budgets.txt` — the `runtime selftest` leg's budget
 - `.lexicon.conf` — the pin
@@ -299,7 +315,9 @@ The live arm runs once, in this unit's build pass, on the node that holds the ru
 - risks — a stall cannot be induced against the live API, so `subagent-stop-stalled` may stay
   `unmeasured`, and unit 43 then arms without that case, as its own spec decides.
 - testing — the criteria of §6 and the arm in §7.
-- migration — none: the catalogue default changes value, never shape.
+- migration — a `headless` pick moves the key's default, its four preset lines and the mirror's
+  value, never a shape; a repository setting the key keeps its value, and reverting S6's two
+  commits restores `in-session`.
 - user docs — `help/runtime.md`: the kit, `runtime.spawn-backend` and what the spike recorded.
 
 ## 6. Acceptance criteria
@@ -358,6 +376,12 @@ and each `launch` probe from the kit directory.
   `--verbose`, and carries no `bypassPermissions`; the probe's `sys.modules` then holds no `launch`.
   Red when: the recorded argv carries `bypassPermissions` or differs from the verb's, or
   `check_policy` loaded `launch` in process.
+- **AC11** — When S6's mirror commit has landed on a `headless` pick, `python
+  tools/policy/presets.py check` exits 0, `python tools/policy/policy.py mirror --check` prints
+  `policy: mirror fresh`, and `git grep -c '"runtime.spawn-backend" = "headless"'
+  tools/policy/presets.toml` prints 4.
+  Red when: either check exits non-zero, or a preset table keeps `in-session`, which `check` grades
+  for `standard` alone.
 
 ## 7. Gates
 
@@ -412,6 +436,17 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
   RESOLVED (agent, 2026-12-04, delegated): (a), rung 1, 7j3's own remedy line and the two precedent
   rows; F4's `principle.p36` rides on that row.
   widens: none · relaxes: none
+- **F6 — How do the presets move with a moved default?** `presets.py check` holds the default
+  preset `standard` to each row's default (`check_presets`, `tools/policy/presets.py:285-310`), and
+  all four tables assign the key `in-session` (`tools/policy/presets.toml:81`, :332, :583, :834),
+  v2's one-value row (v2:1531). (a) Set each table's line to the pick, as commit 8e0a3ba6b set
+  three keys; (b) the writer `core.py new preset`, which appends a new table and refuses a name the
+  store holds (`write_preset`, `tools/loop/factories.py:649-670`); (c) `literal`, refused for a row
+  whose default is literal (`presets.py:265-268`); (d) `never`, whose class is the guard and the
+  invariants (`presets.toml:10`) and which would refuse the key in a repository's preset.
+  RESOLVED (agent, 2026-12-04, delegated): (a), rung 1, v2:1531's one value across the four presets
+  and the check's tie of `standard` to the default; (b) and (c) cannot write it, (d) narrows what a
+  preset may set. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -437,6 +472,9 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
 - rev-6 · 2026-12-04 · §2 S1, S3, S7 · §4 The launch, Inventory, Files touched · §8 F2, F3, F5 · §10 · the
   builder's divergence, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief: F5's
   `[[exempt_leg]]` row, written by `leg_factory.py`, and the drifted anchors re-cited.
+- rev-7 · 2026-12-04 · §2 S4, S6 · §4 A case directory, Files touched · §5 · §6 AC11 · §8 F6 · the
+  default move's carriers, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-1-default-move-brief:
+  the four preset lines, the mirror's next commit, and `stream.jsonl`'s source.
 
 ## 10. Reuse audit
 
