@@ -47,7 +47,9 @@ Running them, and their staged reds, is owed to the owner's opted-in run.
   keys of two whole-tree legs moved, and moved it on a line committed to `gp/f`.
 - AC9 — `prove-paths: PROVEN` — OWED to the close: the runs start gate checkers and are the main
   loop's. The record ships with its header and no row, and no manifest row declares `paths`.
-- AC10 — `python tools/run-gates/profile_bar.py` — OWED to the close: the bar is the main loop's.
+- AC10 — `python tools/run-gates/profile_bar.py` — OWED to the close: the bar is the main loop's. Answered on
+  2026-12-04 in the last section, by `grep -c '"paths"' tools/gate-legs.json`, `--paths-check` and the bar's
+  `run-gates: paths` lines.
 - AC11 — `grep -c 'prove-paths' tools/run-gates/README.md` — it printed 3, and the grep for
   `a class outside the four` printed the line naming `paths` as the member that is no class. The
   runner's version line moved from 1.66 to 1.67 with the README's marker.
@@ -62,3 +64,25 @@ Running them, and their staged reds, is owed to the owner's opted-in run.
 - note — an import's read of its `__pycache__` file is traced as a read, whether or not the file
   exists, so a module declared as a single file leaves a `read` gap. A set declares the module's
   directory.
+
+## 2026-12-04 — the owed suite arms, run by the main loop
+
+The owner typed `slow suites: all` on 2026-12-04. The main loop ran these on node a.
+
+- `run-gates evidence` at `4bcf07ff9`: arms P1 to P5 printed 9 `ok` lines and no FAIL. The suite's
+  one FAIL, AC2, also prints at main `6dbd38193`.
+- `python tools/run-gates/leg_factory.py --selftest`: `PASS — the leg-factory fixtures, 49 cases`.
+  `python tools/run-gates/py_reads.py --selftest`: `33 of 33 plants held`. Both at `eebc2fc92`.
+- `govkit selftest` at `eebc2fc92` exited 1 in 336 s. It printed four FAIL lines (aRF-1 AC9, aRF-42
+  rev-3 AC9, aHI-5 AC4, reviewer-merge-rm-ac1), then stopped on a traceback inside
+  `check_reviewer_merge`, at the roles kit's install lookup. At main `6dbd38193` it prints the same
+  four FAILs and the same traceback, in 348 s; aHI-5 AC4 names line 11196 there and 11206 here, the
+  ten lines this unit added above it. The traceback falls before AC7's arm, so the suite never
+  reaches it on either tree.
+- AC7's arm, `check_paths_emission`, was therefore run alone by importing the suite and calling it
+  over a temp directory, at `e503ae1ae`. It printed three `ok aLF7-AC7` lines and no FAIL.
+- AC10 — `grep -c '"paths"' tools/gate-legs.json` printed 0 at `e503ae1ae`, and
+  `python tools/run-gates/py_reads.py --paths-check` exited 0 with no `paths:` line. The push-shaped
+  bar of the refused landing at `4bcf07ff9` printed no `run-gates: paths` line, since no manifest
+  row declares `paths`. So 0 legs reused on a path set, summing 0 s, beside ledger 7-2's upper bound
+  of 475.5 leg-seconds.

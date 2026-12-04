@@ -1,6 +1,6 @@
 # TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it
 
-**Status:** INPROGRESS · rev-3 · 2026-12-02 · node a · Tier-2 · base d6688718 · streams tooling · order 3
+**Status:** CLOSED · rev-3 · 2026-12-04 · node a · Tier-2 · base d6688718 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 

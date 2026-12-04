@@ -56,10 +56,11 @@ mechanism counts here only when a real bar's own output shows it acting.
   red or starts a git form the trace does not admit. Admitting more forms is the owner's, filed as
   `TOOL-aLoweredFloor-11` in `BACKLOG.md`, with
   `build/2026-12-03-build-TOOL-aLoweredFloor-7-2-acceptance-ledger.md` as its evidence.
-- The suite arms units 3, 5, 6 and 7 added have never run: each sits in a slow suite that starts
-  only on the owner's typed opt-in, which the owner left owed on 2026-12-03. Those units stay
-  INPROGRESS until their owed criteria are observed, and the suites' budget rows are remeasured on
-  that first run.
+- The suite arms units 3, 5, 6 and 7 added ran on 2026-12-04, on the owner's typed
+  `slow suites: all`, and each unit's acceptance ledger records its run. Units 3, 5 and 7 closed on
+  them. The evidence, gov canary and govkit suites each print reds that main `6dbd38193` prints too.
+  The govkit suite stops before unit 7's AC7 arm on both trees, so that arm was run alone. The
+  suites' walls were not captured, so their budget rows are not remeasured.
 
 <!-- roster:units -->
 
@@ -79,17 +80,17 @@ mechanism counts here only when a real bar's own output shows it acting.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 9 unit(s) · node a · opened 2026-12-02 · streams tooling
+**Build status:** CLOSED · 9 unit(s) · node a · opened 2026-12-02 · streams tooling
 ids TOOL-aLoweredFloor-1 TOOL-aLoweredFloor-2 TOOL-aLoweredFloor-3 TOOL-aLoweredFloor-4 TOOL-aLoweredFloor-5 TOOL-aLoweredFloor-6 TOOL-aLoweredFloor-7 TOOL-aLoweredFloor-8 TOOL-aLoweredFloor-9 TOOL-aLoweredFloor-10 TOOL-aLoweredFloor-11 TOOL-aLoweredFloor-12
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves](spec/2026-12-02-spec-TOOL-aLoweredFloor-3.md) | 1 | 2 | INPROGRESS | rev-3 | 2026-12-03 |
+| [TOOL-aLoweredFloor-3 — a guarded leg's verdict is keyed on its own row, its entry point and its declared paths, and lineage reuse no longer dies when another leg's row moves](spec/2026-12-02-spec-TOOL-aLoweredFloor-3.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-04 |
 | [TOOL-aLoweredFloor-4 — the leak shapes leg reads its broken copy over the row's own members, so the launcher above the bar no longer decides three cases](spec/2026-12-02-spec-TOOL-aLoweredFloor-4.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-02 |
-| [TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it](spec/2026-12-02-spec-TOOL-aLoweredFloor-5.md) | 3 | 2 | INPROGRESS | rev-3 | 2026-12-02 |
+| [TOOL-aLoweredFloor-5 — the fork counter measures the same entry point whoever runs it](spec/2026-12-02-spec-TOOL-aLoweredFloor-5.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-04 |
 | [TOOL-aLoweredFloor-6 — a bar skips a `scope_of` child while its proven parent executes in the same run](spec/2026-12-02-spec-TOOL-aLoweredFloor-6.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-04 |
-| [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | INPROGRESS | rev-2 | 2026-12-03 |
+| [TOOL-aLoweredFloor-7 — an unguarded leg declares a proven path set under `reads`, and its verdict is keyed on those paths in place of the whole tree](spec/2026-12-02-spec-TOOL-aLoweredFloor-7.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-04 |
 | [TOOL-aLoweredFloor-8 — `--scope-prove` runs its clone clean, bounds every leg it runs, and contains every write it plants](spec/2026-12-03-spec-TOOL-aLoweredFloor-8.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aLoweredFloor-9 — `--prove-paths` counts every read it cannot see as a gap, and its refusing side is gated](spec/2026-12-03-spec-TOOL-aLoweredFloor-9.md) | 7 | 2 | CLOSED | rev-1 | 2026-12-03 |
 | [TOOL-aLoweredFloor-10 — the runner's path and scope reasons are one closed set, each checked, and its record counts what it scoped](spec/2026-12-03-spec-TOOL-aLoweredFloor-10.md) | 8 | 2 | CLOSED | rev-1 | 2026-12-03 |

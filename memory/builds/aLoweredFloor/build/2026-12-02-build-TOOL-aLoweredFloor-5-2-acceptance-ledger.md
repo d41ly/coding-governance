@@ -59,3 +59,12 @@ fork-count: 1 passed · 2 red · 0 skipped — a skipped row is not a pass
 
 Owed to the main loop: the leg's argv over the real ceilings file is a gate run. Its before-output
 under an agent and its after-output are appended here by the close.
+
+## 2026-12-04 — the selftest assertion, run by the main loop
+
+The owner typed `slow suites: all` on 2026-12-04. The main loop ran
+`bash tools/gate-lint/fork-count.sh --selftest` on node a at `eebc2fc92`, with no change to
+`fork-count.sh` since the unit's commit. It exited 0 in 2.6 s and printed `PASS (6 assertions)`,
+ending `a row that stops under the agent marker counted its 5 forks`, which is S2's assertion.
+AC5 and AC6 stay parked as the spec's §8 F1 records; the ceiling they name was widened by the owner
+on 2026-12-03 (`2026-12-03-build-TOOL-aLoweredFloor-5-widen-1`).

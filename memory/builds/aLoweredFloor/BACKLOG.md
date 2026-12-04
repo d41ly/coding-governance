@@ -5,3 +5,4 @@
 
 ## Dispositions
 - SEV · TOOL-aLoweredFloor-11 · MED · the owner left unit 7 off on 2026-12-03 and asked that it is not lost; until it is decided, every unguarded leg is keyed on the whole tree
+- KEEP · TOOL-aLoweredFloor-11 · awaiting the owner

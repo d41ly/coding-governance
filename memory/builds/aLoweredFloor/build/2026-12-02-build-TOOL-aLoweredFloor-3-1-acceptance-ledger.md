@@ -61,3 +61,18 @@ What the arms do beyond the spec's table, for the close to read before it observ
 - `check_lin_control` gains a two-argument form, a named sibling's reuse line in the lineage run.
   Its one-argument form reads `pa`'s key from a leg record, which a reused leg does not write and
   which moves by design in K4 and K7.
+
+## 2026-12-04 — the owed suite arms, run by the main loop
+
+The owner typed `slow suites: all` on 2026-12-04. The main loop ran the suites that this unit's
+criteria name, on node a, at `4bcf07ff9`. No commit since then touches the runner or these suites:
+the only tool file that moves after it is `tools/run-gates/run-gates.test.sh`.
+
+- `run-gates evidence`: 426 assertions with one FAIL, `AC2 a leg inherited GATE_CAUSE, or the cause
+  leg wrote no output`. The same FAIL prints at main `6dbd38193`, so it is not this unit's. Arms K1
+  to K6 printed 15 `ok` lines and no FAIL.
+- `run-gates gov canary`: FAIL over 81 assertions, on `map/features/gate-lint.md`'s claim of a
+  `portability` leg. The same FAIL prints at main `6dbd38193`.
+- `pre-push self-test`: `all cases ok`, its three lineage cases among them.
+
+The wall of each run was not captured, so the suites' budget rows are not remeasured here.
