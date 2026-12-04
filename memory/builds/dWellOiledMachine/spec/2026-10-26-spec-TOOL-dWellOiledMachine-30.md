@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-30 — act binding and shape-run rows for an experiment's acts, read at the experiment kind's harness
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 34 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 34 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0308@afc642fa whole
 
@@ -66,7 +66,8 @@ still owed (dBoundRoles-16 S4: `reruns` keyed by variant and effort).
   one act-form shape-run record per `<variant>.<level>` the run started (§8 F2 of
   TOOL-dWellOiledMachine-19): `Kind` `act`, `Workflow`, `Shape`, `Shape-match`, `Variant`, `Effort`
   (the level), `Rerun` (the runs of that key this act started), `Agents`, `Out-tokens` (those agents'
-  `tokens`) and `Caused-by` (the act id). The next act's `done` is their sum. Observed by AC5.
+  `tokens`), `Act` (the act id) and `Caused-by` (the act's anchor unit id,
+  TOOL-dWellOiledMachine-19 §8 F5). The next act's `done` is their sum. Observed by AC5.
 - **S6** — `help/runtime.md` gains the experiment act: the bound corpus, `done`, the label grammar and
   the rows. Observed by AC6.
 
@@ -78,7 +79,8 @@ still owed (dBoundRoles-16 S4: `reruns` keyed by variant and effort).
   `orient-counterfactual.js` runs one arm per call under a two-element loop literal the spawn rules
   admit (`:9-13`); it is not re-registered as an experiment harness here.
 - The probe program, `probe.experiment` and its record: the flow's (night pass point 2, item 3).
-- The non-review row's act form itself: the ask TOOL-dWellOiledMachine-19 §8 F2 files with dTotalRecall.
+- The non-review row's act form itself: the unit TOOL-dWellOiledMachine-19 §8 F6 adds to this build by
+  AMEND, to ask TOOL-dTotalRecall-105's accept line (§8 F4).
 
 ### Edges
 
@@ -212,7 +214,15 @@ New arm: tools/runtime/shape.py · covers AC1 AC2 AC3 AC4 AC5 · each plant stag
   `tools/memory-tree/shape_run.py#check_shape_runs` reds a record whose `Caused-by` names no tracked
   review. The ask for the act form, TOOL-dTotalRecall-105, reads OPEN in the landed build's
   `BACKLOG.md`. Until it lands somewhere, S5's `new shape-run --act` calls, and AC5 past its stubbed
-  door, run against no real door.
+  door, run against no real door. Options: (a) the unit TOOL-dWellOiledMachine-19 §8 F6 adds to this
+  build by M2's AMEND builds the act form, and S5 consumes it; (b) this unit builds the act form beside
+  S5; (c) S5 held until another build answers TOOL-dTotalRecall-105. RESOLVED (agent, 2026-12-04,
+  delegated): (a), rung 3. The probe is the one above, re-read at HEAD with the same result, and
+  TOOL-dTotalRecall-105 has no closing disposition in the landed build's `BACKLOG.md`, so no build
+  carries the act form. (c) leaves AC5 past its stub unobserved at a build run that defers no unit again
+  (veto 1). (b) puts a second mechanism into this unit, against M2, and would build the form twice
+  beside TOOL-dWellOiledMachine-19 S6. (a) is one form for both readers, built once, and the same AMEND
+  TOOL-dWellOiledMachine-19 §8 F6 returns. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -220,6 +230,7 @@ New arm: tools/runtime/shape.py · covers AC1 AC2 AC3 AC4 AC5 · each plant stag
 - rev-2 · 2026-10-28 · S4, §8 (F3 added) and §10 moved: the reconcile no longer calls the roles kit's `load_run_journal` and `load_agent_transcript` in process; it reads them through a roles-kit verb, run as a subprocess and asked of dBoundRoles in F3 (TOOL-dGroundRules-1 §4; PLAY-dOrderedCharter-7 :202-205). Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 68. Fork dedupe: §8 F3 moved; it owns the run-agents ask for the build and gains each agent's `type`, which TOOL-dWellOiledMachine-7 S7 reads.
 - rev-3 · 2026-10-29 · §8 F3 RESOLVED (owner) to (b), as it recommends. S4 moved: it names the asked verb. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-4 · 2026-12-03 · §7, §8 F4 · §8 F4 holds the build run's question of where the shape-run act form lands, since the landed door takes `--review` alone and ask TOOL-dTotalRecall-105 is OPEN; §7 gains `spawn-guard self-test` and `unattended-build self-test`, whose guards `tools/roles/handoff.py` trips, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 38.
+- rev-5 · 2026-12-04 · §2 S5 · §3 · §8 F4 · F4 resolved (agent, delegated) to (a), the act form built by the unit TOOL-dWellOiledMachine-19 §8 F6 adds by AMEND; S5's rows carry `Act` and name the anchor unit id in `Caused-by`, per TOOL-dWellOiledMachine-19 §8 F5; by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

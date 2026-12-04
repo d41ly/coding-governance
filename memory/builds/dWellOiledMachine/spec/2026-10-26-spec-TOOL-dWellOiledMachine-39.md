@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0317@9d62f0b1 whole
 
@@ -18,6 +18,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md) | journal | TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-41 |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-39-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-2-spec-writer.md) | log | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -92,6 +95,11 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
   to S3). PLAY-dOrderedCharter-7 S3 reds a leg with no `enforces`. `tools/run-gates/leg_factory.py` is
   not in the tree at this base, so until TOOL-dWitnessedBar-11 lands the pass records that a hand edit
   of the manifest, equal to the declaration, stands in for `--write`. Observed by AC1 to AC8 and AC10.
+- **S11** — The causes check's ask, restated (§8 F4, F7). The pass that lands S7 rewords, in place, the
+  accept line of ask TOOL-dTotalRecall-106 in dTotalRecall's `BACKLOG.md` to F4's record-population
+  form: `check_causes`, over its own population, reds a tracked record whose `Made-by` names an act id
+  that `bindings.py --read <act>` answers `not-local`. The row keeps its id, its filed date and its
+  place, and stays the one row for the ask. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -103,7 +111,8 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
   TOOL-dWellOiledMachine-6, the supervisor, which writes acts and pushes their bindings
   (memory plan `[doors]`).
 - The commit-key leg itself and the `Gov-Act:` writers: TOOL-dWellOiledMachine-33. The leg calls S7.
-- The causes check's read (TOOL-dTotalRecall-19 S8): an ask for dTotalRecall, §8 F4. Maintain's commit
+- The causes check's read (TOOL-dTotalRecall-19 S8): an ask for dTotalRecall, §8 F4, whose accept line
+  S11 restates (§8 F7). Maintain's commit
   reading: dTendedCadence's, a child build.
 - The act binding at a spawn (PermissionRequest): TOOL-dWellOiledMachine-7. The session node:
   TOOL-dWellOiledMachine-35.
@@ -193,6 +202,7 @@ under the current range.
 - `tools/push-main.test.sh`
 - `tools/lib/resolve-python.test.sh`
 - `tools/gate-legs.json`: rendered by `leg_factory.py --write`, never hand-edited once that factory lands
+- `memory/builds/dTotalRecall/BACKLOG.md`: TOOL-dTotalRecall-106's accept line, reworded in place (S11)
 
 ### Alternatives rejected
 
@@ -260,10 +270,14 @@ case, `write_gov_ref` and `read_commits` installed from their parents.
   descriptor, it prints the leg's `[[gate_leg]]` row with `enforces = ["principle.p35"]`, and `python
   leg_factory.py --check` exits 0 once that factory is in the tree.
   Red when: the leg is declared only in the manifest, or with an `enforces` other than `["principle.p35"]`.
+- **AC11** — When `grep -n "TOOL-dTotalRecall-106 ·" memory/builds/dTotalRecall/BACKLOG.md` runs, it
+  prints the ask's one row, whose accept line names `Made-by` and `bindings.py --read` and no longer
+  reads `over its range`.
+  Red when: the accept line still states the commit-range form, or a second row carries the ask.
 
 ## 7. Gates
 
-`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene`
+`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene` · `recall floor` · `recall floor arms`
 
 New arm: tools/runtime/bindings.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each plant staged against a reader with S4's range replaced by the branch's fork point and S6's fetch removed · none
 New arm: tools/push-main.test.sh · covers AC8 · `--carry` over a planted `no act` commit, staged by a `check_carry_bindings` that returns 0 · none
@@ -316,7 +330,12 @@ New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `
   and retire 106 as superseded; (c) build the `Made-by` read in this build, beside S7, since the owning
   build has landed. (b) leaves two rows for one need until the retirement lands, and (c) moves a
   memory-tree check into the runtime kit's unit. Recommendation: (a), the build run naming which build
-  takes the reworded row. OPEN, for the owner.
+  takes the reworded row. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3. (c) builds the causes
+  check's read here, against §3's non-goal that it is an ask for dTotalRecall (veto 1). (b) writes a
+  retirement into another build's `BACKLOG.md`, past the README's one allowance there, an ask row
+  (veto 3), and leaves two rows for one need. (a) keeps the one ask, filed once: S11 rewords its accept
+  line in place, and the row stays in dTotalRecall's `BACKLOG.md`, the build that owns `check_causes`.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -326,6 +345,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `
 - rev-3 · 2026-10-28 · S10, §4 Inventory and Files touched, AC10 (added) and §8 (F4 re-resolved on rung 1, F6 added) moved. The leg `runtime bindings fixtures` is declared once, as a `[[gate_leg]]` row of the runtime kit's descriptor with `enforces`, and rendered by `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1 to S3; PLAY-dOrderedCharter-7 S3). F4's ask is restated against `check_causes`' records, since TOOL-dTotalRecall-19 S8 grades records and has no commit range. Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 94 and 95.
 - rev-4 · 2026-10-29 · §8 F6 RESOLVED (owner) to (a), `principle.p35`, as it recommends; F4 untouched, the owner's answer keeping it. S10 and AC10 moved: the leg's row carries `enforces = ["principle.p35"]`. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-5 · 2026-12-03 · §8 F4, F7 · F4 names the stand-ins `owner` and `lease-<slug>`, not a lease ref, and records that TOOL-dTotalRecall-106 still carries the superseded commit-range accept line while the restated ask is unfiled; F7 opens where that ask lives, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 43, 44.
+- rev-6 · 2026-12-04 · §2 S11 · §3 · §4 Files touched · §6 AC11 · §7 · §8 F7 · F7 resolved (agent, delegated) to (a), TOOL-dTotalRecall-106's accept line reworded in place by S11, the recall legs its BACKLOG path trips joining §7, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0288@c845fe18 whole
 **Carries:** node:point.hook-packs
@@ -80,15 +80,12 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`, :592-717; RT-2,
   0 or 2, overruns `budget-ms`, or prints output it cannot parse. Under `runtime.hook-failure`
   `closed` it refuses the call with `BLOCKED by dispatch: pack <name> failed (<why>) · hook-failure
   closed`; under `open` it continues and writes `hook-failure` through `write_journal_line` (I3). The
-  value is read once per run by spawning `node <policy kit>/policy-mirror.js get runtime.hook-failure
-  --repo <repo>`, `node` being `process.execPath`, under a bounded timeout; the dispatcher never
-  `require`s the policy kit's module, and finds `policy-mirror.js` in the policy kit beside its own
-  kit, the location `tools/hooks/scratch-guard.js#resolvePolicyHelper` reads, by its own path join,
-  since `require`-ing `scratch-guard.js` would import the hooks kit. As built, KICK-dKeptSession-8's
-  hooks read policy in process, `require(helper).readPolicy(key, { repo })`
-  (`tools/hooks/scratch-guard.js#readPolicyValue`), so the spawn is this unit's own choice, §8 F6. With no helper, or a `get` that
-  exits non-zero, times out or fails to spawn, it reads `closed`, the catalogue default, and journals
-  `hook-failure` naming why. The pack's own `failure` field decides only where the key is unset in every
+  value is read once per run in process, `require(helper).readPolicy('runtime.hook-failure', { repo
+  })`, as KICK-dKeptSession-8's hooks read policy (`tools/hooks/scratch-guard.js#readPolicyValue`,
+  §8 F6). The dispatcher finds `policy-mirror.js` in the policy kit beside its own kit, the location
+  `tools/hooks/scratch-guard.js#resolvePolicyHelper` reads, by its own path join, since
+  `require`-ing `scratch-guard.js` would import the hooks kit. With no helper, or a `readPolicy` that
+  throws, it reads `closed`, the catalogue default, and journals `hook-failure` naming why. The pack's own `failure` field decides only where the key is unset in every
   source. Observed by AC6.
 - **S7** — The permission baseline. `tools/runtime/baseline.settings.json` is the one source of the
   gated tools, `Bash`, `PowerShell`, `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Agent` and
@@ -101,8 +98,8 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`, :592-717; RT-2,
   `PermissionRequest` run first runs its event's packs (act binding registers here later); a pack's
   `allow` or `deny` is the answer. With none, in an act session (`GOV_SESSION_KIND=act`) it answers
   `deny`, so an unbound gated call never runs; in any other session it decides by
-  `runtime.attended-judge`, read with `runtime.attended-allowance` by the same `policy-mirror.js get`
-  spawn as S6 (a refused read is the default `classifier-or-person` and an empty allowance): `classifier-or-person` and `person` make no decision; `allowance` answers
+  `runtime.attended-judge`, read with `runtime.attended-allowance` by the same in-process `readPolicy`
+  as S6 (a refused read is the default `classifier-or-person` and an empty allowance): `classifier-or-person` and `person` make no decision; `allowance` answers
   `allow` only for a call matching an entry of `runtime.attended-allowance`, a tool name or
   `Tool(pattern)` matched as the harness matches a permission rule, and makes no decision otherwise,
   so a planted call outside it goes to the person (RT-4). Observed by AC8.
@@ -318,7 +315,7 @@ never edited by hand.
   gated call no pack approves; S9 refuses an allow rule on a gated tool in tracked settings; the trusted
   copy stops a branch weakening its own hooks.
 - perf / scale — one process spawn per matching pack, as today, plus one dispatcher spawn per event
-  and one bounded `policy-mirror.js get` spawn per key it reads; each pack bounded by its `budget-ms`.
+  and one in-process `readPolicy` per key it reads; each pack bounded by its `budget-ms`.
 - error / empty / loading states — an unreadable pack table refuses under `closed` and journals under
   `open`; an event with no pack renders no entry; `check_packs` on zero packs prints `unarmed`.
 - observability — each failed pack is a `BLOCKED by dispatch` line or a `hook-failure` journal line;
@@ -443,7 +440,14 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   the dispatcher's own path join finds, a refusal or no helper read as `closed`; (b) keep the bounded
   `get` spawn as this unit's own choice, the parent cite removed. Recommendation: (a), the landed seam
   for a hook reading policy, which drops S5's spawn and timeout, at the cost of loading a sibling kit's
-  module as the hooks kit already does; (b) keeps a second route to one value. OPEN, for the owner.
+  module as the hooks kit already does; (b) keeps a second route to one value. Both meet AC5, AC6 and
+  AC8, which plant the policy and never time the read, and neither widens a surface: the dispatcher
+  reads the same `policy-mirror.js` either way, and a missing helper or a refused read is `closed`.
+  KICK-dKeptSession-8 §8 F4 settled the same question for the hooks kit the same way. S5's read is
+  settings-merge's, in Python at render, not the dispatcher's, and stays the `policy.py get`
+  subprocess. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3, one route to each value, reusing
+  the landed seam, with no spawn or timeout left open. widens: none · relaxes: none
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -461,6 +465,8 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   bound)` added for `.githooks/pre-push` and `skills/session-kickoff/orientation-card.fragment.json`, by
   the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 15.
+- rev-6 · 2026-12-04 · §2 S6, S8 · §5 · §8 F6 · §10 · F6 resolved (a), the dispatcher reading its keys through
+  `readPolicy` in process, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 
@@ -468,9 +474,9 @@ The seams extended are settings-merge's fragment loader and renderer (`load_frag
 `merge`, `tools/settings-merge.py:252,282,428`), check-wiring's one fragment reader and its Check H
 (`tools/check-wiring.sh:159,746`), govkit's fragment wiring (`run_fragment_merges`,
 `remove_wired_fragments`, `tools/govkit/govkit.py:6109,6180`), pre-push's signal traps
-(`.githooks/pre-push:72-85`), the policy kit's `get` verbs run as subprocesses, `policy.py get` and
-`policy-mirror.js get` (`tools/policy/policy-mirror.js:160`; TOOL-dOrderedCharter-7 rules a sibling kit
-to that seam; KICK-dKeptSession-8's hooks read `readPolicy` in process instead, §8 F6), and
+(`.githooks/pre-push:72-85`), the policy kit's readers, `policy.py get` run as a subprocess by
+settings-merge (S5) and `readPolicy` (`tools/policy/policy-mirror.js:211`) required in process by the
+dispatcher, the seam KICK-dKeptSession-8's hooks read through (§8 F6), and
 `launch_act` (I2). The probe
 `python tools/codebase-map/reuse_lookup.py "run every registered hook for one event in order and fail
 closed when one crashes"` ranked `run`, `fail` and `run_git` by name stem, none a dispatcher; no

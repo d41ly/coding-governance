@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0297@c082d7d0 whole
 **Carries:** node:point.role-harnesses
@@ -60,14 +60,11 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
 - **S4** — The call compared with the shape. After TOOL-dWellOiledMachine-7 S4's fourth rule matches
   the named call, `resolveActCall` hashes the call's `args.roles`, `args.efforts` and its harness row's
   `fan` by S1's rule. A digest equal to `shape` admits. A different one, under `roles.shape-enforce`
-  (its `tools/policy/catalogue.toml` row, `refuse` or `record`, default `refuse`), read by spawning
-  `node <policy kit>/policy-mirror.js get roles.shape-enforce --repo <repo>`, `node` being
-  `process.execPath`, under a bounded timeout; `act-binding.js` never `require`s the policy kit's
-  module and finds `policy-mirror.js` in the policy kit beside its own kit by path join, as
-  TOOL-dWellOiledMachine-10 S6's dispatcher does. As built, KICK-dKeptSession-8's hooks read policy in
-  process (`tools/hooks/scratch-guard.js#readPolicyValue`), so the spawn is this unit's own choice,
-  §8 F4. A `get` that exits non-zero, times out
-  or fails to spawn, or no helper found, reads `refuse`, the default. `refuse` denies with
+  (its `tools/policy/catalogue.toml` row, `refuse` or `record`, default `refuse`), read in process as
+  the landed hooks read policy (`tools/hooks/scratch-guard.js#readPolicyValue`, §8 F4):
+  `act-binding.js` finds `policy-mirror.js` in the policy kit beside its own kit by path join and calls
+  its `readPolicy('roles.shape-enforce', { repo })` (`tools/policy/policy-mirror.js#readPolicy`). A
+  `readPolicy` that throws, or no helper found, reads `refuse`, the default. `refuse` denies with
   `BLOCKED by act-binding: shape · <act> · <roles|efforts|fan> differ`, naming each part that differs; `record`
   admits and writes `<act>.shape-mismatch.json` beside the named call, naming the parts. Observed by
   AC3, AC4.
@@ -87,12 +84,13 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
   TOOL-dTotalRecall-11 parses. The reconcile's last step, for a non-review act, runs
   `python shape.py row <act>`, which calls `gov_record.py new shape-run --act <act>` with `Kind` `act`, `Workflow`, `Shape`,
   `Shape-match` (`yes`, or the parts that differ), `Agents`, `Efforts`, `Out-tokens` (the sum of its
-  agents' `tokens`, from S5's read through the same verb) and `Caused-by`, a target the door resolves,
-  §8 F5: the door refuses a cause that is neither a defined family id nor a tracked record's stem
-  (`tools/memory-tree/record_causes.py#check_cause_target`, called by
-  `tools/memory-tree/build_records.py#write_new_record`), and an act id (I15) is neither, so the act id
-  rides in a field of its own. The act form is an ask to dTotalRecall (§8 F2), and as built the door's
-  handler takes `--review` alone (§8 F6). A second call for one act writes nothing, the door's content-addressed idempotence.
+  agents' `tokens`, from S5's read through the same verb), `Act` (the act id, I15) and `Caused-by`,
+  the act's anchor unit id (§8 F5): the door refuses a cause that is neither a defined family id nor a
+  tracked record's stem (`tools/memory-tree/record_causes.py#check_cause_target`, called by
+  `tools/memory-tree/build_records.py#write_new_record`), and an act id is neither, so the act id rides
+  in `Act`. As built the door's handler takes `--review` alone; the act form, ask TOOL-dTotalRecall-105's
+  accept line with the `Act` field (§8 F2, F5), is built by the unit §8 F6 adds to this build, and S6
+  calls it. A second call for one act writes nothing, the door's content-addressed idempotence.
   Observed by AC6.
 - **S7** — `help/runtime.md` gains the shape digest, `roles.shape-enforce`'s two values, the
   role-harness rows and the shape-run row. Observed by AC7.
@@ -258,20 +256,38 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row wi
   (`tools/hooks/scratch-guard.js#readPolicyValue`). Options: (a) the in-process read, a refusal or no
   helper read as `refuse`; (b) keep the bounded spawn as this unit's own choice, the parent cite
   removed. Recommendation: whichever TOOL-dWellOiledMachine-10 §8 F6 picks for the dispatcher, since S4
-  reads the key as that dispatcher does; (a) if it picks (a). OPEN, for the owner.
+  reads the key as that dispatcher does; (a) if it picks (a). RESOLVED (agent, 2026-12-04, delegated):
+  (a), rung 3. Both meet AC3 and AC4. (a) is the landed seam: `tools/hooks/scratch-guard.js#readPolicyValue`,
+  `tools/roles/spawn-guard.js` and `tools/workflows/script-views.js` each `require` the policy helper
+  in process, and no gate refuses it. (b) keeps a second route to one value and its spawn and timeout
+  as a follow-up. TOOL-dWellOiledMachine-10 §8 F6 recommends (a) for the dispatcher, so the two agree.
+  widens: none · relaxes: none
 - **F5 — What does a shape-run row's `Caused-by` name?** The door refuses an act id as a cause
   (`tools/memory-tree/record_causes.py#check_cause_target`: "neither a family id nor a record key",
   exit 2). Options: (a) the act's anchor unit id, a family id that always resolves; (b) the act
   record's stem (TOOL-dWellOiledMachine-32 S7), a record key once that record is written. Either way
   the act id rides in a field of its own, such as `Act`, which F2's ask then names. Recommendation:
   (a), as TOOL-dWellOiledMachine-32 §8 F5 picked for the act record's own cause, and since (b) waits on
-  that record's writer. OPEN, for the owner.
+  that record's writer. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3. Both meet AC6. (b)
+  resolves only once the act record is written, which TOOL-dWellOiledMachine-32 §8 F7 leaves open, so
+  a row could be refused for a missing cause. (a) always resolves and matches the act record's own
+  cause. The act id rides in `Act`. widens: none · relaxes: none
 - **F6 — Which build builds the act form now that dTotalRecall has landed without it?** As built,
   `tools/memory-tree/gov_record.py#run_shape_run` takes `--review <path>` alone,
   `tools/memory-tree/build_records.py#SHAPE_KINDS` is `("diff-review", "spec-audit")`, and
   `check_shape_runs` reds a record whose `Caused-by` names no tracked review. F2's ask is filed as
   TOOL-dTotalRecall-105 and reads OPEN at dTotalRecall's landing, and TOOL-dTotalRecall-11 is CLOSED.
   S6 cannot build until the act form lands. The build run settles it before this unit is dispatched.
+  Options: (a) a unit of this build, added by M2's AMEND, builds the act form to TOOL-dTotalRecall-105's
+  accept line with F5's `Act` field, and S6 consumes it; (b) this unit builds the act form beside S6;
+  (c) S6 held until another build answers TOOL-dTotalRecall-105. RESOLVED (agent, 2026-12-04,
+  delegated): (a), rung 3. Probe at HEAD: `gov_record.py#run_shape_run` takes `--review` alone,
+  `build_records.py#SHAPE_KINDS` is `("diff-review", "spec-audit")`, and TOOL-dTotalRecall-105 sits in
+  the landed build's Asks with no closing disposition, so no build carries the act form. (c) leaves AC6
+  unobserved at a build run that defers no unit again (veto 1). (b) puts a second mechanism, the door's
+  act handler and `check_shape_runs`' act arm, into this unit, against M2's one mechanism per unit. (a)
+  builds it once for both of its readers, this unit and TOOL-dWellOiledMachine-30 S5. The AMEND is
+  returned to the main loop, not made here. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -291,6 +307,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row wi
   self-test` added for `tools/roles/handoff.py`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 19, 20, 21, 22, 23, 24.
+- rev-4 · 2026-12-04 · §2 S4, S6 · §8 F4, F5, F6 · §10 · F4 resolved (agent, delegated) to (a), the in-process `readPolicy`; F5 to (a), `Caused-by` the anchor unit id and the act id in `Act`; F6 to (a), the act form built by a unit this build adds by AMEND, returned to the main loop; by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 
@@ -299,7 +316,8 @@ two printers a harness call already takes its args from, `tools/roles/handoff.py
 and `#print_stage_efforts`, so the digest hashes exactly what the call carries; TOOL-dWellOiledMachine-7's
 named call, call check and reconcile; the roles kit's `load_agent_transcript` (`:626`) for an agent's
 effort and tokens, reached by subprocess through the verb TOOL-dWellOiledMachine-30 §8 F3 asks for;
-the policy kit's `policy-mirror.js get` verb for `roles.shape-enforce`; and
+the policy kit's `readPolicy` for `roles.shape-enforce`, required in process as the hooks kit's
+`readPolicyValue` requires it (§8 F4); and
 TOOL-dTotalRecall-11's kind through the door. The probe `python tools/codebase-map/reuse_lookup.py
 "compare a Workflow call's roles efforts and fan with a digest"` ranked `digest`
 (`tools/run-gates/gate-fingerprint.sh`), `load_workflows`, `resolve_compare_base` and `RolesError`;

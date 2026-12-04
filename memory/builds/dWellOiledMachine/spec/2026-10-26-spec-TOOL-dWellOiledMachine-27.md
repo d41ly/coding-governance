@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0305@f0329aee whole
 
@@ -48,7 +48,9 @@ than at its README or claim (night pass, point 1).
   is `gov-mail <slug>/<id>`, then the keys `id`, `build`, `from-tag`, `from-session`, `to`, `kind` and
   the rest, then the body (KICK-dKeptSession-5 S4). Under `mailbox.reads`
   `every-item-amendments-at-transitions` intake rows are counted, not printed, and under
-  `transitions-only` no row is read: what is filed under those two values is §8 F3.
+  `transitions-only` no row is read, so at each boundary S2 files every open `intake` row of the
+  build whatever the value, calling `read_mail_rows` itself where the function reads none; a
+  message already filed is skipped by its id (§8 F3).
   Govkit's `intake` verb (`cmd_intake`, `tools/govkit/govkit.py:13122`) writes a kit target
   descriptor and is unrelated to this record. Observed by AC1.
 - **S3** — Which intake ratifies, `check_intake_ratifies(receipt, repo)` in `intake.py`, and `python
@@ -78,7 +80,11 @@ than at its README or claim (night pass, point 1).
   `Caused-by` must resolve. As built, `tools/memory-tree/record_causes.py#check_causes` grades neither:
   its set is `read_grading`'s, over `tools/memory-tree/tree_lib.py#record_paths`, the files under a
   build's non-spec kind folders, so `builds/<slug>/README.md` is outside it, a claim is a ref, and both
-  are roots only in `check_orphans`, which reads no `root` column; how they become gradable is §8 F4.
+  are roots only in `check_orphans`, which reads no `root` column. So `read_grading` widens its set to
+  each `builds/<slug>/README.md` opened on or after `root-until`, whose cause is its front matter's
+  `caused-by`, a key `gen_build_index.py`'s `FRONT_MATTER_KEYS` and the `build-readme` row's `fields`
+  gain; a claim is graded through its cached ref's `content-key`; and `check_orphans`' root rule
+  reads `root-until` (§8 F4).
   Records dated before it stay roots, so nothing landed turns red. A new
   root resolves through one of three native classes: `intake-key`, a `[[native]]` row this unit adds
   to `tools/playbook/namespaces.toml` (PLAY-dOrderedCharter-28 S2) with `pattern = "intake:KEY_RE"`,
@@ -87,9 +93,12 @@ than at its README or claim (night pass, point 1).
   build an act or a session opened with no request. As built a cause resolves as two classes only:
   `tools/memory-tree/record_causes.py#check_cause_target`, which the door
   (`tools/memory-tree/build_records.py#write_new_record`) and `check_causes` both call, answers "<target>
-  is neither a family id nor a record key" for any other, so a `[[native]]` row alone admits nothing;
-  how the three classes reach it is §8 F5. The README's writer, the one the `build-readme`
-  row names, writes `**Caused-by:** <content key>` from the claim's `content-key`
+  is neither a family id nor a record key" for any other, so a `[[native]]` row alone admits nothing.
+  `derive_target_class` therefore gains the `[[native]]` classes, read by running the playbook kit's
+  new read-only verb `edge_grammar.py --native-classes`, which prints each row of
+  `read_native_classes` with its `pattern` and `resolver`, as a bounded subprocess, so the door and
+  `check_causes` read one registration (§8 F5). The README's writer, the one the `build-readme`
+  row names, writes the front-matter key `caused-by: <content key>` from the claim's `content-key`
   (TOOL-dPlacedRequest-21) where it has one, else the writing session's id. Observed by AC4, AC5.
 - **S6** — The page `help/runtime.md` gains the three origins, what ratifies, the routing and the
   drain date. Observed by AC6.
@@ -143,6 +152,8 @@ origin=cadence filer=item.maintain.sweep received-utc=… …                   
 | `--request-check` | `unattended.sh` verb | none |
 | `intake-key` | native-id class row | none |
 | `root-until` | `record-kinds.toml` column | none |
+| `caused-by` | build README front-matter key | none |
+| `--native-classes` | `edge_grammar.py` verb | none |
 
 ### Files touched (estimate)
 
@@ -154,6 +165,8 @@ origin=cadence filer=item.maintain.sweep received-utc=… …                   
 - `tools/memory-tree/record_kinds.py` — S5's `root-until` in `LATER_COLUMNS`, its grammar in
   `check_row` and the registry's header comment
 - `tools/playbook/namespaces.toml` — S5's `[[native]]` row
+- `tools/playbook/edge_grammar.py` — S5's `--native-classes` verb (§8 F5)
+- `tools/memory-tree/gen_build_index.py` — S5's `caused-by` in `FRONT_MATTER_KEYS` (§8 F4)
 - the writer the `build-readme` row names — S5's `Caused-by`
 - `tools/runtime/selftest.py` — the arm in §7
 - `help/runtime.md` — S6
@@ -202,7 +215,7 @@ repository with planted bindings, mail rows and request refs.
   Red when: the act's proposal is placed `new`.
 - **AC4** — When `--case drain` plants two build READMEs without `Caused-by`, one `opened` the day
   before `root-until` and one on it, `check_causes` passes the first and reds the second; a third
-  opened on it with `**Caused-by:** <a planted intake key>` passes.
+  opened on it with the front-matter key `caused-by: <a planted intake key>` passes.
   fixture: needs TOOL-dTotalRecall-19's `record_causes.py`, specced and unbuilt at this base.
   Red when: a record before the date turns red, or one on it passes with no cause.
 - **AC5** — When `grep -n -A4 'class = "intake-key"' namespaces.toml` runs over the namespace
@@ -215,7 +228,7 @@ repository with planted bindings, mail rows and request refs.
 
 ## 7. Gates
 
-`govkit acceptance matrix` · `playbook render selftest` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, staged by its planted break: a receipt with no origin, a forged proof accepted, a missing native row · none
 
@@ -238,7 +251,12 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, s
   idempotent by message id and records a request rather than interrupting a session; (b) file only the
   rows printed, a held row filed where the transition read prints it; (c) file at the transition read
   alone. (b) and (c) leave a request with no intake record until a transition, so S4 has no receipt to
-  route on meanwhile. Recommendation: (a). OPEN, for the owner.
+  route on meanwhile. Recommendation: (a). RESOLVED (agent, 2026-12-04, delegated): (a), rung 3, no
+  option fails a criterion, gate or non-goal, and (a) is the most feature-rich: every request gets its
+  receipt at the first boundary, so S4 routes it under every `mailbox.reads` value, while the key keeps
+  deciding only what interrupts a session; filing writes only S1's node-local receipt, already this
+  unit's surface, and `read_mail_rows` is the reader `read_mail_interrupts` itself calls
+  (`tools/loop/position.py#read_mail_interrupts`). widens: none · relaxes: none
 - **F4 — How do a build README and a claim become gradable by `check_causes`, as F2's dated ratchet
   assumes?** As built, neither is in `read_grading`'s set, and both are roots only in `check_orphans`.
   Options: (a) widen the graded set to `builds/<slug>/README.md` opened on or after `root-until`, the
@@ -248,7 +266,12 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, s
   keep both roots, and grade instead that each build opened on or after the date has an intake or a
   binding reaching it; (c) move the drain out of this unit into one that owns the memory-tree changes.
   AC4's observation holds only under (a). Recommendation: (a), the ratchet F2 chose, its touched
-  readers named in Files touched once picked. OPEN, for the owner.
+  readers named in Files touched once picked. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3,
+  (b) fails AC4, whose README opened on `root-until` with no cause must red, and (c) fails AC4 here and
+  adds a unit, which the brief that took this fork may not; (a) alone survives veto 1, and the README's
+  front-matter key is the drain clause cl-dClosedLoop-0305 names, "the intake and binding kinds draining
+  the interim roots dTotalRecall stands in". grants: PLAY-dClosedLoop-3 the build README's closed front
+  matter gains the optional authored key `caused-by`. widens: none · relaxes: none
 - **F5 — How do `intake-key`, `act` and `session` reach `check_cause_target`?** As built, it admits
   `record-key` and `family-id` alone, through `derive_target_class`, and the playbook kit's
   `edge_grammar.read_native_classes` is the one reader of `[[native]]` rows. Options: (a)
@@ -257,7 +280,13 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, s
   `resolver` its owner's; (b) the three classes typed beside the two in `record_causes.py`; (c) a new
   root's `Caused-by` names a tracked record's stem only, the intake key carried in a field of its own.
   (b) types a second copy of each row's pattern. Recommendation: (a), so the door and `check_causes`
-  read one registration. OPEN, for the owner.
+  read one registration. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3, (c) fails S5's
+  `intake-key` cause and AC4's third README, which names an intake key as its cause; (b) passes the
+  criteria but types each pattern a second time, so (a), the more capable survivor, which reuses
+  PLAY-dOrderedCharter-28's `[[native]]` rows §10 names; the playbook verb it adds,
+  `edge_grammar.py --native-classes`, serves the same drain clause. grants: PLAY-dClosedLoop-3 the
+  playbook kit gains the read-only verb `edge_grammar.py --native-classes`. widens: none · relaxes:
+  none
 
 ## 9. Revision log
 
@@ -271,6 +300,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, s
   `check_cause_target` admits two classes only (F5); §7 gains the driver, scratch-guard and
   tier2-review legs, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the
   record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 34, 35, 36, 37.
+- rev-4 · 2026-12-04 · §2 S2, S5 · §4 Inventory, Files touched · §6 AC4 · §8 F3, F4, F5 · F3, F4 and F5 resolved (agent, delegated) to (a) each, F4 and F5 grant-lifted under PLAY-dClosedLoop-3: S2 files every open `intake` row whatever `mailbox.reads` reads, S5 grades a README by its front-matter `caused-by` and reads the native classes through the added `edge_grammar.py --native-classes`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

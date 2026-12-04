@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-49 — the refusal breaker: every refusal journaled with its rule, one rule's repeats ending the act, and a remedy another guard refuses refused at registration
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 49 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 49 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0327@e342bb96 whole
 **Carries:** node:policy-key.runtime.refusal-repeats
@@ -76,7 +76,8 @@ another registered guard refuses (P39; the owner's SL-7; stall-and-loop item 7).
   `handoff.py route-refusal` routes to the remedy's actor. As built `check_return` grades a refused
   return against the arm's shape and reads every other key as a defect, "a field the template does
   not name", so a return carrying `breaker` and `count` fails it twice, while `route-refusal` reads
-  through `check_refusal_arm` alone, which ignores them; §8 F5 holds where the two fields ride.
+  through `check_refusal_arm` alone, which ignores them; the two ride in the return, the arm asked to
+  admit them as optional fields with TOOL-dBoundRoles-75 (§8 F5).
   Observed by AC4.
 - **S6** — The draw on the build's budget. The return's `breaker: open` is what the driver's door
   reads: TOOL-dBoundRoles-26 S4's `route-refusal`, given such a return, draws once through
@@ -84,8 +85,8 @@ another registered guard refuses (P39; the owner's SL-7; stall-and-loop item 7).
   routes. That door is a parent's, so the change is an ask (§8 F3), filed as TOOL-dBoundRoles-75 in
   `memory/builds/dBoundRoles/BACKLOG.md`, DEFERRED there until this unit. As built `route-refusal`
   takes `--return` and `--budget-spent`, prints the route line with the rework draw named, and
-  "performs no remedy and writes nothing" (`tools/roles/handoff.py`'s module text); who performs the
-  draw is §8 F6. NOT OBSERVED by this unit's
+  "performs no remedy and writes nothing" (`tools/roles/handoff.py`'s module text), so the door names
+  the draw and the driver performs it, its `re-dispatch` draw at the act's re-offer (§8 F6). NOT OBSERVED by this unit's
   criteria: the door and the draw are parent code; the field they read is observed by AC4.
 - **S7** — A remedy another registered guard refuses, refused at registration. TOOL-dWellOiledMachine-31
   S1's refusal row gains `remedy-call`, required on every row whose `actor` is `self` and refused on
@@ -170,7 +171,7 @@ third trips the breaker at the default limit; the action and its input never ent
 
 The fields are TOOL-dBoundRoles-26 S1's arm, so the return is valid wherever that arm is read;
 `breaker` and `count` are the two this unit adds, which S6's ask asks the door to read; as built
-`check_return` reads each as a defect (S5), and §8 F5 holds where they ride.
+`check_return` reads each as a defect (S5), until the arm admits them as optional fields (§8 F5).
 
 ### The registration probe
 
@@ -333,13 +334,30 @@ New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair,
   pack printing the inner return as the act's answer and the door reading the marker; (c) the count
   folded into `remedy`'s text, no new field. Recommendation (a): the filed ask already presumes the
   field rides in the return, and (b) moves the door's read to a file it does not open today, while
-  (c) makes a count prose. Open for the owner; an ask it needs is the main loop's to file.
+  (c) makes a count prose. Open for the owner; an ask it needs is the main loop's to file. RESOLVED
+  (agent, 2026-12-04, delegated): (a), rung 3, (b) and (c) fail AC4, whose refusal reason carries the
+  typed return with `"breaker": "open"`, and fail F3's filed ask, which reads that field in the
+  return; (a) alone survives veto 1, and the arm admitting it is the typed refusal return the carried
+  clause cl-dClosedLoop-0327 names, "ending the act with a typed refusal return, the item drawing on the
+  build's budget". grants: PLAY-dClosedLoop-3 TOOL-dBoundRoles-26 S1's refusal arm admits `breaker` and
+  `count` as optional fields, asked with TOOL-dBoundRoles-75, the ask the main loop's to widen.
+  widens: none · relaxes: none
 - **F6 — Who performs the draw, given the door's write-nothing contract? UNKNOWN UNTIL BUILT; the
   build run settles it before this unit is dispatched.** TOOL-dBoundRoles-75 asks `route-refusal` to
   append a `draw` row, and the verb as built "performs no remedy and writes nothing", printing the
   rework draw for its caller (`tools/roles/handoff.py`'s module text). The build run reads the landed
   door and its driver and states whether the driver performs the `budget.py draw` the route line
-  names, or TOOL-dBoundRoles-75's accept line is re-worded to the door naming it.
+  names, or TOOL-dBoundRoles-75's accept line is re-worded to the door naming it. RESOLVED (agent,
+  2026-12-04, delegated): the driver performs it, rung 2, read at HEAD: `route-refusal` still "performs
+  no remedy and writes nothing", its line closing with the rework draw it names
+  (`tools/roles/handoff.py`'s module text), and the driver's `--dispatch` draws `re-dispatch` through
+  `run_budget_draw` whenever a unit is dispatched again after a dispatch that left no pass commit,
+  before its dispatch row, refusing the dispatch on any answer but drawn
+  (`tools/unattended/unattended.sh#run_budget_draw`, its one dispatch caller under "THE REWORK
+  BUDGET"); an act the breaker ended leaves no pass commit, so its re-offer draws once there. The probe
+  could have found no such draw and did not. TOOL-dBoundRoles-75's accept line is re-worded to the door
+  naming the draw for a return carrying `"breaker": "open"`, the re-wording the main loop's to file.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -353,6 +371,7 @@ New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair,
   `spawn-guard self-test`, which carries the spawn guard since TOOL-dBoundRoles-25, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 59, 60.
+- rev-4 · 2026-12-04 · §2 S5, S6 · §4 The typed return · §8 F5, F6 · F5 resolved (agent, delegated) to (a), grant-lifted under PLAY-dClosedLoop-3, the arm asked to admit `breaker` and `count`; F6 by its read of the door and the driver, the driver's `re-dispatch` draw performing it, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

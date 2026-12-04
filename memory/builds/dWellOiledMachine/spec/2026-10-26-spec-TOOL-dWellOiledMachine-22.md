@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-22 — hook and point purposes: a field on every member, and every existing member reviewed
 
-**Status:** DEFERRED · rev-2 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 5 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 5 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0300@8c17038e whole
 
@@ -43,7 +43,8 @@ orders and TOOL-dTotalRecall-16 does for the record kinds (the clause's "reviewe
   order") tries the H1 of the node's file, then the row of the `--from` record's table, and prints
   `derived <node> · <text> · <source>` or `none <node> · <what was found>`, the node spelled
   `<namespace>:<name>` (`tools/memory-tree/record_kinds.py#run_purpose_review`). This unit keeps that
-  line format, its node spelled as §8 F2 settles:
+  line format, its node spelled as the member's own tag, `hook.<name>` or the point row's `name`
+  (§8 F2):
   - a hook whose fragment is the only tracked fragment naming its `hook_path` script, and whose
     script's header comment opens `<name> — <sentence>`, prints
     `derived hook.<name> · <sentence> · <script>:<line>`, the sentence at most 120 bytes;
@@ -72,7 +73,9 @@ orders and TOOL-dTotalRecall-16 does for the record kinds (the clause's "reviewe
   `pending`: as built TOOL-dTotalRecall-16 arms them for the record-kind registry's rows alone
   (`tools/memory-tree/record_kinds.py#check_purpose`; its §3, "`record_kinds.py --check` grades only
   the registry's rows"), and its §3 leaves the purposes of hooks and points to this build's
-  registrations; who grades these two namespaces' `pending` under those values is §8 F3.
+  registrations. Nobody grades these two namespaces' `pending` under those values: the key's
+  catalogue row scopes it to "a record kind with no declared purpose"
+  (`tools/policy/catalogue.toml:1650-1653`), §8 F3.
 - Rendering purposes into the map: no map renders the fields while TOOL-dTotalRecall-14, the
   renderer, is DEFERRED and held under ask TOOL-dTotalRecall-111; `gov_map.py` is not in the tree.
 - Answering the ask: the owner's; a `pending` member stays pending until the answer is written.
@@ -216,7 +219,14 @@ New arm: tools/settings-merge.py --selftest · covers AC4 · fragments carrying 
   reader parses both reviews' lines; (b) keep the tag spellings, `hook.<name>` and the point's own
   tag, which `none` lines and the ask name as the members are tagged elsewhere. Recommendation: (a),
   one grammar for the one line format S3 keeps, at the cost of a node id that is not the member's tag.
-  OPEN, for the owner.
+  (a) fails AC1 as written, which prints `derived hook.solo` and `none
+  hook.pair-a`, and the one reader it serves does not exist: outside the landed review's own selftest
+  (`tools/memory-tree/record_kinds.py:2533`), no tool under `tools/` parses a `derived <node>` line,
+  let alone both reviews' lines; members are tagged
+  `hook.<name>` in the tag index (TOOL-dWellOiledMachine-20 S1), where the ask's reader looks them up.
+  RESOLVED (agent, 2026-12-04, delegated): (b), rung 3, the one survivor of veto 1, meeting AC1 to
+  AC3 as written. widens: none · relaxes: none
+  options: (b) · pick: (b) · admitted-by: principle.p18
 - **F3 — Who grades a hook's or a point's `pending` under `ledger`, `derive` and `refuse`?** As built
   `tools/memory-tree/record_kinds.py#check_purpose` grades the registry's `pending` rows alone, and
   TOOL-dTotalRecall-16 §8 F4 (a) took the namespace members out of its review. Options: (a) this
@@ -224,7 +234,14 @@ New arm: tools/settings-merge.py --selftest · covers AC4 · fragments carrying 
   `check_purpose` treats a registry row's; (b) PLAY-dOrderedCharter-22's member-field arm, through an
   ask to its build; (c) nobody yet: the non-goal says those values do not reach hooks and points.
   Recommendation: (a), since unit 16's §3 hands these namespaces' purposes to this build and S1 and
-  S2 already own their field, at the cost of a second reader of the key's values. OPEN, for the owner.
+  S2 already own their field, at the cost of a second reader of the key's values.
+  (a) breaks the §3 non-goal that keeps those values off hooks and points (veto 1). (b) asks the
+  CLOSED PLAY-dOrderedCharter-22 to stretch the key past its catalogue row, "How a record kind with
+  no declared purpose is graded" (`tools/policy/catalogue.toml:1653`), a public-surface change no
+  `may:` grant names (veto 2). (c) meets AC1 to AC5 and leaves nothing open. RESOLVED (agent, 2026-12-04,
+  delegated): (c), rung 3, the one survivor, the key's own declared scope. widens: none · relaxes:
+  none
+  options: (c) · pick: (c) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -237,6 +254,9 @@ New arm: tools/settings-merge.py --selftest · covers AC4 · fragments carrying 
   leftover ends within its bound)` added for `skills/session-kickoff/orientation-card.fragment.json`,
   by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 25, 26, 27, 28.
+- rev-3 · 2026-12-04 · §2 S3 · §3 Non-goals · §8 F2, F3 · F2 resolved (b), the node spelled as the
+  member's tag, and F3 resolved (c), no grader of a hook's or a point's `pending` under the key's other
+  values, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

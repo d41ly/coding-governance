@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-48 — owner items: a deadline on every question left to the owner, the silence rule past it, and the push to an absent owner
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 43 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 43 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0326@9cee3bd1 whole
 **Carries:** node:item.life.notify
@@ -65,7 +65,7 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   `handoff: owner-question: …` on stderr. On its non-zero exit `ask` raises nothing, prints the
   refusal line it read and exits 2. As built the verb answers `resolve`, `park-item`, `park-build`,
   `stop-run` or `owner`, never `choose-ending`, since it passes no `budget_spent`; the reader also
-  answers the kind `refusal`, whose place among the items §8 F5 holds. Observed by AC4.
+  answers the kind `refusal`, an ordinary item `OWNER_ITEM_KINDS` ships (§8 F5). Observed by AC4.
 - **S3** — The loosening rule, `check_loosening(change, flow_change, repo)`: an `approval` loosens
   when its `--change <key>=<value>` names a key whose catalogue row declares `direction =
   "raise-loosens"`, read by running `policy.py get <key> --row`, the flag this unit adds (§8 F4), and the value exceeds the key's value, read by running
@@ -82,8 +82,10 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   `read_mailbox` reads an `open` row past it as `expired`, the asker's `default` its answer
   (`tools/unattended/unattended.sh#write_mail_post`, `#read_mailbox`; KICK-dKeptSession-24 S5), so an
   item stops reading `open` at `flow.wait-ceiling` with its recommended option as the mailbox's answer,
-  whatever `run.owner-deadline` says; §8 F6 holds how this step and S5 meet that expiry, and §8 F9
-  whether the word `project` reaches the recipient. For each `open` row of `--mail read project` whose
+  whatever `run.owner-deadline` says. So the raise posts `run.owner-deadline` as the record's own
+  `deadline`, through the per-post deadline asked of dKeptSession, and this step reads an `expired`
+  row as past it (§8 F6). The word `project` reaches no reader (§8 F9), so the slug this step
+  reads and posts as is §8 F8's, parked. For each `open` row of `--mail read project` whose
   subject opens `owner item`, it calls
   `check_deadline_passed <ref> <commit> <run.owner-deadline × 3600>` (TOOL-dPlacedRequest-17 S4): rc 1
   and rc 2 leave the item open, so an unsighted item is never decided; rc 0 applies §4 "The silence
@@ -92,15 +94,16 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   (KICK-dKeptSession-25) with the body `decided <option> · witness deadline <utc> ·
   run.on-owner-silence <value>`. A park runs `unattended.sh --park <build>` (`verb_park`,
   `tools/unattended/unattended.sh:12872`), releases the build's lease as a hand-over through `--lease
-  release build <build>` (TOOL-dPlacedRequest-16 S1), and posts `--mail ack` with the body `held ·
-  parked at deadline <utc>`, so the item reads `held` and stays unanswered for the owner. As built,
+  release build <build>` (TOOL-dPlacedRequest-16 S1), and posts `--mail ack`, body-less, so the item
+  reads `held` and stays unanswered for the owner, the witness `parked at deadline <utc>` carried by
+  `verb_park`'s line and S8's push (§8 F7). As built,
   `--mail ack <slug> [<id> ...]` takes ids alone and posts each ack with its subject and an empty body,
   refusing the batch, exit 2, for an id that is no row addressed to `<slug>`
   (`tools/unattended/unattended.sh#write_mail_ack`), and `--mail answer <slug> <id> <body file>`
   answers only a question addressed to `<slug>`, printing `answer — <id> · <state>` and exiting 1 for
-  one reading `answered`, `acked` or `expired` (`#write_mail_answer`, KICK-dKeptSession-25). Where the
-  park's witness is carried is §8 F7's, and as which `<slug>` the ack, the decision and the owner's
-  answer are posted, and how an acked or expired item is still answered, §8 F8's. Observed by
+  one reading `answered`, `acked` or `expired` (`#write_mail_answer`, KICK-dKeptSession-25). As which
+  `<slug>` the ack, the decision and the owner's answer are posted, and how an acked or expired item
+  is still answered, are §8 F8's. Observed by
   AC1, AC2, AC5, AC7.
 - **S5** — Owner-only kinds. `OWNER_ONLY_KINDS = ("ratification", "owner-write")`: under every value of
   `run.on-owner-silence` such an item is never decided; under `apply-recommendation` it parks its build
@@ -201,14 +204,15 @@ attended: yes | no
 deadline-hours: <run.owner-deadline at the raise>
 ```
 
-`OWNER_ITEM_KINDS` ships `fork`, `owner-gate`, `ratification`, `owner-write` and `approval`, the
-kinds `owner-question` reads plus an approval of a change. As built the reader's kinds are five,
-`tools/roles/roles_lib.py#OWNER_QUESTION_KINDS` adding `refusal` for an `owner`-actor refusal
-(TOOL-dBoundRoles-26 S5); whether an item may carry it is §8 F5. The item's states are the mailbox's
+`OWNER_ITEM_KINDS` ships `fork`, `owner-gate`, `ratification`, `owner-write`, `refusal` and
+`approval`, the kinds `owner-question` reads plus an approval of a change: the reader's five kinds,
+`tools/roles/roles_lib.py#OWNER_QUESTION_KINDS`, include `refusal` for an `owner`-actor refusal
+(TOOL-dBoundRoles-26 S5), an ordinary item the silence table decides (§8 F5). The item's states are the mailbox's
 (KICK-dKeptSession-5 S7) read through this unit: `open`, `held` when acked by a park, `answered` with
 the owner's answer, and `decided` with an answer whose body opens `decided`. As built the mailbox's
 states are `reply`, `answered`, `acked`, `expired` and `open` (`tools/unattended/unattended.sh#read_mailbox`),
-and an ack carries no body; the map of `held` and `decided` onto them is §8 F7's.
+and an ack carries no body, so `held` reads as `acked` and `decided` as `answered` with a reply whose
+body opens `decided` (§8 F7).
 
 ### The silence table
 
@@ -371,7 +375,10 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
   `OWNER_ONLY_KINDS`, never decided by silence. Recommendation (a): S2 raises an item for every
   answer but `resolve`, and a kind the reader answers that `ask` refuses leaves that question with no
   deadline, the gap §1 closes, while its producer, TOOL-dBoundRoles-26, has landed with no unit left to
-  add it. Open for the owner.
+  add it. Open for the owner. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3, (b) leaves a
+  question `run.on-owner-question` left open with no item, against the carried clause; (c) holds from
+  silence a kind `tools/roles/roles_lib.py#resolve_owner_question` groups with `fork`; (a) ships every
+  kind the reader answers, as the other four ship. widens: none · relaxes: none
 - **F6 — How do S4 and S5 meet the mailbox's own expiry?** As built a question's `deadline` is
   `flow.wait-ceiling`'s hours (72 by default) and `read_mailbox` reads it `expired` past them, its
   `default`, the recommended option, its answer (`tools/unattended/unattended.sh#write_mail_post`,
@@ -384,7 +391,10 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
   item outliving `flow.wait-ceiling` as decided by the mailbox's default. Recommendation (b): one
   deadline per item, the key the owner sets, where (a) caps that key silently and (c) decides an
   owner-only kind by silence, against S5. Open for the owner; an ask it needs is the main loop's to
-  file.
+  file. RESOLVED (agent, 2026-12-04, delegated): (b), rung 3, (c) fails AC7 and (a) the carried
+  clause's "each carrying `run.owner-deadline`" where `flow.wait-ceiling` is shorter; (b) alone
+  survives, its deadline the clause's. grants: PLAY-dClosedLoop-3 the mailbox's post takes a per-post
+  `deadline`, asked of dKeptSession by the main loop. widens: none · relaxes: none
 - **F7 — Where does a park's witness live, and how do the item's states map onto the mailbox's?**
   This names F3, resolved (agent, 2026-10-26) to an ack with the body `held · parked at deadline
   <utc>`: as built an ack takes ids alone and carries an empty body
@@ -394,7 +404,9 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
   witness `parked at deadline <utc>` carried by the park's own outputs, `verb_park`'s line and S8's
   push; (b) an ask to dKeptSession for an ack body, restoring F3's premise; (c) the park writes its
   witness to a build-folder record beside the ack. Recommendation (a): it keeps F3's purpose, one ack
-  that stops the park repeating at a second node, with no ask and no new record. Open for the owner.
+  that stops the park repeating at a second node, with no ask and no new record. RESOLVED (agent,
+  2026-12-04, delegated): (a), rung 3, none fails a criterion; (c) opens a write F1 refused, and (b)
+  leaves an ask open where (a) has none; the ack's slug stays F8's. widens: none · relaxes: none
 - **F8 — As which `<slug>` are an item's ack, decision and owner answer posted, and how is an acked
   or expired item still answered?** As built both verbs read the rows addressed to the `<slug>` they
   take, and `--mail answer` refuses a question reading `answered`, `acked` or `expired`, exit 1
@@ -406,14 +418,21 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
   an ask to dKeptSession lets `--mail answer` answer an `acked` or `expired` row, an owner's answer
   superseding a park's ack or a mailbox default; (c) the owner's later answer is a new item raised by
   `answer`, answering the old one by reference. Recommendation (b): it keeps F3's ack and S6's answer
-  both, one change at the mailbox's answer guard. Open for the owner; the slug rests on F9.
+  both, one change at the mailbox's answer guard. Open for the owner; the slug rests on F9. Parked by
+  the 2026-12-04 fork sweep: by F9, `project` reaches no reader, so (a) and (b) fail AC1's answer and
+  AC2's ack and (c) has no slug to read the item by; the remedy, an ask that `read_mailbox` test the
+  recipient words before the slug shape, is a mailbox-contract change for the owner.
 - **F9 — Does the word `project` reach the `project` recipient? UNKNOWN UNTIL BUILT; the build run
   settles it before this unit is dispatched.** `project` is a legal recipient for a post
   (`tools/unattended/unattended.sh#check_mail_recipient`), but `read_mailbox` tests `check_slug_shape`
   first and reads a slug-shaped word as `build:<who>`, and `write_mail_ack`'s `sent` read refuses a
   word that is no slug. The slug grammar is the repository's policy, so the build run shows
   `--mail read project`, `--mail answer project` and `--mail ack project` reach the rows addressed to
-  `project` under gov's slug grammar and a default adopter's.
+  `project` under gov's slug grammar and a default adopter's. RESOLVED (agent, 2026-12-04,
+  delegated): no, rung 2, `BUILD_SLUG_RE` of `tools/memory-tree/id_grammar.py#derive_slug_grammar`
+  over gov's tree, and the default adopter's legacy class `[a-z][A-Za-z]{2,}`, both match `project`,
+  so `read_mailbox` reads it as `build:project` and the three verbs never reach a row addressed to
+  `project`; a grammar refusing the word would have answered yes. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -431,6 +450,7 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
   opened for the owner, and F9 (`project` as a word) added for the build run, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 54, 55, 56, 57, 58.
+- rev-5 · 2026-12-04 · §2 S2, S4 · §4 The item · §8 F5 to F9 · F5 to (a), F6 to (b) grant-lifted, F7 to (a), F9 by its probe, all agent, delegated; F8 parked, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

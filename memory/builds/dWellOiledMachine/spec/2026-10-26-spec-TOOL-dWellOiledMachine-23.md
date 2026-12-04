@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-23 — the session-start hook loading the set `memory.default-load` names, ending with `next`'s line, held under the hook channel's measured cap
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0301@29109ea6 whole
 **Carries:** node:policy-key.memory.default-load
@@ -45,9 +45,10 @@ letting the harness cut it silently (night pass, point 5).
   (TOOL-dTotalRecall-14 S2, S7); `card-and-live` adds the generated `memory/LIVE.md`. The extra is
   printed under one line `load — <value> · <bytes> bytes` after the card. As built, TOOL-dTotalRecall-14
   is DEFERRED and held under ask TOOL-dTotalRecall-111, OPEN, after two lost map replays: `gov_map.py`,
-  its cache and any reader of `memory.map-budget` are not in the tree. What the default
-  `card-and-map` loads until a renderer lands is §8 F5, and this unit's map half depends on that ask's
-  outcome. Observed by AC1.
+  its cache and any reader of `memory.map-budget` are not in the tree. While `gov_map.py` is not in
+  the tree, `card-and-map` loads `card` and prints `load — card only: no map renderer`, the form S1's
+  refused read prints, judged before S7's cap (§8 F5); the map half arms when a renderer lands, on that
+  ask's outcome. Observed by AC1 and AC9.
 - **S3** — Who loads it. Only a session whose binding (I17, TOOL-dWellOiledMachine-12) reads
   `owner: yes`; an act session loads its work order and gets no extra. Observed by AC2.
 - **S4** — When. The same load runs inside `--card --write` at `startup` and `clear`, and inside
@@ -179,8 +180,8 @@ a row of 0. The row is PINNED to its `binary-version`, and a later harness versi
 ## 6. Acceptance criteria
 
 The fixture is a scratch repository with the kickoff kit, unit 12's binding with `owner: yes` and
-`build: fx`, a planted `.governance/policy.toml`, a planted capability table, a stub map cache and a
-stub `next` verb printing `next — item.build.unit · actor builder · key k1`.
+`build: fx`, a planted `.governance/policy.toml`, a planted capability table, a stub `gov_map.py` with
+its map cache and a stub `next` verb printing `next — item.build.unit · actor builder · key k1`.
 
 - **AC1** — When `bash manifest-check.sh --card --write --session t1` runs under each planted value of
   `memory.default-load`, `card` prints no `load —` extra, `card-and-map` prints the stub map after a
@@ -214,12 +215,16 @@ stub `next` verb printing `next — item.build.unit · actor builder · key k1`.
   prints a `[[gate_leg]]` row whose `enforces` holds `principle.p27`; and `python leg_factory.py --check`
   exits 0 with that row declared.
   Red when: the leg is in the manifest with no declaration, or its declaration carries no `enforces`.
+- **AC9** — When the scratch tree holds no `gov_map.py` and the value is `card-and-map`, `bash
+  manifest-check.sh --card --write --session t1` prints `load — card only: no map renderer` and no map,
+  and its last line is still the `next —` line.
+  Red when: a map, an empty extra or no `load —` line is printed with no renderer.
 
 ## 7. Gates
 
 `manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene`
 
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC6 AC7 · each value, an act binding, a silent `next` verb, an unmeasured cap and an over-cap map, staged by the base script, which loads the card alone and prints no `next —` line · none
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC6 AC7 AC9 · each value, an act binding, a silent `next` verb, an unmeasured cap, an over-cap map and an absent renderer, staged by the base script, which loads the card alone and prints no `next —` line · none
 New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachment-less transcripts, staged by a reader that takes the transcript's length as delivered · none
 
 ## 8. Open questions
@@ -248,7 +253,11 @@ New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachme
   default to become `card` while the map is held. Recommendation: (a): the cap, the owner scoping and
   the `next —` tail build now, AC1's map case runs against its stub cache as written, and the line
   says what was withheld; (b) holds the unit's other halves on an unrelated ask, and (c) changes a
-  parent's default for a temporary gap. OPEN, for the owner.
+  parent's default for a temporary gap. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3. (b) holds
+  a unit the build run must build, deferring none again (README build-level rules), so AC1 to AC8 go
+  unobserved (veto 1). (c) changes the policy catalogue's default, a governance carrier no `may:` grant
+  names (veto 2). (a) builds every half that does not need the map, says what it withheld, and arms the
+  map when a renderer lands. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -267,6 +276,7 @@ New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachme
   TOOL-dTotalRecall-111 with no `gov_map.py` in the tree, and F5 opens what `card-and-map` loads
   meanwhile, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 29.
+- rev-7 · 2026-12-04 · §2 S2 · §6 fixture, AC9 · §7 · §8 F5 · F5 resolved (agent, delegated) to (a): with no `gov_map.py` in the tree, `card-and-map` loads the card and names what it withheld, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

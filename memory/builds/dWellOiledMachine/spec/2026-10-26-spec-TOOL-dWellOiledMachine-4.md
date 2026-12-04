@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0282@328da93b whole
 **Carries:** node:item.entry.intake
@@ -76,8 +76,8 @@ than lose it when it cannot write.
   fact the build pass records. Observed by AC5.
 - **S6** — The kind's registry row: `[[record-kind]]` `intake` in
   `tools/memory-tree/record-kinds.toml` (TOOL-dTotalRecall-1), `tag = "record.intake"`, `layer =
-  "layer.runtime"`, `home = "<git-common-dir>/requests/*"`, `id-rule = "<content key>.md and <content
-  key>.intake under <git-common-dir>/requests/"`, `schema = { form = "rows" }`, `writer =
+  "layer.runtime"`, `home = "<git-common-dir>/requests/*.intake"`, `id-rule = "<content key>.intake
+  under <git-common-dir>/requests/"`, `schema = { form = "rows" }`, `writer =
   "intake.py"`, `readers = []` with `readers-none = "read by intake.py show and log and by the
   placement readers' code, never through a role's work-order read key"`, `lifecycle =
   "append-only"`, `check = "runtime selftest"`, and `purpose` last, `{ text, source }`, one line of at
@@ -89,7 +89,8 @@ than lose it when it cannot write.
   `record_kinds.py new` refuses a `--form` other than `fields`, `fence` or `generated` (the record
   2026-11-22-build-TOOL-dTotalRecall-25-deviation-253), so the `rows` row is appended by hand and the
   registry's rendered view re-written by `record_kinds.py --write`. The landed `request-records` row
-  already names this home; §8 F4 settles how the two rows stand. And the item: `item.entry.intake`'s witness is the receipt this pack writes,
+  already names this home and keeps it, with the `.md` both writers write, and `intake` declares only
+  the receipts its writer alone makes (§8 F4). And the item: `item.entry.intake`'s witness is the receipt this pack writes,
   named in the pack's `witness` field as `{"record": "requests/<key>.intake", "reader":
   "intake.py show"}`. Observed by AC6.
 - **S7** — The page `help/runtime.md` gains the intake record, its two files, the cap, the owner
@@ -261,8 +262,12 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture cas
   `<git-common-dir>/requests/*.intake`, the receipts it alone writes, and `request-records` keeps the
   directory and the `.md` both writers keep; (c) replace: one row for the directory, its writer, schema
   and lifecycle re-decided, which edits a landed row of dTotalRecall's. Recommendation: (b), each file
-  declared once by the row whose writer makes it, with the pocket arm's match unchanged. OPEN, for the
-  owner.
+  declared once by the row whose writer makes it, with the pocket arm's match unchanged. RESOLVED
+  (agent, 2026-12-04, delegated): (b), rung 3, (c) re-decides a landed row whose `purpose` is still
+  dTotalRecall's pending TOOL-dTotalRecall-110, and (a) declares the receipts twice; (b) passes AC6 as
+  written, `check_home` admits a `<git-common-dir>/<glob>` narrower than another row's, as the `code`
+  row's `<git-common-dir>/gov/index-s*.db` sits inside the `<git-common-dir>/gov/*` row, and
+  `check_pockets` still matches the `requests` entry by its first segment. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -281,6 +286,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture cas
   written, re-cites tr1 and tr18 by section, and F4 opens how `intake` stands beside the landed
   `request-records` row, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the
   record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 5, 6, 7.
+- rev-6 · 2026-12-04 · §2 S6 · §8 F4 · F4 resolved (agent, delegated) to (b), the `intake` row's `home` and `id-rule` narrowed to the `.intake` receipts, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

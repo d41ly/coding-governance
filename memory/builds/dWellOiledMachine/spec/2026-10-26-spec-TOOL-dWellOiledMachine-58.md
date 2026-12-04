@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-58 — the record door: every coordination write bound to its writer's session binding, and the two closing items it admits
 
-**Status:** DEFERRED · rev-6 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 26 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 26 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0505@d65ddfae whole
 **Carries:** node:item.life.unlease
@@ -131,8 +131,12 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
   each unit lease written `withdrawn` through `--lease release unit <slug> <id> --as withdrawn`
   (TOOL-dPlacedRequest-16 S2); the mailbox closed, each message on every ref under
   `refs/gov/mail/<slug>/` read through `read_mailbox` (KICK-dKeptSession-5 S6) and given a
-  `mailbox-message` record where it has none, titled `<id> — undisposed at close` (its writer and the
-  mark's field are §8 F6's), and only then each
+  `mailbox-message` record where it has none, its `State` reading `undisposed`, through the loop
+  kit's verb `loop_transition.py mail-records --build=<slug>`, run by `run_loop_verb`
+  (`tools/unattended/unattended.sh:9660`): it writes one record, through the kind's one writer
+  `tools/loop/loop_transition.py#write_mail_records` and with each row's `state` set to `undisposed`,
+  for each row `read_mail_rows` returns whose id no `mailbox-message` record of the build carries
+  (§8 F6), and only then each
   ref pruned through `write_gov_ref <ref> <tip read> ""`, a missing ref counting as done; then the
   build lease written `withdrawn`. It prints `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) ·
   build lease withdrawn`. Observed by AC4, AC6.
@@ -226,6 +230,7 @@ The op is read off the commit `<src>` names, through `git cat-file commit`; the 
 | `GOVREF_DOOR` | shell array, the door's argv | none |
 | `GOV_DOOR_VERB` | environment variable each verb sets | none |
 | `--quiesce`, `--unlease` | `unattended.sh` verbs | none |
+| `mail-records` | `loop_transition.py` verb | none |
 | `quiesce` | record kind | none |
 | `door_fixture.py` | fixture script | none |
 
@@ -236,6 +241,7 @@ The op is read off the commit `<src>` names, through `git cat-file commit`; the 
 - `tools/memory-tree/tree_lib.py` and `tools/memory-tree/build_records.py`: `quiesce` typed
 - `tools/memory-tree/HYGIENE.template.md`, rendered to `memory/HYGIENE.md`: the closed kind list
 - `tools/memory-tree/door_fixture.py`: the fixture
+- `tools/loop/loop_transition.py`: the `mail-records` verb over `write_mail_records` (§8 F6)
 - `tools/lib/gov-ref.sh`: the door call in `write_gov_ref`, copied byte-identical into
   `tools/unattended/unattended.sh` and `tools/run-gates/post-merge.sh`
 - `tools/unattended/unattended.sh`: `GOVREF_DOOR`, `GOV_DOOR_VERB` on each coordination verb,
@@ -292,10 +298,12 @@ fixture's clones, never `gov_record.py door` itself.
   Red when: a mail ref is deleted by a session holding no lease.
 - **AC4** — When `--case closing-build` runs `--unlease fx` as the build lease's holder over a build
   holding `s2`'s mail ref `refs/gov/mail/fx/b/s2`, every message gains a `mailbox-message` record
-  before the ref is deleted and the run prints `build lease withdrawn`; `--case closing-build
+  before the ref is deleted, each one no transition disposed reading `State` `undisposed`, and the run
+  prints `build lease withdrawn`; `--case closing-build
   --verb deploy.unlease` exits 2 printing `not-closing-verb`, and `--case closing-build --closing
   deploy.unlease` adds the name to the fixture's `DOOR_CLOSING_VERBS` and closes the build the same way.
-  Red when: a ref is deleted before its messages are copied, or a name outside the tuple closes it.
+  Red when: a ref is deleted before its messages are copied, an undisposed message's record reads
+  another `State`, or a name outside the tuple closes it.
 - **AC5** — When `--case other-mailbox` runs `--unlease fx` as `fx`'s holder with a delete of
   `refs/gov/mail/fy/a/s1` planted into its ref list, the delete exits 2 printing `delete-refused` and
   `fy`'s ref is unchanged.
@@ -369,7 +377,19 @@ New arm: tools/memory-tree/door_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
   `new` door" (`tools/memory-tree/build_records.py`'s kind table, KICK-dKeptSession-5 S12), and it
   requires `Id`, `From`, `To`, `Kind`, `Subject`, `Answers`, `State`, `Reply` and `Ref` plus one
   fenced body block, with no title field. The build run states which writer S9 calls (the loop kit's,
-  through a verb, or an ask for a door) and where the mark is carried, such as `State`.
+  through a verb, or an ask for a door) and where the mark is carried, such as `State`. Options: (a) a
+  `mail-records` verb on `loop_transition.py` that calls `write_mail_records` over `read_mail_rows`'
+  rows with `state` set to `undisposed`, run by S9 through `run_loop_verb`, the mark in `State`; (b) an
+  ask for a `new mailbox-message` door, S9 held until it lands; (c) S9 writing the record files itself.
+  RESOLVED (agent, 2026-12-04, delegated): (a), rung 3. Probe at HEAD: `grep -rn mailbox-message tools/`
+  and a read of each hit. Observation: the kind's one writer is
+  `tools/loop/loop_transition.py#write_mail_records`, called only inside the `record` verb (`:1242`),
+  with no verb of its own and no `new` door (`tools/memory-tree/build_records.py#DOORS`); it heads each
+  record `<kind> <id>` itself, so a title cannot carry the mark; `State` is required with no closed set,
+  and no reader filters on its value. So the writer and the field fall out of the probe, and the route
+  is the choice: (b) leaves S9, and so AC4 and AC6, unbuilt at the build run (veto 1); (c) is a second
+  writer of a kind the factory gives one. (a) keeps F3's record per undisposed message, its mark now in
+  `State` rather than the title. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -392,6 +412,7 @@ New arm: tools/memory-tree/door_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
   `memory/HYGIENE.md` and `tools/unattended/unattended.sh`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 65, 66.
+- rev-7 · 2026-12-04 · §2 S9 · §4 Inventory, Files touched · §6 AC4 · §8 F6 · F6 resolved (agent, delegated) to (a) on the probe of the `mailbox-message` writer: a `loop_transition.py mail-records` verb over `write_mail_records`, the mark in `State`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0310@6e643d4a whole
 **Carries:** node:record-kind.act
@@ -350,6 +350,17 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   `--tag`, `--build` and `--paths` only, `tools/memory-tree/record_find.py#FIND_CAP` is 40 with no
   bypass, and `memory/builds/dTotalRecall/BACKLOG.md` holds no row asking for an uncapped mode. F6's
   resolution stands; until the mode lands, S10's `Acts` table is never rendered past 40 act records.
+  Re-read at HEAD: `memory/builds/dTotalRecall/BACKLOG.md` still takes asks after that build landed
+  (TOOL-dTotalRecall-126 filed 2026-11-26, -127 filed 2026-11-28) and holds none for an uncapped mode,
+  and `FIND_CAP` is 40 (`tools/memory-tree/record_find.py:60`). Options: (a) the main loop files F6's
+  ask, in F6's words, as a row of `memory/builds/dTotalRecall/BACKLOG.md`, built by the run that next
+  takes that build's asks, S10's refusal holding until it lands; (b) a unit of this build adds
+  `find --all` to `tools/memory-tree/` itself; (c) no ask, S10 capped at 40 for good. (c) drops the
+  owner's F6 pick. (b) changes a landed build's verb, a public surface no `may:` grant names (veto 2),
+  where F6 asked it of dTotalRecall. RESOLVED (agent, 2026-12-04, delegated): (a), rung 3, the one
+  survivor, and F6's own words: "the build run files it in the owning build's `BACKLOG.md`". widens:
+  none · relaxes: none
+  options: (a) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -361,6 +372,7 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
 - rev-4 · 2026-10-28 · S7, S8, S10, §4 Inventory and Files touched, AC5, AC9 (added), §8 (F4, F5 and F6 added) and §10 moved. The `act` row carries `tag = "record.act"`, `layer = "layer.runtime"`, `lifecycle`, `readers` and an `id-rule` of minted placeholders. `act` joins `TYPED_RECORD_KINDS`, the factory's table and HYGIENE's list in one pass. The writer passes `--caused-by`. `render_wall` is carried in the runtime kit. The `Acts` table reads `record find` within its 40-row cap. Parents: TOOL-dTotalRecall-1, -2, -9, -18 and -19; PLAY-dOrderedCharter-7 and -42. Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 69, 70, 71, 74, 75 and 76. S6, S9 and §10 moved too: the transcript pointer resolves through TOOL-dWellOiledMachine-34's inline `session_glob_py` block (its §8 F4), not runlog's `resolve_session_tree`, and S9 states only the `policy.py get` subprocess; writer-found, not a record row.
 - rev-5 · 2026-10-29 · §8 F6 RESOLVED (owner) to (b), as it recommends. S10 moved: its refusal holds until the asked `find --all` lands. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-6 · 2026-12-03 · S7, S10, AC9, §7, §8 F7, F8 · S7's row gains its `purpose` cell and the factory-sourced `schema.source`, joined through `record_kinds.py new`, and AC9's grep names both; S7's door call names `--build` and a `--title` stable per act; F7 holds the build run's question of which process writes the act record under the lease, and F8 where the unfiled `find --all` ask lands; §7 gains the codebase-map, drift-audit, scratch-guard, doc-parity and recall-floor legs, whose guards `tools/memory-tree/tree_lib.py` and `memory/HYGIENE.md` trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 39, 40, 41, 42.
+- rev-7 · 2026-12-04 · §8 F8 · F8 resolved (a), F6's ask filed in dTotalRecall's `BACKLOG.md` by the main loop; F7 left open and parked, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 
 ## 10. Reuse audit
 
