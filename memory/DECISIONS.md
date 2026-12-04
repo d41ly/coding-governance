@@ -35,7 +35,7 @@
 
 ## DEPL — deployer
 
-> **Evacuated 2026-12-04** — 125 rows of other families sat under this heading, 111 `TOOL` and 14 `PLAY` beside
+> **Evacuated 2026-12-04** — 125 rows (PINNED at `1f80ac23`) of other families sat under this heading, 111 `TOOL` and 14 `PLAY` beside
 > 6 `DEPL` (PINNED at `1f80ac23`), because it was the file's last section and a row appended at the end
 > landed here; read as filed, they claimed to be deployer decisions, which none was. Each moved
 > byte-identical, in its present relative order, to the end of its own family's section, by

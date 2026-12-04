@@ -22064,7 +22064,6 @@ memory/builds/dLandedOwners/prompts/2026-11-19-prompt-TOOL-dLandedOwners-4-3-spe
 memory/builds/dLandedVerdict/README.md	drift_report.py:298-303	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLandedVerdict/build/2026-08-19-build-TOOL-dLandedVerdict-1-design-pass.md	drift_report.py:298-303	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLandedVerdict/spec/2026-08-19-spec-TOOL-dLandedVerdict-2.md	HYGIENE check 8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/RUN.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md	HYGIENE check 3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md	backlog.py:2266	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md	catalogue.toml:1242	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22640,8 +22639,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tool
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/backlog.py:11-13	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/gen_build_index.py:801-822	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/gotchas.py:233-259	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/gotchas.py:254	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/gotchas.py:75	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/kit-dogfood-parity.test.sh:61	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/merge-rows.py:121	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md	tools/memory-tree/row_grammar.py:185-213	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

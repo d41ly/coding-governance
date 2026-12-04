@@ -168,7 +168,7 @@ difference away.
 ## PLAY — playbook      … its rows, then the 14 PLAY rows from DEPL, in their order
 ## KICK — kickoff       (unchanged)
 ## DEPL — deployer
-> **Evacuated <date>** — 125 rows of the TOOL and PLAY families sat here because this was the file's
+> **Evacuated <date>** — 125 rows (PINNED at `1f80ac23`) of the TOOL and PLAY families sat here because this was the file's
 > last section; moved byte-identical to their own sections by TOOL-dLinkedLibrary-25, under
 > TOOL-cSpliceWarden-4's rule. This section now sits above TOOL, so a row appended at the end lands there.
 … the 6 DEPL rows
@@ -245,7 +245,7 @@ declare and the ledger drains with the rows it counts. Every other item lands in
   written by `--write` and reported `STALE:` by `--check`, as an absent `MAP.md` is.
 - observability — `--check` names the stale README; `row_grammar.py --report` prints the duplicate
   count.
-- risks — S3 moves 125 rows in a file the merge driver governs; a branch forked before it that appends at
+- risks — S3 moves 125 rows (PINNED at `1f80ac23`) in a file the merge driver governs; a branch forked before it that appends at
   the end of the file may meet a whole-file conflict the driver refuses (`no_misfiled_rows`,
   `tools/memory-tree/merge-rows.py:121`). That branch takes main's side and re-appends its own rows.
   S3 and S4 land first in this build (order 1) for that reason.
@@ -361,7 +361,7 @@ New arm: tools/memory-tree/gotchas.py · covers AC10 · its selftest's scratch c
   scout A's "Clause 25 sources", each source re-read at base `5fede642`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-52, TOOL-dLinkedLibrary-53, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
 - rev-3 · 2026-12-03 · §2 S4 · §7 · §8 F5 added, open · the leg line gains `branch-guard self-test` and `drift-audit selftest`, whose guards `tools/memory-tree/check-memory-hygiene.sh` and `tools/memory-tree/backlog.py` trip; S4's RATCHETS citation is re-cited as `tools/drift-audit/drift_signals.py#RATCHETS`, which holds no row for the pin at HEAD, the pin restated as the `row-duplicates` ledger TOOL-dWitnessedBar-17 S1 moved it into, and how AC6 and Files touched spell its lowering is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
-- rev-4 · 2026-12-04 · §2 S3 S4 S8 S9 · §3 · §4 Evidence, the decision-log sketch, Rollout, Files touched · §5 · §6 AC5 AC6 AC10 · §7 · §10 · S9 is dropped and §3 says why: `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) mints kit versions at landing through `tools/govkit/govkit.py#cmd_mint`, so `map_lib.py` and `check-memory-hygiene.sh` leave Files touched and `branch-guard self-test` leaves §7; AC5 diffs against the build base `1f80ac23`, since 45 rows landed after `5fede642`, and S3's and S4's figures and lines are re-pinned there; S8 names `tools/memory-tree/check-memory-hygiene.test.sh`'s `treader-quote` fixture as a reader, which becomes `kind: class` with `No machine gate.`, with AC10 and `memory-hygiene self-test` observing it; F5 (a) is written into S4, AC6, Rollout and Files touched, with the ledger drained and `.memory-tree.conf`'s check-20 comment rewritten; §4 Evidence names the README's lines 9 and 10 as a difference, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-25-revision-brief, rows none.
+- rev-4 · 2026-12-04 · §2 S3 S4 S8 S9 · §3 · §4 Evidence, the decision-log sketch, Rollout, Files touched · §5 · §6 AC5 AC6 AC10 · §7 · §10 · S9 is dropped and §3 says why: `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) mints kit versions at landing through `tools/govkit/govkit.py#cmd_mint`, so `map_lib.py` and `check-memory-hygiene.sh` leave Files touched and `branch-guard self-test` leaves §7; AC5 diffs against the build base `1f80ac23`, since 45 rows (PINNED) landed after `5fede642`, and S3's and S4's figures and lines are re-pinned there; S8 names `tools/memory-tree/check-memory-hygiene.test.sh`'s `treader-quote` fixture as a reader, which becomes `kind: class` with `No machine gate.`, with AC10 and `memory-hygiene self-test` observing it; F5 (a) is written into S4, AC6, Rollout and Files touched, with the ledger drained and `.memory-tree.conf`'s check-20 comment rewritten; §4 Evidence names the README's lines 9 and 10 as a difference, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-25-revision-brief, rows none.
 
 ## 10. Reuse audit
 

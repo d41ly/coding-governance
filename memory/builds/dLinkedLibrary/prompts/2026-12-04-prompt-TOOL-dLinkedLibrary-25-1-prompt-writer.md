@@ -321,13 +321,13 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
 "Evidence"; each criterion re-derives its own at the pass.
 
 - **S1** — The map README. `memory/map/README.md` is rendered from `gen_map._README`
-  (`tools/codebase-map/gen_map.py:92-134`) only by `--scaffold` (:236-244), so the dogfood copy kept
-  the old kit spelling `codebase-map/` while `m.kit_rel()` (`tools/codebase-map/map_lib.py:143`) now
+  (`tools/codebase-map/gen_map.py@e895e47f:92-134`) only by `--scaffold` (:236-244), so the dogfood copy kept
+  the old kit spelling `codebase-map/` while `m.kit_rel()` (`tools/codebase-map/map_lib.py@b732f517:143`) now
   answers `tools/codebase-map`. The README joins `_artifacts()` (:137-152): `--write` renders it from
   the literal with the same four inputs the scaffold passes, and `--check` prints `STALE:` for it as for
   `generated/MAP.md`. The copy is re-rendered in the same commit. Observed by AC1 and AC2.
 - **S2** — `backlog.py`'s claim. The docstring paragraph opening "THE MODULE SHIPS DARK"
-  (`tools/memory-tree/backlog.py:11-13`) is rewritten to state what is true: `BACKLOG_MODE` selects where asks
+  (`tools/memory-tree/backlog.py@0ed0e6c1:11-13`) is rewritten to state what is true: `BACKLOG_MODE` selects where asks
   live, blank or absent reads `shards` (:2266), the example conf ships it blank
   (`tools/memory-tree/.memory-tree.conf.example:404`), this repo declares `builds`
   (`.memory-tree.conf:734`), and the generator, the hygiene gate and the merge driver import the module.
@@ -345,7 +345,7 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
   at HEAD the three ids are the three rows of the shrink-only `row-duplicates` ledger
   `memory/project/row-duplicates.txt`, keyed by shard and id. Each surplus row keeps its position and its bytes
   after the id, and its id takes the revision suffix the row grammar already admits
-  (`tools/memory-tree/row_grammar.py:194-200`): `-5b`, `-6b`, `-1b`, `-1c`, `-1d` in file order. A note
+  (`tools/memory-tree/row_grammar.py@06de7516:194-200`): `-5b`, `-6b`, `-1b`, `-1c`, `-1d` in file order. A note
   under the TOOL heading names each re-keyed row by its old id, its line and its new id. The pin is
   lowered to `0` in the same commit, the direction that ledger admits;
   `tools/drift-audit/drift_signals.py#RATCHETS` holds no row for it now, its conf-pin rows having
@@ -357,7 +357,7 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
   surface, which check 12 requires on every Tier-2 spec past `READINESS_ROWS_CUTOFF`. The template is the
   edit; `memory/TEMPLATE-SPEC.md` is its render. Observed by AC7.
 - **S6** — The typed README statuses. `gen_build_index.py`'s `derive_status`
-  (`tools/memory-tree/gen_build_index.py:801-822`) refuses a `status:` front-matter key beside a parsed
+  (`tools/memory-tree/gen_build_index.py@a5a8adc4:801-822`) refuses a `status:` front-matter key beside a parsed
   spec header. At base no README is in that state: 19 carry the key and none of their builds has a
   parsed spec header. The unit takes the key out of every `memory/builds/*/README.md` whose build holds
   a spec with a parseable `**Status:**` header at the pass, this build's own README first, and the
@@ -365,13 +365,13 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
 - **S7** — The `ANNOTATION-STYLE` guide. `tools/memory-tree/ANNOTATION-STYLE.template.md:7-8` says no
   gate reads a comment citation. That is true of gates and false of signals: where the drift-audit kit
   is installed, its report-only signal `source_cited_ids_resolving_to_no_record`
-  (`build_source_cited_ids_with_no_record`, `tools/drift-audit/drift_report.py:2204`) reads every id a
+  (`build_source_cited_ids_with_no_record`, `tools/drift-audit/drift_report.py@6f773f7e:2204`) reads every id a
   tracked source file cites, and `open_asks_cited_by_product_source` (:2107) its live asks. The
   sentence is rewritten to name both signals and say that neither blocks a merge. The template is the
   edit; `memory/guides/ANNOTATION-STYLE.md` is its render, and the two move together
-  (`tools/memory-tree/kit-dogfood-parity.test.sh:61`). Observed by AC9.
+  (`tools/memory-tree/kit-dogfood-parity.test.sh@ddb1994d:61`). Observed by AC9.
 - **S8** — `HYGIENE.md`'s `note` kind. The catalogue's kind sentence
-  (`tools/memory-tree/HYGIENE.template.md:783`) and `gotchas.KINDS` (`tools/memory-tree/gotchas.py:75`)
+  (`tools/memory-tree/HYGIENE.template.md:783`) and `gotchas.KINDS` (`tools/memory-tree/gotchas.py@82d6698b:75`)
   list `note`; no record under `memory/gotchas/` carries it (148 `kind: class`, 3 `kind: invariant` at
   base, `memory/gotchas/INDEX.md:169`). `note` is retired from both: `parse_front_matter` (:233-259) refuses `kind: note` with a remedy
   naming `kind: class` and `No machine gate`, the INDEX summary drops its `note` count, and the selftest
@@ -380,7 +380,7 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
   **Readers:** by name: `tools/memory-tree/gotchas.py` (`KINDS` :75, the summary line :475, the
   selftest fixture :1017 and its arm :1060), `tools/memory-tree/HYGIENE.template.md:783`,
   `memory/HYGIENE.md:783`, `memory/gotchas/INDEX.md` (the note count of its summary line) · by value: the
-  `kind not in KINDS` refusal (`tools/memory-tree/gotchas.py:254`) and the INDEX render's count
+  `kind not in KINDS` refusal (`tools/memory-tree/gotchas.py@82d6698b:254`) and the INDEX render's count
   (:475); an adopter's own `kind: note` record is READER NOT IN TREE, answered by the refusal's remedy.
 - **S9** — The kit versions. `KIT_MEMORY_TREE_VERSION` (`tools/memory-tree/check-memory-hygiene.sh`)
   and `KIT_CODEBASE_MAP_VERSION` (`tools/codebase-map/map_lib.py`) each move one step with their
@@ -390,7 +390,7 @@ Each item corrects one record. The figures were measured at base `5fede642` by t
 ## 3. Non-goals (OUT)
 
 - A gate refusing a decision row filed outside its family's section. That is a new check, a second
-  mechanism (BUILD-METHOD M2); S3's section order lowers the recurrence and TOOL-dLinkedLibrary-1
+  mechanism (`doc.build-method#m2-the-spec-set-decompose-detect-classify-act`); S3's section order lowers the recurrence and TOOL-dLinkedLibrary-1
   reshapes the log by kind.
 - Editing the text of any landed decision row. S4 changes five ids and nothing after them; every other
   row moves byte-identical or stays.
@@ -437,7 +437,7 @@ derives it.
 ## PLAY — playbook      … its rows, then the 13 PLAY rows from DEPL, in their order
 ## KICK — kickoff       (unchanged)
 ## DEPL — deployer
-> **Evacuated <date>** — 94 rows of the TOOL and PLAY families sat here because this was the file's
+> **Evacuated <date>** — 94 rows (PINNED at `1f80ac23`) of the TOOL and PLAY families sat here because this was the file's
 > last section; moved byte-identical to their own sections by TOOL-dLinkedLibrary-25, under
 > TOOL-cSpliceWarden-4's rule. This section now sits above TOOL, so a row appended at the end lands there.
 … the 6 DEPL rows
@@ -447,7 +447,7 @@ derives it.
 … its rows with the five re-keyed in place, then the 81 TOOL rows from DEPL, in their order
 ```
 
-A note's lines open with `> `, so `derive_row_re` (`tools/memory-tree/row_grammar.py:204-213`) never
+A note's lines open with `> `, so `derive_row_re` (`tools/memory-tree/row_grammar.py@06de7516:204-213`) never
 reads one as a row, and the ids it names are prose. Check 27 grades each re-keyed row as ADDED and finds
 its old row at the base as its top hit; the two share the slug, so the hit is counted own-session and
 not graded (`row_grammar.py`'s arm "a top hit of the added row's own slug"). Check 28 keys each
@@ -513,9 +513,9 @@ One commit per item is the builder's choice; S3 and S4 land in one commit becaus
   written by `--write` and reported `STALE:` by `--check`, as an absent `MAP.md` is.
 - observability — `--check` names the stale README; `row_grammar.py --report` prints the duplicate
   count.
-- risks — S3 moves 94 rows in a file the merge driver governs; a branch forked before it that appends at
+- risks — S3 moves 94 rows (PINNED at `1f80ac23`) in a file the merge driver governs; a branch forked before it that appends at
   the end of the file may meet a whole-file conflict the driver refuses (`no_misfiled_rows`,
-  `tools/memory-tree/merge-rows.py:121`). That branch takes main's side and re-appends its own rows.
+  `tools/memory-tree/merge-rows.py@71062f47:121`). That branch takes main's side and re-appends its own rows.
   S3 and S4 land first in this build (order 1) for that reason.
 - testing — AC1 to AC10 by a pass; the two arms of §7 at the close.
 - migration — §4.
@@ -580,9 +580,9 @@ New arm: tools/memory-tree/gotchas.py · covers AC10 · its selftest's scratch c
   edited?** Options: (a) each surplus row's id takes a revision suffix in place, its text unchanged,
   with a note naming each; (b) the surplus rows are evacuated to `memory/archive/` with a note; (c) the
   surplus rows are deleted and quoted in a note. (b) fails check 24's exclusivity under
-  `ROTATION_MODE="cut"` (`row_grammar.py:822-907`), since each id stays live in the index (veto 1). (c)
+  `ROTATION_MODE="cut"` (`tools/memory-tree/row_grammar.py@06de7516:822-907`), since each id stays live in the index (veto 1). (c)
   drops five live decisions. (a) keeps every decision live, lowers the pin to `0` and needs no new
-  surface; the row grammar admits the suffix (`row_grammar.py:194-200`). Recommendation (a). Rung 3.
+  surface; the row grammar admits the suffix (`tools/memory-tree/row_grammar.py@06de7516:194-200`). Recommendation (a). Rung 3.
   RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
 - **F2 — Where does the DEPL section sit once its strays leave?** Options: (a) where it is, last;
   (b) above `## TOOL — tooling`, so the end of the file is the TOOL section. Under (a) the next TOOL row
@@ -600,7 +600,7 @@ New arm: tools/memory-tree/gotchas.py · covers AC10 · its selftest's scratch c
   adopter-facing check. RESOLVED (agent, 2026-10-26, delegated): (b). grants: PLAY-dClosedLoop-3 the map
   README joins gen_map.py's generated artifacts. widens: none · relaxes: none
 - **F4 — Are the spec template, the hygiene catalogue and the annotation guide edited here?** Each is a
-  governance carrier (BUILD-METHOD M11), and the clause names all three: the spec template's
+  governance carrier (`doc.build-method#m11-where-everything-else-lives-read-these-do-not-restate-them`), and the clause names all three: the spec template's
   security-model line, the `ANNOTATION-STYLE` guide and its template, `HYGIENE.md`'s `note` kind.
   Options: (a) edit each through its kit template; (b) park each for an owner turn. (b) fails the
   clause (veto 1). Recommendation (a). Rung 3. RESOLVED (agent, 2026-10-26, delegated): (a).
@@ -627,16 +627,16 @@ New arm: tools/memory-tree/gotchas.py · covers AC10 · its selftest's scratch c
 ## 10. Reuse audit
 
 The seams extended are `gen_map._artifacts()` and its write-or-compare loop
-(`tools/codebase-map/gen_map.py:137-152`, :266-274), the README literal and the scaffold's format call
+(`tools/codebase-map/gen_map.py@e895e47f:137-152`, :266-274), the README literal and the scaffold's format call
 (:92-134, :236-244); the row grammar's revision suffix and its duplicate pin
-(`tools/memory-tree/row_grammar.py:185-213`, `.memory-tree.conf:693`); TOOL-cSpliceWarden-4's
+(`tools/memory-tree/row_grammar.py@06de7516:185-213`, `.memory-tree.conf:693`); TOOL-cSpliceWarden-4's
 supersession-plus-evacuation rule (`memory/DECISIONS.md:26`); `derive_status`'s refusal
-(`tools/memory-tree/gen_build_index.py:801-822`); and `parse_front_matter`'s kind refusal
-(`tools/memory-tree/gotchas.py:233-259`). `python tools/codebase-map/reuse_lookup.py "re-render a
+(`tools/memory-tree/gen_build_index.py@a5a8adc4:801-822`); and `parse_front_matter`'s kind refusal
+(`tools/memory-tree/gotchas.py@82d6698b:233-259`). `python tools/codebase-map/reuse_lookup.py "re-render a
 generated readme from its source literal and byte-compare it at check"` ranked name stems (`check`,
 `render`, `readme` in a test file, `render_map_md`); `render_map_md` is the sibling artifact S1 joins,
 so the seam is the artifact table it sits in, and no other candidate renders a README. Scout A's row
-read "81 rows of other families" as the gap's figure; at base the DEPL section holds 81 TOOL and 13
+read "81 rows of other families" (PINNED, the crosscheck record) as the gap's figure; at base the DEPL section holds 81 TOOL and 13
 PLAY rows, 94, and §2 S3 uses the measured figure. The recall query returned scout A's "Clause 25
 sources", the brief's I26 and TOOL-cSpliceWarden-4's row, which S3 follows.
 

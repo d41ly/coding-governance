@@ -1,7 +1,7 @@
 **Serves:** journal TOOL-dLinkedLibrary-25
 **Caused-by:** TOOL-dLinkedLibrary-25
 
-# Brief: the build run's fork sweep — the 23 open F-items of 17 specs resolved under the mandate
+# Brief: the build run's fork sweep — the 23 open F-items of 17 specs (PINNED at `1f80ac23`) resolved under the mandate
 
 ## The prompt
 
