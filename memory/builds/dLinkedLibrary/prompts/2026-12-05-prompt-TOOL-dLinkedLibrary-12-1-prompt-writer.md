@@ -3,7 +3,7 @@
 
 # gov-prompt-writer handoff — TOOL-dLinkedLibrary-12
 
-<!-- gov:handoff role=gov-prompt-writer build=dLinkedLibrary unit=TOOL-dLinkedLibrary-12 item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-1-prompt-writer.md role-sha=05124eca6a8e task-sha=7b5cce643837 -->
+<!-- gov:handoff role=gov-prompt-writer build=dLinkedLibrary unit=TOOL-dLinkedLibrary-12 item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-1-prompt-writer.md role-sha=05124eca6a8e task-sha=5e64f5073657 -->
 
 ## Role
 
@@ -83,7 +83,7 @@ Frame a rev-7 revision of TOOL-dLinkedLibrary-12 that re-grounds the spec at HEA
 
 ### input:work-order
 
-<!-- gov:fact key=cmd:e16d0f92ef11:d4221487d040 class=witnessed -->
+<!-- gov:fact key=cmd:e16d0f92ef11:c3ed262c31ed class=witnessed -->
 
 `````
 ## Role
@@ -281,7 +281,7 @@ over the revised spec.
 
 ### input:spec
 
-<!-- gov:fact key=record:memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md@2f91b3d3b843 class=claimed -->
+<!-- gov:fact key=record:memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md@3051fef09b78 class=claimed -->
 
 ````
 # TOOL-dLinkedLibrary-12 — the `marker` namespace's members, one per existing `gov:` word, and the check that refuses an unregistered one
@@ -303,6 +303,7 @@ over the revised spec.
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-74 |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-12-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-1-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-12-revision-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-revision-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -527,8 +528,8 @@ The arm runs under the `annotations` leg TOOL-dLinkedLibrary-7 lands, which runs
   it), so (a) reds on a quotation that marks nothing and would make every record writer register words.
   Recommendation (b). Rung 3. RESOLVED (agent, 2026-10-26, delegated): (b). widens: none · relaxes: none
 - **F2 — How are the two fragments registered?** `gov:conf-allow-` sits in a sed address
-  (`check-unattended.test.sh:6404`) and `gov:argv` in a comment naming the sentinel pair
-  (`check-unattended.sh:4594`). Options: (a) rewrite both to whole words; (b) register each as a `pair`
+  (`tools/unattended/check-unattended.test.sh@e11070d4:6404`) and `gov:argv` in a comment naming the sentinel pair
+  (`tools/unattended/check-unattended.sh@9791ecba:4594`). Options: (a) rewrite both to whole words; (b) register each as a `pair`
   stem, the check stripping one trailing hyphen. (a) edits the unattended kit's own suite, whose run is
   waived for this landing (README rule 8), so its edit would land unobserved. (b) is true to what each
   site names, the pair by its stem. Recommendation (b). Rung 3. RESOLVED (agent, 2026-10-26, delegated):
@@ -570,7 +571,7 @@ The arm runs under the `annotations` leg TOOL-dLinkedLibrary-7 lands, which runs
 The seams extended are TOOL-dTotalRecall-9 S1's `extract_marker`, the playbook kit's
 `tools/playbook/record_extract.py#extract_marker`, the function its `marker` namespace row names,
 reached as §8 F4 picks, so this unit adds members and a check and no second scan; and the both-ways registry check `check_invariant` and `load_leg_names` already make for a token
-against a declared set (`tools/memory-tree/gotchas.py:191`, :400-447), whose refusal shapes S1 and S3
+against a declared set (`tools/memory-tree/gotchas.py@87ca3de6:191`, :400-447), whose refusal shapes S1 and S3
 follow. `python tools/codebase-map/reuse_lookup.py "refuse a comment marker word that no registry
 declares"` ranked name stems (`declares` in `gotchas.py`, two refusal classes, `declared_list`); none
 reads a marker vocabulary, so no existing seam fits the member registry, and S1 adds it beside the
