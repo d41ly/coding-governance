@@ -16,7 +16,7 @@ Revise `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-18
 built as written. Its builder (Workflow run `wf_a4d04684-b06`) returned a divergence before its first edit,
 over HEAD `1adac31e6`, and wrote nothing. Each item below is the builder's evidence; re-verify each at HEAD
 before folding it, and fold every one that holds in this one revision. Forks are settled under the delegated
-mandate (BUILD-METHOD M3, principle.p18): record each as an §8 item RESOLVED (agent).
+mandate (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, principle.p18): record each as an §8 item RESOLVED (agent).
 
 ### Items
 

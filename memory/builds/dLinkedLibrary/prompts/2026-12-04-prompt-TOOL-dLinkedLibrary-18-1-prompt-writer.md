@@ -440,8 +440,8 @@ def iter_family(text, families): ...   # families: [(open_lead, close_lead, tail
 
 The factory exports no marker constants. Shared interface I14 proposed `REGION_OPEN` and
 `REGION_CLOSE` in `region.py`; a default pair would be a guess at every caller's markers, so the two
-names stay what the clause uses them for, each consumer's own constant pair (`render_playbook.py:121`,
-`check_roles.py:114`), and the census query reads them. I14's `apply_region(text, open, close, body)`
+names stay what the clause uses them for, each consumer's own constant pair (`tools/playbook/render_playbook.py@789571cc:121`,
+`tools/roles/check_roles.py@2c7532aa:114`), and the census query reads them. I14's `apply_region(text, open, close, body)`
 is spelled `splice_region` here: `tools/memory-tree/gen_build_index.py@a5a8adc4:1874` already defines an
 `apply_region` with another signature, which the marker-contract suite calls, and an inline block
 defining the same name in that module would shadow it; `splice_region` also matches the shell twin's
@@ -588,7 +588,7 @@ New arm: tools/memory-tree/marker-contract.test.sh · covers AC1 AC5 · the fact
   RESOLVED (agent, 2026-10-26, delegated): (b). widens: none · relaxes: none
 - **F3 — How is `GEN_REGION_AWK` re-pointed when another kit reads its text?** `deviation_join.py`
   reads exactly one single-line `GEN_REGION_AWK='…'` assignment from the unattended library
-  (`deviation_join.py:357`). Options: (a) the assignment becomes the factory's `gen_region_awk`
+  (`tools/memory-tree/deviation_join.py@9ed45eb7:357`). Options: (a) the assignment becomes the factory's `gen_region_awk`
   block, copied into the library under a parity row, so its reader is untouched; (b) the strip moves into
   a shell function and `deviation_join.py` calls the Python `iter_family`, a change to a parent build's
   instrument design (P0.1 row 8a); (c) it stays outside the factory. (c) fails the clause's "every region
@@ -627,7 +627,7 @@ helper `pair`, `read_conf`), none a region reader; scout B's runs found `region`
 `check-unattended.sh`, `apply_region` in `gen_build_index.py`, `marker_pair` in `govkit.py` and
 `check_gen_region_only` in `lib-unattended.sh`, and missed the rest, so the population of §4 comes from
 the query, not the lookup. Scout B's table placed `kickoff_region`'s canonical at
-`check-unattended.sh:211` (verified) and did not list `render_playbook.py:1836`'s split,
+`tools/unattended/check-unattended.sh@9791ecba:211` (verified) and did not list `tools/playbook/render_playbook.py@789571cc:1836`'s split,
 `check_fences`, `remove_fenced` or `iter_regions`' need in `check_one_line_regions`, which §4 adds.
 The recall query returned scout B's row 18, TOOL-aMouldedFolio-4 (the unit that proved one contract
 across four readers and wrote the case table S1 adopts) and TOOL-aPromptedMandate-14 (the open-coded
