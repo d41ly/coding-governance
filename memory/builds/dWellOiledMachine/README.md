@@ -323,7 +323,7 @@ Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 127 spec
   `spec/2026-10-27-spec-TOOL-dWellOiledMachine-86.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-87.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-88.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-89.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-91.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-92.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-96.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-97.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-99.md` (PLAY-dClosedLoop-2)
+  `spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-99.md` (PLAY-dClosedLoop-2), `spec/2026-12-04-spec-TOOL-dWellOiledMachine-962.md` (PLAY-dClosedLoop-2)
 - clauses the token arm cannot see: cl-dClosedLoop-0283, cl-dClosedLoop-0285, cl-dClosedLoop-0286, cl-dClosedLoop-0290, cl-dClosedLoop-0291, cl-dClosedLoop-0292, cl-dClosedLoop-0296, cl-dClosedLoop-0299, cl-dClosedLoop-0300, cl-dClosedLoop-0302, cl-dClosedLoop-0308, cl-dClosedLoop-0309,
   cl-dClosedLoop-0330, cl-dClosedLoop-0335, cl-dClosedLoop-0337, cl-dClosedLoop-0338
 <!-- /gen:build-coverage -->

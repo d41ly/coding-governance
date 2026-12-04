@@ -2,6 +2,8 @@
 
 **Status:** OPEN · rev-2 · 2026-12-04 · node d · Tier-2 · base 50572379 · streams tooling · order 32 · closes TOOL-dTotalRecall-105
 
+**Derived:** PLAY-dClosedLoop-2
+
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
