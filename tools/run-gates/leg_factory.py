@@ -223,6 +223,8 @@ KEY_ORDER = ("name", "pass_leg", "tag", "tests", "purpose", "argv", "scope_of", 
 SUBJECTS = ("kit", "repo")
 # The read classes the runner's reader admits (run-gates.sh, its `reads` reader).
 READ_CLASSES = ("history", "base", "clock", "remote")
+# The bytes of a PLAIN pathspec, the runner's `check_plain_guard` rule, for a `reads.paths` element.
+PLAIN_PATH_RX = re.compile(r"[A-Za-z0-9._/@+=-]+")
 TOKEN_RX = re.compile(r"\{([a-z_]+)\}")
 TAG_MAX_BYTES = 64
 
@@ -598,10 +600,42 @@ def check_declarations(decls, rows):
                                                  f"ceiling is a positive integer, a bool included"))
             if "reads" in src:
                 rd = src["reads"]
-                bad = sorted(set(rd) - set(READ_CLASSES)) if isinstance(rd, dict) else [repr(rd)]
+                # `paths` is the one member that is no class (TOOL-aLoweredFloor-7 S1): graded, never counted.
+                bad = sorted(set(rd) - set(READ_CLASSES) - {"paths"}) if isinstance(rd, dict) else [repr(rd)]
                 if bad:
                     found.append(("reads", nm, f"leg {nm!r} declares the read class(es) {', '.join(bad)} "
                                                f"in {side}, outside {'|'.join(READ_CLASSES)}"))
+                if isinstance(rd, dict) and "paths" in rd:
+                    ps = rd["paths"]
+                    if not (isinstance(ps, list) and ps and all(isinstance(p, str) for p in ps)):
+                        found.append(("reads", nm, f"leg {nm!r} declares reads.paths {ps!r} in {side}, which is "
+                                                   f"not a non-empty list of strings: the runner would read "
+                                                   f"it as a legacy impure"))
+                    hot = sorted({"history", "remote"} & set(rd))
+                    if hot:
+                        found.append(("reads", nm, f"leg {nm!r} declares reads.paths beside {', '.join(hot)} in "
+                                                   f"{side}: that leg's key takes HEAD, so the set could never "
+                                                   f"save a run"))
+    # THE `paths` MEMBER ON THE RENDERED ROW (TOOL-aLoweredFloor-7 S1), where its tokens are resolved and
+    # the row's guard is the one the runner reads: each element is PLAIN by the runner's
+    # `check_plain_guard` rule, since the key slices by plain prefix, and the row carries no guard,
+    # since a guarded leg is keyed on its guard.
+    for row in rows:
+        rd = row.get("reads")
+        ps = rd.get("paths") if isinstance(rd, dict) else None
+        if not isinstance(ps, list):
+            continue
+        nm = row.get("name")
+        for p in ps:
+            q = p.replace("{prefix}", "p") if isinstance(p, str) else ""
+            if isinstance(p, str) and (q in ("", ".", "./") or q[0] in "/:" or ".." in q or "//" in q
+                                       or not PLAIN_PATH_RX.fullmatch(q)):
+                found.append(("reads", nm, f"leg {nm!r} declares the reads.paths element {p!r}, which is not "
+                                           f"plain: only [A-Za-z0-9._/@+=-], never empty, `.`, absolute, "
+                                           f"magic or carrying `..` or `//`"))
+        if row.get("guard"):
+            found.append(("reads", nm, f"leg {nm!r} declares reads.paths and its rendered row carries a "
+                                       f"guard: a guarded leg is keyed on its guard"))
     # THE `held guard` ARM (TOOL-dWitnessedBar-5 S8): a leg the runner holds by its row, the `kit` source
     # of `derive_hold_source`, runs under `GATE_SELFTESTS=1` whole where it has no guard. That choice is
     # declared: a non-empty `guard` on the row the runner reads, or a descriptor-only `unguarded_why`
@@ -1022,6 +1056,7 @@ def run_selftest():
     """Each arm of §4 "The gate", and each plant §4 "The plants" moves out of govkit's selftest."""
     al, be, reg = "kits/alpha/kit.toml", "kits/beta/kit.toml", f"kits/{GOVKIT_HOME}/registry.toml"
     pu_a = 'purpose = "checks the alpha fixture"'
+    rd_b = 'reads = { history = "it reads the log" }'  # beta's `reads` line, the anchor of the paths plants
     cases = [
         # (case, plant, verb, rc, needles that one output line holds, needles no line holds)
         ("control: the fixture conforms", None, run_conform, 0, ("legs: 4 declared · 2 claimed · 2 exempt · 1 "
@@ -1094,6 +1129,21 @@ def run_selftest():
          run_conform, 1, ("ceiling ·", "'alpha check'", "True"), ()),
         ("reads: a class outside the four", lambda t: write_planted(t, be, "history =", "weather ="),
          run_conform, 1, ("reads ·", "'beta selftest'", "weather"), ()),
+        # TOOL-aLoweredFloor-7 AC1: `paths` is graded and never counted as a class, one plant per finding.
+        ("reads: a paths list beside no class is silent", lambda t: (write_planted(
+            t, be, rd_b, 'reads = { paths = ["{kit}/"] }'), run_write(t)), run_conform, 0, ("conform · green",),
+         ("reads ·",)),
+        ("reads: a paths that is no list", lambda t: write_planted(t, be, rd_b, 'reads = { paths = "{kit}/" }'),
+         run_conform, 1, ("reads ·", "'beta selftest'", "not a non-empty list of strings"), ()),
+        ("reads: a paths element that is not plain", lambda t: write_planted(
+            t, be, rd_b, 'reads = { paths = ["{kit}/*.py"] }'), run_conform, 1,
+         ("reads ·", "'beta selftest'", "not plain"), ()),
+        ("reads: a paths list on a guarded row", lambda t: write_planted(
+            t, be, rd_b, 'reads = { paths = ["{kit}/"] }\nguard = ["{kit}/"]'), run_conform, 1,
+         ("reads ·", "'beta selftest'", "carries a guard"), ()),
+        ("reads: a paths list beside history", lambda t: write_planted(
+            t, be, rd_b, 'reads = { history = "it reads the log", paths = ["{kit}/"] }'), run_conform, 1,
+         ("reads ·", "'beta selftest'", "beside history"), ()),
         ("name: a digit-bearing parenthetical", lambda t: write_planted(
             t, be, 'name = "beta selftest"', 'name = "beta selftest (3 arms)"'), run_conform, 1,
          ("name ·", "'beta selftest (3 arms)'", "digit-bearing"), ()),

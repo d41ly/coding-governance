@@ -35,18 +35,45 @@ THE BUDGET GATE (TOOL-aNimbleMend-3) is a second reading of the same tracked fil
 the rule: `check_pass_budget` grades every row carrying `pass_leg`, however the field got there,
 and `derive-ceilings.py --check` calls it, so the ceiling leg carries it on every bar.
 
+THE SCOPE PROOF (TOOL-aLoweredFloor-6). A row carrying `scope_of` is skipped by a bar whose parent
+executes in the same run, only while the pair is PROVEN: its row in `scope-proof.txt` carries the
+digest `derive_scope_digest` computes now, over both manifest rows, the pair's entry in
+`scope-cases.json` and the bytes of both entry scripts. `read_scope_proofs` is the one reading, and
+`derive_key_fields` calls it for the bar runner, beside each leg's path proof and key specs.
+
+  GOV_NODE=<tag> python pass_legs.py --scope-prove <child>   run the pair's cases in scratch clones
+                                                             and write its proof row when all hold
+  python pass_legs.py --scope-check                          one line per `scope_of` row: proven or why not
+
+WHAT THE PROOF DOES NOT CHECK: any input but the declared cases, an import only one of the two legs
+takes, and that a stale proof is ever refreshed. A stale proof costs the saving, never a verdict.
+
 Exit 0 clean, 1 a finding or a DEAD PROBE, 2 a refusal with nothing written.
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import pathlib
 import re
+import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
+try:  # the keys a row's hash leaves out, from the sibling that owns them, as the runner imports them
+    from held_halves import DECLARATIVE_LEG_KEYS
+except ImportError:  # the kit dir is not on the path: the whole row is hashed, the stricter reading
+    DECLARATIVE_LEG_KEYS = ()
+SCOPE_CASES = "scope-cases.json"
+SCOPE_PROOF = "scope-proof.txt"
+# Why a pair is unproven. Closed: the runner prints the word and a reader may match on it. The last is
+# the runner's own, for a sibling that raised; py_reads.py's selftest holds the runner to this tuple.
+SCOPE_REASONS = ("no parent row", "no case entry", "no proof row", "proof stale", "no entry script",
+                 "no proof was read")
 EVIDENCE = HERE / "pass-leg-evidence.txt"
 CEILINGS = HERE / "ceiling-evidence.txt"
 # The leg manifest is this kit dir's SIBLING, and GATE_LEGS outranks it, as in derive-ceilings.py.
@@ -203,6 +230,373 @@ def read_scope_reds(legs, reds: dict) -> dict:
         if credited:
             out[leg["name"]] = credited
     return out
+
+
+def derive_scope_script(row: dict, troot: str, resolve):
+    """The row's entry script, the first argv word carrying a `/` once the prefix token is resolved,
+    which is the runner's `derive_leg_script` rule; None when no word carries one."""
+    argv = row.get("argv")
+    words = [resolve(a, troot) for a in argv] if isinstance(argv, list) else []
+    return next((w for w in words if "/" in w), None)
+
+
+def derive_scope_digest(child: dict, parent: dict, cases, troot: str, resolve):
+    """The digest a proof row must carry for the pair to read proven, or None when either row has no
+    entry script that reads. SHA-1 of a JSON object with sorted keys: both rows less
+    DECLARATIVE_LEG_KEYS, the child's case entry, and the SHA-1 of each entry script with every CRLF
+    folded to LF. The scripts are read from the working directory, the root for every caller.
+
+    WHAT IT DOES NOT PIN: the two scripts' imports. A helper both legs call cannot change the subset
+    relation; an import only one takes can, and it stays unseen until the proof is run again."""
+    entries = []
+    for row in (child, parent):
+        script = derive_scope_script(row, troot, resolve)
+        try:
+            entries.append(hashlib.sha1(pathlib.Path(script).read_bytes().replace(b"\r\n", b"\n")).hexdigest())
+        except (OSError, TypeError):
+            return None
+    body = {"child": {k: v for k, v in child.items() if k not in DECLARATIVE_LEG_KEYS},
+            "parent": {k: v for k, v in parent.items() if k not in DECLARATIVE_LEG_KEYS},
+            "cases": cases, "child_entry": entries[0], "parent_entry": entries[1]}
+    return hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+
+def read_scope_cases(home=HERE) -> dict:
+    """The authored case list, {child leg name: its entry}; {} when the file is absent or malformed."""
+    try:
+        cases = json.loads((pathlib.Path(home) / SCOPE_CASES).read_bytes().decode("utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return cases if isinstance(cases, dict) else {}
+
+
+def read_scope_record(home=HERE) -> dict:
+    """The proof record, {child: its TAB fields}; {} when the file is absent or unreadable. A line of
+    fewer than three fields is no row."""
+    try:
+        text = (pathlib.Path(home) / SCOPE_PROOF).read_bytes().decode("utf-8")
+    except (OSError, ValueError):
+        return {}
+    rows = (line.split("\t") for line in text.splitlines() if line.strip() and not line.startswith("#"))
+    return {f[0]: f for f in rows if len(f) >= 3}
+
+
+def read_scope_proofs(legs, troot: str, resolve, home=HERE) -> dict:
+    """{child: (True, parent name) | (False, a word of SCOPE_REASONS)} for every row carrying `scope_of`.
+
+    `resolve` is the caller's prefix resolver, `resolve(spelled, troot)`, so no copy of one lives
+    here. A pair is proven when its row in the proof record carries the digest `derive_scope_digest`
+    computes now. Raises nothing on a missing or malformed record: every pair then reads
+    `no proof row`, and its leg runs."""
+    by = {l["name"]: l for l in legs}
+    cases, record = read_scope_cases(home), read_scope_record(home)
+    out = {}
+    for leg in legs:
+        parent = leg.get("scope_of")
+        if parent is None:
+            continue
+        name = leg["name"]
+        if not isinstance(parent, str) or parent not in by:
+            out[name] = (False, "no parent row")
+            continue
+        if name not in cases:
+            out[name] = (False, "no case entry")
+            continue
+        digest = derive_scope_digest(leg, by[parent], cases[name], troot, resolve)
+        if digest is None:
+            out[name] = (False, "no entry script")
+        elif name not in record:
+            out[name] = (False, "no proof row")
+        elif record[name][2] != digest:
+            out[name] = (False, "proof stale")
+        else:
+            out[name] = (True, parent)
+    return out
+
+
+def derive_key_fields(legs, troot: str, resolve, impure) -> tuple:
+    """(rows, scope_error): one (scope, paths, keyspec) per manifest row, in manifest order, for the
+    bar runner's manifest program, which appends them as its twelfth to fourteenth fields
+    (TOOL-aLoweredFloor-12). `impure` is, by index, whether the runner's class reader read the row's
+    `reads` as `impure,remote`, so that rule stays in the runner. `scope_error` is None, or the text
+    `read_scope_proofs` raised, when every `scope_of` row reads `no proof was read`.
+
+    scope    "" with no `scope_of`; the parent's index for a proven pair; "!" and a SCOPE_REASONS word
+             for an unproven one. A proven child whose parent is itself a proven child gets "", so a
+             form of a form runs rather than skip against a parent that may be skipped itself.
+    paths    "" with no `reads.paths`, or `reads` read as impure; "!" and a PATHS_REASONS word, or the
+             comma-joined resolved paths of a proven unguarded set.
+    keyspec  the guard, else a proven set, then each argv word naming a regular file from the working
+             directory, not empty and not absolute, joined by US (0x1f); "" when neither source is."""
+    scope, scope_error = {}, None
+    if any("scope_of" in l for l in legs):
+        try:
+            at = {l["name"]: i for i, l in enumerate(legs)}
+            for child, (proven, said) in read_scope_proofs(legs, troot, resolve).items():
+                scope[child] = str(at[said]) if proven else "!" + said
+        except Exception as e:  # noqa: BLE001 - any raise reads as no proof, and the child runs
+            scope_error = str(e)
+            scope = {l["name"]: "!no proof was read" for l in legs if "scope_of" in l}
+    scope = {c: "" if v.isdigit() and scope.get(legs[int(v)]["name"], "").isdigit() else v
+             for c, v in scope.items()}
+    kpaths = {}
+    declaring = [l for i, l in enumerate(legs) if isinstance(l.get("reads"), dict)
+                 and isinstance(l["reads"].get("paths"), list) and not impure[i]]
+    if declaring:
+        try:  # py_reads.py is gov's own and withheld from the payload, so an adopter reads no proof
+            from py_reads import read_path_proofs  # noqa: PLC0415 - imported only when a row declares paths
+            proofs = read_path_proofs(declaring, ".")
+        except Exception:  # noqa: BLE001 - absent or raising, every declaring row is unproven
+            proofs = {}
+        for l in declaring:
+            proven, why = proofs.get(l["name"], (False, "no proof reader"))
+            if l.get("guard"):
+                kpaths[l["name"]] = "!guarded"
+            elif not proven:
+                kpaths[l["name"]] = "!" + why
+            else:
+                kpaths[l["name"]] = ",".join(resolve(p, troot) for p in l["reads"]["paths"])
+    rows = []
+    for l in legs:
+        paths = kpaths.get(l["name"], "")
+        src = ",".join(resolve(g, troot) for g in l.get("guard", [])) or (paths if paths[:1] != "!" else "")
+        words = [resolve(a, troot) for a in l["argv"]] if src else []
+        keyspec = "\x1f".join([src.replace(",", "\x1f")] + [w for w in words if w[:1] not in ("", "/")
+                                                             and os.path.isfile(w)]) if src else ""
+        rows.append((scope.get(l["name"], ""), paths, keyspec))
+    return rows, scope_error
+
+
+def write_scope_record(rows: dict, home=HERE) -> None:
+    """The proof record, rewritten whole: its header, then one TAB row per proven pair, sorted by child."""
+    lines = ["# scope-proof.txt — the `scope_of` pairs a differential test has proven. TOOL-aLoweredFloor-6.",
+             "#",
+             "# GENERATED by `GOV_NODE=<tag> python <prefix>/run-gates/pass_legs.py --scope-prove <child>`.",
+             "# Do not hand-edit: a row is fresh only while its digest is the one `derive_scope_digest`",
+             "# computes now, and a bar skips the child of a fresh row while its parent executes.",
+             "#",
+             "# child TAB parent TAB digest TAB cases run TAB rows compared TAB node TAB date"]
+    lines += ["\t".join(rows[k]) for k in sorted(rows)]
+    (pathlib.Path(home) / SCOPE_PROOF).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+
+
+def derive_scope_root() -> str:
+    """The tool root the manifest's prefix token resolves to: this kit dir's parent, relative to the
+    working directory, which is the root for every caller."""
+    return pathlib.Path(os.path.relpath(HERE.parent, pathlib.Path.cwd().resolve())).as_posix()
+
+
+def check_scope_rows() -> int:
+    """`--scope-check`: one line per row carrying `scope_of`, proven or unproven and why. Reads the
+    working tree's bytes, so a dirty entry script reads stale; that says nothing about HEAD."""
+    from measure_legs import resolve_prefix_token
+    _text, legs = read_manifest()
+    for child, (proven, said) in read_scope_proofs(legs, derive_scope_root(), resolve_prefix_token).items():
+        print(f"scope: {child} · proven under {said}" if proven else f"scope: {child} · unproven · {said}")
+    return 0
+
+
+def run_scope_case(case: dict, root: str, head: str, argvs, bounds, rows_re, kill) -> dict:
+    """One case in a fresh clone of `root` at `head`: its files planted and committed, the parent argv
+    run, then the child's. -> {parent, child (exit statuses, or `timeout` for a leg past its bound),
+    rows (the child's lines matching `rows_re`), missing (those no whole line of the parent equals),
+    why ('' when the case holds)}.
+
+    Every command it starts, the clone, its git calls and both legs, runs with every `GIT_` and every
+    `GATE_` variable removed, so a caller's `GIT_DIR` reaches nothing inside the clone. A leg writes
+    to a temporary file outside the clone; past its bound `kill` (the kit's `run_tree_kill`) takes its
+    process tree and the file is read, so a descendant holding its output cannot hold the verb. A
+    plant or append whose parent directory resolves outside the clone, or into its `.git`, is a
+    Refusal before anything is written.
+
+    The clone sits under the system temp directory and is removed either way; a descendant the kill
+    missed can keep its files open, and the removal is then best effort."""
+    tmp = tempfile.mkdtemp(prefix="scp")
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GATE_"))}
+
+    def run_git(*args):
+        p = subprocess.run(["git", "-C", tmp, *args], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=env)
+        if p.returncode != 0:
+            raise Refusal(f"case `{case.get('name')}`: git {args[0]} failed in the scratch clone: "
+                          f"{(p.stderr or p.stdout).strip()[:300]}")
+        return p.stdout.strip()
+
+    def run_leg(argv, bound):
+        # OUTPUT THROUGH A FILE, NEVER A PIPE: regen.py's run_command measured why.
+        with tempfile.TemporaryFile() as sink:
+            proc = subprocess.Popen(argv, cwd=tmp, env=env, stdin=subprocess.DEVNULL, stdout=sink,
+                                    stderr=subprocess.STDOUT,
+                                    **({} if os.name == "nt" else {"start_new_session": True}))
+            try:
+                rc = proc.wait(timeout=bound)
+            except subprocess.TimeoutExpired:
+                kill(proc)
+                rc = "timeout"
+            sink.seek(0)
+            return rc, sink.read().decode("utf-8", "replace").splitlines()
+
+    def check_contained(rel, path):
+        where = os.path.normcase(os.path.realpath(path.parent))
+        top = os.path.normcase(os.path.realpath(tmp))
+        git = os.path.join(top, os.path.normcase(".git"))
+        if not (where == top or where.startswith(top + os.sep)) or where == git or where.startswith(git + os.sep):
+            raise Refusal(f"case `{case.get('name')}` writes `{rel}` outside the clone's tracked tree")
+
+    def remove_locked(func, path, _exc):  # git writes its objects read-only, which Windows will not unlink
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+
+    try:
+        clone = subprocess.run(["git", "clone", "-q", root, tmp], capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", env=env)
+        if clone.returncode != 0:
+            raise Refusal(f"case `{case.get('name')}`: git clone failed: {clone.stderr.strip()[:300]}")
+        if run_git("rev-parse", "HEAD") != head:  # a linked work tree's clone may open on another branch
+            run_git("checkout", "-q", "-B", "scope-prove", head)
+        for rel, text in (case.get("plant") or {}).items():
+            path = pathlib.Path(tmp, rel)
+            check_contained(rel, path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(str(text).encode("utf-8"))
+        for rel, text in (case.get("append") or {}).items():
+            path = pathlib.Path(tmp, rel)
+            check_contained(rel, path)
+            with open(path, "ab") as fh:
+                fh.write(str(text).encode("utf-8"))
+        run_git("add", "-A")
+        run_git("-c", "user.name=scope-prove", "-c", "user.email=scope-prove@invalid", "-c",
+                "commit.gpgsign=false", "commit", "-q", "--no-verify", "--allow-empty", "-m",
+                str(case.get("subject") or f"scope case {case.get('name')}"))
+        parent_rc, parent_lines = run_leg(argvs[1], bounds[1])
+        child_rc, child_lines = run_leg(argvs[0], bounds[0])
+    finally:
+        try:
+            shutil.rmtree(tmp, onexc=remove_locked)
+        except OSError as e:
+            print(f"scope-prove: note — the scratch clone {tmp} was not removed: {e}", file=sys.stderr)
+    rows = [l for l in child_lines if rows_re.search(l)]
+    held = set(parent_lines)
+    missing = [l for l in rows if l not in held]
+    expect = case.get("expect") or []
+    unseen = [s for s in expect if not any(s in l for l in rows)]
+    why = ""
+    if parent_rc == "timeout":
+        why = "the parent ran past its ceiling"
+    elif child_rc == "timeout":
+        why = "the child ran past its ceiling"
+    elif unseen:
+        why = f"it plants nothing the child reports: no child row carries `{unseen[0]}`"
+    elif expect and child_rc == 0:
+        why = "the child is green over a planted violation"
+    elif child_rc != 0 and parent_rc == 0:
+        why = "the parent is green under a red child"
+    elif missing:
+        why = f"the parent lacks {len(missing)} row(s) the child prints"
+    return {"parent": parent_rc, "child": child_rc, "rows": rows, "missing": missing, "why": why}
+
+
+def run_scope_prove(child: str) -> int:
+    """`--scope-prove <child>`: the pair's declared cases, each in a scratch clone at HEAD, and the
+    pair's proof row written only when every case holds; a case that fails removes the row.
+
+    A case holds when every `expect` string occurs in a child line matching the entry's `rows`, the
+    child exits non-zero where `expect` is not empty, the parent exits non-zero wherever the child
+    does, and every child line matching `rows` is a whole line of the parent's output. Both legs, the
+    clone and its git calls run with every `GIT_` and every `GATE_` variable removed, and each leg is
+    bounded by its row's `ceiling`: a leg past it has its process tree killed and fails the case on
+    `the parent ran past its ceiling` or `the child ran past its ceiling`, before any other rule.
+
+    A Refusal, nothing written, when the pair, its cases or `GOV_NODE` is missing, a planted path
+    leaves the clone or names a `.git` component in any case or with trailing dots or spaces, or the
+    manifest, the case file or either entry script differs from HEAD: the
+    digest reads the working tree and the clone reads HEAD, so the two must agree.
+
+    WHAT IT DOES NOT CHECK: any input but the declared cases; `rows` is read as a Python regular
+    expression, which a plain ERE is; and a clone reads its own refs, so a check that reads the
+    remote or a mainline merge-base may behave there as it does not in a work tree."""
+    from measure_legs import derive_leg_argv, resolve_prefix_token
+    import profile_bar
+    from regen import run_tree_kill
+    _text, legs = read_manifest()
+    by = {l["name"]: l for l in legs}
+    row = by.get(child)
+    if row is None or not isinstance(row.get("scope_of"), str):
+        raise Refusal(f"`{child}` is no manifest row carrying scope_of")
+    parent = by.get(row["scope_of"])
+    if parent is None:
+        raise Refusal(f"`{child}` carries scope_of `{row['scope_of']}`, a name no manifest row carries")
+    entry = read_scope_cases().get(child)
+    cases = entry.get("cases") if isinstance(entry, dict) else None
+    if not isinstance(cases, list) or not cases or not all(isinstance(c, dict) for c in cases):
+        raise Refusal(f"`{child}` has no case entry in {SCOPE_CASES}, so there is nothing to prove it by")
+    if not any(c.get("expect") for c in cases):
+        raise Refusal(f"no case of `{child}` carries `expect`, so no case shows the child can red")
+    try:
+        rows_re = re.compile(entry.get("rows") or "")
+    except (re.error, TypeError) as e:
+        raise Refusal(f"the `rows` pattern of `{child}` does not compile: {e}")
+    if not entry.get("rows"):
+        raise Refusal(f"the case entry of `{child}` names no `rows` pattern, so every line would be a row")
+    for case in cases:
+        for rel in [*(case.get("plant") or {}), *(case.get("append") or {})]:
+            parts = pathlib.PurePosixPath(str(rel).replace("\\", "/")).parts
+            if not parts or str(rel).startswith(("/", "\\")) or ":" in str(rel) or ".." in parts \
+                    or any(p.casefold().rstrip(". ") == ".git" for p in parts):
+                raise Refusal(f"case `{case.get('name')}` plants `{rel}`, a path outside the clone's tracked tree")
+    node = os.environ.get("GOV_NODE")
+    if not node:
+        raise Refusal("--scope-prove needs GOV_NODE set to the node the proof runs on; it is unset")
+    troot = derive_scope_root()
+    scripts = [derive_scope_script(r, troot, resolve_prefix_token) for r in (row, parent)]
+    if None in scripts:
+        raise Refusal(f"`{child}` or its parent names no entry script, so there are no bytes to pin")
+    pinned = [str(resolve_manifest_path()), str(HERE / SCOPE_CASES), *scripts]
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel", "HEAD"], capture_output=True, text=True,
+                         encoding="utf-8")
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", *pinned], capture_output=True, text=True,
+                           encoding="utf-8")
+    tracked = subprocess.run(["git", "ls-files", "--error-unmatch", "--", *pinned], capture_output=True,
+                             text=True, encoding="utf-8")
+    if top.returncode != 0 or dirty.returncode != 0:
+        raise Refusal(f"git could not read the tree the proof pins: {(top.stderr or dirty.stderr).strip()[:300]}")
+    if dirty.stdout.strip() or tracked.returncode != 0:
+        raise Refusal("the manifest, the case file or an entry script differs from HEAD, and the clone reads "
+                      "HEAD — commit first: " + " ".join((dirty.stdout or tracked.stderr).split("\n")[:4]).strip())
+    root, head = top.stdout.split("\n")[:2]
+    digest = derive_scope_digest(row, parent, entry, troot, resolve_prefix_token)
+    if digest is None:
+        raise Refusal(f"an entry script of `{child}` or its parent does not read")
+    bash, tried = profile_bar.resolve_bash("")
+    if not bash:
+        raise Refusal("no bash runs here, so no leg can start. Tried: " + ", ".join(tried))
+    pybin = sys.executable.replace("\\", "/")
+    # The runner's worker shape, so a leg resolves `bash` and its interpreter as it does under the bar.
+    argvs = [[bash, "-c", 'exec "$@"', "scope-prove"] + derive_leg_argv(r, troot, pybin) for r in (row, parent)]
+    bounds = [r["ceiling"] if isinstance(r.get("ceiling"), int) and not isinstance(r.get("ceiling"), bool)
+              and r["ceiling"] > 0 else None for r in (row, parent)]
+    compared, failed = 0, None
+    for case in cases:
+        got = run_scope_case(case, root, head, argvs, bounds, rows_re, run_tree_kill)
+        compared += len(got["rows"])
+        print(f"scope-prove: case {case.get('name')} · parent exit {got['parent']} · child exit {got['child']} · "
+              f"{len(got['rows'])} child row(s), {len(got['missing'])} missing from the parent", flush=True)
+        if got["why"]:
+            failed = (case, got)
+            break
+    record = read_scope_record()
+    if failed:
+        if record.pop(child, None) is not None:
+            write_scope_record(record)
+        print(f"scope-prove: UNPROVEN {child} · case {failed[0].get('name')}: {failed[1]['why']}")
+        for line in failed[1]["missing"]:
+            print(f"  missing: {line}")
+        return 1
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    record[child] = [child, parent["name"], digest, str(len(cases)), str(compared), node, today]
+    write_scope_record(record)
+    print(f"scope-prove: PROVEN {child} under {parent['name']} · {len(cases)} case(s), {compared} row(s) compared")
+    return 0
 
 
 def read_last_seconds(git_dirs) -> dict:
@@ -513,8 +907,15 @@ def main() -> int:
                    help="exit 1 when the declared legs break the budget gate's limits")
     g.add_argument("--figures", action="store_const", dest="verb", const=cmd_figures,
                    help="the budget, the limit and the cap as one tab-separated line")
+    g.add_argument("--scope-check", action="store_const", dest="verb", const=check_scope_rows,
+                   help="one line per scope_of row: proven under its parent, or unproven and why")
+    g.add_argument("--scope-prove", metavar="CHILD",
+                   help="run the pair's cases in scratch clones and write its proof row when all hold")
     try:
-        verb = ap.parse_args().verb
+        args = ap.parse_args()
+        if args.scope_prove is not None:
+            return run_scope_prove(args.scope_prove)
+        verb = args.verb
         # NO MANIFEST BESIDE THE KIT IS THE NOT-DERIVED STATE, green and said (TOOL-aNimbleMend-15). A
         # fresh install holds none until its first leg is wired, and the staged row of this kit's
         # descriptor runs --check in every bar's preflight, so a refusal here stopped an adopter's bar

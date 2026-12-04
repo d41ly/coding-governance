@@ -216,7 +216,54 @@ case " $* " in
   *" --selftest "*) ;;
   *) exec "$PY_BIN" "$HERE/render_playbook.py" "$@" ;;
 esac
+
+# THE PLANT TABLES' ROW RUNNER (TOOL-aHonedLegs-5). A table's rows start concurrently, `_pj` at a time, and
+# are graded in table order, so every line printed and its order are those of a one-row-at-a-time run.
+# init_plant_rows: sets the job bound `_pj` from the host's processor count, the chain run-gates.sh's
+# `det_cores` reads, 1 where none reads and never above 8; makes the directory `_pd` the children write
+# into, removed on every exit path by a trap that runs no `exit`; and zeroes the table sequence `_pt`.
+init_plant_rows() {
+  _pj=$(nproc 2>/dev/null)
+  case "$_pj" in ''|0|*[!0-9]*) _pj=$(getconf _NPROCESSORS_ONLN 2>/dev/null) ;; esac
+  case "$_pj" in ''|0|*[!0-9]*) _pj=${NUMBER_OF_PROCESSORS:-} ;; esac
+  case "$_pj" in [1-8]) ;; ''|0*|*[!0-9]*) _pj=1 ;; *) _pj=8 ;; esac
+  _pd=$(mktemp -d) || { echo "adopt-playbook: mktemp -d failed, and the plant rows keep each child's output in a file"; exit 2; }
+  trap 'rm -rf "$_pd"' EXIT
+  _pt=0
+}
+# run_plant_rows <label> <script> [<control plant>]: one `<plant and flags>|<exit>|<must print>|<must not
+# print>` row per stdin line, each started as `<script> --fixture --plant <plant and flags>`, a row whose
+# plant word is the control plant with `--fixture` alone, its output and exit code in files of its own under `_pd`. The table is
+# waited for whole, then graded in table order; every failed row adds one to `_tf`. A child that wrote no
+# exit code grades as a failed row. What this does not check: that two children share no path.
+run_plant_rows() {
+  _pt=$((_pt+1)); _pn=0
+  while IFS='|' read -r _tp _trc _twant _tnot; do
+    [ -n "$_tp" ] || continue
+    _pn=$((_pn+1)); _pps[_pn]=$_tp; _prcs[_pn]=$_trc; _pwants[_pn]=$_twant; _pnots[_pn]=$_tnot
+    _pa="--plant $_tp"; [ "${_tp%% *}" != "${3:-}" ] || _pa=
+    # shellcheck disable=SC2086  # the plant field carries its own flags, word-split on purpose
+    ( "$PY_BIN" "$2" --fixture $_pa >"$_pd/$_pt-$_pn.out" 2>&1; echo $? >"$_pd/$_pt-$_pn.rc" ) &
+    [ $((_pn % _pj)) != 0 ] || wait
+  done
+  wait
+  _pi=0
+  while [ "$_pi" -lt "$_pn" ]; do
+    _pi=$((_pi+1)); _tp=${_pps[_pi]}; _trc=${_prcs[_pi]}; _twant=${_pwants[_pi]}; _tnot=${_pnots[_pi]}
+    _tout=$(<"$_pd/$_pt-$_pi.out"); _tgot=$(<"$_pd/$_pt-$_pi.rc")
+    case "$_tgot:$_tout" in
+      "$_trc:"*"$_twant"*)
+        case "$_tout" in
+          *"${_tnot:-<none>}"*) _tf=$((_tf+1)); printf 'arm FAIL  %s plant %s — printed %s\n' "$1" "$_tp" "$_tnot" ;;
+          *) printf 'arm ok    %s plant %s\n' "$1" "$_tp" ;;
+        esac ;;
+      *) _tf=$((_tf+1)); printf 'arm FAIL  %s plant %s — wanted rc=%s + %s, got rc=%s\n' "$1" "$_tp" "$_trc" "$_twant" "$_tgot"
+         printf '      %s\n' "${_tout//$'\n'/$'\n'      }" ;;
+    esac
+  done
+}
 "$PY_BIN" "$HERE/render_playbook.py" "$@" || exit $?
+init_plant_rows
 
 # THE SIBLING KITS EACH PLANT BLOCK REACHES (PLAY-dOrderedCharter-77 S11). A block's arms reach a kit this
 # one does not carry: the layer and tag blocks `memory-tree`, the edge block `roles`, the load-set block
@@ -235,17 +282,8 @@ resolve_kit_dir(sys.argv[2], sys.argv[3], sys.argv[1])' "$HERE" "$1" "$2" >/dev/
 # together, so a check turned into a printer reds here. `none` is the control, green with no edge.
 _uk=; check_sibling_kit memory-tree import_walk.py || _uk=memory-tree
 if [ -n "$_uk" ]; then echo "UNARMED — the layer check's plants: no $_uk kit in this install"; else
-_lf=0
-while IFS='|' read -r _lp _lrc _lwant; do
-  [ -n "$_lp" ] || continue
-  # shellcheck disable=SC2086  # the plant field carries its own flags, word-split on purpose
-  _lout=$("$PY_BIN" "$HERE/check_layers.py" --fixture $( [ "$_lp" = none ] || echo "--plant $_lp" ) 2>&1); _lgot=$?
-  case "$_lgot:$_lout" in
-    "$_lrc:"*"$_lwant"*) printf 'arm ok    layers plant %s\n' "$_lp" ;;
-    *) _lf=$((_lf+1)); printf 'arm FAIL  layers plant %s — wanted rc=%s + %s, got rc=%s\n' "$_lp" "$_lrc" "$_lwant" "$_lgot"
-       printf '      %s\n' "${_lout//$'\n'/$'\n'      }" ;;
-  esac
-done <<'PLANTS'
+_tf=0
+run_plant_rows layers "$HERE/check_layers.py" none <<'PLANTS'
 none|0|0 allowed, 0 red; 0 contract red(s)
 import|1|tools/corekit/core.py:9 · import · core kit corekit depends on non-core kit mapkit
 dynamic|1|tools/corekit/core.py:10 · dynamic · core kit corekit depends on non-core kit mapkit
@@ -270,7 +308,7 @@ unparsable|2|layers: UNREADABLE tools/corekit/core.py (SyntaxError
 role-on-expansion|1|layers: RED role gov-builder: a role file at layer 'layer.core', a slot the expansion row(s) 'layer.exp' register
 roles-on-core|1|layers: RED row 'layer.core': a core row carries a `roles` list
 PLANTS
-if [ "$_lf" != 0 ]; then echo "FAIL — $_lf layer-check arm(s) failed"; exit 1; fi
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf layer-check arm(s) failed"; exit 1; fi
 echo "PASS — the layer check's plants"
 fi
 
@@ -307,24 +345,6 @@ fi
 # repeated `##` heading derives `-2`, a later heading folding to that suffix searches past it to `-2-2`, the
 # second section serves its own text, and `check` grades no derived anchor for uniqueness. What they do not
 # check: a repeat across `##` and `###`, which the `doc` namespace does not derive.
-# run_plant_rows <label> <script>: one `<plant and flags>|<exit>|<must print>|<must not print>` row per stdin
-# line, each run as `<script> --fixture --plant <plant and flags>`; every failed row adds one to `_tf`.
-run_plant_rows() {
-  while IFS='|' read -r _tp _trc _twant _tnot; do
-    [ -n "$_tp" ] || continue
-    # shellcheck disable=SC2086  # the plant field carries its own flags, word-split on purpose
-    _tout=$("$PY_BIN" "$2" --fixture --plant $_tp 2>&1); _tgot=$?
-    case "$_tgot:$_tout" in
-      "$_trc:"*"$_twant"*)
-        case "$_tout" in
-          *"${_tnot:-<none>}"*) _tf=$((_tf+1)); printf 'arm FAIL  %s plant %s — printed %s\n' "$1" "$_tp" "$_tnot" ;;
-          *) printf 'arm ok    %s plant %s\n' "$1" "$_tp" ;;
-        esac ;;
-      *) _tf=$((_tf+1)); printf 'arm FAIL  %s plant %s — wanted rc=%s + %s, got rc=%s\n' "$1" "$_tp" "$_trc" "$_twant" "$_tgot"
-         printf '      %s\n' "${_tout//$'\n'/$'\n'      }" ;;
-    esac
-  done
-}
 _uk=; check_sibling_kit memory-tree tree_lib.py || _uk=memory-tree
 if [ -n "$_uk" ]; then echo "UNARMED — the tag resolver's plants: no $_uk kit in this install"; else
 _tk="--set tags.bare-refs=charter-only --set tags.retired-cites=refuse-new"

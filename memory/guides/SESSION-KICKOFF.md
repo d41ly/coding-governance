@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-04T02:11:42+02:00 @ 19801f13af1c7241fa7e62c0c8f685b824f722c1
+last-audit: 2026-12-04T12:59:24+02:00 @ f6513f024b3340a60835e112acca0c59ca5ea573
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 19801f13af1c7241fa7e62c0c8f685b824f722c1
+last-body-change: f6513f024b3340a60835e112acca0c59ca5ea573
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -125,6 +125,11 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
 - 2026-11-23 · `unattended.sh --audit` over a harnessed unit · it reads the run tree's writes, so a builder
   committing in its pass worktree reads STALLED while it works; read that worktree's log before stopping it
   (dKeptSession) · prune when the audit reads the pass branch.
+- 2026-12-04 · `GATE_FULL=1` in the gate commands above · a full bar ignores every guard yet still skips a
+  `scope_of` child that `tools/run-gates/scope-proof.txt` proves a subset of its parent while the parent
+  executes, printing `GATE skip  <child>  (scoped: <parent> runs in this bar)`; a reused, held or sampled
+  parent leaves its child to run (TOOL-aLoweredFloor-6, `tools/run-gates/README.md`) · prune when the
+  gate-commands line says so itself.
 - 2026-11-17 · the owner's standing instruction on the kit self-test suites · a slow suite, the flagged bar
   and `--checks` included, runs only on the owner's typed opt-in, `slow suites:` in chat
   (`help/slow-suites.md`); without it an agent warns that the run is owed (TOOL-aWarnedSuite-3). The
