@@ -35,3 +35,14 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-04T18:22:46Z draw · re-dispatch · TOOL-dLinkedLibrary-25 · 1/186 · 20261204T182246Z-63b940
 
 2026-12-04T18:22:46Z dispatch · item 65dc9738 TOOL-dLinkedLibrary-25 · reason tools/codebase-map/gen_map.py memory/map/README.md tools/codebase-map/selftest.py tools/codebase-map/map_lib.py tools/memory-tree/backlog.py memory/project/row-duplicates.txt tools/memory-tree/SPEC-TEMPLATE.template.md memory/TEMPLATE-SPEC.md memory/builds/dLinkedLibrary/README.md tools/memory-tree/ANNOTATION-STYLE.template.md memory/guides/ANNOTATION-STYLE.md tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/memory-tree/gotchas.py tools/memory-tree/check-memory-hygiene.sh memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md memory/builds/dLinkedLibrary/build/2026-12-04-build-TOOL-dLinkedLibrary-25-acceptance-ledger.md
+
+2026-12-04T18:25:56Z brief · item TOOL-dLinkedLibrary-25 · reason fda2704a330b memory/builds/dLinkedLibrary/prompts/2026-12-04-prompt-TOOL-dLinkedLibrary-25-build-brief.md
+2026-12-04T18:58:20Z draw · re-dispatch · TOOL-dLinkedLibrary-25 · 2/186 · 20261204T185820Z-6405c1
+
+2026-12-04T18:58:20Z dispatch · item c9b0fb8b TOOL-dLinkedLibrary-25 · reason .memory-tree.conf tools/memory-tree/check-memory-hygiene.test.sh
+2026-12-04T19:19:39Z draw · re-dispatch · TOOL-dLinkedLibrary-25 · 3/186 · 20261204T191939Z-722749
+
+2026-12-04T19:19:39Z dispatch · item ed387fcd TOOL-dLinkedLibrary-25 · reason memory/guides/SESSION-KICKOFF.md
+2026-12-04T19:32:13Z draw · re-dispatch · TOOL-dLinkedLibrary-25 · 4/186 · 20261204T193213Z-7ce454
+
+2026-12-04T19:32:13Z dispatch · item ed387fcd TOOL-dLinkedLibrary-25 · reason memory/guides/SESSION-KICKOFF.md .memory-tree.conf memory/HYGIENE.md memory/TEMPLATE-SPEC.md memory/builds/dLinkedLibrary/build/2026-12-04-build-TOOL-dLinkedLibrary-25-acceptance-ledger.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md memory/guides/ANNOTATION-STYLE.md memory/map/README.md tools/codebase-map/gen_map.py tools/codebase-map/selftest.py tools/memory-tree/ANNOTATION-STYLE.template.md tools/memory-tree/HYGIENE.template.md tools/memory-tree/SPEC-TEMPLATE.template.md tools/memory-tree/backlog.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/gotchas.py

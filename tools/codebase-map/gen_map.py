@@ -135,12 +135,21 @@ inventories: `{kit}/map_extractors.py`; gate: see `.codebase-map.conf` GATE_FILE
 """
 
 
+def _render_readme() -> str:
+    """The map README from `_README`, the one render `--scaffold` writes and `--write`/`--check` own
+    as an artifact, so a literal change reaches the copy instead of rotting it (TOOL-dLinkedLibrary-25 S1)."""
+    conf = m.load_conf()
+    return _README.format(map_root=conf["MAP_ROOT"], kit=m.kit_rel(), regen=m.regen_cmd(),
+                          diff_cmd=_diff_cmd(conf))
+
+
 def _artifacts() -> dict[Path, str]:
     inventories = ext.all_inventories()
     tree = m.load_map_tree(IDS, decision_id_re=ID_RE)
     owners = m.owners_of(tree)
     gen_dir = m.map_root() / "generated"
     arts = {
+        m.map_root() / "README.md": _render_readme(),
         gen_dir / "inventories.json": m.render_inventories_json(inventories, IDS),
         gen_dir / "MAP.md": m.render_map_md(inventories, IDS, owners, tree.baseline),
         gen_dir / "CARDS.md": m.render_cards_md(tree, IDS),
@@ -250,17 +259,8 @@ def main() -> int:
         # tree wedges the re-run on the refusal above).
         ext.all_inventories()
         claims = "\n".join(f"{inv_id} = []" for inv_id in IDS)
-        conf = m.load_conf()
         _write(map_dir / "FOUNDATION.md", _FOUNDATION_SKELETON.format(claims=claims))
-        _write(
-            map_dir / "README.md",
-            _README.format(
-                map_root=conf["MAP_ROOT"],
-                kit=m.kit_rel(),
-                regen=m.regen_cmd(),
-                diff_cmd=_diff_cmd(conf),
-            ),
-        )
+        _write(map_dir / "README.md", _render_readme())
         (map_dir / "features").mkdir(parents=True, exist_ok=True)
         _seed_baseline()
         for path, content in _artifacts().items():

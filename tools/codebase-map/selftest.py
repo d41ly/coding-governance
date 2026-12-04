@@ -529,6 +529,21 @@ def test_remedy_paths_are_real(tmp: Path):
     again = run(f"{PFX}{KIT_NAME}/gen_map.py", "--check")
     assert again.returncode == 0, f"the printed remedy did not fix the staleness: {again.stdout}"
 
+    # TOOL-dLinkedLibrary-25 S1/AC2: the map README is an artifact. A copy carrying an old kit
+    # spelling reads STALE naming the README, and --write restores the render byte for byte.
+    readme_path = repo / "memory" / "map" / "README.md"
+    good = readme_path.read_bytes()
+    kit_dir = f"{PFX}{KIT_NAME}/"
+    old_dir = KIT_NAME + "/" if PFX else "old/" + KIT_NAME + "/"
+    assert f"`{kit_dir}" in good.decode("utf-8"), "the fixture README names no kit path to turn back"
+    readme_path.write_bytes(good.replace(f"`{kit_dir}".encode(), f"`{old_dir}".encode(), 1))
+    got = run(f"{PFX}{KIT_NAME}/gen_map.py", "--check")
+    assert got.returncode == 1 and "STALE:" in got.stdout and "README.md" in got.stdout, (
+        f"--check did not read the old-spelled map README as stale: rc={got.returncode} {got.stdout}")
+    fixed = run(f"{PFX}{KIT_NAME}/gen_map.py", "--write")
+    assert fixed.returncode == 0, fixed.stdout + fixed.stderr
+    assert readme_path.read_bytes() == good, "--write did not restore the map README byte for byte"
+
     # the generated artifacts carry the same real prefix (they are the remedy's other home)
     inv = (repo / "memory" / "map" / "generated" / "inventories.json").read_text(encoding="utf-8")
     assert f"{PFX}{KIT_NAME}/gen_map.py" in inv, inv[:400]

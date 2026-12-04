@@ -72,7 +72,9 @@ ANCHOR_RE = re.compile(r"`([^`\s]+(?:/[^`\s]*|\.(?:md|py|sh|js|json|ts|toml|yml|
 # module searched only the post-front-matter body, so a `description` carrying the word "gated"
 # satisfied one and not the other. Every consumer calls `declares()`; nobody re-types the alternation.
 DECLARES_RE = re.compile(r"gated by|gated in|gated at|documented[ -]check|no machine gate", re.I)
-KINDS = ("class", "note", "superseded", "invariant")
+# `note` left the set (TOOL-dLinkedLibrary-25 S8): no record carried it, and `parse_front_matter`
+# names its remedy, `kind: class` with `No machine gate.`, to a record that still does.
+KINDS = ("class", "superseded", "invariant")
 # The checklist's ORDER and CUT (TOOL-aMendedFleet-16). A selected class is ranked by how specifically
 # its best anchor matched a changed path; whole tiers print in full while they fit the budget, and from
 # the first tier that does not, every class prints as one line. No class ever leaves the checklist.
@@ -255,6 +257,9 @@ def parse_front_matter(path: str, text: str) -> dict:
         if key not in fm:
             raise Problem(f"{path}: front matter is missing required key '{key}'")
     kind = fm.get("kind", "class")
+    if kind == "note":
+        raise Problem(f"{path}: kind 'note' is retired — write `kind: class` and close the body with "
+                      f"`No machine gate.`, the declaration a class with no gate makes")
     if kind not in KINDS:
         raise Problem(f"{path}: kind '{kind}' is not one of {' '.join(KINDS)}")
     fm["kind"] = kind
@@ -553,7 +558,6 @@ def render(recs: list, m: str) -> str:
     head += [
         "",
         f"{len(recs)} record(s): {len(classes)} class, "
-        f"{sum(1 for r in recs if r['kind'] == 'note')} note, "
         f"{sum(1 for r in recs if r['kind'] == 'invariant')} invariant, "
         f"{sum(1 for r in recs if r['kind'] == 'superseded')} superseded · "
         f"{sum(1 for r in classes if r['universal'])} universal · "
@@ -1127,6 +1131,11 @@ def cmd_selftest() -> int:
         t7 = os.path.join(base, "indent"); os.makedirs(t7)
         c7 = _scratch(t7, {"n.md": _rec("n", "d", f"Body cites `{PFX}some-gate.sh`. No machine gate.\n", indent=True)})
         arm("an indented front-matter key is named", "keys live at COLUMN 0", lambda: cmd_check(t7, c7))
+        # TOOL-dLinkedLibrary-25 S8: the retired `note` kind is refused naming the record and its remedy.
+        t7n = os.path.join(base, "notekind"); os.makedirs(t7n)
+        c7n = _scratch(t7n, {"n.md": _rec("n", "d", f"Body cites `{PFX}some-gate.sh`. No machine gate.\n", kind="note")})
+        arm("a `kind: note` record is refused, naming `kind: class`", "n.md: kind 'note' is retired — write `kind: class`",
+            lambda: cmd_check(t7n, c7n))
 
         # ---- the THREE CARRIED HARVEST DEFECTS. Each is asserted as OBSERVED behaviour so that a
         # ---- future "fix" fails loudly and has to be made deliberately.
@@ -1176,7 +1185,8 @@ def cmd_selftest() -> int:
             "hit.md": _rec("hit", "d", f"Fires on `{PFX}some-gate.sh`. Gated by the hygiene gate.\n"),
             "miss.md": _rec("miss", "d", "Fires on `memory/README.md`. Gated by the hygiene gate.\n"),
             "uni.md": _rec("uni", "d", "Everywhere. No machine gate.\n", universal=True),
-            "note.md": _rec("note", "d", f"A policy, not a class. Touches `{PFX}some-gate.sh`. No machine gate.\n", kind="note")})
+            "retired.md": _rec("retired", "d", f"A superseded class. Touches `{PFX}some-gate.sh`. No machine gate.\n",
+                               kind="superseded")})
         cmd_write(t8, c8); run("git", "add", "-A", cwd=t8); run("git", "commit", "-q", "-m", "i", "--no-verify", cwd=t8)
         write(os.path.join(t8, PFX, "some-gate.sh"), "#!/usr/bin/env bash\n# edited\n")
         run("git", "add", "-A", cwd=t8); run("git", "commit", "-q", "-m", "edit", "--no-verify", cwd=t8)
@@ -1219,7 +1229,7 @@ def cmd_selftest() -> int:
 
         arm("--for-paths refuses a path that selects the whole tree", "selects the whole tree",
             lambda: cmd_for_paths(t8, c8, ["."]))
-        arm("--for-diff omits a non-class record", "[rc=0]", lambda: 0 if "- [ ] note" not in text else 1)
+        arm("--for-diff omits a non-class record", "[rc=0]", lambda: 0 if "- [ ] retired" not in text else 1)
 
         # ---- TOOL-aMendedFleet-16: order by anchor specificity, cut in whole tiers ------------------
         # File names put the catalogue in the REVERSE of tier order, so catalogue order reds the arm.

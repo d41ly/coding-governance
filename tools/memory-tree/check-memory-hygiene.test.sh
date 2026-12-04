@@ -1272,7 +1272,7 @@ printf '**Serves:** spec-audit ARCH-tFixture-1\n\n## Verdict: CLEAN\n\nQuoted he
 printf '\nQuoted here and nowhere else: `tQuotedInArchive`.\n' >> memory/archive/DECISIONS.2026-08-02.md
 printf '\nQuoted here and nowhere else: `tQuotedInDecisions`.\n' >> memory/DECISIONS.md
 printf '\nQuoted here and nowhere else: `tQuotedInBacklog`.\n' >> memory/backlog/ARCH.md
-printf -- '---\nname: treader-quote\ndescription: a fixture note that quotes one name\nkind: note\n---\n\nQuoted here and nowhere else: `tQuotedInGotcha`.\n' \
+printf -- '---\nname: treader-quote\ndescription: a fixture class that quotes one name\nkind: class\n---\n\nQuoted here and nowhere else: `tQuotedInGotcha`.\n\nNo machine gate.\n' \
   > memory/gotchas/treader-quote.md
 printf '# quoted here and nowhere else: tQuotedInWaiver\n' >> memory/project/unarmed-branches.txt
 "$_PY" "$HERE/gotchas.py" --write >/dev/null 2>&1

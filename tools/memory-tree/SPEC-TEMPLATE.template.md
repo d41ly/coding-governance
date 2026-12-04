@@ -424,8 +424,9 @@ that adds a write path, a stored-content class, an outbound call or an automatio
 - Full-document writes carry an optimistic-concurrency precondition and answer 409 when stale.
 - Document which production protections are OFF in the test environment, confirm each defaults ON in
   production, and exercise each directly in a dedicated test.
-- Each guarded surface keeps a written security model in the decision log; read it BEFORE extending
-  that surface.
+- Each guarded surface's written security model is the §5 `security` row of every spec that built or
+  extended it, which check 12 requires on a Tier-2 spec past `READINESS_ROWS_CUTOFF` where
+  `READINESS_ROWS` declares it; read those rows BEFORE extending that surface.
 
 ## The skeleton (copy everything below this line)
 

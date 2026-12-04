@@ -1036,7 +1036,7 @@ python tools/memory-tree/gotchas.py --for-diff <base>..<head>
 
 Its stdout IS the checklist. A checklist nobody can finish is not a checklist.
 
-A record is a `kind: class` (the default), a `note`, a `superseded` class, or a `kind: invariant`: a
+A record is a `kind: class` (the default), a `superseded` class, or a `kind: invariant`: a
 ruling a reviewer keeps mistaking for a bug. An invariant carries a `decision:` key naming the ruling
 and five sections, `## Looks wrong`, `## Actually`, `## Do`, `## Do not` and `## Guarded by`; its
 anchors select it exactly as a class's do. The checklist ends with the by-design block, printed on

@@ -10,6 +10,11 @@ no marker declares it, and no gate reads it. Every one of those was designed and
 measurement in the build that produced this file; that build's record owns the numbers and this file
 does not repeat them.
 
+Two signals do read a citation, both report-only and both present only where the drift-audit kit is
+installed: `source_cited_ids_resolving_to_no_record` reads every id a tracked source file cites and
+reports each one no record defines, and `open_asks_cited_by_product_source` reports the live asks
+product source cites. Neither blocks a merge.
+
 It restates nothing another file owns. The id grammar belongs to the recall extractor, where your
 memory tree ships one. The ban on writing a derived count into prose belongs to the governance
 charter. The measurements behind every claim here belong to that build record. Each is named; none
