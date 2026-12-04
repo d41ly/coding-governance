@@ -59,3 +59,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-04T22:53:54Z draw · re-dispatch · TOOL-dLinkedLibrary-18 · 7/186 · 20261204T225354Z-36a5cc
 
 2026-12-04T22:53:54Z dispatch · item 0868b102 TOOL-dLinkedLibrary-18 · reason memory/builds/dLinkedLibrary/build/2026-12-04-build-TOOL-dLinkedLibrary-18-acceptance-ledger.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md skills/session-kickoff/manifest-check.sh tools/drift-audit/drift_report.py tools/govkit/selftest.py tools/hooks/format-guard.js tools/lib/region.js tools/lib/region.py tools/lib/region.sh tools/lib/resolve-python.test.sh tools/memory-tree/gen_build_index.py tools/memory-tree/marker-contract.test.sh tools/memory-tree/tree_lib.py tools/playbook/render_playbook.py tools/roles/check_roles.py tools/roles/roles_lib.py tools/runlog/prose.py tools/unattended/check-unattended.sh tools/unattended/lib-unattended.sh tools/unattended/unattended.sh
+
+2026-12-04T23:44:16Z brief · item TOOL-dLinkedLibrary-12 · reason ee6457a06898 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-build-brief.md
