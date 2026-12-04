@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1 — the platform spike, the runtime kit it founds, and the one act launcher
 
-**Status:** INPROGRESS · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-8 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0279@3b20f1d6 whole
 **Carries:** node:point.spawn-backends
@@ -53,9 +53,12 @@
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-3-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-3-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-4-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-4-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-5-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-5-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-6-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-6-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-default-move-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-default-move-brief.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-grant-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-grant-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -85,7 +88,8 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
 - **S2** — The act launcher (I2). `launch_act(item, work_order, harness, env)` in
   `tools/runtime/launch.py` returns `(argv, env, backend)` and starts nothing. `item` is the loop
   item's tag; `work_order` a mapping carrying `role`, `fan` (default 1), `schema` (a JSON Schema
-  object) and `text`, and `script` for a Workflow act. dBoundRoles' work order renders `item`,
+  object) and `text`, `script` for a Workflow act, and `permissions`, the act's grant in the settings
+  file's `permissions` shape (`allow`, `ask`), absent by default. dBoundRoles' work order renders `item`,
   `inputs`, `allowance`, `return` and `witness` alone (TOOL-dBoundRoles-3 S2, S3;
   `tools/roles/roles_lib.py#WORK_ORDER_BLOCKS`), so `fan` is the
   act's stage row's, read through the verb TOOL-dWellOiledMachine-43 §8 F3 asks for, beside the `cap`
@@ -93,16 +97,23 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   F5's pick; `harness` an adapter name, `claude-code`
   the only one this unit launches, any other refused; `env` the caller's environment, returned as
   a copy. The argv is `claude -p <text> --output-format json --json-schema <schema JSON>`, plus
-  `--agent <role>` under the `headless` backend, and never carries
-  `--dangerously-skip-permissions` or `--permission-mode bypassPermissions`. Its argv core is
-  `build_headless_argv(prompt, output_format, schema=None, agent=None)` beside it, the factory
-  S7's second caller uses. Observed by AC5.
+  `--agent <role>` under the `headless` backend, plus one `--settings <JSON>` holding
+  `{"permissions": <permissions>}` when the work order carries a grant, and none without one. That
+  is the one grant source: an untrusted workspace, every scratch fixture under `%TEMP%`, ignores its
+  `.claude/` settings' `permissions`, and of two `--settings` the binary keeps the last (§8 F7), so
+  TOOL-dWellOiledMachine-10 S7's baseline joins this one mapping, its rule lists appended, rather
+  than adding a second flag. The argv never carries `--dangerously-skip-permissions`,
+  `--allow-dangerously-skip-permissions` or `--permission-mode`. Its argv core is
+  `build_headless_argv(prompt, output_format, schema=None, agent=None, settings=None)` beside it,
+  `settings` a mapping it emits as that one flag, the factory S7's second caller uses. Observed by
+  AC5 and AC6.
 - **S3** — The key read at each act's launch. `launch_act` reads `runtime.spawn-backend` for an
   act whose `fan` is 1 by running `<sys.executable> <policy kit>/policy.py get
   runtime.spawn-backend` as a bounded subprocess in the repository, the policy kit found through
   the inlined `resolve_kit_dir` block, since a kit imports no sibling kit (PLAY-dOrderedCharter-7,
-  oc7:202-205, :379-380). `in-session` builds the Workflow form: the text names `script` and its args, and the
-  role-typed `agent()` runs inside the act session. `headless` builds the `--agent <role>` form.
+  oc7:202-205, :379-380). `in-session` builds the Workflow form: the text names `script` and its args, and tells the
+  session to wait for the Workflow's result before its StructuredOutput call; the role-typed
+  `agent()` runs inside the act session. `headless` builds the `--agent <role>` form.
   An act whose `fan` exceeds 1 is `in-session` under every value, since a fan's harness script
   lives in a Workflow (layer-runtime `[spawn]`). A value the catalogue row refuses makes `get`
   exit 2 with the refusal on stderr (`cmd_get`, `tools/policy/policy.py:1984-2013`), and the
@@ -110,9 +121,13 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   being `get`'s stderr line; no policy kit found refuses it the same way. Observed by AC6.
 - **S4** — The spike, `tools/runtime/spike.py`, two arms over one decoder. `--live` builds a scratch
   repository under `%TEMP%/<short name>` from `tools/runtime/fixtures/spike/repo/` (a role
-  `spike-role`, a Workflow script running one role-typed `agent()` with a schema, and capture hooks
-  for SubagentStart, SubagentStop, PreToolUse and PermissionRequest that append each payload to
-  `hooks.jsonl`), launches each case through `launch_act`, and keeps every case's `hooks.jsonl`,
+  `spike-role` with no `tools:` line, since a list lacking `StructuredOutput` withholds that tool under
+  `--agent` and `structured_output` comes back null, a Workflow script running one role-typed
+  `agent()` with a schema, and capture hooks in `.claude/settings.json` for SubagentStart,
+  SubagentStop, PreToolUse and PermissionRequest that append each payload to `hooks.jsonl`, hooks an
+  untrusted workspace still runs, §8 F7), launches each case through `launch_act` with its grant in
+  the work order's `permissions`, never in the fixture's settings (§4 "The cases the live arm
+  triggers"), and keeps every case's `hooks.jsonl`,
   `stream.jsonl` and `result.json` in a case directory, `stream.jsonl` copied from the session
   transcript the payloads' `transcript_path` names (§4 "A case directory"). `--transcript <dir>` reads such case
   directories offline. Both print one `spike — <row> · <value>` line per row of S5 and exit 0
@@ -155,10 +170,12 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   verb runs as a bounded subprocess, found through `resolve_kit_dir("runtime", "launch.py", kit)`
   inside the `--live` mode alone, and the policy kit loads no runtime module (oc7:202-205). The
   mode prints `policy-live: NOT RUN — no runtime kit` and exits 2 where none resolves. Its
-  `--permission-mode bypassPermissions` is not carried over: the fixture repository it builds
-  gains `.claude/settings.local.json` with `permissions.allow` naming its stamp script's Bash
-  call, the file the settings render (`policy.py settings --write`) never touches. Observed by
-  AC10.
+  `--permission-mode bypassPermissions` is not carried over: `run_live_session` passes the verb
+  `--settings` holding `LIVE_GRANT`, a constant beside `STAMP`,
+  `{"permissions": {"allow": ["Bash(python stamp.py *)", "Workflow", "Agent"]}}`, every call the
+  three scenarios make: the stamp script's Bash call, AC15's and AC17's Workflow calls and AC16's
+  Agent calls (`render_workflow_prompt`, `render_spawn_prompt`, `tools/policy/check_policy.py:6727-6745`).
+  A rule in the fixture's `.claude/` would grant nothing (§8 F7). Observed by AC10.
 - **S8** — The record. The live pass commits
   `memory/builds/dWellOiledMachine/build/<date>-build-TOOL-dWellOiledMachine-1-spike.md`,
   `**Serves:** research TOOL-dWellOiledMachine-1`, holding the binary version, every row and each
@@ -212,14 +229,17 @@ launch_act(item, work_order, harness, env)
   harness != "claude-code"                 -> refused · harness <h> has no launcher
   fan = work_order.get("fan", 1)
   backend = "in-session" if fan > 1 else `policy.py get runtime.spawn-backend`; exit 2 -> refused
-  in-session -> build_headless_argv(<text naming script + args>, "json", schema)
-  headless   -> build_headless_argv(text, "json", schema, agent=role)
+  settings = {"permissions": work_order["permissions"]} if it is set, else None
+  in-session -> build_headless_argv(<text naming script + args; await its result, then StructuredOutput>,
+                                    "json", schema, settings=settings)
+  headless   -> build_headless_argv(text, "json", schema, agent=role, settings=settings)
   -> (argv, dict(env), backend)
 ```
 
-`--agent <agent>`, `--json-schema <schema>` and `--output-format <format>` are in `claude --help` on
-2.1.332, read 2026-12-04. `build_headless_argv` and `launch_act` name the argv; neither spawns. `launch.py argv` prints the
-factory's argv for a caller in another kit, and spawns nothing either.
+`--agent <agent>`, `--json-schema <schema>`, `--output-format <format>` and `--settings <file-or-json>`
+are in `claude --help` on 2.1.332, read 2026-12-04. `build_headless_argv` and `launch_act` name the argv; neither spawns.
+`launch.py argv [--settings <JSON>]` prints the factory's argv for a caller in another kit, the JSON
+parsed and handed on as `settings`, and spawns nothing either.
 
 ### A case directory
 
@@ -245,9 +265,13 @@ The decoder reads every case the same way under both arms, so the offline fixtur
 | killed | the act's process tree killed after SubagentStart is captured | `subagent-stop-killed` |
 | owner-stopped | none a program reaches: a headless session has no owner turn | `subagent-stop-owner-stopped`, `unmeasured` unless an owner runs the printed step |
 | stalled | none a program reaches with the live API | `subagent-stop-stalled`, `unmeasured` unless a run observes six stalls |
-| hold-N | the capture PreToolUse entry sleeps N seconds on the marked call, `timeout` N+30 | `hook-hold-seconds` |
+| hold-N | the capture PreToolUse entry sleeps N seconds on the marked call, the act's Workflow call, `timeout` N+30 | `hook-hold-seconds` |
 | hold-timeout | the entry sleeps 90 seconds under `timeout` 30 | `hook-hold-timeout` |
-| ask-rule | `permissions.ask` names `Workflow` | `permission-request` |
+| ask-rule | the work order's `permissions.ask` names `Workflow`, and it allows nothing | `permission-request` |
+
+Every case's grant is its work order's `permissions`, on the argv as S2's one `--settings`: an
+in-session case allows `Workflow` alone, the marked call included, a headless case carries none,
+and the fixture's `.claude/settings.json` holds the capture hooks and no permission rule (§8 F7).
 
 ### Inventory
 
@@ -256,7 +280,8 @@ The decoder reads every case the same way under both arms, so the offline fixtur
 | `runtime` | kit id | `tools/runtime/kit.toml`, `tools/govkit/registry.toml` |
 | `KIT_RUNTIME_VERSION` | constant | `tools/runtime/launch.py` |
 | `launch_act`, `build_headless_argv` | functions | `tools/runtime/launch.py` |
-| `launch.py argv` | CLI | `tools/runtime/launch.py` |
+| `launch.py argv`, its `--settings` | CLI | `tools/runtime/launch.py` |
+| `LIVE_GRANT` | constant | `tools/policy/check_policy.py` |
 | `spike.py` verbs `--live`, `--transcript`, `--write`, `--check` | CLI | `tools/runtime/spike.py` |
 | the S5 row names | capability rows | `tools/runtime/harnesses/claude-code.toml` |
 | `runtime selftest` | gate leg | an `[[exempt_leg]]` row of `tools/govkit/registry.toml`, tag `leg.gov.runtime-selftest`, `subject = "kit"`, `enforces = ["principle.p36"]` (§8 F4, F5) |
@@ -308,7 +333,9 @@ The live arm runs once, in this unit's build pass, on the node that holds the ru
 ## 5. Production-readiness checklist
 
 - security — S2 never emits a permission-skipping flag, and S7 drops the one the tree carries;
-  the fixture's allow rule names one script. The live arm's scratch repository holds no credential.
+  each launch's grant is one `--settings` naming only its act's calls, the spike's `Workflow` and
+  S7's `LIVE_GRANT`, and a work order with none is granted nothing. The live arm's scratch
+  repository holds no credential.
 - perf / scale — the live arm costs about 40 minutes of wall and three act runs per backend.
 - error / empty / loading states — a case not triggered is `unmeasured` and exit 3, never green.
 - observability — S8's record and the `spike —` lines.
@@ -343,13 +370,16 @@ and each `launch` probe from the kit directory.
   `spike — hook-hold-seconds · 120` and `spike — hook-hold-timeout · deny`.
   Red when: the 300-second case counts as held, or the denied call reads `allow`.
 - **AC5** — When `python -c "import launch; print(launch.launch_act('item.spike', {'role':
-  'spike-role', 'fan': 1, 'schema': {}, 'text': 'x'}, 'claude-code', {}))"` runs in a scratch repo
-  whose policy sets `runtime.spawn-backend = "headless"`, the argv carries `-p`,
-  `--output-format json`, `--json-schema` and `--agent spike-role`, and neither
-  `--dangerously-skip-permissions` nor `bypassPermissions`.
-  Red when: either permission-skipping token appears, or `--json-schema` is absent.
+  'spike-role', 'fan': 1, 'schema': {}, 'text': 'x', 'permissions': {'allow': ['Workflow']}},
+  'claude-code', {}))"` runs in a scratch repo whose policy sets `runtime.spawn-backend =
+  "headless"`, the argv carries `-p`, `--output-format json`, `--json-schema`, `--agent spike-role`
+  and exactly one `--settings`, whose JSON parses to `{"permissions": {"allow": ["Workflow"]}}`, and no
+  `--dangerously-skip-permissions`, `--allow-dangerously-skip-permissions` or `--permission-mode`;
+  without the `permissions` key it carries no `--settings`.
+  Red when: a permission-skipping token appears, `--json-schema` is absent, or the grant is missing,
+  doubled or present without the key.
 - **AC6** — When the same probe runs under `runtime.spawn-backend = "in-session"`, the third value
-  is `in-session` and the argv carries no `--agent`; with `'fan': 3` it is `in-session` under
+  is `in-session` and the argv carries no `--agent` and AC5's one `--settings`; with `'fan': 3` it is `in-session` under
   both values; and under `"remote"`, an unregistered name, it raises with
   `launch — refused · runtime.spawn-backend "remote"`.
   Red when: the argv is the same under both values, so the key is not read.
@@ -372,10 +402,12 @@ and each `launch` probe from the kit directory.
 - **AC10** — When a probe replaces `check_policy.subprocess.run` with a recorder that runs a call
   naming `launch.py` and records any other, and calls
   `check_policy.run_live_session('claude', <repo>, 'p', <log>)`, the recorded `claude` argv equals
-  the JSON array `python launch.py argv --prompt p --output-format stream-json` prints, plus
-  `--verbose`, and carries no `bypassPermissions`; the probe's `sys.modules` then holds no `launch`.
-  Red when: the recorded argv carries `bypassPermissions` or differs from the verb's, or
-  `check_policy` loaded `launch` in process.
+  the JSON array `python launch.py argv --prompt p --output-format stream-json --settings <LIVE_GRANT
+  JSON>` prints, plus `--verbose`, its one `--settings` allowing exactly `Bash(python stamp.py *)`,
+  `Workflow` and `Agent`, and carries no `bypassPermissions`; the probe's `sys.modules` then holds no
+  `launch`.
+  Red when: the recorded argv carries `bypassPermissions`, lacks the grant or differs from the
+  verb's, or `check_policy` loaded `launch` in process.
 - **AC11** — When S6's mirror commit has landed on a `headless` pick, `python
   tools/policy/presets.py check` exits 0, `python tools/policy/policy.py mirror --check` prints
   `policy: mirror fresh`, and `git grep -c '"runtime.spawn-backend" = "headless"'
@@ -396,7 +428,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
 
 - **F1 — Is `check_policy.py`'s live launcher re-pointed in this unit?** (a) Yes: S7, the factory
   reached through `resolve_kit_dir` inside `--live` alone and the bypass flag replaced by a
-  fixture allow rule; (b) no: `launch_act` is written beside it and the second instance is filed as
+  narrow grant (S7, F7); (b) no: `launch_act` is written beside it and the second instance is filed as
   an ask. (b) leaves a copy the charter's reuse rule refuses at the second instance and a
   permission-skipping launch unit 37 must refuse later. RESOLVED (agent, 2026-10-28, delegated):
   (a), rung 1, PLAY-dOrderedCharter-7 (oc7:202-205): a kit imports no sibling kit, so the policy
@@ -447,6 +479,21 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
   RESOLVED (agent, 2026-12-04, delegated): (a), rung 1, v2:1531's one value across the four presets
   and the check's tie of `standard` to the default; (b) and (c) cannot write it, (d) narrows what a
   preset may set. widens: none · relaxes: none
+- **FACT-QUESTION · F7 — Where does a launch's grant come from?** Probe: `claude -p --model haiku
+  --output-format json` in a scratch git repository under `%TEMP%`, never trusted, on 2.1.332,
+  2026-12-04, removed after. Observations: (1) its `.claude/settings.json` allow rule drew `Ignoring
+  1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted`, while
+  the same file's PreToolUse hook fired and its `env` reached the Bash call; (2) one `--settings
+  '{"permissions":{"allow":["Bash(python pa.py)"]}}'` ran that call, `permission_denials` empty;
+  (3) two `--settings`, each allowing one script, ran only the later flag's script and denied the
+  earlier's, in either order. Liveness: (2) is the control that shows a `--settings` grant moves
+  the outcome. Options: (a) one `--settings <JSON>` from the work order's `permissions`, a later
+  source merged into that mapping; (b) `--allowedTools`, which carries no `ask` rule, so the
+  ask-rule case would need a second source; (c) a rule in the fixture's `.claude/`, which (1)
+  ignores. RESOLVED (agent, 2026-12-04, delegated): (a), rung 2, the probe's observations: (c)
+  grants nothing, (b) splits the grant, and by (3) TOOL-dWellOiledMachine-10 S7's baseline joins
+  (a)'s mapping rather than adding a `--settings <file>` that would drop it.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -475,13 +522,18 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
 - rev-7 · 2026-12-04 · §2 S4, S6 · §4 A case directory, Files touched · §5 · §6 AC11 · §8 F6 · the
   default move's carriers, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-1-default-move-brief:
   the four preset lines, the mirror's next commit, and `stream.jsonl`'s source.
+- rev-8 · 2026-12-04 · §2 S2, S3, S4, S7 · §4 The launch, The cases the live arm triggers, Inventory
+  · §5 · §6 AC5, AC6, AC10 · §8 F1, F7 · §10 · the grant source, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-grant-brief: one `--settings` from the work order's
+  `permissions`, `LIVE_GRANT` for S7, `spike-role` with no `tools:` line, and the in-session wait.
 
 ## 10. Reuse audit
 
 The seams extended: `run_live_session` (`tools/policy/check_policy.py:6777-6789`), which already
 drives a headless `claude -p` with stream-json in a fixture repository and is the launcher's first
 instance (S7 re-points it); the inlined `resolve_kit_dir` (`tools/lib/resolve_kit_dir.py:18`)
-for finding each sibling kit; the policy kit's `get` verb (`cmd_get`, `tools/policy/policy.py:1984`),
+for finding each sibling kit; the binary's own `--settings` source for each launch's grant (§8 F7),
+the shape TOOL-dWellOiledMachine-10 S7's baseline extends; the policy kit's `get` verb (`cmd_get`, `tools/policy/policy.py:1984`),
 run as a subprocess, for the key, the one seam a sibling kit may reach (oc7:379-380); the catalogue row
 (`tools/policy/catalogue.toml:465-468`); the runlog descriptor's `project-owned` withholding of
 its suite (`tools/runlog/kit.toml`) for the kit's shape, and its registry row `runlog selftest`

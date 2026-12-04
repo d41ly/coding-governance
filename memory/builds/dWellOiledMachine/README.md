@@ -144,7 +144,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dWellOiledMachine-1 — the platform spike, the runtime kit it founds, and the one act launcher](spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md) | 1 | 2 | INPROGRESS | rev-7 | 2026-10-29 |
+| [TOOL-dWellOiledMachine-1 — the platform spike, the runtime kit it founds, and the one act launcher](spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md) | 1 | 2 | INPROGRESS | rev-8 | 2026-10-29 |
 | [TOOL-dWellOiledMachine-16 — the journal grammar moved into the core, its runtime producer, and its retention by `runtime.journal`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-16.md) | 2 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-61 — the node profile at the node's home: read whole, schema-checked both ways, written only by the owner's guarded command](spec/2026-10-26-spec-TOOL-dWellOiledMachine-61.md) | 3 | 2 | DEFERRED | rev-1 | 2026-10-26 |
 | [TOOL-dWellOiledMachine-72 — runlog verify reports a record whose journal lines retention pruned as `pruned`, never as tampering](spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.md) | 3 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -273,7 +273,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 295 bound to this build, across 4 record folder(s).
+Records: 298 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -426,7 +426,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-04-prompt-TOOL-dWellOiledMachine-962-amend-brief.md`, `2026-12-04-prompt-TOOL-dWellOiledMachine-962-2-spec-writer.md` and 74 more under prompts/ |
+| briefs | `2026-12-04-prompt-TOOL-dWellOiledMachine-962-amend-brief.md`, `2026-12-04-prompt-TOOL-dWellOiledMachine-962-2-spec-writer.md` and 77 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
