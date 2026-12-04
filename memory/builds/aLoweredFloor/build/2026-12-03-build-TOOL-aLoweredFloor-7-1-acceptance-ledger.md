@@ -73,10 +73,10 @@ The owner typed `slow suites: all` on 2026-12-04. The main loop ran these on nod
   one FAIL, AC2, also prints at main `6dbd38193`.
 - `python tools/run-gates/leg_factory.py --selftest`: `PASS — the leg-factory fixtures, 49 cases`.
   `python tools/run-gates/py_reads.py --selftest`: `33 of 33 plants held`. Both at `eebc2fc92`.
-- `govkit selftest` at `eebc2fc92` exited 1 in 336 s. It printed four FAIL lines (aRF-1 AC9, aRF-42
+- `govkit selftest` at `eebc2fc92` exited 1 in 336 s (DERIVED, the run's `wall=` line). It printed four FAIL lines (aRF-1 AC9, aRF-42
   rev-3 AC9, aHI-5 AC4, reviewer-merge-rm-ac1), then stopped on a traceback inside
   `check_reviewer_merge`, at the roles kit's install lookup. At main `6dbd38193` it prints the same
-  four FAILs and the same traceback, in 348 s; aHI-5 AC4 names line 11196 there and 11206 here, the
+  four FAILs and the same traceback, in 348 s (DERIVED, the run's `wall=` line); aHI-5 AC4 names line 11196 there and 11206 here, the
   ten lines this unit added above it. The traceback falls before AC7's arm, so the suite never
   reaches it on either tree.
 - AC7's arm, `check_paths_emission`, was therefore run alone by importing the suite and calling it
@@ -84,5 +84,5 @@ The owner typed `slow suites: all` on 2026-12-04. The main loop ran these on nod
 - AC10 — `grep -c '"paths"' tools/gate-legs.json` printed 0 at `e503ae1ae`, and
   `python tools/run-gates/py_reads.py --paths-check` exited 0 with no `paths:` line. The push-shaped
   bar of the refused landing at `4bcf07ff9` printed no `run-gates: paths` line, since no manifest
-  row declares `paths`. So 0 legs reused on a path set, summing 0 s, beside ledger 7-2's upper bound
+  row declares `paths`. So 0 legs reused on a path set, summing 0 s (DERIVED, no row declares `paths`), beside ledger 7-2's upper bound
   of 475.5 leg-seconds.
