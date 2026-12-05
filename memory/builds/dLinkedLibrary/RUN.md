@@ -77,3 +77,8 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T01:57:36Z dispatch · item 2470ac2a TOOL-dLinkedLibrary-43 · reason memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-43-deviation-432.md
 
 2026-12-05T02:48:15Z brief · item TOOL-dLinkedLibrary-45 · reason 6bf1a08d5871 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-45-build-brief.md
+
+2026-12-05T03:10:18Z dispatch · item 0d791446 TOOL-dLinkedLibrary-45 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/lib/region.py tools/lib/resolve-python.test.sh .lexicon.conf memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-45-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json
+2026-12-05T03:24:14Z draw · re-dispatch · TOOL-dLinkedLibrary-45 · 10/186 · 20261205T032414Z-b145f5
+
+2026-12-05T03:24:14Z dispatch · item 0d791446 TOOL-dLinkedLibrary-45 · reason memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md

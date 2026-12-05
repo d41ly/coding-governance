@@ -2374,6 +2374,22 @@ out=$(run_census "$RC_SH"); rc=$?
   && [[ $out == *"excluded X5 — $RC_PLANT:7 — "* ]] \
   && [[ $out == *"region census — 3 site(s) outside the factory · excluded X2 1 · X3 1 · X4 1 · X5 1 · X6 1"* ]]; } \
   || bad "DL43 an exclusion rule took a region slice, or an excluded hit went unprinted: rc=$rc $out"; ok
+# TOOL-dLinkedLibrary-45 S3: a parser taking its markers as arguments and holding no marker constant is
+# named by the census's behavioural arm on both comparison lines, as sites and never as X5 exclusions;
+# the same two lines rewritten as factory calls name no line of it.
+RC_TH="${RC_PLANT%/*}/thing.py"
+write_thing() { # <open test> <close test> -> the plant module, its two comparisons at lines 4 and 6
+  printf '%s\n' "def read_thing(text, open_m, close_m):" "    at = 0" \
+    "    for i, line in enumerate(text.splitlines()):" "        if $1:" "            at = i + 1" \
+    "        if $2:" "            return text.splitlines()[at:i]" > "$RC_D/$RC_TH"
+}
+write_thing "line == open_m" "line == close_m"
+out=$(run_census "$RC_TH"); rc=$?
+{ [ "$rc" = 1 ] && [[ $'\n'$out == *$'\n'"$RC_TH:4 — "* ]] && [[ $'\n'$out == *$'\n'"$RC_TH:6 — "* ]]; } \
+  || bad "DL45 the region census missed a constant-free parser comparing its marker parameters: rc=$rc $out"; ok
+write_thing "check_marker_line(line, open_m)" "check_marker_line(line, close_m)"
+out=$(run_census "$RC_TH")
+[[ $out != *"$RC_TH:"* ]] || bad "DL45 the region census read a factory call as a region site: $out"; ok
 rj_copies=$(cd "$ROOT" && git grep -l -E "^(# |// )>>> region_js" -- '*.js' | grep -v "^$KIT_REL/region" || true)
 [[ $'\n'"$rj_copies"$'\n' == *$'\n'"$SG_HOOKS_DIR/format-guard.js"$'\n'* ]] \
   || bad "DL18 the copy discovery did not find the format guard's region_js copy: [$rj_copies]"; ok

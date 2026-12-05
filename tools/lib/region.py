@@ -16,9 +16,11 @@ close, the close after the open; anything else is refused naming the marker and 
 The census is the query of the unit's spec §4 over the tracked tree of the repository the working
 directory sits in: a module-level marker constant used as the argument of a string method or as an
 operand of `in`, `not in` or `==` (read with `ast` for Python, a regex for JavaScript, an indented
-`const` included), and, in any tracked file, an awk marker test, an awk equality test raising a flag, a
-`GEN_REGION_AWK=` assignment or a `>>> ` opener read by a regex. A hit inside this module's twins or
-inside a factory block is the factory, not a site.
+`const` included); in Python, by behaviour, an `==` with a parameter named for a mark, an open or a
+close, inside a `def` that splits text (TOOL-dLinkedLibrary-45 S2), so a parser taking its markers as
+arguments is seen with no constant; and, in any tracked file, an awk marker test, an awk equality test
+raising a flag, a `GEN_REGION_AWK=` assignment or a `>>> ` opener read by a regex. A hit inside this
+module's twins or inside a factory block is the factory, not a site.
 
 A hit outside the factory is EXCLUDED by the first rule of `check_exclusion` it matches
 (TOOL-dLinkedLibrary-43 S2), in the order X3, X2, X4, X6, X5, and printed as `excluded X<n> — ...`,
@@ -279,6 +281,33 @@ def scan_python_sites(text):
     return sites
 
 
+def scan_param_sites(text):
+    """`(line, why, None, False)` for each `==` comparison inside a `def` that calls `.split(...)` or
+    `.splitlines()`, one of whose operands is a parameter of that `def`, or of a `def` nested in it,
+    whose name contains `mark`, `open` or `close`: a parser that takes its markers as arguments."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return []
+    defs = (ast.FunctionDef, ast.AsyncFunctionDef)
+    sites = {}
+    for fn in ast.walk(tree):
+        if not isinstance(fn, defs) or not any(
+                isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                and n.func.attr in ("split", "splitlines") for n in ast.walk(fn)):
+            continue
+        params = {a.arg for d in ast.walk(fn) if isinstance(d, defs)
+                  for a in d.args.posonlyargs + d.args.args + d.args.kwonlyargs
+                  if any(w in a.arg for w in ("mark", "open", "close"))}
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Compare) and any(isinstance(op, ast.Eq) for op in node.ops):
+                for operand in [node.left, *node.comparators]:
+                    if isinstance(operand, ast.Name) and operand.id in params:
+                        sites[node.lineno] = ("`%s`, a parameter, is an operand of `==` in a def that "
+                                              "splits text" % operand.id)
+    return [(n, why, None, False) for n, why in sorted(sites.items())]
+
+
 def scan_js_sites(text):
     """`(line, why, value, False)` for each use of a marker constant, its `const`, `let` or `var` at
     any indent, as a string method's argument or an operand of `===`, `==`, `!==` or `!=`."""
@@ -365,7 +394,7 @@ def scan_census(root):
         found = [(n, "a marker read by an awk test, an assignment or a regex: %s" % m.group(0).strip(), None, False)
                  for n, ln in enumerate(lines, 1) for m in [SHELL_SITE_RE.search(ln)] if m]
         if rel.endswith(".py"):
-            found += scan_python_sites(text)
+            found += scan_python_sites(text) + scan_param_sites(text)
         elif rel.endswith(".js"):
             found += scan_js_sites(text)
         if found:

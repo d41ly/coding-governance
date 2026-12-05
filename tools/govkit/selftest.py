@@ -16907,7 +16907,7 @@ user_skills = "/tmp/gk-fake-skills"
             check(f"[-17] AC1 the {_n17} target reports `pins-withdrawn`, never `pins-moved`",
                   "pins-withdrawn" in _o17 and "pins-moved" not in _o17, _o17[-1200:])
             check(f"[-17] {_k17} the {_n17} run completes and raises no marker-pair refusal",
-                  _u17.returncode == 0 and "expected exactly one marker pair" not in _o17,
+                  _u17.returncode == 0 and "where a pair is exactly one of each" not in _o17,
                   f"rc={_u17.returncode} " + _o17[-1200:])
             check(f"[-17] AC3 gov's marked region is gone from the {_n17} target",
                   GK14.find_block(_now17, _om17, _cm17) is None, _now17)

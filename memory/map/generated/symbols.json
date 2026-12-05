@@ -635,6 +635,11 @@
     {
       "id": "RegionError",
       "kind": "class",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "RegionError",
+      "kind": "class",
       "file": "tools/govkit/selftest.py"
     },
     {
@@ -776,6 +781,11 @@
       "id": "Span",
       "kind": "class",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "Span",
@@ -8976,6 +8986,11 @@
       "id": "check_marker_line",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "check_marker_line",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "check_marker_line",
@@ -30860,6 +30875,11 @@
     {
       "id": "read_region",
       "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "read_region",
+      "kind": "function",
       "file": "tools/govkit/selftest.py"
     },
     {
@@ -45700,6 +45720,11 @@
     {
       "id": "scan_family",
       "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "scan_family",
+      "kind": "function",
       "file": "tools/govkit/selftest.py"
     },
     {
@@ -45980,6 +46005,11 @@
     {
       "id": "scan_pair",
       "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "scan_pair",
+      "kind": "function",
       "file": "tools/govkit/selftest.py"
     },
     {
@@ -46016,6 +46046,11 @@
       "id": "scan_pairing_sites",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "scan_param_sites",
+      "kind": "function",
+      "file": "tools/lib/region.py"
     },
     {
       "id": "scan_path_literal_file",
@@ -46136,6 +46171,11 @@
       "id": "scan_regions",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "scan_regions",
@@ -47171,6 +47211,11 @@
       "id": "set_region",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "set_region",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "set_region",
@@ -53536,6 +53581,11 @@
       "id": "write_text",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "write_thing",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
     },
     {
       "id": "write_tracking_policy",
