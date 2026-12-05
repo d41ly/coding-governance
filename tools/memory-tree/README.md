@@ -430,6 +430,13 @@ it, or `none`), `reads`, `kind` (`marker`, `pair`, `waiver`, `fixture` or `label
 reader under the tool root is spelled `{prefix}/<path under the tool root>`, the render token the
 install-prefix ban drains, and `read_marker_words` resolves it against this kit's own tool root, the
 parent of `tree_lib.kit_rel()`; a reader outside it is spelled as its repository path.
+In an adopter (TOOL-dLinkedLibrary-48) a well-formed `{prefix}/` reader the tree does not track reads
+`not installed`, announced once among the `unread` notes and never red, its row still registered; a
+`{prefix}/` reader whose rest is empty, absolute, or holds a backslash or an empty, `.` or `..` segment
+is refused as not a path under the tool root, and an untracked repository-path reader stays refused.
+A registered word no file carries is red only where its row's `owner` is an id a tracked spec of this
+repository defines, the set `gen_build_index.spec_ids` returns; every other such row is counted on one
+`owned outside this repository` line.
 `python <prefix>/memory-tree/annotations.py check [--only markers]` grades it both ways over the tracked
 files outside `MEMORY_ROOT`, the words found by the playbook-render kit's `extract_marker`, reached at
 call time through `record_find.py`'s `load_tag_index`, one trailing hyphen stripped so a stem reads as
@@ -437,7 +444,11 @@ its pair: a word no row declares is red at its path and line, and so is a row wh
 carries; a malformed row is red by its number; a row read by `none` prints `unread` and stays green. An
 empty population prints `unarmed` and exits 1, and an unresolved playbook-render kit prints one
 `refused` line and exits 2. A new word lands with its row. Records quote words as evidence, so the
-memory tree is outside the population. WHAT IT DOES NOT CHECK: that a row's reader still reads its word.
+memory tree is outside the population. WHAT IT DOES NOT CHECK: that a row's reader still reads its word;
+that a `{prefix}/` reader read `not installed` was not deleted or renamed, which reads the same in gov
+until `TOOL-dLinkedLibrary-62` reds an owned row's missing reader; a kit homed under another directory,
+whose readers read `not installed`; and a stale word whose `owner` is mistyped or names a unit with no
+spec here, which is counted as owned outside.
 
 ### Every record names its cause — the header, edge lines and `record_causes.py` (TOOL-dTotalRecall-19)
 
