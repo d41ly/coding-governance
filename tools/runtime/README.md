@@ -111,7 +111,7 @@ stated in the runlog kit's README, where its consumers are.
 The node home is `resolve_node_home()`: `GOV_NODE_HOME` where set, refused when relative, else
 `LOCALAPPDATA` on Windows, `~/Library/Application Support` on macOS, `XDG_STATE_HOME` or
 `~/.local/state` elsewhere, then `gov`. It is the `node_home_py` block, canonical in gov's
-`lib/node_home.py` and carried inline here and by the runlog kit's `extract.py`, whose store is the
+shared library as `node_home.py` and carried inline here and by the runlog kit's `extract.py`, whose store is the
 same resolver under `RUNLOG_STATE_DIR` and `runlog`. The home holds `profile.toml`.
 
 | field | value |

@@ -424,10 +424,11 @@ def test_profile():
         check("AC5 the same value planted by hand reads invalid naming sk-key", rc == 2
               and out.startswith("profile — invalid · ") and "sk-key" in out and secret not in out, (rc, out))
         repo = pathlib.Path(t, "repo")
-        play = repo / HERE.parent.name / "playbook"
+        kit = launch.resolve_kit_dir("playbook", "render_playbook.py", HERE)
+        play = repo / HERE.parent.name / kit.name
         play.mkdir(parents=True)
         (repo / ".git").mkdir()
-        shutil.copy(launch.resolve_kit_dir("playbook", "render_playbook.py", HERE) / "render_playbook.py", play)
+        shutil.copy(kit / "render_playbook.py", play)
         user = os.environ.get("USERNAME") or os.environ.get("USER") or "nobody"
         (play / "fleet.toml").write_text(f'[[node]]\ntag = "a"\nuser = "{user}"\nhost = "h"\nprojects_root = "/p"\n',
                                          encoding="utf-8", newline="\n")
