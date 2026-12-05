@@ -82,3 +82,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T03:24:14Z draw · re-dispatch · TOOL-dLinkedLibrary-45 · 10/186 · 20261205T032414Z-b145f5
 
 2026-12-05T03:24:14Z dispatch · item 0d791446 TOOL-dLinkedLibrary-45 · reason memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md
+
+2026-12-05T04:05:25Z brief · item TOOL-dLinkedLibrary-22 · reason 3f5166e0ec36 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-22-build-brief.md
