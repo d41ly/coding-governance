@@ -318,25 +318,25 @@ def read_run_host(root):
 def measure_clock_offset(root="."):
     """-> the `[clock]` table: `offset-seconds` the remote host's time less this node's, whole seconds, or
     "-" with `source` naming why it was not measured; `read-utc` now. Writes nothing."""
-    def unmeasured(why):
+    def build_unmeasured(why):
         return {"offset-seconds": "-", "read-utc": read_utc_now(), "source": why}
     name, why = read_run_host(root)
     if why:
-        return unmeasured(why)
+        return build_unmeasured(why)
     try:
         row = next((r for r in hosts.read_host_rows() if r.get("name") == name), None)
     except (OSError, tomllib.TOMLDecodeError) as e:
-        return unmeasured(f"the host registry is unreadable: {type(e).__name__}")
+        return build_unmeasured(f"the host registry is unreadable: {type(e).__name__}")
     if row is None:
-        return unmeasured(f"run.host {name} has no row at {hosts.POINT}")
+        return build_unmeasured(f"run.host {name} has no row at {hosts.POINT}")
     reader = row.get("remote-time")
     if reader == "none":
-        return unmeasured("none")
+        return build_unmeasured("none")
     if reader != "http-date" or reader not in hosts.REMOTE_TIME_READERS:
-        return unmeasured(f"remote-time {reader} is no reader this kit implements")
+        return build_unmeasured(f"remote-time {reader} is no reader this kit implements")
     remote, _branch, _observed, refusal = resolve_remote(root)
     if refusal or not remote:
-        return unmeasured("no remote: the remote ladder refused" if refusal else "no remote")
+        return build_unmeasured("no remote: the remote ladder refused" if refusal else "no remote")
     try:
         url = subprocess.run(["git", "-C", str(root), "remote", "get-url", remote], stdin=subprocess.DEVNULL,
                              capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -345,12 +345,12 @@ def measure_clock_offset(root="."):
         url = ""
     host, port, why = derive_remote_host(url) if url else ("", 0, "no URL")
     if why:
-        return unmeasured(f"remote {remote} is {why}" if url else f"remote {remote} has no URL")
+        return build_unmeasured(f"remote {remote} is {why}" if url else f"remote {remote} has no URL")
     t0 = time.time()
     try:
         there = read_remote_time(host, port)
     except (OSError, http.client.HTTPException, ValueError) as e:
-        return unmeasured(f"http-date: {e if isinstance(e, ValueError) else type(e).__name__}")
+        return build_unmeasured(f"http-date: {e if isinstance(e, ValueError) else type(e).__name__}")
     t1 = time.time()
     return {"offset-seconds": round(there - (t0 + t1) / 2), "read-utc": read_utc_now(), "source": "http-date"}
 
