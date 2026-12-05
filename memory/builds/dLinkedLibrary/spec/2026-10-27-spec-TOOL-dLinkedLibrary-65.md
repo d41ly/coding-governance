@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-65 — the micro-format gate refuses by name when its inline region reader is absent
 
-**Status:** DEFERRED · rev-2 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 5 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-2 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 5 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,6 +13,7 @@
 | [2026-12-05-build-TOOL-dLinkedLibrary-65-widen-3.md](../build/2026-12-05-build-TOOL-dLinkedLibrary-65-widen-3.md) | widen | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-65-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-65-1-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-65-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-65-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-65-build-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-65-build-brief.md) | journal | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-65-revision-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-65-revision-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-74 |
 
