@@ -495,7 +495,7 @@ def test_purposes():
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp, "repo")
         build_scratch_repo(root)
-        hooks = root / "kit" / "hooks"
+        hooks = root / "fx" / "scripts"
         hooks.mkdir(parents=True)
         for name, script, header in (("solo", "solo.js", "solo — a Stop hook that refuses a turn end"),
                                      ("pair-a", "pair.js", "pair — one script for two entries"),
@@ -510,7 +510,7 @@ def test_purposes():
         subprocess.run(["git", "add", "-A"], cwd=root, env=SCRATCH_ENV, capture_output=True, timeout=60)
         rc, out = run_purposes(root)
         check("22 AC1 solo derives its header sentence at the script's line",
-              rc == 0 and "derived hook.solo · a Stop hook that refuses a turn end · kit/hooks/solo.js:3" in out,
+              rc == 0 and "derived hook.solo · a Stop hook that refuses a turn end · fx/scripts/solo.js:3" in out,
               (rc, out))
         check("22 AC1 pair-a and pair-b, one script, are none and never derived",
               "none hook.pair-a · " in out and "none hook.pair-b · " in out and "derived hook.pair" not in out,
