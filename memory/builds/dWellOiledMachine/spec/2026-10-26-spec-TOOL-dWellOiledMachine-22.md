@@ -15,6 +15,7 @@
 | [2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md) | research | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-22-red-fix-11.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-22-red-fix-11.md) | red-fix | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-22-red-fix-12.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-22-red-fix-12.md) | red-fix | — |
+| [2026-12-05-build-TOOL-dWellOiledMachine-22-red-fix-13.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-22-red-fix-13.md) | red-fix | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14.md) | widen | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-22-widen-15.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-15.md) | widen | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16.md) | widen | — |
