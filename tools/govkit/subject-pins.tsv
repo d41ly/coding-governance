@@ -201,6 +201,7 @@ run-selftests self-test	kit	selftests
 runlog record schema	repo	declarations
 runlog selftest	kit	selftests
 runlog skill wiring	repo	wiring
+runtime points registry	repo	declarations
 runtime selftest	kit	selftests
 scratch-guard self-test	kit	selftests
 selftest harness self-test	kit	selftests
