@@ -113,7 +113,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-56 — `region_nth` becomes a parity-gated block, and the run-gates canary carries it inline for its `mempause_sh` slice](spec/2026-10-27-spec-TOOL-dLinkedLibrary-56.md) | 4 | 2 | WONTDO | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-24 — each bug class's gate status derived, never declared, and a gated class left off every checklist](spec/2026-10-26-spec-TOOL-dLinkedLibrary-24.md) | 5 | 2 | CLOSED | rev-5 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-62 — an unresolved reader stays red on a row this repository's own builds own; only rows owned outside read `not installed`](spec/2026-10-27-spec-TOOL-dLinkedLibrary-62.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-05 |
-| [TOOL-dLinkedLibrary-65 — the micro-format gate refuses by name when its inline region reader is absent](spec/2026-10-27-spec-TOOL-dLinkedLibrary-65.md) | 5 | 2 | DEFERRED | rev-1 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-65 — the micro-format gate refuses by name when its inline region reader is absent](spec/2026-10-27-spec-TOOL-dLinkedLibrary-65.md) | 5 | 2 | DEFERRED | rev-2 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-66 — the micro-format suite's lib-less arm stages its failing case as the stripped block](spec/2026-10-27-spec-TOOL-dLinkedLibrary-66.md) | 5 | 2 | WONTDO | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-13 — the research-return kind: its declared line, its check, and the dated backfill over the existing returns](spec/2026-10-26-spec-TOOL-dLinkedLibrary-13.md) | 6 | 2 | DEFERRED | rev-4 | 2026-11-05 |
 | [TOOL-dLinkedLibrary-49 — `--observe` records `refused` only on the leg's failing status, bounded, and every other outcome as `unobservable`](spec/2026-10-26-spec-TOOL-dLinkedLibrary-49.md) | 6 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -196,7 +196,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 265 bound to this build, across 4 record folder(s).
+Records: 268 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106.
 
@@ -207,10 +207,10 @@ TOOL-dLinkedLibrary-17@rev-1 TOOL-dLinkedLibrary-18@rev-1 TOOL-dLinkedLibrary-19
 TOOL-dLinkedLibrary-3@rev-1 TOOL-dLinkedLibrary-38@rev-1 TOOL-dLinkedLibrary-39@rev-1 TOOL-dLinkedLibrary-4@rev-1 TOOL-dLinkedLibrary-40@rev-1 TOOL-dLinkedLibrary-42@rev-1 TOOL-dLinkedLibrary-43@rev-1 TOOL-dLinkedLibrary-45@rev-1 TOOL-dLinkedLibrary-46@rev-1 TOOL-dLinkedLibrary-47@rev-1
 TOOL-dLinkedLibrary-48@rev-1 TOOL-dLinkedLibrary-49@rev-1 TOOL-dLinkedLibrary-5@rev-1 TOOL-dLinkedLibrary-50@rev-1 TOOL-dLinkedLibrary-51@rev-1 TOOL-dLinkedLibrary-52@rev-1 TOOL-dLinkedLibrary-53@rev-1 TOOL-dLinkedLibrary-6@rev-1 TOOL-dLinkedLibrary-7@rev-1 TOOL-dLinkedLibrary-8@rev-1
 TOOL-dLinkedLibrary-9@rev-1 TOOL-dLinkedLibrary-54@rev-1 TOOL-dLinkedLibrary-55@rev-1 TOOL-dLinkedLibrary-56@rev-1 TOOL-dLinkedLibrary-57@rev-1 TOOL-dLinkedLibrary-58@rev-1 TOOL-dLinkedLibrary-59@rev-1 TOOL-dLinkedLibrary-60@rev-1 TOOL-dLinkedLibrary-61@rev-1 TOOL-dLinkedLibrary-62@rev-1
-TOOL-dLinkedLibrary-63@rev-1 TOOL-dLinkedLibrary-64@rev-1 TOOL-dLinkedLibrary-66@rev-1 TOOL-dLinkedLibrary-67@rev-1 TOOL-dLinkedLibrary-68@rev-1 TOOL-dLinkedLibrary-69@rev-1 TOOL-dLinkedLibrary-71@rev-1 TOOL-dLinkedLibrary-72@rev-1 TOOL-dLinkedLibrary-73@rev-1 TOOL-dLinkedLibrary-74@rev-1
-TOOL-dLinkedLibrary-75@rev-1 TOOL-dLinkedLibrary-76@rev-1 TOOL-dLinkedLibrary-77@rev-1 TOOL-dLinkedLibrary-78@rev-1 TOOL-dLinkedLibrary-79@rev-1 TOOL-dLinkedLibrary-80@rev-1 TOOL-dLinkedLibrary-81@rev-1 TOOL-dLinkedLibrary-82@rev-1 TOOL-dLinkedLibrary-83@rev-1 TOOL-dLinkedLibrary-84@rev-1
-TOOL-dLinkedLibrary-85@rev-1 TOOL-dLinkedLibrary-86@rev-1 TOOL-dLinkedLibrary-87@rev-1 TOOL-dLinkedLibrary-88@rev-1 TOOL-dLinkedLibrary-89@rev-1 TOOL-dLinkedLibrary-90@rev-1 TOOL-dLinkedLibrary-91@rev-1 TOOL-dLinkedLibrary-92@rev-1 TOOL-dLinkedLibrary-93@rev-1 TOOL-dLinkedLibrary-94@rev-1
-TOOL-dLinkedLibrary-95@rev-1 TOOL-dLinkedLibrary-96@rev-1.
+TOOL-dLinkedLibrary-63@rev-1 TOOL-dLinkedLibrary-64@rev-1 TOOL-dLinkedLibrary-65@rev-1 TOOL-dLinkedLibrary-66@rev-1 TOOL-dLinkedLibrary-67@rev-1 TOOL-dLinkedLibrary-68@rev-1 TOOL-dLinkedLibrary-69@rev-1 TOOL-dLinkedLibrary-71@rev-1 TOOL-dLinkedLibrary-72@rev-1 TOOL-dLinkedLibrary-73@rev-1
+TOOL-dLinkedLibrary-74@rev-1 TOOL-dLinkedLibrary-75@rev-1 TOOL-dLinkedLibrary-76@rev-1 TOOL-dLinkedLibrary-77@rev-1 TOOL-dLinkedLibrary-78@rev-1 TOOL-dLinkedLibrary-79@rev-1 TOOL-dLinkedLibrary-80@rev-1 TOOL-dLinkedLibrary-81@rev-1 TOOL-dLinkedLibrary-82@rev-1 TOOL-dLinkedLibrary-83@rev-1
+TOOL-dLinkedLibrary-84@rev-1 TOOL-dLinkedLibrary-85@rev-1 TOOL-dLinkedLibrary-86@rev-1 TOOL-dLinkedLibrary-87@rev-1 TOOL-dLinkedLibrary-88@rev-1 TOOL-dLinkedLibrary-89@rev-1 TOOL-dLinkedLibrary-90@rev-1 TOOL-dLinkedLibrary-91@rev-1 TOOL-dLinkedLibrary-92@rev-1 TOOL-dLinkedLibrary-93@rev-1
+TOOL-dLinkedLibrary-94@rev-1 TOOL-dLinkedLibrary-95@rev-1 TOOL-dLinkedLibrary-96@rev-1.
 <!-- /gen:build-index -->
 
 <!-- gen:build-coverage -->
@@ -302,11 +302,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-05-prompt-TOOL-dLinkedLibrary-65-revision-brief.md`, `2026-12-05-prompt-TOOL-dLinkedLibrary-62-revision-brief.md` and 97 more under prompts/ |
+| briefs | `2026-12-05-prompt-TOOL-dLinkedLibrary-65-revision-brief.md`, `2026-12-05-prompt-TOOL-dLinkedLibrary-65-2-spec-writer.md` and 99 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md`, `2026-12-05-build-TOOL-dLinkedLibrary-43-deviation-432.md` and 120 more under build/ |
 | red-fix | `2026-12-05-build-TOOL-dLinkedLibrary-43-red-fix-5.md`, `2026-12-05-build-TOOL-dLinkedLibrary-22-red-fix-6.md` and 4 more under build/ |
-| widen | `2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2.md`, `2026-12-05-build-TOOL-dLinkedLibrary-24-widen-1.md` |
+| widen | `2026-12-05-build-TOOL-dLinkedLibrary-65-widen-3.md`, `2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2.md` and 1 more under build/ |
 | research | `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md`, `2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md` and 14 more under build/ |
 | logs | `2026-12-05-build-TOOL-dLinkedLibrary-62-acceptance-ledger.md`, `2026-12-05-build-TOOL-dLinkedLibrary-55-acceptance-ledger.md` and 10 more under build/ |
 | open asks | `BACKLOG.md`, 2 open |
