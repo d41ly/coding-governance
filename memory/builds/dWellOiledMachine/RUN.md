@@ -177,3 +177,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T18:43:43Z draw · re-dispatch · TOOL-dWellOiledMachine-15 · 24/258 · 20261205T184343Z-1e4639
 
 2026-12-05T18:43:43Z dispatch · item bf3a32d7 TOOL-dWellOiledMachine-15 · reason tools/runtime/facts.py tools/unattended/unattended.sh tools/unattended/resume-tick.sh tools/runtime/selftest.py help/runtime.md memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-15-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-15.md
+
+2026-12-05T19:37:06Z dispatch · item 2968fc36 TOOL-dWellOiledMachine-36 · reason tools/runtime/conformance.py tools/runtime/fixtures/conformance tools/runtime/harness.py tools/runtime/spike.py tools/runtime/harnesses/claude-code.toml tools/runtime/harnesses/codex.toml tools/runtime/kit.toml tools/hooks/kit.toml tools/memory-recall/kit.toml tools/process-monitor/kit.toml tools/unattended/kit.toml .governance/deploy.toml .claude/agents tools/playbook tools/unattended/unattended.sh tools/runtime/selftest.py help/runtime.md memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-36-acceptance-ledger.md
+
+2026-12-05T19:39:11Z brief · item TOOL-dWellOiledMachine-36 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

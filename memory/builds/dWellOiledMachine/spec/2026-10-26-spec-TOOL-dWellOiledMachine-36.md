@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-36 — the harness conformance fixture: each binary's rows measured into the capability table and the node registry, read by `runtime.binary`, `runtime.owner-harness` and `runtime.act-harness`
 
-**Status:** INPROGRESS · rev-7 · 2026-12-05 · node a · Tier-2 · base 0689e7fa · streams tooling · order 10 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-8 · 2026-12-05 · node a · Tier-2 · base 0689e7fa · streams tooling · order 10 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0314@12a43ed3 whole
 **Carries:** node:policy-key.runtime.binary
@@ -21,6 +21,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-12-05-prompt-TOOL-dWellOiledMachine-36-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-36-1-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dWellOiledMachine-36-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-36-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-36-3-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-36-3-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-36-4-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-36-4-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-36-build-divergence-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-36-build-divergence-brief.md) | journal | — |
 | [2026-12-05-prompt-TOOL-dWellOiledMachine-36-built-base-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-36-built-base-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
@@ -64,9 +67,11 @@ TOOL-dWellOiledMachine-15's node facts, and reads them for `runtime.binary` and
 - **S3** — The offline arm: `python conformance.py run --replay <dir>` derives the same rows from
   recorded launch output, stream-json and the probe hooks' payload logs, under
   `tools/runtime/fixtures/conformance/<adapter>-<version>/`, through the one derivation the live arm
-  uses. The claude-code 2.1.292 record is captured by S1's live run on this node; the codex record is
-  composed from Codex's documented event shapes, marked `synthetic` in its directory's `source` file,
-  until a node with Codex records one. Observed by AC1, AC3, AC4 and AC5.
+  uses. The claude-code record is composed from the spike's recorded cases under
+  `tools/runtime/fixtures/spike/`, at the version they recorded, 2.1.332, and is marked `synthetic` in
+  its directory's `source` file until AC2's live run replaces it; the codex record is composed from
+  Codex's documented event shapes, marked `synthetic` the same way, until a node with Codex records
+  one. Observed by AC1, AC3, AC4 and AC5.
 - **S4** — The writes: under `--write`, each row lands in the binary's adapter table as
   `[[capability]]` with `measured-on` and `binary-version` (I7), through the one table writer
   `write_capability_rows(adapter, rows, version, day)` (F3). S4 extracts it from
@@ -82,24 +87,33 @@ TOOL-dWellOiledMachine-15's node facts, and reads them for `runtime.binary` and
   true when every row of `ACT_ROWS` (`program-launch`, `preset-session-id` not `no`, `schema-return`,
   `hook-events`, `on-failure`) passes on that binary. Observed by AC2 and AC13.
 - **S5** — `runtime.binary` (`policy-key.runtime.binary`, catalogue key `runtime.binary` in
-  `tools/policy/catalogue.toml`), read by `resolve_binary(adapter)` by running
+  `tools/policy/catalogue.toml`), read by `resolve_binary(adapter, value=None)`, which takes the key's
+  value as an argument. When it is None, the resolver reads it by running
   `<sys.executable> <policy kit>/policy.py get runtime.binary` as a bounded subprocess, the policy kit
   found through the inline `resolve_kit_dir` block (PLAY-dOrderedCharter-7 §4, The policy reads, and
-  §10, Reuse audit). Its exit
+  §10, Reuse audit). That read's exit
   2, or no policy kit found, takes the default with one `binary — NOTE · <why>` line, since every answer
   must still carry a conforming row. The values:
   `newest-conforming`, the default, takes the `conforms = true` binary of that adapter with the
   highest version; `path` the PATH binary; `app-bundled` the discovered application binary; a pinned
-  path that path. Each answer must carry a `conforms = true` facts row, or the reader refuses, exit 1,
+  path that path. A pinned path reaches the resolver through policy only once a registry admits it:
+  `tools/policy/policy.py#check_value` refuses an `enum` value outside `of` even where the row names a
+  `registry`, so until then a caller hands the path as `value` (F4). Each answer must carry a `conforms = true` facts row, or the reader refuses, exit 1,
   `binary — none conforming · <adapter> · <value>`. `python conformance.py binary <adapter>` prints
   the path and version. Observed by AC6.
 - **S6** — `runtime.owner-harness` (`policy-key.runtime.owner-harness`, catalogue key
   `runtime.owner-harness`), read by
-  `resolve_owner_harness()`: `auto`, the default, takes the harness whose adapter table's `[detect]`
+  `resolve_owner_harness(value=None)`, which takes the key's value as an argument. When it is None,
+  the resolver reads it through `policy.py get runtime.owner-harness` as S5 reads `runtime.binary`, and
+  that read's exit 2, or no policy kit found, takes the default with one
+  `owner-harness — NOTE · <why>` line. `auto`, the default, takes the harness whose adapter table's `[detect]`
   row matches the running session, claude-code's being the `AI_AGENT` prefix `claude-code_` that
   `read_cli_version` already parses (`tools/unattended/unattended.sh#read_cli_version`); a registered name is
   taken as named; either is refused when it is not in `runtime.harnesses` or detection matches no
-  adapter. Observed by AC7.
+  adapter. A named harness reaches the resolver through policy only once a registry admits it, which
+  `check_value` does once the catalogue row `runtime.owner-harness` names the point tag
+  `tools/runtime/harness.py#POINT` holds and TOOL-dWellOiledMachine-55's registry arm reads it; until
+  then a caller hands the name as `value` (F4). Observed by AC7.
 - **S7** — The retention warning at preflight: `verb_preflight` (`tools/unattended/unattended.sh#verb_preflight`)
   prints `preflight — warn · <adapter> transcripts kept <n> days, shorter than runtime.journal <m>` when
   a measured `transcript-retention` is shorter than `runtime.journal` (catalogue key `runtime.journal`); under
@@ -108,8 +122,8 @@ TOOL-dWellOiledMachine-15's node facts, and reads them for `runtime.binary` and
 - **S8** — node declared, measured and floored (AP-16): the floor is declared once, `[toolchain] node`
   in `tools/runtime/kit.toml`; each kit shipping a fragment whose `interpreter` is node (the default,
   `tools/settings-merge.py#_DEFAULT_INTERPRETER`) declares `toolchain = ["node"]` in its descriptor, today
-  `tools/hooks/kit.toml`, `tools/memory-recall/kit.toml`, `tools/process-monitor/kit.toml` and
-  `tools/unattended/kit.toml`; the toolchain fact, the deploy answer `toolchain_notes` in
+  `tools/hooks/kit.toml`, `tools/memory-recall/kit.toml`, `tools/process-monitor/kit.toml`,
+  `tools/roles/kit.toml`, `tools/unattended/kit.toml` and `tools/workflows/kit.toml`; the toolchain fact, the deploy answer `toolchain_notes` in
   `.governance/deploy.toml`,
   names node and its floor, rendered into `AGENTS.md`'s Facts. `python conformance.py
   --check-toolchain` checks the three both ways. `verb_preflight` refuses, naming both versions, when
@@ -136,6 +150,7 @@ TOOL-dWellOiledMachine-15's node facts, and reads them for `runtime.binary` and
 - **consumes-from** `TOOL-dWellOiledMachine-1` — `launch_act`, through which S1 launches every probe session; built, `tools/runtime/launch.py#launch_act`
 - **consumes-from** `TOOL-dWellOiledMachine-14` — `[[capability]]`, the table S4 writes and `read_capability` reads back; built, `tools/runtime/harness.py#read_capability` and `tools/runtime/harness.py#CAPABILITY_NAMES`
 - **consumes-from** `TOOL-dWellOiledMachine-15` — `write_node_fact`, through which S4 writes each binary's row; built, `tools/runtime/facts.py#write_node_fact`
+- **hands-off** `TOOL-dWellOiledMachine-55` — `check_value`'s registry arm, which admits a `point.` tag; the catalogue row `runtime.owner-harness` reaches S6 through policy once its `registry` names the tag `tools/runtime/harness.py#POINT` holds (F4)
 
 - **hands-off** `TOOL-dWellOiledMachine-29` — `derive_conformance_rows`, which gains the `browser` case live and offline
 - **hands-off** `TOOL-dWellOiledMachine-67` — `derive_conformance_rows`, which that unit extends with the `start-event` row (finding 6)
@@ -151,12 +166,22 @@ TOOL-dWellOiledMachine-15's node facts, and reads them for `runtime.binary` and
 - `resolve_bash` finds the bash that can see a script by running each candidate
   (`tools/lib/resolve_bash.py#scan_bash`); it answers what gov runs, not what a harness hook runs in, so
   S2's `hook-bash` row is measured inside the hook.
-- On node a at writing: `claude --version` on PATH prints `2.1.292 (Claude Code)`, the session's
-  `AI_AGENT` names 2.1.308, `node --version` prints `v22.22.3`, and no `codex` is on PATH (PINNED,
-  measured 2026-10-26).
+- On node a at writing, `claude --version` on PATH printed `2.1.292 (Claude Code)` and `node --version`
+  printed `v22.22.3` (measured 2026-10-26). At base `2968fc365`, `claude --version` prints
+  `2.1.332 (Claude Code)`, the session's `AI_AGENT` names 2.1.335, `node --version` prints `v24.22.3`,
+  and no `codex` is on PATH (PINNED, measured 2026-12-05). F1's floor of 22 still holds: the hook
+  suites were seen green on 22, and 24 is above it.
+- The spike's recorded cases under `tools/runtime/fixtures/spike/` each carry `binary-version =
+  "2.1.332"` in their `case.toml`, and its `red-no-structured` case plants a result with
+  `structured_output` removed; S3 composes the synthetic claude-code record from them, since AC2's
+  permission line keeps a role pass from capturing a live one.
+- `tools/policy/policy.py#check_value` refuses an `enum` value outside `of` even where the row names a
+  `registry`, so `policy.py get` exits 2 on a pinned `runtime.binary` path and on
+  `runtime.owner-harness = "codex"` (F4).
 - A fragment's `interpreter` defaults to `node` (`tools/settings-merge.py#_DEFAULT_INTERPRETER`, read in
-  `tools/settings-merge.py#load_fragment`), and nine of the
-  twelve tracked fragments declare none (`git ls-files '*.fragment.json'`, 2026-10-26).
+  `tools/settings-merge.py#load_fragment`), and thirteen of the seventeen tracked fragments declare
+  none, shipped by the six kits S8 lists; the four that declare one declare `bash`
+  (`git ls-files '*.fragment.json'`, 2026-12-05).
 
 ### The run
 
@@ -201,10 +226,12 @@ that reader's key set if it refuses unknown keys).
   S6's `[detect]`, S4's measured rows
 - `tools/runtime/kit.toml` — S8's floor
 - `tools/hooks/kit.toml`, `tools/memory-recall/kit.toml`, `tools/process-monitor/kit.toml`,
-  `tools/unattended/kit.toml` — S8's `toolchain`
-- `.governance/deploy.toml` — S8's `toolchain_notes`; its renders `AGENTS.md` and the `.claude/agents/`
-  Facts copies follow from `tools/playbook/`
-- `tools/unattended/unattended.sh` — S7, S8 in `verb_preflight`
+  `tools/roles/kit.toml`, `tools/unattended/kit.toml`, `tools/workflows/kit.toml` — S8's `toolchain`
+- `.governance/deploy.toml` — S8's `toolchain_notes`; the `.claude/agents/` Facts copies follow from
+  `tools/playbook/`
+- `AGENTS.md` — the charter render of S8's `toolchain_notes`, re-rendered through `tools/playbook/`
+- `tools/unattended/unattended.sh` — S7, S8 in `verb_preflight`, S8's refusal a new `fail` branch
+- `tools/unattended/unattended.test.sh` — arms S8's new preflight `fail` branch
 - `tools/runtime/selftest.py` — the arm in §7
 - `help/runtime.md` — S9
 
@@ -232,16 +259,18 @@ that reader's key set if it refuses unknown keys).
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python conformance.py run --replay` reads the recorded claude-code 2.1.292 run, it
-  derives `program-launch`, `preset-session-id`, `resume`, `headless-fork` and `schema-return` as
-  recorded; with the recorded result's `structured_output` removed it derives `schema-return = no`.
+- **AC1** — When `python conformance.py run --replay` reads the synthetic claude-code 2.1.332 record,
+  it derives `program-launch`, `preset-session-id`, `resume`, `headless-fork` and `schema-return` as
+  the record states; with the result's `structured_output` removed, as the spike's `red-no-structured`
+  case plants, it derives `schema-return = no`.
   Red when: the doctored record still reads `yes`.
-- **AC2** — When `python conformance.py run --live --write` runs on a node with `claude` 2.1.292 on
-  PATH, the claude-code table gains rows with `binary-version = "2.1.292"` and that day's date, and the
-  node facts gain one `[[binary]]` row naming the PATH binary with `conforms` set.
+- **AC2** — When `python conformance.py run --live --write` runs on a node with `claude` on PATH, the
+  claude-code table gains rows whose `binary-version` is the version that binary's `--version` reports
+  at that run, with that day's date, and the node facts gain one `[[binary]]` row naming the PATH
+  binary with `conforms` set.
   cost: about ten headless sessions of a few turns each on the plan the node's login holds.
   permission: a role pass may not spend the plan; the main loop or the owner runs it.
-  fixture: a node with `claude` on PATH, pinned 2.1.292 on node a; it records the S3 replay directory.
+  fixture: a node with `claude` on PATH; its record replaces S3's synthetic claude-code directory.
   Red when: a row lands with no `binary-version`, or for a version other than the binary launched.
 - **AC3** — When the replay holds a hook that crashes under `onFailure`, `on-failure` reads `yes` where
   the gated call was denied and `no` where it ran.
@@ -255,13 +284,13 @@ that reader's key set if it refuses unknown keys).
   `sed`, the row records that bash and lists `sed` among the tools that did not resolve.
   Red when: the missing tool is not listed.
 - **AC6** — When the node facts hold conforming claude binaries at 2.1.292 and 2.1.299, `python
-  conformance.py binary claude-code` prints the 2.1.299 path under the default `runtime.binary`, the
-  PATH binary under `path`, and refuses `none conforming` for a pinned path whose row reads `conforms
-  = false`.
+  conformance.py binary claude-code` prints the 2.1.299 path under the default `runtime.binary` and the
+  PATH binary under `path`; `resolve_binary` handed, as `value`, a pinned path whose row reads
+  `conforms = false` refuses `none conforming`.
   Red when: the non-conforming pinned path is printed.
 - **AC7** — When `resolve_owner_harness` runs with `AI_AGENT=claude-code_2-1-308_agent` under `auto`
-  it answers `claude-code`; with `runtime.owner-harness = "codex"` and `runtime.harnesses =
-  ["claude-code"]` in a fixture policy it refuses naming `codex`.
+  it answers `claude-code`; handed `codex` as `value`, with `runtime.harnesses = ["claude-code"]` in a
+  fixture policy, it refuses naming `codex`.
   Red when: the unlisted harness is answered.
 - **AC8** — When `unattended.sh --preflight` runs against facts reading a claude-code
   `transcript-retention` of 30 days and a fixture policy with `runtime.journal = 60`, it prints the
@@ -289,7 +318,7 @@ that reader's key set if it refuses unknown keys).
 
 ## 7. Gates
 
-`spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `govkit selftest` · `policy fixtures` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `check-wiring self-test` · `govkit acceptance matrix` · `playbook render selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `memory-hygiene self-test` · `runtime selftest` · `runtime points registry`
+`spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `govkit selftest` · `policy fixtures` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `check-wiring self-test` · `govkit acceptance matrix` · `playbook render selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `memory-hygiene self-test` · `runtime selftest` · `runtime points registry` · `harness arms (fail branches armed or pinned)` · `unattended-build self-test`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC3 AC4 AC5 AC6 AC7 AC9 AC11 AC13 · the recorded and synthetic replay directories with each doctored copy, fixture facts and policy files, staged against a `derive_conformance_rows` stubbed to copy the record's claims, a `resolve_binary` ignoring `conforms` and a `write_capability_rows` keeping only `unmeasured` rows · none
 
@@ -319,6 +348,19 @@ New arm: tools/runtime/selftest.py · covers AC1 AC3 AC4 AC5 AC6 AC7 AC9 AC11 AC
   (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
   2026-12-05-prompt-TOOL-dWellOiledMachine-36-built-base-brief.
   options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
+- **F4 — How does a value no registry yet admits reach S5's and S6's resolvers?**
+  `tools/policy/policy.py#check_value` refuses an `enum` value outside `of` even where the row names a
+  `registry`, so `policy.py get` exits 2 on a pinned `runtime.binary` path and on
+  `runtime.owner-harness = "codex"`, and AC6's pinned case and AC7's named case cannot be observed
+  through the policy read. Options: (a) each resolver takes the key's value as an argument and reads
+  it through `policy.py get` when none is handed, an exit 2 taking the default with one `NOTE` line,
+  so a pinned path or a named harness reaches it through policy once a registry admits it; (b) this
+  unit teaches `check_value` to admit a registry's members. Option (b) changes the policy kit, whose
+  registry arm TOOL-dWellOiledMachine-55 owns, and admits members no registry has checked, against
+  deny by default. RESOLVED (agent, 2026-12-05, delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-05-prompt-TOOL-dWellOiledMachine-36-build-divergence-brief; the edge to unit 55 names it.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -331,6 +373,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC3 AC4 AC5 AC6 AC7 AC9 AC11 AC
 - rev-5 · 2026-12-03 · §7 · `agent-cap self-test`, a leg no longer in `tools/gate-legs.json`, becomes `spawn-guard self-test`, which carries the spawn guard's cases since TOOL-dBoundRoles-25; the line gains the driver populations and `tier2-review self-test` legs (`tools/unattended/unattended.sh`) and `memory-hygiene self-test` (`tools/playbook/`), whose guards the files touched trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief; the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck lists no row for this spec.
 - rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-7 · 2026-12-05 · §2 S1, S2, S4, S5, S6, S7, S8 · §3 Edges · §4 Evidence, Inventory, Files touched · AC13 · §7 · §8 F3 · §9 rev-4 · §10 · aligned with the base its siblings built: §7 names the `runtime points registry` leg; S4 writes through `write_capability_rows`, extracted from the spike's `write_rows`, which F3 records; S2 names the `CAPABILITY_NAMES` entries at this base and the edges on units 1, 14 and 15 read built; every bare line citation is re-cited by symbol, key or heading; by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-36-built-base-brief.
+- rev-8 · 2026-12-05 · §2 S3, S5, S6, S8 · §3 Edges · §4 Evidence, Files touched · AC1, AC2, AC6, AC7 · §7 · §8 F4 · past the builder's divergence: S5 and S6 take the key's value as an argument, reading it through `policy.py get` when none is handed, which F4 records with a hands-off to unit 55; the claude-code record is synthetic from the spike's cases at 2.1.332 and AC2 pins no version; S8 lists the roles and workflows kits; Files touched names `AGENTS.md` and `unattended.test.sh`, and §7 names the harness arms leg and the `unattended-build self-test` leg `tools/workflows/kit.toml` trips; by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-36-build-divergence-brief.
 
 ## 10. Reuse audit
 

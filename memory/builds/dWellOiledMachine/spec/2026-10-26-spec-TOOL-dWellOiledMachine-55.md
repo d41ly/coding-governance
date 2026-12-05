@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-55 — the transport points in Runtime's `[extend]`: a lease store with git refs its only adapter and its conformance probes, a doorbell, and an offer source
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 24 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 24 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0333@dce4872c whole
 
@@ -108,6 +108,7 @@ retention and region (P40; the owner's CL-1).
 
 - **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, the registry the three points and two adapters are rows of
 - **consumes-from** `TOOL-dWellOiledMachine-13` — `point.host-adapters`, the host rows and `check_host_row` S3 adds `custom-refs`, `auth-class` and `fallback` to
+- **consumes-from** `TOOL-dWellOiledMachine-36` — `resolve_owner_harness`, which reaches a named harness through policy once S7's registry arm admits the catalogue row `runtime.owner-harness` at `tools/runtime/harness.py#POINT`
 - **hands-off** `TOOL-dWellOiledMachine-60` — `point.lease-stores`, the store whose `git-refs` adapter carries the atomic landing
 - **hands-off** `TOOL-dWellOiledMachine-54` — `point.offer-sources`, the point whose built-in `node-pick` row names that unit's pick
 - **consumes-from** external — TOOL-dPlacedRequest-1's lease verbs and `derive_lease_ref`, -11's `write_gov_ref`, -15's `check_fence_beat`, -16's tombstone; KICK-dKeptSession-6's ring point and -21's payload rule
@@ -253,7 +254,7 @@ with `receive.advertiseAtomic false`.
 
 ## 7. Gates
 
-`policy fixtures` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
+`policy fixtures` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/lease_store.py · covers AC1 AC2 AC3 AC4 AC5 · the `--selftest` fixture's three remotes and planted rows, staged against a registration check that reads no transport field · none
 New arm: tools/policy/check_policy.py · covers AC6 · a planted doorbell name, staged with the point row absent · none
@@ -291,6 +292,7 @@ New arm: tools/policy/check_policy.py · covers AC6 · a planted doorbell name, 
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
 - rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-5 · 2026-12-05 · §3 · Edges: the reciprocal **consumes-from** `TOOL-dWellOiledMachine-36` of the hands-off spec 36 rev-8 declares on this unit, for `resolve_owner_harness`; §7 · names the `runtime points registry` leg `tools/runtime/points.toml` trips, which the spec-tokens guards join reported absent; by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-36-build-divergence-brief.
 
 ## 10. Reuse audit
 
