@@ -372,7 +372,7 @@ New arm: tools/memory-tree/annotations.py · covers AC1 AC2 · the `owned-reader
 
 The seam extended is `TOOL-dLinkedLibrary-48`'s owned-row test in `tools/memory-tree/annotations.py`,
 derived once and read by both directions, and its reader resolution through `resolve_kit_dir`
-(`tools/memory-tree/backlog.py:1758`). `python tools/codebase-map/reuse_lookup.py "resolve a marker word
+(`tools/memory-tree/backlog.py@0ed0e6c1:1758`). `python tools/codebase-map/reuse_lookup.py "resolve a marker word
 reader through the install receipt"` ranked `read`, `read_text`, `resolve` and `resolve_kit_dir`; the
 last is the resolution 48 already calls, and none tests a row's owner, so no existing seam fits beyond
 the check being narrowed.
