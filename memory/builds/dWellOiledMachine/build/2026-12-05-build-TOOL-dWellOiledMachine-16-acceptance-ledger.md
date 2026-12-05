@@ -22,7 +22,7 @@ RED-first observations and the legs section 7 lists are owed to the main loop at
   and all three stayed.
 - AC4 — the criterion's `python -c` printed `True True`, and a probe found the `journal_grammar_py` block of `runlog_lib.py` byte-identical to `journal.py`'s:
   run with tools/runlog and tools/runtime on PYTHONPATH; the probe extracted each block by its marker,
-  268 lines, and found the redaction_py blocks equal too, 153 lines. The parity row's own run, and its
+  268 lines, and found the redaction_py blocks equal too, 153 lines (PINNED 2026-12-05). The parity row's own run, and its
   red on one byte changed, are the close's.
 - AC5 — `check_table_parity`, lifted from `tools/runtime/selftest.py` by `ast` into a probe, returned `[]`
   over the two `redaction.tsv` copies and over a CRLF copy, and `['line 24 (auth-header)']` over a copy
