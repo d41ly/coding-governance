@@ -22665,10 +22665,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-42.md	tool
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-42.md	tools/unattended/unattended.sh:12035	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-44.md	tools/drift-audit/drift_report.py:2204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-44.md	tools/drift-audit/drift_signals.py:308	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md	tools/govkit/govkit.py:5776	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md	tools/govkit/govkit.py:5792	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md	tools/govkit/selftest.py:1549	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md	tools/policy/check_policy.py:3244	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-46.md	tools/gate-legs.json:518	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-46.md	tools/run-gates/foreign-prefix.gov.test.sh:130	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-47.md	tools/gate-legs.json:518	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
