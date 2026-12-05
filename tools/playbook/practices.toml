@@ -216,7 +216,7 @@ build = "record only what cannot be derived"
 
 [[practice]]
 tag = "practice.records"
-line = "Record each decision as it is made and each experiment's instruments beside its results, and commit them before the push and the wrap-up."
+line = "Record each decision as made, log a major one, make a reusable feature or convention a reuse entry, keep an experiment's instruments beside its results, and commit them before the push and wrap-up."
 [practice.reach]
 plan = "record each decision as it is made"
 test = "keep an experiment's instruments beside its results"

@@ -22,7 +22,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 | [dDeclaredLoop](builds/dDeclaredLoop/README.md) | DEFERRED | d | 2026-10-21 | tooling | 121 | 2026-11-23 | active | 0 |
 | [dFurnishedOrders](builds/dFurnishedOrders/README.md) | DEFERRED | d | 2026-10-21 | tooling | 62 | 2026-12-03 | active | 0 |
 | [dIndexedDesign](builds/dIndexedDesign/README.md) | DEFERRED | d | 2026-10-21 | tooling | 54 | 2026-12-03 | active | 0 |
-| [dLinkedLibrary](builds/dLinkedLibrary/README.md) | INPROGRESS | d | 2026-10-21 | tooling | 106 | 2026-12-05 | active | 0 |
+| [dLinkedLibrary](builds/dLinkedLibrary/README.md) | INPROGRESS | d | 2026-10-21 | tooling | 106 | 2026-12-05 | active | 1 |
 | [dMindYourWords](builds/dMindYourWords/README.md) | DEFERRED | d | 2026-10-21 | tooling | 52 | 2026-12-03 | active | 0 |
 | [dQuietDisk](builds/dQuietDisk/README.md) | DEFERRED | d | 2026-11-20 | tooling | 52 | 2026-11-23 | active | 0 |
 | [dRankedPlan](builds/dRankedPlan/README.md) | DEFERRED | d | 2026-10-21 | tooling | 83 | 2026-12-03 | active | 0 |

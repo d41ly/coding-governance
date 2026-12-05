@@ -1174,7 +1174,7 @@ bm=""
 if [ -n "$MAP_SUB" ]; then
   m1=$(printf '%s\n' "$FILES" | grep "^$M/$MAP_SUB/" | awk -F/ '{ if (NF==3) print "F:"$3; else print "D:"$3 }' | LC_ALL=C sort -u)
   bm=$(printf '%s\n' "$m1" | grep . | while IFS= read -r e; do case "$e" in
-    F:README.md|F:FOUNDATION.md|F:baseline.txt|F:affordance-exempt.txt|D:features|D:generated) ;;
+    F:README.md|F:FOUNDATION.md|F:baseline.txt|F:affordance-exempt.txt|D:features|D:generated|D:conventions) ;;
     *) echo "$M/$MAP_SUB/${e#*:}";; esac; done)
 fi
 bad3=$(printf '%s\n%s\n%s\n' "$bad3" "$bp" "$bm" | grep . || true)

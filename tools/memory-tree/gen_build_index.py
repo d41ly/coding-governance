@@ -512,6 +512,10 @@ import legacy_ledger as LL  # noqa: E402  a sibling of this file, reached by the
 import research_returns  # noqa: E402  a sibling of this file, reached by the path insert above
 # The library views, rendered and compared beside the as-built view by both verbs (TOOL-dLinkedLibrary-6 S3).
 import library_views  # noqa: E402  a sibling of this file, reached by the path insert above
+# The reuse entries' check, its own VERDICT block in `cmd_check`, and the decision rubric's fixture
+# (TOOL-dLinkedLibrary-1 S2, S12).
+import reuse_entries  # noqa: E402  a sibling of this file, reached by the path insert above
+import decision_rubric  # noqa: E402  a sibling of this file, reached by the path insert above
 
 
 def load_conf(root: str) -> dict:
@@ -4020,6 +4024,18 @@ def cmd_check(root: str, conf: dict) -> int:
             print("    " + line)
         rc = 1
     rc = print_library_verdicts(library) or rc
+    # TOOL-dLinkedLibrary-1 S2 — the reuse entries' check, its own VERDICT block: its remedy is the part each
+    # line names. A refused read is held beside the as-built one.
+    try:
+        reuse = reuse_entries.check_reuse_entries(root, conf)
+    except (ValueError, OSError) as exc:
+        reuse = []
+        refused = refused or Problem(f"{reuse_entries.SAY}: refused · {exc}")
+    if reuse:
+        print(reuse_entries.VERDICT)
+        for line in reuse:
+            print("    " + line)
+        rc = 1
     if refused:
         raise refused
     if rc == 0:
@@ -11005,6 +11021,13 @@ def cmd_selftest() -> int:
     for case in (None, *library_views.PLANTS):
         arm(f"TOOL-dLinkedLibrary-6 — library_views.py --fixture{' --plant ' + case if case else ''}",
             f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(library_views.run_fixture(case)[0]))
+    # TOOL-dLinkedLibrary-1 S12 — the reuse entries' and the decision rubric's fixtures, one arm per case, each
+    # reading the case's PASS line; the `accept-unproven` case fails where an unproven accept writes a part.
+    for module in (reuse_entries, decision_rubric):
+        for case in (None, *module.PLANTS):
+            arm(f"TOOL-dLinkedLibrary-1 — {module.__name__}.py --fixture{' --plant ' + case if case else ''}",
+                f"fixture {case or 'none'} · PASS",
+                lambda module=module, case=case: "\n".join(module.run_fixture(case)[0]))
 
     # THE SIBLING MODULE'S OWN ARMS RUN HERE, inside this leg, rather than as a leg of their own.
     # `backlog.py` is a LIBRARY with no bar leg and no adopter-visible verb; a second leg for it

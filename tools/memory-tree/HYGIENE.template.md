@@ -878,7 +878,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-62 kinds · 29 purposes pending
+63 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -944,6 +944,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `suite-grants` | `record.suite-grants` | `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant |
 | `gotcha` | `record.gotcha` | `memory/gotchas/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `gotchas selftest` | a bug class or ruling, its cause, language, platform and source finding in its front matter |
 | `research-return` | `record.research-return` | `memory/builds/*/*/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a research record's final return, selected by its declared kind line for the research view |
+| `decision` | `record.decision` | `memory/DECISIONS.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the log of major product decisions; every other decision row lives in its own home |
 
 <!-- /gen:record-kinds -->
 
@@ -1121,7 +1122,8 @@ If the codebase-map kit is adopted with its `MAP_ROOT` a DIRECT child of this tr
 `.codebase-map.conf`): allowed entries are `README.md`, `FOUNDATION.md`, `baseline.txt`,
 `affordance-exempt.txt` (the codebase-map kit renders it; a gate that did not sanction it reds a
 freshly-adopted map),
-`features/`, `generated/`; `README.md`,
+`features/`, `generated/`, `conventions/` (the reuse entries of conventions that cross features,
+`<name>.reuse.toml`, beside the feature parts `features/<feature>.reuse.toml`, TOOL-dLinkedLibrary-1); `README.md`,
 `FOUNDATION.md` and `features/*.md` carry check 6's size caps but are entry-budget exempt (check 7) —
 dossiers are detail files. The two split across CLASSES: `features/*.md` take `DOSSIER_CAP_*`, while
 `README.md` and `FOUNDATION.md` take `INDEX_CAP_*` like any other row document. A `features/*.md` over

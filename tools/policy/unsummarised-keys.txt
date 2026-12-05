@@ -26,7 +26,6 @@ commits.edge-check
 commits.squash
 currency.max-behind
 currency.on-behind
-decisions.major
 deploy.currency
 deploy.on-verify-fail
 deploy.promotion
@@ -142,7 +141,6 @@ retrofit.slot-bytes
 retrofit.unseeded
 retrofit.widen
 reuse.delivery
-reuse.propose
 review.<stage>
 review.<stage>.effort
 review.blocks

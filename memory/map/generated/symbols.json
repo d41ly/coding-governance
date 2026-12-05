@@ -1043,6 +1043,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "add_disposition",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "add_facts",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -4351,6 +4356,11 @@
       "id": "build_pack",
       "kind": "function",
       "file": "tools/roles/spawn-guard.test.sh"
+    },
+    {
+      "id": "build_parser",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "build_parser",
@@ -8653,6 +8663,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "check_kappa_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "check_keepalive_reaped",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -9468,6 +9483,11 @@
       "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
+      "id": "check_owed_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "check_owned",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -10278,6 +10298,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "check_redraw_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "check_reds",
       "kind": "function",
       "file": "tools/playbook/overlay_rows.py"
@@ -10553,6 +10578,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "check_reuse_entries",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "check_rev",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -10656,6 +10686,11 @@
       "id": "check_rotation",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
+    },
+    {
+      "id": "check_route_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
     },
     {
       "id": "check_route_refusal",
@@ -12326,6 +12361,11 @@
       "id": "check_worktree_unheld",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "check_write_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "check_write_tree_usage",
@@ -15723,6 +15763,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "derive_kappa",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "derive_key",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -16421,6 +16466,11 @@
       "id": "derive_owed_rows",
       "kind": "function",
       "file": "tools/run-gates/owed_rows.py"
+    },
+    {
+      "id": "derive_owed_units",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "derive_owed_units",
@@ -17821,6 +17871,11 @@
       "id": "derive_settings",
       "kind": "function",
       "file": "tools/govkit/steps/review_rounds.py"
+    },
+    {
+      "id": "derive_settled",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
     },
     {
       "id": "derive_shape_pattern",
@@ -21940,6 +21995,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
     },
     {
@@ -22016,6 +22076,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "main",
@@ -24103,6 +24168,11 @@
       "file": "tools/process-monitor/census.py"
     },
     {
+      "id": "parse_proposal_text",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "parse_ps_w",
       "kind": "function",
       "file": "tools/process-monitor/census.py"
@@ -25978,6 +26048,11 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "read_ask_refusal",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "read_ask_row",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -27163,6 +27238,11 @@
       "file": "tools/memory-tree/check-arms.py"
     },
     {
+      "id": "read_decision_ids",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "read_decision_ref",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -27381,6 +27461,11 @@
       "id": "read_disposition",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_disposition",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "read_disposition_release",
@@ -28938,6 +29023,11 @@
       "file": "tools/gate-lint/encoding_posture.py"
     },
     {
+      "id": "read_label_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "read_landed_observation",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -29403,9 +29493,19 @@
       "file": "tools/memory-recall/query.py"
     },
     {
+      "id": "read_log_lines",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "read_log_rows",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "read_log_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
     },
     {
       "id": "read_loop_guard",
@@ -29458,6 +29558,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_major_policy",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "read_manifest",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
@@ -29498,6 +29603,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "read_map_files",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "read_map_known",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -29506,6 +29616,11 @@
       "id": "read_map_purpose",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_map_root",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "read_margin",
@@ -29928,6 +30043,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_owed_policy",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "read_own_claim",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -30026,6 +30146,11 @@
       "id": "read_parser_slice",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "read_parts",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "read_pass_declarations",
@@ -30738,6 +30863,16 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "read_proposal",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "read_proposal_records",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "read_proposal_row",
       "kind": "function",
       "file": "tools/loop/adapt.py"
@@ -31373,6 +31508,11 @@
       "file": "tools/loop/upstream.py"
     },
     {
+      "id": "read_reuse_entries",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "read_rev",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -31643,6 +31783,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_rulings",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "read_run_base",
       "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
@@ -31801,6 +31946,11 @@
       "id": "read_scratch_file",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_seam_finding",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "read_seam_row",
@@ -32286,6 +32436,11 @@
       "id": "read_spec_unit",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "read_spec_units",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "read_spec_words",
@@ -35893,6 +36048,11 @@
       "file": "tools/memory-recall/extract.py"
     },
     {
+      "id": "render_entry",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "render_envelope",
       "kind": "function",
       "file": "tools/lib/envelope.py"
@@ -36003,9 +36163,19 @@
       "file": "tools/memory-tree/asbuilt_view.py"
     },
     {
+      "id": "render_fixture_log",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "render_fixture_mail",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "render_fixture_part",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "render_fixture_return",
@@ -36016,6 +36186,11 @@
       "id": "render_fixture_row",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "render_fixture_spec",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "render_fixture_work_order",
@@ -36216,6 +36391,11 @@
       "id": "render_kit_cites",
       "kind": "function",
       "file": "tools/workflows/check-protocol-parity.test.sh"
+    },
+    {
+      "id": "render_labels",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
     },
     {
       "id": "render_landingline",
@@ -36553,6 +36733,11 @@
       "file": "tools/memory-recall/query.py"
     },
     {
+      "id": "render_pointer_row",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "render_pointers",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -36636,6 +36821,11 @@
       "id": "render_proposal",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "render_proposal_record",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "render_prose_report",
@@ -36803,6 +36993,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "render_reuse_part",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "render_role",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -36831,6 +37026,11 @@
       "id": "render_routes",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "render_routing_record",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
     },
     {
       "id": "render_row",
@@ -37783,6 +37983,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "resolve_budget_tool",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "resolve_build_anchor",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -38006,6 +38211,11 @@
       "id": "resolve_edge_grammar",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
+    },
+    {
+      "id": "resolve_edit_tool",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "resolve_effort",
@@ -40728,6 +40938,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_accept",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "run_acceptance",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -40781,6 +40996,11 @@
       "id": "run_agents23",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
+    },
+    {
+      "id": "run_agree",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
     },
     {
       "id": "run_ak_leg",
@@ -41225,6 +41445,11 @@
     {
       "id": "run_check",
       "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "run_check",
+      "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
     },
     {
@@ -41613,6 +41838,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "run_edit_tool",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "run_effort",
       "kind": "function",
       "file": "tools/roles/spawn-guard.test.sh"
@@ -41800,6 +42030,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
@@ -41831,6 +42066,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "run_fixture",
@@ -43253,6 +43493,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "run_owed",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "run_owned_bar",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -43845,6 +44090,11 @@
     {
       "id": "run_propose",
       "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "run_propose",
+      "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
     },
     {
@@ -44003,6 +44253,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "run_redraw",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "run_refusal_plant",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -44021,6 +44276,11 @@
       "id": "run_register_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_reject",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "run_rel27_gate",
@@ -44188,6 +44448,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "run_route",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "id": "run_route_append",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -44201,6 +44466,11 @@
       "id": "run_row_end",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "run_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
     },
     {
       "id": "run_rp_push",
@@ -53338,6 +53608,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "write_reuse_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "write_rev_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -53391,6 +53666,11 @@
       "id": "write_rot_stub",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "write_rotation",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
     },
     {
       "id": "write_round_fixture",

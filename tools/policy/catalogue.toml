@@ -372,6 +372,8 @@ owner = "dLinkedLibrary"
 name = "reuse.propose"
 allowed = ["new-seam", "every-unit", "owner-asks"]
 default = "new-seam"
+summary = "Which units of a build owe a reuse entry when they close: each unit whose reuse audit found no existing seam fits, every unit of the roster, or none, the owner naming the features to enter."
+usage = 'reuse.propose = "every-unit"'
 owner = "dLinkedLibrary"
 
 [[key]]
@@ -398,6 +400,8 @@ owner = "dTotalRecall"
 name = "decisions.major"
 allowed = ["author-rubric", "author-owner-ratifies", "owner-only"]
 default = "author-rubric"
+summary = "Who settles a row of the decision log the two raters class major: their agreed class, the owner ratifying each agreed major row, or the owner ruling every major or split row; a split row is the owner's under every value."
+usage = 'decisions.major = "author-owner-ratifies"'
 owner = "dLinkedLibrary"
 
 [[key]]

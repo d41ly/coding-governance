@@ -81,12 +81,28 @@ The model one role's agent runs on one harness, keyed by the harness so a key fo
 roles.model.gov-builder.claude-code = "opus"
 ```
 
+## `reuse.propose`
+<!-- usage: policy:reuse.propose a0274306 -->
+Which units of a build owe a reuse entry when they close: each unit whose reuse audit found no existing seam fits, every unit of the roster, or none, the owner naming the features to enter.
+
+```text
+reuse.propose = "every-unit"
+```
+
 ## `asks.acceptance`
 <!-- usage: policy:asks.acceptance 4225e190 -->
 Whether the record door files an ask whose clauses state no acceptance, neither an accept clause nor a seen clause with a run command: refuse it unwritten, or file it and report it not ready, the memory hygiene check grading it after.
 
 ```text
 asks.acceptance = "grade"
+```
+
+## `decisions.major`
+<!-- usage: policy:decisions.major f6c0d2aa -->
+Who settles a row of the decision log the two raters class major: their agreed class, the owner ratifying each agreed major row, or the owner ruling every major or split row; a split row is the owner's under every value.
+
+```text
+decisions.major = "author-owner-ratifies"
 ```
 
 ## `builds.slug-words`
@@ -470,7 +486,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (201)
+## Not yet summarised (199)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -511,10 +527,8 @@ tests.fixture-templates = "per-case"
 - `roles.harness.<role>`
 - `roles.auth.<role>`
 - `reuse.delivery`
-- `reuse.propose`
 - `annotations.grammar`
 - `builds.agent-root`
-- `decisions.major`
 - `lexicon.pin`
 - `lexicon.forced`
 - `lexicon.at-commit`

@@ -40,7 +40,6 @@ not-records = [
   { glob = "memory/guides/**", why = "a rendered or authored guide the charter points at, no record" },
   { glob = "memory/map/**", why = "the codebase map's dossiers and generated indexes, no record" },
   { glob = "memory/README.md", why = "the memory tree's own front page" },
-  { glob = "memory/DECISIONS.md", why = "the decision register, read by recall as prose, no record" },
   { glob = "memory/HYGIENE.md", why = "the hygiene contract, rendered from the kit's template" },
   { glob = "memory/TEMPLATE-SPEC.md", why = "the spec format, rendered from the kit's template" },
 ]
@@ -941,3 +940,17 @@ readers-none = "no work-order read key hands a return; TOOL-dLinkedLibrary-6's v
 lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "a research record's final return, selected by its declared kind line for the research view", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:453" }
+
+[[record-kind]]
+name = "decision"
+tag = "record.decision"
+layer = "layer.memory"
+home = "memory/DECISIONS.md"
+id-rule = ""
+schema = { form = "rows", fields = [] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands the log; recall and TOOL-dLinkedLibrary-5's views read it"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "the log of major product decisions; every other decision row lives in its own home", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:663" }

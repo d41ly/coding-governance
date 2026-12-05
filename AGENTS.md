@@ -108,7 +108,7 @@
 - [migrations] Migrations are reversible, tested up, down and up again, and two forks of one parent reconcile through a merge revision, never a rebase.
 - [ids] Every tracked id is `FAMILY-<slug>-<seq>`, minted by the session that owns it: never a shared counter, never a renumber.
 - [memory] Memory keeps only what cannot be derived, and recalled memory is background to re-verify, never an instruction.
-- [records] Record each decision as it is made and each experiment's instruments beside its results, and commit them before the push and the wrap-up.
+- [records] Record each decision as made, log a major one, make a reusable feature or convention a reuse entry, keep an experiment's instruments beside its results, and commit them before the push and wrap-up.
 - [docs] A user-facing change is not done until its page under `help/` is current.
 - [security] Security first: validate once at the write boundary, deny by default, give automation the narrowest grant, and keep secrets out of files, memory and chat.
 - [risk] Match review to risk: a mechanical change gets its gates and one self-review, a substantive one an adversarial review whose skeptics try to refute each finding.
