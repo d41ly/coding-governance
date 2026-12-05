@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-56 — `region_nth` becomes a parity-gated block, and the run-gates canary carries it inline for its `mempause_sh` slice
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 4 · advances TOOL-dLinkedLibrary-26
+**Status:** WONTDO · rev-3 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 4 · retired no subject at HEAD: TOOL-dLinkedLibrary-18 and -43 left no region_nth and no lib/region.sh source
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -145,6 +145,7 @@ New arm: tools/run-gates/run-gates.test.sh · covers AC3 · the moved `mempause_
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of units 37 to 53, id 17 (HIGH, item
   H1).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-74, promoted from the spec audit of units 54 to 64; nothing else moved.
+- rev-3 · 2026-12-05 · status · retired: `TOOL-dLinkedLibrary-18` and `TOOL-dLinkedLibrary-43` as built left no `region_nth`, no file sources `tools/lib/region.sh`, and `tools/run-gates/run-gates.test.sh` reads no `mempause_sh` slice, the block being graded by the `mempause_sh` row of `tools/lib/resolve-python.test.sh#PARITY_ROWS`; the exposure S1 to S3 repair does not exist.
 
 ## 10. Reuse audit
 
