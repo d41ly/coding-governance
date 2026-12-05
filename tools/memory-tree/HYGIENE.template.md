@@ -762,6 +762,19 @@ carry it too:
   line behind the comment prefix its Serves line uses, `# **Caused-by:** <target>` under a
   `# **Serves:**` line, and a cause or made-by line whose prefix differs from its Serves line's is
   refused (`TOOL-dTotalRecall-51`).
+- A research record's final return declares its kind on a line holding exactly `kind: research-return`
+  at column 0, in its own paragraph below the header run its Serves line opens (the Serves line and
+  each `**Commissions:**`, `**Made-by:**` or `**Caused-by:**` line directly under it), within those
+  first unfenced lines; `tree_lib.py`'s `read_declared_kind` is its one reader, and a fenced line or
+  one past the head is never read. A design or instruments record named research and dated on or
+  after `RESEARCH_RETURN_CUTOFF` declares its own registered kind on the same line.
+  `research_returns.py --check`, which check 9 runs inside `gen_build_index.py --check` under the
+  heading `build-index VERDICT — research-return`, reds a kind line on a record not bound `research`,
+  `research-return` on an `-instruments.md` record, a kind no `record-kinds.toml` row names, and,
+  while the cutoff is set, a research-named record dated on or after it that declares no kind or an
+  earlier return that does not, `not backfilled`; a blank cutoff turns that dated arm off and says
+  so. `research_returns.py --backfill` writes the line on every unmarked return
+  (`TOOL-dLinkedLibrary-13`).
 
 **Deviation records.** A departure from the frozen design, or from a spec once its code has started,
 is a `deviation` record named `<date>-build-<unit id>-deviation-<n>.md` in the departing build's
@@ -863,7 +876,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-61 kinds · 29 purposes pending
+62 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -928,6 +941,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `return-check` | `record.return-check` | `<git-common-dir>/return-check/*` | `return-check.sh` | — | — | `record-kinds` | the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries |
 | `suite-grants` | `record.suite-grants` | `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant |
 | `gotcha` | `record.gotcha` | `memory/gotchas/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `gotchas selftest` | a bug class or ruling, its cause, language, platform and source finding in its front matter |
+| `research-return` | `record.research-return` | `memory/builds/*/*/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a research record's final return, selected by its declared kind line for the research view |
 
 <!-- /gen:record-kinds -->
 

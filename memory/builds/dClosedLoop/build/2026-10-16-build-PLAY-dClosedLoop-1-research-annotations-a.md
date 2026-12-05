@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 This is dispatch 75's return, verbatim, except that its three citations of dUnstalledConvoy's unit 21,
 an id no record defines, carry the `missing:` form, so the build index joins it to no roster. Its question
 is in

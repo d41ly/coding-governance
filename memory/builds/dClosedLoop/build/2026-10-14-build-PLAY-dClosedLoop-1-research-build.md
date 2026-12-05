@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 Returned by `gov-researcher` at its role's effort on handoff
 `prompts/2026-10-14-prompt-PLAY-dClosedLoop-1-3-researcher.md`, session `1799cb98`, 2026-10-14:
 110.0k subagent tokens, 44 tool uses, 279 s. Recorded verbatim below the rule. The main loop's

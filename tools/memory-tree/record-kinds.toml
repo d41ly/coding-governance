@@ -927,3 +927,17 @@ readers-none = "no work-order read key hands a class; gotchas.py --for-diff and 
 lifecycle = "current-state"
 check = "gotchas selftest"
 purpose = { text = "a bug class or ruling, its cause, language, platform and source finding in its front matter", source = "owner" }
+
+[[record-kind]]
+name = "research-return"
+tag = "record.research-return"
+layer = "layer.memory"
+home = "memory/builds/*/*/*.md"
+id-rule = ""
+schema = { form = "header" }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands a return; TOOL-dLinkedLibrary-6's view selects them through S3"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a research record's final return, selected by its declared kind line for the research view", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:453" }

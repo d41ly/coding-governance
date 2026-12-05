@@ -6698,6 +6698,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "check_backfill_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
       "id": "check_backlog_mode_shift",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -7106,6 +7111,11 @@
       "id": "check_check_file",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
+    },
+    {
+      "id": "check_check_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "check_checklist_rows",
@@ -8453,6 +8463,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "check_host_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
       "id": "check_house_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -8661,6 +8676,11 @@
       "id": "check_kickoff_facts_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_kind_line",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "check_kind_row",
@@ -10443,6 +10463,11 @@
       "file": "tools/loop/loop_witness.py"
     },
     {
+      "id": "check_research_returns",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
       "id": "check_reserved_words",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
@@ -10851,6 +10876,11 @@
       "id": "check_seed_plant",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_select_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "check_selected",
@@ -15521,6 +15551,11 @@
       "id": "derive_input_facts",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "derive_insert_at",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "derive_install_order",
@@ -21950,6 +21985,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
@@ -26915,6 +26955,11 @@
     {
       "id": "read_conf",
       "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "read_conf",
+      "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
     },
     {
@@ -27048,6 +27093,11 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "read_cutoff",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
       "id": "read_cutoff_key",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -27101,6 +27151,11 @@
       "id": "read_declared_keys",
       "kind": "function",
       "file": "tools/playbook/policy_value.py"
+    },
+    {
+      "id": "read_declared_kind",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
     },
     {
       "id": "read_declared_levels",
@@ -27631,6 +27686,11 @@
       "id": "read_file_at",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "read_file_date",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "read_file_line_rows",
@@ -28698,9 +28758,19 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "read_kind_hits",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
       "id": "read_kind_members",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "read_kind_names",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "read_kind_reference_rows",
@@ -29591,6 +29661,11 @@
       "id": "read_named_hold",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "read_named_paths",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "read_named_specs",
@@ -30638,6 +30713,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "read_question",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
       "id": "read_range",
       "kind": "function",
       "file": "tools/playbook/tag_bundle.py"
@@ -31163,6 +31243,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "read_research_returns",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
       "id": "read_resolved",
       "kind": "function",
       "file": "tools/lib/history_store.py"
@@ -31246,6 +31331,11 @@
       "id": "read_rev_log",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "read_rev_population",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "read_rev_units",
@@ -32603,6 +32693,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "read_texts",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
       "id": "read_tick_registration",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -32711,6 +32806,11 @@
       "id": "read_tracked",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_tracked",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "read_tracked",
@@ -35593,6 +35693,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "render_conf",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
       "id": "render_conf_rest",
       "kind": "function",
       "file": "tools/govkit/steps/conf_to_policy.py"
@@ -36516,6 +36621,11 @@
       "id": "render_recipe",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
+    },
+    {
+      "id": "render_record",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "render_record",
@@ -41030,6 +41140,11 @@
     {
       "id": "run_check",
       "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "run_check",
+      "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
     },
     {
@@ -41630,6 +41745,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
     },
     {
@@ -42106,6 +42226,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "run_git",
@@ -43456,6 +43581,11 @@
       "id": "run_populated",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_population",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "run_positional_plant",
@@ -46096,6 +46226,11 @@
       "id": "scan_path_literal_file",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "scan_predicate_population",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "scan_prefix_token",
@@ -51130,6 +51265,11 @@
     {
       "id": "write_commit",
       "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "write_commit",
+      "kind": "function",
       "file": "tools/playbook/gov_tag.py"
     },
     {
@@ -51580,6 +51720,11 @@
     {
       "id": "write_files",
       "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "write_files",
+      "kind": "function",
       "file": "tools/playbook/fixtures/row_kind.py"
     },
     {
@@ -51611,6 +51756,11 @@
       "id": "write_fixture",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "write_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "write_fixture",
@@ -53071,6 +53221,11 @@
       "id": "write_request_record",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_research_kinds",
+      "kind": "function",
+      "file": "tools/memory-tree/research_returns.py"
     },
     {
       "id": "write_responses",

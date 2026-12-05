@@ -3,6 +3,8 @@
 **Serves:** research TOOL-aWokenSentinel-1 TOOL-aWokenSentinel-2 TOOL-aWokenSentinel-3 TOOL-aWokenSentinel-4 TOOL-aWokenSentinel-5 TOOL-aWokenSentinel-6
 **Commissions:** TOOL-aWokenSentinel-1 TOOL-aWokenSentinel-2 TOOL-aWokenSentinel-3 TOOL-aWokenSentinel-4 TOOL-aWokenSentinel-5 TOOL-aWokenSentinel-6
 
+kind: research-return
+
 Run 2026-09-13 on node `a` as a four-agent workflow — three research lenses (harness docs, this
 repo's records, a live probe of the node) and one skeptic prompted to refute — 106 tool uses, 581k
 sub-agent tokens. The journal is a session artifact; every fact below carries its basis, and the

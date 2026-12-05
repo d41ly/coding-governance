@@ -1,6 +1,8 @@
 **Serves:** research TOOL-aTetheredBrood-21
 **Caused-by:** TOOL-aTetheredBrood-21
 
+kind: research-return
+
 # TOOL-aTetheredBrood-21 — why the Git Bash identity read goes blind under load
 
 Run on node a on 2026-11-27 by a gov-researcher, against the brief

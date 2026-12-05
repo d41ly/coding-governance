@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-aSurfacedLexicon-1
 
+kind: research-return
+
 Synthesis of five measurement lenses, three designs and three adversarial judgements, run 2026-09-04
 on `C:/projects/coding-governance/.claude/worktrees/lexicon-tool-rebuild-b95399` at HEAD `d0a18683`.
 **Every number in §1 was re-measured by this pass on this worktree**, not inherited from the inputs —

@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 This is dispatch 29's return, verbatim. Its question is in
 `prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-10-researcher.md`, and its use is in
 `build/2026-10-15-build-PLAY-dClosedLoop-1-lexicon.md`.

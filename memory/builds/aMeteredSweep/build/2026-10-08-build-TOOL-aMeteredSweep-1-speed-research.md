@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-aMeteredSweep-1
 
+kind: research-return
+
 Node `a`, 2026-10-08. The subject is one profiled bar: `fa68a767` (local `main` reconciled with
 `origin/main`), `GATE_FULL=1 GATE_SELFTESTS=1`, width 8, from a frozen clone, beside another
 repository's bar with used memory at 94 to 96 percent. Its rows are

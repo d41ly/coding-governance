@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-dGatedProse-1 TOOL-dGatedProse-2 TOOL-dGatedProse-3 TOOL-dGatedProse-4 TOOL-dGatedProse-5
 
+kind: research-return
+
 Node `d`, written 2026-09-21 on `branch/spec-prose-gates-b41f7c` at `bd44d3ff`. The source is
 session-local evidence: the journal of the workflow that ran the dry run, which holds one structured
 result per agent and does not outlive the session that produced it. This file is the tracked copy of

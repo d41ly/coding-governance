@@ -3,6 +3,8 @@
 **Serves:** research TOOL-dGroundRules-84
 **Commissions:** TOOL-dGroundRules-84 TOOL-dGroundRules-85 TOOL-dGroundRules-86
 
+kind: research-return
+
 A gov-researcher triaged the ten legs the bar pre-check at `cae57b1d8` failed, each green at the
 run's base `3c2b69be4`, from the recorded per-leg output (the run's scratchpad
 `bar-reds-cae57b1d8.txt`). Introducing commits come from `git blame` and `git log -S` against the

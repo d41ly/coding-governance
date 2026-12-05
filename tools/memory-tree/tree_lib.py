@@ -864,6 +864,20 @@ RECORD_KEY_RE = re.compile(r"\d{4}-\d{2}-\d{2}-(?:build|review|prompt)-[A-Za-z0-
 # TOOL-dTotalRecall-19 S1, TOOL-dTotalRecall-51 S1: an untyped record's header edge lines in its head, behind
 # the prefix its Serves line wears
 HEAD_EDGE_RE = re.compile(BIND_PREFIX + r"\*\*(?P<key>Made-by|Caused-by):\*\*[ \t]+(?P<rest>.*\S)[ \t]*$")
+# TOOL-dLinkedLibrary-13 S1: a record's declared kind, a line holding exactly `kind: <name>` at column 0
+# within the head `read_bindings` reads, the discriminator the research-return kind is selected by
+KIND_LINE_RE = re.compile(r"^kind: (?P<name>[a-z][a-z0-9-]*)\r?$")
+
+
+def read_declared_kind(text: str) -> tuple:
+    """`(name, None)` for the one kind line in the first `BIND_HEAD_LINES` unfenced lines of `text`,
+    `(None, None)` where none is there, `(None, why)` where two or more are, `why` naming their lines.
+    A line inside a fence or past the head is never read (TOOL-dLinkedLibrary-13 S1)."""
+    head = itertools.islice(((n, ln) for n, ln in unfenced_lines(text) if ln is not None), BIND_HEAD_LINES)
+    hits = [(n, mo.group("name")) for n, ln in head if (mo := KIND_LINE_RE.match(ln))]
+    if len(hits) > 1:
+        return None, "kind lines on " + " and ".join(f"line {n} ({name})" for n, name in hits)
+    return (hits[0][1], None) if hits else (None, None)
 # TOOL-dTotalRecall-55 S1 S3: a census keeps a hit in a file no pass may edit by one path-keyed row held
 # outside the file's bytes, in the ledger factory's row grammar (TOOL-dTotalRecall-68 S2): the key fields
 # `KEPT_FIELDS`, then the count, the sha and the disposition. The census is named by its function, the path is one

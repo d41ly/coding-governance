@@ -1,5 +1,7 @@
 **Serves:** research TOOL-dScriptedRepeat-1
 
+kind: research-return
+
 # Contradiction hunt — where the five research records disagree, and who is right
 
 *Adversarial cross-read · node `d` · 2026-08-20 · build `dScriptedRepeat` · kind `research`.

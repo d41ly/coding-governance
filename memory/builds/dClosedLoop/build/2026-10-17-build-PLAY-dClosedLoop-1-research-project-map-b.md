@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 This is dispatch 88's return, verbatim. Its question is in
 `prompts/2026-10-17-prompt-PLAY-dClosedLoop-1-2-researcher.md`, which dispatch 87 runs too, and its use is in
 `build/2026-10-17-build-PLAY-dClosedLoop-1-project-map.md`.

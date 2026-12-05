@@ -508,6 +508,8 @@ import design_lib  # noqa: E402  a sibling of this file, reached by the path ins
 # The ledger factory this kit carries (TOOL-dWitnessedBar-13): the contract registry and the stale-header
 # waiver are its populations, read through `read_rows` and graded against the base by `compare_to_base`.
 import legacy_ledger as LL  # noqa: E402  a sibling of this file, reached by the path insert above
+# The research-return kind's check, which `cmd_check` prints as its own VERDICT block (TOOL-dLinkedLibrary-13 S4).
+import research_returns  # noqa: E402  a sibling of this file, reached by the path insert above
 
 
 def load_conf(root: str) -> dict:
@@ -3973,6 +3975,20 @@ def cmd_check(root: str, conf: dict) -> int:
     # A GUARDED VIEW IS NEVER IN `bad`: it is not in `artifacts` at all, so the remedy above cannot
     # be printed against it. That is the whole point — the line it would have printed is `--write`.
     rc = print_verdicts(verdicts, guarded, conf) or rc
+    # TOOL-dLinkedLibrary-13 S4 — the research-return kind's check, a second VERDICT block: its remedy is
+    # the record each row names, never `--write`. A refused read is held beside the as-built one.
+    try:
+        found, notes = research_returns.check_research_returns(root, None, conf)
+    except ValueError as exc:
+        found, notes = [], []
+        refused = refused or Problem(f"{research_returns.SAY}: refused · {exc}")
+    for line in notes:
+        print(line)
+    if found:
+        print(f"build-index VERDICT — {research_returns.SAY}")
+        for line in found:
+            print("    " + line)
+        rc = 1
     if refused:
         raise refused
     if rc == 0:
@@ -10919,6 +10935,11 @@ def cmd_selftest() -> int:
     test_asbuilt_view(arm)
     test_front_matter_schema(arm)
     test_forwarded_new_spec(arm)
+    # TOOL-dLinkedLibrary-13 S8 — the research-return kind's fixture, one arm per case, each reading the case's
+    # PASS line; the `design-unmarked` case fails where its planted design record passes the check.
+    for case in (None, *research_returns.PLANTS):
+        arm(f"TOOL-dLinkedLibrary-13 — research_returns.py --fixture{' --plant ' + case if case else ''}",
+            f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(research_returns.run_fixture(case)[0]))
 
     # THE SIBLING MODULE'S OWN ARMS RUN HERE, inside this leg, rather than as a leg of their own.
     # `backlog.py` is a LIBRARY with no bar leg and no adopter-visible verb; a second leg for it

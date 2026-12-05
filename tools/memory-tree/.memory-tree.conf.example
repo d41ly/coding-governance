@@ -532,3 +532,11 @@ DESIGN_NODES=""
 # only when it grades the WHOLE history, which the push boundary grades beside the pushed range; the
 # pushed range itself reads none. A listed sha that is not a violation reds as stale.
 #   ROUTED_COMMIT_WAIVED=""
+
+# RESEARCH_RETURN_CUTOFF — an ISO date (YYYY-MM-DD), read by `research_returns.py --check`, which
+# `gen_build_index.py --check` runs (TOOL-dLinkedLibrary-13). Set, a research-named record bound
+# `research` dated on or after it must declare its kind on a `kind: <name>` line below its Serves
+# line, and a research return dated before it must carry `kind: research-return`, which
+# `research_returns.py --backfill` writes; set it to the date you run that backfill. BLANK turns the
+# dated arm off and the check says so, so a tree with no research returns is untouched.
+RESEARCH_RETURN_CUTOFF=""

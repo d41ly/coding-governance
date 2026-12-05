@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 This is dispatch 156's return, verbatim, except that a title line would be demoted to keep one H1 per record, and that its one example of an id the roster would read is written `missing:<id>`, so the build index does not take it for a unit of this build. Its question is in `prompts/2026-10-19-prompt-PLAY-dClosedLoop-1-29-researcher.md`, and its use is in `build/2026-10-19-build-PLAY-dClosedLoop-1-final-questions.md`.
 
 ---

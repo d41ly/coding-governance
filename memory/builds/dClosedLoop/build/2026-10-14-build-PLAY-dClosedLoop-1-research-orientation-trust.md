@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 The gov-researcher's return for handoff `prompts/2026-10-14-prompt-PLAY-dClosedLoop-1-8-researcher.md`
 (dispatch 13), verbatim. The harness escaped `<`, `>` and `&` in the returned text as HTML entities;
 they are restored here, and nothing else is changed.

@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-aMeteredSweep-1
 
+kind: research-return
+
 A read-only research pass by one of five agents on 2026-10-09, kept verbatim below its first heading. Figures are estimates from static counts and one-line timings unless marked measured; the ranked synthesis is `2026-10-09-build-TOOL-aMeteredSweep-1-research2-menu.md`.
 
 

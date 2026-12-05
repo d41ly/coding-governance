@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-dRedressedBar-1..9
 
+kind: research-return
+
 The owner asked for the full bar with every self-test, profiled, with every red and its cause. This
 is that record. The run was on node `d`, in worktree `gov-bar-profile-failures-b80cc3` at
 `ebce889c7`, with the tree clean, on 2026-10-13. The commands were:

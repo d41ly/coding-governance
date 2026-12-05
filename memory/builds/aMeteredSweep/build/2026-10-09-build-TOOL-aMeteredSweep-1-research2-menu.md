@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-aMeteredSweep-1
 
+kind: research-return
+
 Node `a`, 2026-10-09. Two rounds. Round one is aMeteredSweep's
 `2026-10-08-build-TOOL-aMeteredSweep-1-speed-research.md` and its five appendices: the levers per
 leg and for the runner, ranked by seconds on a profiled bar. Round two is the five `-research2-*.md`

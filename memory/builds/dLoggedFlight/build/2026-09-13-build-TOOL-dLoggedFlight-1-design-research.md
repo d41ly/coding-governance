@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-dLoggedFlight-1..13
 
+kind: research-return
+
 Node `d`, 2026-09-12 to 2026-09-13, at base `09a22d2b`. Five read-only readers mapped the kit, the
 Claude Code transcripts, the run corpus, the repo's existing telemetry and the platform's hooks. Five
 cold reviewers then tried to refute the first draft. This record keeps what survived, in the shape the
