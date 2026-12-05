@@ -983,6 +983,20 @@ entry = "{prefix}/process-monitor/wait.py"
 flags = ["--bound=", "--every=", "--exists=", "--matches"]
 
 [[usage]]
+id = "script:{prefix}/runtime/profile.py#show"
+shape = "verb"
+entry = "{prefix}/runtime/profile.py"
+verb = "show"
+flags = ["--repo="]
+
+[[usage]]
+id = "script:{prefix}/runtime/profile.py#set"
+shape = "verb"
+entry = "{prefix}/runtime/profile.py"
+verb = "set"
+flags = []
+
+[[usage]]
 id = "script:{prefix}/runlog/runlog.py#memory"
 shape = "verb"
 entry = "{prefix}/runlog/runlog.py"

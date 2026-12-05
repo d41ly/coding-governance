@@ -86,10 +86,10 @@ name = "another-repo"  # no share: an equal share, read as 1
 
 No other field is accepted, and a value that looks like a credential is refused. To see the profile,
 run `python tools/runtime/profile.py show`; add `--repo <root>` to check its `fleet-tag` against
-that repository's fleet registry. It exits 0 for a good profile, 1 when there is none, and 2 for one
+that repository's fleet registry. <!-- usage: script:tools/runtime/profile.py#show 1348c39f --> It exits 0 for a good profile, 1 when there is none, and 2 for one
 it cannot accept, with the reason.
 
-To change it, run `python tools/runtime/profile.py set <field> <value>` yourself, in a terminal:
+To change it, run `python tools/runtime/profile.py set <field> <value>` yourself, in a terminal: <!-- usage: script:tools/runtime/profile.py#set fc722c2e -->
 
 - `fleet-tag`, `capacity`, `hardware.cpus`, `hardware.memory-gb`
 - `harness.<name>.plan-tier`, `harness.<name>.pool`, which add the harness if it is new
