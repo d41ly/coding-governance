@@ -117,7 +117,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-66 — the micro-format suite's lib-less arm stages its failing case as the stripped block](spec/2026-10-27-spec-TOOL-dLinkedLibrary-66.md) | 5 | 2 | WONTDO | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-13 — the research-return kind: its declared line, its check, and the dated backfill over the existing returns](spec/2026-10-26-spec-TOOL-dLinkedLibrary-13.md) | 6 | 2 | CLOSED | rev-5 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-49 — `--observe` records `refused` only on the leg's failing status, bounded, and every other outcome as `unobservable`](spec/2026-10-26-spec-TOOL-dLinkedLibrary-49.md) | 6 | 2 | CLOSED | rev-3 | 2026-12-05 |
-| [TOOL-dLinkedLibrary-6 — the research view over the research-return kind, and the library-view seam it lands](spec/2026-10-26-spec-TOOL-dLinkedLibrary-6.md) | 7 | 2 | DEFERRED | rev-3 | 2026-10-26 |
+| [TOOL-dLinkedLibrary-6 — the research view over the research-return kind, and the library-view seam it lands](spec/2026-10-26-spec-TOOL-dLinkedLibrary-6.md) | 7 | 2 | DEFERRED | rev-4 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-61 — `--observe` kills the process tree at its bound and routes each run's output to a file](spec/2026-10-27-spec-TOOL-dLinkedLibrary-61.md) | 7 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-1 — decisions split by kind: reuse entries as level-3 units, the major-decision log, its rows routed by two raters, and the `[records]` rule reworded](spec/2026-10-26-spec-TOOL-dLinkedLibrary-1.md) | 8 | 2 | DEFERRED | rev-6 | 2026-11-05 |
 | [TOOL-dLinkedLibrary-67 — `--observe` resolves a leading bash and python before it runs an observed argv](spec/2026-10-27-spec-TOOL-dLinkedLibrary-67.md) | 8 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -196,7 +196,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 285 bound to this build, across 4 record folder(s).
+Records: 287 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106.
 
@@ -302,7 +302,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-05-prompt-TOOL-dLinkedLibrary-65-revision-brief.md`, `2026-12-05-prompt-TOOL-dLinkedLibrary-65-build-brief.md` and 109 more under prompts/ |
+| briefs | `2026-12-05-prompt-TOOL-dLinkedLibrary-65-revision-brief.md`, `2026-12-05-prompt-TOOL-dLinkedLibrary-65-build-brief.md` and 111 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md`, `2026-12-05-build-TOOL-dLinkedLibrary-43-deviation-432.md` and 120 more under build/ |
 | red-fix | `2026-12-05-build-TOOL-dLinkedLibrary-43-red-fix-5.md`, `2026-12-05-build-TOOL-dLinkedLibrary-22-red-fix-6.md` and 5 more under build/ |
