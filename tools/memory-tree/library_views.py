@@ -195,15 +195,15 @@ def check_fixture_plant(root, plant) -> tuple:
     expected exits and lines. -> `(lines, ok)`."""
     lines = []
 
-    def gen(verb):
+    def run_logged(verb):
         rc, out = run_gen(root, verb)
         lines.extend([f"{SAY}: fixture {plant or 'none'} · {verb} · exit {rc}", *out.strip().split("\n")])
         return rc, out
 
     if plant == "views-unknown":
-        check_rc, check = gen("--check")
+        check_rc, check = run_logged("--check")
         clean_after_check = read_porcelain(root) == ""
-        write_rc, write = gen("--write")
+        write_rc, write = run_logged("--write")
         return lines, (check_rc == 1 and write_rc == 1 and "nosuch" in check and "nosuch" in write
                        and clean_after_check and read_porcelain(root) == "" and not (root / VIEW).exists())
     if plant == "research-empty":
@@ -211,25 +211,25 @@ def check_fixture_plant(root, plant) -> tuple:
         if p.returncode:
             raise ValueError(f"the fixture's git rm refused: {p.stderr.strip()}")
         research_returns.write_commit(root, "the returns removed")
-    write_rc, write = gen("--write")
+    write_rc, write = run_logged("--write")
     research_returns.write_commit(root, "rendered")
     if plant == "views-off":
-        check_rc, check = gen("--check")
+        check_rc, check = run_logged("--check")
         return lines, (write_rc == 0 and check_rc == 0 and OFF_LINE in write and OFF_LINE in check
                        and not (root / "memory" / "views").exists())
     if plant == "hand-edit":
         view = root / VIEW
         view.write_bytes(view.read_bytes().replace(b"| Scout return |", b"| Scout return, edited |"))
         research_returns.write_commit(root, "the view edited by hand")
-        stale_rc, stale = gen("--check")
-        cure_rc, _cure = gen("--write")
+        stale_rc, stale = run_logged("--check")
+        cure_rc, _cure = run_logged("--write")
         research_returns.write_commit(root, "re-rendered")
-        clean_rc, _clean = gen("--check")
-        again_rc, _again = gen("--write")
+        clean_rc, _clean = run_logged("--check")
+        again_rc, _again = run_logged("--write")
         drift = stale.split("build-index DRIFT", 1)[-1] if "build-index DRIFT" in stale else ""
         return lines, (stale_rc == 1 and f"{VIEW} (stale" in drift and cure_rc == 0 and clean_rc == 0
                        and again_rc == 0 and read_porcelain(root) == "")
-    check_rc, check = gen("--check")
+    check_rc, check = run_logged("--check")
     if plant == "research-empty":
         return lines, (check_rc == 1 and VERDICT in check and "research.md renders no row" in check
                        and "DRIFT" not in check)
