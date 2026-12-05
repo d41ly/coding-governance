@@ -196,8 +196,8 @@ reads S2's strip line.
   the source line's own error line, the spec audit of units 65 to 74's M15 and L1 (ids 13 and 6,
   `2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit`), so it checks nothing beyond the exit; (b) reads
   unit 65's wording, which unit 66's S3 forbids; (c) excludes the source line, reads no gate wording and
-  holds with or without unit 65. RESOLVED (agent, 2026-12-05, delegated under
-  `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, principle.p18): (c),
+  holds with or without unit 65. RESOLVED (agent, 2026-12-05, delegated): (c), under
+  `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`,
   rung 2, the record's own judged-sound alternative. Unit 80's S21, S22 and S25 (ids 13, 23 and 6) are
   met here, its S22 by AC2's `set -u` count; unit 80's revision drops them. options: (c) > (b) > (a) · pick: (c) · admitted-by: principle.p18 · widens: none · relaxes: none
 
