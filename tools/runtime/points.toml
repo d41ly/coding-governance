@@ -9,7 +9,7 @@
 # its adapters are written by the unit that owns the point. `python points.py check` grades the file.
 #
 # The seed: the two runtime points whose units are built, then each point.* word a `declares` array of the
-# layer register (playbook/layers.toml) holds, whose `declares` word the tag resolver reads as a citation
+# layer register (the playbook kit's layers.toml) holds, whose `declares` word the tag resolver reads as a citation
 # of the row here. A purpose is the layer-expansions record's [core-points] "What registers there" cell
 # where it names the point, else the sentence of the unit that declared it.
 
