@@ -73,3 +73,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T00:45:53Z draw · re-dispatch · TOOL-dWellOiledMachine-16 · 4/258 · 20261205T004553Z-beb219
 
 2026-12-05T00:45:53Z dispatch · item 54b9d4cd TOOL-dWellOiledMachine-16 · reason tools/runtime/journal.py tools/runtime/redaction.py tools/runtime/redaction.tsv tools/runtime/README.md tools/runtime/selftest.py tools/runlog/runlog_lib.py tools/runlog/README.md tools/runlog/selftest.py tools/lib/resolve-python.test.sh tools/unattended/resume-tick.sh memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-16-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-16.md .lexicon.conf
+
+2026-12-05T01:22:46Z dispatch · item c3156ea6 TOOL-dWellOiledMachine-61 · reason tools/lib/node_home.py tools/runlog/extract.py tools/runtime/profile.py tools/lib/resolve-python.test.sh tools/runtime/selftest.py tools/runtime/README.md help/runtime.md
+
+2026-12-05T01:24:34Z brief · item TOOL-dWellOiledMachine-61 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-05T01:39:03Z draw · re-dispatch · TOOL-dWellOiledMachine-61 · 5/258 · 20261205T013903Z-9a0fe7
+
+2026-12-05T01:39:03Z dispatch · item c3156ea6 TOOL-dWellOiledMachine-61 · reason memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-61.md memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-61-acceptance-ledger.md

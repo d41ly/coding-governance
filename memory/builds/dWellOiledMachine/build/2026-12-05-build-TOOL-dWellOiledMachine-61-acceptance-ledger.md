@@ -11,7 +11,7 @@ main loop at the close.
 
 **Evidences:** TOOL-dWellOiledMachine-61
 - AC1 — `resolve_node_home({"GOV_NODE_HOME": "rel/x"})` raised naming `relative`, `resolve_node_home({"LOCALAPPDATA": "L"}, "win32")` returned `L/gov`, and the `node_home_py` block of `extract.py` was byte-identical to the canonical:
-  extracted by the parity test's own `blk` awk, 38 lines in each of `extract.py` and `profile.py`
+  extracted by the parity test's own `blk` awk, 38 lines (PINNED 2026-12-05) in each of `extract.py` and `profile.py`
   (PINNED 2026-12-05); a copy of `extract.py` with one byte changed inside the block compared
   different. The row's own run, and its red on that staged byte, are the close's.
 - AC2 — `python profile.py show` over the §4 profile exited 0 and printed `another-repo` with `share = 1`; over no file it printed `profile — absent` and exited 1.
