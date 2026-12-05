@@ -254,7 +254,7 @@ def resolve_kit_dir(home, anchor, here):
     raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
         home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
 # <<< resolve_kit_dir
-KIT_DIRS = {home: resolve_kit_dir(home, anchor, HERE) for home, anchor in (("codebase-map", "map_lib.py"), ("drift-audit", "drift_report.py"), ("hooks", "scratch-guard.js"), ("lexicon", "lexicon.py"), ("memory-recall", "extract.py"), ("memory-tree", "gotchas.py"), ("playbook", "render_playbook.py"), ("policy", "policy.py"), ("process-monitor", "procmon-hook.js"), ("pytest-parallel-guardrails", "crashprobe.py"), ("roles", "roles_lib.py"), ("run-gates", "run-gates.sh"), ("runlog", "runlog.py"), ("unattended", "unattended.sh"), ("workflows", "tier2-review.js"))}
+KIT_DIRS = {home: resolve_kit_dir(home, anchor, HERE) for home, anchor in (("codebase-map", "map_lib.py"), ("drift-audit", "drift_report.py"), ("hooks", "scratch-guard.js"), ("lexicon", "lexicon.py"), ("memory-recall", "extract.py"), ("memory-tree", "gotchas.py"), ("playbook", "render_playbook.py"), ("policy", "policy.py"), ("process-monitor", "procmon-hook.js"), ("pytest-parallel-guardrails", "crashprobe.py"), ("roles", "roles_lib.py"), ("run-gates", "run-gates.sh"), ("runlog", "runlog.py"), ("runtime", "harness.py"), ("unattended", "unattended.sh"), ("workflows", "tier2-review.js"))}
 KIT_DIRS["govkit"] = HERE
 KIT_NAMES = {home: d.name for home, d in KIT_DIRS.items()}
 
@@ -941,7 +941,7 @@ def check_skill_home(tmp: pathlib.Path) -> None:
           and ".gitattributes:.claude/skills/lexicon/SKILL.md" in p.stdout, p.stdout + p.stderr)
     tables = tmp / "tables"
     tables.mkdir(parents=True)
-    cc = (GOV_ROOT / PFX / "runtime" / "harnesses" / "claude-code.toml").read_text(encoding="utf-8")
+    cc = (KIT_DIRS["runtime"] / "harnesses" / "claude-code.toml").read_text(encoding="utf-8")
     (tables / "claude-code.toml").write_text(cc.replace('skill = ".claude/skills"', 'skill = ".agents/skills"'),
                                              encoding="utf-8", newline="\n")
     with set_environ({"GOV_HARNESS_TABLES": str(tables)}):
@@ -961,7 +961,7 @@ def check_skill_home(tmp: pathlib.Path) -> None:
     p = run_plan("codex", '["codex"]')
     check("[dWellOiledMachine-14 AC5] runtime.harnesses = [codex] refuses naming kind skill and codex",
           p.returncode != 0 and "install kind skill is declared by none of the harnesses codex" in p.stdout + p.stderr
-          and "lexicon/SKILL.md" not in p.stdout, p.stdout + p.stderr)
+          and "SKILL.md" not in p.stdout, p.stdout + p.stderr)
     p = run_plan("gemini", '["claude-code", "gemini"]')
     check("[dWellOiledMachine-14 AC5] an unregistered gemini is refused by name",
           p.returncode != 0 and "gemini, unregistered" in p.stdout + p.stderr, p.stdout + p.stderr)

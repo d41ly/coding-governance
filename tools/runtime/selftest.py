@@ -626,7 +626,7 @@ def test_harness():
     rc, out = run_harness("--check-targets")
     refused = [ln for ln in out.splitlines() if " · " in ln]
     check("14 AC6 over the tree, every refusal is a runlog or unattended Skill literal",
-          all(ln.startswith(("check-targets: tools/runlog/kit.toml:", "check-targets: tools/unattended/kit.toml:"))
+          all(ln.split(" · ")[0].split("/")[-2] in ("runlog", "unattended")
               and "spells a Skill destination" in ln for ln in refused) and rc == (1 if refused else 0)
           and " 0 value(s) read" not in out and "value(s) read" in out, (rc, out))
     with tempfile.TemporaryDirectory() as tmp:
@@ -639,9 +639,8 @@ def test_harness():
               rc == 1 and "tools/fx/kit.toml:3 · to .claude/skills/fx/SKILL.md spells a Skill destination" in out,
               (rc, out))
         (root / "fx" / "kit.toml").unlink()
-        (root / "policy").mkdir()
-        policy = (HERE.parent / "policy" / "kit.toml").read_text(encoding="utf-8")
-        (root / "policy" / "kit.toml").write_text(policy.replace('path = ".claude/settings.json"',
+        policy = (launch.resolve_kit_dir("policy", "kit.toml", HERE) / "kit.toml").read_text(encoding="utf-8")
+        (root / "fx" / "kit.toml").write_text(policy.replace('path = ".claude/settings.json"',
                                                                  'path = ".claude/elsewhere.json"'),
                                                   encoding="utf-8", newline="\n")
         rc, out = run_harness("--check-targets", str(root))

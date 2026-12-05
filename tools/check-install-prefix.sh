@@ -427,14 +427,14 @@ GOVPFX = re.compile(r"(?<![{}A-Za-z0-9_.])tools/(?:(?P<k>%s)(?![%s])(?:/[%s]*)?|
 QGOV = re.compile(r"(%s)tools\1" % Q)
 KSEG = re.compile(r"(?<![%s])(?P<k>%s)/(?P<rest>[%s]*)" % (NP, KIT, NP))
 QKIT = re.compile(r"(%s)(?P<k>%s)\1" % (Q, KIT))
-DOTDIR = re.compile(r"^\.[A-Za-z]")
+DOTDIR = re.compile(r"^-?\.[A-Za-z]")  # `-?`: a `${VAR:-.claude/skills}` default is a Skill dir too
 # ponytail: a NAME heuristic over the operand a join starts from. Its ceiling: a git directory or a
 # transcript held in a variable named otherwise counts as a kit path. The remedy is a name that says
 # what the variable holds.
-NONKIT = re.compile(r"(?i)git|\bcommon\b|\bsdir\b|session|transcript")
+NONKIT = re.compile(r"(?i)git|\bcommon\b|\bsdir\b|session|transcript|\bskill_home\b")
 # Rule 5: the ONLY spellings that drain a kit segment. Any other brace before a kit name is a derived
 # base the kit name was typed after, which is the class (`${PFX}<kit>/`).
-DRAINED = re.compile(r"(?:\{prefix\}/|\{kit\}/|\{\{TOOL_ROOT\}\}|<prefix>/|<tool-root>/)$")
+DRAINED = re.compile(r"(?:\{prefix\}/|\{kit\}/|\{skill_home\}/|\{\{TOOL_ROOT\}\}|<prefix>/|<tool-root>/)$")
 # Rule 4's comma branch counts only inside an open path-join call. ponytail: its ceiling is a callee
 # that assembles the path from separate arguments, `f('clean', 'scripts', '<kit>')`, which reads as
 # an argument list and is not seen: the same blind spot as a path built from two variables.
