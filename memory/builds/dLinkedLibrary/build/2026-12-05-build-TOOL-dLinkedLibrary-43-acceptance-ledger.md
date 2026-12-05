@@ -12,7 +12,7 @@ only where no line is the open marker, so the branch was deleted and its `>>> ` 
 prints one X4 exclusion fewer than §4's reading. `tools/playbook/instruction_units.py#check_charter_practices`
 reads its pair with `scan_pair`, not `read_region`, so its faults keep their line numbers: deviation
 `2026-12-05-build-TOOL-dLinkedLibrary-43-deviation-432`. Every line marked OWED is the main loop's at the
-close, as are the §7 legs this ledger names nowhere else.
+close, as are the legs of the spec's Gates section that this ledger names nowhere else.
 
 **Evidences:** TOOL-dLinkedLibrary-43
 - AC1 — `region census — 0 site(s) outside the factory` — `python region.py --census` from `tools/lib` exited 0 printing `region census — 0 site(s) outside the factory · excluded X2 4 · X3 1 · X4 22 · X5 4 · X6 21` (52 excluded, DERIVED at the pass by the census; §4's reading of 53 at `3e309fa7a` less the deleted `write_shims` branch), among them an `excluded X4` line naming `tools/codebase-map/map_lib.py#_INSTALL_MARKER_RE`'s line and an `excluded X6` line naming the `mempause_sh` slice of `tools/run-gates/run-gates.test.sh` (DERIVED at the pass by the census). Before the re-points the same command printed 9 sites, X2 4, X3 1, X4 23, X5 8 and X6 21, §4's table hit for hit (DERIVED at the pass by the census). OWED: the `New arm:` tree-wide assertion of part `2s`, seen RED at `3e309fa7a`, at the close.
