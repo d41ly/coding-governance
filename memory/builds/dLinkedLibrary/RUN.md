@@ -165,3 +165,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T19:30:03Z brief · item TOOL-dLinkedLibrary-61 · reason af8c85688948 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-61-build-brief.md
 
 2026-12-05T19:43:36Z dispatch · item 308ec10b TOOL-dLinkedLibrary-61 · reason tools/memory-tree/gotchas.py memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-61.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-61-acceptance-ledger.md memory/map/generated/symbols.json
+
+2026-12-05T20:55:06Z brief · item TOOL-dLinkedLibrary-1 · reason 78b92a710908 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-build-brief.md
