@@ -68,3 +68,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T00:45:03Z draw · re-dispatch · TOOL-dLinkedLibrary-12 · 8/186 · 20261205T004503Z-eccf67
 
 2026-12-05T00:45:04Z dispatch · item 040db143 TOOL-dLinkedLibrary-12 · reason tools/memory-tree/annotations.py tools/memory-tree/marker-words.toml .githooks/pre-commit tools/memory-tree/kit.toml tools/memory-tree/README.md help/tags.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-12-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json
+
+2026-12-05T01:27:26Z brief · item TOOL-dLinkedLibrary-43 · reason e536de00859e memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-43-build-brief.md
