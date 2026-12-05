@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed
 
-**Status:** INPROGRESS · rev-9 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-10 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0288@c845fe18 whole
 **Carries:** node:point.hook-packs
@@ -28,6 +28,9 @@
 | [2026-12-05-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dWellOiledMachine-10-built-base-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-10-built-base-brief.md) | journal | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-10-build-divergence-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-10-build-divergence-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -149,23 +152,48 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`; RT-2, RT-4).
   `.githooks/pre-rebase` trap `HUP`, `INT`, `QUIT`, `PIPE` and `TERM`, as `.githooks/pre-push#write_signal_refusal`
   and its five traps do, each exiting 128 plus the signal number with one stderr line naming the signal, and writing no
   witness. Each hook carries its traps inline, as every copy-installed hook does. Observed by AC12.
-- **S13** — The trusted hooks copy. check-wiring's session arm copies every hook tracked under
+- **S13** — The trusted hooks copy. check-wiring's session arm and `--fix`, run in the primary tree
+  (its `git rev-parse --git-dir` equal to its `--git-common-dir`), copy every hook tracked under
   `.githooks/` from the default branch's tree, `git show <remote>/<default>:.githooks/<file>`, into
-  `<git-common-dir>/gov/hooks/` and sets `core.hooksPath` to it; a branch's own `.githooks/` is never
-  copied. Check H (`tools/check-wiring.sh#check_hooks`) reds a `core.hooksPath` that resolves into a
+  `<git-common-dir>/gov/hooks/` and set `core.hooksPath` to it; in a linked worktree they write neither
+  and print Check H's state, since every worktree of the clone shares that one value (§4 Rollout). A
+  branch's own `.githooks/` is never copied. Check H (`tools/check-wiring.sh#check_hooks`) reds a `core.hooksPath` that resolves into a
   checkout, and the pre-push rollout and fallback (`.githooks/pre-push@1a2ae2e8:261`, `.githooks/pre-push@1a2ae2e8:1114`) and govkit's matrix
   (`tools/govkit/matrix.py#shape`) follow the copy. Observed by AC13.
 - **S14** — Lander hardening. `tools/push-main.sh` gains the constant `PUSH_MAIN_VERSION`, read by its
   descriptor's `version_from` (`tools/govkit/entries/push-main.kit.toml`, today `{ none = … }`), and the
   descriptor declares `requires = ["run-gates"]`, the bar's kit (its `requires`, today empty). The lander
   refuses a landing, exit 2, when `core.hooksPath` is not the trusted copy S13 sets, naming both paths.
-  Its existing `landed UNGATED` refusal of a push with no allow record (`tools/push-main.sh#check_push_allow`)
+  While no trusted copy exists under `<git-common-dir>/gov/hooks/`, a clone not yet moved (§4 Rollout,
+  §8 F11), it prints one line, `hooks-path — no trusted copy yet · run check-wiring.sh --fix in the
+  primary tree`, and lands. Its existing `landed UNGATED` refusal of a push with no allow record (`tools/push-main.sh#check_push_allow`)
   stands. Observed by AC14.
 - **S15** — The `[[point]]` row `point.hook-packs` in `points.toml` (I4), `purpose` "a fragment with its
   owner, class, failure mode, budget and key", `contract` this spec's S1, and each pack's tag
   `hook.<fragment name>` in the `hook` namespace (`tag-namespace.hook`). Observed by AC15.
 - **S16** — The page `help/runtime.md` gains a section on the packs, the two keys of the attended
   judge, `runtime.hook-failure`, the trusted copy, the `[[foreign-hook]]` row and what fails closed where. Observed by AC16.
+- **S17** — The map reads the packs (TOOL-dWellOiledMachine-79's S34, folded here, §8 F9).
+  `tools/codebase-map/map_extractors.py#_derive_harness_hooks` reads `.claude/hook-packs.json` beside the
+  settings file the `harness-hooks` extractor reads, which is the table's one location under the target
+  root (TOOL-dWellOiledMachine-90), and keys each pack `<event> <its hook script>`, the script taken from
+  the pack's `command` by the same `${CLAUDE_PROJECT_DIR}/` rule and the same fail-closed raises it applies
+  to a settings hook today. A settings command naming `runtime/dispatch.js` is keyed by its event's packs,
+  never as itself; a foreign entry (S3) is keyed from the settings file as today. A dispatcher entry with
+  no table beside it, or with no pack row for its event, raises naming the event; with neither a table nor
+  a dispatcher entry it reads the settings file alone, as today. So every claim of a dossier under
+  `memory/map/features/` keeps its key, no `<event> tools/runtime/dispatch.js` key exists to go unclaimed,
+  and `python tools/codebase-map/gen_map.py --write` re-renders `memory/map/generated/`. Observed by AC17.
+- **S18** — The two adopters find a pack. The wiring arm of `tools/unattended/adopt-unattended.sh`'s
+  `--check` and `tools/process-monitor/adopt-process-monitor.sh#measure_hook_entries` find a fragment's
+  hook in the pack table beside the settings file each already resolves (`GOV_SETTINGS_JSON`, else
+  `.claude/settings.json`, for the first; `.claude/settings.json` for the second), the table
+  `tools/check-wiring.sh`'s `check_packs` grades (S4), and in the settings file, which alone is read
+  where no pack table exists (§8 F10). The unattended arm counts a fragment wired where a pack row under
+  its event carries its matcher and a command naming its marker, or where its marker sits under its event
+  and matcher in the settings file as today; `measure_hook_entries` counts the `procmon-hook` commands
+  under one event across both files. Both stay parser-free, flattening the table as each flattens the
+  settings file today, and their remedy and refusal lines are unchanged. Observed by AC18 and AC19.
 
 ## 3. Non-goals (OUT)
 
@@ -206,7 +234,7 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`; RT-2, RT-4).
 - **hands-off** `TOOL-dWellOiledMachine-71` — S3's pack table render, which that unit makes an upsert per fragment (finding 46)
 - **hands-off** `TOOL-dWellOiledMachine-75` — S6's failed-pack rule and the dispatcher fixture, which that unit's intake case and record-pack case extend (finding 60)
 - **hands-off** `TOOL-dWellOiledMachine-77` — S7's `GOV_SESSION_KIND=act` marker, which that unit's bind rule reads (finding 63)
-- **hands-off** `TOOL-dWellOiledMachine-79` — `dispatch.js`, the session arm and the decision table (findings 8, 36, 42, 45, 66), which the spec audit's minors batch repairs
+- **hands-off** `TOOL-dWellOiledMachine-79` — `dispatch.js`, the session arm and the decision table (findings 8, 36, 42, 45, 66), which the spec audit's minors batch repairs; its S34, the `harness-hooks` extractor reading the pack table (finding 45), is built here as S17 (§8 F9), so that batch leaves the extractor as built, and its own edge to TOOL-dWellOiledMachine-94 stays as spec 94 states it
 - **hands-off** `TOOL-dWellOiledMachine-90` — the pack table's one location, `.claude/hook-packs.json` under the target root, which `dispatch.js` reads (finding 60)
 ## 4. Design
 
@@ -296,6 +324,17 @@ deliberate other directory is reported, never overwritten, as Check H does today
 to `classifier-or-person`, under which tracked settings gain no ask rule, so an attended session's
 judging is unchanged until the owner sets another value.
 
+`core.hooksPath` is one key in the config every worktree of a clone shares, so it moves once per clone,
+and only once this change is on the default branch: `check-wiring.sh --fix`, or its session arm at the
+next session, run in the primary tree after the landing reaches its checkout, copies `.githooks/` from
+`<remote>/<default>` into `<git-common-dir>/gov/hooks/` and points `core.hooksPath` there (S13). No unit
+worktree moves it: S13 writes nothing in a linked worktree, and the build's own worktree observes S13 and
+S14 only in the fixture clones of AC13 and AC14. The lander does not move it, since `--prepare` and
+`--land` run in a unit worktree; until the move it lands with its `no trusted copy yet` line (S14, §8
+F11). Meanwhile the session arm reports Check H red on the tracked `.githooks` path, a report only: no
+leg of `tools/gate-legs.json` runs `check-wiring.sh` or `push-main.sh` over the live clone, its
+`check-wiring self-test` and `push-main self-test` running their fixture suites. Observed by AC13 and AC14.
+
 ### Files touched (estimate)
 
 - `tools/runtime/dispatch.js`
@@ -307,12 +346,31 @@ judging is unchanged until the owner sets another value.
 - `tools/runtime/selftest.py` — TOOL-dWellOiledMachine-1's AC5 and AC6 cases, which expect no
   `--settings` without a grant, re-expected to the merged mapping
 - `tools/runtime/kit.toml`
-- `tools/settings-merge.py`
+- `tools/settings-merge.py` — and its `_selftest` (`tools/settings-merge.py#_selftest`), whose fixture
+  fragments, the `cap` spawn-guard one and the memory-recall `recall` one, gain the six S1 fields; that
+  `recall` fixture is the memory-recall one the builder found red, since no file under
+  `tools/memory-recall/` plants a fragment of its own and its suites copy the shipped
+  `recall-opened.fragment.json`
 - `tools/check-wiring.sh`
-- `tools/check-wiring.test.sh`
+- `tools/check-wiring.test.sh` — rewritten for the packs; its planted `x.fragment.json` gains the six S1 fields
+- `tools/check-hook-destinations.test.sh` — arm 6's planted `orphan` and `dirkit` fragments gain the six
+  S1 fields, so each is still graded on its home and its hook path alone
 - `tools/govkit/govkit.py`
 - `tools/govkit/matrix.py`
+- `tools/govkit/selftest.py` — `tools/govkit/selftest.py#check_fragment_wiring` lays the runtime kit's
+  `dispatch.js` under the scratch target's `runtime/` beside `settings-merge.py`, so the render finds the
+  dispatcher it names, and its `test_wired` reads the pack rows the render writes
+- `tools/govkit/entries/settings-merge.kit.toml` — `requires = ["runtime"]`, since every entry S3 renders
+  names the runtime kit's `dispatch.js`; the builder's `tools/settings-merge.kit.toml` is this file, the
+  only settings-merge descriptor in the tree
 - `tools/govkit/entries/push-main.kit.toml`
+- `tools/codebase-map/map_extractors.py` — S17
+- `tools/unattended/adopt-unattended.sh` — S18
+- `tools/unattended/adopt-unattended.test.sh` — arm 1a's `fx` fixture fragment gains the six S1 fields,
+  one key per line as the adopter's `sed` reads them, and the scratch target holds the runtime kit's
+  `dispatch.js` where the merge of it needs one; the AC18 arm
+- `tools/process-monitor/adopt-process-monitor.sh` — S18
+- `tools/process-monitor/adopt-process-monitor.test.sh` — the AC19 arm
 - `tools/push-main.sh`
 - `tools/push-main.test.sh`
 - `.githooks/pre-commit`
@@ -339,9 +397,16 @@ judging is unchanged until the owner sets another value.
 - `tools/workflows/spec-audit-optin.fragment.json`
 - `help/runtime.md`
 - `.governance/deploy.toml` — the `[[foreign-hook]]` row S4 names
+- `memory/map/generated/inventories.json`, `memory/map/generated/MAP.md`,
+  `memory/map/generated/CARDS.md`, `memory/map/generated/symbols.json` — S17's re-render
+- any dossier under `memory/map/features/` whose claim that re-render moves; none is expected, since
+  S17 keeps every `<event> <script>` key a dossier claims today
+- `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md` — renders of
+  `tools/memory-tree/gen_build_index.py`, carried by the closing commit
 
 `.claude/settings.json` and `.claude/hook-packs.json` are renders of the fragments by settings-merge,
-never edited by hand.
+`memory/map/generated/` of `tools/codebase-map/gen_map.py --write`, and the three index files of
+`tools/memory-tree/gen_build_index.py --write`, never edited by hand.
 
 ### Alternatives rejected
 
@@ -438,29 +503,53 @@ feeds payloads on stdin to `node dispatch.js <Event>`.
   mid-run in the fixture clone, each exits 143 or 130 with one line naming the signal and leaves no
   witness; seen red first on today's `pre-commit`, which exits 0.
   Red when: a signalled hook exits 0 or writes a witness.
-- **AC13** — When `check-wiring.sh --session` runs in a linked worktree whose branch edits
-  `.githooks/pre-commit`, the trusted copy holds the default branch's bytes and `core.hooksPath` names
-  it; a `core.hooksPath` planted at another checkout reds Check H.
-  Red when: the branch's edited hook is copied, or a path into a checkout passes.
-- **AC14** — When `push-main.sh --prepare` runs with `core.hooksPath` pointed at the tracked
-  `.githooks`, it exits 2 naming both paths; `govkit.py` reads `PUSH_MAIN_VERSION` as push-main's
+- **AC13** — When `check-wiring.sh --fix` runs in the fixture clone's primary tree while a linked
+  worktree's branch edits `.githooks/pre-commit`, the trusted copy holds the default branch's bytes and
+  `core.hooksPath` names it; when `check-wiring.sh --session` runs in that linked worktree,
+  `git config core.hooksPath` and the copy are unchanged; a `core.hooksPath` planted at another checkout
+  reds Check H.
+  Red when: the branch's edited hook is copied, a linked worktree moves `core.hooksPath`, or a path into
+  a checkout passes.
+- **AC14** — When `push-main.sh --prepare` runs with a trusted copy present and `core.hooksPath` pointed
+  at the tracked `.githooks`, it exits 2 naming both paths; with no `<git-common-dir>/gov/hooks/` it
+  prints `no trusted copy yet` and goes on; `govkit.py` reads `PUSH_MAIN_VERSION` as push-main's
   version and lists `run-gates` among its requirements.
-  Red when: a drifted hooks path lands, or the descriptor still reads `none`.
+  Red when: a drifted hooks path lands past a trusted copy, a clone with no copy is refused, or the
+  descriptor still reads `none`.
 - **AC15** — When `grep -n "point.hook-packs" points.toml` runs, it finds the row with its `purpose`
   and `contract`, and the tag index lists one `hook.<name>` member per pack.
   Red when: a pack carries no tag, or the point has no row.
 - **AC16** — When `grep -n "runtime.hook-failure\|runtime.attended-judge\|trusted copy" runtime.md`
   runs over the runtime kit's help page, each matches.
   Red when: the page omits one.
+- **AC17** — When `python tools/codebase-map/gen_map.py --write` re-renders the codebase map over the
+  rendered settings and pack table, `grep -c "PreToolUse
+  tools/hooks/scratch-guard.js" memory/map/generated/inventories.json` prints 1 or more and `grep -c
+  "tools/runtime/dispatch.js" memory/map/generated/inventories.json` prints 0.
+  Red when: only dispatcher keys remain, or a dispatcher key is inventoried.
+- **AC18** — When `bash tools/unattended/adopt-unattended.sh --check` runs over a scratch target whose
+  settings file holds only dispatcher entries and whose `hook-packs.json` carries each kit fragment's pack
+  under its event and matcher, it exits 0 printing `fragment(s) wired`; with the `gate-guard` row removed
+  from that table it exits 1 printing `the gate-guard hook is UNWIRED`; with no table it reads the
+  settings file as today. And in this tree after the render it exits 0.
+  Red when: a fragment wired only through the table reads UNWIRED, or one absent from both files reads wired.
+- **AC19** — When `bash tools/process-monitor/adopt-process-monitor.sh --check` runs over a scratch target
+  whose settings file holds only dispatcher entries and whose `hook-packs.json` carries the
+  `procmon-report` and `procmon-session` packs, it prints `hook entries PostToolUse 1, SessionStart 1`;
+  with the `procmon-report` row removed it exits 1 naming `PostToolUse`. And in this tree after the render
+  it prints the same counts.
+  Red when: a pack-wired `procmon-hook` counts 0, or a removed row counts 1.
 
 ## 7. Gates
 
-`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `push-main self-test` · `pre-push self-test` · `measure-legs selftest` · `transition-audit arms` · `straggler-guard arms` · `recall floor arms` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `run-gates gov canary` · `leak shapes (every leftover ends within its bound)` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `tier2-review self-test` · `unattended-build self-test`
+`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `push-main self-test` · `pre-push self-test` · `measure-legs selftest` · `transition-audit arms` · `straggler-guard arms` · `recall floor arms` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `run-gates gov canary` · `leak shapes (every leftover ends within its bound)` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `tier2-review self-test` · `unattended-build self-test` · `codebase-map coverage + freshness` · `unattended skill wiring` · `process-monitor wiring` · `codebase-map gate coverage` · `codebase-map kit selftest` · `codebase-map adopter e2e` · `process-monitor adopter selftest` · `recall floor`
 
 New arm: tools/runtime/dispatch.test.sh · covers AC2 AC6 AC8 · a refusing, a warning and a failing pack under each `runtime.hook-failure` value and each judge, staged against a dispatcher stub that admits · none
 New arm: tools/check-wiring.test.sh · covers AC4 AC5 AC9 AC10 AC13 · a stray entry, an undeclared foreign entry, an orphan foreign row, an orphan row, an empty table, an allow rule, a second PermissionRequest hook, a missing witness row and a hooks path into a checkout · none
 New arm: .githooks/pre-commit.test.sh · covers AC11 AC12 · a signalled hook and a refused commit, staged on today's untrapped pre-commit · none
 New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, staged on today's lander, which lands it · none
+New arm: tools/unattended/adopt-unattended.test.sh · covers AC18 · a fragment wired only through a pack table, staged on today's adopter, which reads the settings file alone and reports it UNWIRED · none
+New arm: tools/process-monitor/adopt-process-monitor.test.sh · covers AC19 · `procmon-hook` wired only through a pack table, staged on today's adopter, which counts 0 · none
 
 ## 8. Open questions
 
@@ -552,6 +641,39 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   for this fork. widens: none · relaxes: S4's red on a non-dispatcher entry, for a declared row only
   options: (b) · pick: (b) · admitted-by: principle.p18
 
+- **F9 — Where is the `harness-hooks` extractor's read of the pack table built?** S3 renders one
+  `dispatch.js` entry per event, and `tools/codebase-map/map_extractors.py#_derive_harness_hooks` keys
+  every settings command hook `<event> <script>`, so this unit's own commit reds `codebase-map coverage +
+  freshness`: nine dispatcher keys unclaimed and the dossiers' claims on pack scripts stale.
+  TOOL-dWellOiledMachine-79's S34 states that repair, at a later order. Options: (a) fold S34 into this
+  unit as S17, observed by AC17 in AC34's form; (b) leave it to unit 79, which leaves this unit unable to
+  commit. Option (b) fails this unit's own gate line. RESOLVED (agent, 2026-12-06, delegated): (a), by
+  the build method's fork rule (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`)
+  and the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-10-build-divergence-brief; the edge to unit 79
+  names it, and that unit's edge to TOOL-dWellOiledMachine-94 stays as spec 94 states it.
+  options: (a) · pick: (a) · admitted-by: principle.p18
+- **F10 — Where a pack table exists, do the two adopters still read the settings file?** Options: (a)
+  the table alone where it exists; (b) the table, and the settings file beside it. Option (a) reports
+  UNWIRED a hook the harness runs from a settings entry, and reds `adopt-unattended.test.sh`'s arm 1a,
+  whose `fx` merge writes a table holding `fx` alone beside a seed wired in the settings file. Option (b)
+  widens nothing: a settings entry outside the dispatcher is graded by `check_packs` (S4) either way.
+  RESOLVED (agent, 2026-12-06, delegated): (b), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-10-build-divergence-brief.
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18
+- **F11 — How does a clone's first move to the trusted copy pass the lander that checks it?** S14 refuses
+  a landing whose `core.hooksPath` is not the trusted copy, and the landing that carries this unit runs
+  in a clone with no copy yet. Options: (a) S14 lands with a `no trusted copy yet` line while no copy
+  exists, and `check-wiring.sh --fix` in the primary tree makes the move once the change is on the
+  default branch; (b) the lander writes the copy before its check, in the unit worktree `--prepare` runs
+  in; (c) the owner moves it by hand before the landing, with the branch's check-wiring. Options (b) and
+  (c) move a clone-wide value from a unit worktree before the change lands. RESOLVED (agent, 2026-12-06,
+  delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-10-build-divergence-brief. widens: none · relaxes: S14's
+  refusal, while no trusted copy exists
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
+
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft.
@@ -586,6 +708,13 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   lift of that brief's non-goals: a hook entry no fragment renders, TOOL-dTrackedAtlas-4's `regen.js`
   first, is kept by S3 and graded by S4 against declared `[[foreign-hook]]` rows, deny by default, with
   `.governance/deploy.toml` touched and AC4 observing this tree green.
+- rev-10 · 2026-12-06 · §2 S13, S14, S17, S18 · §3 Edges · §4 Rollout, Files touched · §6 AC13, AC14,
+  AC17, AC18, AC19 · §7 · §8 F9, F10, F11 · §10 · TOOL-dWellOiledMachine-79's S34 folded in as S17, the
+  `harness-hooks` extractor keying each pack of the table; S18 has both adopters' wiring checks read the
+  table; Files touched names the generated map, the three index renders, the settings-merge descriptor
+  and each fixture the change reds; Rollout states that `core.hooksPath` moves once per clone, in the
+  primary tree, after the landing; §7 names the legs those paths trip, by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-10-build-divergence-brief.
 
 ## 10. Reuse audit
 
@@ -598,7 +727,10 @@ govkit's fragment wiring (`tools/govkit/govkit.py#run_fragment_merges`,
 settings-merge (S5) and `readPolicy` (`tools/policy/policy-mirror.js#readPolicy`) required in process by the
 dispatcher, the seam KICK-dKeptSession-8's hooks read through (§8 F6), and
 `launch_act` (I2) with the one `settings` mapping it hands `build_headless_argv`, which S7's baseline
-joins (TOOL-dWellOiledMachine-1 S2, §8 F7). The probe
+joins (TOOL-dWellOiledMachine-1 S2, §8 F7). S17 extends the map's one harness-hooks reader,
+`tools/codebase-map/map_extractors.py#_derive_harness_hooks`, and S18 the two adopters' own flattened
+readers (`tools/process-monitor/adopt-process-monitor.sh#measure_hook_entries` and the wiring arm of
+`tools/unattended/adopt-unattended.sh`), rather than adding a reader beside them. The probe
 `python tools/codebase-map/reuse_lookup.py "run every registered hook for one event in order and fail
 closed when one crashes"` ranked `run`, `fail` and `run_git` by name stem, none a dispatcher; no
 existing seam fits the dispatcher itself, so it is new, over the fragments as they stand. Scout B

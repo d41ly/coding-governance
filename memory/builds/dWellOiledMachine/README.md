@@ -158,7 +158,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-68 — the runlog and unattended Skills read their destination through `{skill_home}`, completing the install-target re-pointing](spec/2026-10-27-spec-TOOL-dWellOiledMachine-68.md) | 8 | 2 | CLOSED | rev-3 | 2026-12-05 |
 | [TOOL-dWellOiledMachine-15 — the node registry's runtime facts, the clock offset measured at each beat and correcting a holder's stamp where a lease's expiry is judged](spec/2026-10-26-spec-TOOL-dWellOiledMachine-15.md) | 9 | 2 | CLOSED | rev-5 | 2026-12-05 |
 | [TOOL-dWellOiledMachine-36 — the harness conformance fixture: each binary's rows measured into the capability table and the node registry, read by `runtime.binary`, `runtime.owner-harness` and `runtime.act-harness`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-36.md) | 10 | 2 | CLOSED | rev-8 | 2026-12-05 |
-| [TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed](spec/2026-10-26-spec-TOOL-dWellOiledMachine-10.md) | 11 | 2 | INPROGRESS | rev-9 | 2026-10-28 |
+| [TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed](spec/2026-10-26-spec-TOOL-dWellOiledMachine-10.md) | 11 | 2 | INPROGRESS | rev-10 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-31 — a hook pack's refusal text: its rule, remedy and actor declared in the pack contract and checked at registration](spec/2026-10-26-spec-TOOL-dWellOiledMachine-31.md) | 12 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-69 — the trusted hooks copy written at the config scope that wins in each worktree](spec/2026-10-27-spec-TOOL-dWellOiledMachine-69.md) | 12 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-71 — a one-fragment settings-merge upserts its packs into the pack table and re-renders every entry from the whole table](spec/2026-10-27-spec-TOOL-dWellOiledMachine-71.md) | 12 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -273,7 +273,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 404 bound to this build, across 4 record folder(s).
+Records: 407 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -426,7 +426,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-05-prompt-TOOL-dWellOiledMachine-88-frozen-72-brief.md`, `2026-12-05-prompt-TOOL-dWellOiledMachine-88-3-spec-writer.md` and 127 more under prompts/ |
+| briefs | `2026-12-06-prompt-TOOL-dWellOiledMachine-10-build-divergence-brief.md`, `2026-12-06-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md` and 130 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-05-build-TOOL-dWellOiledMachine-68-red-fix-16.md`, `2026-12-05-build-TOOL-dWellOiledMachine-61-red-fix-7.md` and 17 more under build/ |
