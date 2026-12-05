@@ -35343,6 +35343,15 @@ memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-1-
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-1-widen-4.md	tools/policy/presets.toml:81	1	382c63baab084edeb87e9737ee72c53e72f7c8f3	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-4
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-20-widen-5.md	BUILD-METHOD M3	1	05961b5addf8c60bbb5fb5236914a98a429e632e	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-6
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-20-widen-6.md	BUILD-METHOD M3	1	05961b5addf8c60bbb5fb5236914a98a429e632e	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-6
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-acceptance-ledger.md	kit/hooks/long.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-acceptance-ledger.md	kit/hooks/solo.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17.md	kit/hooks/long.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17.md	kit/hooks/solo.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-18.md	fx/scripts/solo.js:3	1	331589cdc60fcae7974665a45e90c66103e936e7	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-18
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-10.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-11.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-12.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
@@ -35700,14 +35709,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-16.m
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-16.md	tools/runlog/runlog_lib.py:28-340	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-16.md	tools/unattended/lib-unattended.sh:188	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-16.md	tools/unattended/lib-unattended.sh:188-196	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-17.md	catalogue.toml:519-528	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-17.md	tools/policy/catalogue.toml:525-528	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-17.md	tools/policy/policy.py:143-159	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-17.md	tools/run-gates/measure_legs.py:531	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-17.md	tools/runlog/runlog_lib.py:418-420	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-17.md	tools/runlog/runlog_lib.py:522	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-17.md	tools/unattended/unattended.sh:2369-2375	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-17.md	tools/unattended/unattended.sh:2396-2430	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-18.md	resume-tick.sh:419	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-18.md	tools/unattended/unattended.sh:1191-1215	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-18.md	tools/unattended/unattended.sh:6848	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36957,6 +36958,7 @@ tools/process-monitor/selftest.py	run-gates.sh:432-436	1	9e21ac760dc0a43d6ed0073
 tools/roles/roles_lib.py	render-doc.sh:162	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/run-gates/run-gates.test.sh	core/a.py:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/run-gates/run-gates.test.sh	run-gates.sh:81-82	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+tools/runtime/selftest.py	fx/scripts/solo.js:3	1	331589cdc60fcae7974665a45e90c66103e936e7	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-18
 tools/unattended/ASKS.template.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/unattended/check-unattended.test.sh	check-unattended.sh:483	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/unattended/check-unattended.test.sh	probe-date.sh:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36992,13 +36994,3 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-acceptance-ledger.md	kit/hooks/long.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-acceptance-ledger.md	kit/hooks/solo.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17.md	kit/hooks/long.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17.md	kit/hooks/solo.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
-tools/runtime/selftest.py	fx/scripts/solo.js:3	1	331589cdc60fcae7974665a45e90c66103e936e7	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-18
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-18.md	fx/scripts/solo.js:3	1	331589cdc60fcae7974665a45e90c66103e936e7	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-18

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-17 — the grant enforced on every adapter row, and the secret value scan at every publishing boundary with its shape report beside it
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 6 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 6 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0295@2b8dd6cc whole
 **Carries:** node:policy-key.runtime.secret-scan
@@ -17,6 +17,9 @@
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-17-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-17-1-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-17-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-17-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-17-built-base-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-17-built-base-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -40,7 +43,8 @@ value-gate+shape-report` says, seen on a planted token shape.
   `[A-Za-z0-9][A-Za-z0-9_.-]*`, and a `secret` in which `scan_secrets` finds a span, which is a value
   written where a reference belongs. `python grants.py --check <points file>` applies it to every
   `[[adapter]]` row, prints one line per refused row naming its `point` and `name`, and exits 1 on
-  any. Observed by AC1.
+  any. At this base `tools/runtime/points.toml` carries no `[[adapter]]` row, so `grants.py --check`
+  over the tree grades none, and AC1 observes its refusals over fixture rows. Observed by AC1.
 - **S2** — The scope probe at registration. A row whose `scopes` is non-empty declares `grant.probe`,
   an argv that prints the scopes the credential actually grants, one per line. `python grants.py
   register <point> <name>` runs S1's check, then the probe in its own process with the row's secret
@@ -50,14 +54,14 @@ value-gate+shape-report` says, seen on a planted token shape.
   no scopes registers with no probe. On success it prints `grant — <point> <name> · scopes <list>`.
   Observed by AC2.
 - **S3** — `runtime.secret-scan` read (`policy-key.runtime.secret-scan`, catalogue
-  `tools/policy/catalogue.toml:525-528`, owner dWellOiledMachine), by running `<sys.executable> <policy
+  `tools/policy/catalogue.toml` key `runtime.secret-scan`, owner dWellOiledMachine), by running `<sys.executable> <policy
   kit>/policy.py get runtime.secret-scan` as a bounded subprocess, the policy kit found through the
-  inline `resolve_kit_dir` block, since a kit imports no sibling kit (TOOL-dOrderedCharter-7,
-  `:202-205`, `:379-380`). `value-gate` runs S5's value scan alone; `value-gate+shape-report`, the
+  inline `resolve_kit_dir` block (`tools/lib/resolve_kit_dir.py#resolve_kit_dir`), since a kit imports
+  no sibling kit (TOOL-dOrderedCharter-7, `tools/policy/policy.py@82f06a994c48:1587`). `value-gate` runs S5's value scan alone; `value-gate+shape-report`, the
   default, runs it and S6's shape report beside it; an exit 2, or no policy kit found, runs the default
   and prints one line naming the refusal. Neither value turns the value scan off. Observed by AC5.
 - **S4** — The secret resolver, `read_secret_ref(name)` in `tools/runtime/secret_scan.py`, the one
-  reader of a secret by reference, where `runtime.secret-home` says (catalogue `:519-523`, read by the
+  reader of a secret by reference, where `runtime.secret-home` says (catalogue key `runtime.secret-home`, read by the
   same `policy.py get` subprocess as S3; an exit 2, or no policy kit found, returns None, which its
   caller refuses as an unresolved value): `env-injected` reads `GOV_SECRET_<NAME>`, the variable the service manager hands
   the process; `os-keychain` reads the OS store, Credential Manager on Windows through the standard
@@ -70,15 +74,15 @@ value-gate+shape-report` says, seen on a planted token shape.
   standard and URL-safe base64 with and without padding, percent-encoding and lowercase hex. It runs
   in the process that resolved the value, once per adapter row whose `secret` is a reference, so the
   value never leaves that process. Observed by AC3.
-- **S6** — The shape report: under `value-gate+shape-report`, `scan_secrets` (runlog's closed class
-  list, `tools/runlog/runlog_lib.py:418-420,522`, which TOOL-dWellOiledMachine-16 moves verbatim into
-  the core's `tools/runtime/redaction.py`) runs over the same population and prints one line per
+- **S6** — The shape report: under `value-gate+shape-report`, `scan_secrets` (the core's closed class
+  list, `tools/runtime/redaction.py#scan_secrets`) runs over the same population and prints one line per
   class it found, `secret-shape — <boundary> · <class id> <count>`. It refuses nothing: a shape scan
   alone reds on examples and fixtures (layer-expansions `[design-integrations]`). Observed by AC5.
 - **S7** — The publishing boundary, `.githooks/pre-push`. Every gov publication leaves the node by `git
   push`: the lander's landing, a run branch pushed as `build.push` says, and every `refs/gov/*` object
-  (claims today through `write_claim`, `tools/unattended/unattended.sh:2396-2430`, which names the
-  remote so the tracked hook sees it). After the ref-update loop (`.githooks/pre-push:609-616`) and
+  (leases and every other gov ref through `tools/unattended/unattended.sh#write_gov_ref`, which names
+  the remote so the tracked hook sees it). After the ref-update loop
+  (`.githooks/pre-push@71de67338b93:653`) and
   before any gate decision, the hook runs `python secret_scan.py publish` over `push_refs`, every
   update alike, and refuses the push, exit 1 with the refusal file's token `secret-value`, on a hit.
   `--decide` mode skips it: that mode runs no push. Observed by AC3, AC6 and AC7.
@@ -95,7 +99,7 @@ value-gate+shape-report` says, seen on a planted token shape.
   where the match id is the first 12 hex of HMAC-SHA256 over the value under a salt drawn per run
   from `secrets.token_bytes` and never printed, so a witness names that a value matched and never which.
   Printed to stderr and kept in the hook's run log lines. Observed by AC3 and AC7.
-- **S10** — `measure_legs.derive_redacted` (`tools/run-gates/measure_legs.py:531`) is declared, in a
+- **S10** — `measure_legs.derive_redacted` (`tools/run-gates/measure_legs.py#derive_redacted`) is declared, in a
   comment at its definition, a deliberate subset of `scan_secrets`: the url-userinfo class only, ported
   byte for byte to run-gates' shell `redact`, kept so a copy-installed bar carries no runlog import. It
   is not folded. NOT OBSERVED: a comment is read, not run.
@@ -104,8 +108,10 @@ value-gate+shape-report` says, seen on a planted token shape.
 
 ## 3. Non-goals (OUT)
 
-- The `[[adapter]]` rows themselves, their other fields and the `[[point]]` rows: unit 20's I4. Each
-  later unit that registers an adapter writes its row's `grant`.
+- The `[[adapter]]` rows themselves, their other fields and the `[[point]]` rows: unit 20's I4. At this
+  base `tools/runtime/points.toml` carries no `[[adapter]]` row, so `grants.py --check` over the tree
+  grades none and AC1 observes its refusals over fixture rows. Each later unit that registers an
+  adapter writes its row's `grant`.
 - The named payload populations a coordination write carries (lease, mail, beat, mirror and
   request-record payloads), the adapters' own publishing boundaries outside git, and the record door's
   token-shape refusal: TOOL-dWellOiledMachine-57. S7 scans those payloads only where they leave by
@@ -136,13 +142,14 @@ value-gate+shape-report` says, seen on a planted token shape.
 ### Evidence
 
 - `scan_secrets(text, rules=None)` returns sorted `(start, end, rule_id)` spans over a closed class
-  list of 19 ids, and `render_redacted` replaces each with `<redacted:<id>>`
-  (`tools/runlog/runlog_lib.py:418-420,522,553`). It scans SHAPES; it holds no value.
+  list of 19 ids (PINNED at 050962a46, `tools/runtime/redaction.py#CLASS_IDS`), and `render_redacted`
+  replaces each with `<redacted:<id>>` (`tools/runtime/redaction.py#scan_secrets`,
+  `tools/runtime/redaction.py#render_redacted`). It scans SHAPES; it holds no value.
 - `check_value`'s `registry` arm admits only the literal members of `of` today and names the registry
-  in its refusal (`tools/policy/policy.py:143-159`); unit 20 makes it read the point registry.
+  in its refusal (`tools/policy/policy.py#check_value`); it reads no point registry at this base.
 - The pre-push hook reads every pushed ref into `push_refs` before deciding anything
-  (`.githooks/pre-push:609-616`), and a claim push names the remote so the hook sees it
-  (`tools/unattended/unattended.sh:2369-2375`).
+  (`.githooks/pre-push@71de67338b93:653`), and a gov ref push names the remote so the hook sees it
+  (`tools/unattended/unattended.sh#write_gov_ref`).
 - No OS-store reader exists: `git grep -i "secret-tool\|CredRead\|keyring" -- tools skills` returns
   nothing (run 2026-10-26).
 
@@ -187,7 +194,7 @@ population file listing commit shas and blob ids, its environment the parent's m
 
 ### Migration
 
-None at HEAD: no `[[adapter]]` row exists before unit 20, and every row a later unit adds is written
+None at HEAD: no `[[adapter]]` row exists at this base, and every row a later unit adds is written
 with its grant. A push with no secret-bearing row reads `not applicable` for the value and still runs
 the shape report.
 
@@ -268,7 +275,7 @@ the shape report.
 
 ## 7. Gates
 
-`pre-push self-test` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest`
+`pre-push self-test` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 · the three malformed rows and the wider-scope stub probe, staged against a `check_adapter_grant` stubbed to return None · none
 New arm: .githooks/pre-push.test.sh · covers AC3 AC4 AC5 AC6 AC7 · a bare fixture remote, the five value plants, the two dead probes and the shape plant, staged against a `secret_scan.py` stubbed to report zero matches · none
@@ -300,16 +307,18 @@ New arm: .githooks/pre-push.test.sh · covers AC3 AC4 AC5 AC6 AC7 · a bare fixt
 - rev-4 · 2026-12-03 · §7 · the leg `run-gates gov canary` added for `.githooks/pre-push`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.
 - rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-6 · 2026-12-05 · §2 S1, S3, S4, S6, S7, S10, §3, §4, §7, §10 · re-cited at the built base: no `[[adapter]]` row yet, `scan_secrets` in `redaction.py`, gov refs pushed by `write_gov_ref`, every bare line citation as a symbol, catalogue key or blob-pinned line, and the `runtime points registry` leg, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-17-built-base-brief.
 
 ## 10. Reuse audit
 
-The seam extended is runlog's redactor, `scan_secrets` (`tools/runlog/runlog_lib.py:522`), for the
-shape report, and the pre-push hook's ref-update loop (`.githooks/pre-push:609-616`) for the boundary.
+The seam extended is the core's redactor, `scan_secrets` (`tools/runtime/redaction.py#scan_secrets`), for
+the shape report, and the pre-push hook's ref-update loop (`.githooks/pre-push@71de67338b93:653`) for
+the boundary.
 `python tools/codebase-map/reuse_lookup.py "scan published text for a secret value and its encodings
 before a push"` ranked `scan_secrets` among name-stem matches (`scan`, `text`); nothing it listed
 scans a VALUE, so no existing seam fits the value half, whose evidence is the empty `git grep` in §4.
-Where scout D's row and source disagree: none; `runtime.secret-home` and `runtime.secret-scan` sit at
-`catalogue.toml:519-528` as cited.
+Where scout D's row and source disagree: none; `runtime.secret-home` and `runtime.secret-scan` are
+keys of `tools/policy/catalogue.toml` as cited.
 
 Recall terms used: `python tools/memory-recall/query.py "where is the secret scanner and how is a
 grant or secret reference checked" --terms "scan_secrets render_redacted redaction.tsv secret value
