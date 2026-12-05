@@ -369,16 +369,16 @@ census of S1 re-derives it.
 
 | Hit | Disposition |
 |---|---|
-| `tools/check-microformats.sh:28-29` and its awk at :49 | a site: S3 |
-| `tools/run-gates/run-gates.test.sh:3600` | a site: S3 |
-| `tools/hooks/format-guard.js:95-96`, missed by `^[A-Z_]*` | the table's `format-guard.js` row, now found |
-| `tools/memory-tree/gen_build_index.py:91-174`, `tools/playbook/render_playbook.py:121-128`, `tools/roles/check_roles.py:114`, `tools/roles/roles_lib.py:60`, :88, `tools/runlog/prose.py:25-26`, `tools/unattended/unattended.sh:1279-1299` | constants of table rows |
-| `tools/memory-tree/gotchas.py:61` | X1: written at :463 and :481, never located |
-| `tools/workflows/review_replay.py:64` | X2 |
-| `tools/lib/pyrun.sh:15` | X3 |
-| `tools/lib/resolve-python.test.sh:226`, :232, :550; `tools/memory-tree/merge-rows.test.sh:396`; `tools/unattended/unattended.test.sh:3220` | X4 |
-| `tools/unattended/check-unattended.test.sh:3705` and its uses at :567, :578, :3754, :3784, :3815; `tools/unattended/unattended.sh:9108` | X5 |
-| `tools/lib/resolve-python.test.sh:600`, :678; `tools/unattended/unattended.test.sh:3221` | X6 |
+| `tools/check-microformats.sh@b2f9e51b:28-29` and its awk at :49 | a site: S3 |
+| `tools/run-gates/run-gates.test.sh@f010fc0e:3600` | a site: S3 |
+| `tools/hooks/format-guard.js@bba75725:95-96`, missed by `^[A-Z_]*` | the table's `format-guard.js` row, now found |
+| `tools/memory-tree/gen_build_index.py@6a67168a:91-174`, `tools/playbook/render_playbook.py@2df6acc4:121-128`, `tools/roles/check_roles.py@467eb01a:114`, `tools/roles/roles_lib.py@fbd3b68a:60`, :88, `tools/runlog/prose.py@6719a755:25-26`, `tools/unattended/unattended.sh@0b27a1ed:1279-1299` | constants of table rows |
+| `tools/memory-tree/gotchas.py@82d6698b:61` | X1: written at :463 and :481, never located |
+| `tools/workflows/review_replay.py@9b75a42f:64` | X2 |
+| `tools/lib/pyrun.sh@da2eb384:15` | X3 |
+| `tools/lib/resolve-python.test.sh@0b216a75:226`, :232, :550; `tools/memory-tree/merge-rows.test.sh@db54b405:396`; `tools/unattended/unattended.test.sh@38d29292:3220` | X4 |
+| `tools/unattended/check-unattended.test.sh@3c2363c8:3705` and its uses at :567, :578, :3754, :3784, :3815; `tools/unattended/unattended.sh@0b27a1ed:9108` | X5 |
+| `tools/lib/resolve-python.test.sh@0b216a75:600`, :678; `tools/unattended/unattended.test.sh@38d29292:3221` | X6 |
 
 ### Why rules and not a path list
 
