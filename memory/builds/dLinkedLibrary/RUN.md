@@ -97,3 +97,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T06:11:12Z rescope · item retire TOOL-dLinkedLibrary-54 · reason superseded by TOOL-dLinkedLibrary-43 as built (3c727a05f): tools/check-microformats.sh already carries the region_sh block inline between its markers, reads its block with region and exits 2 naming the malformed pair, sources nothing under lib/, and its header states the gate ships alone; S1 to S4 hold at HEAD, so a pass would write nothing. Units 65 and 74 take 43's inline block as their input.
 
 2026-12-05T06:16:05Z rescope · item retire TOOL-dLinkedLibrary-56 · reason no subject at HEAD: TOOL-dLinkedLibrary-18 and -43 as built left no region_nth, no file under tools or skills sources lib/region.sh, and tools/run-gates/run-gates.test.sh reads no mempause_sh slice (the block is graded by the mempause_sh PARITY_ROWS row of tools/lib/resolve-python.test.sh), so the canary's lib-less exposure the spec repairs does not exist and a pass would write nothing.
+
+2026-12-05T06:18:07Z brief · item TOOL-dLinkedLibrary-55 · reason 24f44d314f6b memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-55-build-brief.md
