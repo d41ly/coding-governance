@@ -510,6 +510,8 @@ import design_lib  # noqa: E402  a sibling of this file, reached by the path ins
 import legacy_ledger as LL  # noqa: E402  a sibling of this file, reached by the path insert above
 # The research-return kind's check, which `cmd_check` prints as its own VERDICT block (TOOL-dLinkedLibrary-13 S4).
 import research_returns  # noqa: E402  a sibling of this file, reached by the path insert above
+# The library views, rendered and compared beside the as-built view by both verbs (TOOL-dLinkedLibrary-6 S3).
+import library_views  # noqa: E402  a sibling of this file, reached by the path insert above
 
 
 def load_conf(root: str) -> dict:
@@ -3936,9 +3938,8 @@ def check_archives_tracked(root: str, conf: dict) -> None:
             f"then re-run. Nothing was written.")
 
 
-def cmd_check(root: str, conf: dict) -> int:
-    check_archives_tracked(root, conf)
-    artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf)
+def check_artifact_drift(root: str, artifacts: dict) -> list:
+    """A DRIFT row for each `{rel: text}` whose file is missing or whose text differs from the render."""
     bad = []
     for rel, want in sorted(artifacts.items()):
         path = os.path.join(root, rel)
@@ -3946,6 +3947,23 @@ def cmd_check(root: str, conf: dict) -> int:
             bad.append(f"{rel} (missing — never rendered)")
         elif read_text(path) != want:
             bad.append(f"{rel} (stale — differs from a fresh render)")
+    return bad
+
+
+def read_library_switch(conf: dict) -> None:
+    """TOOL-dLinkedLibrary-6 S2 — `LIBRARY_VIEWS` read before either verb renders or writes anything: a name no
+    library view holds is a Problem naming it."""
+    try:
+        library_views.read_armed_views(conf)
+    except ValueError as exc:
+        raise Problem(f"library views refused · {exc}; nothing was rendered") from None
+
+
+def cmd_check(root: str, conf: dict) -> int:
+    read_library_switch(conf)
+    check_archives_tracked(root, conf)
+    artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf)
+    bad = check_artifact_drift(root, artifacts)
     for p in orphans:
         bad.append(f"{p} (orphaned ledger shard — no build opened in that month; --write deletes it)")
     for p in unmanaged:
@@ -3964,6 +3982,18 @@ def cmd_check(root: str, conf: dict) -> int:
         print(view["line"])
     elif view["state"] == "armed":
         bad += [f"{view['rel']} ({d})" for d in view["drift"]]
+    # TOOL-dLinkedLibrary-6 S3 — the library views, once, in the as-built view's shape: an armed view's drift
+    # joins the list below under the --write remedy, its findings are a VERDICT block of their own, and a
+    # selector it cannot read is held beside the as-built refusal.
+    library = {"state": "unread"}
+    try:
+        library = library_views.render_library_views(root, conf)
+    except ValueError as exc:
+        refused = refused or Problem(f"library views refused · {exc}")
+    if library["state"] == "off":
+        print(library["line"])
+    elif library["state"] == "armed":
+        bad += check_artifact_drift(root, library["views"])
     if not (conf.get(CARRIES_KEY) or "").strip():
         print(f"build-index: coverage is not read — {CARRIES_KEY} is blank, so no README renders a coverage")
     rc = 0
@@ -3989,11 +4019,23 @@ def cmd_check(root: str, conf: dict) -> int:
         for line in found:
             print("    " + line)
         rc = 1
+    rc = print_library_verdicts(library) or rc
     if refused:
         raise refused
     if rc == 0:
-        print(f"build-index: clean ({len(artifacts) + (view['state'] == 'armed')} artifact(s))")
+        print(f"build-index: clean ({len(artifacts) + (view['state'] == 'armed') + len(library.get('views', {}))} "
+              "artifact(s))")
     return rc
+
+
+def print_library_verdicts(library: dict) -> int:
+    """TOOL-dLinkedLibrary-6 S3 — the `library view` VERDICT block, one line per finding; 1 when any printed."""
+    if not library.get("findings"):
+        return 0
+    print(library_views.VERDICT)
+    for line in library["findings"]:
+        print("    " + line)
+    return 1
 
 
 def cmd_check_coverage(root: str, conf: dict, staged: bool = False, resolve=None) -> int:
@@ -4277,6 +4319,7 @@ def cmd_survey(root: str, conf: dict) -> int:
 
 
 def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
+    read_library_switch(conf)
     # TOOL-aLightenedLoop-1 S2 — any stamp goes before anything is written, so a write that refuses
     # part way leaves none behind.
     stamp = resolve_render_stamp(root)
@@ -4306,6 +4349,13 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
         view = render_asbuilt_view(root, conf)
     except Problem as exc:
         refused = exc
+    # TOOL-dLinkedLibrary-6 S3 — the library views beside it, by the same rules: written before plan(), a
+    # finding blocks no write, and a selector it cannot read is held, or declined here under staged.
+    library = {"state": "unread"}
+    try:
+        library = library_views.render_library_views(root, conf)
+    except ValueError as exc:
+        refused = refused or Problem(f"library views refused · {exc}")
     if staged and refused:
         # TOOL-aTrimmedWait-8 S1 — a decline writes nothing, so the view refusal is declined here,
         # before the first write, and not raised after the render is staged.
@@ -4320,13 +4370,16 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
         # TOOL-aTrimmedWait-4 — both paths write only what moved: a file left in place already holds
         # the bytes `write_text` would give it, so the tree is the one a full rewrite leaves.
         to_stage = []
-        if view["state"] == "armed" and derive_moved_artifacts(root, {view["rel"]: view["text"]}):
+        views = dict(library.get("views", {}))
+        if view["state"] == "armed":
+            views[view["rel"]] = view["text"]
+        for rel in derive_moved_artifacts(root, views):
+            view_path = os.path.join(root, rel)
             if staged:
-                to_stage.append(view["rel"])
-                view_path = os.path.join(root, view["rel"])
-                undo[view["rel"]] = pathlib.Path(view_path).read_bytes() if os.path.isfile(view_path) else None
-            write_text(os.path.join(root, view["rel"]), view["text"])
-            written[view["rel"]] = view["text"]
+                to_stage.append(rel)
+                undo[rel] = pathlib.Path(view_path).read_bytes() if os.path.isfile(view_path) else None
+            write_text(view_path, views[rel])
+            written[rel] = views[rel]
         artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf, create_missing=True)
         if staged and guarded:
             print(f"build-index: render NOT staged — the data-loss guard holds {' '.join(sorted(guarded))}")
@@ -4388,6 +4441,13 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
     elif view["state"] == "armed":
         print(f"build-index: wrote the as-built view {view['rel']}")
         print_asbuilt_verdicts(view["findings"])
+    if library["state"] == "off":
+        print(library["line"])
+    elif library["state"] == "armed":
+        for rel in sorted(library["views"]):
+            print(f"build-index: wrote the library view {rel}")
+    # TOOL-dLinkedLibrary-6 S3 — a library finding fails no write, and a write that printed one leaves no stamp.
+    rc = print_library_verdicts(library) or rc
     if refused:
         raise refused
     # TOOL-aLightenedLoop-1 S2 — the stamp, only when `cmd_check` would exit 0 on the tree just written:
@@ -10940,6 +11000,11 @@ def cmd_selftest() -> int:
     for case in (None, *research_returns.PLANTS):
         arm(f"TOOL-dLinkedLibrary-13 — research_returns.py --fixture{' --plant ' + case if case else ''}",
             f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(research_returns.run_fixture(case)[0]))
+    # TOOL-dLinkedLibrary-6 S7 — the library views' fixture, one arm per case, each reading the case's PASS
+    # line; the `research-empty` case fails where an empty research view passes `--check`.
+    for case in (None, *library_views.PLANTS):
+        arm(f"TOOL-dLinkedLibrary-6 — library_views.py --fixture{' --plant ' + case if case else ''}",
+            f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(library_views.run_fixture(case)[0]))
 
     # THE SIBLING MODULE'S OWN ARMS RUN HERE, inside this leg, rather than as a leg of their own.
     # `backlog.py` is a LIBRARY with no bar leg and no adopter-visible verb; a second leg for it

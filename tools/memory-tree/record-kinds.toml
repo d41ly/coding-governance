@@ -453,7 +453,7 @@ unarmed = "its writer is the loop kit's transition writer, loop_transition.py"
 name = "view"
 tag = "record.view"
 layer = "layer.memory"
-home = ["memory/LIVE.md", "memory/ledger/*.md", "memory/map/generated/*"]
+home = ["memory/LIVE.md", "memory/ledger/*.md", "memory/map/generated/*", "memory/views/*.md"]
 id-rule = ""
 schema = { form = "generated", fields = [] }
 writer = "gen_build_index.py --write"

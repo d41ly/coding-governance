@@ -20,6 +20,7 @@ script is the law, this doc explains it.
 ├── README.md              root index (one-liners)
 ├── LIVE.md                GENERATED — builds with a non-terminal unit ({{KIT_DIR}}/gen_build_index.py)
 ├── ledger/<YYYY-MM>.md    GENERATED — one row per build opened that month; freezes when the month passes
+├── views/<name>.md        GENERATED — the library views `LIBRARY_VIEWS` arms, `research.md` among them
 ├── HYGIENE.md             this file
 ├── TEMPLATE-SPEC.md       the canonical spec/design-pass format (check 12; ships with the kit)
 ├── DECISIONS.md           append-only decision index, EVERY family, grouped for reading
@@ -220,7 +221,8 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
 2. **link integrity** — every relative md link resolves (exempt: DECISIONS.md, `decisions/`, `archive/`,
    and `legacy-files.txt`-listed recordings). The generated index files are NOT exempt.
 3. **structure lint** — the `{{MEMORY_ROOT}}/` root holds only the sanctioned set; `backlog/` holds only
-   `<FAMILY>.md`; `builds/` holds only folders; `decisions/ guides/ archive/` contents are
+   `<FAMILY>.md`; `builds/` holds only folders; `views/` is GENERATED, the library views
+   `gen_build_index.py --write` renders; `decisions/ guides/ archive/` contents are
    unconstrained; `project/` holds ONLY the waiver registries — no catch-all — and its selector
    carries rule 5's guard, so a mis-segmented `project/` path reds instead of admitting everything;
    `builds/` shape is check 4.
@@ -907,7 +909,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `probe-trigger` | `record.probe-trigger` | `memory/builds/*/build/*-build-*-probe-trigger-*.md` | `probe.py trigger` | — | `gov-architect`, `gov-planner`, `item.probe.trigger` | `memory hygiene` | its writer is `probe.trigger`: why the probe opened, keyed by the boundary or the raising return, or by content for a |
 | `probe` | `record.probe` | `memory/builds/*/build/*-build-*-probe-*.md` | `probe.py pin` | — | `gov-architect`, `gov-planner`, `item.probe.pin`, `item.probe.run`, `item.probe.judge`, `item.probe.return` | `memory hygiene` | its writer is `probe.return`: one record per probe, its kind a verification, a reproduction or an experiment, an |
 | `mailbox-message` | `record.mailbox-message` | `memory/builds/*/build/*-build-*-mailbox-message-*.md` | `loop_transition.py record` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one mailbox message a build's transition disposed, its fields and its body in one fenced block |
-| `view` | `record.view` | `memory/LIVE.md`, `memory/ledger/*.md`, `memory/map/generated/*` | `gen_build_index.py --write` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a generated view: LIVE.md, the ledger, the ask views; re-rendered, never merged (the away pass); writer item not named |
+| `view` | `record.view` | `memory/LIVE.md`, `memory/ledger/*.md`, `memory/map/generated/*`, `memory/views/*.md` | `gen_build_index.py --write` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a generated view: LIVE.md, the ledger, the ask views; re-rendered, never merged (the away pass); writer item not named |
 | `registry` | `record.registry` | `memory/project/*.txt`, `memory/project/*.toml` | `hand` | — | `gov-architect`, `gov-planner` | `ratchet (never gains)` | a gate's row registry under `memory/project/`, written by its gate's pin emitter (the away pass); writer item not named |
 | `archive` | `record.archive` | `memory/archive/**` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a rotated record under `memory/archive/`, written by rotation (the away pass); writer item not named |
 | `instrument` | `record.instrument` | `memory/builds/*/build/*.py`, `memory/builds/*/build/*.sh`, `memory/builds/*/build/*.js`, `memory/builds/*/build/*.json`, `memory/builds/*/build/*.tsv`, `memory/builds/*/build/*.txt`, `memory/builds/*/build/*.svg`, `memory/builds/*/build/*.html`, `memory/builds/*/build/*.log`, `memory/builds/*/build/*.out` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a script, table or drawing kept beside the record it serves (the away pass); writer item not named: the session that |

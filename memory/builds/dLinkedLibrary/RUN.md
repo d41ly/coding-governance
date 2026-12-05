@@ -156,3 +156,8 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T16:42:46Z dispatch · item 6299b223 TOOL-dLinkedLibrary-49 · reason tools/memory-tree/gotchas.py tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-49.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-49-acceptance-ledger.md memory/map/symbols.json
 
 2026-12-05T17:46:01Z brief · item TOOL-dLinkedLibrary-6 · reason 7e600944ef4f memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-6-build-brief.md
+
+2026-12-05T18:00:59Z dispatch · item 065190cc TOOL-dLinkedLibrary-6 · reason tools/memory-tree/library_views.py tools/memory-tree/gen_build_index.py tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/check-verdict-epoch.sh tools/memory-tree/kit.toml tools/memory-tree/record-kinds.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/memory-tree/README.md .memory-tree.conf tools/memory-tree/.memory-tree.conf.example .gitattributes memory/views/research.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-6.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-6-acceptance-ledger.md memory/map/generated/symbols.json
+2026-12-05T18:26:44Z draw · re-dispatch · TOOL-dLinkedLibrary-6 · 19/186 · 20261205T182644Z-ec1a8d
+
+2026-12-05T18:26:44Z dispatch · item 065190cc TOOL-dLinkedLibrary-6 · reason memory/guides/SESSION-KICKOFF.md

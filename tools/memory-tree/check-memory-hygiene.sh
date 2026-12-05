@@ -1068,7 +1068,7 @@ if [ "$NAMES_GRADED" = 1 ]; then
 root1=$(printf '%s\n' "$FILES" | awk -F/ '{ if (NF==2) print "F:"$2; else print "D:"$2 }' | LC_ALL=C sort -u)
 bad3=$(printf '%s\n' "$root1" | grep . | while IFS= read -r e; do case "$e" in
   F:README.md|F:HYGIENE.md|F:TEMPLATE-SPEC.md|F:DECISIONS.md|F:LIVE.md) ;;
-  D:project|D:builds|D:backlog|D:decisions|D:guides|D:archive|D:ledger|D:gotchas) ;;
+  D:project|D:builds|D:backlog|D:decisions|D:guides|D:archive|D:ledger|D:gotchas|D:views) ;;
   D:*) d="${e#D:}"; [ "$d" = "$MAP_SUB" ] || echo "$M/$d";;
   *) echo "$M/${e#*:}";; esac; done)
 # backlog/ holds ONLY <FAMILY>.md, one shard per declared family — a stray name there is a backlog

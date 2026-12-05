@@ -540,3 +540,9 @@ DESIGN_NODES=""
 # `research_returns.py --backfill` writes; set it to the date you run that backfill. BLANK turns the
 # dated arm off and the check says so, so a tree with no research returns is untouched.
 RESEARCH_RETURN_CUTOFF=""
+
+# LIBRARY_VIEWS — the library views `gen_build_index.py --write` renders under `<MEMORY_ROOT>/views/` and
+# `--check` compares (TOOL-dLinkedLibrary-6), space-separated. `research` renders `views/research.md`, every
+# research return by build, date and question, and an empty render is red. A name no library view holds is
+# refused by both verbs. BLANK turns every library view off and `--check` says so in one line.
+LIBRARY_VIEWS=""

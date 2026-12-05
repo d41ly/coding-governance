@@ -756,6 +756,14 @@ check = ["python", "{kit}/gen_build_index.py", "--check"]
 stage = 2
 
 [[generated]]
+path = "{memory_root}/views"
+generator = "gen_build_index.py"
+why = "the library views LIBRARY_VIEWS arms, the research view among them, rendered beside LIVE.md"
+write = ["python", "{kit}/gen_build_index.py", "--write"]
+check = ["python", "{kit}/gen_build_index.py", "--check"]
+stage = 2
+
+[[generated]]
 path = "{memory_root}/backlog"
 generator = "gen_build_index.py"
 when = ".memory-tree.conf:BACKLOG_MODE=builds"

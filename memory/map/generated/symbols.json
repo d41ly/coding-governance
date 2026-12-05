@@ -6583,6 +6583,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "check_artifact_drift",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "check_ask_acceptable",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -7926,6 +7931,11 @@
       "id": "check_fixed_sources",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
+    },
+    {
+      "id": "check_fixture_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "check_fixture_plant",
@@ -10463,6 +10473,11 @@
       "file": "tools/loop/loop_witness.py"
     },
     {
+      "id": "check_research_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
       "id": "check_research_returns",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
@@ -12161,6 +12176,11 @@
       "id": "check_view",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
+    },
+    {
+      "id": "check_view",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "check_view_line",
@@ -21960,6 +21980,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
@@ -24778,6 +24803,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "print_library_verdicts",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "print_line",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -25926,6 +25956,11 @@
       "id": "read_arm_rows",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "read_armed_views",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "read_ask_back",
@@ -29198,6 +29233,11 @@
       "file": ".githooks/straggler-guard.test.sh"
     },
     {
+      "id": "read_library_switch",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "read_limits_home",
       "kind": "function",
       "file": "tools/policy/budgets.py"
@@ -30506,6 +30546,11 @@
       "id": "read_populations",
       "kind": "function",
       "file": "tools/playbook/writing_practice.py"
+    },
+    {
+      "id": "read_porcelain",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "read_porcelain",
@@ -32856,6 +32901,11 @@
       "id": "read_tracked_tails",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "read_tracked_views",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "read_trailer_edges",
@@ -35893,6 +35943,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "render_expected_view",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
       "id": "render_fact",
       "kind": "function",
       "file": "tools/runlog/record.py"
@@ -36221,6 +36276,11 @@
       "id": "render_lens_slots",
       "kind": "function",
       "file": "tools/workflows/render_lenses.py"
+    },
+    {
+      "id": "render_library_views",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "render_limit_env",
@@ -36711,6 +36771,11 @@
       "id": "render_report",
       "kind": "function",
       "file": "tools/process-monitor/classify.py"
+    },
+    {
+      "id": "render_research",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "render_resolved",
@@ -37226,6 +37291,11 @@
       "id": "render_view",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
+    },
+    {
+      "id": "render_view",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "render_view",
@@ -41735,6 +41805,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
     },
     {
@@ -42121,6 +42196,11 @@
       "id": "run_gc",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "run_gen",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "run_gh33",
@@ -53871,6 +53951,11 @@
       "id": "write_version_carriers",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "write_view_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "write_vintage_receipt",
