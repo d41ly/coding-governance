@@ -115,3 +115,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T08:21:58Z rescope · item add TOOL-dLinkedLibrary-105 · reason TOOL-dLinkedLibrary-24 rev-4 split its nine scope items under doc.build-method#m2-the-spec-set-decompose-detect-classify-act (24 §8 F8): unit 105 carries cl-dClosedLoop-0261 part 2/3
 
 2026-12-05T08:22:01Z rescope · item add TOOL-dLinkedLibrary-106 · reason TOOL-dLinkedLibrary-24 rev-4 split its nine scope items under doc.build-method#m2-the-spec-set-decompose-detect-classify-act (24 §8 F8): unit 106 carries cl-dClosedLoop-0261 part 3/3
+
+2026-12-05T08:34:53Z brief · item TOOL-dLinkedLibrary-24 · reason fa681c3512dc memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-build-brief.md
