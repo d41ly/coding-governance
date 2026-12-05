@@ -1292,12 +1292,16 @@ def parse_record(text) -> dict:
 def check_pruned_head(journal_root, start) -> str | None:
     """The `pruned` why when every producer file present under `journal_root` begins with a line whose
     `t` is later than `start`, the run's start: what `write_retained_lines` leaves once retention
-    removed the lines a commitment hashed. None otherwise: an empty file, or a first line that does
-    not parse, has no head and reads as no prune (TOOL-dWellOiledMachine-72 S1)."""
-    heads = []
+    removed the lines a commitment hashed (TOOL-dWellOiledMachine-72 S1). An absent or empty producer
+    file imposes no condition, since retention empties a producer idle past its window, and the why
+    names each one; every file holding a line must still pass the head test, so an emptied file never
+    masks an edit in another (TOOL-dWellOiledMachine-86 S1, S2). None otherwise: a first line that does
+    not parse, or is not later than `start`, reads as no prune."""
+    heads, empty = [], []
     for producer in mdl.JOURNALS:
         path = pathlib.Path(journal_root) / rl.PRODUCER_FILES[producer]
-        if not path.is_file():
+        if not path.is_file() or path.stat().st_size == 0:
+            empty.append(producer)
             continue
         with path.open("rb") as fh:
             first = fh.readline().rstrip(b"\n")
@@ -1308,10 +1312,11 @@ def check_pruned_head(journal_root, start) -> str | None:
         if t <= float(start):
             return None
         heads.append(t)
+    passed = "".join(f"; {producer} empty" for producer in empty)
     if not heads:
-        return None
+        return f"every producer file is empty, so retention removed the lines its commitment hashed{passed}"
     return (f"the journal's oldest line ({mdl.derive_iso(min(heads))}) is newer than this run's start "
-            f"({mdl.derive_iso(start)}), so retention removed the lines its commitment hashed")
+            f"({mdl.derive_iso(start)}), so retention removed the lines its commitment hashed{passed}")
 
 
 def check_commitment(root, record_path, journal_root, memory_root=None) -> tuple:
@@ -1319,10 +1324,10 @@ def check_commitment(root, record_path, journal_root, memory_root=None) -> tuple
     machine's journals. Raises ValueError for a record this cannot grade: unreadable, with no Data block,
     whose two copies disagree, whose run this clone cannot find, or whose journals are not on this machine.
 
-    `pruned` is a differing commitment whose every present producer file begins after the run's start,
-    which is what retention leaves (`check_pruned_head`). THE LIMIT: `verify` cannot tell retention from
-    a deletion of a journal file's head; it can tell either from an edit, insertion or deletion among
-    the lines that remain, which stays `mismatch`."""
+    `pruned` is a differing commitment whose every producer file holding a line begins after the run's
+    start, which is what retention leaves (`check_pruned_head`). THE LIMIT: `verify` cannot tell
+    retention from a deletion of a journal file's head; it can tell either from an edit, insertion or
+    deletion among the lines that remain, which stays `mismatch`."""
     root = pathlib.Path(root)
     path = pathlib.Path(record_path)
     mr = memory_root if memory_root is not None else rl.resolve_memory_root(root)

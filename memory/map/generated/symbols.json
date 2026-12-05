@@ -49448,6 +49448,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "test_record_pruned_idle_producer",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "test_record_pruned_verify",
       "kind": "function",
       "file": "tools/runlog/selftest.py"

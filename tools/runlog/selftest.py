@@ -6215,11 +6215,51 @@ def test_record_pruned_verify():
     check("pruned AC1: the aged record reads pruned naming both instants, exit 0",
           (r.returncode, "pruned — the journal's oldest line (" in r.stdout,
            "is newer than this run's start (" in r.stdout), (0, True, True))
-    # The empty file of section 5: no head, so mismatch.
+
+
+def test_record_pruned_idle_producer():
+    """TOOL-dWellOiledMachine-86 AC1, AC2: the `idle-producer` case renders a record over driver and
+    pushes lines, then retention empties `pushes.log`: with `driver.log` cut to lines newer than the
+    run's start it verifies `pruned` naming the empty producer, exit 0, and with `driver.log` whole and
+    one byte of a hashed line edited it stays `mismatch`, exit 1. The `all-empty` case empties every
+    producer file and verifies `pruned`, exit 0."""
+    spec = importlib.util.spec_from_file_location(
+        "runlog_selftest_journal", rl.resolve_kit_dir("runtime", "journal.py", HERE) / "journal.py")
+    journal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(journal)
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    pushes = j / rl.PRODUCER_FILES["pushes"]
+    pushed = render_push_lines(24, next(iter(fx["shas"].values())))
+    MODEL_LINES.extend(pushed)
+    pushes.write_bytes(render_journal_bytes(b"", pushed))
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    log = j / rl.PRODUCER_FILES["driver"]
+    raw = log.read_bytes()
+    cutoff = MODEL_T0 + 35 * 60
+    journal.write_retained_lines(pushes, cutoff)
+    check("idle-producer liveness: retention emptied pushes.log, which held the push's lines",
+          (len(pushed), pushes.read_bytes()), (2, b""))
+    # AC2: the emptied pushes.log beside an edit of one byte of a hashed driver line.
+    log.write_bytes(raw.replace(b"\trc=0", b"\trc=7", 1))
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("idle-producer AC2: an emptied file never masks an edit in another, mismatch, exit 1",
+          (r.returncode, "mismatch" in r.stdout, "pruned" in r.stdout), (1, True, False))
+    # AC1: driver.log cut to its lines newer than the run's start.
+    late = render_driver_lines(40, "--status", phase_from="BUILDING", phase_to="BUILDING")
+    MODEL_LINES.extend(late)
+    log.write_bytes(render_journal_bytes(raw, late))
+    journal.write_retained_lines(log, cutoff)
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("idle-producer AC1: the idle producer's empty file reads pruned naming it, exit 0",
+          (r.returncode, "pruned — the journal's oldest line (" in r.stdout,
+           r.stdout.rstrip().endswith("pushes empty")), (0, True, True))
+    # AC2: every producer file emptied.
     log.write_bytes(b"")
     r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
-    check("pruned: an emptied producer file has no head and reads mismatch, exit 1",
-          (r.returncode, "mismatch" in r.stdout), (1, True))
+    check("all-empty AC2: a journal retention emptied whole reads pruned, exit 0",
+          (r.returncode, "pruned — every producer file is empty" in r.stdout), (0, True))
 
 
 def test_record_ac7_cli():

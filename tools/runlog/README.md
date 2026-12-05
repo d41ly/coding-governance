@@ -592,9 +592,11 @@ run that lands EARLIER than a hashed one shifts the prefix and reads as a mismat
 
 **A record older than the journal's retention reads `pruned`**, exit 0. `runtime.journal` prunes each
 producer file to its window, so a run's hashed lines go. When the recomputed commitment differs and
-every producer file present begins with a line later than the run's start, `verify` prints `pruned`
-naming both instants, since that is what the prune leaves. An empty file, or one whose first line does
-not parse, has no head and stays `mismatch`. THE LIMIT: `verify` cannot tell retention from a deletion
+every producer file holding a line begins with a line later than the run's start, `verify` prints
+`pruned` naming both instants, since that is what the prune leaves. An empty or absent producer file is
+what the prune leaves of a producer idle past the window, so it imposes no condition and the line ends
+`; <producer> empty` for each one; a journal whose every file is empty reads `pruned` too. A first line
+that does not parse has no head and stays `mismatch`. THE LIMIT: `verify` cannot tell retention from a deletion
 of a journal file's head; it can tell either from an edit, insertion or deletion among the lines that
 remain, which still reads as a mismatch.
 
