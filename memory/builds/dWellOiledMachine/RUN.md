@@ -90,3 +90,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T02:55:40Z draw · re-dispatch · TOOL-dWellOiledMachine-72 · 7/258 · 20261205T025540Z-fe0a70
 
 2026-12-05T02:55:40Z dispatch · item 0a7a9019 TOOL-dWellOiledMachine-72 · reason memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-72-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.md
+
+2026-12-05T03:49:39Z dispatch · item 341f2725 TOOL-dWellOiledMachine-20 · reason tools/playbook/namespaces.toml tools/playbook/tag_index.py tools/playbook/gov_tag.py tools/runtime/points.toml tools/runtime/points.py tools/runtime/selftest.py tools/runtime/kit.toml tools/runtime/README.md help/tags.md tools/gate-legs.json

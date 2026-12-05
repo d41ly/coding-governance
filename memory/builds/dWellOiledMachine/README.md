@@ -148,7 +148,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-16 — the journal grammar moved into the core, its runtime producer, and its retention by `runtime.journal`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-16.md) | 2 | 2 | CLOSED | rev-7 | 2026-12-05 |
 | [TOOL-dWellOiledMachine-61 — the node profile at the node's home: read whole, schema-checked both ways, written only by the owner's guarded command](spec/2026-10-26-spec-TOOL-dWellOiledMachine-61.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-05 |
 | [TOOL-dWellOiledMachine-72 — runlog verify reports a record whose journal lines retention pruned as `pruned`, never as tampering](spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-05 |
-| [TOOL-dWellOiledMachine-20 — the `hook` and `point` tag namespaces, and the point registry they read](spec/2026-10-26-spec-TOOL-dWellOiledMachine-20.md) | 4 | 2 | INPROGRESS | rev-5 | 2026-10-29 |
+| [TOOL-dWellOiledMachine-20 — the `hook` and `point` tag namespaces, and the point registry they read](spec/2026-10-26-spec-TOOL-dWellOiledMachine-20.md) | 4 | 2 | INPROGRESS | rev-6 | 2026-10-29 |
 | [TOOL-dWellOiledMachine-86 — runlog verify reads an emptied or absent producer file as consistent with `pruned`](spec/2026-10-27-spec-TOOL-dWellOiledMachine-86.md) | 4 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-88 — runlog verify's `pruned` test names its population and reads each file's first parseable line as its head](spec/2026-10-27-spec-TOOL-dWellOiledMachine-88.md) | 4 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-22 — hook and point purposes: a field on every member, and every existing member reviewed](spec/2026-10-26-spec-TOOL-dWellOiledMachine-22.md) | 5 | 2 | DEFERRED | rev-4 | 2026-10-26 |
@@ -273,7 +273,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 323 bound to this build, across 4 record folder(s).
+Records: 326 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -426,7 +426,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-05-prompt-TOOL-dWellOiledMachine-72-s4-brief.md`, `2026-12-05-prompt-TOOL-dWellOiledMachine-72-2-spec-writer.md` and 86 more under prompts/ |
+| briefs | `2026-12-05-prompt-TOOL-dWellOiledMachine-72-s4-brief.md`, `2026-12-05-prompt-TOOL-dWellOiledMachine-72-2-spec-writer.md` and 89 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-05-build-TOOL-dWellOiledMachine-61-red-fix-7.md`, `2026-12-05-build-TOOL-dWellOiledMachine-61-red-fix-6.md` and 5 more under build/ |

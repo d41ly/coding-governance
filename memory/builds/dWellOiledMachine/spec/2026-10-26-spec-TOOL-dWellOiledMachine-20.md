@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-20 — the `hook` and `point` tag namespaces, and the point registry they read
 
-**Status:** INPROGRESS · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0298@0b701ed6 whole
 **Carries:** node:tag-namespace.hook
@@ -20,6 +20,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-20-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-1-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-20-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-20-divergence-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-divergence-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -38,21 +41,29 @@ registry (I4) that the `point` extractor reads and every later point and adapter
 - **S1** — The `hook` row in `tools/playbook/namespaces.toml`, with PLAY-dOrderedCharter-19 S2's
   fields: `ns = "hook"`, `owner = "dWellOiledMachine"`, `layer = "layer.runtime"`,
   `source` every tracked `*.fragment.json`, `extractor = "tag_index:extract_hook"`,
-  `role = "describes"`, `purpose-source = "tools/settings-merge.py#purpose"`, the fragment schema's
-  reader and the field TOOL-dWellOiledMachine-22 adds, and `join-armed-by = "dWellOiledMachine"`.
+  `role = "describes"`, `purpose-source = "{prefix}/settings-merge.py"`, path-only, the fragment
+  schema's reader (§8 F4), `join-armed-by = "dWellOiledMachine"`, and `minted = "anywhere"`, since
+  every kit's own fragment mints its hook, an optional layer's kit among them (§8 F5). A path spells
+  the tool root `{prefix}/`, as the registry's header states (`tools/playbook/namespaces.toml`).
   Observed by AC1.
 - **S2** — `extract_hook` in `tools/playbook/tag_index.py`: one member per tracked fragment,
-  `hook.<name>` from its `name` field, kind `hook`, the line of that field, and the fragment's
-  `purpose` as the member's field where it carries one. The twelve fragments at this base each
-  carry a name in the tag segment shape (`git ls-files '*.fragment.json'`, read 2026-10-26).
-  A fragment that does not parse as JSON yields no member, since `load_fragment` already refuses it
-  at wiring (`tools/settings-merge.py:252`). Observed by AC1.
+  `hook.<name>` from its `name` field, kind `tag`, the line of that field. Every tracked fragment
+  carries a name in the tag segment shape, DERIVED by `git ls-files '*.fragment.json'` at the pass;
+  `name` is a required key (`tools/settings-merge.py#_FRAGMENT_KEYS`). A fragment that does not
+  parse as JSON yields no member, since `load_fragment` already refuses it at wiring
+  (`tools/settings-merge.py#load_fragment`). Observed by AC1.
 - **S3** — The `point` row: `ns = "point"`, `owner = "dWellOiledMachine"`,
-  `layer = "layer.runtime"`, `source = "tools/runtime/points.toml"`,
+  `layer = "layer.runtime"`, `source = "{prefix}/runtime/points.toml"`,
   `extractor = "tag_index:extract_point"`, `role = "describes"`,
-  `purpose-source = "tools/runtime/points.toml#purpose"`, `join-armed-by = "dWellOiledMachine"`;
-  and `extract_point`, one member per `[[point]]` row, its `name` the tag, its `purpose` the
-  member's field. Observed by AC2.
+  `purpose-source = "{prefix}/runtime/points.toml#purpose"`, `join-armed-by = "dWellOiledMachine"`;
+  and `extract_point`, one `tag` member per `[[point]]` row of the registry, read through
+  `_read_tool_file(ctx, path, "runtime", "points.toml")`, its `name` the tag, its `purpose` the
+  member's field; and one `span` row per `declares` word of the `layers.toml` beside the namespace
+  registry, read through `_read_kit_file(ctx, path, "layers.toml")`, at the word's line (§8 F3).
+  `ROW_TAG_KEYS` in `tag_index.py` gains `"point": "name"`, so `derive_tag_rows` keys the rows on
+  `name` and the purpose arm's `read_toml_field` finds each member's row: without it the arm reads
+  every point member as lacking `purpose` (`tools/playbook/tag_index.py#read_toml_field`).
+  Observed by AC2 and AC5.
 - **S4** — The point registry (I4), `tools/runtime/points.toml`. `[[point]]` rows carry `name`
   (`point.<seg>` and further segments), `purpose` and `contract`. `[[adapter]]` rows carry `point`,
   naming a `[[point]]` row; `name`, a tag segment, unique within its point; `tenancy`, one of
@@ -67,19 +78,27 @@ registry (I4) that the `point` extractor reads and every later point and adapter
   registry: one `[[gate_leg]]` row of `tools/runtime/kit.toml` holding every manifest key, `enforces =
   ["principle.p16"]` (§8 F2), made by `python tools/run-gates/leg_factory.py new`, whose `--write` renders it into
   `tools/gate-legs.json` (TOOL-dWitnessedBar-11 S1 to S3; TOOL-dOrderedCharter-7 S3 reds a leg with no
-  `enforces`). `leg_factory.py` is not in the tree at this base, so until that unit lands the pass
-  hand-edits the manifest row to equal the declaration and records that it did. Observed by AC3, AC4
-  and AC7.
+  `enforces`). Observed by AC3, AC4 and AC7.
 - **S5** — The seed rows. `point.spawn-backends` (TOOL-dWellOiledMachine-1 S9) and
   `point.journal-readers` (TOOL-dWellOiledMachine-16 S7), each with its `purpose` from
   layer-runtime `[extend]`'s "What registers there" column and its `contract` from its unit; and
   one row per `point.*` word a `declares` array of `tools/playbook/layers.toml` holds at the build
   run's base (PLAY-dOrderedCharter-16's stand-in words, "a later build registers a `point`
   namespace and the shape check joins it then"), its `contract` naming the layer row that declares
-  it and its `purpose` left to TOOL-dWellOiledMachine-22's review. Each `declares` word is then a
-  citation PLAY-dOrderedCharter-19's `resolves` check joins against a row. Observed by AC5.
-- **S6** — The citations the registration arms. Registering `point` makes every `point.*` token in
-  tracked text a citation the `resolves` check reads. The pass runs `gov_tag.py check` once after
+  it. Each seed row carries a `purpose`, so the purpose arm, which reds a member lacking its field
+  (`tools/playbook/tag_index.py#check_namespace_purpose`), is green at this pass rather than at
+  TOOL-dWellOiledMachine-22's: for a word the layer-expansions record's `[core-points]` table names,
+  that row's "What registers there" cell
+  (`memory/builds/dClosedLoop/build/2026-10-16-build-PLAY-dClosedLoop-1-layer-expansions.md`,
+  `[core-points]`); for any other word, the sentence of the unit that declared it, which the
+  `layers.toml` header names or, where it names none, `git log -S<word> -- tools/playbook/layers.toml`
+  finds, the source of each written in this unit's acceptance ledger.
+  `extract_point` reads each `declares` word as a `span` row (S3, §8 F3), so the `resolves` check
+  joins it against a row; a `uses` word is not read, since `check_layers.py` already reds a `uses`
+  word that no one core row declares (`tools/playbook/check_layers.py#check_point`). Observed by AC5.
+- **S6** — The citations the registration arms. Registering `point` makes every `point.*` span of
+  tracked Markdown, which `extract_citations` reads (`tools/playbook/tag_index.py#extract_citations`),
+  and every `declares` word (S5), a citation the `resolves` check reads. The pass runs `gov_tag.py check` once after
   S5 and writes each unresolved `hook` or `point` citation into this unit's acceptance ledger with
   the unit of this build whose `[[point]]` row resolves it (13, 14, 6, 10, 19, 25, 44, 48, 55, 59),
   and the main loop files one ask in this build's `BACKLOG.md` naming any citation no unit of this
@@ -94,8 +113,10 @@ registry (I4) that the `point` extractor reads and every later point and adapter
 - `check_value`'s `registry` arm resolving a registered name: the policy kit reading
   `points.toml` would require the runtime kit, which requires the policy kit; no clause of this
   unit states the arm.
-- Hook and point purposes: TOOL-dWellOiledMachine-22, which adds `purpose` to the fragments and
-  reviews every member's.
+- Hook purposes, and the review of every point purpose: TOOL-dWellOiledMachine-22, which adds
+  `purpose` to the fragments and reviews every member's. S5's seed rows carry only the purposes
+  their cited records already state.
+- A `.json` arm in the purpose check, which a `#purpose` hook source would need (§8 F4).
 - The agent-cap entry, wired by settings-merge's own block and by no fragment
   (`tools/govkit/entries/settings-merge.kit.toml:22`): it joins the `hook` namespace when unit 10
   makes it a pack.
@@ -106,7 +127,7 @@ registry (I4) that the `point` extractor reads and every later point and adapter
 
 - **consumes-from** `TOOL-dWellOiledMachine-1` — `point.spawn-backends`, whose contract S5 writes as a `[[point]]` row
 - **consumes-from** `TOOL-dWellOiledMachine-16` — `point.journal-readers`, whose contract S5 writes as a `[[point]]` row
-- **hands-off** `TOOL-dWellOiledMachine-22` — `points.toml`, whose `purpose` fields and the fragments' the review fills
+- **hands-off** `TOOL-dWellOiledMachine-22` — `points.toml`, whose `purpose` fields and the fragments' the review fills; the `hook` row's `purpose-source` is path-only (§8 F4), so the purpose arm grades no fragment's field until a unit moves it to `#purpose` with a `.json` arm
 - **hands-off** `TOOL-dWellOiledMachine-17` — `points.toml`, whose `[[adapter]]` rows gain `grant` and its check
 - **hands-off** `TOOL-dWellOiledMachine-14` — `points.toml`, where `point.harness-adapters` and its adapter rows register
 - **hands-off** `TOOL-dWellOiledMachine-13` — `points.toml`, where `point.host-adapters` and its adapter rows register
@@ -128,13 +149,24 @@ registry (I4) that the `point` extractor reads and every later point and adapter
 ```toml
 # tools/playbook/namespaces.toml, beside PLAY-dOrderedCharter-19's and -10's rows
 [[namespace]]
+ns = "hook"
+owner = "dWellOiledMachine"
+layer = "layer.runtime"
+source = "every tracked *.fragment.json, hook.<name> at its name line"
+extractor = "tag_index:extract_hook"
+role = "describes"
+purpose-source = "{prefix}/settings-merge.py"
+join-armed-by = "dWellOiledMachine"
+minted = "anywhere"
+
+[[namespace]]
 ns = "point"
 owner = "dWellOiledMachine"
 layer = "layer.runtime"
-source = "tools/runtime/points.toml"
+source = "{prefix}/runtime/points.toml"
 extractor = "tag_index:extract_point"
 role = "describes"
-purpose-source = "tools/runtime/points.toml#purpose"
+purpose-source = "{prefix}/runtime/points.toml#purpose"
 join-armed-by = "dWellOiledMachine"
 ```
 
@@ -158,7 +190,10 @@ grant = { service = "local", scopes = [], secret = "anonymous" }   # unit 17's f
 
 A point needs a contract, a purpose and its adapters (I4); a `layers.toml` `declares` word is a
 name alone. Declaring a point once, in `points.toml`, and reading the layer's word as a citation of
-it keeps one fact in one place and lets the existing `resolves` check be the join (§8 F1).
+it keeps one fact in one place and lets the existing `resolves` check be the join (§8 F1). The
+`resolves` check grades `span` rows alone (`tools/playbook/tag_index.py#read_population`), and the
+one extractor that writes them reads Markdown alone (`#extract_citations`), so no `declares` word is
+a citation until `extract_point` writes it as a `span` row (§8 F3).
 
 ### The hazard measured
 
@@ -185,8 +220,9 @@ PINNED at that date; the pass re-derives both counts with the same grep before S
 ### Files touched (estimate)
 
 - `tools/playbook/namespaces.toml` — S1, S3
-- `tools/playbook/tag_index.py` — S2, S3
+- `tools/playbook/tag_index.py` — S2, S3, `ROW_TAG_KEYS`
 - `tools/playbook/gov_tag.py` — the four fixture plants
+- `tools/playbook/adopt-playbook.sh` — the four plants' rows, which §7's first `New arm:` line names
 - `tools/runtime/points.toml` — S4, S5 (new)
 - `tools/runtime/points.py` — S4 (new)
 - `tools/runtime/selftest.py` — the arm in §7
@@ -197,8 +233,11 @@ PINNED at that date; the pass re-derives both counts with the same grep before S
 
 ### Alternatives rejected
 
-- **The extractor reading both `points.toml` and `layers.toml`.** Two declaring sources for one
-  namespace, and a `layers.toml` word has no field for the purpose PLAY-dOrderedCharter-22 S2 grades.
+- **The extractor declaring points from both `points.toml` and `layers.toml`.** Two declaring
+  sources for one namespace, and a `layers.toml` word has no field for the purpose
+  PLAY-dOrderedCharter-22 S2 grades. `extract_point` does read `layers.toml` (§8 F3), but only for
+  `span` rows, which are citations and never declarations; its `tag` rows, the declarations, come from
+  `points.toml` alone, so the namespace keeps one declaring source.
 - **Runtime points written into `layer.runtime`'s `declares`.** The array holds names only, so the
   contract and adapters would still need a second home.
 
@@ -220,11 +259,16 @@ PINNED at that date; the pass re-derives both counts with the same grep before S
 
 - **AC1** — When `python gov_tag.py --fixture --plant hook-member` runs, a fixture fragment named
   `scratch-guard` yields `hook.scratch-guard`, and `show hook.scratch-guard` returns its row at the
-  fragment's path.
-  Red when: `extract_hook` yields nothing and the empty namespace reads green.
+  fragment's path; a second fixture fragment, under a kit whose `kit.toml` names the fixture's
+  expansion layer `layer.exp`, yields its member while the fixture's `hook` row names the core
+  `layer.instruction` with `minted = "anywhere"`, and `check` prints no `owned` line for it; and no
+  `tags: purpose` red names the `hook` namespace.
+  Red when: `extract_hook` yields nothing and the empty namespace reads green, or the second
+  fragment's member draws an `owned` red, or the hook row's `purpose-source` draws a `purpose` red.
 - **AC2** — When `--plant point-member` runs, `show point.spawn-backends` returns the fixture
-  registry's row, and a tracked document citing `point.nowhere` makes `check` exit 1 naming it.
-  Red when: the unregistered citation passes.
+  registry's row, a tracked document citing `point.nowhere` makes `check` exit 1 naming it, and no
+  `tags: purpose` red names `point.spawn-backends`, whose fixture row carries a `purpose`.
+  Red when: the unregistered citation passes, or the purpose arm reads the row as lacking `purpose`.
 - **AC3** — When `python points.py check` runs over this tree's `points.toml` it exits 0; over a
   copy whose adapter names `point.nowhere`, and over one holding `point.spawn-backends` twice, it
   exits 1 naming the row each time.
@@ -232,10 +276,11 @@ PINNED at that date; the pass re-derives both counts with the same grep before S
 - **AC4** — When `points.py check` runs over copies whose adapter carries `tenancy = "global"`,
   `retention = "30"` or `region = "EU West"`, each exits 1 naming the field.
   Red when: any of the three exits 0.
-- **AC5** — When `--plant layer-point` runs, a fixture `layers.toml` declaring
-  `point.memory.record-home` makes `check` exit 1 naming it while the registry lacks its row, and
-  exit 0 once the row is added.
-  Red when: the declared word with no row passes.
+- **AC5** — When `--plant layer-point` runs, a fixture `layers.toml` beside the fixture registry,
+  declaring `point.memory.record-home` on a core row, makes `check` exit 1 naming it at that
+  file's `declares` line while the points registry lacks its row, and exit 0 once the row is added;
+  a `uses` word naming `point.memory.nowhere` on the fixture's expansion row `layer.exp` adds no `point` red.
+  Red when: the declared word with no row passes, or the `uses` word is graded.
 - **AC6** — When `--plant hook-filename` runs, a tracked document naming `procmon-hook.js` and
   `hook.sh` in prose and in backticks adds no unresolved citation in the `hook` namespace.
   Red when: a file name is read as a `hook` citation.
@@ -257,7 +302,7 @@ New arm: tools/runtime/points.py check · covers AC3 · the `runtime points regi
 ## 8. Open questions
 
 - **F1 — Where is a point declared?** (a) In `tools/runtime/points.toml` alone, a `layers.toml`
-  `declares` word seeded as a row and read as a citation of it; (b) the `point` extractor reading
+  `declares` word seeded as a row and read as a citation of it, through the reader F3 names; (b) the `point` extractor reading
   both files; (c) runtime points added to `layer.runtime`'s `declares`. (b) gives one namespace two
   declaring sources and leaves layer points with no purpose field, which PLAY-dOrderedCharter-22 S2
   reds; (c) still needs a second home for contracts and adapters. RESOLVED (agent, 2026-10-26,
@@ -270,6 +315,57 @@ New arm: tools/runtime/points.py check · covers AC3 · the `runtime points regi
   over every point and adapter row is; (b) `principle.p36`, harness adapters registered with capability
   rows, which covers only the harness points. (b) is one population of several the leg grades.
   Recommendation: (a). RESOLVED (owner, 2026-10-29): (a) `principle.p16`.
+- **F3 — Which reader turns a `layers.toml` `declares` word into a citation?** F1 assumed the
+  `resolves` check joins the words. It does not: `check_resolves` and `check_namespace_joins` grade
+  the `span` rows `read_population` selects (`tools/playbook/tag_index.py#read_population`), whose
+  one writer, `extract_citations`, reads nothing outside `.md` (`#extract_citations`), and
+  `check_layers.py` never reads `namespaces.toml`. Options: (a) `extract_point` yields one `span`
+  row per `declares` word of the `layers.toml` beside the registry, at the word's line, besides its
+  `tag` rows from `points.toml`; (b) a TOML arm in `extract_citations` for that file, which breaks
+  its stated contract that nothing outside `.md` is read; (c) `extract_layer`, the `layer`
+  namespace's extractor, which already reads the file (`#extract_layer`), yields the spans, so a
+  PLAY-dOrderedCharter extractor's rows move for a namespace this unit registers. All three meet
+  AC5, and all three re-parse the same blobs, since every extractor of `tag_index.py` takes one
+  module version (`#derive_extractor_versions`). `uses` words are read under none: `check_point`
+  already reds a `uses` word that no one core row declares (`tools/playbook/check_layers.py#check_point`),
+  so a `uses` word joins a row through its `declares` word, and reading it would grade one fact
+  twice. Recommendation: (a). It squares with §4 "Alternatives rejected": the declaring source stays
+  `points.toml` alone, and `layers.toml` gives citations, never declarations. RESOLVED (agent,
+  2026-12-05, delegated): (a), rung 3, the tie-break: no open question, and the change stays in this
+  unit's own extractor, reusing `_read_kit_file`, where (b) reopens another build's stated contract
+  and (c) another build's extractor. widens: none · relaxes: none
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+- **F4 — Where does the `hook` row read its members' purpose?** S1 named
+  `tools/settings-merge.py#purpose`. A `<path>#<field>` source grades only the members at that path
+  and reds one whose members all sit elsewhere ("holds none of its members"), and every hook member
+  sits at a `*.fragment.json` path; a `#<field>` source reds a member in any file other than `.toml`,
+  `.py` or `.md` (`tools/playbook/tag_index.py#check_namespace_purpose`). Options: (a) the plain path
+  `{prefix}/settings-merge.py`, the fragment schema's reader, printed path-only and never red;
+  (b) `#purpose` with a `.json` arm in the purpose check reading each fragment's top-level
+  `purpose`, which reds all the fragments until TOOL-dWellOiledMachine-22 writes the fields,
+  unless this unit writes them, §3's non-goal; (c) the source as S1 spelled it, red at once, and
+  still red after unit 22, since no arm reads a `.json` field. (b) and (c) fail the `tags (the
+  resolver's checks)` leg at this unit's pass, M3's veto 1, so neither is admitted. RESOLVED (agent,
+  2026-12-05, delegated): (a), rung 1, the one option left by veto 1; a `.json` arm and the move
+  to `#purpose` can land with or after unit 22, which fills the fields (Edges).
+  widens: none · relaxes: S1's hook purposes, which no arm of this unit grades
+  options: (a) · pick: (a) · admitted-by: principle.p18
+- **F5 — Which layer owns the `hook` namespace's members?** S1 puts `hook` on `layer.runtime`, a core
+  layer whose definition names the hooks (`tools/playbook/layers.toml`), and `check_owned` reds a tag
+  of a core namespace minted by a source in a kit whose descriptor names an optional or expansion
+  layer (`tools/playbook/tag_index.py#check_owned`). `tools/memory-recall/recall-opened.fragment.json`
+  sits in a kit on the optional `layer.memory.recall`, so the arm reds permanently. Options:
+  (a) `minted = "anywhere"` on the row, TOOL-dTotalRecall-114 S26's provision, which the registry's
+  header documents and the `feature` and `marker` rows use: any kit's fragment mints its own hook,
+  which is what a fragment is; (b) that fragment excluded from `extract_hook`, which drops a real
+  hook, leaves its citations unresolved, and reads an exemption as coverage; (c) a non-core layer for
+  the row, which the arm never grades but which misstates the hooks' layer, where any other core
+  layer reds the same. (b) fails S2's one
+  member per tracked fragment. RESOLVED (agent, 2026-12-05, delegated): (a), rung 1, the registry's
+  own provision for a namespace any kit mints, and the two rows that already use it; the `owned`
+  arm passes over `hook`, which loses nothing it could grade, since every layer's kit ships hooks.
+  widens: none · relaxes: the `owned` arm over the `hook` namespace
+  options: (a) > (c) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -283,13 +379,17 @@ New arm: tools/runtime/points.py check · covers AC3 · the `runtime points regi
   `prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md`; the tag is written into the
   leg's `[[gate_leg]]` row and AC7.
 - rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-6 · 2026-12-05 · §2 S1 S2 S3 S4 S5 S6 · §3 · Edges · §4 Data model, Why one registry for points, Files touched, Alternatives rejected · §6 AC1 AC2 AC5 · §8 F1 F3 F4 F5 · §10 · the builder's divergence at 341f2725d: F3 names `extract_point`'s `span` rows as the reader of a `declares` word, F4 makes the hook purpose source path-only, F5 puts `minted = "anywhere"` on the hook row; `ROW_TAG_KEYS` gains `point`, the fragment count is DERIVED, a hook member's kind is `tag`, the stale `leg_factory.py` fallback goes, the seed rows carry cited purposes, and `adopt-playbook.sh` joins the files touched, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-20-divergence-brief.
 
 ## 10. Reuse audit
 
 The seams extended: PLAY-dOrderedCharter-19's registry, extractor table and `check` verb, and its
 fixture's plant list as PLAY-dOrderedCharter-10 S8 extends it; the fragment reader's field set
-(`tools/settings-merge.py:252`, `load_fragment`); layer-runtime `[extend]`'s table for the seed
-rows' purposes. `python tools/codebase-map/reuse_lookup.py "register a tag namespace and extract its
+(`tools/settings-merge.py#load_fragment`, `#_FRAGMENT_KEYS`); layer-runtime `[extend]`'s table and
+the layer-expansions record's `[core-points]` table for the seed rows' purposes; the registry's
+`minted` key (`tools/playbook/tag_index.py#check_owned`), `ROW_TAG_KEYS`, and the path helpers
+`_read_kit_file` and `_read_tool_file` the other extractors read their files through; and
+`check_layers.py`'s `check_point`, which already joins each `uses` word to its `declares` word. `python tools/codebase-map/reuse_lookup.py "register a tag namespace and extract its
 members from fragment files"` ranked `extract` (`tools/lexicon/lexicon.py`), `extract_row`,
 `extract_run_facts` and other `extract`-stem names: none reads fragments or tags, and no point
 registry exists in source or in any spec (scout B: `grep "points.toml\|[[point]]"` over every spec
