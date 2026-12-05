@@ -37000,3 +37000,5 @@ memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-acceptance-ledger.md	kit/hooks/solo.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17.md	kit/hooks/long.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17.md	kit/hooks/solo.js:3	1	a5484b2bb2379bf6ed16fd56c5a6dae3891375ce	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-17
+tools/runtime/selftest.py	fx/scripts/solo.js:3	1	331589cdc60fcae7974665a45e90c66103e936e7	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-18
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-18.md	fx/scripts/solo.js:3	1	331589cdc60fcae7974665a45e90c66103e936e7	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-18
