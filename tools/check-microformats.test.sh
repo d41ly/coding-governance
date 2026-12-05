@@ -246,6 +246,12 @@ if awk -v src="$src" '
   if [ "$rc" -eq 2 ] && printf '%s\n' "$out" | grep -vF "$LD/region.sh" | grep -qF region
   then say_ok "$label"
   else say_fail "$label" "expected rc 2 with a region line beside the source line's own error, got $rc: $out"; fi
+  # TOOL-dLinkedLibrary-65 S3: the same run read for the gate's own refusal, so deleting its
+  # definition guard reds here even though the assertion above admits bash's own error.
+  label="a copy with no inline region_sh block refuses naming the block"
+  if [ "$rc" -eq 2 ] && printf '%s\n' "$out" | grep -qF 'region_sh block is absent'
+  then say_ok "$label"
+  else say_fail "$label" "expected rc 2 naming the absent region_sh block, got $rc: $out"; fi
 else
   say_fail "$label" "the strip step failed: $PK/stripped.sh"
 fi
@@ -255,7 +261,7 @@ if [ "$FAILED" -ne 0 ]; then
   printf 'check-microformats.test.sh FAILED — %d arm(s)\n' "$FAILED"
   exit 1
 fi
-FLOOR_ASSERTIONS=22
+FLOOR_ASSERTIONS=23
 if [ "$ASSERTIONS" -lt "$FLOOR_ASSERTIONS" ]; then
   printf 'check-microformats.test.sh FAILED — ran %d assertion(s) against a floor of %d\n' \
     "$ASSERTIONS" "$FLOOR_ASSERTIONS"

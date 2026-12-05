@@ -138,3 +138,8 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T11:07:59Z dispatch · item 336ea505 TOOL-dLinkedLibrary-62 · reason tools/memory-tree/annotations.py tools/memory-tree/README.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-62-acceptance-ledger.md memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-62.md
 
 2026-12-05T12:19:34Z brief · item TOOL-dLinkedLibrary-65 · reason 967236c76d77 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-65-build-brief.md
+
+2026-12-05T12:37:48Z dispatch · item d312ea64 TOOL-dLinkedLibrary-65 · reason tools/check-microformats.sh tools/check-microformats.test.sh
+2026-12-05T12:56:05Z draw · re-dispatch · TOOL-dLinkedLibrary-65 · 17/186 · 20261205T125605Z-7524af
+
+2026-12-05T12:56:05Z dispatch · item d312ea64 TOOL-dLinkedLibrary-65 · reason memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-65.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-65-acceptance-ledger.md

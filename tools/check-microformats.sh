@@ -285,6 +285,7 @@ splice()   { awk -v o="$2" -v c="$3" -v pf="$4" '
                { print }
                END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
 # <<< region_sh
+declare -F region >/dev/null || { echo "check-microformats: the inline region_sh block is absent, so this gate has no region reader, and the gov library directory never ships with it"; exit 2; }
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "check-microformats: not a git tree"; exit 2; }
 
