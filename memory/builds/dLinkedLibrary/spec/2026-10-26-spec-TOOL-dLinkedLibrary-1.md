@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-1 — decisions split by kind: reuse entries as level-3 units, the major-decision log, its rows routed by two raters, and the `[records]` rule reworded
 
-**Status:** INPROGRESS · rev-7 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 8 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-8 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 8 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0238@b2c1827b whole
 **Carries:** node:policy-key.decisions.major
@@ -61,6 +61,8 @@
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief.md) | journal | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-1-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-1-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-1-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-1-3-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-3-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-1-4-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-4-spec-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-1-build-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-build-brief.md) | journal | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-1-divergence-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-divergence-brief.md) | journal | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-1-revision-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-revision-brief.md) | journal | — |
@@ -123,7 +125,11 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better (l
   "<reason>"` appends `- **Disposition:** rejected <date> — <why>` and writes no part. An entry's state
   is `accepted` for a part on disk, `proposed` for a proposal with no disposition and `rejected` for a
   rejected one; only an accepted part is an instruction unit, so only it renders into work orders.
-  Observed by AC3.
+  While §8 F1's ask is open, `tools/playbook/instructions_edit.py#read_target` refuses the part's
+  path as a `--manifest` naming no kit id or `overlay`, exit 2, so live `propose` and `accept` each
+  read that refusal, print one line naming §8 F1's ask to dOrderedCharter, write nothing (no
+  proposal record, no disposition, no part) and exit 2, as §8 F8 settles it. Observed by AC3, whose
+  cases run against the stub.
 - **S4** — `reuse.propose`, read by `read_policy_value("reuse.propose", root)`, the memory-tree
   kit's one policy read, `tools/memory-tree/tree_lib.py#read_policy_value`, which TOOL-aNimbleMend-8
   landed and which runs `policy.py
@@ -242,7 +248,9 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better (l
   tree (PLAY-dOrderedCharter-7 §4); every other case writes a plain temporary directory, with stub
   `instructions_edit.py` and `budget.py` answering as their specs state. `gen_build_index.py` imports
   both modules beside `research_returns` and `library_views`, and its `cmd_selftest` runs one arm
-  per case, `for case in (None, *<module>.PLANTS)`, as units 13 and 6 do. Every function either module
+  per case, `for case in (None, *<module>.PLANTS)`, as units 13 and 6 do. Every case that runs
+  `route` (`route`, `ratifies`, `owner-only`) labels its rows so `agree` passes: a split row sits
+  beside enough agreed rows to keep the kappa at S5's `pass` threshold, as AC8's rows do (§8 F7). Every function either module
   defines, a nested one included, leads with a verb `python tools/lexicon/lexicon.py --suggest <name>
   --as py.function` answers OK (the class of TOOL-dLinkedLibrary-6's red-fix 8). Observed by AC1 to AC8.
 - **S13** — The docs: `tools/memory-tree/README.md` names both modules and their verbs. No kit
@@ -279,7 +287,7 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better (l
 - **hands-off** `TOOL-dLinkedLibrary-8` — `derive_kappa`, the two-rater agreement `adopt.decisions` calls
 - **hands-off** `TOOL-dLinkedLibrary-19` — `reuse.toml`, the `propose` verb each dossier's `seam:` line seeds an entry through
 - **consumes-from** external — PLAY-dOrderedCharter-9 S1 and S4, -15 S2 and S3, -20 S1 (the unit row, `propose`, `add`, `instructions.edit`, the schema check); TOOL-dDeclaredLoop-30 S3 and -31 S3 (the draw and the ending); TOOL-dTotalRecall-1 S9 (the registry S9's row joins), -16 S2 and -18 S1 (its purpose and columns), -18 S7 and S8 (the `log` value), -19 and -36 S3 (the cause checks S3's head answers) and TOOL-aNimbleMend-8 (the memory-tree policy read, `tools/memory-tree/tree_lib.py#read_policy_value`); each DEFERRED at base and built before this build run
-- **hands-off** external — §8 F1's ask to dOrderedCharter, without which S3's `accept` refuses naming it
+- **hands-off** external — §8 F1's ask to dOrderedCharter, without which S3's `propose` and `accept` refuse naming it and write nothing (§8 F8)
 - **hands-off** `TOOL-dLinkedLibrary-38` — `check_reuse_entries` and `propose`, whose feature rule unit 38 keys on the part name's stem before its first dot (id 1 of the round-1 spec audit)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `decision_rubric.py`, whose labels reader and settler unit 52 exports for the adopt program, and the pointer row whose segment lead it fixes (ids 38, 19)
 - **hands-off** `TOOL-dLinkedLibrary-59` — `decision_rubric.py` and S8's routing record, which unit 59's `log-diff` reads to class the log's removed lines (id 1 of the spec audit of units 37 to 53)
@@ -409,7 +417,9 @@ the close parks it as an owner question carrying the measured time.
 ### Rollout
 
 Live at landing. A tree with no map has no entries and S2 reads none; `propose --convention` and
-`--feature` refuse there, naming the map.
+`--feature` refuse there, naming the map. Until dOrderedCharter lands §8 F1's ask, live `propose`
+and `accept` refuse naming that ask, exit 2, and write nothing (S3, §8 F8): no proposal record is
+written, so S1's reader returns no `proposed` entry from a live run until then.
 
 ### Files touched (estimate)
 
@@ -425,6 +435,9 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
 - `tools/policy/unsummarised-keys.txt`: drained by `policy.py lists --write`
 - `help/reference/policy.md`: the two keys' sections, rendered from the catalogue rows by `python tools/playbook/render_playbook.py --reference`
 - `tools/playbook/practices.toml` and its render `AGENTS.md`: S11
+- `memory/guides/SESSION-KICKOFF.md`: the manifest's re-stamp, since its `watch:` line lists
+  `tools/memory-tree/check-memory-hygiene.sh`, which S10 edits, as TOOL-dLinkedLibrary-6's pass
+  re-stamped it (`68bc8e3d5`)
 - the routing step, after the build pass: `memory/DECISIONS.md` (the rotation note and the pointer row), `memory/archive/` (the new archive file), and under `memory/builds/dLinkedLibrary/build/` the two labels records and the routing record
 
 ### Alternatives rejected
@@ -444,7 +457,8 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
 - perf / scale — `rows` reads one file; `derive_kappa` is linear in the rows; S2 reads the parts, 0
   at base.
 - error / empty / loading states — `agree` refuses mismatched or empty label sets; `route` refuses
-  before `pass`; `accept` refuses naming §8 F1's ask while the instruction layer lists no part.
+  before `pass`; `propose` and `accept` refuse naming §8 F1's ask, exit 2, writing nothing, while
+  the instruction layer lists no part (§8 F8).
 - observability — the routing record lists every row, its labels and its fate; every budget draw is
   a transition row.
 - risks — a mis-rated row leaves the log for the archive, where its id still resolves and the routing
@@ -488,12 +502,14 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
   lists that row `awaiting the owner` until the rulings file marks it; with the key unset the same row
   is settled `major`.
   Red when: a value other than `author-rubric` settles a major row without the owner.
-- **AC8** — When the plant `route` runs `route` over six rows, two `major`, two `waiver` with one home,
-  one split and one `minor` with two homes, the archive holds the two waiver rows byte-identical, the
-  log keeps the other four and gains one pointer row inside `ENTRY_CAP_CHARS` whose
-  `row_grammar.DECIDES_SEGMENT_RE` match reads `record-kind.decision`, and the routing record lists
-  all six with their fates.
-  Red when: a major, split or home-disputed row leaves the log, or a moved row's bytes change.
+- **AC8** — When the plant `route` runs over ten rows, six `major`, two `waiver` with one home, one
+  `minor` with two homes, and one split, `minor` from rater a and `waiver` from rater b, `agree`
+  prints `kappa 0.821 over 10 rows · pass` (DERIVED: §4 "The agreement"'s formula, p_o = 9/10, p_e = (6·6 + 2·3 + 2·1)/100 = 0.44, (0.9 − 0.44)/(1 − 0.44) = 0.8214);
+  `route` then runs, the archive holds the two waiver rows byte-identical, the log keeps the other
+  eight, the split row among them as `awaiting the owner`, and gains one pointer row inside
+  `ENTRY_CAP_CHARS` whose `row_grammar.DECIDES_SEGMENT_RE` match reads `record-kind.decision`, and
+  the routing record lists all ten with their fates.
+  Red when: `route` refuses this plant, a major, split or home-disputed row leaves the log, or a moved row's bytes change.
 - **AC9** — When `python tools/memory-tree/record_kinds.py --check` runs at this unit's tip, it exits
   0 with the `decision` row present and its `gen:record-kinds` region current, and
   `grep -c 'memory/DECISIONS.md' tools/memory-tree/record-kinds.toml` prints 1, the row's `home`.
@@ -587,6 +603,31 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   the log inside its own pass. Recommendation: (a). (b) closes a unit whose Goal, "the log keeps
   major product decisions only", has not happened, which `[verify]` refuses; (c) puts two agent
   dispatches and a record write inside a role that holds neither. RESOLVED (agent, 2026-12-05, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F7 — How does AC8's plant reach `route`?** S8 refuses `route` unless `agree` passes, and S5
+  sets the pass at kappa 0.8 (PINNED: S5, layer-memory point 3). Rev-7's six-row plant, five rows agreed and one
+  split, scores at most 0.7778 for every ordered pair of `CLASSES` on the split row (DERIVED: §4 "The agreement"'s formula over all 30 pairs, the same arithmetic that gives AC5's 0.636),
+  so the plant could only see `route` refused (the divergence brief's D1). Options: (a) the plant
+  carries more agreed rows, so one split stays above the threshold; (b) the split row leaves AC8's
+  plant, covered by `ratifies` and `owner-only` instead; (c) `route` settles a `revise` run's split
+  rows as `awaiting the owner`, which drops S6's "No row moves until `agree` prints `pass`".
+  Recommendation: (a). It keeps every observation AC8 names, a split row staying in the log among
+  them, and moves neither S6 nor S8; (b) moves the split-row red case onto AC7, whose plants AC7
+  states over an agreed `major` row only, leaving it unobserved; (c) moves rows on a run whose
+  raters did not reach layer-memory point 3's agreement, against S6 as written (veto 1). The pick
+  adds four agreed `major` rows, which stay, and AC8 states its kappa, 0.821 (DERIVED: AC8's line).
+  S6 is unchanged. RESOLVED (agent, 2026-12-05, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F8 — What does live `propose` do while F1's ask is open?** `tools/playbook/instructions_edit.py#read_target`
+  refuses a `--manifest` naming no kit id or `overlay`, and `read_manifests` lists no reuse part
+  until F1's ask lands: the build pass ran `instructions_edit.py propose add --manifest
+  memory/map/features/x.reuse.toml …` at `74a659c33` and it printed `refused · --manifest … names no
+  kit` and exited 2 (the divergence brief's D2). Rev-7 said only that `accept` refuses. Options:
+  (a) `propose` refuses naming F1's ask and writes no record; (b) `propose` writes the record
+  without an apply command. Recommendation: (a). A record under (b) holds a part no
+  instruction-layer check has read and no command `accept` can run, so each such record is
+  re-proposed once the ask lands, one follow-up per record, and S3's rule that a record holds the
+  apply command `propose` printed breaks; under (a) the one follow-up is F1's ask itself. AC3's
+  stub-driven cases stand under either. S3, §3 Edges, §4 "Rollout" and §5 state it alike.
+  RESOLVED (agent, 2026-12-05, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -599,6 +640,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
 - rev-5 · 2026-11-05 · §2 S9 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 3, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
 - rev-6 · 2026-12-03 · §2 S3, S4, S9 · §3 Edges · §4 Files touched · §7 · §8 F5 added, open · §10 · the leg line gains `playbook render selftest` and `branch-guard self-test`, whose guards two Files touched paths trip; the policy read is cited as `tools/memory-tree/tree_lib.py#read_policy_value` with its `LookupError` fallback; the proposal record's head names its `Caused-by` line; S9 states the factory as built and the `not-records` entry it deletes, and how a `rows` row lands is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 1, 2 and 3.
 - rev-7 · 2026-12-05 · §1 · §2 S1 to S13, S14 added · §3 Edges · §4 · §5 · §6 AC8 to AC12, AC13 and AC14 added · §7 · §8 F2, F4, F6 added · §10 · by the brief 2026-12-05-prompt-TOOL-dLinkedLibrary-1-revision-brief: K1, S9 the hand-appended row F5 chose, the `not-records` entry deleted, `--write` re-rendering, AC9 re-read; K2, no kit version moves; K3, every bare line citation re-cited; K4, S14's `DELEGATES`, S2 and S12 beside units 13 and 6, the `· decides=` segment, the full-tag anchors, the live count re-derived by `derive_row_re`, since `parse_row` selects no log row; K5, the routing step and its raters (F6), AC13, and the selftest's cost; and, re-read at HEAD, the `[records]` rule's home in `tools/playbook/practices.toml` under `PRACTICE_LINE_MAX`, and the policy help page.
+- rev-8 · 2026-12-05 · §2 S3, S12 · §3 Edges · §4 Rollout, Files touched · §5 · §6 AC8 · §8 F7, F8 added · by the brief 2026-12-05-prompt-TOOL-dLinkedLibrary-1-divergence-brief, after the build pass of workflow run `wf_17446d1f-3b0` at `74a659c33` returned a divergence: D1, AC8's plant restated over ten rows whose kappa reaches `pass` (F7), S12's `route` cases labelled to pass; D2, live `propose` and `accept` refuse naming F1's ask and write nothing, stated alike in S3, §3 Edges, §4 Rollout and §5 (F8); D3, `memory/guides/SESSION-KICKOFF.md` under Files touched for its manifest re-stamp.
 
 ## 10. Reuse audit
 
