@@ -1,3 +1,8 @@
+**Serves:** log TOOL-dWellOiledMachine-13
+**Caused-by:** TOOL-dWellOiledMachine-13
+
+# gov-spec-writer handoff — TOOL-dWellOiledMachine-13
+
 <!-- gov:handoff role=gov-spec-writer build=dWellOiledMachine unit=TOOL-dWellOiledMachine-13 item=- path=memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-13-2-spec-writer.md role-sha=f481a5bda682 task-sha=bcf1d9475b44 -->
 
 ## Task
