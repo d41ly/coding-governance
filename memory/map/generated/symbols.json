@@ -7263,6 +7263,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "check_count",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
       "id": "check_count_sources",
       "kind": "function",
       "file": "tools/runlog/record.py"
@@ -9878,6 +9883,11 @@
       "file": "tools/run-gates/product_tests.py"
     },
     {
+      "id": "check_profile",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
       "id": "check_program",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
@@ -11613,6 +11623,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "check_terminal_proof",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
       "id": "check_termination",
       "kind": "function",
       "file": "tools/loop/termination.py"
@@ -12958,6 +12973,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "cmd_set",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
       "id": "cmd_settings",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -12966,6 +12986,11 @@
       "id": "cmd_shipped",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "cmd_show",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
     },
     {
       "id": "cmd_staged",
@@ -22170,6 +22195,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/selftest.py"
     },
     {
@@ -29583,6 +29613,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "read_node_profile",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
       "id": "read_node_spans",
       "kind": "function",
       "file": "tools/playbook/tag_bundle.py"
@@ -30521,6 +30556,11 @@
       "id": "read_product_value",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
+    },
+    {
+      "id": "read_profile_doc",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
     },
     {
       "id": "read_profile_legs",
@@ -36348,6 +36388,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "render_profile",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
       "id": "render_progress_line",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -37016,6 +37061,11 @@
       "id": "render_value",
       "kind": "function",
       "file": "tools/playbook/fixtures/row_kind.py"
+    },
+    {
+      "id": "render_value",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
     },
     {
       "id": "render_view",
@@ -38445,6 +38495,11 @@
     {
       "id": "resolve_kit_dir",
       "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
       "file": "tools/settings-merge.py"
     },
     {
@@ -38731,6 +38786,21 @@
       "id": "resolve_newest_gate_log",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "resolve_node_home",
+      "kind": "function",
+      "file": "tools/lib/node_home.py"
+    },
+    {
+      "id": "resolve_node_home",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "resolve_node_home",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
     },
     {
       "id": "resolve_node_overrides",
@@ -39658,6 +39728,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "resolve_repo_fleet_tag",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
       "id": "resolve_repo_key",
       "kind": "function",
       "file": "tools/runlog/extract.py"
@@ -40031,6 +40106,21 @@
       "id": "resolve_turnstile_dir",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "resolve_user_state_dir",
+      "kind": "function",
+      "file": "tools/lib/node_home.py"
+    },
+    {
+      "id": "resolve_user_state_dir",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "resolve_user_state_dir",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
     },
     {
       "id": "resolve_validator",
@@ -43568,6 +43658,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "run_profile",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "run_promote",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
@@ -46003,6 +46098,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "scan_profile_secrets",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
+    },
+    {
       "id": "scan_purpose_nodes",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -47071,6 +47171,11 @@
       "id": "set_preset_block",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "set_profile_field",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
     },
     {
       "id": "set_reads",
@@ -49086,6 +49191,11 @@
       "id": "test_printed_invocations_resolve",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_profile",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_prose_ac2_ac3_figures",
@@ -51786,6 +51896,11 @@
       "id": "write_guarded",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "write_guarded",
+      "kind": "function",
+      "file": "tools/runtime/profile.py"
     },
     {
       "id": "write_gw_seal",

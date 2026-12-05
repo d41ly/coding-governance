@@ -7,7 +7,9 @@ every act goes through; `spike.py`, the platform spike that measured how a headl
 behaves and wrote the measurements as capability rows the in-flight ledger and the admission queue
 arm on; and the journal: `journal.py`, the line grammar every run-log producer writes and every
 reader parses, the runtime's own producer and the journals' retention, with `redaction.py` and its
-table beside it. Contracts: TOOL-dWellOiledMachine-1, and TOOL-dWellOiledMachine-16 for the journal.
+table beside it; and `profile.py`, the node profile at the node's home. Contracts:
+TOOL-dWellOiledMachine-1, TOOL-dWellOiledMachine-16 for the journal and TOOL-dWellOiledMachine-61 for
+the profile.
 
 ## The journal
 
@@ -103,6 +105,44 @@ runlog kit's copy, which its `load_rules` reads beside itself, is held byte-iden
 stripped, by `check_table_parity` in this kit's self-test. What the table does and does not catch is
 stated in the runlog kit's README, where its consumers are.
 
+## The node profile
+
+`profile.py` holds what describes this node outside every repository (TOOL-dWellOiledMachine-61).
+The node home is `resolve_node_home()`: `GOV_NODE_HOME` where set, refused when relative, else
+`LOCALAPPDATA` on Windows, `~/Library/Application Support` on macOS, `XDG_STATE_HOME` or
+`~/.local/state` elsewhere, then `gov`. It is the `node_home_py` block, canonical in gov's
+`lib/node_home.py` and carried inline here and by the runlog kit's `extract.py`, whose store is the
+same resolver under `RUNLOG_STATE_DIR` and `runlog`. The home holds `profile.toml`.
+
+| field | value |
+|---|---|
+| `schema` | `"<major>.<minor>"`, major `PROFILE_SCHEMA_MAJOR` (1); the one required field |
+| `fleet-tag` | one lowercase letter, the fleet registry's tag shape |
+| `capacity` | the node's agent capacity, an integer of at least 1 |
+| `[hardware]` | `cpus` and `memory-gb`, integers of at least 1 |
+| `[[harness]]` | `name`, `plan-tier`, `pool`, each `[a-z0-9][a-z0-9-]*`; names unique |
+| `[[project]]` | `name` `[A-Za-z0-9][A-Za-z0-9._-]*`, unique; `share` an integer of at least 1, read as 1 when omitted |
+
+`check_profile` judges a document at write and at read. The schema is closed, so any other key at
+any level is refused, and every key and string value goes through `scan_secrets`, a hit named by
+its class and never its value. `read_node_profile(home, repo)` returns `(state, profile, reason)`:
+`absent`, `read`, or `invalid` for a file that is not TOML, breaks the schema or names a newer major,
+never a default in its place. Given a repository, the profile's `fleet-tag` is compared with what
+`render_playbook.py --fleet-tag` answers there, and a disagreement is `invalid` naming both; where
+no playbook kit or no fleet row answers, nothing is compared.
+
+`python profile.py show [--repo <root>]` prints the profile and exits 0, or `profile — absent` and
+1, or `profile — invalid · <path> · <reason>` and 2. `python profile.py set <field> <value>` is the
+owner's one write, standing in for `gov profile set`: `fleet-tag`, `capacity`, `hardware.cpus`,
+`hardware.memory-gb`, `harness.<name>.plan-tier`, `harness.<name>.pool`, `project.<name>.share`,
+`project.<name> equal` and `harness.<name> absent` or `project.<name> absent`. It writes only where
+standard error is the owner's terminal (`check_terminal_proof`, the inline `guarded_write_py`
+block): an agent's call prints `profile — refused · the owner's terminal proof is absent` and the
+proposed document, and exits 1. An invalid profile on disk, or a would-be document `check_profile`
+refuses, exits 2 writing nothing; otherwise the file is replaced through a temp file and
+`profile — set · <field>` printed. A direct write by an agent's own tools bypasses the command; a
+read then refuses what it left malformed or credentialed.
+
 ## The launcher
 
 ```python
@@ -177,5 +217,6 @@ per binary, are later units too.
 `python <this kit>/selftest.py` arms the decoder over the planted case directories under
 `fixtures/spike/`, the launcher under each backend value in a scratch repository, `--check` over a
 catalogue copy with a moved default, the policy kit's live launcher under a recorder, the journal's
-writer, prune and tick in scratch repositories, and the two redaction tables' parity. It is
+writer, prune and tick in scratch repositories, the two redaction tables' parity, and the node
+profile's `show` and `set` under a scratch `GOV_NODE_HOME`. It is
 withheld from adopters (`project-owned`), and runs on gov's bar as the `runtime selftest` leg.

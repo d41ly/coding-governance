@@ -517,6 +517,7 @@ check_suite_grant|$ROOT/$KIT_REL/suite-grant.sh|$KIT_REL/suite-grant
 suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 journal_grammar_py|$ROOT/$RUNTIME_DIR/journal.py|$RUNTIME_DIR/journal
 redaction_py|$ROOT/$RUNTIME_DIR/redaction.py|$RUNTIME_DIR/redaction
+node_home_py|$ROOT/$KIT_REL/node_home.py|$KIT_REL/node_home
 "
 # CRs are dropped before the compare: a Python copy may sit CRLF in a Windows working copy while git
 # stores it LF, and the parity asked is of the block, not of a checkout's line endings.
@@ -635,6 +636,9 @@ redaction_py|$ROOT/$RUNTIME_DIR/redaction.py|$RUNTIME_DIR/redaction
 # journal_grammar_py and redaction_py (TOOL-dWellOiledMachine-16 S1, S2) are the journal grammar and the
 # redactor, canonical in the runtime kit's journal.py and redaction.py as mempause_sh's is a kit file:
 # runlog_lib.py carries both inline, because the runlog kit installs without the runtime kit.
+# node_home_py (TOOL-dWellOiledMachine-61 S1) is a per-user state directory outside every repository
+# and the node home, extracted at its second instance: runlog's extract.py, whose store it resolves,
+# and the runtime kit's profile.py, whose profile.toml lives in the node home, each carry it inline.
 #
 # EVERY BLOCK IN A FILE IS GRADED, not the first (TOOL-aRepatriatedFork-47 S5). `blk` takes the
 # block's ordinal: the extractor used to stop at the first closing marker, so a second copy in one

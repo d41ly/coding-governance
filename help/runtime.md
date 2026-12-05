@@ -54,3 +54,47 @@ directory of case directories; `spike.py --check` exits 1 when the catalogue's d
 `single-agent-backend` row disagree. A fresh measurement, `spike.py --live --write`, needs a logged-in
 `claude` and the live API, and takes about forty minutes. A row it could not trigger is written
 `unmeasured`, and the run then exits 3 rather than 0.
+
+## The node profile
+
+Each machine has one profile describing it, kept outside every repository in the node home: the
+folder `GOV_NODE_HOME` names, else `%LOCALAPPDATA%\gov` on Windows,
+`~/Library/Application Support/gov` on macOS and `~/.local/state/gov` elsewhere. The file is
+`profile.toml`:
+
+```toml
+schema = "1.0"
+fleet-tag = "d"        # this node's tag in tools/playbook/fleet.toml
+capacity = 6           # how many agents this node runs at once
+
+[hardware]
+cpus = 16
+memory-gb = 32
+
+[[harness]]
+name = "claude-code"
+plan-tier = "max"
+pool = "personal"
+
+[[project]]
+name = "coding-governance"
+share = 2
+
+[[project]]
+name = "another-repo"  # no share: an equal share, read as 1
+```
+
+No other field is accepted, and a value that looks like a credential is refused. To see the profile,
+run `python tools/runtime/profile.py show`; add `--repo <root>` to check its `fleet-tag` against
+that repository's fleet registry. It exits 0 for a good profile, 1 when there is none, and 2 for one
+it cannot accept, with the reason.
+
+To change it, run `python tools/runtime/profile.py set <field> <value>` yourself, in a terminal:
+
+- `fleet-tag`, `capacity`, `hardware.cpus`, `hardware.memory-gb`
+- `harness.<name>.plan-tier`, `harness.<name>.pool`, which add the harness if it is new
+- `project.<name>.share`, or `project.<name> equal` to add a project at an equal share
+- `harness.<name> absent` or `project.<name> absent` to take a row out
+
+An agent's call has no terminal, so it is refused and shows the change it proposed instead. If the
+file on disk is not valid, fix it by hand first: `set` will not edit a profile it cannot read.

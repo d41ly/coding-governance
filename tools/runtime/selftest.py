@@ -16,7 +16,10 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   AC1, AC2); `journal.py prune` over a planted journal of a 59-day, a 61-day and a torn line under
   `runtime.journal` 60 and "all", and the writer's default held to the catalogue's (AC3);
   `check_table_parity` over the two `redaction.tsv` copies and over one with a row edited, and
-  `scan_secrets` naming `auth-header` (AC5); `resume-tick.sh` over a scratch repository, dry and real (AC6).
+  `scan_secrets` naming `auth-header` (AC5); `resume-tick.sh` over a scratch repository, dry and real (AC6);
+- `profile.py show` and `set` under a scratch `GOV_NODE_HOME` per case: the spec's profile, four malformed
+  ones, a credential-shaped value set and planted, the owner's proof absent and patched on, and a scratch
+  repository whose fleet names another tag (TOOL-dWellOiledMachine-61 AC2-AC6).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -343,6 +346,98 @@ def test_tick_prune():
                   (p.returncode, out))
 
 
+NODE_PROFILE = """schema = "1.0"
+fleet-tag = "d"
+capacity = 6
+
+[hardware]
+cpus = 16
+memory-gb = 32
+
+[[harness]]
+name = "claude-code"
+plan-tier = "max"
+pool = "personal"
+
+[[project]]
+name = "coding-governance"
+share = 2
+
+[[project]]
+name = "another-repo"
+"""
+PROOF_ON = "profile.check_terminal_proof = lambda: 'tty-cli'"
+
+
+def run_profile(home, *args, proof=False):
+    """`profile.py <args>` under GOV_NODE_HOME=`home`, its standard error a pipe and never a terminal;
+    with `proof`, in a child that patches check_terminal_proof to the owner's `tty-cli` first."""
+    argv = [sys.executable, str(HERE / "profile.py"), *args] if not proof else [sys.executable, "-c", (
+        f"import sys; sys.path.insert(0, {str(HERE)!r}); import profile; {PROOF_ON}; "
+        f"sys.exit(profile.main({list(args)!r}))")]
+    p = subprocess.run(argv, cwd=HERE, env=dict(SCRATCH_ENV, GOV_NODE_HOME=str(home)), capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", timeout=120)
+    return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+
+def test_profile():
+    with tempfile.TemporaryDirectory() as t:
+        homes = iter(pathlib.Path(t, f"h{n}") for n in range(100))
+
+        def build_home(text=None):
+            home = next(homes)
+            home.mkdir()
+            if text is not None:
+                (home / "profile.toml").write_text(text, encoding="utf-8", newline="\n")
+            return home
+
+        rc, out = run_profile(build_home(NODE_PROFILE), "show")
+        check("AC2 show over the §4 profile exits 0 and reads another-repo's omitted share as 1",
+              rc == 0 and 'name = "another-repo"\nshare = 1\n' in out, (rc, out))
+        rc, out = run_profile(build_home(), "show")
+        check("AC2 show over no file prints profile — absent and exits 1",
+              rc == 1 and out.startswith("profile — absent · "), (rc, out))
+        for text, rule in (('schema = "1.0\n', "not valid TOML"), ('schema = "2.0"\n', "newer than"),
+                           ('schema = "1.0"\ncapacity = "six"\n', "`capacity` must be an integer"),
+                           ('schema = "1.0"\ntoken = "x"\n', "key `token` is not in")):
+            rc, out = run_profile(build_home(text), "show")
+            check(f"AC3 {text.splitlines()[-1]} reads invalid naming {rule!r}, exit 2",
+                  rc == 2 and out.startswith("profile — invalid · ") and rule in out and "share" not in out, (rc, out))
+        home = build_home(NODE_PROFILE)
+        before = (home / "profile.toml").read_bytes()
+        rc, out = run_profile(home, "set", "capacity", "8")
+        check("AC4 set without the owner's terminal is refused, exit 1, the file's bytes unchanged",
+              rc == 1 and out.startswith("profile — refused · the owner's terminal proof is absent")
+              and (home / "profile.toml").read_bytes() == before, (rc, out))
+        rc, out = run_profile(home, "set", "capacity", "8", proof=True)
+        check("AC4 under the patched proof set writes capacity = 8 and show exits 0",
+              rc == 0 and "capacity = 8\n" in (home / "profile.toml").read_text(encoding="utf-8")
+              and run_profile(home, "show")[0] == 0, (rc, out))
+        secret = "sk" + "-" + "abcdefghij" * 3  # built here: no committed file of this kit carries one
+        home = build_home(NODE_PROFILE)
+        before = (home / "profile.toml").read_bytes()
+        rc, out = run_profile(home, "set", "harness.claude-code.pool", secret, proof=True)
+        check("AC5 a credential-shaped pool is refused naming sk-key, never the value, exit 2, the file unchanged",
+              rc == 2 and "sk-key" in out and secret not in out and (home / "profile.toml").read_bytes() == before,
+              (rc, out))
+        rc, out = run_profile(build_home(NODE_PROFILE.replace('"personal"', f'"{secret}"')), "show")
+        check("AC5 the same value planted by hand reads invalid naming sk-key", rc == 2
+              and out.startswith("profile — invalid · ") and "sk-key" in out and secret not in out, (rc, out))
+        repo = pathlib.Path(t, "repo")
+        play = repo / HERE.parent.name / "playbook"
+        play.mkdir(parents=True)
+        (repo / ".git").mkdir()
+        shutil.copy(launch.resolve_kit_dir("playbook", "render_playbook.py", HERE) / "render_playbook.py", play)
+        user = os.environ.get("USERNAME") or os.environ.get("USER") or "nobody"
+        (play / "fleet.toml").write_text(f'[[node]]\ntag = "a"\nuser = "{user}"\nhost = "h"\nprojects_root = "/p"\n',
+                                         encoding="utf-8", newline="\n")
+        rc, out = run_profile(build_home(NODE_PROFILE), "show", "--repo", str(repo))
+        check("AC6 a fleet-tag d where the repository's fleet answers a reads invalid naming both",
+              rc == 2 and out.startswith("profile — invalid · ") and "`d`" in out and "`a`" in out, (rc, out))
+        rc, out = run_profile(build_home(NODE_PROFILE.replace('"d"', '"a"')), "show", "--repo", str(repo))
+        check("AC6 the agreeing tag reads read, exit 0", rc == 0, (rc, out))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -355,7 +450,7 @@ def test_fixture_list():
 def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
-                test_journal_write, test_journal_prune, test_table_parity, test_tick_prune):
+                test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0
