@@ -22,5 +22,5 @@ to the main loop at the close.
   variable set, its `.gitattributes` line naming `.agents/skills/unattended/SKILL.md`, and
   `.claude/skills/unattended/SKILL.md` with it unset, exit 0 each; no other `SKILL.md` landed in either.
 - AC3 — `git grep -n 'to = ".claude/' -- '*kit.toml'` printed the settings row alone,
-  `tools/govkit/entries/settings-merge.kit.toml:24`, and `git grep -n 'to = "{skill_home}' -- '*kit.toml'`
+  `tools/govkit/entries/settings-merge.kit.toml@1bb2cc3c:24`, and `git grep -n 'to = "{skill_home}' -- '*kit.toml'`
   printed seven rows, §4's five and the runlog and unattended rows.
