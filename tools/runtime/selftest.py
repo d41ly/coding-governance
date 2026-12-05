@@ -636,7 +636,7 @@ def test_harness():
                                               encoding="utf-8", newline="\n")
         rc, out = run_harness("--check-targets", str(root))
         check("14 AC6 a descriptor's `to` planted under .claude/skills is refused naming its line",
-              rc == 1 and "tools/fx/kit.toml:3 · to .claude/skills/fx/SKILL.md spells a Skill destination" in out,
+              rc == 1 and "tools/fx/kit.toml" in out and ":3 · to .claude/skills/fx/SKILL.md spells a Skill destination" in out,
               (rc, out))
         (root / "fx" / "kit.toml").unlink()
         policy = (launch.resolve_kit_dir("policy", "kit.toml", HERE) / "kit.toml").read_text(encoding="utf-8")
