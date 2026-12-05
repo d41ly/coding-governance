@@ -322,7 +322,7 @@ over the revised spec.
 
 The memory plan's `[cycle]` walks the owner's loop hop by hop, and two hops relate to nothing: a decision
 row names no node it decides, the `decides` edge on 0 of the decision rows, and a bug class names no
-cause, language, platform or the finding it came from (`from:` on 0 of 151 records) (gap-mem-39,
+cause, language, platform or the finding it came from (`from:` on 0 of 151 records, PINNED at `5fede642`) (gap-mem-39,
 gap-tool-17, P37). This unit gives every decision row a `decides` target, reads every `Decided:` trailer
 as a decision row through dDeclaredLoop's one trailer reader, and gives every bug class four fields the
 gotchas module parses and checks, registering `gotcha` as a record kind.
@@ -361,7 +361,7 @@ raises `ValueError` unless its answer is exactly one token, so it cannot carry a
   from"`; the example conf ships the key blank with its comment. Observed by AC3.
 - **S3** — The backfill: every `kind: class` record under `memory/gotchas/` (148 at base) gains the four
   keys, each judged from the record's own `## Cause` and `## Where it bit` sections; `from` names the
-  review record and finding the record cites where it cites one (29 records name a review record path at
+  review record and finding the record cites where it cites one (29 records, PINNED at `5fede642`, name a review record path at
   base), else `none — <why>`. The three `kind: invariant` records are rulings, not classes, and gain none.
   Observed by AC4.
 - **S4** — The record kind, shared interface I3: the `gotcha` row, appended by hand to
