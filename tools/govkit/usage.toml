@@ -145,6 +145,19 @@ entry = "{prefix}/roles/check_roles.py"
 flags = ["--root=", "--write", "--legacy-rows", "--out=", "--print-tag-rows=", "--print-rows=", "--check-actor-patch=", "--scenario-rows="]
 
 [[usage]]
+id = "script:{prefix}/memory-tree/annotations.py#check"
+shape = "verb"
+entry = "{prefix}/memory-tree/annotations.py"
+verb = "check"
+flags = ["--only="]
+
+[[usage]]
+id = "script:{prefix}/memory-tree/annotations.py"
+shape = "verb"
+entry = "{prefix}/memory-tree/annotations.py"
+flags = ["--selftest"]
+
+[[usage]]
 id = "script:{prefix}/roles/render_agents.py"
 shape = "verb"
 entry = "{prefix}/roles/render_agents.py"

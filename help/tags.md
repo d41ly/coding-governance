@@ -30,7 +30,7 @@ namespaces are registered today, each read from the file that declares its membe
 | `section` | each heading of a build record or a spec, as `section.<seg>`: its authored tag, the tag its kind's `sections` table maps its title to, such as `section.goal` for a spec's `## 1. Goal`, or its derived anchor as `memory.legacy-anchors` admits |
 | `feature` | each feature-tag anchor in tracked code, as `feature.<seg>`; none is written yet |
 | `class` | each `memory/gotchas/*.md` record whose front matter says `kind: class`, as `class.<name>` |
-| `marker` | each `gov:<word>` marker of tracked text, as `marker.<word>`; the words that exist, each with the check that reads it, are the rows of `tools/memory-tree/marker-words.toml`, and `python tools/memory-tree/annotations.py check --only markers` refuses a word outside the memory tree that no row declares, and a row whose word no file carries |
+| `marker` | each `gov:<word>` marker of tracked text, as `marker.<word>`; the words that exist, each with the check that reads it, are the rows of `tools/memory-tree/marker-words.toml`, and `python tools/memory-tree/annotations.py check --only markers` refuses a word outside the memory tree that no row declares, and a row whose word no file carries | <!-- usage: script:tools/memory-tree/annotations.py#check 1cb96e96 --> <!-- usage: script:tools/memory-tree/annotations.py c05705a3 -->
 
 A namespace whose file declares nothing yet prints as `unarmed`, and nothing in it is graded: `step`
 and `item` until the loop definition lands, `command` until a descriptor holds a `[[command]]` row,
