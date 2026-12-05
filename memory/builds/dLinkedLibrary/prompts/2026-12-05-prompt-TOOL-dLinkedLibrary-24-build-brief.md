@@ -48,16 +48,16 @@ Build `TOOL-dLinkedLibrary-24` from its spec `memory/builds/dLinkedLibrary/spec/
   lib-less prefix, and its stripped-block copy cannot run there).
 - Retired: TOOL-dLinkedLibrary-54 and TOOL-dLinkedLibrary-56 are WONTDO (e81f2014e, 10573d883), and
   TOOL-dLinkedLibrary-66 is WONTDO, superseded by TOOL-dLinkedLibrary-55 (aa21f79cf).
-- This spec is at rev-4 (`6b5d392e5`), re-grounded on the gotchas kit as built and split three ways: this unit
+- This spec is at rev-5, the kit-version bump dropped (the lander mints it) after the first pass's DIVERGENCE, and
+  rev-4 (`6b5d392e5`) re-grounded on the gotchas kit as built and split three ways: this unit
   derives the status, checks it and cuts gated classes from the checklist. TOOL-dLinkedLibrary-105 (the anchors
   as where a class bit) and TOOL-dLinkedLibrary-106 (the backfill) build later in the order; touch neither's
   scope. `check_ungated` and `extract_gated_scope` retire with `declares()`, `DECLARES_RE` and `--declares`, while
   `check_gate_token` stays for `check_invariant` (S4): find every caller with `git grep` first, the selftest arms and the replay instrument
   `2026-11-04-build-TOOL-dFairHearing-30-ungated.py` among them, and name each in the ledger.
-- `--observe` is a new user-facing flag and `--declares` a retired one: the `docs` leg owes a `[[usage]]` row in
-  `tools/govkit/usage.toml` and an anchor under `help/` for a changed command, or the gap named as a deviation.
-  The main loop's `--dispatch` already declared `tools/govkit/usage.toml`; a `help/` page needs its own
-  `--dispatch --writes` before you stage it.
+- Touch no `KIT_*_VERSION` constant and no `gov:kit` marker: the lander mints the kit version at landing.
+  The `docs` gap for `--observe` and the retired `--declares` is recorded in the spec's §3 and §8 F11 as a
+  follow-on the main loop files at the close: write no `help/` page and no `[[usage]]` row, only the kit README row.
   `parse_leg_rows`, `derive_gate_status`, `read_plant_blobs` and `cmd_observe` are new Python symbols: run
   `python tools/codebase-map/gen_map.py --write` and stage what it rewrites.
 - Verify each claim about current code against source before building on it, and hand a claim that no longer

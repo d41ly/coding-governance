@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-24 — each bug class's gate status derived, never declared, and a gated class left off every checklist
 
-**Status:** INPROGRESS · rev-4 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 5 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-5 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 5 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0261@6566da73 part 1/3
 
@@ -13,12 +13,16 @@
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-24-deviation-241.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-24-deviation-241.md) | deviation | — |
 | [2026-12-05-build-TOOL-dLinkedLibrary-24-widen-1.md](../build/2026-12-05-build-TOOL-dLinkedLibrary-24-widen-1.md) | widen | — |
+| [2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2.md](../build/2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-24-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-1-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-24-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-3-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-3-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-4-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-4-spec-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-24-build-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-build-brief.md) | journal | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief-2.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief-2.md) | journal | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -149,6 +153,22 @@ Its `CLASS_FIELDS`, `CAUSES` and `check_class_fields` are in `tools/memory-tree/
   unchanged; it reads the leg dict through `check_gate_token` as it read the set.
 - Serving classes at writing time: retired by the night pass two (NT-24); this unit touches only the
   checklist path.
+- The kit version bump. `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) says kit versions
+  are minted at landing and a branch owes no bump; `tools/govkit/govkit.py#cmd_mint` writes them into
+  the prepared merge. This unit touches no `KIT_*_VERSION` constant, so
+  `tools/memory-tree/check-memory-hygiene.sh` is not in Files touched.
+- A page under `help/` for the bug-class catalogue, and a `[[usage]]` row for `gotchas.py` in
+  `tools/govkit/usage.toml` (§8 F11). The `docs` leg grades a registered member or a `[[usage]]` row
+  (`tools/govkit/docs_leg.py#read_docs_state`), and tests a page command only in a `bash`, `sh` or
+  `console` fence or an inline `python` span (`tools/govkit/docs_leg.py#read_page_commands`).
+  `gotchas.py` is neither a member nor a row, and the one page that shows it,
+  `help/reference/drive.md`, shows `--for-diff` in a `text` fence under the synopsis row
+  `drive:drive.closing-review.main`, whose usage this unit leaves as it is. No page under `help/` shows
+  `--declares`, so its retirement leaves no page stale. The gap is older than this unit, since no flag
+  of `gotchas.py` has a row. It is owed by a follow-on unit the main loop files at this unit's close,
+  which writes the page and the row together: a row no page anchors is an `UNDOCUMENTED` finding, and
+  `memory/project/docs-undocumented.txt` only shrinks. Until it lands, the kit README's `gotchas.py`
+  row is the user doc for `--observe`.
 
 ### Edges
 
@@ -158,6 +178,7 @@ Its `CLASS_FIELDS`, `CAUSES` and `check_class_fields` are in `tools/memory-tree/
 - **hands-off** `TOOL-dLinkedLibrary-105` — the anchors as where a class bit, the `record` tier and check 19's red for a class that can never fire
 - **hands-off** `TOOL-dLinkedLibrary-106` — the catalogue's backfill of `gate:`, `planted:`, `observed:` and `shape:`
 - **hands-off** external — `review_dispose.py classes` reading `shape:` and the derived status, ask TOOL-dLinkedLibrary-36 (§8 F6)
+- **hands-off** external — a `help/` page for the bug-class catalogue with the `[[usage]]` row for `gotchas.py`, a follow-on the main loop files at this unit's close (§8 F11)
 
 ## 4. Design
 
@@ -225,8 +246,9 @@ observed: refused 3f9c2a71 8e01b4c2 2026-10-30
 `DECLARES_RE`'s prose stays in each record as history, and nothing reads it after S4. An adopter's
 catalogue loses check 18's prose demand and gains nothing it must write: a class with no `gate:` is
 `ungated`, the honest reading of a record that names no observed gate. An adopter's caller of
-`--declares` gets the usage line at exit 2, an adopter contract change the kit version bump in
-`tools/memory-tree/check-memory-hygiene.sh` (`KIT_MEMORY_TREE_VERSION`) announces. The INDEX render is
+`--declares` gets the usage line at exit 2, an adopter contract change the memory-tree kit version
+announces. The lander mints that version at landing (`tools/push-main.sh`'s head comment,
+TOOL-aMendedFleet-65), and the branch carries no bump (§3). The INDEX render is
 unchanged by this unit. The replay instrument
 `memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-30-ungated.py` stops running
 against this tree; it is a frozen record whose verdict is written, and no leg runs it.
@@ -242,7 +264,6 @@ the prose. No class turns `gated` until TOOL-dLinkedLibrary-106 plants and obser
 - `tools/memory-tree/tree_lib.py`: S2's `parse_leg_rows`
 - `tools/memory-tree/README.md`: the `gotchas.py` row's flags, `--observe` in and `--declares` out
 - `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`: S11
-- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION`
 
 ### Alternatives rejected
 
@@ -272,7 +293,9 @@ the prose. No class turns `gated` until TOOL-dLinkedLibrary-106 plants and obser
   diff is where it is read.
 - testing — AC1 to AC6 and AC11 to AC13 by a pass; the arm of §7 at the close.
 - migration — §4.
-- user docs — no page under `help/` covers bug classes.
+- user docs — the kit README's `gotchas.py` row, `--observe` in and `--declares` out (Files touched).
+  No page under `help/` covers bug classes or shows either flag, and the `docs` leg reads neither; the
+  page and the `[[usage]]` row are a follow-on's (§3, §8 F11).
 
 ## 6. Acceptance criteria
 
@@ -317,9 +340,20 @@ the prose. No class turns `gated` until TOOL-dLinkedLibrary-106 plants and obser
 
 ## 7. Gates
 
-`gotchas selftest` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `policy fixtures` · `tier2-review self-test` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
+`gotchas selftest` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `policy fixtures` · `tier2-review self-test` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
 
 New arm: tools/memory-tree/gotchas.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC12 AC13 · its selftest's scratch catalogue and stub leg, the failing cases a malformed shape, an absent leg, a passing plant, a stale observation, a gated class on a checklist, a prose-less class red and a retired flag answering · none
+
+Each guarded leg above is one a path under "Files touched" trips in `tools/gate-legs.json`:
+`gotchas selftest` and `policy fixtures` by the kit's files, `kit/dogfood doc parity`, `recall floor`
+and `recall floor arms` by those and `memory/HYGIENE.md`, and `codebase-map gate coverage`,
+`codebase-map kit selftest`, `drift-audit selftest` and `scratch-guard self-test` by
+`tools/memory-tree/tree_lib.py`. `memory hygiene` and `spec tokens (a spec's own names resolve)` carry
+no guard. No touched path trips `tier2-review self-test`'s guard; it stays because its suite,
+`tools/workflows/tier2-review.test.sh`, runs `gotchas.py` over a fixture and parses the checklist S5
+cuts. `kit version markers` and `branch-guard self-test` left with the bump (§3): the first checks a
+version constant this unit no longer edits, and only `tools/memory-tree/check-memory-hygiene.sh`
+tripped the second's guard.
 
 ## 8. Open questions
 
@@ -410,6 +444,19 @@ New arm: tools/memory-tree/gotchas.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC12 AC1
   `helper-whose-only-caller-is-its-selftest` class, for a flag that will not land (F5).
   Recommendation (a). Rung 3. RESOLVED (agent, 2026-12-05, delegated): (a).
   options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F11 — Who documents `--observe` and the retired `--declares`?** The `docs` leg grades registered
+  members and `[[usage]]` rows, and tests a page command only in a `bash`, `sh` or `console` fence or
+  an inline `python` span (`tools/govkit/docs_leg.py#check_page_command`). `gotchas.py` has no row in
+  `tools/govkit/usage.toml`, and `help/reference/drive.md` shows it only in a `text` fence. Options:
+  (a) the gap is recorded in §3, the kit README's `gotchas.py` row is the user doc for `--observe`, and a
+  follow-on the main loop files at this unit's close writes a `help/` page for the bug-class catalogue
+  with the `[[usage]]` row for `gotchas.py`; (b) this unit adds the row and anchors it on a `help/`
+  page. (b) needs a page no bug class has yet, since a row no page anchors is an `UNDOCUMENTED` finding
+  and the undocumented list only shrinks. That page is a separate document, so a separate unit by the
+  build method's M2, and the row would grade every flag of `gotchas.py`, not only `--observe` and
+  `--declares`. Under (a) no page goes stale, as none shows either flag. Recommendation (a). Rung 3.
+  RESOLVED (agent, 2026-12-05, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -431,6 +478,15 @@ New arm: tools/memory-tree/gotchas.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC12 AC1
   unit splits (F8): rev-3's S6, AC7 and AC8 move to TOOL-dLinkedLibrary-105, and S8 and AC10 to
   TOOL-dLinkedLibrary-106; the carried clause becomes part 1/3. F9 moves the status out of the INDEX into
   `--report`, and S4 counts `partly-gated` classes on one line.
+- rev-5 · 2026-12-05 · §3 §4 §5 §7 §8 · revised by the brief
+  2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief-2, after the builder's DIVERGENCE at
+  `0d2df5f36`. K1: the memory-tree kit version bump leaves Files touched and joins §3, since
+  `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) mints it at landing; §4 "Migration" says
+  the lander's mint announces the retired `--declares`; §7 drops `kit version markers` and
+  `branch-guard self-test`, which only the bump and `tools/memory-tree/check-memory-hygiene.sh`
+  brought, and keeps each leg a remaining touched path trips. K2: the `docs` leg grades no `gotchas.py`
+  row and tests no `text` fence, so §3 and its Edges record the gap and name its owner, a follow-on the
+  main loop files, and §5's user docs line names the kit README row (F11).
 
 ## 10. Reuse audit
 
