@@ -1,5 +1,6 @@
 {
   "name": "stall-recorder",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "StopFailure",
   "matcher": "*",
   "marker": "stall-recorder.js",

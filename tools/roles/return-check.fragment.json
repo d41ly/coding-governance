@@ -1,5 +1,6 @@
 {
   "name": "return-check",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "SubagentStop",
   "matcher": "*",
   "marker": "return-check.sh",

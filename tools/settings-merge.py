@@ -47,8 +47,11 @@ Usage:
 Exit: 0 wired (already present OR merged this run) · 1 --check found drift · 2 error.
 
 THE FRAGMENT SCHEMA, and which fields vary. Five keys are REQUIRED — `name` (messages only),
-`event`, `matcher`, `marker`, `hook_path` — and two are OPTIONAL, `interpreter` (`node` or `bash`,
-default `node`) and `args` (a list of tokens, default empty). The entry's shape is otherwise FIXED:
+`event`, `matcher`, `marker`, `hook_path` — and three are OPTIONAL, `interpreter` (`node` or `bash`,
+default `node`), `args` (a list of tokens, default empty) and `purpose`, what the hook is for: a string
+of one line and at most 120 bytes, or `{"pending": "<ask id>"}` while an owner ask holds it
+(TOOL-dWellOiledMachine-22 S1). `purpose` is read by the runtime kit's `purposes.py` and NEVER
+rendered into the settings entry. The entry's shape is otherwise FIXED:
 `type: command` and the `${CLAUDE_PROJECT_DIR}` spelling vary for nobody. The two optional keys
 exist because the kickoff engine is a bash script that takes a verb (`--card --write`), and the
 three fragments shipped before them carry neither, so they render byte-identically to before. Args
@@ -284,7 +287,23 @@ def load_fragment(path: Path) -> dict:
         raise ValueError(f"fragment {path} args must be a list of tokens matching {_SAFE_ARG.pattern}; "
                          f"they render UNQUOTED into a command Claude Code runs")
     out["interpreter"], out["args"] = interp, args
+    # TOOL-dWellOiledMachine-22 S1: checked here and never rendered, so it is not copied into `out`.
+    if "purpose" in frag and not check_purpose_shape(frag["purpose"]):
+        raise ValueError(f"fragment {path} purpose must be a string of one line and at most "
+                         f"{_PURPOSE_MAX_BYTES} bytes, or {{\"pending\": \"<ask id>\"}}")
     return out
+
+
+_PURPOSE_MAX_BYTES = 120
+
+
+def check_purpose_shape(purpose) -> bool:
+    """A fragment's `purpose`: a one-line string of at most 120 bytes, or `{"pending": "<ask id>"}` with a
+    one-line id (TOOL-dTotalRecall-16 S1's pending form)."""
+    if isinstance(purpose, dict) and list(purpose) == ["pending"]:
+        purpose = purpose["pending"]
+    return (isinstance(purpose, str) and bool(purpose.strip()) and "\n" not in purpose and "\r" not in purpose
+            and len(purpose.encode("utf-8")) <= _PURPOSE_MAX_BYTES)
 
 
 def render_command(hook_path: str, interpreter: str = _DEFAULT_INTERPRETER, args=()) -> str:
@@ -970,6 +989,20 @@ def _selftest() -> int:
                   + ("git is not available" if frags is None
                      else "no check-wiring.sh beside this script" if not cwsh.is_file()
                      else "no bash on PATH shares this filesystem"))
+
+        # 17b) A FRAGMENT'S `purpose` (TOOL-dWellOiledMachine-22 AC4): a 121-byte string, an empty pending
+        #      id and a number each refuse naming the file; a 120-byte string and a pending object load,
+        #      and neither reaches the rendered entry. Red when a malformed purpose loads.
+        for i, (purpose, ok) in enumerate((("x" * 121, False), ({"pending": ""}, False), (7, False),
+                                           ("x" * 120, True), ({"pending": "TOOL-x-1"}, True))):
+            pf = root / f"purpose-{i}.fragment.json"
+            pf.write_text(json.dumps(dict(cap, purpose=purpose)), encoding="utf-8")
+            try:
+                got = load_fragment(pf)
+            except ValueError as e:
+                assert not ok and str(pf) in str(e), f"purpose {purpose!r}: {e}"
+            else:
+                assert ok and "purpose" not in got, f"purpose {purpose!r} loaded as {got!r}"
 
         # 18) THIS FILE ALONE (closing review round 1 M4). The entry declares `requires = []`, so a
         #     target may install settings-merge with no roles kit beside it, which arm 12 reads as no

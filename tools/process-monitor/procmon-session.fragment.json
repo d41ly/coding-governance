@@ -1,5 +1,6 @@
 {
   "name": "procmon-session",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "SessionStart",
   "matcher": "startup|resume|clear",
   "marker": "procmon-hook.js",

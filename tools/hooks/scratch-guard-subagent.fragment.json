@@ -1,5 +1,6 @@
 {
   "name": "scratch-guard-subagent",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "SubagentStart",
   "matcher": "*",
   "marker": "scratch-guard.js",

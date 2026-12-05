@@ -1,5 +1,6 @@
 {
   "name": "stop-guard",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "Stop",
   "matcher": "*",
   "marker": "stop-guard.js",

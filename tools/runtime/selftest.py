@@ -22,7 +22,10 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   repository whose fleet names another tag (TOOL-dWellOiledMachine-61 AC2-AC6);
 - `points.py check` over the kit's own point registry, over a copy with a well-formed adapter appended, and
   over copies whose adapter names no point, whose point is declared twice, and whose adapter's `tenancy`,
-  `retention` or `region` is outside its shape (TOOL-dWellOiledMachine-20 AC3, AC4).
+  `retention` or `region` is outside its shape (TOOL-dWellOiledMachine-20 AC3, AC4), and over copies whose
+  point's `purpose` is a number, a pending table and a 120-byte string (TOOL-dWellOiledMachine-22 AC5);
+- `purposes.py review`, and with `--write`, over a scratch repository holding a fragment with a header of its
+  own, two sharing one script and one whose header sentence is 121 bytes (TOOL-dWellOiledMachine-22 AC1-AC3).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -471,6 +474,63 @@ def test_points():
         rc, out = run_check(POINT_ADAPTER.replace(old, new, 1))
         check(f"AC4 an adapter's malformed {field} exits 1 naming the field",
               rc == 1 and f"· {field} " in out and "outside its shape" in out, (rc, out))
+    # TOOL-dWellOiledMachine-22 AC5: a point's purpose is a string of one line and at most 120 bytes.
+    row = '\n[[point]]\nname = "point.fixture"\npurpose = {}\ncontract = "c"\n'
+    for spelled in ("7", '{ pending = "x" }'):
+        rc, out = run_check(row.format(spelled))
+        check(f"22 AC5 a point whose purpose is {spelled} exits 1 naming the row",
+              rc == 1 and "('point.fixture') · purpose is not a string" in out, (rc, out))
+    rc, out = run_check(row.format(json.dumps("p" * 120)))
+    check("22 AC5 a point whose purpose is a 120-byte string checks clean, exit 0", rc == 0, (rc, out))
+
+
+def test_purposes():
+    """TOOL-dWellOiledMachine-22 AC1-AC3: `purposes.py review` over a scratch repository holding a `solo`
+    fragment with a header of its own, `pair-a` and `pair-b` sharing one script, and `long`, whose header
+    sentence is 121 bytes."""
+    def run_purposes(cwd, *args):
+        p = subprocess.run([sys.executable, str(HERE / "purposes.py"), "review", *args], cwd=cwd, env=SCRATCH_ENV,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        return p.returncode, p.stdout.replace("\r", "")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp, "repo")
+        build_scratch_repo(root)
+        hooks = root / "kit" / "hooks"
+        hooks.mkdir(parents=True)
+        for name, script, header in (("solo", "solo.js", "solo — a Stop hook that refuses a turn end"),
+                                     ("pair-a", "pair.js", "pair — one script for two entries"),
+                                     ("pair-b", "pair.js", None),
+                                     ("long", "long.js", "long — " + "w" * 121)):
+            (hooks / f"{name}.fragment.json").write_text(json.dumps(
+                {"name": name, "event": "Stop", "matcher": "*", "marker": script, "hook_path": "{here}/" + script},
+                indent=2) + "\n", encoding="utf-8", newline="\n")
+            if header:
+                (hooks / script).write_text(f"#!/usr/bin/env node\n/**\n * {header}\n */\n", encoding="utf-8",
+                                            newline="\n")
+        subprocess.run(["git", "add", "-A"], cwd=root, env=SCRATCH_ENV, capture_output=True, timeout=60)
+        rc, out = run_purposes(root)
+        check("22 AC1 solo derives its header sentence at the script's line",
+              rc == 0 and "derived hook.solo · a Stop hook that refuses a turn end · kit/hooks/solo.js:3" in out,
+              (rc, out))
+        check("22 AC1 pair-a and pair-b, one script, are none and never derived",
+              "none hook.pair-a · " in out and "none hook.pair-b · " in out and "derived hook.pair" not in out,
+              (rc, out))
+        check("22 AC2 a 121-byte header sentence is none, never cut and derived",
+              "none hook.long · " in out and "derived hook.long" not in out, (rc, out))
+        before = {p.name: p.read_bytes() for p in hooks.glob("*.fragment.json")}
+        rc, out = run_purposes(root, "--write")
+        check("22 AC3 --write with a none member and no --ask exits 2 writing nothing",
+              rc == 2 and before == {p.name: p.read_bytes() for p in hooks.glob("*.fragment.json")}, (rc, out))
+        rc, out = run_purposes(root, "--write", "--ask", "fixture-ask")
+        got = {n: json.loads((hooks / f"{n}.fragment.json").read_text(encoding="utf-8")).get("purpose")
+               for n in ("solo", "pair-a", "pair-b", "long")}
+        check("22 AC3 --write writes solo's sentence and the pending form on each none member",
+              rc == 0 and got == {"solo": "a Stop hook that refuses a turn end", "pair-a": {"pending": "fixture-ask"},
+                                  "pair-b": {"pending": "fixture-ask"}, "long": {"pending": "fixture-ask"}},
+              (rc, out, got))
+        rc, out = run_purposes(root)
+        check("22 AC3 a second review has nothing to review",
+              rc == 0 and out.strip() == "review — nothing to review · 4 member(s) carry a purpose", (rc, out))
 
 
 def test_fixture_list():
@@ -486,7 +546,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
-                test_points):
+                test_points, test_purposes):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

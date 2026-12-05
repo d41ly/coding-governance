@@ -3,12 +3,13 @@
 
 `read_points(path=None)` returns `(points, adapters)`, the `[[point]]` and `[[adapter]]` rows of the
 registry, `points.toml` beside this file by default. `check_points(points, adapters)` returns one
-finding per malformed or duplicate point name, empty `contract`, adapter naming no point row, adapter
-name repeated within its point, and `tenancy`, `retention` or `region` outside its shape.
+finding per malformed or duplicate point name, empty `contract`, `purpose` that is not a string of one
+line and at most 120 bytes (TOOL-dWellOiledMachine-22 S2), adapter naming no point row, adapter name
+repeated within its point, and `tenancy`, `retention` or `region` outside its shape.
 
     python points.py check [<path>]     exit 0 no finding · 1 a finding, each printed · 2 unreadable
 
-WHAT IT DOES NOT CHECK: a point's `purpose`, which the tag resolver's purpose arm grades; an adapter's
+WHAT IT DOES NOT CHECK: whether a point's `purpose` is true of it, which the owner's review reads; an adapter's
 `grant`, TOOL-dWellOiledMachine-17's; any field a point's own unit adds; and whether a `declares` word
 of the layer register has its row here, which the tag resolver's `resolves` check joins.
 """
@@ -26,6 +27,14 @@ SEG_RE = re.compile(SEG)
 TENANCIES = ("local", "project", "shared")
 RETENTION_RE = re.compile(r"none|forever|[1-9][0-9]*d")
 REGION_RE = re.compile(r"[a-z][a-z0-9-]*")  # `local` is one such token
+PURPOSE_MAX_BYTES = 120
+
+
+def check_purpose_text(text) -> bool:
+    """A member's purpose sentence: a non-empty string of one line and at most 120 bytes. A pending inline
+    table is not one, since the point namespace's purpose arm reads a non-empty string."""
+    return (isinstance(text, str) and bool(text.strip()) and "\n" not in text and "\r" not in text
+            and len(text.encode("utf-8")) <= PURPOSE_MAX_BYTES)
 
 
 def read_points(path=None) -> tuple[list, list]:
@@ -49,6 +58,8 @@ def check_points(points, adapters) -> list[str]:
         names.add(name)
         if not (isinstance(p.get("contract"), str) and p["contract"].strip()):
             found.append(f"{at} · contract is empty")
+        if not check_purpose_text(p.get("purpose")):
+            found.append(f"{at} · purpose is not a string of one line and at most {PURPOSE_MAX_BYTES} bytes")
     seen = set()
     for i, a in enumerate(adapters, 1):
         point, name = a.get("point"), a.get("name")

@@ -1,5 +1,6 @@
 {
   "name": "spawn-guard",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "PreToolUse",
   "matcher": "Workflow|Agent",
   "marker": "spawn-guard.js",

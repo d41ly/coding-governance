@@ -1,5 +1,6 @@
 {
   "name": "recall-opened",
+  "purpose": "PostToolUse observer that INFERS which recall hit was read",
   "event": "PostToolUse",
   "matcher": "Read",
   "marker": "recall-opened.js",

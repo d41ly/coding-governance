@@ -1,5 +1,6 @@
 {
   "name": "format-guard",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "Stop",
   "matcher": "*",
   "marker": "format-guard.js",

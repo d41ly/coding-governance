@@ -179,6 +179,16 @@ A source not in the tree yet, or a `#<field>` namespace with no member, prints a
 graded with no edit to the registry, and a member lacking the field is red. Either field left empty
 stops `check` at once, exit 2, naming the row.
 
+**A hook's and a point's purpose.** A point's is the `purpose` string on its `[[point]]` row of
+`tools/runtime/points.toml`, written with the row by the unit that adds the point; `points.py check`
+refuses one that is not a string of one line and at most 120 bytes. A hook's is the optional `purpose`
+of its `*.fragment.json`: that same string, or `{"pending": "<ask id>"}` while the owner answers an
+ask. `settings-merge.py` refuses any other shape and never writes it into `.claude/settings.json`.
+`python tools/runtime/purposes.py review` prints, for each fragment with no `purpose`,
+`derived hook.<name> · <sentence> · <script>:<line>` where its script is its own and the script's
+header opens `<name> — <sentence>` within 120 bytes, else `none hook.<name> · <what was found>`;
+`--write --ask <id>` writes the derived sentences and the pending form on each `none` fragment.
+
 **The chain registry**, `memory/project/chain.toml`, holds one `[[build]]` row per chain build, a
 `slug` and a `purpose`:
 

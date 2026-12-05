@@ -1,5 +1,6 @@
 {
   "name": "spec-audit-optin",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "PreToolUse",
   "matcher": "Workflow",
   "marker": "spec-audit-optin.js",

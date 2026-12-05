@@ -1,5 +1,6 @@
 {
   "name": "orientation-card",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "SessionStart",
   "matcher": "startup|clear",
   "marker": "--write",

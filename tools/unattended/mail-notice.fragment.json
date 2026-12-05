@@ -1,5 +1,6 @@
 {
   "name": "mail-notice",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "PostToolUse",
   "matcher": "*",
   "marker": "mail-notice.js",

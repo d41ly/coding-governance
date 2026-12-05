@@ -120,3 +120,16 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T08:02:37Z draw · re-dispatch · TOOL-dWellOiledMachine-88 · 13/258 · 20261205T080237Z-cf90cb
 
 2026-12-05T08:02:37Z dispatch · item 479d859b TOOL-dWellOiledMachine-88 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-88.md
+
+2026-12-05T08:46:42Z dispatch · item 6366befe TOOL-dWellOiledMachine-22 · reason tools/settings-merge.py tools/runtime/points.py tools/runtime/purposes.py tools/runtime/selftest.py skills/session-kickoff/orientation-card.fragment.json skills/session-kickoff/orientation-replay.fragment.json tools/check-wiring.fragment.json tools/hooks/format-guard.fragment.json tools/hooks/scratch-guard-prompt.fragment.json tools/hooks/scratch-guard-subagent.fragment.json tools/hooks/scratch-guard.fragment.json tools/memory-recall/recall-opened.fragment.json tools/process-monitor/procmon-hook.fragment.json tools/process-monitor/procmon-session.fragment.json tools/roles/return-check.fragment.json tools/roles/spawn-guard.fragment.json tools/unattended/gate-guard.fragment.json tools/unattended/mail-notice.fragment.json tools/unattended/stall-recorder.fragment.json tools/unattended/stop-guard.fragment.json tools/workflows/spec-audit-optin.fragment.json memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md
+
+2026-12-05T08:47:35Z brief · item TOOL-dWellOiledMachine-22 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-05T08:57:53Z draw · re-dispatch · TOOL-dWellOiledMachine-22 · 14/258 · 20261205T085753Z-b35936
+
+2026-12-05T08:57:53Z dispatch · item 6366befe TOOL-dWellOiledMachine-22 · reason tools/runtime/points.toml help/tags.md tools/runtime/README.md memory/builds/dWellOiledMachine/BACKLOG.md
+2026-12-05T09:07:16Z draw · re-dispatch · TOOL-dWellOiledMachine-22 · 15/258 · 20261205T090716Z-0ecb78
+
+2026-12-05T09:07:17Z dispatch · item 6366befe TOOL-dWellOiledMachine-22 · reason memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-acceptance-ledger.md memory/map/generated/symbols.json
+2026-12-05T09:15:56Z draw · re-dispatch · TOOL-dWellOiledMachine-22 · 16/258 · 20261205T091556Z-f9c892
+
+2026-12-05T09:15:56Z dispatch · item 6366befe TOOL-dWellOiledMachine-22 · reason memory/builds/dWellOiledMachine/README.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-22.md

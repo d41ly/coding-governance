@@ -1,5 +1,6 @@
 {
   "name": "scratch-guard-prompt",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "UserPromptSubmit",
   "matcher": "*",
   "marker": "scratch-guard.js",

@@ -1,5 +1,6 @@
 {
   "name": "gate-guard",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "PreToolUse",
   "matcher": "Bash|PowerShell|AskUserQuestion",
   "marker": "gate-guard.js",

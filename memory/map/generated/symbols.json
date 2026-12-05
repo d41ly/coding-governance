@@ -9953,6 +9953,16 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "check_purpose_shape",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "check_purpose_text",
+      "kind": "function",
+      "file": "tools/runtime/points.py"
+    },
+    {
       "id": "check_push_allow",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -15356,6 +15366,11 @@
       "id": "derive_home_line",
       "kind": "function",
       "file": "tools/policy/budgets.py"
+    },
+    {
+      "id": "derive_hook_purpose",
+      "kind": "function",
+      "file": "tools/runtime/purposes.py"
     },
     {
       "id": "derive_host_note",
@@ -22230,6 +22245,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/purposes.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/selftest.py"
     },
     {
@@ -28206,6 +28226,11 @@
       "id": "read_head_text",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "read_header",
+      "kind": "function",
+      "file": "tools/runtime/purposes.py"
     },
     {
       "id": "read_header_edges",
@@ -44013,6 +44038,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "run_review",
+      "kind": "function",
+      "file": "tools/runtime/purposes.py"
+    },
+    {
       "id": "run_rf31_gate",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -46531,6 +46561,11 @@
       "id": "scan_unit_ids",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "scan_unpurposed",
+      "kind": "function",
+      "file": "tools/runtime/purposes.py"
     },
     {
       "id": "scan_unread_params",
@@ -49263,6 +49298,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "test_purposes",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_python3_only",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
@@ -51811,6 +51851,11 @@
       "id": "write_forked_record",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "write_fragment_purpose",
+      "kind": "function",
+      "file": "tools/runtime/purposes.py"
     },
     {
       "id": "write_from_before_image",

@@ -1,5 +1,6 @@
 {
   "name": "check-wiring",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "SessionStart",
   "matcher": "startup|resume|clear",
   "marker": "check-wiring.sh",

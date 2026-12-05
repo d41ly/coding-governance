@@ -1,5 +1,6 @@
 {
   "name": "procmon-report",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "PostToolUse",
   "matcher": "Bash|PowerShell",
   "marker": "procmon-hook.js",

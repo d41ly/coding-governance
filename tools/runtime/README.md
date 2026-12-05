@@ -8,8 +8,9 @@ behaves and wrote the measurements as capability rows the in-flight ledger and t
 arm on; and the journal: `journal.py`, the line grammar every run-log producer writes and every
 reader parses, the runtime's own producer and the journals' retention, with `redaction.py` and its
 table beside it; `profile.py`, the node profile at the node's home; and `points.toml`, the point
-registry, with its check `points.py`. Contracts: TOOL-dWellOiledMachine-1, TOOL-dWellOiledMachine-16 for
-the journal, TOOL-dWellOiledMachine-61 for the profile and TOOL-dWellOiledMachine-20 for the registry.
+registry, with its check `points.py`; and `purposes.py`, the review of the hooks' purposes. Contracts:
+TOOL-dWellOiledMachine-1, TOOL-dWellOiledMachine-16 for the journal, TOOL-dWellOiledMachine-61 for the
+profile, TOOL-dWellOiledMachine-20 for the registry and TOOL-dWellOiledMachine-22 for the purposes.
 
 ## The journal
 
@@ -229,9 +230,24 @@ check_points(points, adapters)     # -> one finding per broken rule, each naming
 python <this kit>/points.py check [<path>]    # exit 0 none · 1 a finding, each printed · 2 unreadable
 ```
 
-The `runtime points registry` leg runs `check` over the tree's registry and ships with the kit. It
-does not grade a point's `purpose`, which the tag resolver's `purpose` arm reads, nor an adapter's
-`grant`.
+The `runtime points registry` leg runs `check` over the tree's registry and ships with the kit. A
+point's `purpose` is a string of one line and at most 120 bytes (TOOL-dWellOiledMachine-22 S2); the
+check does not grade whether it is true of the point, nor an adapter's `grant`.
+
+## Hook purposes
+
+A hook's fragment may carry `purpose`, a string of one line and at most 120 bytes or
+`{"pending": "<ask id>"}`; `settings-merge.py` refuses any other shape and never renders it.
+`purposes.py` reviews every tracked fragment that has none (TOOL-dWellOiledMachine-22 S3, S4):
+
+```bash
+python <this kit>/purposes.py review [--write [--ask <id>]]   # exit 0 reviewed · 2 refused
+```
+
+It prints `derived hook.<name> · <sentence> · <script>:<line>` where the fragment is the one naming
+its script and the script's header opens `<name> — <sentence>` within 120 bytes, else
+`none hook.<name> · <what was found>`. `--write` writes each derived sentence and the pending form,
+naming `--ask`, on each `none` fragment, and refuses with a `none` fragment and no `--ask`.
 
 ## What it does not do
 
@@ -245,6 +261,7 @@ per binary, are later units too.
 `fixtures/spike/`, the launcher under each backend value in a scratch repository, `--check` over a
 catalogue copy with a moved default, the policy kit's live launcher under a recorder, the journal's
 writer, prune and tick in scratch repositories, the two redaction tables' parity, the node
-profile's `show` and `set` under a scratch `GOV_NODE_HOME`, and `points.py check` over the point
-registry and copies holding a dangling adapter, a duplicate point and each malformed adapter field. It is
+profile's `show` and `set` under a scratch `GOV_NODE_HOME`, `points.py check` over the point
+registry and copies holding a dangling adapter, a duplicate point, each malformed adapter field and each
+malformed point `purpose`, and `purposes.py review` over a scratch repository of fixture fragments. It is
 withheld from adopters (`project-owned`), and runs on gov's bar as the `runtime selftest` leg.
