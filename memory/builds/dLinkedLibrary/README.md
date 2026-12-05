@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 93 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 93 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -111,7 +111,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-54 — the shipped micro-format gate carries the `region_sh` block inline, so it runs where `<prefix>/lib/` never travels](spec/2026-10-27-spec-TOOL-dLinkedLibrary-54.md) | 4 | 2 | WONTDO | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-55 — the micro-format gate's selftest runs the gate alone at a prefix that holds no `lib/`](spec/2026-10-27-spec-TOOL-dLinkedLibrary-55.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-56 — `region_nth` becomes a parity-gated block, and the run-gates canary carries it inline for its `mempause_sh` slice](spec/2026-10-27-spec-TOOL-dLinkedLibrary-56.md) | 4 | 2 | WONTDO | rev-3 | 2026-12-05 |
-| [TOOL-dLinkedLibrary-24 — each bug class's gate status derived, never declared, and a gated class left off every checklist](spec/2026-10-26-spec-TOOL-dLinkedLibrary-24.md) | 5 | 2 | INPROGRESS | rev-5 | 2026-12-05 |
+| [TOOL-dLinkedLibrary-24 — each bug class's gate status derived, never declared, and a gated class left off every checklist](spec/2026-10-26-spec-TOOL-dLinkedLibrary-24.md) | 5 | 2 | CLOSED | rev-5 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-62 — an unresolved reader stays red on a row this repository's own builds own; only rows owned outside read `not installed`](spec/2026-10-27-spec-TOOL-dLinkedLibrary-62.md) | 5 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-65 — the micro-format gate refuses by name when its inline region reader is absent](spec/2026-10-27-spec-TOOL-dLinkedLibrary-65.md) | 5 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-66 — the micro-format suite's lib-less arm stages its failing case as the stripped block](spec/2026-10-27-spec-TOOL-dLinkedLibrary-66.md) | 5 | 2 | WONTDO | rev-3 | 2026-12-05 |
@@ -196,7 +196,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 258 bound to this build, across 4 record folder(s).
+Records: 259 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106.
 
@@ -308,7 +308,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-05-build-TOOL-dLinkedLibrary-43-red-fix-5.md`, `2026-12-05-build-TOOL-dLinkedLibrary-22-red-fix-6.md` and 4 more under build/ |
 | widen | `2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2.md`, `2026-12-05-build-TOOL-dLinkedLibrary-24-widen-1.md` |
 | research | `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md`, `2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md` and 14 more under build/ |
-| logs | `2026-12-05-build-TOOL-dLinkedLibrary-55-acceptance-ledger.md`, `2026-12-05-build-TOOL-dLinkedLibrary-48-acceptance-ledger.md` and 8 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| logs | `2026-12-05-build-TOOL-dLinkedLibrary-55-acceptance-ledger.md`, `2026-12-05-build-TOOL-dLinkedLibrary-48-acceptance-ledger.md` and 9 more under build/ |
+| open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->

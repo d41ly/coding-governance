@@ -314,12 +314,13 @@ def scan_bash(script="", host=""):
                        + "; ".join(tried) + "; set GOV_BASH to Git's bash")
 # <<< resolve_bash_py
 
-def parse_leg_names(text: str) -> set:
-    """The leg names a leg manifest's text declares: the `name` of each `{name: ...}` row of its
+def parse_leg_rows(text: str) -> dict:
+    """The rows a leg manifest's text declares, keyed by leg name: each `{name: ...}` row of its
     top-level list, or of the list under a top-level object's `legs` key, the shape an adopter's
     documented manifest takes (TOOL-aWrappedRoster-1). ValueError when the text is not JSON or holds
     neither shape. The kit's one manifest parser (TOOL-aNimbleMend-8): `gotchas.py#load_leg_names`
-    reads a working-tree manifest through it and the commit grader a blob at a commit."""
+    reads a working-tree manifest through it, a leg's argv included (TOOL-dLinkedLibrary-24 S2), and
+    the commit grader a blob at a commit through `parse_leg_names`."""
     import json
 
     rows = json.loads(text)
@@ -327,7 +328,12 @@ def parse_leg_names(text: str) -> set:
         rows = rows.get("legs")
     if not isinstance(rows, list):
         raise ValueError("the top level is neither a list of leg rows nor an object whose `legs` is one")
-    return {r["name"] for r in rows if isinstance(r, dict) and isinstance(r.get("name"), str)}
+    return {r["name"]: r for r in rows if isinstance(r, dict) and isinstance(r.get("name"), str)}
+
+
+def parse_leg_names(text: str) -> set:
+    """The leg names a leg manifest's text declares: the keys of `parse_leg_rows`."""
+    return set(parse_leg_rows(text))
 
 
 def derive_docstring_ids(tree) -> set:

@@ -444,9 +444,14 @@ both homes absent it is never imported, and with a home present and the file abs
 NAMED, not a traceback.
 
 17. **catalogue index freshness** — `gotchas/INDEX.md` byte-matches a fresh render.
-18. **a class declares its resolution** — every `kind: class` record names a gate or says in as many
-    words that it has none. Silence is not acceptable: "no gate named" and "gate not yet written" are
-    indistinguishable from outside, and the second one quietly never happens. Every `kind: invariant`
+18. **a class's gate status is derived, never declared** — `derive_gate_status` reads a `kind: class`
+    record `gated` only where its `gate:` names a leg of the manifest `LEG_MANIFEST` names and its
+    `planted:` diff was seen refused by that leg: the `observed:` line `gotchas.py --observe` writes,
+    current at the plant's index blob and the leg's argv. Any other class is `partly-gated` or
+    `ungated`. A `gate:` naming a leg the manifest lacks, and a plant the leg passes, are red; every
+    other `partly-gated` class is counted on one line at exit 0, and `gotchas.py --report` lists each
+    with its reason. With the key blank a class carrying `gate:` reads `partly-gated`, never red. A
+    class carrying no `gate:` is `ungated`, and its prose is not read for a gate. Every `kind: invariant`
     record names a `decision:` this corpus DEFINES, carries all five sections non-empty, and opens its
     `## Guarded by` with `no machine gate` or with backticked tokens alone, each a tracked path or a
     leg name in the manifest `LEG_MANIFEST` names. A blank key, or an absent id-grammar kit, turns its
@@ -1043,6 +1048,17 @@ and its membership in the policy kit's `platforms.supported` set is NOT checked 
 id, or `none — <reason>`. `gotchas.py --check` grades every value a class writes and names the
 record, the key and the value it refuses. `GOTCHA_FIELDS` in `.memory-tree.conf` names the keys every
 class must carry: blank, as the kit ships it, requires none and says so on every run.
+
+A class may carry four gate keys (TOOL-dLinkedLibrary-24), outside `GOTCHA_FIELDS`, so no conf can
+require one: `gate:` a leg name; `planted:` a unified diff under `gotchas/planted/`, the class's
+mistake staged against the tree; `shape:` `syntactic` or `judgement`, the default; and `observed:`
+`<verdict> <plant blob8> <argv hash8> <date>`, which only `gotchas.py --observe <class>|--all` writes.
+That verb clones HEAD into a scratch directory, runs the leg clean and then with the plant applied, and
+records `refused`, `passed`, or `unobservable` when the clean run is red or the plant does not apply.
+`derive_gate_status` reads the class as check 18 says, and a `gated` class leaves every checklist,
+universal ones included, before the selection line counts: the checklist names it on a
+`# <n> gated class(es) left off` header line. `gotchas.py --report` prints
+`gate status : gated <n> · partly-gated <n> · ungated <n>` after its `causes` line.
 
 The review harness acquires the classes a diff can hit on its own: on the diff kind, `tier2-review.js`
 given no `checklist` runs the command below and hands its stdout to the lenses. A reader who wants the

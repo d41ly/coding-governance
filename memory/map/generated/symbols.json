@@ -12028,11 +12028,6 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
-      "id": "check_ungated",
-      "kind": "function",
-      "file": "tools/memory-tree/gotchas.py"
-    },
-    {
       "id": "check_unit_deferred",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -12853,6 +12848,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "cmd_observe",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "cmd_placed_build",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -13493,11 +13493,6 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
-      "id": "declares",
-      "kind": "function",
-      "file": "tools/memory-tree/gotchas.py"
-    },
-    {
       "id": "declares_outcome_for",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -13961,6 +13956,11 @@
       "id": "derive_archive_name",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "derive_argv_hash",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
     },
     {
       "id": "derive_arm_name",
@@ -15186,6 +15186,11 @@
       "id": "derive_gate_runner",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "derive_gate_status",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
     },
     {
       "id": "derive_generic_id_re",
@@ -19116,11 +19121,6 @@
       "id": "extract_files_touched",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
-    },
-    {
-      "id": "extract_gated_scope",
-      "kind": "function",
-      "file": "tools/memory-tree/gotchas.py"
     },
     {
       "id": "extract_gates",
@@ -23924,6 +23924,11 @@
     },
     {
       "id": "parse_leg_names",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "parse_leg_rows",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
     },
@@ -30221,6 +30226,11 @@
       "id": "read_plant_base",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "read_plant_blobs",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
     },
     {
       "id": "read_plant_bytes",
