@@ -139,6 +139,7 @@ if str(KIT_DIR) not in sys.path:
     sys.path.insert(0, str(KIT_DIR))
 
 from render_playbook import read_envelopes, render_envelope  # noqa: E402  this kit's copy of the envelope helper
+from render_playbook import RegionError, scan_pair  # noqa: E402  this kit's copy of the region factory
 
 SAY = "instruction-units"
 
@@ -662,10 +663,12 @@ def check_charter_practices(catalogue, text) -> list:
     not one `- [<name>] <line>` a catalogue row spells, its tokens taken as any value, or that repeats a
     practice; a region that is absent or unclosed is one fault. A row the region lacks is no fault."""
     lines = text.replace("\r\n", "\n").split("\n")
-    if PRACTICES_OPEN not in lines or PRACTICES_CLOSE not in lines[lines.index(PRACTICES_OPEN):]:
-        return [f"the charter carries no {PRACTICES_OPEN} region closed by {PRACTICES_CLOSE}"]
-    start = lines.index(PRACTICES_OPEN) + 1
-    region = lines[start:lines.index(PRACTICES_CLOSE, start)]
+    try:   # the factory's pair, whose open line numbers the faults below (TOOL-dLinkedLibrary-43 S3)
+        start, close = scan_pair(lines, PRACTICES_OPEN, PRACTICES_CLOSE)
+    except RegionError as e:
+        return [f"the charter carries no {PRACTICES_OPEN} region closed by {PRACTICES_CLOSE}: rule {e.rule}, {e}"]
+    start += 1
+    region = lines[start:close]
     spelt = {}
     for row in catalogue["practice"]:
         name = row["tag"].split(".", 1)[1]

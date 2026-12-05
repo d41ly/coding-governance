@@ -70,3 +70,8 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T00:45:04Z dispatch · item 040db143 TOOL-dLinkedLibrary-12 · reason tools/memory-tree/annotations.py tools/memory-tree/marker-words.toml .githooks/pre-commit tools/memory-tree/kit.toml tools/memory-tree/README.md help/tags.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-12-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json
 
 2026-12-05T01:27:26Z brief · item TOOL-dLinkedLibrary-43 · reason e536de00859e memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-43-build-brief.md
+
+2026-12-05T01:38:20Z dispatch · item 2470ac2a TOOL-dLinkedLibrary-43 · reason tools/lib/region.py tools/lib/resolve-python.test.sh tools/check-microformats.sh .lexicon.conf tools/govkit/shims.py tools/memory-tree/record_kinds.py tools/playbook/instruction_units.py tools/playbook/render_playbook.py memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-43.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-43-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json
+2026-12-05T01:57:36Z draw · re-dispatch · TOOL-dLinkedLibrary-43 · 9/186 · 20261205T015736Z-de97b9
+
+2026-12-05T01:57:36Z dispatch · item 2470ac2a TOOL-dLinkedLibrary-43 · reason memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-43-deviation-432.md

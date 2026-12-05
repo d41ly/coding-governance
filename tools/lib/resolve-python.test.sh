@@ -2319,8 +2319,12 @@ sg_py=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID "$REALPY" fxs
 # tool module: a module-level marker constant read by `.find` is named by its line, exit 1; the same two
 # lines inside a `region_py` block are the factory and count nothing, exit 0. Then the `region_js` row: the
 # copy discovery finds the format guard's copy, and a one-byte edit inside the block of a scratch copy of
-# it differs from the canonical where the unedited copy does not. WHAT THIS DOES NOT CHECK: the tree-wide
-# `0 site(s)`, owed to TOOL-dLinkedLibrary-43, whose exclusions complete the population (the unit's §8 F9).
+# it differs from the canonical where the unedited copy does not. TOOL-dLinkedLibrary-43 S4 adds the
+# tree-wide `0 site(s)` over this repository, and plants an indented JavaScript constant, an awk flag
+# slice beside a one-line find, and one hit per exclusion rule beside slices shaped like it, the parity
+# rows X6 reads being a copy of this suite beside the scratch census. WHAT THIS DOES NOT CHECK: X6 trusts
+# the parity rows for the block a line reads, never the slicing reader's own contract, which reads the
+# block as loosely as it is written.
 RC_D="$TMP/census"; RC_PLANT="${KIT_REL%/*}/kit/plant.py"; mkdir -p "$RC_D/$KIT_REL" "$RC_D/${RC_PLANT%/*}"
 cp "$HERE/region.py" "$RC_D/$KIT_REL/region.py"
 printf 'FOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n' > "$RC_D/$RC_PLANT"
@@ -2332,6 +2336,44 @@ printf '# >>> region_py\nFOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    ret
 out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/$KIT_REL" && "$REALPY" region.py --census 2>&1); rc=$?
 { [ "$rc" = 0 ] && [[ $out == *"region census — 0 site(s) outside the factory"* ]]; } \
   || bad "DL18 the region census counted a marker find inside a region_py block: rc=$rc $out"; ok
+# The tree-wide census (TOOL-dLinkedLibrary-18 §8 F9): every hit outside the factory is an exclusion
+# printed with its rule, and none is left a site. An `excluded X4` line is its population's own arm: this
+# suite's discovery greps are X4 hits, so a census that read no file prints none.
+out=$(cd "$HERE" && "$REALPY" region.py --census 2>&1); rc=$?
+{ [ "$rc" = 0 ] && [[ $out == *"region census — 0 site(s) outside the factory · excluded X2 "* ]] \
+  && [[ $out == *$'\n'"excluded X4 — "* ]]; } \
+  || bad "DL43 the region census left a site outside the factory: rc=$rc $(printf '%s\n' "$out" | grep -v '^excluded ' | head -20)"; ok
+# The plants. Their opener, closer and flag value are spelled apart here, so the tree-wide census reads
+# the plant files and never this suite's own lines.
+RC_O='# >>>'; RC_C='# <<<'; RC_ONE=1; RC_JS="${RC_PLANT%.py}.js"; RC_SH="${RC_PLANT%.py}.sh"
+run_census() { (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D" && git add -- "$@" && cd "$RC_D/$KIT_REL" && "$REALPY" region.py --census 2>&1); }
+printf '%s\n' "function read(lines) {" "  const FOO_OPEN = '<!-- foo -->';" "  return lines.indexOf(FOO_OPEN);" "}" > "$RC_D/$RC_JS"
+out=$(run_census "$RC_JS"); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"$RC_JS:3 — "* ]] && [[ $out == *"region census — 1 site(s) "* ]]; } \
+  || bad "DL43 the region census missed an indented JavaScript marker constant read by indexOf: rc=$rc $out"; ok
+rm -f "$RC_D/$RC_JS"
+printf '%s\n' "#!/usr/bin/env bash" "awk -v o=\"\$OPEN\" '\$0 == o {f=$RC_ONE; next} f' \"\$F\"" \
+  "awk '/^$RC_O foo/,/^$RC_C foo/' \"\$F\"" > "$RC_D/$RC_SH"
+out=$(run_census "$RC_JS" "$RC_SH"); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"$RC_SH:2 — "* ]] && [[ $out == *"$RC_SH:3 — "* ]] && [[ $out == *"region census — 2 site(s) "* ]]; } \
+  || bad "DL43 the region census missed an awk flag slice or an awk range outside the factory: rc=$rc $out"; ok
+printf '%s\n' "#!/usr/bin/env bash" "awk -v w=\"\$W\" '\$0 == w { print NR }' \"\$F\"" > "$RC_D/$RC_SH"
+out=$(run_census "$RC_SH"); rc=$?
+{ [ "$rc" = 0 ] && [[ $out == *"region census — 0 site(s) "* ]]; } \
+  || bad "DL43 the region census counted an awk one-line find as a region site: rc=$rc $out"; ok
+cp "$HERE/resolve-python.test.sh" "$RC_D/$KIT_REL/"
+printf '%s\n' "#!/usr/bin/env bash" "# reads /^$RC_O foo/ from the file" "git grep -l '^$RC_O foo'" \
+  "sed -n '/^$RC_O resolve_python/,/^$RC_C resolve_python/p' \"\$F\"" "awk '/^$RC_O foo/,/^$RC_C foo/' \"\$F\"" \
+  "awk '/^$RC_O foo/,/^$RC_C foo/' \"\$F\" | grep -q x" > "$RC_D/$RC_SH"
+printf '%s\n' 'FOO_OPEN = "<!-- foo -->"' 'HEAD_MARK = "## Foo"' '' '' 'def read(text, line):' \
+  '    text.split(HEAD_MARK)' '    if FOO_OPEN in text:' '        at = line == FOO_OPEN' '        return at' > "$RC_D/$RC_PLANT"
+out=$(run_census "$RC_SH"); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"$RC_SH:5 — "* ]] && [[ $out == *"$RC_SH:6 — "* ]] && [[ $out == *"$RC_PLANT:8 — "* ]] \
+  && [[ $out == *"excluded X3 — $RC_SH:2 — "* ]] && [[ $out == *"excluded X4 — $RC_SH:3 — "* ]] \
+  && [[ $out == *"excluded X6 — $RC_SH:4 — "* ]] && [[ $out == *"excluded X2 — $RC_PLANT:6 — "* ]] \
+  && [[ $out == *"excluded X5 — $RC_PLANT:7 — "* ]] \
+  && [[ $out == *"region census — 3 site(s) outside the factory · excluded X2 1 · X3 1 · X4 1 · X5 1 · X6 1"* ]]; } \
+  || bad "DL43 an exclusion rule took a region slice, or an excluded hit went unprinted: rc=$rc $out"; ok
 rj_copies=$(cd "$ROOT" && git grep -l -E "^(# |// )>>> region_js" -- '*.js' | grep -v "^$KIT_REL/region" || true)
 [[ $'\n'"$rj_copies"$'\n' == *$'\n'"$SG_HOOKS_DIR/format-guard.js"$'\n'* ]] \
   || bad "DL18 the copy discovery did not find the format guard's region_js copy: [$rj_copies]"; ok

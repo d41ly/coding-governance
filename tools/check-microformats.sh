@@ -265,6 +265,26 @@ except LookupError as e:
     sys.exit(str(e))
 print(d.as_posix())' "$2" "$3" "$4"
 }
+# The marker-region factory's shell block (TOOL-dLinkedLibrary-43 S3), INLINED byte-identically from the
+# canonical copy named on its marker line, since this gate ships alone. `region <file> <open> <close>`
+# prints the lines between the one pair and exits 3 on a malformed or transposed pair.
+# >>> region_sh -- canonical copy: region.sh in the gov lib dir (byte-identical; gated)
+region()   { awk -v o="$2" -v c="$3" '
+               { ln=$0; sub(/\r$/,"",ln) }
+               index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; if (nc==0) inside=1; next }
+               index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; inside=0; next }
+               inside { print }
+               END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
+splice()   { awk -v o="$2" -v c="$3" -v pf="$4" '
+               { ln=$0; sub(/\r$/,"",ln) }
+               index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; print
+                                while ((getline pl < pf) > 0) { sub(/\r$/,"",pl); print pl }
+                                close(pf); skip=1; next }
+               index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; skip=0; print; next }
+               skip { next }
+               { print }
+               END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
+# <<< region_sh
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "check-microformats: not a git tree"; exit 2; }
 
@@ -304,7 +324,10 @@ if [ "$n_open" -ne 1 ] || [ "$n_close" -ne 1 ]; then
   exit 2
 fi
 
-block=$(awk -v o="$OPEN" -v c="$CLOSE" '$0 == o {f=1; next} $0 == c {f=0} f' "$FILE")
+block=$(region "$FILE" "$OPEN" "$CLOSE") || {
+  echo "check-microformats: the fence pair $OPEN / $CLOSE in $FILE is malformed: the closer precedes the opener, or a line begins with a marker and is not it"
+  exit 2
+}
 defs=$(printf '%s\n' "$block" | grep -E '^- `.*`$' || true)
 n_defs=$(printf '%s\n' "$defs" | grep -c . || true)
 

@@ -15,9 +15,20 @@ close, the close after the open; anything else is refused naming the marker and 
 
 The census is the query of the unit's spec §4 over the tracked tree of the repository the working
 directory sits in: a module-level marker constant used as the argument of a string method or as an
-operand of `in`, `not in` or `==` (read with `ast` for Python, a regex for JavaScript), and, in any
-tracked file, an awk marker test, a `GEN_REGION_AWK=` assignment or a `>>> ` opener read by a regex.
-A hit inside this module's twins or inside a factory block is the factory, not a site.
+operand of `in`, `not in` or `==` (read with `ast` for Python, a regex for JavaScript, an indented
+`const` included), and, in any tracked file, an awk marker test, an awk equality test raising a flag, a
+`GEN_REGION_AWK=` assignment or a `>>> ` opener read by a regex. A hit inside this module's twins or
+inside a factory block is the factory, not a site.
+
+A hit outside the factory is EXCLUDED by the first rule of `check_exclusion` it matches
+(TOOL-dLinkedLibrary-43 S2), in the order X3, X2, X4, X6, X5, and printed as `excluded X<n> — ...`,
+counted beside the sites and never in them: X3 a comment; X2 a constant whose value is a `## `
+heading; X4 a `>>> ` pattern a `grep -l`, `-c` or `-q` takes with no `|` or `;` between, or a Python
+line reading `>>> ` and no `<<< `; X6 a `>>> ` pattern naming only stems of the parity suite's
+`PARITY_ROWS` beside this file, a read of a block whose bytes the parity rows hold to its canonical; X5
+a Python presence test, a comparison that is the test of an `if`, `while` or conditional expression,
+an operand of `and`, `or` or `not`, or a comprehension's condition. WHAT X6 DOES NOT CHECK: the
+slicing reader's own contract, which reads the block as loosely as it is written.
 """
 import ast
 import os
@@ -183,12 +194,25 @@ FACTORY_STEMS = ("region_py", "region_sh", "gen_region_awk", "region_js")
 # The spec's two queries. The first picks the constants; its use is read by `ast` (Python) or by the
 # JavaScript regexes below; the second is read line by line in every tracked file.
 CONSTANT_NAME_RE = re.compile(r"^[A-Z_]*(OPEN|CLOSE|BEGIN|END|MARK)[A-Z_]*$")
-SHELL_SITE_RE = re.compile(r"index\(ln, ?[oc]\) ?== ?1|^GEN_REGION_AWK=|\^# >>> |\(\?:#\|//\) >>> ")
+SHELL_SITE_RE = re.compile(r"index\(ln, ?[oc]\) ?== ?1|^GEN_REGION_AWK=|\^# >>> |\(\?:#\|//\) >>> "
+                           r"|\$0 ?== ?[A-Za-z_]\w* *\{ *[A-Za-z_]\w* *= *1\b")
 STRING_METHODS = ("find", "rfind", "index", "count", "split", "startswith", "endswith", "partition",
                   "indexOf")
-JS_CONSTANT_RE = re.compile(r"^(?:const|let|var)\s+([A-Z_]*(?:OPEN|CLOSE|BEGIN|END|MARK)[A-Z_]*)\s*=\s*"
-                            r"['\"`](?:<!--|#)")
+JS_CONSTANT_RE = re.compile(r"^\s*(?:const|let|var)\s+([A-Z_]*(?:OPEN|CLOSE|BEGIN|END|MARK)[A-Z_]*)\s*=\s*"
+                            r"['\"`]((?:<!--|#).*)")
 COMPARE_OPS = {ast.In: "in", ast.NotIn: "not in", ast.Eq: "=="}
+# The exclusions (TOOL-dLinkedLibrary-43 S2), tried in this order, the first match winning. X6 reads the
+# parity suite beside this file, whose `PARITY_ROWS` names every block held byte-identical to a canonical.
+EXCLUSION_ORDER = ("X3", "X2", "X4", "X6", "X5")
+EXCLUSION_WHY = {"X3": "a comment", "X2": "a heading constant", "X4": "a copy discovery or an opener test",
+                 "X6": "a parity-block read", "X5": "a presence test"}
+PARITY_SUITE = "resolve-python.test.sh"
+# A grep or git grep with no `|` or `;` after it, so the text that follows is its argument; and its flag.
+GREP_ARG_RE = re.compile(r"(?<![\w-])grep(?![\w-])([^|;]*)$")
+GREP_FLAG_RE = re.compile(r"(?<![\w-])-[A-Za-z]*[lcq][A-Za-z]*(?![\w-])")
+# A stem after `>>> `: letters, digits, `_`, and one parenthesized alternation read as its members.
+STEM_RE = re.compile(r"[A-Za-z0-9_()|]*")
+STEM_ALT_RE = re.compile(r"([A-Za-z0-9_]*)\(([A-Za-z0-9_|]*)\)([A-Za-z0-9_]*)")
 
 
 def read_block_lines(text):
@@ -206,13 +230,14 @@ def read_block_lines(text):
 
 
 def scan_python_sites(text):
-    """`(line, why)` for each use of a module-level marker constant as a string method's argument or
-    an operand of `in`, `not in` or `==`."""
+    """`(line, why, value, test)` for each use of a module-level marker constant as a string method's
+    argument or an operand of `in`, `not in` or `==`: `value` the constant's string, `test` True where
+    the comparison is a presence test, X5's shape."""
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):
         return []
-    consts = set()
+    consts = {}
     for node in tree.body:
         if not isinstance(node, ast.Assign) or len(node.targets) != 1:
             continue
@@ -222,7 +247,7 @@ def scan_python_sites(text):
         for n, v in zip(names, values):
             if (isinstance(n, ast.Name) and CONSTANT_NAME_RE.match(n.id) and isinstance(v, ast.Constant)
                     and isinstance(v.value, str) and v.value.startswith(("<!--", "#"))):
-                consts.add(n.id)
+                consts[n.id] = v.value
     if not consts:
         return []
 
@@ -230,46 +255,104 @@ def scan_python_sites(text):
         items = node.elts if isinstance(node, (ast.Tuple, ast.List, ast.Set)) else [node]
         return [x.id for x in items if isinstance(x, ast.Name) and x.id in consts]
 
+    parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
     sites = []
     for node in ast.walk(tree):
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
                 and node.func.attr in STRING_METHODS):
             for a in node.args:
                 for name in read_names(a):
-                    sites.append((node.lineno, "`%s` is the argument of `.%s()`" % (name, node.func.attr)))
+                    sites.append((node.lineno, "`%s` is the argument of `.%s()`" % (name, node.func.attr),
+                                  consts[name], False))
         elif isinstance(node, ast.Compare):
             ops = [COMPARE_OPS[type(op)] for op in node.ops if type(op) in COMPARE_OPS]
             if ops:
+                up = parents.get(node)
+                test = ((isinstance(up, (ast.If, ast.While, ast.IfExp)) and up.test is node)
+                        or isinstance(up, ast.BoolOp)
+                        or (isinstance(up, ast.UnaryOp) and isinstance(up.op, ast.Not))
+                        or (isinstance(up, ast.comprehension) and any(c is node for c in up.ifs)))
                 for operand in [node.left, *node.comparators]:
                     for name in read_names(operand):
-                        sites.append((node.lineno, "`%s` is an operand of `%s`" % (name, ops[0])))
+                        sites.append((node.lineno, "`%s` is an operand of `%s`" % (name, ops[0]),
+                                      consts[name], test))
     return sites
 
 
 def scan_js_sites(text):
-    """`(line, why)` for each use of a module-level marker constant as a string method's argument or
-    an operand of `===`, `==`, `!==` or `!=`."""
+    """`(line, why, value, False)` for each use of a marker constant, its `const`, `let` or `var` at
+    any indent, as a string method's argument or an operand of `===`, `==`, `!==` or `!=`."""
     lines = text.split("\n")
-    consts = [m.group(1) for m in (JS_CONSTANT_RE.match(ln) for ln in lines) if m]
+    consts = [m.groups() for m in (JS_CONSTANT_RE.match(ln) for ln in lines) if m]
     sites = []
-    for name in consts:
+    for name, value in consts:
         use = re.compile(r"\.(%s|includes|lastIndexOf|startsWith|endsWith)\(\s*%s\b|[!=]==?\s*%s\b|\b%s\s*[!=]==?"
                          % ("|".join(STRING_METHODS), name, name, name))
         for n, ln in enumerate(lines, 1):
             if use.search(ln):
-                sites.append((n, "`%s` is read by a string method or an equality test" % name))
+                sites.append((n, "`%s` is read by a string method or an equality test" % name, value, False))
     return sites
 
 
+def read_parity_stems(path):
+    """The stems of the `PARITY_ROWS` table of the parity suite at `path`, each row's first `|` field;
+    the empty set where the file or the table is absent, so X6 then excludes nothing."""
+    try:
+        with open(path, "rb") as fh:
+            lines = fh.read().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
+    except OSError:
+        return set()
+    stems, inside = set(), False
+    for ln in lines:
+        if ln == 'PARITY_ROWS="':
+            inside = True
+        elif inside and ln == '"':
+            break
+        elif inside and ln:
+            stems.add(ln.split("|", 1)[0])
+    return stems
+
+
+def check_exclusion(rel, line, value, test, stems):
+    """`(rule, why)` for the first exclusion of `EXCLUSION_ORDER` a hit on `line` of the file `rel`
+    matches, or None where the hit is a site. `value` is a Python or JavaScript hit's constant, `test`
+    whether a Python hit is a presence test, and `stems` the parity stems X6 reads."""
+    opens = [m.end() for m in re.finditer(">>> ", line)]
+    for rule in EXCLUSION_ORDER:
+        if rule == "X3":
+            hit = line.lstrip().startswith(("#", "//"))
+        elif rule == "X2":
+            hit = value is not None and value.startswith("## ")
+        elif rule == "X4":
+            greps = [GREP_ARG_RE.search(line[:at - 4]) for at in opens]
+            hit = ((opens and all(g and GREP_FLAG_RE.search(g.group(1)) for g in greps))
+                   or (rel.endswith(".py") and opens and "<<< " not in line))
+        elif rule == "X6":
+            named = []
+            for at in opens:
+                stem = STEM_RE.match(line, at).group(0)
+                alt = STEM_ALT_RE.fullmatch(stem)
+                named += [alt.group(1) + m + alt.group(3) for m in alt.group(2).split("|")] if alt else [stem]
+            hit = bool(named) and all(s in stems for s in named)
+        else:
+            hit = test
+        if hit:
+            return rule, EXCLUSION_WHY[rule]
+    return None
+
+
 def scan_census(root):
-    """`[(path, line, why), ...]`, every region-parsing site of the tracked `tools/` and `skills/`
-    files of the repository at `root` outside the factory, sorted. The tools root is the parent of this
-    file's directory, wherever the kits are installed."""
-    here = os.path.relpath(os.path.dirname(os.path.abspath(__file__)), root).replace(os.sep, "/")
+    """`(sites, excluded)` over the tracked `tools/` and `skills/` files of the repository at `root`
+    outside the factory, each sorted: `sites` every region-parsing `(path, line, why)`, `excluded` every
+    `(path, line, rule, why)` hit an exclusion took. The tools root is the parent of this file's
+    directory, wherever the kits are installed, and the parity suite X6 reads sits beside this file."""
+    lib = os.path.dirname(os.path.abspath(__file__))
+    here = os.path.relpath(lib, root).replace(os.sep, "/")
     factory = {"%s/region.%s" % (here, ext) for ext in FACTORY_EXTS}
+    stems = read_parity_stems(os.path.join(lib, PARITY_SUITE))
     out = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", os.path.dirname(here) or ".", "skills"],
                          capture_output=True, check=True).stdout.decode("utf-8", "replace")
-    sites = []
+    sites, excluded = set(), set()
     for rel in sorted(p for p in out.split("\0") if p):
         if rel in factory:
             continue
@@ -278,16 +361,24 @@ def scan_census(root):
                 text = fh.read().decode("utf-8", "replace").replace("\r\n", "\n")
         except OSError:
             continue
-        found = [(n, "a marker read by an awk test, an assignment or a regex: %s" % m.group(0).strip())
-                 for n, ln in enumerate(text.split("\n"), 1) for m in [SHELL_SITE_RE.search(ln)] if m]
+        lines = text.split("\n")
+        found = [(n, "a marker read by an awk test, an assignment or a regex: %s" % m.group(0).strip(), None, False)
+                 for n, ln in enumerate(lines, 1) for m in [SHELL_SITE_RE.search(ln)] if m]
         if rel.endswith(".py"):
             found += scan_python_sites(text)
         elif rel.endswith(".js"):
             found += scan_js_sites(text)
         if found:
             held = read_block_lines(text)
-            sites += [(rel, n, why) for n, why in found if n not in held]
-    return sorted(set(sites))
+            for n, why, value, test in found:
+                if n in held:
+                    continue
+                rule = check_exclusion(rel, lines[n - 1], value, test, stems)
+                if rule:
+                    excluded.add((rel, n, rule[0], "%s: %s" % (rule[1], why)))
+                else:
+                    sites.add((rel, n, why))
+    return sorted(sites), sorted(excluded)
 
 
 def main(argv):
@@ -299,13 +390,16 @@ def main(argv):
         root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
                               encoding="utf-8",
                               check=True).stdout.strip()
-        sites = scan_census(root)
+        sites, excluded = scan_census(root)
     except (OSError, subprocess.CalledProcessError) as e:
         print("region census: no tracked tree to read here: %s" % e, file=sys.stderr)
         return 2
     for rel, n, why in sites:
         print("%s:%d — %s" % (rel, n, why))
-    print("region census — %d site(s) outside the factory" % len(sites))
+    for rel, n, rule, why in excluded:
+        print("excluded %s — %s:%d — %s" % (rule, rel, n, why))
+    counts = " · ".join("%s %d" % (r, sum(1 for e in excluded if e[2] == r)) for r in sorted(EXCLUSION_ORDER))
+    print("region census — %d site(s) outside the factory · excluded %s" % (len(sites), counts))
     return 1 if sites else 0
 
 

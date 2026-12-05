@@ -640,6 +640,11 @@
     {
       "id": "RegionError",
       "kind": "class",
+      "file": "tools/govkit/shims.py"
+    },
+    {
+      "id": "RegionError",
+      "kind": "class",
       "file": "tools/lib/region.py"
     },
     {
@@ -776,6 +781,11 @@
       "id": "Span",
       "kind": "class",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/govkit/shims.py"
     },
     {
       "id": "Span",
@@ -7683,6 +7693,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "check_exclusion",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
       "id": "check_exhausted_close",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -8966,6 +8981,11 @@
       "id": "check_marker_line",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_marker_line",
+      "kind": "function",
+      "file": "tools/govkit/shims.py"
     },
     {
       "id": "check_marker_line",
@@ -29838,6 +29858,11 @@
       "file": "tools/lib/python_floor.py"
     },
     {
+      "id": "read_parity_stems",
+      "kind": "function",
+      "file": "tools/lib/region.py"
+    },
+    {
       "id": "read_parser_slice",
       "kind": "function",
       "file": "tools/push-main.test.sh"
@@ -30836,6 +30861,11 @@
       "id": "read_region",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "read_region",
+      "kind": "function",
+      "file": "tools/govkit/shims.py"
     },
     {
       "id": "read_region",
@@ -33966,6 +33996,11 @@
       "id": "region",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "region",
+      "kind": "function",
+      "file": "tools/check-microformats.sh"
     },
     {
       "id": "region",
@@ -40853,6 +40888,11 @@
       "file": "tools/lib/python_floor.py"
     },
     {
+      "id": "run_census",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
       "id": "run_census_adopter_receipt",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -45665,6 +45705,11 @@
     {
       "id": "scan_family",
       "kind": "function",
+      "file": "tools/govkit/shims.py"
+    },
+    {
+      "id": "scan_family",
+      "kind": "function",
       "file": "tools/lib/region.py"
     },
     {
@@ -45940,6 +45985,11 @@
     {
       "id": "scan_pair",
       "kind": "function",
+      "file": "tools/govkit/shims.py"
+    },
+    {
+      "id": "scan_pair",
+      "kind": "function",
       "file": "tools/lib/region.py"
     },
     {
@@ -46091,6 +46141,11 @@
       "id": "scan_regions",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/govkit/shims.py"
     },
     {
       "id": "scan_regions",
@@ -47125,6 +47180,11 @@
     {
       "id": "set_region",
       "kind": "function",
+      "file": "tools/govkit/shims.py"
+    },
+    {
+      "id": "set_region",
+      "kind": "function",
       "file": "tools/lib/region.py"
     },
     {
@@ -47376,6 +47436,11 @@
       "id": "splice",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "splice",
+      "kind": "function",
+      "file": "tools/check-microformats.sh"
     },
     {
       "id": "splice",

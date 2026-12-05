@@ -175,6 +175,7 @@ if str(KIT) not in sys.path:   # the step gate loads this file by path, so its s
     sys.path.insert(0, str(KIT))
 
 from backlog import check_line_break  # noqa: E402  the kit's one line-break rule (TOOL-dTotalRecall-43 S37)
+from tree_lib import RegionError, check_marker_line, scan_pair  # noqa: E402  the kit's region factory (TOOL-dLinkedLibrary-43 S3)
 
 SAY = "record-kinds"
 REGISTRY = "record-kinds.toml"
@@ -1111,10 +1112,13 @@ def render_kind_region(rows: list[dict], joins: dict) -> str:
 
 
 def derive_region_span(text: str) -> tuple[int, int] | None:
-    """The span of the region, open marker through close marker, or None where either is missing."""
-    i = text.find(REGION_OPEN)
-    j = text.find(REGION_CLOSE, i + 1) if i >= 0 else -1
-    return (i, j + len(REGION_CLOSE)) if i >= 0 and j >= 0 else None
+    """The span of the region, open marker line through close marker, or None where either marker line
+    is missing; a malformed pair is `scan_pair`'s RegionError, naming the rule."""
+    lines = text.split("\n")
+    if not all(any(check_marker_line(line, m) for line in lines) for m in (REGION_OPEN, REGION_CLOSE)):
+        return None
+    o, c = scan_pair(lines, REGION_OPEN, REGION_CLOSE)
+    return sum(len(line) + 1 for line in lines[:o]), sum(len(line) + 1 for line in lines[:c]) + len(REGION_CLOSE)
 
 
 def write_kind_region(root, kit_rel: str | None = None) -> int:
@@ -1123,9 +1127,12 @@ def write_kind_region(root, kit_rel: str | None = None) -> int:
     rows = read_record_kinds(root, kit_rel) or []
     path = pathlib.Path(root, kit_rel, TEMPLATE)
     text = path.read_bytes().decode("utf-8")
-    span = derive_region_span(text)
+    try:
+        span, why = derive_region_span(text), "holds no"
+    except RegionError as e:
+        span, why = None, f"holds a malformed (rule {e.rule}: {e})"
     if span is None:
-        print(f"{SAY}: refused · {TEMPLATE} holds no {REGION_OPEN} … {REGION_CLOSE} region")
+        print(f"{SAY}: refused · {TEMPLATE} {why} {REGION_OPEN} … {REGION_CLOSE} region")
         return 2
     joins = read_view_joins(root, kit_rel)
     for why in joins["unarmed"]:
@@ -1478,9 +1485,12 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
                 reds.append(f"row deviation: {p} follows through to {g[1]}, which no gap register holds")
     tpath = pathlib.Path(root, kit_rel, TEMPLATE)
     text = tpath.read_bytes().decode("utf-8") if tpath.is_file() else ""
-    span = derive_region_span(text)
+    try:
+        span, why = derive_region_span(text), "holds no such region"
+    except RegionError as e:
+        span, why = None, f"holds a malformed region, rule {e.rule}: {e}"
     if span is None:
-        reds.append(f"region gen:record-kinds: {kit_rel}/{TEMPLATE} holds no such region")
+        reds.append(f"region gen:record-kinds: {kit_rel}/{TEMPLATE} {why}")
     else:
         have, want = text[span[0]:span[1]].split("\n"), render_kind_region(rows, joins).split("\n")
         if have != want:

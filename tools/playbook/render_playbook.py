@@ -1359,12 +1359,14 @@ def derive_bullet_keys(template: Path) -> list[str]:
     """PLAY-dOrderedCharter-82 S1. The sorted lowercased keys whose token is a whole line inside a
     one-line region of `template`: the render grades that line as a `- ` bullet, so an answer that
     fills it must be one."""
-    inside, keys = False, set()
-    for line in template.read_text(encoding='utf-8').splitlines():
-        bare = line.strip()
-        if bare in (ONE_LINE_OPEN, ONE_LINE_CLOSE):
-            inside = bare == ONE_LINE_OPEN
-        elif inside and (m := PLACEHOLDER_RE.fullmatch(bare)):
+    text = template.read_text(encoding='utf-8')
+    try:   # the regions are `scan_regions`', as `check_one_line_regions` reads them (TOOL-dLinkedLibrary-43 S3)
+        pairs = scan_regions(text, ONE_LINE_OPEN, ONE_LINE_CLOSE)
+    except RegionError as e:
+        raise Refusal(f'a one-line region: {e}')
+    lines, keys = text.split('\n'), set()
+    for line in (lines[n] for o, c in pairs for n in range(o + 1, c)):
+        if m := PLACEHOLDER_RE.fullmatch(line.strip()):
             keys.add(m.group(1).lower())
     return sorted(keys)
 
@@ -1951,12 +1953,17 @@ def render_drive_line(row: dict) -> str:
 
 
 def remove_drive_section(text: str) -> str:
-    """`text` without the drive section: from its heading to the one-line region holding `{{DRIVE}}`,
-    with the blank line after it."""
+    """`text` without the drive section: from its heading to the close line of the one-line region
+    holding `{{DRIVE}}`, or the line's end where no region holds it, with the blank line after it."""
     m = DRIVE_LINE_RE.search(text)
     head = text.rfind('\n## ', 0, m.start()) + 1
-    close = text.find(ONE_LINE_CLOSE, m.end())
-    end = m.end() if close < 0 else text.find('\n', close) + 1 or len(text)
+    try:   # the regions are `scan_regions`', as `check_one_line_regions` reads them (TOOL-dLinkedLibrary-43 S3)
+        pairs = scan_regions(text, ONE_LINE_OPEN, ONE_LINE_CLOSE)
+    except RegionError as e:
+        raise Refusal(f'a one-line region: {e}')
+    at, lines = text.count('\n', 0, m.start()), text.split('\n')
+    close = next((c for o, c in pairs if o < at < c), None)
+    end = m.end() if close is None else min(sum(len(line) + 1 for line in lines[:close + 1]), len(text))
     return text[:head] + text[end + (text[end:end + 1] == '\n'):]
 
 
