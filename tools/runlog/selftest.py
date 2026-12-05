@@ -1230,8 +1230,9 @@ def test_kit_declarations():
     marker = re.search(r"gov:kit runlog@([0-9.]+)", rows[0]) if rows else None
     check("...and its gov:kit marker agrees with the constant",
           marker.group(1) if marker else None, rl.KIT_RUNLOG_VERSION)
-    check("the location contract: one file per producer",
-          rl.PRODUCER_FILES, {"driver": "driver.log", "gates": "gates.log", "pushes": "pushes.log"})
+    check("the location contract: one file per producer, the runtime's included (TOOL-dWellOiledMachine-16 S3)",
+          rl.PRODUCER_FILES, {"driver": "driver.log", "gates": "gates.log", "pushes": "pushes.log",
+                              "runtime": "runtime.log"})
     # AC1's third red condition, at the declaration. A list include claims LITERAL paths only, so a
     # fixture the list does not name falls to the `**` engine rule and ships. The population is read
     # off the filesystem, never off the list it is compared against.

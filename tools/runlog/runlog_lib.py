@@ -3,16 +3,20 @@
 
 KIT_RUNLOG_VERSION below is the version constant a deployer greps; the README carries the same marker.
 
-Three producers append one line per act to a machine-local journal: the unattended driver, the gate
-runner and the pre-push hook. They are shell scripts, several consumers read what they write, and a
-format that each side re-derives drifts on the first edit. So the grammar is implemented once HERE
-and stated once in this kit's README, which is also where the reader's limits are listed. Neither is
-restated in this docstring: a second prose copy of a grammar is the copy that rots. The self-test
-grades this implementation against a golden line copied from every producer's data model.
+Four producers append one line per act to a machine-local journal: the unattended driver, the gate
+runner, the pre-push hook and the runtime. Several consumers read what they write, and a format that
+each side re-derives drifts on the first edit. So the grammar is implemented once, in the runtime
+kit's `journal.py`, and stated once in that kit's README (TOOL-dWellOiledMachine-16). This kit is
+copy-installed without the runtime kit, so it carries that implementation INLINE as the
+`journal_grammar_py` block below, byte-identical and held so by its parity row; it is not restated
+in this docstring: a second prose copy of a grammar is the copy that rots. The self-test grades this
+implementation against a golden line copied from every producer's data model.
 
-The same module carries the kit's ONE redaction table reader, for the consumers that print or classify
-free text a transcript holds. The rules are DATA in the table beside this file, whose header states
-its columns; the README states what the table does not catch.
+The same module carries the ONE redaction table reader, for the consumers that print or classify
+free text a transcript holds, inline the same way as the `redaction_py` block of the runtime kit's
+`redaction.py`. The rules are DATA in the table beside this file, whose header states its columns,
+held byte-identical to the runtime kit's table by that kit's self-test; the README states what the
+table does not catch.
 
 Every path this module touches is passed in, resolved from git, or is the table beside this file; it
 names nothing outside itself.
@@ -98,6 +102,7 @@ def derive_slug_pattern(build, flags=0):
 
 KIT_RUNLOG_VERSION = "1.20"  # gov:kit runlog@1.20
 
+# >>> journal_grammar_py — canonical copy: journal.py in the runtime kit (byte-identical; gated)
 # The grammar versions this reader knows. A set, so a v2 reader can keep reading v1 lines.
 GRAMMAR_VERSIONS = frozenset({"1"})
 # The byte cap on one line, NOT counting its terminating LF. Small enough that a producer's single
@@ -107,21 +112,10 @@ EVENTS = frozenset({"start", "end", "once"})
 PAIRED_EVENTS = frozenset({"start", "end"})
 REQUIRED_KEYS = ("t", "p", "ev")
 # The location contract (spec S2): one file per producer, under `runlog` in the git COMMON dir, so a
-# linked worktree and the primary tree of one clone write and read the same three files.
+# linked worktree and the primary tree of one clone write and read the same files.
 JOURNAL_DIR = "runlog"
-PRODUCER_FILES = {"driver": "driver.log", "gates": "gates.log", "pushes": "pushes.log"}
-# The memory tree's declaration, owned by the memory-tree kit. Read here and never written.
-CONF_NAME = ".memory-tree.conf"
-MEMORY_ROOT_DEFAULT = "memory"
-# The invocation states `build_invocations` assigns. A start with no end is NOT called "killed": a
-# verb still running when the journal is read looks exactly the same, and the name says so.
-INVOCATION_STATES = ("ended", "killed-or-running", "orphan-end")
-# A BUILD SLUG, the slug grammar's class (TOOL-dTotalRecall-5 S7), which the unattended driver's
-# `check_slug_shape` and hygiene check 4 read too. One constant, so no reader in this kit refuses a
-# build folder the driver accepts; the extractor kept a copy that refused dashed and single-letter
-# slugs (L4 of the closing review, round 1). Read it with `fullmatch`. The withheld self-test holds it
-# to that function, run by bash from the driver's source.
-SLUG_RE = derive_slug_pattern(lambda c: r"(?:" + c + r")")
+PRODUCER_FILES = {"driver": "driver.log", "gates": "gates.log", "pushes": "pushes.log",
+                  "runtime": "runtime.log"}
 
 # Compiled ONCE, at import. The parser calls only these objects' methods, so reading a journal of any
 # length compiles nothing per line — the self-test counts that by patching `re.compile`.
@@ -143,15 +137,6 @@ class JournalLine:
     """One parsed line. `fields` keeps the line's own key order, unknown keys included."""
     fields: dict
     lineno: int = 0
-
-
-@dataclass(frozen=True, slots=True)
-class Invocation:
-    """A `start` and its `end`, paired on (`p`, `n`). Either half may be absent; `state` says which."""
-    key: tuple
-    state: str
-    start: JournalLine | None
-    end: JournalLine | None
 
 
 @dataclass(frozen=True)
@@ -269,9 +254,9 @@ def check_line(raw: str) -> str | None:
 def render_line(fields: dict) -> str:
     """The kit's REFERENCE writer: escape every value and fit the line under the cap. No LF appended.
 
-    The truncation order it implements is the README's, stated there and nowhere else, because it is
-    the half of the grammar a shell producer is most likely to get wrong and one statement of it is
-    what that producer is graded against.
+    The truncation order it implements is the runtime kit's README's, stated there and nowhere else,
+    because it is the half of the grammar a shell producer is most likely to get wrong and one
+    statement of it is what that producer is graded against.
     """
     items = [[str(k), _render_value(str(v))] for k, v in fields.items()]
     if not items or items[0][0] != "v":
@@ -363,6 +348,53 @@ def read_journal(path) -> Journal:
     return _build_journal(shown, "read", lines, refusals)
 
 
+# ---------------------------------------------------------------------------------- locations
+
+def resolve_journal_root(start=None) -> pathlib.Path:
+    """`<git common dir>/runlog` for the clone holding `start` (default: the cwd). ONE git call.
+
+    `--path-format=absolute` is load-bearing: the bare `--git-common-dir` prints a RELATIVE `.git` in
+    the primary tree, and `--git-dir` in a linked worktree names `.git/worktrees/<name>`, which would
+    split one clone's journal in two.
+    """
+    cwd = None if start is None else str(start)
+    try:
+        out = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                             cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                             errors="replace")
+    except OSError as exc:
+        raise ValueError(f"runlog: git could not be run, so no journal root resolves: {exc}") from exc
+    common = out.stdout.strip()
+    if out.returncode != 0 or not common:
+        raise ValueError(f"runlog: not inside a git work tree, so no journal root resolves: "
+                         f"{cwd or '(the current directory)'}")
+    return pathlib.Path(common) / JOURNAL_DIR
+# <<< journal_grammar_py
+
+
+# The memory tree's declaration, owned by the memory-tree kit. Read here and never written.
+CONF_NAME = ".memory-tree.conf"
+MEMORY_ROOT_DEFAULT = "memory"
+# The invocation states `build_invocations` assigns. A start with no end is NOT called "killed": a
+# verb still running when the journal is read looks exactly the same, and the name says so.
+INVOCATION_STATES = ("ended", "killed-or-running", "orphan-end")
+# A BUILD SLUG, the slug grammar's class (TOOL-dTotalRecall-5 S7), which the unattended driver's
+# `check_slug_shape` and hygiene check 4 read too. One constant, so no reader in this kit refuses a
+# build folder the driver accepts; the extractor kept a copy that refused dashed and single-letter
+# slugs (L4 of the closing review, round 1). Read it with `fullmatch`. The withheld self-test holds it
+# to that function, run by bash from the driver's source.
+SLUG_RE = derive_slug_pattern(lambda c: r"(?:" + c + r")")
+
+
+@dataclass(frozen=True, slots=True)
+class Invocation:
+    """A `start` and its `end`, paired on (`p`, `n`). Either half may be absent; `state` says which."""
+    key: tuple
+    state: str
+    start: JournalLine | None
+    end: JournalLine | None
+
+
 def build_invocations(lines) -> list[Invocation]:
     """Pair `start` and `end` lines on (`p`, `n`), in the order the starts and orphan ends appear.
 
@@ -387,29 +419,6 @@ def build_invocations(lines) -> list[Invocation]:
         else:
             out[idx] = Invocation(key=key, state="ended", start=out[idx].start, end=line)
     return out
-
-
-# ---------------------------------------------------------------------------------- locations
-
-def resolve_journal_root(start=None) -> pathlib.Path:
-    """`<git common dir>/runlog` for the clone holding `start` (default: the cwd). ONE git call.
-
-    `--path-format=absolute` is load-bearing: the bare `--git-common-dir` prints a RELATIVE `.git` in
-    the primary tree, and `--git-dir` in a linked worktree names `.git/worktrees/<name>`, which would
-    split one clone's journal in two.
-    """
-    cwd = None if start is None else str(start)
-    try:
-        out = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                             cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                             errors="replace")
-    except OSError as exc:
-        raise ValueError(f"runlog: git could not be run, so no journal root resolves: {exc}") from exc
-    common = out.stdout.strip()
-    if out.returncode != 0 or not common:
-        raise ValueError(f"runlog: not inside a git work tree, so no journal root resolves: "
-                         f"{cwd or '(the current directory)'}")
-    return pathlib.Path(common) / JOURNAL_DIR
 
 
 def _read_conf_key(path: pathlib.Path, key: str) -> str | None:
@@ -484,6 +493,7 @@ def resolve_memory_root(root) -> str:
 
 # ---------------------------------------------------------------------------------- redaction
 
+# >>> redaction_py — canonical copy: redaction.py in the runtime kit (byte-identical; gated)
 # The CLOSED list of secret classes (TOOL-dLoggedFlight-5 S2). The table beside this file holds one
 # row per id, and the self-test asserts the two against each other in BOTH directions, so a class
 # cannot go missing from the table and a row cannot arrive without being declared here first.
@@ -635,3 +645,4 @@ def render_redacted(text, rules=None) -> str:
         pos = end
     out.append(text[pos:])
     return "".join(out)
+# <<< redaction_py

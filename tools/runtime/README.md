@@ -2,10 +2,106 @@
 
 <!-- gov:kit runtime@1.0 -->
 
-The runtime kit starts a role agent for one act of the loop. It holds two things: `launch.py`, the
-one launcher every act goes through, and `spike.py`, the platform spike that measured how a headless
-act session behaves and wrote the measurements as capability rows the in-flight ledger and the
-admission queue arm on. Contract: TOOL-dWellOiledMachine-1.
+The runtime kit starts a role agent for one act of the loop. It holds `launch.py`, the one launcher
+every act goes through; `spike.py`, the platform spike that measured how a headless act session
+behaves and wrote the measurements as capability rows the in-flight ledger and the admission queue
+arm on; and the journal: `journal.py`, the line grammar every run-log producer writes and every
+reader parses, the runtime's own producer and the journals' retention, with `redaction.py` and its
+table beside it. Contracts: TOOL-dWellOiledMachine-1, and TOOL-dWellOiledMachine-16 for the journal.
+
+## The journal
+
+The grammar is implemented once, in the `journal_grammar_py` block of `journal.py`, and stated once,
+here. The runlog kit installs without this kit, so it carries that block inline in `runlog_lib.py`,
+byte-identical, and the redactor as the `redaction_py` block of `redaction.py`; a parity row of the
+resolve-python test holds each copy to this kit's.
+
+### The grammar
+
+One act is one line. A line is TAB-separated fields, every field is `key=value`, and the split is on
+the FIRST `=`, so a value may carry `=` and spaces.
+
+| rule | value |
+|---|---|
+| key | `[a-z][a-z0-9_]*`, with an optional `.` suffix of `[A-Za-z0-9_]+`. An all-digit suffix is an INDEX (`fail.1`, `ref.3`); any other is a name (`sess.CLAUDE_CODE_SESSION_ID`) |
+| escaping | `\` becomes `\\`, TAB `\t`, LF `\n`, CR `\r`, and nothing else is escaped. Any other byte after a backslash is refused |
+| field 1 | `v=1`, the grammar version. A reader refuses a line whose `v` it does not know |
+| required | `v`, `t` (epoch seconds, `.` radix, at most six fraction digits), `p` (the producer) and `ev` |
+| events | `start` and `end` pair on `n`, the nonce, keyed together with `p`. `once` is an unpaired act and is never an invocation |
+| terminator | every line ends in LF. A final line without one is torn and counts as bad |
+| length | at most 2048 bytes, not counting the LF |
+| unknown keys | kept. A reader never drops a line for an extra key |
+| duplicate keys | refused, because two lines run together look exactly like that |
+
+**Truncation, for a producer that would exceed the cap.** Drop WHOLE indexed fields, highest index
+first across every family, and count each family's drops into `<base>_more`, adding to any count the
+producer already wrote. Only when no indexed field is left, cut the longest non-required value from
+its end, never inside an escape. `render_line` is the reference implementation and the self-test runs
+it; a shell producer that truncates must produce what it produces.
+
+**Pairing duty.** Every `ev=end` line's nonce has an `ev=start` line in the same file. Each producer's
+own suite asserts that over its whole journal, through `build_invocations`: an `orphan-end` is the
+failure.
+
+### The producers and the record kind
+
+`PRODUCER_FILES` names four files under `runlog/` in the git common dir: `driver.log`, `gates.log`,
+`pushes.log` and `runtime.log`. That pocket is `record-kind.journal`, whose schema is grammar v1; its
+registry row is the memory-tree kit's landed `runlog-journal` row, unchanged.
+
+**What reads the journal** (`point.journal-readers`): a reader opens a producer file only through
+`read_journal` and parses no line itself. `runlog` is its first reader.
+
+### The runtime's line
+
+```
+v=1	t=1793006400.25	p=runtime	ev=once	class=stall	act=act-0123456789ab	why=api-error
+```
+
+```python
+write_journal_line(cls, fields, root=None)   # -> the line written; ValueError, nothing written, when refused
+```
+
+```bash
+python <this kit>/journal.py write <class> <key=value>...    # exit 0 written, 2 refused naming the rule
+```
+
+The writer sets `v=1`, `t=<epoch>`, `p=runtime`, `ev=once` and `class=<class>`, renders the caller's
+fields through `render_line`, and appends the line to `runtime.log` with one write. It refuses, writing
+nothing, a class outside `JOURNAL_CLASSES`, a key outside the grammar or one the writer sets, and a
+line carrying neither `act` nor `session`. `ev=once` keeps every runtime line out of
+`build_invocations`. A shell or JavaScript producer runs the CLI through its resolved interpreter, so
+there is one writer and no second renderer. A secret in a field is the caller's to redact with
+`render_redacted` first.
+
+`JOURNAL_CLASSES` is closed: `no-progress`, `repeat`, `budget-spent`, `deadline-passed`,
+`breaker-open`, `cycle`, `refusal`, `stall`, `compaction`, `map-read-outside-slice`, `secret-hit` and
+`hook-failure`. A producer adds its class there before it writes one.
+
+### Retention
+
+```bash
+python <this kit>/journal.py prune [--repo <root>] [--now <epoch>]
+```
+
+`prune` reads `runtime.journal` by running the policy kit's `policy.py get runtime.journal` in the
+repository, bounded. Under `all` it rewrites nothing. Under `N` days it rewrites each producer file
+through `write_retained_lines`, keeping every line whose `t` is at or after `now - N days` and every
+line that does not parse, since a line with no readable `t` cannot be judged old, and prints
+`journal — pruned · <file> · <pruned> of <total> line(s)`. An absent file is skipped. A refused read,
+a `get` exit other than 0, an overrun or no policy kit found, takes the catalogue default of 60 days
+and prints the reason; it never reads as `all`. The unattended kit's `resume-tick.sh` runs the prune
+once per tick after its worktree scan; its `--dry-run` prints `journal — would prune` and rewrites
+nothing.
+
+A prune racing an append can lose that one line: one rename per file, as the health log's trim.
+
+### The redaction table
+
+`redaction.tsv` beside `redaction.py` is the canonical table; its header states its columns. The
+runlog kit's copy, which its `load_rules` reads beside itself, is held byte-identical to it, CR
+stripped, by `check_table_parity` in this kit's self-test. What the table does and does not catch is
+stated in the runlog kit's README, where its consumers are.
 
 ## The launcher
 
@@ -80,5 +176,6 @@ per binary, are later units too.
 
 `python <this kit>/selftest.py` arms the decoder over the planted case directories under
 `fixtures/spike/`, the launcher under each backend value in a scratch repository, `--check` over a
-catalogue copy with a moved default, and the policy kit's live launcher under a recorder. It is
+catalogue copy with a moved default, the policy kit's live launcher under a recorder, the journal's
+writer, prune and tick in scratch repositories, and the two redaction tables' parity. It is
 withheld from adopters (`project-owned`), and runs on gov's bar as the `runtime selftest` leg.

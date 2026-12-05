@@ -293,9 +293,19 @@
       "file": "tools/runlog/runlog_lib.py"
     },
     {
+      "id": "Journal",
+      "kind": "class",
+      "file": "tools/runtime/journal.py"
+    },
+    {
       "id": "JournalLine",
       "kind": "class",
       "file": "tools/runlog/runlog_lib.py"
+    },
+    {
+      "id": "JournalLine",
+      "kind": "class",
+      "file": "tools/runtime/journal.py"
     },
     {
       "id": "KindGateRed",
@@ -681,6 +691,11 @@
       "id": "Rule",
       "kind": "class",
       "file": "tools/runlog/runlog_lib.py"
+    },
+    {
+      "id": "Rule",
+      "kind": "class",
+      "file": "tools/runtime/redaction.py"
     },
     {
       "id": "RunAborted",
@@ -5030,6 +5045,11 @@
     {
       "id": "build_scratch_repo",
       "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "build_scratch_repo",
+      "kind": "function",
       "file": "tools/unattended/history_store.py"
     },
     {
@@ -8788,6 +8808,11 @@
       "file": "tools/runlog/runlog_lib.py"
     },
     {
+      "id": "check_line",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
+    },
+    {
       "id": "check_line_break",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -9196,6 +9221,11 @@
       "id": "check_off_tree",
       "kind": "function",
       "file": "tools/govkit/steps/inherited_red.py"
+    },
+    {
+      "id": "check_old_line",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
     },
     {
       "id": "check_old_render",
@@ -11511,6 +11541,11 @@
       "id": "check_table_case",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
+    },
+    {
+      "id": "check_table_parity",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "check_table_row",
@@ -20948,6 +20983,11 @@
       "file": "tools/runlog/runlog_lib.py"
     },
     {
+      "id": "load_rules",
+      "kind": "function",
+      "file": "tools/runtime/redaction.py"
+    },
+    {
       "id": "load_run_journal",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -22116,6 +22156,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
     },
     {
       "id": "main",
@@ -23836,6 +23881,11 @@
       "id": "parse_line",
       "kind": "function",
       "file": "tools/runlog/runlog_lib.py"
+    },
+    {
+      "id": "parse_line",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
     },
     {
       "id": "parse_list",
@@ -28473,6 +28523,11 @@
       "file": "tools/runlog/runlog_lib.py"
     },
     {
+      "id": "read_journal",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
+    },
+    {
       "id": "read_journal_linenos",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -31016,6 +31071,11 @@
       "id": "read_retag_population",
       "kind": "function",
       "file": "tools/govkit/steps/memory_retag.py"
+    },
+    {
+      "id": "read_retention",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
     },
     {
       "id": "read_retired",
@@ -33805,6 +33865,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/unattended/run-unattended-gates.sh"
     },
     {
@@ -35948,6 +36013,11 @@
       "file": "tools/runlog/runlog_lib.py"
     },
     {
+      "id": "render_line",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
+    },
+    {
       "id": "render_lines",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -36361,6 +36431,11 @@
       "id": "render_redacted",
       "kind": "function",
       "file": "tools/runlog/runlog_lib.py"
+    },
+    {
+      "id": "render_redacted",
+      "kind": "function",
+      "file": "tools/runtime/redaction.py"
     },
     {
       "id": "render_redacted_config",
@@ -37943,6 +38018,11 @@
       "file": "tools/runlog/runlog_lib.py"
     },
     {
+      "id": "resolve_journal_root",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
+    },
+    {
       "id": "resolve_kept_home",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
@@ -38351,6 +38431,11 @@
       "id": "resolve_kit_dir",
       "kind": "function",
       "file": "tools/runtime/adopt-runtime.sh"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
     },
     {
       "id": "resolve_kit_dir",
@@ -39316,6 +39401,11 @@
       "id": "resolve_python",
       "kind": "function",
       "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "resolve_python",
@@ -42328,6 +42418,16 @@
       "file": "tools/workflows/check-review-join.test.sh"
     },
     {
+      "id": "run_journal",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "run_journal_prune",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
       "id": "run_judge",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -43501,6 +43601,11 @@
       "id": "run_provision_refusal",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "run_prune",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
     },
     {
       "id": "run_purpose_check",
@@ -46023,6 +46128,11 @@
       "file": "tools/runlog/runlog_lib.py"
     },
     {
+      "id": "scan_secrets",
+      "kind": "function",
+      "file": "tools/runtime/redaction.py"
+    },
+    {
       "id": "scan_shared_index_overlaps",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -48398,6 +48508,16 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "test_journal_prune",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "test_journal_write",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_js_probe_against_the_lexicon",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
@@ -49748,6 +49868,11 @@
       "file": "tools/codebase-map/selftest.py"
     },
     {
+      "id": "test_table_parity",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_taskkill_argv_uses_one_slash",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -49851,6 +49976,11 @@
       "id": "test_the_selftest_pin_carries_an_unbroken_provenance_chain",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_tick_prune",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_tokenizer_strips_assignments_everywhere",
@@ -51798,6 +51928,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "write_journal_line",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
+    },
+    {
       "id": "write_journals",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -52771,6 +52906,11 @@
       "id": "write_responses",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "write_retained_lines",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
     },
     {
       "id": "write_return_record",
@@ -53936,6 +54076,11 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "wrong_shell_at",

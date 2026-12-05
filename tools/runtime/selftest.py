@@ -11,7 +11,12 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
 - the policy kit's `run_live_session` under a recorder over its `subprocess.run`, in a child process so
   that "the policy kit loaded no `launch`" is read from a clean `sys.modules` (AC10);
 - the descriptor's fixture list against the files under `fixtures/`, since a list include claims literal
-  paths only and an unlisted fixture would ship.
+  paths only and an unlisted fixture would ship;
+- `journal.py write` in a scratch repository, a stall line and the two refusals (TOOL-dWellOiledMachine-16
+  AC1, AC2); `journal.py prune` over a planted journal of a 59-day, a 61-day and a torn line under
+  `runtime.journal` 60 and "all", and the writer's default held to the catalogue's (AC3);
+  `check_table_parity` over the two `redaction.tsv` copies and over one with a row edited, and
+  `scan_secrets` naming `auth-header` (AC5); `resume-tick.sh` over a scratch repository, dry and real (AC6).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -29,7 +34,9 @@ import tomllib
 HERE = pathlib.Path(__file__).resolve().parent
 FIX = HERE / "fixtures" / "spike"
 sys.path.insert(0, str(HERE))
+import journal  # noqa: E402
 import launch  # noqa: E402
+import redaction  # noqa: E402
 # The tool root and both kits are read from this file's own place, never spelled: an install at any
 # other prefix still lays the scratch repository out as its own tree does.
 POLICY = launch.resolve_kit_dir("policy", "policy.py", HERE)
@@ -223,6 +230,119 @@ def test_live_launcher():
     check("AC10 the policy kit loaded no launch module", got["launch"] is False, got["launch"])
 
 
+def build_scratch_repo(root, policy=None):
+    """A scratch repository on `main` at `root`, `.governance/policy.toml` committed when `policy` is
+    given, so `policy.py get` reads that value rather than refusing a repository with no commit."""
+    root.mkdir(parents=True, exist_ok=True)
+    for argv in (["init", "-q"], ["symbolic-ref", "HEAD", "refs/heads/main"]):
+        subprocess.run(["git", *argv], cwd=root, env=SCRATCH_ENV, capture_output=True, timeout=60)
+    if policy is not None:
+        (root / ".governance").mkdir(exist_ok=True)
+        (root / ".governance" / "policy.toml").write_text(f"[runtime]\njournal = {policy}\n", encoding="utf-8",
+                                                          newline="\n")
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A"], cwd=root, env=SCRATCH_ENV,
+                       capture_output=True, timeout=60)
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--no-verify", "-m",
+                        str(policy)], cwd=root, env=SCRATCH_ENV, capture_output=True, timeout=60)
+    return root / ".git" / "runlog" / journal.PRODUCER_FILES["runtime"]
+
+
+def run_journal(cwd, *args):
+    p = subprocess.run([sys.executable, str(HERE / "journal.py"), *args], cwd=cwd, env=SCRATCH_ENV,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+
+def test_journal_write():
+    with tempfile.TemporaryDirectory() as t:
+        repo = pathlib.Path(t) / "r"
+        log = build_scratch_repo(repo)
+        rc, out = run_journal(repo, "write", "stall", "act=act-0123456789ab", "why=x")
+        last = log.read_bytes().decode("utf-8").split("\n")[-2] if log.is_file() else ""
+        f = journal.parse_line(last).fields if journal.check_line(last) is None else {}
+        check("AC1 write stall lands in runtime.log, passing check_line, p=runtime ev=once class=stall act=…",
+              rc == 0 and (f.get("p"), f.get("ev"), f.get("class"), f.get("act"))
+              == ("runtime", "once", "stall", "act-0123456789ab"), (rc, out, last))
+        before = log.read_bytes()
+        r1 = run_journal(repo, "write", "bogus", "act=x")
+        r2 = run_journal(repo, "write", "stall", "why=x")
+        check("AC2 an unknown class and a keyless line each exit 2 naming the rule, and write nothing",
+              r1[0] == 2 and "JOURNAL_CLASSES" in r1[1] and r2[0] == 2 and "act or session" in r2[1]
+              and log.read_bytes() == before, (r1, r2))
+
+
+def test_journal_prune():
+    cat = launch.resolve_kit_dir("policy", "catalogue.toml", HERE) / "catalogue.toml"
+    row = next(k for k in tomllib.loads(cat.read_text(encoding="utf-8"))["key"] if k["name"] == journal.RETENTION_KEY)
+    check("RETENTION_DEFAULT_DAYS is the catalogue's runtime.journal default",
+          journal.RETENTION_DEFAULT_DAYS == row["default"], (journal.RETENTION_DEFAULT_DAYS, row["default"]))
+    # The offsets are pinned against --now, never against the clock.
+    now = 1_800_000_000.0
+    lines = [journal.render_line({"v": "1", "t": str(now - days * journal.DAY_SECONDS), "p": "runtime",
+                                  "ev": "once", "class": "stall", "act": f"act-{days}d"}) for days in (59, 61)]
+    planted = "\n".join(lines + ["v=1\tt=torn-line"]) + "\n"
+    for value, gone in (("60", ["act-61d"]), ('"all"', [])):
+        with tempfile.TemporaryDirectory() as t:
+            repo = pathlib.Path(t) / "r"
+            log = build_scratch_repo(repo, value)
+            log.parent.mkdir(parents=True, exist_ok=True)
+            log.write_bytes(planted.encode("utf-8"))
+            rc, out = run_journal(repo, "prune", "--now", str(now))
+            kept = log.read_text(encoding="utf-8")
+            stays = [k for k in ("act-59d", "act-61d", "t=torn-line") if k not in gone]
+            check(f"AC3 under runtime.journal = {value} the prune drops {gone or 'nothing'} and keeps {stays}",
+                  rc == 0 and all(k in kept for k in stays) and not any(k in kept for k in gone)
+                  and "refused" not in out, (rc, out, kept))
+
+
+def check_table_parity(canon, copy):
+    """-> one entry per line where the two redaction tables differ once CR is stripped, naming the line
+    and its row id; [] when they are byte-identical."""
+    a, b = (p.read_bytes().replace(b"\r", b"").decode("utf-8").split("\n") for p in (canon, copy))
+    return [f"line {i + 1} ({(y if y is not None else x or '').split(chr(9))[0]})"
+            for i, (x, y) in enumerate(zip(a + [None] * (len(b) - len(a)), b + [None] * (len(a) - len(b))))
+            if x != y]
+
+
+def test_table_parity():
+    canon = HERE / redaction.TABLE_NAME
+    copy = launch.resolve_kit_dir("runlog", redaction.TABLE_NAME, HERE) / redaction.TABLE_NAME
+    check("AC5 the runlog kit's redaction.tsv is the runtime kit's, CR stripped",
+          check_table_parity(canon, copy) == [], check_table_parity(canon, copy))
+    spans = redaction.scan_secrets("Authorization: Bearer abcdefghijklmnop")
+    check("AC5 scan_secrets names auth-header", [s[2] for s in spans] == ["auth-header"], spans)
+    with tempfile.TemporaryDirectory() as t:
+        edited = pathlib.Path(t) / redaction.TABLE_NAME
+        text = copy.read_bytes().decode("utf-8")
+        row = next(ln for ln in text.split("\n") if ln.startswith("auth-header\t"))
+        edited.write_bytes(text.replace(row, row.rstrip("\r") + "x" + ("\r" if row.endswith("\r") else ""), 1)
+                           .encode("utf-8"))
+        got = check_table_parity(canon, edited)
+        check("AC5 a copy with one row edited fails naming the row",
+              len(got) == 1 and "(auth-header)" in got[0], got)
+
+
+def test_tick_prune():
+    tick = launch.resolve_kit_dir("unattended", "resume-tick.sh", HERE) / "resume-tick.sh"
+    old = journal.render_line({"v": "1", "t": "1000000000", "p": "runtime", "ev": "once", "class": "stall",
+                               "act": "act-old"})
+    with tempfile.TemporaryDirectory() as t:
+        repo = pathlib.Path(t) / "r"
+        log = build_scratch_repo(repo, "60")
+        (repo / ".unattended.conf").write_text("RESUME_ATTEMPTS=6\nRESUME_TURNS=40\n", encoding="utf-8", newline="\n")
+        log.parent.mkdir(parents=True, exist_ok=True)
+        for mode, survives in (("--dry-run", True), (None, False)):
+            log.write_bytes((old + "\n").encode("utf-8"))
+            p = subprocess.run(["bash", str(tick), "--repo", str(repo), *([mode] if mode else [])], env=SCRATCH_ENV,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+            out = (p.stdout + p.stderr).replace("\r", "")
+            held = "act-old" in log.read_text(encoding="utf-8")
+            check(f"AC6 resume-tick {mode or '(real tick)'} {'keeps' if survives else 'prunes'} the old line, exit 0"
+                  + (", printing journal — would prune" if survives else ""),
+                  p.returncode == 0 and held == survives and (not survives or "journal — would prune" in out),
+                  (p.returncode, out))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -234,7 +354,8 @@ def test_fixture_list():
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-    for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher):
+    for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
+                test_journal_write, test_journal_prune, test_table_parity, test_tick_prune):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

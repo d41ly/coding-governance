@@ -2,10 +2,10 @@
 
 <!-- gov:kit runlog@1.20 -->
 
-Three producers append one line per act to a machine-local journal: the unattended driver, the gate
-runner and the pre-push hook. Several consumers read those lines. This kit gives all of them ONE
-grammar, stated here and implemented once in `runlog_lib.py`, so no producer invents a format and no
-consumer re-parses one. The kit writes no journal; it is the reader and the reference writer. It also
+Four producers append one line per act to a machine-local journal: the unattended driver, the gate
+runner, the pre-push hook and the runtime. Several consumers read those lines. All of them share ONE
+grammar, the runtime kit's, which `runlog_lib.py` carries as a gated copy, so no producer invents a
+format and no consumer re-parses one. The kit writes no journal; it is the reader and the reference writer. It also
 carries the ONE redaction table that every consumer printing or classifying free text applies, and
 the transcript extractor, which writes structural extracts to a store under the user profile and
 never into a repository, the run model, which joins every one of those sources into one account
@@ -14,36 +14,19 @@ an agent answers the owner's questions about a run through.
 
 ## The grammar
 
-One act is one line. A line is TAB-separated fields, every field is `key=value`, and the split is on
-the FIRST `=`, so a value may carry `=` and spaces.
-
-| rule | value |
-|---|---|
-| key | `[a-z][a-z0-9_]*`, with an optional `.` suffix of `[A-Za-z0-9_]+`. An all-digit suffix is an INDEX (`fail.1`, `ref.3`); any other is a name (`sess.CLAUDE_CODE_SESSION_ID`) |
-| escaping | `\` becomes `\\`, TAB `\t`, LF `\n`, CR `\r`, and nothing else is escaped. Any other byte after a backslash is refused |
-| field 1 | `v=1`, the grammar version. A reader refuses a line whose `v` it does not know |
-| required | `v`, `t` (epoch seconds, `.` radix, at most six fraction digits), `p` (the producer) and `ev` |
-| events | `start` and `end` pair on `n`, the nonce, keyed together with `p`. `once` is an unpaired act and is never an invocation |
-| terminator | every line ends in LF. A final line without one is torn and counts as bad |
-| length | at most 2048 bytes, not counting the LF |
-| unknown keys | kept. A reader never drops a line for an extra key |
-| duplicate keys | refused, because two lines run together look exactly like that |
-
-**Truncation, for a producer that would exceed the cap.** Drop WHOLE indexed fields, highest index
-first across every family, and count each family's drops into `<base>_more`, adding to any count the
-producer already wrote. Only when no indexed field is left, cut the longest non-required value from
-its end, never inside an escape. `render_line` is the reference implementation and the self-test runs
-it; a shell producer that truncates must produce what it produces.
-
-**Pairing duty.** Every `ev=end` line's nonce has an `ev=start` line in the same file. Each producer's
-own suite asserts that over its whole journal, through `build_invocations`: an `orphan-end` is the
-failure.
+The grammar, its truncation order and the pairing duty are the runtime kit's, stated in that kit's
+README under "The journal" and implemented in its `journal.py` (TOOL-dWellOiledMachine-16). This kit
+installs without the runtime kit, so `runlog_lib.py` carries that implementation inline as the
+`journal_grammar_py` block, byte-identical, and the redactor as the `redaction_py` block, each held to
+the runtime kit's copy by a parity row of the resolve-python test. Every reader here imports
+`runlog_lib`, so none parses a line itself.
 
 ## Where the journals live
 
-Under `runlog/` in the git COMMON dir: `driver.log`, `gates.log` and `pushes.log`. The common dir is
-shared by the primary tree and every linked worktree of one clone, so all of them write and read the
-same three files. It is a data location, not a kit path, it is never pushed, and nothing in it is
+Under `runlog/` in the git COMMON dir: `driver.log`, `gates.log`, `pushes.log` and `runtime.log`, the
+runtime kit's producer. The common dir is shared by the primary tree and every linked worktree of one
+clone, so all of them write and read the same files. The runtime kit's retention prunes all four at
+the unattended kit's tick. It is a data location, not a kit path, it is never pushed, and nothing in it is
 tracked.
 
 `pushes.log` also carries one `ev=once` line, `decision=bypass`, for each hook bypass
@@ -71,7 +54,7 @@ tree goes through it, because an adopter's root need not be `memory`.
 ## The command line
 
 ```bash
-python <this kit>/runlog.py journal --producer driver     # or gates, or pushes
+python <this kit>/runlog.py journal --producer driver     # or gates, pushes or runtime
 ```
 
 stdout carries one JSON object per good line, whose keys are exactly the line's keys. stderr carries

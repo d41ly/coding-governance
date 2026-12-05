@@ -249,6 +249,7 @@ print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
 UNATTENDED_DIR=$(resolve_kit_dir "$REALPY" unattended check-unattended.sh "$HERE") || exit 2
 RUNGATES_DIR=$(resolve_kit_dir "$REALPY" run-gates run-gates.sh "$HERE") || exit 2
 MEMTREE_DIR=$(resolve_kit_dir "$REALPY" memory-tree id_grammar.py "$HERE") || exit 2
+RUNTIME_DIR=$(resolve_kit_dir "$REALPY" runtime journal.py "$HERE") || exit 2
 
 # ---- 1b. THE FLOOR, BEHAVIOUR (TOOL-dSafePassage-11) ---------------------------------------------
 # The floor is READ from its one declaration here, never typed, so a later raise moves no line of
@@ -514,6 +515,8 @@ owned_tempdir_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
 owned_work_sh|$ROOT/$KIT_REL/owned-scratch.sh|$KIT_REL/owned-scratch
 check_suite_grant|$ROOT/$KIT_REL/suite-grant.sh|$KIT_REL/suite-grant
 suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
+journal_grammar_py|$ROOT/$RUNTIME_DIR/journal.py|$RUNTIME_DIR/journal
+redaction_py|$ROOT/$RUNTIME_DIR/redaction.py|$RUNTIME_DIR/redaction
 "
 # CRs are dropped before the compare: a Python copy may sit CRLF in a Windows working copy while git
 # stores it LF, and the parity asked is of the block, not of a checkout's line endings.
@@ -629,6 +632,9 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # runners that launch one carry inline; suite_grant_py (TOOL-aWarnedSuite-2 S3) is its Python twin,
 # carried by every slow Python suite, and part 2r below holds the two canonicals to one answer. Its stem
 # does not begin `check_suite_grant`: the copy grep matches a stem by prefix.
+# journal_grammar_py and redaction_py (TOOL-dWellOiledMachine-16 S1, S2) are the journal grammar and the
+# redactor, canonical in the runtime kit's journal.py and redaction.py as mempause_sh's is a kit file:
+# runlog_lib.py carries both inline, because the runlog kit installs without the runtime kit.
 #
 # EVERY BLOCK IN A FILE IS GRADED, not the first (TOOL-aRepatriatedFork-47 S5). `blk` takes the
 # block's ordinal: the extractor used to stop at the first closing marker, so a second copy in one
