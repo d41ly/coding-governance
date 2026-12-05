@@ -57,6 +57,7 @@ from __future__ import annotations
 import os
 import pathlib
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -1091,14 +1092,43 @@ def cmd_for_diff(root: str, conf: dict, rng: str) -> int:
     return cmd_for_paths(root, conf, changed, label=rng, noun="changed file", base=base, changed=changed)
 
 
-def run_bounded(argv: list, cwd: str, ceiling) -> int | None:
-    """One observed run's return code, or None when it ran past `ceiling` seconds and `subprocess.run`
-    killed it (TOOL-dLinkedLibrary-49 S2). WHAT THIS DOES NOT CHECK: a grandchild that outlives the kill
-    and holds the pipe — the process-tree kill is TOOL-dLinkedLibrary-61's."""
+# >>> run_tree_kill_py -- canonical copy: run_tree_kill.py in the gov lib dir (byte-identical; gated)
+def run_tree_kill(proc):
+    """Kill a timed-out child and what it started, then reap it: `taskkill /T` on Windows, the child's
+    own process group on POSIX. Each step is best-effort, because the child may already be gone."""
     try:
-        return subprocess.run(argv, cwd=cwd, capture_output=True, timeout=ceiling).returncode
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=10)
     except subprocess.TimeoutExpired:
-        return None
+        pass
+# <<< run_tree_kill_py
+
+
+def run_bounded(argv: list, cwd: str, ceiling) -> int | None:
+    """One observed run's return code, or None when it ran past `ceiling` seconds and its whole process
+    tree was killed (TOOL-dLinkedLibrary-49 S2, TOOL-dLinkedLibrary-61 S2). OUTPUT THROUGH A FILE, NEVER
+    A PIPE, as the run-gates kit's `regen.py#run_command` runs a bounded command: on Windows a pipe a
+    grandchild holds kept the post-kill read waiting past the bound. The output is discarded. WHAT THIS
+    DOES NOT CHECK: an MSYS orphan that escaped `taskkill /T` is left running, though the call returns."""
+    with tempfile.TemporaryFile() as sink:
+        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=sink, stderr=subprocess.STDOUT,
+                                **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            return proc.wait(timeout=ceiling)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            return None
 
 
 def derive_observe_verdict(clean, planted, ceiling) -> tuple:
@@ -1926,6 +1956,41 @@ def cmd_selftest() -> int:
                 lambda: (print(utext), 0 if f"observed — {name} · {leg} · unobservable\n    {reason}\n" in utext
                          and OBSERVED_RE.fullmatch(seen) and seen.startswith("unobservable ")
                          and read_status(tu, cu, name) == ("partly-gated", REASON_UNOBSERVABLE) else 1)[1])
+
+        # ---- TOOL-dLinkedLibrary-61 AC1 observe-tree-hang: the planted run's grandchild holds the output
+        # ---- and sleeps 10 s under a ceiling of 2, so only a tree kill with file-routed output returns
+        # ---- within 5 s and leaves it dead. RED with HEAD's `subprocess.run(capture_output=True)` body.
+        import json
+        import time
+        pidfile = os.path.join(base, "tree-hang.pid").replace("\\", "/")
+        script = ("grep -q BROKEN target.txt || exit 0; python -c \"import os, sys, time; "
+                  "f = open(sys.argv[1], 'w', encoding='utf-8'); f.write(str(os.getpid())); f.close(); "
+                  f"time.sleep(10)\" '{pidfile}'; true")
+        tree_leg = {"name": "tree hang leg", "argv": ["bash", "-c", script], "ceiling": 2}
+        tt, ct = build_tree("gate-tree-hang", {
+            "c-tree.md": gate_rec("c-tree", gate, gate="tree hang leg", planted=plant_rel)},
+            dict(stub, **{"legs.json": json.dumps([tree_leg]) + "\n"}))
+
+        def read_pid_alive(pid):
+            if os.name != "nt":
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    return False
+                return True
+            # `os.kill` on Windows terminates the process, so the liveness read is a `tasklist` filter.
+            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True,
+                                 encoding="utf-8", errors="replace").stdout
+            return str(pid) in out.split()
+        t0 = time.monotonic()
+        ttext = run_capture(lambda: cmd_observe(tt, ct, "c-tree"))
+        took = time.monotonic() - t0
+        time.sleep(1)
+        arm("TOOL-dLinkedLibrary-61 observe-tree-hang: a planted run whose grandchild sleeps past the 2 s "
+            "ceiling returns within 5 s, reads `unobservable` past 2s, and leaves the grandchild dead", "[rc=0]",
+            lambda: (print(ttext + f"took {took:.1f}s"), 0 if took < 5
+                     and "observed — c-tree · tree hang leg · unobservable\n    past 2s\n" in ttext
+                     and not read_pid_alive(int(read(pidfile).strip())) else 1)[1])
 
     if fails:
         print(f"FAIL — {len(fails)} arm(s) failed")

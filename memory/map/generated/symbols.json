@@ -45010,6 +45010,11 @@
     {
       "id": "run_tree_kill",
       "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "run_tree_kill",
+      "kind": "function",
       "file": "tools/run-gates/regen.py"
     },
     {
