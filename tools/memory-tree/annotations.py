@@ -15,21 +15,25 @@ registry is read by `read_marker_words`, which refuses a row missing a field, a 
 outside the tag grammar's `seg`, a kind outside the five, or a reader that is neither `none` nor a
 tracked path. A reader under the tool root is spelled `{prefix}/<path under the tool root>` and is
 resolved against this kit's own tool root, the parent of `tree_lib.kit_rel()`; a reader outside it is
-spelled as its repository path. The adopter envelope (TOOL-dLinkedLibrary-48): a well-formed
-`{prefix}/` reader this tree does not track reads `not installed`, announced once and never red, its
-row still registered; one whose rest is empty, absolute, or holds a backslash or an empty, `.` or `..`
-segment is refused, and so is an untracked repository-path reader. A registered word no file carries
-is red only where its row's `owner` is an id a tracked spec of this repository defines
-(`gen_build_index.spec_ids`); the rest print one count line of rows owned outside this repository.
+spelled as its repository path. A row is owned where its `owner` is an id a tracked spec of this
+repository defines (`gen_build_index.spec_ids`), read only on a run with a stale or an absent-reader
+row. The adopter envelope (TOOL-dLinkedLibrary-48, -62): a well-formed `{prefix}/` reader this tree
+does not track is refused on an owned row, naming its word, reader and owner, and on a row owned
+outside this repository reads `not installed`, announced once and never red, its row still
+registered; one whose rest is empty, absolute, or holds a backslash or an empty, `.` or `..` segment
+is refused, and so is an untracked repository-path reader, whatever its owner. A registered word no
+file carries is red only on an owned row; the rest print one count line of rows owned outside this
+repository.
 
 Exit: 0 green · 1 a refusal, or an `unarmed` population (no word found, no row read) · 2 the
 playbook-render kit does not resolve, one `refused` line naming it.
 WHAT IT DOES NOT CHECK: that a row's `reader` still reads its word, or that its `reads` line is true;
 a word quoted under MEMORY_ROOT, which marks nothing; a file git calls tracked but the checkout lacks;
 the install-prefix spelling of a reader, which `check-install-prefix.sh` bans, so a bare reader under
-the tool root that resolves is read as valid here; that a `{prefix}/` reader read `not installed` was
-not deleted or renamed, nor that it sits in a kit homed under another directory; and a stale word
-whose `owner` is mistyped or names a unit with no spec here, which is counted as owned outside.
+the tool root that resolves is read as valid here; that a `{prefix}/` reader read `not installed` on a
+row owned outside this repository was not deleted or renamed, nor that it sits in a kit homed under
+another directory; and a row whose `owner` is mistyped or names a unit with no spec here, which is
+owned outside, so its stale word is counted there and its missing reader reads `not installed`.
 """
 from __future__ import annotations
 
@@ -144,14 +148,17 @@ def check_marker_words(root, conf, registry=None) -> tuple:
     declared = {r["word"]: r for r in rows}
     for word in sorted(set(sites) - set(declared)):   # one line per word, at its first site
         out.append(f"{say}unregistered gov: word {word} at {sites[word][0]}:{sites[word][1]}")
-    stale = [w for w in declared if w not in sites and w not in absent]   # a `not installed` row is never graded
+    stale = [w for w in declared if w not in sites and w not in absent]   # an absent reader is graded below
     owned = set()
-    if stale:   # read once, and only on a run some registered word appears nowhere (TOOL-dLinkedLibrary-48 S2)
+    if stale or absent:   # read once, only where a row is stale or its reader absent (TOOL-dLinkedLibrary-62 S1)
         import gen_build_index   # noqa: E402  a sibling, deliberately not at import: a green run never reads it
         owned = gen_build_index.spec_ids(str(root), tracked, {**conf, "MEMORY_ROOT": memroot})
     out += [f"{say}{w} is registered and appears nowhere" for w in stale if declared[w]["owner"] in owned]
+    out += [f"{say}registry {w}: its reader {declared[w]['reader']} is untracked and its owner "
+            f"{declared[w]['owner']} is a unit of this repository" for w in absent if declared[w]["owner"] in owned]
     notes = [f"{say}unread — {w}: {r['reads']}" for w, r in declared.items() if r["reader"] == "none"]
-    notes += [f"{say}not installed — {w}: {declared[w]['reader']}" for w in absent]
+    notes += [f"{say}not installed — {w}: {declared[w]['reader']}"   # a row owned outside this repository only
+              for w in absent if declared[w]["owner"] not in owned]
     outside = sum(declared[w]["owner"] not in owned for w in stale)
     if outside:
         notes.append(f"{say}{outside} row(s) owned outside this repository — appears-nowhere not graded")
@@ -178,11 +185,13 @@ def build_scratch_tree(base, name, files) -> str:
 def run_selftest() -> int:
     """The arm over scratch trees: a planted unregistered word, a registered word no file carries, a
     malformed row each way, an untracked reader in each spelling, a `{prefix}/` reader climbing out of
-    the tool root, a stale row owned here and one owned outside, an adopter holding this kit alone with
-    and without a planted word, a word quoted under the memory root, and an empty population, each
-    case beside the clean tree it breaks. The clean tree's reader is
-    spelled `{prefix}/`, so a reader read unresolved prints `not installed`. The plants are composed here, so this
-    file carries none."""
+    the tool root, a stale row owned here and one owned outside, a `{prefix}/` reader gone from a row
+    owned here (`reader-gone`) and from one owned outside (`reader-gone-elsewhere`), an adopter holding
+    this kit alone with and without a planted word, a word quoted under the memory root, and an empty
+    population, each case beside the clean tree it breaks. The clean tree's reader is spelled
+    `{prefix}/`, so a reader read unresolved on a row owned outside this repository prints
+    `not installed`. A wanted line opening `!` holds where no printed line holds the rest. The plants
+    are composed here, so this file carries none."""
     mark, reg = "gov" + ":", "marker-words.toml"
     row = ('[[marker]]\nword = "{0}"\nreader = "{1}"\nreads = "a probe"\nkind = "{2}"\n'
            'owner = "TOOL-dLinkedLibrary-12"\n')
@@ -218,6 +227,12 @@ def run_selftest() -> int:
          {}, 0, "not installed — alpha-word: {prefix}/probe/gone.sh"),
         ("escaping-prefix-reader", {reg: row.format("alpha-word", "{prefix}/probe/../../src/x.sh", "marker")},
          {}, 1, "row 1 (alpha-word): its reader {prefix}/probe/../../src/x.sh is not a path under the tool root"),
+        ("reader-gone", {reg: row.format("alpha-word", "{prefix}/probe/gone.sh", "marker"), spec: spec_text},
+         families, 1, ("registry alpha-word: its reader {prefix}/probe/gone.sh is untracked and its owner "
+                       f"{owner} is a unit of this repository", "!not installed — alpha-word")),
+        ("reader-gone-elsewhere", {reg: row.format("alpha-word", "{prefix}/probe/gone.sh", "marker")
+                                   .replace(owner, "TOOL-dLinkedLibrary-48"), spec: spec_text},
+         families, 0, "not installed — alpha-word: {prefix}/probe/gone.sh"),
         ("adopter-memory-tree-only", adopter, {}, 0, ("not installed — fixed-verifiers:", outside)),
         ("adopter-planted-word", {**adopter, plant: f"x = 1\n# {mark}planted-word\n"}, {}, 1,
          f"unregistered gov: word planted-word at {plant}:{2}"),
@@ -234,8 +249,9 @@ def run_selftest() -> int:
         for name, over, conf, want_code, want in cases:
             root = build_scratch_tree(base, name, {**clean, **over})
             code, lines = check_marker_words(root, conf, pathlib.Path(root) / reg)
-            wants = want if isinstance(want, tuple) else (want,)
-            if code != want_code or not all(any(w in ln for ln in lines) for w in wants):
+            wants = want if isinstance(want, tuple) else (want,)   # a want opening `!` holds where no line has the rest
+            if code != want_code or not all((not any(w[1:] in ln for ln in lines)) if w.startswith("!")
+                                            else any(w in ln for ln in lines) for w in wants):
                 failed.append(f"annotations: selftest: {name}: exit {code}, wanted {want_code} and `{want}`: {lines}")
     print("\n".join(failed) or f"annotations: selftest: OK — {len(cases)} cases")
     return 1 if failed else 0
