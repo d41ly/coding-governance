@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-13 — the scheduler's host adapters, the OS scheduler first, and per-period cadence witnesses
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 8 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-4 · 2026-12-05 · node a · Tier-2 · base 0689e7fa · streams tooling · order 8 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0291@80055ca5 whole
 **Carries:** node:point.host-adapters
@@ -15,6 +15,7 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-13-deviation-131.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-13-deviation-131.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-13-built-base-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-13-built-base-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -22,7 +23,7 @@
 ## 1. Goal
 
 The scheduler has one host today, the node tick an adopter registers by hand as `gov-resume-tick`,
-and nothing names it as a host: `run.host` lists literal names (`tools/policy/catalogue.toml:537-540`)
+and nothing names it as a host: `run.host` lists literal names (the catalogue key `run.host`)
 that no registry backs, and a cadence item keyed by its period has no witness, so a node that wakes
 late cannot tell that another already ran the period (gap-rt-15, gap-register:280). This unit
 registers the host adapters at `point.host-adapters`, the OS scheduler first, and gives every cadence
@@ -32,22 +33,25 @@ period a witness on its lease ref that is read before the lease is taken and aga
 
 - **S1** — The point (I4): the `[[point]]` row `name = "point.host-adapters"` in
   `tools/runtime/points.toml`, `purpose` "where the supervisor and its sessions run" (layer-runtime
-  `[extend]`), `contract` this spec's S2 and S3. Observed by AC1.
+  `[extend]`), a string of one line, within the 120-byte bound
+  `tools/runtime/points.py#check_points` enforces through `PURPOSE_MAX_BYTES`, `contract` this spec's S2
+  and S3. Observed by AC1.
 - **S2** — The two host adapter rows, `[[adapter]]` with `point = "point.host-adapters"`:
   `os-scheduler` and `requesting-node`, both the node tick (layer-runtime `[schedule]`, "os-scheduler
   and requesting-node are the node tick"). Each carries `tick = "gov-resume-tick"`, the task name the
-  tick is registered under (`tools/unattended/README.md:224-232`); `remote-time`, how a node reads the
+  tick is registered under (`tools/unattended/README.md#the-resume-tick--registration-is-the-owners`); `remote-time`, how a node reads the
   remote host's clock through this adapter, one of the closed list `REMOTE_TIME_READERS` in
   `tools/runtime/hosts.py`, `http-date` or `none`, both rows `http-date`; `grant = { service = "local",
   scopes = [], secret = "anonymous" }`; and `tenancy`, `retention` and `region` as I4 spells them.
-  Observed by AC1.
+  Both rows pass `tools/runtime/grants.py#check_adapter_grant` as written: an `anonymous` secret with no
+  scopes declares no probe. Observed by AC1.
 - **S3** — The row check, `check_host_row(row)` in `hosts.py`: it refuses a host row with no `tick`, a
-  `remote-time` outside `REMOTE_TIME_READERS`, and any string field in which `scan_secrets` finds a
+  `remote-time` outside `REMOTE_TIME_READERS`, and any string field in which `tools/runtime/redaction.py#scan_secrets` finds a
   span, so a host whose URL or command carries a credential is refused at registration. `python
-  hosts.py --check` runs it, and TOOL-dWellOiledMachine-17's `check_adapter_grant`, over every host
+  hosts.py --check` runs it, and TOOL-dWellOiledMachine-17's `tools/runtime/grants.py#check_adapter_grant`, over every host
   row, exit 1 on a refusal naming the row. Observed by AC2.
 - **S4** — Readiness: `python hosts.py ready <name>` asks the one tick probe, `read_tick_registration`
-  (`tools/unattended/lib-unattended.sh:674-686`), through `bash`, and prints `host — <name> · ready`
+  (`tools/unattended/lib-unattended.sh#read_tick_registration`), through `bash`, and prints `host — <name> · ready`
   (exit 0), `host — <name> · not registered` (exit 1) or `host — <name> · could not ask · <TR_WHY>` (exit
   2). It never reads "could not ask" as either answer. A name with no row exits 2 naming the registry.
   Observed by AC3.
@@ -89,8 +93,8 @@ period a witness on its lease ref that is read before the lease is taken and aga
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, where S1 and S2 add the `point.host-adapters` rows
-- **consumes-from** `TOOL-dWellOiledMachine-17` — `scan_secrets`, which refuses a host adapter row carrying a token-shaped field
+- **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml` and its check `tools/runtime/points.py#check_points`, where S1 and S2 add the `point.host-adapters` rows; built
+- **consumes-from** `TOOL-dWellOiledMachine-17` — `tools/runtime/grants.py#check_adapter_grant`, which S3 runs over every host row, and the redaction table under `tools/runtime/redaction.py#scan_secrets`, which refuses a host adapter row carrying a token-shaped field; built
 - **hands-off** `TOOL-dWellOiledMachine-15` — `point.host-adapters`, whose rows' `remote-time` reader that unit implements
 - **hands-off** `TOOL-dWellOiledMachine-59` — `point.host-adapters`, the hosts a cadence item's host key names
 - **hands-off** `TOOL-dWellOiledMachine-55` — `point.host-adapters`, whose host rows and `check_host_row` that unit extends with a host's ref and auth fields
@@ -102,16 +106,15 @@ period a witness on its lease ref that is read before the lease is taken and aga
 ### Evidence
 
 - The tick probe asks `schtasks //query //tn gov-resume-tick` under MSYS and the crontab listing
-  elsewhere, and returns 0, 1 or 2 with `TR_WHY` (`tools/unattended/lib-unattended.sh:674-686`).
+  elsewhere, and returns 0, 1 or 2 with `TR_WHY` (`tools/unattended/lib-unattended.sh#read_tick_registration`).
 - `run.host` admits `requesting-node`, `os-scheduler` and `cloud-routine` and names "another registered
-  host" as a registry no reader consults (`tools/policy/catalogue.toml:537-540`,
-  `tools/policy/policy.py:155-159`).
+  host" as a registry no reader consults (the catalogue key `run.host`,
+  `tools/policy/policy.py#check_value`).
 - The run lease's grammar is `refs/gov/leases/run/<cadence>/<period>`, any tag-grammar cadence
   (TOOL-dPlacedRequest-1 S1, TOOL-dPlacedRequest-18 S1), and a cadence run lease keeps today's terminal
   take rather than reading as a tombstone (TOOL-dPlacedRequest-16 S3), so the witness must be read
   before the take: the lease verbs alone would take a `landed` period and run it again.
-- The only heartbeat audit is per slug, not per period (`print_task_audit`,
-  `tools/unattended/unattended.sh:8520-8573`).
+- The only heartbeat audit is per slug, not per period (`tools/unattended/unattended.sh#print_task_audit`).
 
 ### The witness run
 
@@ -211,7 +214,7 @@ is the tick both rows name, unchanged.
 
 ## 7. Gates
 
-`lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest`
+`lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · two fixture clones of one bare remote under the system temp dir, a stub argv writing a marker, staged against a `run_cadence_period` stubbed to skip its first read and its parent check · none
 
@@ -236,16 +239,17 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · two 
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit round 1's
   promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-79.
 - rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-4 · 2026-12-05 · §1, §2 S1, S2, S3, S4, §3 Edges, §4, §7, §10 · re-cited at the built base: S1's purpose within `check_points`' byte bound, S2's rows passing `check_adapter_grant`, `scan_secrets` in `redaction.py`, the edges on TOOL-dWellOiledMachine-20 and TOOL-dWellOiledMachine-17 built, every bare line citation as a symbol, heading anchor or catalogue key, and the `runtime points registry` leg, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-13-built-base-brief.
 
 ## 10. Reuse audit
 
 The seams extended are the tick probe `read_tick_registration`
-(`tools/unattended/lib-unattended.sh:674-686`), which S4 asks rather than re-deriving, and the lease
+(`tools/unattended/lib-unattended.sh#read_tick_registration`), which S4 asks rather than re-deriving, and the lease
 verbs of TOOL-dPlacedRequest-1 S5, which S6 calls rather than writing a ref itself. `python
 tools/codebase-map/reuse_lookup.py "a scheduler host adapter and a per-period cadence witness"`
 ranked `read_host_name`, `run_ask_witness` and affordance prose by name stem; none keys a run by its
 period, so no existing seam fits the witness, the evidence being that list and `print_task_audit`'s
-per-slug audit (`unattended.sh:8520-8573`). Where scout D's row and source disagree: none; its
+per-slug audit (`tools/unattended/unattended.sh#print_task_audit`). Where scout D's row and source disagree: none; its
 `read_tick_registration` and README lines hold at HEAD.
 
 Recall terms used: `python tools/memory-recall/query.py "how does a cadence run know another node
