@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-86 — runlog verify reads an emptied or absent producer file as consistent with `pruned`
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,9 @@
 |---|---|---|
 | [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-86-deviation-861.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-86-deviation-861.md) | deviation | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-86-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-86-1-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-86-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-86-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-86-frozen-72-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-86-frozen-72-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-80-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-80-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-90 |
 
 <!-- /gen:spec-records -->
@@ -37,9 +40,12 @@ consistent with `pruned`.
 - **S2** — The why names the empty files. The `pruned` line's `<why>` gains
   `; <producer> empty` for each empty or absent producer file it passed over, so the verdict shows
   which producers retention emptied. Observed by AC1.
-- **S3** — 72's §5 line corrected. The error-state line of spec 72's §5, "an empty producer file …
-  is `mismatch`, never `pruned`", is replaced at this unit's pass by S1's reading, its §9 line naming
-  this unit and finding 41. Observed by AC3.
+- **S3** — 72's §5 line superseded here. Spec 72 is CLOSED and stays frozen, so the correction lives
+  in this spec. This unit's S1 supersedes spec 72's §5 error-state line on an empty producer file,
+  which reads "an empty producer file reads as having no head, which is `mismatch`, never `pruned`."
+  (`memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.md@341f2725:97`).
+  The supersession is recorded in spec 86, never in spec 72, and this unit's pass writes no file of
+  spec 72. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -51,7 +57,7 @@ consistent with `pruned`.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-72` — S1's `pruned` predicate and its §5 empty-file reading, which this unit corrects
+- **consumes-from** `TOOL-dWellOiledMachine-72` — S1's `pruned` predicate and its §5 empty-file reading, which this unit's S3 supersedes here while spec 72 stays frozen
 - **hands-off** `TOOL-dWellOiledMachine-90` — the empty-file reading, combined with unit 88's head in one case (finding 20)
 - **hands-off** `TOOL-dWellOiledMachine-94` — §5's security line, which reads an unparseable line as deleted (finding 16)
 
@@ -60,7 +66,7 @@ consistent with `pruned`.
 ### Evidence
 
 - 72 §5 reads "an empty producer file reads as having no head, which is `mismatch`, never `pruned`"
-  (`spec-72.md:86-87`).
+  (`memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.md@341f2725:97`).
 - 16 S5 applies the cutoff to each `PRODUCER_FILES` file and keeps the lines at or after it
   (`spec-16.md:63-70`), so an idle producer's file stays present and empty.
 - `check_commitment` refuses only when no producer file of `mdl.JOURNALS` exists at all
@@ -76,7 +82,6 @@ consistent with `pruned`.
 
 - `tools/runlog/record.py`: S1, S2
 - `tools/runlog/selftest.py`: the two cases
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.md` (S3's rev bump)
 
 ### Alternatives rejected
 
@@ -107,9 +112,11 @@ consistent with `pruned`.
   and edits one byte of a hashed line, `verify` prints `mismatch` and exits 1.
   Red when: an emptied file masks an edit in another producer, or a fully pruned journal reads
   `mismatch`.
-- **AC3** — When `grep -n "never .pruned." 2026-10-27-spec-TOOL-dWellOiledMachine-72.md` runs over
-  spec 72 after this unit, it prints nothing, and its §9 names this unit.
-  Red when: §5 still grades an empty file `mismatch`.
+- **AC3** — When `grep -n "S1 supersedes spec 72's §5" 2026-10-27-spec-TOOL-dWellOiledMachine-86.md`
+  runs over this spec, it prints S3's supersession line; and when
+  `git diff --name-only <pass-base>..HEAD | grep -c TOOL-dWellOiledMachine-72` runs at the pass's
+  close, `<pass-base>` being the commit the pass starts from, it prints `0`.
+  Red when: the supersession is missing from S3, or the pass writes a file of spec 72.
 
 ## 7. Gates
 
@@ -127,6 +134,10 @@ none
   41 (H7).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-2
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-94.
+- rev-3 · 2026-12-05 · §2 S3 · §3 Edges · §4 Evidence · §4 Files touched · §6 AC3: spec 72 is CLOSED
+  and frozen, so S3 supersedes its §5 empty-file line here instead of editing it, AC3 observes that
+  supersession and a pass that writes no file of spec 72, and Files touched drops the spec-72 row
+  (2026-12-05-prompt-TOOL-dWellOiledMachine-86-frozen-72-brief).
 
 ## 10. Reuse audit
 

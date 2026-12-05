@@ -212,7 +212,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ```
 Unit 20 is built at 92d7c14f0. Its pass legs at base 5cab7e34 reded the spec-tokens leg on its own spec:
-`§4 files-touched names tools/runtime/points.toml, which trips the guard of leg 'runtime points registry',
+`the files-touched list of §4 names tools/runtime/points.toml, which trips the guard of leg 'runtime points registry',
 absent from the §7 leg line`. That leg is the one unit 20 added, so the close's bar runs it over this unit's
 files, and spec 20's section 7 must name it. Spec 20 is CLOSED, and built work is never rewritten in place
 (P19). The correction is therefore additive: the leg name on the §7 leg line, a rev bump, and one
