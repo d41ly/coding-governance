@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-54 — the shipped micro-format gate carries the `region_sh` block inline, so it runs where `<prefix>/lib/` never travels
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 4 · advances TOOL-dLinkedLibrary-26
+**Status:** WONTDO · rev-3 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 4 · retired TOOL-dLinkedLibrary-43 built S1-S4 at 3c727a05f
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -161,6 +161,7 @@ resolver suite, `tools/lib/resolve-python.test.sh`, already grades, and unit 55 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of units 37 to 53, id 3 (HIGH, item
   H1).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-65, TOOL-dLinkedLibrary-74, promoted from the spec audit of units 54 to 64; nothing else moved.
+- rev-3 · 2026-12-05 · status · retired: `TOOL-dLinkedLibrary-43` as built at `3c727a05f` already carries the `region_sh` block inline in `tools/check-microformats.sh`, reads its block with `region`, exits 2 naming a malformed pair, sources nothing under `lib/` and states it ships alone, so S1 to S4 hold at HEAD and a pass would write nothing; units 65 and 74 take 43's inline block as their input.
 
 ## 10. Reuse audit
 
