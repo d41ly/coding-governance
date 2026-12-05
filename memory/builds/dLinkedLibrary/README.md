@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 91 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 91 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -103,7 +103,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 |---|---|---|---|---|---|
 | [TOOL-dLinkedLibrary-25 — eight records that contradict the code, each corrected at its source](spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-04 |
 | [TOOL-dLinkedLibrary-18 — the region-parser factory in `tools/lib`, and every region parser re-pointed to it](spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md) | 2 | 2 | CLOSED | rev-6 | 2026-12-05 |
-| [TOOL-dLinkedLibrary-12 — the `marker` namespace's members, one per existing `gov:` word, and the check that refuses an unregistered one](spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md) | 3 | 2 | INPROGRESS | rev-8 | 2026-12-05 |
+| [TOOL-dLinkedLibrary-12 — the `marker` namespace's members, one per existing `gov:` word, and the check that refuses an unregistered one](spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md) | 3 | 2 | CLOSED | rev-8 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-43 — the region census stated exactly, its exclusions written as rules, and the two parsers it missed re-pointed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-43.md) | 3 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-45 — govkit's `find_block` and `write_block` re-pointed to the factory, and a census arm that sees a parser with no marker constant](spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md) | 3 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-22 — `decides` on every decision row, `Decided:` trailers read as decision rows, and every bug class naming its cause, language and platform](spec/2026-10-26-spec-TOOL-dLinkedLibrary-22.md) | 4 | 2 | DEFERRED | rev-6 | 2026-11-05 |
@@ -194,7 +194,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 219 bound to this build, across 4 record folder(s).
+Records: 220 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -306,7 +306,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-11-05-build-TOOL-dLinkedLibrary-8-deviation-84.md`, `2026-11-05-build-TOOL-dLinkedLibrary-8-deviation-83.md` and 118 more under build/ |
 | red-fix | `2026-12-05-build-TOOL-dLinkedLibrary-18-red-fix-3.md`, `2026-12-05-build-TOOL-dLinkedLibrary-18-red-fix-2.md` and 1 more under build/ |
 | research | `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md`, `2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md` and 14 more under build/ |
-| logs | `2026-12-04-build-TOOL-dLinkedLibrary-25-acceptance-ledger.md`, `2026-12-04-build-TOOL-dLinkedLibrary-18-acceptance-ledger.md` and 2 more under build/ |
+| logs | `2026-12-05-build-TOOL-dLinkedLibrary-12-acceptance-ledger.md`, `2026-12-04-build-TOOL-dLinkedLibrary-25-acceptance-ledger.md` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->

@@ -127,8 +127,8 @@ fi
 # took the hooks and not the gov-only library, and of every repository before the flip.
 #
 # IT SITS ABOVE THE LEGS deliberately. An operator who is about to be told to relocate should be
-# told before paying for three gates. Nothing here unpins an install-prefix waiver: the `gate_at`
-# probe below carries an in-line `gov:root-fixture` marker as of this unit, not a position-keyed row.
+# told before paying for three gates. Nothing here unpins an install-prefix waiver: the install-prefix
+# gate is a pure ban since TOOL-aRepatriatedFork-30, so the `gate_at` probe below carries no waiver.
 _sg="$(cd "$(dirname "$0")" && pwd)/straggler-guard.sh"
 if [ -f "$_sg" ] && . "$_sg" && command -v init_straggler_guard >/dev/null 2>&1 &&
    init_straggler_guard; then

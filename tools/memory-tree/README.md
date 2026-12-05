@@ -422,6 +422,23 @@ the key, tag, blob, policy key or kit that refused. `record_find.py --fixture --
 plant in a scratch repository, its kits copy-installed. WHAT IT DOES NOT CHECK: a per-role
 `memory.item-budget` value, which the catalogue's values cannot spell.
 
+### The `gov` marker words — `marker-words.toml` and `annotations.py check` (TOOL-dLinkedLibrary-12)
+
+Every word that follows the `gov` prefix and a colon in tracked text marks a line for a machine, and
+`marker-words.toml` holds one `[[marker]]` row per word: `word`, `reader` (the tracked path that reads
+it, or `none`), `reads`, `kind` (`marker`, `pair`, `waiver`, `fixture` or `label`) and `owner`. A
+reader under the tool root is spelled `{prefix}/<path under the tool root>`, the render token the
+install-prefix ban drains, and `read_marker_words` resolves it against this kit's own tool root, the
+parent of `tree_lib.kit_rel()`; a reader outside it is spelled as its repository path.
+`python <prefix>/memory-tree/annotations.py check [--only markers]` grades it both ways over the tracked
+files outside `MEMORY_ROOT`, the words found by the playbook-render kit's `extract_marker`, reached at
+call time through `record_find.py`'s `load_tag_index`, one trailing hyphen stripped so a stem reads as
+its pair: a word no row declares is red at its path and line, and so is a row whose word no file
+carries; a malformed row is red by its number; a row read by `none` prints `unread` and stays green. An
+empty population prints `unarmed` and exits 1, and an unresolved playbook-render kit prints one
+`refused` line and exits 2. A new word lands with its row. Records quote words as evidence, so the
+memory tree is outside the population. WHAT IT DOES NOT CHECK: that a row's reader still reads its word.
+
 ### Every record names its cause — the header, edge lines and `record_causes.py` (TOOL-dTotalRecall-19)
 
 ```markdown

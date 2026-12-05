@@ -5088,6 +5088,11 @@
       "file": "tools/loop/loop_items.py"
     },
     {
+      "id": "build_scratch_tree",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "build_sel_fixture",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -8991,6 +8996,11 @@
       "id": "check_marker_repaired",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "check_marker_words",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "check_material",
@@ -21775,6 +21785,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
     },
     {
@@ -29338,6 +29353,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "read_marker_words",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "read_matched_list",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -32626,6 +32646,11 @@
       "id": "read_tracked_files",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
+    },
+    {
+      "id": "read_tracked_paths",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "read_tracked_paths",
@@ -44141,6 +44166,11 @@
       "id": "run_selftest",
       "kind": "function",
       "file": "tools/loop/upstream.py"
+    },
+    {
+      "id": "run_selftest",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "run_selftest",

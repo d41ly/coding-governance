@@ -1,0 +1,254 @@
+# marker-words.toml — the `marker` namespace's members: one [[marker]] row per word that follows the
+# `gov` prefix and a colon in the tracked text outside the memory tree (TOOL-dLinkedLibrary-12).
+# Read by annotations.py's read_marker_words and graded both ways by its `markers` arm: a word no row
+# declares is red, and so is a row whose word no file carries. Fields: `word` (the tag grammar's seg),
+# `reader` (the tracked path that reads it, or `none`), `reads` (what the reader does with it), `kind`
+# (marker, pair, waiver, fixture or label) and `owner` (the unit that registered it). A reader under
+# the tool root is spelled `{prefix}/<path under the tool root>`, resolved against this kit's tool
+# root; one outside it is spelled as its repository path. A `label` row's reader is the path that
+# composes or asserts the label. A new word lands with its row, in the same commit.
+
+[[marker]]
+word = "kit"
+reader = "{prefix}/check-kit-versions.sh"
+reads = "each kit's version marker against its constant"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "handoff"
+reader = "{prefix}/roles/spawn-guard.js"
+reads = "HANDOFF_MARK: a rendered handoff's head line, which handoff.py's render_handoff writes"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "fixed-verifiers"
+reader = "{prefix}/workflows/check-verifier-fanout.js"
+reads = "FIXED_MARK: a fan-out split claim"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "sequential-agents"
+reader = "{prefix}/workflows/check-verifier-fanout.js"
+reads = "SEQ_MARK: a sequential loop's bound"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "fact"
+reader = "{prefix}/roles/roles_lib.py"
+reads = "FACT_RE: a handed fact's line; spawn-guard.js's FACT_RE spells it again"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "lens-slots"
+reader = "{prefix}/workflows/render_lenses.py"
+reads = "MARKER: a lens-slot literal's line"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "playbook"
+reader = "{prefix}/playbook/render_playbook.py"
+reads = "REGION_OPEN and REGION_CLOSE: the charter's rendered region"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "repo"
+reader = "{prefix}/playbook/render_playbook.py"
+reads = "REPO_OPEN and REPO_CLOSE: the repository units' slot"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "literal-python"
+reader = "{prefix}/lib/resolve-python.test.sh"
+reads = "the idiom ban's skip"
+kind = "waiver"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "fixed-writers"
+reader = "{prefix}/workflows/check-verifier-fanout.js"
+reads = "WRITER_MARK: a writer split's claim"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "practices"
+reader = "{prefix}/roles/roles_lib.py"
+reads = "PRACTICES_OPEN and PRACTICES_CLOSE: the charter's practices region"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "lens-optins"
+reader = "{prefix}/workflows/render_lenses.py"
+reads = "OPTIN_MARKER: a lens opt-in literal's line"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "bounded-fanout"
+reader = "none"
+reads = "nothing reads it since TOOL-dGroundRules-10; {prefix}/workflows/REVIEW-PROTOCOL.template.md documents it"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "conf-allow-begin"
+reader = "{prefix}/unattended/check-unattended.sh"
+reads = "the open of check 22's allow-list region"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "conf-allow-end"
+reader = "{prefix}/unattended/check-unattended.sh"
+reads = "the close of check 22's allow-list region"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "shim"
+reader = "{prefix}/govkit/shims.py"
+reads = "MARKER: a shim's open and close lines"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "note"
+reader = "{prefix}/playbook/edge_grammar.py"
+reads = "NOTE_RE: a note's refs= segment"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "argv-begin"
+reader = "{prefix}/unattended/check-unattended.sh"
+reads = "read_argv_flags: the driver's top-level flags between the argv pair, check 26"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "argv-end"
+reader = "{prefix}/unattended/check-unattended.sh"
+reads = "read_argv_flags: the close of the argv pair, check 26"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "rendered"
+reader = "{prefix}/playbook/render_playbook.py"
+reads = "render_reference_pages: a reference page's head line, compared under --check; render_reference_page writes it"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "item"
+reader = "{prefix}/loop/loop_items.py"
+reads = "RENDER_PROBE: the delta report's item-origin lines"
+kind = "label"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "alpha"
+reader = "{prefix}/playbook/fixtures/composition.py"
+reads = "arm_over_budget: a fixture origin's label in the budget line"
+kind = "label"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "resume-schedule-set"
+reader = "{prefix}/unattended/check-unattended.sh"
+reads = "check 46's closed set"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "resume-schedule-default"
+reader = "{prefix}/unattended/check-unattended.sh"
+reads = "check 46's default"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "one-extractor"
+reader = "{prefix}/memory-tree/check-memory-hygiene.test.sh"
+reads = "the suite's one admitted extractor"
+kind = "waiver"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "literal-resolve"
+reader = "{prefix}/codebase-map/selftest.py"
+reads = "test_kit_commits_to_abspath: the resolve() ban's skip"
+kind = "waiver"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "lander-mode-set"
+reader = "{prefix}/unattended/check-unattended.sh"
+reads = "check 45's closed set"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "lander-mode-default"
+reader = "{prefix}/unattended/check-unattended.sh"
+reads = "check 45's default"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "feature"
+reader = "{prefix}/playbook/record_extract.py"
+reads = "FEATURE_RE: a feature-tag anchor"
+kind = "marker"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "unit"
+reader = "{prefix}/playbook/render_playbook.py"
+reads = "render_delta_report: the origin label of a unit no origin claims"
+kind = "label"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "roles"
+reader = "{prefix}/playbook/render_playbook.py"
+reads = "render_delta_report: the roles origin's label, quoted in help/composition.md"
+kind = "label"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "fixture-mark"
+reader = "{prefix}/playbook/gov_tag.py"
+reads = "MEMORY_FILES: a planted marker its scratch tree's extractor reads"
+kind = "fixture"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "demo"
+reader = "{prefix}/govkit/selftest.py"
+reads = "check_update_safety: a fixture origin's label in a delta line"
+kind = "label"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "conf-allow"
+reader = "{prefix}/unattended/check-unattended.test.sh"
+reads = "the stem a sed address names the conf-allow pair by"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "argv"
+reader = "{prefix}/unattended/check-unattended.sh"
+reads = "the stem its comment names the argv pair by"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-12"
