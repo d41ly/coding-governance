@@ -92,3 +92,11 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T02:55:40Z dispatch · item 0a7a9019 TOOL-dWellOiledMachine-72 · reason memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-72-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.md
 
 2026-12-05T03:49:39Z dispatch · item 341f2725 TOOL-dWellOiledMachine-20 · reason tools/playbook/namespaces.toml tools/playbook/tag_index.py tools/playbook/gov_tag.py tools/runtime/points.toml tools/runtime/points.py tools/runtime/selftest.py tools/runtime/kit.toml tools/runtime/README.md help/tags.md tools/gate-legs.json
+2026-12-05T04:22:35Z draw · re-dispatch · TOOL-dWellOiledMachine-20 · 8/258 · 20261205T042235Z-66f098
+
+2026-12-05T04:22:35Z dispatch · item 5cab7e34 TOOL-dWellOiledMachine-20 · reason tools/playbook/namespaces.toml tools/playbook/tag_index.py tools/playbook/gov_tag.py tools/playbook/adopt-playbook.sh tools/runtime/points.toml tools/runtime/points.py tools/runtime/selftest.py tools/runtime/kit.toml tools/runtime/README.md help/tags.md tools/gate-legs.json
+
+2026-12-05T04:23:24Z brief · item TOOL-dWellOiledMachine-20 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-05T04:55:26Z draw · re-dispatch · TOOL-dWellOiledMachine-20 · 9/258 · 20261205T045526Z-d7040c
+
+2026-12-05T04:55:26Z dispatch · item 5cab7e34 TOOL-dWellOiledMachine-20 · reason tools/playbook/namespaces.toml tools/playbook/tag_index.py tools/playbook/gov_tag.py tools/runtime/points.toml tools/runtime/points.py tools/runtime/selftest.py tools/runtime/kit.toml tools/runtime/README.md help/tags.md tools/gate-legs.json memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-20-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-20.md memory/guides/SESSION-KICKOFF.md memory/map/features/runtime.md tools/playbook/adopt-playbook.sh

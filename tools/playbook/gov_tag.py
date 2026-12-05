@@ -513,7 +513,7 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "ns-word-leaf", "leg-rows", "pack-rows", "check-rows", "role-rows", "role-binding", "field-rows",
           "workflow-rows", "role-rows-adopter", "dead-versions", "named-probe", "released-rows",
           "released-cost", "gc-predates", "held-key", "repeat-heading",
-          "memory-records")
+          "memory-records", "hook-member", "point-member", "layer-point", "hook-filename")
 #: TOOL-aPrunedIndex-17 S3: the plants `run_fixture` runs inside `set_git_held`; every other asks git each time
 HELD_PLANTS = ("dead-versions", "named-probe", "released-rows", "released-cost", "gc-predates")
 #: S1: the one full object id a held read names, alone or naming its tree, and every flag it may carry before its paths
@@ -591,6 +591,25 @@ NUMBERED_CHECK = '\n[[numbered_check]]\nid = "23"\nleg = "{leg}"\n'
 #: TOOL-dBoundRoles-14 S8: the roles kit's role files, read-key literal and workflow table as a fixture tree holds them
 FIXTURE_AGENTS = instruction_units.derive_tool_rel("roles", "agents")
 FIXTURE_ROLES_KIT = {k: instruction_units.derive_tool_rel("roles", k) for k in ("roles_lib.py", "workflows.toml")}
+
+
+#: TOOL-dWellOiledMachine-20 S1, S3: the `hook` row on the fixture's core layer, minted anywhere, its purpose
+#: source the fragment schema's reader; the `point` row; the point registry and the reader as a fixture tree holds them
+HOOK_ROW = derive_fixture_row("hook", "tag_index:extract_hook", purpose="{prefix}/settings-merge.py") + \
+    'minted = "anywhere"\n'
+POINT_ROW = derive_fixture_row("point", "tag_index:extract_point", purpose="{prefix}/runtime/points.toml#purpose")
+FIXTURE_POINTS = instruction_units.derive_tool_rel("runtime", "points.toml")
+FIXTURE_SCHEMA_READER = instruction_units.derive_tool_rel("settings-merge.py")
+POINT_ROWS = ('[[point]]\nname = "point.spawn-backends"\npurpose = "a way to start a role agent"\n'
+              'contract = "a fixture contract"\n')
+RECORD_HOME_ROW = ('\n[[point]]\nname = "point.memory.record-home"\npurpose = "records keyed by period"\n'
+                   'contract = "a fixture contract"\n')
+
+
+def derive_fragment(name) -> str:
+    """A fixture hook fragment: settings-merge's five required keys, `name` on line 2."""
+    return json.dumps({"name": name, "event": "PreToolUse", "matcher": "Bash", "marker": name,
+                       "hook_path": f"{{here}}/{name}.js"}, indent=2) + "\n"
 
 
 def derive_role_file(name, rules) -> str:
@@ -689,6 +708,22 @@ SHAPE_PLANTS = {
         f"{FIXTURE_AGENTS}/gov-builder.agent.md": derive_role_file("gov-builder", "verify"),
         ti.OVERLAY_PATH: '[[role]]\ntag = "role.adopter.' + 'triager"\nname = "triager"\n',
         "memory/guides/ALPHA.md": "+\nthe actor patch cites `role.adopter." + "triager`\n"}),
+    # TOOL-dWellOiledMachine-20's four plants, its section 7 New arm: a fragment in the core kit and one in the expansion kit; the
+    # registry and a citation of a point it lacks; a layer register declaring a point on a core row and using
+    # another on the expansion row; and file names a `hook` citation must not read
+    "hook-member": (HOOK_ROW, {
+        FIXTURE_SCHEMA_READER: "# the fixture's fragment schema reader\n",
+        "tools/corekit/scratch-guard.fragment.json": derive_fragment("scratch-guard"),
+        "tools/expkit/exp-hook.fragment.json": derive_fragment("exp-hook")}),
+    "point-member": (POINT_ROW, {FIXTURE_POINTS: POINT_ROWS, "memory/guides/ALPHA.md": "+\nsee `point.nowhere`\n"}),
+    "layer-point": (POINT_ROW, {FIXTURE_POINTS: POINT_ROWS, f"{FIXTURE_KIT}/layers.toml": FIXTURE_LAYERS.replace(
+        'kind = "core"\n', 'kind = "core"\ndeclares = ["point.memory.record-home"]\n').replace(
+        'kind = "expansion"\n', 'kind = "expansion"\nuses = ["point.memory.nowhere"]\n')}),
+    "hook-filename": (HOOK_ROW, {
+        FIXTURE_SCHEMA_READER: "# the fixture's fragment schema reader\n",
+        "tools/corekit/scratch-guard.fragment.json": derive_fragment("scratch-guard"),
+        "tools/corekit/hook.sh": "#!/bin/sh\n", "tools/corekit/procmon-hook.js": "// a hook script\n",
+        "memory/guides/ALPHA.md": "+\nrun hook.sh and procmon-hook.js, or `hook.sh` and `procmon-hook.js`\n"}),
 }
 #: PLAY-dOrderedCharter-22's registry plants: each edits the base registry's first row, `doc`'s
 PURPOSE_PLANTS = {
@@ -2115,6 +2150,24 @@ def run_plant(root, top, plant, sets) -> int:
             con.close()
         say(f"{members} members of {literal} literal names, {families} families of {prefixes} prefixes")
         return 0 if members == literal > 0 and families == prefixes > 0 and not checked else 1
+    if plant in ("hook-member", "point-member"):  # TOOL-dWellOiledMachine-20 AC1 AC2: the members, a show, the check
+        ns, address = ("hook", "hook.scratch-guard") if plant == "hook-member" else ("point", "point.spawn-backends")
+        con = ti.load_index(root)
+        try:
+            ti.load_view(con, root, ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml"))
+            members = sorted({r[0] for r in ti.read_rows(con, ("tag",), like=f"{ns}.%")})
+        finally:
+            con.close()
+        rc = run_verb(root, "show", address, sets=sets)
+        checked = run_verb(root, "check", None, sets=sets)
+        say(f"members {' '.join(members)}, show: rc={rc}, check: rc={checked}")
+        want = ["hook.exp-hook", "hook.scratch-guard"] if plant == "hook-member" else ["point.spawn-backends"]
+        return 1 if rc or members != want else checked
+    if plant == "layer-point":  # TOOL-dWellOiledMachine-20 AC5: a declared word with no row reds, then its row lands
+        rc = run_verb(root, "check", None, sets=sets)
+        write_commit(root, {FIXTURE_POINTS: POINT_ROWS + RECORD_HOME_ROW}, "the declared point's row")
+        say(f"with its row added: rc={run_verb(root, 'check', None, sets=sets)}")
+        return rc
     if plant in ("pending-source", "new-no-purpose"):  # PLAY-dOrderedCharter-22: the source lands, the row gains a purpose
         rc = run_verb(root, "check", None, sets=sets)
         if plant == "pending-source":

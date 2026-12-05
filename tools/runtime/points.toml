@@ -1,0 +1,89 @@
+# points.toml — the point registry (I4, TOOL-dWellOiledMachine-20). Read by points.py beside it, and by the
+# playbook kit's tag_index.extract_point, which mints `point.<seg>...` from each row's `name`.
+#
+# One [[point]] row per extension point: `name` (point.<seg>(.<seg>)*), `purpose` (what registers there) and
+# `contract` (what an adapter at it must do). One [[adapter]] row per adapter: `point`, naming a [[point]]
+# row; `name`, a tag segment unique within its point; `tenancy`, local, project or shared; `retention`,
+# none, forever or <days>d; `region`, local or a lowercase token; `grant`, whose shape and check are
+# TOOL-dWellOiledMachine-17's; and any field its point's own unit declares and grades. Each later point and
+# its adapters are written by the unit that owns the point. `python points.py check` grades the file.
+#
+# The seed: the two runtime points whose units are built, then each point.* word a `declares` array of the
+# layer register (playbook/layers.toml) holds, whose `declares` word the tag resolver reads as a citation
+# of the row here. A purpose is the layer-expansions record's [core-points] "What registers there" cell
+# where it names the point, else the sentence of the unit that declared it.
+
+[[point]]
+name = "point.spawn-backends"
+purpose = "a way to start a role agent"
+contract = "a backend turns one single-agent act's work order into a launch whose process returns the act's return as structured_output (TOOL-dWellOiledMachine-1 S3)"
+
+[[point]]
+name = "point.journal-readers"
+purpose = "what reads the journal"
+contract = "a reader opens a producer file only through read_journal and parses no line itself, and runlog is its first reader (TOOL-dWellOiledMachine-16 S7)"
+
+[[point]]
+name = "point.instruction.name-check"
+purpose = "the lexicon kit, which grades every checked tag name and the registry's namespace words (PLAY-dOrderedCharter-10 S6)"
+contract = "declared by the layer register's layer.instruction row"
+
+[[point]]
+name = "point.flow.verdict-backend"
+purpose = "local-hook and peer-node, both core and built by dWitnessedBar; remote-ci"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.flow.release"
+purpose = "the release.* program and its engines"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.flow.version"
+purpose = "kits.version, which mints each kit whose shipped bytes moved"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.flow.leg-pack"
+purpose = "a leg pack Test runs, the lexicon's signals the first (PLAY-dOrderedCharter-17)"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.instruction.guard"
+purpose = "the policy file's guard, whose presence the instruction command's write verbs require (TOOL-dDeclaredLoop-2 S9)"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.memory.record-home"
+purpose = "maintenance and Loop Review records, release records, adopter rows and currency observations"
+contract = "declared by the layer register's layer.memory row"
+
+[[point]]
+name = "point.memory.live-column"
+purpose = "a column of the LIVE view an optional kit fills (PLAY-dOrderedCharter-17)"
+contract = "declared by the layer register's layer.memory row"
+
+[[point]]
+name = "point.memory.consult"
+purpose = "a library the core consults, layer-library [consult]'s where the core reads it (PLAY-dOrderedCharter-17)"
+contract = "declared by the layer register's layer.memory row"
+
+[[point]]
+name = "point.runtime.cadence"
+purpose = "Maintain and the Loop Review, on maintain.host; gov's kit release, the currency probe and the adopter reading, on kits.host"
+contract = "declared by the layer register's layer.runtime row"
+
+[[point]]
+name = "point.runtime.reading"
+purpose = "each layer's own detectors and safe fixes"
+contract = "declared by the layer register's layer.runtime row"
+
+[[point]]
+name = "point.runtime.grant"
+purpose = "every outside adapter"
+contract = "declared by the layer register's layer.runtime row"
+
+[[point]]
+name = "point.runtime.install-target"
+purpose = "each adapter's paths, read by the install"
+contract = "declared by the layer register's layer.runtime row"

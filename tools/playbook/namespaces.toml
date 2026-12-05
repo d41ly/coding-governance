@@ -282,6 +282,32 @@ purpose-source = "{prefix}/playbook/record_extract.py"
 join-armed-by = "dTotalRecall"
 minted = "anywhere"
 
+# TOOL-dWellOiledMachine-20: every kit's own fragment mints its hook, an optional layer's kit among them, so
+# `hook` is minted anywhere; its purpose source is the fragment schema's reader, path-only until a `.json` arm
+# reads a fragment's `purpose` (its section 8 F4, F5).
+[[namespace]]
+ns = "hook"
+owner = "dWellOiledMachine"
+layer = "layer.runtime"
+source = "every tracked *.fragment.json, hook.<name> at its name line"
+extractor = "tag_index:extract_hook"
+role = "describes"
+purpose-source = "{prefix}/settings-merge.py"
+join-armed-by = "dWellOiledMachine"
+minted = "anywhere"
+
+# TOOL-dWellOiledMachine-20: the point registry declares each point; each `declares` word of layers.toml is
+# read as a citation of it, never a declaration.
+[[namespace]]
+ns = "point"
+owner = "dWellOiledMachine"
+layer = "layer.runtime"
+source = "{prefix}/runtime/points.toml"
+extractor = "tag_index:extract_point"
+role = "describes"
+purpose-source = "{prefix}/runtime/points.toml#purpose"
+join-armed-by = "dWellOiledMachine"
+
 # The native-id classes (PLAY-dOrderedCharter-28 S2), read by edge_grammar.read_native_classes: one [[native]]
 # row per class, `class`, the word an edge row's `from` or `to` names it by; `owner`, the build that registered
 # it; `pattern`, the `<module>:<name>` that compiles its ids, never a second regex; `resolver`, what prints its

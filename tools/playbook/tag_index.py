@@ -344,7 +344,7 @@ UNIT_EXTRACTORS = ("instruction_units:extract_unit", "instruction_units:extract_
 
 #: the one table-to-key map both TOML row readers read: a table absent here keys its rows on `tag`
 #: (PLAY-dOrderedCharter-40 S4, its section 8 F4)
-ROW_TAG_KEYS = {"reference": "registry", "key": "name", "command": "verb", "numbered_check": "id"}
+ROW_TAG_KEYS = {"reference": "registry", "key": "name", "command": "verb", "numbered_check": "id", "point": "name"}
 #: the repository's overlay, whose `[[workflow]]` rows `extract_workflow` reads as the repository's entries;
 #: `instruction_units.OVERLAY` spells it again, which this module does not import at its top
 OVERLAY_PATH = ".governance/instructions.toml"
@@ -726,6 +726,51 @@ def extract_pack(ctx, path, text=None):
         if isinstance(word, str) and word and word not in seen:
             seen.add(word)
             rows.append((f"pack.{word}", "tag", n, end, span))
+    return rows
+
+
+def extract_hook(ctx, path, text=None):
+    """The `hook` namespace (TOOL-dWellOiledMachine-20 S2): `hook.<name>` for each tracked `*.fragment.json`,
+    `<name>` its `name` field, at that field's line. A fragment that does not parse as JSON, or holds no
+    string `name`, names nothing: settings-merge's `load_fragment` refuses it at wiring."""
+    if text is None:
+        return "" if path.endswith(".fragment.json") else None
+    try:
+        name = json.loads(text).get("name")
+    except (ValueError, AttributeError):
+        return []
+    if not isinstance(name, str) or not name:
+        return []
+    lines = text.splitlines()
+    # ponytail: the first `"name":` line; a nested object's `name` above the top-level one would move it
+    n = next((i for i, ln in enumerate(lines, 1) if re.match(r'\s*"name"\s*:', ln)), 1)
+    return [(f"hook.{name}", "tag", n, n, lines[n - 1] if lines else "")]
+
+
+def extract_point(ctx, path, text=None):
+    """The `point` namespace (TOOL-dWellOiledMachine-20 S3): the `name` of each `[[point]]` row of the point
+    registry, the runtime kit's `points.toml` under the tool root, kind `tag`; and one `span` row per
+    `declares` word of the `layers.toml` beside the registry, at the word's line, so the `resolves` check
+    joins each against a row (§8 F3). Those spans are citations, never declarations. A `uses` word is not
+    read: `check_layers.py`'s `check_point` already joins it to its `declares` word."""
+    if text is None:
+        return "" if (_read_tool_file(ctx, path, "runtime", "points.toml")
+                      or _read_kit_file(ctx, path, "layers.toml")) else None
+    if not _read_kit_file(ctx, path, "layers.toml"):
+        return derive_tag_rows(text, "point")
+    try:
+        layers = tomllib.loads(text).get("layer") or []
+    except tomllib.TOMLDecodeError:
+        return []
+    words = {w for r in layers if isinstance(r, dict) for w in r.get("declares") or () if isinstance(w, str)}
+    rows, inside = [], False
+    for n, line in enumerate(text.splitlines(), 1):
+        body = line.split("#", 1)[0]
+        if re.match(r"\s*declares\s*=", body):
+            inside, body = True, body.split("=", 1)[1]
+        if inside:
+            rows += [(w, "span", n, n, "") for w in re.findall(r'"([^"]*)"', body) if w in words]
+            inside = "]" not in body
     return rows
 
 

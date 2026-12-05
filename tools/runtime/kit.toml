@@ -91,3 +91,21 @@ why_no_regenerate = "the adopter writes nothing: it reports the kit wired, so th
 
 [check]
 argv = ["bash", "{kit}/adopt-runtime.sh", "--check"]
+
+# THE `runtime points registry` LEG (TOOL-dWellOiledMachine-20 S4): `points.py check` over the tree's point
+# registry, every point and adapter row; it ships, since an adopter's registry is graded the same way.
+
+[[gate_leg]]
+name = "runtime points registry"
+tag = "leg.runtime.runtime-points-registry"
+tests = ["feature.runtime"]
+purpose = "checks every point and adapter row of the point registry"
+argv = ["python", "{kit}/points.py", "check"]
+guard = ["{kit}/"]
+subject = "repo"
+enforces = ["principle.p16"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+ceiling = 60

@@ -1827,6 +1827,31 @@
     ]
   },
   {
+    "name": "runtime points registry",
+    "tag": "leg.runtime.runtime-points-registry",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "checks every point and adapter row of the point registry",
+    "argv": [
+      "python",
+      "{prefix}/runtime/points.py",
+      "check"
+    ],
+    "guard": [
+      "{prefix}/runtime/"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 60,
+    "enforces": [
+      "principle.p16"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "unattended kit gate",
     "tag": "leg.unattended.unattended-kit-gate",
     "tests": [

@@ -7,9 +7,9 @@ every act goes through; `spike.py`, the platform spike that measured how a headl
 behaves and wrote the measurements as capability rows the in-flight ledger and the admission queue
 arm on; and the journal: `journal.py`, the line grammar every run-log producer writes and every
 reader parses, the runtime's own producer and the journals' retention, with `redaction.py` and its
-table beside it; and `profile.py`, the node profile at the node's home. Contracts:
-TOOL-dWellOiledMachine-1, TOOL-dWellOiledMachine-16 for the journal and TOOL-dWellOiledMachine-61 for
-the profile.
+table beside it; `profile.py`, the node profile at the node's home; and `points.toml`, the point
+registry, with its check `points.py`. Contracts: TOOL-dWellOiledMachine-1, TOOL-dWellOiledMachine-16 for
+the journal, TOOL-dWellOiledMachine-61 for the profile and TOOL-dWellOiledMachine-20 for the registry.
 
 ## The journal
 
@@ -206,6 +206,33 @@ The rows: `subagent-start`, `subagent-stop`, `subagent-stop-owner-stopped`, `sub
 `hook-hold-timeout`, `permission-request` and `single-agent-backend`. Owner-stopped and stalled have
 no trigger a program reaches, so a live run writes them `unmeasured` and exits 3.
 
+## The point registry
+
+`points.toml` declares every extension point once (I4). A `[[point]]` row carries `name`
+(`point.<seg>` and further segments), `purpose`, what registers there, and `contract`, what an adapter
+at it must do. An `[[adapter]]` row carries `point`, naming a `[[point]]` row; `name`, a tag segment
+unique within its point; `tenancy`, `local`, `project` or `shared`; `retention`, `none`, `forever` or
+`<days>d`; `region`, `local` or a lowercase token; `grant`, TOOL-dWellOiledMachine-17's; and any field
+its point's own unit declares. The unit that owns a point writes its row and its adapters.
+
+The seed holds `point.spawn-backends` and `point.journal-readers`, and one row per `point.*` word a
+`declares` array of the playbook kit's `layers.toml` holds. The tag resolver mints `point.<...>` from
+each row and reads each `declares` word as a citation of it, so a layer that declares a point with no
+row here is red in `gov_tag.py check`; a `uses` word is the layer check's to join.
+
+```python
+read_points(path=None)             # -> (points, adapters), the two row lists
+check_points(points, adapters)     # -> one finding per broken rule, each naming its row
+```
+
+```bash
+python <this kit>/points.py check [<path>]    # exit 0 none · 1 a finding, each printed · 2 unreadable
+```
+
+The `runtime points registry` leg runs `check` over the tree's registry and ships with the kit. It
+does not grade a point's `purpose`, which the tag resolver's `purpose` arm reads, nor an adapter's
+`grant`.
+
 ## What it does not do
 
 It runs no launch: the supervisor that does is a later unit. It keeps no act record, mints no act id
@@ -217,6 +244,7 @@ per binary, are later units too.
 `python <this kit>/selftest.py` arms the decoder over the planted case directories under
 `fixtures/spike/`, the launcher under each backend value in a scratch repository, `--check` over a
 catalogue copy with a moved default, the policy kit's live launcher under a recorder, the journal's
-writer, prune and tick in scratch repositories, the two redaction tables' parity, and the node
-profile's `show` and `set` under a scratch `GOV_NODE_HOME`. It is
+writer, prune and tick in scratch repositories, the two redaction tables' parity, the node
+profile's `show` and `set` under a scratch `GOV_NODE_HOME`, and `points.py check` over the point
+registry and copies holding a dangling adapter, a duplicate point and each malformed adapter field. It is
 withheld from adopters (`project-owned`), and runs on gov's bar as the `runtime selftest` leg.

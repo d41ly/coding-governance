@@ -9698,6 +9698,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "check_points",
+      "kind": "function",
+      "file": "tools/runtime/points.py"
+    },
+    {
       "id": "check_policy_assignment",
       "kind": "function",
       "file": "tools/govkit/steps/inherited_red.py"
@@ -15023,6 +15028,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "derive_fragment",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
       "id": "derive_frame",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -19098,6 +19108,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "extract_hook",
+      "kind": "function",
+      "file": "tools/playbook/tag_index.py"
+    },
+    {
       "id": "extract_hs_lines",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -19231,6 +19246,11 @@
       "id": "extract_plan_writes",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "extract_point",
+      "kind": "function",
+      "file": "tools/playbook/tag_index.py"
     },
     {
       "id": "extract_policy",
@@ -22196,6 +22216,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/runtime/launch.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/points.py"
     },
     {
       "id": "main",
@@ -30241,6 +30266,11 @@
       "id": "read_pointer_target",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "read_points",
+      "kind": "function",
+      "file": "tools/runtime/points.py"
     },
     {
       "id": "read_policy",
@@ -49171,6 +49201,11 @@
       "id": "test_platform_refusal",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "test_points",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_posix_fixture_collapses_both_namespaces",

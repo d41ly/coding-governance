@@ -19,7 +19,10 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   `scan_secrets` naming `auth-header` (AC5); `resume-tick.sh` over a scratch repository, dry and real (AC6);
 - `profile.py show` and `set` under a scratch `GOV_NODE_HOME` per case: the spec's profile, four malformed
   ones, a credential-shaped value set and planted, the owner's proof absent and patched on, and a scratch
-  repository whose fleet names another tag (TOOL-dWellOiledMachine-61 AC2-AC6).
+  repository whose fleet names another tag (TOOL-dWellOiledMachine-61 AC2-AC6);
+- `points.py check` over the kit's own point registry, over a copy with a well-formed adapter appended, and
+  over copies whose adapter names no point, whose point is declared twice, and whose adapter's `tenancy`,
+  `retention` or `region` is outside its shape (TOOL-dWellOiledMachine-20 AC3, AC4).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -439,6 +442,37 @@ def test_profile():
         check("AC6 the agreeing tag reads read, exit 0", rc == 0, (rc, out))
 
 
+POINT_ADAPTER = ('\n[[adapter]]\npoint = "point.spawn-backends"\nname = "fixture"\ntenancy = "local"\n'
+                 'retention = "none"\nregion = "local"\n')
+
+
+def test_points():
+    def run_check(extra=None):  # -> (exit, output) of `points.py check` over the registry, `extra` appended to a copy
+        argv = [sys.executable, str(HERE / "points.py"), "check"]
+        with tempfile.TemporaryDirectory() as tmp:
+            if extra is not None:
+                copy = pathlib.Path(tmp, "points.toml")
+                copy.write_bytes((HERE / "points.toml").read_bytes() + extra.encode("utf-8"))
+                argv.append(str(copy))
+            p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        return p.returncode, p.stdout
+    rc, out = run_check()
+    check("AC3 the kit's own point registry checks clean, exit 0", rc == 0, (rc, out))
+    rc, out = run_check(POINT_ADAPTER)
+    check("AC3 a well-formed adapter appended checks clean, exit 0", rc == 0, (rc, out))
+    rc, out = run_check(POINT_ADAPTER.replace('"point.spawn-backends"', '"point.nowhere"'))
+    check("AC3 an adapter naming point.nowhere exits 1 naming its row",
+          rc == 1 and "[[adapter]] 1 (point.nowhere/fixture) · point 'point.nowhere' names no" in out, (rc, out))
+    rc, out = run_check('\n[[point]]\nname = "point.spawn-backends"\npurpose = "again"\ncontract = "again"\n')
+    check("AC3 point.spawn-backends declared twice exits 1 naming the second row",
+          rc == 1 and "name point.spawn-backends is declared twice" in out, (rc, out))
+    for field, old, new in (("tenancy", '"local"\nretention', '"global"\nretention'), ("retention", '"none"', '"30"'),
+                            ("region", 'region = "local"', 'region = "EU West"')):
+        rc, out = run_check(POINT_ADAPTER.replace(old, new, 1))
+        check(f"AC4 an adapter's malformed {field} exits 1 naming the field",
+              rc == 1 and f"· {field} " in out and "outside its shape" in out, (rc, out))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -451,7 +485,8 @@ def test_fixture_list():
 def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
-                test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile):
+                test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
+                test_points):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

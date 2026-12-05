@@ -344,7 +344,11 @@ fi
 # registry row and an empty `feature` namespace printed unarmed. The two rows before them are TOOL-dTotalRecall-10's `repeat-heading`: a
 # repeated `##` heading derives `-2`, a later heading folding to that suffix searches past it to `-2-2`, the
 # second section serves its own text, and `check` grades no derived anchor for uniqueness. What they do not
-# check: a repeat across `##` and `###`, which the `doc` namespace does not derive.
+# check: a repeat across `##` and `###`, which the `doc` namespace does not derive. The last eight rows are
+# TOOL-dWellOiledMachine-20's: `hook` members from a core kit's and an expansion kit's fragment, the row minted
+# anywhere so neither reds `owned` and its path-only purpose source reds nothing; a `point` member shown and
+# its purpose read, beside an unregistered citation that reds; a `declares` word of the layer register red
+# until its registry row lands, a `uses` word never graded; and `hook.sh` read as a file name, never a citation.
 _uk=; check_sibling_kit memory-tree tree_lib.py || _uk=memory-tree
 if [ -n "$_uk" ]; then echo "UNARMED — the tag resolver's plants: no $_uk kit in this install"; else
 _tk="--set tags.bare-refs=charter-only --set tags.retired-cites=refuse-new"
@@ -451,6 +455,14 @@ memory-records $_tk|0|tags: plant memory-records · section.goal memory/builds/b
 memory-records $_tk|0|tags:   the second findings|tags:   the first findings
 memory-records $_tk|0|tags: record.witness · |resolves to no row
 memory-records $_tk|0|tags: unarmed feature (0 not graded)
+hook-member $_tk|0|members hook.exp-hook hook.scratch-guard, show: rc=0, check: rc=0|· owned ·
+hook-member $_tk|0|tags: hook.scratch-guard · tools/corekit/scratch-guard.fragment.json:2-2 · tag|namespace 'hook'
+point-member $_tk|1|members point.spawn-backends, show: rc=0, check: rc=1|point.spawn-backends (
+point-member $_tk|1|· unresolved · \`point.nowhere\` names no row
+layer-point $_tk|1|layers.toml:4 · unresolved · \`point.memory.record-home\` names no row|point.memory.nowhere
+layer-point $_tk|1|tags: plant layer-point · with its row added: rc=0
+hook-filename $_tk|0|1 file names not graded|\`hook.sh\` names no row
+hook-filename $_tk|0|tags: green · 0 red
 PLANTS
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf tag-resolver arm(s) failed"; exit 1; fi
 echo "PASS — the tag resolver's plants"

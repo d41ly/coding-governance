@@ -2,7 +2,7 @@
 
 **What it is.** A tag names one thing in the repository: `doc.build-method` is the build method
 guide, `doc.build-method#m5-recall-and-reuse` its `## M5` section. A tag is `<ns>.<seg>(.<seg>)*`,
-lower-case, at most 64 bytes, and its namespace is a row of `tools/playbook/namespaces.toml`. Twenty-six
+lower-case, at most 64 bytes, and its namespace is a row of `tools/playbook/namespaces.toml`. Twenty-eight
 namespaces are registered today, each read from the file that declares its members:
 
 | Namespace | Its members come from |
@@ -31,6 +31,8 @@ namespaces are registered today, each read from the file that declares its membe
 | `feature` | each feature-tag anchor in tracked code, as `feature.<seg>`; none is written yet |
 | `class` | each `memory/gotchas/*.md` record whose front matter says `kind: class`, as `class.<name>` |
 | `marker` | each `gov:<word>` marker of tracked text, as `marker.<word>` |
+| `hook` | each tracked `*.fragment.json`, as `hook.<name>` at its `name` line; any kit's fragment mints its own, so no layer owns the namespace |
+| `point` | each `[[point]]` row of the point registry, `tools/runtime/points.toml`, as its `name`: every extension point registers there once, with its purpose, its contract and its adapters. Each `declares` word of `tools/playbook/layers.toml` is read as a citation of a row, so a layer declaring a point with no row is red |
 
 A namespace whose file declares nothing yet prints as `unarmed`, and nothing in it is graded: `step`
 and `item` until the loop definition lands, `command` until a descriptor holds a `[[command]]` row,
@@ -98,7 +100,8 @@ Every command takes `--json` for machine output, the index's only JSON.
 
 A citation is the whole text of a backticked span, or of a bracketed span, in a tracked Markdown
 file, outside code fences, that is a tag of a registered namespace: `` `doc.build-method` `` or
-`[doc.hygiene#rules]`. Nothing in a `.py`, `.sh`, `.js`, `.toml` or `.json` file is one. To write a
+`[doc.hygiene#rules]`. Nothing in a `.py`, `.sh`, `.js`, `.toml` or `.json` file is one, save a
+`declares` word of the layer register, which the `point` namespace reads as a citation. To write a
 tag-shaped word that is not a citation, quote it another way, with doubled backticks for example.
 
 ## What `check` reds
