@@ -175,7 +175,8 @@ def main(argv) -> int:
         print("purposes: --ask is read only with --write", file=sys.stderr)
         return 2
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=60)
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, encoding="utf-8",
+                         timeout=60)
     if top.returncode:
         print(f"{SAY}: refused · not inside a git repository", file=sys.stderr)
         return 2
