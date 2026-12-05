@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-66 — the micro-format suite's lib-less arm stages its failing case as the stripped block
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 5 · advances TOOL-dLinkedLibrary-26
+**Status:** WONTDO · rev-3 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 5 · superseded TOOL-dLinkedLibrary-55 rev-3 carries S1-S3
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -132,6 +132,7 @@ New arm: tools/check-microformats.test.sh · covers AC1 AC2 · the stripped-bloc
   H1).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-80, promoted from the spec
   audit of units 65 to 74; nothing else moved.
+- rev-3 · 2026-12-05 · status · superseded: `TOOL-dLinkedLibrary-55` rev-3 (`0a8401eab`) folds S1 to S3 into its S2 and AC1 under `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`, after 55's build pass diverged on the inserted-line copy exiting 0; nothing is left to build here.
 
 ## 10. Reuse audit
 

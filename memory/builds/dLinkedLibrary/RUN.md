@@ -101,3 +101,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T06:18:07Z brief · item TOOL-dLinkedLibrary-55 · reason 24f44d314f6b memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-55-build-brief.md
 
 2026-12-05T06:30:39Z dispatch · item 6fadfdf4 TOOL-dLinkedLibrary-55 · reason tools/check-microformats.test.sh
+
+2026-12-05T06:52:24Z rescope · item supersede TOOL-dLinkedLibrary-66 -> TOOL-dLinkedLibrary-55 · reason folded into TOOL-dLinkedLibrary-55 rev-3 (0a8401eab) under `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`: 55's build pass diverged on the inserted-line copy exiting 0, and 55's S2 and AC1 now carry 66's S1 to S3 (the stripped region_sh block, exit 2, no wording of the gate's read), so 66 has nothing left to build.
+
+2026-12-05T06:52:46Z brief · item TOOL-dLinkedLibrary-55 · reason 7bc0a46cf74e memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-55-build-brief.md

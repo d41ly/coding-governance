@@ -48,12 +48,15 @@ Build `TOOL-dLinkedLibrary-55` from its spec `memory/builds/dLinkedLibrary/spec/
   already put the `region_sh` block inline in `tools/check-microformats.sh`, and no shipped file sources
   `tools/lib/region.sh`. Where this spec says the gate is "the one unit 54 leaves", read the gate as unit 43 left it;
   its non-goal naming unit 54's block names that same inline block.
-- This spec is at rev-2. Its bare line citations predate later edits to the suite. Find each cited thing by its name:
-  `GATE`, `TMP`, `WORK`, `fixture`, `say_ok`, `say_fail` and `FLOOR_ASSERTIONS` in
-  `tools/check-microformats.test.sh`; `set -u` and the `git rev-parse --show-toplevel` root in
-  `tools/check-microformats.sh`. The S2 copy inserts its `lib/region.sh` source line after the gate's own `set -u`.
-  S3's floor rises by the arm's two assertions from whatever `FLOOR_ASSERTIONS` holds at HEAD. No flag is added,
-  so no `[[usage]]` row is owed.
+- This spec is at rev-3 (`0a8401eab`). Its rev-2 build pass diverged: a copy of the gate with a `lib/region.sh`
+  source line inserted after `set -u` exits 0, because the gate runs `set -u` with no `set -e` and its inline
+  `region_sh` block still defines `region`. Rev-3 stages the failing case as the gate with that block stripped and
+  the source line in its place, asserted at exit 2 with an output line holding `region` and not `lib/region.sh`
+  (S2, folded from TOOL-dLinkedLibrary-66, now WONTDO as superseded). The draft at
+  `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-55-draft.patch` is the rev-2 form: reuse its S1
+  arm and floor, never its S2. The spec-writer's probe
+  `C:/Temp/claude/s/585128233364/scratchpad/mf55/probe-rev3.sh` reproduces each case. No flag is added, so no
+  `[[usage]]` row is owed.
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`. Write no numeric fact without an id, a path#symbol,
