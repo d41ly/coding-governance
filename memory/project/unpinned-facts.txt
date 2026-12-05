@@ -15240,3 +15240,5 @@ memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-built-base-brief.md	120 bytes	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-15
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-1-prompt-writer.md	120 bytes	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-15

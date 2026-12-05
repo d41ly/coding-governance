@@ -35343,6 +35343,14 @@ memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-1-
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-1-widen-4.md	tools/policy/presets.toml:81	1	382c63baab084edeb87e9737ee72c53e72f7c8f3	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-4
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-20-widen-5.md	BUILD-METHOD M3	1	05961b5addf8c60bbb5fb5236914a98a429e632e	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-6
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-20-widen-6.md	BUILD-METHOD M3	1	05961b5addf8c60bbb5fb5236914a98a429e632e	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-6
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-10.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-11.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-12.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-7.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-8.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-9.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	resume-tick.sh:385	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/workflows/unattended-build.js:49-61	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	.claude/roles.json:43	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35406,6 +35414,12 @@ memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-1-prompt-writer.md	BUILD-METHOD M3	1	9da7ad78bb95588600e227b24a9284cb4cf5d7b7	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-5
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-2-spec-writer.md	BUILD-METHOD M3	1	9da7ad78bb95588600e227b24a9284cb4cf5d7b7	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-5
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-divergence-brief.md	BUILD-METHOD M3	1	9da7ad78bb95588600e227b24a9284cb4cf5d7b7	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-5
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-1-prompt-writer.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-1-prompt-writer.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-2-spec-writer.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-2-spec-writer.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-built-base-brief.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-built-base-brief.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-88-1-prompt-writer.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-7
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-88-1-prompt-writer.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-8
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-88-3-spec-writer.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-9
@@ -35713,8 +35727,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.m
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.md	tools/unattended/stop-guard.js:135-160	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.md	tools/workflows/kit.toml:41-92	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.md	tools/workflows/tier2-review.template.js:16	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-22.md	tools/check-wiring.sh:196	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-22.md	tools/settings-merge.py:252	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-23.md	catalogue.toml:1392	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-23.md	scratch-guard.js:1456	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-23.md	settings.json:32-50	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36980,11 +36992,7 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-7.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-9.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-11.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-8.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-10.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-12.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
-memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-16
