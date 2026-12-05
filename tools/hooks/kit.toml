@@ -14,6 +14,9 @@ requires = ["settings-merge", "kickoff-manifest"]
 # this kit's `gov:kit agent-cap@` marker, so a scoped `govkit update --kits agent-cap` moves a claimed review kit
 # with it through govkit's marker coupling. The spawn guard's pack-presence check stays, for hand copies.
 marker_carriers = ["{prefix}/workflows/spec-audit-optin.js"]
+# TOOL-dWellOiledMachine-36 S8: its fragments name no interpreter, so node runs them; the floor is the runtime
+# kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
+toolchain = ["node"]
 
 # TWO destinations for ONE source. The kit copy AND the wired copy are both required: the parity arm
 # fails outright when the wired copy is absent, so a single-destination model reds it in every target.

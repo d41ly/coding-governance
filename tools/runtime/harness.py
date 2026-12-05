@@ -6,7 +6,10 @@ under `harnesses/`. A table holds `[install]`, the path each install kind lands 
 `roles`), and one `[[capability]]` row per measurement: `name`, `value`, `measured-on` (a UTC date) and
 `binary-version` (two to four dotted integers). A row whose value is `unmeasured` reads as absent; it carries
 neither date nor version, or those of the run that found it unmeasurable. Nothing is written from documentation.
-`GOV_HARNESS_TABLES`, a directory, is where each table is read instead, by its file name.
+`GOV_HARNESS_TABLES`, a directory, is where each table is read instead, by its file name, and written:
+`resolve_table_path` is the one path a read and `write_capability_rows`, the table's one writer, share
+(TOOL-dWellOiledMachine-36 S4). A table may also hold `[binary]`, the binary's name and the globs of its
+application-bundled copies, and `[detect]`, the environment variable and prefix that name a session it runs.
 
     python harness.py capability <adapter> <name> [--version <v>]
                                         `<value> · <binary-version> · <measured-on>`, exit 0; `unmeasured`, exit 1
@@ -36,6 +39,7 @@ import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import facts  # noqa: E402
 import launch  # noqa: E402
 import points  # noqa: E402
 
@@ -44,7 +48,9 @@ POINT = "point.harness-adapters"
 CAPABILITY_NAMES = ("prompt-submit", "subagent-stop", "permission-request", "preset-session-id", "headless-fork",
                     "schema-return", "live-inbox", "hook-hold-seconds", "browser", "credential-read",
                     "subagent-start", "subagent-stop-owner-stopped", "subagent-stop-stalled", "subagent-stop-killed",
-                    "return-byte-match", "hook-hold-timeout", "single-agent-backend", "on-failure")
+                    "return-byte-match", "hook-hold-timeout", "single-agent-backend", "on-failure",
+                    "program-launch", "resume", "hook-events", "hook-trust", "transcript-home",
+                    "transcript-retention", "hook-bash")
 UNMEASURED = "unmeasured"
 VERSION_RE = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
@@ -60,13 +66,19 @@ def read_adapter_rows() -> dict:
     return {a.get("name"): a for a in points.read_points()[1] if a.get("point") == POINT}
 
 
-def read_adapter_table(adapter) -> dict:
-    """The parsed table of a registered adapter; ValueError naming an unregistered one or an unreadable file."""
+def resolve_table_path(adapter) -> pathlib.Path:
+    """The table file of a registered adapter, under `GOV_HARNESS_TABLES` by its file name where that is set;
+    ValueError naming an unregistered one."""
     row = read_adapter_rows().get(adapter)
     if row is None or not isinstance(row.get("table"), str):
         raise ValueError(f"harness {adapter!r} is unregistered: no [[adapter]] row at {POINT} names it with a table")
     home = os.environ.get("GOV_HARNESS_TABLES")
-    path = pathlib.Path(home, pathlib.PurePosixPath(row["table"]).name) if home else HERE / row["table"]
+    return pathlib.Path(home, pathlib.PurePosixPath(row["table"]).name) if home else HERE / row["table"]
+
+
+def read_adapter_table(adapter) -> dict:
+    """The parsed table of a registered adapter; ValueError naming an unregistered one or an unreadable file."""
+    path = resolve_table_path(adapter)
     try:
         return tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
@@ -87,6 +99,56 @@ def read_capability(adapter, name, version=None):
             and VERSION_RE.fullmatch(str(r.get("binary-version")))]
     exact = [r for r in rows if version is not None and r["binary-version"] == version]
     return (exact or sorted(rows, key=lambda r: parse_version(r["binary-version"])) or [None])[-1]
+
+
+def write_capability_rows(adapter, rows, version, day) -> pathlib.Path:
+    """Write each `(name, value)` or `(name, value, extras)` of `rows` as a `[[capability]]` row of `adapter`'s
+    table, measured on `day` at binary `version`. A handed row replaces, in place, that name's row at `version`
+    and its `unmeasured` row, and is appended where it replaces none; the file's leading comment block, every
+    other table and every other row keep their order (TOOL-dWellOiledMachine-36 S4, F3). -> the path written."""
+    path = resolve_table_path(adapter)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        text = ""
+    old = tomllib.loads(text)
+    header = []
+    for line in text.splitlines():
+        if line.strip() and not line.startswith("#"):
+            break
+        header.append(line)
+    while header and not header[-1].strip():
+        header.pop()
+    header = header or [f"# harnesses/{path.name} — the {adapter} harness adapter's install targets and capability rows."]
+    handed = {}
+    for r in rows:
+        name, value, extras = (*r, {})[:3]
+        handed[name] = {"name": name, "value": value, **extras, "measured-on": day, "binary-version": version}
+    out, placed = [], set()
+    for r in old.get("capability") or []:
+        name = r.get("name")
+        if name in handed and (r.get("binary-version") == version or r.get("value") == UNMEASURED):
+            if name not in placed:
+                out.append(handed[name])
+                placed.add(name)
+            continue
+        out.append(r)
+    out += [row for name, row in handed.items() if name not in placed]
+
+    def render_table(head, table):
+        if any(isinstance(v, dict) for v in table.values()):
+            raise ValueError(f"{path.as_posix()}: [{head}] holds a nested table, which this writer does not render")
+        return [f"[{head}]"] + [f"{k} = {facts.render_fact_value(v)}" for k, v in table.items()] + [""]
+
+    lines = header + [""] + [f"{k} = {facts.render_fact_value(v)}" for k, v in old.items() if not isinstance(v, (dict, list))]
+    for key, table in old.items():
+        if isinstance(table, dict):
+            lines += render_table(key, table)
+    for r in out:
+        lines += render_table("[capability]", r)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    return path
 
 
 def check_capability_rows(path) -> list[str]:
@@ -125,12 +187,17 @@ def check_date(text) -> bool:
     return True
 
 
-def read_default_harnesses() -> list:
-    """The catalogue's `runtime.harnesses` default, read from the policy kit beside this one, as
-    `spike.py --check` reads its key: the value an unset key, or a repository with no commit, reads."""
+def read_catalogue_default(name):
+    """The catalogue's default for key `name`, read from the policy kit beside this one, as `spike.py --check`
+    reads its key: the value an unset key, or a repository with no commit, reads."""
     cat = launch.resolve_kit_dir("policy", "catalogue.toml", HERE) / "catalogue.toml"
     rows = tomllib.loads(cat.read_text(encoding="utf-8")).get("key") or []
-    return next(list(r["default"]) for r in rows if r.get("name") == "runtime.harnesses")
+    return next(r["default"] for r in rows if r.get("name") == name)
+
+
+def read_default_harnesses() -> list:
+    """The catalogue's `runtime.harnesses` default."""
+    return list(read_catalogue_default("runtime.harnesses"))
 
 
 def resolve_install_target(kind, harnesses) -> str:

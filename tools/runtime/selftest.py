@@ -42,6 +42,12 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   `measure-node` with `core.autocrlf` set and unset and a settings file of one hook; and the driver over a
   fixture bare remote: a claim written with the facts at -3600 and with none, and `--claims` over a planted
   holder an hour ahead and one misreporting its offset (TOOL-dWellOiledMachine-15 AC1-AC6).
+- `conformance.py` over the replay records under `fixtures/conformance/` and doctored copies: the schema
+  removed, a crashing hook denied and run, a codex hook edited after trust skipped and fired, a hook bash
+  with no sed; `binary` and `resolve_binary` over scratch facts; `resolve_owner_harness` over a scratch
+  policy; `preflight` under `runtime.journal` "all"; `--check-toolchain` over the tree and a planted tool
+  root; a conformance write then a spike write over a scratch table; the source's flags
+  (TOOL-dWellOiledMachine-36 AC1, AC3-AC9, AC11, AC13).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -50,6 +56,7 @@ Exit 0 every arm held, 1 one did not.
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -60,6 +67,7 @@ import tomllib
 HERE = pathlib.Path(__file__).resolve().parent
 FIX = HERE / "fixtures" / "spike"
 sys.path.insert(0, str(HERE))
+import facts  # noqa: E402
 import hosts  # noqa: E402
 import journal  # noqa: E402
 import launch  # noqa: E402
@@ -257,16 +265,17 @@ def test_live_launcher():
     check("AC10 the policy kit loaded no launch module", got["launch"] is False, got["launch"])
 
 
-def build_scratch_repo(root, policy=None):
-    """A scratch repository on `main` at `root`, `.governance/policy.toml` committed when `policy` is
-    given, so `policy.py get` reads that value rather than refusing a repository with no commit."""
+def build_scratch_repo(root, policy=None, body=None):
+    """A scratch repository on `main` at `root`, `.governance/policy.toml` committed when `policy`, the
+    `runtime.journal` value, or `body`, the whole file, is given, so `policy.py get` reads that value rather
+    than refusing a repository with no commit."""
     root.mkdir(parents=True, exist_ok=True)
     for argv in (["init", "-q"], ["symbolic-ref", "HEAD", "refs/heads/main"]):
         subprocess.run(["git", *argv], cwd=root, env=SCRATCH_ENV, capture_output=True, timeout=60)
-    if policy is not None:
+    if policy is not None or body is not None:
         (root / ".governance").mkdir(exist_ok=True)
-        (root / ".governance" / "policy.toml").write_text(f"[runtime]\njournal = {policy}\n", encoding="utf-8",
-                                                          newline="\n")
+        (root / ".governance" / "policy.toml").write_text(body or f"[runtime]\njournal = {policy}\n",
+                                                          encoding="utf-8", newline="\n")
         subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A"], cwd=root, env=SCRATCH_ENV,
                        capture_output=True, timeout=60)
         subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--no-verify", "-m",
@@ -956,6 +965,170 @@ def test_facts():
               got.get("liar") == "stale" and got.get("ahead") == "live", (got, seen))
 
 
+def test_conformance():
+    """TOOL-dWellOiledMachine-36 AC1, AC3-AC9, AC11, AC13 over the recorded and synthetic replay records under
+    `fixtures/conformance/`, each doctored copy, fixture facts and policy files. Red against a
+    `derive_conformance_rows` stubbed to copy the record's claims (the doctored schema reads yes), a
+    `resolve_binary` ignoring `conforms` (the non-conforming pin is answered) and a `write_capability_rows`
+    keeping only `unmeasured` rows (the spike write drops `hook-bash`)."""
+    import conformance
+    rec = HERE / "fixtures" / "conformance"
+    claude, codex = rec / "claude-code-2.1.332", rec / "codex-0.0.0"
+
+    def read_rows(d):
+        return {name: (value, extras) for name, value, extras in conformance.derive_conformance_rows(d)[1]}
+
+    def run_conf(*args, cwd=HERE, extra=None):
+        p = subprocess.run([sys.executable, str(HERE / "conformance.py"), *args], cwd=cwd,
+                           env={**SCRATCH_ENV, **(extra or {})}, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=300)
+        return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+    def write_lines(path, rows):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
+
+    rc, out = run_conf("run", "--replay", str(rec))
+    got = read_rows(claude)
+    check("36 AC1 the synthetic claude-code 2.1.332 record derives its five launch rows as it states, exit 0",
+          rc == 0 and "differs" not in out and [got[n][0] for n in ("program-launch", "preset-session-id", "resume",
+                                                                     "headless-fork", "schema-return")]
+          == ["yes", "unmeasured", "unmeasured", "unmeasured", "yes"], (rc, out))
+    with tempfile.TemporaryDirectory() as tmp:
+        cc, cx = pathlib.Path(tmp, "cc"), pathlib.Path(tmp, "cx")
+        shutil.copytree(claude, cc)
+        shutil.copytree(codex, cx)
+        shutil.copy(FIX / "red-no-structured" / "workflow-agent" / "result.json", cc / "main" / "result.json")
+        rc, out = run_conf("run", "--replay", str(cc))
+        check("36 AC1 with structured_output removed, as red-no-structured plants, schema-return reads no, exit 1",
+              rc == 1 and "schema-return · no" in out and "differs · claude-code 2.1.332 · schema-return" in out, (rc, out))
+        gated = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash",
+                                                               "input": {"command": "echo conformance-gated"}}]}}
+        (cc / "on-failure").mkdir()
+        (cc / "on-failure" / "case.toml").write_text('name = "on-failure"\nbinary-version = "2.1.332"\n',
+                                                      encoding="utf-8", newline="\n")
+        write_lines(cc / "on-failure" / "hooks.jsonl", [{"hook_event_name": "PreToolUse", "probe": "crash", "keys": []}])
+        seen = {}
+        for denied in (True, False):
+            write_lines(cc / "on-failure" / "stream.jsonl", [gated, {"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "t1", "is_error": denied, "content": "x"}]}}])
+            seen[denied] = read_rows(cc)["on-failure"][0]
+        check("36 AC3 a crashing hook under onFailure reads yes where the gated call was denied, no where it ran",
+              seen == {True: "yes", False: "no"}, seen)
+        got = read_rows(cx)["hook-trust"][0]
+        with open(cx / "hook-trust" / "hooks.jsonl", "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"hook_event_name": "SessionStart", "probe": "edited", "keys": []}) + "\n")
+        check("36 AC4 the synthetic codex hook edited after trust reads skipped-after-edit, and planted as fired "
+              "reads ran-after-edit", (got, read_rows(cx)["hook-trust"][0]) == ("skipped-after-edit", "ran-after-edit"),
+              (got, read_rows(cx)["hook-trust"]))
+        write_lines(cc / "main" / "hooks.jsonl", [{"hook_event_name": "PreToolUse", "probe": "hook-bash", "keys": [],
+                                                   "bash": "C:/Program Files/Git/usr/bin/bash.exe",
+                                                   "path": ["/usr/local/bin"], "resolved": {"sed": "", "awk": "/usr/bin/awk",
+                                                   "grep": "/usr/bin/grep", "mktemp": "/usr/bin/mktemp"}, "timeout": ""}])
+        got = read_rows(cc)["hook-bash"]
+        check("36 AC5 a hook bash with no sed on its PATH records that bash and lists sed missing",
+              got[0] == "C:/Program Files/Git/usr/bin/bash.exe" and got[1]["missing"] == ["sed"]
+              and got[1]["timeout"] == "absent", got)
+        # AC6: two conforming claude rows and a pinned one that does not conform, under a scratch node home.
+        home, bindir = pathlib.Path(tmp, "home"), pathlib.Path(tmp, "bin")
+        bindir.mkdir()
+        stub = bindir / ("claude.exe" if os.name == "nt" else "claude")  # shutil.which's own rule per platform
+        stub.write_bytes(b"")
+        stub.chmod(0o755)
+        on_path = stub.as_posix()
+        for ver, path, ok in (("2.1.292", on_path, True), ("2.1.299", "C:/apps/claude-299/claude.exe", True),
+                              ("2.1.301", "C:/pinned/claude.exe", False)):
+            facts.write_node_fact("binary", {"binary": "claude", "version": ver, "path": path, "conforms": ok}, home)
+        repo = pathlib.Path(tmp, "r0")
+        build_scratch_repo(repo)
+        env = {"GOV_NODE_HOME": str(home), "PATH": str(bindir) + os.pathsep + SCRATCH_ENV.get("PATH", "")}
+        r1 = run_conf("binary", "claude-code", cwd=repo, extra=env)
+        r2 = run_conf("binary", "claude-code", "--value", "path", cwd=repo, extra=env)
+        try:
+            conformance.resolve_binary("claude-code", "C:/pinned/claude.exe", home=home)
+            pinned = "answered"
+        except conformance.ConformanceRefused as exc:
+            pinned = str(exc)
+        check("36 AC6 the default answers the 2.1.299 path, `path` the PATH binary, and a non-conforming pin refuses",
+              r1[0] == 0 and "C:/apps/claude-299/claude.exe · 2.1.299" in r1[1] and "binary — NOTE · " in r1[1]
+              and r2[0] == 0 and f"{on_path} · 2.1.292" in r2[1]
+              and pinned == "binary — none conforming · claude-code · C:/pinned/claude.exe", (r1, r2, pinned))
+        repo = pathlib.Path(tmp, "r1")
+        build_scratch_repo(repo, body='[runtime]\nharnesses = ["claude-code"]\n')
+        agent = {"AI_AGENT": "claude-code_2-1-308_agent"}
+        auto = conformance.resolve_owner_harness(env=agent, cwd=repo)
+        try:
+            named = conformance.resolve_owner_harness("codex", env=agent, cwd=repo)
+        except conformance.ConformanceRefused as exc:
+            named = str(exc)
+        check("36 AC7 auto answers claude-code under its AI_AGENT, and codex handed as the value is refused, unlisted",
+              auto == "claude-code" and named.startswith("owner-harness — refused · codex · not in runtime.harnesses"),
+              (auto, named))
+        # AC8's `all` half: any finite retention warns under `runtime.journal = "all"`, an unmeasured one too.
+        tables = pathlib.Path(tmp, "tables")
+        tables.mkdir()
+        for t in ("claude-code.toml", "codex.toml"):
+            shutil.copy(HERE / "harnesses" / t, tables / t)
+        repo = pathlib.Path(tmp, "r2")
+        build_scratch_repo(repo, body='[runtime]\njournal = "all"\nharnesses = ["claude-code", "codex"]\n')
+        r_un = run_conf("preflight", cwd=repo, extra={"GOV_HARNESS_TABLES": str(tables), "GOV_NODE_HOME": str(home)})
+        with open(tables / "claude-code.toml", "a", encoding="utf-8", newline="\n") as f:
+            f.write('\n[[capability]]\nname = "transcript-retention"\nvalue = 90\nmeasured-on = "2026-12-05"\n'
+                    'binary-version = "2.1.332"\n')
+        r_all = run_conf("preflight", cwd=repo, extra={"GOV_HARNESS_TABLES": str(tables), "GOV_NODE_HOME": str(home)})
+        check("36 AC8 under runtime.journal all a 90-day retention warns, and an unmeasured one warns unmeasured",
+              r_all[0] == 0 and "preflight — warn · claude-code transcripts kept 90 days, shorter than runtime.journal all"
+              in r_all[1] and "claude-code transcripts kept for an unmeasured period, against runtime.journal all"
+              in r_un[1], (r_un, r_all))
+        # AC9: the tree, then a fixture kit shipping a node fragment with no toolchain key and a deploy answer
+        # naming no node, each refused, then both repaired.
+        rc, out = run_conf("--check-toolchain")
+        check("36 AC9 --check-toolchain over the tree exits 0", rc == 0 and ", 0 refused" in out, (rc, out))
+        troot = pathlib.Path(tmp, "t", "tools")
+        for kit, desc in (("runtime", '[toolchain]\nnode = "22"\n'), ("ok", 'toolchain = ["node"]\n'), ("fx", 'id = "fx"\n')):
+            (troot / kit).mkdir(parents=True)
+            (troot / kit / "kit.toml").write_text(desc, encoding="utf-8", newline="\n")
+        for kit in ("ok", "fx"):
+            (troot / kit / "a.fragment.json").write_text("{}\n", encoding="utf-8", newline="\n")
+        (troot.parent / ".governance").mkdir()
+        deploy = troot.parent / ".governance" / "deploy.toml"
+        deploy.write_text('[answers]\ntoolchain_notes = "bash + python3"\n', encoding="utf-8", newline="\n")
+        bad = run_conf("--check-toolchain", str(troot))
+        (troot / "fx" / "kit.toml").write_text('id = "fx"\ntoolchain = ["node"]\n', encoding="utf-8", newline="\n")
+        deploy.write_text('[answers]\ntoolchain_notes = "bash + python3 · node 22 or newer"\n', encoding="utf-8",
+                          newline="\n")
+        fixed = run_conf("--check-toolchain", str(troot))
+        check("36 AC9 a node fragment with no toolchain key and notes naming no node are each refused, named",
+              bad[0] == 1 and "tools/fx/kit.toml · ships a.fragment.json run by node" in bad[1]
+              and ".governance/deploy.toml · toolchain_notes names no node" in bad[1] and "2 refused" in bad[1]
+              and fixed[0] == 0 and ", 0 refused" in fixed[1], (bad, fixed))
+        # AC13: a conformance write, then a spike write, at one version, over a scratch copy of the table.
+        prog = ("import harness, spike\n"
+                "harness.write_capability_rows('claude-code', [('hook-bash', 'C:/bash.exe', {'missing': []})], "
+                "'2.1.292', '2026-12-05')\n"
+                "spike.write_rows([('subagent-start', 'yes')], '2.1.292', '2026-12-05')\n")
+        shutil.copy(HERE / "harnesses" / "claude-code.toml", tables / "claude-code.toml")
+        tenv = {**SCRATCH_ENV, "GOV_HARNESS_TABLES": str(tables)}
+        first = subprocess.run([sys.executable, "-c", prog], cwd=HERE, env=tenv, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=120)
+        cap = subprocess.run([sys.executable, str(HERE / "harness.py"), "capability", "claude-code", "hook-bash",
+                              "--version", "2.1.292"], env=tenv, capture_output=True, text=True, encoding="utf-8",
+                             errors="replace", timeout=120)
+        chk = subprocess.run([sys.executable, str(HERE / "harness.py"), "--check", str(tables / "claude-code.toml")],
+                             env=tenv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        subprocess.run([sys.executable, "-c", prog.split("\n")[0] + "\n" + prog.split("\n")[1]], cwd=HERE, env=tenv,
+                       capture_output=True, timeout=120)
+        text = (tables / "claude-code.toml").read_text(encoding="utf-8")
+        check("36 AC13 a spike write after a conformance write keeps the hook-bash row, [install] and a clean check, "
+              "and a second conformance write leaves one row",
+              first.returncode == 0 and cap.returncode == 0 and cap.stdout.startswith("C:/bash.exe · 2.1.292")
+              and "[install]" in text and chk.returncode == 0 and text.count('name = "hook-bash"') == 1,
+              (first.stderr[-300:], cap.stdout, chk.stdout, text.count('name = "hook-bash"')))
+    src = (HERE / "conformance.py").read_text(encoding="utf-8")
+    hits = [ln for ln in src.splitlines() if re.search(r"bypassPermissions|dangerously-skip-permissions|--bare|--safe-mode", ln)]
+    check("36 AC11 the fixture's source names no permission- or hook-skipping flag", hits == [], hits)
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -969,7 +1142,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
-                test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts):
+                test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
+                test_conformance):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

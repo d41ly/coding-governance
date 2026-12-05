@@ -25,6 +25,9 @@ requires_if = [{ kit = "review-harness", why = "TOOL-aOrientedCast-8 section 8 F
 
 # Pinned at the library module, which lands in the SAME unit as this descriptor.
 version_from = { file = "roles_lib.py", pattern = "^KIT_ROLES_VERSION = " }
+# TOOL-dWellOiledMachine-36 S8: spawn-guard's fragment names no interpreter, so node runs it; the floor is the
+# runtime kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
+toolchain = ["node"]
 
 # Everything the kit ships is engine, overwritten on every update: the base role files,
 # `workflows.toml`, the library, the checker, the renderers, the adopter, the README and the Skill

@@ -101,6 +101,74 @@ no harness, or more than one, declares a Skill target; codex declares no install
 path as a literal instead of `{skill_home}`, or a `.claude/` path outside the targets claude-code's
 `[install]` declares.
 
+## The conformance fixture: what each harness binary can do, `runtime.binary` and `runtime.owner-harness`
+
+The conformance fixture, `conformance.py` in the runtime kit, measures what each harness binary on
+this node can do and writes it where the readers look. Two tools write a capability table: the spike
+and this fixture. Both write through one writer. A row replaces the row for that name at that binary
+version, and every other row stays.
+
+From the kit directory:
+
+- `python conformance.py run --live [--binary <path>] [--write]` finds each binary: `claude` and
+  `codex` on PATH, the application-bundled copies the adapter table's `[binary] app-paths` globs
+  match, a path `runtime.binary` pins, and `--binary`. It then launches about ten short sessions
+  per binary through the act launcher, in a scratch repository under your temp folder. It never
+  passes a flag that skips permissions or hooks. It spends your plan's tokens, so run it yourself
+  when a binary changes; the merge bar never runs it. `--write` adds the rows to the adapter
+  table with the binary version and today's date. It also adds the binary's `[[binary]]` row to
+  the node facts: `binary`, `version`, `os`, `shell`, `bash`, `path`, `interpreters` (python and
+  node), `measured-utc` and `conforms`. The run keeps its record and prints its path. Copy that
+  record over the synthetic one under `fixtures/conformance/`.
+- `python conformance.py run --replay <dir>` reads the same rows from a recorded run, through the
+  same derivation, and compares each with the rows the record states. Exit 1 names any
+  difference. A record whose `source` file reads `synthetic` is never written into a table. The
+  claude-code record under `fixtures/conformance/` is composed from the spike's 2.1.332 cases, and
+  the codex one from Codex's documented shapes, until a live run replaces each.
+
+The rows, each one `[[capability]]` name:
+
+| Row | What it says |
+|---|---|
+| `program-launch` | a session launched by a program returned a result |
+| `preset-session-id` | `yes` the session id can be set in advance, `returned` the start event names it, `no` neither |
+| `resume`, `headless-fork` | a session resumes, and forks into a new id, headlessly |
+| `schema-return` | the result carries the schema's structured output |
+| `hook-events` | each event the packs hook fired, with the payload fields they read (`fired`, `missing`) |
+| `on-failure` | a hook that crashes under `onFailure = "block"` denies the call |
+| `hook-trust` | a hook edited after Codex trusted it is `skipped-after-edit` or `ran-after-edit` |
+| `live-inbox` | a message sent while the session runs is answered |
+| `transcript-home`, `transcript-retention` | where transcripts are kept, and for how many days (`cleanupPeriodDays`) |
+| `hook-bash` | which bash a hook runs in; `missing` lists which of `sed`, `awk`, `grep`, `mktemp` do not resolve, and `timeout` says whether it is coreutils' |
+
+A row the run could not observe reads `unmeasured`, never `no`. A binary conforms when
+`program-launch`, `schema-return`, `hook-events` and `on-failure` read `yes`, and
+`preset-session-id` reads `yes` or `returned`. `runtime.act-harness` reads these same rows.
+
+`runtime.binary` picks the binary the runtime uses for an adapter: `newest-conforming` (the default),
+`path`, `app-bundled`, or a pinned path. `python conformance.py binary claude-code` prints
+`<path> · <version>`. It refuses with `binary — none conforming` when no `[[binary]]` facts row that
+conforms answers the value. `runtime.owner-harness` names the harness the owner's sessions run.
+`auto`, the default, matches the running session to an adapter's `[detect]` row: claude-code's is the
+`AI_AGENT` prefix `claude-code_`. A harness not in `runtime.harnesses` is refused. Until a registry
+admits a pinned path or a named harness, the policy kit refuses either value, so a caller passes the
+value directly instead.
+
+```toml
+[runtime]
+binary = "newest-conforming"
+owner-harness = "auto"
+```
+
+`unattended.sh --preflight` prints `preflight — warn · <adapter> transcripts kept <n> days, shorter
+than runtime.journal <m>` when a measured retention is shorter than the journal keeps. Under
+`runtime.journal = "all"`, any finite retention warns, and an unmeasured retention warns too. These
+warnings refuse nothing. Preflight does refuse when the node the facts measured is below the node
+floor, `[toolchain] node` in the runtime kit's descriptor, and the refusal names both versions. Node
+runs every hook fragment that names no interpreter. `python conformance.py --check-toolchain` checks,
+in both directions, that each kit shipping such a fragment declares `toolchain = ["node"]`. It also
+checks that the deploy answer `toolchain_notes` names node and its floor.
+
 ## Host adapters and cadence witnesses
 
 A host is where the supervisor and its sessions run. Each one is an adapter registered in `points.toml`

@@ -13,6 +13,13 @@ version_from = { file = "launch.py", pattern = "^KIT_RUNTIME_VERSION = " }
 # found by the inline resolve_kit_dir block; a kit imports no sibling kit (PLAY-dOrderedCharter-7).
 requires = ["policy"]
 
+# THE NODE FLOOR, declared once (TOOL-dWellOiledMachine-36 S8, §8 F1): node runs every hook fragment that names no
+# interpreter, and 22 is the lowest major a node ran the hook suites green on. Each kit shipping such a fragment
+# declares `toolchain = ["node"]`; `conformance.py --check-toolchain` checks both ways, and `unattended.sh
+# --preflight` refuses a measured node below this floor.
+[toolchain]
+node = "22"
+
 [[files]]
 include = "**"
 role = "engine"
@@ -29,6 +36,16 @@ role = "project-owned"
 
 [[files]]
 include = [
+  "fixtures/conformance/claude-code-2.1.332/main/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/main/result.json",
+  "fixtures/conformance/claude-code-2.1.332/main/stream.jsonl",
+  "fixtures/conformance/claude-code-2.1.332/record.toml",
+  "fixtures/conformance/claude-code-2.1.332/source",
+  "fixtures/conformance/codex-0.0.0/hook-trust/case.toml",
+  "fixtures/conformance/codex-0.0.0/hook-trust/hooks.jsonl",
+  "fixtures/conformance/codex-0.0.0/record.toml",
+  "fixtures/conformance/codex-0.0.0/source",
+  "fixtures/conformance/codex-0.0.0/transcript/case.toml",
   "fixtures/spike/green/workflow-agent/case.toml",
   "fixtures/spike/green/workflow-agent/hooks.jsonl",
   "fixtures/spike/green/workflow-agent/result.json",

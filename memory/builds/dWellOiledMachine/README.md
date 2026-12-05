@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 127 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** OPEN · 127 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -157,7 +157,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-13 — the scheduler's host adapters, the OS scheduler first, and per-period cadence witnesses](spec/2026-10-26-spec-TOOL-dWellOiledMachine-13.md) | 8 | 2 | CLOSED | rev-4 | 2026-12-05 |
 | [TOOL-dWellOiledMachine-68 — the runlog and unattended Skills read their destination through `{skill_home}`, completing the install-target re-pointing](spec/2026-10-27-spec-TOOL-dWellOiledMachine-68.md) | 8 | 2 | CLOSED | rev-3 | 2026-12-05 |
 | [TOOL-dWellOiledMachine-15 — the node registry's runtime facts, the clock offset measured at each beat and correcting a holder's stamp where a lease's expiry is judged](spec/2026-10-26-spec-TOOL-dWellOiledMachine-15.md) | 9 | 2 | CLOSED | rev-5 | 2026-12-05 |
-| [TOOL-dWellOiledMachine-36 — the harness conformance fixture: each binary's rows measured into the capability table and the node registry, read by `runtime.binary`, `runtime.owner-harness` and `runtime.act-harness`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-36.md) | 10 | 2 | INPROGRESS | rev-8 | 2026-12-05 |
+| [TOOL-dWellOiledMachine-36 — the harness conformance fixture: each binary's rows measured into the capability table and the node registry, read by `runtime.binary`, `runtime.owner-harness` and `runtime.act-harness`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-36.md) | 10 | 2 | CLOSED | rev-8 | 2026-12-05 |
 | [TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed](spec/2026-10-26-spec-TOOL-dWellOiledMachine-10.md) | 11 | 2 | DEFERRED | rev-8 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-31 — a hook pack's refusal text: its rule, remedy and actor declared in the pack contract and checked at registration](spec/2026-10-26-spec-TOOL-dWellOiledMachine-31.md) | 12 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-69 — the trusted hooks copy written at the config scope that wins in each worktree](spec/2026-10-27-spec-TOOL-dWellOiledMachine-69.md) | 12 | 2 | DEFERRED | rev-1 | 2026-10-27 |
@@ -273,7 +273,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 398 bound to this build, across 4 record folder(s).
+Records: 399 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -433,7 +433,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-05-build-TOOL-dWellOiledMachine-88-widen-9.md`, `2026-12-05-build-TOOL-dWellOiledMachine-88-widen-8.md` and 19 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
-| logs | `2026-12-05-build-TOOL-dWellOiledMachine-88-acceptance-ledger.md`, `2026-12-05-build-TOOL-dWellOiledMachine-86-acceptance-ledger.md` and 17 more under build/ |
+| logs | `2026-12-05-build-TOOL-dWellOiledMachine-88-acceptance-ledger.md`, `2026-12-05-build-TOOL-dWellOiledMachine-86-acceptance-ledger.md` and 18 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

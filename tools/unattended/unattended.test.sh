@@ -24255,6 +24255,42 @@ out=$(GWP_WALL=40 GWP_QUEUE=20 GWP_CMAX=30 run_gw --preflight tRun --keepalive-i
 miss "$out" "the unattended bar's wall is below the largest declared leg ceiling"
 hit  "$out" "unattended: the merge bar is bounded at $((50 + GW_M))s — wall 30 + queue 20 + margin $GW_M (pinned as this run's gate-backstop fact)"
 
+# TOOL-dWellOiledMachine-36 AC10: a node the node facts measured below the runtime kit's declared floor
+# refuses at preflight, naming both versions, before any write; at the floor's major it passes that check.
+# AC8, the driver's half: a claude-code `transcript-retention` of 30 days under the default
+# `runtime.journal` 60 prints the warn line, and 90 days prints none (the `all` case is the runtime
+# selftest's). RED against a comparison that never refuses, and against the warn line never printed.
+# The floor is READ out of the runtime descriptor, never retyped. The runtime kit is reached through the
+# resolver; where it does not resolve the arms skip, their assertions counted.
+if _rt_rel=$(resolve_kit_dir "$_rkd_py" runtime conformance.py "$HERE" 2>/dev/null) && [ -n "$_rt_rel" ]; then
+  _rt_dir="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$_rt_rel"
+  GW_NF=$(sed -n 's/^node = "\([0-9.]*\)"$/\1/p' "$_rt_dir/kit.toml" | head -1)
+  gw_nh=$(mktemp -d); gw_tb=$(mktemp -d)
+  printf 'schema = "1.0"\n\n[[binary]]\nbinary = "claude"\nversion = "2.1.332"\npath = "C:/x/claude.exe"\ninterpreters = ["python 3.13.1", "node 20.1.0"]\nmeasured-utc = "2026-12-05T00:00:00Z"\nconforms = true\n' > "$gw_nh/facts.toml"
+  build_gw "" "bash bin/profile.sh" "600"
+  gw_before=$(git -C "$gw_dir" hash-object memory/builds/tRun/RUN.md)
+  out=$(GOV_NODE_HOME="$gw_nh" GWP_WALL=5 GWP_QUEUE=20 run_gw --preflight tRun --keepalive-id k1)
+  hit  "$out" "the node this node's facts measured is below the floor the runtime kit declares, so every hook fragment that names no interpreter runs on a node no hook suite was seen green on; install a node at or above the floor, then re-measure with conformance.py run --live --write: node 20.1.0 · floor $GW_NF"
+  hit  "$out" "--preflight refused; the run-state file is unchanged"
+  same "36 AC10 the refused preflight left the record byte-identical" "$(git -C "$gw_dir" hash-object memory/builds/tRun/RUN.md)" "$gw_before"
+  sed -e 's/node 20\.1\.0/node 22.22.3/' "$gw_nh/facts.toml" > "$gw_nh/f.tmp" && mv "$gw_nh/f.tmp" "$gw_nh/facts.toml"
+  sed -e '/^name = "transcript-retention"$/,/^$/d' "$_rt_dir/harnesses/claude-code.toml" > "$gw_tb/claude-code.toml"
+  printf '\n[[capability]]\nname = "transcript-retention"\nvalue = 30\nmeasured-on = "2026-12-05"\nbinary-version = "2.1.332"\n' >> "$gw_tb/claude-code.toml"
+  build_gw "" "bash bin/profile.sh" "600"
+  out=$(GOV_NODE_HOME="$gw_nh" GOV_HARNESS_TABLES="$gw_tb" GWP_WALL=5 GWP_QUEUE=20 run_gw --preflight tRun --keepalive-id k1)
+  miss "$out" "is below the floor the runtime kit declares"
+  hit  "$out" "unattended: preflight — warn · claude-code transcripts kept 30 days, shorter than runtime.journal 60"
+  hit  "$out" "unattended: preflight OK"
+  sed -e 's/^value = 30$/value = 90/' "$gw_tb/claude-code.toml" > "$gw_tb/c.tmp" && mv "$gw_tb/c.tmp" "$gw_tb/claude-code.toml"
+  build_gw "" "bash bin/profile.sh" "600"
+  out=$(GOV_NODE_HOME="$gw_nh" GOV_HARNESS_TABLES="$gw_tb" GWP_WALL=5 GWP_QUEUE=20 run_gw --preflight tRun --keepalive-id k1)
+  miss "$out" "preflight — warn · claude-code transcripts kept"
+  rm -rf "$gw_nh" "$gw_tb"
+else
+  n=$((n+7))
+  echo "  SKIP the node-floor and retention preflight arms: no runtime kit resolves beside this one, so nothing answers them; their 7 assertions are counted, not run"
+fi
+
 # AC3: TREE MOVED once and then green is MET and names its one re-run; TREE MOVED twice is UNMET
 # naming the moved tree, after exactly two runs. RED against exit 3 read as a failed leg, and against
 # a re-run that repeats without bound.

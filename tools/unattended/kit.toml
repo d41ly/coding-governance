@@ -5,6 +5,9 @@ home = "unattended"
 layer = "layer.runtime"
 scope = "repo"
 version_from = { file = "unattended.sh", pattern = "^KIT_UNATTENDED_VERSION=" }
+# TOOL-dWellOiledMachine-36 S8: its fragments name no interpreter, so node runs them; the floor is the runtime
+# kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
+toolchain = ["node"]
 # `settings-merge` since TOOL-aRepatriatedFork-11 (section 8 F2): this kit ships hook fragments and its
 # `[check]` grades their wiring, so the install that lands one wires it through the target's own
 # settings-merge.py, and the target's receipt then names the program that wrote its settings file.

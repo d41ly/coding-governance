@@ -46,7 +46,7 @@ writes: none
 - **Streams:** no fixed ownership — a solo tooling repo, one stream per work-unit.
 - **Worktrees:** none yet — worktrees are created by hand under .claude/worktrees/.
 - **Kinds:** kits are the kind: each is a directory under tools/ with a kit.toml descriptor and its own adopter. Shared primitives: tools/lib/ — gov-internal, and every copy-installed kit carries its contents inline instead.
-- **Toolchain:** bash + python3 resolved by tools/lib/resolve-python.sh, which RUNS each candidate because the MS-Store python3 stub answers `command -v` and exits 9009.
+- **Toolchain:** bash + python3 resolved by tools/lib/resolve-python.sh, which RUNS each candidate because the MS-Store python3 stub answers `command -v` and exits 9009 · node 22 or newer runs every hook fragment that names no interpreter, the floor tools/runtime/kit.toml declares.
 - **Commit trailer:** every agent commit ends with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
 [/AGENTS.md]
 

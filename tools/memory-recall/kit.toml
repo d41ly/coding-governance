@@ -6,6 +6,9 @@ layer = "layer.memory.recall"
 scope = "repo"
 version_from = { file = "recall_conf.py", pattern = "^KIT_MEMORY_RECALL_VERSION = " }
 requires = ["memory-tree", "playbook-render"]
+# TOOL-dWellOiledMachine-36 S8: its fragment names no interpreter, so node runs it; the floor is the runtime
+# kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
+toolchain = ["node"]
 
 [[files]]
 include = "**"

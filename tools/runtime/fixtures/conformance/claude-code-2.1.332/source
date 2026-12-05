@@ -1,0 +1,7 @@
+synthetic
+Composed from the spike's recorded cases under tools/runtime/fixtures/spike/, at the version they recorded,
+2.1.332 (live, 2026-12-04): `main` is the green workflow-agent case's result and stream, launched through
+launch_act. Those cases carry no preset session id, no hook key log, no hook bash, no crashing hook, no
+resumed, forked or inbox session and no transcript settings, so those rows read unmeasured. A synthetic
+record is never written into a table. AC2's live run, `conformance.py run --live --write` on a node with
+`claude` on PATH, replaces this directory with the record it keeps.

@@ -985,6 +985,15 @@ check_run_state() { # run-state file · what there is no run for -> 0 when the f
   fail 10 "no run-state file, so there is no $what: $rsf"
   return 1
 }
+# TOOL-dWellOiledMachine-36 - THE PHASELESS RECORD'S ONE REFUSAL, shared by --report and --resume, whose two
+# byte-identical sites merged here to pay for the node-floor refusal under the driver's refusal ceiling.
+check_phase_declared() { # run-state file · its phase -> 0 when the phase is non-empty, else check 10 and 1
+  local rsf="$1"
+  [ -n "$2" ] && return 0
+  # NAMED, never positional, in the message, for check_run_state's reason.
+  fail 10 "the run-state file declares no phase, and a run with no phase is not resumable: $rsf"
+  return 1
+}
 # TOOL-aSparedSpawn-14 S8 - THE REQUIRED FLAGS, DECLARED ONCE: one row per verb, the verb and then
 # every flag it cannot run without. `check_verb_flag` is the one reader and `usage` renders the rows,
 # so the synopsis and the refusal cannot disagree. The reader is called once per flag, at the line
@@ -2792,14 +2801,15 @@ derive_claim_keys() { # CLAIM_ROWS, CR_NAME -> one key per row on stdout
 # `resolve_position_engine` finds the loop kit's scripts, its stdout printed and its stderr dropped:
 # `offset` prints this node's `[clock] offset-seconds` or `-`, `measure-clock` measures it. Returns 1
 # printing nothing where python or the runtime kit does not resolve beside this kit.
-run_node_facts() { # verb -> facts.py's stdout; its exit, or 1 where it does not resolve
-  local py d r=$KIT_DIR
+run_runtime_tool() { # script · args... -> that runtime-kit script's stdout; its exit, or 1 where it does not resolve
+  local py d r=$KIT_DIR s="$1"; shift
   py=$(resolve_python 2>/dev/null) && [ -n "$py" ] || return 1
-  d=$(resolve_kit_dir "$py" runtime facts.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 1
+  d=$(resolve_kit_dir "$py" runtime "$s" "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 1
   while [ -n "$r" ] && [ ! -e "$r/.git" ]; do r=${r%/*}; done
-  [ -f "${r:-.}/$d/facts.py" ] || return 1
-  "$py" "${r:-.}/$d/facts.py" "$@" </dev/null 2>/dev/null
+  [ -f "${r:-.}/$d/$s" ] || return 1
+  "$py" "${r:-.}/$d/$s" "$@" </dev/null 2>/dev/null
 }
+run_node_facts() { run_runtime_tool facts.py "$@"; } # verb -> facts.py's stdout; its exit, or 1 where it does not resolve
 
 # THE TABLE'S TWO AXES, declared once (TOOL-aGraftedHelix-19): the claim-read classes the function
 # below derives, in the table's row order, and the modes its callers pass, the table's four columns
@@ -11402,7 +11412,7 @@ check_settled_abandoned() { # run-state file -> 0 when it carries both
 }
 
 verb_preflight() { # slug · keepalive-id
-  local slug="$1" kid="$2" rel base src payload tmp arch="" rotate=0 _pf_first="" _pf_ka _pf_miss _pf_fix _pf_gbt="" _pf_cv _pf_tr _pf_cka _pf_lu="" _pf_ab="" _pf_left _pf_p _pf_act
+  local slug="$1" kid="$2" rel base src payload tmp arch="" rotate=0 _pf_first="" _pf_ka _pf_miss _pf_fix _pf_gbt="" _pf_cv _pf_tr _pf_cka _pf_lu="" _pf_ab="" _pf_left _pf_p _pf_act _pf_rt _pf_rc _pf_l _pf_nf
   # TOOL-dDerivedDocket-16 S6 - THE IDS TEST RUNS FIRST, before `check_slug` and before any anchor
   # work, because it needs no tree. `check_slug`'s own grammar ADMITS an id - letters, digits and
   # dashes, opening on a letter - so an id reached the folder lookup and was refused with a message
@@ -11557,6 +11567,22 @@ verb_preflight() { # slug · keepalive-id
   # used. It joins the other preconditions through `status` rather than returning, so an operator
   # reads every unmet precondition in one pass.
   check_lander_mode "$slug" || true
+  # TOOL-dWellOiledMachine-36 S7 and S8 - THE RUNTIME KIT'S TWO PREFLIGHT READS, in one call: a `warn` line per
+  # harness whose measured transcript retention is shorter than `runtime.journal`, or unmeasured, which refuses
+  # nothing; and the node the node facts measured against the floor the runtime kit declares, refused here
+  # while the tree is untouched, naming both versions. No runtime kit, and no measured node, refuse nothing.
+  _pf_rt=$(run_runtime_tool conformance.py preflight); _pf_rc=$?; _pf_nf=""
+  while IFS= read -r _pf_l; do
+    case "$_pf_l" in
+      "preflight — warn · "*) echo "unattended: $_pf_l" ;;
+      "preflight — refuse · node "*) _pf_nf=${_pf_l#"preflight — refuse · "} ;;
+    esac
+  done <<PFRT
+$_pf_rt
+PFRT
+  if [ "$_pf_rc" = 4 ] && [ -n "$_pf_nf" ]; then
+    fail 120 "the node this node's facts measured is below the floor the runtime kit declares, so every hook fragment that names no interpreter runs on a node no hook suite was seen green on; install a node at or above the floor, then re-measure with conformance.py run --live --write: $_pf_nf"
+  fi
   # TOOL-dDerivedDocket-27 S4 and S6 - THE BAR'S BACKSTOP, derived through the declared profile
   # command, and the conf check on that same answer. A wall below the largest leg ceiling fires on a
   # healthy bar that dispatches that leg, so it refuses HERE, while the tree is untouched. A profile
@@ -12262,7 +12288,7 @@ verb_status() { # slug
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to report on" || return 1
   read_derived_phase "$rel"; p="$DP_PHASE"; fact "$rel" witness >/dev/null; w=$_fact
-  [ -n "$p" ] || { fail 10 "the run-state file declares no phase, and a run with no phase is not resumable: $rel"; return 1; }
+  check_phase_declared "$rel" "$p" || return 1
   # TOOL-dDerivedDocket-22 S3 - THE DERIVED PHASE CARRIES ITS EVIDENCE, and a LANDING that stays
   # LANDING carries its reason. A bare LANDED here would be indistinguishable from one `--landed`
   # wrote, and a bare LANDING from a record nobody has pushed.
@@ -13343,7 +13369,7 @@ verb_resume() { # slug
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to resume" || return 1
   read_derived_phase "$rel"; p="$DP_PHASE"
-  [ -n "$p" ] || { fail 10 "the run-state file declares no phase, and a run with no phase is not resumable: $rel"; return 1; }
+  check_phase_declared "$rel" "$p" || return 1
   # TOOL-dUnstuckLanding-14, implementation review round 1 M8 - A SETTLED RUN IS NOT REVIVED. `--settle`
   # writes `abandoned` only over a dead lease whose work landed, and both live counts drop the record
   # for it; a take-over here would drive a run those counts no longer see, under a `work-landed-at`

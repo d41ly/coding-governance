@@ -118,6 +118,11 @@
       "file": "tools/memory-tree/id_grammar.py"
     },
     {
+      "id": "ConformanceRefused",
+      "kind": "class",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "CoreRefused",
       "kind": "class",
       "file": "tools/playbook/core.py"
@@ -3153,6 +3158,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "build_binary_row",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "build_blanked",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -4431,6 +4441,11 @@
       "id": "build_probe_measured",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "build_probe_repo",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "build_project_block",
@@ -6386,6 +6401,11 @@
       "id": "check_accounted",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "check_act_rows",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "check_actor_list",
@@ -9598,6 +9618,11 @@
       "file": "tools/unattended/stall-recorder.test.sh"
     },
     {
+      "id": "check_phase_declared",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_phase_gates",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -11721,6 +11746,11 @@
       "id": "check_token_under",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
+    },
+    {
+      "id": "check_toolchain",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "check_touching_commit_reachable",
@@ -14481,6 +14511,11 @@
       "id": "derive_conf_rel",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "derive_conformance_rows",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "derive_constant_charges",
@@ -22330,6 +22365,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/facts.py"
     },
     {
@@ -25103,6 +25143,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "print_record_rows",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "print_refusal",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
@@ -26288,6 +26333,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_binary_version",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "read_bindings",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
@@ -26711,6 +26761,11 @@
       "id": "read_case_list",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "read_catalogue_default",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
     },
     {
       "id": "read_catalogue_row",
@@ -28143,6 +28198,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "read_gated_results",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "read_gates_record",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -28883,6 +28943,11 @@
       "file": "tools/unattended/commit_trailers.py"
     },
     {
+      "id": "read_key_value",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "read_keys",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -29071,6 +29136,11 @@
       "id": "read_last_valid_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "read_launch",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "read_launch_verb",
@@ -29863,6 +29933,11 @@
       "file": "tools/runtime/facts.py"
     },
     {
+      "id": "read_node_floor",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "read_node_profile",
       "kind": "function",
       "file": "tools/runtime/profile.py"
@@ -30616,6 +30691,11 @@
       "id": "read_policy_value",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "read_policy_value",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "read_policy_value",
@@ -32566,6 +32646,11 @@
       "id": "read_stored_tree_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "read_stream_ids",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "read_stream_texts",
@@ -36713,6 +36798,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "render_probe_settings",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "render_prof_line",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
@@ -37891,6 +37981,11 @@
       "id": "resolve_bash_shell",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "resolve_binary",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "resolve_brief_record",
@@ -39298,6 +39393,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "resolve_owner_harness",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "resolve_owner_question",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -40396,6 +40496,11 @@
       "id": "resolve_table",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "resolve_table_path",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
     },
     {
       "id": "resolve_tables",
@@ -41626,6 +41731,11 @@
       "id": "run_conform_adopter",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
+    },
+    {
+      "id": "run_conformance",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "run_consent_arm",
@@ -43158,6 +43268,11 @@
       "file": "tools/runtime/spike.py"
     },
     {
+      "id": "run_live_record",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "run_live_session",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -43948,6 +44063,11 @@
       "file": ".githooks/pre-commit.test.sh"
     },
     {
+      "id": "run_preflight",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "run_preset_derived_cap",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -44006,6 +44126,11 @@
       "id": "run_probe",
       "kind": "function",
       "file": "tools/run-gates/owed_rows.py"
+    },
+    {
+      "id": "run_probe",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "run_probe_command",
@@ -44466,6 +44591,11 @@
       "id": "run_runlog",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "run_runtime_tool",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "run_rv",
@@ -45783,6 +45913,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "scan_app_binaries",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "scan_archive_citations",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -46316,6 +46451,11 @@
       "id": "scan_handoffs",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "scan_harness_binaries",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "scan_head_spellings",
@@ -48411,6 +48551,11 @@
       "id": "test_conf_parser_matches_bash",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_conformance",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_continuation_rows_are_rejected_and_counted",
@@ -51306,6 +51451,11 @@
       "id": "write_candidate",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "write_capability_rows",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
     },
     {
       "id": "write_capture",

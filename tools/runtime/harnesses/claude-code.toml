@@ -1,13 +1,23 @@
 # harnesses/claude-code.toml — the claude-code harness adapter's install targets and capability rows.
-# `spike.py --live --write`, or `--transcript <dir> --write` over a live run's case directories, owns
-# the rows it measures (TOOL-dWellOiledMachine-1 S5) and rewrites them. It keeps `[install]` and each
-# `unmeasured` row it did not measure (TOOL-dWellOiledMachine-14 S2), which a later measurement fills.
+# `spike.py --write` (TOOL-dWellOiledMachine-1 S5) and `conformance.py run --write` (TOOL-dWellOiledMachine-36)
+# write the rows they measure through harness.py's `write_capability_rows`, the table's one writer: a row
+# replaces that name's row at its binary version and its `unmeasured` row, and every other row is kept.
+# `[binary]` names the binary and the globs of the application-bundled copies the fixture discovers;
+# `[detect]` is the environment variable whose prefix names a session this harness runs.
 
 [install]
 skill = ".claude/skills"
 agent = ".claude/agents"
 settings = ".claude/settings.json"
 roles = ".claude/roles.json"
+
+[binary]
+name = "claude"
+app-paths = ["~/AppData/Roaming/Claude/claude-code/*/claude.exe", "~/Library/Application Support/Claude/claude-code/*/claude"]
+
+[detect]
+env = "AI_AGENT"
+prefix = "claude-code_"
 
 [[capability]]
 name = "subagent-start"

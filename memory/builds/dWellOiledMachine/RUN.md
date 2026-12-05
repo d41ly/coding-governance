@@ -181,3 +181,12 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T19:37:06Z dispatch · item 2968fc36 TOOL-dWellOiledMachine-36 · reason tools/runtime/conformance.py tools/runtime/fixtures/conformance tools/runtime/harness.py tools/runtime/spike.py tools/runtime/harnesses/claude-code.toml tools/runtime/harnesses/codex.toml tools/runtime/kit.toml tools/hooks/kit.toml tools/memory-recall/kit.toml tools/process-monitor/kit.toml tools/unattended/kit.toml .governance/deploy.toml .claude/agents tools/playbook tools/unattended/unattended.sh tools/runtime/selftest.py help/runtime.md memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-36-acceptance-ledger.md
 
 2026-12-05T19:39:11Z brief · item TOOL-dWellOiledMachine-36 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-05T20:10:11Z draw · re-dispatch · TOOL-dWellOiledMachine-36 · 25/258 · 20261205T201011Z-e14b02
+
+2026-12-05T20:10:11Z dispatch · item 6a2ebbfe TOOL-dWellOiledMachine-36 · reason tools/runtime/conformance.py tools/runtime/fixtures/conformance tools/runtime/harness.py tools/runtime/spike.py tools/runtime/harnesses/claude-code.toml tools/runtime/harnesses/codex.toml tools/runtime/kit.toml tools/hooks/kit.toml tools/memory-recall/kit.toml tools/process-monitor/kit.toml tools/roles/kit.toml tools/unattended/kit.toml tools/workflows/kit.toml .governance/deploy.toml .claude/agents tools/playbook tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/runtime/selftest.py help/runtime.md AGENTS.md memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-36-acceptance-ledger.md
+2026-12-05T20:32:52Z draw · re-dispatch · TOOL-dWellOiledMachine-36 · 26/258 · 20261205T203252Z-6ef1f8
+
+2026-12-05T20:32:52Z dispatch · item 6a2ebbfe TOOL-dWellOiledMachine-36 · reason .governance/instructions.lock
+2026-12-05T21:04:17Z draw · re-dispatch · TOOL-dWellOiledMachine-36 · 27/258 · 20261205T210417Z-d042ac
+
+2026-12-05T21:04:18Z dispatch · item 6a2ebbfe TOOL-dWellOiledMachine-36 · reason memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-36.md

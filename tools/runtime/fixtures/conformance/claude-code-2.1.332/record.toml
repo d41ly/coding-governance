@@ -1,0 +1,17 @@
+adapter = "claude-code"
+binary-version = "2.1.332"
+
+# The rows this record states; `run --replay` derives each from the launches and compares.
+[claims]
+program-launch = "yes"
+preset-session-id = "unmeasured"
+resume = "unmeasured"
+headless-fork = "unmeasured"
+schema-return = "yes"
+hook-events = "unmeasured"
+on-failure = "unmeasured"
+hook-trust = "unmeasured"
+live-inbox = "unmeasured"
+transcript-home = "unmeasured"
+transcript-retention = "unmeasured"
+hook-bash = "unmeasured"
