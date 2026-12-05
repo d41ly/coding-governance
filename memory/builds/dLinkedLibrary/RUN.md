@@ -117,3 +117,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T08:22:01Z rescope · item add TOOL-dLinkedLibrary-106 · reason TOOL-dLinkedLibrary-24 rev-4 split its nine scope items under doc.build-method#m2-the-spec-set-decompose-detect-classify-act (24 §8 F8): unit 106 carries cl-dClosedLoop-0261 part 3/3
 
 2026-12-05T08:34:53Z brief · item TOOL-dLinkedLibrary-24 · reason fa681c3512dc memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-build-brief.md
+
+2026-12-05T08:47:55Z dispatch · item 4544ea92 TOOL-dLinkedLibrary-24 · reason tools/memory-tree/gotchas.py tools/memory-tree/tree_lib.py tools/memory-tree/README.md tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/memory-tree/check-memory-hygiene.sh tools/govkit/usage.toml
+
+2026-12-05T08:49:18Z brief · item TOOL-dLinkedLibrary-24 · reason 772cb72f48a4 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-build-brief.md
