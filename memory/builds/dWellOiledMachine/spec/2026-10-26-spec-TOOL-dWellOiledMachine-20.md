@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-20 — the `hook` and `point` tag namespaces, and the point registry they read
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0298@0b701ed6 whole
 **Carries:** node:tag-namespace.hook

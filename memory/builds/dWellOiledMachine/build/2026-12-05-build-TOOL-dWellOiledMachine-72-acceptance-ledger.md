@@ -18,7 +18,7 @@ and the legs section 7 lists are owed to the main loop at the close.
   with no head; the probe dropped that line, the head reading being TOOL-dWellOiledMachine-88's.
 - AC2 — a fresh copy keeping every line, one hashed `rc=0` byte of an aCarriedStop line in `driver.log` edited to `rc=7`, verified `mismatch`, exit 1, never `pruned`.
   A cut copy whose `gates.log` was then emptied verified `mismatch`, exit 1: an empty file has no head.
-- AC3 — `grep -n "cannot tell retention" tools/runlog/record.py tools/runlog/README.md` named the limit in both, `record.py:1323` and `README.md:597`.
+- AC3 — `grep -n "cannot tell retention" tools/runlog/record.py tools/runlog/README.md` named the limit in both, `tools/runlog/record.py#check_commitment` and `README.md:597`.
   Spec 16's revision-log line is NOT written: scratch-guard refuses the builder role a write to spec
   16 beyond its status cells, so S4's rev-7 line naming this unit and finding 49 is handed back to the
   spec-writer role, and this half of AC3 is owed.

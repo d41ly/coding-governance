@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-16 — the journal grammar moved into the core, its runtime producer, and its retention by `runtime.journal`
 
-**Status:** CLOSED · rev-6 · 2026-12-05 · node a · Tier-2 · base 0689e7fa · streams tooling · order 2 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-7 · 2026-12-05 · node a · Tier-2 · base 0689e7fa · streams tooling · order 2 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0294@41b6d311 whole
 **Carries:** node:record-kind.journal
@@ -307,6 +307,7 @@ New arm: tools/runlog/selftest.py · covers AC4 · the location arm's producer s
 - rev-5 · 2026-12-04 · §2 S7 · §8 F2 · F2 resolved (c), the landed `runlog-journal` row unchanged as
   `record-kind.journal`'s registry row, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-7 · 2026-12-05 · §4 · runlog's check_commitment and measure_commitment read the pruned producer files by value, so a committed run's record older than the window verifies through TOOL-dWellOiledMachine-72's pruned state; finding 49 of the spec audit round 1, item H9, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-72-s4-brief.
 
 ## 10. Reuse audit
 

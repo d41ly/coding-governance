@@ -12,6 +12,9 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-72-deviation-721.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-72-deviation-721.md) | deviation | — |
 | [2026-10-27-build-TOOL-dWellOiledMachine-72-deviation-722.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-72-deviation-722.md) | deviation | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-72-acceptance-ledger.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-72-acceptance-ledger.md) | journal | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-72-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-72-1-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-72-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-72-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-72-s4-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-72-s4-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-63-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-63-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-79 |
 
 <!-- /gen:spec-records -->
