@@ -191,6 +191,59 @@ To change it, run `python tools/runtime/profile.py set <field> <value>` yourself
 An agent's call has no terminal, so it is refused and shows the change it proposed instead. If the
 file on disk is not valid, fix it by hand first: `set` will not edit a profile it cannot read.
 
+## The node's facts and the clock offset
+
+Beside the profile, the node home holds `facts.toml`: what gov measured about this machine, rather
+than what you stated. Nothing in it is committed, and a value that looks like a credential is never
+written to it.
+
+```toml
+schema = "1.0"
+
+[clock]
+offset-seconds = -8        # the remote host's clock minus this node's, or "-" when not measured
+read-utc = "2026-12-05T18:19:05Z"
+source = "http-date"       # how it was read, or why it was not
+
+[git]
+autocrlf = "true"          # core.autocrlf, or "-" when it is unset
+
+[process]
+start-ms = 29              # the median time to start python, over five launches
+measured-utc = "2026-12-05T18:19:10Z"
+
+[[user-guard]]             # one row per hook in your harness settings
+event = "PreToolUse"
+command = "node guard.js"
+on-failure = "absent"      # its onFailure, or absent
+```
+
+From the kit directory:
+
+- `python facts.py measure-clock` measures the clock offset. The host `run.host` names says how the
+  remote's time is read: under `http-date` gov sends one HTTPS `HEAD /` to your remote's host, `https`
+  or ssh remotes only, never following a redirect, and reads its `Date` header. A remote that is a
+  local path, a `remote-time` of `none`, a timeout or a missing header writes `"-"`, with the reason in
+  `source`, never `0`.
+- `python facts.py measure-node` measures `[git]`, `[process]` and `[[user-guard]]`. The node tick
+  runs it with `--due`, so it measures again once a day.
+- `python facts.py offset` prints this node's offset, or `-`.
+
+Each run of a lease heartbeat measures the offset first, and every lease record gov writes carries it
+as one more line, `clock-offset: <seconds>` or `clock-offset: -`. An older record without the line
+reads as `-`.
+
+**When a lease expires.** A lease runs out after `leases.expiry-hours` with no renewal, judged by two
+rules, either of which expires it:
+
+- the observer rule: how long ago this node first saw the holder's last renewing heartbeat;
+- the corrected rule: how old that heartbeat's own timestamp is once both clocks are corrected,
+  `(now + this node's offset) - (beat-utc + the holder's clock-offset)`.
+
+So a holder whose clock runs an hour fast cannot keep its lease an hour too long, and a holder that
+reports a wrong offset still loses its lease once this node sees no renewal. When either offset is
+`-`, the observer rule judges alone.
+
 ## Grants and secrets: `runtime.secret-scan` and `runtime.secret-home`
 
 Every adapter row of the point registry, `points.toml`, says what it may reach with a `grant`:

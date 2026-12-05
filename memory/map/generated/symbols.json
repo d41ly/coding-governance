@@ -9233,6 +9233,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "check_node_facts_due",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "check_node_merge_arm",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
@@ -17078,6 +17083,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "derive_remote_host",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "derive_rename_map",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -22320,6 +22330,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/grants.py"
     },
     {
@@ -22608,6 +22623,11 @@
       "file": "tools/workflows/review_dispose.py"
     },
     {
+      "id": "measure_clock_offset",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "measure_code_lines",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -22866,6 +22886,16 @@
       "id": "measure_neighbours",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "measure_node_due",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "measure_node_facts",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
     },
     {
       "id": "measure_note_files",
@@ -29828,6 +29858,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "read_node_facts",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "read_node_profile",
       "kind": "function",
       "file": "tools/runtime/profile.py"
@@ -31228,6 +31263,11 @@
       "file": "tools/run-gates/post-merge.sh"
     },
     {
+      "id": "read_remote_time",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "read_remote_verdict",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
@@ -31706,6 +31746,11 @@
       "id": "read_run_file",
       "kind": "function",
       "file": "tools/loop/adapt.py"
+    },
+    {
+      "id": "read_run_host",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
     },
     {
       "id": "read_run_reports",
@@ -33403,9 +33448,19 @@
       "file": "tools/govkit/docs_leg.py"
     },
     {
+      "id": "read_user_guards",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "read_user_name",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "read_utc_now",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
     },
     {
       "id": "read_utc_now",
@@ -35993,9 +36048,19 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "render_fact_value",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "render_facts",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "render_facts",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
     },
     {
       "id": "render_family_view",
@@ -39080,6 +39145,11 @@
     {
       "id": "resolve_node_home",
       "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
+      "id": "resolve_node_home",
+      "kind": "function",
       "file": "tools/runtime/profile.py"
     },
     {
@@ -39938,6 +40008,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "resolve_remote",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "resolve_remote_sh",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
@@ -40156,6 +40231,11 @@
       "id": "resolve_runlog_extract",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "resolve_runtime_kit",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "resolve_seed_arg",
@@ -40406,6 +40486,11 @@
       "id": "resolve_user_state_dir",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "resolve_user_state_dir",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
     },
     {
       "id": "resolve_user_state_dir",
@@ -43328,6 +43413,11 @@
       "file": "tools/workflows/check_by_design_parity.py"
     },
     {
+      "id": "run_node_facts",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "run_normaliser",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -46153,6 +46243,11 @@
       "file": "tools/unattended/runlog-writer.test.sh"
     },
     {
+      "id": "scan_fact_secrets",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "scan_feed_writers",
       "kind": "function",
       "file": "tools/lib/gov-feed.sh"
@@ -48721,6 +48816,11 @@
       "id": "test_extractor_helpers_fail_closed",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
+    },
+    {
+      "id": "test_facts",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_fan_in_subtracts_every_definer",
@@ -52846,6 +52946,11 @@
       "id": "write_new_record",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "write_node_fact",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
     },
     {
       "id": "write_normaliser",

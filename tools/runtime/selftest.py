@@ -37,6 +37,11 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   nothing, and absent (TOOL-dWellOiledMachine-13 AC1-AC3); `cadence.py period` at three instants (AC4); and
   `cadence.py run` from two clones of one bare remote: a run then a witness, a first read answering the
   pre-release state from either clone, two clones started together, and a failed run handed over (AC5-AC7).
+- `facts.py` under a scratch `GOV_NODE_HOME`: `[clock]` then a `[[binary]]` row written and a `schema = "2.0"`
+  file refused; `measure-clock` with `read_remote_time` stubbed 11 seconds ahead and over a local-path remote;
+  `measure-node` with `core.autocrlf` set and unset and a settings file of one hook; and the driver over a
+  fixture bare remote: a claim written with the facts at -3600 and with none, and `--claims` over a planted
+  holder an hour ahead and one misreporting its offset (TOOL-dWellOiledMachine-15 AC1-AC6).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -49,6 +54,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -789,6 +795,167 @@ def test_cadence():
               and measure_runs() == 2, (r1, st, r2, measure_runs()))
 
 
+FACTS_STUB = ("import facts, sys, time\nfacts.read_remote_time = lambda host, port=443: time.time() + 11\n"
+              "sys.exit(facts.main(sys.argv[1:]))\n")
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+def test_facts():
+    """TOOL-dWellOiledMachine-15 AC1-AC6, each case under its own scratch `GOV_NODE_HOME`. Red against a writer
+    that drops the first section, a reader taking a newer major, an unmeasured offset written as 0, an unset
+    autocrlf written as false, a claim record without `clock-offset`, an age pass with the corrected rule removed
+    (the skewed holder reads live under a one-hour bound), and one reading the two rules' OR as AND (the
+    misreporting holder reads live)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        home = root / "home"
+        env = {**SCRATCH_ENV, "GOV_NODE_HOME": str(home)}
+
+        def run_facts(*args, extra=None, prog=None):
+            argv = [sys.executable, *(["-c", prog] if prog else [str(HERE / "facts.py")]), *args]
+            p = subprocess.run(argv, cwd=HERE, env={**env, **(extra or {})}, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=300)
+            return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+        def read_facts():
+            path = home / "facts.toml"
+            return tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+        def run_git(*args, cwd=root):
+            return subprocess.run(["git", *args], cwd=cwd, env=SCRATCH_ENV, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=60)
+
+        rc, out = run_facts(prog="import facts\nfacts.write_node_fact('clock', {'offset-seconds': 11, 'read-utc': "
+                            "'2026-12-05T00:00:00Z', 'source': 'http-date'})\nfacts.write_node_fact('binary', "
+                            "{'binary': 'git', 'version': '2.47', 'path': 'C:/git.exe', 'interpreters': ['bash']})\n"
+                            "d = facts.read_node_facts()\nprint(d['clock']['offset-seconds'], len(d['binary']))\n")
+        check("15 AC1 [clock] then a [[binary]] row: both read back, the file parsing whole",
+              rc == 0 and out.strip() == "11 1" and read_facts().get("binary", [{}])[0].get("path") == "C:/git.exe",
+              (rc, out))
+        (home / "facts.toml").write_text('schema = "2.0"\n', encoding="utf-8", newline="\n")
+        rc, out = run_facts(prog="import facts\ntry:\n    facts.read_node_facts()\nexcept ValueError as e:\n"
+                            "    print('refused', e)\n")
+        check("15 AC1 a planted schema 2.0 is refused naming the file",
+              rc == 0 and out.startswith("refused") and "facts.toml" in out and "2.0" in out, (rc, out))
+        (home / "facts.toml").unlink()
+
+        origin, repo = root / "o.git", root / "a"
+        run_git("init", "-q", "--bare", "-b", "main", str(origin))
+        run_git("init", "-q", "-b", "main", "a")
+        for kv in (("user.email", "t@t"), ("user.name", "t"), ("core.autocrlf", "false")):
+            run_git("config", *kv, cwd=repo)
+        (repo / ".unattended.conf").write_text('MEMORY_ROOT=memory\nRUN_CLAIMS="on"\n', encoding="utf-8", newline="\n")
+        (repo / ".governance").mkdir()
+
+        def write_expiry(hours):
+            (repo / ".governance" / "policy.toml").write_text(f"[leases]\nexpiry-hours = {hours}\n", encoding="utf-8",
+                                                              newline="\n")
+            run_git("add", "-A", cwd=repo)
+            run_git("commit", "-q", "--no-verify", "-m", f"expiry {hours}", cwd=repo)
+            run_git("push", "-q", "origin", "main", cwd=repo)
+            run_git("fetch", "-q", "origin", cwd=repo)
+        run_git("remote", "add", "origin", str(origin), cwd=repo)
+        write_expiry(1)
+        run_git("remote", "set-head", "origin", "-a", cwd=repo)
+
+        rc, out = run_facts("measure-clock", "--repo", str(repo))
+        clock = read_facts().get("clock", {})
+        check("15 AC2 a local-path remote writes offset `-`, never 0, with source naming the local remote",
+              rc == 0 and clock.get("offset-seconds") == "-" and "local path" in clock.get("source", ""), (rc, out, clock))
+        run_git("remote", "set-url", "origin", "https://example.invalid/r.git", cwd=repo)
+        rc, out = run_facts("measure-clock", "--repo", str(repo), prog=FACTS_STUB)
+        clock = read_facts().get("clock", {})
+        check("15 AC2 read_remote_time stubbed 11 s ahead writes offset-seconds 11, source http-date",
+              rc == 0 and clock.get("offset-seconds") == 11 and clock.get("source") == "http-date", (rc, out, clock))
+        run_git("remote", "set-url", "origin", str(origin), cwd=repo)
+
+        cc = root / "cc"
+        cc.mkdir()
+        (cc / "settings.json").write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
+            {"type": "command", "command": "node guard.js"}]}]}}), encoding="utf-8")
+        gcfg = root / "global.gitconfig"
+        gcfg.write_text("", encoding="utf-8")
+        isolated = {"CLAUDE_CONFIG_DIR": str(cc), "GIT_CONFIG_GLOBAL": str(gcfg), "GIT_CONFIG_NOSYSTEM": "1"}
+        run_git("config", "core.autocrlf", "true", cwd=repo)
+        rc, out = run_facts("measure-node", "--repo", str(repo), extra=isolated)
+        doc = read_facts()
+        guards = doc.get("user-guard", [])
+        check("15 AC6 autocrlf true, a numeric start-ms and one [[user-guard]] row with on-failure absent",
+              rc == 0 and doc.get("git", {}).get("autocrlf") == "true"
+              and isinstance(doc.get("process", {}).get("start-ms"), int) and len(guards) == 1
+              and guards[0].get("on-failure") == "absent" and guards[0].get("event") == "PreToolUse", (rc, out, doc))
+        run_git("config", "--unset", "core.autocrlf", cwd=repo)
+        rc, out = run_facts("measure-node", "--repo", str(repo), extra=isolated)
+        check("15 AC6 an unset autocrlf is written `-`, never false",
+              rc == 0 and read_facts().get("git", {}).get("autocrlf") == "-", (rc, out, read_facts()))
+        rc, out = run_facts("measure-node", "--due", "--repo", str(repo), extra=isolated)
+        check("15 S6 measure-node --due under a day old measures nothing", rc == 0 and "not due" in out, (rc, out))
+        run_git("config", "core.autocrlf", "false", cwd=repo)
+
+        tick = launch.resolve_kit_dir("unattended", "unattended.sh", HERE) / "unattended.sh"
+        drv_env = {**env, "USERNAME": "daily-agent", "USER": "daily-agent", "GOV_RUNLOG": "0",
+                   "CLAUDE_CODE_SESSION_ID": "sfacts"}
+
+        def run_driver(*args):
+            p = subprocess.run(["bash", str(tick), *args], cwd=repo, env=drv_env, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=600)
+            return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+        def read_record(slug):
+            return run_git("--git-dir", str(origin), "log", "-1", "--format=%B", f"refs/gov/leases/{slug}/build",
+                           "--").stdout.replace("\r", "").splitlines()
+
+        def write_own(offset):
+            (home / "facts.toml").unlink(missing_ok=True)
+            if offset is not None:
+                (home / "facts.toml").write_text(f'schema = "1.0"\n\n[clock]\noffset-seconds = {offset}\n'
+                                                 'read-utc = "2026-12-05T00:00:00Z"\nsource = "http-date"\n',
+                                                 encoding="utf-8", newline="\n")
+        write_own(-3600)
+        r1 = run_driver("--lease", "acquire", "build", "skewed")
+        write_own(None)
+        r2 = run_driver("--lease", "acquire", "build", "plain")
+        check("15 AC3 the record carries clock-offset -3600 from the facts, and `-` with no facts file",
+              "clock-offset: -3600" in read_record("skewed") and "clock-offset: -" in read_record("plain"), (r1, r2))
+        run_git("--git-dir", str(origin), "update-ref", "-d", "refs/gov/leases/skewed/build")
+        run_git("--git-dir", str(origin), "update-ref", "-d", "refs/gov/leases/plain/build")
+
+        def render_utc(t):
+            return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+
+        def write_holder_claim(slug, beat, offset):
+            msg = (f"gov-claim {slug}/build\n\nslug: {slug}\nnode: other\nhost: h\nsession: s9\nkeepalive: k\n"
+                   f"status: live\nlease-utc: {render_utc(beat)}\nbeat-utc: {render_utc(beat)}\nepoch: 1\n"
+                   f"kind: build\nfleet-tag: z\nrenews: yes\nwitness: -\noffer: -\noffer-deadline: -\nlast-fetch: -\nclock-offset: {offset}\n")
+            c = subprocess.run(["git", "--git-dir", str(origin), "-c", "user.name=t", "-c", "user.email=t@t",
+                                "commit-tree", EMPTY_TREE], input=msg, env=SCRATCH_ENV, capture_output=True, text=True,
+                               encoding="utf-8", timeout=60).stdout.strip()
+            run_git("--git-dir", str(origin), "update-ref", f"refs/gov/leases/{slug}/build", c)
+            return c
+        now = time.time()
+        write_holder_claim("ahead", now - 5400 + 3600, -3600)   # its clock an hour ahead, its beat 90 true minutes ago
+        liar = write_holder_claim("liar", now, 360000)          # misreports its offset, its beat first sighted 25 hours ago
+        with open(repo / ".git" / "gov-feed.log", "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"900\trefs/gov/leases/liar/build\tleases\t{EMPTY_TREE}\t{liar}\t{render_utc(now - 25 * 3600)}\n")
+
+        def read_verdicts():
+            rc, out = run_driver("--claims")
+            return {f[0]: f[4] for f in (ln.split("\t") for ln in out.splitlines()) if len(f) == 5}, (rc, out)
+        write_own(0)
+        got, seen = read_verdicts()
+        check("15 AC4 a holder an hour ahead, its beat 90 true minutes old and sighted now, reads stale under 1 hour",
+              got.get("ahead") == "stale", (got, seen))
+        write_own(None)
+        got, seen = read_verdicts()
+        check("15 AC4 with this node's offset unmeasured the observer rule judges alone, and it reads live",
+              got.get("ahead") == "live", (got, seen))
+        write_own(0)
+        write_expiry(24)
+        got, seen = read_verdicts()
+        check("15 AC5 a holder misreporting clock-offset 360000, unrenewed for 25 hours under 24, reads stale",
+              got.get("liar") == "stale" and got.get("ahead") == "live", (got, seen))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -802,7 +969,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
-                test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence):
+                test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

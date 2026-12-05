@@ -2503,13 +2503,15 @@ CLAIM_KV_AWK='function read_kv(line, keys, v, loose,   s, p, k, x) {
 # TOOL-dPlacedRequest-16: `released` joins the status set with the verdict `released`, a hand-over
 # any mode takes; and the walk's renewing beat leaves as a NINETEENTH field, `beat-sha`, after the
 # eighteen above, so the draw's hold is aged over the same beat with no second walk.
+# TOOL-dWellOiledMachine-15 S5: the walk also reads that beat's `clock-offset` and `beat-utc`, the offset
+# leaving as a TWENTIETH field, and a `live` row is `stale` too once its corrected age exceeds the bound.
 # TOOL-dPlacedRequest-41 S1: a `cached` read handed CL_QUEUED, `<ref> TAB <commit>`, the newest
 # queued commit of the one ref an offline write is about to build on, reads that commit's record in
 # place of the ref's cached tip, one `git cat-file`, and moves no ref: the commit stays a local object.
 # TOOL-dPlacedRequest-19 S4: a lease tail `request/<content key>` is kind `request`, slug `-`, named by
 # its tail as a cadence lease is; the fetch's refspecs are unchanged, so no request record is read here.
 read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WHY
-  local pol="$1" d rc lf qr alive=1 nask ngot thr now fd="" _st=$status _nc=${#RUNLOG_CHECKS[@]}
+  local pol="$1" d rc lf qr alive=1 nask ngot thr now fd="" own=- _st=$status _nc=${#RUNLOG_CHECKS[@]}
   CLAIM_ROWS=""; CL_WHY=""; CL_OFFLINE=""
   # QUIET IS QUIET FOR CHECK 24 TOO: `--beat` refuses nothing but a missing record, so the remote
   # count's own refusal is swallowed, status and run-log entry included, and reaches CL_WHY instead.
@@ -2633,7 +2635,7 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
     [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
     [ -z "${GOVFEED_DIR%$'\r'}" ] || fd="${GOVFEED_DIR%$'\r'}/gov-feed.log"
     { GIT log --first-parent --format='%x01%H %P%n%B' --stdin <"$d/tips" 2>/dev/null; printf '\002%s\n' "$?"; } 2>/dev/null \
-      | CL_ROWS="$d/rows" CL_FEED="$fd" CL_NEVER="$d/never" CL_BEATS="$d/beats" CL_PAIRS="$d/pairs" CL_WALK="$d/walk" \
+      | CL_ROWS="$d/rows" CL_FEED="$fd" CL_NEVER="$d/never" CL_BEATS="$d/beats" CL_PAIRS="$d/pairs" CL_WALK="$d/walk" CL_SKEW="$d/skew" \
         awk -v thr="$thr" "$CLAIM_KV_AWK"'
       function stop(i, b) { if (i in bt) return; bt[i] = b; nd++ }
       function step(i, c) {
@@ -2651,11 +2653,12 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
       function read_commit(  n, w, j) {
         if (cc == "") return
         kn[cc] = 1; par[cc] = cp; ep[cc] = cv["epoch"] + 0; if ("renews" in cv) rn[cc] = cv["renews"]
+        if ("clock-offset" in cv) co[cc] = cv["clock-offset"]; if ("beat-utc" in cv) bu[cc] = cv["beat-utc"]
         w = wt[cc]; delete wt[cc]; n = split(w, ws, " ")
         for (j = 1; j <= n; j++) step(ws[j] + 0, cc)
         cc = ""
       }
-      BEGIN { wk["epoch"] = 1; wk["renews"] = 1
+      BEGIN { wk["epoch"] = 1; wk["renews"] = 1; wk["clock-offset"] = 1; wk["beat-utc"] = 1
               while ((getline l < ENVIRON["CL_ROWS"]) > 0) {
                 sub(/\r$/, "", l); split(l, f, "\t"); nr++; tp[nr] = f[4]; rf[nr] = f[11]; od[nr] = f[4]; want[f[11]] = 1
                 if (f[10] != 1) stop(nr, f[4]); else wt[f[4]] = wt[f[4]] " " nr }
@@ -2674,29 +2677,47 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
             print ((nd == nr || rc == "0") ? "ok" : "dead") > ENVIRON["CL_WALK"]
             for (i = 1; i <= nr; i++) { b = (i in bt) ? bt[i] : od[i]
               print rf[i] "\t" tp[i] > ENVIRON["CL_PAIRS"]; print rf[i] "\t" b > ENVIRON["CL_PAIRS"]
-              print ((b in rn) && rn[b] == "-") > ENVIRON["CL_NEVER"]; print b > ENVIRON["CL_BEATS"] } }'
+              print ((b in rn) && rn[b] == "-") > ENVIRON["CL_NEVER"]; print b > ENVIRON["CL_BEATS"]
+              print ((b in co) ? co[b] : "-") "\t" ((b in bu) ? bu[b] : "-") > ENVIRON["CL_SKEW"] } }'
     CL_WALK=""; [ ! -f "$d/walk" ] || CL_WALK=$(<"$d/walk"); [ "$CL_WALK" = ok ] || alive=0
     read_first_seen <"$d/pairs" >"$d/seen"
-    awk 'BEGIN { print "now" } $0 != "-"' "$d/seen" >"$d/stamps"
+    # THE CORRECTED STAMP (TOOL-dWellOiledMachine-15 S5): only where some renewing beat carries a numeric
+    # `clock-offset` and a `beat-utc` of the one shape is this node's own offset read, one facts spawn;
+    # each such beat's `beat-utc` then joins the one `date` after the sightings, in row order.
+    own=-
+    if [ -f "$d/skew" ] && awk -F'\t' '{ sub(/\r$/, "") } $1 ~ /^-?[0-9]+$/ && $2 ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z$/ { f = 1 } END { exit !f }' "$d/skew"; then
+      own=$(run_node_facts offset) || own=-
+      own=${own%$'\r'}; [[ $own =~ ^-?[0-9]+$ ]] || own=-
+    fi
+    CL_SKEW="$d/skew" awk -v own="$own" '
+      BEGIN { print "now" } $0 != "-"
+      END { if (own != "-") while ((getline l < ENVIRON["CL_SKEW"]) > 0) { sub(/\r$/, "", l); split(l, s, "\t")
+              if (s[1] ~ /^-?[0-9]+$/ && s[2] ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z$/) print s[2] } }' "$d/seen" >"$d/stamps"
     date -u -f "$d/stamps" +%s >"$d/ages" 2>/dev/null || alive=0
     nask=$(grep -c '' "$d/stamps"); ngot=$(grep -c '' "$d/ages")
     [ "$nask" = "$ngot" ] || alive=0
-    CL_AGES="$d/ages" CL_SEEN="$d/seen" CL_NEVER="$d/never" CL_BEATS="$d/beats" awk -F'\t' -v OFS='\t' -v alive="$alive" -v bound="$LB_VALUE" '
+    # THE TWO RULES (TOOL-dWellOiledMachine-15 S5, v2:1160): a row is `stale` when the observer age of its
+    # renewing beat OR its corrected age, (now + own offset) - (beat-utc + holder offset), exceeds the
+    # bound; with either offset `-` the observer rule judges alone. The holder's offset leaves as field 20.
+    CL_AGES="$d/ages" CL_SEEN="$d/seen" CL_NEVER="$d/never" CL_BEATS="$d/beats" CL_SKEW="$d/skew" awk -F'\t' -v OFS='\t' -v alive="$alive" -v bound="$LB_VALUE" -v own="$own" '
       BEGIN { if (alive) while ((getline l < ENVIRON["CL_AGES"]) > 0) age[++na] = l
               m = 1; while ((getline l < ENVIRON["CL_SEEN"]) > 0) { sub(/\r$/, "", l); at[++ns] = (l == "-" ? 0 : ++m) }
               while ((getline l < ENVIRON["CL_NEVER"]) > 0) nv[++nn] = l + 0
-              while ((getline l < ENVIRON["CL_BEATS"]) > 0) { sub(/\r$/, "", l); bs[++nb] = l } }
-      { a = "-"; t = at[2 * NR - 1]; r = at[2 * NR]
-        if (alive && $10 == 1 && t > 0 && r > 0) { a = age[1] - age[t]; if (a < 0) a = 0; ra = age[1] - age[r]; if (ra < 0) ra = 0 }
+              while ((getline l < ENVIRON["CL_BEATS"]) > 0) { sub(/\r$/, "", l); bs[++nb] = l }
+              while ((getline l < ENVIRON["CL_SKEW"]) > 0) { sub(/\r$/, "", l); split(l, s, "\t"); ho[++nk] = (s[1] ~ /^-?[0-9]+$/ ? s[1] : "-")
+                if (own != "-" && ho[nk] != "-" && s[2] ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z$/) ci[nk] = ++m } }
+      { a = "-"; t = at[2 * NR - 1]; r = at[2 * NR]; ca = ""
+        if (alive && $10 == 1 && t > 0 && r > 0) { a = age[1] - age[t]; if (a < 0) a = 0; ra = age[1] - age[r]; if (ra < 0) ra = 0
+          if (ci[NR] > 0) ca = (age[1] + own) - (age[ci[NR]] + ho[NR]) }
         if ($10 != 1 || a == "-") { vd = "unknown"; a = "-" }
         else if ($3 == "held") vd = "held"
         else if ($3 == "released") vd = "released"
         else if ($3 == "landed" || $3 == "aborted" || $3 == "withdrawn") vd = "terminal"
         else if (nv[NR]) vd = "live"
         else if (bound == "") vd = "unknown"
-        else if (ra + 0 <= bound + 0) vd = "live"
+        else if (ra + 0 <= bound + 0 && (ca == "" || ca + 0 <= bound + 0)) vd = "live"
         else vd = "stale"
-        print $1, $2, $3, a, vd, $4, $5, $6, $7, $8, $9, $12, $13, $14, $15, $16, $17, $18, (bs[NR] == "" ? "-" : bs[NR]) }' "$d/rows" | LC_ALL=C sort -t $'\t' -k1,1 >"$d/claims"
+        print $1, $2, $3, a, vd, $4, $5, $6, $7, $8, $9, $12, $13, $14, $15, $16, $17, $18, (bs[NR] == "" ? "-" : bs[NR]), (ho[NR] == "" ? "-" : ho[NR]) }' "$d/rows" | LC_ALL=C sort -t $'\t' -k1,1 >"$d/claims"
     IFS= read -r -d '' CLAIM_ROWS <"$d/claims" || :
     CLAIM_ROWS=${CLAIM_ROWS%$'\n'}
   fi
@@ -2765,6 +2786,19 @@ derive_claim_keys() { # CLAIM_ROWS, CR_NAME -> one key per row on stdout
     BEGIN { split(ENVIRON["CK_BLOBS"], b, "\n") }
     { split(b[NR], f, " "); print $1 "\trunstate=" (f[2] == "blob" && $2 != "-" ? f[1] : "?") }' \
     | "$py" "$d/claims.py" key --stdin
+}
+
+# THE NODE'S FACTS (TOOL-dWellOiledMachine-15 S4, S5): one verb of the runtime kit's `facts.py`, found as
+# `resolve_position_engine` finds the loop kit's scripts, its stdout printed and its stderr dropped:
+# `offset` prints this node's `[clock] offset-seconds` or `-`, `measure-clock` measures it. Returns 1
+# printing nothing where python or the runtime kit does not resolve beside this kit.
+run_node_facts() { # verb -> facts.py's stdout; its exit, or 1 where it does not resolve
+  local py d r=$KIT_DIR
+  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] || return 1
+  d=$(resolve_kit_dir "$py" runtime facts.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 1
+  while [ -n "$r" ] && [ ! -e "$r/.git" ]; do r=${r%/*}; done
+  [ -f "${r:-.}/$d/facts.py" ] || return 1
+  "$py" "${r:-.}/$d/facts.py" "$@" </dev/null 2>/dev/null
 }
 
 # THE TABLE'S TWO AXES, declared once (TOOL-aGraftedHelix-19): the claim-read classes the function
@@ -3650,7 +3684,7 @@ read_feed_lease_tip() { # lease ref -> nothing, `unreadable <commit>`, `tombston
 # `offer` and `offer-deadline` for `write_lease_offer` (TOOL-dPlacedRequest-20) and are `-` on every
 # other write, so an acquisition of an offered lease carries no stale offer.
 write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [run-state file] · [lease stamp] -> 0 written, 1 lost, 2 not completed, 3 a feed tombstone; WC_WHY
-  local slug="$1" st="$2" ka="$3" pol="$4" rel="${5:-}" lease="${6:-}" c rc node host sid msg ref exp="" ep kd sl tag ren wit wv rv er lf pt pe ft="" wt
+  local slug="$1" st="$2" ka="$3" pol="$4" rel="${5:-}" lease="${6:-}" c rc node host sid msg ref exp="" ep kd sl tag ren wit wv rv er lf pt pe ft="" wt co
   WC_WHY=""; WC_BEAT=$(read_utc_now); WC_EPOCH=""
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
   if [ -n "$rel" ]; then
@@ -3698,6 +3732,10 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
     [[ $lf =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || lf=-
   fi
   derive_lease_renews "$er" "$ep" "$rv" "$wv" >/dev/null; ren=$LR_RENEWS
+  # THE CLOCK OFFSET (TOOL-dWellOiledMachine-15 S4): this node's `[clock] offset-seconds`, read from its
+  # facts file with no network call, `-` where unmeasured or unread, so an observer can correct the stamp.
+  co=$(run_node_facts offset) || co=-
+  co=${co%$'\r'}; [[ $co =~ ^-?[0-9]+$ ]] || co=-
   if [ -z "$ref" ]; then
     WC_WHY="no lease ref derives for $slug: $LEASE_WHY"; rc=2
   elif [ "${ft%% *}" = tombstone ]; then
@@ -3705,9 +3743,9 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
   elif [ "${ft%% *}" = unreadable ]; then
     WC_WHY="the remote no longer holds it, and this node's feed names ${ft#unreadable }, which this clone cannot read, so the epoch a create would continue is unknown"; rc=1
   else
-    printf -v msg 'gov-claim %s\n\nslug: %s\nnode: %s\nhost: %s\nsession: %s\nkeepalive: %s\nstatus: %s\nlease-utc: %s\nbeat-utc: %s\nepoch: %s\nkind: %s\nfleet-tag: %s\nrenews: %s\nwitness: %s\noffer: %s\noffer-deadline: %s\nlast-fetch: %s' \
+    printf -v msg 'gov-claim %s\n\nslug: %s\nnode: %s\nhost: %s\nsession: %s\nkeepalive: %s\nstatus: %s\nlease-utc: %s\nbeat-utc: %s\nepoch: %s\nkind: %s\nfleet-tag: %s\nrenews: %s\nwitness: %s\noffer: %s\noffer-deadline: %s\nlast-fetch: %s\nclock-offset: %s' \
       "${ref#"$LEASE_NS"/}" "$sl" "${node//[$'\n\r\t']/ }" "${host:-absent}" "${sid//[$'\n\r\t']/ }" "${ka//[$'\n\r\t']/ }" "$st" "$lease" "$WC_BEAT" \
-      "$ep" "$kd" "${tag:--}" "${ren:--}" "${wit:--}" "${WL_OFFER:--}" "${WL_ODL:--}" "$lf"
+      "$ep" "$kd" "${tag:--}" "${ren:--}" "${wit:--}" "${WL_OFFER:--}" "${WL_ODL:--}" "$lf" "$co"
     msg=${msg%"${msg##*[!$'\n']}"}
     if ! c=$(build_gov_commit "$pt" "$msg"); then
       WC_WHY="the claim commit could not be built in this clone"; rc=2
@@ -3778,6 +3816,10 @@ write_claim_beat() { # slug -> exactly one `beat —` line
     2) echo "unattended: beat — $slug · skipped: the beat is not yet due, a quarter of ${RESUME_STALE_BOUND}s"; return 0 ;;
     3) echo "unattended: beat — $slug · skipped: the claim is not this run's: $CW_WHO"; return 0 ;;
   esac
+  # THE OFFSET, MEASURED AT EACH BEAT (TOOL-dWellOiledMachine-15 S4): `facts.py measure-clock` writes this
+  # node's `[clock]` before the write, whose record then carries it as `clock-offset`; a miss leaves the
+  # last measurement, or `-`, and never stops the beat.
+  run_node_facts measure-clock >/dev/null || :
   LR_WAIT=""; write_claim "$slug" live "$ka" quiet "$rel"
   case "$?" in
     0) echo "unattended: beat — $slug · renewed $WC_BEAT${LR_WAIT:+ · wait question $LR_WAIT}" ;;

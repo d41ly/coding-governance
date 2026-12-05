@@ -460,6 +460,17 @@ read_liveness() { # worktree · slug
   return 0
 }
 
+# THE NODE'S FACTS (TOOL-dWellOiledMachine-15 S6): the runtime kit's `facts.py measure-node --due`, which
+# measures `[git]`, `[process]` and `[[user-guard]]` only where the facts file's `[process] measured-utc` is
+# over a day old, so one bound run a day pays the measure and every other one only the age read.
+# Its one line, or a miss, goes to stderr, so the decision lines on stdout stay one per bound run; a
+# dry run measures nothing, and nothing here changes the tick's exit.
+measure_node_due() {
+  [ "$DRY_RUN" != 1 ] || return 0
+  resolve_runtime_kit facts.py || { echo "resume-tick: facts — not measured · $RK_WHY" >&2; return 0; }
+  "$RK_PY" "$RK_DIR/facts.py" measure-node --due --repo "$ROOT" </dev/null >&2 || :
+}
+
 # ONE BOUND RUN, the decision table above. The sidecar root is the library's one derivation, called
 # with cwd in the worktree so it answers THAT tree's git dir, made absolute because the main
 # worktree's answer is the relative `.git`.
@@ -469,6 +480,7 @@ run_tick() { # worktree · slug · session · host
   # its pid is a number in another process table (closing review id 2). A lease with no host
   # recorded (`absent`, or written before the fact existed) is judged as it always was.
   me=$(read_host_name) || me=""
+  measure_node_due
   case "$host" in ""|absent|"$me") ;; *) print_decision "$slug" "$wt" "skip · leased on $host, not this node ${me:-unknown}"; return 0 ;; esac
   if ! read_liveness "$wt" "$slug"; then
     echo "resume-tick: $slug · $wt · liveness probe failed: $RL_FIRST"; return 0
@@ -675,17 +687,22 @@ scan_worktrees() {
 # run with the python the inline block resolves, as `resolve_index_generator` does. Its output goes
 # straight to this tick's stdout, never through `$( )`. A miss or a failed prune prints ONE line, on
 # stderr so the decision lines on stdout stay one per bound run, and leaves the tick's exit as it was:
-# retention is housekeeping, and the resumer is what this tick is for.
-run_journal_prune() {
-  local py d top rc
-  py=$(resolve_python 2>/dev/null) || py=""
-  [ -n "$py" ] || { echo "resume-tick: journal — not pruned · no python resolves" >&2; return 0; }
-  d=$(resolve_kit_dir "$py" runtime journal.py "$KIT_DIR" 2>/dev/null) || d=""
+# retention is housekeeping, and the resumer is what this tick is for. `resolve_runtime_kit` is that
+# lookup, shared with `measure_node_due` (TOOL-dWellOiledMachine-15 S6).
+resolve_runtime_kit() { # anchor -> RK_PY and RK_DIR, the runtime kit's absolute directory; 1 with RK_WHY
+  local d top
+  RK_PY=$(resolve_python 2>/dev/null) || RK_PY=""
+  [ -n "$RK_PY" ] || { RK_WHY="no python resolves"; return 1; }
+  d=$(resolve_kit_dir "$RK_PY" runtime "$1" "$KIT_DIR" 2>/dev/null) || d=""
   top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null) || top=""
-  { [ -n "$d" ] && [ -n "$top" ] && [ -f "$top/$d/journal.py" ]; } \
-    || { echo "resume-tick: journal — not pruned · no runtime kit holding journal.py in this install" >&2; return 0; }
+  RK_DIR="$top/$d"
+  { [ -n "$d" ] && [ -n "$top" ] && [ -f "$RK_DIR/$1" ]; } || { RK_WHY="no runtime kit holding $1 in this install"; return 1; }
+}
+run_journal_prune() {
+  local rc
+  resolve_runtime_kit journal.py || { echo "resume-tick: journal — not pruned · $RK_WHY" >&2; return 0; }
   if [ "$DRY_RUN" = 1 ]; then echo "journal — would prune · $ROOT (dry-run)"; return 0; fi
-  "$py" "$top/$d/journal.py" prune --repo "$ROOT" </dev/null; rc=$?
+  "$RK_PY" "$RK_DIR/journal.py" prune --repo "$ROOT" </dev/null; rc=$?
   [ "$rc" = 0 ] || echo "resume-tick: journal — prune failed, exit $rc; the tick's exit is unchanged" >&2
   return 0
 }
