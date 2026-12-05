@@ -6186,6 +6186,42 @@ def test_record_ac5_verify():
           (r.returncode, "no journal" in r.stderr), (2, True))
 
 
+def test_record_pruned_verify():
+    """TOOL-dWellOiledMachine-72 AC1, AC2: a record whose journal `write_retained_lines` cut at a cutoff
+    after the run's last line verifies `pruned` naming both instants and exits 0; an edit of one byte
+    of a hashed line in the uncut journal stays `mismatch` and exits 1."""
+    spec = importlib.util.spec_from_file_location(
+        "runlog_selftest_journal", rl.resolve_kit_dir("runtime", "journal.py", HERE) / "journal.py")
+    journal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(journal)
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    log = j / rl.PRODUCER_FILES["driver"]
+    raw = log.read_bytes()
+    # AC2: every line kept, one byte of a hashed line edited.
+    log.write_bytes(raw.replace(b"\trc=0", b"\trc=7", 1))
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("pruned AC2: an edit among the remaining lines reads mismatch, exit 1, never pruned",
+          (r.returncode, "mismatch" in r.stdout, "pruned" in r.stdout), (1, True, False))
+    # AC1: a later line kept, then the prune cuts every line of the run.
+    late = render_driver_lines(40, "--status", phase_from="BUILDING", phase_to="BUILDING")
+    MODEL_LINES.extend(late)
+    log.write_bytes(render_journal_bytes(raw, late))
+    got = journal.write_retained_lines(log, MODEL_T0 + 35 * 60)
+    check("pruned AC1 liveness: the prune cut the run's six lines and kept the late two", got, (6, 8))
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("pruned AC1: the aged record reads pruned naming both instants, exit 0",
+          (r.returncode, "pruned — the journal's oldest line (" in r.stdout,
+           "is newer than this run's start (" in r.stdout), (0, True, True))
+    # The empty file of section 5: no head, so mismatch.
+    log.write_bytes(b"")
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("pruned: an emptied producer file has no head and reads mismatch, exit 1",
+          (r.returncode, "mismatch" in r.stdout), (1, True))
+
+
 def test_record_ac7_cli():
     """AC7: `record --write` writes the record and prints, on stdout, the index re-render command and a
     commit subject naming the slug and no unit id; without `--write` it prints the record and writes

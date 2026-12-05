@@ -1289,10 +1289,40 @@ def parse_record(text) -> dict:
     return doc
 
 
+def check_pruned_head(journal_root, start) -> str | None:
+    """The `pruned` why when every producer file present under `journal_root` begins with a line whose
+    `t` is later than `start`, the run's start: what `write_retained_lines` leaves once retention
+    removed the lines a commitment hashed. None otherwise: an empty file, or a first line that does
+    not parse, has no head and reads as no prune (TOOL-dWellOiledMachine-72 S1)."""
+    heads = []
+    for producer in mdl.JOURNALS:
+        path = pathlib.Path(journal_root) / rl.PRODUCER_FILES[producer]
+        if not path.is_file():
+            continue
+        with path.open("rb") as fh:
+            first = fh.readline().rstrip(b"\n")
+        try:
+            t = float(rl.parse_line(first.decode("utf-8"), 1).fields["t"])
+        except (UnicodeDecodeError, ValueError, KeyError):
+            return None
+        if t <= float(start):
+            return None
+        heads.append(t)
+    if not heads:
+        return None
+    return (f"the journal's oldest line ({mdl.derive_iso(min(heads))}) is newer than this run's start "
+            f"({mdl.derive_iso(start)}), so retention removed the lines its commitment hashed")
+
+
 def check_commitment(root, record_path, journal_root, memory_root=None) -> tuple:
-    """`(state, detail)` for one record: `none`, `match` or `mismatch`, recomputed from this machine's
-    journals. Raises ValueError for a record this cannot grade: unreadable, with no Data block, whose two
-    copies disagree, whose run this clone cannot find, or whose journals are not on this machine."""
+    """`(state, detail)` for one record: `none`, `match`, `mismatch` or `pruned`, recomputed from this
+    machine's journals. Raises ValueError for a record this cannot grade: unreadable, with no Data block,
+    whose two copies disagree, whose run this clone cannot find, or whose journals are not on this machine.
+
+    `pruned` is a differing commitment whose every present producer file begins after the run's start,
+    which is what retention leaves (`check_pruned_head`). THE LIMIT: `verify` cannot tell retention from
+    a deletion of a journal file's head; it can tell either from an edit, insertion or deletion among
+    the lines that remain, which stays `mismatch`."""
     root = pathlib.Path(root)
     path = pathlib.Path(record_path)
     mr = memory_root if memory_root is not None else rl.resolve_memory_root(root)
@@ -1322,9 +1352,10 @@ def check_commitment(root, record_path, journal_root, memory_root=None) -> tuple
         raise ValueError(f"runlog: {rel} is not a run record whose name carries its start's key")
     slug, key = pm.group(1), pm.group(2)
     runs = mdl.derive_run_starts(root, mr, [slug]).get(slug, [])
-    k = next((r["k"] for r in runs if r["runkey"] == key), None)
-    if k is None:
+    run = next((r for r in runs if r["runkey"] == key), None)
+    if run is None:
         raise ValueError(f"runlog: no run of {slug} in this clone's history starts at {key}")
+    k = run["k"]
     if journal_root is None or not any((pathlib.Path(journal_root) / rl.PRODUCER_FILES[p]).is_file()
                                        for p in mdl.JOURNALS):
         raise ValueError("runlog: no journal of this run is on this machine, so its commitment cannot be "
@@ -1334,6 +1365,9 @@ def check_commitment(root, record_path, journal_root, memory_root=None) -> tuple
     now = measure_commitment(model, journal_root, count=want["lines"]) or {}
     bad = [f for f in ("sha256", "lines") if now.get(f) != want[f]]
     if bad:
+        why = check_pruned_head(journal_root, run["t"])
+        if why is not None:
+            return "pruned", why
         return "mismatch", ("the journal changed after the render: " + "; ".join(
             f"{f} committed {want[f]} and recomputed {now.get(f, 'nothing')}" for f in bad))
     return "match", f"{want['lines']} journal line(s) hash as committed"

@@ -9928,6 +9928,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "check_pruned_head",
+      "kind": "function",
+      "file": "tools/runlog/record.py"
+    },
+    {
       "id": "check_pure_body",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -49404,6 +49409,11 @@
     },
     {
       "id": "test_record_placement_windows",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "test_record_pruned_verify",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
     },

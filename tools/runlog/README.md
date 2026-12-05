@@ -590,6 +590,14 @@ the record commits `none`, 1 when the journal changed after the render, naming t
 after the render sorts past the hashed prefix and is not an edit; an edit, a deletion, or a line of the
 run that lands EARLIER than a hashed one shifts the prefix and reads as a mismatch.
 
+**A record older than the journal's retention reads `pruned`**, exit 0. `runtime.journal` prunes each
+producer file to its window, so a run's hashed lines go. When the recomputed commitment differs and
+every producer file present begins with a line later than the run's start, `verify` prints `pruned`
+naming both instants, since that is what the prune leaves. An empty file, or one whose first line does
+not parse, has no head and stays `mismatch`. THE LIMIT: `verify` cannot tell retention from a deletion
+of a journal file's head; it can tell either from an edit, insertion or deletion among the lines that
+remain, which still reads as a mismatch.
+
 **`record --write` prints what it cannot do itself**, on stdout: the build-index re-render, with the
 memory tree's `gen_build_index.py` found beside this kit by its file name, and a commit subject naming
 the slug and no unit id. Rendering makes no git call; the model's are the whole cost.
