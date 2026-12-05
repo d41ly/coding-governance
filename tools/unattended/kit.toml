@@ -75,7 +75,7 @@ role = "project-owned"
 [[files]]
 include = ["SKILL.template.md"]
 role = "rendered"
-to = ".claude/skills/unattended/SKILL.md"
+to = "{skill_home}/unattended/SKILL.md"
 placeholders = ["KIT_DIR", "TOOL_ROOT", "MEMORY_TREE_DIR", "MEMORY_ROOT", "LANDER", "KEEPALIVE_CREATE", "KEEPALIVE_DELETE", "KEEPALIVE_INTERVAL", "RESUME_SCHEDULE_CREATE", "RESUME_SCHEDULE_DELETE", "ANCHOR_SCOPE", "AUTH_PARAM"]
 
 [[files]]
@@ -219,7 +219,7 @@ means = "no-project-layer"
 
 [[outcome]]
 code = 1
-probe = { must_exist = "{memory_root}/guides/UNATTENDED-PROTOCOL.md", must_not_exist = ".claude/skills/unattended/SKILL.md" }
+probe = { must_exist = "{memory_root}/guides/UNATTENDED-PROTOCOL.md", must_not_exist = "{skill_home}/unattended/SKILL.md" }
 means = "render-failed-half-stamped"
 
 # ---------------------------------------------------------------------------------------------------
@@ -493,7 +493,7 @@ why = "an installed artifact its own adopter byte-compares"
 pattern = "{memory_root}/guides/UNATTENDED-ASKS.md"
 why = "an installed artifact both its adopter and check 10 byte-compare"
 [[lf_pin]]
-pattern = ".claude/skills/unattended/SKILL.md"
+pattern = "{skill_home}/unattended/SKILL.md"
 why = "a rendered artifact its own gate byte-compares"
 
 # THE DRIVE ROWS (PLAY-dOrderedCharter-6): how a session starts or advances a stage this kit serves. The

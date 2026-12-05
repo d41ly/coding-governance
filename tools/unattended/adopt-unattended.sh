@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # adopt-unattended.sh — install the unattended-run kit's project-facing surface.
 #
-#   <prefix>/unattended/adopt-unattended.sh            # render .claude/skills/unattended/SKILL.md
+#   <prefix>/unattended/adopt-unattended.sh            # render $GOV_SKILL_HOME/unattended/SKILL.md (default .claude/skills)
 #   <prefix>/unattended/adopt-unattended.sh --check    # verify the rendered Skill still matches the kit + conf
 #
 # Exit 0 = rendered / in sync · 1 = drift or a missing prerequisite · 2 = misconfigured.
@@ -788,8 +788,9 @@ if _stamp=$(grep -nE "$STAMP_RE" "$CONF") && [ -n "$_stamp" ]; then
   echo "unattended: stamped this install's paths into .unattended.conf (tool root '${TOOL_ROOT:-the repo root}', memory-tree '$MEMORY_TREE_DIR')"
 fi
 
-SKILL_DIR="$ROOT/.claude/skills/unattended"
-SKILL_OUT="$SKILL_DIR/SKILL.md"
+SKILL_REL="${GOV_SKILL_HOME:-.claude/skills}/unattended/SKILL.md"
+SKILL_OUT="$ROOT/$SKILL_REL"
+SKILL_DIR="${SKILL_OUT%/SKILL.md}"
 PROTO_SHIP="$KIT_DIR/PROTOCOL.template.md"
 PROTO_REL="$MEMORY_ROOT/guides/UNATTENDED-PROTOCOL.md"
 PROTO_OUT="$ROOT/$PROTO_REL"
@@ -1203,7 +1204,7 @@ mv "$TMPW" "$SKILL_OUT"
 echo "unattended: rendered $SKILL_OUT"
 cat <<EOF
 unattended: next
-  1. Pin the render LF in .gitattributes:  .claude/skills/unattended/SKILL.md text eol=lf
+  1. Pin the render LF in .gitattributes:  $SKILL_REL text eol=lf
      (without it a checkout can land CRLF while git status stays clean, and the --check leg
       reports every line of an untouched file as drift)
   2. git add the render and the pin, then run: $0 --check

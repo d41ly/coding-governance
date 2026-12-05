@@ -593,7 +593,7 @@ def test_grants():
 
 
 def test_harness():
-    """TOOL-dWellOiledMachine-14 AC1-AC3, AC6: `harness.py --check` over the shipped tables and over a fixture
+    """TOOL-dWellOiledMachine-14 AC1-AC3, AC6 and 68 AC1: `harness.py --check` over the shipped tables and over a fixture
     table holding `teleport`, a measured row with no version and two `permission-request` rows for one
     version; `capability` over a measured and an unmeasured row; the two adapter rows and their grants; and
     `--check-targets` over the tree, over a planted Skill literal and over the policy kit's generated path
@@ -627,14 +627,11 @@ def test_harness():
     check("14 AC3 two adapters at point.harness-adapters, the point row, every grant passing",
           text.count('point = "point.harness-adapters"') == 2 and 'name = "point.harness-adapters"' in text
           and p.returncode == 0, (p.returncode, p.stdout))
-    # The tree half: until TOOL-dWellOiledMachine-68 re-points them, the runlog and unattended Skill rows are
-    # the only refusals; after it, none (F5).
+    # The tree half: TOOL-dWellOiledMachine-68 re-pointed the runlog and unattended Skill rows, the last
+    # literals, so the tree reads clean. Red with one runlog row restored to `.claude/skills`.
     rc, out = run_harness("--check-targets")
-    refused = [ln for ln in out.splitlines() if " · " in ln]
-    check("14 AC6 over the tree, every refusal is a runlog or unattended Skill literal",
-          all(ln.split(" · ")[0].split("/")[-2] in ("runlog", "unattended")
-              and "spells a Skill destination" in ln for ln in refused) and rc == (1 if refused else 0)
-          and " 0 value(s) read" not in out and "value(s) read" in out, (rc, out))
+    check("68 AC1 over the tree, no value is refused, exit 0",
+          rc == 0 and ", 0 refused" in out and " 0 value(s) read" not in out and "value(s) read" in out, (rc, out))
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp, "tools")
         (root / "fx").mkdir(parents=True)

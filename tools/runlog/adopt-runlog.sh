@@ -2,7 +2,7 @@
 # adopt-runlog.sh — render the runlog Skill, and check that the rendered copy has not drifted.
 # gov:kit runlog@1.20
 #
-#   bash <this kit>/adopt-runlog.sh --scaffold    # render .claude/skills/runlog/SKILL.md
+#   bash <this kit>/adopt-runlog.sh --scaffold    # render $GOV_SKILL_HOME/runlog/SKILL.md (default .claude/skills)
 #   bash <this kit>/adopt-runlog.sh --check       # the gate leg: is the rendered Skill a fresh render?
 #
 # The Skill answers an owner's questions about one unattended run, and it names two values that
@@ -63,7 +63,7 @@ done
 [ -n "$MODE" ] || { echo "usage: bash $KIT_REL/adopt-runlog.sh --scaffold | --check"; exit 2; }
 
 TEMPLATE="$HERE/SKILL.template.md"
-SKILL_REL=".claude/skills/runlog/SKILL.md"
+SKILL_REL="${GOV_SKILL_HOME:-.claude/skills}/runlog/SKILL.md"
 SKILL="$ROOT/$SKILL_REL"
 
 # Three states, not two. With no template there is nothing to render and nothing that can drift, so

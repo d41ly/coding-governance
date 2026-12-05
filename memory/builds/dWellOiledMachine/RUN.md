@@ -163,3 +163,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T15:56:54Z draw · re-dispatch · TOOL-dWellOiledMachine-13 · 22/258 · 20261205T155654Z-59ef40
 
 2026-12-05T15:56:54Z dispatch · item 08fc9674 TOOL-dWellOiledMachine-13 · reason memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-13.md
+
+2026-12-05T16:52:22Z dispatch · item 136fcc52 TOOL-dWellOiledMachine-68 · reason tools/runlog/kit.toml tools/runlog/adopt-runlog.sh tools/unattended/kit.toml tools/unattended/adopt-unattended.sh tools/runtime/selftest.py
+
+2026-12-05T16:53:44Z brief · item TOOL-dWellOiledMachine-68 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-05T17:23:06Z draw · re-dispatch · TOOL-dWellOiledMachine-68 · 23/258 · 20261205T172306Z-9bdd84
+
+2026-12-05T17:23:06Z dispatch · item 136fcc52 TOOL-dWellOiledMachine-68 · reason memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-68-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-68.md
