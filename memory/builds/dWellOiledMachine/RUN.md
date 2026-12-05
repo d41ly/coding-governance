@@ -150,3 +150,16 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T13:48:10Z draw · re-dispatch · TOOL-dWellOiledMachine-14 · 19/258 · 20261205T134810Z-400eb6
 
 2026-12-05T13:48:10Z dispatch · item 2c49eaee TOOL-dWellOiledMachine-14 · reason memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-14.md memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md
+
+2026-12-05T14:56:42Z dispatch · item 08fc9674 TOOL-dWellOiledMachine-13 · reason tools/runtime/hosts.py tools/runtime/cadence.py tools/runtime/points.toml tools/runtime/selftest.py help/runtime.md
+
+2026-12-05T14:59:45Z brief · item TOOL-dWellOiledMachine-13 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-05T15:25:58Z draw · re-dispatch · TOOL-dWellOiledMachine-13 · 20/258 · 20261205T152558Z-57fea9
+
+2026-12-05T15:25:58Z dispatch · item 08fc9674 TOOL-dWellOiledMachine-13 · reason memory/map/generated/symbols.json
+2026-12-05T15:39:07Z draw · re-dispatch · TOOL-dWellOiledMachine-13 · 21/258 · 20261205T153907Z-a22a3c
+
+2026-12-05T15:39:07Z dispatch · item 08fc9674 TOOL-dWellOiledMachine-13 · reason .lexicon.conf memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-13-acceptance-ledger.md
+2026-12-05T15:56:54Z draw · re-dispatch · TOOL-dWellOiledMachine-13 · 22/258 · 20261205T155654Z-59ef40
+
+2026-12-05T15:56:54Z dispatch · item 08fc9674 TOOL-dWellOiledMachine-13 · reason memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-13.md

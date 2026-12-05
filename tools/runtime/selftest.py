@@ -32,6 +32,11 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
 - `harness.py --check`, `capability` and `--check-targets` over the shipped tables, a fixture table of three
   malformed rows, the tree and two planted literals, and the two harness adapter rows with their grants
   (TOOL-dWellOiledMachine-14 AC1-AC3, AC6).
+- the host rows in `points.toml`, `hosts.py --check` over them and over a scratch registry of three refused
+  rows, and `hosts.py ready` under a PATH of stubs: the tick probe's command listing the tick, listing
+  nothing, and absent (TOOL-dWellOiledMachine-13 AC1-AC3); `cadence.py period` at three instants (AC4); and
+  `cadence.py run` from two clones of one bare remote: a run then a witness, a first read answering the
+  pre-release state from either clone, two clones started together, and a failed run handed over (AC5-AC7).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -49,6 +54,7 @@ import tomllib
 HERE = pathlib.Path(__file__).resolve().parent
 FIX = HERE / "fixtures" / "spike"
 sys.path.insert(0, str(HERE))
+import hosts  # noqa: E402
 import journal  # noqa: E402
 import launch  # noqa: E402
 import redaction  # noqa: E402
@@ -648,6 +654,144 @@ def test_harness():
               rc == 1 and "path .claude/elsewhere.json sits outside every install target" in out, (rc, out))
 
 
+def test_hosts():
+    """TOOL-dWellOiledMachine-13 AC1-AC3: the point row and two host rows; `hosts.py --check` over them and over
+    a scratch registry holding a row with no `tick`, one whose `remote-time` is `ntp` and one whose `tick` carries
+    a `https://user:<token>@host` shape generated here; `hosts.py ready os-scheduler` under a PATH holding only
+    stubs, the probe's command (`schtasks` under MSYS, `crontab` elsewhere, the branch the probe itself takes)
+    answering registered, answering nothing, and absent. Red against a `check_host_row` returning None, and
+    against a probe whose missing command reads `not registered`."""
+    def run_hosts(*args, env=None):
+        p = subprocess.run([sys.executable, str(HERE / "hosts.py"), *args], env=env or SCRATCH_ENV, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=120)
+        return p.returncode, p.stdout.replace("\r", "")
+    text = (HERE / "points.toml").read_text(encoding="utf-8")
+    check("13 AC1 two adapters at point.host-adapters and the point row",
+          text.count('point = "point.host-adapters"') == 2 and 'name = "point.host-adapters"' in text)
+    rc, out = run_hosts("--check")
+    check("13 AC2 the shipped host rows check clean, exit 0", rc == 0 and "2 host row(s), 0 refused" in out, (rc, out))
+    token = os.urandom(12).hex()   # generated, and its URL joined below, so no credential shape is committed here
+    url = "https://" + "user" + ":" + token + "@host.example/tick"
+    head = '[[point]]\nname = "point.host-adapters"\npurpose = "a fixture point"\ncontract = "none"\n'
+    row = ('\n[[adapter]]\npoint = "point.host-adapters"\nname = "{}"\n{}\ntenancy = "local"\nretention = "none"\n'
+           'region = "local"\ngrant = {{ service = "local", scopes = [], secret = "anonymous" }}\n')
+    with tempfile.TemporaryDirectory() as tmp:
+        reg = pathlib.Path(tmp, "points.toml")
+        reg.write_text(head + row.format("notick", 'remote-time = "http-date"')
+                       + row.format("ntp", 'tick = "gov-resume-tick"\nremote-time = "ntp"')
+                       + row.format("userinfo", f'tick = "{url}"\nremote-time = "none"'),
+                       encoding="utf-8", newline="\n")
+        rc, out = run_hosts("--check", str(reg))
+    check("13 AC2 three refused rows print three refusals naming each, exit 1, the token never printed",
+          rc == 1 and "3 host row(s), 3 refused" in out and "host-adapters/notick · no tick" in out
+          and "host-adapters/ntp · remote-time 'ntp'" in out and "host-adapters/userinfo · tick carries" in out
+          and token not in out, (rc, out))
+    probe = "schtasks" if os.name == "nt" else "crontab"
+    with tempfile.TemporaryDirectory() as tmp:
+        stubs = pathlib.Path(tmp)
+        for tool in ("uname", "grep"):
+            real = shutil.which(tool)
+            (stubs / tool).write_text(f'#!/bin/sh\nexec "{pathlib.Path(real).as_posix()}" "$@"\n', encoding="utf-8",
+                                      newline="\n")
+            os.chmod(stubs / tool, 0o755)
+        env = {**SCRATCH_ENV, "PATH": str(stubs), "GOV_BASH": hosts.resolve_bash()}
+        for body, want_rc, want, arm in (
+                ("echo '*/30 * * * * bash resume-tick.sh'\nexit 0", 0, "· ready", "listing the tick prints ready"),
+                ("exit 1", 1, "· not registered", "listing nothing prints not registered, exit 1"),
+                (None, 2, "· could not ask · ", "absent prints could not ask, exit 2")):
+            (stubs / probe).unlink(missing_ok=True)
+            if body is not None:
+                (stubs / probe).write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8", newline="\n")
+                os.chmod(stubs / probe, 0o755)
+            rc, out = run_hosts("ready", "os-scheduler", env=env)
+            check(f"13 AC3 a stub {probe} {arm}", rc == want_rc and want in out, (rc, out))
+
+
+def test_cadence():
+    """TOOL-dWellOiledMachine-13 AC4-AC7: `cadence.py period` at three instants; then `cadence.py run` from two
+    clones of one bare remote under the system temp dir, RUN_CLAIMS on, each its own session, over a stub argv
+    appending a line to a marker: A runs the period and B finds it witnessed (AC5); a first read patched to answer
+    the pre-release state, from B and then from A, after A landed it, and two clones started together (AC6); a
+    period no record names runs, a run exiting 1 hands it over and the next wake runs it (AC7). Red against a
+    `run_cadence_period` skipping its first read and its parent check: A's second wake runs the stub again."""
+    def run_period(*args):
+        p = subprocess.run([sys.executable, str(HERE / "cadence.py"), "period", *args], env=SCRATCH_ENV,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        return p.stdout.strip()
+    got = (run_period("weekly", "--at", "2026-10-26T00:00:00Z"), run_period("weekly", "--at", "2026-12-31T12:00:00Z"),
+           run_period("daily", "--at", "2026-10-26T00:00:00Z"))
+    check("13 AC4 the ISO week 2026-W44 and 2026-W53, and the ISO date 2026-10-26", got == ("2026-W44", "2026-W53",
+                                                                                          "2026-10-26"), got)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        origin, marker = root / "origin.git", root / "marker"
+        def run_git(*args, cwd=root):
+            return subprocess.run(["git", *args], cwd=cwd, env=SCRATCH_ENV, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=60)
+        run_git("init", "-q", "--bare", "-b", "main", str(origin))
+        for c in ("a", "b"):
+            if c == "a":
+                run_git("init", "-q", "-b", "main", "a")
+            else:
+                run_git("clone", "-q", str(origin), "b")
+            for kv in (("user.email", "t@t"), ("user.name", "t"), ("core.autocrlf", "false")):
+                run_git("config", *kv, cwd=root / c)
+            if c == "a":
+                (root / "a" / ".unattended.conf").write_text('MEMORY_ROOT=memory\nRUN_CLAIMS="on"\n', encoding="utf-8",
+                                                             newline="\n")
+                run_git("add", "-A", cwd=root / "a")
+                run_git("commit", "-q", "--no-verify", "-m", "base", cwd=root / "a")
+                run_git("remote", "add", "origin", str(origin), cwd=root / "a")
+                run_git("push", "-q", "origin", "main", cwd=root / "a")
+            run_git("remote", "set-head", "origin", "-a", cwd=root / c)
+        (root / "stub.py").write_text('import sys\nopen(sys.argv[1], "a").write("x\\n")\nsys.exit(int(sys.argv[2]))\n',
+                                      encoding="utf-8", newline="\n")
+        def derive_env(c):
+            return {**SCRATCH_ENV, "USERNAME": "daily-agent", "USER": "daily-agent", "GOV_RUNLOG": "0",
+                    "CLAUDE_CODE_SESSION_ID": f"s{c}"}
+        def derive_argv(period, code="0", patched=False):
+            stub = [sys.executable, str(root / "stub.py"), str(marker), code]
+            if not patched:
+                return [sys.executable, str(HERE / "cadence.py"), "run", "nightly-audit", "--period", period, "--", *stub]
+            return [sys.executable, "-c", f"import sys; sys.path.insert(0, {str(HERE)!r}); import cadence; "
+                    "cadence.read_cadence_witness = lambda c, p: (None, ''); "
+                    f"sys.exit(cadence.run_cadence_period('nightly-audit', {period!r}, {stub!r}))"]
+        def run_wake(c, period, code="0", patched=False):
+            p = subprocess.run(derive_argv(period, code, patched), cwd=root / c, env=derive_env(c), capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=600)
+            return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+        def measure_runs():
+            return len(marker.read_text(encoding="utf-8").splitlines()) if marker.is_file() else 0
+        def read_status(period):
+            body = run_git("--git-dir", str(origin), "log", "-1", "--format=%B",
+                           f"refs/gov/leases/run/nightly-audit/{period}", "--").stdout
+            return next((ln[len("status: "):].strip() for ln in body.splitlines() if ln.startswith("status: ")), None)
+        ra, rb = run_wake("a", "2026-W44"), run_wake("b", "2026-W44")
+        check("13 AC5 A runs the period, landed on the remote, and B prints witnessed, the stub run once",
+              "· ran · exit 0 · landed" in ra[1] and read_status("2026-W44") == "landed" and "· witnessed by" in rb[1]
+              and measure_runs() == 1, (ra, rb, measure_runs()))
+        rb, ra = run_wake("b", "2026-W44", patched=True), run_wake("a", "2026-W44", patched=True)
+        check("13 AC6 a read before A's release and a take after it, from B and from A, print witnessed, run once",
+              "· witnessed by" in rb[1] and "· witnessed by" in ra[1] and measure_runs() == 1
+              and read_status("2026-W44") == "landed", (rb, ra, measure_runs()))
+        marker.unlink()
+        both = [subprocess.Popen(derive_argv("2026-W46"), cwd=root / c, env=derive_env(c), stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+                for c in ("a", "b")]
+        outs = [p.communicate(timeout=600)[0] for p in both]
+        landed = run_git("--git-dir", str(origin), "log", "--format=%B", "refs/gov/leases/run/nightly-audit/2026-W46",
+                         "--").stdout.count("status: landed")
+        check("13 AC6 two clones started together: one run, one landed record", measure_runs() == 1 and landed == 1
+              and sum("· ran ·" in o for o in outs) == 1, (outs, measure_runs(), landed))
+        marker.unlink()
+        r1 = run_wake("a", "2026-W45", code="1")
+        st = read_status("2026-W45")
+        r2 = run_wake("b", "2026-W45")
+        check("13 AC7 an absent record runs, a run exiting 1 reads released, and the next wake runs it again",
+              "· ran · exit 1 · released" in r1[1] and st == "released" and "· ran · exit 0 · landed" in r2[1]
+              and measure_runs() == 2, (r1, st, r2, measure_runs()))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -661,7 +805,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
-                test_points, test_purposes, test_grants, test_harness):
+                test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

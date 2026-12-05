@@ -101,6 +101,52 @@ no harness, or more than one, declares a Skill target; codex declares no install
 path as a literal instead of `{skill_home}`, or a `.claude/` path outside the targets claude-code's
 `[install]` declares.
 
+## Host adapters and cadence witnesses
+
+A host is where the supervisor and its sessions run. Each one is an adapter registered in `points.toml`
+at `point.host-adapters`, today `os-scheduler` and `requesting-node`. Both are the node tick, the task
+you register as `gov-resume-tick`:
+
+```toml
+[[adapter]]
+point = "point.host-adapters"
+name = "os-scheduler"
+tick = "gov-resume-tick"
+remote-time = "http-date"
+```
+
+`tick` names the task the tick runs under. `remote-time` says how a node reads the remote host's clock:
+`http-date` or `none`. From the kit directory:
+
+- `python hosts.py --check` checks every host row. A row with no `tick`, a `remote-time` outside the
+  two, or any field that looks like a credential, such as a URL carrying a user and token, is refused,
+  and the row's grant is checked as every adapter's is. It exits 1 naming each refused row.
+- `python hosts.py ready <name>` asks whether the tick is registered: `schtasks` under Git Bash on
+  Windows, the crontab listing elsewhere. It prints `host — <name> · ready` (exit 0),
+  `host — <name> · not registered` (exit 1), or `host — <name> · could not ask · <why>` (exit 2) when
+  the command it asks with is not there. "Could not ask" never means either answer. A name with no row
+  exits 2.
+
+A cadence item runs once per period across every node that shares the remote. Its period key is the
+ISO week, `2026-W44`, or the ISO date, `2026-10-26`, of a UTC instant:
+`python cadence.py period weekly --at 2026-10-26T00:00:00Z` prints `2026-W44`.
+
+`python cadence.py run <cadence> --period <key> -- <command>` runs the command under the period's
+lease, `refs/gov/leases/run/<cadence>/<period>`. A lease record reading `landed` is the period's
+witness: the run happened. It needs `RUN_CLAIMS="on"` and a session id, as every lease does, and prints
+one line:
+
+- `cadence — <cadence> <period> · witnessed by <tag>`: a node already ran this period; nothing runs.
+- `cadence — <cadence> <period> · held by <tag>`: another node holds the lease now; nothing runs.
+- `cadence — <cadence> <period> · ran · exit 0 · landed`: it ran, and its witness is written.
+- `cadence — <cadence> <period> · ran · exit <n> · released`: it failed, and the lease is handed
+  over, so the next wake runs the period again.
+- `cadence — <cadence> <period> · not read · <why>` or `· not taken · <why>` (exit 2): the lease could
+  not be read or written, so nothing ran.
+
+The witness is read before the lease is taken and again after, so two nodes waking together run the
+period once.
+
 ## The node profile
 
 Each machine has one profile describing it, kept outside every repository in the node home: the

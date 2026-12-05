@@ -8418,6 +8418,16 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "check_host_ready",
+      "kind": "function",
+      "file": "tools/runtime/hosts.py"
+    },
+    {
+      "id": "check_host_row",
+      "kind": "function",
+      "file": "tools/runtime/hosts.py"
+    },
+    {
       "id": "check_house_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -12553,6 +12563,11 @@
       "file": "tools/runtime/grants.py"
     },
     {
+      "id": "cmd_check",
+      "kind": "function",
+      "file": "tools/runtime/hosts.py"
+    },
+    {
       "id": "cmd_check_asbuilt",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -16501,6 +16516,11 @@
       "id": "derive_pending_steps",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "derive_period",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "derive_phase",
@@ -22295,12 +22315,22 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/grants.py"
     },
     {
       "id": "main",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/hosts.py"
     },
     {
       "id": "main",
@@ -26518,6 +26548,11 @@
       "file": "tools/loop/loop_transition.py"
     },
     {
+      "id": "read_cadence_witness",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
       "id": "read_canon_refusal",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
@@ -28518,6 +28553,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_host_rows",
+      "kind": "function",
+      "file": "tools/runtime/hosts.py"
+    },
+    {
       "id": "read_house_files",
       "kind": "function",
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
@@ -29046,6 +29086,11 @@
       "id": "read_lease_bound",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_lease_cache",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "read_lease_class",
@@ -30021,6 +30066,11 @@
       "id": "read_parent_lists",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "read_parent_status",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "read_parity",
@@ -37763,6 +37813,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "resolve_bash",
+      "kind": "function",
+      "file": "tools/runtime/hosts.py"
+    },
+    {
       "id": "resolve_bash_launcher",
       "kind": "function",
       "file": "tools/run-gates/precommit.py"
@@ -40338,6 +40393,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "resolve_unattended_sh",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
       "id": "resolve_user_state_dir",
       "kind": "function",
       "file": "tools/lib/node_home.py"
@@ -41096,6 +41156,11 @@
       "id": "run_c9c",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "run_cadence_period",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "run_callers_probe",
@@ -42866,6 +42931,11 @@
       "id": "run_layout",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "run_lease",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "run_lease_arm",
@@ -45133,6 +45203,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "run_unattended_verb",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
       "id": "run_unchecked",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -45761,6 +45836,11 @@
       "id": "scan_bash",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "scan_bash",
+      "kind": "function",
+      "file": "tools/runtime/hosts.py"
     },
     {
       "id": "scan_bash",
@@ -46461,6 +46541,11 @@
       "id": "scan_row_history",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "scan_row_strings",
+      "kind": "function",
+      "file": "tools/runtime/hosts.py"
     },
     {
       "id": "scan_run_commands",
@@ -48133,6 +48218,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "test_cadence",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_capture_pin",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -48861,6 +48951,11 @@
       "id": "test_hook_undeclared_starts_nothing",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hosts",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_hung_backend_is_bounded",
@@ -54451,6 +54546,11 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/runtime/adopt-runtime.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/runtime/hosts.py"
     },
     {
       "id": "wrong_shell_at",

@@ -112,3 +112,31 @@ tenancy = "local"
 retention = "none"
 region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The host adapters (TOOL-dWellOiledMachine-13 S1, S2): both are the node tick. `tick` names the task the
+# tick is registered under and `remote-time` the reader of the remote host's clock, one of hosts.py's
+# REMOTE_TIME_READERS. `python hosts.py --check` grades each row; `python hosts.py ready <name>` asks the tick.
+[[point]]
+name = "point.host-adapters"
+purpose = "where the supervisor and its sessions run"
+contract = "a host row names its tick and a remote-time reader, and passes check_host_row and the grant check (TOOL-dWellOiledMachine-13 S2, S3)"
+
+[[adapter]]
+point = "point.host-adapters"
+name = "os-scheduler"
+tick = "gov-resume-tick"
+remote-time = "http-date"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.host-adapters"
+name = "requesting-node"
+tick = "gov-resume-tick"
+remote-time = "http-date"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
