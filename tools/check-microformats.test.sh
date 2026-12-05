@@ -220,12 +220,42 @@ case "$rc:$out" in
   *) say_fail "$label" "expected rc 2 naming the fence pair, got $rc: $out" ;;
 esac
 
+# TOOL-dLinkedLibrary-55: the gate copied ALONE to a prefix holding no library directory, the
+# adopter's shape, so a gate that reads a sibling library file reds here instead of staying green in
+# gov. Its failing case is a second copy whose inline region_sh block is replaced by a source of the
+# library's region.sh: the assertion observes exit 2 with a line only an absent reader prints, the
+# source line's own error excluded, and reads no wording of the gate's. The library's directory name
+# is held once in LD, so no kit path is spelled.
+PK="$TMP/pfx/kits"
+LD=lib
+fixture "$WORK"
+label="the gate copied alone to a lib-less prefix passes"
+if mkdir -p "$PK" && cp "$GATE" "$PK/${GATE##*/}"; then
+  out=$(cd "$WORK" && bash "$PK/${GATE##*/}" charter.md 2>&1); rc=$?
+  [ "$rc" -eq 0 ] && say_ok "$label" || say_fail "$label" "expected 0, got $rc: $out"
+else
+  say_fail "$label" "the copy step failed: $PK"
+fi
+label="a copy sourcing the library's region.sh in place of its inline block cannot run lib-less"
+src=". \"\$(dirname \"\$0\")/$LD/region.sh\""
+if awk -v src="$src" '
+     /^# >>> region_sh/ { print src; skip = 1; next }
+     /^# <<< region_sh/ { skip = 0; next }
+     !skip' "$PK/${GATE##*/}" > "$PK/stripped.sh" 2>/dev/null; then
+  out=$(cd "$WORK" && bash "$PK/stripped.sh" charter.md 2>&1); rc=$?
+  if [ "$rc" -eq 2 ] && printf '%s\n' "$out" | grep -vF "$LD/region.sh" | grep -qF region
+  then say_ok "$label"
+  else say_fail "$label" "expected rc 2 with a region line beside the source line's own error, got $rc: $out"; fi
+else
+  say_fail "$label" "the strip step failed: $PK/stripped.sh"
+fi
+
 printf '\n'
 if [ "$FAILED" -ne 0 ]; then
   printf 'check-microformats.test.sh FAILED — %d arm(s)\n' "$FAILED"
   exit 1
 fi
-FLOOR_ASSERTIONS=20
+FLOOR_ASSERTIONS=22
 if [ "$ASSERTIONS" -lt "$FLOOR_ASSERTIONS" ]; then
   printf 'check-microformats.test.sh FAILED — ran %d assertion(s) against a floor of %d\n' \
     "$ASSERTIONS" "$FLOOR_ASSERTIONS"
