@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-14 — harness adapters with capability tables, measured and never claimed, and their install targets
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0292@7eaaf1a6 whole
 **Carries:** node:point.harness-adapters
@@ -17,6 +17,9 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-14-deviation-142.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-14-deviation-142.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-14-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-14-1-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-14-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-14-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-14-built-base-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-14-built-base-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -45,7 +48,7 @@ declaring them (gap-rt-19, gap-register:284). This unit registers each harness a
   `single-agent-backend` (TOOL-dWellOiledMachine-1 S5); and `on-failure`, which
   TOOL-dWellOiledMachine-10 reads. A unit that measures a new capability adds its name there in its
   own unit. The table is kept apart from `workflows.toml`'s
-  `harness` field, which names a role-harness script (`tools/roles/workflows.toml:7`). Observed by AC1.
+  `harness` field, which names a role-harness script (`tools/roles/workflows.toml@402150f9:10`). Observed by AC1.
 - **S2** — The seed: the claude-code table keeps every row the spike measured, unchanged, and every
   other name in either table is written `unmeasured` until TOOL-dWellOiledMachine-36's fixture
   measures it. Nothing is claimed from documentation or help text: Codex's twelve documented hook
@@ -64,32 +67,42 @@ declaring them (gap-rt-19, gap-register:284). This unit registers each harness a
   this spec's S1 and S5; and one `[[adapter]]` row per harness, `name` `claude-code` and `codex`, each
   with `table` naming its capability file, `grant = { service = "local", scopes = [], secret =
   "anonymous" }` graded by TOOL-dWellOiledMachine-17's `check_adapter_grant`, and `tenancy`,
-  `retention` and `region` as I4 spells them. Observed by AC3.
+  `retention` and `region` as I4 spells them. The `purpose` is a one-line string of 111 bytes (PINNED,
+  measured 2026-12-05), within the 120-byte `PURPOSE_MAX_BYTES` that
+  `tools/runtime/points.py#check_points` enforces. Each `[[adapter]]` row passes
+  `tools/runtime/grants.py#check_adapter_grant` as written: `service` is non-empty, `scopes` is an empty
+  list, so no `probe` is owed, and `secret` is `anonymous`. Observed by AC3.
 - **S5** — The install targets: each adapter file carries `[install]` with `skill`, `agent` and
   `settings`, the three kinds a descriptor row lands today. claude-code declares `.claude/skills`,
   `.claude/agents` and `.claude/settings.json`; codex declares none, its targets being dShippedRelease's
   (research-harness-cli section 6). `resolve_install_target(kind, harnesses)` returns the one target the
   named harnesses declare for that kind, and refuses, naming the kind and the harnesses, when none or
   more than one declares it. Observed by AC4 and AC5.
-- **S6** — `runtime.harnesses` (`policy-key.runtime.harnesses`, catalogue
-  `tools/policy/catalogue.toml:505-509`, a non-empty set, default `["claude-code"]`) read through
+- **S6** — `runtime.harnesses` (`policy-key.runtime.harnesses`, the catalogue key `runtime.harnesses` in
+  `tools/policy/catalogue.toml`, a non-empty set, default `["claude-code"]`) read through
   `policy.py get runtime.harnesses` run in the target (I31), and every name it holds resolved against
   the S4 rows: an unregistered name is refused, never skipped. Observed by AC5.
 - **S7** — The Skill destinations read through the adapter. govkit's `target_context`
-  (`tools/govkit/govkit.py:1436`) seeds the token `{skill_home}` from S5 over S6's value and adds it to
-  `SEEDED_TOKENS` (`:1397`), so a target cannot supply it. The five `rendered` Skill rows spell their
-  destination with it: `tools/branch-reconcile/kit.toml:32`, `tools/drift-audit/kit.toml:54`,
-  `tools/lexicon/kit.toml:74`, `tools/memory-recall/kit.toml:63` and `tools/roles/kit.toml:57`, and so
-  does every `probe` and `lf_pin` `pattern` in those five descriptors naming the same file, each already
-  resolved through `resolve_tokens` (`:1233`, `classify_outcome` :6557, `lf_pins` :5886). Each kit's
-  adopter reads its destination from `GOV_SKILL_HOME`, which govkit exports from `{skill_home}` when it
-  runs `[adopt]`, and defaults to `.claude/skills` when run by hand: `adopt-branch-reconcile.sh:45`,
-  `adopt-drift-audit.sh:66`, `adopt-lexicon.sh:126`, `adopt-memory-recall.sh:118`, `adopt-roles.sh:129`.
+  (`tools/govkit/upgrade_steps.py#target_context`) seeds the token `{skill_home}` from S5 over S6's value
+  and adds it to `SEEDED_TOKENS` (`tools/govkit/upgrade_steps.py#SEEDED_TOKENS`), so a target cannot
+  supply it; `tools/govkit/govkit.py` only re-binds both names, and this unit edits them where they are
+  defined. The five `rendered` Skill rows spell their destination with it:
+  `tools/branch-reconcile/kit.toml@396e0848:34`, `tools/drift-audit/kit.toml@0a44c545:55`,
+  `tools/lexicon/kit.toml@4440af33:75`, `tools/memory-recall/kit.toml@d32d82e8:64` and
+  `tools/roles/kit.toml@10f7a109:74`. So does every `probe` and `lf_pin` `pattern` in those five
+  descriptors naming the same file, each already resolved through
+  `tools/govkit/upgrade_steps.py#resolve_tokens`, which `tools/govkit/govkit.py#classify_outcome` and
+  `tools/govkit/govkit.py#lf_pins` call. Each kit's adopter reads its destination from `GOV_SKILL_HOME`,
+  which govkit exports from `{skill_home}` when it runs `[adopt]`, and defaults to `.claude/skills` when
+  run by hand: `tools/branch-reconcile/adopt-branch-reconcile.sh@f3416532:45`,
+  `tools/drift-audit/adopt-drift-audit.sh@a645477b:66`, `tools/lexicon/adopt-lexicon.sh@53869d18:278`,
+  `tools/memory-recall/adopt-memory-recall.sh@48d9ddb1:270` and `tools/roles/adopt-roles.sh@547b007e:285`.
   Observed by AC4, AC6 and AC7.
 - **S8** — The one-fact check, `python harness.py --check-targets`: no `to`, `probe` or `pattern` value
   in any kit descriptor begins with `.claude/skills`; every other `.claude/` destination a descriptor
-  or an adopter still spells as a literal — the settings row `tools/govkit/entries/settings-merge.kit.toml:19`,
-  the generated rows `tools/roles/kit.toml:126,131` and `tools/policy/kit.toml:62`, and the five
+  or an adopter still spells as a literal — the settings row
+  `tools/govkit/entries/settings-merge.kit.toml@1bb2cc3c:24`, the generated rows
+  `tools/roles/kit.toml@10f7a109:170,175` and `tools/policy/kit.toml@da80723a:71`, and the five
   adopters' hand-run defaults — equals or sits under a target claude-code's `[install]` declares. A
   literal outside every declared target is refused, naming its file and line. Observed by AC6.
 - **S9** — `help/runtime.md` gains a section on harness adapters: the capability table, what
@@ -112,8 +125,8 @@ declaring them (gap-rt-19, gap-register:284). This unit registers each harness a
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, where S4 adds the `point.harness-adapters` row and the two adapter rows
-- **consumes-from** `TOOL-dWellOiledMachine-17` — `check_adapter_grant`, which grades each harness adapter's `[[adapter]]` row
+- **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, built, where S4 adds the `point.harness-adapters` row and the two adapter rows, its purpose within the byte bound `tools/runtime/points.py#check_points` enforces
+- **consumes-from** `TOOL-dWellOiledMachine-17` — `check_adapter_grant`, built, which grades each harness adapter's `[[adapter]]` row and passes S4's rows as written
 - **consumes-from** `TOOL-dWellOiledMachine-1` — `hook-hold-seconds` and the spike's other rows, already in `claude-code.toml`, which S2 keeps
 - **hands-off** `TOOL-dWellOiledMachine-36` — `[[capability]]`, the rows the conformance fixture measures and writes
 - **hands-off** `TOOL-dWellOiledMachine-10` — `[[capability]]`, whose `on-failure` row the dispatcher's session line reads
@@ -142,7 +155,7 @@ declaring them (gap-rt-19, gap-register:284). This unit registers each harness a
   `[[generated]]` rows name `.claude/agents`, `.claude/roles.json` and `.claude/settings.json`
   (`git grep -n '\.claude/' -- '*kit.toml'`, 2026-10-26). gap-rt-19 counted eight at the baseline.
 - `resolve_dests` already lands a list-valued `to` and resolves every token through
-  `resolve_tokens`, and an unresolved token is a refusal, not a path (`govkit.py:6617-6641`).
+  `resolve_tokens`, and an unresolved token is a refusal, not a path (`tools/govkit/govkit.py#resolve_dests`).
 - The five adopters hard-code their Skill path at the lines S7 cites.
 
 ### The table
@@ -194,7 +207,7 @@ the path every receipt already records, so `update` writes the same bytes to the
 - `tools/runtime/harnesses/codex.toml` — S1, S2, S5 (new)
 - `tools/runtime/points.toml` — S4
 - `tools/runtime/selftest.py` — the arm in §7
-- `tools/govkit/govkit.py` — S7, `target_context` and `SEEDED_TOKENS`
+- `tools/govkit/upgrade_steps.py` — S7, `target_context` and `SEEDED_TOKENS`, where both are defined
 - `tools/govkit/selftest.py` — the arm in §7
 - `tools/branch-reconcile/kit.toml`, `tools/branch-reconcile/adopt-branch-reconcile.sh` — S7
 - `tools/drift-audit/kit.toml`, `tools/drift-audit/adopt-drift-audit.sh` — S7
@@ -264,7 +277,7 @@ the path every receipt already records, so `update` writes the same bytes to the
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `lexicon selftest` · `playbook render selftest` · `codebase-map kit selftest` · `drift-audit selftest` · `branch-reconcile selftest` · `memory-recall kit selftest` · `roles adopter self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `lexicon selftest` · `playbook render selftest` · `codebase-map kit selftest` · `drift-audit selftest` · `branch-reconcile selftest` · `memory-recall kit selftest` · `roles adopter self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC6 · the malformed table rows and the planted `.claude/` literals, staged against `check_capability_rows` and `check_install_targets` stubbed to return no refusal · none
 New arm: tools/govkit/selftest.py · covers AC4 AC5 · a fixture target under the default, a fixture table, a codex-only and an unregistered harness set, staged against a `target_context` that seeds `.claude/skills` as a literal · none
@@ -292,11 +305,15 @@ New arm: tools/govkit/selftest.py · covers AC4 AC5 · a fixture target under th
 - rev-4 · 2026-12-03 · §7 · the leg `playbook render selftest` added for `tools/lexicon/kit.toml`, by the
   brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.
 - rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-6 · 2026-12-05 · §2 · §3 · §4 · §7 · §10 · S7 and Files touched name `tools/govkit/upgrade_steps.py`
+  where `target_context` and `SEEDED_TOKENS` are defined, S4 and Edges state the purpose bound and the
+  grant check unit 20 and unit 17 built, every bare line citation into code is re-cited, and the leg
+  line names `runtime points registry`, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-14-built-base-brief.
 
 ## 10. Reuse audit
 
 The seams extended are govkit's token resolution, `target_context` and `resolve_tokens`
-(`tools/govkit/govkit.py:1233,1436`), for the install targets, and the point registry I4 for the
+(`tools/govkit/upgrade_steps.py#target_context`, `tools/govkit/upgrade_steps.py#resolve_tokens`), for the install targets, and the point registry I4 for the
 adapter rows. `python tools/codebase-map/reuse_lookup.py "a harness capability table read before a
 launch"` returned only name-stem matches (`read`, `read_text`, `read_conf`, `read_descriptors`); no
 existing seam fits the capability table, the evidence being scout B row 6's empty `git grep -i
