@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-60 — the landing, its lease beat and its `landed` notice in one atomic push, and the commit queue's push through the same fence
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 25 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 25 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0337@91e18a60 whole
 
@@ -214,7 +214,7 @@ The fixture is a bare remote and two clones, `na` and `nb`, under `%TEMP%` with 
 
 ## 7. Gates
 
-`push-main self-test` · `unattended kit gate` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`push-main self-test` · `unattended kit gate` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
 
 New arm: tools/push-main.test.sh · covers AC1 AC2 AC3 AC4 AC6 · the three-refspec landing, a dropped notice, a released beat, a re-run and a take-over, staged against TOOL-dPlacedRequest-15's two-refspec lander · none
 New arm: tools/unattended/unattended.test.sh · covers AC5 · the notice verb and the extracted builder, staged against a `write_mail_ref` that builds its own chain · none
@@ -244,6 +244,7 @@ New arm: tools/runtime/commit_queue.py · covers AC6 · the queue's fenced push 
   `tools/unattended/unattended.sh`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 67, 68.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

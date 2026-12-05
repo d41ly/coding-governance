@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-20 — the `hook` and `point` tag namespaces, and the point registry they read
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 4 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0298@0b701ed6 whole
 **Carries:** node:tag-namespace.hook
@@ -246,7 +246,7 @@ PINNED at that date; the pass re-derives both counts with the same grep before S
 
 ## 7. Gates
 
-`govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest`
+`govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `runtime selftest`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -282,6 +282,7 @@ New arm: tools/runtime/points.py check · covers AC3 · the `runtime points regi
 - rev-4 · 2026-10-29 · §2 S4 · §6 AC7 · §8 F2 · F2 resolved by the owner to (a), `principle.p16`, by the brief
   `prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md`; the tag is written into the
   leg's `[[gate_leg]]` row and AC7.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

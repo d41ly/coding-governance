@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0290@b1905801 whole
 **Carries:** node:record-kind.session-binding
@@ -308,7 +308,7 @@ The fixture is a scratch repository, a stub payload per source, a stub capabilit
 
 ## 7. Gates
 
-`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `check-wiring self-test` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene`
+`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `check-wiring self-test` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/session_binding.py · covers AC1 AC3 AC4 AC5 AC6 AC8 AC9 · each plant staged against a writer with the lock, the exit-0 hook path and the checkpoint removed in turn · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC3 AC8 · a hook-run replay over an over-cap render, staged by the base `write_card`, which exits 2 · none
@@ -354,6 +354,7 @@ New arm: tools/check-wiring.test.sh · covers AC2 · the merged settings carry a
 - rev-5 · 2026-10-29 · §2 S11 · §6 AC10 · §8 F5 · F5 resolved by the owner to (a), `principle.p22`, by the brief
   `prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md`; the tag is written into the
   leg's `[[gate_leg]]` row and AC10.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

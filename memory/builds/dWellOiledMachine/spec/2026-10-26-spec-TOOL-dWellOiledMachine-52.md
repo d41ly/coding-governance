@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-52 — the node beat: the supervisor's beat carrying the node's capacity, free slots, load, holds and plan allowance, and nothing of another project
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 39 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 39 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0330@9b33b8bb whole
 
@@ -193,7 +193,7 @@ Each case runs `python beat.py fixture --case <name>` from the runtime kit direc
 
 ## 7. Gates
 
-`memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
 
 The beat's wiring sits in `tools/unattended/unattended.sh`, whose self-test suites are waived for this
 build's landing (README rule 8); the fixture cases are this unit's observations.
@@ -247,6 +247,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC5 · each fixture cas
   TOOL-dTotalRecall-2 §8 F6's (d), "a second copy", by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 61.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

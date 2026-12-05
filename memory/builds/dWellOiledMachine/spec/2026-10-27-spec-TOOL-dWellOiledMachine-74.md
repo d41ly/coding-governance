@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-74 — a kept return reused only for the same spawn input: the input print joins the spawn site's label
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -126,7 +126,7 @@ only to a spawn whose input is the one that produced it.
 
 ## 7. Gates
 
-`tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `verifier fan-out self-test` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `recall floor` · `recall floor arms` · `spawn-guard self-test`
+`tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `verifier fan-out self-test` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `recall floor` · `recall floor arms` · `spawn-guard self-test` · `runtime selftest`
 
 New arm: tools/workflows/tier2-review.test.sh · covers AC2 · the stub run with a kept label under another print, staged on 8 S5's label-only read · none
 New arm: tools/runtime/supervise.py · covers AC3 · the changed-input relaunch staged on a block whose read ignores the print · none
@@ -144,6 +144,7 @@ none
   `tools/workflows/tier2-review.template.js`, which §4 Files touched names, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

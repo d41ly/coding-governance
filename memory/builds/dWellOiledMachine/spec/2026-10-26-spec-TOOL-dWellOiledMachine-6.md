@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-6 — the supervisor: `resume-tick.sh` grown into the executor's seam, one act session per role act, relaunch by policy, and a reconcile before the first beat
 
-**Status:** DEFERRED · rev-7 · 2026-11-03 · node a · Tier-2 · base 0689e7fa · streams tooling · order 28 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-8 · 2026-11-03 · node a · Tier-2 · base 0689e7fa · streams tooling · order 28 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0284@8ad94483 whole
 **Carries:** node:point.command-adapters
@@ -315,7 +315,7 @@ argv and exits as the case says, and the loop kit's position engine stubbed to a
 
 ## 7. Gates
 
-`unattended kit gate` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`unattended kit gate` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `runtime selftest`
 
 The unattended kit's self-test suites, `resume-tick.test.sh` among them, are waived for this build's
 landing (README rule 8); S11 still re-points its two assertions.
@@ -384,6 +384,7 @@ New arm: tools/runtime/supervise.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 ·
   the epoch is TOOL-dPlacedRequest-34 S22's `--lease status` sixth field alone, and F4 states unit 2's F6
   as resolved (b); no fork re-opened, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief
   and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 8.
+- rev-8 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

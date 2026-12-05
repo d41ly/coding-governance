@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-33 — the `Gov-*` trailers written from the binding at every commit site, and the commit-key check at the push and in `commit-msg`
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 21 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 21 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0311@d9f33c79 whole
 **Carries:** node:policy-key.commits.edge-check
@@ -314,7 +314,7 @@ for `CLAUDE_CODE_SESSION_ID`, and a stub credential store reached through `GOV_N
 
 ## 7. Gates
 
-`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `push-main self-test` · `lexicon naming predicates` · `memory hygiene`
+`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `push-main self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 The new legs `commit keys name their act` and `commit-keys selftest` are declared as `[[gate_leg]]` rows of `tools/runtime/kit.toml` in this unit and rendered into the manifest (S8).
 
@@ -360,6 +360,7 @@ New arm: tools/runtime/commit_keys.py · covers AC3 AC5 · the filler and the st
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-94.
 - rev-5 · 2026-10-28 · S8, §4 Inventory and Files touched, AC4, §7 and §8 (F4 added) moved. The two legs are each declared once, as a `[[gate_leg]]` row of the runtime kit's descriptor with `enforces`, and rendered into `tools/gate-legs.json` by `leg_factory.py --write` instead of a hand edit beside the row (TOOL-dWitnessedBar-11 S1 to S3; PLAY-dOrderedCharter-7 S3). F4 leaves the tag open. Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 77.
 - rev-6 · 2026-10-29 · §8 F4 RESOLVED (owner) to (a), `principle.p35`, as it recommends. S8 and AC4 moved: both legs' rows carry `enforces = ["principle.p35"]`. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

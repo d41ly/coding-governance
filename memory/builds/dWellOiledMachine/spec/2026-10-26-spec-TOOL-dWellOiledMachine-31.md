@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-31 — a hook pack's refusal text: its rule, remedy and actor declared in the pack contract and checked at registration
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 12 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 12 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0309@3da1a616 whole
 
@@ -215,7 +215,7 @@ naming the field, which is the point of a registration check; the help page says
 
 ## 7. Gates
 
-`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `policy fixtures` · `format-guard self-test` · `transition-audit arms` · `straggler-guard arms` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene`
+`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `policy fixtures` · `format-guard self-test` · `transition-audit arms` · `straggler-guard arms` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/dispatch.test.sh · covers AC2 · a declared and an undeclared rule line, staged against a dispatcher that passes the pack's reason through · none
 New arm: tools/check-wiring.test.sh · covers AC1 AC3 · five malformed declarations and both one-sided misses, staged against the base reader, which reads no `refusal` · none
@@ -237,6 +237,7 @@ New arm: tools/check-wiring.test.sh · covers AC1 AC3 · five malformed declarat
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit round 1's
   promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-66.
 - rev-3 · 2026-12-03 · §7 · `agent-cap self-test`, a leg no longer in `tools/gate-legs.json`, becomes `spawn-guard self-test`, which carries the spawn guard's cases since TOOL-dBoundRoles-25, and the line gains `unattended-build self-test`, both guarding `tools/hooks/scratch-guard.js`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief; the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck lists no row for this spec.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

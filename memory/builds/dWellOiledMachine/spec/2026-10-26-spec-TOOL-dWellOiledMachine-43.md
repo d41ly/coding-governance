@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-43 — the in-flight ledger: a slot per agent at SubagentStart and SubagentStop, Workflow reservations converted by run, a sweep keyed to the session's liveness, and its split fallback
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 36 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 36 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0321@f02a952d whole
 
@@ -257,7 +257,7 @@ directory with run journals and a transcript, and hook payloads piped through ea
 
 ## 7. Gates
 
-`policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spawn-guard self-test` · `process-monitor census selftest` · `measure-legs selftest`
+`policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spawn-guard self-test` · `process-monitor census selftest` · `measure-legs selftest` · `runtime selftest`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -361,6 +361,7 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
 - rev-4 · 2026-10-29 · §8 F3, F4 and F5 RESOLVED (owner) to (a) each, as each recommends, F3 widened: `handoff.py stage-rows` also prints each workflow entry's `driver` and `stage`, which TOOL-dWellOiledMachine-54 S2 filters by. S2, S7, S8, §4 Inventory and Files touched moved: S2 and S7 name the asked verbs, S8 the added `scope.py --self-chain`, which joins Inventory and Files touched. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-5 · 2026-12-03 · S2, §7, §8 F3, F6 · S2 and F3 cite TOOL-dBoundRoles-22 by section and the roles kit by symbol, and S2 states that `fan` and `cap` are `derive_stage_rows`' over the composed workflows; F6 opens what replaces the `stage` F3's verb was to print, since a workflow entry carries none; §7 gains `spawn-guard self-test`, `process-monitor census selftest` and `measure-legs selftest`, whose guards `tools/roles/spawn-guard.js` and `tools/process-monitor/scope.py` trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 51.
 - rev-6 · 2026-12-04 · §8 F6 · F6 resolved (agent, delegated) to (b), the asked verb printing each workflow's `order` from `read_workflow_order` in place of `stage`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

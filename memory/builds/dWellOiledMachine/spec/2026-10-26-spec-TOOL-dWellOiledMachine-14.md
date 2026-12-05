@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-14 — harness adapters with capability tables, measured and never claimed, and their install targets
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0292@7eaaf1a6 whole
 **Carries:** node:point.harness-adapters
@@ -264,7 +264,7 @@ the path every receipt already records, so `update` writes the same bytes to the
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `lexicon selftest` · `playbook render selftest` · `codebase-map kit selftest` · `drift-audit selftest` · `branch-reconcile selftest` · `memory-recall kit selftest` · `roles adopter self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `lexicon selftest` · `playbook render selftest` · `codebase-map kit selftest` · `drift-audit selftest` · `branch-reconcile selftest` · `memory-recall kit selftest` · `roles adopter self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC6 · the malformed table rows and the planted `.claude/` literals, staged against `check_capability_rows` and `check_install_targets` stubbed to return no refusal · none
 New arm: tools/govkit/selftest.py · covers AC4 AC5 · a fixture target under the default, a fixture table, a codex-only and an unregistered harness set, staged against a `target_context` that seeds `.claude/skills` as a literal · none
@@ -291,6 +291,7 @@ New arm: tools/govkit/selftest.py · covers AC4 AC5 · a fixture target under th
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
 - rev-4 · 2026-12-03 · §7 · the leg `playbook render selftest` added for `tools/lexicon/kit.toml`, by the
   brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-75 — an intake that cannot be written fails its pack, so the dispatcher refuses the prompt
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -105,7 +105,7 @@ by the minors batch TOOL-dWellOiledMachine-79.
 
 ## 7. Gates
 
-`check-wiring self-test` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `recall floor` · `recall floor arms`
+`check-wiring self-test` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `recall floor` · `recall floor arms` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 · the unwritable case staged against a hook that exits 2 · none
 New arm: tools/runtime/dispatch.test.sh · covers AC2 AC3 · the intake pack's failure and a planted record pack's exit 2, staged against a dispatcher that blocks on a record pack's exit 2 · none
@@ -125,6 +125,7 @@ New arm: tools/runtime/dispatch.test.sh · covers AC2 AC3 · the intake pack's f
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit round 1, finding 60 (H12).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-1
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
+- rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

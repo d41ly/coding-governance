@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-30 — act binding and shape-run rows for an experiment's acts, read at the experiment kind's harness
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 34 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 34 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0308@afc642fa whole
 
@@ -176,7 +176,7 @@ file, and act-form rows planted under a scratch build folder.
 
 ## 7. Gates
 
-`policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test`
+`policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test` · `runtime selftest`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -234,6 +234,7 @@ New arm: tools/runtime/shape.py · covers AC1 AC2 AC3 AC4 AC5 · each plant stag
 - rev-4 · 2026-12-03 · §7, §8 F4 · §8 F4 holds the build run's question of where the shape-run act form lands, since the landed door takes `--review` alone and ask TOOL-dTotalRecall-105 is OPEN; §7 gains `spawn-guard self-test` and `unattended-build self-test`, whose guards `tools/roles/handoff.py` trips, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 38.
 - rev-5 · 2026-12-04 · §2 S5 · §3 · §8 F4 · F4 resolved (agent, delegated) to (a), the act form built by the unit TOOL-dWellOiledMachine-19 §8 F6 adds by AMEND; S5's rows carry `Act` and name the anchor unit id in `Caused-by`, per TOOL-dWellOiledMachine-19 §8 F5; by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-6 · 2026-12-04 · §3, §3 Edges · the act form is TOOL-dWellOiledMachine-962's, named in the non-goal and declared as a `consumes-from` edge in place of the external ask on dTotalRecall, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

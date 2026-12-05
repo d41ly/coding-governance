@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-11 — workspaces by `build.worktree`: the allocator, the commit queue, integration before release, and a sweep that reaps only what it allocated
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 20 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 20 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0289@dc7da053 whole
 **Carries:** node:record-kind.workspace
@@ -276,7 +276,7 @@ lease reader.
 
 ## 7. Gates
 
-`branch-reconcile selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene`
+`branch-reconcile selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/workspace.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · each plant staged against an allocator branching from the default branch, a queue without its lock, a release without the ancestry check and a sweep without the lease read, in turn · none
 New arm: tools/branch-reconcile/selftest.py · covers AC7 · a merged worktree named by a workspace record, staged by the base `derive_action` · none
@@ -331,6 +331,7 @@ New arm: tools/branch-reconcile/selftest.py · covers AC7 · a merged worktree n
   unit 2 being the write door, and S5 states every cell the `workspace` row needs, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 16.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

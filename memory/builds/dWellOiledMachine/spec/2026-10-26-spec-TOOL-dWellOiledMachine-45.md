@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-45 — the admission queue: every spawn and Workflow call waits its turn under `runtime.agents-in-flight`, clamped to the share it can hold, and handed to the executor past the hook's hold
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 37 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 37 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0323@eafe421b whole
 
@@ -256,7 +256,7 @@ names and SubagentStart and SubagentStop simulated through the ledger's own clai
 
 ## 7. Gates
 
-`govkit selftest` · `govkit acceptance matrix` · `straggler-guard arms` · `lexicon naming predicates` · `memory hygiene`
+`govkit selftest` · `govkit acceptance matrix` · `straggler-guard arms` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each fixture case, staged by its planted break: the queue passed through, a second call started early, an unclamped size, a held call started with no room, the split read as `ledger`, a ticket dropped across beats · none
 New arm: tools/settings-merge.py · covers AC8 · its `--selftest` pack table with `budget-ms` 600000, staged by the timeout write removed · none
@@ -288,6 +288,7 @@ New arm: tools/settings-merge.py · covers AC8 · its `--selftest` pack table wi
   TOOL-dBoundRoles-22 section 4 "The row", by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 53.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

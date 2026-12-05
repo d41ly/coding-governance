@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-17 — the grant enforced on every adapter row, and the secret value scan at every publishing boundary with its shape report beside it
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 6 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 6 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0295@2b8dd6cc whole
 **Carries:** node:policy-key.runtime.secret-scan
@@ -268,7 +268,7 @@ the shape report.
 
 ## 7. Gates
 
-`pre-push self-test` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`pre-push self-test` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 · the three malformed rows and the wider-scope stub probe, staged against a `check_adapter_grant` stubbed to return None · none
 New arm: .githooks/pre-push.test.sh · covers AC3 AC4 AC5 AC6 AC7 · a bare fixture remote, the five value plants, the two dead probes and the shape plant, staged against a `secret_scan.py` stubbed to report zero matches · none
@@ -299,6 +299,7 @@ New arm: .githooks/pre-push.test.sh · covers AC3 AC4 AC5 AC6 AC7 · a bare fixt
   `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 49.
 - rev-4 · 2026-12-03 · §7 · the leg `run-gates gov canary` added for `.githooks/pre-push`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

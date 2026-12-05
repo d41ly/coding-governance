@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-25 — the supervisor the only driver in every mode: `run` hands a build to it, the owner's session its client, the hosted fallback act-bound, and `/build` a client of `run`
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 60 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 60 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0303@b32fa809 whole
 **Carries:** node:point.actor-kinds
@@ -246,7 +246,7 @@ write its pid file, `position.py` stubbed to answer `act`, and planted capabilit
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `check-wiring self-test` · `roles render wiring` · `unattended kit gate`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `check-wiring self-test` · `roles render wiring` · `unattended kit gate` · `runtime selftest`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 
@@ -273,6 +273,7 @@ New arm: tools/runtime/run.py · covers AC1 AC2 AC3 AC4 AC5 AC7 · each plant ru
 
 - rev-1 · 2026-10-26 · initial draft.
 - rev-2 · 2026-10-28 · S4 moved: `runtime.act-harness` is read by a `policy.py get` subprocess, a refusal answering `session`, not through the policy kit's in-process `resolve` (PLAY-dOrderedCharter-7 :202-205, :379-380); the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 61. S5, §3 Edges and §6's fixture moved too: `--host-act` reaches the position engine through `position.py <slug> --json` as a subprocess, not `derive_position` in process (TOOL-dGroundRules-1 §4); writer-found, not a record row.
+- rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

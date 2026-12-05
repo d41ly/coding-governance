@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-2 — the `next` verb over the position function, the `next —` micro-format, and every declared command ending with one
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0280@62ada92d whole
 
@@ -263,7 +263,7 @@ the population is empty.
 
 ## 7. Gates
 
-`unattended kit gate` · `micro-format definitions` · `micro-format gate selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `check-wiring self-test` · `unattended skill wiring` · `roles render wiring` · `playbook render wiring` · `template size <=48KiB` · `playbook render selftest` · `lexicon naming predicates` · `memory hygiene`
+`unattended kit gate` · `micro-format definitions` · `micro-format gate selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `check-wiring self-test` · `unattended skill wiring` · `roles render wiring` · `playbook render wiring` · `template size <=48KiB` · `playbook render selftest` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 The leg `runtime next tails` is declared in this unit (S8); the micro-format checker's leg
 grades S3 as it grades every definition.
@@ -345,6 +345,7 @@ New arm: tools/check-microformats.test.sh · covers AC3 · a second `next —` d
   and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 2.
 - rev-6 · 2026-12-04 · §2 S6 · §8 F5 · §10 · F5 resolved (a), F4's ask restated as a population arm of
   `policy.py lists`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-55 — the transport points in Runtime's `[extend]`: a lease store with git refs its only adapter and its conformance probes, a doorbell, and an offer source
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 24 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 24 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0333@dce4872c whole
 
@@ -253,7 +253,7 @@ with `receive.advertiseAtomic false`.
 
 ## 7. Gates
 
-`policy fixtures` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`policy fixtures` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
 
 New arm: tools/runtime/lease_store.py · covers AC1 AC2 AC3 AC4 AC5 · the `--selftest` fixture's three remotes and planted rows, staged against a registration check that reads no transport field · none
 New arm: tools/policy/check_policy.py · covers AC6 · a planted doorbell name, staged with the point row absent · none
@@ -290,6 +290,7 @@ New arm: tools/policy/check_policy.py · covers AC6 · a planted doorbell name, 
   `tools/unattended/unattended.sh`, which §4 Files touched names, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

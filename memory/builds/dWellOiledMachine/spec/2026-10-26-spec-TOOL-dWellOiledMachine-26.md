@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-26 — the `step —` announcement before each act while attended, and once when attendance begins, rendered from `next` and the item's declaration
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 59 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 59 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0304@498bf1e8 whole
 
@@ -216,7 +216,7 @@ charter's fence, a planted `attendance` value and the supervisor's launch stubbe
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `micro-format definitions` · `playbook render wiring` · `playbook render selftest` · `policy fixtures`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `micro-format definitions` · `playbook render wiring` · `playbook render selftest` · `policy fixtures` · `runtime selftest`
 
 New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `--fixture`, staged against a supervisor whose announcement call is moved after the launch and a beginning check that ignores the log · none
 
@@ -288,6 +288,7 @@ New arm: tools/runtime/step.py · covers AC1 AC2 AC3 AC5 · each plant run by `-
 - rev-3 · 2026-10-29 · §8 F4 and F5 RESOLVED (owner) to (a) each, as each recommends; F4's ask is TOOL-dBoundRoles-3 §8 F5's own verb, filed once. S2 moved: it names both asked verbs. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-4 · 2026-12-03 · S2, S4, §3 Edges, §7, §8 F4, F6, §10 · S2 calls the landed `loop_lib.py declaration` verb, its object and exits 1 and 2 stated, and F4 records it landed with no ask filed; S4 parses the `breakpoints: attendance ·` line, an absent line read as `unattended`, and F6 opens where the owner's override enters; §7 gains `playbook render selftest`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 32, 33.
 - rev-5 · 2026-12-04 · S4, §8 F6 · F6 resolved (a), the override entering the list line through unit 3 S8's `read_breakpoints` re-point, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

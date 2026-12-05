@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-23 — the session-start hook loading the set `memory.default-load` names, ending with `next`'s line, held under the hook channel's measured cap
 
-**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-8 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0301@29109ea6 whole
 **Carries:** node:policy-key.memory.default-load
@@ -222,7 +222,7 @@ its map cache and a stub `next` verb printing `next — item.build.unit · actor
 
 ## 7. Gates
 
-`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene`
+`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene` · `runtime selftest`
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC6 AC7 AC9 · each value, an act binding, a silent `next` verb, an unmeasured cap, an over-cap map and an absent renderer, staged by the base script, which loads the card alone and prints no `next —` line · none
 New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachment-less transcripts, staged by a reader that takes the transcript's length as delivered · none
@@ -277,6 +277,7 @@ New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachme
   meanwhile, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 29.
 - rev-7 · 2026-12-04 · §2 S2 · §6 fixture, AC9 · §7 · §8 F5 · F5 resolved (agent, delegated) to (a): with no `gov_map.py` in the tree, `card-and-map` loads the card and names what it withheld, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-8 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

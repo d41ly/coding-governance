@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-59 — a cadence run's own rework budget on its period lease, the cadence-items point, and the tick that runs them
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 56 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 56 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0336@cd3fcb78 whole
 **Carries:** node:point.cadence-items
@@ -239,7 +239,7 @@ The fixture is `python cadence.py --fixture --plant <case>`: a bare remote and a
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `unattended kit gate`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `unattended kit gate` · `runtime selftest`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8); S6's tick
 call is observed by AC5's dry run.
@@ -270,6 +270,7 @@ New arm: tools/runtime/cadence.py · covers AC1 AC2 AC3 AC4 AC5 AC7 · each plan
   the keys read through a `policy.py get` subprocess, the budget through a `budget.py state` verb and
   the ending through `endings.py derive`, and contention drawing nothing, per the parents' cross-check
   `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 156, 157 and 158.
+- rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

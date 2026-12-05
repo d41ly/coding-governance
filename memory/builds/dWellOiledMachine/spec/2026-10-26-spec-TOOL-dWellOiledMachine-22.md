@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-22 — hook and point purposes: a field on every member, and every existing member reviewed
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 5 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 5 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0300@8c17038e whole
 
@@ -192,7 +192,7 @@ and a registry.
 
 ## 7. Gates
 
-`govkit selftest` · `spawn-guard self-test` · `scratch-guard self-test` · `manifest-check self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `leak shapes (every leftover ends within its bound)` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `memory hygiene`
+`govkit selftest` · `spawn-guard self-test` · `scratch-guard self-test` · `manifest-check self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `leak shapes (every leftover ends within its bound)` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `memory hygiene` · `runtime selftest`
 
 The broad guards `{prefix}/` and `{prefix}/memory-recall/` leave the line by the checker's floor;
 the bar at the close runs them.
@@ -257,6 +257,7 @@ New arm: tools/settings-merge.py --selftest · covers AC4 · fragments carrying 
 - rev-3 · 2026-12-04 · §2 S3 · §3 Non-goals · §8 F2, F3 · F2 resolved (b), the node spelled as the
   member's tag, and F3 resolved (c), no grader of a hook's or a point's `pending` under the key's other
   values, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

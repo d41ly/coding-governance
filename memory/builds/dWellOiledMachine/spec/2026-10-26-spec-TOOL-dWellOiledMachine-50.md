@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-50 — the wait graph across builds: built at half a wait's deadline, one owner item per cycle, and a parent ending incomplete releasing its dependents
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 47 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 47 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0328@ff7cfaee whole
 
@@ -196,7 +196,7 @@ Each case runs `python graph_fixture.py --case <name>` in its scratch repository
 
 ## 7. Gates
 
-`policy fixtures` · `unattended kit gate` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest`
+`policy fixtures` · `unattended kit gate` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `runtime selftest`
 
 `policy fixtures` is owed by `tools/memory-tree/backlog.py`; the broad guards `{prefix}/`,
 `{prefix}/lib/` and `{prefix}/memory-tree/` leave the line by the checker's floor, and the
@@ -226,6 +226,7 @@ New arm: tools/runtime/graph_fixture.py · covers AC1 AC2 AC3 AC4 AC5 · each pl
   `drift-audit selftest` join the leg line, tripped by `tools/memory-tree/backlog.py`, which §4 Files
   touched names, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

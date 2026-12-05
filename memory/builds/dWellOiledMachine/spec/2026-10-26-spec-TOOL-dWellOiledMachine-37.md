@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-37 — the launch preflight: no hook- or permission-skipping launch, trusted hooks by hash, an allowlisted environment, the credential order, and relative worktree pointers
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 29 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 29 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0315@b5839378 whole
 **Carries:** node:policy-key.runtime.secret-home
@@ -244,7 +244,7 @@ at 2, the contended OAuth refresh the harness research recorded resolving on one
 
 ## 7. Gates
 
-`policy check` · `policy fixtures` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`policy check` · `policy fixtures` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/preflight.py · covers AC1 AC2 AC3 AC4 AC6 · each planted case staged against a `launch_act` with the preflight call and the environment filter removed · none
 New arm: tools/policy/check_policy.py · covers AC5 · a policy file listing api-key first, staged against `check_value` without the `last` arm · none
@@ -270,6 +270,7 @@ New arm: tools/policy/check_policy.py · covers AC5 · a policy file listing api
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit round 1's
   promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-77, TOOL-dWellOiledMachine-79.
 - rev-3 · 2026-10-28 · S5 moved: `runtime.act-auth` is read by a `policy.py get` subprocess, its refusal refusing the launch, not through the policy kit's in-process `resolve` (PLAY-dOrderedCharter-7 :202-205, :379-380). Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 90.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

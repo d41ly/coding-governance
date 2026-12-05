@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-66 — refusal rows and rule lines for the act-binding and in-flight admission packs
 
-**Status:** DEFERRED · rev-1 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 37 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 37 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -120,7 +120,7 @@ which is why it sits after the later of the two, 43.
 
 ## 7. Gates
 
-`check-wiring self-test` · `settings-merge selftest` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene`
+`check-wiring self-test` · `settings-merge selftest` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/act_binding.py · covers AC2 · the two plants staged against an `act-binding.js` whose deny carries no rule line · none
 New arm: tools/runtime/inflight.py · covers AC3 · the held plant staged against an admit whose deny carries no rule line · none
@@ -132,6 +132,7 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit round 1, finding 5 (H3).
+- rev-2 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

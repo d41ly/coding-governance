@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-41 — a unit of a leased build offered at placement to another session or node as `build.unit-holders` says, its holder driving only that unit's passes on its own branch
 
-**Status:** DEFERRED · rev-6 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 50 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 50 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0319@2ffabe1b whole
 **Carries:** node:policy-key.build.unit-holders
@@ -212,7 +212,7 @@ installed.
 
 ## 7. Gates
 
-`memory hygiene`
+`memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/unit_holder.py · covers AC1 AC2 AC3 AC4 AC5 · each plant staged against an offer verb that reads no key and an `integrate_unit` that skips `check_holder_branch` · none
 
@@ -261,6 +261,7 @@ New arm: tools/runtime/unit_holder.py · covers AC1 AC2 AC3 AC4 AC5 · each plan
   lease holder through it.
 - rev-5 · 2026-12-03 · S2, §5, §8 F4, §10 · S2 states that no verb prints a `mine` class and no ask of dPlacedRequest was filed, TOOL-dTotalRecall-2 §8 F6 having resolved (b), names `--lease status`' six fields and `read_lease_class`, and F4 opens which of the two the driver check reads; §5's sentence about dTotalRecall's ask is removed and §10 re-pointed, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 45.
 - rev-6 · 2026-12-04 · S2, §8 F4 · F4 resolved (a), S2 reading `mine` through the imported `read_lease_class`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

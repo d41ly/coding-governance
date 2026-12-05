@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-35 — the session node derived from bindings: `runs-in` and `after`, acts and sessions as native-id classes, the live inbox and the card's session list
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0313@ab83255b whole
 
@@ -272,7 +272,7 @@ file under the fixture.
 
 ## 7. Gates
 
-`govkit acceptance matrix` · `playbook render selftest` · `manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `unattended kit gate` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test`
+`govkit acceptance matrix` · `playbook render selftest` · `manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `unattended kit gate` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest`
 
 New arm: tools/runtime/session_node.py · covers AC1 AC2 AC3 AC4 AC5 AC8 · the `--selftest` fixture's bindings and stub adapter, staged against a resolver that reads no binding and against a native row naming `act:ACT_RE` · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `sessions —` line open and none, staged by a planted pointers writer omitting it · none
@@ -332,6 +332,7 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `ses
   `act:ACT_RE`, `handoff:SESSION_ID_RE` and `session_node:resolve_*`, which it cannot; AC8 observes
   the reader printing both rows; `ACT_RE` handed to TOOL-dWellOiledMachine-962; F3 and F4 resolved
   (agent, delegated) to (a), by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed
 
-**Status:** DEFERRED · rev-7 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-8 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0288@c845fe18 whole
 **Carries:** node:point.hook-packs
@@ -421,7 +421,7 @@ feeds payloads on stdin to `node dispatch.js <Event>`.
 
 ## 7. Gates
 
-`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `push-main self-test` · `pre-push self-test` · `measure-legs selftest` · `transition-audit arms` · `straggler-guard arms` · `recall floor arms` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `run-gates gov canary` · `leak shapes (every leftover ends within its bound)` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene`
+`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `push-main self-test` · `pre-push self-test` · `measure-legs selftest` · `transition-audit arms` · `straggler-guard arms` · `recall floor arms` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `run-gates gov canary` · `leak shapes (every leftover ends within its bound)` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/dispatch.test.sh · covers AC2 AC6 AC8 · a refusing, a warning and a failing pack under each `runtime.hook-failure` value and each judge, staged against a dispatcher stub that admits · none
 New arm: tools/check-wiring.test.sh · covers AC4 AC5 AC9 AC10 AC13 · a stray entry, an orphan row, an empty table, an allow rule, a second PermissionRequest hook, a missing witness row and a hooks path into a checkout · none
@@ -508,6 +508,7 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
 - rev-7 · 2026-12-04 · §2 S7 · §3 Edges · §4 Files touched, Alternatives rejected · §6 AC7 · §8 F7 ·
   §10 · the baseline merged into TOOL-dWellOiledMachine-1's one `--settings` mapping, never a second
   flag, F7 resolved (a), by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-10-one-settings-brief.
+- rev-8 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

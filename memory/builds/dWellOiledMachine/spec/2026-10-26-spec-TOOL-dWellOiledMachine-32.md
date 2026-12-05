@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry
 
-**Status:** DEFERRED · rev-9 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-10 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0310@6e643d4a whole
 **Carries:** node:record-kind.act
@@ -329,7 +329,7 @@ second, one never printing it, one printing a JSON result.
 
 ## 7. Gates
 
-`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `memory-hygiene self-test` · `loop placement fixtures` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms`
+`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `memory-hygiene self-test` · `loop placement fixtures` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `runtime selftest`
 
 The record-kind registry's leg (TOOL-dTotalRecall-1) joins the manifest with dTotalRecall; the close
 runs it where it exists.
@@ -431,6 +431,7 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
 - rev-7 · 2026-12-04 · §8 F8 · F8 resolved (a), F6's ask filed in dTotalRecall's `BACKLOG.md` by the main loop; F7 left open and parked, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-8 · 2026-12-04 · S7, S12 (added), §4 Inventory and Files touched, §5, AC10 (added), §7, §8 F7, §10 · F7 resolved (c) under rung 5: the supervisor writes the act record at the act's exit, admitted by a node-writer arm on the record door, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.
 - rev-9 · 2026-12-04 · §3 Edges · the `hands-off` to TOOL-dWellOiledMachine-63 for `read_run_session`, and the edge to TOOL-dWellOiledMachine-35 no longer names the act module, since the act id's pattern moves to the memory-tree kit, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
+- rev-10 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

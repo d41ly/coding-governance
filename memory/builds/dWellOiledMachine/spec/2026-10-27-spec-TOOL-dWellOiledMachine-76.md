@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-76 — a mailbox intake ratifies only on the proof of its own request, never a borrowed one
 
-**Status:** DEFERRED · rev-1 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 42 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 42 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -98,7 +98,7 @@ very intake record it sits in.
 
 ## 7. Gates
 
-`policy fixtures` · `lexicon naming predicates` · `memory hygiene`
+`policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 · the borrowed-proof case staged against a ratification that checks only the named ref · none
 
@@ -109,6 +109,7 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit round 1, finding 62 (H13).
+- rev-2 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

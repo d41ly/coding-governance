@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-7 — act binding and the epoch check at the Workflow, Agent and shell call, decided in the dispatcher's PermissionRequest entry, with in-script spawns declared and reconciled
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0285@d2c4cd28 whole
 
@@ -242,7 +242,7 @@ payload piped through `node act-binding.js <Event>` with `GOV_SESSION_KIND=act` 
 
 ## 7. Gates
 
-`check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `memory hygiene`
+`check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `memory hygiene` · `runtime selftest`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -312,6 +312,7 @@ New arm: tools/runtime/supervise.py · covers AC7 · the void-exit plant staged 
   S2, S3 and `br22:38-44` as TOOL-dBoundRoles-22 S2; S6's declared `fan` is `derive_stage_rows`' answer,
   the kind default applied, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and
   the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 9, 10.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

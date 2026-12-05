@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-48 — owner items: a deadline on every question left to the owner, the silence rule past it, and the push to an absent owner
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 43 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 43 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0326@9cee3bd1 whole
 **Carries:** node:item.life.notify
@@ -354,7 +354,7 @@ repository's mailbox.
 
 ## 7. Gates
 
-`unattended kit gate` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `recall floor` · `recall floor arms`
+`unattended kit gate` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `recall floor` · `recall floor arms` · `runtime selftest`
 
 The broad guards `{prefix}/` and `{prefix}/lib/` leave the line by the checker's floor. The unattended
 kit's self-test suites are waived for this build's landing (README rule 8).
@@ -489,6 +489,7 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 54, 55, 56, 57, 58.
 - rev-5 · 2026-12-04 · §2 S2, S4 · §4 The item · §8 F5 to F9 · F5 to (a), F6 to (b) grant-lifted, F7 to (a), F9 by its probe, all agent, delegated; F8 parked, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-6 · 2026-12-04 · §2 S4, S11, S13 (added) · §4 Files touched · §5 · §6 AC12 (added) · §7 · §8 F8 · §10 · F8 resolved (d) under rung 5: the mailbox reads `project` as its recipient and answers an acked or expired item, built by this unit, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-38 — the per-session orientation card retired into the session binding, with the write gate's card and route reads re-pointed in the same unit
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0316@8f48a4b0 whole
 
@@ -229,7 +229,7 @@ The fixture is a scratch repository with the kickoff kit, the hooks and unit 12'
 
 ## 7. Gates
 
-`manifest-check self-test` · `scratch-guard self-test` · `format-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `memory hygiene`
+`manifest-check self-test` · `scratch-guard self-test` · `format-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `memory hygiene` · `runtime selftest`
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · the card read at the binding, staged by the base script, which writes the legacy path · none
 New arm: tools/hooks/scratch-guard.test.sh · covers AC3 AC4 AC5 AC6 · the four binding cases and the legacy arm, staged by the base `readCard` · none
@@ -257,6 +257,7 @@ New arm: tools/check-wiring.test.sh · covers AC7 · its card fixtures planted a
 - rev-3 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-1
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
 - rev-4 · 2026-12-03 · §7 · `agent-cap self-test`, a leg no longer in `tools/gate-legs.json`, becomes `spawn-guard self-test`, which carries the spawn guard's cases since TOOL-dBoundRoles-25, and the line gains `unattended-build self-test`, both guarding `tools/hooks/scratch-guard.js`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief; the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck lists no row for this spec.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-61 — the node profile at the node's home: read whole, schema-checked both ways, written only by the owner's guarded command
 
-**Status:** DEFERRED · rev-1 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 3 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 3 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0338@3c1ea0eb whole
 **Carries:** node:record-kind.node-profile
@@ -224,7 +224,7 @@ Each command runs with `GOV_NODE_HOME` naming a scratch directory, from the runt
 
 ## 7. Gates
 
-`runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `format-guard self-test` · `policy fixtures`
+`runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `format-guard self-test` · `policy fixtures` · `runtime selftest`
 
 The broad guards `{prefix}/` and `{prefix}/lib/` leave the line by the checker's floor; the
 `python resolver (behaviour + inline parity + idiom ban)` leg reads the new parity row, and the bar
@@ -247,6 +247,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC1 · the `node_home_py` ro
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft.
+- rev-2 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

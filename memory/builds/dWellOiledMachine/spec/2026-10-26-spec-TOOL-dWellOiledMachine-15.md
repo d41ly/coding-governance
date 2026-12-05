@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-15 — the node registry's runtime facts, the clock offset measured at each beat and correcting a holder's stamp where a lease's expiry is judged
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 9 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 9 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0293@8132ebad whole
 
@@ -207,7 +207,7 @@ rule alone, exactly as before this unit.
 
 ## 7. Gates
 
-`python resolver (behaviour + inline parity + idiom ban)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`python resolver (behaviour + inline parity + idiom ban)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · a scratch `GOV_NODE_HOME`, a stubbed remote time, a fixture bare remote holding the skewed and the misreporting holders' records, staged against an age pass with the corrected rule removed and one with OR read as AND · none
 
@@ -234,6 +234,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · a scratc
 - rev-3 · 2026-12-03 · §7 · the legs `driver populations (verbs rowed, free-text verbs driven, conf keys
   defaulted)`, `scratch-guard self-test` and `tier2-review self-test` added for
   `tools/unattended/unattended.sh`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

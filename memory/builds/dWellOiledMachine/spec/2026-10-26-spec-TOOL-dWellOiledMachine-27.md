@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0305@f0329aee whole
 
@@ -245,7 +245,7 @@ repository with planted bindings, mail rows and request refs.
 
 ## 7. Gates
 
-`govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, staged by its planted break: a receipt with no origin, a forged proof accepted, a missing native row · none
 
@@ -339,6 +339,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, s
   native-class reader resolves, in place of `intake:KEY_RE` and `intake:print_keys`, which it cannot;
   AC7 observes `edge_grammar.py --native-classes` printing the row; F6 resolved (agent, delegated) to
   (a), by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-962-amend-brief.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

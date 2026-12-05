@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0282@328da93b whole
 **Carries:** node:item.entry.intake
@@ -221,7 +221,7 @@ repository with a planted session binding, feeding the pack the payload the case
 
 ## 7. Gates
 
-`memory hygiene`
+`memory hygiene` · `runtime selftest`
 
 `tools/memory-tree/record-kinds.toml` sits under a broad guard the checker's floor excludes; the bar
 at the close runs the memory-tree legs with the rest.
@@ -287,6 +287,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture cas
   `request-records` row, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the
   record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 5, 6, 7.
 - rev-6 · 2026-12-04 · §2 S6 · §8 F4 · F4 resolved (agent, delegated) to (b), the `intake` row's `home` and `id-rule` narrowed to the `.intake` receipts, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

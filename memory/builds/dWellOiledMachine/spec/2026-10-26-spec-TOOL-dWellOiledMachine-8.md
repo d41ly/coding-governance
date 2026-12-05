@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-8 — the persisted-return store, keyed per spawn site, and the shared deferral block
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 31 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 31 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0286@459158b1 whole
 **Carries:** node:record-kind.return
@@ -275,7 +275,7 @@ and `.meta.json` files, and the launch environment the case names.
 
 ## 7. Gates
 
-`tier2-review self-test` · `unattended-build self-test` · `spawn-guard self-test` · `review-join self-test` · `verifier fan-out self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `memory hygiene`
+`tier2-review self-test` · `unattended-build self-test` · `spawn-guard self-test` · `review-join self-test` · `verifier fan-out self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `memory hygiene` · `runtime selftest`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 
@@ -313,6 +313,7 @@ New arm: tools/runtime/supervise.py · covers AC6 · the relaunch plant staged a
   `tools/workflows/tier2-review.template.js`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 11, 12, 13.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0317@9d62f0b1 whole
 
@@ -277,7 +277,7 @@ case, `write_gov_ref` and `read_commits` installed from their parents.
 
 ## 7. Gates
 
-`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene` · `recall floor` · `recall floor arms`
+`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene` · `recall floor` · `recall floor arms` · `runtime selftest`
 
 New arm: tools/runtime/bindings.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each plant staged against a reader with S4's range replaced by the branch's fork point and S6's fetch removed · none
 New arm: tools/push-main.test.sh · covers AC8 · `--carry` over a planted `no act` commit, staged by a `check_carry_bindings` that returns 0 · none
@@ -346,6 +346,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `
 - rev-4 · 2026-10-29 · §8 F6 RESOLVED (owner) to (a), `principle.p35`, as it recommends; F4 untouched, the owner's answer keeping it. S10 and AC10 moved: the leg's row carries `enforces = ["principle.p35"]`. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-5 · 2026-12-03 · §8 F4, F7 · F4 names the stand-ins `owner` and `lease-<slug>`, not a lease ref, and records that TOOL-dTotalRecall-106 still carries the superseded commit-range accept line while the restated ask is unfiled; F7 opens where that ask lives, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 43, 44.
 - rev-6 · 2026-12-04 · §2 S11 · §3 · §4 Files touched · §6 AC11 · §7 · §8 F7 · F7 resolved (agent, delegated) to (a), TOOL-dTotalRecall-106's accept line reworded in place by S11, the recall legs its BACKLOG path trips joining §7, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

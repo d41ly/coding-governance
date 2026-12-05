@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-44 — the memory-mirror point: a stand-in adapter fed from the change feed, four reads that consult it, and every verdict computed locally
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 57 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 57 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0322@a00b6c23 whole
 **Carries:** node:point.memory-mirrors
@@ -250,7 +250,7 @@ under `%TEMP%` with short names, both pointed at one stand-in directory, `memory
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `policy fixtures` · `manifest-check self-test` · `scratch-guard self-test` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `policy fixtures` · `manifest-check self-test` · `scratch-guard self-test` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 
@@ -286,6 +286,7 @@ New arm: tools/runtime/mirror.py · covers AC2 AC3 AC4 AC5 AC6 · each plant run
   get|scan` by subprocess; `memory.mirror` is read by a `policy.py get` subprocess.
 - rev-4 · 2026-12-03 · S6, §7 · S6 cites TOOL-dTotalRecall-9 S3 by section and `tools/memory-tree/record_find.py#run_find` by symbol, in place of its moved lines; §7 gains the driver populations and `tier2-review self-test` legs, whose guards `tools/unattended/unattended.sh` trips, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 52.
 - rev-5 · 2026-12-03 · §9 · the rev-4 line's `run_find` citation spelled with its tracked path, `tools/memory-tree/record_find.py#run_find`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-24-gate-reds-brief.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

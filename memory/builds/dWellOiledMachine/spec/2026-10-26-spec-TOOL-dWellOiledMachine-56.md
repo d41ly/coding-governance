@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-56 — the act's harness and credential resolved per role through Roles' resolver, a harness row for how it reads the credential, and the launch pinned out of bare mode
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 30 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 30 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0334@4fe16106 whole
 **Carries:** node:policy-key.runtime.act-harness
@@ -206,7 +206,7 @@ adapter how it reads a credential, and pins the act launch out of bare mode.
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `roles catalogue` · `roles render selftest` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test`
+`policy fixtures` · `policy check` · `roles catalogue` · `roles render selftest` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test` · `runtime selftest`
 
 New arm: tools/roles/roles_lib.py · covers AC1 AC3 · a role resolved through another role's key and reference, staged against a resolver reading only the runtime keys · none
 New arm: tools/runtime/launch.py · covers AC4 AC5 · an unmeasured credential read and each bare row, staged against a `launch_act` with `derive_bare_pin` returning nothing · none
@@ -235,6 +235,7 @@ New arm: tools/runtime/launch.py · covers AC4 AC5 · an unmeasured credential r
   the leg line, tripped by `tools/roles/roles_lib.py`, which §4 Files touched names, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

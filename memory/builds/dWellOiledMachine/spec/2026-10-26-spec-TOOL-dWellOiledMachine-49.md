@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-49 — the refusal breaker: every refusal journaled with its rule, one rule's repeats ending the act, and a remedy another guard refuses refused at registration
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 49 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 49 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0327@e342bb96 whole
 **Carries:** node:policy-key.runtime.refusal-repeats
@@ -297,7 +297,7 @@ installed, and a planted pack `fx-guard` on `Write|Edit` refusing any write to t
 
 ## 7. Gates
 
-`govkit selftest` · `spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene`
+`govkit selftest` · `spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/breaker.py · covers AC1 AC2 AC3 AC4 AC5 · each plant staged against a breaker whose count keys on the call's input and whose gate pack reads no marker · none
 New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair, staged against a render that skips `--probe-remedies` · none
@@ -372,6 +372,7 @@ New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair,
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 59, 60.
 - rev-4 · 2026-12-04 · §2 S5, S6 · §4 The typed return · §8 F5, F6 · F5 resolved (agent, delegated) to (a), grant-lifted under PLAY-dClosedLoop-3, the arm asked to admit `breaker` and `count`; F6 by its read of the door and the driver, the driver's `re-dispatch` draw performing it, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

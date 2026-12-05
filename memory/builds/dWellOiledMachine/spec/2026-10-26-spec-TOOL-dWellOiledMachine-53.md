@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-53 — admission under `runtime.admission-scope`: the node's plan and hardware ledgers, charged by every project and weighed by the profile's shares
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 38 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 38 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0331@df99638c whole
 **Carries:** node:policy-key.runtime.admission-scope
@@ -257,7 +257,7 @@ Each case runs `python ledgers.py fixture --case <name>` from the runtime kit di
 
 ## 7. Gates
 
-`lexicon naming predicates` · `govkit acceptance matrix` · `straggler-guard arms` · `memory hygiene`
+`lexicon naming predicates` · `govkit acceptance matrix` · `straggler-guard arms` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each fixture case, staged by its planted break: a charge skipped under `session`, equal caps, a forged project admitted, a newer major read, the estimate ignoring the rows · none
 
@@ -282,6 +282,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each
   `read_act_records`, `record find` split past its 40-row cap and `record show` per row, and the two
   keys through a `policy.py get` subprocess, per the parents' cross-check
   `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 136 and 137.
+- rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

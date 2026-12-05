@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-28 — the unattended kit dissolved: its hooks and its tick taken into the runtime kit, `RESUME_SCHEDULE_*` retired, `/unattended` a client of `run`, with the upgrade steps that carry adopters across
 
-**Status:** DEFERRED · rev-5 · 2026-11-22 · node a · Tier-2 · base 0689e7fa · streams tooling · order 61 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-11-22 · node a · Tier-2 · base 0689e7fa · streams tooling · order 61 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0306@a3aa83b5 whole
 
@@ -394,7 +394,7 @@ and for the HELD cases a tracked run record whose `resume-owed` the case sets, w
 
 ## 7. Gates
 
-`unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `unattended protocol size` · `python resolver (behaviour + inline parity + idiom ban)` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `check-wiring self-test` · `lexicon naming predicates` · `pre-push run-log line` · `run-gates turnstile` · `run-gates gov canary` · `run-gates run-log line` · `run-gates adopter e2e` · `profile-bar selftest` · `measure-legs selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `unattended protocol size` · `python resolver (behaviour + inline parity + idiom ban)` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `check-wiring self-test` · `lexicon naming predicates` · `pre-push run-log line` · `run-gates turnstile` · `run-gates gov canary` · `run-gates run-log line` · `run-gates adopter e2e` · `profile-bar selftest` · `measure-legs selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
 
 The unattended kit's self-test suites, and the four this unit moves into the runtime kit, are waived
 for this build's landing (README rule 8); their clean reading is owed with PLAY-dClosedLoop-15. The
@@ -459,6 +459,7 @@ requires the condition to survive elsewhere.
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
 - rev-4 · 2026-11-22 · S7 · the **Readers:** by name: half re-pointed from `tools/policy/legacy-homes.txt` to `memory/project/legacy-homes.txt`, where TOOL-dWitnessedBar-20 moved it; nothing else moves. From the brief `2026-11-22-prompt-TOOL-dWitnessedBar-1-check25-brief`.
 - rev-5 · 2026-12-03 · §7 · the leg line gains the driver populations, `scratch-guard self-test` and `tier2-review self-test` legs, whose guards `tools/unattended/` trips, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief; the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck lists no row for this spec.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

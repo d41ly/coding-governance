@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-46 — the progress ledger per item instance: no-progress and repeat counted on witnesses, a lifetime relaunch cap, and a lease renewed only on progress
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 48 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 48 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0324@1b8963c8 whole
 **Carries:** node:policy-key.runtime.no-progress
@@ -247,7 +247,7 @@ Each case runs `python progress_fixture.py --case <name>` in its scratch clones.
 
 ## 7. Gates
 
-`unattended kit gate` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`unattended kit gate` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor. The unattended kit's self-test
 suites, `resume-tick.test.sh` among them, are waived for this build's landing (README rule 8).
@@ -283,6 +283,7 @@ New arm: tools/runtime/progress_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
   `tools/unattended/unattended.sh`, which §4 Files touched names, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

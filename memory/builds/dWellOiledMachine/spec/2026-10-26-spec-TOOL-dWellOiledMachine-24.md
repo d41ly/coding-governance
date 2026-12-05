@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-24 — the journal's count of map reads outside a slice: a record pack on every shell call that runs `gov map`, judged against the role's slice
 
-**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 55 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 55 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0302@0a747a85 whole
 
@@ -209,7 +209,7 @@ common dir, and a payload fed to `map-reads.js` as the dispatcher feeds it.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `check-wiring self-test`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `check-wiring self-test` · `runtime selftest`
 
 New arm: tools/runtime/map_reads.py · covers AC1 AC2 AC3 AC4 · each plant run by `--fixture`, staged against a `check_map_in_slice` stubbed to answer inside and a pack whose matcher is emptied · none
 
@@ -264,6 +264,7 @@ New arm: tools/runtime/map_reads.py · covers AC1 AC2 AC3 AC4 · each plant run 
   `tools/roles/render_agents.py#INDEX_REL`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-24-gate-reds-brief.
 - rev-6 · 2026-12-04 · S1, S5, §8 F4 · F4 resolved (b), the unit built now against the fixture's stub call, S5's page naming the count's 0 until a map command lands, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

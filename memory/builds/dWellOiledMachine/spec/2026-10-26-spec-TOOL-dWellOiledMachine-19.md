@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0297@c082d7d0 whole
 **Carries:** node:point.role-harnesses
@@ -226,7 +226,7 @@ stage rows, a named call, a role-harness row and a payload piped through
 
 ## 7. Gates
 
-`policy fixtures` · `spawn-guard self-test` · `unattended-build self-test` · `lexicon naming predicates` · `memory hygiene`
+`policy fixtures` · `spawn-guard self-test` · `unattended-build self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -315,6 +315,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row wi
 - rev-5 · 2026-12-04 · §2 S6 · §3 Edges · §8 F6 · the act form is TOOL-dWellOiledMachine-962's, declared
   as a `consumes-from` edge in place of the external ask on dTotalRecall, and F6's AMEND named, by the
   brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

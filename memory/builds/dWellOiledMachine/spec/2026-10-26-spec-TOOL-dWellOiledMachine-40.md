@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-40 — the commit queue pushes the build's branch as `build.push` says, taking no lander lock and running no bar but a declared branch bar
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 23 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 23 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0318@800a78ec whole
 **Carries:** node:policy-key.build.push
@@ -187,7 +187,7 @@ a planted build `fx` of five units on branch `build/fx`.
 
 ## 7. Gates
 
-`pre-push self-test` · `lexicon naming predicates` · `memory hygiene`
+`pre-push self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/commit_queue.py · covers AC1 AC2 AC3 AC4 · the `--selftest` fixture's two clones and planted lander files, staged against a queue that never pushes · none
 
@@ -208,6 +208,7 @@ New arm: tools/runtime/commit_queue.py · covers AC1 AC2 AC3 AC4 · the `--selft
 - rev-1 · 2026-10-26 · initial draft.
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit round 1's
   promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-79.
+- rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

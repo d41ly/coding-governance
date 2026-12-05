@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-5 — Plan's ratification and the placement dispositions re-pointed to the intake record, RC-9's fallback drained per harness, and fallback witnesses kept readable
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 42 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 42 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0283@b08404fd whole
 
@@ -209,7 +209,7 @@ scratch repository under `%TEMP%` whose first-parent history the case names.
 
 ## 7. Gates
 
-`memory hygiene`
+`memory hygiene` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture repository, staged by its planted break: the drain read globally, the ancestry test inverted, the intake branch skipped, a non-ratifying receipt admitted · none
 
@@ -248,6 +248,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture rep
 - rev-3 · 2026-10-29 · §2 S3 · §8 F3 · F3 resolved by the owner to (a), the ask to dDeclaredLoop for the record's
   path, by the brief `prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md`; S3 reads C
   from that path.
+- rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

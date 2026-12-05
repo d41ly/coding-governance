@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-36 — the harness conformance fixture: each binary's rows measured into the capability table and the node registry, read by `runtime.binary`, `runtime.owner-harness` and `runtime.act-harness`
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 10 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 10 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0314@12a43ed3 whole
 **Carries:** node:policy-key.runtime.binary
@@ -262,7 +262,7 @@ that reader's key set if it refuses unknown keys).
 
 ## 7. Gates
 
-`spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `govkit selftest` · `policy fixtures` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `check-wiring self-test` · `govkit acceptance matrix` · `playbook render selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `memory-hygiene self-test`
+`spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `govkit selftest` · `policy fixtures` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `check-wiring self-test` · `govkit acceptance matrix` · `playbook render selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `memory-hygiene self-test` · `runtime selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC3 AC4 AC5 AC6 AC7 AC9 AC11 · the recorded and synthetic replay directories with each doctored copy, fixture facts and policy files, staged against a `derive_conformance_rows` stubbed to copy the record's claims and a `resolve_binary` ignoring `conforms` · none
 
@@ -290,6 +290,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC3 AC4 AC5 AC6 AC7 AC9 AC11 ·
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
 - rev-4 · 2026-10-28 · S5 moved: `runtime.binary` is read by a `policy.py get` subprocess, a refusal taking the default with a NOTE, not through the policy kit's in-process `resolve` (PLAY-dOrderedCharter-7 :202-205, :379-380). Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 89.
 - rev-5 · 2026-12-03 · §7 · `agent-cap self-test`, a leg no longer in `tools/gate-legs.json`, becomes `spawn-guard self-test`, which carries the spawn guard's cases since TOOL-dBoundRoles-25; the line gains the driver populations and `tier2-review self-test` legs (`tools/unattended/unattended.sh`) and `memory-hygiene self-test` (`tools/playbook/`), whose guards the files touched trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief; the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck lists no row for this spec.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

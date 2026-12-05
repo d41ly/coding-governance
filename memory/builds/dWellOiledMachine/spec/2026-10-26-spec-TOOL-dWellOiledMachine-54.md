@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-54 — discovery and the pick: one read of a project's claimable ready set, a pure replaceable pick filtered by the node profile, and the preset check refusing a harness with no model
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 51 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 51 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0332@aef236e5 whole
 
@@ -248,7 +248,7 @@ policy, roles, memory-tree and unattended kits installed, and planted builds `fx
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test` · `tier2-review self-test`
+`policy fixtures` · `policy check` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test` · `tier2-review self-test` · `runtime selftest`
 
 New arm: tools/runtime/pick.py · covers AC1 AC2 AC3 AC4 AC5 · each plant staged against a pick that sets nothing aside, ignores the stream plan and starts every node at the head · none
 New arm: tools/policy/check_policy.py · covers AC6 · the planted two-harness role, staged against a presets check without `check_role_models` · none
@@ -323,6 +323,7 @@ New arm: tools/policy/check_policy.py · covers AC6 · the planted two-harness r
   brief 2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 62, 63, 64.
 - rev-5 · 2026-12-04 · S2, §8 F6 · F6 resolved (a), S2's filter reading each entry's `driver` and loop `order` from the one stage-row verb, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

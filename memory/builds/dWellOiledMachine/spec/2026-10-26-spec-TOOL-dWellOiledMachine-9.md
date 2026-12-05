@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-9 — agent slots reserved under `runtime.agents-in-flight`: the slot ledger and the supervisor's reservations
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 35 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 35 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0287@1aa49fdd whole
 
@@ -198,7 +198,7 @@ short name whose policy file sets `runtime.agents-in-flight` as the case says.
 
 ## 7. Gates
 
-`policy fixtures` · `lexicon naming predicates` · `memory hygiene`
+`policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -242,6 +242,7 @@ New arm: tools/runtime/supervise.py · covers AC5 AC6 · the two plants staged a
   TOOL-dBoundRoles-22 §4 "The row", S2, S5 and TOOL-dBoundRoles-3 S2, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 14.
+- rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

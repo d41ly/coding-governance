@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-79 — the spec audit's 49 medium and low findings, batched: capability rows, pack shapes, launch environment, registries, renders and the records that miscount
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 63 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 63 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -506,7 +506,7 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 
 ## 7. Gates
 
-`check-wiring self-test` · `codebase-map adopter e2e` · `codebase-map gate coverage` · `codebase-map kit selftest` · `codebase-map coverage + freshness` · `govkit acceptance matrix` · `govkit refusal join` · `govkit selftest` · `govkit selfcheck` · `lexicon naming predicates` · `manifest-check self-test` · `measure-legs selftest` · `policy fixtures` · `process-monitor census selftest` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `run-gates turnstile` · `scratch-guard self-test` · `straggler-guard arms` · `transition-audit arms` · `playbook parity` · `kickoff engine size <=18KiB` · `unattended skill size` · `unattended kit gate` · `python resolver (behaviour + inline parity + idiom ban)` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a fork spent on builtin work)` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`check-wiring self-test` · `codebase-map adopter e2e` · `codebase-map gate coverage` · `codebase-map kit selftest` · `codebase-map coverage + freshness` · `govkit acceptance matrix` · `govkit refusal join` · `govkit selftest` · `govkit selfcheck` · `lexicon naming predicates` · `manifest-check self-test` · `measure-legs selftest` · `policy fixtures` · `process-monitor census selftest` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `run-gates turnstile` · `scratch-guard self-test` · `straggler-guard arms` · `transition-audit arms` · `playbook parity` · `kickoff engine size <=18KiB` · `unattended skill size` · `unattended kit gate` · `python resolver (behaviour + inline parity + idiom ban)` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a fork spent on builtin work)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 
@@ -532,6 +532,7 @@ none
 - rev-5 · 2026-12-03 · §6 AC40 · the untracked path `tools/runtime/kit.toml` re-worded to the runtime
   kit's `kit.toml`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the
   record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 

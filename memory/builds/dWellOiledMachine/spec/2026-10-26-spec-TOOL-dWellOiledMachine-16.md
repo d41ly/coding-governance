@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-16 — the journal grammar moved into the core, its runtime producer, and its retention by `runtime.journal`
 
-**Status:** INPROGRESS · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 2 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 2 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0294@41b6d311 whole
 **Carries:** node:record-kind.journal
@@ -22,6 +22,9 @@
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-16-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-16-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md) | journal | TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-41 |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-16-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-16-1-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-16-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-16-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -240,7 +243,7 @@ Each command runs in a scratch git repository with the runtime and policy kits o
 
 ## 7. Gates
 
-`runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures`
+`runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `runtime selftest`
 
 The broad guards `{prefix}/` and `{prefix}/lib/` leave the line by the checker's floor; the
 `python resolver (behaviour + inline parity + idiom ban)` leg reads the two new parity rows, and the
@@ -302,6 +305,7 @@ New arm: tools/runlog/selftest.py · covers AC4 · the location arm's producer s
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 17, 18.
 - rev-5 · 2026-12-04 · §2 S7 · §8 F2 · F2 resolved (c), the landed `runlog-journal` row unchanged as
   `record-kind.journal`'s registry row, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 
 ## 10. Reuse audit
 
