@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-1 — decisions split by kind: reuse entries as level-3 units, the major-decision log, its rows routed by two raters, and the `[records]` rule reworded
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 8 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-7 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 8 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0238@b2c1827b whole
 **Carries:** node:policy-key.decisions.major
@@ -59,6 +59,8 @@
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-1-6-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-6-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-1-asbuilt-crosscheck-a.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-asbuilt-crosscheck-a.md) | research | — |
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief.md) | journal | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-1-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-1-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-1-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-2-spec-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-1-revision-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-1-revision-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -66,13 +68,16 @@
 
 ## 1. Goal
 
-The decision index holds the wrong things and instructs no one: 213 rows at `82a392696`, a few of
-them major decisions or features others must reuse, none carrying a reuse instruction, and recall
-opened the file 0 times in 121 opens (gap-mem-02). No reuse instruction reaches an agent: each
-dossier's `## Reuse affordance` block holds the facts and no instruction carries them (gap-mem-03).
-Layer-memory `[decisions]` (:620-715) splits the index by what each row is: a reuse entry becomes a
+The decision index holds the wrong things and instructs no one: 258 live rows at `ded0de967`
+(DERIVED: `tools/memory-tree/row_grammar.py#derive_row_re` over the log's unfenced lines, S5's
+selector), a few of them major decisions or features others must reuse, none carrying a reuse
+instruction, and recall opened the file 0 times in 121 opens (gap-mem-02). No reuse instruction
+reaches an agent: each dossier's `## Reuse affordance` block holds the facts and no instruction
+carries them (gap-mem-03). Layer-memory's section "[decisions] Decisions, split by what each one is"
+(`memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md`, cited below
+as layer-memory) splits the index by what each row is: a reuse entry becomes a
 level-3 instruction unit beside its dossier, the log keeps major product decisions only, every other
-row goes to its true home after two raters agree on it at kappa 0.8 or better, and the charter's
+row goes to its true home after two raters agree on it at kappa 0.8 or better (layer-memory point 3), and the charter's
 `[records]` rule says so. This unit lands those four, with `decisions.major` and `reuse.propose` and the
 `decision` record kind.
 
@@ -83,12 +88,15 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
   that crosses features, holding one `[[unit]]` table in PLAY-dOrderedCharter-9 S1's field set and
   its `[unit.reuse]` table (§4 "The entry"): `tag` `unit.reuse.<stem>`, `level` 3, `type` `directive`,
   `budget` `line`, `text` opening `MUST`, `owner` the build that made it; and in `reuse` the six facts,
-  `tag` (`feature.<name>`), `needs`, `anchors`, `date`, `build` and `decision`. One reader,
+  `tag` (`feature.<name>`), `needs`, `anchors`, `date`, `build` and `decision`. A feature anchor is
+  spelled `gov:feature feature.<name>`, the full tag, the one form
+  `tools/playbook/record_extract.py#FEATURE_RE` reads (TOOL-dLinkedLibrary-4 §8 F8). One reader,
   `read_reuse_entries(root)` in `tools/memory-tree/reuse_entries.py`, returns every entry with its state
   (S3) for every later reader. Observed by AC1.
 - **S2** — The entry check, `check_reuse_entries(root)`, run as `python reuse_entries.py check` and
-  called once from `cmd_check` in `tools/memory-tree/gen_build_index.py` (:2865), its findings under
-  `build-index VERDICT — reuse entry`: a part that does not parse, holds other than one `[[unit]]`, or
+  called once from `tools/memory-tree/gen_build_index.py#cmd_check`, beside the
+  `research_returns.check_research_returns` block and `print_library_verdicts` that units 13 and 6
+  landed there, its findings under its own block `build-index VERDICT — reuse entry`: a part that does not parse, holds other than one `[[unit]]`, or
   whose `tag` is not `unit.reuse.<file stem>`; a `level` other than 3, a `type` other than `directive`
   or a `text` not opening `MUST`; a `reuse` table missing one of the six keys; a feature part whose
   `reuse.tag` is not `feature.<stem>` or with no dossier `<stem>.md` beside it; a `build` naming no
@@ -125,17 +133,22 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
   `derive_owed_units(root, slug)` and `python reuse_entries.py owed <slug>` print the units of a
   build that owe a reuse line when they close: under `new-seam`, the default, each unit whose
   spec's §10 records `no existing seam fits`; under `every-unit`, every unit of the build's roster; under `owner-asks`, none,
-  with the line `reuse.propose: owner-asks — the owner names the features to enter`. Its catalogue row
-  (`tools/policy/catalogue.toml:340`) gains `summary` and `usage`. Observed by AC4.
+  with the line `reuse.propose: owner-asks — the owner names the features to enter`. Its catalogue row,
+  the `[[key]]` table whose `name = "reuse.propose"` in `tools/policy/catalogue.toml`, gains `summary`
+  and `usage`. Observed by AC4.
 - **S5** — The rubric and the agreement (shared interface I2), `tools/memory-tree/decision_rubric.py`:
   `CLASSES`, the six classes of §4 "The rubric" with each one's home; `RUBRIC`, the questions a rater
   answers per row; `derive_kappa(rows_a, rows_b)`, Cohen's kappa over the class labels of two raters,
   refusing two label sets over different row ids or an empty set; `python decision_rubric.py rows`,
-  printing each live row of `memory/DECISIONS.md` as `<id>\t<text>` through `row_grammar.parse_row`
-  (`tools/memory-tree/row_grammar.py:598`); and `python decision_rubric.py agree <labels-a> <labels-b>`,
+  printing each live row of `memory/DECISIONS.md` as `<id>\t<text>`, selected as
+  `tools/memory-tree/row_grammar.py#derive_decision_rows` selects a log row: `derive_row_re(conf)`
+  matched over `unfenced_lines` of the file, the one row regex check 24's rotation also reads, so the
+  population routed and the population rotated are one. `row_grammar.parse_row`, which rev-6 named,
+  parses status rows and selects none of the log's rows (DERIVED: 0 of the 258 at `ded0de967`); and
+  `python decision_rubric.py agree <labels-a> <labels-b>`,
   printing `kappa <k> over <n> rows · pass` at 0.8 or above and exiting 0, else `· revise` and exiting
   1, then one line per split row. Observed by AC5.
-- **S6** — The re-run. On `revise`, the pass revises `RUBRIC` in a commit, draws one row through
+- **S6** — The re-run. On `revise`, the routing step (§4 "Migration") revises `RUBRIC` in a commit, draws one row through
   TOOL-dDeclaredLoop-30 S3's `python tools/loop/budget.py draw --build dLinkedLibrary --cause
   re-dispatch --item TOOL-dLinkedLibrary-1`, and re-runs both raters; `decision_rubric.py redraw` is
   that draw, printing the budget line, and on `exhausted` (exit 3) it prints `rework budget spent`
@@ -146,8 +159,9 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
   `author-rubric`, the default, the raters' agreed class settles a row; under `author-owner-ratifies`,
   an agreed `major` row is settled only by the owner's `ratified` mark on its line of the routing
   record; under `owner-only`, a row the raters class `major` or split on is settled only by the
-  owner's ruling there. A split row is the owner's under every value (layer-memory :703-708). Its
-  catalogue row (:364) gains `summary` and `usage`. Observed by AC7.
+  owner's ruling there. A split row is the owner's under every value: layer-memory point 3, "the
+  owner rules on each row they disagree on". Its catalogue row, the `[[key]]` table whose
+  `name = "decisions.major"`, gains `summary` and `usage`. Observed by AC7.
 - **S8** — The move. `python decision_rubric.py route <labels-a> <labels-b> [--rulings <file>]`,
   refused unless `agree` passes, writes the routing record
   `memory/builds/dLinkedLibrary/build/<date>-build-TOOL-dLinkedLibrary-1-decision-routing.md`: one
@@ -155,49 +169,90 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
   settled row of a class other than `major` whose home the raters both named leaves the log by the
   existing rotation, byte-identical, into `memory/archive/DECISIONS.<date>.md`, with the rotation note
   at the log's head that check 10 reads; the log gains one row, `TOOL-dLinkedLibrary-1`, naming the
-  archive and the routing record, carrying one `decides=record-kind.decision` segment in
-  TOOL-dLinkedLibrary-22's form (I6) and at most 300 characters. Major rows, unsettled rows and rows
-  whose home the raters disagree on stay. Observed by AC8.
-- **S9** — The `decision` record kind: a row appended to `tools/memory-tree/record-kinds.toml`
-  through TOOL-dTotalRecall-1 S9's factory, `python record_kinds.py new decision --tag record.decision
-  --writer hand --check "memory hygiene" --purpose "the log of major product decisions; every other
-  decision row lives in its own home"`, the `--purpose` TOOL-dTotalRecall-16 S2 requires, with every
-  column TOOL-dTotalRecall-18 S1 requires, as TOOL-dTotalRecall-25 S1 spells its row: layer
-  `layer.memory`, home `memory/DECISIONS.md`, id-rule `""`, schema `{ form = "rows" }`, lifecycle
-  `append-only` (a landed row is never edited, `memory/DECISIONS.md:5-6`), and `readers = []` with
-  `readers-none = "no work-order read key hands the log; recall and TOOL-dLinkedLibrary-5's views
-  read it"`. As built there is one verb, `tools/memory-tree/record_kinds.py#add_record_kind`: it
-  requires `--home`, `--layer`, `--lifecycle` and one of `--reader` or `--readers-none`, has no
-  `id-rule` flag, and refuses a `--form` outside `tools/memory-tree/record_kinds.py#NEW_FORMS`, which
-  holds `fields`, `fence` and `generated`. The call above therefore exits 2 and writes nothing, and
-  no flag set lands a `rows` row; TOOL-dTotalRecall-1 S9's own text still shows the older flag list.
-  How the row lands is §8 F5, open. The registry's `not-records` list declares `memory/DECISIONS.md`
-  no record at HEAD (TOOL-dTotalRecall-53), and the pass that lands the row deletes that entry. Node `record-kind.decision`; its writer
-  stays `hand`, which TOOL-dTotalRecall-2 S9 keeps on a row whose form is not `fields`, until
+  archive and the routing record, ending in one `· decides=record-kind.decision` segment, the form
+  unit 22 built (I6): `tools/memory-tree/row_grammar.py#DECIDES_SEGMENT_RE` reads a segment only
+  after a `·`, and `python tools/memory-tree/row_grammar.py --decisions` grades its target through
+  the edge grammar, which admits `record-kind.decision` (DERIVED: `derive_target_fault` answers none
+  at `ded0de967`). The row stays inside check 7's `ENTRY_CAP_CHARS`, 300 in
+  `tools/memory-tree/check-memory-hygiene.sh` (PINNED). Major rows, unsettled rows and rows whose home the raters disagree on stay. `route` runs
+  in the routing step over the live log, and in the fixture over a planted one. Observed by AC8, and
+  live by AC13.
+- **S9** — The `decision` record kind, as §8 F5 settled it: one `[[record-kind]]` row appended by
+  hand after the last row of `tools/memory-tree/record-kinds.toml`, in the column order the file's
+  head comment states, every column TOOL-dTotalRecall-18 S1 requires:
+
+  ```toml
+  [[record-kind]]
+  name = "decision"
+  tag = "record.decision"
+  layer = "layer.memory"
+  home = "memory/DECISIONS.md"
+  id-rule = ""
+  schema = { form = "rows", fields = [] }
+  writer = "hand"
+  readers = []
+  readers-none = "no work-order read key hands the log; recall and TOOL-dLinkedLibrary-5's views read it"
+  lifecycle = "append-only"
+  check = "memory hygiene"
+  purpose = { text = "the log of major product decisions; every other decision row lives in its own home", source = "<path>:<line>" }
+  ```
+
+  `schema` is spelled as the registry's other `rows` rows spell it (the `backlog-row` row's among
+  them). `lifecycle` is `append-only` because the log's head says "a landed row is never edited".
+  The purpose `source` is the registry's `<path>:<line>` grammar
+  (`tools/memory-tree/record_kinds.py#check_purpose_cell`), filled at the pass with the layer-memory
+  line opening point 2, "The decision log keeps major product decisions only.", read there and then.
+  The same pass deletes the `not-records` entry `{ glob = "memory/DECISIONS.md", … }`
+  (TOOL-dTotalRecall-53), and runs `python tools/memory-tree/record_kinds.py --write`, which
+  re-renders the `gen:record-kinds` region of `tools/memory-tree/HYGIENE.template.md`
+  (`record_kinds.py#write_kind_region`), carried into `memory/HYGIENE.md` with S10's render. No
+  `record_kinds.py new` call is made: `NEW_FORMS` holds no `rows`. Node `record-kind.decision`; its
+  writer stays `hand`, which TOOL-dTotalRecall-2 S9 keeps on a row whose form is not `fields`, until
   dScopedBuild's `build.distill` appends a major fork's row. Observed by AC9.
   **Readers:** by name: `tools/memory-tree/record_kinds.py`, whose `read_not_record_globs` reads the
   `not-records` list whole · by value: `check_homeless_records` in that module, which counts a file a
   row's home admits as homed before it reads the list, so the entry's removal moves the log from the
   no-record share to the homed share and changes no verdict.
 - **S10** — The map root admits the conventions folder: check 3's map arm in
-  `tools/memory-tree/check-memory-hygiene.sh` (:850) adds `D:conventions`, and the "Codebase-map
-  interop" prose of `tools/memory-tree/HYGIENE.template.md` names it, re-rendered into
+  `tools/memory-tree/check-memory-hygiene.sh`, the case line
+  `F:README.md|F:FOUNDATION.md|F:baseline.txt|F:affordance-exempt.txt|D:features|D:generated) ;;`,
+  adds `D:conventions`, and the "Codebase-map interop" prose of `tools/memory-tree/HYGIENE.template.md` names it, re-rendered into
   `memory/HYGIENE.md`. Observed by AC10.
-- **S11** — The `[records]` rule reworded in `coding-governance-agents.template.md` (:36), rendered
-  into `AGENTS.md` (:37) by `tools/playbook/render_playbook.py`: "Record each decision in its build as
-  it is made, log a major one, make a reusable feature or convention a reuse entry, record each
-  experiment's instruments beside its results, and commit them before the push and the wrap-up."
-  Observed by AC11.
+- **S11** — The `[records]` rule reworded. Its text is no longer in
+  `coding-governance-agents.template.md`: it is the `line` of the `[[practice]]` row whose
+  `tag = "practice.records"` in `tools/playbook/practices.toml`, rendered into `AGENTS.md` as the
+  line opening `- [records] ` by `tools/playbook/render_playbook.py`. The new `line`: "Record each
+  decision as made, log a major one, make a reusable feature or convention a reuse entry, keep an
+  experiment's instruments beside its results, and commit them before the push and wrap-up." It is
+  197 bytes (DERIVED), inside `tools/playbook/core.py#PRACTICE_LINE_MAX`, 200 (PINNED); rev-6's
+  sentence measured 224 (DERIVED) and would red `core practices conformance`. It adds 60 bytes
+  (DERIVED) to `AGENTS.md`, which measures 24146 CR-stripped at `ded0de967` (DERIVED) against its
+  23375 row in `tools/template-size-limits.txt` (PINNED), graded as a warn while `budgets.enforce`
+  is `warn`. The row's `[practice.reach]` table is unchanged. Observed by AC11.
 - **S12** — The fixtures: `python reuse_entries.py --fixture [--plant <case>]`, cases `entry`,
   `bad-tag`, `no-dossier`, `bad-decision`, `propose`, `accept-unproven`, `reject`, `owed-new-seam`,
   `owed-every-unit`, `owed-owner-asks`; and `python decision_rubric.py --fixture [--plant <case>]`,
-  cases `kappa`, `kappa-perfect`, `revise`, `exhausted`, `route`, `ratifies`, `owner-only`. Each builds
-  a throwaway repository with stub `instructions_edit.py` and `budget.py` answering as their specs
-  state, and a planted `.governance/policy.toml`, committed, where a case sets a key, since `get`
-  reads the landed policy and never the working tree (PLAY-dOrderedCharter-7 §4). `gen_build_index.py
-  --selftest` runs every case. Observed by AC1 to AC8.
-- **S13** — The docs: `tools/memory-tree/README.md` names both modules and their verbs;
-  `KIT_MEMORY_TREE_VERSION` moves. NOT OBSERVED by a criterion: prose, graded by `memory hygiene`.
+  cases `kappa`, `kappa-perfect`, `revise`, `exhausted`, `route`, `ratifies`, `owner-only`. Each
+  module exports `PLANTS` and `run_fixture(plant) -> (lines, exit)`, the shape
+  `tools/memory-tree/research_returns.py#run_fixture` has. A case that reads a policy key (the three
+  `owed-*`, `route`, `ratifies`, `owner-only`) builds a throwaway git repository with a planted
+  `.governance/policy.toml`, committed, since `get` reads the landed policy and never the working
+  tree (PLAY-dOrderedCharter-7 §4); every other case writes a plain temporary directory, with stub
+  `instructions_edit.py` and `budget.py` answering as their specs state. `gen_build_index.py` imports
+  both modules beside `research_returns` and `library_views`, and its `cmd_selftest` runs one arm
+  per case, `for case in (None, *<module>.PLANTS)`, as units 13 and 6 do. Every function either module
+  defines, a nested one included, leads with a verb `python tools/lexicon/lexicon.py --suggest <name>
+  --as py.function` answers OK (the class of TOOL-dLinkedLibrary-6's red-fix 8). Observed by AC1 to AC8.
+- **S13** — The docs: `tools/memory-tree/README.md` names both modules and their verbs. No kit
+  version moves and no `gov:kit` marker is touched: the lander mints kit versions at landing
+  (`tools/push-main.sh`, its head comment "KIT VERSIONS ARE MINTED HERE, NOT ON A BRANCH").
+  NOT OBSERVED by a criterion: prose, graded by `memory hygiene`.
+- **S14** — The verdict epoch's delegates. `gen_build_index.py` newly imports `reuse_entries` (S2,
+  S12) and `decision_rubric` (S12), so both join `DELEGATES` in
+  `tools/memory-tree/check-verdict-epoch.sh`, each with its `# TOOL-dLinkedLibrary-1:` comment line
+  above the list, as `research_returns.py` and `library_views.py` did; without them the gate's
+  import-closure walk exits 2 naming each (the class of TOOL-dLinkedLibrary-13's red-fix 7).
+  Observed by AC14.
 
 ## 3. Non-goals (OUT)
 
@@ -215,13 +270,13 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
 
 ### Edges
 
-- **consumes-from** `TOOL-dLinkedLibrary-22` — `decides`, the segment S8's pointer row carries in the form unit 22 gives every decision row
+- **consumes-from** `TOOL-dLinkedLibrary-22` — `decides`, the `· decides=<target>` segment `row_grammar.py#DECIDES_SEGMENT_RE` reads and `row_grammar.py --decisions` grades, which S8's pointer row carries
 - **hands-off** `TOOL-dLinkedLibrary-5` — `reuse.toml`, the entries `read_reuse_entries` returns for the reuse view
 - **hands-off** `TOOL-dLinkedLibrary-4` — `reuse.toml`, the entries whose `anchors` the both-ways check joins to `gov:feature` anchors
 - **hands-off** `TOOL-dLinkedLibrary-2` — `reuse.toml`, the entries the house index digests
 - **hands-off** `TOOL-dLinkedLibrary-8` — `derive_kappa`, the two-rater agreement `adopt.decisions` calls
 - **hands-off** `TOOL-dLinkedLibrary-19` — `reuse.toml`, the `propose` verb each dossier's `seam:` line seeds an entry through
-- **consumes-from** external — PLAY-dOrderedCharter-9 S1 and S4, -15 S2 and S3, -20 S1 (the unit row, `propose`, `add`, `instructions.edit`, the schema check); TOOL-dDeclaredLoop-30 S3 and -31 S3 (the draw and the ending); TOOL-dTotalRecall-1 S9 (the kind factory), -16 S2 and -18 S1 (its purpose and columns), -18 S7 and S8 (the `log` value), -19 and -36 S3 (the cause checks S3's head answers) and TOOL-aNimbleMend-8 (the memory-tree policy read, `tools/memory-tree/tree_lib.py#read_policy_value`); each DEFERRED at base and built before this build run
+- **consumes-from** external — PLAY-dOrderedCharter-9 S1 and S4, -15 S2 and S3, -20 S1 (the unit row, `propose`, `add`, `instructions.edit`, the schema check); TOOL-dDeclaredLoop-30 S3 and -31 S3 (the draw and the ending); TOOL-dTotalRecall-1 S9 (the registry S9's row joins), -16 S2 and -18 S1 (its purpose and columns), -18 S7 and S8 (the `log` value), -19 and -36 S3 (the cause checks S3's head answers) and TOOL-aNimbleMend-8 (the memory-tree policy read, `tools/memory-tree/tree_lib.py#read_policy_value`); each DEFERRED at base and built before this build run
 - **hands-off** external — §8 F1's ask to dOrderedCharter, without which S3's `accept` refuses naming it
 - **hands-off** `TOOL-dLinkedLibrary-38` — `check_reuse_entries` and `propose`, whose feature rule unit 38 keys on the part name's stem before its first dot (id 1 of the round-1 spec audit)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `decision_rubric.py`, whose labels reader and settler unit 52 exports for the adopt program, and the pointer row whose segment lead it fixes (ids 38, 19)
@@ -233,16 +288,19 @@ row goes to its true home after two raters agree on it at kappa 0.8 or better, a
 
 ### Evidence
 
-- `memory/DECISIONS.md` holds 213 `- ` rows under four family sections at `82a392696` (PINNED), one
-  rotation note (:3), and the rule that a landed row is never edited (:5-6). The clause says 200: the
-  departure is `2026-10-26-build-TOOL-dLinkedLibrary-1-deviation-11.md`.
-- The map root is sanctioned by name (`check-memory-hygiene.sh:850`), so `conventions/` reds today.
-  `load_map_tree` reads `features/*.md` only (`tools/codebase-map/map_lib.py:1143`), so a `.reuse.toml`
-  part beside a dossier is never read as one.
-- The facts to carry: each dossier's `## Reuse affordance` block, parsed by `parse_affordance`
-  (`map_lib.py:1290`), and its `decisions = [...]` key (`parse_dossier`, :1022).
-- `decisions.major` (`catalogue.toml:364`) and `reuse.propose` (:340) are owned by dLinkedLibrary and
-  listed in `tools/policy/unsummarised-keys.txt`.
+- `memory/DECISIONS.md` holds 258 live rows at `ded0de967` (DERIVED, S5's selector; 213 at
+  `82a392696`, PINNED), one rotation note, "> **Rotated 2026-08-10** — 79 rows moved byte-identical",
+  and the rule "a landed row is never edited". The clause says 200: the departure is
+  `2026-10-26-build-TOOL-dLinkedLibrary-1-deviation-11.md`.
+- The map root is sanctioned by name (check 3's map arm, S10), so `conventions/` reds today.
+  `tools/codebase-map/map_lib.py#load_map_tree` reads `features/*.md` only, so a `.reuse.toml` part
+  beside a dossier is never read as one.
+- The facts to carry: each dossier's `## Reuse affordance` block, parsed by
+  `tools/codebase-map/map_lib.py#parse_affordance`, and its `decisions = [...]` key
+  (`tools/codebase-map/map_lib.py#parse_dossier`).
+- `decisions.major` and `reuse.propose`, `[[key]]` rows of `tools/policy/catalogue.toml`, are owned
+  by dLinkedLibrary, carry no `summary` or `usage`, and are listed in
+  `tools/policy/unsummarised-keys.txt`.
 
 ### The entry
 
@@ -261,7 +319,7 @@ owner = "dExampleBuild"
 [unit.reuse]
 tag = "feature.media-picker"
 needs = ["media selection", "a new page"]
-anchors = ["gov:feature media-picker"]
+anchors = ["gov:feature feature.media-picker"]
 date = "2026-10-26"
 build = "dExampleBuild"
 decision = "none — the build's own spec settles it"
@@ -282,8 +340,12 @@ the sites TOOL-dLinkedLibrary-4 joins both ways; `decision` the log row that mad
 | `minor` | the build's own records, or a gotcha | the named record holds it |
 
 A rater's labels file is a record under this build, `…-decision-labels-a.md` or `-b.md`, holding in a
-fence one line per row, `<id>\t<class>\t<home>`. The raters are two `gov-researcher` agents the
-pass dispatches, each handed `RUBRIC` and `rows`'s output, neither the other's file.
+fence one line per row, `<id>\t<class>\t<home>`. The raters are two `gov-researcher` agents in its
+`twin` shape, which the main loop dispatches in the routing step (§4 "Migration"), each handed
+`RUBRIC` and `rows`'s output, neither the other's return. The role writes nothing and runs no gate
+(its row in `.claude/roles.json`: `writes` `none`, `gates` empty), so under the build method's rule
+that a pass runs no gate beyond its role's allowlist each rater only reads and returns its labels;
+the main loop writes each return as that labels record.
 
 ### The agreement
 
@@ -295,12 +357,13 @@ and stays in the log (S8).
 ### The move
 
 ```
-- **TOOL-dLinkedLibrary-1** — the log keeps major decisions only: <n> rows rotated to archive/DECISIONS.<date>.md, each row's home in builds/dLinkedLibrary/build/<routing record>. decides=record-kind.decision
+- **TOOL-dLinkedLibrary-1** — the log keeps major decisions only: <n> rows rotated to archive/DECISIONS.<date>.md, each row's home in builds/dLinkedLibrary/build/<routing record> · decides=record-kind.decision
 ```
 
-Rotation keeps every id resolvable: check 18 resolves a gotcha's `decision:` over the corpus, archive
-included (`tools/memory-tree/gotchas.py:416`), and the rotation is byte-identical, as the 2026-08-10
-rotation of 79 rows was. `ROTATION_MODE` is `cut` here, so check 24 grades that no rotated id stays in
+Rotation keeps every id resolvable: check 18 resolves a gotcha's `decision:` over every id the corpus
+defines, archive included (`tools/memory-tree/gotchas.py#load_defined_ids`, through `corpus_ids`'
+walk), and the rotation is byte-identical, as the 2026-08-10 rotation of 79 rows was (the log's
+rotation note). `ROTATION_MODE` is `cut` here, so check 24 grades that no rotated id stays in
 the live index.
 
 ### Inventory
@@ -308,9 +371,11 @@ the live index.
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `reuse_entries.py`, `decision_rubric.py` | modules, `tools/memory-tree/` | none |
-| `read_reuse_entries`, `check_reuse_entries`, `derive_owed_units` | functions, `reuse_entries.py` | `py.function`, asked at the pass |
+| `read_reuse_entries`, `check_reuse_entries`, `derive_owed_units` | functions, `reuse_entries.py` | `py.function`, `--suggest` OK at `ded0de967` |
 | `propose`, `accept`, `reject`, `owed`, `check` | verbs of `reuse_entries.py` | none |
-| `CLASSES`, `RUBRIC`, `derive_kappa` | names in `decision_rubric.py` | `py.function`, asked at the pass |
+| `derive_kappa` | function, `decision_rubric.py` | `py.function`, `--suggest` OK at `ded0de967` |
+| `run_fixture`, `PLANTS` | one of each per module, the fixture seam | `py.function` OK for `run_fixture`; none |
+| `CLASSES`, `RUBRIC` | constants, `decision_rubric.py` | none: no `py.constant` cell is declared |
 | `rows`, `agree`, `redraw`, `route` | verbs of `decision_rubric.py` | none |
 | `<name>.reuse.toml`, `memory/map/conventions/` | file grammar and folder | none |
 | `- **Disposition:**` | proposal record field | none |
@@ -319,8 +384,25 @@ the live index.
 
 ### Migration
 
-The routing is the migration, run in this unit's pass: `rows`, the two raters, `agree`, any
-re-runs, `route`, the rotation and the pointer row, committed with the labels and the routing record.
+The routing is the migration, run as this unit's routing step, as §8 F6 settles it: the build pass
+lands the tooling, S1 to S14, and commits it; the main loop then runs the routing step over the
+live log before the unit closes. The step runs `rows`, dispatches the two raters (§4 "The rubric"),
+writes their two labels records, runs `agree`, and on `revise` revises `RUBRIC` in a commit and
+`redraw`s (S6) before re-dispatching. On `pass` it runs `route`, whose write is the routing record,
+the archive file, the rotation note and the pointer row, and commits them with the labels records.
+A split or owner-held row stays in the log as `awaiting the owner` (S7, S8), asked through
+`handoff.py owner-question`, so the step never waits on the owner to finish. On `exhausted` it
+commits the labels records and moves nothing, and the run ends as `flow.on-exhausted` says.
+
+The suite's cost. S12's arms lengthen the `build-index selftest` leg, whose manifest `ceiling` is
+350 s (DERIVED: that leg's row in `tools/gate-legs.json`). At `ded0de967`, one throwaway git
+repository, `research_returns.py --fixture --plant select`, took 3.3 s (DERIVED). This unit's
+nineteen arms build six git repositories and thirteen plain directories, near 35 s (DERIVED: six
+at 3.3 s, thirteen near 1 s, DERIVED). TOOL-dLinkedLibrary-6's arms are near 92 s and -13's near
+51 s (DERIVED by unit 6's own spec, never re-measured); 92 s and 51 s are DERIVED, not timed. The close times the leg once with all three
+sets in it. Over 350 s (PINNED), the unit raises no ceiling, since a declared ceiling is the
+owner's to move (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`):
+the close parks it as an owner question carrying the measured time.
 
 ### Rollout
 
@@ -331,16 +413,17 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
 
 - `tools/memory-tree/reuse_entries.py`: new, S1 to S4, S12
 - `tools/memory-tree/decision_rubric.py`: new, S5 to S8, S12
-- `tools/memory-tree/gen_build_index.py`: S2's call in `cmd_check`, S12's selftest arm
-- `tools/memory-tree/record-kinds.toml`: S9's row, landed as §8 F5 settles, and the `not-records` entry for `memory/DECISIONS.md` deleted
-- `tools/memory-tree/check-memory-hygiene.sh`: S10, `KIT_MEMORY_TREE_VERSION`
-- `tools/memory-tree/HYGIENE.template.md` and its render `memory/HYGIENE.md`: S10
+- `tools/memory-tree/gen_build_index.py`: the two imports, S2's call in `cmd_check`, S12's arms in `cmd_selftest`
+- `tools/memory-tree/check-verdict-epoch.sh`: S14, both modules joining `DELEGATES`
+- `tools/memory-tree/record-kinds.toml`: S9's row, appended by hand, and the `not-records` entry for `memory/DECISIONS.md` deleted
+- `tools/memory-tree/check-memory-hygiene.sh`: S10
+- `tools/memory-tree/HYGIENE.template.md` and its render `memory/HYGIENE.md`: S10, and S9's `--write` of the `gen:record-kinds` region
 - `tools/memory-tree/README.md`: S13
 - `tools/policy/catalogue.toml`: the two rows' `summary` and `usage`
 - `tools/policy/unsummarised-keys.txt`: drained by `policy.py lists --write`
-- `coding-governance-agents.template.md` and its render `AGENTS.md`: S11
-- `memory/DECISIONS.md`: the rotation note and the pointer row
-- `memory/archive/`: the new archive file of the rotated rows
+- `help/reference/policy.md`: the two keys' sections, rendered from the catalogue rows by `python tools/playbook/render_playbook.py --reference`
+- `tools/playbook/practices.toml` and its render `AGENTS.md`: S11
+- the routing step, after the build pass: `memory/DECISIONS.md` (the rotation note and the pointer row), `memory/archive/` (the new archive file), and under `memory/builds/dLinkedLibrary/build/` the two labels records and the routing record
 
 ### Alternatives rejected
 
@@ -364,9 +447,10 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
   a transition row.
 - risks — a mis-rated row leaves the log for the archive, where its id still resolves and the routing
   record names its home; the owner rules on every split.
-- testing — S12's fixture cases, run by `gen_build_index.py --selftest`.
-- migration — the routing, §4 "Migration".
-- user docs — the memory-tree README; `help/policy.md` lists policy keys from the catalogue.
+- testing — S12's fixture cases, run by `gen_build_index.py --selftest`, their cost in §4
+  "Migration"; the live routing observed by AC13.
+- migration — the routing step, §4 "Migration" and §8 F6.
+- user docs — the memory-tree README; `help/reference/policy.md`, rendered from the catalogue rows.
 
 ## 6. Acceptance criteria
 
@@ -404,28 +488,45 @@ Live at landing. A tree with no map has no entries and S2 reads none; `propose -
   Red when: a value other than `author-rubric` settles a major row without the owner.
 - **AC8** — When the plant `route` runs `route` over six rows, two `major`, two `waiver` with one home,
   one split and one `minor` with two homes, the archive holds the two waiver rows byte-identical, the
-  log keeps the other four and gains one pointer row of at most 300 characters carrying
-  `decides=record-kind.decision`, and the routing record lists all six with their fates.
+  log keeps the other four and gains one pointer row inside `ENTRY_CAP_CHARS` whose
+  `row_grammar.DECIDES_SEGMENT_RE` match reads `record-kind.decision`, and the routing record lists
+  all six with their fates.
   Red when: a major, split or home-disputed row leaves the log, or a moved row's bytes change.
-- **AC9** — When `python record_kinds.py --check` runs at this unit's tip, it passes with the
-  `decision` row present, carrying S9's purpose and six columns.
-  Red when: the row is missing, names no leg, or lacks a column TOOL-dTotalRecall-16 or -18 requires.
-  fixture: the registry is TOOL-dTotalRecall-1's, absent at base until it lands.
+- **AC9** — When `python tools/memory-tree/record_kinds.py --check` runs at this unit's tip, it exits
+  0 with the `decision` row present and its `gen:record-kinds` region current, and
+  `grep -c 'memory/DECISIONS.md' tools/memory-tree/record-kinds.toml` prints 1, the row's `home`.
+  Red when: the row is missing, lacks a column TOOL-dTotalRecall-16 or -18 requires, the region is
+  stale, or the `not-records` entry for the log stays.
 - **AC10** — When `bash tools/memory-tree/check-memory-hygiene.sh --only 3` runs at this unit's tip
   with a convention part tracked, it prints no `unexpected entries` line naming `conventions`.
   Red when: check 3 refuses the folder.
 - **AC11** — When `grep -n "^- \[records\]" AGENTS.md` runs after `python
-  tools/playbook/render_playbook.py` renders the template, it prints S11's sentence, and the template's
-  line at `coding-governance-agents.template.md` reads the same.
-  Red when: the rendered rule differs from the template or keeps the old wording.
+  tools/playbook/render_playbook.py` renders the charter, it prints S11's sentence, the
+  `practice.records` row's `line` in `tools/playbook/practices.toml` reads the same, and
+  `python tools/playbook/core.py kinds practice` prints `practices conformance · green`.
+  Red when: the rendered rule differs from the row, keeps the old wording, or passes `PRACTICE_LINE_MAX`.
 - **AC12** — When `python tools/policy/policy.py get decisions.major` and `get reuse.propose` run with
-  no policy file setting them, they print `author-rubric` and `new-seam`, and after `policy.py lists
-  --write` neither key is in `unsummarised-keys.txt`.
-  Red when: a row lacks `summary` or `usage`.
+  no policy file setting them, they print `author-rubric` and `new-seam`; after `policy.py lists
+  --write` neither key is in `unsummarised-keys.txt`; and after `python
+  tools/playbook/render_playbook.py --reference`, `grep -n '^## .decisions.major.' help/reference/policy.md`
+  prints one heading, and the same for `reuse.propose`.
+  Red when: a row lacks `summary` or `usage`, or the help page lists a key only by name.
+- **AC13** — When the routing step has committed, every id the routing record lists as moved is
+  absent from `python decision_rubric.py rows` and present in the new archive file under
+  `memory/archive/`, and `python tools/memory-tree/row_grammar.py --decisions`
+  prints the row `TOOL-dLinkedLibrary-1 · log · decides=record-kind.decision,` and its commit.
+  Red when: a moved id stays live, an archived row's bytes differ from its live bytes at the step's
+  base, or the pointer row carries no graded target.
+- **AC14** — When `grep -o 'reuse_entries.py\|decision_rubric.py' tools/memory-tree/check-verdict-epoch.sh`
+  runs at this unit's tip, it prints both names from the `DELEGATES=` line.
+  Red when: either module `gen_build_index.py` imports is missing from the list.
 
 ## 7. Gates
 
-`memory hygiene` · `build-index selftest` · `tier2-review self-test` · `policy fixtures` · `policy check` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `playbook render wiring` · `playbook parity` · `charter size` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `playbook render selftest` · `branch-guard self-test`
+`memory hygiene` · `build-index selftest` · `tier2-review self-test` · `policy fixtures` · `policy check` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `playbook render wiring` · `playbook parity` · `charter size` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `playbook render selftest` · `branch-guard self-test` · `record-kinds` · `verdict epoch (kit version dates the engine)` · `core practices conformance` · `instruction render (one renderer of record)` · `help reference pages`
+
+Derived from the spec-tokens checker's legs-for verb over Files touched at ded0de967, whose narrow
+guards trip six of these; the rest grade this unit's own changes (S4, S7, S9, S11, S12, S14).
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the `--selftest` arm running both modules' `--fixture` cases, its failing case the `accept-unproven` plant writing a part · none
 
@@ -446,9 +547,10 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
 - **F2 — Where does a routed row go?** Options: (a) rotated byte-identical into an archive with one
   pointer row naming the archive and the routing record; (b) a pointer row per routed row; (c) the row
   left in place with a status. RESOLVED (agent, 2026-10-26, delegated): (a), rung 1: layer-memory
-  :687-689 says a row "leaves only by the existing rotation" and "a routed row is superseded by a
+  point 2 says a row "leaves only by the existing rotation" and "a routed row is superseded by a
   pointer row"; (b) needs an id per pointer in a family minted per unit, and (c) edits a landed row,
-  which the log's rule refuses (`memory/DECISIONS.md:5-6`). widens: none · relaxes: none
+  which the log's rule refuses ("a landed row is never edited", the head of `memory/DECISIONS.md`).
+  widens: none · relaxes: none
 - **F3 — How is the `[records]` rule reworded?** Options: (a) the layer's point 4 folded into the one
   rule; (b) a second rule for reuse entries. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3:
   one rule keeps one fact in one place and adds about 60 bytes to `AGENTS.md` (16,732 bytes against
@@ -456,7 +558,8 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   the README's grant.
   grants: PLAY-dClosedLoop-3 the `[records]` rule reworded · widens: none · relaxes: none
 - **F4 — Which population do the raters route?** Options: (a) every live row at the routing's base,
-  213 at `82a392696`; (b) the clause's 200, the first 200 rows. RESOLVED (agent, 2026-10-26,
+  213 at `82a392696` (PINNED), 258 at `ded0de967` (DERIVED: S5's selector, `derive_row_re`);
+  (b) the clause's 200, the first 200 rows. RESOLVED (agent, 2026-10-26,
   delegated): (a), rung 3: (b) leaves 13 rows unrouted with no rule for them, and the clause's "today's
   200" names the live population at the time it was written; the departure is recorded as deviation
   11. widens: none · relaxes: none
@@ -470,6 +573,18 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   plant for the new arm, and S9's call then runs with the landed flags. Recommendation: (a). Every
   `rows` row the registry holds at HEAD was written by hand, and (b) builds a factory arm for one row
   (`[yagni]`). Under either option AC9's observation is unchanged. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F6 — Who routes the live log, and when?** Rev-6's §4 "Migration" ran the routing "in this unit's
+  pass", yet every criterion was a fixture. A pass runs no gate beyond its role's allowlist and
+  returns what it needs to the main loop (the build method's M6); the builder's ceiling holds no
+  agent tool and writes product in `ROUTED_PATHS` only, which `memory/` is outside
+  (`.claude/agents/gov-builder.md`, its Ceiling), and the raters' role, `gov-researcher`, writes nothing. Options: (a) the
+  build pass lands the tooling, and the main loop runs the routing step of §4 "Migration" over the
+  live log before the unit closes, dispatching the raters in the `twin` shape and committing their
+  labels records, the routing record, the archive and the pointer row, observed by AC13; (b) the
+  unit closes on its fixtures, and the live routing is asked of a later unit; (c) the builder routes
+  the log inside its own pass. Recommendation: (a). (b) closes a unit whose Goal, "the log keeps
+  major product decisions only", has not happened, which `[verify]` refuses; (c) puts two agent
+  dispatches and a record write inside a role that holds neither. RESOLVED (agent, 2026-12-05, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -481,21 +596,25 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
 - rev-4 · 2026-10-28 · §2 S3, S4, S7, S9, S12 · §3 Edges · §6 AC4, AC9 · §10 · re-grounded on the parents at `1a61f21a2` per the cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck.md`, rows 1, 4 and 5: the `decision` row's call spells its purpose and every column; the proposal record serves `log`; both keys are read through the memory-tree policy adapter, the fixture's policy committed.
 - rev-5 · 2026-11-05 · §2 S9 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 3, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
 - rev-6 · 2026-12-03 · §2 S3, S4, S9 · §3 Edges · §4 Files touched · §7 · §8 F5 added, open · §10 · the leg line gains `playbook render selftest` and `branch-guard self-test`, whose guards two Files touched paths trip; the policy read is cited as `tools/memory-tree/tree_lib.py#read_policy_value` with its `LookupError` fallback; the proposal record's head names its `Caused-by` line; S9 states the factory as built and the `not-records` entry it deletes, and how a `rows` row lands is the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 1, 2 and 3.
+- rev-7 · 2026-12-05 · §1 · §2 S1 to S13, S14 added · §3 Edges · §4 · §5 · §6 AC8 to AC12, AC13 and AC14 added · §7 · §8 F2, F4, F6 added · §10 · by the brief 2026-12-05-prompt-TOOL-dLinkedLibrary-1-revision-brief: K1, S9 the hand-appended row F5 chose, the `not-records` entry deleted, `--write` re-rendering, AC9 re-read; K2, no kit version moves; K3, every bare line citation re-cited; K4, S14's `DELEGATES`, S2 and S12 beside units 13 and 6, the `· decides=` segment, the full-tag anchors, the live count re-derived by `derive_row_re`, since `parse_row` selects no log row; K5, the routing step and its raters (F6), AC13, and the selftest's cost; and, re-read at HEAD, the `[records]` rule's home in `tools/playbook/practices.toml` under `PRACTICE_LINE_MAX`, and the policy help page.
 
 ## 10. Reuse audit
 
 The seams extended are PLAY-dOrderedCharter-9 S1's unit row and -15 S2's `propose` and `add`, which an
-entry is a row of and is written through; `row_grammar.parse_row` (`tools/memory-tree/row_grammar.py:598`)
-for the rows; the log's existing rotation and its note, which check 10 and check 24 already grade;
-TOOL-dDeclaredLoop-30's `budget.py draw` and -31's `--exhausted` for the re-run; TOOL-dTotalRecall-1
-S9's factory; and the memory-tree kit's one policy read, `tools/memory-tree/tree_lib.py#read_policy_value`
+entry is a row of and is written through; `tools/memory-tree/row_grammar.py#derive_row_re`, the one
+row regex, for the rows; the log's existing rotation and its note, which check 10 and check 24 already
+grade; TOOL-dDeclaredLoop-30's `budget.py draw` and -31's `--exhausted` for the re-run;
+TOOL-dTotalRecall-1 S9's registry, which S9's row joins by hand; the fixture and verdict seams units
+13 and 6 landed in `gen_build_index.py` (`run_fixture`, `PLANTS`, a VERDICT block in `cmd_check`);
+and the memory-tree kit's one policy read, `tools/memory-tree/tree_lib.py#read_policy_value`
 (TOOL-aNimbleMend-8), the policy kit's `get` reached by subprocess. `python tools/codebase-map/reuse_lookup.py
 "split decision log rows into major decisions and reuse entries rated by two raters with agreement"`
 ranked test helpers first (`rows` with fan-in 128, `row` 123) and then `extract_row` and
 `read_catalogue_row`; none rates or routes a row, and `git grep -i kappa` over `tools/` finds no
 agreement measure, so no existing seam fits the rubric or the agreement and S5 adds them. Scout A
-stated that no rule governs the map root's files (its disagreement 6, after layer-memory :638-639):
-source disagrees, since check 3's map arm admits six names (`check-memory-hygiene.sh:850`), so S10
-admits the folder. Its "today's 200 rows" is 213 at `82a392696`.
+stated that no rule governs the map root's files (its disagreement 6, after layer-memory point 1,
+"since check 3 keeps the map root to its four files"): source disagrees, since check 3's map arm
+admits six names (DERIVED: its case line, quoted in S10), so S10 admits the folder. Its "today's 200
+rows" is 258 at `ded0de967` (DERIVED, S5's selector).
 
 Recall terms used: `python tools/memory-recall/query.py "how are decision rows split into major decisions and reuse entries" --terms "decision log major decisions reuse entry kappa raters rubric routing records rule decisions.major reuse.propose"`
