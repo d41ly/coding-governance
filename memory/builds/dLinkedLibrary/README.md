@@ -107,7 +107,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-43 — the region census stated exactly, its exclusions written as rules, and the parsers it finds outside the factory re-pointed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-43.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-45 — govkit's `find_block` and `write_block` re-pointed to the factory, and a census arm that sees a parser with no marker constant](spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-22 — `decides` on every decision row, `Decided:` trailers read as decision rows, and every bug class naming its cause, language and platform](spec/2026-10-26-spec-TOOL-dLinkedLibrary-22.md) | 4 | 2 | CLOSED | rev-7 | 2026-12-05 |
-| [TOOL-dLinkedLibrary-48 — the marker registry in an adopter: a reader resolved through the install, and "appears nowhere" graded only on this repository's own rows](spec/2026-10-26-spec-TOOL-dLinkedLibrary-48.md) | 4 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-48 — the marker registry in an adopter: a reader resolved through the install, and "appears nowhere" graded only on this repository's own rows](spec/2026-10-26-spec-TOOL-dLinkedLibrary-48.md) | 4 | 2 | DEFERRED | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-54 — the shipped micro-format gate carries the `region_sh` block inline, so it runs where `<prefix>/lib/` never travels](spec/2026-10-27-spec-TOOL-dLinkedLibrary-54.md) | 4 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-55 — the micro-format gate's selftest runs the gate alone at a prefix that holds no `lib/`](spec/2026-10-27-spec-TOOL-dLinkedLibrary-55.md) | 4 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-56 — `region_nth` becomes a parity-gated block, and the run-gates canary carries it inline for its `mempause_sh` slice](spec/2026-10-27-spec-TOOL-dLinkedLibrary-56.md) | 4 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -194,7 +194,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 240 bound to this build, across 4 record folder(s).
+Records: 242 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -301,7 +301,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-05-prompt-TOOL-dLinkedLibrary-48-revision-brief.md`, `2026-12-05-prompt-TOOL-dLinkedLibrary-45-revision-brief.md` and 78 more under prompts/ |
+| briefs | `2026-12-05-prompt-TOOL-dLinkedLibrary-48-revision-brief.md`, `2026-12-05-prompt-TOOL-dLinkedLibrary-48-2-spec-writer.md` and 80 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md`, `2026-12-05-build-TOOL-dLinkedLibrary-43-deviation-432.md` and 120 more under build/ |
 | red-fix | `2026-12-05-build-TOOL-dLinkedLibrary-43-red-fix-5.md`, `2026-12-05-build-TOOL-dLinkedLibrary-22-red-fix-6.md` and 4 more under build/ |
