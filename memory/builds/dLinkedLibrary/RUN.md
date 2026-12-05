@@ -175,3 +175,6 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T23:01:05Z draw · fix-pass · TOOL-dLinkedLibrary-1 · 21/186 · 20261205T230105Z-0d541f
 
 2026-12-05T23:01:06Z dispatch · item 97e6a26f TOOL-dLinkedLibrary-1 · reason tools/memory-tree/reuse_entries.py tools/memory-tree/decision_rubric.py tools/memory-tree/gen_build_index.py tools/memory-tree/check-verdict-epoch.sh tools/memory-tree/record-kinds.toml tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/memory-tree/README.md tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md tools/playbook/practices.toml AGENTS.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-1.md memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-1-acceptance-ledger.md memory/map/generated/symbols.json memory/guides/SESSION-KICKOFF.md .governance/instructions.lock
+2026-12-05T23:43:20Z draw · fix-pass · TOOL-dLinkedLibrary-1 · 22/186 · 20261205T234320Z-ccbfc1
+
+2026-12-05T23:43:20Z dispatch · item 5e2aa676 TOOL-dLinkedLibrary-1 · reason memory/project/docs-undocumented.txt
