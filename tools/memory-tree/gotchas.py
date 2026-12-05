@@ -97,10 +97,13 @@ REASON_BLANK = "LEG_MANIFEST is blank"
 REASON_ABSENT = "names a leg absent from the manifest"
 REASON_NO_PLANT = "no tracked plant"
 REASON_STALE = "not observed at the plant's current blob and the leg's current argv — run gotchas.py --observe"
-REASON_UNOBSERVABLE = "the leg is red without the plant"
+REASON_UNOBSERVABLE = "neither a refusal nor a pass was observed — gotchas.py --observe prints why"
 REASON_PASSED = "the planted case passes the leg"
 REASON_REFUSED = "the leg refuses the planted case"
 GATE_RED = (REASON_ABSENT, REASON_PASSED)
+# TOOL-dLinkedLibrary-49 S2 — the bound on an observed run whose leg row carries no `ceiling`: the
+# `gotchas selftest` leg's own ceiling in the manifest (PINNED).
+OBSERVE_CEILING = 300
 # The checklist's ORDER and CUT (TOOL-aMendedFleet-16). A selected class is ranked by how specifically
 # its best anchor matched a changed path; whole tiers print in full while they fit the budget, and from
 # the first tier that does not, every class prints as one line. No class ever leaves the checklist.
@@ -1088,14 +1091,42 @@ def cmd_for_diff(root: str, conf: dict, rng: str) -> int:
     return cmd_for_paths(root, conf, changed, label=rng, noun="changed file", base=base, changed=changed)
 
 
+def run_bounded(argv: list, cwd: str, ceiling) -> int | None:
+    """One observed run's return code, or None when it ran past `ceiling` seconds and `subprocess.run`
+    killed it (TOOL-dLinkedLibrary-49 S2). WHAT THIS DOES NOT CHECK: a grandchild that outlives the kill
+    and holds the pipe — the process-tree kill is TOOL-dLinkedLibrary-61's."""
+    try:
+        return subprocess.run(argv, cwd=cwd, capture_output=True, timeout=ceiling).returncode
+    except subprocess.TimeoutExpired:
+        return None
+
+
+def derive_observe_verdict(clean, planted, ceiling) -> tuple:
+    """`(verdict, reason)` for one observation by TOOL-dLinkedLibrary-49 §4's table: `clean` and
+    `planted` are return codes, None for a run past the bound; `planted` is read only when `clean` is 0.
+    Only a planted exit of 1, the house's failing status, is `refused`; 0 is `passed`; every other
+    outcome is `unobservable` with the reason `--observe` prints."""
+    if clean is None or (clean == 0 and planted is None):
+        return "unobservable", f"past {ceiling}s"
+    if clean:
+        return "unobservable", f"clean exit {clean}"
+    if planted == 1:
+        return "refused", ""
+    if planted == 0:
+        return "passed", ""
+    return "unobservable", f"planted exit {planted}"
+
+
 def cmd_observe(root: str, conf: dict, target: str) -> int:
     """`--observe <class>|--all` (TOOL-dLinkedLibrary-24 S3): for each class carrying `gate:` and
     `planted:`, clone HEAD into a scratch directory under the temp root, run the leg's argv from the
     manifest there clean, then with the plant's index blob applied by `git apply`, and write the verdict
-    into the record's `observed:` line. A clean run that exits non-zero, or a plant that does not apply,
-    is `unobservable`; a planted run that exits non-zero is `refused`, one that exits 0 `passed`. Every
-    named plant is checked tracked, and every leg present, before any run. The working tree is never a
-    leg's cwd. The exit reading and both runs' bound are TOOL-dLinkedLibrary-49's."""
+    into the record's `observed:` line. Each run is bounded by the leg row's `ceiling`, else
+    `OBSERVE_CEILING`, and read by `derive_observe_verdict` (TOOL-dLinkedLibrary-49): `refused` only on a
+    planted exit of 1 after a clean exit 0, `passed` on 0, and every other outcome, a plant that does
+    not apply included, `unobservable` with its reason printed below the verdict line and not recorded.
+    Every named plant is checked tracked, and every leg present, before any run. The working tree is
+    never a leg's cwd."""
     import datetime
     from coverage_join import resolve_prefix_token  # the kit's carrier of the inlined resolver, beside this file
     from deviation_join import build_scratch_dir  # the kit's read-only-safe scratch directory
@@ -1126,24 +1157,21 @@ def cmd_observe(root: str, conf: dict, target: str) -> int:
             argv[0] = sys.executable   # ponytail: the runner's own first-word rule, `measure_legs.derive_leg_argv`
         plant = subprocess.run(["git", "cat-file", "blob", blobs[r["planted"]]], cwd=root,
                                capture_output=True, check=True).stdout
-        why = ""
+        ceiling = row.get("ceiling") or OBSERVE_CEILING
         try:
             # The kit's read-only-safe scratch: a clone's objects are read-only on Windows.
             with build_scratch_dir(prefix="gotchas-observe-") as scratch:
                 clone = os.path.join(scratch, "c")
                 run("git", "clone", "-q", "--no-checkout", root, clone)
                 run("git", "-c", "advice.detachedHead=false", "checkout", "-q", head, cwd=clone)
-                clean = subprocess.run(argv, cwd=clone, capture_output=True)
-                if clean.returncode:
-                    verdict, why = "unobservable", f"the leg exits {clean.returncode} on the clean tree"
+                clean = run_bounded(argv, clone, ceiling)
+                ap = subprocess.run(["git", "apply"], cwd=clone, input=plant, capture_output=True) if clean == 0 else None
+                if ap is not None and ap.returncode:
+                    verdict = "unobservable"
+                    why = "git apply: " + ap.stderr.decode("utf-8", "replace").strip().replace("\n", " ")
                 else:
-                    ap = subprocess.run(["git", "apply"], cwd=clone, input=plant, capture_output=True)
-                    if ap.returncode:
-                        verdict = "unobservable"
-                        why = "git apply: " + ap.stderr.decode("utf-8", "replace").strip().replace("\n", " ")
-                    else:
-                        planted = subprocess.run(argv, cwd=clone, capture_output=True)
-                        verdict = "refused" if planted.returncode else "passed"
+                    planted = run_bounded(argv, clone, ceiling) if ap is not None else None
+                    verdict, why = derive_observe_verdict(clean, planted, ceiling)
         except subprocess.CalledProcessError as exc:
             raise Problem(f"gotchas: --observe could not clone HEAD for {r['name']} — "
                           f"{(exc.stderr or '').strip() or f'git exited {exc.returncode}'}") from None
@@ -1821,8 +1849,13 @@ def cmd_selftest() -> int:
                  "@@ -1 +1 @@\n-ok\n+BROKEN\n")
         stub = {".memory-tree.conf": conf_text + 'LEG_MANIFEST="legs.json"\n',
                 "legs.json": '[{"name": "stub leg", "argv": ["python", "stub.py"]},'
-                             ' {"name": "lax leg", "argv": ["python", "-c", "pass"]}]\n',
+                             ' {"name": "lax leg", "argv": ["python", "-c", "pass"]},'
+                             ' {"name": "usage leg", "argv": ["python", "usage.py"]},'
+                             ' {"name": "hang leg", "argv": ["python", "hang.py"], "ceiling": 2}]\n',
                 "stub.py": 'import sys\nsys.exit(1 if "BROKEN" in open("target.txt", encoding="utf-8").read() else 0)\n',
+                "usage.py": 'import sys\nsys.exit(2 if "BROKEN" in open("target.txt", encoding="utf-8").read() else 0)\n',
+                "hang.py": 'import sys, time\nif "BROKEN" in open("target.txt", encoding="utf-8").read():\n'
+                           '    time.sleep(10)\n    sys.exit(1)\n',
                 "target.txt": "ok\n", plant_rel: plant}
 
         def gate_rec(name, anchor, **keys):
@@ -1879,6 +1912,20 @@ def cmd_selftest() -> int:
         pd = run_cli(tg, "--declares")
         arm("AC13 the retired --declares answers the usage line at exit 2", "[rc=0]",
             lambda: 0 if pd.returncode == 2 and pd.stdout.startswith("usage: gotchas.py [") else 1)
+
+        # ---- TOOL-dLinkedLibrary-49 AC2 AC3 AC4: a planted exit of 2, and a planted run past its leg's
+        # ---- ceiling, each read `unobservable` with its reason printed and `partly-gated`, never `refused`.
+        tu, cu = build_tree("gate-unobservable", {
+            "c-usage.md": gate_rec("c-usage", gate, gate="usage leg", planted=plant_rel),
+            "c-hang.md": gate_rec("c-hang", gate, gate="hang leg", planted=plant_rel)}, stub)
+        for name, leg, reason in (("c-usage", "usage leg", "planted exit 2"), ("c-hang", "hang leg", "past 2s")):
+            utext = run_capture(lambda: cmd_observe(tu, cu, name))
+            seen = next(r for r in records(tu, "memory") if r["name"] == name).get("observed") or ""
+            arm(f"TOOL-dLinkedLibrary-49 --observe reads the {leg}'s planted run `unobservable`, its reason "
+                f"printed, the record line graded, the class partly-gated", "[rc=0]",
+                lambda: (print(utext), 0 if f"observed — {name} · {leg} · unobservable\n    {reason}\n" in utext
+                         and OBSERVED_RE.fullmatch(seen) and seen.startswith("unobservable ")
+                         and read_status(tu, cu, name) == ("partly-gated", REASON_UNOBSERVABLE) else 1)[1])
 
     if fails:
         print(f"FAIL — {len(fails)} arm(s) failed")

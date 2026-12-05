@@ -1067,8 +1067,11 @@ A class may carry four gate keys (TOOL-dLinkedLibrary-24), outside `GOTCHA_FIELD
 require one: `gate:` a leg name; `planted:` a unified diff under `gotchas/planted/`, the class's
 mistake staged against the tree; `shape:` `syntactic` or `judgement`, the default; and `observed:`
 `<verdict> <plant blob8> <argv hash8> <date>`, which only `gotchas.py --observe <class>|--all` writes.
-That verb clones HEAD into a scratch directory, runs the leg clean and then with the plant applied, and
-records `refused`, `passed`, or `unobservable` when the clean run is red or the plant does not apply.
+That verb clones HEAD into a scratch directory and runs the leg clean, then with the plant applied, each
+run bounded by the leg's `ceiling` in the manifest. Only a planted exit of 1 on a clean-passing tree records
+`refused`, and a planted exit of 0 `passed`; every other outcome, a red clean run, a plant that does not
+apply, any other planted exit or a signal, or a run past the leg's `ceiling`, records `unobservable`,
+which reads `partly-gated` with its reason printed by the verb and not recorded.
 `derive_gate_status` reads the class as check 18 says, and a `gated` class leaves every checklist,
 universal ones included, before the selection line counts: the checklist names it on a
 `# <n> gated class(es) left off` header line. `gotchas.py --report` prints

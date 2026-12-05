@@ -16333,6 +16333,11 @@
       "file": "tools/playbook/row_checks.py"
     },
     {
+      "id": "derive_observe_verdict",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "derive_one_line_rule_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -40856,6 +40861,11 @@
       "id": "run_boundary_plant",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "run_bounded",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
     },
     {
       "id": "run_bounded",
