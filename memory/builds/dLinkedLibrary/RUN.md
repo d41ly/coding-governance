@@ -129,3 +129,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T09:52:06Z draw · re-dispatch · TOOL-dLinkedLibrary-24 · 15/186 · 20261205T095206Z-c068ba
 
 2026-12-05T09:52:06Z dispatch · item 0b81511d TOOL-dLinkedLibrary-24 · reason tools/memory-tree/gotchas.py tools/memory-tree/tree_lib.py tools/memory-tree/README.md tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/memory-tree/check-memory-hygiene.sh tools/govkit/usage.toml memory/map/generated/symbols.json memory/builds/dLinkedLibrary/build/2026-12-05-build-TOOL-dLinkedLibrary-24-acceptance-ledger.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-24.md
+
+2026-12-05T10:37:53Z brief · item TOOL-dLinkedLibrary-62 · reason 005990d71488 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-62-build-brief.md
