@@ -3,6 +3,10 @@ name: retirement-inventory-misses-readers-by-value
 description: an inventory of what reads a retired thing, built by searching for its name, misses every assertion on a count or a value that thing carries, because those name nothing
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # What reads a retired thing is not only what names it

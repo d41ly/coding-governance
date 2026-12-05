@@ -3,6 +3,10 @@ name: inherited-env-retargets-a-check
 description: a check started under a runner that exports a file override grades the override and not the declaration it certifies, and its green line names neither
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#M6
 ---
 
 # An inherited environment variable retargets a check

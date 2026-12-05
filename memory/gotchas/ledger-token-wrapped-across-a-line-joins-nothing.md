@@ -3,6 +3,10 @@ name: ledger-token-wrapped-across-a-line-joins-nothing
 description: hygiene check 23 extracts a ledger line's backticked tokens PER LINE, so a token the writer wrapped across a line break belongs to no line and the criterion it answers reads as unanswered
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A backticked token wrapped at the house width joins nothing

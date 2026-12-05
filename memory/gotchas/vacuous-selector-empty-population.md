@@ -3,6 +3,10 @@ name: vacuous-selector-empty-population
 description: a path selector that matches nothing prints nothing, and nothing is what a passing check prints
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A selector that matches nothing looks exactly like a check that found nothing

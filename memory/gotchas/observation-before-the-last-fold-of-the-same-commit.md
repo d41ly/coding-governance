@@ -2,6 +2,10 @@
 name: observation-before-the-last-fold-of-the-same-commit
 description: an acceptance observation taken before the last fold of the same commit is an observation of nothing, because the tree it saw is one the commit never held
 kind: class
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # An observation taken before the commit's last fold saw a tree that never landed

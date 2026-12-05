@@ -3,6 +3,10 @@ name: name-search-resolves-a-namesake
 description: a resolver that SEARCHES for a file by name where the file's location is declared admits every file sharing the name, and its finding then blames the subject for a collision it did not cause
 kind: class
 universal: false
+cause: paths
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A name search where the location is declared resolves a namesake

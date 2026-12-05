@@ -3,6 +3,10 @@ name: join-key-widened-by-a-shared-location
 description: a join keyed on WHERE something happened takes every place the subject ever touched, and one of those places is shared by every subject, so the key admits everyone's lines
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A join key widened by a location every subject shares

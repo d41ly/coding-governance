@@ -3,6 +3,10 @@ name: a-merge-of-the-default-branch-read-as-additions
 description: a check that lists the files a range or a commit ADDS reads a merge of the default branch into a feature branch as adding every file the default branch gained, unless its git invocation is one of the shapes that cannot
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A merge of the default branch is not new work

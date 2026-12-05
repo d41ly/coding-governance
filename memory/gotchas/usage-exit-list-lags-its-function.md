@@ -3,6 +3,10 @@ name: usage-exit-list-lags-its-function
 description: a verb's usage line lists its exit codes by hand, the function behind it gains a return, and the usage line keeps the old list, so a caller reading the usage misses an exit the verb takes
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A usage line's exit list lags its function

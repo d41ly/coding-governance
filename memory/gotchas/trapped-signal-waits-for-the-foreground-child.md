@@ -3,6 +3,10 @@ name: trapped-signal-waits-for-the-foreground-child
 description: a bash script that TRAPS TERM, HUP or INT runs the handler only after its foreground child returns, so a killed script outlives the kill for as long as that child runs
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # Trapping a signal delays it

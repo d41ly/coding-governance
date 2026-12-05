@@ -3,6 +3,10 @@ name: move-inventory-misses-readers-by-path
 description: a move's consumer inventory lists the modules that import the moved names and misses everything that reaches them by path, a scan set, a fixture copy, a template copied into adopters or a glob over descriptors, so the move passes its own checks and strands those readers
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-18-review-PLAY-dClosedLoop-1-design-audit#H4, 2026-10-18-review-PLAY-dClosedLoop-1-design-audit#M9, 2026-10-18-review-PLAY-dClosedLoop-1-design-audit#M16
 ---
 
 # A move's inventory misses the readers that reach it by path

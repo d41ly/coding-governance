@@ -3,6 +3,10 @@ name: msys-grep-counts-cr-on-every-line
 description: on an MSYS node `grep -c $'\r'` matches every line of an LF-only file, so a CR probe reports the whole file as CRLF and a clean tree as dirty
 kind: class
 universal: false
+cause: line-endings
+language: bash
+platform: windows-gitbash
+from: none — filed from an incident, not a review finding
 ---
 
 # An MSYS `grep` sees a CR on every line of a file that has none

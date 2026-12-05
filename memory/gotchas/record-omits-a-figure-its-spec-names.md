@@ -3,6 +3,10 @@ name: record-omits-a-figure-its-spec-names
 description: a spec says a record will carry a figure, and the record is committed without it, so the figure the spec promised a reader exists nowhere in the tree
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-26-review-TOOL-dTotalRecall-122-closing-diff-review-round3#L3
 ---
 
 # A record omits a figure its spec names

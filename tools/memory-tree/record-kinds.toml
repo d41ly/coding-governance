@@ -36,7 +36,7 @@
 # as homed by a row, declared here, or red (TOOL-dTotalRecall-53 S23).
 
 not-records = [
-  { glob = "memory/gotchas/**", why = "a bug class the gotchas checklist reads, written by hand, no record" },
+  { glob = "memory/gotchas/INDEX.md", why = "the bug-class catalogue's index, rendered by gotchas.py --write from the gotcha records" },
   { glob = "memory/guides/**", why = "a rendered or authored guide the charter points at, no record" },
   { glob = "memory/map/**", why = "the codebase map's dossiers and generated indexes, no record" },
   { glob = "memory/README.md", why = "the memory tree's own front page" },
@@ -913,3 +913,17 @@ readers-none = "a grant is read by check_suite_grant in a slow suite's opt-in bl
 lifecycle = "out"
 check = "record-kinds"
 purpose = { text = "a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant", source = "help/slow-suites.md:34" }
+
+[[record-kind]]
+name = "gotcha"
+tag = "record.gotcha"
+layer = "layer.memory"
+home = "memory/gotchas/*.md"
+id-rule = ""
+schema = { form = "header" }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands a class; gotchas.py --for-diff and --for-paths surface them"
+lifecycle = "current-state"
+check = "gotchas selftest"
+purpose = { text = "a bug class or ruling, its cause, language, platform and source finding in its front matter", source = "owner" }

@@ -843,6 +843,12 @@ those shapes and an Answers naming no recommendation record of the build. The un
 `--recommend` calls it; the newest score record of a stage and the reason answering it are the pair
 that decides.
 
+**Decision rows decide.** A row of the decision log may end in `· decides=<target>[,<target>]`, each
+target in the playbook kit's edge grammar, and always decides the commit that first added its text,
+derived from the log's history so a landed row is never edited to gain one. A `Decided:` trailer
+value is a decision row deciding its own commit. `row_grammar.py --decisions [--json]` lists every
+row with its targets and exits 1 on a row with none or a target the grammar refuses.
+
 ## Record kinds — the registry's view
 
 Every record kind is declared once, as a `[[record-kind]]` row of `{{KIT_DIR}}/record-kinds.toml`; the
@@ -852,7 +858,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-60 kinds · 29 purposes pending
+61 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -916,6 +922,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `lander-marker` | `record.lander-marker` | `<git-common-dir>/push-main-active` | `push-main.sh` | — | — | `record-kinds` | — |
 | `return-check` | `record.return-check` | `<git-common-dir>/return-check/*` | `return-check.sh` | — | — | `record-kinds` | the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries |
 | `suite-grants` | `record.suite-grants` | `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant |
+| `gotcha` | `record.gotcha` | `memory/gotchas/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `gotchas selftest` | a bug class or ruling, its cause, language, platform and source finding in its front matter |
 
 <!-- /gen:record-kinds -->
 
@@ -1025,6 +1032,17 @@ so it is a named error here. ANCHORS ARE DERIVED, not declared: a record's ancho
 backtick-quoted path-like tokens in its body, because an authored list is a second copy of what the
 body already says. Derivation over-selects rather than under-selects, and a record naming no path is
 REPORTED as unanchored rather than silently never firing.
+
+A class carries four more front-matter keys (TOOL-dLinkedLibrary-22). `cause:` is one of
+`line-endings`, `quoting`, `shell`, `process-cost`, `interpreter-discovery`, `paths`, `encoding`,
+`concurrency`, `logic` or `method`; `language:` one of `python`, `bash`, `javascript`, `powershell`,
+`awk`, `any` or `none`, `none` marking a `method` class; `platform:` is `any` or one lowercase token,
+and its membership in the policy kit's `platforms.supported` set is NOT checked until `policy.py get
+--allowed` exists, which every run grading a platform says once; `from:` is a comma list of
+`<review record stem>#<finding id>`, each stem a tracked review record whose text holds the finding
+id, or `none — <reason>`. `gotchas.py --check` grades every value a class writes and names the
+record, the key and the value it refuses. `GOTCHA_FIELDS` in `.memory-tree.conf` names the keys every
+class must carry: blank, as the kit ships it, requires none and says so on every run.
 
 The review harness acquires the classes a diff can hit on its own: on the diff kind, `tier2-review.js`
 given no `checklist` runs the command below and hands its stdout to the lenses. A reader who wants the

@@ -3,6 +3,10 @@ name: fail-count-reads-a-pattern-the-row-never-prints
 description: a fails column counts one line shape, and a row whose script prints its failures in another shape always reads 0, so two different reds compare equal
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The fail count reads a shape the row never prints

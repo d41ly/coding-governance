@@ -3,6 +3,10 @@ name: summary-rewrites-the-text-it-carries
 description: a compaction summary that reproduces a block as verbatim quietly rewrites the lines that look wrong in it, so the defects the block carried read as fixed and the copy passes for the original
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A summary rewrites the text it carries

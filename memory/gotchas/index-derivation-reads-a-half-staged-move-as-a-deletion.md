@@ -3,6 +3,10 @@ name: index-derivation-reads-a-half-staged-move-as-a-deletion
 description: a derivation over git ls-files reads a move whose destination is not yet staged as a deletion, and a writer driven by it renders that deletion into every file citing what moved
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A derivation over git's index reads a half-staged move as a deletion

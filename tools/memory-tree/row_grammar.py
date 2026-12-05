@@ -35,7 +35,8 @@ check counts both and announces them NOT MEASURED until a unit gives either a se
 CLI: --check (gate), --report (human), --list-duplicates (the `row-duplicates` seed), --ages (row
 age DERIVED from git rather than stored), --check-rotation (check 24), --check-relations [<base>]
 (check 27), --measure-relations [<floor> [<base>]] (check 27's replay instrument), --check-content
-[<base>] (check 28), --selftest.
+[<base>] (check 28), --decisions [--json] (every decision row and what it decides, TOOL-dLinkedLibrary-22),
+--selftest.
 
 CHECK 27 (TOOL-aGraftedHelix-9) — every decision row and gotcha ADDED since the mainline merge-base
 is ranked against the records that existed there, with the index builder in `id_grammar.py`,
@@ -1435,6 +1436,131 @@ def cmd_check_content(root, conf, base=None):
     return 1 if findings else 0
 
 
+# TOOL-dLinkedLibrary-22 S5, S6 — every decision row with what it decides. A log row decides the commit
+# that first added its text, and any target its own `· decides=<target>[,<target>]` segment writes; a
+# `Decided:` trailer value is a row deciding its own commit, read from the trailer reader's one parse.
+DECIDES_SEGMENT_RE = re.compile(r"·\s*decides=(?P<targets>[^·]*?)\s*(?=·|$)")
+COMMIT_MARK = "@@C "
+
+
+def derive_first_commits(root, conf, rev):
+    """`{row text: sha12}`: the first commit on `rev`'s history whose added lines carry each row text of
+    the decision log and its rotated archives, from ONE `git log --reverse -p` over them. Keyed on the
+    text after the id, so a re-keyed or rotated row keeps the commit that first wrote it.
+
+    A merge is read against its first parent, so a row a conflict resolution wrote has the merge for
+    its commit; `--topo-order` puts every ancestor first, so a row the merge only carries in keeps the
+    commit that wrote it on its own side."""
+    m = conf["MEMORY_ROOT"]
+    rowre = derive_row_re(conf)
+    try:
+        raw = read_git_output(root, ["log", "--reverse", "--topo-order", "--diff-merges=first-parent",
+                                     "--no-renames", "--no-color", "--no-ext-diff", "--no-textconv",
+                                     f"--format={COMMIT_MARK}%H", "-p", rev, "--",
+                                     f"{m}/DECISIONS.md", f"{m}/archive/DECISIONS.*"])
+    except OSError as exc:
+        raise Problem(f"row-grammar: decisions — the decision log's history could not be read: {exc}") from None
+    first, sha = {}, None
+    for line in raw.decode("utf-8", "replace").split("\n"):
+        if line.startswith(COMMIT_MARK):
+            sha = line[len(COMMIT_MARK):].strip()[:12]
+        elif line.startswith("+") and sha:
+            mm = rowre.match(line[1:])
+            if mm:
+                first.setdefault(line[1 + mm.end():].strip(), sha)
+    return first
+
+
+def derive_decision_rows(root, conf, rev="HEAD"):
+    """One dict per decision row: each keyed row of `<memory>/DECISIONS.md` and its rotated archives
+    (`id`, `text`, `source` "log", `decides`, `refused`), then each `Decided:` trailer value on `rev`'s
+    history (`key` "<sha12>:<k>", `text`, `source` "trailer", `decides` [sha12]).
+
+    A log row's `decides` is its written targets, each graded by the playbook kit's edge grammar, then
+    the commit that first added its text; a target the grammar faults is kept out and its reason put in
+    `refused`. The grammar loads only when a row writes a segment, and LookupError names the row when no
+    playbook kit resolves. Trailer values come from `commit_trailers.read_commits` alone, git's parse."""
+    m = conf["MEMORY_ROOT"]
+    rowre = derive_row_re(conf)
+    first = derive_first_commits(root, conf, rev)
+    rows, grammar = [], None
+    for p in row_docs(root, m, conf):
+        if os.path.basename(p).split(".")[0] != "DECISIONS":
+            continue
+        try:
+            text = read(os.path.join(root, p))
+        except OSError:
+            raise Problem(f"row-grammar: {p} is tracked but is not on disk, so its decision rows could not "
+                          f"be read") from None
+        for _n, line in unfenced_lines(text):
+            mm = rowre.match(line) if line is not None else None
+            if not mm:
+                continue
+            rid, body = mm.group(1), line[mm.end():].rstrip("\r\n")
+            decides, refused = [], []
+            for seg in DECIDES_SEGMENT_RE.finditer(body):
+                if grammar is None:
+                    grammar = resolve_edge_grammar(rid)
+                for t in (s.strip() for s in seg["targets"].split(",")):
+                    why = grammar.derive_target_fault(t)
+                    if why:
+                        refused.append(why)
+                    else:
+                        decides.append(t)
+            sha = first.get(body.strip())
+            if sha:
+                decides.append(sha)
+            rows.append({"id": rid, "text": body, "source": "log", "decides": decides, "refused": refused})
+    import commit_trailers  # noqa: E402  the one trailer reader (TOOL-dDeclaredLoop-23 S3), at the call
+    try:
+        commits = commit_trailers.read_commits(root, [rev], keys=("Decided",))
+    except (OSError, ValueError) as exc:
+        raise Problem(f"row-grammar: decisions — the Decided trailers could not be read: {exc}") from None
+    for c in commits:
+        for k, value in enumerate(c["trailers"]["Decided"], 1):
+            rows.append({"key": f"{c['sha'][:12]}:{k}", "text": value, "source": "trailer",
+                         "decides": [c["sha"][:12]]})
+    return rows
+
+
+def resolve_edge_grammar(rid):
+    """The playbook kit's edge grammar, by the kit's one route to it (`gen_build_index.load_edge_grammar`
+    over `backlog.resolve_kit_dir`), or LookupError naming the row whose segment needed it."""
+    import backlog  # noqa: E402  late, as `read_backlog_mode` says
+    import gen_build_index  # noqa: E402  the route to the playbook kit's edge grammar, at the call
+    try:
+        kit = backlog.resolve_kit_dir("playbook", "edge_grammar.py", os.path.dirname(os.path.abspath(__file__)))
+    except LookupError as exc:
+        raise LookupError(f"row-grammar: decisions — {rid} writes a decides= segment, and no playbook kit "
+                          f"resolves to grade it: {exc}") from None
+    return gen_build_index.load_edge_grammar(kit)
+
+
+def cmd_decisions(root, conf, as_json=False):
+    """`--decisions [--json]`: every decision row and what it decides. Exit 1 when a row has no target or
+    writes a target the edge grammar refuses, 2 when a segment finds no playbook kit."""
+    try:
+        rows = derive_decision_rows(root, conf)
+    except LookupError as exc:
+        print(str(exc))
+        return 2
+    logs = [r for r in rows if r["source"] == "log"]
+    unknown = sum(1 for r in rows if not r["decides"])
+    refused = [(r["id"], why) for r in logs for why in r["refused"]]
+    if as_json:
+        import json
+        print(json.dumps(rows, indent=1, ensure_ascii=False))
+    else:
+        for r in rows:
+            print(f"{r.get('id') or r['key']} · {r['source']} · "
+                  + (f"decides={','.join(r['decides'])}" if r["decides"] else "no decides target"))
+        for rid, why in refused:
+            print(f"row-grammar: decisions — {rid} {why}")
+        print(f"decisions — {len(logs)} log row(s), {len(rows) - len(logs)} trailer row(s), "
+              f"{unknown} with no decides target")
+    return 1 if unknown or refused else 0
+
+
 def cmd_report(root, conf):
     rows, unkeyed, dupes, loose, open_fences = scan(root, conf)
     print(f"rows keyed   : {rows}")
@@ -2800,6 +2926,43 @@ def cmd_selftest():
             "row-grammar: check 28 was given the base 'nosuchref'",
             lambda: run_content(t28, c28, "nosuchref"))
 
+        # ---- TOOL-dLinkedLibrary-22 AC7, AC8: `Decided:` trailers read as decision rows through the one
+        # ---- trailer reader, and a log row's written `decides=` targets graded by the edge grammar.
+        td = os.path.join(base, "decisions"); os.makedirs(td)
+        cd = _tree(td, "- ARCH-tDec-1 · a decision\n")
+        first12 = run("git", "rev-parse", "HEAD", cwd=td).strip()[:12]
+        _write_commit(td, "2026-02-01", {"x.txt": "x\n"}, msg="c\n\nDecided: a — why\nDecided: b — why\n")
+        dec12 = run("git", "rev-parse", "HEAD", cwd=td).strip()[:12]
+
+        def read_trailer_rows():
+            return "trailer rows: " + str([(r["key"], r["decides"]) for r in derive_decision_rows(td, cd)
+                                           if r["source"] == "trailer"])
+        arm("--decisions: each Decided trailer is a row keyed <sha12>:<k>, deciding its own commit",
+            f"trailer rows: [('{dec12}:1', ['{dec12}']), ('{dec12}:2', ['{dec12}'])]", read_trailer_rows)
+        arm("--decisions: a log row decides the commit that first added its text",
+            f"ARCH-tDec-1 · log · decides={first12}", lambda: cap(td, cd, cmd_decisions))
+        import commit_trailers  # noqa: E402  the reader the stub below empties
+
+        def read_with_reader_emptied():
+            real = commit_trailers.read_commits
+            commit_trailers.read_commits = lambda *a, **k: [dict(c, trailers={"Decided": []}) for c in real(*a, **k)]
+            try:
+                return read_trailer_rows()
+            finally:
+                commit_trailers.read_commits = real
+        arm("--decisions: with the one reader's Decided lists emptied no trailer row appears, so no second "
+            "parse of the message exists", "trailer rows: []", read_with_reader_emptied)
+        _write_commit(td, "2026-02-02", {"memory/DECISIONS.md": "- ARCH-tDec-1 · a decision\n"
+                                         "- ARCH-tDec-2 · roles · decides=feature.roles\n"
+                                         "- ARCH-tDec-3 · bad · decides=not a target\n"})
+        seg12 = run("git", "rev-parse", "HEAD", cwd=td).strip()[:12]
+        arm("--decisions: a written target is listed with the row's commit",
+            f"ARCH-tDec-2 · log · decides=feature.roles,{seg12}", lambda: cap(td, cd, cmd_decisions))
+        arm("--decisions: a malformed written target exits 1 naming the row and the grammar's reason",
+            "row-grammar: decisions — ARCH-tDec-3 holds the target 'not a target', and a target holds no space",
+            lambda: cap(td, cd, cmd_decisions))
+        arm("--decisions: ...at exit 1", "rc=1 ", lambda: cap(td, cd, cmd_decisions))
+
     if fails:
         print(f"FAIL — {len(fails)} arm(s) failed")
         return 1
@@ -2839,9 +3002,14 @@ def main(argv):
                                      argv[3] if len(argv) > 3 else None)
     if mode == "--check-content":
         return cmd_check_content(root, conf, argv[2] if len(argv) > 2 else None)
+    if mode == "--decisions":
+        if argv[2:] not in ([], ["--json"]):
+            print("usage: row_grammar.py --decisions [--json]")
+            return 2
+        return cmd_decisions(root, conf, as_json=argv[2:] == ["--json"])
     print(f"row-grammar: unknown argument '{mode}'; the modes are --check, --check-rotation, "
-          f"--check-relations, --measure-relations, --check-content, --report, --list-duplicates, --ages "
-          f"and --selftest")
+          f"--check-relations, --measure-relations, --check-content, --decisions, --report, "
+          f"--list-duplicates, --ages and --selftest")
     return 2
 
 

@@ -3,6 +3,10 @@ name: rule-stated-with-no-check-that-fails
 description: a principle, a constraint between two keys or another rule is added in prose with no check that can fail on its breach, so it binds nothing and nobody can see that it does not
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A rule with nothing that fails on it

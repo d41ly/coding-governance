@@ -2,6 +2,10 @@
 name: process-creation-is-the-suite-cost
 description: a shell suite that is 93% not-CPU is paying an on-access antivirus scanner per exec, so its cost is spawn count and nothing in the code reads that way
 kind: class
+cause: process-cost
+language: bash
+platform: windows-gitbash
+from: none — filed from a measurement, not a review finding
 ---
 
 # A shell suite whose cost is process creation, not work

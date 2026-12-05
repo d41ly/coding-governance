@@ -3,6 +3,10 @@ name: predicate-designed-without-a-run-over-the-tree
 description: a design states a new check's predicate without running it over today's population, so the check reds on hundreds of existing sites the day it arms, or ships with an exemption written by hand
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-17-review-PLAY-dClosedLoop-1-systems-retrofit#M26, 2026-10-17-review-PLAY-dClosedLoop-1-systems-retrofit#M33, 2026-10-17-review-PLAY-dClosedLoop-1-systems-retrofit#M35, 2026-10-17-review-PLAY-dClosedLoop-1-systems-retrofit#M16
 ---
 
 # A check never run over the tree it will guard

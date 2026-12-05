@@ -3,6 +3,10 @@ name: a-pair-exists-and-it-is-the-wrong-one
 description: a scanner that pairs a delimiter with the next one of its kind finds a pair for a delimiter that opens nothing, and the span it then blanks is where the defect hides
 kind: class
 universal: false
+cause: logic
+language: javascript
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A pair exists, and it is the wrong one

@@ -3,6 +3,10 @@ name: header-rationale-contradicts-the-registration
 description: a hook's header gives a reason for its registration that the registered matcher contradicts, so a reader narrows the matcher to the stated reason and drops the channel the hook alone carries
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-23-review-KICK-dKeptSession-69-closing-diff-review-round1#L3
 ---
 
 # A hook's header rationale contradicts its registration

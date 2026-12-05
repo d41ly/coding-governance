@@ -2,6 +2,10 @@
 name: a-new-local-collides-in-a-long-function
 description: a local added to a function thousands of lines long can share its name with one a distant block already binds, and the later binding silently replaces the new value only on the inputs that reach that block
 kind: class
+cause: logic
+language: python
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A new local collides with one a distant block already binds

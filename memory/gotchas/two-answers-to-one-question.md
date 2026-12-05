@@ -3,6 +3,10 @@ name: two-answers-to-one-question
 description: a fact stated in two places drifts, and the copies need not disagree loudly to be wrong
 kind: class
 universal: true
+cause: method
+language: none
+platform: any
+from: 2026-11-16-review-TOOL-aPiecewiseGrade-1-diff-review-round1#2
 ---
 
 # One fact, one home

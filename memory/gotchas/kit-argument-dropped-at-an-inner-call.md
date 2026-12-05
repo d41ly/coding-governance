@@ -3,6 +3,10 @@ name: kit-argument-dropped-at-an-inner-call
 description: a function that takes a resolution root calls a helper that resolves again from its own default root, so the caller's root is honoured at one call and silently replaced at the next
 kind: class
 universal: false
+cause: paths
+language: python
+platform: any
+from: 2026-11-19-review-TOOL-dLandedOwners-1-3-closing-diff-round1#M1
 ---
 
 # A root honoured at the outer call and replaced at the inner one

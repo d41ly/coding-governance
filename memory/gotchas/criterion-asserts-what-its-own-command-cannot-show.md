@@ -3,6 +3,10 @@ name: criterion-asserts-what-its-own-command-cannot-show
 description: an acceptance criterion names a command and then asserts a figure that command never prints, a field nothing the change moves, a state that holds when the scope item is skipped, an absence its own records break by quoting the pattern, an input respelled shorter to pass a join so it no longer probes what its scope item names, an error text its tool never emits, a base run compared with a built run when the two read different HEADs, or a phrase-absence grep that cannot see a phrase wrapped across a line
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The criterion names a command that cannot answer it

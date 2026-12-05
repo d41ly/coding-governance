@@ -3,6 +3,10 @@ name: merge-keeps-both-sides-of-one-derivation
 description: a conflict-free merge leaves two derivations of one value, disagreeing, and the first is a dead store
 kind: class
 universal: false
+cause: concurrency
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Two answers to one question, delivered by a merge nobody had to resolve

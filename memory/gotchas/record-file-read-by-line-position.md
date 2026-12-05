@@ -3,6 +3,10 @@ name: record-file-read-by-line-position
 description: a key-TAB-value record file read by its first line takes whatever key the writer put first, and a TAB inside that value shifts every column after it in the row that copies it
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The first line was not the verdict

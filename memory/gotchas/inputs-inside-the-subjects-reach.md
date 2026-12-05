@@ -3,6 +3,10 @@ name: inputs-inside-the-subjects-reach
 description: a check whose inputs are all supplied by the thing it distrusts is not a check, however sound its logic
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A check is only as honest as the inputs the subject cannot reach

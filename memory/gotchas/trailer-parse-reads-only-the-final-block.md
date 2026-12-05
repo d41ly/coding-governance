@@ -3,6 +3,10 @@ name: trailer-parse-reads-only-the-final-block
 description: a reader that selects trailers through git interpret-trailers --parse sees only the message's final trailer block, so a trailer followed by any plain line reads as absent
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-11-21-review-TOOL-dWitnessedBar-106-closing-diff-review-round2#H1
 ---
 
 # A trailer parse reads only the final block

@@ -7148,6 +7148,11 @@
       "file": "tools/check-spec-tokens.test.sh"
     },
     {
+      "id": "check_class_fields",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "check_clean",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -12623,6 +12628,11 @@
       "file": "tools/memory-tree/convert_registry.py"
     },
     {
+      "id": "cmd_decisions",
+      "kind": "function",
+      "file": "tools/memory-tree/row_grammar.py"
+    },
+    {
       "id": "cmd_derive_list",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -14543,6 +14553,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "derive_decision_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/row_grammar.py"
+    },
+    {
       "id": "derive_declared_empty",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -14951,6 +14966,11 @@
       "id": "derive_first_bound",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_first_commits",
+      "kind": "function",
+      "file": "tools/memory-tree/row_grammar.py"
     },
     {
       "id": "derive_first_difference",
@@ -31123,6 +31143,11 @@
       "file": "tools/loop/request.py"
     },
     {
+      "id": "read_required_fields",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "read_requires_at",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -37781,6 +37806,11 @@
       "id": "resolve_edge",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "resolve_edge_grammar",
+      "kind": "function",
+      "file": "tools/memory-tree/row_grammar.py"
     },
     {
       "id": "resolve_effort",

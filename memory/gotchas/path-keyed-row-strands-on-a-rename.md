@@ -3,6 +3,10 @@ name: path-keyed-row-strands-on-a-rename
 description: a registry row keyed by a file's path breaks on a rename, so the old row reads as one no scan finds and every instance as one with no row, and a unit that only moved a file reds on legacy it did not write
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-17-review-PLAY-dClosedLoop-1-systems-retrofit#M34
 ---
 
 # A rename strands every row keyed by its path

@@ -3,6 +3,10 @@ name: zero-witness-over-an-unnamed-population
 description: a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-16-review-PLAY-dClosedLoop-1-expansions-fold#H2, 2026-10-16-review-PLAY-dClosedLoop-1-expansions-fold#M8
 ---
 
 # A zero that names nothing it read

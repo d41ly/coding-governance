@@ -3,6 +3,10 @@ name: refinement-replaces-the-rule-it-refines
 description: a finer rule added for part of a population is applied to the whole of it, so the coarse rule's answer is discarded for every member the finer rule never named
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-11-26-review-TOOL-dTotalRecall-122-closing-diff-review-round3#M3
 ---
 
 # A refinement replaces the rule it refines

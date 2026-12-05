@@ -3,6 +3,10 @@ name: signal-trap-runs-the-exit-handler-twice
 description: a signal trap that calls the exit handler and then exits runs that handler twice, because the exit fires the EXIT trap too, so anything the handler appends is appended twice
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A signal trap that exits runs the exit handler twice

@@ -3,6 +3,10 @@ name: a-runner-knob-owes-a-push-class
 description: a new GATE_ or GOV_ knob the gate runner reads has no push-boundary class until it joins one, and the arm that says so is guarded away from the unit that adds it
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A runner knob owes the push boundary a class

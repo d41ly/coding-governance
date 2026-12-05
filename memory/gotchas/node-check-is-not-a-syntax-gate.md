@@ -2,6 +2,10 @@
 name: node-check-is-not-a-syntax-gate
 description: node --check exits 0 on a file whose parse fails, because module auto-detection retries the parse and swallows the failure, so a gate built on it cannot go red
 kind: class
+cause: logic
+language: javascript
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # `node --check` is not a syntax gate on node v24

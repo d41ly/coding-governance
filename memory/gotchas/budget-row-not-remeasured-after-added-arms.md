@@ -3,6 +3,10 @@ name: budget-row-not-remeasured-after-added-arms
 description: a suite gains arms and its assertion floor is raised, while its row in the budgets file keeps the reading taken before them, so the margin shrinks unseen until a loaded node cuts the suite as a timeout
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#L3
 ---
 
 # A budget row not re-measured after arms were added

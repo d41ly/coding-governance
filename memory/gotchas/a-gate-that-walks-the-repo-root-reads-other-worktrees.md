@@ -2,6 +2,10 @@
 name: a-gate-that-walks-the-repo-root-reads-other-worktrees
 description: a gate that lists its files by walking the disk from the repo root also reads every untracked worktree an adopter parks inside the tree, so it reds on files the commit does not hold, and an attribution re-run in a fresh worktree calls that red OWN
 kind: class
+cause: paths
+language: python
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A gate that walks the repo root reads other worktrees

@@ -3,6 +3,10 @@ name: fixed-base-assumes-one-commit-per-pass
 description: a diff scope spelled as a relative rev is right only while every pass makes exactly one commit, and nothing enforces that, so a two-commit pass is graded on its last commit alone
 kind: class
 universal: false
+cause: logic
+language: javascript
+platform: any
+from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#M13
 ---
 
 # A fixed base that assumes one commit per pass

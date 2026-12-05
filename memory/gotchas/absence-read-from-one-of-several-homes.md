@@ -3,6 +3,10 @@ name: absence-read-from-one-of-several-homes
 description: a fact stated in several homes is read from one, so a derived view or a probe reports it absent wherever that home is silent, and the blank reads exactly like a real gap
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A fact read from one of its homes reads as absent

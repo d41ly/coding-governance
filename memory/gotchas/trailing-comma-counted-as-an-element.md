@@ -3,6 +3,10 @@ name: trailing-comma-counted-as-an-element
 description: a counter scoring one-plus-every-top-level-comma reads a trailing comma as a real item, so every multi-line literal measures one too many
 kind: class
 universal: false
+cause: logic
+language: javascript
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A trailing comma is not an element, and only the multi-line form knows

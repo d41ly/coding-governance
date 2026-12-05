@@ -3,6 +3,10 @@ name: assertion-between-two-derived-values
 description: a check comparing two values the same code derives from one source is a tautology, and it arms cleanly
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # If the checker builds both sides, the check cannot fail

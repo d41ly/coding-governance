@@ -3,6 +3,10 @@ name: held-suite-guard-misses-a-sibling-kit
 description: a held self-test reads another kit's file, but its leg's guard names only its own kit, so an edit to the sibling skips the leg or reuses its stale green
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#3, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#7, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#12, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#16
 ---
 
 # A held suite whose guard misses a sibling kit it reads

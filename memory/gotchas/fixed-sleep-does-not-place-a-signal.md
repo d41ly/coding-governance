@@ -3,6 +3,10 @@ name: fixed-sleep-does-not-place-a-signal
 description: a test that sleeps a fixed time and then signals assumes the child it means to interrupt is already running; under load the signal lands before that child exists or after it ended
 kind: class
 universal: false
+cause: concurrency
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A sleep is a guess about the scheduler

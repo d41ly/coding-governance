@@ -3,6 +3,10 @@ name: an-allow-that-bypasses-a-judge-names-none
 description: a permission hook answers allow on calls that a judge, a classifier or a person, would otherwise have seen, and names no judge in its place, so a destructive call runs with nothing judging it
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-17-review-PLAY-dClosedLoop-1-debt-folds#H1
 ---
 
 # An allow that bypasses a judge, and names none

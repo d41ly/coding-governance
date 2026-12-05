@@ -3,6 +3,10 @@ name: owner-item-without-its-reject-outcome
 description: a design hands a decision to the owner and routes only the yes, so a no leaves landed work with no route and a check that turns red on the default branch
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-16-review-PLAY-dClosedLoop-1-fold#M8, 2026-10-16-review-PLAY-dClosedLoop-1-fold-followup#M7
 ---
 
 # The owner can say no

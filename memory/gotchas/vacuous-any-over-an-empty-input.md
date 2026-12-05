@@ -4,6 +4,10 @@ description: an any() or all() guard read as "something in the input was judged"
 kind: class
 universal: true
 coexists-with: guard-fed-the-value-it-supersedes
+cause: logic
+language: python
+platform: any
+from: 2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1#1
 ---
 
 # A quantifier guard over an empty input says nothing about the input

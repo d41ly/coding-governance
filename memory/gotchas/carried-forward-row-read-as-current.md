@@ -3,6 +3,10 @@ name: carried-forward-row-read-as-current
 description: a reader of a store whose writer carries old rows forward takes every row as present state, so a months-old row decides today's answer
 kind: class
 universal: false
+cause: logic
+language: javascript
+platform: any
+from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#H1
 ---
 
 # A carried-forward row read as current state

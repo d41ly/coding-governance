@@ -3,6 +3,10 @@ name: empty-field-collapses-unless-it-is-last
 description: `IFS=$'\t' read -r a b c d` collapses a run of tabs because tab is IFS whitespace, so a field that can be empty silently shifts every field after it and the branch reading them is dead
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # An empty field is not a field, unless it is the last one

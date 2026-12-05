@@ -2,6 +2,10 @@
 name: anchor-literal-resolves-above-its-target
 description: a check that locates code by searching its own source for a literal finds an earlier occurrence inside a docstring or a string constant, so the comparison it anchors is made against the wrong place and reds on a correct file
 kind: class
+cause: logic
+language: python
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The anchor resolves above the thing it was meant to find

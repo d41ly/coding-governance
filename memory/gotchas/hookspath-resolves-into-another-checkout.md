@@ -3,6 +3,10 @@ name: hookspath-resolves-into-another-checkout
 description: an ABSOLUTE core.hooksPath makes every worktree it governs run the hook files of the one checkout it names, so a push is gated by whatever that checkout happens to have checked out
 kind: class
 universal: false
+cause: paths
+language: any
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # The hook that gates your push comes from somebody else's branch

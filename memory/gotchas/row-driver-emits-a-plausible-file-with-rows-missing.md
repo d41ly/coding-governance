@@ -2,6 +2,10 @@
 name: row-driver-emits-a-plausible-file-with-rows-missing
 description: the backlog row driver never errors on a wrong input order or a two-sided rotation — it emits a well-formed shard with the other side's rows silently gone
 kind: class
+cause: logic
+language: any
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # The row driver emits a plausible file with rows missing

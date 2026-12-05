@@ -3,6 +3,10 @@ name: id-matched-as-a-substring
 description: every id ending in a 1-up sequence is a prefix of nine others, so an unanchored match joins the wrong record
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # `-1` is a prefix of `-10`, and the join is always wrong in the same direction

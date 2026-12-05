@@ -2,6 +2,10 @@
 name: suite-invalidated-by-a-commit-under-it
 description: a suite that pins gov's revision at import and stamps fixtures from live HEAD is silently invalidated by any commit made while it runs, and the failures name the product
 kind: class
+cause: concurrency
+language: python
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A long suite invalidated by an ordinary commit made while it ran

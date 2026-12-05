@@ -3,6 +3,10 @@ name: line-count-reads-empty-capture-as-one
 description: a line count over a captured variable that adds a newline before counting reads an EMPTY capture as one line, so a one-line assertion cannot fail on a command that wrote nothing
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The line count that reads nothing as one line

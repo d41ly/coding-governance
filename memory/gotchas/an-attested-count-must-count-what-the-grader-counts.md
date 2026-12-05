@@ -3,6 +3,10 @@ name: an-attested-count-must-count-what-the-grader-counts
 description: an attestation that carries a count is graded against the record's own population, so an agent that counts only what it thinks of as decisions attests a number the close refuses
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The attested count is the record's count, not yours

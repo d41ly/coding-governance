@@ -3,6 +3,10 @@ name: a-spec-run-close-owes-the-closing-review-override
 description: a spec run writes no code, so its close always meets closing-review-recorded unmet, and a first close passed without that override is a close attempt spent learning it
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A spec run's close has no closing diff review to record

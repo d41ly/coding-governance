@@ -3,6 +3,10 @@ name: insert-after-a-key-that-occurs-twice
 description: a record edit inserts a row after the first match of a cell value that occurs in two tables, so the row lands in the wrong table and the right one never gains it
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-16-review-PLAY-dClosedLoop-1-library#M14, 2026-10-17-review-PLAY-dClosedLoop-1-debt-folds#L2
 ---
 
 # The first match was the other table

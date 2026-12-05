@@ -2,6 +2,10 @@
 name: record-without-serves-or-with-a-round-counter
 description: a new build record owes a Serves line and a filename that projects it, and a round counter in that filename mints an id nothing defines
 kind: class
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A new build record owes a `Serves:` line, and its filename may not mint an id

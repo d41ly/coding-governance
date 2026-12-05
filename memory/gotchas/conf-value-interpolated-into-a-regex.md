@@ -2,6 +2,10 @@
 name: conf-value-interpolated-into-a-regex
 description: a config value spliced into a regex must be VALIDATED as a plain path, not escaped — a quoted value matches nothing and a value with a pipe swallows a subtree, both silently
 kind: class
+cause: quoting
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A conf value interpolated into a REGEX is validated, not escaped

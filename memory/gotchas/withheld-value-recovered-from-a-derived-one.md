@@ -3,6 +3,10 @@ name: withheld-value-recovered-from-a-derived-one
 description: a schema withholds a value by name and still publishes one derived from it, so a reader recovers the withheld value from the rendered one by arithmetic
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The withheld value comes back through a value derived from it

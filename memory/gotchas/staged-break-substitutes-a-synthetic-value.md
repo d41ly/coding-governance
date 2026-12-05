@@ -3,6 +3,10 @@ name: staged-break-substitutes-a-synthetic-value
 description: an arm that proves a mechanism by replacing the shipped value with a simpler one proves the mechanism for the simpler value
 kind: class
 universal: true
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A staged break that mutates the constant instead of the subject

@@ -3,6 +3,10 @@ name: a-grep-for-a-word-is-a-presence-probe
 description: a grep for a word over a source file proves the word is there, not that the code around it runs, so a comment or a dead block satisfies the criterion it was written to observe
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Finding the word is not watching the code

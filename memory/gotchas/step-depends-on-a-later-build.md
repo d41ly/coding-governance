@@ -3,6 +3,10 @@ name: step-depends-on-a-later-build
 description: a step's item, a route into a shared mechanism or an expansion's registration needs a node only a later build in the chain builds, so the step cannot run between the two landings, and a check that reads only backticked citations never sees it
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-18-review-PLAY-dClosedLoop-1-design-audit#H1, 2026-10-18-review-PLAY-dClosedLoop-1-design-audit#H2, 2026-10-18-review-PLAY-dClosedLoop-1-night-pass-closing#H2
 ---
 
 # A step depends on a build that lands after it

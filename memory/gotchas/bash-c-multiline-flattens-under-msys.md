@@ -3,6 +3,10 @@ name: bash-c-multiline-flattens-under-msys
 description: a multi-line script handed to `bash -c` from a Windows python re-parses as one line under the MSYS layer, and a backslashed `C:\` path handed to MSYS bash loses its separators, so a probe that works in a shell fails from a subprocess with an error naming neither cause
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: windows-gitbash
+from: none — filed from an incident, not a review finding
 ---
 
 # `bash -c` with a multi-line body, launched from Windows python

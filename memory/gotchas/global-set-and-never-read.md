@@ -3,6 +3,10 @@ name: global-set-and-never-read
 description: a kit script assigns a global on every branch of a function and no line reads it, so the fact it carries reaches no reader and its assignments drift with nothing to catch them
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A global set and never read

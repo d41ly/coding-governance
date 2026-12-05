@@ -3,6 +3,10 @@ name: foreign-code-runs-on-the-ambient-credential
 description: an unattended item runs code another repository authored, on the node's whole environment and ambient credential, so that repository's committers gain the node's rights
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-16-review-PLAY-dClosedLoop-1-expansions-b#H2, 2026-10-16-review-PLAY-dClosedLoop-1-expansions-fold#H1, 2026-10-16-review-PLAY-dClosedLoop-1-expansions-fold-followup#H2, 2026-11-20-review-TOOL-dPlacedRequest-1-64-closing-diff-round1#H1
 ---
 
 # Another repository's code, on this node's credential

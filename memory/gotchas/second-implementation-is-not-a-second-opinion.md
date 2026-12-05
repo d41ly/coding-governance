@@ -3,6 +3,10 @@ name: second-implementation-is-not-a-second-opinion
 description: a gate that recomputes the driver's answer from the driver's inputs confirms it rather than checking it, and the same hole opens at the READ path
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Two copies of one computation agree; that is not verification

@@ -2,6 +2,10 @@
 name: decision-re-derived-by-a-second-process
 description: a second process that re-derives a decision the first one already acted on, from its OWN inputs, answers a different question whenever those inputs differ, and the gap is exactly where an attacker stands
 kind: class
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A decision re-derived by a second process from a different input

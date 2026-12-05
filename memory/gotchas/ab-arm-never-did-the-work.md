@@ -2,6 +2,10 @@
 name: ab-arm-never-did-the-work
 description: a timing A/B whose arms are not each asserted to have DONE the work measures a refusal against a run, and the fast arm looks like the good one
 kind: class
+cause: method
+language: none
+platform: any
+from: none — filed from a measurement, not a review finding
 ---
 
 # An A/B arm that exited early is not a fast arm

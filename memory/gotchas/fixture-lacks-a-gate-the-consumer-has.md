@@ -3,6 +3,10 @@ name: fixture-lacks-a-gate-the-consumer-has
 description: a runbook's fixture passes because it lacks a commit-time gate the consumer runs, and the consumer refuses the step the fixture let through
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A fixture that passes because the consumer's gate is missing from it

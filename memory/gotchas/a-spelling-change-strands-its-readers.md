@@ -2,6 +2,10 @@
 name: a-spelling-change-strands-its-readers
 description: a shared file changes how it SPELLS its values, the readers someone migrated resolve the new spelling, and every reader nobody listed compares the raw one and matches nothing
 kind: class
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A spelling change strands the readers nobody listed

@@ -3,6 +3,10 @@ name: porcelain-diff-names-a-rename-by-its-destination
 description: a touched-set read built on porcelain `git diff --name-only` names a renamed file by its destination alone, so a prefix match misses a file moved OUT of the prefix
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A porcelain `diff --name-only` names a rename by its destination alone

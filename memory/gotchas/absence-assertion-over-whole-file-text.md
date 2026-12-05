@@ -3,6 +3,10 @@ name: absence-assertion-over-whole-file-text
 description: a ban that greps whole file text reds on the comment documenting its own fix
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The documentation of a fix is not a reintroduction of the bug

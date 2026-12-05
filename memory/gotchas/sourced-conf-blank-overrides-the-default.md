@@ -2,6 +2,10 @@
 name: sourced-conf-blank-overrides-the-default
 description: an engine that presets its keys and then SOURCES the conf over them lets a blank line override a default with blank, and blank is what every measured pin uses to mean skip
 kind: class
+cause: shell
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A sourced conf overrides a preset with BLANK, and blank means skip

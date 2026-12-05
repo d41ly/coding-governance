@@ -3,6 +3,10 @@ name: a-view-fix-trades-one-blindness-for-another
 description: a scanner that grades source through a rendered view has a blind spot, and building a better view moves it rather than closing it, each move a new fail-open or false-deny
 kind: class
 universal: false
+cause: logic
+language: javascript
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A view fix trades one blindness for another

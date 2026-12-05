@@ -3,6 +3,10 @@ name: nt-against-a-missing-file-is-true
 description: a -nt b is TRUE when b does not exist, so a has-it-changed test against a stamp nobody wrote yet reports a change on the very first call
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A comparison against nothing is not "unchanged"

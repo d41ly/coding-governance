@@ -3,6 +3,10 @@ name: reseed-at-a-later-sha-launders-the-base
 description: a seed command that rewrites a whole population at every run turns every offence added since the first seed into a seeded row, so the ratchet compares against a base it has just reset
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-17-review-PLAY-dClosedLoop-1-systems-retrofit#H3
 ---
 
 # A re-seed resets the ratchet it seeds

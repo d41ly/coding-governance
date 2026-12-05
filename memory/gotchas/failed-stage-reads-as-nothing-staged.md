@@ -2,6 +2,10 @@
 name: failed-stage-reads-as-nothing-staged
 description: a stager that never reads the exit status of its `git add` reads a stage that failed as a stage that held nothing new, so its caller skips the commit or the fold without a word and goes on to push
 kind: class
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A failed stage reads as nothing staged

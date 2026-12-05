@@ -3,6 +3,10 @@ name: one-value-field-records-a-mixed-outcome
 description: a per-subject field holding ONE value has to record an outcome that was mixed — take the value that DEMANDS something, never the one that demands nothing
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A one-value field meets a mixed outcome, and the wrong choice is the silent one

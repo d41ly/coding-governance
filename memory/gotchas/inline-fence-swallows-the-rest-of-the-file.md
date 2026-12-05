@@ -3,6 +3,10 @@ name: inline-fence-swallows-the-rest-of-the-file
 description: a triple-backtick written inline in prose opens a fence the reader never closes, so every section after it silently disappears from the checker's view
 kind: class
 universal: true
+cause: logic
+language: any
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # An inline fence is a fence

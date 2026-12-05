@@ -3,6 +3,10 @@ name: agent-output-interpolated-into-an-instruction
 description: a field an agent returned is spliced unchecked into the text the main loop is told to act on, so a role agent's free text reaches the instruction channel of a session holding grants it lacks
 kind: class
 universal: false
+cause: quoting
+language: javascript
+platform: any
+from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#M1
 ---
 
 # An agent's output interpolated into an instruction

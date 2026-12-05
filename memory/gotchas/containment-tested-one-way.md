@@ -3,6 +3,10 @@ name: containment-tested-one-way
 description: a guard asking only "is this path under the protected one" refuses the narrow declarations and admits the one that claims everything
 kind: class
 universal: false
+cause: paths
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The widest possible input passes every "is it under" test

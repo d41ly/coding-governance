@@ -2,6 +2,10 @@
 name: format-derived-from-arity
 description: a producer that picks its output FORMAT from the number of items has two shapes, and a consumer written against the many-item one reads the single-item case as empty
 kind: class
+cause: logic
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # One item is a different format, and the consumer reads it as none

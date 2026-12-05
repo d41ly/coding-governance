@@ -3,6 +3,10 @@ name: armed-but-unreachable-rule
 description: a declaration can be non-empty, well-formed and still impossible to violate — testing that a rule EXISTS is not testing that it can FIRE
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # armed-but-unreachable-rule

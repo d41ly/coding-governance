@@ -3,6 +3,10 @@ name: read-allowlist-admits-a-writing-option
 description: an allow-list of reading programs decides a shell call only reads, and one of those programs takes an option that writes, so a call that changes a file is counted as a read
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-11-25-review-TOOL-dTotalRecall-115-closing-diff-review-round2#L1, 2026-11-26-review-TOOL-dTotalRecall-122-closing-diff-review-round3#M1
 ---
 
 # The program reads, and one of its options writes

@@ -75,6 +75,20 @@ DECLARES_RE = re.compile(r"gated by|gated in|gated at|documented[ -]check|no mac
 # `note` left the set (TOOL-dLinkedLibrary-25 S8): no record carried it, and `parse_front_matter`
 # names its remedy, `kind: class` with `No machine gate.`, to a record that still does.
 KINDS = ("class", "superseded", "invariant")
+# TOOL-dLinkedLibrary-22 S1 — a class's four front-matter fields and their closed sets. `CAUSES` is
+# the compatibility research's cause table plus `concurrency`, `logic` and `method`; `none` as a
+# language marks a `method` class. `platform` is `any` or one lowercase token: its membership in the
+# policy kit's `platforms.supported` set waits for `policy.py get --allowed`, and a run that grades a
+# platform says so once. `GOTCHA_FIELDS` in the conf names the keys every class must carry.
+CAUSES = ("line-endings", "quoting", "shell", "process-cost", "interpreter-discovery", "paths",
+          "encoding", "concurrency", "logic", "method")
+LANGUAGES = ("python", "bash", "javascript", "powershell", "awk", "any", "none")
+CLASS_FIELDS = ("cause", "language", "platform", "from")
+PLATFORM_RE = re.compile(r"any|[a-z][a-z0-9-]*")
+FROM_ITEM_RE = re.compile(r"(?P<stem>[0-9]{4}-[0-9]{2}-[0-9]{2}-review-[^#\s,]+)#(?P<finding>[A-Za-z0-9][A-Za-z0-9.-]*)")
+FROM_NONE = "none — "
+PLATFORM_UNCHECKED = "gotchas: platform values unchecked — policy.py get --allowed is not built"
+FIELDS_BLANK = "gotchas: GOTCHA_FIELDS is blank — no class field is required"
 # The checklist's ORDER and CUT (TOOL-aMendedFleet-16). A selected class is ranked by how specifically
 # its best anchor matched a changed path; whole tiers print in full while they fit the budget, and from
 # the first tier that does not, every class prints as one line. No class ever leaves the checklist.
@@ -129,7 +143,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tree_lib import FM_RE, kit_rel, parse_conf, parse_leg_names  # noqa: E402  the kit's ONE conf parser
 
 def load_conf(root: str) -> dict:
-    conf = {"MEMORY_ROOT": "memory", "UNIVERSAL_BUDGET": "", "LEG_MANIFEST": ""}
+    conf = {"MEMORY_ROOT": "memory", "UNIVERSAL_BUDGET": "", "LEG_MANIFEST": "", "GOTCHA_FIELDS": ""}
     p = os.path.join(root, ".memory-tree.conf")
     if os.path.isfile(p):
         parse_conf(read(p), conf)
@@ -291,6 +305,9 @@ def build_record(rel: str, text: str) -> dict:
         # Read for an invariant only; a class carries neither key's meaning.
         "decision": fm.get("decision", ""),
         "sections": parse_sections(body) if fm["kind"] == "invariant" else {},
+        # A class's four fields (TOOL-dLinkedLibrary-22 S1), None where the record does not write one.
+        "cause": fm.get("cause"), "language": fm.get("language"),
+        "platform": fm.get("platform"), "from": fm.get("from"),
         "text": text,
     }
 
@@ -529,6 +546,54 @@ def check_invariant(rec: dict, tracked: set, legs, defined, why_undefined: str) 
 
 
 # ---------------------------------------------------------------------------------------- rendering
+def read_required_fields(conf: dict) -> list:
+    """The keys `GOTCHA_FIELDS` requires of every class, in the conf's order; [] when blank or absent.
+    A word outside `CLASS_FIELDS` is a named failure, never a key silently required of nobody."""
+    words = (conf.get("GOTCHA_FIELDS") or "").split()
+    stray = [w for w in words if w not in CLASS_FIELDS]
+    if stray:
+        raise Problem(f"gotchas: GOTCHA_FIELDS names {' '.join(stray)}, which is not one of "
+                      f"{' '.join(CLASS_FIELDS)}")
+    return words
+
+
+def check_class_fields(rec: dict, required: list, reviews: dict, read_review) -> tuple:
+    """`(findings, graded_platform)` for ONE class record's four fields (TOOL-dLinkedLibrary-22 S1, S2).
+
+    A key `required` names and the record lacks is a finding; a value present is graded either way.
+    `reviews` maps each tracked review record's stem to its path, `read_review(path)` its text: a
+    `from` item resolves only to a tracked review whose text holds the finding id. `graded_platform`
+    says a platform value was graded, which the caller announces as unchecked membership once."""
+    p, bad = rec["path"], []
+    missing = [k for k in required if not rec.get(k)]
+    if missing:
+        bad.append(f"class fields: {p} lacks {', '.join(missing)}, which GOTCHA_FIELDS requires of every class")
+    cause, lang, plat, src = rec.get("cause"), rec.get("language"), rec.get("platform"), rec.get("from")
+    if cause and cause not in CAUSES:
+        bad.append(f"class fields: {p} cause: '{cause}' is not one of {', '.join(CAUSES)}")
+    if lang and lang not in LANGUAGES:
+        bad.append(f"class fields: {p} language: '{lang}' is not one of {', '.join(LANGUAGES)}")
+    if plat and not PLATFORM_RE.fullmatch(plat):
+        bad.append(f"class fields: {p} platform: '{plat}' is neither `any` nor one lowercase token [a-z][a-z0-9-]*")
+    if src:
+        if src.startswith("none"):
+            if not (src.startswith(FROM_NONE) and src[len(FROM_NONE):].strip()):
+                bad.append(f"class fields: {p} from: '{src}' is not `none — <reason>`, its reason non-empty")
+        else:
+            for item in (s.strip() for s in src.split(",")):
+                m = FROM_ITEM_RE.fullmatch(item)
+                if not m:
+                    bad.append(f"class fields: {p} from: '{item}' is not <review record stem>#<finding id>")
+                elif m["stem"] not in reviews:
+                    bad.append(f"class fields: {p} from: '{item}' names a review record no tracked file "
+                               f"under builds/*/reviews/ carries")
+                elif not re.search(r"(?<![A-Za-z0-9])" + re.escape(m["finding"]) + r"(?![A-Za-z0-9])",
+                                   read_review(reviews[m["stem"]])):
+                    bad.append(f"class fields: {p} from: '{item}' names finding {m['finding']}, which "
+                               f"{reviews[m['stem']]} does not hold")
+    return bad, bool(plat)
+
+
 def render(recs: list, m: str) -> str:
     head = [
         f"# {m}/gotchas/ — the recurring bug-class catalogue",
@@ -625,6 +690,20 @@ def cmd_check(root: str, conf: dict) -> int:
             legs = load_leg_names(root, conf)
             defined, why_undefined = load_defined_ids(root)
             tracked = set(paths)
+        # TOOL-dLinkedLibrary-22 S1, S2 — the class fields' inputs: the required keys, and the tracked
+        # review records a `from` resolves against, read from the listing above, each text read once.
+        required = read_required_fields(conf)
+        review_re = re.compile(re.escape(m) + r"/builds/[^/]+/reviews/[^/]+\.md")
+        reviews = {os.path.basename(x)[:-3]: x for x in paths if review_re.fullmatch(x)}
+        review_texts = {}
+
+        def read_review(rel):
+            if rel not in review_texts:
+                review_texts[rel] = read(os.path.join(root, rel))
+            return review_texts[rel]
+        graded_platform = False
+        if not required and any(r["kind"] == "class" for r in recs):
+            notes.append(FIELDS_BLANK)
         for r in recs:
             if r["kind"] == "invariant":
                 b, n = check_invariant(r, tracked, legs, defined, why_undefined)
@@ -644,6 +723,9 @@ def cmd_check(root: str, conf: dict) -> int:
             if not r["declares"]:
                 bad.append(f"check 18: {r['path']} names no gate and does not say it has none — "
                            f"'no gate named' and 'gate not yet written' are indistinguishable from outside")
+            b, plat = check_class_fields(r, required, reviews, read_review)
+            bad += b
+            graded_platform = graded_platform or plat
             # 19 — the INERT-ANCHOR arm.
             if not r["anchors"] and not r["universal"]:
                 bad.append(f"check 19: {r['path']} derives no anchor and is not marked universal — "
@@ -651,6 +733,8 @@ def cmd_check(root: str, conf: dict) -> int:
             elif r["anchors"] and inert_only(r, paths, m, ao):
                 bad.append(f"check 19: {r['path']} has INERT anchors — every path they reach is "
                            f"append-only, so the record is reachable on paper and dead in practice")
+        if graded_platform:
+            notes.append(PLATFORM_UNCHECKED)
         budget, mode, rule = read_universal_cap(root, conf)
         if budget:
             n = sum(1 for r in recs if r["kind"] == "class" and r["universal"])
@@ -740,6 +824,10 @@ def cmd_report(root: str, conf: dict) -> int:
     print(f"universal        : {sum(1 for r in classes if r['universal'])}  "
           f"(budget {conf.get('UNIVERSAL_BUDGET') or 'unset'})")
     print(f"unanchored       : {sum(1 for r in classes if not r['anchors'] and not r['universal'])}")
+    # TOOL-dLinkedLibrary-22 §5: the classes per cause, in `CAUSES` order, then those writing none.
+    print("causes           : " + " · ".join(
+        f"{c} {n}" for c, n in [(c, sum(1 for r in classes if r["cause"] == c)) for c in CAUSES]
+        + [("unset", sum(1 for r in classes if not r["cause"]))] if n))
     for r in recs:
         print(f"    {r['kind']:<10} {len(r['anchors']):>2} anchor(s)  {r['name']}")
     paths = [p for p in run("git", "ls-files", cwd=root).split("\n") if p] if recs else []
@@ -1601,6 +1689,54 @@ def cmd_selftest() -> int:
                                     MOVED_INVARIANT_ITEM.format(name="inv-new"), want_line]
             and extract_block(ktext) == [head1, want_line]
             and "\n# by anchor specificity: 1 path · 0 directory · 0 basename;" in ktext else 1)
+
+        # ---- TOOL-dLinkedLibrary-22 AC1-AC3: a class's four fields, each value graded against its set,
+        # ---- a `from` resolved against the tracked review records, and GOTCHA_FIELDS as the switch.
+        conf_base = 'MEMORY_ROOT=memory\nDISCIPLINES="arch"\nFAMILIES="arch:ARCH"\nUNIVERSAL_BUDGET="1"\n'
+        review = "memory/builds/bFix/reviews/2026-01-01-review-ARCH-tFix-1-diff-round1.md"
+
+        def build_fields(name, fields, gfields=""):
+            t = os.path.join(base, name); os.makedirs(t)
+            recs = {f"{k}.md": "---\nname: " + k + "\ndescription: d\n" + "".join(f"{a}: {b}\n" for a, b in v)
+                    + f"---\n\nFires on `{PFX}some-gate.sh`. Gated by the hygiene gate.\n" for k, v in fields.items()}
+            c = _scratch(t, recs, {".memory-tree.conf": conf_base + f'GOTCHA_FIELDS="{gfields}"\n',
+                                   review: "## Verdict: CLEAN\n\n### M3 — a finding\n"})
+            cmd_write(t, c); run("git", "add", "-A", cwd=t); run("git", "commit", "-q", "-m", "i", "--no-verify", cwd=t)
+            return t, c
+
+        def run_capture_rc(t, c):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cmd_check(t, c)
+            return buf.getvalue() + f"[rc={rc}]"
+        legal = [("cause", "logic"), ("language", "python"), ("platform", "any"), ("from", "none — filed from an incident")]
+        tv, cv = build_fields("fields-out", {"c-weather": [("cause", "weather")], "c-cobol": [("language", "cobol")],
+                                             "c-amiga": [("platform", "Amiga OS")]})
+        vtext = run_capture_rc(tv, cv)
+        arm("class fields: a value outside its set and a malformed platform each red naming record, key and value",
+            "[rc=0]", lambda: 0 if all(s in vtext for s in (
+                "c-weather.md cause: 'weather'", "c-cobol.md language: 'cobol'", "c-amiga.md platform: 'Amiga OS'",
+                "[rc=1]")) else 1)
+        tl, cl = build_fields("fields-legal", {"c-legal": legal[:2] + [("platform", "amiga"), legal[3]]})
+        ltext = run_capture_rc(tl, cl)
+        arm("class fields: legal values pass, and a graded platform announces its membership unchecked",
+            "[rc=0]", lambda: 0 if "[rc=0]" in ltext and ltext.count(PLATFORM_UNCHECKED) == 1 else 1)
+        tf, cf = build_fields("fields-from", {
+            "c-nostem": [("from", "2026-01-01-review-ARCH-tFix-9-diff-round1#M3")],
+            "c-nofinding": [("from", "2026-01-01-review-ARCH-tFix-1-diff-round1#H7")],
+            "c-found": [("from", "2026-01-01-review-ARCH-tFix-1-diff-round1#M3")],
+            "c-none": [("from", "none — filed from an incident")]})
+        ftext = run_capture_rc(tf, cf)
+        arm("class fields: an unresolving review stem and an absent finding red; a held finding and `none` pass",
+            "[rc=0]", lambda: 0 if "c-nostem.md from:" in ftext and "c-nofinding.md from:" in ftext
+            and "c-found.md" not in ftext and "c-none.md" not in ftext and "[rc=1]" in ftext else 1)
+        tb, cb = build_fields("fields-blank", {"c-bare": []})
+        btext = run_capture_rc(tb, cb)
+        arm("GOTCHA_FIELDS blank: a class with no field passes and the blank switch is announced", "[rc=0]",
+            lambda: 0 if "[rc=0]" in btext and FIELDS_BLANK in btext else 1)
+        ts, cs = build_fields("fields-set", {"c-bare": []}, "cause language platform from")
+        arm("GOTCHA_FIELDS set: the same class is refused naming the four missing keys",
+            "c-bare.md lacks cause, language, platform, from", lambda: run_capture_rc(ts, cs))
 
     if fails:
         print(f"FAIL — {len(fails)} arm(s) failed")

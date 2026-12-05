@@ -3,6 +3,10 @@ name: comment-claims-a-check-the-case-does-not-run
 description: a comment credits a test case with checks it does not run, so a reader takes a rule for exercised there and a later edit that drops the real arm looks covered
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-04-review-TOOL-dFairHearing-1-40-diff-review#8
 ---
 
 # A comment claims a check the case does not run

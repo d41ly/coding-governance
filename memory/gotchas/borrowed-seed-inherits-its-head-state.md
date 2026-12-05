@@ -2,6 +2,10 @@
 name: borrowed-seed-inherits-its-head-state
 description: a fixture built from another suite's seed inherits that seed's HEAD state, and a probe that reads HEAD is dead on an unborn one
 kind: class
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A borrowed seed hands its borrower an unborn HEAD

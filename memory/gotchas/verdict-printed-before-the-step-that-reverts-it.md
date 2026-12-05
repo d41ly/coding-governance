@@ -2,6 +2,10 @@
 name: verdict-printed-before-the-step-that-reverts-it
 description: a verb prints a verdict about bytes it just wrote, and a later step of the same run can revert those bytes, so the operator reads a verdict about a tree the run did not leave
 kind: class
+cause: logic
+language: python
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A verdict printed before the step that can revert its bytes

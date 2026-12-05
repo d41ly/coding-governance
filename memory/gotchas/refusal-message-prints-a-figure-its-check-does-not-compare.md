@@ -3,6 +3,10 @@ name: refusal-message-prints-a-figure-its-check-does-not-compare
 description: a refusal prints a figure beside one its check never compares, so once the check gains a term the two figures count different things and the line points its reader the wrong way
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-11-28-review-TOOL-aTetheredBrood-41-42-diff-round1#2
 ---
 
 # A refusal prints a figure its check does not compare

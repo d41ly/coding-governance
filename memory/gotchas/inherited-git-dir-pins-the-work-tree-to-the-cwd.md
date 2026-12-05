@@ -3,6 +3,10 @@ name: inherited-git-dir-pins-the-work-tree-to-the-cwd
 description: with GIT_DIR set and no GIT_WORK_TREE, git takes the current directory for the work tree's top, so a `git -C <dir>` probe answers about <dir> as if it were the root; git exports GIT_DIR into a linked worktree's hooks, so a location probe that passed in a shell answers wrong inside one
 kind: class
 universal: false
+cause: paths
+language: any
+platform: any
+from: none — filed from a measurement, not a review finding
 ---
 
 # An inherited GIT_DIR makes `git -C <dir>` answer about `<dir>` as if it were the root

@@ -2,6 +2,10 @@
 name: fallback-fabricates-the-passing-value
 description: a degraded-mode substitute spelled with the value some assertion reads as clean turns a broken subject into a silent green
 kind: class
+cause: logic
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A degraded-mode fallback whose substitute IS the passing value

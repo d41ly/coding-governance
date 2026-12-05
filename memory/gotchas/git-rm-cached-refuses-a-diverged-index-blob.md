@@ -3,6 +3,10 @@ name: git-rm-cached-refuses-a-diverged-index-blob
 description: `git rm --cached` refuses a path whose index blob differs from both HEAD and the worktree, so a fixture cleanup without `-f` silently leaves the file staged and the next arm measures the wrong fixture
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: none — filed from a measurement, not a review finding
 ---
 
 # `git rm --cached` refuses the one state a fixture cleanup meets

@@ -3,6 +3,10 @@ name: a-merged-in-check-can-refuse-a-pinned-record
 description: a merge of the remote's default branch into a run branch brings in a check, or narrows one, that the running record cannot satisfy because the bytes it grades are pinned at BASE; nothing grades it again until the verb that owns it, and for a non-overridable item the only exits left are rotation and hand-off
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A merged-in check can refuse a record pinned at BASE

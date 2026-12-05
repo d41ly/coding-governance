@@ -3,6 +3,10 @@ name: portability-sweep
 description: a change to a file where a Windows, Git for Windows or MSYS trap already bit is swept for the whole domain, CRLF to clock skew, not only for the one instance recorded at that file
 kind: class
 universal: false
+cause: method
+language: none
+platform: windows-gitbash
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Portability — the domain's sweep, at the files where its traps bit

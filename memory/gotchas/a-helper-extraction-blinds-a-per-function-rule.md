@@ -3,6 +3,10 @@ name: a-helper-extraction-blinds-a-per-function-rule
 description: a source rule that pairs two facts on lines of ONE function goes blind when a refactor moves one half into a new helper, naming a correct function or exempting one that no longer holds the half
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A helper extraction blinds a per-function rule

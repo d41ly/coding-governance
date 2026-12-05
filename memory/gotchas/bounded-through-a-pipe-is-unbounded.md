@@ -3,6 +3,10 @@ name: bounded-through-a-pipe-is-unbounded
 description: a wall-clock timeout captured through a command substitution bounds the verdict and not the clock, and reports success on schedule while the caller blocks
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: any
+from: none — filed from a measurement, not a review finding
 ---
 
 # `out=$(timeout N cmd)` bounds the verdict, not the clock

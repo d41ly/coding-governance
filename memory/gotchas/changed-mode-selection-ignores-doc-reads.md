@@ -3,6 +3,10 @@ name: changed-mode-selection-ignores-doc-reads
 description: a kit-subject leg that declares doc_reads is selected under changed mode by its kit's shipped sources alone, so a change that moves only the records it reads leaves it held
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Changed mode selects by source, not by what the leg reads

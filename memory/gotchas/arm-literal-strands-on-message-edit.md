@@ -3,6 +3,10 @@ name: arm-literal-strands-on-message-edit
 description: editing a fail message strands its arm silently — the branch stays armed-looking, the count drops by one, and only the arms gate notices
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Editing a `fail` message strands its arm, and nothing in the diff says so

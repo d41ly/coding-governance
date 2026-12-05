@@ -2,6 +2,10 @@
 name: pin-gated-checks-arm-nothing-without-a-pin
 description: hygiene checks 13-15 alone are behind a declared pin, so a fixture conf without one arms nothing there and the checks report clean by never loading
 kind: class
+cause: logic
+language: bash
+platform: any
+from: none — filed from a measurement, not a review finding
 ---
 
 # Checks 13-15 alone are pin-gated; a fixture without a pin arms nothing there

@@ -3,6 +3,10 @@ name: amendment-leaves-its-other-half-standing
 description: a criterion is amended and the clause, scope item or log line that only made sense under the old wording is left behind, so one rule now returns two verdicts
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#10, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#15, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#24, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#5, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#11, 2026-11-05-review-TOOL-dFinishedRecord-1-closing-diff-round1#L2, 2026-11-10-review-TOOL-aProfiledEffort-1-closing-diff-round1#5
 ---
 
 # The amendment leaves its other half standing

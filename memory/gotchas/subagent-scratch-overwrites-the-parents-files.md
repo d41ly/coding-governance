@@ -3,6 +3,10 @@ name: subagent-scratch-overwrites-the-parents-files
 description: a subagent shares its parent session's scratchpad, so a snapshot it names like a file the parent keeps there overwrites that file silently, and the scratch guard admits the write
 kind: class
 universal: false
+cause: paths
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A subagent's scratch overwrites its parent's files

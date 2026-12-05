@@ -3,6 +3,10 @@ name: swallowed-delegate-reads-as-clean
 description: a gate that discards its delegate's exit status reads a delegate that never ran as a clean population
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A delegate that could not answer looks exactly like a corpus with nothing to report

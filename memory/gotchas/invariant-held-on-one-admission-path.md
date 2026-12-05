@@ -3,6 +3,10 @@ name: invariant-held-on-one-admission-path
 description: an invariant one admission path enforces is silently absent on every other path into the same resource, and the spec that states it reads as covering them all
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The rule held where it was written

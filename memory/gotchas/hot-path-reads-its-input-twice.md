@@ -3,6 +3,10 @@ name: hot-path-reads-its-input-twice
 description: a read on a hot path is repeated by a callee that re-reads instead of taking what the caller has, which is visible only as time
 kind: class
 universal: false
+cause: process-cost
+language: python
+platform: any
+from: 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#M7
 ---
 
 # A hot path reads its input twice

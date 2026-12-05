@@ -3,6 +3,10 @@ name: predicate-bounded-by-its-own-count
 description: a predicate about other processes' holdings that walks only up to this process's own configured count misses a neighbour configured higher
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # It looked only as far as it would go itself

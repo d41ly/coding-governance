@@ -2,6 +2,10 @@
 name: trace-profile-measures-itself
 description: a per-line set -x profile charges its own write overhead to the next line, so its seconds rank by call count and an optimisation aimed at them moves nothing
 kind: class
+cause: process-cost
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A `set -x` profile that ranks call count and calls it time

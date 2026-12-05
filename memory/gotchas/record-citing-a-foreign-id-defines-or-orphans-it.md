@@ -3,6 +3,10 @@ name: record-citing-a-foreign-id-defines-or-orphans-it
 description: writing another build's id into a record either DEFINES it or ORPHANS it, and the orphan count sees only one of those, so the obvious check passes on the worse half
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Citing a foreign id changes the corpus, and the count you would check with sees half of it

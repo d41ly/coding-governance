@@ -3,6 +3,10 @@ name: allocation-knob-without-a-ceiling
 description: a knob that sizes an allocation or a loop, validated only as a positive integer, hangs the process on a mistyped value before anything it guards runs
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # One more digit was a hang

@@ -3,6 +3,10 @@ name: two-guards-one-question-two-answers
 description: two guards that ask one question different ways become jointly unsatisfiable, and the tree they wedge has no legal move left
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # One question, two derivations, no legal move

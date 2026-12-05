@@ -3,6 +3,10 @@ name: hand-named-gate-list-green-while-the-bar-reds
 description: a spec names the legs its author expects the change to move, the unit is green on exactly those, and the bar is red on an unguarded leg the list never named
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A spec's gate list is a guess, and green on the guess is not green on the bar

@@ -3,6 +3,10 @@ name: subprocess-resolves-a-different-shell
 description: Python subprocess resolving the bare name bash finds the WSL launcher, which sees another filesystem
 kind: class
 universal: false
+cause: interpreter-discovery
+language: python
+platform: windows-gitbash
+from: none — the record names no source finding
 ---
 
 # The name of a shell is not a program

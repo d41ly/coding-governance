@@ -3,6 +3,10 @@ name: a-cmd-percent-var-in-a-bash-criterion-stays-literal
 description: a spec criterion spells a cmd.exe `%VAR%` inside a bash command, bash leaves it literal, and the probe reads a path or value nobody meant
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: windows-gitbash
+from: 2026-10-26-review-TOOL-dTotalRecall-37-spec-audit-round1#21
 ---
 
 # A cmd.exe variable in a bash criterion stays literal

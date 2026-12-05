@@ -3,6 +3,10 @@ name: content-key-omits-a-supplied-input
 description: a write door's content key hashes only part of what the caller supplies, so a call differing in an input the key leaves out answers `exists` and its record is dropped with exit 0
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-11-25-review-TOOL-dTotalRecall-1-closing-diff-review-round1#H3
 ---
 
 # The key leaves out an input, so a different record reads as the same write

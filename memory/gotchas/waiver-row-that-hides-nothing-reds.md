@@ -2,6 +2,10 @@
 name: waiver-row-that-hides-nothing-reds
 description: a curation-debt row whose file would pass unwaived is itself a failure, and check 8's population is the backlog shards alone — so a row listed for a fault it does not earn reds instead of protecting
 kind: class
+cause: logic
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A waiver row that hides nothing reds, and check 8 grades only the backlog shards

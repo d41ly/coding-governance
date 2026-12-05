@@ -3,6 +3,10 @@ name: concurrency-is-not-a-budget
 description: a per-item verify fan-out passes a concurrency cap and still spawns one agent per finding
 kind: class
 universal: false
+cause: process-cost
+language: javascript
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Concurrency is not a budget

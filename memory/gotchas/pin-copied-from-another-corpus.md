@@ -3,6 +3,10 @@ name: pin-copied-from-another-corpus
 description: a threshold measured on one tree is vacuous or permanently red on another
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — filed from a measurement, not a review finding
 ---
 
 # Every pin is a measurement of a specific corpus

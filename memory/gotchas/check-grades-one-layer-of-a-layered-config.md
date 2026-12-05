@@ -3,6 +3,10 @@ name: check-grades-one-layer-of-a-layered-config
 description: an enforcement check reads one layer of a configuration its consumer layers, often through a resolver built to pick a write target, so a value in a layer it never reads runs past the check while the layer it grades is clean
 kind: class
 universal: false
+cause: logic
+language: javascript
+platform: any
+from: 2026-10-23-review-TOOL-dGroundRules-1-52-closing-diff-round1#H3
 ---
 
 # A check that grades one layer of a layered configuration

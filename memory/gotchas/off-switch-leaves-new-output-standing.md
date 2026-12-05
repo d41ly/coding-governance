@@ -3,6 +3,10 @@ name: off-switch-leaves-new-output-standing
 description: a mechanism ships behind a key, and with the key off some of its parts still print new lines and still grade, while the page that documents the switch lists only the parts the key stops
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#L4
 ---
 
 # An off switch that leaves new output standing

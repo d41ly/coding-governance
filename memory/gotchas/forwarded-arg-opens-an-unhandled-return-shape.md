@@ -3,6 +3,10 @@ name: forwarded-arg-opens-an-unhandled-return-shape
 description: a harness starts forwarding an argument to its callee, which opens a return shape the adapter never handled, so a real verdict reaches a refusal written for another case and is misnamed
 kind: class
 universal: false
+cause: logic
+language: javascript
+platform: any
+from: 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#9
 ---
 
 # A forwarded argument opens a return shape nobody handled
