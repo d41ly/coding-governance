@@ -22728,12 +22728,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-54.md	tool
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-54.md	tools/lib/resolve-python.test.sh:160-167	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-54.md	tools/lib/resolve-python.test.sh:226	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-54.md	tools/run-gates/run-gates.test.sh:30-31	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-55.md	tools/check-microformats.sh:24	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-55.md	tools/check-microformats.test.sh:12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-55.md	tools/check-microformats.test.sh:143	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-55.md	tools/check-microformats.test.sh:23-26	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-55.md	tools/check-microformats.test.sh:23-63	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-55.md	tools/govkit/entries/check-microformats.kit.toml:24-27	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-56.md	tools/lib/resolve-python.test.sh:168-187	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-56.md	tools/lib/resolve-python.test.sh:168-237	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-56.md	tools/lib/resolve-python.test.sh:179	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

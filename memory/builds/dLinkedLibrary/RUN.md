@@ -99,3 +99,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T06:16:05Z rescope · item retire TOOL-dLinkedLibrary-56 · reason no subject at HEAD: TOOL-dLinkedLibrary-18 and -43 as built left no region_nth, no file under tools or skills sources lib/region.sh, and tools/run-gates/run-gates.test.sh reads no mempause_sh slice (the block is graded by the mempause_sh PARITY_ROWS row of tools/lib/resolve-python.test.sh), so the canary's lib-less exposure the spec repairs does not exist and a pass would write nothing.
 
 2026-12-05T06:18:07Z brief · item TOOL-dLinkedLibrary-55 · reason 24f44d314f6b memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-55-build-brief.md
+
+2026-12-05T06:30:39Z dispatch · item 6fadfdf4 TOOL-dLinkedLibrary-55 · reason tools/check-microformats.test.sh
