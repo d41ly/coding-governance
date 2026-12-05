@@ -63,7 +63,8 @@ fi
 MEMORY_ROOT="$(tr -d '\r' < "$CONF" | sed -n 's/^MEMORY_ROOT=//p' | head -1)"
 MEMORY_ROOT="${MEMORY_ROOT:-memory}"
 
-SKILL_DIR="$ROOT/.claude/skills/drift-audit"
+# The Skill home is govkit's `{skill_home}`, exported into this spawn; run by hand, Claude Code's.
+SKILL_DIR="$ROOT/${GOV_SKILL_HOME:-.claude/skills}/drift-audit"
 SKILL_OUT="$SKILL_DIR/SKILL.md"
 TEMPLATE="$KIT_DIR/SKILL.template.md"
 [ -f "$TEMPLATE" ] || { echo "drift-audit: SKILL.template.md missing from the kit"; exit 1; }

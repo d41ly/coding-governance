@@ -613,8 +613,14 @@ def canonical_ctx(eid: str) -> dict[str, str]:
     The prefix is gov's OWN tool root, derived (TOOL-aRepatriatedFork-29 S1): this ctx reasons about
     gov's tree as it sits, so a `{prefix}` it resolves names a path that exists here."""
     tr = derive_tool_root(repo_root())
+    # `{skill_home}` under the default `runtime.harnesses` (TOOL-dWellOiledMachine-14 S7); a tree with no
+    # runtime kit has no harness to read it from, and a descriptor naming it reads it as unresolved.
+    try:
+        skill = {"skill_home": upgrade_steps.resolve_skill_home(None)}
+    except LookupError:
+        skill = {}
     return {"prefix": tr or ".", "kit_id": eid, "kit": f"{tr}/{eid}" if tr else eid,
-            "memory_root": "memory", OPT_IN_ALL: "yes"}
+            "memory_root": "memory", OPT_IN_ALL: "yes", **skill}
 
 
 def derive_opted_out(rule: dict, ctx: dict[str, str]) -> bool:
@@ -1380,8 +1386,8 @@ def derive_delta_tag(line: str) -> str:
     return line.partition("] ")[2].split(" ", 1)[0]
 
 
-def run_target_argv(argv: list[str] | tuple[str, ...],
-                    target: pathlib.Path) -> subprocess.CompletedProcess:
+def run_target_argv(argv: list[str] | tuple[str, ...], target: pathlib.Path,
+                    ctx: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     """Run a kit's resolved target-side argv in `target`, its output captured and decoded as UTF-8
     with every undecodable byte REPLACED (TOOL-dRedressedBar-23).
 
@@ -1390,9 +1396,13 @@ def run_target_argv(argv: list[str] | tuple[str, ...],
     lacked `errors="replace"`, so an adopter writing one non-UTF-8 byte to stderr made its refusal
     line claim it printed nothing on Windows, and raised `UnicodeDecodeError` out of `update` on
     POSIX. One helper holds the rule so the three cannot disagree again.
+
+    An adopter spawn passes its entry's `ctx`: where it holds `{skill_home}`, the spawn is given it as
+    `GOV_SKILL_HOME`, the Skill home each Skill kit's adopter reads (TOOL-dWellOiledMachine-14 S7).
     """
+    env = {**os.environ, "GOV_SKILL_HOME": ctx["skill_home"]} if ctx and "skill_home" in ctx else None
     return subprocess.run(resolve_shell_argv(list(argv)), cwd=str(target), capture_output=True,
-                          text=True, encoding="utf-8", errors="replace")
+                          text=True, encoding="utf-8", errors="replace", env=env)
 
 
 def demand_contained_dest(dest: str, where: str) -> str:
@@ -8401,7 +8411,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
         # receipt carrying the prior run's orders, `after` and gate runner, `install.sums` is not
         # rewritten, and the adopters after this kit never run: the interrupt the receipt comment
         # above says a re-run of `apply` recovers from.
-        _cfg_run = run_target_argv(resolved, target)
+        _cfg_run = run_target_argv(resolved, target, ctx)
         rc = _cfg_run.returncode
         outcome = classify_outcome(target, d, ctx, rc)
         means = outcome.get("means") if outcome else None
@@ -12643,7 +12653,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                 continue
             _ran_gained.add(_res_g)
             # BOUND for its stderr (TOOL-dRedressedBar-11 S3), which a refusal below ends with.
-            _proc_g = run_target_argv(_res_g, target)
+            _proc_g = run_target_argv(_res_g, target, _ctx_g)
             _rc_g = _proc_g.returncode
             _oc_g = classify_outcome(target, _d_g, _ctx_g, _rc_g)
             print(f"govkit update — default-gained {_ge}: adopter exit {_rc_g}"

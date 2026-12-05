@@ -42,7 +42,8 @@ done
 [ -n "$MODE" ] || { echo "$USAGE"; exit 2; }
 
 TEMPLATE="$HERE/SKILL.template.md"
-SKILL_REL=".claude/skills/cleanup/SKILL.md"
+# The Skill home is govkit's `{skill_home}`, exported into this spawn; run by hand, Claude Code's.
+SKILL_REL="${GOV_SKILL_HOME:-.claude/skills}/cleanup/SKILL.md"
 SKILL="$ROOT/$SKILL_REL"
 
 if [ ! -f "$TEMPLATE" ]; then

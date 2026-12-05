@@ -243,15 +243,26 @@ def print_rows(rows, red, unmeasured):
 
 
 def write_rows(rows, version, day):
-    """Write each row as a `[[capability]]` row of harnesses/claude-code.toml, in S5's order."""
+    """Write each row as a `[[capability]]` row of harnesses/claude-code.toml, in S5's order, keeping the
+    table's `[install]` and every `unmeasured` row whose name it did not measure (TOOL-dWellOiledMachine-14 S2)."""
     order = {r: i for i, r in enumerate(ROWS)}
-    lines = ["# harnesses/claude-code.toml — the measured capability rows of the claude-code harness adapter.",
-             "# Written by `spike.py --live --write`, or `--transcript <dir> --write` over a live run's case",
-             "# directories (TOOL-dWellOiledMachine-1 S5); never edited by hand.", ""]
+    try:
+        old = tomllib.loads(HARNESS_FILE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        old = {}
+    mine = {row for row, _ in rows}
+    kept = [r for r in old.get("capability") or [] if r.get("value") == "unmeasured" and r.get("name") not in mine]
+    lines = ["# harnesses/claude-code.toml — the claude-code harness adapter's install targets and capability rows.",
+             "# `spike.py --live --write`, or `--transcript <dir> --write` over a live run's case directories, owns",
+             "# the rows it measures (TOOL-dWellOiledMachine-1 S5) and rewrites them. It keeps `[install]` and each",
+             "# `unmeasured` row it did not measure (TOOL-dWellOiledMachine-14 S2), which a later measurement fills.", ""]
+    lines += ["[install]"] + [f"{k} = {json.dumps(v)}" for k, v in (old.get("install") or {}).items()] + [""]
     for row, value in sorted(rows, key=lambda rv: order.get(rv[0], len(order))):
         lines += ["[[capability]]", f"name = {json.dumps(row)}",
                   f"value = {value if isinstance(value, int) else json.dumps(value)}",
                   f"measured-on = {json.dumps(day)}", f"binary-version = {json.dumps(version)}", ""]
+    for r in kept:
+        lines += ["[[capability]]"] + [f"{k} = {json.dumps(v)}" for k, v in r.items()] + [""]
     HARNESS_FILE.parent.mkdir(parents=True, exist_ok=True)
     HARNESS_FILE.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"spike — wrote {len(rows)} row(s) to {HARNESS_FILE.relative_to(HERE).as_posix()}")

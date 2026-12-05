@@ -29,6 +29,9 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
 - `grants.py --check` over a scratch registry of three malformed grants and the same rows corrected, and
   `grants.py register` over a stub scope probe printing a wider scope, the declared one, and exiting 3
   (TOOL-dWellOiledMachine-17 AC1, AC2). The value scan's arms are the pre-push suite's.
+- `harness.py --check`, `capability` and `--check-targets` over the shipped tables, a fixture table of three
+  malformed rows, the tree and two planted literals, and the two harness adapter rows with their grants
+  (TOOL-dWellOiledMachine-14 AC1-AC3, AC6).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -583,6 +586,69 @@ def test_grants():
             check(f"17 AC2 {arm}", p.returncode == want_rc and want in p.stdout, (p.returncode, p.stdout))
 
 
+def test_harness():
+    """TOOL-dWellOiledMachine-14 AC1-AC3, AC6: `harness.py --check` over the shipped tables and over a fixture
+    table holding `teleport`, a measured row with no version and two `permission-request` rows for one
+    version; `capability` over a measured and an unmeasured row; the two adapter rows and their grants; and
+    `--check-targets` over the tree, over a planted Skill literal and over the policy kit's generated path
+    moved outside every target. Red against `check_capability_rows` and `check_install_targets` stubbed to
+    return no refusal."""
+    def run_harness(*args):
+        p = subprocess.run([sys.executable, str(HERE / "harness.py"), *args], env=SCRATCH_ENV, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=120)
+        return p.returncode, p.stdout.replace("\r", "")
+    rc, out = run_harness("--check")
+    check("14 AC1 the two shipped tables check clean, exit 0", rc == 0 and "2 table(s), 0 refusal(s)" in out, (rc, out))
+    row = '\n[[capability]]\nname = "{}"\nvalue = "yes"\nmeasured-on = "2026-12-04"\n{}'
+    ver = 'binary-version = "2.1.332"\n'
+    with tempfile.TemporaryDirectory() as tmp:
+        bad = pathlib.Path(tmp, "bad.toml")
+        bad.write_text(row.format("teleport", ver) + row.format("browser", "") + row.format("permission-request", ver)
+                       + row.format("permission-request", ver), encoding="utf-8", newline="\n")
+        rc, out = run_harness("--check", str(bad))
+    check("14 AC1 a fixture table's three malformed rows print three refusals, exit 1",
+          rc == 1 and "1 table(s), 3 refusal(s)" in out and "(teleport) · name is not one" in out
+          and "(browser) · a measured row carries no binary-version" in out
+          and "a second row for permission-request at version 2.1.332" in out, (rc, out))
+    rc, out = run_harness("capability", "claude-code", "permission-request")
+    check("14 AC2 a measured row prints value, version and date",
+          rc == 0 and out.strip().startswith("yes · ") and out.count(" · ") == 2, (rc, out))
+    rc, out = run_harness("capability", "codex", "preset-session-id")
+    check("14 AC2 an unmeasured row prints unmeasured, exit 1", rc == 1 and out.strip() == "unmeasured", (rc, out))
+    text = (HERE / "points.toml").read_text(encoding="utf-8")
+    p = subprocess.run([sys.executable, str(HERE / "grants.py"), "--check"], env=SCRATCH_ENV, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", timeout=120)
+    check("14 AC3 two adapters at point.harness-adapters, the point row, every grant passing",
+          text.count('point = "point.harness-adapters"') == 2 and 'name = "point.harness-adapters"' in text
+          and p.returncode == 0, (p.returncode, p.stdout))
+    # The tree half: until TOOL-dWellOiledMachine-68 re-points them, the runlog and unattended Skill rows are
+    # the only refusals; after it, none (F5).
+    rc, out = run_harness("--check-targets")
+    refused = [ln for ln in out.splitlines() if " · " in ln]
+    check("14 AC6 over the tree, every refusal is a runlog or unattended Skill literal",
+          all(ln.startswith(("check-targets: tools/runlog/kit.toml:", "check-targets: tools/unattended/kit.toml:"))
+              and "spells a Skill destination" in ln for ln in refused) and rc == (1 if refused else 0)
+          and " 0 value(s) read" not in out and "value(s) read" in out, (rc, out))
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp, "tools")
+        (root / "fx").mkdir(parents=True)
+        (root / "fx" / "kit.toml").write_text('[[files]]\ninclude = ["S.md"]\nto = ".claude/skills/fx/SKILL.md"\n',
+                                              encoding="utf-8", newline="\n")
+        rc, out = run_harness("--check-targets", str(root))
+        check("14 AC6 a descriptor's `to` planted under .claude/skills is refused naming its line",
+              rc == 1 and "tools/fx/kit.toml:3 · to .claude/skills/fx/SKILL.md spells a Skill destination" in out,
+              (rc, out))
+        (root / "fx" / "kit.toml").unlink()
+        (root / "policy").mkdir()
+        policy = (HERE.parent / "policy" / "kit.toml").read_text(encoding="utf-8")
+        (root / "policy" / "kit.toml").write_text(policy.replace('path = ".claude/settings.json"',
+                                                                 'path = ".claude/elsewhere.json"'),
+                                                  encoding="utf-8", newline="\n")
+        rc, out = run_harness("--check-targets", str(root))
+        check("14 AC6 the policy kit's generated path planted outside every target is refused",
+              rc == 1 and "path .claude/elsewhere.json sits outside every install target" in out, (rc, out))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -596,7 +662,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
-                test_points, test_purposes, test_grants):
+                test_points, test_purposes, test_grants, test_harness):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

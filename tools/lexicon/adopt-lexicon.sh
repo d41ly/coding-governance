@@ -275,7 +275,8 @@ PY="$(resolve_python)" || { echo "$PY"; exit 2; }
 KITREL="$(unset GIT_DIR GIT_WORK_TREE; cd "$KIT_DIR" && git rev-parse --show-prefix)" || exit 2
 KITREL="${KITREL%/}"
 TEMPLATE="$KIT_DIR/SKILL.template.md"
-SKILL="$ROOT/.claude/skills/lexicon/SKILL.md"
+# The Skill home is govkit's `{skill_home}`, exported into this spawn; run by hand, Claude Code's.
+SKILL="$ROOT/${GOV_SKILL_HOME:-.claude/skills}/lexicon/SKILL.md"
 # CHECKED, because an empty value here is INVISIBLE downstream. The Skill's marker would render as
 # `gov:kit lexicon@` with nothing after the `@`, and `--check` would still report "Skill in sync":
 # its drift gate re-renders and byte-compares, so it compares a render against a render and both

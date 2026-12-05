@@ -923,6 +923,53 @@ def check_playbook_hole_modes(tmp: pathlib.Path) -> None:
           p.stdout + p.stderr)
 
 
+def check_skill_home(tmp: pathlib.Path) -> None:
+    """TOOL-dWellOiledMachine-14 AC4, AC5: `plan` of the lexicon entry into fixture targets whose committed
+    policy sets no `runtime.harnesses`, `["codex"]` and `["claude-code", "gemini"]`, and under a
+    `GOV_HARNESS_TABLES` whose claude-code table's `skill` reads `.agents/skills`; and a target supplying
+    `skill_home` itself. Red against a `target_context` seeding `.claude/skills` as a literal."""
+    head = f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["lexicon"]\n'
+
+    def run_plan(name: str, harnesses: str | None, deploy: str = head) -> subprocess.CompletedProcess:
+        pol = "[policy-file]\n" if harnesses is None else f"[runtime]\nharnesses = {harnesses}\n"
+        t = build_target(tmp / name, deploy, files={".governance/policy.toml": pol})
+        return run("plan", "--target", str(t), "--kits", "lexicon")
+
+    p = run_plan("default", None)
+    check("[dWellOiledMachine-14 AC4] under the default harnesses the lexicon Skill, its pin, land at .claude/skills",
+          p.returncode == 0 and "] .claude/skills/lexicon/SKILL.md " in p.stdout
+          and ".gitattributes:.claude/skills/lexicon/SKILL.md" in p.stdout, p.stdout + p.stderr)
+    tables = tmp / "tables"
+    tables.mkdir(parents=True)
+    cc = (GOV_ROOT / PFX / "runtime" / "harnesses" / "claude-code.toml").read_text(encoding="utf-8")
+    (tables / "claude-code.toml").write_text(cc.replace('skill = ".claude/skills"', 'skill = ".agents/skills"'),
+                                             encoding="utf-8", newline="\n")
+    with set_environ({"GOV_HARNESS_TABLES": str(tables)}):
+        p = run_plan("tables", None)
+        G = govkit_module()
+        t = tmp / "tables" / "target"
+        d = G.load_toml(KIT_DIRS["lexicon"] / "kit.toml")
+        ctx = G.target_context(t, G.load_deploy(t), "lexicon", d)
+        probes = [G.resolve_tokens(o["probe"]["must_exist"], ctx)[0] for o in d.get("outcome", [])
+                  if "must_exist" in (o.get("probe") or {})]
+    check("[dWellOiledMachine-14 AC4] under a fixture table the Skill and its lf_pin land under .agents/skills",
+          p.returncode == 0 and "] .agents/skills/lexicon/SKILL.md " in p.stdout
+          and ".gitattributes:.agents/skills/lexicon/SKILL.md" in p.stdout and ".claude/skills" not in p.stdout,
+          p.stdout + p.stderr)
+    check("[dWellOiledMachine-14 AC4] ...and so does its outcome probe",
+          probes and all(x == ".agents/skills/lexicon/SKILL.md" for x in probes), str(probes))
+    p = run_plan("codex", '["codex"]')
+    check("[dWellOiledMachine-14 AC5] runtime.harnesses = [codex] refuses naming kind skill and codex",
+          p.returncode != 0 and "install kind skill is declared by none of the harnesses codex" in p.stdout + p.stderr
+          and "lexicon/SKILL.md" not in p.stdout, p.stdout + p.stderr)
+    p = run_plan("gemini", '["claude-code", "gemini"]')
+    check("[dWellOiledMachine-14 AC5] an unregistered gemini is refused by name",
+          p.returncode != 0 and "gemini, unregistered" in p.stdout + p.stderr, p.stdout + p.stderr)
+    p = run_plan("supplied", None, head + '\n[kit.lexicon]\nskill_home = ".x"\n')
+    check("[dWellOiledMachine-14 S7] a target supplying skill_home is refused: govkit derives it",
+          p.returncode != 0 and "kit.lexicon.skill_home" in p.stdout + p.stderr, p.stdout + p.stderr)
+
+
 def check_retired_selection() -> None:
     """PLAY-dOrderedCharter-31 AC16 (S10): a `[[retired]]` row's id in a target's `kits`, or in `--kits`,
     resolves to its successor, de-duplicated, and an id retired to `none` leaves the list; with the row
@@ -7848,6 +7895,7 @@ def main() -> int:
         check("that message names the kit", "claims kit 'ghost-kit'" in p.stdout, p.stdout)
 
         check_playbook_hole_modes(tmp / "pb")
+        check_skill_home(tmp / "sh")
         check_retired_selection()
         check_answers_parity(tmp / "ap")
         check_conf_reader_parity(tmp / "crp")

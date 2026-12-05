@@ -55,6 +55,52 @@ directory of case directories; `spike.py --check` exits 1 when the catalogue's d
 `claude` and the live API, and takes about forty minutes. A row it could not trigger is written
 `unmeasured`, and the run then exits 3 rather than 0.
 
+## Harness adapters: capability tables, `runtime.harnesses` and install targets
+
+Each harness gov runs through is an adapter registered in `points.toml` at `point.harness-adapters`,
+today `claude-code` and `codex`. Its table, `harnesses/<name>.toml`, holds what the harness was
+measured to do and where an install lands its files:
+
+```toml
+[install]
+skill = ".claude/skills"
+
+[[capability]]
+name = "permission-request"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+```
+
+A row is written only from a measurement, never from documentation or help text. A row whose value is
+`unmeasured` counts as absent: nobody has measured it yet, so anything that needs it refuses rather
+than guesses. Every codex row is `unmeasured` today.
+
+From the kit directory:
+
+- `python harness.py capability <adapter> <name>` prints `<value> · <binary-version> · <measured-on>`,
+  or `unmeasured` with exit 1. `--version <v>` asks for one binary version; without it the newest
+  measured one answers.
+- `python harness.py --check` checks every table: an unknown capability name, a measured row with no
+  date or version, a malformed date or version, or two rows for one name and version is refused.
+
+`runtime.harnesses` names the harnesses your repository uses, `["claude-code"]` by default:
+
+```toml
+[runtime]
+harnesses = ["claude-code"]
+```
+
+An install reads it at your committed HEAD and puts each Skill at the one `skill` target those harnesses
+declare: `.claude/skills` for claude-code. A name with no adapter is refused, and so is a set where
+no harness, or more than one, declares a Skill target; codex declares no install target yet, so
+`["codex"]` alone refuses. A kit's adopter run by hand renders its Skill under `GOV_SKILL_HOME`, or
+`.claude/skills` when that is unset.
+
+`python harness.py --check-targets` reads every kit descriptor and lists each one that spells a Skill
+path as a literal instead of `{skill_home}`, or a `.claude/` path outside the targets claude-code's
+`[install]` declares.
+
 ## The node profile
 
 Each machine has one profile describing it, kept outside every repository in the node home: the

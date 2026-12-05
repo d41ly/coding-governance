@@ -1,0 +1,78 @@
+# harnesses/codex.toml — the codex harness adapter's install targets and capability rows.
+# Every row is `unmeasured` until a measurement fills it (TOOL-dWellOiledMachine-36): Codex's documented
+# hook events are a claim, never a row (TOOL-dWellOiledMachine-14 S2). It declares no install target;
+# its targets are dShippedRelease's.
+
+[install]
+
+[[capability]]
+name = "prompt-submit"
+value = "unmeasured"
+
+[[capability]]
+name = "subagent-stop"
+value = "unmeasured"
+
+[[capability]]
+name = "permission-request"
+value = "unmeasured"
+
+[[capability]]
+name = "preset-session-id"
+value = "unmeasured"
+
+[[capability]]
+name = "headless-fork"
+value = "unmeasured"
+
+[[capability]]
+name = "schema-return"
+value = "unmeasured"
+
+[[capability]]
+name = "live-inbox"
+value = "unmeasured"
+
+[[capability]]
+name = "hook-hold-seconds"
+value = "unmeasured"
+
+[[capability]]
+name = "browser"
+value = "unmeasured"
+
+[[capability]]
+name = "credential-read"
+value = "unmeasured"
+
+[[capability]]
+name = "subagent-start"
+value = "unmeasured"
+
+[[capability]]
+name = "subagent-stop-owner-stopped"
+value = "unmeasured"
+
+[[capability]]
+name = "subagent-stop-stalled"
+value = "unmeasured"
+
+[[capability]]
+name = "subagent-stop-killed"
+value = "unmeasured"
+
+[[capability]]
+name = "return-byte-match"
+value = "unmeasured"
+
+[[capability]]
+name = "hook-hold-timeout"
+value = "unmeasured"
+
+[[capability]]
+name = "single-agent-backend"
+value = "unmeasured"
+
+[[capability]]
+name = "on-failure"
+value = "unmeasured"

@@ -6853,6 +6853,11 @@
       "file": "tools/unattended/runlog-writer.test.sh"
     },
     {
+      "id": "check_capability_rows",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
+    },
+    {
       "id": "check_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -7326,6 +7331,11 @@
       "id": "check_cutoff_value",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "check_date",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
     },
     {
       "id": "check_deadline_passed",
@@ -8506,6 +8516,11 @@
       "id": "check_input_arm",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "check_install_targets",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
     },
     {
       "id": "check_instances",
@@ -10961,6 +10976,11 @@
       "id": "check_skill_description",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "check_skill_home",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_skill_install",
@@ -19493,6 +19513,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "extract_target_values",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
+    },
+    {
       "id": "extract_task_fields",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -22275,6 +22300,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/journal.py"
     },
     {
@@ -24368,6 +24398,11 @@
       "file": "tools/run-gates/profile_bar.py"
     },
     {
+      "id": "parse_version",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
+    },
+    {
       "id": "parse_waiver",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -25788,6 +25823,16 @@
       "file": "tools/loop/adapt.py"
     },
     {
+      "id": "read_adapter_rows",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "read_adapter_table",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
+    },
+    {
       "id": "read_added_units",
       "kind": "function",
       "file": "tools/loop/guard.py"
@@ -26513,6 +26558,11 @@
       "file": "tools/run-gates/owed_rows.py"
     },
     {
+      "id": "read_capability",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
+    },
+    {
       "id": "read_card",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -27176,6 +27226,11 @@
       "id": "read_declared_runner",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "read_default_harnesses",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
     },
     {
       "id": "read_default_tree",
@@ -38198,6 +38253,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "resolve_install_target",
+      "kind": "function",
+      "file": "tools/runtime/harness.py"
+    },
+    {
       "id": "resolve_instruments",
       "kind": "function",
       "file": "tools/chain-packet.py"
@@ -40136,6 +40196,11 @@
       "id": "resolve_signal_binaries",
       "kind": "function",
       "file": "tools/process-monitor/reap.py"
+    },
+    {
+      "id": "resolve_skill_home",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
     },
     {
       "id": "resolve_slot_data_dir",
@@ -48726,6 +48791,11 @@
       "id": "test_handkept_name_sets",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_harness",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_harness_liveness_note_is_derived",

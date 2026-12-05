@@ -1,6 +1,13 @@
-# harnesses/claude-code.toml — the measured capability rows of the claude-code harness adapter.
-# Written by `spike.py --live --write`, or `--transcript <dir> --write` over a live run's case
-# directories (TOOL-dWellOiledMachine-1 S5); never edited by hand.
+# harnesses/claude-code.toml — the claude-code harness adapter's install targets and capability rows.
+# `spike.py --live --write`, or `--transcript <dir> --write` over a live run's case directories, owns
+# the rows it measures (TOOL-dWellOiledMachine-1 S5) and rewrites them. It keeps `[install]` and each
+# `unmeasured` row it did not measure (TOOL-dWellOiledMachine-14 S2), which a later measurement fills.
+
+[install]
+skill = ".claude/skills"
+agent = ".claude/agents"
+settings = ".claude/settings.json"
+roles = ".claude/roles.json"
 
 [[capability]]
 name = "subagent-start"
@@ -67,3 +74,31 @@ name = "single-agent-backend"
 value = "headless"
 measured-on = "2026-12-04"
 binary-version = "2.1.332"
+
+[[capability]]
+name = "prompt-submit"
+value = "unmeasured"
+
+[[capability]]
+name = "preset-session-id"
+value = "unmeasured"
+
+[[capability]]
+name = "headless-fork"
+value = "unmeasured"
+
+[[capability]]
+name = "live-inbox"
+value = "unmeasured"
+
+[[capability]]
+name = "browser"
+value = "unmeasured"
+
+[[capability]]
+name = "credential-read"
+value = "unmeasured"
+
+[[capability]]
+name = "on-failure"
+value = "unmeasured"

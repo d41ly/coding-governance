@@ -87,3 +87,28 @@ contract = "declared by the layer register's layer.runtime row"
 name = "point.runtime.install-target"
 purpose = "each adapter's paths, read by the install"
 contract = "declared by the layer register's layer.runtime row"
+
+# The harness adapters (TOOL-dWellOiledMachine-14 S4): each adapter's `table` names its capability file under
+# `harnesses/`, read by `harness.py`.
+[[point]]
+name = "point.harness-adapters"
+purpose = "how a harness loads instructions, spawns, hooks and compacts, with its capability table and its install targets"
+contract = "an adapter names its table: measured [[capability]] rows, unmeasured reading as absent, and its [install] targets per kind (TOOL-dWellOiledMachine-14 S1, S5)"
+
+[[adapter]]
+point = "point.harness-adapters"
+name = "claude-code"
+table = "harnesses/claude-code.toml"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.harness-adapters"
+name = "codex"
+table = "harnesses/codex.toml"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }

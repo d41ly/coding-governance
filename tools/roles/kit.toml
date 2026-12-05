@@ -71,7 +71,7 @@ why = "check-wiring.sh reads the fragment with sed; a trailing CR lands inside t
 [[files]]
 include = ["SKILL.template.md"]
 role = "rendered"
-to = ".claude/skills/build/SKILL.md"
+to = "{skill_home}/build/SKILL.md"
 placeholders = ["KIT_DIR", "TOOL_ROOT", "MEMORY_ROOT"]
 
 [config]
@@ -104,7 +104,7 @@ means = "adopted"
 # Skill, which the adopter writes on this path before it exits.
 [[outcome]]
 code = 3
-probe = { must_exist = ".claude/skills/build/SKILL.md" }
+probe = { must_exist = "{skill_home}/build/SKILL.md" }
 means = "no-governing-doc"
 ok = true
 
@@ -186,7 +186,7 @@ pattern = ".claude/roles.json"
 why = "a rendered index the roles render wiring leg byte-compares"
 
 [[lf_pin]]
-pattern = ".claude/skills/build/SKILL.md"
+pattern = "{skill_home}/build/SKILL.md"
 why = "a rendered artifact its own gate byte-compares"
 
 # THE DRIVE ROWS (PLAY-dOrderedCharter-6): how a session starts or advances a stage this kit serves. The
