@@ -36976,3 +36976,15 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-acceptance-ledger.md	tools/runlog/kit.toml:52	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-19
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-acceptance-ledger.md	tools/unattended/kit.toml:78	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-19
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-acceptance-ledger.md	tools/fx/kit.toml:3	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-19
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-acceptance-ledger.md	tools/policy/kit.toml:71	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-19
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-widen-19.md	tools/runlog/kit.toml:52	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-widen-19.md	tools/unattended/kit.toml:78	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-widen-19.md	tools/fx/kit.toml:3	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-widen-19.md	tools/policy/kit.toml:71	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20.md	tools/runlog/kit.toml:52	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20.md	tools/unattended/kit.toml:78	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20.md	tools/fx/kit.toml:3	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20
+memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20.md	tools/policy/kit.toml:71	1	fe79187ae2ba62868ac079a60674eb942acf60d2	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-20
