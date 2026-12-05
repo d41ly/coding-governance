@@ -11625,6 +11625,8 @@ memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-3-
 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-3-prompt-writer.md	7 legs	1	0d2df5f36ea51bec36fedc4eb7476df7d5616f10	widened:2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2
 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-4-spec-writer.md	3 records	1	0d2df5f36ea51bec36fedc4eb7476df7d5616f10	widened:2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2
 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief-2.md	3 records	1	0d2df5f36ea51bec36fedc4eb7476df7d5616f10	widened:2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2
+memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-49-1-prompt-writer.md	300 seconds	1	7e2d41765edf8e63ea071d5e222dc544347ad8f8	widened:2026-12-05-build-TOOL-dLinkedLibrary-49-widen-5
+memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-49-1-prompt-writer.md	5 seconds	1	7e2d41765edf8e63ea071d5e222dc544347ad8f8	widened:2026-12-05-build-TOOL-dLinkedLibrary-49-widen-6
 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-65-1-prompt-writer.md	74 records	1	c914825ae0d0834644577f9f5f53dad32b77ee80	widened:2026-12-05-build-TOOL-dLinkedLibrary-65-widen-3
 memory/builds/dLinkedLibrary/reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md	0 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md	1057 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -11704,7 +11706,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	3 cal
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md	4,000 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md	93 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-60.md	19 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-61.md	5 seconds	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-65.md	74 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-66.md	74 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-67.md	5 seconds	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -15233,5 +15234,3 @@ memory/map/features/row-grammar.md	137 rows	1	9e21ac760dc0a43d6ed007396922722cce
 memory/map/features/runlog.md	100,000 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/features/unattended-mandate.md	2 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-49-1-prompt-writer.md	300 seconds	1	7e2d41765edf8e63ea071d5e222dc544347ad8f8	widened:2026-12-05-build-TOOL-dLinkedLibrary-49-widen-5
-memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-49-1-prompt-writer.md	5 seconds	1	7e2d41765edf8e63ea071d5e222dc544347ad8f8	widened:2026-12-05-build-TOOL-dLinkedLibrary-49-widen-6
