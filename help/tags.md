@@ -184,7 +184,8 @@ stops `check` at once, exit 2, naming the row.
 refuses one that is not a string of one line and at most 120 bytes. A hook's is the optional `purpose`
 of its `*.fragment.json`: that same string, or `{"pending": "<ask id>"}` while the owner answers an
 ask. `settings-merge.py` refuses any other shape and never writes it into `.claude/settings.json`.
-`python tools/runtime/purposes.py review` prints, for each fragment with no `purpose`,
+`python tools/runtime/purposes.py review` <!-- usage: script:tools/runtime/purposes.py#review 53e2aa03 --> prints, for each
+fragment with no `purpose`,
 `derived hook.<name> · <sentence> · <script>:<line>` where its script is its own and the script's
 header opens `<name> — <sentence>` within 120 bytes, else `none hook.<name> · <what was found>`;
 `--write --ask <id>` writes the derived sentences and the pending form on each `none` fragment.
