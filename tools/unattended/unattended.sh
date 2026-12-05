@@ -11571,15 +11571,11 @@ verb_preflight() { # slug · keepalive-id
   # harness whose measured transcript retention is shorter than `runtime.journal`, or unmeasured, which refuses
   # nothing; and the node the node facts measured against the floor the runtime kit declares, refused here
   # while the tree is untouched, naming both versions. No runtime kit, and no measured node, refuse nothing.
-  _pf_rt=$(run_runtime_tool conformance.py preflight); _pf_rc=$?; _pf_nf=""
-  while IFS= read -r _pf_l; do
-    case "$_pf_l" in
-      "preflight — warn · "*) echo "unattended: $_pf_l" ;;
-      "preflight — refuse · node "*) _pf_nf=${_pf_l#"preflight — refuse · "} ;;
-    esac
-  done <<PFRT
-$_pf_rt
-PFRT
+  # Two filters over the tool's stdout, never a loop fed by it: a heredoc holding it reads until an EOF that
+  # never arrives (the shell hygiene leg's class).
+  _pf_rt=$(run_runtime_tool conformance.py preflight); _pf_rc=$?
+  printf '%s\n' "$_pf_rt" | sed -n 's/^\(preflight — warn · .*\)$/unattended: \1/p'
+  _pf_nf=$(printf '%s\n' "$_pf_rt" | sed -n 's/^preflight — refuse · \(node .*\)$/\1/p' | head -n 1)
   if [ "$_pf_rc" = 4 ] && [ -n "$_pf_nf" ]; then
     fail 120 "the node this node's facts measured is below the floor the runtime kit declares, so every hook fragment that names no interpreter runs on a node no hook suite was seen green on; install a node at or above the floor, then re-measure with conformance.py run --live --write: $_pf_nf"
   fi
