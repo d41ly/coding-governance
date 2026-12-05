@@ -13,7 +13,7 @@ loop at the close.
 
 **Evidences:** TOOL-dWellOiledMachine-20
 - AC1 — `hook-member` printed `members hook.exp-hook hook.scratch-guard, show: rc=0, check: rc=0`, `show`
-  returning `hook.scratch-guard · tools/corekit/scratch-guard.fragment.json:2-2 · tag`; the expansion kit's
+  returning the `hook.scratch-guard` tag row at line 2 of the fixture's `tools/corekit/scratch-guard.fragment.json`; the expansion kit's
   fragment drew no `owned` line under the row's `minted = "anywhere"`, and the purpose arm read the `hook` row
   path-only (`4 path-only`), no red naming it. Exit 0.
 - AC2 — `point-member` printed `members point.spawn-backends, show: rc=0, check: rc=1`, the check red only at
@@ -25,13 +25,13 @@ loop at the close.
   `[[point]] 16`.
 - AC4 — copies whose adapter carries `tenancy = "global"`, `retention = "30"` and `region = "EU West"` each
   exited 1 naming the field.
-- AC5 — `layer-point` exited 1 with `layers.toml:4 · unresolved · point.memory.record-home names no row`, then
+- AC5 — `layer-point` exited 1 at line 4 of the fixture's `layers.toml`, `point.memory.record-home` unresolved, then
   printed `with its row added: rc=0`; its whole output holds no `point.memory.nowhere`, the `uses` word.
 - AC6 — `hook-filename` exited 0, `tags: green · 0 red`, `1 file names not graded`: `hook.sh` is read as a
   file name, `procmon-hook.js` names no registered namespace, and neither in prose is a span.
 - AC7 — `grep -n -A16 "runtime points registry" tools/runtime/kit.toml` prints the comment, then the
   `[[gate_leg]]` row with `enforces = ["principle.p16"]`; `leg_factory.py new` wrote it and rendered
-  `tools/gate-legs.json` (236 legs). `leg_factory.py --check` is owed to the close.
+  `tools/gate-legs.json` (236 legs (PINNED 2026-12-05)). `leg_factory.py --check` is owed to the close.
 
 ## S5 — the seed rows' sources
 

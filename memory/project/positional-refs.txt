@@ -35401,6 +35401,9 @@ memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-2-spec-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-2-spec-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-1-prompt-writer.md	BUILD-METHOD M3	1	9da7ad78bb95588600e227b24a9284cb4cf5d7b7	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-5
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-2-spec-writer.md	BUILD-METHOD M3	1	9da7ad78bb95588600e227b24a9284cb4cf5d7b7	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-5
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-divergence-brief.md	BUILD-METHOD M3	1	9da7ad78bb95588600e227b24a9284cb4cf5d7b7	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-5
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	.governance/policy.json:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	adopt-runlog.sh:66	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	adopt-unattended.sh:635	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35696,7 +35699,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md	tools/unattended/unattended.sh:5899	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md	unattended.sh:5882-5920	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-20.md	tools/govkit/entries/settings-merge.kit.toml:22	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-20.md	tools/settings-merge.py:252	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.md	tools/hooks/format-guard.js:547	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.md	tools/hooks/scratch-guard.js:1456	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.md	tools/hooks/scratch-guard.js:1470	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
