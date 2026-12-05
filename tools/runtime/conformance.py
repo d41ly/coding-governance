@@ -557,7 +557,7 @@ def resolve_owner_harness(value=None, env=None, cwd=None):
 def read_node_floor(tool_root):
     """-> the runtime descriptor's `[toolchain] node`, or None."""
     try:
-        desc = tomllib.loads((pathlib.Path(tool_root) / "runtime" / "kit.toml").read_text(encoding="utf-8"))
+        desc = tomllib.loads((pathlib.Path(tool_root) / HERE.name / "kit.toml").read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError):
         return None
     floor = (desc.get("toolchain") or {}).get("node") if isinstance(desc.get("toolchain"), dict) else None
@@ -572,7 +572,7 @@ def check_toolchain(tool_root=None) -> tuple[int, list[str]]:
     found, read, declared = [], 0, []
     floor = read_node_floor(tool_root)
     if floor is None:
-        found.append(f"{tool_root.name}/runtime/kit.toml · declares no [toolchain] node floor")
+        found.append(f"{tool_root.name}/{HERE.name}/kit.toml · declares no [toolchain] node floor")
     for desc_path in sorted(tool_root.glob("*/kit.toml")):
         rel = desc_path.relative_to(tool_root.parent).as_posix()
         try:
