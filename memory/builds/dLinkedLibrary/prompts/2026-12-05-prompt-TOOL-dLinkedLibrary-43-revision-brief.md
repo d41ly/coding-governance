@@ -35,7 +35,7 @@ principle.p18), and record it as an §8 item RESOLVED (agent). The status stays 
 - **R3 — what unit 18 handed here.** Unit 18's §3 hands this unit the install-site scan,
   `tools/codebase-map/map_lib.py#_INSTALL_MARKER_RE`, as an opener read that counts and slices nothing (its
   §8 F7). Its §8 F9 hands this unit's census arm the tree-wide `region census — 0 site(s)` assertion, the
-  arm in `tools/lib/resolve-python.test.sh` part 2s, beside the plants unit 18 added. Fold both into scope
+  arm in `tools/lib/resolve-python.test.sh` part `2s`, beside the plants unit 18 added. Fold both into scope
   and acceptance.
 - **R4 — every other code claim.** Re-read at HEAD each `path:line` and symbol the spec cites, among them
   `tools/check-microformats.sh` and `tools/run-gates/run-gates.test.sh` (S3). Re-cite each as `path#symbol`

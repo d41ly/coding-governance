@@ -3,7 +3,7 @@
 
 # gov-prompt-writer handoff — TOOL-dLinkedLibrary-12
 
-<!-- gov:handoff role=gov-prompt-writer build=dLinkedLibrary unit=TOOL-dLinkedLibrary-12 item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-3-prompt-writer.md role-sha=05124eca6a8e task-sha=33b38e80c27e -->
+<!-- gov:handoff role=gov-prompt-writer build=dLinkedLibrary unit=TOOL-dLinkedLibrary-12 item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-3-prompt-writer.md role-sha=05124eca6a8e task-sha=f675b90471ba -->
 
 ## Role
 
@@ -83,7 +83,7 @@ Frame the spec-writer's rev-8 revision of TOOL-dLinkedLibrary-12 from the diverg
 
 ### input:work-order
 
-<!-- gov:fact key=cmd:e16d0f92ef11:6996ed866e9e class=witnessed -->
+<!-- gov:fact key=cmd:e16d0f92ef11:4a213bf67f39 class=witnessed -->
 
 `````
 ## Role
@@ -228,7 +228,7 @@ principle.p18), and record it as an §8 item RESOLVED (agent).
   lands in `tools/memory-tree/marker-words.toml`, a shipped engine file of the memory-tree kit. The pure
   ban `tools/check-install-prefix.sh` refuses a kit path spelled in any tracked file under the tool root,
   bare `<kit>/<file>` included. It drains only the tokens its `DRAINED` pattern names, `{prefix}/` and
-  `<prefix>/` among them. So 34 rows built as written turn `install-prefix (shipped surface)` red, the
+  `<prefix>/` among them. So 34 rows (DERIVED from the draft registry) built as written turn `install-prefix (shipped surface)` red, the
   class unit 18's pass already went red on. Options the builder named:
   - (a) `reader` is `none`, a tracked repository path outside the tool root, or `{prefix}/<kit>/<file>`,
     resolved against the kit's own tool root (the parent of `tools/memory-tree/tree_lib.py#kit_rel`), with
@@ -282,7 +282,7 @@ pinned-facts` over the revised spec.
 
 ### input:spec
 
-<!-- gov:fact key=record:memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md@17427eb09b2d class=claimed -->
+<!-- gov:fact key=record:memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md@e3f11126f257 class=claimed -->
 
 ````
 # TOOL-dLinkedLibrary-12 — the `marker` namespace's members, one per existing `gov:` word, and the check that refuses an unregistered one
@@ -306,7 +306,9 @@ pinned-facts` over the revised spec.
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-74 |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-12-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-1-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-12-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-12-3-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-3-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-12-build-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-build-brief.md) | journal | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-12-divergence-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-divergence-brief.md) | journal | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-12-revision-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-revision-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -697,7 +699,7 @@ Recall terms used: `python tools/memory-recall/query.py "which gov: marker words
 
 ### task:reuse
 
-<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@83f5db283036 class=claimed -->
+<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@f926999728a7 class=claimed -->
 
 ```
 each spec's §10 names its seam; the harnesses tools/workflows/unattended-build.js and unattended-unit.js drive the passes.
@@ -705,7 +707,7 @@ each spec's §10 names its seam; the harnesses tools/workflows/unattended-build.
 
 ### card:route
 
-<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@83f5db283036 class=claimed -->
+<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@f926999728a7 class=claimed -->
 
 ```
 - build: dLinkedLibrary

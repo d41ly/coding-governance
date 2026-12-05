@@ -25,7 +25,7 @@ principle.p18), and record it as an §8 item RESOLVED (agent).
   lands in `tools/memory-tree/marker-words.toml`, a shipped engine file of the memory-tree kit. The pure
   ban `tools/check-install-prefix.sh` refuses a kit path spelled in any tracked file under the tool root,
   bare `<kit>/<file>` included. It drains only the tokens its `DRAINED` pattern names, `{prefix}/` and
-  `<prefix>/` among them. So 34 rows built as written turn `install-prefix (shipped surface)` red, the
+  `<prefix>/` among them. So 34 rows (DERIVED from the draft registry) built as written turn `install-prefix (shipped surface)` red, the
   class unit 18's pass already went red on. Options the builder named:
   - (a) `reader` is `none`, a tracked repository path outside the tool root, or `{prefix}/<kit>/<file>`,
     resolved against the kit's own tool root (the parent of `tools/memory-tree/tree_lib.py#kit_rel`), with

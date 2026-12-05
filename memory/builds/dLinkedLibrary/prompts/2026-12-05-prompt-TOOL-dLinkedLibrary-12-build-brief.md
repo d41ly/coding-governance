@@ -28,6 +28,12 @@ Build `TOOL-dLinkedLibrary-12` from its spec `memory/builds/dLinkedLibrary/spec/
   `encoding="utf-8"` (encoding posture); no shipped file spells a kit path such as `tools/memory-tree/...`,
   and a kit derives a path from its own location or through `resolve_kit_dir` (install-prefix); and no record
   or test cites a bare `path:line`, a fixture path included (positional).
+- A first pass (Workflow run `wf_a40c6729-2d8`) diverged on how a registry `reader` under the tool root is
+  spelled; spec rev-8 settles it as §8 F7 (`{prefix}/<path>`, resolved against the kit's tool root) and adds
+  S5's scratch base from `tools/memory-tree/history_store.py#build_scratch_dir`. That pass's draft,
+  `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-12-draft.patch`, applies at `f40580323`
+  and builds F7 (a): start from it, and bring it to rev-8 where the two differ (its selftest's swallowed
+  `rmtree` among them), rather than rebuilding from nothing.
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`. Write no numeric fact without an id, a path#symbol,

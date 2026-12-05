@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-12 — the `marker` namespace's members, one per existing `gov:` word, and the check that refuses an unregistered one
 
-**Status:** INPROGRESS · rev-7 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 3 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-8 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 3 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0249@49ce83a8 whole
 
@@ -19,7 +19,10 @@
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-74 |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-12-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-1-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-12-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-12-3-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-3-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-12-4-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-4-spec-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-12-build-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-build-brief.md) | journal | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-12-divergence-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-divergence-brief.md) | journal | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-12-revision-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-12-revision-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -52,12 +55,19 @@ row and adds no second extractor. It reaches the playbook kit's one at call time
 raises `FindError` naming the kit where it does not resolve (§8 F4).
 
 - **S1** — The member registry, `tools/memory-tree/marker-words.toml`: one `[[marker]]` row per word,
-  with `word`, `reader` (the tracked path that reads it, or `none`), `reads` (one line: what the reader
+  with `word`, `reader` (`none`, or the tracked path that reads it), `reads` (one line: what the reader
   does with it), `kind` (`marker`, `pair`, `waiver`, `fixture` or `label`) and `owner` (the unit that
   registered it). A `label` row's `reader` is the path that composes or asserts the label (§8 F6).
-  `read_marker_words(root)` in `tools/memory-tree/annotations.py` reads it and refuses a row missing a
-  field, a duplicate `word`, a `word` outside the namespace grammar's `seg`, a `kind` outside the five,
-  or a `reader` that is neither `none` nor a tracked path. Observed by AC1 and AC4.
+  A reader under the tool root is spelled `{prefix}/<path under the tool root>`, the render token the
+  install-prefix ban drains, and a reader outside it as its repository path (§8 F7).
+  `read_marker_words(root)` in `tools/memory-tree/annotations.py` reads it, resolving `{prefix}/`
+  against this kit's own tool root, the parent directory of `tools/memory-tree/tree_lib.py#kit_rel`,
+  and refuses a row missing a field, a duplicate `word`, a `word` outside the namespace grammar's `seg`,
+  a `kind` outside the five, or a `reader` that is neither `none` nor, once resolved, a tracked path; a
+  refusal names the row and its `reader` as written. The tracked paths are read once, by
+  `read_tracked_paths(root)`, a `git ls-files -z` through `tools/memory-tree/tree_lib.py#read_git_output`.
+  A bare reader under the tool root resolves and is read as valid here: the install-prefix ban, not
+  this check, refuses its spelling in the shipped registry. Observed by AC1 and AC4.
 - **S2** — The members, one row per word of §4's census, re-counted at the pass by S3's own population:
   33 whole words and two stems, `argv` and `conf-allow`, which name a begin and end pair (DERIVED at
   HEAD `1bdcd8f33`). The `note` and `feature` rows are this unit's, at the readers HEAD holds (§8 F5).
@@ -81,8 +91,11 @@ raises `FindError` naming the kit where it does not resolve (§8 F4).
   marker, so the word leaves the census rather than being registered. Observed by AC6.
 - **S5** — The module, `tools/memory-tree/annotations.py`, created here with `main(argv)`, the CLI's
   `check` verb, its `--only <arm>` filter, an `ARMS` table holding `markers` alone, and its
-  `--selftest`, run by `run_selftest()`. Shared interface I10's other arms are TOOL-dLinkedLibrary-4's
-  and TOOL-dLinkedLibrary-17's, each one more `ARMS` entry. Observed by AC2 and AC7.
+  `--selftest`, run by `run_selftest()`, which composes each scratch repository with
+  `build_scratch_tree(base, name, files)` inside the base the kit's
+  `tools/memory-tree/history_store.py#build_scratch_dir` yields and clears, never a swallowed `rmtree`. Shared interface
+  I10's other arms are TOOL-dLinkedLibrary-4's and TOOL-dLinkedLibrary-17's, each one more `ARMS`
+  entry. Observed by AC2 and AC7.
 - **S6** — The declarations of the reach and the CLI. The `playbook-render` row of
   `tools/memory-tree/kit.toml`'s `requires_if` gains this reader in its `why`, as F4 (a) states; the
   `marker` row of `help/tags.md`'s namespace table names the registry and the CLI; and
@@ -115,7 +128,7 @@ raises `FindError` naming the kit where it does not resolve (§8 F4).
 - **hands-off** `TOOL-dLinkedLibrary-23` — `marker`, the member registry its `legacy` row joins
 - **consumes-from** external — dTotalRecall's `extract_marker` and the `marker` namespace row (TOOL-dTotalRecall-9 S1), reached through `record_find.py`'s `load_tag_index` (TOOL-dTotalRecall-43 S10); dOrderedCharter's namespace registry (PLAY-dOrderedCharter-19 S2), whose `marker` row names the playbook kit's extractor
 - **hands-off** `TOOL-dLinkedLibrary-40` — `marker-words.toml`, the registry the `legacy` row joins (id 3)
-- **hands-off** `TOOL-dLinkedLibrary-48` — `read_marker_words` and `check_marker_words`, whose reader resolution and owned-row rule unit 48 states for an adopter (id 59)
+- **hands-off** `TOOL-dLinkedLibrary-48` — `read_marker_words` and `check_marker_words`, whose reader resolution and owned-row rule unit 48 states for an adopter: a `{prefix}/<path>` reader, which this unit resolves against its own tool root, unit 48 resolves through the install (id 59)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `annotations.py`'s selftest plants, which unit 52 composes at run time (id 14)
 - **hands-off** `TOOL-dLinkedLibrary-62` — S1's refusal of an untracked `reader` and AC4, which unit 62 keeps live for rows this repository's builds own (id 26 of the spec audit of units 37 to 53)
 
@@ -169,12 +182,16 @@ longer tracks, to `tools/workflows/check-verifier-fanout.js`. The five `label` w
 `tools/playbook/render_playbook.py#render_delta_report` composes as `gov:<origin>` and `gov:<kind>`,
 written into fixtures and help pages that quote its output (§8 F6).
 
+The census cites each reader by its repository path and symbol, which is evidence in a record. Every
+reader HEAD names sits under the tool root, so each row spells its reader `{prefix}/<path>`: the
+census path, its symbol or blob pin dropped and its leading `tools/` written `{prefix}/` (§8 F7).
+
 ### The registry row
 
 ```toml
 [[marker]]
 word = "argv-begin"
-reader = "tools/unattended/check-unattended.sh"
+reader = "{prefix}/unattended/check-unattended.sh"
 reads = "read_argv_flags: the driver's top-level flags between the argv pair, check 26"
 kind = "pair"
 owner = "TOOL-dLinkedLibrary-12"
@@ -184,6 +201,8 @@ owner = "TOOL-dLinkedLibrary-12"
 
 ```python
 ARMS = {"markers": check_marker_words}        # TOOL-dLinkedLibrary-4 and -17 add theirs
+def read_tracked_paths(root): ...              # git ls-files -z at root, read once per run
+def build_scratch_tree(base, name, files): ... # one selftest scratch repository, every file added
 def main(argv): ...                            # check [--only <arm>] · --selftest
 def run_selftest(): ...                        # the arm of §7
 ```
@@ -211,14 +230,18 @@ reader, and the toml, the README and the help page are data and prose.
 | `tools/memory-tree/marker-words.toml` | registry | none: no `toml.file` cell is declared |
 | `tools/memory-tree/annotations.py` | module, CLI verb `check` | none: no `py.file` cell is declared |
 | `read_marker_words`, `check_marker_words`, `main`, `run_selftest` | Python functions | `py.function`: each answered OK |
+| `read_tracked_paths`, `build_scratch_tree` | Python functions | `py.function`: each answered OK at HEAD `d7aa91cfa` |
 | `check`, the CLI verb | asked as `py.function` | OK, `check` a declared verb |
 | `ARMS` | Python constant | none: no `py.constant` cell is declared |
 | the 35 `[[marker]]` rows | registry rows | none |
 
 The lexicon refuses no minted name and reads none as unruled, so `.lexicon.conf`'s
-`VERB_OFFENDER_PIN` does not move and `.lexicon.conf` is not in Files touched. A helper the builder
-adds beyond these is asked with `python tools/lexicon/lexicon.py --suggest <name> --as py.function`
-at the pass.
+`VERB_OFFENDER_PIN` does not move and `.lexicon.conf` is not in Files touched. No memory-tree helper
+lists every tracked path (`tools/memory-tree/design_lib.py#read_tracked_builds` lists the builds folder
+alone), so `read_tracked_paths` is minted; `build_scratch_tree` composes a repository inside the
+directory `tools/memory-tree/history_store.py#build_scratch_dir` yields, imported from that module of
+this kit. The build mints no name beyond this table: a helper it needs is a revision of this table,
+asked first with `python tools/lexicon/lexicon.py --suggest <name> --as py.function`.
 
 ### Migration
 
@@ -255,7 +278,12 @@ Live as a CLI at landing; the bar reads it once TOOL-dLinkedLibrary-7's leg land
   refusal.
 - observability — every refusal names the word, the path and the line; unread words print every run.
 - risks — a new `gov:` word in a tool, an origin label in a fixture included, now needs a registry row
-  in the same commit; the refusal names it.
+  in the same commit; the refusal names it. The registry, the module and the README are tracked under
+  the tool root, so `tools/check-install-prefix.sh` reds any kit path they spell bare, `<kit>/<file>`
+  included: a row spells a reader there `{prefix}/<path>`, and the docstring and README paragraph spell
+  a kit path only through a token its `DRAINED` pattern names, `<prefix>/` among them (§8 F7). A
+  `{prefix}/` reader resolves against this checkout's tool root; in an adopter that resolution is
+  TOOL-dLinkedLibrary-48's.
 - testing — AC1 to AC9 by a pass; the arm of §7 at the close.
 - migration — none.
 - user docs — `help/tags.md`'s `marker` row names the registry and the CLI; the memory-tree README
@@ -266,8 +294,11 @@ Live as a CLI at landing; the bar reads it once TOOL-dLinkedLibrary-7's leg land
 - **AC1** — When `python annotations.py check --only markers` runs from the memory-tree kit's
   directory at the pass tip, it exits 0 and prints `annotations: markers: unread — bounded-fanout`
   once, and every word the census command of §4 prints, one trailing hyphen stripped and
-  `root-fixture` gone, has a row in `marker-words.toml`.
-  Red when: a word of the tree has no row, or the unread word prints nothing.
+  `root-fixture` gone, has a row in `marker-words.toml`; and `git grep -h -E "^reader = " --
+  tools/memory-tree/marker-words.toml | grep -v -E "^reader = \"(none|\{prefix\}/[^\"]+)\"$"` prints
+  nothing.
+  Red when: a word of the tree has no row, the unread word prints nothing, or a row spells its reader
+  bare.
   figure: DERIVED at the pass; 35 members at HEAD `1bdcd8f33`.
 - **AC2** — When a scratch tool file carrying `# gov:planted-word` is added to a scratch clone and
   `python annotations.py check --only markers` runs there, it exits 1 printing
@@ -276,10 +307,11 @@ Live as a CLI at landing; the bar reads it once TOOL-dLinkedLibrary-7's leg land
 - **AC3** — When a row `word = "never-written"` is added to the registry in a scratch clone, the check
   exits 1 printing `never-written is registered and appears nowhere`.
   Red when: a registered word with no site passes.
-- **AC4** — When the registry in a scratch clone holds a row whose `reader` names an untracked path, a
-  row whose `kind` is `other`, or a second row for `kit`,
-  `python annotations.py check --only markers` exits 1 naming the row.
-  Red when: a malformed registry is read as valid.
+- **AC4** — When the registry in a scratch clone holds a row whose `reader` names an untracked path,
+  spelled bare or as `{prefix}/<path>`, a row whose `kind` is `other`, or a second row for `kit`,
+  `python annotations.py check --only markers` exits 1 naming the row, and a `{prefix}/` row whose
+  resolved path is tracked passes.
+  Red when: a malformed registry is read as valid, or a `{prefix}/` reader is read unresolved.
 - **AC5** — When the check runs over a scratch clone whose `memory/` carries a record quoting
   `gov:planted-word`, it exits 0.
   Red when: a word quoted in a record is refused.
@@ -301,14 +333,17 @@ Live as a CLI at landing; the bar reads it once TOOL-dLinkedLibrary-7's leg land
 
 ## 7. Gates
 
-`memory hygiene` · `policy fixtures` · `kit version markers` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)`
+`memory hygiene` · `policy fixtures` · `kit version markers` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `install-prefix (shipped surface)` · `cleanup posture (a tree removal that swallows its error)`
 
-New arm: tools/memory-tree/annotations.py · covers AC2 AC3 AC4 AC5 · its selftest's scratch tree with a planted unregistered word, a registered word no file carries, a malformed row and a quoted word under the memory root, the failing case each passing the check · none
+New arm: tools/memory-tree/annotations.py · covers AC2 AC3 AC4 AC5 · its selftest's scratch tree with a planted unregistered word, a registered word no file carries, a malformed row, an untracked reader in each spelling and a quoted word under the memory root, the failing case each passing the check · none
 
 The arm runs under the `annotations` leg TOOL-dLinkedLibrary-7 lands, which runs this module's
 `check` and `--selftest`; until it lands the main loop runs the arm at the close. `policy fixtures`
-is the leg `tools/memory-tree/kit.toml` trips; `kit version markers` and `lexicon naming predicates`
-carry no guard and run on every change.
+is the leg `tools/memory-tree/kit.toml` trips; `kit version markers`, `lexicon naming predicates`,
+`install-prefix (shipped surface)` and `cleanup posture (a tree removal that swallows its error)`
+carry no guard and run on every change. The last two are named because a bare reader under the tool
+root reds the first (§8 F7) and a selftest teardown by `rmtree` with its errors swallowed reds the
+second.
 
 ## 8. Open questions
 
@@ -360,6 +395,23 @@ carry no guard and run on every change.
   each word is and keeps every site in the check; (b) names `help/composition.md`'s labels fixtures,
   which they are not; (c) drops real markers with them, `gov:rendered` among them, and edits the
   parent's population. Recommendation (a). RESOLVED (agent, 2026-12-05, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F7 — How is a `reader` under the tool root spelled?** The registry is tracked under the tool root,
+  and `tools/check-install-prefix.sh` is a pure ban over that population: rule 2 counts gov's prefix
+  before a kit or a loose file, rule 3 counts `<kit>/<file>` under any literal lead, and only the
+  tokens `tools/check-install-prefix.sh#DRAINED` names count nothing. Rev-7's bare readers would red
+  `install-prefix (shipped surface)` once per row whose reader is not `none` (DERIVED from §4's census:
+  every member but `bounded-fanout`). Options: (a) `reader` is `none`, a tracked repository path
+  outside the tool root, or `{prefix}/<path>`, resolved against this kit's own tool root, the parent of
+  `tools/memory-tree/tree_lib.py#kit_rel`, the tracked-path refusal applied to the resolved path; (b)
+  the registry moves under `<MEMORY_ROOT>/project/`, outside the ban, as PLAY-dOrderedCharter-72 moved
+  `positional-refs.txt`; (c) a `{kit, file}` pair per row. (a) uses a token the ban already drains, is
+  one substitution in `read_marker_words`, and names the same `<home>/<file>` that
+  TOOL-dLinkedLibrary-48 resolves through the install; (b) takes gov's vocabulary out of the shipped
+  kit, which unit 48's §3 keeps as `engine`, so an adopter would receive no rows; (c) widens the row
+  schema by a field and leaves a reader at the tool root, `check-kit-versions.sh`, with no kit to name.
+  The builder's draft built (a) and its probes held AC1 to AC9. TOOL-dLinkedLibrary-48's S1 still
+  spells a reader `tools/<home>/<file>`, which this pick retires: its `{prefix}/<home>/<file>` is
+  the same split, owed to unit 48 at its own revision. Recommendation (a). RESOLVED (agent, 2026-12-05, delegated): (a). options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -386,6 +438,14 @@ carry no guard and run on every change.
   `an-older-writer-mark` row dropped, F5 and F6 settled for the words HEAD added, F4 (a) written into
   §2 and S3, S6 added for the `kit.toml` row F4 already named and the `help/tags.md` row that does
   cover markers, by the brief 2026-12-05-prompt-TOOL-dLinkedLibrary-12-revision-brief.
+- rev-8 · 2026-12-05 · §2 S1 S5 · §3 Edges · §4 · §5 · §6 AC1 AC4 · §7 · §8 F7 added, resolved · §10 ·
+  D1: a reader under the tool root is spelled `{prefix}/<path>` and resolved against the kit's tool
+  root, stated in S1, §4's census note and registry row, §5's risks, AC1, AC4 and the
+  TOOL-dLinkedLibrary-48 edge, settled as F7 (a), and §7 names `install-prefix (shipped surface)`; D2:
+  `read_tracked_paths` and `build_scratch_tree` join S1, S5 and §4's Inventory, the build mints no name
+  beyond it, and the selftest's scratch base is `history_store.py`'s `build_scratch_dir`, since the
+  draft's swallowed `rmtree` reds `cleanup posture (a tree removal that swallows its error)`, which §7
+  now names; by the brief 2026-12-05-prompt-TOOL-dLinkedLibrary-12-divergence-brief.
 
 ## 10. Reuse audit
 
@@ -394,7 +454,11 @@ The seams extended are TOOL-dTotalRecall-9 S1's `extract_marker`, the playbook k
 reached through `tools/memory-tree/record_find.py#load_tag_index` as §8 F4 picks, so this unit adds
 members and a check and no second scan; and the both-ways registry check
 `tools/memory-tree/gotchas.py#check_invariant` and `tools/memory-tree/gotchas.py#load_leg_names`
-already make for a token against a declared set, whose refusal shapes S1 and S3 follow.
+already make for a token against a declared set, whose refusal shapes S1 and S3 follow. A reader's
+spelling extends the install-prefix ban's drained render token `{prefix}/`, resolved by
+`tools/memory-tree/tree_lib.py#kit_rel`, and the selftest's scratch base is the kit's
+`tools/memory-tree/history_store.py#build_scratch_dir`, the carried `remove_tree_py` block, never a
+new teardown.
 `python tools/codebase-map/reuse_lookup.py "refuse a comment marker word that no registry
 declares"` ranked name stems (`declares` in `gotchas.py`, two refusal classes, `declared_list`); none
 reads a marker vocabulary, so no existing seam fits the member registry, and S1 adds it beside the
