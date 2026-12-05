@@ -98,3 +98,60 @@ To change it, run `python tools/runtime/profile.py set <field> <value>` yourself
 
 An agent's call has no terminal, so it is refused and shows the change it proposed instead. If the
 file on disk is not valid, fix it by hand first: `set` will not edit a profile it cannot read.
+
+## Grants and secrets: `runtime.secret-scan` and `runtime.secret-home`
+
+Every adapter row of the point registry, `points.toml`, says what it may reach with a `grant`:
+
+```toml
+[[adapter]]
+point = "point.notification-adapters"
+name = "push-service"
+grant = { service = "push.example", scopes = ["notify:send"], secret = "push-service-token",
+          probe = ["python", "{kit}/push_probe.py", "--scopes"] }
+```
+
+`secret` is either `anonymous` or the NAME of a secret, never the secret itself: a name is letters,
+digits, `_`, `.` and `-`, and a value that looks like a credential is refused. A row with scopes names a
+`probe`, a command that prints the scopes the credential really grants, one per line. `grants.py --check`
+in the kit directory lists every row whose grant is missing or malformed, and `grants.py register <point>
+<name>` runs the probe and refuses the row when the credential grants a scope the row does not declare, or
+when the probe cannot run, fails or prints nothing.
+
+Where gov finds a secret by its name is `runtime.secret-home`:
+
+- `os-keychain`, the default: the Windows Credential Manager entry `gov:<name>`, or on a Linux desktop
+  `secret-tool lookup service gov name <name>`.
+- `env-injected`: the variable `GOV_SECRET_<NAME>`, upper-cased with `-` and `.` read as `_`, which the
+  service manager hands the process.
+
+gov never copies or writes a secret anywhere.
+
+Every push is checked before it leaves: the pre-push hook looks for each adapter's secret value, and
+its base64, percent and hex encodings, in every pushed commit message and every file the push adds or
+changes, `memory/` records and `refs/gov/` objects included. It prints one line per adapter row:
+
+```
+secret-scan — pre-push · point.fixture/fixture · value yes · commits 1/1 · blobs 1 · matches 0 · id -
+```
+
+`value` is `yes`, `no` (the secret could not be found where `runtime.secret-home` says) or `anonymous`.
+`commits` is the commits read against the commits the push carries, or `none carried`. `id` is a code
+drawn fresh each run, so the line shows that a value matched and never which. The line is also kept in
+the push's run log.
+
+`runtime.secret-scan` says what else runs beside it. Under `value-gate+shape-report`, the default, a
+line `secret-shape — pre-push · <kind> <count>` reports text that looks like a credential, such as a
+GitHub token, and never stops the push. Under `value-gate` only the value check runs:
+
+```toml
+[runtime]
+secret-scan = "value-gate"
+secret-home = "env-injected"
+```
+
+**When a push is refused with `secret-value`.** Either a secret's value is in what you pushed, or the
+check could not measure the push (a "dead probe"). For a value: take it out of every commit that carries
+it, rewriting those commits, and rotate the credential, since a value that reached a commit counts as
+leaked. For a dead probe: make the secret findable where `runtime.secret-home` says, then push again.
+`git push --no-verify` skips this check along with every other.

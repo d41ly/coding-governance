@@ -133,3 +133,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T09:15:56Z draw · re-dispatch · TOOL-dWellOiledMachine-22 · 16/258 · 20261205T091556Z-f9c892
 
 2026-12-05T09:15:56Z dispatch · item 6366befe TOOL-dWellOiledMachine-22 · reason memory/builds/dWellOiledMachine/README.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-22.md
+
+2026-12-05T10:19:09Z dispatch · item 3fc89ad0 TOOL-dWellOiledMachine-17 · reason tools/runtime/grants.py tools/runtime/secret_scan.py tools/runtime/selftest.py .githooks/pre-push .githooks/pre-push.test.sh tools/run-gates/measure_legs.py help/runtime.md
+
+2026-12-05T10:19:49Z brief · item TOOL-dWellOiledMachine-17 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-05T10:59:12Z draw · re-dispatch · TOOL-dWellOiledMachine-17 · 17/258 · 20261205T105912Z-1fe1a6
+
+2026-12-05T10:59:13Z dispatch · item 3fc89ad0 TOOL-dWellOiledMachine-17 · reason tools/runtime/grants.py tools/runtime/secret_scan.py tools/runtime/selftest.py .githooks/pre-push .githooks/pre-push.test.sh tools/run-gates/measure_legs.py help/runtime.md memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-17-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-17.md

@@ -5218,6 +5218,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "build_ss_plant",
+      "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
+    },
+    {
       "id": "build_stage_measured",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -6401,6 +6406,11 @@
       "id": "check_actor_patches",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "check_adapter_grant",
+      "kind": "function",
+      "file": "tools/runtime/grants.py"
     },
     {
       "id": "check_admit",
@@ -9938,6 +9948,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_publish",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "check_pure_body",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -12513,6 +12528,11 @@
       "file": "tools/run-gates/pass_legs.py"
     },
     {
+      "id": "cmd_check",
+      "kind": "function",
+      "file": "tools/runtime/grants.py"
+    },
+    {
       "id": "cmd_check_asbuilt",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -12886,6 +12906,11 @@
       "id": "cmd_register",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "cmd_register",
+      "kind": "function",
+      "file": "tools/runtime/grants.py"
     },
     {
       "id": "cmd_relocate",
@@ -14253,6 +14278,11 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "derive_child_env",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "derive_ci_file",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -14726,6 +14756,11 @@
       "id": "derive_env_digest",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "derive_env_name",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "derive_epoch_state",
@@ -18343,6 +18378,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "derive_update_range",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "derive_upstream_rows",
       "kind": "function",
       "file": "tools/loop/upstream.py"
@@ -18351,6 +18391,11 @@
       "id": "derive_usage_fingerprint",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
+    },
+    {
+      "id": "derive_value_encodings",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "derive_value_spellings",
@@ -22225,6 +22270,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/grants.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/journal.py"
     },
     {
@@ -22246,6 +22296,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/runtime/purposes.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "main",
@@ -27043,6 +27098,11 @@
       "file": "tools/unattended/stop-guard.test.sh"
     },
     {
+      "id": "read_credential_manager",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "read_ctags_defs",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -29703,6 +29763,11 @@
       "file": "tools/unattended/stop-guard.test.sh"
     },
     {
+      "id": "read_objects",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "read_offender_set",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
@@ -30413,6 +30478,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "read_policy_value",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "read_policy_values",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
@@ -30433,9 +30503,19 @@
       "file": "tools/run-gates/run-selftests.sh"
     },
     {
+      "id": "read_population",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "read_population_at_base",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "read_population_blobs",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "read_populations",
@@ -31648,6 +31728,16 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "read_secret_ref",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
+      "id": "read_secret_tool",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "read_section",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
@@ -32588,6 +32678,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "read_texts",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "read_tick_registration",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -33186,6 +33281,11 @@
       "id": "read_until",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "read_update_commits",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "read_usage_classes",
@@ -36736,6 +36836,11 @@
       "id": "render_scaffold",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "render_scan_witness",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "render_scenario_row",
@@ -42270,6 +42375,11 @@
     {
       "id": "run_git",
       "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
       "file": "tools/runtime/spike.py"
     },
     {
@@ -44108,6 +44218,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "run_row_scan",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "run_rp_push",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -44181,6 +44296,11 @@
       "id": "run_scope_case",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "run_scope_probe",
+      "kind": "function",
+      "file": "tools/runtime/grants.py"
     },
     {
       "id": "run_scope_prove",
@@ -44681,6 +44801,11 @@
       "id": "run_sr_defer",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_ss_push",
+      "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
     },
     {
       "id": "run_stage_scan",
@@ -46298,6 +46423,11 @@
       "file": "tools/runtime/redaction.py"
     },
     {
+      "id": "scan_shapes",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "scan_shared_index_overlaps",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -46571,6 +46701,11 @@
       "id": "scan_unread_params",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
+    },
+    {
+      "id": "scan_values",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "scan_verdicts",
@@ -48581,6 +48716,11 @@
       "id": "test_gov_remote_scrub",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "test_grants",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_handkept_name_sets",

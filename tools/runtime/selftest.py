@@ -25,7 +25,10 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   `retention` or `region` is outside its shape (TOOL-dWellOiledMachine-20 AC3, AC4), and over copies whose
   point's `purpose` is a number, a pending table and a 120-byte string (TOOL-dWellOiledMachine-22 AC5);
 - `purposes.py review`, and with `--write`, over a scratch repository holding a fragment with a header of its
-  own, two sharing one script and one whose header sentence is 121 bytes (TOOL-dWellOiledMachine-22 AC1-AC3).
+  own, two sharing one script and one whose header sentence is 121 bytes (TOOL-dWellOiledMachine-22 AC1-AC3);
+- `grants.py --check` over a scratch registry of three malformed grants and the same rows corrected, and
+  `grants.py register` over a stub scope probe printing a wider scope, the declared one, and exiting 3
+  (TOOL-dWellOiledMachine-17 AC1, AC2). The value scan's arms are the pre-push suite's.
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -533,6 +536,53 @@ def test_purposes():
               rc == 0 and out.strip() == "review — nothing to review · 4 member(s) carry a purpose", (rc, out))
 
 
+def test_grants():
+    """TOOL-dWellOiledMachine-17 AC1, AC2: `grants.py --check` over a scratch registry holding a row with no
+    grant, one with an empty service and one whose secret is a `ghp_`-shaped value generated here, then the
+    same rows corrected; `grants.py register` on a row declaring `repo:read` whose stub probe prints a wider
+    scope, the declared one alone, and exits 3. Red against a `check_adapter_grant` returning None."""
+    def run_grants(*args):
+        p = subprocess.run([sys.executable, str(HERE / "grants.py"), *args], env=SCRATCH_ENV, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=120)
+        return p.returncode, p.stdout.replace("\r", "")
+    head = '[[point]]\nname = "point.fixture"\npurpose = "a fixture point"\ncontract = "none"\n'
+    row = '\n[[adapter]]\npoint = "point.fixture"\nname = "{}"\n{}\n'
+    token = "gh" + "p_" + os.urandom(18).hex()   # generated, so no credential shape is committed here
+    with tempfile.TemporaryDirectory() as tmp:
+        reg = pathlib.Path(tmp, "points.toml")
+        reg.write_text(head + row.format("nogrant", "")
+                       + row.format("noservice", 'grant = { service = "", scopes = [], secret = "anonymous" }')
+                       + row.format("valued", f'grant = {{ service = "s", scopes = [], secret = "{token}" }}'),
+                       encoding="utf-8", newline="\n")
+        rc, out = run_grants("--check", str(reg))
+        check("17 AC1 three malformed grants exit 1 naming each row, the value never printed",
+              rc == 1 and all(f"(point.fixture/{n}) · " in out for n in ("nogrant", "noservice", "valued"))
+              and "· no grant" in out and "grant.service is empty" in out and "github-token" in out
+              and token not in out, (rc, out))
+        fixed = 'grant = { service = "s", scopes = [], secret = "anonymous" }'
+        reg.write_text(head + row.format("nogrant", fixed) + row.format("noservice", fixed)
+                       + row.format("valued", 'grant = { service = "s", scopes = [], secret = "fixture-token" }'),
+                       encoding="utf-8", newline="\n")
+        rc, out = run_grants("--check", str(reg))
+        check("17 AC1 the three rows corrected exit 0", rc == 0, (rc, out))
+        pathlib.Path(tmp, "probe.py").write_text(
+            'import os, sys\nprint("repo:read")\nif os.environ.get("PROBE_WIDE"):\n    print("repo:write")\n'
+            'sys.exit(int(os.environ.get("PROBE_EXIT", "0")))\n', encoding="utf-8", newline="\n")
+        argv = json.dumps([sys.executable, "{kit}/probe.py"])
+        reg.write_text(head + row.format("scoped", 'grant = { service = "s", scopes = ["repo:read"], '
+                                         f'secret = "fixture", probe = {argv} }}'), encoding="utf-8", newline="\n")
+        for env, want_rc, want, arm in (({"PROBE_WIDE": "1"}, 1, "wider than declared: repo:write",
+                                         "a probe printing repo:write refuses naming it"),
+                                        ({}, 0, "grant — point.fixture scoped · scopes repo:read",
+                                         "a probe printing repo:read alone registers"),
+                                        ({"PROBE_EXIT": "3"}, 1, "dead probe: it exited 3",
+                                         "a probe exiting 3 refuses as a dead probe")):
+            p = subprocess.run([sys.executable, str(HERE / "grants.py"), "register", "point.fixture", "scoped",
+                                "--points", str(reg)], env={**SCRATCH_ENV, **env}, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=120)
+            check(f"17 AC2 {arm}", p.returncode == want_rc and want in p.stdout, (p.returncode, p.stdout))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -546,7 +596,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
-                test_points, test_purposes):
+                test_points, test_purposes, test_grants):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

@@ -274,7 +274,7 @@ RUNLOG_ARG1=${1-}; RUNLOG_ARG2=${2-}
 RUNLOG_GITDIR=""; RUNLOG_DIR=""; RUNLOG_N=""; RUNLOG_DECISION=""; RUNLOG_GATE_RUN=""; RUNLOG_BAR=""
 RUNLOG_BAR_PATH=""; RUNLOG_BAR_BLOB=""
 RUNLOG_CLEAN=""; RUNLOG_WARNED=""; RUNLOG_MKDIR=""; RUNLOG_REF_MORE=0
-RUNLOG_REFS=(); RUNLOG_REMOTE=()
+RUNLOG_REFS=(); RUNLOG_REMOTE=(); RUNLOG_SCAN=()
 
 # The two directories, with no `git` process: this tree's git dir holds the lander's marker, and the
 # COMMON dir holds the journal. `.git` is a directory in a primary tree and a `gitdir:` file in a
@@ -476,6 +476,10 @@ write_push_end() { # the status the EXIT trap saw -> the END line
   # ...and WHICH SCRIPT, by path and blob, once one was vetted (closing review round 1 M1): the class
   # alone cannot tell the whole bar from any cheap tracked script that exits 0.
   [ -n "${RUNLOG_BAR_PATH:-}" ] && f+=(bar_path "$RUNLOG_BAR_PATH" bar_blob "${RUNLOG_BAR_BLOB:-}")
+  # ...and each witness line of the secret scan (TOOL-dWellOiledMachine-17 S9), indexed, so the cap drops
+  # the highest first and counts it into scan_more. A witness carries counts and a salted id, never a value.
+  local s i=0
+  for s in ${RUNLOG_SCAN[@]+"${RUNLOG_SCAN[@]}"}; do i=$((i + 1)); f+=("scan.$i" "$s"); done
   write_push_line "${f[@]}"
 }
 
@@ -994,6 +998,53 @@ if [ -n "$KITROOT_FROM" ] && { [ -n "$main_local" ] || [ -n "${GOV_BRANCH_GATE_C
     fi
   else
     RUNNER_MISS="no usable python, so the sibling-kit resolver could not look for the run-gates kit"
+  fi
+fi
+
+# ---- THE SECRET VALUE SCAN, every update alike — TOOL-dWellOiledMachine-17 S7 ----------------------
+# Every gov publication leaves the node by `git push`: a landing, a run branch, and every `refs/gov/*`
+# object `write_gov_ref` pushes, which names the remote so this hook sees it. So every line of
+# `push_refs`, before any gate decision, goes to the runtime kit's `secret_scan.py publish`: per
+# adapter row whose grant names a secret reference, a child process of its own resolves the value
+# and counts it and its encodings over each pushed commit's message and every blob it adds or
+# changes, the value never entering this shell; then the shape report `runtime.secret-scan` asks for.
+# Exit 1 refuses as `secret-value`: a value matched, or a dead probe. Any other exit refuses too,
+# since an unjudged scan does not let a value out. Each `secret-scan —` witness is printed on stderr
+# and kept on the run log's END line as `scan.<i>`. The kit is resolved as the merge-loss block
+# resolves its own; no launcher or no runtime kit prints one line naming the miss, never silence.
+# WHAT THIS DOES NOT SEE: a push with --no-verify, which skips this file; an encoding outside the
+# scan's set. `--decide` runs no push and skips it.
+if [ -z "$DECIDE" ]; then
+  _ss_py=${_rg_py:-$(resolve_python 2>/dev/null || true)}
+  _ss_module=""
+  if [ -n "$_ss_py" ]; then
+    for _ss_tree in "$top" "$(cd "${0%/*}/.." && pwd)"; do
+      if _ss_dir=$(resolve_kit_dir "$_ss_py" runtime secret_scan.py "$_ss_tree/${GOV_KITROOT:-.}" 2>/dev/null); then
+        _ss_module="$_ss_tree/${_ss_dir%$'\r'}/secret_scan.py"; break
+      fi
+    done
+  fi
+  if [ -z "$_ss_py" ]; then
+    echo "pre-push: the secret scan did NOT run — no usable python launcher resolved, so no pushed value was scanned." >&2
+  elif [ -z "$_ss_module" ]; then
+    echo "pre-push: the secret scan did NOT run — the runtime kit's secret_scan.py is installed neither under '$top' nor beside this hook." >&2
+  else
+    _ss_out=$(cd "$top" && printf '%s' "$push_refs" | "$_ss_py" "$_ss_module" publish "${RUNLOG_ARG1:-origin}" 2>&1); _ss_rc=$?
+    _ss_out=${_ss_out//$'\r'/}
+    [ -z "$_ss_out" ] || printf 'pre-push: %s\n' "${_ss_out//$'\n'/$'\n'pre-push: }" >&2
+    while IFS= read -r _ss_l; do
+      case "$_ss_l" in "secret-scan — "*) RUNLOG_SCAN+=("$_ss_l") ;; esac
+    done <<< "$_ss_out"
+    if [ "$_ss_rc" != 0 ]; then
+      if [ "$_ss_rc" = 1 ]; then
+        why="pre-push: REFUSING — the secret scan found an adapter's secret value in this push, or could not measure it (TOOL-dWellOiledMachine-17)."
+      else
+        why="pre-push: REFUSING — the secret scan could not judge this push (exit $_ss_rc), and an unjudged push does not leave the node."
+      fi
+      echo "$why" >&2
+      echo "  Take the value out of every pushed commit and blob, rewriting the commits that carry it, and rotate the credential: a value that reached a commit is read as leaked. A dead probe asks for the value to resolve, as runtime.secret-home says." >&2
+      write_refusal secret-value "$why"; RUNLOG_CLEAN=1; exit 1
+    fi
   fi
 fi
 

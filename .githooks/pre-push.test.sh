@@ -3495,4 +3495,138 @@ case "$nt_out" in
   *) bad "TOOL-dWitnessedBar-63 AC11 a no-TAB line was read as a key by the hook's readers: $nt_out" ;;
 esac
 
+# ---- TOOL-dWellOiledMachine-17 AC3-AC7: THE SECRET VALUE SCAN AT THE PUSH, AND ITS SHAPE REPORT -----------
+# A fixture carrying copies of the runtime kit's scan and of the policy kit, a point registry holding one
+# adapter row whose grant names the reference `fixture`, and a landed policy setting `runtime.secret-home`
+# to env-injected. The value is generated per run and lives only in GOV_SECRET_FIXTURE; no credential is
+# written in this file. Each plant is a commit over the landed base pushed to a ref of its own, so no
+# refused plant rides along with the next. Red with secret_scan.py stubbed to report zero matches: the
+# five plants land. WHAT THIS DOES NOT CHECK: the os-keychain home, which needs a real OS store.
+ss_rt=$(resolve_kit_dir "$_rkd_py" runtime secret_scan.py "$SRC/$KIT_REL") || exit 2
+RK=${ss_rt##*/}   # the runtime kit's folder, found, never typed after the kit root
+ss="$tmp/ss"
+git init -q --template= --bare "$ss/remote.git"
+git init -q --template= "$ss/work"
+cd "$ss/work" || exit 2
+git config core.hooksPath "$tmp/hooks"
+git config core.autocrlf false
+mkdir -p .githooks "$KIT_REL/$RK" "$KIT_REL/$PK" .governance src memory
+cp "$SRC/$ss_rt/secret_scan.py" "$SRC/$ss_rt/points.py" "$SRC/$ss_rt/redaction.py" "$SRC/$ss_rt/redaction.tsv" \
+   "$SRC/$ss_rt/launch.py" "$KIT_REL/$RK/"
+cp "$SRC/$KIT_REL/$PK/policy.py" "$SRC/$KIT_REL/$PK/budgets.py" \
+   "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" "$KIT_REL/$PK/"
+printf '[[point]]\nname = "point.fixture"\npurpose = "a fixture point"\ncontract = "none"\n\n[[adapter]]\npoint = "point.fixture"\nname = "fixture"\ntenancy = "local"\nretention = "none"\nregion = "local"\ngrant = { service = "fixture.example", scopes = [], secret = "fixture" }\n' \
+  > "$KIT_REL/$RK/points.toml"
+printf '[runtime]\nsecret-home = "env-injected"\n' > .governance/policy.toml
+printf 'GOV_KITROOT=%s\n' "$KIT_REL" > .githooks/gate-env.sh
+printf 'a\n' > src/a.txt; printf '# a record\n' > memory/a.md   # tracked, so every checkout of the base holds both folders
+git add -A >/dev/null 2>&1; git commit -q -m base; git branch -M main
+git remote add origin "$ss/remote.git"; git push -q --no-verify origin main
+git -C "$ss/remote.git" symbolic-ref HEAD refs/heads/main
+ss_b=$(git rev-parse HEAD)
+ss_v=$("$_rkd_py" -c 'import secrets; print("fxv" + secrets.token_hex(16))')
+ss_tree=$(git hash-object -t tree -w --stdin </dev/null)
+run_ss_push() { # <refspec> [NAME=VALUE…] -> SS_OUT, SS_RC and SS_TOK for one push; GOV_SECRET_FIXTURE only as named
+  rm -f "$(git rev-parse --git-dir)/pre-push-refusal"
+  SS_OUT=$(env -u GOV_SECRET_FIXTURE "${@:2}" git push origin "$1" 2>&1); SS_RC=$?
+  SS_TOK=$(cut -f1 "$(git rev-parse --git-dir)/pre-push-refusal" 2>/dev/null)
+  printf '%s\n' "$SS_OUT" >> "$ss/outputs"
+}
+build_ss_plant() { # <how> -> a commit over the landed base carrying the value as <how> says; HEAD moves to it
+  git checkout -q --detach "$ss_b"
+  case "$1" in
+    file)    printf 'token %s\n' "$ss_v" > src/plant.txt; git add -A; git commit -q -m "a plant" ;;
+    memory)  printf '# a record\n\n%s\n' "$ss_v" > memory/plant.md; git add -A; git commit -q -m "a plant" ;;
+    message) git commit -q --allow-empty -m "a plant $ss_v" ;;
+    base64)  "$_rkd_py" -c 'import base64, sys; print(base64.b64encode(sys.argv[1].encode()).decode())' "$ss_v" \
+               > src/plant.txt; git add -A; git commit -q -m "a plant" ;;
+  esac
+}
+for ss_how in file memory message base64; do
+  build_ss_plant "$ss_how"
+  run_ss_push "HEAD:refs/heads/plant-$ss_how" GOV_SECRET_FIXTURE="$ss_v"
+  case "$SS_RC|$SS_TOK|$SS_OUT" in
+    0"|"*) bad "TOOL-dWellOiledMachine-17 AC3 the value as a $ss_how plant LANDED: $SS_OUT" ;;
+    *"|secret-value|"*"point.fixture/fixture · value yes · commits 1/1 · "*"matches 1 · id "*)
+      ok "TOOL-dWellOiledMachine-17 AC3 the value as a $ss_how plant is refused as secret-value, matches 1" ;;
+    *) bad "TOOL-dWellOiledMachine-17 AC3 expected the $ss_how plant refused as secret-value with matches 1, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+  esac
+done
+ss_c=$(git commit-tree "$ss_tree" -m "gov-beat $ss_v")
+run_ss_push "$ss_c:refs/gov/runs/fx" GOV_SECRET_FIXTURE="$ss_v"
+case "$SS_RC|$SS_TOK|$SS_OUT" in
+  0"|"*) bad "TOOL-dWellOiledMachine-17 AC3 the value in a refs/gov/runs commit message LANDED: $SS_OUT" ;;
+  *"|secret-value|"*"matches 1 · id "*) ok "TOOL-dWellOiledMachine-17 AC3 the value in a refs/gov/runs commit message is refused, matches 1" ;;
+  *) bad "TOOL-dWellOiledMachine-17 AC3 expected the refs/gov/runs plant refused with matches 1, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+# AC6 — no plant: a code-only push and a refs/gov/runs push both land, read equal to expected, matches 0.
+git checkout -q --detach "$ss_b"; printf 'echo hi\n' > src/code.sh; git add -A; git commit -q -m "code only"
+run_ss_push HEAD:refs/heads/code GOV_SECRET_FIXTURE="$ss_v"
+case "$SS_RC|$SS_OUT" in
+  "0|"*"value yes · commits 1/1 · blobs 1 · matches 0 · id -"*) ok "TOOL-dWellOiledMachine-17 AC6 a code-only push lands, commits 1/1 and matches 0" ;;
+  *) bad "TOOL-dWellOiledMachine-17 AC6 expected a code-only push to land with commits 1/1 and matches 0, got rc $SS_RC: $SS_OUT" ;;
+esac
+run_ss_push "$(git commit-tree "$ss_tree" -m "gov-beat clean"):refs/gov/runs/fx2" GOV_SECRET_FIXTURE="$ss_v"
+case "$SS_RC|$SS_OUT" in
+  "0|"*"value yes · commits 1/1 · blobs 0 · matches 0 · id -"*) ok "TOOL-dWellOiledMachine-17 AC6 a clean refs/gov/runs push lands, commits 1/1 and matches 0" ;;
+  *) bad "TOOL-dWellOiledMachine-17 AC6 expected a clean refs/gov/runs push to land with commits 1/1, got rc $SS_RC: $SS_OUT" ;;
+esac
+# AC4 — the two dead probes, and every row anonymous.
+git checkout -q --detach "$ss_b"; git commit -q --allow-empty -m "one"; git commit -q --allow-empty -m "two"
+run_ss_push HEAD:refs/heads/dead-unset
+case "$SS_RC|$SS_TOK|$SS_OUT" in
+  0"|"*) bad "TOOL-dWellOiledMachine-17 AC4 an unresolved value LANDED: $SS_OUT" ;;
+  *"|secret-value|"*"value no · "*"dead probe"*) ok "TOOL-dWellOiledMachine-17 AC4 an unset value refuses with value no and dead probe" ;;
+  *) bad "TOOL-dWellOiledMachine-17 AC4 expected value no and a dead probe, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+"$_rkd_py" -c 'import pathlib, sys
+p = pathlib.Path(sys.argv[1]); s = p.read_text(encoding="utf-8"); h = "    \"\"\"The enumerator: the commits one ref update carries, newest first.\"\"\"\n"
+assert h in s; p.write_text(s.replace(h, h + "    return []\n", 1), encoding="utf-8", newline="\n")' "$KIT_REL/$RK/secret_scan.py" \
+  || bad "TOOL-dWellOiledMachine-17 AC4 the enumerator could not be stubbed"
+run_ss_push HEAD:refs/heads/dead-enum GOV_SECRET_FIXTURE="$ss_v"
+git checkout -q -- "$KIT_REL/$RK/secret_scan.py"
+case "$SS_RC|$SS_TOK|$SS_OUT" in
+  0"|"*) bad "TOOL-dWellOiledMachine-17 AC4 a zero read against two expected LANDED: $SS_OUT" ;;
+  *"|secret-value|"*"commits 0/2 · "*"dead probe"*) ok "TOOL-dWellOiledMachine-17 AC4 an enumerator reading no commits refuses with commits 0/2 and dead probe" ;;
+  *) bad "TOOL-dWellOiledMachine-17 AC4 expected commits 0/2 and a dead probe, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+sed -i 's/secret = "fixture"/secret = "anonymous"/' "$KIT_REL/$RK/points.toml"
+run_ss_push HEAD:refs/heads/anon
+git checkout -q -- "$KIT_REL/$RK/points.toml"
+case "$SS_RC|$SS_OUT" in
+  *"matches 0"*) bad "TOOL-dWellOiledMachine-17 AC4 an anonymous row read 0: $SS_OUT" ;;
+  "0|"*"value anonymous · "*"matches not applicable"*) ok "TOOL-dWellOiledMachine-17 AC4 an anonymous row reads value anonymous, not applicable, and lands" ;;
+  *) bad "TOOL-dWellOiledMachine-17 AC4 expected value anonymous and the push landed, got rc $SS_RC: $SS_OUT" ;;
+esac
+# AC5 — a generated token shape is reported under the default and refuses nothing; value-gate prints none.
+ss_tok=$("$_rkd_py" -c 'import secrets; print("gh" + "p_" + secrets.token_hex(18))')
+git checkout -q --detach "$ss_b"; printf 'k=%s\n' "$ss_tok" > src/shape.txt; git add -A; git commit -q -m "a shape"
+run_ss_push HEAD:refs/heads/shape GOV_SECRET_FIXTURE="$ss_v"
+case "$SS_RC|$SS_OUT" in
+  "0|"*"secret-shape — pre-push · github-token 1"*) ok "TOOL-dWellOiledMachine-17 AC5 the default reports github-token 1 and the push lands" ;;
+  *) bad "TOOL-dWellOiledMachine-17 AC5 expected the shape line and the push landed, got rc $SS_RC: $SS_OUT" ;;
+esac
+git checkout -q main
+printf '[runtime]\nsecret-home = "env-injected"\nsecret-scan = "value-gate"\n' > .governance/policy.toml
+git add -A; git commit -q -m "value-gate"; git push -q --no-verify origin main
+printf 'k=%s\n' "$ss_tok" > src/shape.txt; git add -A; git commit -q -m "a shape again"
+run_ss_push HEAD:refs/heads/shape-gate GOV_SECRET_FIXTURE="$ss_v"
+case "$SS_RC|$SS_OUT" in
+  *"secret-shape —"*) bad "TOOL-dWellOiledMachine-17 AC5 value-gate still printed a shape line: $SS_OUT" ;;
+  "0|"*"value yes · commits 1/1 · "*"matches 0"*) ok "TOOL-dWellOiledMachine-17 AC5 under value-gate no secret-shape line prints and the value scan still runs" ;;
+  *) bad "TOOL-dWellOiledMachine-17 AC5 expected a landed push with no shape line under value-gate, got rc $SS_RC: $SS_OUT" ;;
+esac
+# AC7 — neither the value nor any encoding of it in the hook's output, the child's lines in it, or the run log.
+ss_log="$(git rev-parse --git-common-dir)/runlog/pushes.log"
+ss_seen=0
+while IFS= read -r ss_e; do
+  [ -n "$ss_e" ] || continue
+  ss_seen=$(( ss_seen + $(cat "$ss/outputs" "$ss_log" 2>/dev/null | grep -cF -- "$ss_e") ))
+done < <("$_rkd_py" -c 'import sys; sys.path.insert(0, sys.argv[1]); import secret_scan; print("\n".join(secret_scan.derive_value_encodings(sys.argv[2])))' "$KIT_REL/$RK" "$ss_v")
+case "$ss_seen|$(grep -c 'scan\.1=secret-scan — pre-push' "$ss_log" 2>/dev/null)" in
+  "0|0"|"0|") bad "TOOL-dWellOiledMachine-17 AC7 the run log kept no witness line, so its count of 0 measured nothing" ;;
+  "0|"*) ok "TOOL-dWellOiledMachine-17 AC7 no output, child line or run log line carries the value or an encoding of it" ;;
+  *) bad "TOOL-dWellOiledMachine-17 AC7 the value or an encoding of it appeared $ss_seen time(s) in the output or the run log" ;;
+esac
+
 [ "$fail" = 0 ] && { echo "pre-push.test: all cases ok"; exit 0; } || { echo "pre-push.test: FAILURES"; exit 1; }

@@ -675,6 +675,9 @@ def derive_census_tokens(kitrel, argvs):
     return out
 
 
+# A DELIBERATE SUBSET of the core redactor's `scan_secrets` (TOOL-dWellOiledMachine-17 S10): its url-userinfo
+# class alone, ported byte for byte to this kit's shell `redact`, and kept here so a copy-installed bar carries
+# no runlog import. It is not folded into `scan_secrets`.
 REDACT_BYTES = re.compile(rb"://[^/@ \t\n\v\f\r]+:[^/@ \t\n\v\f\r]+@")
 REDACT_TEXT = re.compile(r"://[^/@ \t\n\v\f\r]+:[^/@ \t\n\v\f\r]+@")
 
